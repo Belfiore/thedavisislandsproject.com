@@ -1,0 +1,256 @@
+'use client'
+import { useSearchParams } from 'next/navigation'
+import { useRef, useState, useEffect } from 'react'
+import {
+  ArrowUpRight,
+  ChevronRight,
+  Plus,
+  Minus,
+  Maximize,
+  RotateCw,
+  RotateCcw,
+  MapPin,
+  Map,
+  History,
+  HelpCircle,
+  X,
+} from 'lucide-react'
+import Link from 'next/link'
+import { Panel } from '@/components/panel'
+import { places, placeBySlug, present, recordAt, yearStops, type Place } from '@/content/records'
+import { type AtlasData, type Building } from './geo'
+import type { start, View } from './scene'
+import './atlas.css'
+
+export default function Atlas({ village = false }: { village?: boolean }) {
+  const params = useSearchParams()
+  const [data, setData] = useState<AtlasData>()
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [help, setHelp] = useState(false)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const engine = useRef<ReturnType<typeof start> | null>(null)
+  const side = useRef<HTMLElement>(null)
+  const future = village && params.get('mode') === 'future'
+  const value = Number(params.get('year'))
+  const year =
+    !future && yearStops.includes(value) && (!village || value === 1952) ? value : present
+  const place = future ? undefined : placeBySlug(params.get('place') ?? '')
+  const building =
+    !future && year === present && !place
+      ? data?.buildings.find((b) => b.id === Number(params.get('building')))
+      : undefined
+  const view: View = { place, building, year, village }
+  const list = places.filter((p) => (!village || p.district) && recordAt(p, year))
+  function go(selection?: Place | Building, date = year, upcoming = false) {
+    const query = new URLSearchParams({ year: String(date) })
+    if (selection)
+      query.set(
+        typeof selection.id === 'string' ? 'place' : 'building',
+        String('slug' in selection ? selection.slug : selection.id),
+      )
+    if (upcoming) query.set('mode', 'future')
+    const url = location.pathname + '?' + query
+    if (location.pathname + location.search === url) engine.current?.reset()
+    else window.history.pushState(null, '', url)
+    setHelp(false)
+  }
+  useEffect(() => {
+    let live = true
+    const abort = new AbortController()
+    function fail() {
+      if (live) setStatus('failed')
+    }
+    Promise.all([
+      import('./scene'),
+      fetch('/atlas.json', { signal: abort.signal }).then((r) => {
+        if (!r.ok) throw Error()
+        return r.json()
+      }),
+    ])
+      .then(([{ start }, geo]) => {
+        if (!live || !canvas.current) return
+        setData(geo)
+        engine.current = start(canvas.current, geo, (b) => go(b, present), fail)
+        setStatus('ready')
+      })
+      .catch(fail)
+    return () => {
+      live = false
+      abort.abort()
+      engine.current?.destroy()
+      engine.current = null
+    }
+  }, [])
+  useEffect(() => {
+    if (status === 'ready') engine.current?.update({ place, year, village, building })
+    side.current?.scrollTo(0, 0)
+  }, [place, building, year, status, village, future])
+  return (
+    <div className={'atlas ' + (village ? 'village' : '') + (place || building ? ' selected' : '')}>
+      <aside className="legend" ref={side}>
+        {village && (
+          <div className="modes">
+            {['Past', 'Present', 'Future'].map((title, i) => (
+              <button
+                key={title}
+                aria-pressed={future ? i === 2 : year === present ? i === 1 : i === 0}
+                onClick={() => go(undefined, i === 0 ? 1952 : present, i === 2)}
+              >
+                {title}
+              </button>
+            ))}
+          </div>
+        )}
+        {place || building ? (
+          <Panel view={view} close={() => go()} />
+        ) : (
+          <>
+            <p className="eyebrow">{village ? 'East Davis Boulevard' : 'Interactive atlas'}</p>
+            <h1>{village ? 'The Village' : 'Davis Islands'}</h1>
+            <p className="introMap">
+              {future
+                ? 'No upcoming openings or projects have verified sources here yet. The map shows today’s buildings.'
+                : village
+                  ? year === present
+                    ? 'Explore three addresses at the heart of the island’s shopping street.'
+                    : 'In 1952, new storefronts were taking shape alongside Bay Isle.'
+                  : year === present
+                    ? 'Select a landmark or a building on the map. Choose a year to see the historical records.'
+                    : 'Places documented by ' +
+                      year +
+                      '. The shoreline is a modern reference. Historical footprints are still being researched.'}
+            </p>
+            {!future && (
+              <div className="placeRows">
+                {list.map((p) => (
+                  <button key={p.id} onClick={() => go(p)}>
+                    <MapPin size={18} />
+                    {recordAt(p, year)?.name}
+                    <ChevronRight size={17} />
+                  </button>
+                ))}
+              </div>
+            )}
+            <Link className="more" href={village ? '/stories/east-davis-boulevard' : '/places'}>
+              {village ? 'Read the story of East Davis' : 'Browse all places'}
+              <ArrowUpRight size={17} />
+            </Link>
+          </>
+        )}
+      </aside>
+      <div className="mapWrap">
+        <div className="stage">
+          <canvas
+            aria-label="Interactive 3D map of Davis Islands. Use the place list for keyboard access."
+            ref={canvas}
+          />
+          {places.map((p) => (
+            <button
+              hidden
+              key={p.id}
+              className={'pin marker ' + (place === p ? 'active' : '')}
+              data-place={p.id}
+              onClick={() => go(p)}
+            >
+              {recordAt(p, year)?.name}
+            </button>
+          ))}
+        </div>
+        {status === 'loading' && (
+          <div className="mapState">
+            <Map size={30} />
+            Loading the island…
+          </div>
+        )}
+        {status === 'failed' && (
+          <div className="mapState">
+            <Map size={30} />
+            <strong>The 3D map couldn’t load.</strong>Choose a place in the list or try again.
+            <button className="primary" onClick={() => location.reload()}>
+              Retry map
+            </button>
+            <Link href="/places">Browse the directory</Link>
+          </div>
+        )}
+        {status === 'ready' && (
+          <>
+            <div className="controls">
+              <button
+                aria-label="Zoom in"
+                title="Zoom in"
+                onClick={() => engine.current?.zoom(1.7)}
+              >
+                <Plus />
+              </button>
+              <button
+                aria-label="Zoom out"
+                title="Zoom out"
+                onClick={() => engine.current?.zoom(1 / 1.7)}
+              >
+                <Minus />
+              </button>
+              <button
+                aria-label="Rotate left"
+                title="Rotate left"
+                onClick={() => engine.current?.rotate(-0.52)}
+              >
+                <RotateCcw />
+              </button>
+              <button
+                aria-label="Rotate right"
+                title="Rotate right"
+                onClick={() => engine.current?.rotate(0.52)}
+              >
+                <RotateCw />
+              </button>
+              <button
+                aria-label="Reset view"
+                title="Reset view"
+                onClick={() => engine.current?.reset()}
+              >
+                <Maximize />
+              </button>
+              <button aria-label="Map help" title="Map help" onClick={() => setHelp(!help)}>
+                <HelpCircle />
+              </button>
+            </div>
+            {help && (
+              <section className="guide">
+                <button onClick={() => setHelp(false)} aria-label="Close help">
+                  <X size={19} />
+                </button>
+                <h3>Map controls</h3>
+                <p>
+                  Drag to orbit. Shift-drag or use two fingers to pan. Scroll or pinch to zoom. Tap
+                  a label or a building to open its record.
+                </p>
+                <p>
+                  Heights are approximate. Colors and trees are illustrative. Earlier years use the
+                  modern coast for reference.
+                </p>
+              </section>
+            )}
+          </>
+        )}
+        <div className="mapNote">
+          {year === present
+            ? 'Modern map · Illustrative details'
+            : 'Modern coast · ' + year + ' records'}
+        </div>
+        {!village && (
+          <div className="years" role="group" aria-label="Historical records by year">
+            <History size={20} />
+            {yearStops.map((y) => (
+              <button key={y} aria-pressed={year === y} onClick={() => go(place, y)}>
+                {y === present ? 'Today' : y}
+              </button>
+            ))}
+          </div>
+        )}
+        <a className="osm" href="https://www.openstreetmap.org/copyright">
+          © OpenStreetMap contributors
+        </a>
+      </div>
+    </div>
+  )
+}

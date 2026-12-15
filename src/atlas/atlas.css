@@ -1,0 +1,370 @@
+body:has(.atlas) footer {
+  display: none;
+}
+.atlas {
+  height: calc(100dvh - var(--header));
+  min-height: 510px;
+  display: grid;
+  grid-template-columns: clamp(330px, 27vw, 450px) 1fr;
+}
+.legend {
+  background: var(--paper);
+  padding: clamp(26px, 2.5vw, 50px);
+  overflow: auto;
+  box-shadow: 3px 0 10px #113e3d14;
+  z-index: 3;
+}
+.legend h1,
+.panel h2 {
+  font-size: clamp(39px, 3.4vw, 64px);
+  margin: 16px 0;
+}
+.panel h2 {
+  font-size: clamp(33px, 2.6vw, 53px);
+  margin-bottom: 7px;
+}
+.introMap,
+.panel .summary {
+  font-size: 16px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.legend .eyebrow {
+  font-size: 11px;
+}
+.panel .address,
+.panel .citation {
+  font-size: 14px;
+  display: block;
+  margin-bottom: 22px;
+}
+.panel .citation {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13px;
+}
+.panel .summary {
+  margin: 20px 0 12px;
+}
+.panel .primary {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.placeRows button {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 510;
+  min-height: 61px;
+  padding: 12px 0;
+}
+.placeRows button:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.placeRows button svg:last-child {
+  margin-left: auto;
+}
+.more {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin: 25px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mapWrap {
+  position: relative;
+  overflow: hidden;
+  background: #66abae;
+}
+.stage,
+canvas,
+.mapState {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.mapState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  background: #d6e4da;
+  gap: 10px;
+  padding: 22px;
+}
+.marker[hidden] {
+  display: none;
+}
+.marker {
+  color: var(--ink);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, calc(-100% - 22px));
+}
+.marker.active {
+  color: #fff;
+  background: var(--ink);
+}
+.marker:after,
+.marker:before {
+  left: calc(50% + var(--stem, 0px));
+}
+.controls,
+.years,
+.guide,
+.mapNote {
+  position: absolute;
+  background: var(--paper);
+  box-shadow: 0 3px 15px #20464030;
+  border-radius: 10px;
+  z-index: 2;
+}
+.controls {
+  display: grid;
+  right: 24px;
+  top: 25px;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+.controls svg {
+  width: 21px;
+}
+.controls button + button {
+  border-top: 1px solid var(--line);
+}
+.years,
+.modes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 40px;
+  padding: 6px;
+}
+.years {
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.years svg {
+  margin: 0 10px;
+}
+.years button,
+.modes button {
+  border-radius: 24px;
+  padding: 10px 14px;
+  font: 550 15px var(--sans);
+}
+.years button[aria-pressed='true'],
+.modes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.modes {
+  background: #e7ebdf;
+  margin-bottom: 27px;
+}
+.modes button {
+  flex: 1;
+  padding: 9px;
+}
+.guide {
+  right: 85px;
+  top: 25px;
+  padding: 22px;
+  max-width: min(320px, calc(100% - 100px));
+  z-index: 4;
+}
+.guide button {
+  float: right;
+}
+.guide p {
+  font-size: 14px;
+  margin-top: 10px;
+}
+.mapNote {
+  left: 20px;
+  top: 24px;
+  border-radius: 18px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.osm {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: #faf8f0d9;
+  font-size: 11px;
+  padding: 1px 7px;
+  z-index: 2;
+}
+@media (max-width: 1100px) {
+  .years {
+    gap: 0;
+  }
+  .years button {
+    padding: 9px;
+    font-size: 14px;
+  }
+  .years svg {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .atlas {
+    grid-template-columns: 288px 1fr;
+  }
+  .controls {
+    top: 14px;
+    right: 14px;
+  }
+  .controls button {
+    width: 40px;
+    height: 40px;
+  }
+  .mapNote {
+    top: 14px;
+    left: 10px;
+    font-size: 11px;
+  }
+  .legend {
+    padding: 22px;
+  }
+  .placeRows button {
+    font-size: 15px;
+  }
+  .panel .secondary {
+    font-size: 13px;
+  }
+  .modes button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 740px) {
+  .atlas {
+    display: flex;
+    flex-direction: column-reverse;
+    min-height: 640px;
+  }
+  .mapWrap {
+    flex: 1;
+  }
+  .legend {
+    height: 35%;
+    padding: 20px var(--gutter);
+    box-shadow: 0 -4px 12px #274d4621;
+  }
+  .legend h1,
+  .panel h2 {
+    font-size: 32px;
+    margin: 8px 0;
+  }
+  .introMap,
+  .panel .summary {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  .placeRows button {
+    min-height: 48px;
+  }
+  .panel .address {
+    margin-bottom: 14px;
+  }
+  .panel figure {
+    float: right;
+    margin-left: 15px;
+    width: 40%;
+  }
+  .panel .primary {
+    clear: both;
+  }
+  .panel .compact figcaption a {
+    font-size: 9px;
+  }
+  .modes {
+    margin-bottom: 12px;
+    padding: 4px;
+  }
+  .modes button {
+    padding: 7px;
+  }
+  .village .legend > .eyebrow {
+    display: none;
+  }
+  .years {
+    bottom: 26px;
+    padding: 4px;
+  }
+  .years button {
+    font-size: 12px;
+    padding: 9px 2vw;
+  }
+  .controls {
+    right: 8px;
+    top: 9px;
+  }
+  .controls button {
+    width: 36px;
+    height: 36px;
+  }
+  .controls svg {
+    width: 18px;
+  }
+  .guide {
+    right: 52px;
+    top: 10px;
+    max-width: calc(100% - 64px);
+    padding: 15px;
+  }
+  .guide p {
+    font-size: 13px;
+  }
+  .mapNote {
+    top: 10px;
+  }
+  .osm {
+    font-size: 10px;
+  }
+  .marker {
+    font-size: 10px;
+    padding: 7px 10px;
+    transform: translate(-50%, calc(-100% - 10px));
+  }
+  .mapState {
+    padding-bottom: 70px;
+    font-size: 14px;
+  }
+}
+.panel .caution {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.marker.active {
+  transform: translate(-50%, calc(-100% - 50px));
+}
+.marker.active:before {
+  height: 55px;
+}
+.marker.active:after {
+  top: calc(100% + 51px);
+}

@@ -3,16 +3,43 @@ import '@fontsource-variable/newsreader/standard-italic.css'
 import '@fontsource-variable/dm-sans'
 import './globals.css'
 import { Header } from '@/components/header'
-import type {Metadata} from 'next'
+import type { Metadata } from 'next'
 import { Brand } from '@/components/brand'
 import Link from 'next/link'
-const title='The Davis Islands Project'
-export const metadata:Metadata={
- metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL??'https://davisislandsproject.com'),
- title:{default:title,template:'%s · '+title},description:'An interactive atlas of Davis Islands in Tampa, Florida. Explore neighborhood landmarks, historic photographs and stories.',
- openGraph:{siteName:title,type:'website',images:[{url:'/island.webp',alt:'An illustration of Davis Islands · geography © OpenStreetMap contributors'}]}
+const title = 'The Davis Islands Project'
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://davisislandsproject.com'),
+  title: { default: title, template: '%s · ' + title },
+  description:
+    'An interactive atlas of Davis Islands in Tampa, Florida. Explore neighborhood landmarks, historic photographs and stories.',
+  openGraph: {
+    siteName: title,
+    type: 'website',
+    images: [
+      {
+        url: '/island.webp',
+        alt: 'An illustration of Davis Islands · geography © OpenStreetMap contributors',
+      },
+    ],
+  },
 }
-export default function Layout({children}:{children:React.ReactNode}){
- return <html lang="en"><body><a className="skip" href="#main">Skip to content</a><Header/><main id="main">{children}</main>
- <footer><Brand/><Link href="/about">About the project</Link><a href="https://www.openstreetmap.org/copyright">Map data © OpenStreetMap contributors</a></footer></body></html>
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <Header />
+        <main id="main">{children}</main>
+        <footer>
+          <Brand />
+          <Link href="/about">About the project</Link>
+          <a href="https://www.openstreetmap.org/copyright">
+            Map data © OpenStreetMap contributors
+          </a>
+        </footer>
+      </body>
+    </html>
+  )
 }

@@ -19,3 +19,4 @@ __pycache__/
 *.gpkg
 *.shp
 *.pbf
+next-env.d.ts
