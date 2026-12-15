@@ -18,3 +18,7 @@ Desktop and phone screenshots were inspected, including the homepage, Village, i
 The current model is a proof of concept. Heights are unverified, windows and trees are illustrative, storefront matches are approximate and the pool lacks a surveyed architectural model. Earlier views show dated evidence on a clearly labeled modern coastline. No historical land changes or historic building geometries have been verified. The directory does not cover every address. The prototype makes no claims about unverified vacancies, tenants or upcoming developments.
 
 Physical mobile GPU performance, accessibility with assistive technology, label density under arbitrary rotations and precise geographic registration need further testing. No production hosting, authentication, public submissions, editor UI, alerts or live business feeds are enabled. Next, complete the [Roy Jenkins Pool milestone and independent assignments](ROADMAP.md).
+
+## Research baseline
+
+The shared repository is now [Belfiore/thedavisislandsproject.com](https://github.com/Belfiore/thedavisislandsproject.com). The previous repository is preserved. Research agents can branch from main using the [handoff format](RESEARCH.md) and [gap register](DATA_SOURCES.md). Website feature development continues on separate branches.

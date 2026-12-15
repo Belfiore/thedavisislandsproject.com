@@ -16,8 +16,8 @@ From the repository root, use Python 3.9+ with no extra packages. Reuse cached r
 
 ```sh
 mkdir -p .local
-curl -fsSL -A 'DavisIslandsProject/0.1 (https://github.com/Belfiore/davis-islands-project)' -G --data-urlencode 'data@scripts/base.overpass' https://overpass-api.de/api/interpreter -o .local/osm.json
-curl -fsSL -A 'DavisIslandsProject/0.1 (https://github.com/Belfiore/davis-islands-project)' -G --data-urlencode 'data@scripts/detail.overpass' https://overpass-api.de/api/interpreter -o .local/detail.json
+curl -fsSL -A 'DavisIslandsProject/0.1 (https://github.com/Belfiore/thedavisislandsproject.com)' -G --data-urlencode 'data@scripts/base.overpass' https://overpass-api.de/api/interpreter -o .local/osm.json
+curl -fsSL -A 'DavisIslandsProject/0.1 (https://github.com/Belfiore/thedavisislandsproject.com)' -G --data-urlencode 'data@scripts/detail.overpass' https://overpass-api.de/api/interpreter -o .local/detail.json
 python3 scripts/extract.py .local/osm.json .local/detail.json
 cmp .local/atlas.json public/atlas.json
 ```

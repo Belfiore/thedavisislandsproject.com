@@ -37,3 +37,7 @@ Work on feature branches from main. Review the changes, run the checks and merge
 ## Rights
 
 [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) supply the map geometry. The adapted [atlas dataset](public/atlas.json) is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Burgert Brothers photographs are courtesy of the Tampa-Hillsborough County Public Library System. Retain the exact per-image credits and consult the [source register](DATA_SOURCES.md) before reuse.
+
+## Parallel research
+
+Use [Belfiore/thedavisislandsproject.com](https://github.com/Belfiore/thedavisislandsproject.com) as the shared repository. Start each independent contribution from the latest main on a branch such as `research/pool-opening`. Pick an open question in [the gap register](DATA_SOURCES.md). Read [RESEARCH.md](RESEARCH.md) before collecting material. Put source citations, limitations and rights notes in a focused pull request. Keep raw files, resident information and restricted evidence in private storage. Reviewers can use the offline staging tool without changing the website.
