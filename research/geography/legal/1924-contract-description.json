@@ -1,0 +1,39 @@
+{
+  "id": "geo-legal-0001",
+  "title": "Area described in the 1924 contract between D. P. Davis and the City of Tampa, as recited in State ex rel. Buford v. City of Tampa (1924)",
+  "source_refs": [
+    "src-0013"
+  ],
+  "evidence_class": "verified_primary_fact",
+  "note": "Structured paraphrase of the opinion's recital, for GIS work. Not a survey. Check every call against a certified copy of the contract and the opinion before drawing a boundary.",
+  "plss_sections": [
+    "T29S R18E Sec. 24",
+    "T29S R18E Sec. 25",
+    "T29S R18E Sec. 36",
+    "T29S R19E Sec. 31"
+  ],
+  "calls": [
+    {
+      "bound": "east",
+      "text": "West of the government ship channel and the turning basin west of Seddon Island."
+    },
+    {
+      "bound": "south",
+      "text": "North of a line from the southwest corner of Sec. 36 (T29S R18E) running northeast to the northeast corner of Sec. 31 (T29S R19E)."
+    },
+    {
+      "bound": "west",
+      "text": "From a point on the south line of Sec. 36, 2,253 feet east of its southwest corner, north 2 degrees 45 minutes west to a point on the north line of Sec. 36, 2,000 feet east of its northwest corner; thence northeast to a point on the north line of Sec. 25, 2,655 feet east of its northwest corner."
+    },
+    {
+      "bound": "north",
+      "text": "South of the old river channel and the turning basin north of Grassy Island."
+    },
+    {
+      "bound": "limit",
+      "text": "No part nearer the mainland than 700 feet."
+    }
+  ],
+  "gis_status": "Not drawn. CadNSDI section polygons are clipped to modern land and Sec. 31 R19E is missing as water, so section corners in the bay cannot be recovered from that layer. Next step: rebuild the section grid from the original GLO plat and field notes (Florida DEP Land Records, free online) or from county corner records, then draw the calls.",
+  "consistency_check": "The modern Sec. 25/36 line falls near latitude 27.9228. Both traced Depot Key outlines straddle it, matching the opinion's statement that Depot Key lay partly in Sec. 25 and partly in Sec. 36."
+}

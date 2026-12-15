@@ -1,0 +1,288 @@
+[
+  {
+    "id": "plc-0001",
+    "name": "Depot Key",
+    "place_type": "natural island (predevelopment)",
+    "alternate_names": [
+      {
+        "name": "Depot Key",
+        "attested_in": [
+          "src-0016",
+          "src-0018",
+          "src-0013"
+        ],
+        "note": "Name on the 1879 USC&GS chart, the 1912-1921 USGS quad and in the 1924 Florida Supreme Court opinion."
+      },
+      {
+        "name": "Big Island",
+        "attested_in": [
+          "src-0020"
+        ],
+        "note": "Burgert/HCPLC captions, 1920-1925. Captions may be cataloger-supplied."
+      },
+      {
+        "name": "Big Grassy Island",
+        "attested_in": [
+          "src-0001",
+          "src-0003",
+          "src-0005"
+        ],
+        "note": "Secondary sources. Covington: 'Big Grassy Island or Depot Key'."
+      },
+      {
+        "name": "Rabbit Island",
+        "attested_in": [
+          "src-0003"
+        ],
+        "note": "Listed by Kite-Powell among earlier names. Primary attestation not found yet."
+      },
+      {
+        "name": "Big Grassy Key",
+        "attested_in": [
+          "src-0031"
+        ],
+        "note": "City of Tampa web page only. No primary attestation found."
+      }
+    ],
+    "existence": {
+      "start": null,
+      "end": "1924-10",
+      "precision": "approximate",
+      "note": "Natural island until absorbed by Davis Islands fill from October 1924."
+    },
+    "geometry_refs": [
+      "geography/predevelopment/natural-islands.geojson#depot-key-1879",
+      "geography/predevelopment/natural-islands.geojson#depot-key-1921"
+    ],
+    "plss": "Straddles the line between Sections 25 and 36, T29S R18E (src-0013; geometry check in geography/reference).",
+    "notes": "Later the southern part of Davis Islands. Exact share of Depot Key ground under the modern street grid is not yet established."
+  },
+  {
+    "id": "plc-0002",
+    "name": "Grassy Island",
+    "place_type": "natural island (predevelopment)",
+    "alternate_names": [
+      {
+        "name": "Grassy Island",
+        "attested_in": [
+          "src-0013"
+        ],
+        "note": "1924 court opinion."
+      },
+      {
+        "name": "Little Grassy Island",
+        "attested_in": [
+          "src-0020",
+          "src-0001",
+          "src-0003"
+        ],
+        "note": "Burgert captions 1922-1925 and secondary sources."
+      },
+      {
+        "name": "Little Grassy Key",
+        "attested_in": [
+          "src-0031"
+        ],
+        "note": "City web page only."
+      }
+    ],
+    "existence": {
+      "start": null,
+      "end": "1924-10",
+      "precision": "approximate"
+    },
+    "geometry_refs": [
+      "geography/predevelopment/natural-islands.geojson#grassy-island-1879",
+      "geography/predevelopment/natural-islands.geojson#north-island-1921"
+    ],
+    "notes": "Unnamed on the 1879 chart and the 1921 quad. Identification of the small north island on those maps with Grassy Island is an interpretation (medium confidence) from position, area (16.2 acres traced in 1879 versus 16 1/3 acres in the 1881 purchase) and the 1924 legal description. Channel dredging in the early 1900s cut the island; Seddon Island grew east of the cut."
+  },
+  {
+    "id": "plc-0003",
+    "name": "Unnamed sand island west of Grassy Island (1879)",
+    "place_type": "natural island or shoal",
+    "alternate_names": [],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    },
+    "notes": "Stippled (sand) island near -82.463, 27.939 on T177. Not traced yet. Not on the 1921 quad at the same place."
+  },
+  {
+    "id": "plc-0004",
+    "name": "Davis Islands",
+    "place_type": "created land and subdivision",
+    "alternate_names": [
+      {
+        "name": "Davis Islands",
+        "attested_in": [
+          "src-0001",
+          "src-0002"
+        ],
+        "note": "Name announced 24 September 1924 (Covington, Meyer)."
+      },
+      {
+        "name": "Davis Island (singular, informal)",
+        "attested_in": [],
+        "note": "Common informal usage; not a historical name."
+      }
+    ],
+    "existence": {
+      "start": "1924-10",
+      "end": null,
+      "precision": "month"
+    },
+    "notes": "Built by hydraulic fill from October 1924. Originally three islands; airport fill in the 1930s joined two (src-0011, src-0031)."
+  },
+  {
+    "id": "plc-0005",
+    "name": "Seddon Island",
+    "place_type": "island formed partly by dredge spoil",
+    "alternate_names": [
+      {
+        "name": "Harbour Island (modern)",
+        "attested_in": [],
+        "note": "Modern name; source to add."
+      }
+    ],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    },
+    "notes": "Grew east of the channel cut through Grassy Island (src-0003). Phosphate elevator photographed 1924."
+  },
+  {
+    "id": "plc-0006",
+    "name": "Hillsborough Bay",
+    "place_type": "bay",
+    "alternate_names": [],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    }
+  },
+  {
+    "id": "plc-0007",
+    "name": "Government ship channel and turning basins west of Seddon Island",
+    "place_type": "dredged channel",
+    "alternate_names": [],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    },
+    "notes": "Named in the 1924 legal description (src-0013). Spoil from channel work built land north and west of Grassy Island and around Depot Key, according to the pleadings."
+  },
+  {
+    "id": "plc-0008",
+    "name": "Marjorie Park",
+    "place_type": "park",
+    "alternate_names": [],
+    "existence": {
+      "start": "1924-09-24",
+      "end": null,
+      "precision": "day",
+      "note": "Announced 24 September 1924; deeded to the city 18 December 1924 (src-0015)."
+    },
+    "notes": "Named for Davis's late wife Marjorie Merritt Davis. 55 acres planned (src-0001)."
+  },
+  {
+    "id": "plc-0009",
+    "name": "Hyde Park Section",
+    "place_type": "plat section",
+    "alternate_names": [],
+    "existence": {
+      "start": "1924",
+      "end": null,
+      "precision": "year"
+    },
+    "notes": "Named sales section (src-0009). Boundaries to be drawn from the recorded plats (src-0029) and the 1927 Young map (src-0023)."
+  },
+  {
+    "id": "plc-0010",
+    "name": "Bay Circle Section",
+    "place_type": "plat section",
+    "alternate_names": [],
+    "existence": {
+      "start": "1924",
+      "end": null,
+      "precision": "year"
+    },
+    "notes": "Named sales section (src-0009). Boundaries to be drawn from the recorded plats (src-0029) and the 1927 Young map (src-0023)."
+  },
+  {
+    "id": "plc-0011",
+    "name": "South Park Section",
+    "place_type": "plat section",
+    "alternate_names": [],
+    "existence": {
+      "start": "1924",
+      "end": null,
+      "precision": "year"
+    },
+    "notes": "Named sales section (src-0009). Boundaries to be drawn from the recorded plats (src-0029) and the 1927 Young map (src-0023)."
+  },
+  {
+    "id": "plc-0012",
+    "name": "Hotel Section",
+    "place_type": "plat section",
+    "alternate_names": [],
+    "existence": {
+      "start": "1924",
+      "end": null,
+      "precision": "year"
+    },
+    "notes": "Named sales section (src-0009). Boundaries to be drawn from the recorded plats (src-0029) and the 1927 Young map (src-0023)."
+  },
+  {
+    "id": "plc-0013",
+    "name": "Yacht Club Section",
+    "place_type": "plat section",
+    "alternate_names": [],
+    "existence": {
+      "start": "1924",
+      "end": null,
+      "precision": "year"
+    },
+    "notes": "Named sales section (src-0009). Boundaries to be drawn from the recorded plats (src-0029) and the 1927 Young map (src-0023)."
+  },
+  {
+    "id": "plc-0014",
+    "name": "Country Club Section",
+    "place_type": "plat section",
+    "alternate_names": [],
+    "existence": {
+      "start": "1924",
+      "end": null,
+      "precision": "year"
+    },
+    "notes": "Named sales section (src-0009). Boundaries to be drawn from the recorded plats (src-0029) and the 1927 Young map (src-0023)."
+  },
+  {
+    "id": "plc-0015",
+    "name": "Currituck Channel",
+    "place_type": "canal",
+    "alternate_names": [],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    },
+    "notes": "Its southeast entrance was closed by airport fill in the 1930s, joining two islands (src-0011)."
+  },
+  {
+    "id": "plc-0016",
+    "name": "Fort Brooke Military Reservation",
+    "place_type": "military reservation",
+    "alternate_names": [],
+    "existence": {
+      "start": "1824",
+      "end": null,
+      "precision": "approximate"
+    },
+    "notes": "The islands lay within the reservation as described in the 1820s (src-0026)."
+  }
+]

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "bld-0001",
+    "name": "Temporary Davis Islands bridge (wooden, from De Leon Street)",
+    "structure_type": "bridge",
+    "existence": {
+      "start": "1924-11-08",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Opened 8 Nov 1924 (src-0002). Builder, cost and dimensions conflict between src-0001 and src-0002 (cfl-0006)."
+  },
+  {
+    "id": "bld-0002",
+    "name": "Davis Islands Bridge (permanent)",
+    "structure_type": "bridge",
+    "existence": {
+      "start": "1928-05-16",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Dedicated 16 May 1928 after an injunction was dissolved (src-0003)."
+  },
+  {
+    "id": "bld-0003",
+    "name": "D. P. Davis Properties Administration Building, 32 Davis Boulevard",
+    "structure_type": "office",
+    "existence": {
+      "start": "1925-03-01",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "In operation by 1 Mar 1925, cost $50,000 (src-0001). Later a school (src-0004 mentions Seaborn Day School; confirm)."
+  },
+  {
+    "id": "bld-0004",
+    "name": "Davis Islands Tennis Club clubhouse",
+    "structure_type": "clubhouse",
+    "existence": {
+      "start": "1925-03-02",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Planned to open 2 Mar 1925 for the Dixie Cup matches (src-0001)."
+  },
+  {
+    "id": "bld-0005",
+    "name": "Bay Isle Commercial Building, 238 East Davis Boulevard",
+    "structure_type": "commercial",
+    "existence": {
+      "start": "1926-04",
+      "end": null,
+      "precision": "month"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Lots 1-4, Block 100, South Park Section. NRHP: designed by Martin L. Hampton with Franklin O. Adams Jr. supervising, contractor Grayburn H. Cooper, $75,000, begun August 1925, ready April 1926 (src-0012). Conflicts with the Elliott/1925 attribution (cfl-0012). Already a site place record in the app (Village)."
+  },
+  {
+    "id": "bld-0006",
+    "name": "Davis Islands Coliseum",
+    "structure_type": "auditorium",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Financed by the Davis Island Coliseum Corporation (src-0001). Burned in the 1970s per research notes; source to recheck."
+  },
+  {
+    "id": "bld-0007",
+    "name": "Davis Arms Hotel / Mirasol Hotel",
+    "structure_type": "hotel",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "src-0011: seven stories, renamed Mirasol, scaled down from ten stories and $2 million to $750,000, opened 1926. src-0009 says the Davis Arms was never built (cfl-0011)."
+  },
+  {
+    "id": "bld-0008",
+    "name": "Palace of Florence Apartments",
+    "structure_type": "apartments",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Under construction by end of 1925 per src-0011. Date of completion to confirm."
+  },
+  {
+    "id": "bld-0009",
+    "name": "Tampa Municipal Hospital",
+    "structure_type": "hospital",
+    "existence": {
+      "start": "1927",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Construction began March 1926 by Stevens and Lee (src-0001). Opening year 1927 per research notes; confirm against src-0003."
+  },
+  {
+    "id": "bld-0010",
+    "name": "Davis Islands Swimming Pool (later Roy Jenkins Pool)",
+    "structure_type": "pool",
+    "existence": {
+      "start": "1929",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "About $75,000, 1929 (src-0003). This is the subject of the separate pool assignment (DATA_SOURCES.md R01); not re-researched here."
+  },
+  {
+    "id": "bld-0011",
+    "name": "Kornell Apartments, 25 Davis Boulevard",
+    "structure_type": "apartments",
+    "existence": {
+      "start": "1928",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Stone & Webster period (src-0003)."
+  },
+  {
+    "id": "bld-0012",
+    "name": "Peter O. Knight Airport administration building",
+    "structure_type": "airport terminal",
+    "existence": {
+      "start": "1938",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Airport begun June 1934, operating early 1937 (src-0004); Covington says 1936. Terminal of Florida Keys limestone completed 1938 (src-0004). The site calls it coquina (cfl-0014)."
+  },
+  {
+    "id": "bld-0013",
+    "name": "Davis Islands sales office, Franklin and Madison streets (mainland)",
+    "structure_type": "sales office",
+    "existence": {
+      "start": "1924-10-02",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [],
+    "notes": "Opened 2 Oct 1924 in the former Drawdy grocery (src-0001 says Franklin and Madison; src-0009 gives 502 Franklin Street)."
+  }
+]

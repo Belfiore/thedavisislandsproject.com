@@ -1,0 +1,24 @@
+{
+  "web_and_exchange": {
+    "crs": "EPSG:4326 (RFC 7946 GeoJSON, longitude then latitude)",
+    "note": "Matches repo convention (DATA_MODEL.md)."
+  },
+  "measurement": {
+    "crs": "EPSG:3087 (NAD83(HARN) Florida GDL Albers, metres)",
+    "note": "Areas and distances in this package. Same CRS as the USGS DS 727 T-sheets. EPSG:2882 (Florida West State Plane, US feet) is the alternative for matching county plats."
+  },
+  "historic_datums": {
+    "note": "Pre-1927 USC&GS charts use local or old datums; USGS DS 727 rectified them to EPSG:3087. The 1921 USGS quad is NAD27 polyconic. NAD27 to WGS84 conversion used the pyproj default (about 20 m accuracy without NADCON grids)."
+  },
+  "scene": {
+    "origin_lon_lat": [
+      -82.458,
+      27.922
+    ],
+    "axes": "x east, y up, z south (metres), as in the existing app",
+    "note": "See decisions/ADR-0002."
+  },
+  "vertical": {
+    "note": "No vertical data yet. The contract required fill to 7 feet above mean low tide. Record any elevation with its datum (MLW, MSL 1929/NGVD29, NAVD88)."
+  }
+}

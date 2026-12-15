@@ -1,0 +1,98 @@
+[
+  {
+    "id": "org-0001",
+    "name": "D. P. Davis Properties, Inc.",
+    "org_type": "developer",
+    "notes": "Incorporated May 1924 per src-0011 with $3.5 million capital. Receivership 1927 (src-0014)."
+  },
+  {
+    "id": "org-0002",
+    "name": "Northern Dredge and Dock Company",
+    "org_type": "dredging contractor",
+    "notes": "Minneapolis. President Lucien Merritt. Contract 25 Aug 1924 (src-0001, src-0002); new contract October 1926 (src-0003)."
+  },
+  {
+    "id": "org-0003",
+    "name": "Stone & Webster, Inc.",
+    "org_type": "engineering and finance firm",
+    "notes": "Boston. Led the syndicate that took majority control in August 1926 (src-0014, src-0003)."
+  },
+  {
+    "id": "org-0004",
+    "name": "Island Investment Company",
+    "org_type": "financing company",
+    "notes": "Organized by Stone & Webster and associates. Bought 51% of Davis Islands, Inc. stock for $2.5 million (src-0014). Name differs in src-0003; see conflicts."
+  },
+  {
+    "id": "org-0005",
+    "name": "Davis Islands, Inc.",
+    "org_type": "development company",
+    "notes": "Received the islands from D. P. Davis Properties in 1926 (src-0014). Sold to W. Howard Frankland and partners 22 Oct 1945 (src-0004)."
+  },
+  {
+    "id": "org-0006",
+    "name": "City of Tampa",
+    "org_type": "municipality",
+    "notes": "Owned Little Grassy Island from 1921 and part of Depot Key. Contracting party in 1924."
+  },
+  {
+    "id": "org-0007",
+    "name": "Tampa Sand and Shell Company",
+    "org_type": "contractor",
+    "notes": "Built the temporary bridge per src-0001."
+  },
+  {
+    "id": "org-0008",
+    "name": "G. F. Young Engineering Company",
+    "org_type": "engineering firm",
+    "notes": "St. Petersburg. Drew the subdivision plans (src-0011). G. F. Young authored the 1927 map (src-0023)."
+  },
+  {
+    "id": "org-0009",
+    "name": "Stevens and Lee",
+    "org_type": "architects",
+    "notes": "Boston. Tampa Municipal Hospital (src-0003)."
+  },
+  {
+    "id": "org-0010",
+    "name": "Crest View Realty",
+    "org_type": "real estate firm",
+    "notes": "W. Howard Frankland's firm, 1945 (src-0004)."
+  },
+  {
+    "id": "org-0011",
+    "name": "Burgert Brothers",
+    "org_type": "commercial photographers",
+    "notes": "Tampa studio. Main photographic record of the islands 1920-1930s."
+  },
+  {
+    "id": "org-0012",
+    "name": "Tampa Board of Trade",
+    "org_type": "civic body",
+    "notes": "Commissioned the May 1920 photographs of Big Island (src-0020)."
+  },
+  {
+    "id": "org-0013",
+    "name": "U.S. Coast and Geodetic Survey",
+    "org_type": "federal agency",
+    "notes": "Surveyed and charted Tampa Bay (T177, 1887 chart)."
+  },
+  {
+    "id": "org-0014",
+    "name": "U.S. Geological Survey",
+    "org_type": "federal agency",
+    "notes": "1921 Tampa quadrangle; DS 727 georectification."
+  },
+  {
+    "id": "org-0015",
+    "name": "Tampa-Hillsborough County Public Library System",
+    "org_type": "repository",
+    "notes": "Custodian of the digitized Burgert collection."
+  },
+  {
+    "id": "org-0016",
+    "name": "University of South Florida Libraries, Special Collections",
+    "org_type": "repository",
+    "notes": "Burgert, Gandy and map collections; Sunland Tribune hosting."
+  }
+]
