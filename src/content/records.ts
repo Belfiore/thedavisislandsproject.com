@@ -54,6 +54,7 @@ export type Place = {
   overview: string
   gap: string
   district?: boolean
+  label?: 'below' | 'high' | 'right'
   records: (Period & { name: string; summary: string; source: Source; photo?: PhotoId })[]
   dates: [string, string, Source][]
 }
@@ -113,6 +114,7 @@ export const places: Place[] = [
   },
   {
     id: 'P002',
+    label: 'below',
     slug: 'bay-isle-building',
     name: 'Bay Isle Building',
     kind: 'The Village',
@@ -164,6 +166,7 @@ export const places: Place[] = [
   },
   {
     id: 'P004',
+    label: 'right',
     slug: '232-east-davis',
     name: '232 East Davis Boulevard',
     kind: 'The Village',
@@ -198,6 +201,7 @@ export const places: Place[] = [
   },
   {
     id: 'P005',
+    label: 'high',
     slug: '230-east-davis',
     name: '230 East Davis Boulevard',
     kind: 'The Village',

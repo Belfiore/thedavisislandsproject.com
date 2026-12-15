@@ -150,6 +150,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               key={p.id}
               className={'pin marker ' + (place === p ? 'active' : '')}
               data-place={p.id}
+              data-label={p.label}
               onClick={() => go(p)}
             >
               {recordAt(p, year)?.name}

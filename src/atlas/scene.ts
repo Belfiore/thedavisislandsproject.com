@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { baySurface } from './water'
 import { geometry, dispose, highlight, details } from './geometry'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
-import { places, inPeriod, release, recordAt, type Place } from '@/content/records'
+import { places, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
 export interface View {
   year: number
   place?: Place
@@ -70,9 +70,10 @@ export function start(
   }))
   function paint(time: number) {
     frame = 0
+    if (!view) return
     if (tween) {
       const t = tween,
-        ratio = Math.min(1, (time - t.start) / t.duration)
+        ratio = T.MathUtils.clamp((time - t.start) / t.duration, 0, 1)
       const u = reduced.matches ? 1 : ratio * ratio * (3 - 2 * ratio)
       controls.target.lerpVectors(t.from, t.to, u)
       camera.position
@@ -115,8 +116,8 @@ export function start(
         y = ((1 - projected.y) * height) / 2
       const active = view.place === item
       const eligible = view.village
-        ? item.district
-        : !item.district || item === places[1] || camera.zoom > 5
+        ? item.district && (town.visible || active || item === bay)
+        : !item.district || item === bay || camera.zoom > 5
       el.hidden =
         !recordAt(item, view.year) ||
         !eligible ||
@@ -128,23 +129,28 @@ export function start(
         y > height - 10
       if (el.hidden) continue
       const w = el.offsetWidth
-      const stagger = view.place ? 0 : item === places[1] || item === places[4] ? -0.34 : 0.34
-      const left = Math.min(Math.max(x + stagger * w, 8 + w / 2), width - w / 2 - 8)
-      el.style.left = left + 'px'
+      const stagger = view.place ? 0 : item.label === 'right' ? 0.43 : item.label ? -0.34 : 0.34
       el.style.top = y + 'px'
-      el.style.setProperty('--stem', x - left + 'px')
-      const rect = el.getBoundingClientRect()
-      if (
-        shown.some(
-          (r) =>
-            r.right > rect.left - 5 &&
-            r.left < rect.right + 5 &&
-            r.bottom > rect.top - 6 &&
-            r.top < rect.bottom + 6,
+      // Try both sides of a pin before hiding a crowded label during orbit.
+      const placed = [stagger, -stagger, 0].some((shift) => {
+        const left = T.MathUtils.clamp(x + shift * w, 8 + w / 2, width - w / 2 - 8)
+        el.style.left = left + 'px'
+        el.style.setProperty('--stem', x - left + 'px')
+        const rect = el.getBoundingClientRect()
+        if (
+          shown.some(
+            (r) =>
+              r.right > rect.left - 5 &&
+              r.left < rect.right + 5 &&
+              r.bottom > rect.top - 6 &&
+              r.top < rect.bottom + 6,
+          )
         )
-      )
-        el.hidden = true
-      else shown.push(rect)
+          return false
+        shown.push(rect)
+        return true
+      })
+      el.hidden = !placed
     }
   }
   function request() {
@@ -233,7 +239,7 @@ export function start(
       post.visible =
         !today &&
         !!recordAt(p, view.year) &&
-        (!view.village || !!p.district) &&
+        (!view.village || p === bay || view.place === p) &&
         (!view.place || view.place === p)
     }
     markers.forEach(({ v }) => {

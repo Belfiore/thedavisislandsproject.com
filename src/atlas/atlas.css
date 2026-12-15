@@ -368,3 +368,32 @@ canvas,
 .marker.active:after {
   top: calc(100% + 51px);
 }
+.marker:not(.active)[data-label='below'] {
+  transform: translate(-50%, 24px);
+}
+.marker:not(.active)[data-label='below']:before {
+  height: 24px;
+  top: -24px;
+}
+.marker:not(.active)[data-label='below']:after {
+  top: -29px;
+}
+.marker:not(.active)[data-label='high'] {
+  transform: translate(-50%, calc(-100% - 68px));
+}
+.marker:not(.active)[data-label='high']:before {
+  height: 68px;
+}
+.marker:not(.active)[data-label='high']:after {
+  top: calc(100% + 63px);
+}
+.marker:not(.active)[data-label='right'] {
+  transform: translate(-50%, 14px);
+}
+.marker:not(.active)[data-label='right']:before {
+  height: 14px;
+  top: -14px;
+}
+.marker:not(.active)[data-label='right']:after {
+  top: -19px;
+}
