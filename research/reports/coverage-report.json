@@ -1,0 +1,70 @@
+{
+  "generated_on": "2026-12-15",
+  "readiness_scale": "R0 none, R1 sources identified, R2 sources examined, R3 claims cross-checked, R4 ready to publish",
+  "topics": {
+    "predevelopment islands: names": {
+      "readiness": "R2",
+      "note": "Primary maps and 1924 court examined; local naming before 1920 open."
+    },
+    "predevelopment islands: shorelines": {
+      "readiness": "R2",
+      "note": "Two epochs traced (1879, 1921) with uncertainty. 1887 chart pending."
+    },
+    "predevelopment: depths and bottom": {
+      "readiness": "R1"
+    },
+    "predevelopment: vegetation and land use": {
+      "readiness": "R2",
+      "note": "1879 symbols, 1920-1924 photographs."
+    },
+    "predevelopment: ownership": {
+      "readiness": "R2",
+      "note": "Secondary only; deeds not seen."
+    },
+    "Native and colonial period": {
+      "readiness": "R1"
+    },
+    "creation: contract and legal": {
+      "readiness": "R3",
+      "note": "Court opinion plus two histories."
+    },
+    "creation: dredging and fill": {
+      "readiness": "R2"
+    },
+    "creation: plats": {
+      "readiness": "R1"
+    },
+    "creation: sales and advertising": {
+      "readiness": "R2"
+    },
+    "creation: first buildings": {
+      "readiness": "R2"
+    },
+    "collapse and Stone & Webster": {
+      "readiness": "R3",
+      "note": "Federal appellate record plus histories."
+    },
+    "1930s airport and later": {
+      "readiness": "R1"
+    },
+    "commercial village tenants": {
+      "readiness": "R0",
+      "note": "Not started in this batch beyond Bay Isle."
+    }
+  },
+  "counts": {
+    "sources": 33,
+    "claims": 97,
+    "assets": 29,
+    "places": 16,
+    "buildings": 13,
+    "events": 28,
+    "people": 21,
+    "organizations": 16,
+    "conflicts": 18,
+    "geojson_features": {
+      "natural_islands": 4,
+      "plss_reference": 9
+    }
+  }
+}

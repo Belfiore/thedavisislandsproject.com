@@ -1,0 +1,34 @@
+{
+  "name": "Davis Islands research foundation",
+  "version": "0.1.0",
+  "generated_on": "2026-12-15",
+  "catalogs": {
+    "sources": "catalog/sources.json",
+    "claims": "catalog/claims.json",
+    "assets": "catalog/assets.json",
+    "places": "catalog/places.json",
+    "buildings": "catalog/buildings.json",
+    "events": "catalog/events.json",
+    "people": "catalog/people.json",
+    "organizations": "catalog/organizations.json"
+  },
+  "schemas": "schemas/",
+  "geography": [
+    "geography/predevelopment/natural-islands.geojson",
+    "geography/reference/plss-sections-cadnsdi.geojson",
+    "geography/legal/1924-contract-description.json",
+    "geography/coordinate-system.json"
+  ],
+  "reports": [
+    "reports/research-log.md",
+    "reports/coverage-report.json",
+    "reports/gaps.md",
+    "reports/conflicts.md",
+    "reports/acquisition-queue.md",
+    "reports/next-assignment.md"
+  ],
+  "tools": [
+    "tools/validate.py",
+    "tools/export_deliveries.py"
+  ]
+}
