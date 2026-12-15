@@ -1,0 +1,1 @@
+[out:json][timeout:45];(way["leisure"="swimming_pool"](27.929,-82.455,27.9296,-82.4544);way["leisure"~"park|marina|pitch|garden"](27.907,-82.463,27.94,-82.445);way["man_made"="pier"](27.907,-82.463,27.94,-82.445);way["natural"="water"](27.907,-82.463,27.94,-82.445););out geom;
