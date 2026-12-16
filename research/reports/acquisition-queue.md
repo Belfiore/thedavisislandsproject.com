@@ -1,0 +1,27 @@
+# Acquisition queue
+
+Nothing here has been requested, bought or contacted by the research bot. Seb sends or approves each item. Costs marked "not checked" have not been looked up. Updated 2026-12-15 (batch 2).
+
+| # | Item | Holder | Why | Cost | Status |
+| --- | --- | --- | --- | --- | --- |
+| A1 | G. F. Young 1927 map, full-resolution scan (fl_maps_local/21; 765.6 MB, plus reverse sides 767.3 and 765.6 MB) | USF Special Collections | Street-level georeference; lots, canals, streets | Free download. Needs storage outside Git (R2 recommended, not approved) | Blocked for the bot: HTTP 403 Cloudflare check on 2026-12-15. A person in a normal browser can likely download it. Index georeference of the preview done meanwhile |
+| A2 | Plat Book 10 pp. 52-58 and Plat Book 17 (Davis Islands plats) | Hillsborough County Clerk of Court | Lots, blocks, sections, recording dates | Online index may be free; certified copies per Clerk fee schedule (not checked) | identified |
+| A3 | Tampa Morning Tribune and Tampa Daily Times, issues listed below, plus 1926-1960 Village advertisements | HCPLC and USF microfilm; commercial databases | Primary dates; businesses and opening dates | Library microfilm free on site; database subscription cost not checked | identified |
+| A4 | City of Tampa building permit ledgers 1925-1932 | City of Tampa (location to confirm; possibly City Archives) | First buildings, architects, costs (cfl-0012) | Not checked | identified |
+| A5 | Burgert Brothers negative ledger pages for negatives 5255-5258 and 13107 | HCPLC Special Collections | Fix photo dates (cfl-0016, cfl-0017) | Not checked | Email drafted. A card from Seb's tbarner85@gmail.com account to AskUs@hcfl.gov is waiting for Seb to press Send (not sent as of 2026-12-15 evening). Suggested follow-up questions for a later message, not added to the card: sleeve or ledger dates for negatives 20165 (cfl-0019) and 27069 (cfl-0021); whether higher-resolution files exist for negatives 17603, 20279, 21838, 23978 and 26964 (fill-stage aerials) |
+| A6 | Franklin O. Adams Jr. papers | Named in NRHP MPDF bibliography; repository to confirm | Architect drawings for 29 buildings; Bay Isle architect | Not checked | identified |
+| A7 | 1931 Sanborn Davis Islands sheets | UF Digital Collections (AA00041226) | Footprints and uses; free and public domain from 2027-01-01 | Free | Needs a browser session; fetch tools get only a JavaScript shell (2026-12-15) |
+| A8 | Florida corporate records for D. P. Davis Properties, Davis Islands, Inc., Island Investment Company | Florida Department of State, Division of Corporations; State Archives | Settle cfl-0003 | Not checked | identified |
+| A9 | Receivership case file, D. P. Davis Properties (1927) and Hurst trial record | Federal court records (National Archives at Atlanta) | Stone & Webster terms, note size (cfl-0004) | Copy fees not checked | identified |
+| A10 | N. M. Black 1887 "Head of Tampa Bay" chart, full file (fl_maps_collection/38, 1.2 MB) | USF / Tampa Bay History Center (Touchton L2018.053.193) | Trace islands and soundings | Free | Blocked for the bot: HTTP 403 Cloudflare check. Needs a browser |
+| A11 | Same chart or later editions in NOAA's Historical Map & Chart Collection | NOAA Office of Coast Survey | Higher-resolution chart and soundings | Free | Catalog needs a browser to find the file id |
+| A12 | Polk's Tampa city directories 1925-1960 | HCPLC (print or microfilm, to confirm); HathiTrust (search-only); MyHeritage and Ancestry (paid) | Address-by-address Village occupants | Library free on site; paid databases not checked | identified |
+| A13 | Sanborn Tampa 1931-1951 updated volumes | Library of Congress (not online); possibly HCPLC or USF | Mid-century footprints and uses | Not checked | identified |
+
+## Tribune and Times issues cited by secondary sources
+
+7 Sep 1924; 26 Aug 1924; 6-11 Oct 1924; 13-15 Oct 1924; 8-9 Nov 1924; 31 May 1925; 14 Mar 1926; 22 Apr 1926; 3 Aug 1926; 10 Oct 1926; 13 Oct 1926; 16-17 May 1928; 23 Oct 1945.
+
+## Library request (A5)
+
+The batch 1 draft that was here has been replaced by the version Seb asked for on 2026-12-15: sent from tbarner85@gmail.com to AskUs@hcfl.gov, subject "Davis Islands history project: Burgert Brothers negatives and related materials". It explains the project, asks for ledger dates on negatives 5255 to 5258 and 13107, asks what else the library holds on Davis Islands and whether they would share, and offers credit and a link. It is waiting on Seb.

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research GeoJSON feature properties (historical geometry)",
+  "type": "object",
+  "required": [
+    "feature_id",
+    "source_refs",
+    "depicted_start",
+    "positional_uncertainty_m",
+    "evidence_class",
+    "confidence",
+    "method"
+  ],
+  "properties": {
+    "feature_id": {
+      "type": "string"
+    },
+    "place_ref": {
+      "type": "string",
+      "pattern": "^plc-[0-9]{4,}$"
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^src-[0-9]{4,}$"
+      },
+      "minItems": 1
+    },
+    "depicted_start": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$",
+      "description": "ISO 8601 calendar date, year-month or year. End bounds are exclusive."
+    },
+    "depicted_end_exclusive": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$",
+      "description": "ISO 8601 calendar date, year-month or year. End bounds are exclusive."
+    },
+    "area_m2": {
+      "type": "number"
+    },
+    "area_crs": {
+      "type": "string"
+    },
+    "positional_uncertainty_m": {
+      "type": "number",
+      "minimum": 0
+    },
+    "shoreline_definition": {
+      "type": "string"
+    },
+    "evidence_class": {
+      "enum": [
+        "verified_primary_fact",
+        "corroborated_fact",
+        "interpretation",
+        "estimate",
+        "community_recollection",
+        "unverified_assertion",
+        "speculation",
+        "unknown"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "verified",
+        "supported",
+        "approximate",
+        "inferred",
+        "recollection",
+        "unverified",
+        "unknown"
+      ]
+    },
+    "method": {
+      "type": "string"
+    }
+  }
+}

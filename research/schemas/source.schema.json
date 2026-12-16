@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source catalog",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "source_type",
+      "kind",
+      "tier",
+      "access_status",
+      "rights"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^src-[0-9]{4,}$"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "creator": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "publisher": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "date_published": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$",
+        "description": "ISO 8601 calendar date, year-month or year. End bounds are exclusive."
+      },
+      "source_type": {
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "primary",
+          "secondary",
+          "recollection",
+          "dataset"
+        ]
+      },
+      "tier": {
+        "enum": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "url": {
+        "type": "string"
+      },
+      "repository": {
+        "type": "string"
+      },
+      "identifier": {
+        "type": "string"
+      },
+      "access_status": {
+        "enum": [
+          "identified",
+          "examined",
+          "partial",
+          "inaccessible",
+          "verified"
+        ]
+      },
+      "rights": {
+        "type": "string",
+        "minLength": 1
+      },
+      "retrieved_on": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$",
+        "description": "ISO 8601 calendar date, year-month or year. End bounds are exclusive."
+      },
+      "examined_scope": {
+        "type": "string"
+      },
+      "reliability_notes": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": true
+  }
+}

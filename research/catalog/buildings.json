@@ -1,0 +1,258 @@
+[
+  {
+    "id": "bld-0001",
+    "name": "Temporary Davis Islands bridge (wooden, from De Leon Street)",
+    "structure_type": "bridge",
+    "existence": {
+      "start": "1924-11-08",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Opened 8 Nov 1924 (src-0002). Builder, cost and dimensions conflict between src-0001 and src-0002 (cfl-0006)."
+  },
+  {
+    "id": "bld-0002",
+    "name": "Davis Islands Bridge (permanent)",
+    "structure_type": "bridge",
+    "existence": {
+      "start": "1928-05-16",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Dedicated 16 May 1928 after an injunction was dissolved (src-0003)."
+  },
+  {
+    "id": "bld-0003",
+    "name": "D. P. Davis Properties Administration Building, 32 Davis Boulevard",
+    "structure_type": "office",
+    "existence": {
+      "start": "1925-03-01",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "In operation by 1 Mar 1925, cost $50,000 (src-0001). Later a school (src-0004 mentions Seaborn Day School; confirm)."
+  },
+  {
+    "id": "bld-0004",
+    "name": "Davis Islands Tennis Club clubhouse",
+    "structure_type": "clubhouse",
+    "existence": {
+      "start": "1925-03-02",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Planned to open 2 Mar 1925 for the Dixie Cup matches (src-0001)."
+  },
+  {
+    "id": "bld-0005",
+    "name": "Bay Isle Commercial Building, 238 East Davis Boulevard",
+    "structure_type": "commercial",
+    "existence": {
+      "start": "1926-04",
+      "end": null,
+      "precision": "month"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Lots 1-4, Block 100, South Park Section. NRHP: designed by Martin L. Hampton with Franklin O. Adams Jr. supervising, contractor Grayburn H. Cooper, $75,000, begun August 1925, ready April 1926 (src-0012). Conflicts with the Elliott/1925 attribution (cfl-0012). Already a site place record in the app (Village). Batch 2: Burgert views show it in scaffolding on 13 Jan 1926 (ast-0037) and complete on 16 Jun 1926 (ast-0038), matching the NRHP chronology. Six ground-floor commercial units and second-floor offices (src-0012). Photographed 1935 (ast-0039) and 1952 (ast-0040, ast-0041).",
+    "alternate_names": [
+      "Bay Isle Business Block",
+      "Bay Isle Business Building"
+    ]
+  },
+  {
+    "id": "bld-0006",
+    "name": "Davis Islands Coliseum",
+    "structure_type": "auditorium",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Financed by the Davis Island Coliseum Corporation (src-0001). Burned in the 1970s per research notes; source to recheck."
+  },
+  {
+    "id": "bld-0007",
+    "name": "Mirasol Hotel, 86 (East) Davis Boulevard",
+    "structure_type": "hotel",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Under construction 17 Aug 1925 (ast-0043) and 13 Jan 1926 (ast-0044); D. P. Davis had an apartment here by 26 Apr 1926 (Burgert 19080-19085). Seven storeys. src-0011 equates it with the Davis Arms; primary photo evidence says otherwise (cfl-0011). Address recorded as 86 (1926-1936) and 84-86 (1946-1947) Davis Boulevard.",
+    "alternate_names": [
+      "Mirasol Plaza Hotel (1930s captions)",
+      "Gardner's Mirasol Hotel (1936 caption)",
+      "Davis Arms Hotel (name applied by the 1989 NRHP MPDF; disputed, cfl-0011)"
+    ],
+    "name_history": [
+      {
+        "changed_on": "2026-12-15",
+        "old_name": "Davis Arms Hotel / Mirasol Hotel",
+        "reason": "Burgert negative 27069 (ast-0036) shows the Davis Arms site at Biscayne Ave and Blanca St still vacant on 7 July 1928, while Burgert photographs show the Mirasol under construction at 86 Davis Boulevard from August 1925. Two different projects. Davis Arms moved to bld-0014."
+      }
+    ]
+  },
+  {
+    "id": "bld-0008",
+    "name": "Palace of Florence Apartments",
+    "structure_type": "apartments",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Under construction by end of 1925 per src-0011. Date of completion to confirm."
+  },
+  {
+    "id": "bld-0009",
+    "name": "Tampa Municipal Hospital",
+    "structure_type": "hospital",
+    "existence": {
+      "start": "1927",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Construction began March 1926 by Stevens and Lee (src-0001). Opening year 1927 per research notes; confirm against src-0003."
+  },
+  {
+    "id": "bld-0010",
+    "name": "Davis Islands Swimming Pool (later Roy Jenkins Pool)",
+    "structure_type": "pool",
+    "existence": {
+      "start": "1929",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "About $75,000, 1929 (src-0003). This is the subject of the separate pool assignment (DATA_SOURCES.md R01); not re-researched here."
+  },
+  {
+    "id": "bld-0011",
+    "name": "Kornell Apartments, 25 Davis Boulevard",
+    "structure_type": "apartments",
+    "existence": {
+      "start": "1928",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Stone & Webster period (src-0003)."
+  },
+  {
+    "id": "bld-0012",
+    "name": "Peter O. Knight Airport administration building",
+    "structure_type": "airport terminal",
+    "existence": {
+      "start": "1938",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Airport begun June 1934, operating early 1937 (src-0004); Covington says 1936. Terminal of Florida Keys limestone completed 1938 (src-0004). The site calls it coquina (cfl-0014)."
+  },
+  {
+    "id": "bld-0013",
+    "name": "Davis Islands sales office, Franklin and Madison streets (mainland)",
+    "structure_type": "sales office",
+    "existence": {
+      "start": "1924-10-02",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [],
+    "notes": "Opened 2 Oct 1924 in the former Drawdy grocery (src-0001 says Franklin and Madison; src-0009 gives 502 Franklin Street)."
+  },
+  {
+    "id": "bld-0014",
+    "name": "Davis Arms Hotel (begun 1925, not completed), Biscayne Avenue and Blanca Street",
+    "structure_type": "hotel (unbuilt; construction started and abandoned)",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "Never completed as far as the evidence shows. Construction start 1925 is stated on the 1928 negative; site vacant on 7 July 1928."
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Evidence: Burgert negative 27069 inscription (ast-0036). Kite-Powell 2004 (src-0009) says it was never built; the NRHP MPDF (src-0011) says it became the Mirasol (cfl-0011). Whether the site lies in the Hotel Section (plc-0012) is not yet checked on a plat."
+  },
+  {
+    "id": "bld-0015",
+    "name": "Palmerin Hotel, 115 (East) Davis Boulevard",
+    "structure_type": "hotel",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year",
+      "note": "Under construction 25 Feb 1926 (ast-0047); lobby furnished by 12 Mar 1926 (Burgert 18088). End not researched."
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Three-storey Mediterranean Revival hotel with Moorish arched entrance (ast-0048). Burgert captions use both '115 Davis Boulevard' and '115 East Davis Boulevard'. Current status not checked."
+  },
+  {
+    "id": "bld-0016",
+    "name": "Davis Islands Garage, 6 Columbia Drive",
+    "structure_type": "commercial (garage and service station)",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "Standing on 9 Mar 1927 (ast-0049). Construction date and fate not researched."
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Multi-storey stucco building with a corner neon sign."
+  },
+  {
+    "id": "bld-0017",
+    "name": "Davis Islands Medical Office Building, Davis Boulevard and Columbia Drive",
+    "structure_type": "commercial (medical offices)",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "Under construction 26 Jul 1957 (ast-0052)."
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Lead only. Not viewed."
+  }
+]

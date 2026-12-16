@@ -1,0 +1,440 @@
+[
+  {
+    "id": "evt-0001",
+    "title": "1879 chart compiled showing Depot Key and an unnamed island",
+    "start": "1874",
+    "end": "1880",
+    "precision": "range",
+    "source_refs": [
+      "src-0016"
+    ],
+    "claim_refs": [
+      "clm-0001",
+      "clm-0010",
+      "clm-0013",
+      "clm-0016",
+      "clm-0017",
+      "clm-0019",
+      "clm-0023"
+    ]
+  },
+  {
+    "id": "evt-0002",
+    "title": "Whitaker buys southern tip of Depot Key",
+    "start": "1860-04-18",
+    "end": "1860-04-19",
+    "precision": "day",
+    "source_refs": [
+      "src-0003"
+    ],
+    "claim_refs": [
+      "clm-0027"
+    ]
+  },
+  {
+    "id": "evt-0003",
+    "title": "1881 purchases of Little Grassy and Big Grassy parcels",
+    "start": "1881",
+    "end": "1882",
+    "precision": "year",
+    "source_refs": [
+      "src-0003",
+      "src-0001"
+    ],
+    "claim_refs": [
+      "clm-0028",
+      "clm-0029",
+      "clm-0030"
+    ]
+  },
+  {
+    "id": "evt-0004",
+    "title": "Channel cut divides Little Grassy Island",
+    "start": "1905",
+    "end": null,
+    "precision": "approximate",
+    "source_refs": [
+      "src-0003"
+    ],
+    "claim_refs": [
+      "clm-0021"
+    ]
+  },
+  {
+    "id": "evt-0005",
+    "title": "Board of Trade photographs Big Island",
+    "start": "1920-05-18",
+    "end": "1920-05-19",
+    "precision": "day",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0004",
+      "clm-0018",
+      "clm-0092"
+    ]
+  },
+  {
+    "id": "evt-0006",
+    "title": "Park referendum on Little Grassy passes 694-692",
+    "start": "1920-06-08",
+    "end": "1920-06-09",
+    "precision": "day",
+    "source_refs": [
+      "src-0003"
+    ],
+    "claim_refs": [
+      "clm-0031"
+    ]
+  },
+  {
+    "id": "evt-0007",
+    "title": "City buys Little Grassy Island",
+    "start": "1921-05-09",
+    "end": "1921-05-10",
+    "precision": "day",
+    "source_refs": [
+      "src-0003"
+    ],
+    "claim_refs": [
+      "clm-0032"
+    ]
+  },
+  {
+    "id": "evt-0008",
+    "title": "Bayshore protest and withdrawal",
+    "start": "1924-02-12",
+    "end": "1924-02-20",
+    "precision": "range",
+    "source_refs": [
+      "src-0001"
+    ],
+    "claim_refs": [
+      "clm-0040"
+    ]
+  },
+  {
+    "id": "evt-0009",
+    "title": "City accepts Davis offer",
+    "start": "1924-03-04",
+    "end": "1924-03-05",
+    "precision": "day",
+    "source_refs": [
+      "src-0001",
+      "src-0013"
+    ],
+    "claim_refs": [
+      "clm-0035",
+      "clm-0036",
+      "clm-0037"
+    ]
+  },
+  {
+    "id": "evt-0010",
+    "title": "Voters approve contract 1,128-59",
+    "start": "1924-04-22",
+    "end": "1924-04-23",
+    "precision": "day",
+    "source_refs": [
+      "src-0001"
+    ],
+    "claim_refs": [
+      "clm-0038"
+    ]
+  },
+  {
+    "id": "evt-0011",
+    "title": "Army Corps approves bridge",
+    "start": "1924-08-07",
+    "end": "1924-08-08",
+    "precision": "day",
+    "source_refs": [
+      "src-0001"
+    ],
+    "claim_refs": [
+      "clm-0041"
+    ]
+  },
+  {
+    "id": "evt-0012",
+    "title": "Dredging contract signed with Northern Dredge and Dock",
+    "start": "1924-08-25",
+    "end": "1924-08-26",
+    "precision": "day",
+    "source_refs": [
+      "src-0001",
+      "src-0002"
+    ],
+    "claim_refs": [
+      "clm-0043"
+    ]
+  },
+  {
+    "id": "evt-0013",
+    "title": "Florida Supreme Court upholds contract (Buford)",
+    "start": "1924-09-09",
+    "end": "1924-09-10",
+    "precision": "day",
+    "source_refs": [
+      "src-0013"
+    ],
+    "claim_refs": [
+      "clm-0003",
+      "clm-0008",
+      "clm-0039"
+    ]
+  },
+  {
+    "id": "evt-0014",
+    "title": "Name Davis Islands and Marjorie Park announced",
+    "start": "1924-09-24",
+    "end": "1924-09-25",
+    "precision": "day",
+    "source_refs": [
+      "src-0001"
+    ],
+    "claim_refs": [
+      "clm-0053"
+    ]
+  },
+  {
+    "id": "evt-0015",
+    "title": "Sales office opens",
+    "start": "1924-10-02",
+    "end": "1924-10-03",
+    "precision": "day",
+    "source_refs": [
+      "src-0001"
+    ],
+    "claim_refs": [
+      "clm-0054"
+    ]
+  },
+  {
+    "id": "evt-0016",
+    "title": "First sale, Hyde Park Section",
+    "start": "1924-10-04",
+    "end": "1924-10-05",
+    "precision": "day",
+    "source_refs": [
+      "src-0001",
+      "src-0009"
+    ],
+    "claim_refs": [
+      "clm-0055"
+    ]
+  },
+  {
+    "id": "evt-0017",
+    "title": "Dredging begins (6 or 10 October; conflict cfl-0008)",
+    "start": "1924-10-06",
+    "end": "1924-10-11",
+    "precision": "range",
+    "source_refs": [
+      "src-0001",
+      "src-0002"
+    ],
+    "claim_refs": [
+      "clm-0044"
+    ]
+  },
+  {
+    "id": "evt-0018",
+    "title": "Bay Circle Section sale (13 or 14 October; cfl-0009)",
+    "start": "1924-10-13",
+    "end": "1924-10-15",
+    "precision": "range",
+    "source_refs": [
+      "src-0001",
+      "src-0011"
+    ],
+    "claim_refs": [
+      "clm-0056"
+    ]
+  },
+  {
+    "id": "evt-0019",
+    "title": "Temporary bridge opens",
+    "start": "1924-11-08",
+    "end": "1924-11-09",
+    "precision": "day",
+    "source_refs": [
+      "src-0002"
+    ],
+    "claim_refs": [
+      "clm-0050"
+    ]
+  },
+  {
+    "id": "evt-0020",
+    "title": "First plats recorded (PB 10 pp. 52, 54)",
+    "start": "1924-11-26",
+    "end": "1924-11-27",
+    "precision": "day",
+    "source_refs": [
+      "src-0015"
+    ],
+    "claim_refs": [
+      "clm-0061"
+    ]
+  },
+  {
+    "id": "evt-0021",
+    "title": "Administration Building in operation",
+    "start": "1925-03-01",
+    "end": "1925-03-02",
+    "precision": "day",
+    "source_refs": [
+      "src-0001"
+    ],
+    "claim_refs": [
+      "clm-0065"
+    ]
+  },
+  {
+    "id": "evt-0022",
+    "title": "Lots sold out",
+    "start": "1925-10-24",
+    "end": "1925-10-25",
+    "precision": "day",
+    "source_refs": [
+      "src-0011"
+    ],
+    "claim_refs": [
+      "clm-0058"
+    ]
+  },
+  {
+    "id": "evt-0023",
+    "title": "Stone & Webster deal announced",
+    "start": "1926-08-02",
+    "end": "1926-08-03",
+    "precision": "day",
+    "source_refs": [
+      "src-0003",
+      "src-0014"
+    ],
+    "claim_refs": [
+      "clm-0078"
+    ]
+  },
+  {
+    "id": "evt-0024",
+    "title": "Death of D. P. Davis at sea",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "source_refs": [
+      "src-0003"
+    ],
+    "claim_refs": [
+      "clm-0083"
+    ]
+  },
+  {
+    "id": "evt-0025",
+    "title": "D. P. Davis Properties receivership",
+    "start": "1927",
+    "end": "1928",
+    "precision": "year",
+    "source_refs": [
+      "src-0014"
+    ],
+    "claim_refs": [
+      "clm-0081"
+    ]
+  },
+  {
+    "id": "evt-0026",
+    "title": "Permanent bridge dedicated",
+    "start": "1928-05-16",
+    "end": "1928-05-17",
+    "precision": "day",
+    "source_refs": [
+      "src-0003"
+    ],
+    "claim_refs": [
+      "clm-0086"
+    ]
+  },
+  {
+    "id": "evt-0027",
+    "title": "Airport construction begins",
+    "start": "1934-06",
+    "end": "1934-07",
+    "precision": "month",
+    "source_refs": [
+      "src-0004"
+    ],
+    "claim_refs": [
+      "clm-0088"
+    ]
+  },
+  {
+    "id": "evt-0028",
+    "title": "Frankland group buys Davis Islands, Inc.",
+    "start": "1945-10-22",
+    "end": "1945-10-23",
+    "precision": "day",
+    "source_refs": [
+      "src-0004"
+    ],
+    "claim_refs": [
+      "clm-0089"
+    ]
+  },
+  {
+    "id": "evt-0029",
+    "title": "Construction of the Davis Arms Hotel started (later abandoned)",
+    "start": "1925",
+    "end": "1926",
+    "precision": "year",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0098"
+    ]
+  },
+  {
+    "id": "evt-0030",
+    "title": "Bay Isle Building complete and photographed",
+    "start": "1926-06-16",
+    "end": "1926-06-17",
+    "precision": "day",
+    "source_refs": [
+      "src-0020",
+      "src-0012"
+    ],
+    "claim_refs": [
+      "clm-0100"
+    ]
+  },
+  {
+    "id": "evt-0031",
+    "title": "Aerial shows north section filled, south still open water inside a perimeter line",
+    "start": "1926-02-13",
+    "end": "1926-02-14",
+    "precision": "day",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0107"
+    ]
+  },
+  {
+    "id": "evt-0032",
+    "title": "Burgert photographs the vacant Davis Arms site",
+    "start": "1928-07-07",
+    "end": "1928-07-08",
+    "precision": "day",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0099"
+    ]
+  }
+]

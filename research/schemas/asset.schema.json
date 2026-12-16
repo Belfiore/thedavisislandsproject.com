@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Asset catalog",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "asset_type",
+      "title",
+      "source_refs",
+      "rights_status"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^ast-[0-9]{4,}$"
+      },
+      "asset_type": {
+        "enum": [
+          "photograph",
+          "map",
+          "plan",
+          "document",
+          "dataset",
+          "model",
+          "drawing",
+          "video",
+          "audio"
+        ]
+      },
+      "title": {
+        "type": "string"
+      },
+      "date_as_cataloged": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "date_assessment": {
+        "type": "string"
+      },
+      "source_refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^src-[0-9]{4,}$"
+        },
+        "minItems": 1
+      },
+      "repository": {
+        "type": "string"
+      },
+      "repository_identifier": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      },
+      "place_refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^plc-[0-9]{4,}$"
+        }
+      },
+      "rights_status": {
+        "type": "string",
+        "minLength": 1
+      },
+      "rights_statement": {
+        "type": "string"
+      },
+      "local_copy": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "in_repo": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "additionalProperties": true
+  }
+}
