@@ -110,14 +110,20 @@
   {
     "id": "biz-0008",
     "name": "Shell service station",
-    "alternate_names": [],
+    "alternate_names": [
+      "Jack Painter's Shell",
+      "Jimmy's Shell"
+    ],
     "category": "service station",
     "organization_ref": null,
     "first_observed": "1949",
     "last_observed": "1972",
     "source_refs": [
       "src-0041",
-      "src-0167"
+      "src-0167",
+      "src-0185",
+      "src-0186",
+      "src-0187"
     ],
     "notes": "No address evidenced yet; no occupancy created."
   },
@@ -130,7 +136,8 @@
     "first_observed": "1949",
     "last_observed": "1949",
     "source_refs": [
-      "src-0041"
+      "src-0041",
+      "src-0189"
     ],
     "notes": "No address evidenced yet; no occupancy created."
   },
@@ -1230,7 +1237,8 @@
     "first_observed": "1954",
     "last_observed": "1969",
     "source_refs": [
-      "src-0145"
+      "src-0145",
+      "src-0189"
     ],
     "notes": null
   },
@@ -1496,9 +1504,10 @@
     "first_observed": null,
     "last_observed": null,
     "source_refs": [
-      "src-0167"
+      "src-0167",
+      "src-0190"
     ],
-    "notes": "Recollection only. Address and dates unknown; listed in gaps.md."
+    "notes": "Recollection. Batch 5: a group member places Zudar's 'where the coffee place is now' (214). Batch 4 recorded that Zudar's later moved to Platt St."
   },
   {
     "id": "biz-0097",
@@ -1516,28 +1525,34 @@
   {
     "id": "biz-0098",
     "name": "Mr. Pine's gas station / George's FINA",
-    "alternate_names": [],
+    "alternate_names": [
+      "George's Island Fina",
+      "Tommy Turner's Fina"
+    ],
     "category": "service station (as recalled)",
     "organization_ref": null,
     "first_observed": null,
     "last_observed": null,
     "source_refs": [
-      "src-0167"
+      "src-0167",
+      "src-0185",
+      "src-0187"
     ],
-    "notes": "Recollection only. Address and dates unknown; listed in gaps.md."
+    "notes": "Recollection only. Address and dates unknown; listed in gaps.md. Batch 5: other posts name 'George's Island Fina' and 'Tommy Turner's Fina'. Whether these are the same station under different operators is unknown."
   },
   {
     "id": "biz-0099",
-    "name": "66 gas station (as recalled)",
+    "name": "Phillips 66 service station (Al Crandon, mid-1950s, as recalled)",
     "alternate_names": [],
     "category": "service station (as recalled)",
     "organization_ref": null,
     "first_observed": null,
     "last_observed": null,
     "source_refs": [
-      "src-0167"
+      "src-0167",
+      "src-0185"
     ],
-    "notes": "Recollection only. Address and dates unknown; listed in gaps.md."
+    "notes": "Recollection. Run by Al Crandon in the mid-1950s (group member). Placed by comments at the corner of Chesapeake and Davis, 'the station where the Handy is now', 'the last one headed south'."
   },
   {
     "id": "biz-0100",
@@ -1561,9 +1576,10 @@
     "first_observed": null,
     "last_observed": null,
     "source_refs": [
-      "src-0167"
+      "src-0167",
+      "src-0190"
     ],
-    "notes": "Recollection only. Address and dates unknown; listed in gaps.md."
+    "notes": "Recollection only. Address and dates unknown; listed in gaps.md. Batch 5: another post calls it the 'Ad Lib' hippie shop."
   },
   {
     "id": "biz-0102",
@@ -1616,5 +1632,109 @@
       "src-0170"
     ],
     "notes": "Listed on Seamless and Grubhub at 302 E Davis Blvd (marked 'New' on Grubhub, 2026-12-16). Possibly a kitchen inside the 302 convenience store or a virtual brand. Not linked to the former kebab stand (biz-0064); no evidence connects them."
+  },
+  {
+    "id": "biz-0106",
+    "name": "Island Amoco (service station, as recalled)",
+    "alternate_names": [],
+    "category": "service station (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0185"
+    ],
+    "notes": "Recollection only. Named among E Davis stations; address and dates unknown."
+  },
+  {
+    "id": "biz-0107",
+    "name": "T Scanio's Coiffures (as recalled)",
+    "alternate_names": [],
+    "category": "beauty salon (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0186"
+    ],
+    "notes": "Recollection only. Named with the Boulevard Drug store and the Grecian Island Restaurant in a memory of the early 1970s; address unknown."
+  },
+  {
+    "id": "biz-0108",
+    "name": "Boulevard Drug store (as recalled)",
+    "alternate_names": [],
+    "category": "drugstore (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0186"
+    ],
+    "notes": "Recollection only. Named with T Scanio's Coiffures and the Grecian Island Restaurant; address unknown. May be the same as another recalled drugstore (Chris & Webs, Zudar's); not merged."
+  },
+  {
+    "id": "biz-0109",
+    "name": "Ice cream shop next to the Handy (as recalled)",
+    "alternate_names": [],
+    "category": "ice cream shop (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0187"
+    ],
+    "notes": "Recollection only: 'pinball machines and the old ice cream shop next to the Handy'. The Handy is at 302; which side is not said. Could be Ice Cream Heaven & Coffee Shoppe (biz-0085, 225) or another shop; not merged."
+  },
+  {
+    "id": "biz-0110",
+    "name": "Weber beauty shop (as recalled)",
+    "alternate_names": [],
+    "category": "beauty shop (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0189"
+    ],
+    "notes": "Recollection only. Listed among East Davis businesses; address unknown. Possibly related to 'Chris & Webs' (biz-0095); not merged."
+  },
+  {
+    "id": "biz-0111",
+    "name": "Wheelock watch repair (as recalled)",
+    "alternate_names": [],
+    "category": "watch repair (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0189"
+    ],
+    "notes": "Recollection only. Listed among East Davis businesses; address unknown."
+  },
+  {
+    "id": "biz-0112",
+    "name": "Hendrix deli (as recalled)",
+    "alternate_names": [],
+    "category": "delicatessen (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0189"
+    ],
+    "notes": "Recollection only. Listed among East Davis businesses; address unknown."
+  },
+  {
+    "id": "biz-0113",
+    "name": "Tino's Italian restaurant (as recalled)",
+    "alternate_names": [],
+    "category": "restaurant (Italian, as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0190"
+    ],
+    "notes": "Recollection only. A group member: 'Zudars was where the coffee place is now [214], then it was the Italian place owned by Tino… Rick… was Ricks for years.'"
   }
 ]

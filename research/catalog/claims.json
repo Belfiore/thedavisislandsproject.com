@@ -4828,5 +4828,405 @@
     "conflict_refs": [],
     "recorded_on": "2026-12-16",
     "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0247",
+    "subject": "biz-0081",
+    "predicate": "incorporated",
+    "value": "The Island Gifts, Inc. (doc 482987) filed 1975-08-15, principal address 231 E Davis Blvd; involuntarily dissolved 1989-10-13",
+    "start": "1975-08-15",
+    "end": "1989-10-13",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0172"
+    ],
+    "citation": "Sunbiz 482987",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0248",
+    "subject": "biz-0082",
+    "predicate": "incorporated",
+    "value": "Crafts Galore, Inc. (doc 422420) filed 1973-03-30, principal address 236 E Davis Blvd; cancelled for non-payment 1976-09-03",
+    "start": "1973-03-30",
+    "end": "1976-09-03",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0173"
+    ],
+    "citation": "Sunbiz 422420",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0249",
+    "subject": "biz-0083",
+    "predicate": "incorporated",
+    "value": "Rogut's Island Bicycle Shop, Inc. (doc 511348) filed 1976-08-20, principal address 237 E Davis Blvd; involuntarily dissolved 1978-12-05",
+    "start": "1976-08-20",
+    "end": "1978-12-05",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0174"
+    ],
+    "citation": "Sunbiz 511348",
+    "notes": "Dissolution of the corporation is not proof the shop closed.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0250",
+    "subject": "biz-0047",
+    "predicate": "incorporated",
+    "value": "Grecian Island Restaurant, Inc. (P94000007386) filed 1994-01-20, principal address 223 E Davis Blvd, active",
+    "start": "1994-01-20",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0175"
+    ],
+    "citation": "Sunbiz P94000007386",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0251",
+    "subject": "biz-0027",
+    "predicate": "incorporated",
+    "value": "The Anchor Bar Inc. (P09000067783) filed 2009-08-11, principal address 304 E Davis Blvd Unit A, active; related The Anchor Bar and Grill Inc. (P13000037711) mails to 304 E Davis Blvd Ste A",
+    "start": "2009-08-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0176"
+    ],
+    "citation": "Sunbiz P09000067783",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0252",
+    "subject": "biz-0050",
+    "predicate": "incorporated",
+    "value": "Zigi Cafe LLC (L15000014900) filed 2015-01-26, principal address 241 E Davis Blvd; administratively dissolved 2018-09-28",
+    "start": "2015-01-26",
+    "end": "2018-09-28",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0177"
+    ],
+    "citation": "Sunbiz L15000014900",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0253",
+    "subject": "biz-0049",
+    "predicate": "operator_entity",
+    "value": "Davis Islands Pizza Inc. (P12000081154) filed 2012-09-25, principal address 235 E Davis Blvd, active; likely the Islands Pizza operator",
+    "start": "2012-09-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0178"
+    ],
+    "citation": "Sunbiz P12000081154",
+    "notes": "Filing facts are primary; the link to Islands Pizza is an interpretation from name and address.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0254",
+    "subject": "biz-0059",
+    "predicate": "incorporated",
+    "value": "Tate Brothers Pizza, Inc. (P93000013793) filed 1993-02-24, principal address 233 E Davis Blvd; voluntary dissolution 2005-09-21",
+    "start": "1993-02-24",
+    "end": "2005-09-21",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0181"
+    ],
+    "citation": "Sunbiz P93000013793",
+    "notes": "Still trading 2010-2011, so a later operator entity is likely.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0255",
+    "subject": "biz-0035",
+    "predicate": "incorporated",
+    "value": "Thai Islands, Inc. (P03000074373) filed 2003-06-30, principal address 210 E Davis Blvd, active",
+    "start": "2003-06-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0182"
+    ],
+    "citation": "Sunbiz P03000074373",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0256",
+    "subject": "biz-0035",
+    "predicate": "opened_at_address",
+    "value": "Thai Island first used its name on 2003-10-30 (trademark first-use statement), consistent with 'opened October 2003' and incorporation on 2003-06-30",
+    "start": "2003-10-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0183",
+      "src-0157",
+      "src-0182"
+    ],
+    "citation": "Sunbiz trademark T16000000795; UT Journal 2023-07-27",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0257",
+    "subject": "biz-0006",
+    "predicate": "incorporated",
+    "value": "Davis Islands Pharmacy, Inc. (doc 163764) filed 1950-12-26, principal address 232 E Davis Blvd; voluntarily dissolved 1987-01-02",
+    "start": "1950-12-26",
+    "end": "1987-01-02",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0184"
+    ],
+    "citation": "Sunbiz 163764",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0258",
+    "subject": "biz-0006",
+    "predicate": "founding_recollection",
+    "value": "A group member comment quotes an obituary saying the owner ran the Davis Island Pharmacy 'from 1949 until his retirement in 1986'",
+    "start": "1949",
+    "end": "1986",
+    "precision": "year",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0189"
+    ],
+    "citation": "Raised on Davis Island, group member comment",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0259",
+    "subject": "biz-0066",
+    "predicate": "incorporated",
+    "value": "Yeoman's Road, Inc. (doc K08357) filed 1987-12-22, principal address '236 East David Blvd., Davis Island'; administratively dissolved 2001-09-21",
+    "start": "1987-12-22",
+    "end": "2001-09-21",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0180"
+    ],
+    "citation": "Sunbiz K08357",
+    "notes": "This is the 12/22/87 date the aggregator gave as 'established'.",
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0260",
+    "subject": "biz-0066",
+    "predicate": "operator_entity",
+    "value": "M.J.'s Ventures, Inc. (P98000066750) filed 1998-07-30, principal address 236 E Davis Blvd; administratively dissolved 2004-10-01. Its 2001 website used the Yeoman's phone.",
+    "start": "1998-07-30",
+    "end": "2004-10-01",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0179"
+    ],
+    "citation": "Sunbiz P98000066750; Wayback yeomansroadpub.com 2001-02-21",
+    "notes": "Link to Yeoman's as operator is interpretation.",
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0261",
+    "subject": "biz-0066",
+    "predicate": "start_at_address",
+    "value": "Yeoman's Road was at 236 E Davis Blvd from about 1987: a company of that name was formed there in 1987-12, and the pub is listed there in 2001-02",
+    "start": "1987-12",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0180",
+      "src-0147"
+    ],
+    "citation": "Sunbiz K08357; Creative Loafing 2001",
+    "notes": "Incorporation is not an opening date. No source gives the opening day.",
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0262",
+    "subject": "biz-0109",
+    "predicate": "location_recollection",
+    "value": "Recalled 'old ice cream shop next to the Handy', with pinball machines; a milk machine next to the Shell",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0187"
+    ],
+    "citation": "Raised on Davis Island, group member comment",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0263",
+    "subject": "biz-0006",
+    "predicate": "founders_recollection",
+    "value": "A group member lists Levy as the druggist among early East Davis businesses; OTP names Isac Levey as co-founder in 1949",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0189",
+      "src-0041"
+    ],
+    "citation": "Raised on Davis Island, group member comment; Old Tampa Photos",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0264",
+    "subject": "biz-0022",
+    "predicate": "moved_recollection",
+    "value": "Comments on a Pete's Market post mention '421 E. Davis Blvd just down the street from Pete's' and 'when he moved to the new location'. It is not clear who moved or where.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0191"
+    ],
+    "citation": "Raised on Davis Island, group member comments",
+    "notes": "'He' may be the owner or a customer, not the store. 421 E Davis Blvd is a single-family house today (HCPA, built 1945), so it is unlikely to be a later store site. No other source says the supermarket moved. Kept as a lead.",
+    "conflict_refs": [
+      "cfl-0039"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0265",
+    "subject": "bld-0006",
+    "predicate": "end_recollection",
+    "value": "A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60''",
+    "start": "1950",
+    "end": "1969",
+    "precision": "decade",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0188"
+    ],
+    "citation": "Raised on Davis Island, group member comment",
+    "notes": "USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition' (ast-0057). Fire and later demolition can both be true.",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0266",
+    "subject": "bld-0006",
+    "predicate": "demolition_photo",
+    "value": "USF Gandy photo titled 'Davis Islands Coliseum Bowling Demolition, Tampa', catalogued circa 1967",
+    "start": "1967",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0099"
+    ],
+    "citation": "USF Digital Commons gandy_street/2053 (title and date)",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
   }
 ]

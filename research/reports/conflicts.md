@@ -181,6 +181,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Open.
 - Claims: clm-0130, clm-0121
 - To resolve: 1949-1951 Tribune ads, city directory 1950 and 1951, building permit for 232.
+- Update 2026-12-16 (batch 5): Sunbiz shows Davis Islands Pharmacy, Inc. (doc 163764) filed 1950-12-26, principal address 232 E Davis Blvd, voluntarily dissolved 1987-01-02 (verified primary fact). A group member comment quotes an obituary: owner 'from 1949 until his retirement in 1986' (community recollection). The 1987 dissolution fits the 1986 sale. A 1949 founding and a corporation and building in 1950 can both be true: the business may have started in 1949 in rented or temporary space, or the founding year may be the founders' own start in planning. Status: Open, leaning to a 1949 start of the business with incorporation and building in 1950 (interpretation).
 
 ## cfl-0023 Oggi Italian: address
 
@@ -282,6 +283,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Open. Working start: by 2001-02 (corroborated).
 - Claims: clm-0213
 - To resolve: Sunbiz record for M.J.'s Ventures Inc. (browser); 1988-2000 directories or news.
+- Update 2026-12-16 (batch 5): Sunbiz shows YEOMAN'S ROAD, INC. (doc K08357) filed 1987-12-22, principal address written '236 East David Blvd., Davis Island', administratively dissolved 2001-09-21 (verified primary fact). So the aggregator's 'established 12/22/87' is the incorporation date. M.J.'s Ventures, Inc. (P98000066750) was filed 1998-07-30 at 236 and dissolved 2004-10-01; its 2001 site used the Yeoman's phone, so it may be a later operator (interpretation). Reasoning: a corporation named for the pub, formed at its address in 1987, supports a start about 1987, and the 2004 estimate ('ten years') is set aside. Incorporation is not an opening date; the opening day is not recorded in any source seen. Status: Leaning to about 1987 (interpretation). Timeline start changed from the 2004 estimate to 1987-12-22 (incorporation).
 
 ## cfl-0035 337 E Davis Blvd: address and building date
 
@@ -315,3 +317,19 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Open (recollection vs unread secondary).
 - Claims: none (recollection recorded on its business record).
 - To resolve: Read the 1992 Crow's Nest item; Radiant Rollers, Inc. Sunbiz filing (1983).
+
+## cfl-0039 Pete's supermarket: did it move?
+
+- Sides: Old Tampa Photos and the 1960s Gandy photo put the Davis Island Supermarket (Pete's) at 304 E Davis Blvd from 1955 until it closed in 2002 and the building was split into five spaces. Comments on a Raised on Davis Island post about Pete's Market mention '421 E. Davis Blvd just down the street from Pete's' and 'when he moved to the new location'.
+- Possible reason: 'He' may be a person (owner, worker or customer) who moved house, not the store. 421 E Davis Blvd is a single-family house today (HCPA, built 1945).
+- Status: Open, low weight. Working view: the supermarket stayed at 304 (interpretation).
+- Claims: clm-0264
+- To resolve: Read the full comment thread; 1950s-2000s city directories for 304 and 421.
+
+## cfl-0040 Coliseum bowling: burned or demolished
+
+- Sides: A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60''. USF titles a Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa', catalogued circa 1967 (ast-0057). The Coliseum building record notes it burned in the 1970s (source to recheck).
+- Possible reason: The bowling alley may have burned and the remains been demolished, or the memory may refer to a later Coliseum fire. The comment may not mean the Coliseum at all.
+- Status: Open.
+- Claims: clm-0265, clm-0266
+- To resolve: Tribune or Times reports 1965-1975; view ast-0057 at full size.

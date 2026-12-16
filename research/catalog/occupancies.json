@@ -297,6 +297,38 @@
         "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
         "type": "assessor_dba",
         "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "1950-12-26",
+        "source_ref": "src-0184",
+        "asset_ref": null,
+        "basis": "Sunbiz: Davis Islands Pharmacy, Inc. filed 1950-12-26, principal address 232 E Davis Blvd",
+        "type": "incorporated",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1987-01-02",
+        "source_ref": "src-0184",
+        "asset_ref": null,
+        "basis": "Sunbiz: Davis Islands Pharmacy, Inc. voluntarily dissolved, after the 1986 sale",
+        "type": "corp_dissolved",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2022",
+        "source_ref": "src-0188",
+        "asset_ref": null,
+        "basis": "Group member comment: the current owner 'bought the store in 1986'",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      },
+      {
+        "date": "2022",
+        "source_ref": "src-0189",
+        "asset_ref": null,
+        "basis": "Group member comment quotes an obituary: 'He was the owner of the Davis Island Pharmacy from 1949 until his retirement in 1986.' The obituary itself was not found.",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
       }
     ],
     "first_observed": "1970",
@@ -318,12 +350,15 @@
       "src-0095",
       "src-0098",
       "src-0099",
-      "src-0118"
+      "src-0118",
+      "src-0184",
+      "src-0188",
+      "src-0189"
     ],
     "claim_refs": [
       "clm-0130"
     ],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Batch 5: corporation filed 1950-12-26 at 232 and dissolved 1987-01-02 (Sunbiz). Consistent with a 1949 start and the 1986 sale (cfl-0022)."
   },
   {
     "id": "occ-0007",
@@ -940,6 +975,14 @@
         "basis": "Group member: first full-service grocery on the island, lasted almost 50 years",
         "type": "recollection",
         "evidence_class": "community_recollection"
+      },
+      {
+        "date": "2026",
+        "source_ref": "src-0191",
+        "asset_ref": null,
+        "basis": "Group member comments mention '421 E. Davis Blvd just down the street from Pete's' and 'when he moved to the new location'",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
       }
     ],
     "first_observed": "1960",
@@ -956,7 +999,8 @@
       "src-0043",
       "src-0099",
       "src-0165",
-      "src-0166"
+      "src-0166",
+      "src-0191"
     ],
     "claim_refs": [
       "clm-0131",
@@ -1193,27 +1237,36 @@
         "basis": "DBPR food service inspection (last in public files), license 3916464, DBA 'THE ANCHOR BAR INC', location '304 E DAVIS BLVD #A'. 26 inspection dates in files.",
         "type": "inspection",
         "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2009-08-11",
+        "source_ref": "src-0176",
+        "asset_ref": null,
+        "basis": "Sunbiz: The Anchor Bar Inc. filed 2009-08-11, principal address 304 E Davis Blvd Unit A, active. Related: The Anchor Bar and Grill Inc. (P13000037711), principal address 514 Franklin St, mailing address 304 E Davis Blvd Ste A.",
+        "type": "incorporated",
+        "evidence_class": "verified_primary_fact"
       }
     ],
-    "first_observed": "2010-04-07",
+    "first_observed": "2009-08-11",
     "last_observed": "2026-10-07",
     "earliest_possible_start": null,
     "latest_possible_end": null,
     "reported_opening": null,
     "reported_closing": null,
     "precision": "range",
-    "evidence_class": "unverified_assertion",
-    "start_evidence_class": "unverified_assertion",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "interpretation",
     "end_evidence_class": "verified_primary_fact",
     "source_refs": [
       "src-0046",
       "src-0062",
       "src-0063",
       "src-0096",
-      "src-0128"
+      "src-0128",
+      "src-0176"
     ],
     "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Batch 5: Sunbiz filing 2009-08-11 at Unit A; start class is interpretation because incorporation is not an opening date."
   },
   {
     "id": "occ-0023",
@@ -1558,16 +1611,32 @@
         "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
         "type": "assessor_dba",
         "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2003-06-30",
+        "source_ref": "src-0182",
+        "asset_ref": null,
+        "basis": "Sunbiz: Thai Islands, Inc. filed 2003-06-30, principal address 210 E Davis Blvd, active",
+        "type": "incorporated",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2003-10-30",
+        "source_ref": "src-0183",
+        "asset_ref": null,
+        "basis": "Sunbiz trademark T16000000795 'THAI ISLAND' (filed 2016-08-18) states first use 2003-10-30, owner at 210 E Davis Blvd. The first-use date is the owner's own statement.",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
       }
     ],
     "first_observed": "2009-05-13",
     "last_observed": "2026-12-15",
     "earliest_possible_start": null,
     "latest_possible_end": null,
-    "reported_opening": "2003-10",
+    "reported_opening": "2003-10-30",
     "reported_closing": null,
     "precision": "range",
-    "evidence_class": "unverified_assertion",
+    "evidence_class": "corroborated_fact",
     "start_evidence_class": "corroborated_fact",
     "end_evidence_class": "verified_primary_fact",
     "source_refs": [
@@ -1577,13 +1646,15 @@
       "src-0095",
       "src-0096",
       "src-0106",
-      "src-0157"
+      "src-0157",
+      "src-0182",
+      "src-0183"
     ],
     "claim_refs": [
       "clm-0138",
       "clm-0215"
     ],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4)."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4). Batch 5: opening dated 2003-10-30 from the trademark first-use statement, agreeing with the UT Journal (October 2003) and the corporation filed 2003-06-30. Corroborated."
   },
   {
     "id": "occ-0029",
@@ -2421,26 +2492,35 @@
         "basis": "DBPR food service inspection (last in public files), license 3900593, DBA 'GRECIAN ISLAND RESTAURANT', location '223 E DAVIS BLVD'. 21 inspection dates in files.",
         "type": "inspection",
         "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1994-01-20",
+        "source_ref": "src-0175",
+        "asset_ref": null,
+        "basis": "Sunbiz: Grecian Island Restaurant, Inc. filed 1994-01-20, principal address 223 E Davis Blvd, status active. Incorporation, not an opening date.",
+        "type": "incorporated",
+        "evidence_class": "verified_primary_fact"
       }
     ],
-    "first_observed": "2004-03-24",
+    "first_observed": "1994-01-20",
     "last_observed": "2026-11-03",
     "earliest_possible_start": null,
     "latest_possible_end": null,
     "reported_opening": null,
     "reported_closing": null,
     "precision": "range",
-    "evidence_class": "unverified_assertion",
-    "start_evidence_class": "unverified_assertion",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "interpretation",
     "end_evidence_class": "verified_primary_fact",
     "source_refs": [
       "src-0046",
       "src-0096",
       "src-0098",
-      "src-0123"
+      "src-0123",
+      "src-0175"
     ],
     "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Batch 5: Sunbiz shows the corporation filed 1994-01-20 at 223, so the restaurant was likely trading from the mid-1990s (interpretation); the earliest direct sighting is still 2004."
   },
   {
     "id": "occ-0041",
@@ -2571,6 +2651,14 @@
         "basis": "DBPR food service inspection (last in public files), license 3910555, DBA 'ISLANDS PIZZA', location '235 E DAVIS BLVD'. 36 inspection dates in files.",
         "type": "inspection",
         "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2012-09-25",
+        "source_ref": "src-0178",
+        "asset_ref": null,
+        "basis": "Sunbiz: Davis Islands Pizza Inc. filed 2012-09-25, principal address 235 E Davis Blvd, active. Likely the Islands Pizza operator (interpretation).",
+        "type": "incorporated",
+        "evidence_class": "verified_primary_fact"
       }
     ],
     "first_observed": "2010-12",
@@ -2590,13 +2678,14 @@
       "src-0096",
       "src-0107",
       "src-0110",
-      "src-0124"
+      "src-0124",
+      "src-0178"
     ],
     "claim_refs": [
       "clm-0142",
       "clm-0143"
     ],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Batch 5: Davis Islands Pizza Inc. filed 2012-09-25 at 235, matching the site's 'Since 2012'."
   },
   {
     "id": "occ-0043",
@@ -2620,23 +2709,40 @@
         "basis": "DBPR food service inspection (last in public files), license 3917542, DBA 'ZIGI CAFE', location '241 E DAVIS BLVD'. 6 inspection dates in files.",
         "type": "inspection",
         "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2015-01-26",
+        "source_ref": "src-0177",
+        "asset_ref": null,
+        "basis": "Sunbiz: Zigi Cafe LLC filed 2015-01-26, principal address 241 E Davis Blvd",
+        "type": "incorporated",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-09-28",
+        "source_ref": "src-0177",
+        "asset_ref": null,
+        "basis": "Sunbiz: Zigi Cafe LLC administratively dissolved",
+        "type": "corp_dissolved",
+        "evidence_class": "verified_primary_fact"
       }
     ],
-    "first_observed": "2016-08-01",
+    "first_observed": "2015-01-26",
     "last_observed": "2017-11-08",
     "earliest_possible_start": null,
     "latest_possible_end": null,
     "reported_opening": null,
     "reported_closing": null,
     "precision": "range",
-    "evidence_class": "verified_primary_fact",
-    "start_evidence_class": "verified_primary_fact",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "interpretation",
     "end_evidence_class": "verified_primary_fact",
     "source_refs": [
-      "src-0096"
+      "src-0096",
+      "src-0177"
     ],
     "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Batch 5: LLC filed 2015-01-26; HCPA permit 2014-11 for office to cafe at space 241. Start moved to the filing date as an interpretation."
   },
   {
     "id": "occ-0044",
@@ -3238,17 +3344,17 @@
         "date": "1993-02-24",
         "source_ref": "src-0101",
         "asset_ref": null,
-        "basis": "Tate Brothers Pizza, Inc. incorporated, principal address 233 E. Davis Blvd (Sunbiz data via aggregator).",
+        "basis": "Tate Brothers Pizza, Inc. incorporated, principal address 233 E. Davis Blvd (Sunbiz data via aggregator). Confirmed on the Sunbiz detail page (src-0181), batch 5.",
         "type": "incorporated",
-        "evidence_class": "unverified_assertion"
+        "evidence_class": "verified_primary_fact"
       },
       {
         "date": "2005-09-21",
         "source_ref": "src-0101",
         "asset_ref": null,
-        "basis": "Most recent filing: voluntary dissolution of the corporation (via aggregator). The pizzeria may have continued under another entity; X posts run to 2014.",
+        "basis": "Most recent filing: voluntary dissolution of the corporation (via aggregator). The pizzeria may have continued under another entity; X posts run to 2014. Confirmed on the Sunbiz detail page (src-0181), batch 5.",
         "type": "corp_dissolved",
-        "evidence_class": "unverified_assertion"
+        "evidence_class": "verified_primary_fact"
       },
       {
         "date": "2010-09-21",
@@ -3274,8 +3380,8 @@
     "reported_opening": null,
     "reported_closing": null,
     "precision": "range",
-    "evidence_class": "unverified_assertion",
-    "start_evidence_class": "unverified_assertion",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "interpretation",
     "end_evidence_class": "corroborated_fact",
     "source_refs": [
       "src-0101",
@@ -3283,7 +3389,7 @@
       "src-0113"
     ],
     "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Batch 5: Sunbiz confirms filing 1993-02-24 at 233 and voluntary dissolution 2005-09-21. The pizzeria was still trading in 2010-2011 (check-ins, January 2011 notice to vacate), so another entity probably ran it after 2005 (interpretation). The start is the incorporation date, not a verified opening."
   },
   {
     "id": "occ-0053",
@@ -3793,17 +3899,49 @@
         "basis": "Closed between 2014-12-24 (final open mic post) and 2015-02-15 (site: 'Yeoman's has shut it's doors on Davis Islands'). Date is the latest possible.",
         "type": "closed",
         "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "1987-12-22",
+        "source_ref": "src-0180",
+        "asset_ref": null,
+        "basis": "Sunbiz: Yeoman's Road, Inc. filed 1987-12-22, principal address written '236 East David Blvd., Davis Island'",
+        "type": "incorporated",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2001-09-21",
+        "source_ref": "src-0180",
+        "asset_ref": null,
+        "basis": "Sunbiz: Yeoman's Road, Inc. administratively dissolved",
+        "type": "corp_dissolved",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1998-07-30",
+        "source_ref": "src-0179",
+        "asset_ref": null,
+        "basis": "Sunbiz: M.J.'s Ventures, Inc. filed 1998-07-30, principal address 236 E Davis Blvd; its site in 2001 used the Yeoman's phone",
+        "type": "incorporated",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2004-10-01",
+        "source_ref": "src-0179",
+        "asset_ref": null,
+        "basis": "Sunbiz: M.J.'s Ventures, Inc. administratively dissolved",
+        "type": "corp_dissolved",
+        "evidence_class": "verified_primary_fact"
       }
     ],
-    "first_observed": "2001-02-15",
+    "first_observed": "1987-12-22",
     "last_observed": "2014-12-24",
-    "earliest_possible_start": null,
+    "earliest_possible_start": "1987-12-22",
     "latest_possible_end": null,
-    "reported_opening": "2004",
+    "reported_opening": null,
     "reported_closing": "2015-02-15",
     "precision": "range",
-    "evidence_class": "estimate",
-    "start_evidence_class": "estimate",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "interpretation",
     "end_evidence_class": "corroborated_fact",
     "source_refs": [
       "src-0098",
@@ -3817,7 +3955,9 @@
       "src-0134",
       "src-0147",
       "src-0148",
-      "src-0149"
+      "src-0149",
+      "src-0180",
+      "src-0179"
     ],
     "claim_refs": [
       "clm-0179",
@@ -3825,7 +3965,7 @@
       "clm-0212",
       "clm-0213"
     ],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16: first observation moved back from 2004-08-17 to 2001-02-15 (Creative Loafing listing). An aggregator gives 'established 12/22/87' (cfl-0034)."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16: first observation moved back from 2004-08-17 to 2001-02-15 (Creative Loafing listing). An aggregator gives 'established 12/22/87' (cfl-0034). Batch 5 correction: reported_opening 2004 (an estimate from 'ten years') removed. Yeoman's Road, Inc. was filed 1987-12-22 at 236, and the pub is listed at 236 in Feb 2001. Working start: 1987 (interpretation, from incorporation); the opening date itself is not recorded anywhere seen. M.J.'s Ventures, Inc. (1998) may be a later operator (interpretation)."
   },
   {
     "id": "occ-0061",
@@ -4492,9 +4632,17 @@
         "date": "1975-08-15",
         "source_ref": "src-0161",
         "asset_ref": null,
-        "basis": "Corporation formed; registered office 231 East Davis Blvd",
+        "basis": "Corporation formed; registered office 231 East Davis Blvd Confirmed on the Sunbiz detail page (src-0172), batch 5.",
         "type": "incorporated",
-        "evidence_class": "unverified_assertion"
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1989-10-13",
+        "source_ref": "src-0172",
+        "asset_ref": null,
+        "basis": "Sunbiz: The Island Gifts, Inc. involuntarily dissolved",
+        "type": "corp_dissolved",
+        "evidence_class": "verified_primary_fact"
       }
     ],
     "first_observed": "1975-08-15",
@@ -4504,11 +4652,12 @@
     "reported_opening": null,
     "reported_closing": null,
     "precision": "year",
-    "evidence_class": "unverified_assertion",
-    "start_evidence_class": "unverified_assertion",
-    "end_evidence_class": "unverified_assertion",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
     "source_refs": [
-      "src-0161"
+      "src-0161",
+      "src-0172"
     ],
     "claim_refs": [
       "clm-0197"
@@ -4526,9 +4675,17 @@
         "date": "1973-03-30",
         "source_ref": "src-0161",
         "asset_ref": null,
-        "basis": "Corporation formed; registered office 236 East Davis Boulevard",
+        "basis": "Corporation formed; registered office 236 East Davis Boulevard Confirmed on the Sunbiz detail page (src-0173), batch 5.",
         "type": "incorporated",
-        "evidence_class": "unverified_assertion"
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1976-09-03",
+        "source_ref": "src-0173",
+        "asset_ref": null,
+        "basis": "Sunbiz: Crafts Galore, Inc. cancelled for non-payment",
+        "type": "corp_dissolved",
+        "evidence_class": "verified_primary_fact"
       }
     ],
     "first_observed": "1973-03-30",
@@ -4538,11 +4695,12 @@
     "reported_opening": null,
     "reported_closing": null,
     "precision": "year",
-    "evidence_class": "unverified_assertion",
-    "start_evidence_class": "unverified_assertion",
-    "end_evidence_class": "unverified_assertion",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
     "source_refs": [
-      "src-0161"
+      "src-0161",
+      "src-0173"
     ],
     "claim_refs": [
       "clm-0198"
@@ -4560,9 +4718,9 @@
         "date": "1976-08-20",
         "source_ref": "src-0161",
         "asset_ref": null,
-        "basis": "Corporation formed; registered office 237 East Davis Blvd.",
+        "basis": "Corporation formed; registered office 237 East Davis Blvd. Confirmed on the Sunbiz detail page (src-0174), batch 5.",
         "type": "incorporated",
-        "evidence_class": "unverified_assertion"
+        "evidence_class": "verified_primary_fact"
       },
       {
         "date": "2026-10-20",
@@ -4571,6 +4729,14 @@
         "basis": "Group members recall Rogut's Bicycle Shop, later Radiant Rollers (dates not given)",
         "type": "recollection",
         "evidence_class": "community_recollection"
+      },
+      {
+        "date": "1978-12-05",
+        "source_ref": "src-0174",
+        "asset_ref": null,
+        "basis": "Sunbiz: Rogut's Island Bicycle Shop, Inc. involuntarily dissolved. The shop may have continued unincorporated.",
+        "type": "corp_dissolved",
+        "evidence_class": "verified_primary_fact"
       }
     ],
     "first_observed": "1976-08-20",
@@ -4581,11 +4747,12 @@
     "reported_closing": null,
     "precision": "range",
     "evidence_class": "community_recollection",
-    "start_evidence_class": "unverified_assertion",
+    "start_evidence_class": "verified_primary_fact",
     "end_evidence_class": "community_recollection",
     "source_refs": [
       "src-0161",
-      "src-0167"
+      "src-0167",
+      "src-0174"
     ],
     "claim_refs": [
       "clm-0199"
@@ -5039,6 +5206,22 @@
         "basis": "Group members: 'Jimmy's Shell where the 7-11 is now'; a crash outside Rogut's in the early 1970s by the Shell",
         "type": "recollection",
         "evidence_class": "community_recollection"
+      },
+      {
+        "date": "1972",
+        "source_ref": "src-0186",
+        "asset_ref": null,
+        "basis": "Group member comment: 'The Shell station is where the 7-11 gas station is now', recalling a crash outside Rogut's in the early 1970s",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      },
+      {
+        "date": "1949",
+        "source_ref": "src-0185",
+        "asset_ref": null,
+        "basis": "Group member comment names 'Jack Painter's Shell' among E Davis stations (no address given)",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
       }
     ],
     "first_observed": "1972",
@@ -5052,7 +5235,9 @@
     "start_evidence_class": "community_recollection",
     "end_evidence_class": "community_recollection",
     "source_refs": [
-      "src-0167"
+      "src-0167",
+      "src-0186",
+      "src-0185"
     ],
     "claim_refs": [],
     "notes": "Date is a loose estimate from 'early 1970s'. HCPA year built for the current 311 building is 1996, so the Shell used an earlier structure. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
@@ -5137,5 +5322,101 @@
     ],
     "claim_refs": [],
     "notes": "Listing only. Whether food is cooked or sold on site at 302 is not verified."
+  },
+  {
+    "id": "occ-0093",
+    "business_ref": "biz-0099",
+    "building_ref": "bld-0030",
+    "unit_ref": null,
+    "address_as_recorded": "302 E Davis Blvd site (as recalled: 'where the Handy is now', corner of Chesapeake and Davis)",
+    "observations": [
+      {
+        "date": "1955",
+        "source_ref": "src-0185",
+        "asset_ref": null,
+        "basis": "Group member comments: Phillips 66 on E Davis run by Al Crandon in the mid-1950s; 'Corner of Chesapeake and Davis'; 'the station where the Handy is now'; 'the last one headed south'",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      }
+    ],
+    "first_observed": "1955",
+    "last_observed": "1955",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "decade",
+    "evidence_class": "community_recollection",
+    "start_evidence_class": "community_recollection",
+    "end_evidence_class": "community_recollection",
+    "source_refs": [
+      "src-0185"
+    ],
+    "claim_refs": [],
+    "notes": "Placed at the 302 site, where the Handy Neighborhood Store is today. Same site as the Standard station seen next to 304 in the mid-1960s photo (occ-0089); brand sequence unknown. Date is a decade estimate from 'mid-1950s'. Batch 5 record."
+  },
+  {
+    "id": "occ-0094",
+    "business_ref": "biz-0096",
+    "building_ref": "bld-0023",
+    "unit_ref": null,
+    "address_as_recorded": "214 E Davis Blvd (as recalled: 'where the coffee place is now')",
+    "observations": [
+      {
+        "date": "2026",
+        "source_ref": "src-0190",
+        "asset_ref": null,
+        "basis": "Group member comment: Zudar's was where the coffee place is now, then Tino's Italian place, then Rick's",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      }
+    ],
+    "first_observed": "2026",
+    "last_observed": "2026",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "start_evidence_class": "community_recollection",
+    "end_evidence_class": "community_recollection",
+    "source_refs": [
+      "src-0190"
+    ],
+    "claim_refs": [],
+    "notes": "Sequence recalled: Zudar's, Tino's, Rick's, DI Coffee Bar. No dates given. 'Chris & Webs' may be the same or another drugstore; not merged. Batch 5 record."
+  },
+  {
+    "id": "occ-0095",
+    "business_ref": "biz-0113",
+    "building_ref": "bld-0023",
+    "unit_ref": null,
+    "address_as_recorded": "214 E Davis Blvd (as recalled)",
+    "observations": [
+      {
+        "date": "2026",
+        "source_ref": "src-0190",
+        "asset_ref": null,
+        "basis": "Group member comment: after Zudar's 'it was the Italian place owned by Tino', then Rick's",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      }
+    ],
+    "first_observed": "2026",
+    "last_observed": "2026",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "start_evidence_class": "community_recollection",
+    "end_evidence_class": "community_recollection",
+    "source_refs": [
+      "src-0190"
+    ],
+    "claim_refs": [],
+    "notes": "Between Zudar's and Rick's in the recalled sequence. No dates. Batch 5 record."
   }
 ]
