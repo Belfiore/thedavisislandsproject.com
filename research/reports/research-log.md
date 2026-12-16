@@ -1,5 +1,29 @@
 # Research log
 
+## 2026-12-16 (America/New_York): Village architecture, research/village-architecture
+
+Seb's redirect (16 Dec 2026): reconstruction evidence for every Village building, and today's look never carried back. Ids in the 3201 block (ADR-3201).
+
+### Examined
+
+- City of Tampa GIS: BuildingFootprint, AddressPointsInfo, RoadsCenterlineInfo, PermitsAll, one- and two-foot contours (src-3201 to src-3203, src-3214, src-3215).
+- USGS lidar: 2007 Hillsborough County (Entwine copy on AWS, src-3204) and 2025 Hillsborough-Pinellas B24 tiles 471502 and 471503 (src-3205, about 1.7 GB downloaded to the work dir, not committed).
+- Hillsborough County 1938-39 USDA mosaic (src-3206) and county orthos 2013-2023 (src-3207, metadata only).
+- HCPA ParcelData for 18 Village folios: characteristics, sketch sub-areas, extra features, 85 permits (src-3216). Owner, mailing and sales fields dropped.
+- Google Street View metadata endpoint, 90 queries (src-0098). No images saved.
+- Index pages for UF aerials, FDOT APLUS, EarthExplorer, City Archives, USF blueprints and the Florida Master Site File (src-3208 to src-3213).
+
+### Tried and failed (not worked around)
+
+- Overpass (OSM) footprints: broken pipe. Used the City layer.
+- USF ArchivesSpace objects 177070, 218462, 192953: HTTP 403 to the fetcher.
+- No 2025 lidar copy in Entwine format on AWS; downloaded the LAZ tiles from rockyweb with ranged requests.
+- 2007 lidar GPS time is week seconds, so the flight date cannot be recovered.
+
+### Result
+
+16 sources, 148 claims, 60 assets, 31 events, 40 units, 65 building states, 3 conflicts. See reports/architecture-summary.md.
+
 
 ## 2026-12-16 (America/New_York): D. P. Davis sales and the "auction", research/dp-davis-auction
 

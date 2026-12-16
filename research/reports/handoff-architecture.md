@@ -18,7 +18,8 @@ Periods: P1 1926-1941, P2 1946-1969, P3 1970-1999, P4 2000 to 26 Sep 2024 (befor
 | Storeys | HCPA characteristics plus lidar | Corroborated for 17 of 18 buildings. 302 is one storey under a tall canopy |
 | Roof form | roof_form_interpretation | A heuristic from the point spread, not a reading of the roof |
 | Frontage | village-units-frontage.csv | Estimate from address points along the street centerline |
-| Doors, signs, colours, materials | none | Unknown. Not read from any image yet |
+| Wall and roof materials | hcpa-building-characteristics CSV | Assessor codes for the present building only (unverified_assertion). Not for earlier periods |
+| Doors, signs, colours | none | Unknown. Not read from any image yet |
 
 ## Coordinates
 

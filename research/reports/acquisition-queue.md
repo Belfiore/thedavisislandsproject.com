@@ -80,3 +80,27 @@ Draft for A1203 (not sent): To: Tampa Electric customer relations. Subject: Rese
 | A2204 | Burgert negatives, 502 Franklin St, 1-15 Oct 1924 | HCPLC | Sale-day photograph, if one exists | Scan fees not checked | identified |
 | A2205 | Hampton Dunn photograph of the sales office (rights) | Holder unknown; shown on oldtampaphotos | Use on the page | Unknown | identified; draft question in reports/auction-summary.md |
 | A2206 | Kite-Powell thesis PDF, chapters 7-8 | USF Digital Commons | Later sales and the bust | Free; needs a browser | identified |
+
+## Added 2026-12-16 (architecture batch, ids in the 3201 block)
+
+| id | item | holder | why | cost | status |
+| --- | --- | --- | --- | --- | --- |
+| A3201 | Blueprints and site plans series and Davis Islands objects 177070, 218462, 192953 | USF Tampa Special Collections | Original plans for Village buildings, if any | Free to view; reproduction fees not checked | Fetch got HTTP 403. Needs a browser; draft request below |
+| A3202 | Building permit cards, ledgers, Engineering Plans and Zoning Records for 200-340 E Davis Blvd, 1926-2005 | City of Tampa Archives and Records | Construction dates, architects, original plans | Public records: free to inspect; copy fees not checked | Draft request below. Not sent |
+| A3203 | Accela permit detail pages and final inspection dates for each Village address | City of Tampa Accela | Completion dates for the timeline | Free; needs a browser | identified |
+| A3204 | Florida Master Site File historic structure forms for Village buildings | Florida Division of Historical Resources | Recorded descriptions, dates and photos | Fees not checked | Draft request below. Not sent |
+| A3205 | UF aerial frames 1938-1990 covering the Village | UF Aerial Photography: Florida | Outlines per decade | Free | Frames not located on the index sheets; needs a browser |
+| A3206 | USGS single-frame aerials | USGS EarthExplorer | More dated aerials | Free; needs a login (Seb's choice) | identified |
+| A3207 | FDOT APLUS flights over Davis Islands | FDOT | More dated aerials | Free; needs the browser app | identified |
+| A3208 | Reuse terms for county orthos 2013-2023 | Hillsborough County GIS | Could they be shipped as textures or overlays | Free | Draft question below. Not sent |
+| A3209 | 1931 Sanborn sheets for Davis Islands; City Archives Sanborn volumes 1 and 3 | UF Digital Collections; City Archives | Footprints and uses before 1941 | Free; public domain from 2027-01-01 | Wait for 2027-01-01 (see A7) |
+| A3210 | City directories for 200-340 E Davis Blvd | City Archives, HCPLC | Unit numbers and occupants by year | Free in person | identified (see A16) |
+| A3211 | Present-day photos of every Village building from front, sides and rear, with door numbers | Seb or a volunteer on site | Doors, signage and post-Helene state, owned outright | Free | Suggested shot list in archive/village-architecture-photo-gaps.csv |
+
+Draft for A3202 (not sent): To: City of Tampa Archives and Records (records request portal). Subject: Public records request, building records for 200-340 E Davis Blvd, Davis Islands. Body: Under Chapter 119, Florida Statutes, I would like to inspect or receive copies of building permit cards, permit ledgers, engineering plans and zoning records for the commercial buildings at 201 to 340 E Davis Blvd, Tampa, from 1926 to 2005. Please tell me what exists, where it is held, and any copy or staff-time costs before work starts. This is for a public local-history project, The Davis Islands Project. Thank you, Sebastian Belfiore.
+
+Draft for A3201 (not sent): To: USF Tampa Special Collections reference desk. Subject: Davis Islands blueprints and site plans. Body: I am researching the commercial buildings on East Davis Blvd, Davis Islands, for The Davis Islands Project. Could you tell me whether the "Blueprints and site plans, bulk 1910-1938" series or archival objects 177070, 218462 and 192953 include drawings for buildings at 201 to 340 E Davis Blvd, and how to view them or order copies, with any fees? Thank you, Sebastian Belfiore.
+
+Draft for A3204 (not sent): To: Florida Master Site File. Subject: Site file forms for Davis Islands commercial buildings, Tampa. Body: Could you tell me which historic structure forms exist for 201 to 340 E Davis Blvd, Tampa (Hillsborough County), including the Bay Isle Building at 238, and how to obtain copies and at what cost? Thank you, Sebastian Belfiore.
+
+Draft for A3208 (not sent): To: Hillsborough County GIS. Subject: Reuse terms for county aerial imagery. Body: May the county orthoimagery for 2013 to 2023 be shown on a non-commercial local-history website (The Davis Islands Project) as map overlays or 3D textures, and what credit line do you want? Thank you, Sebastian Belfiore.
