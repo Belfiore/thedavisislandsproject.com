@@ -7,9 +7,11 @@ import { recordAt, bay, present, photos, type PhotoId } from '@/content/records'
 import { atPlace } from '@/content/photographs'
 import type { View } from '@/atlas/scene'
 import { centre, heightOf } from '@/atlas/geo'
+import { facing } from '@/atlas/street/elevations'
 export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; close: () => void }) {
   const { place: p, building: b, year } = view
   const record = p && recordAt(p, year)
+  const elevation = b && facing(b.id)
   const prints = p && record ? atPlace(p.id).filter((item) => item.year <= year) : []
   const suggested = photo ?? (year === present ? p?.photo : record?.photo)
   const index = Math.max(
@@ -91,12 +93,22 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
               .join(', ')}
           </p>
           <p className="summary">
-            This building has a mapped outline. Its construction date and use haven’t been
-            researched yet.
+            {elevation
+              ? 'Illustrative street elevation. The mapped outline is approximate. Individual unit boundaries are unverified.'
+              : 'Construction date and use are unknown in this map record.'}
           </p>
           <p className="summary">
-            Model height · {heightOf(b).toFixed(1)} m<br />
-            {b.height ? 'From the map, unverified' : 'Illustrative estimate'}
+            {elevation ? (
+              <>
+                Approximate roof height · {elevation.height.toFixed(1)} m<br />
+                Street model estimate
+              </>
+            ) : (
+              <>
+                Model height · {heightOf(b).toFixed(1)} m<br />
+                {b.height ? 'From the map, unverified' : 'Illustrative estimate'}
+              </>
+            )}
           </p>
           <a className="citation" href={'https://www.openstreetmap.org/way/' + b.id}>
             OpenStreetMap · Way {b.id} <ArrowUpRight size={14} />

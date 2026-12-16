@@ -1,0 +1,53 @@
+# East Davis Boulevard street study
+
+This is a local, illustrative present-day model. Open The Village, choose Present and then Walk East Davis. Select a stop, move the distance slider or drag the view. The URL retains the stop and distance. Map view returns to the atlas. No vehicles, seasonal displays or original photos are included.
+
+## Registration
+
+The user supplied the approximate endpoints. The centerline starts at [-82.45390082429645, 27.927589028218136] and ends at [-82.45237269881456, 27.92477859285446]. The scene uses the project's WGS84 tangent plane in metres. Station increases south and offset increases toward the odd-numbered shops. The middle crossing is near station 174.2. Intersections are simplified. The orthographic atlas substitutes detailed geometry at close range. Earlier years keep the modern model hidden.
+
+The footprint source is the project's [OpenStreetMap extract](DATA_SOURCES.md), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Compare the outlines with the [research parcel index](https://github.com/Belfiore/thedavisislandsproject.com/blob/ca47b432cc910d1cd2893af0466637fa720eab66/research/archive/village-by-building.csv) and [signage observations](https://github.com/Belfiore/thedavisislandsproject.com/blob/ca47b432cc910d1cd2893af0466637fa720eab66/research/datasets/streetview/streetview-pano-index-2026-12-15.csv). These candidate matches are for visual review. A parcel center cannot establish a unit boundary. No research PR is merged or required to render the study.
+
+| Approximate reference | Research building | OSM way |
+| --- | --- | --- |
+| 201 | bld-0018 | 522963135 |
+| 202 | bld-0019 | 522963693 |
+| 205–209 | bld-0020 | 522963518 |
+| 210 | bld-0021 | 522963692 |
+| 211 | bld-0022 | 522963519 |
+| 212–216 | bld-0023 | 522963691, 522963688 |
+| 215–217 | bld-0024 | 522963675 |
+| 218–220 | bld-0025 | 522963686 |
+| 219–241 | bld-0026 | 522963672 |
+| 230 | bld-0027 | 522963684 |
+| 232 | bld-0028 | 522963681 |
+| 234–236 | bld-0029 | 522963679 |
+| 238 | bld-0005 | 522963677 |
+| 302 | bld-0030 | 522962338 |
+| 304 | bld-0031 | 522962334 and three extensions |
+| 311 | bld-0032 | 522962346 and canopy 522962356 |
+| 337 | bld-0033 | 522963080 and 769482746 |
+| 340 | bld-0034 | 522962286 |
+
+## Visual evidence and limits
+
+- [North approach](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=27.92747,-82.45385&heading=156) and [bank](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=27.9273165,-82.4537387&heading=247), April 2022. Check the bank entrance tower, four arches and separate forecourt. [Bank OZK's branch list](https://assets.contentstack.io/v3/assets/blt55f97d23af1029bd/bltc4431bc21a70639d/64136e939642cf6c83a20691/Bank_OZK_Hours_of_Operations_-_2.1.23.pdf#page=3) gives the address.
+- [Little Palm Café](https://www.littlepalmcafe.com/) lists 205. The three undated photographs supplied by the owner of this project supersede the older street view for its exterior. Door, four-pane glazing, fascia, lamps and trim are interpreted from those photos. The exact bay width is unknown. The letters convey the sign only. There is no claim of an opening date or current trading status.
+- [Bay Isle and opposite shops](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=27.9265192,-82.4532985&heading=252), December 2025. Black canopy, tricolor window, warm stucco, Oggi roundel, white retail arcade opposite. The sign treatment leaves the address dispute cfl-0023 unresolved. The model creates no historical tenancies.
+- [South of Biscayne](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=27.9261022,-82.4531407&heading=155) and 304, July 2024. Hatched zones, delineators, shop roof colors and fueling canopy. [Overhead view](https://www.google.com/maps/@?api=1&map_action=map&center=27.92619,-82.45313&zoom=19&basemap=satellite) for visual comparison only. Its exact acquisition date was unavailable. Street View and satellite images are neither stored nor used as textures.
+- [KIKI's own storefront photograph](https://www.kikistreats.com/#location) shows a deep blue-banded canopy, exposed posts, lawn, seating, counter and menu boards. Its southern projection is interpreted as open space beneath the roof. The wave decoration, chalkboard and menu shapes are simplified original graphics. Other poster artwork and unreadable text are omitted.
+
+Dimensions above ground, materials, service areas, roof details, actual stall counts, signage, landscaping, individual business placements and the less documented façades remain estimates. Some raw map tags suggest heights around 14–18 m for visually single-story buildings. The detailed scene uses lower estimates and leaves the raw extract untouched. Check with dated photography of both sides, measured elevations and a parking survey before public release.
+
+## Editable scene
+
+The TypeScript geometry under `src/atlas/street` feeds both the web renderer and Blender. Blender uses native editable type, material nodes, bevels, camera bookmarks and Cycles lighting. Direct Blender edits stay in the saved file. Save edits under a new name before regenerating.
+
+With the repository dependencies installed and Blender's `bpy` 5.2.6 Python module available in a local Python 3.13 environment, run these from the project root.
+
+```sh
+node_modules/.bin/tsx scripts/prepare-street.ts
+python scripts/east_davis.py --render-street 0 1 2 3 4 5 6
+```
+
+The mesh exchange file, editable scene and previews go to `.local/east-davis/`. Neither the website nor the test suite needs Blender. In Blender, web coordinates [east, up, south] become [east, north, up]. The saved file opens on Little Palm. The other cameras cover Bay Isle, Bank OZK, the approach to Biscayne, KIKI and two overviews.

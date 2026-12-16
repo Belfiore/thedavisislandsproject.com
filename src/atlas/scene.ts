@@ -1,6 +1,11 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { baySurface } from './water'
+import { streetMesh } from './street/mesh'
+import { streetCamera } from './street/camera'
+import { world } from './street/route'
+import { isFront, facing } from './street/elevations'
+import type { Walk } from './street/stops'
 import { geometry, dispose, highlight, details, poolModel } from './geometry'
 import { historicalLayers } from './history'
 import { atPool } from './pool'
@@ -11,6 +16,7 @@ export interface View {
   place?: Place
   building?: Building
   village: boolean
+  walk?: Walk
 }
 export function start(
   canvas: HTMLCanvasElement,
@@ -20,7 +26,10 @@ export function start(
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   const scene = new T.Scene()
-  const { terrain, town, blocks, ground, poolOverview } = geometry(data)
+  const { terrain, town, blocks, ground, poolOverview, streetOverview } = geometry(data)
+  let street: ReturnType<typeof streetMesh> | undefined
+  const walker = streetCamera(canvas, request)
+  const mid = new T.Vector3(...world(173, 0))
   const historical = historicalLayers()
   scene.add(...historical.map((l) => l.mesh))
   const sun = new T.DirectionalLight('#fff1d8', 2.05)
@@ -39,8 +48,10 @@ export function start(
   let landmark: T.Mesh | undefined
   const [poolX, poolZ] = local(pool.point)
   const detailCenter = new T.Vector3(Infinity, 0, 0)
-  scene.add(terrain, town, new T.HemisphereLight('#fffdf8', '#eee6cd', 1.8), sun)
-  scene.background = new T.Color('#66abae')
+  const daylight = new T.HemisphereLight('#fffdf8', '#eee6cd', 1.8)
+  scene.add(terrain, town, daylight, sun)
+  const backdrop = new T.Color('#66abae')
+  scene.background = backdrop
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 20000)
   const controls = new OrbitControls(camera, canvas)
   controls.screenSpacePanning = false
@@ -116,14 +127,33 @@ export function start(
       poolOverview.visible = !landmark.visible
     }
     if (neighborhood) neighborhood.visible = camera.zoom >= 6
+    const walk = view.walk
+    const target = walk ? walker.pose(width, height) : controls.target
+    const close = town.visible && (!!walk || (camera.zoom >= 4 && target.distanceTo(mid) < 800))
+    if (close && !street) {
+      street = streetMesh(data)
+      town.add(street)
+    }
+    if (street) street.visible = close
+    streetOverview.visible = !close
     const shadow = sun.shadow.camera
-    const extent = Math.min(3300, (1700 * Math.max(1, width / height)) / camera.zoom)
+    const extent = walk ? 43 : Math.min(3300, (1700 * Math.max(1, width / height)) / camera.zoom)
     shadow.left = shadow.bottom = -extent
     shadow.top = shadow.right = extent
     shadow.updateProjectionMatrix()
-    sun.target.position.copy(controls.target)
-    sun.position.copy(controls.target).add(lightOffset)
-    renderer.render(scene, camera)
+    sun.target.position.copy(target)
+    sun.position.copy(target).add(lightOffset)
+    daylight.intensity = walk ? 2.35 : 1.8
+    daylight.groundColor.set(walk ? '#f1f4fc' : '#eee6cd')
+    sun.shadow.normalBias = walk ? 0.092 : 0.45
+    sun.shadow.bias = walk ? -0.000014 : -0.00004
+    scene.background = walk ? walker.sky : backdrop
+    scene.fog = walk ? walker.fog : null
+    renderer.render(scene, walk ? walker.camera : camera)
+    if (walk) {
+      for (const { el } of markers) el.hidden = true
+      return
+    }
     const shown: DOMRect[] = []
     for (const { item, el, v } of markers) {
       const projected = v.clone().project(camera)
@@ -197,6 +227,14 @@ export function start(
     const close = !historical && !!(place || building || village)
     const [x, z] = local(point)
     const poolView = !historical && place === pool
+    const facade = close ? facing(building?.id ?? place?.building ?? -1) : undefined
+    if (facade) {
+      const { station: s, side, d, height: h } = facade
+      const target = new T.Vector3(...world(s, side * d, h * 0.35))
+      const offset = new T.Vector3(...world(s + 7, side * (d - 20), 12)).sub(target)
+      fly(target, Math.min(45, (2400 * width) / height / 48), offset, instant)
+      return
+    }
     const direction = poolView
       ? new T.Vector3(1, 0.9, 0.13)
       : close
@@ -254,8 +292,10 @@ export function start(
   const byId = new Map(data.buildings.map((b) => [b.id, b]))
   function update(next: View) {
     const initial = !view
-    view = next
-    const today = inPeriod(release.geometry, view.year)
+    const today = inPeriod(release.geometry, next.year)
+    view = today && next.village ? next : { ...next, walk: undefined }
+    controls.enabled = !view.walk
+    walker.update(view.walk)
     town.visible = today
     terrain.visible = true
     for (const layer of historical) {
@@ -282,8 +322,13 @@ export function start(
       dispose(selected)
       selected = undefined
     }
+    if (view.walk) {
+      tween = undefined
+      request()
+      return
+    }
     const b = view.building ?? byId.get(view.place?.building ?? -1)
-    if (b && today && view.place !== pool) {
+    if (b && today && view.place !== pool && !isFront(b.id)) {
       selected = highlight(b)
       scene.add(selected)
     }
@@ -295,6 +340,7 @@ export function start(
   }
   function onUp(e: PointerEvent) {
     if (
+      !!view.walk ||
       !down ||
       !town.visible ||
       Math.hypot(down.clientX - e.clientX, down.clientY - e.clientY) > 5
@@ -311,7 +357,12 @@ export function start(
       camera,
     )
     const hit = ray.intersectObjects<T.Mesh>(
-      [blocks, ground, landmark?.visible ? landmark : poolOverview],
+      [
+        blocks,
+        ground,
+        landmark?.visible ? landmark : poolOverview,
+        street?.visible ? street : streetOverview,
+      ],
       false,
     )[0]
     if (!hit) return
@@ -331,18 +382,22 @@ export function start(
   canvas.addEventListener('webglcontextlost', fail)
   return {
     update,
-    zoom: (factor: number) => fly(controls.target.clone(), camera.zoom * factor),
-    reset: () => focus(),
+    zoom: (factor: number) =>
+      view.walk ? walker.adjust(factor) : fly(controls.target.clone(), camera.zoom * factor),
+    reset: () => (view.walk ? walker.reset() : focus()),
     rotate: (angle: number) =>
-      fly(
-        controls.target.clone(),
-        camera.zoom,
-        camera.position
-          .clone()
-          .sub(controls.target)
-          .applyAxisAngle(new T.Vector3(0, 1, 0), angle),
-      ),
+      view.walk
+        ? walker.rotate(angle)
+        : fly(
+            controls.target.clone(),
+            camera.zoom,
+            camera.position
+              .clone()
+              .sub(controls.target)
+              .applyAxisAngle(new T.Vector3(0, 1, 0), angle),
+          ),
     destroy() {
+      walker.dispose()
       observer.disconnect()
       cancelAnimationFrame(frame)
       controls.dispose()
