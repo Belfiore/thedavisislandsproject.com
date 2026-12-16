@@ -1,0 +1,50 @@
+{
+ "mode": "sim",
+ "A": [
+  [
+   -4.435376247552009,
+   -8.998656922667221
+  ],
+  [
+   8.998656922667223,
+   -4.435376247552012
+  ]
+ ],
+ "t": [
+  551087.163626307,
+  433965.4968103479
+ ],
+ "rms_trim70_m": 11.515818065850286,
+ "rms_all_m": 165.59015682529312,
+ "n_pairs": 1694,
+ "n_kept": 1186,
+ "transform": "similarity (4 parameters) from image pixel (x right, y down; pixel-corner origin) to EPSG:3087 metres: [X,Y] = A @ [x, -y] + t",
+ "source_image": "https://digitalcommons.usf.edu/fl_maps_local/1020/preview.jpg",
+ "source_image_sha256": "6cab55f2991a9b5cf9987163ed5e6b6a1aea68518fa47eaf994220c51e55d20f",
+ "source_image_px": [
+  400,
+  258
+ ],
+ "target": "OpenStreetMap land polygon (public/atlas.json land[0], ODbL), reprojected to EPSG:3087",
+ "affine_alternative": {
+  "mode": "aff",
+  "A": [
+   [
+    -4.440676446998683,
+    -8.911371149750252
+   ],
+   [
+    9.069407223197162,
+    -4.3975790957195695
+   ]
+  ],
+  "t": [
+   551100.5691574838,
+   433962.17379282264
+  ],
+  "rms_trim70_m": 10.516139942330385,
+  "rms_all_m": 164.08961858780435,
+  "n_pairs": 1694,
+  "n_kept": 1186
+ }
+}
