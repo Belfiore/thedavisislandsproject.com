@@ -1,6 +1,6 @@
 # The Davis Islands Project
 
-A local historical atlas, neighborhood directory and independent publication for Davis Islands, Tampa. This repository contains the working first milestone. Start with [PROGRESS.md](PROGRESS.md) for the scope and known limits.
+A local historical atlas, neighborhood directory and independent publication for Davis Islands, Tampa. Start with [PROGRESS.md](PROGRESS.md) for the working features and known limits.
 
 ## Run locally
 
@@ -13,6 +13,19 @@ npm run dev -- --port 3030
 
 Open [the homepage](http://127.0.0.1:3030/). Try [the island](http://127.0.0.1:3030/explore), [the Village](http://127.0.0.1:3030/village) and [the pool in 1930](http://127.0.0.1:3030/explore?place=roy-jenkins-pool&year=1930). Drag to orbit, Shift-drag to pan, scroll to zoom or use two fingers on a touchscreen. Select a building, choose a year and copy the link. The [directory](http://127.0.0.1:3030/places) works without WebGL. Canonical links use the intended domain by default. See [.env.example](.env.example) for overrides.
 
+## Try the pool and the archive
+
+Start with the [1930 swimming competition](http://127.0.0.1:3030/archive/4604). Choose **View in 1930**, browse the other dated photographs, then choose **Today** to see the [pool model](POOL_MODEL.md). Copy the link to retain the place, observation year and selected image. The [photo archive](http://127.0.0.1:3030/archive) supports subject filters, chronological order and a full-screen viewer. Save a photograph, place or story to [Saved items](http://127.0.0.1:3030/saved) in this browser.
+
+## Try local editorial review
+
+1. In the development server, open [Share a memory](http://127.0.0.1:3030/community?place=roy-jenkins-pool). Use a non-sensitive example. A display name and date are optional. You can edit or withdraw your contributions in the same browser. Clearing cookies removes your access.
+2. In a separate interactive terminal at the project root, run `npm run editor:key`. It creates or reads the private local key. Keep the key out of chat, screenshots and Git.
+3. Open [Editorial review](http://127.0.0.1:3030/admin) in a private browser window. Sign in, review consent and attribution, then publish or decline the memory. Check the [place record](http://127.0.0.1:3030/places/roy-jenkins-pool#memories). A later edit returns a memory to review. Withdrawal deletes its stored versions.
+4. Corrections are always private. Under **Key dates**, an editor can publish a separate local revision with a citation and a private reason. The place page keeps earlier versions. Changes to the map, stories and shared catalog require a separate review in Git.
+
+This preview stores a SQLite database and private key under the ignored `.local/community/` folder. Only the local development server enables it automatically. Production builds leave the API disabled by default. Do not expose the development server, local storage or editor key to the public.
+
 ## Verify
 
 ```sh
@@ -24,7 +37,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser suite starts a temporary production server on 3131. Use `CHROME_CHANNEL=chrome npm run test:e2e` with installed Chrome or supply `TEST_URL` for an existing local test instance. Run `npm run start` to serve a production build manually. For disposable PostGIS setup and SQL tests see [DATA_MODEL.md](DATA_MODEL.md). CI uses an isolated service.
+The browser suite starts a temporary production server on 3131 with an isolated review database and a random editor key. Use `CHROME_CHANNEL=chrome npm run test:e2e` with installed Chrome or supply `TEST_URL` for an existing local test instance. The latter skips review writes. Run `npm run start` to serve a production build manually. For disposable PostGIS setup and SQL tests see [DATA_MODEL.md](DATA_MODEL.md). CI uses an isolated service.
 
 ## Find your way around
 

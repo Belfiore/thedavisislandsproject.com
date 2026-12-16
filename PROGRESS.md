@@ -1,3 +1,23 @@
+# Milestone 2 · Local landmark walkthrough · December 15, 2026
+
+The [shared baseline](https://github.com/Belfiore/thedavisislandsproject.com/commit/75e2fafe74142fba5b0a091aa7e6cdfa74ba8d57) passed [GitHub checks](https://github.com/Belfiore/thedavisislandsproject.com/actions/runs/49627805041), including the PostGIS migration. All 65 baseline files matched the local Git objects. Keep using the latest `main` in [Belfiore/thedavisislandsproject.com](https://github.com/Belfiore/thedavisislandsproject.com) for research branches.
+
+## Available in the local edition
+
+- The [pool](http://127.0.0.1:3030/explore?place=roy-jenkins-pool&year=2026) has a selectable [close-up model](POOL_MODEL.md) based on two modern basin polygons and three nearby structures. It falls back to the simple footprint geometry at a distance. A modern shoreline and dated markers remain the only spatial reference for earlier years.
+- The [archive](http://127.0.0.1:3030/archive) contains 12 credited photographs from 1926 through 1956. Filter, sort, enlarge or search by caption, year, print or negative. A [1930 competition](http://127.0.0.1:3030/archive/4604) links to its dated place and map view. The atlas accepts photos for that place through the selected year. Bookmarks for places, stories and photographs stay in the browser.
+- The [local review walkthrough](README.md#try-local-editorial-review) covers optional anonymity, consent, editing, withdrawal, publication, taking a memory down, private corrections and sourced key-date revisions. Each correction requires a separate editorial decision. The original entry remains visible in the revision history. The local store is separate from both the shared catalog and the PostGIS research archive.
+
+## Verification
+
+Type checking, 15 application tests, five Python intake tests, the production build and ten Chrome journeys passed locally. Three repetitions of the archive and mobile bookmark journeys passed after adding a wait for navigation before reloading. Browser checks use a disposable database and separate reader, editor and contributor contexts. Verified that pending, edited and withdrawn memories, private corrections and private revision reasons stay out of reader responses.
+
+Reviewed the pool at 1440 × 930 and 390 × 844, the 1930 view, photo detail, archive filters, contribution form, editor sign-in and tablet navigation. Captures are in `.local/screenshots/`. Node 23.7 reports experimental SQLite support and the test runner reports a Three.js CommonJS deprecation. The browser renderer uses ES modules. Fresh installs target Node 24.
+
+## Remaining work
+
+The pool architecture is illustrative. Source plans, opening documentation and measured detail are still needed. No historical geometry has been inferred from current outlines. The local editor is a single-machine preview. Public accounts, multi-editor permissions, uploads, cloud backups and public submissions remain disabled. Next, prioritize the [Village storefront and occupancy evidence](DATA_SOURCES.md#open-research-gaps) for 230, 232 and 238 East Davis Boulevard while pool research continues independently.
+
 # Milestone 1 · December 15, 2026
 
 ## Ready for local review

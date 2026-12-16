@@ -6,6 +6,8 @@ The initial release should install from a lockfile, render without a database, s
 
 ## 2 · Complete one landmark
 
+The local pool walkthrough, browser bookmarks and text review tools are available. Follow the [walkthrough](README.md#try-the-pool-and-the-archive) and read the [model limitations](POOL_MODEL.md). Public intake, production accounts, verified reconstruction and archival exports remain open.
+
 Start at Roy Jenkins Pool. A reader should move from the 1930 image to its mapped location and current record, submit a memory with an optional approximate date, choose attribution, and see only approved contributions. An editor should be able to correct a date with evidence while retaining prior versions. Require role tests, private storage, validation, moderation, abuse controls, deletion and a rights review before opening submissions.
 
 Independent assignments after agreeing the export schema:
