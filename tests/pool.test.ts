@@ -23,11 +23,12 @@ test('the raised pool uses all five mapped forms with one pickable mesh', () => 
   )
   const { town, terrain, poolOverview } = geometry(layer)
   assert.equal(poolOverview.parent, town)
+  const meshes = [poolOverview, model]
   const anchors = [pool.point, ...layer.buildings.filter((b) => atPool(b.id)).map(centre)]
   for (const anchor of anchors) {
     const [x, z] = local(anchor)
     const ray = new Raycaster(new Vector3(x, 30, z), new Vector3(0, -1, 0))
-    for (const mesh of [poolOverview, model]) {
+    for (const mesh of meshes) {
       const hit = ray.intersectObject(mesh, false)[0]
       assert.ok(hit)
       assert.ok(atPool(mesh.userData.ids[hit.faceIndex!]))
