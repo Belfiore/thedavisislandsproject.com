@@ -22,6 +22,9 @@ Start with these files:
 | geography/manifests/ | How each geometry was made and how to redo or extend it. |
 | tools/validate.py | Checks schemas, ids, references, dates and GeoJSON. |
 | tools/export_deliveries.py | Converts claims to the RESEARCH.md delivery format and can stage them with scripts/stage.py. |
+| datasets/storms/ | Storm datasets: storm list, gauges, tracks, outages, modeled flood raster, demolitions, NFIP. See its README and ANIMATION_SPEC. |
+| tools/storms/ | Scripts that build the storm datasets. |
+| reports/storms-summary.md | Evidence summary for the storms path. |
 
 ## How this fits the existing repo
 

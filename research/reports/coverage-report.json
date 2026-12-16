@@ -78,21 +78,45 @@
       "readiness": "R1",
       "note": "Spec only: ADR-0009 (proposed), submission schema, fake examples, oral history template, Codex handoff. Requested by Seb 2026-12-16."
     },
+    "storms: storm list 1921-2024": {
+      "readiness": "R2",
+      "note": "23 storms with HURDAT2 closest approach and gauge levels. Island accounts only for 1921, 1985 and 2017-2024; 1926-2016 need newspapers."
+    },
+    "storms: Helene surge and depth": {
+      "readiness": "R3",
+      "note": "Gauges, NHC, City and news cross-checked. Depth on the island is modeled only; no island high-water marks."
+    },
+    "storms: Helene demolitions": {
+      "readiness": "R3",
+      "note": "All-parcel permit history; excess over baseline is an estimate. Substantial-damage list not obtained."
+    },
+    "storms: cost": {
+      "readiness": "R2",
+      "note": "NFIP paid and assessed for the island; other costs not found."
+    },
+    "storms: power outages": {
+      "readiness": "R1",
+      "note": "County level only."
+    },
+    "storms: Milton": {
+      "readiness": "R3",
+      "note": "Negative surge, wind, outages, NFIP."
+    },
     "1954 city auction of memorial park lots": {
       "readiness": "R2",
       "note": "One secondary account citing the Tribune; federal act verified."
     }
   },
   "counts": {
-    "sources": 196,
-    "claims": 269,
-    "assets": 100,
-    "places": 16,
+    "sources": 258,
+    "claims": 430,
+    "assets": 156,
+    "places": 23,
     "buildings": 35,
-    "events": 32,
-    "people": 21,
-    "organizations": 16,
-    "conflicts": 40,
+    "events": 76,
+    "people": 45,
+    "organizations": 34,
+    "conflicts": 55,
     "geojson_features": {
       "natural_islands": 4,
       "plss_reference": 9,
@@ -110,6 +134,8 @@
     "datasets": {
       "hcpa_parcels": 2126,
       "streetview_panos": 65
-    }
+    },
+    "storm_datasets": 18,
+    "parcels": 38
   }
 }

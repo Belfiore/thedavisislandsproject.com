@@ -1,0 +1,186 @@
+folio,site_address,first_demolition_permit,first_demolition_issue_date,demolition_class,storm_wording_in_any_permit,demolition_permits_on_parcel,dor_code_2026,year_built_2026_roll,roll_status_2026,first_new_construction_permit_date_after_demolition,centroid_lon,centroid_lat
+1956900000,519 W Davis Blvd,BDE-24-0443274,2024-10-04,full_explicit,False,1,0000,2026,building_still_on_hcpa_layer_2026-12-15,2024-10-30,-82.457286,27.913751
+1694250000,559 W Davis Blvd,BDE-24-0443906,2024-10-21,full_explicit,False,1,0000,,no_building_on_hcpa_layer_2026-12-15,2025-02-04,-82.457516,27.910462
+1958520000,647 Geneva Pl,BDE-25-0443998,2024-11-18,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.454176,27.917623
+1694010000,532 Ladrone Ave,BDE-25-0443927,2024-11-21,full_explicit,True,1,0000,,no_building_on_hcpa_layer_2026-12-15,,-82.458744,27.91179
+1694390000,553 Lucerne Ave,BDE-25-0443967,2024-11-21,full_explicit,False,1,0000,,no_building_on_hcpa_layer_2026-12-15,,-82.456816,27.910723
+1948140000,32 Aegean Ave,BDE-25-0443915,2024-11-21,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.459399,27.934649
+1953530000,409 W Davis Blvd,BDE-25-0443996,2024-11-27,full_explicit,True,1,0100,1927,building_still_on_hcpa_layer_2026-12-15,,-82.458202,27.922494
+1957640000,525 Suwanee Cir,BDE-25-0443958,2024-11-27,full_explicit,True,1,0000,,no_building_on_hcpa_layer_2026-12-15,2025-07-24,-82.453998,27.919595
+1692730000,551 Lucerne Ave,BDE-25-0443966,2024-12-04,full_explicit,False,1,0000,,no_building_on_hcpa_layer_2026-12-15,,-82.456942,27.910999
+1952330000,208 Chippewa Ave,BDE-25-0444038,2024-12-04,full_explicit,False,1,0000,,no_building_on_hcpa_layer_2026-12-15,2025-05-29,-82.456173,27.92543
+1692880000,530 Severn Ave,BDE-25-0444061,2024-12-06,full_explicit,False,1,0000,,no_building_on_hcpa_layer_2026-12-15,2025-12-05,-82.456609,27.913275
+1693090000,609 Superior Ave,BDE-25-0443934,2024-12-06,full_explicit,False,1,0000,,no_building_on_hcpa_layer_2026-12-15,2025-09-24,-82.455642,27.914415
+1966370000,633 Marmora Ave,BDE-25-0443969,2024-12-06,full_explicit,False,1,0000,,no_building_on_hcpa_layer_2026-12-15,,-82.453063,27.916416
+1967530000,622 Danube Ave,BDE-25-0443910,2024-12-06,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.450648,27.919744
+1956790000,486 Lucerne Ave,BDE-25-0444013,2024-12-09,full_explicit,False,1,0000,,no_building_on_hcpa_layer_2026-12-15,2025-03-25,-82.459349,27.915701
+1964940000,627 Ontario Ave,BDE-25-0443945,2024-12-12,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.454317,27.913133
+1949390000,214 Blanca Ave,BDE-25-0444103,2024-12-13,full_explicit,False,1,0000,,no_building_on_hcpa_layer_2026-12-15,,-82.461745,27.926338
+1954450000,70 Ladoga Ave,BDE-25-0444142,2024-12-23,full_explicit,False,2,0100,,no_building_on_hcpa_layer_2026-12-15,2025-05-21,-82.462127,27.919938
+1953230000,430 W Davis Blvd,BDE-25-0444112,2024-12-27,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-09-24,-82.458679,27.920864
+1966590000,629 Hudson Ave,BDE-25-0443993,2024-12-27,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.451573,27.918171
+1957630000,533 Suwanee Cir,BDE-25-0443959,2024-12-30,full_explicit,True,1,0000,,no_building_on_hcpa_layer_2026-12-15,2025-10-28,-82.453888,27.919302
+1692860000,527 W Davis Blvd,BDE-25-0444163,2025-01-02,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.456957,27.913185
+1948220000,27 Adalia Ave,BDE-25-0444127,2025-01-06,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-08-05,-82.459757,27.934952
+1957920000,526 Suwanee Cir,BDE-25-0444125,2025-01-07,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-09-18,-82.454924,27.918974
+1949010000,18 Bahama Cir,BDE-25-0443946,2025-01-08,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.459459,27.929607
+1960560000,119 Huron Ave,BDE-25-0444060,2025-01-08,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-06-13,-82.455492,27.92326
+1949990000,110 W Davis Blvd,BDE-25-0443909,2025-01-13,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-07-21,-82.457289,27.92931
+1951260000,146 Bosphorous Ave,BDE-25-0444165,2025-01-13,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-02-03,-82.457401,27.926785
+1958790000,638 Hudson Ave,BDE-25-0444186,2025-01-13,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-09-03,-82.452486,27.918101
+1960360000,485 Bosphorous Ave,BDE-25-0444177,2025-01-13,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-10-28,-82.455953,27.921251
+1954540000,42 Ladoga Ave,BDE-25-0443949,2025-01-14,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.461691,27.921712
+1693560000,48 Martinique Ave,BDE-25-0444111,2025-01-16,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-11-05,-82.459474,27.912665
+1966880000,708 S Davis Blvd,BLD-24-0511221,2025-01-17,full_explicit,False,1,0100,1968,building_still_on_hcpa_layer_2026-12-15,,-82.450583,27.918426
+1956770000,480 Lucerne Ave,BDE-25-0444194,2025-01-24,full_explicit,False,2,0100,,no_building_on_hcpa_layer_2026-12-15,2025-11-03,-82.459363,27.916271
+1957670000,515 Suwanee Cir,BDE-25-0444223,2025-01-24,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-07-22,-82.454832,27.919918
+1962230000,336 Channel Dr,BDE-25-0444224,2025-01-24,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.45106,27.925532
+1964130000,487 Severn Ave,BDE-25-0444104,2025-01-24,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-03-12,-82.456909,27.916231
+1968300000,585 Luzon Ave,BDE-25-0444192,2025-01-27,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-08-30,-82.453495,27.921714
+1693820000,69 Martinique Ave,BDE-25-0444175,2025-01-28,full_explicit,False,1,0100,1958,building_still_on_hcpa_layer_2026-12-15,2025-08-07,-82.46103,27.910479
+1959140100,630 E Davis Blvd,BDE-25-0443935,2025-01-28,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.449561,27.919795
+1958020000,690 Geneva Pl,BDE-25-0444237,2025-01-29,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-02-19,-82.45406,27.91681
+1956530000,546 Riviera Dr,BDE-24-0443683,2025-01-31,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.461914,27.915472
+1952320000,113 Biscayne Ave,BDE-25-0444138,2025-02-03,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-06-17,-82.456003,27.925231
+1694140000,548 Lucerne Ave,BDE-25-0444200,2025-02-06,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-01-12,-82.457977,27.911266
+1955430000,489 Lucerne Ave,BDE-25-0444284,2025-02-11,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.458797,27.915701
+1962240000,330 Channel Dr,BDE-25-0444135,2025-02-12,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.45116,27.925714
+1951310000,160 Bosphorous Ave,BDE-25-0444162,2025-02-14,full_explicit,False,1,0100,1937,building_still_on_hcpa_layer_2026-12-15,,-82.457636,27.925918
+1964040000,467 Marmora Ave,BDE-25-0444331,2025-02-17,full_explicit,False,1,0100,1960,building_still_on_hcpa_layer_2026-12-15,2026-02-26,-82.456808,27.919238
+1959450000,502 Columbia Dr,BDE-25-0444325,2025-02-18,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-10-07,-82.450941,27.923506
+1957960000,704 Geneva Pl,BDE-25-0444246,2025-02-21,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-06-05,-82.453035,27.917101
+1958130000,654 Geneva Pl,BDE-25-0444273,2025-02-21,full_explicit,False,1,0100,1952,building_still_on_hcpa_layer_2026-12-15,2025-11-24,-82.454951,27.917828
+1964600000,509 Severn Ave,BDE-25-0444326,2025-02-21,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.456818,27.914763
+1964850000,633 Ontario Ave,BDE-25-0444298,2025-02-21,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-07-06,-82.454779,27.912574
+1958330000,564 Bosphorous Ave,BDE-25-0444339,2025-02-25,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-06-12,-82.453748,27.920339
+1959150000,632 E Davis Bv,BDE-25-0444300,2025-02-25,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-05-30,-82.449506,27.919648
+1956820000,498 Lucerne Ave,BDE-25-0444369,2025-02-27,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-07-17,-82.459427,27.914862
+1958050000,678 Geneva Pl,BDE-25-0444372,2025-02-27,full_explicit,False,1,0100,1961,building_still_on_hcpa_layer_2026-12-15,,-82.455034,27.916399
+1964610000,604 Superior Ave,BDE-25-0444289,2025-03-04,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-01-06,-82.456597,27.914913
+1952870000,143 Chesapeake Ave,BDE-25-0444341,2025-03-07,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-09-08,-82.457891,27.92373
+1958680000,631 Jamaica Ave,BDE-25-0444340,2025-03-07,full_explicit,False,1,0100,1952,building_still_on_hcpa_layer_2026-12-15,2026-09-23,-82.452749,27.918369
+1956390000,592 Riviera Dr,BDE-25-0444363,2025-03-11,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-10-31,-82.461698,27.912191
+1955200000,478 Severn Ave,BDE-25-0444418,2025-03-13,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.457616,27.917007
+1956220000,638 Riviera Dr,BDE-25-0444434,2025-03-17,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-05-05,-82.460223,27.914371
+1692710000,122 Martinique Ave,BDE-25-0444338,2025-03-18,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-03-09,-82.456769,27.908806
+1693630000,577 W Davis Blvd,BDE-25-0444419,2025-03-20,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-08-26,-82.460078,27.909675
+1947980000,58 Albemarle Ave,BDE-25-0444435,2025-03-20,full_probable,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.45829,27.932916
+1949630000,130 Adriatic Ave,BDE-25-0444400,2025-03-21,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.457531,27.932574
+1958240000,628 Jamaica Ave,BDE-25-0444469,2025-03-28,full_probable,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-05-05,-82.453031,27.918869
+1964230000,572 Marmora Ave,BDE-25-0444481,2025-03-31,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.456892,27.917623
+1951600000,73 Bahama Cir,BDE-25-0444335,2025-04-01,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.460079,27.928304
+1959740000,508 E Davis Blvd,BDE-25-0444426,2025-04-01,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.451673,27.922732
+1961780000,431 E Davis Blvd,BDE-25-0444442,2025-04-03,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-08-07,-82.451514,27.92384
+1959130000,626 E Davis Blvd,BDE-25-0444343,2025-04-07,full_explicit,False,1,0100,1974,building_still_on_hcpa_layer_2026-12-15,,-82.449722,27.92003
+1953300000,402 Blanca Ave,BDE-25-0444455,2025-04-08,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.459641,27.92226
+1959390000,513 E Davis Blvd,BDE-25-0444395,2025-04-08,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-02-18,-82.450904,27.922749
+1957720000,503 Suwanee Cir,BDE-25-0444377,2025-04-10,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.455886,27.919572
+1957660000,517 Suwanee Cir,BDE-25-0444548,2025-04-14,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-08-14,-82.454499,27.919921
+1962350000,329 Columbia Dr,BDE-25-0444499,2025-04-14,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-02-17,-82.451491,27.925573
+1957550000,563 Suwanee Cir,BDE-25-0444428,2025-04-16,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-09-03,-82.45564,27.918148
+1948700000,104 Adalia Ave,BDE-25-0444526,2025-04-17,full_probable,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.459368,27.931171
+1962440000,401 Columbia Dr,BDE-25-0444521,2025-04-17,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-09-09,-82.451218,27.925065
+1953810000,439 Marmora Ave,BDE-25-0444518,2025-04-23,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-09-19,-82.458701,27.91983
+1958110000,660 Geneva Pl,BDE-25-0444574,2025-04-23,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.455381,27.917496
+1950990000,140 Chippewa Ave,BDE-25-0444572,2025-04-24,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-11-19,-82.456174,27.927456
+1953390000,334 Blanca Ave,BDE-25-0444545,2025-04-24,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.462058,27.923196
+1955210000,480 Severn Ave,BDE-25-0444407,2025-04-25,full_explicit,False,1,0100,1953,building_still_on_hcpa_layer_2026-12-15,2026-09-17,-82.457578,27.916782
+1967560000,626 Danube Ave,BDE-25-0444570,2025-05-05,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-10-01,-82.450498,27.919557
+1694150000,550 Lucerne Ave,BDE-25-0444636,2025-05-07,full_explicit,False,1,0100,1961,building_still_on_hcpa_layer_2026-12-15,2025-07-02,-82.457795,27.911063
+1948980000,8 Bahama Cir,BDE-25-0444635,2025-05-07,full_explicit,False,1,0100,1941,building_still_on_hcpa_layer_2026-12-15,2025-08-28,-82.45894,27.928836
+1947550000,46 Columbia Dr,BDE-25-0444589,2025-05-16,full_explicit,False,1,0100,1925,building_still_on_hcpa_layer_2026-12-15,2026-07-08,-82.457004,27.934194
+1954820000,463 Lucerne Ave,BDE-25-0444610,2025-05-16,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.459411,27.917695
+1965210000,830 S Davis Blvd,BDE-25-0444654,2025-05-16,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.453853,27.913344
+1965860000,620 Marmora Ave,BDE-25-0444611,2025-05-16,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-09-18,-82.453883,27.915666
+1965170000,828 S Davis Blvd,BDE-25-0444495,2025-05-19,full_explicit,False,1,0100,1963,building_still_on_hcpa_layer_2026-12-15,,-82.453829,27.913506
+1961710000,414 Columbia Dr,BDE-25-0444620,2025-05-22,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-09-04,-82.451464,27.924509
+1965560000,613 Ontario Ave,BDE-25-0444621,2025-05-27,full_explicit,False,1,0100,1960,building_still_on_hcpa_layer_2026-12-15,2025-07-21,-82.454235,27.914245
+1947970000,52 Albemarle Ave,BDE-25-0444676,2025-06-04,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-09-09,-82.458515,27.933114
+1957910000,524 Suwanee Cir,BDE-25-0444640,2025-06-05,full_explicit,False,1,0100,1956,building_still_on_hcpa_layer_2026-12-15,,-82.454777,27.919033
+1959680000,507 Danube Ave,BDE-25-0444641,2025-06-09,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.452137,27.92263
+1959720000,502 E Davis Blvd,BDE-25-0444704,2025-06-09,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-07-01,-82.451795,27.922983
+1955000000,458 W Davis Blvd,BDE-25-0444749,2025-06-17,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-09-24,-82.459236,27.918032
+1960020000,618 Luzon Ave,BDE-25-0444647,2025-06-17,full_explicit,False,1,0100,1949,building_still_on_hcpa_layer_2026-12-15,2026-02-26,-82.452196,27.920118
+1967960000,112 Huron Ave,BDE-25-0444746,2025-06-17,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-09-03,-82.455159,27.922529
+1693990000,566 Rhine Ave,BDE-25-0444634,2025-06-18,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-12-05,-82.45918,27.911172
+1964570000,517 Severn Ave,BDE-25-0444712,2025-06-23,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.456472,27.914065
+1957260000,617 Marmora Ave,BDE-25-0443911,2025-06-24,full_explicit,True,1,0100,1956,building_still_on_hcpa_layer_2026-12-15,2026-09-08,-82.45418,27.916092
+1968280000,591 Luzon Ave,BDE-25-0444767,2025-06-24,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-07-08,-82.453001,27.921653
+1693080000,613 Superior Ave,BDE-25-0444451,2025-06-26,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-08-01,-82.455497,27.914196
+1960130000,575 Bosphorous Ave,BDE-25-0444766,2025-06-27,full_explicit,False,1,0100,1954,building_still_on_hcpa_layer_2026-12-15,2026-02-02,-82.453744,27.920878
+1960385000,481 Bosphorous Ave,BDE-25-0444684,2025-06-27,full_explicit,False,1,0100,1970,building_still_on_hcpa_layer_2026-12-15,,-82.45606,27.921541
+1960160000,519 Bosphorous Ave,BDE-25-0444751,2025-06-30,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-12-19,-82.454498,27.921029
+1692830000,537 W Davis Blvd,BDE-25-0444730,2025-07-01,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.456709,27.912549
+1962690000,518 Channel Dr,BDE-25-0444710,2025-07-01,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-07-15,-82.449618,27.922856
+1693760000,563 Rhine Ave,BDE-25-0444740,2025-07-15,full_explicit,True,1,0000,,no_building_on_hcpa_layer_2026-12-15,,-82.459405,27.910716
+1947700000,55 Albemarle Ave,BDE-25-0444764,2025-07-21,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.458001,27.93334
+1947690000,57 Albemarle Ave,BDE-25-0444765,2025-07-21,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.457927,27.933212
+1950580000,,BDE-25-0444812,2025-08-04,full_explicit,False,1,0800,,no_building_on_hcpa_layer_2026-12-15,2026-05-14,-82.45598,27.928573
+1954590000,18 Ladoga Ave,BDE-25-0444815,2025-08-04,full_explicit,False,1,0100,1967,building_still_on_hcpa_layer_2026-12-15,2026-07-10,-82.459869,27.921069
+1961600000,404 E Davis Blvd,BDE-25-0444883,2025-08-08,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.452549,27.924487
+1967450000,612 Danube Ave,BDE-25-0444900,2025-08-08,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-11-06,-82.451102,27.920169
+1957600000,547 Suwanee Cir,BDE-25-0444775,2025-08-12,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-11-26,-82.454572,27.918547
+1958070000,672 Geneva Pl,BDE-25-0444896,2025-08-12,full_explicit,False,1,0100,1964,building_still_on_hcpa_layer_2026-12-15,2026-05-15,-82.455412,27.916706
+1951440000,116 W Davis Blvd,BDE-25-0444493,2025-08-15,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.457693,27.928616
+1960320000,590 Luzon Ave,BDE-25-0444849,2025-08-18,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-10-02,-82.453256,27.921174
+1965140000,826 S Davis Blvd,BDE-25-0444924,2025-08-19,full_probable,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-12-17,-82.45382,27.91367
+1693200000,825 Severn Ave,BDE-25-0444940,2025-08-21,full_probable,False,1,8680,2011,building_still_on_hcpa_layer_2026-12-15,,-82.449521,27.914417
+1693880000,568 W Davis Blvd,BDE-25-0444789,2025-08-22,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-01-26,-82.459541,27.910357
+1960385500,479 Bosphorous Ave,BDE-25-0444922,2025-09-02,full_explicit,False,1,0100,1970,building_still_on_hcpa_layer_2026-12-15,2026-04-13,-82.456122,27.921732
+1957270000,615 Marmora Ave,BDE-25-0444906,2025-09-12,full_explicit,False,1,0100,1953,building_still_on_hcpa_layer_2026-12-15,2025-12-03,-82.454287,27.915985
+1960200000,564 Luzon Ave,BDE-25-0444997,2025-09-23,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-09-24,-82.455136,27.921613
+1956380000,594 Riviera Dr,BDE-25-0445001,2025-09-29,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-07-22,-82.461522,27.912051
+1966140000,808 S Davis Blvd,BDE-25-0444689,2025-10-02,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-12-12,-82.453811,27.914971
+1967320000,604 Danube Ave,BDE-25-0445019,2025-10-06,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-11-19,-82.451727,27.92081
+1967580000,630 Danube Ave,BDE-25-0444936,2025-10-06,full_probable,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.450356,27.919327
+1967780000,601 Luzon Ave,BDE-25-0444156,2025-10-06,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-01-29,-82.452571,27.921497
+1959280000,612 Columbia Dr,BDE-25-0445034,2025-10-07,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.449574,27.92124
+1958150000,648 Geneva Pl,BDE-25-0445041,2025-10-09,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.454425,27.918057
+1950100000,120 Bosphorous Ave,BDE-26-0445131,2025-11-04,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.456402,27.928803
+1951800000,21 Bahama Cir,BDE-26-0445089,2025-11-04,full_explicit,False,1,0100,1928,building_still_on_hcpa_layer_2026-12-15,,-82.46002,27.929368
+1964200000,469 Severn Ave,BDE-26-0445074,2025-11-06,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-02-23,-82.457254,27.917615
+1693420000,80 Martinique Ave,BDE-26-0445127,2025-11-07,full_explicit,False,1,0100,1964,building_still_on_hcpa_layer_2026-12-15,,-82.461717,27.909723
+1960400000,490 Itasca Ave,BDE-26-0445070,2025-11-12,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2025-11-25,-82.455491,27.921166
+1952530000,210 Como St,BDE-26-0445094,2025-11-13,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-01-26,-82.455391,27.92609
+1962390000,424 Channel Dr,BDE-26-0445119,2025-11-13,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.450509,27.924509
+1952680000,119 Chesapeake Ave,BDE-26-0445113,2025-11-14,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.456009,27.924143
+1967850000,130 Huron Ave,BDE-26-0445145,2025-11-14,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-02-24,-82.456063,27.922896
+1949200000,86 Bahama Cir,BDE-26-0445167,2025-11-25,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.459544,27.927663
+1953260000,418 Blanca Ave,BDE-25-0444126,2025-12-01,full_explicit,True,1,0100,,no_building_on_hcpa_layer_2026-12-15,2026-03-16,-82.458899,27.921626
+1960390000,484 Itasca Ave,BDE-26-0445238,2025-12-16,full_explicit,False,1,0100,1974,building_still_on_hcpa_layer_2026-12-15,,-82.455651,27.921562
+1952440000,109 Biscayne Ave,BDE-26-0445260,2025-12-29,full_explicit,False,1,0100,1972,building_still_on_hcpa_layer_2026-12-15,,-82.455572,27.925437
+1958540000,641 Geneva Pl,BDE-26-0445281,2026-01-21,full_explicit,False,1,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.453852,27.917743
+1955250000,486 Severn Ave,BDE-26-0445305,2026-01-28,full_explicit,False,1,0100,1958,building_still_on_hcpa_layer_2026-12-15,2026-03-13,-82.457525,27.916417
+1959550000,524 Columbia Dr,BDE-26-0445230,2026-01-29,full_explicit,False,1,0100,1961,building_still_on_hcpa_layer_2026-12-15,2026-03-05,-82.450195,27.922134
+1950090000,118 Bosphorous Ave,BDE-25-0444817,2026-01-30,full_explicit,False,1,0800,1952,building_still_on_hcpa_layer_2026-12-15,,-82.456281,27.928985
+1692870000,523 W Davis Blvd,BDE-26-0445265,2026-02-03,full_explicit,False,1,0100,1954,building_still_on_hcpa_layer_2026-12-15,,-82.457071,27.913397
+1954010000,451 W Davis Blvd,BDE-26-0445293,2026-02-05,full_explicit,False,1,0100,1952,building_still_on_hcpa_layer_2026-12-15,,-82.458928,27.918864
+1959110000,620 E Davis Blvd,BDE-26-0445270,2026-02-05,full_explicit,False,1,0100,1955,building_still_on_hcpa_layer_2026-12-15,2026-05-22,-82.450078,27.920417
+1955490000,468 W Davis Blvd,BDE-26-0445367,2026-03-06,full_probable,False,1,0100,1950,building_still_on_hcpa_layer_2026-12-15,,-82.458802,27.917296
+1959530000,520 Columbia Dr,BDE-26-0445384,2026-03-11,full_explicit,False,1,0100,1965,building_still_on_hcpa_layer_2026-12-15,2026-09-18,-82.450331,27.922384
+1964070000,503 Severn Ave,BDE-26-0445372,2026-03-19,full_explicit,False,1,0100,1964,building_still_on_hcpa_layer_2026-12-15,,-82.456895,27.915233
+1693650000,573 W Davis Blvd,BDE-26-0445392,2026-03-27,full_explicit,False,1,0100,1956,building_still_on_hcpa_layer_2026-12-15,,-82.459512,27.909687
+1959590000,519 Danube Ave,BDE-26-0445411,2026-03-27,full_explicit,False,1,0100,2023,building_still_on_hcpa_layer_2026-12-15,,-82.451673,27.921722
+1964300000,580 Marmora Ave,BDE-26-0445447,2026-04-02,full_explicit,False,1,0100,1956,building_still_on_hcpa_layer_2026-12-15,,-82.456667,27.917023
+1694100000,562 W Davis Blvd,BDE-26-0445308,2026-04-07,full_explicit,False,1,0100,1956,building_still_on_hcpa_layer_2026-12-15,,-82.458553,27.910507
+1954980000,450 W Davis Blvd,BDE-26-0445456,2026-04-09,full_explicit,False,1,0100,1955,building_still_on_hcpa_layer_2026-12-15,2026-04-20,-82.459527,27.918508
+1964380000,586 Marmora Ave,BDE-26-0445487,2026-05-01,full_explicit,False,1,0100,1952,building_still_on_hcpa_layer_2026-12-15,2026-07-07,-82.456538,27.916379
+1966620000,621 Hudson Ave,BDE-26-0445476,2026-05-01,full_explicit,False,1,0100,1960,building_still_on_hcpa_layer_2026-12-15,,-82.451247,27.918391
+1958550000,639 Geneva Pl,BDE-26-0445510,2026-05-13,full_explicit,False,1,0100,1947,building_still_on_hcpa_layer_2026-12-15,,-82.453602,27.917846
+1966550000,631 Hudson Ave,BDE-26-0445508,2026-05-13,full_explicit,False,1,0100,1960,building_still_on_hcpa_layer_2026-12-15,2026-07-29,-82.451715,27.918068
+1957770000,534 Suwanee Cir,BDE-26-0445438,2026-05-14,full_explicit,True,1,0100,2012,building_still_on_hcpa_layer_2026-12-15,,-82.455463,27.918757
+1954310000,458 Lucerne Ave,BDE-26-0445522,2026-05-15,full_explicit,False,1,0100,1957,building_still_on_hcpa_layer_2026-12-15,,-82.460044,27.917535
+1960120000,577 Bosphorous Ave,BDE-26-0445527,2026-05-20,full_explicit,False,1,0100,1958,building_still_on_hcpa_layer_2026-12-15,,-82.45349,27.920818
+1956680000,523 Lucerne Ave,BDE-26-0445552,2026-06-23,full_explicit,False,1,0100,1952,building_still_on_hcpa_layer_2026-12-15,2026-09-18,-82.458202,27.913154
+1960280000,578 Luzon Ave,BDE-26-0445621,2026-06-29,full_explicit,False,1,0100,1955,building_still_on_hcpa_layer_2026-12-15,,-82.454169,27.921324
+1968480000,531 Luzon Ave,BDE-26-0445580,2026-07-14,full_explicit,False,1,0100,1958,building_still_on_hcpa_layer_2026-12-15,2026-07-22,-82.455485,27.922318
+1953690000,432 Blanca Ave,BDE-26-0445652,2026-07-17,full_explicit,True,1,0100,1964,building_still_on_hcpa_layer_2026-12-15,,-82.457452,27.921058
+1953920000,456 Marmora Ave,BDE-26-0445714,2026-07-28,full_explicit,False,1,0100,1957,building_still_on_hcpa_layer_2026-12-15,,-82.457568,27.918821
+1948640000,88 Adalia Ave,BDE-26-0445658:,2026-08-03,full_explicit,False,2,0100,,no_building_on_hcpa_layer_2026-12-15,,-82.460604,27.930834
+1962330000,319 Columbia Dr,BDE-26-0445641,2026-08-03,full_explicit,False,1,0100,1944,building_still_on_hcpa_layer_2026-12-15,,-82.451685,27.925929
+1953330000,360 Blanca Ave,BDE-26-0445731,2026-08-04,full_explicit,False,1,0100,1960,building_still_on_hcpa_layer_2026-12-15,,-82.46049,27.922535
+1964880000,631 Ontario Ave,BDE-26-0445704,2026-08-05,full_explicit,False,1,0100,1959,building_still_on_hcpa_layer_2026-12-15,2026-10-21,-82.454569,27.912749
+1968110000,100 Huron Ave,BDE-26-0445756,2026-08-18,full_explicit,False,1,0100,1958,building_still_on_hcpa_layer_2026-12-15,,-82.454222,27.922183
+1962310000,307 Columbia Dr,BDE-26-0445775,2026-08-28,full_explicit,False,1,0100,1944,building_still_on_hcpa_layer_2026-12-15,,-82.451878,27.926285
+1957610000,545 Suwanee Cir,BDE-26-0445572,2026-09-10,full_explicit,False,1,0100,1949,building_still_on_hcpa_layer_2026-12-15,,-82.454328,27.91867
+1962450000,403 Columbia Dr,BDE-26-0445805,2026-09-14,full_explicit,False,1,0100,1945,building_still_on_hcpa_layer_2026-12-15,,-82.451133,27.924911

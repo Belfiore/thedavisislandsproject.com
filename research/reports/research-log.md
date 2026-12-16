@@ -89,6 +89,36 @@ Researcher: Hattie the Historian (research bot). Branch research/pre2016-village
 
 See the PR description and CHANGELOG. Main ones: the 337 bank chain 1975-2021 and its conversion; the 202 bank chain from 2005; Yeoman's at 236 by 2001; the hardware chain 1954-2004; permits that place Soobak at 218; the Buchette window stays in the Bay Isle facade with Oggi as operator.
 
+## 2026-12-16 (America/New_York): storms path, research/storms
+
+Researcher: Hattie the Historian (research bot). Branch research/storms, cut from main at 3f2a0aa, built in parallel with research/pre2016-village (separate id block, ADR-1201).
+
+### Examined (actually read or queried)
+
+- NOAA CO-OPS verified 6-minute water levels and predictions for Helene, Milton, Debby, Idalia and Ian at East Bay, Old Port Tampa, St. Petersburg, Port Manatee and Clearwater Beach; monthly highest and lowest for full records incl. McKay Bay Entrance; datums and NWS flood levels.
+- NHC TCRs for Helene, Milton, Debby, Idalia, Ian (full text). HURDAT2 through 2025 (22 storms parsed).
+- NWS Tampa Bay PSH water level tables for Helene and Milton; NWS 1921 page; NWS 1950 Easy summary.
+- USGS STN high-water marks for five events (none near the island).
+- USGS 3DEP 1 m DEM, two tiles (January 2025 lidar), processed to a 2 m flood-threshold raster.
+- HCPA ParcelData for all 2,126 parcels (6,311 permit rows). Owner and sales fields dropped on download.
+- City of Tampa active permit layers (168 records in the island box).
+- OpenFEMA NFIP claims (zip 33606, 2017 on) and policies in force 2024-09-26 (tract 54.01). TIGERweb tracts and block groups.
+- Florida PSC outage PDFs (77) for Helene and Milton.
+- City Vulnerability Assessment (2025); City recovery look-back (2025-10); Tampa Electric releases (2024-09-27, 2024-10-16); HCAA releases (2024-10-01, 2024-12-06); AIN; Bay News 9 (three stories); WTSP (four); FOX 13 (two); WUSF; Axios; FEMA TGH case study; Florida Politics; LA Times 1985; weather.com 2017.
+
+### Findings
+
+- Helene: storm surge, not rain. East Bay peaked at 8.05 ft NAVD88 (7.20 ft above MHHW) at 00:42 EDT 27 Sep. Modeled: 97% of island land under water at the peak, median depth about 1.9 ft above ground (estimate).
+- 185 parcels got full-demolition permits from Helene to 16 Dec 2026, against about 60 expected; about 125 storm-attributable (estimate, range 103-152).
+- NFIP paid 130.7 million USD on 889 Davis Islands claims for Helene; Milton 152,011 USD.
+- Milton drained the bay (East Bay -4.78 ft NAVD88 at 22:12 EDT 9 Oct) and hit with wind and rain; Hillsborough TECO outages peaked at 75.6%.
+- The brief's gauge ids were off: 8726607 is Old Port Tampa and 8726667 is McKay Bay Entrance (closed 2020). East Bay 8726674 is the nearest working gauge.
+
+### Blocked
+
+- WFLA (403), AOML (403), Washington Post (paywall), Sunland Tribune PDFs via curl (bot check; earlier copies used).
+- OpenFEMA FimaNfipClaims v2 retired; v3 used.
+
 ## 2026-12-16 (America/New_York): batch 3 completion, same branch
 
 Researcher: Hattie the Historian (research bot). Branch research/village-index, PR #4.

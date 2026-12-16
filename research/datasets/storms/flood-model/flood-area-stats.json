@@ -1,0 +1,92 @@
+{
+ "land_cells_2m": 868364,
+ "land_area_acres": 858.3,
+ "wl_3": {
+  "connected_flooded_acres": 5.6,
+  "share": 0.007,
+  "unconnected_below_wl_acres": 5.9,
+  "depth_ft_p25": 0.49,
+  "depth_ft_median": 1.01,
+  "depth_ft_p75": 1.52,
+  "depth_ft_max": 2.0
+ },
+ "wl_4": {
+  "connected_flooded_acres": 9.5,
+  "share": 0.011,
+  "unconnected_below_wl_acres": 12.6,
+  "depth_ft_p25": 0.57,
+  "depth_ft_median": 1.33,
+  "depth_ft_p75": 2.16,
+  "depth_ft_max": 3.0
+ },
+ "wl_5": {
+  "connected_flooded_acres": 43.6,
+  "share": 0.051,
+  "unconnected_below_wl_acres": 83.5,
+  "depth_ft_p25": 0.21,
+  "depth_ft_median": 0.5,
+  "depth_ft_p75": 1.08,
+  "depth_ft_max": 4.0
+ },
+ "wl_6": {
+  "connected_flooded_acres": 362.8,
+  "share": 0.423,
+  "unconnected_below_wl_acres": 374.7,
+  "depth_ft_p25": 0.27,
+  "depth_ft_median": 0.57,
+  "depth_ft_p75": 0.96,
+  "depth_ft_max": 5.0
+ },
+ "wl_7": {
+  "connected_flooded_acres": 702.5,
+  "share": 0.818,
+  "unconnected_below_wl_acres": 704.1,
+  "depth_ft_p25": 0.58,
+  "depth_ft_median": 1.06,
+  "depth_ft_p75": 1.59,
+  "depth_ft_max": 6.0
+ },
+ "wl_7.618": {
+  "connected_flooded_acres": 802.8,
+  "share": 0.935,
+  "unconnected_below_wl_acres": 803.2,
+  "depth_ft_p25": 0.98,
+  "depth_ft_median": 1.54,
+  "depth_ft_p75": 2.12,
+  "depth_ft_max": 6.62
+ },
+ "wl_8.054": {
+  "connected_flooded_acres": 831.5,
+  "share": 0.969,
+  "unconnected_below_wl_acres": 831.9,
+  "depth_ft_p25": 1.35,
+  "depth_ft_median": 1.94,
+  "depth_ft_p75": 2.54,
+  "depth_ft_max": 7.05
+ },
+ "wl_9": {
+  "connected_flooded_acres": 850.3,
+  "share": 0.991,
+  "unconnected_below_wl_acres": 850.3,
+  "depth_ft_p25": 2.25,
+  "depth_ft_median": 2.86,
+  "depth_ft_p75": 3.47,
+  "depth_ft_max": 8.0
+ },
+ "wl_10": {
+  "connected_flooded_acres": 853.7,
+  "share": 0.995,
+  "unconnected_below_wl_acres": 853.8,
+  "depth_ft_p25": 3.24,
+  "depth_ft_median": 3.86,
+  "depth_ft_p75": 4.46,
+  "depth_ft_max": 9.0
+ },
+ "land_ground_ft_percentiles_5_25_50_75_95": [
+  4.71,
+  5.54,
+  6.15,
+  6.77,
+  7.76
+ ]
+}

@@ -336,6 +336,45 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Claims: clm-0265, clm-0266, clm-0267, clm-0268, clm-0269
 - Still useful: read the January 1967 Tribune or Times reports of the fire and demolition.
 
+## cfl-1201 How deep was the Helene water on Davis Islands
+
+- Sides: WTSP reported "an estimated five to eight feet of storm surge" on the island (src-1223). NHC gives 5 to 7 ft above ground as the maximum inundation within Tampa Bay (src-1201). This project's bathtub model, using the East Bay peak of 8.05 ft NAVD88 over 2025 lidar, gives a median depth of about 1.9 ft over island land (middle half 1.35 to 2.54 ft), with up to about 4 ft at the lowest spots such as the airfield (estimate).
+- Possible reason: These are different quantities. Surge is water above the predicted tide (about 7.3 to 7.8 ft at the gauges). Inundation is water above ground. The island was built up with fill to 5 to 7 ft NAVD88, so the same water level sits shallower there than in low areas such as Palmetto Beach. The TV figure mixes surge with depth. NHC's 5 to 7 ft is a bay-wide maximum.
+- Status: Leaning. Typical depth over the island was likely 1 to 3 ft above ground, deeper in low yards, streets near low seawalls and the airfield. Needs high-water marks on the island to confirm.
+- Claims: clm-1247, clm-1248, clm-1254
+- To resolve: Find island high-water marks (USGS returned none nearby; City or FEMA damage inspection data may have them); residents' photos of water lines on fixed objects; NFIP waterDepth field once its units are confirmed.
+
+## cfl-1202 Helene surge at East Bay: 7.84 or 7.71 ft
+
+- Sides: NHC TCR table: storm surge 7.84 ft at East Bay (src-1201). This project: maximum residual 7.71 ft at 04:12 UTC 27 Sep from verified 6-minute data minus NOAA predictions (src-1207).
+- Possible reason: NHC may use 1-minute data, a different tide prediction or a different averaging. Storm tide (8.05 ft NAVD88) and inundation (7.20 ft MHHW) match exactly.
+- Status: Open; small. Use the NHC figure in public text and keep the computed series for animation.
+- Claims: clm-1244, clm-1245
+- To resolve: Pull CO-OPS 1-minute data for the same window.
+
+## cfl-1203 Hurricane Easy (1950): tide in Tampa Bay
+
+- Sides: NWS Tampa Bay summary: "The tide in Tampa Bay rose 6.5 feet" (src-1237). St. Petersburg gauge monthly highest for September 1950: about 2.77 ft above MHHW (src-1207).
+- Possible reason: The 6.5 ft may be a rise measured from low water, a reading at another point in the bay (Easy looped near Cedar Key and pushed water north), or a later rounding.
+- Status: Open.
+- Claims: clm-1226, clm-1227
+- To resolve: Tampa Tribune 5-8 September 1950; Weather Bureau monthly weather review for September 1950.
+
+## cfl-1204 Homes destroyed versus homes demolished
+
+- Sides: City of Tampa: 65 homes completely destroyed citywide by Helene and Milton (src-1220). HCPA permits: 185 Davis Islands parcels got full-demolition permits from 26 Sep 2024 to 16 Dec 2026, about 125 above the pre-storm rate (src-1213, estimate).
+- Possible reason: "Destroyed" is a damage-inspection category at the time of the storm. Many more homes were flooded, judged substantially damaged (repair over 50% of value) and then torn down rather than raised or repaired. Some demolitions were ordinary teardowns.
+- Status: Leaning. Both can be true. Use "demolished after the storm" for the island count, never "destroyed by the storm".
+- Claims: clm-1270, clm-1274, clm-1276
+- To resolve: City substantial damage determinations by address (A20); permit full descriptions in Accela.
+
+## cfl-1205 When did island power come back after Helene
+
+- Sides: PSC Hillsborough reports show Tampa Electric outages falling to 7,623 and then 0 by 29 Sep 11:44 EDT (src-1218). Tampa Electric said flood-damaged homes could not be reconnected until a building official inspected them (src-1232).
+- Possible reason: Utilities usually stop counting homes that cannot safely take power. Many flooded island homes were likely without power for weeks, but are not in the outage counts.
+- Status: Open.
+- Claims: clm-1264, clm-1265
+- To resolve: Tampa Electric island-level outage data (A23); City reconnection inspections by address.
 ## Conflicts from the D. P. Davis sales batch (research/dp-davis-auction)
 
 These use the cfl-22xx block so they cannot collide with conflict numbers added on the parallel Village and storms branches (ADR-0010).
