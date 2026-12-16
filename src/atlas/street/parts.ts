@@ -1,0 +1,104 @@
+import { ShapeUtils, Vector2, Vector3 } from 'three'
+import { world, type V } from './route'
+
+// One source of geometry for the modern atlas and the editable Blender scene.
+// A face is a planar triangle or quad, in the web scene's metre coordinate system.
+export type Face = [paint: string, a: V, b: V, c: V, d?: V]
+export type Letters = { text: string; color: string; corners: V[] }
+export type Part = { name: string; id: number; faces: Face[]; signs: Letters[] }
+export type Model = Part[]
+export const dark = '#262c30',
+  chalk = '#faf6e9',
+  bronze = '#6e5641',
+  glass = '#294047',
+  curb = '#d0cabe'
+export const circle = (i: number, n: number) => (i * 2 * Math.PI) / n
+
+export class Tools {
+  part: Part
+  constructor(
+    readonly model: Model,
+    name: string,
+    readonly id = 0,
+    readonly point: (x: number, y: number, z: number) => V = world,
+  ) {
+    this.part = { name, id, faces: [], signs: [] }
+    model.push(this.part)
+  }
+  group(name: string) {
+    return new Tools(this.model, name, this.id, this.point)
+  }
+  quad(color: string, a: V, b: V, c: V, d?: V) {
+    const p = this.point
+    const f: Face = [color, p(...a), p(...b), p(...c)]
+    if (d) f.push(p(...d))
+    this.part.faces.push(f)
+  }
+  box(color: string, x: number, y: number, z: number, w: number, depth: number, h: number) {
+    const a = x - w / 2,
+      b = x + w / 2,
+      c = y - depth / 2,
+      d = y + depth / 2,
+      e = z + h
+    const q = this.quad.bind(this, color)
+    q([a, c, z], [b, c, z], [b, c, e], [a, c, e])
+    q([b, d, z], [a, d, z], [a, d, e], [b, d, e])
+    q([b, c, z], [b, d, z], [b, d, e], [b, c, e])
+    q([a, d, z], [a, c, z], [a, c, e], [a, d, e])
+    q([a, c, e], [b, c, e], [b, d, e], [a, d, e])
+    q([a, d, z], [b, d, z], [b, c, z], [a, c, z])
+  }
+  slab(color: string, points: number[][], z: number, top: number, cap = color) {
+    const ring = points.map(([x, y]) => new Vector2(x, y))
+    const bottom = points.map(([x, y]): V => [x, y, z]),
+      upper = points.map(([x, y]): V => [x, y, top])
+    for (let i = 0; i < points.length; i++) {
+      const j = (i + 1) % points.length
+      this.quad(color, bottom[i], bottom[j], upper[j], upper[i])
+    }
+    for (const [a, b, c] of ShapeUtils.triangulateShape(ring, []))
+      this.quad(cap, upper[a], upper[b], upper[c])
+  }
+  // A rectangular stroke on the pavement.
+  line(color: string, x: number, y: number, X: number, Y: number, w = 0.1, z = 0.012) {
+    const k = w / 2 / Math.hypot(Y - y, X - x),
+      a = (Y - y) * k,
+      b = (x - X) * k
+    this.quad(color, [x + a, y + b, z], [X + a, Y + b, z], [X - a, Y - b, z], [x - a, y - b, z])
+  }
+  rod(color: string, a: V, b: V, r: number, end = r, n = 8) {
+    const axis = new Vector3(...b).sub(new Vector3(...a)).normalize()
+    const u = axis
+      .clone()
+      .cross(Math.abs(axis.y) < 0.9 ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0))
+      .normalize()
+    const v = axis.clone().cross(u)
+    const ring = (pt: V, radius: number) =>
+      Array.from({ length: n }, (_, i): V =>
+        new Vector3(...pt)
+          .addScaledVector(u, radius * Math.cos(circle(i, n)))
+          .addScaledVector(v, radius * Math.sin(circle(i, n)))
+          .toArray(),
+      )
+    const lo = ring(a, r),
+      hi = ring(b, end)
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n
+      this.quad(color, lo[i], lo[j], hi[j], hi[i])
+      this.quad(color, b, hi[i], hi[j])
+    }
+  }
+  label(text: string, color: string, x: number, y: number, z: number, w: number, h: number) {
+    const p = this.point
+    this.part.signs.push({
+      text,
+      color,
+      corners: [
+        p(x - w / 2, y, z - h / 2),
+        p(x + w / 2, y, z - h / 2),
+        p(x + w / 2, y, z + h / 2),
+        p(x - w / 2, y, z + h / 2),
+      ],
+    })
+  }
+}
