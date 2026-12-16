@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-16 (batch 4, research/pre2016-village)
+
+- Building-by-building use histories for the Village, before 2016 first. New archive/village-building-use-gaps.csv marks every Village building whose use sequence has decade gaps.
+- 337 E Davis Blvd bank sequence from FDIC BankFind: Ellis National Bank of Davis Islands (1975) to Bank of America (1999), closed 2021-06-29; sold 2022; private pickleball and gym use since (name and opening not found).
+- 202 E Davis Blvd: The Palm Bank (2005), C1 Bank (2012), Bank of the Ozarks (2016), now Bank OZK.
+- HCPA ParcelData permits and sales used for the first time (no owner names recorded). Permits settle Soobak at 218 (cfl-0026, interpretation) and date fit-outs at 212, 219-241, 304, 311 and 340.
+- Hardware sequence 1954-2004 at 221 and 241; Yeoman's Road Pub at 236 by 2001-02; Iron Mike's Pub at 236 about 2015-2016; Miyako South at 230 (1970s); Islands Club at 115 E Davis (1964-1989).
+- Raised on Davis Island Facebook group recollections recorded as community_recollection, citing post URLs as 'group member comment'. No poster or commenter names.
+- Kebab stand (biz-0064): Seb's 2026-12-16 account recorded; Buchette window kept in the Bay Isle Building after re-examination (cfl-0033). Habibi Kebabs delivery listing at 302 recorded separately, not linked.
+- 34 sources, 65 claims, 1 asset, 37 businesses and 30 occupancies added; 11 occupancies amended. Conflicts cfl-0033 to cfl-0038 added; cfl-0026, cfl-0030, cfl-0032 updated. No ids renumbered.
+
 ## 2026-12-16 (batch 3 completion, research/village-index)
 
 - Fix: row evidence_class in the Village exports is now the weaker of the evidence behind the start and end dates. New columns start_evidence_class and end_evidence_class. Pharmacy row now corroborated_fact; Thai Island now unverified_assertion.

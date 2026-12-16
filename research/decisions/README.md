@@ -7,3 +7,6 @@ Only consequential departures from the charter or the existing repo are logged h
 - ADR-0003 One JSON array per record type in research/catalog
 - ADR-0004 Separate commercial units, businesses and occupancies, with dated observations
 - ADR-0005 Index-grade georeference by shape matching when only a preview is reachable
+- ADR-0006 Large assets in Cloudflare R2 (proposed storage)
+- ADR-0007 Village index method
+- ADR-0008 Free public registries (FDIC, HCPA permits, City BTR, entity mirrors, public group posts) for Village use histories

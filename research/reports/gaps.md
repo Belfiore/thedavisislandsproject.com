@@ -30,3 +30,12 @@ Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 3). Stat
 25. 214-218 before 2018 (open). No exterior Street View found there before 2018-05, so Soobak's exact storefront and Davis Island Cleaners' move stay open (cfl-0026, cfl-0032).
 26. dicivic.org board minutes 2010-2014 and the 2015 Village & Main Street Project page (Wayback). Leads, not yet read for business names. The captured pages carry injected spam text, so read them with care.
 27. Rick's Italian Cafe: closing date unknown. Its site ran to 2014-01; a 2014 forum post asks if it is still closed.
+
+## Added 2026-12-16 (batch 4)
+
+28. Building use sequences with decade gaps (see archive/village-building-use-gaps.csv). Worst: 201 (no use recorded at all), 211 (only a 1969 entity), 340 (nothing before 2026 apart from the 2025 remodel permit), 202 (1959 to 2005), 205, 212-216 and 215-217 before 2000, 236 in the 1950s and 1960s. A decade marked covered does not mean every storefront is known.
+29. 337 E Davis Blvd after 2021 (researched without success). The private gym and pickleball use is from council comments and Seb. Name, operator and opening date not found. Google Maps in a browser and Accela record details would settle it.
+30. 304 E Davis Blvd units 1 to 5 after the supermarket closed in 2002 (thin). Anchor Bar (2009 entity), Subway, Wag, nail salon, groomer (permit 2010) known; the order of tenants per unit is not.
+31. Facebook-recalled businesses not yet placed: Chris & Webs, Zudar's, Radiant Rollers, Mr. Pine's station / George's FINA, a 66 station, Mr. T's (Rick's) pizza, The Ad Lib, The Clipper barber shop, the Islands Club skate shop, Slice. Dates are unknown or estimates.
+32. Oldest bank at 202 (not researched). The building dates to 1959. FDIC lists only branches from 2005; an earlier bank there would show in FDIC history only if it was FDIC-insured under another address.
+33. Kebab stand name and dates (researched without success, low priority per Seb). Window known; bounded before 2024-05-12.
