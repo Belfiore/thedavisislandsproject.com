@@ -56,3 +56,11 @@ Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 3). Stat
 42. Community photos for businesses without one (requested feature). 78 businesses in archive/village-photo-coverage.csv have no photo. The "photo wanted" prompts in ADR-0009 would use this list once the feature is built.
 43. Coliseum fire (improved). Fire date 26 January 1967 from two secondary accounts. January 1967 newspaper reports not read directly.
 
+## Added 2026-12-16 (D. P. Davis sales batch)
+
+44. Tribune pages for the first two sales, 4-5 and 13-14 Oct 1924 (known but not reachable). Would settle cfl-2201, cfl-2203, cfl-2206 and cfl-0009, and name buyers. See A2201.
+45. A buyers' register or the 1924-26 deed index for D. P. Davis Properties (not researched beyond online checks). See A2202.
+46. 1924-25 plat sheets with section and block numbers (not researched). Needed to turn the 38 parcel candidates into proven matches.
+47. A photograph of the 4 Oct 1924 sale or its line (researched without success in HCPLC, USF and Florida Memory).
+48. Kite-Powell thesis chapters 7-8 (known but not reachable by script; a browser can read the PDF).
+49. Tribune for 10-12 Aug 1954 on the city auction (known but not reachable).

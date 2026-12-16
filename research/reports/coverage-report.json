@@ -37,7 +37,8 @@
       "note": "1927 Young plan outline georeferenced at index grade (RMS 11.5 m). No plat images."
     },
     "creation: sales and advertising": {
-      "readiness": "R2"
+      "readiness": "R3",
+      "note": "Sales events cross-checked across Covington, Meyer, Kite-Powell, NRHP and the 1934 court record (research/auction). Period newspapers not read directly; buyers beyond a few named in histories unknown."
     },
     "creation: first buildings": {
       "readiness": "R2"
@@ -76,6 +77,10 @@
     "Community submissions and oral histories": {
       "readiness": "R1",
       "note": "Spec only: ADR-0009 (proposed), submission schema, fake examples, oral history template, Codex handoff. Requested by Seb 2026-12-16."
+    },
+    "1954 city auction of memorial park lots": {
+      "readiness": "R2",
+      "note": "One secondary account citing the Tribune; federal act verified."
     }
   },
   "counts": {

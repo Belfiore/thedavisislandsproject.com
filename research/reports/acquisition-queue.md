@@ -58,3 +58,13 @@ Body: We are building a public history of the Davis Islands Village, address by 
 | A29 | Facebook groups: Davis Islands Village, Davis / Harbour Island Social Group, RealTampa (joined 2026-12-16 by the browser pass); Tampa History and Old Tampa Photos (join request pending) | Meta | Recollections and photos of Village storefronts | Free | joined / pending |
 | A30 | Obituary quoted on Facebook: owner of the Davis Island Pharmacy 'from 1949 until his retirement in 1986' | Tampa Bay Times or Tribune obituaries (HCPLC card) | cfl-0022 | Free with library card | not found on free web search |
 
+## Added 2026-12-16 (D. P. Davis sales batch, ids in the 2201 block per ADR-0010)
+
+| id | item | holder | why | cost | status |
+| --- | --- | --- | --- | --- | --- |
+| A2201 | Tampa Morning Tribune 4-5 and 12-15 Oct 1924, 1-25 Oct 1925, 10-12 Aug 1954 | HCPLC microfilm (free in person); Newspapers.com (paid, price not checked) | Sale-day facts, buyer names, crowd photos, sell-out date, 1954 auction | Free in person; paid online | identified; draft request in reports/auction-summary.md |
+| A2202 | Grantor index, D. P. Davis Properties, Oct 1924 to 1926 | Hillsborough County Clerk, Official Records | First buyers by lot | Copy fees not checked | identified; draft request in reports/auction-summary.md |
+| A2203 | 1924-25 sales brochures, price lists, section plats | Tampa Bay History Center | Prices and section numbering | Unknown | identified; draft request in reports/auction-summary.md |
+| A2204 | Burgert negatives, 502 Franklin St, 1-15 Oct 1924 | HCPLC | Sale-day photograph, if one exists | Scan fees not checked | identified |
+| A2205 | Hampton Dunn photograph of the sales office (rights) | Holder unknown; shown on oldtampaphotos | Use on the page | Unknown | identified; draft question in reports/auction-summary.md |
+| A2206 | Kite-Powell thesis PDF, chapters 7-8 | USF Digital Commons | Later sales and the bust | Free; needs a browser | identified |

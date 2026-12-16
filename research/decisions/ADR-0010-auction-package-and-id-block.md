@@ -19,7 +19,7 @@ Three research branches were open at once (Village, storms, this one). If all th
 
 ## Evidence
 
-Main ids peaked below 0200 for every prefix on 2026-12-16. The Village branch (PR #6) and research/storms were both adding records at the time.
+When this branch started on 2026-12-16, main ids peaked below 0200 for every prefix. The Village branch (PR #6) and research/storms (1201 block, its ADR-1201) were adding records at the same time. After PRs #5 and #6 merged, the highest main id is clm-0269, still far below 2201.
 
 ## Trade-offs
 

@@ -30,11 +30,14 @@
     "reports/gaps.md",
     "reports/conflicts.md",
     "reports/acquisition-queue.md",
-    "reports/next-assignment.md"
+    "reports/next-assignment.md",
+    "reports/auction-summary.md"
   ],
   "tools": [
     "tools/validate.py",
-    "tools/export_deliveries.py"
+    "tools/export_deliveries.py",
+    "tools/auction_lot_match.py",
+    "tools/build_auction_package.py"
   ],
   "archive": [
     "archive/README.md",
@@ -47,5 +50,18 @@
     "datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv",
     "datasets/streetview/streetview-pano-index-2026-12-15.csv"
   ],
-  "storage": "storage/r2-manifest.json"
+  "storage": "storage/r2-manifest.json",
+  "packages": {
+    "auction": {
+      "readme": "auction/README.md",
+      "catalog": "auction/catalog/",
+      "manifest": "auction/manifest.json",
+      "records": "auction/records.json",
+      "timeline": "auction/timeline.csv",
+      "page_outline": "auction/page-outline.md",
+      "lots": "auction/lots-referenced.csv",
+      "parcel_matches": "auction/lot-parcel-matches.csv",
+      "images": "auction/images/"
+    }
+  }
 }

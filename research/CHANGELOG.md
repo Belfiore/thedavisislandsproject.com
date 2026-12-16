@@ -1,5 +1,14 @@
 # Changelog
 
+
+## 2026-12-16 (D. P. Davis sales and the "auction", research/dp-davis-auction)
+
+- New topic package research/auction/ (ADR-0010): 15 sources, 75 claims, 11 events, 24 people, 8 organizations, 4 places, 26 assets and 38 parcels, all in the 2201 id block. Five public-domain Burgert photographs of the sales office (714 px) in research/auction/images/.
+- Finding: Davis's 1924-25 sales were fixed-price, not auctions. The only documented auction of Davis Islands land is the City of Tampa's sale of 10-11 Aug 1954.
+- New record type parcel (par-) with schemas/parcel.schema.json. New tools: tools/auction_lot_match.py (HCPA lot candidates, no owner field) and tools/build_auction_package.py (ingestion manifest, records and timeline). New test tests/test_auction_package.py.
+- validate.py and export_deliveries.py now also read research/<topic>/catalog/ folders, and check parcel_refs and section_ref.
+- Conflicts cfl-2201 to cfl-2210 added; cfl-0009 updated (the NRHP $2,711,000 is probably the two-sale total).
+
 ## 2026-12-16 (Seb's decisions and community submissions spec, research/pre2016-village)
 
 - cfl-0040 resolved: the recalled bowling alley fire is the Coliseum, which burned on 26 January 1967 and was demolished afterwards. New sources src-0193 to src-0196; new claims clm-0267 to clm-0269; clm-0265 and clm-0266 notes updated; bld-0006 notes and end date updated.

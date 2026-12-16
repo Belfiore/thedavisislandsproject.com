@@ -1,5 +1,35 @@
 # Research log
 
+
+## 2026-12-16 (America/New_York): D. P. Davis sales and the "auction", research/dp-davis-auction
+
+Built in parallel with research/storms (1201 block) and the Village branch, using the 2201 block (ADR-0010). Rebased onto main after PRs #5 and #6 merged.
+
+### Examined
+
+- Covington (src-0001), Meyer (src-0002), Kite-Powell 2001 and 2003-04 (src-0003, src-0004) for every sale passage, with their Tribune citations.
+- Kite-Powell's 2003 thesis (src-2201), chapters 1-6. The fetched text stopped before chapters 7-8.
+- NRHP MPDF (src-0011); Hurst v. D. P. Davis Properties, 69 F.2d 333 (src-2209); 16 U.S.C. 430y (src-2210).
+- Suniland, Oct 1924 to Feb 1925, on Internet Archive (src-2203 to src-2206).
+- HCPLC Burgert collection through CONTENTdm (12 sales items cataloged, 5 viewed and copied) and USF Burgert pages (src-2207, src-2208).
+- dicivic.org, oldtampaphotos, TampaPix, St. Augustine Record (src-0009, src-0040, src-2202, src-2211, src-2212, src-2214, src-2215).
+- HCPA parcels layer: 1,664 Davis Islands parcels queried for lot and block matches (no owner field).
+
+### Tried and failed (not worked around)
+
+- Chronicling America and loc.gov: 403 or timeouts. Newspapers.com: timeouts (paid anyway).
+- USF Digital Commons PDF downloads: 403 bot check to scripted fetches.
+- Florida Memory item pages: item URLs not obtainable; search URL cataloged.
+
+### Main findings
+
+1. No auction by Davis. Fixed prices, first come first served, two lots a buyer (clm-2201).
+2. First sale Sat 4 Oct 1924: 300 lots (or 306, cfl-2201) in about three hours for $1,683,582 (clm-2230 to clm-2232).
+3. Bay Circle, 13 Oct 1924: $1,028,200, 41 lots left. With Hyde Park, $2,711,782, which explains the NRHP's $2,711,000 (cfl-0009).
+4. The sales office was a remodel of the Drawdy grocery building, proved by a Burgert photograph of 6 Aug 1924 (cfl-2210).
+5. No sale-day photograph found (clm-2275).
+6. The one real auction: City of Tampa, 10-11 Aug 1954, 56 of 73 lots for $173,440 (clm-2273).
+
 ## 2026-12-16 (America/New_York): Seb's decisions and community submissions spec, PR #6
 
 - Seb approved merging PR #5 and PR #6 on 2026-12-16 and is handling both merges himself at github.com/Belfiore/thedavisislandsproject.com. The research bot does not merge.

@@ -27,3 +27,8 @@ Needs from Seb: a browser session for item 1; library card access; yes or no on 
 6. Community submissions: wait for Seb's decisions on ADR-0009 (storage, public repo, release wording, minors, moderation, credit and licence defaults). Codex builds the UI from reports/codex-handoff-community-submissions.md. The research side reviews and promotes approved submissions.
 7. Check other USF links in assets.json for the article-number versus item-number error found on ast-0057 (PR #5 lists ast-0056 and ast-0058 too).
 
+## Added 2026-12-16 (D. P. Davis sales batch)
+
+8. Auction page: with Seb's library card or an HCPLC visit, read the Tribune for 4-5 and 13-14 Oct 1924 (A2201). That settles four conflicts and may give a sale-day photo. Then the deed index (A2202) to name first buyers and fix parcel matches.
+9. Browser read of Kite-Powell's thesis chapters 7-8 (A2206).
+10. Recommend to Seb: add src-0011 to evt-0015's source_refs (its 2 Oct date comes from the NRHP, not Covington).
