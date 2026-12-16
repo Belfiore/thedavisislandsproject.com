@@ -1,14 +1,29 @@
 # Next assignment (recommended)
 
-Updated 2026-12-16 after batch 3 completion.
+Updated 2026-12-16 after batch 5.
 
-Batch 4: close the Village gaps with free sources, then return to the atlas.
+Batch 5: fill the building gaps in archive/village-building-use-gaps.csv, worst first, then return to the atlas.
 
-1. With Seb's HCPLC library card (A15), search the Tampa Bay Times, Tribune and St. Petersburg Times archives for each Village address and business name, 1987 to now. Read the 2011 Tate Brothers story and the 2018 220 East story.
-2. Browser pass (A17 to A19): Sunbiz entity pages, Wayback first and last captures, Yelp, Google and TripAdvisor first and last review dates (class as estimates), Instagram and Facebook for the kebab stand.
-3. Street View: done for the 32 panoramas found (2026-12-16). Next, look for more historical panos at 214-218 and 234-236 in a browser (the time slider shows panos the metadata API does not).
-4. Retail and services: City of Tampa business tax records and permits for 201-340 E Davis Blvd.
-5. Directories 1950-1990 (HCPLC in person, or A16 if Seb pays) for the pre-2016 timeline.
-6. Atlas items carried from batch 2: 1931 Sanborn sheets once public domain on 2027-01-01; Young 1927 master and 1887 chart in a browser, stored in R2 under ADR-0006.
+1. Browser pass (Seb's session or a browser bot), no logins typed by the research bot:
+   - Raised on Davis Island post 'what was in the Yeoman's building in the 1950s and 60s': read all replies, cite as 'group member comment', no names.
+   - Groups in A25.
+   - Google Maps place at 337 E Davis Blvd for the gym or club name and first review date.
+   - Accela record details for 337 (A26).
+   - Sunbiz for the remaining A28 entities (browser works).
+   - The newly joined Facebook groups (A29) for 201, 202 before 2005, 236 in the 1950s and 60s, and the 337 gym.
+   - AddressHistory for 201, 202, 205, 210, 211, 212, 214, 216, 218, 220, 230, 232, 238, 302, 304, 311, 337 and 340.
+   - Yelp, Google and TripAdvisor first and last reviews for Iron Mike's, Slice, Glass Reunions, Studio Cabello.
+   - The LinkedIn Bank OZK 'Grand Reopening' post (about 2025-12-12).
+   - The 1992 USF Crow's Nest item on Radiant Rollers (cfl-0038).
+2. With Seb's HCPLC card (A15): Tampa Bay Times and Tribune for each Village address 1955-2015.
+3. City directories 1955-1990 (A16 if Seb pays, or HCPLC in person) for 201, 202, 205, 211, 212-217 and 236.
+4. Accela paging for every Village address (list pages are public), to extend the permit record past what HCPA shows.
+5. Atlas items carried: 1931 Sanborn sheets once public domain on 2027-01-01; Young 1927 master and 1887 chart in a browser, stored in R2 under ADR-0006.
 
-Needs from Seb: library card access or a browser session; yes or no on A14 and A16 costs; whether to send the community photo call-out draft.
+Needs from Seb: a browser session for item 1; library card access; yes or no on A16 cost.
+
+## Added 2026-12-16
+
+6. Community submissions: wait for Seb's decisions on ADR-0009 (storage, public repo, release wording, minors, moderation, credit and licence defaults). Codex builds the UI from reports/codex-handoff-community-submissions.md. The research side reviews and promotes approved submissions.
+7. Check other USF links in assets.json for the article-number versus item-number error found on ast-0057 (PR #5 lists ast-0056 and ast-0058 too).
+

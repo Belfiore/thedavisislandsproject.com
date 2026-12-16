@@ -110,13 +110,20 @@
   {
     "id": "biz-0008",
     "name": "Shell service station",
-    "alternate_names": [],
+    "alternate_names": [
+      "Jack Painter's Shell",
+      "Jimmy's Shell"
+    ],
     "category": "service station",
     "organization_ref": null,
     "first_observed": "1949",
-    "last_observed": "1949",
+    "last_observed": "1972",
     "source_refs": [
-      "src-0041"
+      "src-0041",
+      "src-0167",
+      "src-0185",
+      "src-0186",
+      "src-0187"
     ],
     "notes": "No address evidenced yet; no occupancy created."
   },
@@ -129,7 +136,8 @@
     "first_observed": "1949",
     "last_observed": "1949",
     "source_refs": [
-      "src-0041"
+      "src-0041",
+      "src-0189"
     ],
     "notes": "No address evidenced yet; no occupancy created."
   },
@@ -153,9 +161,12 @@
     "category": "restaurant",
     "organization_ref": null,
     "first_observed": "2007",
-    "last_observed": "2007",
+    "last_observed": "2009-01-21",
     "source_refs": [
-      "src-0042"
+      "src-0042",
+      "src-0152",
+      "src-0153",
+      "src-0156"
     ],
     "notes": null
   },
@@ -172,7 +183,9 @@
     "source_refs": [
       "src-0042",
       "src-0082",
-      "src-0083"
+      "src-0083",
+      "src-0154",
+      "src-0158"
     ],
     "notes": null
   },
@@ -319,7 +332,9 @@
     "last_observed": "2002",
     "source_refs": [
       "src-0043",
-      "src-0099"
+      "src-0099",
+      "src-0165",
+      "src-0166"
     ],
     "notes": null
   },
@@ -526,7 +541,8 @@
       "src-0095",
       "src-0096",
       "src-0106",
-      "src-0116"
+      "src-0116",
+      "src-0157"
     ],
     "notes": null
   },
@@ -544,7 +560,8 @@
       "src-0093",
       "src-0096",
       "src-0097",
-      "src-0110"
+      "src-0110",
+      "src-0140"
     ],
     "notes": null
   },
@@ -644,7 +661,7 @@
     ],
     "category": "sushi, Korean food and frozen yogurt",
     "organization_ref": null,
-    "first_observed": "2010-12",
+    "first_observed": "2010-08-18",
     "last_observed": "2014-07-22",
     "source_refs": [
       "src-0046",
@@ -652,7 +669,8 @@
       "src-0057",
       "src-0058",
       "src-0094",
-      "src-0116"
+      "src-0116",
+      "src-0140"
     ],
     "notes": null
   },
@@ -674,7 +692,8 @@
       "src-0102",
       "src-0104",
       "src-0105",
-      "src-0122"
+      "src-0122",
+      "src-0140"
     ],
     "notes": null
   },
@@ -866,7 +885,8 @@
     "source_refs": [
       "src-0066",
       "src-0067",
-      "src-0117"
+      "src-0117",
+      "src-0155"
     ],
     "notes": null
   },
@@ -970,7 +990,9 @@
     "first_observed": "2026-12-15",
     "last_observed": "2026-12-15",
     "source_refs": [
-      "src-0095"
+      "src-0095",
+      "src-0138",
+      "src-0141"
     ],
     "notes": null
   },
@@ -1001,12 +1023,13 @@
     "alternate_names": [],
     "category": "food stand (recollected)",
     "organization_ref": null,
-    "first_observed": null,
-    "last_observed": null,
+    "first_observed": "2026-12-16",
+    "last_observed": "2026-12-16",
     "source_refs": [
-      "src-0116"
+      "src-0116",
+      "src-0163"
     ],
-    "notes": "No address evidenced yet; no occupancy created."
+    "notes": "Placed 2026-12-16 at unt-0007 (Buchette window) on Seb's recollection. Name and dates unknown."
   },
   {
     "id": "biz-0065",
@@ -1018,10 +1041,12 @@
     "category": "restaurant (Italian)",
     "organization_ref": null,
     "first_observed": "2004-01-11",
-    "last_observed": "2014-01-03",
+    "last_observed": "2014-02-25",
     "source_refs": [
       "src-0111",
-      "src-0121"
+      "src-0121",
+      "src-0140",
+      "src-0158"
     ],
     "notes": null
   },
@@ -1035,7 +1060,7 @@
     ],
     "category": "bar (British-style pub)",
     "organization_ref": null,
-    "first_observed": "2004",
+    "first_observed": "2001-02-15",
     "last_observed": "2015-02-15",
     "source_refs": [
       "src-0098",
@@ -1080,5 +1105,636 @@
       "src-0098"
     ],
     "notes": null
+  },
+  {
+    "id": "biz-0069",
+    "name": "Ellis National Bank of Davis Islands",
+    "alternate_names": [],
+    "category": "bank",
+    "organization_ref": null,
+    "first_observed": "1975-05-15",
+    "last_observed": "1980-02-01",
+    "source_refs": [
+      "src-0138",
+      "src-0139"
+    ],
+    "notes": "FDIC cert 22009, branch UNINUM 15268. Independent national bank until merged into Ellis National Bank of Tampa."
+  },
+  {
+    "id": "biz-0070",
+    "name": "Ellis National Bank of Tampa (Davis Islands office)",
+    "alternate_names": [],
+    "category": "bank branch",
+    "organization_ref": null,
+    "first_observed": "1980-02-01",
+    "last_observed": "1984-05-17",
+    "source_refs": [
+      "src-0138"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0071",
+    "name": "NCNB National Bank of Florida (Davis Islands branch)",
+    "alternate_names": [],
+    "category": "bank branch",
+    "organization_ref": null,
+    "first_observed": "1984-05-17",
+    "last_observed": "1995-12-21",
+    "source_refs": [
+      "src-0138"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0072",
+    "name": "NationsBank (Davis Islands branch)",
+    "alternate_names": [
+      "NationsBank of Florida, N.A. (from 1995-12-21)",
+      "NationsBank, N.A. (South) (from 1995-12-29)",
+      "NationsBank, N.A. (from 1997-06-01)"
+    ],
+    "category": "bank branch",
+    "organization_ref": null,
+    "first_observed": "1995-12-21",
+    "last_observed": "1999-07-23",
+    "source_refs": [
+      "src-0138"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0073",
+    "name": "Bank of America (Davis Island branch)",
+    "alternate_names": [
+      "Bank of America Financial Center, 337 E Davis Blvd"
+    ],
+    "category": "bank branch",
+    "organization_ref": null,
+    "first_observed": "1999-07-23",
+    "last_observed": "2021-06-29",
+    "source_refs": [
+      "src-0138",
+      "src-0140"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0074",
+    "name": "Private pickleball courts and gym at 337 E Davis Blvd (name unknown)",
+    "alternate_names": [],
+    "category": "private recreation (pickleball; gym per Seb)",
+    "organization_ref": null,
+    "first_observed": "2022-01-06",
+    "last_observed": "2026-12-16",
+    "source_refs": [
+      "src-0140",
+      "src-0142",
+      "src-0143",
+      "src-0144",
+      "src-0163"
+    ],
+    "notes": "Former bank building. HCPA DBA still reads 'VACANT BANK'. Name, operator and opening date not found in free sources."
+  },
+  {
+    "id": "biz-0075",
+    "name": "The Palm Bank (Davis Islands branch)",
+    "alternate_names": [],
+    "category": "bank branch",
+    "organization_ref": null,
+    "first_observed": "2005-07-25",
+    "last_observed": "2012-05-31",
+    "source_refs": [
+      "src-0138",
+      "src-0140",
+      "src-0158"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0076",
+    "name": "C1 Bank (Davis Islands branch)",
+    "alternate_names": [],
+    "category": "bank branch",
+    "organization_ref": null,
+    "first_observed": "2012-05-31",
+    "last_observed": "2016-07-22",
+    "source_refs": [
+      "src-0138",
+      "src-0140",
+      "src-0160"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0077",
+    "name": "Davis Island Hardware (Jerry Cheatam Davis Island Hardware)",
+    "alternate_names": [
+      "Culp's New Davis Islands Hardware Center (from 1962)"
+    ],
+    "category": "hardware store",
+    "organization_ref": null,
+    "first_observed": "1954",
+    "last_observed": "1969",
+    "source_refs": [
+      "src-0145",
+      "src-0189"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0078",
+    "name": "Davis Island Sentry Hardware",
+    "alternate_names": [],
+    "category": "hardware store",
+    "organization_ref": null,
+    "first_observed": "1978",
+    "last_observed": "2004-12-29",
+    "source_refs": [
+      "src-0145",
+      "src-0167"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0079",
+    "name": "Studio Cabello (hair salon)",
+    "alternate_names": [
+      "Studio Cabello Aveda",
+      "Studio Cabella (DICA spelling)"
+    ],
+    "category": "hair salon",
+    "organization_ref": null,
+    "first_observed": "2005-11-17",
+    "last_observed": "2015-02-08",
+    "source_refs": [
+      "src-0140",
+      "src-0145",
+      "src-0160"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0080",
+    "name": "Glass Reunions of Tampa",
+    "alternate_names": [
+      "Glass Reunion"
+    ],
+    "category": "glass restoration shop (per name and permit)",
+    "organization_ref": null,
+    "first_observed": "2006-10-12",
+    "last_observed": "2008-06-05",
+    "source_refs": [
+      "src-0140"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0081",
+    "name": "The Island Gifts, Inc.",
+    "alternate_names": [],
+    "category": "gift shop (per name)",
+    "organization_ref": null,
+    "first_observed": "1975-08-15",
+    "last_observed": "1975-08-15",
+    "source_refs": [
+      "src-0161"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0082",
+    "name": "Crafts Galore, Inc.",
+    "alternate_names": [],
+    "category": "craft shop (per name)",
+    "organization_ref": null,
+    "first_observed": "1973-03-30",
+    "last_observed": "1973-03-30",
+    "source_refs": [
+      "src-0161"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0083",
+    "name": "Rogut's Island Bicycle Shop, Inc.",
+    "alternate_names": [],
+    "category": "bicycle shop",
+    "organization_ref": null,
+    "first_observed": "1976-08-20",
+    "last_observed": "2026-10-20",
+    "source_refs": [
+      "src-0161",
+      "src-0167"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0084",
+    "name": "Davis Island Refrigeration, Inc.",
+    "alternate_names": [],
+    "category": "refrigeration service (per name)",
+    "organization_ref": null,
+    "first_observed": "1982-05-19",
+    "last_observed": "1982-05-19",
+    "source_refs": [
+      "src-0161"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0085",
+    "name": "Ice Cream Heaven & Coffee Shoppe, Inc.",
+    "alternate_names": [],
+    "category": "ice cream and coffee shop (per name)",
+    "organization_ref": null,
+    "first_observed": "1995-06-28",
+    "last_observed": "1995-06-28",
+    "source_refs": [
+      "src-0161"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0086",
+    "name": "Java and Cream, Inc.",
+    "alternate_names": [],
+    "category": "coffee and ice cream (per name)",
+    "organization_ref": null,
+    "first_observed": "1998-01-08",
+    "last_observed": "1998-01-08",
+    "source_refs": [
+      "src-0161"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0087",
+    "name": "Island Beach and Bait House, LLC",
+    "alternate_names": [],
+    "category": "beach and bait shop (per name)",
+    "organization_ref": null,
+    "first_observed": "2007-11-05",
+    "last_observed": "2007-11-05",
+    "source_refs": [
+      "src-0161"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0088",
+    "name": "Vin-De Inc",
+    "alternate_names": [],
+    "category": "unknown (corporation)",
+    "organization_ref": null,
+    "first_observed": "1973-06-19",
+    "last_observed": "1973-06-19",
+    "source_refs": [
+      "src-0161"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0089",
+    "name": "Service Associates Inc",
+    "alternate_names": [],
+    "category": "unknown (corporation)",
+    "organization_ref": null,
+    "first_observed": "1969-12-17",
+    "last_observed": "1969-12-17",
+    "source_refs": [
+      "src-0161"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0090",
+    "name": "DiBlasi, Inc.",
+    "alternate_names": [],
+    "category": "unknown (corporation; unit E later Molly Malone's)",
+    "organization_ref": null,
+    "first_observed": "1997-09-16",
+    "last_observed": "1997-09-16",
+    "source_refs": [
+      "src-0161"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0091",
+    "name": "KE3 LLC",
+    "alternate_names": [],
+    "category": "unknown (LLC at the Islands Pizza address)",
+    "organization_ref": null,
+    "first_observed": "2007-05-18",
+    "last_observed": "2007-05-18",
+    "source_refs": [
+      "src-0161"
+    ],
+    "notes": "Known from a corporate registration only. Opening and closing dates of the business itself unknown."
+  },
+  {
+    "id": "biz-0092",
+    "name": "Miyako South",
+    "alternate_names": [
+      "Myako South (as recalled)"
+    ],
+    "category": "restaurant (Japanese)",
+    "organization_ref": null,
+    "first_observed": "1972-03-16",
+    "last_observed": "2026-10-20",
+    "source_refs": [
+      "src-0161",
+      "src-0162",
+      "src-0167"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0093",
+    "name": "Iron Mike's Pub & Grill",
+    "alternate_names": [
+      "Iron Mikes Pub"
+    ],
+    "category": "bar (pub)",
+    "organization_ref": null,
+    "first_observed": "2015",
+    "last_observed": "2016",
+    "source_refs": [
+      "src-0149",
+      "src-0150"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0094",
+    "name": "Islands Club (Davis Islands Motor Hotel)",
+    "alternate_names": [
+      "Rose Room cocktail lounge and package store (before 1964)"
+    ],
+    "category": "nightclub and lounge",
+    "organization_ref": null,
+    "first_observed": "1964",
+    "last_observed": "2026-10-20",
+    "source_refs": [
+      "src-0146",
+      "src-0167"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0095",
+    "name": "Chris & Webs",
+    "alternate_names": [],
+    "category": "drugstore (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0167"
+    ],
+    "notes": "Recollection only. Address and dates unknown; listed in gaps.md."
+  },
+  {
+    "id": "biz-0096",
+    "name": "Zudar's (early drugstore, as recalled)",
+    "alternate_names": [],
+    "category": "drugstore (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0167",
+      "src-0190"
+    ],
+    "notes": "Recollection. Batch 5: a group member places Zudar's 'where the coffee place is now' (214). Batch 4 recorded that Zudar's later moved to Platt St."
+  },
+  {
+    "id": "biz-0097",
+    "name": "Radiant Rollers (as recalled after Rogut's)",
+    "alternate_names": [],
+    "category": "skate shop (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0167"
+    ],
+    "notes": "Recollection only. Address and dates unknown; listed in gaps.md."
+  },
+  {
+    "id": "biz-0098",
+    "name": "Mr. Pine's gas station / George's FINA",
+    "alternate_names": [
+      "George's Island Fina",
+      "Tommy Turner's Fina"
+    ],
+    "category": "service station (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0167",
+      "src-0185",
+      "src-0187"
+    ],
+    "notes": "Recollection only. Address and dates unknown; listed in gaps.md. Batch 5: other posts name 'George's Island Fina' and 'Tommy Turner's Fina'. Whether these are the same station under different operators is unknown."
+  },
+  {
+    "id": "biz-0099",
+    "name": "Phillips 66 service station (Al Crandon, mid-1950s, as recalled)",
+    "alternate_names": [],
+    "category": "service station (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0167",
+      "src-0185"
+    ],
+    "notes": "Recollection. Run by Al Crandon in the mid-1950s (group member). Placed by comments at the corner of Chesapeake and Davis, 'the station where the Handy is now', 'the last one headed south'."
+  },
+  {
+    "id": "biz-0100",
+    "name": "Mr. T's (Rick's) pizza (as recalled)",
+    "alternate_names": [],
+    "category": "pizza (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0167"
+    ],
+    "notes": "Recollection only. Address and dates unknown; listed in gaps.md."
+  },
+  {
+    "id": "biz-0101",
+    "name": "The Ad Lib",
+    "alternate_names": [],
+    "category": "shop (posters, beads, lava lamps; as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0167",
+      "src-0190"
+    ],
+    "notes": "Recollection only. Address and dates unknown; listed in gaps.md. Batch 5: another post calls it the 'Ad Lib' hippie shop."
+  },
+  {
+    "id": "biz-0102",
+    "name": "The Clipper (barber shop)",
+    "alternate_names": [],
+    "category": "barber shop (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0167"
+    ],
+    "notes": "Recollection only. Address and dates unknown; listed in gaps.md."
+  },
+  {
+    "id": "biz-0103",
+    "name": "Skate shop at the Islands Club (as recalled)",
+    "alternate_names": [],
+    "category": "skate shop (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0167"
+    ],
+    "notes": "Recollection only. Address and dates unknown; listed in gaps.md."
+  },
+  {
+    "id": "biz-0104",
+    "name": "Slice (restaurant)",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2011-08-02",
+    "last_observed": "2011-08-02",
+    "source_refs": [
+      "src-0158"
+    ],
+    "notes": "DICA met 'at Slice' during the 2011 Taste of Davis Islands. Address not given; likely in the Village."
+  },
+  {
+    "id": "biz-0105",
+    "name": "Habibi Kebabs (delivery listing)",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2026-12-16",
+    "last_observed": "2026-12-16",
+    "source_refs": [
+      "src-0170"
+    ],
+    "notes": "Listed on Seamless and Grubhub at 302 E Davis Blvd (marked 'New' on Grubhub, 2026-12-16). Possibly a kitchen inside the 302 convenience store or a virtual brand. Not linked to the former kebab stand (biz-0064); no evidence connects them."
+  },
+  {
+    "id": "biz-0106",
+    "name": "Island Amoco (service station, as recalled)",
+    "alternate_names": [],
+    "category": "service station (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0185"
+    ],
+    "notes": "Recollection only. Named among E Davis stations; address and dates unknown."
+  },
+  {
+    "id": "biz-0107",
+    "name": "T Scanio's Coiffures (as recalled)",
+    "alternate_names": [],
+    "category": "beauty salon (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0186"
+    ],
+    "notes": "Recollection only. Named with the Boulevard Drug store and the Grecian Island Restaurant in a memory of the early 1970s; address unknown."
+  },
+  {
+    "id": "biz-0108",
+    "name": "Boulevard Drug store (as recalled)",
+    "alternate_names": [],
+    "category": "drugstore (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0186"
+    ],
+    "notes": "Recollection only. Named with T Scanio's Coiffures and the Grecian Island Restaurant; address unknown. May be the same as another recalled drugstore (Chris & Webs, Zudar's); not merged."
+  },
+  {
+    "id": "biz-0109",
+    "name": "Ice cream shop next to the Handy (as recalled)",
+    "alternate_names": [],
+    "category": "ice cream shop (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0187"
+    ],
+    "notes": "Recollection only: 'pinball machines and the old ice cream shop next to the Handy'. The Handy is at 302; which side is not said. Could be Ice Cream Heaven & Coffee Shoppe (biz-0085, 225) or another shop; not merged."
+  },
+  {
+    "id": "biz-0110",
+    "name": "Weber beauty shop (as recalled)",
+    "alternate_names": [],
+    "category": "beauty shop (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0189"
+    ],
+    "notes": "Recollection only. Listed among East Davis businesses; address unknown. Possibly related to 'Chris & Webs' (biz-0095); not merged."
+  },
+  {
+    "id": "biz-0111",
+    "name": "Wheelock watch repair (as recalled)",
+    "alternate_names": [],
+    "category": "watch repair (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0189"
+    ],
+    "notes": "Recollection only. Listed among East Davis businesses; address unknown."
+  },
+  {
+    "id": "biz-0112",
+    "name": "Hendrix deli (as recalled)",
+    "alternate_names": [],
+    "category": "delicatessen (as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0189"
+    ],
+    "notes": "Recollection only. Listed among East Davis businesses; address unknown."
+  },
+  {
+    "id": "biz-0113",
+    "name": "Tino's Italian restaurant (as recalled)",
+    "alternate_names": [],
+    "category": "restaurant (Italian, as recalled)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0190"
+    ],
+    "notes": "Recollection only. A group member: 'Zudars was where the coffee place is now [214], then it was the Italian place owned by Tino… Rick… was Ricks for years.'"
   }
 ]

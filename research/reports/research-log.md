@@ -1,5 +1,64 @@
 # Research log
 
+## 2026-12-16 (America/New_York): Seb's decisions and community submissions spec, PR #6
+
+- Seb approved merging PR #5 and PR #6 on 2026-12-16 and is handling both merges himself at github.com/Belfiore/thedavisislandsproject.com. The research bot does not merge.
+- cfl-0040 resolved on Seb's confirmation that the recalled bowling alley is the same event as the 1967 Coliseum Bowling demolition. Checked the documented record: the Coliseum burned on 26 January 1967 (Kite-Powell via dicivic.org; Old Tampa Photos), and the remains were demolished afterwards. So the recollection's 'burned' detail is supported, not unsupported. Seb's confirmation is recorded as an owner judgment (interpretation).
+- ast-0057 link corrected from USF gandy_street/2053 (a different item) to gandy_street/1054, checked by page title. PR #5 reported the same link error.
+- Wrote the community submissions spec: ADR-0009, schema research/schemas/community-submission.schema.json, three fake examples, oral history template, and the Codex handoff. No website code written.
+
+## 2026-12-16 (America/New_York): batch 5, browser pass results added to PR #6
+
+Researcher: Hattie the Historian (research bot). Branch research/pre2016-village.
+
+### Examined
+
+- Sunbiz detail pages for 12 entities and one trademark, read by the parent's browser pass and passed on as transcriptions. This bot did not open Sunbiz itself. Treated as primary filing records.
+- Seven Raised on Davis Island posts, read by the parent's browser pass and summarized.
+- Old Tampa Photos pharmacy page, re-read by this bot for its photo list (7 photos catalogued link-only).
+- Old Tampa Photos supermarket page, re-read for the Pete's move question: no mention of a move.
+- HCPA parcel baseline: 421 E Davis Blvd is a single-family house, built 1945.
+- Searched the web for the obituary quoted in a group comment ('owner of the Davis Island Pharmacy from 1949 until his retirement in 1986'): not found on free sources.
+
+### Blocked
+
+- Reddit: still 403 (network security); old.reddit asks for a login. Recorded as blocked.
+- Sunbiz: reachable in a normal browser with no check. Only automated fetches were blocked.
+
+### Findings
+
+See CHANGELOG and the PR description.
+
+## 2026-12-16 (America/New_York): batch 4, research/pre2016-village
+
+Researcher: Hattie the Historian (research bot). Branch research/pre2016-village from main at 3f2a0aa.
+
+### Examined (actually read or queried)
+
+- FDIC BankFind API: institution, location and branch-history endpoints for ZIP 33606 and 'Davis' names. Read in full for UNINUM 15268 (337) and 453348 (202).
+- HCPA ParcelData service for 19 Village parcels: sales history and permit lists. Owner and grantor names were read but not recorded.
+- City of Tampa Business Tax Receipt web app: 60 current receipts on E Davis Blvd (current fiscal year only). Names of people not recorded.
+- Accela Citizen Access global search for 337 E Davis Blvd (code cases 2022-2026, list only).
+- City council agenda backup AB2-25-0000011 and AB2-25-0000012 (public comment on 2025 alcohol petitions; used only for facts about premises).
+- Wayback: 945 dicivic.org URLs listed; DICA minutes 2010-2015 read for business names; M.J.'s Ventures 2001 Yeoman's site; floridahistory.org tour captures 2010, 2015, 2016 and 2019 compared with the live page.
+- Old Tampa Photos pages for the hardware store, the pharmacy, the Bay Isle building and the supermarket.
+- Creative Loafing listings 2001, 2003, 2008-2011; UT Journal 2023; That's So Tampa 2024.
+- OpenCorporates restatements of Sunbiz filings found through web search (28 entity pages with E Davis Blvd registered addresses).
+- USF Digital Collections record for the Bobby Smith photo of Miyako South (1974).
+- Facebook group 'Raised on Davis Island' (public): three posts read by the parent's browser session and passed to me.
+- Google Maps listing for Buchette (via the parent's browser) and Street View 2025-12 panorama JKNChkv_LuhT9L83m6NSnA (viewed, not saved).
+
+### Tried and failed
+
+- Sunbiz: HTTP 403 Cloudflare check. Used the OpenCorporates restatement instead, classed unverified_assertion.
+- AddressHistory: bot check for every address except 236.
+- Reddit: HTTP 403. Instagram and Facebook beyond the one public group: login needed.
+- Wayback CDX for floridahistory.org after 2019: request failed once; not retried.
+
+### Findings
+
+See the PR description and CHANGELOG. Main ones: the 337 bank chain 1975-2021 and its conversion; the 202 bank chain from 2005; Yeoman's at 236 by 2001; the hardware chain 1954-2004; permits that place Soobak at 218; the Buchette window stays in the Bay Isle facade with Oggi as operator.
+
 ## 2026-12-16 (America/New_York): batch 3 completion, same branch
 
 Researcher: Hattie the Historian (research bot). Branch research/village-index, PR #4.

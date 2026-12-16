@@ -181,6 +181,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Open.
 - Claims: clm-0130, clm-0121
 - To resolve: 1949-1951 Tribune ads, city directory 1950 and 1951, building permit for 232.
+- Update 2026-12-16 (batch 5): Sunbiz shows Davis Islands Pharmacy, Inc. (doc 163764) filed 1950-12-26, principal address 232 E Davis Blvd, voluntarily dissolved 1987-01-02 (verified primary fact). A group member comment quotes an obituary: owner 'from 1949 until his retirement in 1986' (community recollection). The 1987 dissolution fits the 1986 sale. A 1949 founding and a corporation and building in 1950 can both be true: the business may have started in 1949 in rented or temporary space, or the founding year may be the founders' own start in planning. Status: Open, leaning to a 1949 start of the business with incorporation and building in 1950 (interpretation).
 
 ## cfl-0023 Oggi Italian: address
 
@@ -214,6 +215,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Claims: clm-0162
 - To resolve: Street View 2010-2015 signage at 214-218; DBPR records before July 2016 (not in public files).
 - Update 2026-12-16: The Wayback capture of ricksitaliancafe.com on 2014-01-03 gives 'Rick's Italian Café 214 E. Davis Blvd' (the site may have outlived the restaurant). So 214 was Rick's until about 2014, before DI Coffee Bar. Street View 2018-05 shows Davis Island Cleaners at about 216, between 214 and 218. No exterior Street View near 214-218 exists before 2018-05 in the panos found, so Street View cannot settle Soobak. The Carlos Eats photo of 2012 shows Soobak's wall sign but no address. Still open.
+- Update 2026-12-16 (batch 4): HCPA's permit list shows a 2010-08-18 interior remodel of space 218 and a 2011-02-16 permit 'SPC#218: INT REMODEL/NEW FIRE WALL FOR "YOGURT SHOP"'. Soobak was the island's sushi and frozen yogurt bar from about 2010-12. Status: Leaning to 218 (interpretation, clm-0216).
 
 ## cfl-0027 Tate Brothers Pizza: address and end date
 
@@ -246,6 +248,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Claims: clm-0173
 - To resolve: Instagram and Facebook in a browser; Street View 2016-2023 panoramas at 236; community call-out.
 - Update 2026-12-16: Searched X (2007 to 2024), the open web and Wayback for kebab, shawarma or gyro with Davis Islands, Oggi, Buchette or 234-236 E Davis: nothing found. 236 was Yeoman's Road Pub from about 2004 to early 2015, then Oggi from 2016. Street View 2025-12 and the May 2024 That's So Tampa photo put the Buchette window in the Bay Isle Building's north arch, not in 234-236. The Fountain Mediterranean Restaurant in the Bay Isle Building served kabobs about 2015-2016. Whether it ever sold through that window is unknown (speculation, not a claim). Still open.
+- Update 2026-12-16 (batch 4): Seb confirmed the stand was in the window that now serves drinks as Buchette Spritz Bar (Google Maps link he sent resolves to Buchette), that it was very short-lived, and that the window was repurposed for drinks. He does not know what came before it. This confirms the window is Buchette's; it does not by itself say which building the window is in (see cfl-0033). Bounds: before Buchette opened on Mother's Day, 2024-05-12 (That's So Tampa, src-0054); probably after Oggi arrived in 2016 (inference). No name found in X, the web, Google Maps reviews, Yelp or the Raised on Davis Island Facebook group. Status: Open on name and dates; location settled to the Buchette window (community recollection, clm-0211).
 
 ## cfl-0031 220 East: opening year
 
@@ -262,3 +265,73 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Open. Kept as two occupancies (occ-0018 at bld-0005 and occ-0057 at bld-0023).
 - Claims: none yet.
 - To resolve: Read the Gandy 1973 image at full size; city directories 1970s and 2000s.
+- Update 2026-12-16 (batch 4): The current City business tax list has 'Davis Island Cleaners & Lndry' at 238 E Davis Blvd (Bay Isle Building), so the cleaners is in 238 today. The 2018 sign near 216 may be a branch, an older sign, or a move. Status: Open.
+
+## cfl-0033 Buchette window: which building
+
+- Sides: Google Maps lists Buchette Spritz Bar as 'Located in: Oggi Italian' at 236 E Davis Blvd, and its pin (27.9264639, -82.4534863) falls about 1 m inside the 234-236 parcel. Batch 3 read the Street View 2025-12 panorama (JKNChkv_LuhT9L83m6NSnA) and That's So Tampa's May 2024 photo as putting the window in the northernmost arch of the Bay Isle Building facade (238).
+- Re-examined 2026-12-16: the 2025-12 panorama shows the 'Buchette' sign in the last arch of the yellow two-story Bay Isle facade, directly beside the white Oggi building. The City business tax list shows Oggi's operating company with receipts at both 236 and 238. The pin sits on the parcel line, within normal pin error.
+- Possible reason: Google's 'Located in' describes the operator (Oggi), not the structure. The window is addressed and run by Oggi but sits in the Bay Isle facade.
+- Status: Leaning. Window kept in bld-0005 (unt-0007) with Oggi as operator and 236 as its address. Not a contradiction of Seb's account, which places the stand in the Buchette window and does not name a building. Interpretation; a site visit or lease record would settle it.
+- Claims: clm-0211
+- To resolve: Photograph the window and its party wall on site; HCPA building sketch for 238 and 234.
+
+## cfl-0034 Yeoman's Road Pub: start date
+
+- Sides: Batch 3 first observation 2004-08-17 (Wayback). Creative Loafing listing of Feb 15-21, 2001 puts Yeoman's Road at 236 Davis Blvd. E. An aggregator (AddressHistory) gives 'established 12/22/87'.
+- Possible reason: 1987 may be the operating company's formation date, or the pub really dates from 1987. Earlier observation simply moved the start back.
+- Status: Open. Working start: by 2001-02 (corroborated).
+- Claims: clm-0213
+- To resolve: Sunbiz record for M.J.'s Ventures Inc. (browser); 1988-2000 directories or news.
+- Update 2026-12-16 (batch 5): Sunbiz shows YEOMAN'S ROAD, INC. (doc K08357) filed 1987-12-22, principal address written '236 East David Blvd., Davis Island', administratively dissolved 2001-09-21 (verified primary fact). So the aggregator's 'established 12/22/87' is the incorporation date. M.J.'s Ventures, Inc. (P98000066750) was filed 1998-07-30 at 236 and dissolved 2004-10-01; its 2001 site used the Yeoman's phone, so it may be a later operator (interpretation). Reasoning: a corporation named for the pub, formed at its address in 1987, supports a start about 1987, and the 2004 estimate ('ten years') is set aside. Incorporation is not an opening date; the opening day is not recorded in any source seen. Status: Leaning to about 1987 (interpretation). Timeline start changed from the 2004 estimate to 1987-12-22 (incorporation).
+
+## cfl-0035 337 E Davis Blvd: address and building date
+
+- Sides: FDIC institution record for Ellis National Bank of Davis Islands (cert 22009) gives 337 East Davis Boulevard from 1975. FDIC branch rows give 377 East Davis Boulevard until 1995-12-21, then 337. HCPA's actual year built for 337 is 1981, six years after the bank opened.
+- Possible reason: 377 is likely a data-entry error corrected in 1995. The bank may have opened in a temporary or earlier building and built the present one about 1981.
+- Status: Open (address leaning to 337).
+- Claims: clm-0182, clm-0189
+- To resolve: Building permits for 337 from 1975-1982 (City archive); 1975-1981 Tribune notices of the bank's opening and new building.
+
+## cfl-0036 Davis Island Hardware: 221 or 231
+
+- Sides: Old Tampa Photos page title says 'Davis Islands Hardware Store- 231 E Davis Blvd.'; the heading and text say 221 East Davis Blvd. and that the later Sentry Hardware moved to 241.
+- Possible reason: Typo in one place.
+- Status: Leaning to 221 (text is more specific: 'three storefronts at 221').
+- Claims: clm-0194
+- To resolve: 1955-1968 city directories; the USF Gandy record for the interior photo.
+
+## cfl-0037 Oggi Italian at '226 East Davis'
+
+- Sides: The floridahistory.org tour (live page, 2026-12-16) lists 'OGGI ITALIAN at 226 East Davis', across from Margaritas (209) and Islands Pizza Tavern (235). Creative Loafing, That's So Tampa and DBPR put Oggi Italian at 236 from 2016, with Oggi Pizzeria & Market at 218 from 2019.
+- Checked 2026-12-16: the restaurant paragraph is absent from Wayback captures of 2010-05-13, 2015-02-19, 2016-03-03 and 2019-05-30 (src-0171). It was added after 2019-05-30, when Oggi was already at 236.
+- Possible reason: '226' is a typo for 236.
+- Status: Leaning to 236 (interpretation). Not evidence of an earlier Oggi at another address.
+- Claims: clm-0244
+- To resolve: Later Wayback captures (2020-2025) would date the edit; low priority.
+
+## cfl-0038 Radiant Rollers: on the island or on Platt Street
+
+- Sides: Raised on Davis Island group members recall Radiant Rollers following Rogut's Bicycle Shop (237 E Davis Blvd). A 1992 USF Crow's Nest item (search result only, not read) places Radiant Rollers behind the Conch Club at 201 W Platt St.
+- Possible reason: The business moved, or memory merged two shops.
+- Status: Open (recollection vs unread secondary).
+- Claims: none (recollection recorded on its business record).
+- To resolve: Read the 1992 Crow's Nest item; Radiant Rollers, Inc. Sunbiz filing (1983).
+
+## cfl-0039 Pete's supermarket: did it move?
+
+- Sides: Old Tampa Photos and the 1960s Gandy photo put the Davis Island Supermarket (Pete's) at 304 E Davis Blvd from 1955 until it closed in 2002 and the building was split into five spaces. Comments on a Raised on Davis Island post about Pete's Market mention '421 E. Davis Blvd just down the street from Pete's' and 'when he moved to the new location'.
+- Possible reason: 'He' may be a person (owner, worker or customer) who moved house, not the store. 421 E Davis Blvd is a single-family house today (HCPA, built 1945).
+- Status: Open, low weight. Working view: the supermarket stayed at 304 (interpretation).
+- Claims: clm-0264
+- To resolve: Read the full comment thread; 1950s-2000s city directories for 304 and 421.
+
+## cfl-0040 Coliseum bowling: burned or demolished
+
+- Sides: A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60'' (original text kept; src-0188). USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa' (ast-0057; correct link https://digitalcommons.usf.edu/gandy_street/1054). The Coliseum building record said it burned in the 1970s (source since rechecked).
+- Documented record: the Coliseum, then a bowling center, burned on the night of 26 January 1967, and the remaining structure was demolished afterwards (Kite-Powell, TBHC, via dicivic.org, src-0194; Old Tampa Photos, src-0195; USF photo, src-0196). PR #5 (open) reports the same fire date.
+- Resolution 2026-12-16: Seb confirms the recollection is the same event as the 1967 demolition photo, not a separate fire (src-0193). Seb's confirmation is an owner judgment, not primary proof, and is classed interpretation.
+- On the 'burned' detail: the request noted it as not supported by the documented record. The sources show the opposite. The building did burn, on 26 January 1967, and the remains were then demolished. So 'burned to the ground' matches the documented fire, and the demolition photo shows the clearing afterwards. Both are parts of one event.
+- Status: Resolved (2026-12-16). One event: fire on 26 January 1967, then demolition of the remains in 1967. The recollection matches it. The date rests on corroborated secondary accounts; a newspaper report has not been read directly.
+- Claims: clm-0265, clm-0266, clm-0267, clm-0268, clm-0269
+- Still useful: read the January 1967 Tribune or Times reports of the fire and demolition.

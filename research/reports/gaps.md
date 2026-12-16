@@ -30,3 +30,29 @@ Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 3). Stat
 25. 214-218 before 2018 (open). No exterior Street View found there before 2018-05, so Soobak's exact storefront and Davis Island Cleaners' move stay open (cfl-0026, cfl-0032).
 26. dicivic.org board minutes 2010-2014 and the 2015 Village & Main Street Project page (Wayback). Leads, not yet read for business names. The captured pages carry injected spam text, so read them with care.
 27. Rick's Italian Cafe: closing date unknown. Its site ran to 2014-01; a 2014 forum post asks if it is still closed.
+
+## Added 2026-12-16 (batch 4)
+
+28. Building use sequences with decade gaps (see archive/village-building-use-gaps.csv). Worst: 201 (no use recorded at all), 211 (only a 1969 entity), 340 (nothing before 2026 apart from the 2025 remodel permit), 202 (1959 to 2005), 205, 212-216 and 215-217 before 2000, 236 in the 1950s and 1960s. A decade marked covered does not mean every storefront is known.
+29. 337 E Davis Blvd after 2021 (researched without success). The private gym and pickleball use is from council comments and Seb. Name, operator and opening date not found. Google Maps in a browser and Accela record details would settle it.
+30. 304 E Davis Blvd units 1 to 5 after the supermarket closed in 2002 (thin). Anchor Bar (2009 entity), Subway, Wag, nail salon, groomer (permit 2010) known; the order of tenants per unit is not.
+31. Facebook-recalled businesses not yet placed: Chris & Webs, Zudar's, Radiant Rollers, Mr. Pine's station / George's FINA, a 66 station, Mr. T's (Rick's) pizza, The Ad Lib, The Clipper barber shop, the Islands Club skate shop, Slice. Dates are unknown or estimates.
+32. Oldest bank at 202 (not researched). The building dates to 1959. FDIC lists only branches from 2005; an earlier bank there would show in FDIC history only if it was FDIC-insured under another address.
+33. Kebab stand name and dates (researched without success, low priority per Seb). Window known; bounded before 2024-05-12.
+
+## Added 2026-12-16 (batch 5)
+
+34. Yeoman's opening day (open). Incorporation 1987-12-22 supports a start about 1987, but no source gives the opening date. Directories or ads 1987-1990 would settle it.
+35. Pharmacy 1949 vs 1950 (open, cfl-0022). The obituary quoted on Facebook was not found. Tribune 1949-1950 or a 1950 directory would settle it.
+36. Unplaced recalled businesses now include Island Amoco, T Scanio's Coiffures, Boulevard Drug store, the ice cream shop next to the Handy, Weber beauty shop, Wheelock watch repair and Hendrix deli, besides the batch 4 list.
+37. 214 sequence (recollection only): Zudar's, Tino's Italian place, Rick's, DI Coffee Bar. Dates unknown.
+38. 302 station sequence (open): Phillips 66 in the mid-1950s (recalled) and Standard in the mid-1960s (photo). Brand and operator changes unknown.
+39. 337 gym name (still open). Sunbiz address search for 337 returned no records; Google Maps lists only the address.
+40. Reddit (blocked). Still 403 for automated access; login on old.reddit.
+
+## Added 2026-12-16 (Seb's decisions)
+
+41. Oral history intake (requested feature). A structured oral history intake path is now an explicit feature Seb requested. It is pending the schema and ADR-0009 (proposed), and Seb's decisions on storage, release wording, minors and moderation. Draft template: research/community/oral-history-template.md.
+42. Community photos for businesses without one (requested feature). 78 businesses in archive/village-photo-coverage.csv have no photo. The "photo wanted" prompts in ADR-0009 would use this list once the feature is built.
+43. Coliseum fire (improved). Fire date 26 January 1967 from two secondary accounts. January 1967 newspaper reports not read directly.
+

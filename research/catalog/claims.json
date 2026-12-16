@@ -3564,5 +3564,1737 @@
     "conflict_refs": [],
     "recorded_on": "2026-12-15",
     "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0182",
+    "subject": "biz-0069",
+    "predicate": "established",
+    "value": "Ellis National Bank of Davis Islands established 1975-05-15 at 337 East Davis Boulevard (FDIC cert 22009)",
+    "start": "1975-05-15",
+    "end": "1980-02-01",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0139",
+      "src-0138"
+    ],
+    "citation": "FDIC BankFind institution 22009 and history UNINUM 15268",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0035"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0183",
+    "subject": "biz-0070",
+    "predicate": "branch_tenure",
+    "value": "Ellis National Bank of Tampa (Davis Islands office) held the branch at 337 E Davis Blvd from 1980-02-01 to 1984-05-17",
+    "start": "1980-02-01",
+    "end": "1984-05-17",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0138"
+    ],
+    "citation": "FDIC BankFind history, UNINUM 15268",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0184",
+    "subject": "biz-0071",
+    "predicate": "branch_tenure",
+    "value": "NCNB National Bank of Florida (Davis Islands branch) held the branch at 337 E Davis Blvd from 1984-05-17 to 1995-12-21",
+    "start": "1984-05-17",
+    "end": "1995-12-21",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0138"
+    ],
+    "citation": "FDIC BankFind history, UNINUM 15268",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0185",
+    "subject": "biz-0072",
+    "predicate": "branch_tenure",
+    "value": "NationsBank (Davis Islands branch) held the branch at 337 E Davis Blvd from 1995-12-21 to 1999-07-23",
+    "start": "1995-12-21",
+    "end": "1999-07-23",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0138"
+    ],
+    "citation": "FDIC BankFind history, UNINUM 15268",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0186",
+    "subject": "biz-0073",
+    "predicate": "branch_tenure",
+    "value": "Bank of America (Davis Island branch) held the branch at 337 E Davis Blvd from 1999-07-23 to 2021-06-29 (branch closed)",
+    "start": "1999-07-23",
+    "end": "2021-06-29",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0138"
+    ],
+    "citation": "FDIC BankFind history, UNINUM 15268",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0187",
+    "subject": "biz-0074",
+    "predicate": "use",
+    "value": "The former bank building at 337 E Davis Blvd was used as private pickleball courts by December 2025",
+    "start": "2025-12-01",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0143",
+      "src-0144"
+    ],
+    "citation": "Two December 2025 written comments to City Council (one says 'converted the site into a private pickle ball court'; another's parking count names a 'Pickleball' block)",
+    "notes": "Both writers are residents, not officials; they agree on the use. Opening date unknown; sale to the current owner was 2022-01-06 (HCPA).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0188",
+    "subject": "biz-0074",
+    "predicate": "use",
+    "value": "Seb: the former Bank of America is now a private gym with pickleball courts",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0163"
+    ],
+    "citation": "Seb Belfiore, message 2026-12-16",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0189",
+    "subject": "bld-0033",
+    "predicate": "year_built_conflict",
+    "value": "HCPA actual year built for 337 E Davis Blvd is 1981, but FDIC has a bank at this address from 1975-05-15. The 1975 bank may have used an earlier or temporary building, or the assessor year reflects a rebuild.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0140",
+      "src-0139"
+    ],
+    "citation": "HCPA parcel 1961920000; FDIC cert 22009",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0035"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0190",
+    "subject": "bld-0033",
+    "predicate": "sales",
+    "value": "HCPA sales for 337: 1979-03 (USD 185,000 qualified, and a USD 100 quit claim), 1980-08-01 USD 185,000, 2022-01-06 USD 5,250,000",
+    "start": "1979-03",
+    "end": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0140"
+    ],
+    "citation": "HCPA ParcelData folio 1961920000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0191",
+    "subject": "biz-0075",
+    "predicate": "branch_opening",
+    "value": "The Palm Bank opened its branch at 202 E. Davis Blvd on 2005-07-25",
+    "start": "2005-07-25",
+    "end": "2012-05-31",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0138"
+    ],
+    "citation": "FDIC history UNINUM 453348",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0192",
+    "subject": "biz-0062",
+    "predicate": "storm_closure",
+    "value": "Bank OZK's Davis Islands branch was repaired under a 2025 storm-damage permit and celebrated a 'grand reopening' about December 2025, so it was likely closed for a period after the 2024 hurricanes",
+    "start": "2025-02-06",
+    "end": "2025-12-12",
+    "precision": "range",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0140",
+      "src-0168"
+    ],
+    "citation": "HCPA permit BLD-25-0513523; LinkedIn Ybor City Chamber post",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0193",
+    "subject": "bld-0019",
+    "predicate": "pre_2005_use_gap",
+    "value": "FDIC shows no bank branch at 202 E Davis Blvd before The Palm Bank's 2005-07-25 opening, yet HCPA dates the building to 1959 and a 2010 permit calls it an 'existing bank'. Uses from 1959 to 2005 are not yet known.",
+    "start": "1959",
+    "end": "2005-07-25",
+    "precision": "range",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0138",
+      "src-0140"
+    ],
+    "citation": "FDIC history ZIP 33606; HCPA folio 1961340000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0194",
+    "subject": "biz-0077",
+    "predicate": "history",
+    "value": "Opened 1954 as the Jerry Cheatam Davis Island Hardware in three storefronts at 221 E Davis Blvd; bought from an estate in 1962 and renamed Culp's New Davis Islands Hardware Center; for sale 1966-67; out of business early 1969",
+    "start": "1954",
+    "end": "1969",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0145"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Hardware Store",
+    "notes": "Page title says 231 E Davis Blvd; text says 221.",
+    "conflict_refs": [
+      "cfl-0036"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0195",
+    "subject": "biz-0078",
+    "predicate": "history",
+    "value": "Davis Island Sentry Hardware opened by late 1978 at 241 E Davis and closed on 2004-12-29 after the operator fell behind on rent",
+    "start": "1978",
+    "end": "2004-12-29",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0145"
+    ],
+    "citation": "Old Tampa Photos",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0196",
+    "subject": "bld-0026",
+    "predicate": "strip_remodel_2008",
+    "value": "The Village Shops strip had its canopy removed and replaced with new storefronts in 2008 (permit USD 250,000), and space 221 was converted from retail to a restaurant in 2008",
+    "start": "2008-05-08",
+    "end": "2008-08-28",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0140"
+    ],
+    "citation": "HCPA permit list, folio 1962060000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0197",
+    "subject": "biz-0081",
+    "predicate": "incorporated",
+    "value": "The Island Gifts, Inc. formed 1975-08-15 (Sunbiz 482987); registered office 231 East Davis Blvd",
+    "start": "1975-08-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz 482987",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0198",
+    "subject": "biz-0082",
+    "predicate": "incorporated",
+    "value": "Crafts Galore, Inc. formed 1973-03-30 (Sunbiz 422420); registered office 236 East Davis Boulevard",
+    "start": "1973-03-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz 422420",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0199",
+    "subject": "biz-0083",
+    "predicate": "incorporated",
+    "value": "Rogut's Island Bicycle Shop, Inc. formed 1976-08-20 (Sunbiz 511348); registered office 237 East Davis Blvd.",
+    "start": "1976-08-20",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz 511348",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0200",
+    "subject": "biz-0084",
+    "predicate": "incorporated",
+    "value": "Davis Island Refrigeration, Inc. formed 1982-05-19 (Sunbiz F82047); registered office 233A East Davis Blvd",
+    "start": "1982-05-19",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz F82047",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0201",
+    "subject": "biz-0085",
+    "predicate": "incorporated",
+    "value": "Ice Cream Heaven & Coffee Shoppe, Inc. formed 1995-06-28 (Sunbiz P95000050568); registered office 225 E. Davis Blvd.",
+    "start": "1995-06-28",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz P95000050568",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0202",
+    "subject": "biz-0086",
+    "predicate": "incorporated",
+    "value": "Java and Cream, Inc. formed 1998-01-08 (Sunbiz P98000001693); registered office 225 E. Davis Blvd",
+    "start": "1998-01-08",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz P98000001693",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0203",
+    "subject": "biz-0087",
+    "predicate": "incorporated",
+    "value": "Island Beach and Bait House, LLC formed 2007-11-05 (Sunbiz L07000111873); registered office 241 East Davis Blvd.",
+    "start": "2007-11-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz L07000111873",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0204",
+    "subject": "biz-0088",
+    "predicate": "incorporated",
+    "value": "Vin-De Inc formed 1973-06-19 (Sunbiz 428650); registered office 210 East Davis Blvd.",
+    "start": "1973-06-19",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz 428650",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0205",
+    "subject": "biz-0089",
+    "predicate": "incorporated",
+    "value": "Service Associates Inc formed 1969-12-17 (Sunbiz 356967); registered office 211 E Davis Blvd; 205 1/2 East Davis Blvd",
+    "start": "1969-12-17",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz 356967",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0206",
+    "subject": "biz-0090",
+    "predicate": "incorporated",
+    "value": "DiBlasi, Inc. formed 1997-09-16 (Sunbiz P97000080023); registered office 304 E. Davis Blvd., Unit E",
+    "start": "1997-09-16",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz P97000080023",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0207",
+    "subject": "biz-0091",
+    "predicate": "incorporated",
+    "value": "KE3 LLC formed 2007-05-18 (Sunbiz L07000053335); registered office 235 E. Davis Blvd.",
+    "start": "2007-05-18",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz L07000053335",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0208",
+    "subject": "biz-0092",
+    "predicate": "incorporated",
+    "value": "Miyako South, Inc. formed 1972-03-16 (Sunbiz 397510), registered office 230 East Davis Blvd.",
+    "start": "1972-03-16",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz 397510",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0209",
+    "subject": "biz-0092",
+    "predicate": "located",
+    "value": "Miyako South was a Japanese restaurant at 230 E Davis Blvd, photographed 1974",
+    "start": "1974",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0162",
+      "src-0161"
+    ],
+    "citation": "USF Bobby Smith Collection image 225 catalog record; Sunbiz 397510 address",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0210",
+    "subject": "biz-0093",
+    "predicate": "located",
+    "value": "Iron Mike's Pub & Grill operated at 236 E Davis Blvd, between Yeoman's Road Pub (to early 2015) and Oggi Italian (from 2016), about 2015-2016",
+    "start": "2015",
+    "end": "2016",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0150",
+      "src-0149"
+    ],
+    "citation": "unilocal listing; AddressHistory",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0211",
+    "subject": "biz-0064",
+    "predicate": "recollected",
+    "value": "Seb: a very short-lived kebab stand operated in the walk-up window that now serves drinks as Buchette Spritz Bar; the window was repurposed for drinks; what was there before is unknown",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0163"
+    ],
+    "citation": "Seb Belfiore, message 2026-12-16",
+    "notes": "End bound is Buchette's opening on Mother's Day 2024 (src-0054). Start likely after Oggi arrived in 2016 (inference only). Upper bound 2024-05-12 is stated here, not in the end field, because the stand's dates are unknown.",
+    "conflict_refs": [
+      "cfl-0030"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0212",
+    "subject": "biz-0066",
+    "predicate": "observed",
+    "value": "Yeoman's Road was listed at 236 Davis Blvd. E., Davis Islands, in the Feb 15-21, 2001 Creative Loafing",
+    "start": "2001-02-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0147",
+      "src-0148"
+    ],
+    "citation": "Creative Loafing 'Venues', Feb 2001; Wayback yeomansroadpub.com 2001-02-21",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0213",
+    "subject": "biz-0066",
+    "predicate": "established",
+    "value": "Aggregator says Yeoman's Road Pub was established 12/22/87 at 236 E Davis Blvd (possibly a company formation date)",
+    "start": "1987-12-22",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0149"
+    ],
+    "citation": "AddressHistory 236 E Davis Blvd",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0214",
+    "subject": "biz-0011",
+    "predicate": "closed_at_address",
+    "value": "Chez Bryce at 238 E Davis Blvd closed on Sunday 2010-07-18, citing the recession",
+    "start": "2010-07-18",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0153"
+    ],
+    "citation": "Creative Loafing 2010-07-13",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0215",
+    "subject": "biz-0035",
+    "predicate": "opened_at_address",
+    "value": "Thai Island opened in October 2003 (UT Journal); its own site says since 2003",
+    "start": "2003-10",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0157"
+    ],
+    "citation": "University of Tampa Journal 2023-07-27",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0216",
+    "subject": "biz-0043",
+    "predicate": "located",
+    "value": "A 2011 permit fits out space 218 as a 'yogurt shop'; Soobak, the island's sushi and frozen-yogurt bar of 2010-2014, is the only yogurt shop known there, so Soobak was at 218",
+    "start": "2011-02-16",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0140"
+    ],
+    "citation": "HCPA permit list folio 1961310000",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0026"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0217",
+    "subject": "biz-0036",
+    "predicate": "fit_out",
+    "value": "A December 2014 permit converted an existing restaurant in the 212-216 building into a coffee shop, matching DI Coffee Bar's reported 2014 opening",
+    "start": "2014-12-12",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0140"
+    ],
+    "citation": "HCPA permit list folio 1961320000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0218",
+    "subject": "biz-0022",
+    "predicate": "closed_early_2000s",
+    "value": "Pete's (Davis Island Supermarket) closed in the early 2000s; Old Tampa Photos gives 2002 and says the building was then split into five retail spaces (now Subway, a dog groomer, a nail salon and two bars)",
+    "start": "2002",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0043",
+      "src-0166"
+    ],
+    "citation": "Old Tampa Photos; Raised on Davis Island group post July 2020",
+    "notes": "The exact year 2002 rests on Old Tampa Photos alone.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0219",
+    "subject": "bld-0015",
+    "predicate": "later_uses",
+    "value": "The Palmerin building was the Hudson Manor Hotel at mid-century, the Davis Island Motor Hotel from 1964, and became Hudson Manor assisted living from 1990 (renovated 2004)",
+    "start": "1964",
+    "end": "1990",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0146"
+    ],
+    "citation": "Old Tampa Photos",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0220",
+    "subject": "biz-0006",
+    "predicate": "founding",
+    "value": "Davis Islands Pharmacy was founded in 1949 by Isac Levey and Billy Neuberger at 232 E Davis Blvd, with a soda fountain and a post office substation; a pharmacist bought it in 1986",
+    "start": "1949",
+    "end": "1986",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0041",
+      "src-0167"
+    ],
+    "citation": "Old Tampa Photos; group member recalls being a soda jerk there in 1954 for 'Billy Newberger'",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0221",
+    "subject": "biz-0095",
+    "predicate": "recollected",
+    "value": "Group members name drugstores 'Chris & Webs' on the island",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0222",
+    "subject": "biz-0096",
+    "predicate": "recollected",
+    "value": "Group members recall a 'Zudar's' that later moved to Platt St (today's Zudar's on Platt is a deli; link unproven)",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0223",
+    "subject": "biz-0097",
+    "predicate": "recollected",
+    "value": "Group members recall Radiant Rollers after Rogut's Bicycle Shop. A 1992 USF Crow's Nest item places Radiant Rollers at 201 W Platt St, not Davis Islands (not read)",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0224",
+    "subject": "biz-0098",
+    "predicate": "recollected",
+    "value": "Group members: FINA owners in order the Pine family, John Blue, then George Delery; location on Davis Blvd not stated",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0225",
+    "subject": "biz-0099",
+    "predicate": "recollected",
+    "value": "Group members recall a '66' station",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0226",
+    "subject": "biz-0100",
+    "predicate": "recollected",
+    "value": "Group members recall 'Mr. T's (Rick's)'; a Mr. T's Italian Restaurant is at 927 S Howard Ave today; relation to Rick's Italian Cafe (214) unproven",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0227",
+    "subject": "biz-0101",
+    "predicate": "recollected",
+    "value": "Group members recall The Ad Lib, a hippie store",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0228",
+    "subject": "biz-0102",
+    "predicate": "recollected",
+    "value": "Group members recall The Clipper barber shop",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0229",
+    "subject": "biz-0103",
+    "predicate": "recollected",
+    "value": "Group members recall a skate shop with the Islands Club",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0230",
+    "subject": "biz-0049",
+    "predicate": "incorporated",
+    "value": "Davis Islands Pizza Inc. formed 2012-09-25 (Sunbiz P12000081154), registered office 235 E. Davis Blvd.",
+    "start": "2012-09-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz P12000081154",
+    "notes": "Fits Islands Pizza's 2012 opening.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0231",
+    "subject": "biz-0031",
+    "predicate": "incorporated",
+    "value": "Sweetwater Tea Company formed 2010-01-20 (Sunbiz P10000005892), registered office 227 Davis Blvd E",
+    "start": "2010-01-20",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz P10000005892",
+    "notes": "Interpretation: probably TeBella's company (TeBella at 227 from 2010-12).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0232",
+    "subject": "biz-0050",
+    "predicate": "incorporated",
+    "value": "Zigi Cafe LLC formed 2015-01-26 (Sunbiz L15000014900), registered office 241 E. Davis Blvd",
+    "start": "2015-01-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz L15000014900",
+    "notes": "A 2014-11-04 permit converted office space 241 to a retail cafe.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0233",
+    "subject": "biz-0027",
+    "predicate": "incorporated",
+    "value": "The Anchor Bar Inc. formed 2009-08-11 (Sunbiz P09000067783), registered office 304 East Davis Blvd., Unit A",
+    "start": "2009-08-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz P09000067783",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0234",
+    "subject": "biz-0047",
+    "predicate": "incorporated",
+    "value": "Grecian Island Restaurant, Inc. formed 1994-01-20 (Sunbiz P94000007386), registered office 223 E Davis Blvd",
+    "start": "1994-01-20",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz P94000007386",
+    "notes": "Formation in 1994 suggests the Grecian may date from about 1994, earlier than its first 2004 observation (interpretation).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0235",
+    "subject": "biz-0048",
+    "predicate": "incorporated",
+    "value": "The Davis Island Animal Clinic, Inc. formed 2011-03-10 (Sunbiz P11000024724), registered office 225 East Davis Boulevard",
+    "start": "2011-03-10",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz P11000024724",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0236",
+    "subject": "biz-0004",
+    "predicate": "incorporated",
+    "value": "Hotel Mirasol Inc formed 1940-07-06 (Sunbiz 139320), registered office 238 East Davis Blvd.",
+    "start": "1940-07-06",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz 139320",
+    "notes": "The hotel company's registered office was in the Bay Isle Building (address date unknown).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0237",
+    "subject": "biz-0050",
+    "predicate": "fit_out",
+    "value": "Permit of 2014-11-04 converted office space 241 to a retail cafe (USD 26,000)",
+    "start": "2014-11-04",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0140"
+    ],
+    "citation": "HCPA permit list folio 1962060000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0238",
+    "subject": "biz-0027",
+    "predicate": "btr_current",
+    "value": "Anchor Bar, 304 E Davis Blvd, holds a current-year City business tax receipt",
+    "start": "2026-12-16",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0141"
+    ],
+    "citation": "City of Tampa BTR inquiry",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0239",
+    "subject": "biz-0013",
+    "predicate": "dica_venue",
+    "value": "DICA held its 2012-11-06 meeting in the Fountain Restaurant meeting room, and its October 2014 Halloween contest at Fountain Square",
+    "start": "2012-11-06",
+    "end": "2014-10",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0158",
+      "src-0159"
+    ],
+    "citation": "DICA minutes; DICA Halloween 2014 post",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0240",
+    "subject": "bld-0005",
+    "predicate": "prior_tenants",
+    "value": "Owner history text: the corner of East Davis and Biscayne in the Bay Isle Building previously held a deli, a Cuban cafe, a French bistro and Bailey's before The Fountain (established 2014, bought August 2014)",
+    "start": "2014-08",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0151"
+    ],
+    "citation": "unilocal listing for The Fountain Mediterranean Cuisine",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0241",
+    "subject": "biz-0104",
+    "predicate": "observed",
+    "value": "DICA's 2011-08-02 meeting was held at Slice restaurant during National Night Out and the Taste of Davis Islands in the DI business district",
+    "start": "2011-08-02",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0158"
+    ],
+    "citation": "DICA 2011 minutes (Wayback)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0242",
+    "subject": "bld-0034",
+    "predicate": "kiki_status",
+    "value": "As of December 2025 Kiki's Ice Cream Parlor at 340 E Davis Blvd had not opened; an April 2025 permit covered a USD 250,000 interior remodel",
+    "start": "2025-04-24",
+    "end": "2025-12-01",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0144",
+      "src-0140"
+    ],
+    "citation": "Resident comment; HCPA permit list folio 1961460000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0243",
+    "subject": "bld-0025",
+    "predicate": "two_restaurants",
+    "value": "A supporter's December 2025 letter says 218-220 once ran as two restaurants, 220 East and Oggi Pizzeria, while Fountain Square operated",
+    "start": "2019",
+    "end": "2021",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0144"
+    ],
+    "citation": "Written comment on AB2-25-0000021",
+    "notes": "Matches DBPR: Oggi Pizzeria & Market at 218 from 2019-08.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0244",
+    "subject": "biz-0057",
+    "predicate": "earlier_oggi_226",
+    "value": "The floridahistory.org tour lists 'OGGI ITALIAN at 226 East Davis', across from Margaritas (209) and Islands Pizza Tavern (235). The line is absent from Wayback captures through 2019-05-30 and present on the live page (2026-12-16).",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0100",
+      "src-0171"
+    ],
+    "citation": "floridahistory.org tour of Davis Islands",
+    "notes": "226 is not a parcel address. Since the line was added after 2019, when Oggi Italian was already at 236 (from 2016), '226' is most likely a typo for 236 (interpretation, cfl-0037).",
+    "conflict_refs": [
+      "cfl-0037"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0245",
+    "subject": "bld-0031",
+    "predicate": "conversion",
+    "value": "Pete's building (built 1955 by Peter Gregorio for USD 20,000) was split into five retail spaces after the store closed in 2002",
+    "start": "2002",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0043"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Supermarket",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0246",
+    "subject": "bld-0022",
+    "predicate": "entity",
+    "value": "Service Associates Inc (formed 1969-12-17) used 211 E Davis Blvd and 205 1/2 East Davis Blvd",
+    "start": "1969-12-17",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "Sunbiz 356967 via OpenCorporates",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0247",
+    "subject": "biz-0081",
+    "predicate": "incorporated",
+    "value": "The Island Gifts, Inc. (doc 482987) filed 1975-08-15, principal address 231 E Davis Blvd; involuntarily dissolved 1989-10-13",
+    "start": "1975-08-15",
+    "end": "1989-10-13",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0172"
+    ],
+    "citation": "Sunbiz 482987",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0248",
+    "subject": "biz-0082",
+    "predicate": "incorporated",
+    "value": "Crafts Galore, Inc. (doc 422420) filed 1973-03-30, principal address 236 E Davis Blvd; cancelled for non-payment 1976-09-03",
+    "start": "1973-03-30",
+    "end": "1976-09-03",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0173"
+    ],
+    "citation": "Sunbiz 422420",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0249",
+    "subject": "biz-0083",
+    "predicate": "incorporated",
+    "value": "Rogut's Island Bicycle Shop, Inc. (doc 511348) filed 1976-08-20, principal address 237 E Davis Blvd; involuntarily dissolved 1978-12-05",
+    "start": "1976-08-20",
+    "end": "1978-12-05",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0174"
+    ],
+    "citation": "Sunbiz 511348",
+    "notes": "Dissolution of the corporation is not proof the shop closed.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0250",
+    "subject": "biz-0047",
+    "predicate": "incorporated",
+    "value": "Grecian Island Restaurant, Inc. (P94000007386) filed 1994-01-20, principal address 223 E Davis Blvd, active",
+    "start": "1994-01-20",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0175"
+    ],
+    "citation": "Sunbiz P94000007386",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0251",
+    "subject": "biz-0027",
+    "predicate": "incorporated",
+    "value": "The Anchor Bar Inc. (P09000067783) filed 2009-08-11, principal address 304 E Davis Blvd Unit A, active; related The Anchor Bar and Grill Inc. (P13000037711) mails to 304 E Davis Blvd Ste A",
+    "start": "2009-08-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0176"
+    ],
+    "citation": "Sunbiz P09000067783",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0252",
+    "subject": "biz-0050",
+    "predicate": "incorporated",
+    "value": "Zigi Cafe LLC (L15000014900) filed 2015-01-26, principal address 241 E Davis Blvd; administratively dissolved 2018-09-28",
+    "start": "2015-01-26",
+    "end": "2018-09-28",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0177"
+    ],
+    "citation": "Sunbiz L15000014900",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0253",
+    "subject": "biz-0049",
+    "predicate": "operator_entity",
+    "value": "Davis Islands Pizza Inc. (P12000081154) filed 2012-09-25, principal address 235 E Davis Blvd, active; likely the Islands Pizza operator",
+    "start": "2012-09-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0178"
+    ],
+    "citation": "Sunbiz P12000081154",
+    "notes": "Filing facts are primary; the link to Islands Pizza is an interpretation from name and address.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0254",
+    "subject": "biz-0059",
+    "predicate": "incorporated",
+    "value": "Tate Brothers Pizza, Inc. (P93000013793) filed 1993-02-24, principal address 233 E Davis Blvd; voluntary dissolution 2005-09-21",
+    "start": "1993-02-24",
+    "end": "2005-09-21",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0181"
+    ],
+    "citation": "Sunbiz P93000013793",
+    "notes": "Still trading 2010-2011, so a later operator entity is likely.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0255",
+    "subject": "biz-0035",
+    "predicate": "incorporated",
+    "value": "Thai Islands, Inc. (P03000074373) filed 2003-06-30, principal address 210 E Davis Blvd, active",
+    "start": "2003-06-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0182"
+    ],
+    "citation": "Sunbiz P03000074373",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0256",
+    "subject": "biz-0035",
+    "predicate": "opened_at_address",
+    "value": "Thai Island first used its name on 2003-10-30 (trademark first-use statement), consistent with 'opened October 2003' and incorporation on 2003-06-30",
+    "start": "2003-10-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0183",
+      "src-0157",
+      "src-0182"
+    ],
+    "citation": "Sunbiz trademark T16000000795; UT Journal 2023-07-27",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0257",
+    "subject": "biz-0006",
+    "predicate": "incorporated",
+    "value": "Davis Islands Pharmacy, Inc. (doc 163764) filed 1950-12-26, principal address 232 E Davis Blvd; voluntarily dissolved 1987-01-02",
+    "start": "1950-12-26",
+    "end": "1987-01-02",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0184"
+    ],
+    "citation": "Sunbiz 163764",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0258",
+    "subject": "biz-0006",
+    "predicate": "founding_recollection",
+    "value": "A group member comment quotes an obituary saying the owner ran the Davis Island Pharmacy 'from 1949 until his retirement in 1986'",
+    "start": "1949",
+    "end": "1986",
+    "precision": "year",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0189"
+    ],
+    "citation": "Raised on Davis Island, group member comment",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0259",
+    "subject": "biz-0066",
+    "predicate": "incorporated",
+    "value": "Yeoman's Road, Inc. (doc K08357) filed 1987-12-22, principal address '236 East David Blvd., Davis Island'; administratively dissolved 2001-09-21",
+    "start": "1987-12-22",
+    "end": "2001-09-21",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0180"
+    ],
+    "citation": "Sunbiz K08357",
+    "notes": "This is the 12/22/87 date the aggregator gave as 'established'.",
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0260",
+    "subject": "biz-0066",
+    "predicate": "operator_entity",
+    "value": "M.J.'s Ventures, Inc. (P98000066750) filed 1998-07-30, principal address 236 E Davis Blvd; administratively dissolved 2004-10-01. Its 2001 website used the Yeoman's phone.",
+    "start": "1998-07-30",
+    "end": "2004-10-01",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0179"
+    ],
+    "citation": "Sunbiz P98000066750; Wayback yeomansroadpub.com 2001-02-21",
+    "notes": "Link to Yeoman's as operator is interpretation.",
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0261",
+    "subject": "biz-0066",
+    "predicate": "start_at_address",
+    "value": "Yeoman's Road was at 236 E Davis Blvd from about 1987: a company of that name was formed there in 1987-12, and the pub is listed there in 2001-02",
+    "start": "1987-12",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0180",
+      "src-0147"
+    ],
+    "citation": "Sunbiz K08357; Creative Loafing 2001",
+    "notes": "Incorporation is not an opening date. No source gives the opening day.",
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0262",
+    "subject": "biz-0109",
+    "predicate": "location_recollection",
+    "value": "Recalled 'old ice cream shop next to the Handy', with pinball machines; a milk machine next to the Shell",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0187"
+    ],
+    "citation": "Raised on Davis Island, group member comment",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0263",
+    "subject": "biz-0006",
+    "predicate": "founders_recollection",
+    "value": "A group member lists Levy as the druggist among early East Davis businesses; OTP names Isac Levey as co-founder in 1949",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0189",
+      "src-0041"
+    ],
+    "citation": "Raised on Davis Island, group member comment; Old Tampa Photos",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0264",
+    "subject": "biz-0022",
+    "predicate": "moved_recollection",
+    "value": "Comments on a Pete's Market post mention '421 E. Davis Blvd just down the street from Pete's' and 'when he moved to the new location'. It is not clear who moved or where.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0191"
+    ],
+    "citation": "Raised on Davis Island, group member comments",
+    "notes": "'He' may be the owner or a customer, not the store. 421 E Davis Blvd is a single-family house today (HCPA, built 1945), so it is unlikely to be a later store site. No other source says the supermarket moved. Kept as a lead.",
+    "conflict_refs": [
+      "cfl-0039"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0265",
+    "subject": "bld-0006",
+    "predicate": "end_recollection",
+    "value": "A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60''",
+    "start": "1950",
+    "end": "1969",
+    "precision": "decade",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0188"
+    ],
+    "citation": "Raised on Davis Island, group member comment",
+    "notes": "Original recollection text kept: 'that burned to the ground. 50's to 60''. Batch 5 resolution: Seb (2026-12-16) confirms this is the Coliseum bowling, destroyed by fire on 26 January 1967 and demolished afterwards. The 'burned' detail matches the documented fire (clm-0267, clm-0268).",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0266",
+    "subject": "bld-0006",
+    "predicate": "demolition_photo",
+    "value": "USF Gandy photo titled 'Davis Islands Coliseum Bowling Demolition, Tampa', catalogued circa 1967",
+    "start": "1967",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0099",
+      "src-0196"
+    ],
+    "citation": "USF Digital Commons gandy_street/1054 (title and date)",
+    "notes": "Link corrected 2026-12-16: gandy_street/2053 opens 'Construction Progress of Del Lago Apartments'. The demolition photo is gandy_street/1054, as PR #5 also found.",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0267",
+    "subject": "bld-0006",
+    "predicate": "fire",
+    "value": "The Davis Islands Coliseum burned on the night of 26 January 1967; the fire started about 9:30 pm and burned undetected for over an hour",
+    "start": "1967-01-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0194",
+      "src-0195"
+    ],
+    "citation": "Kite-Powell (TBHC) via dicivic.org; Old Tampa Photos Coliseum page",
+    "notes": "Two secondary accounts agree. No newspaper report read directly yet. PR #5 (open) reports the same date and cites Florida Memory PR79109.",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0268",
+    "subject": "bld-0006",
+    "predicate": "demolition",
+    "value": "After the fire, the remaining structure was demolished; a 1967 Gandy photo is titled 'Davis Islands Coliseum Bowling Demolition, Tampa'",
+    "start": "1967",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0195",
+      "src-0196",
+      "src-0099"
+    ],
+    "citation": "Old Tampa Photos Coliseum page; USF gandy_street/1054",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0269",
+    "subject": "bld-0006",
+    "predicate": "same_event",
+    "value": "Seb confirms the recalled bowling alley that 'burned to the ground. 50's to 60'' is the same event as the 1967 Coliseum Bowling demolition, not a separate fire",
+    "start": "1967",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0193",
+      "src-0196"
+    ],
+    "citation": "Seb, owner decision relayed 2026-12-16",
+    "notes": "Owner judgment, not primary proof. The identification also fits the sources: the Coliseum was a bowling center, it burned in January 1967, and the remains were demolished in 1967. So the recollection's 'burned' detail is supported by the documented record, contrary to the note in the request.",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
   }
 ]
