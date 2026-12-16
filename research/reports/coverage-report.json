@@ -65,6 +65,18 @@
       "readiness": "R2",
       "note": "2,126 parcels; year built is assessor data."
     },
+    "Village: building use sequences": {
+      "readiness": "R2",
+      "note": "Batch 4: FDIC bank chains for 202 and 337, HCPA permits, entity filings, recollections. Gaps per building in archive/village-building-use-gaps.csv."
+    },
+    "Village: pre-2016 tenants": {
+      "readiness": "R2",
+      "note": "Batches 4 and 5. Sunbiz filings read in a browser give primary filing dates for 12 Village entities. Directories and newspapers still unread."
+    },
+    "Community submissions and oral histories": {
+      "readiness": "R1",
+      "note": "Spec only: ADR-0009 (proposed), submission schema, fake examples, oral history template, Codex handoff. Requested by Seb 2026-12-16."
+    },
     "storms: storm list 1921-2024": {
       "readiness": "R2",
       "note": "23 storms with HURDAT2 closest approach and gauge levels. Island accounts only for 1921, 1985 and 2017-2024; 1926-2016 need newspapers."
@@ -91,27 +103,28 @@
     }
   },
   "counts": {
-    "sources": 184,
-    "claims": 267,
-    "assets": 122,
+    "sources": 243,
+    "claims": 355,
+    "assets": 130,
     "places": 19,
     "buildings": 35,
     "events": 65,
     "people": 21,
     "organizations": 26,
-    "conflicts": 37,
+    "conflicts": 45,
     "geojson_features": {
       "natural_islands": 4,
       "plss_reference": 9,
       "plan_1927_outline": 1
     },
     "commercial_units": 7,
-    "businesses": 68,
-    "occupancies": 62,
+    "businesses": 113,
+    "occupancies": 95,
     "archive_rows": {
       "burgert_fill_sequence": 111,
-      "village_occupancy_timeline": 57,
-      "village_photo_coverage": 63
+      "village_occupancy_timeline": 90,
+      "village_photo_coverage": 108,
+      "village_building_use_gaps": 20
     },
     "datasets": {
       "hcpa_parcels": 2126,

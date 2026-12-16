@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "id": "sub-0002",
+  "type": "photo",
+  "photos": [
+    {
+      "file_ref": "community/originals/sub-0002/01.jpg",
+      "original_filename": "example-scan.jpg",
+      "sha256": null,
+      "caption": "EXAMPLE ONLY: storefront on East Davis Boulevard, undated",
+      "date_taken": "1970",
+      "date_taken_precision": "decade",
+      "photographer": "unknown",
+      "back_of_photo_notes": null,
+      "rights_grant": "permission_only_display",
+      "people_visible": false
+    }
+  ],
+  "submitter": {
+    "anonymous": true,
+    "display_name": null,
+    "contact_ref": "private:example-contact-2"
+  },
+  "linked_ids": [
+    "biz-0006",
+    "bld-0028"
+  ],
+  "received_on": "2026-12-16",
+  "about_date": {
+    "start": "1970",
+    "end": null,
+    "precision": "decade",
+    "as_stated": "about 1970 (example)"
+  },
+  "consent": {
+    "publish": true,
+    "credit_name": false,
+    "license": "permission_only",
+    "rights_confirmed": true,
+    "consent_text_version": "draft-0",
+    "given_on": "2026-12-16",
+    "withdrawn_on": null,
+    "guardian_consent": null
+  },
+  "moderation": {
+    "status": "in_review",
+    "reviewer": null,
+    "reviewed_on": null,
+    "reviewer_notes": "Example. Check the date against known photos.",
+    "rejection_reason": null,
+    "history": [
+      {
+        "status": "received",
+        "on": "2026-12-16",
+        "by": "system",
+        "note": null
+      },
+      {
+        "status": "in_review",
+        "on": "2026-12-17",
+        "by": "example reviewer",
+        "note": null
+      }
+    ]
+  },
+  "evidence_class": "community_recollection",
+  "privacy": {
+    "mentions_living_people": false,
+    "living_people_consent": "not_applicable",
+    "redactions": [],
+    "contains_private_address_or_contact": false
+  },
+  "promotion": null,
+  "photo_wanted_for": "biz-0093"
+}

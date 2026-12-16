@@ -79,13 +79,13 @@
     "structure_type": "auditorium",
     "existence": {
       "start": "1925",
-      "end": null,
+      "end": "1967",
       "precision": "year"
     },
     "place_refs": [
       "plc-0004"
     ],
-    "notes": "Financed by the Davis Island Coliseum Corporation (src-0001). Burned in the 1970s per research notes; source to recheck."
+    "notes": "Financed by the Davis Island Coliseum Corporation (src-0001). Burned on 26 January 1967 and the remains were demolished in 1967 (see claims on the fire and demolition; cfl-0040 resolved 2026-12-16). The earlier note 'burned in the 1970s' is superseded."
   },
   {
     "id": "bld-0007",

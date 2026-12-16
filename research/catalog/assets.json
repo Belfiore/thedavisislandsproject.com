@@ -1226,12 +1226,12 @@
       "src-0099"
     ],
     "repository": "University of South Florida Libraries, Digital Commons",
-    "repository_identifier": "gandy_street/2053; file Gandy_2008_0972",
-    "url": "https://digitalcommons.usf.edu/gandy_street/2053",
+    "repository_identifier": "gandy_street/1054",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1054",
     "place_refs": [],
     "rights_status": "CC BY 3.0",
     "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
-    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted. Link corrected 2026-12-16 from gandy_street/2053 (a different item, 'Construction Progress of Del Lago Apartments') to gandy_street/1054, checked by page title.",
     "id": "ast-0057",
     "in_repo": false
   },
@@ -1897,6 +1897,151 @@
     "rights_statement": "Not committed. Catalogued and linked only.",
     "notes": "Storefront with 'Thai Island' sign and patio. Undated.",
     "id": "ast-0092",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0093",
+    "asset_type": "photograph",
+    "title": "Two People Looking at Menus at Miyako South, 230 E Davis Blvd (interior)",
+    "creator": "Bobby Smith",
+    "date_as_cataloged": "1974",
+    "date_assessment": "Creation date 1974 per USF; exact date unknown.",
+    "source_refs": [
+      "src-0162"
+    ],
+    "repository": "USF Digital Commons, Bobby Smith Photograph Collection",
+    "repository_identifier": "bobbysmith/225",
+    "url": "https://digitalcommons.usf.edu/bobbysmith/225/",
+    "place_refs": [],
+    "rights_status": "rights statement not shown; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Interior view. Related images bobbysmith/103 and /224 (not yet read).",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0094",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy interior, with toy section and soda fountain in the background (Gandy Collection)",
+    "creator": "Gandy Photo Service (USF)",
+    "date_as_cataloged": null,
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "USF Gandy Collection via OTP; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Undated on the page. Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0095",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy circa 1972 (Gandy Collection)",
+    "creator": "Gandy Photo Service (USF)",
+    "date_as_cataloged": "1972",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "USF Gandy Collection via OTP; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "May be the same image as one of ast-0053, 0060, 0062; not matched. Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0096",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy and Leonard Anton, Attorney at Law office, circa 1970 (Gandy Collection)",
+    "creator": "Gandy Photo Service (USF)",
+    "date_as_cataloged": "1970",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "USF Gandy Collection via OTP; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0097",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy, 2023 (Chip Weiner)",
+    "creator": "Chip Weiner",
+    "date_as_cataloged": "2023",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "all rights reserved (site notice) ; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0098",
+    "asset_type": "photograph",
+    "title": "Davis Island Pharmacy looking west, 2023 (Chip Weiner)",
+    "creator": "Chip Weiner",
+    "date_as_cataloged": "2023",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "all rights reserved (site notice) ; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0099",
+    "asset_type": "photograph",
+    "title": "Davis Island Pharmacy looking east, 2023 (Chip Weiner)",
+    "creator": "Chip Weiner",
+    "date_as_cataloged": "2023",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "all rights reserved (site notice) ; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0100",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy interior, 2023 (Chip Weiner)",
+    "creator": "Chip Weiner",
+    "date_as_cataloged": "2023",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "all rights reserved (site notice) ; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Shows bld-0028, Davis Islands Pharmacy.",
     "in_repo": false
   },
   {
