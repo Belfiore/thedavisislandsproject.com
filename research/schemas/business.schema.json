@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Business catalog (an enterprise, separate from the places it occupied)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "category",
+      "source_refs"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^biz-[0-9]{4,}$"
+      },
+      "name": {
+        "type": "string"
+      },
+      "alternate_names": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "category": {
+        "type": "string"
+      },
+      "organization_ref": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "first_observed": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"
+      },
+      "last_observed": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"
+      },
+      "source_refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^src-[0-9]{4,}$"
+        }
+      },
+      "notes": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "additionalProperties": true
+  }
+}

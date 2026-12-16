@@ -1,0 +1,34 @@
+[
+  {
+    "id": "unt-0001",
+    "building_ref": "bld-0005",
+    "label": "Bay Isle Building, ground-floor commercial units (six)",
+    "floor": "1",
+    "addresses": [
+      {
+        "address": "238 East Davis Boulevard",
+        "as_of": "1952",
+        "source_ref": "src-0020"
+      }
+    ],
+    "unit_count": 6,
+    "boundaries_known": false,
+    "source_refs": [
+      "src-0012"
+    ],
+    "notes": "The 1989 NRHP form counts six ground-floor commercial units under the arcade. Their positions, numbering and any later splits or mergers are not yet known. Split into one record per unit once a Sanborn sheet, directory or plan gives the layout. Do not invent unit numbers."
+  },
+  {
+    "id": "unt-0002",
+    "building_ref": "bld-0005",
+    "label": "Bay Isle Building, second-floor offices",
+    "floor": "2",
+    "addresses": [],
+    "unit_count": null,
+    "boundaries_known": false,
+    "source_refs": [
+      "src-0012"
+    ],
+    "notes": "NRHP: the second floor contains offices. Number of suites unknown."
+  }
+]

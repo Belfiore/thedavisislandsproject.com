@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the research catalogs and GeoJSON in research/.
 
-Checks: JSON parses; JSON Schema (if the jsonschema package is installed);
+Checks: JSON parses (all catalogs, including commercial units, businesses and occupancies); JSON Schema (if the jsonschema package is installed);
 id format and uniqueness; every reference resolves; conflict ids exist in
 reports/conflicts.md; date order (end is exclusive); GeoJSON ring closure,
 lon/lat order and a Tampa Bay bounding box. Exit code 1 on any error.
@@ -12,9 +12,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGS = {"source": "sources", "claim": "claims", "asset": "assets", "place": "places",
-            "building": "buildings", "event": "events", "person": "people", "organization": "organizations"}
+            "building": "buildings", "event": "events", "person": "people", "organization": "organizations",
+            "commercial-unit": "commercial-units", "business": "businesses", "occupancy": "occupancies"}
 PREFIX = {"source": "src", "claim": "clm", "asset": "ast", "place": "plc", "building": "bld",
-          "event": "evt", "person": "per", "organization": "org"}
+          "event": "evt", "person": "per", "organization": "org",
+          "commercial-unit": "unt", "business": "biz", "occupancy": "occ"}
 errors, warnings = [], []
 
 def err(m): errors.append(m)
@@ -57,6 +59,9 @@ def walk_refs(obj, owner):
                 for ref in v:
                     if ref not in ids:
                         err(f"{owner}: {k} -> missing {ref}")
+            elif k in ("building_ref", "business_ref", "unit_ref", "organization_ref", "asset_ref", "source_ref", "place_ref") and isinstance(v, str):
+                if v not in ids:
+                    err(f"{owner}: {k} -> missing {v}")
             elif k == "conflict_refs":
                 for ref in v:
                     if ref not in cfl_ids:
@@ -105,6 +110,14 @@ for gj in sorted((ROOT / "geography").rglob("*.geojson")):
         if "predevelopment" in str(gj) and jsonschema:
             for e in jsonschema.Draft202012Validator(load(ROOT / "schemas" / "geofeature.schema.json")).iter_errors(props):
                 err(f"{gj.name}:{f.get('id')}: {e.message}")
+
+for r in data.get("occupancy", []):
+    a, b = r.get("first_observed"), r.get("last_observed")
+    if a and b and key(b) < key(a):
+        err(f"{r['id']}: last_observed before first_observed")
+    u = next((x for x in data.get("commercial-unit", []) if x["id"] == r.get("unit_ref")), None)
+    if u and u["building_ref"] != r["building_ref"]:
+        err(f"{r['id']}: unit {r['unit_ref']} is not in {r['building_ref']}")
 
 counts = {k: len(v) for k, v in data.items()}
 print(json.dumps({"counts": counts, "conflicts_registered": len(cfl_ids), "errors": len(errors), "warnings": warnings}, indent=1))

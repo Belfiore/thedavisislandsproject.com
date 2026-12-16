@@ -630,12 +630,18 @@
     "repository": "USF Libraries",
     "repository_identifier": "fl_maps_local/21",
     "url": "https://digitalcommons.usf.edu/fl_maps_local/21/",
-    "rights_status": "public_domain_candidate",
-    "rights_statement": "1927 U.S. publication; confirm.",
+    "rights_status": "public_domain",
+    "rights_statement": "USF marks the item NoC-US (http://rightsstatements.org/vocab/NoC-US/1.0/).",
     "place_refs": [
       "plc-0004"
     ],
-    "notes": "About 765 MB of scans. Not downloaded. Georeferencing target for the next assignment."
+    "notes": "Master scan 765.6 MB plus reverse sides A (767.3 MB) and B (765.6 MB) not downloaded: HTTP 403 Cloudflare check on 2026-12-15. Index georeference of the preview in geography/georeferencing/young-1927/ (RMS 11.5 m on 70% of the outline).",
+    "local_copy": {
+      "path": "/workspace/davis-islands/work/young1927/pv.jpg (research box, not Git)",
+      "file": "USF Medium preview, 400 x 258 px",
+      "sha256": "6cab55f2991a9b5cf9987163ed5e6b6a1aea68518fa47eaf994220c51e55d20f",
+      "bytes": 84564
+    }
   },
   {
     "id": "ast-0028",
@@ -672,6 +678,466 @@
     "place_refs": [
       "plc-0004"
     ],
-    "notes": "Viewer not reachable by our fetch tools."
+    "notes": "Viewer not reachable by fetch tools (batch 1 and again 2026-12-15: JavaScript shell only). Rights: in copyright until 2027-01-01."
+  },
+  {
+    "id": "ast-0030",
+    "asset_type": "photograph",
+    "title": "Aerial view of Davis Islands under development, looking north: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-02-13",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4262; PA 3045; negative 17603",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4262",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Print credited \"(c) Hamilton Maxwell, Inc., N.Y.\" (an aerial firm), so Burgert may hold a copy. Shows north section filled and a perimeter line to the south with water inside (interpretation)."
+  },
+  {
+    "id": "ast-0031",
+    "asset_type": "photograph",
+    "title": "Aerial view of Davis Islands and Seddon Island, looking north: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-07-16",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4334; PA 3116; negative 20279",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4334",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Companion to ast-0017 (20280, next day)."
+  },
+  {
+    "id": "ast-0032",
+    "asset_type": "photograph",
+    "title": "Aerial view of ongoing real estate development on Davis Islands, and downtown, looking north: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-11-27",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4326; PA 3138; negative 21838",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4326",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "North half with streets and buildings; southern lobes partly filled (interpretation)."
+  },
+  {
+    "id": "ast-0033",
+    "asset_type": "photograph",
+    "title": "Aerial view of partial development and dredging activity on south end of Davis Islands : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1927-06-12",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 1983; PA 696; negative 23978",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/1983",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Same flight day as ast-0019 and ast-0021."
+  },
+  {
+    "id": "ast-0034",
+    "asset_type": "photograph",
+    "title": "Davis Islands, aerial view of partially-developed north end looking towards downtown : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1928-06-23",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 1981; PA 694; negative 26964",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/1981",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Hospital standing; many vacant lots."
+  },
+  {
+    "id": "ast-0035",
+    "asset_type": "photograph",
+    "title": "View to downtown from southeast of completed Davis Islands lots with streets and seawalls : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1928-06-23",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 6417; PA 5292; negative 26965",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/6417",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": ""
+  },
+  {
+    "id": "ast-0036",
+    "asset_type": "photograph",
+    "title": "Proposed site for Davis Arms Hotel construction slated for 1925 : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1928-07-10",
+    "date_assessment": "Inscription date 1928-07-07 preferred over catalog 1928-07-10 (cfl-0021).",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 6428; PA 5304; negative 27069",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/6428",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Inscription on the negative, read 2026-12-15: \"Site on which Const. was Started in 1925 on Davis Arms Hotel / Davis Islands - Tampa, Fla. Biscayne Ave. and Blanca St. / Looking S.W. July 7, 1928 / Burgert Bros Tampa 27069\". Shows open, vacant land. Catalog date 10 July versus inscription 7 July (cfl-0021)."
+  },
+  {
+    "id": "ast-0037",
+    "asset_type": "photograph",
+    "title": "View of store building under construction on Davis Islands: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-01-13",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4245; PA 3028; negative 17040",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4245",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Two-storey arcaded building with three towers in scaffolding. Massing matches the Bay Isle Building in ast-0038 and ast-0041 (interpretation, visual match)."
+  },
+  {
+    "id": "ast-0038",
+    "asset_type": "photograph",
+    "title": "Two-story Mediterranean Revival business building with stucco exterior and arcade on Davis Islands: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-06-16",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4325; PA 3107; negative 19949",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4325",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Completed building with three towers and continuous arcade; matches the Bay Isle Building in 1952 views (interpretation). Shop signs not legible at 700 px."
+  },
+  {
+    "id": "ast-0039",
+    "asset_type": "photograph",
+    "title": "Business building with covered walkway; two-story stucco exterior with tile roof and businesses on the main level: (Davis Islands): Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1935-12-15",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 9666; PA 9179; negative 38583",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/9666",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Same building as ast-0038 (interpretation). Signs not legible at 700 px."
+  },
+  {
+    "id": "ast-0040",
+    "asset_type": "photograph",
+    "title": "Bay Isle Building at 238 East Davis Boulevard : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1952-02-28",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 7768; PA 6925; negative 69241",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7768",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Corner tower end of the building; small signs not legible at 700 px."
+  },
+  {
+    "id": "ast-0041",
+    "asset_type": "photograph",
+    "title": "Bay Isle Building at 238 East Davis Boulevard, on northwest corner of Davis Boulevard and Biscayne Avenue : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1952-02-28",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 7769; PA 6926; negative 69242",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7769",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Fascia sign over the left arcade reads \"DAVIS ISLAND SUPER MARKET\" (read at 700 px; the S after ISLAND is not visible). A second small sign below is not legible."
+  },
+  {
+    "id": "ast-0042",
+    "asset_type": "photograph",
+    "title": "View of East Davis Boulevard, looking north towards downtown: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1931-08-06",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4607; PA 3394; negative 33775",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4607",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Elevated view; useful for 1931 massing along the boulevard."
+  },
+  {
+    "id": "ast-0043",
+    "asset_type": "photograph",
+    "title": "Mirasol Hotel under construction on Davis Islands: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1925-08-17",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4233; PA 3017; negative 15124",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4233",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": ""
+  },
+  {
+    "id": "ast-0044",
+    "asset_type": "photograph",
+    "title": "Mirasol Hotel, 86 Davis Boulevard, front facade of multi story building under construction: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-01-13",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4242; PA 3026; negative 17035",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4242",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": ""
+  },
+  {
+    "id": "ast-0045",
+    "asset_type": "photograph",
+    "title": "Mirasol Plaza and Hotel at 86 East Davis Boulevard on Davis Islands, front and side facades : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1934-09-28",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 3758; PA 2528; negative 37080",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3758",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "City of Tampa commissioned the photo. Seven-storey block with lower wing."
+  },
+  {
+    "id": "ast-0046",
+    "asset_type": "photograph",
+    "title": "Florida State Highway Patrol car and Lt. Green in front of Mirasol Plaza Hotel, 115 Davis Boulevard : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1939-12-21",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 2689; PA 1436; negative 44903",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2689",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Address 115 conflicts with the Mirasol at 86 (cfl-0020)."
+  },
+  {
+    "id": "ast-0047",
+    "asset_type": "photograph",
+    "title": "Buildings under construction along 115 Davis Boulevard : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-02-25",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 2003; PA 716; negative V1054",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2003",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalog links this to the Palmerin Hotel."
+  },
+  {
+    "id": "ast-0048",
+    "asset_type": "photograph",
+    "title": "Palmerin Hotel, 115 East Davis Boulevard, entrance facade with Moorish arches and window detail (three-story stucco) (Davis Islands) Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-11-16",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 8844; PA 8035; negative 21653",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8844",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Three-storey block with Moorish arched entrance."
+  },
+  {
+    "id": "ast-0049",
+    "asset_type": "photograph",
+    "title": "Davis Islands Garage, 6 Columbia Drive, front facade of multi story stucco commercial building with corner neon sign: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1927-03-09",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4374; PA 3158; negative 23036",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4374",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": ""
+  },
+  {
+    "id": "ast-0050",
+    "asset_type": "photograph",
+    "title": "Davis Boulevard division with light traffic, roadside building construction, and billboard advertising development",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1923-07-07",
+    "date_assessment": "Probably 1926-07-07 (negative sequence); catalog 1923-07-07.",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 8560; PA 7734; negative 20165",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8560",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalog year is almost certainly wrong: negative 20166 is 1926-07-07 (cfl-0019)."
+  },
+  {
+    "id": "ast-0051",
+    "asset_type": "photograph",
+    "title": "Vista of three Mediterranean Revival buildings, Palmerin and Mirasol Hotels on Davis Boulevard, looking north toward the Palace of Florence Apartment Hotel: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-07-07",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4330; PA 3112; negative 20166",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4330",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Streetscape of the Village core in July 1926."
+  },
+  {
+    "id": "ast-0052",
+    "asset_type": "photograph",
+    "title": "Construction of Davis Islands Medical Office Building, at corner of Davis Boulevard and Columbia Drive : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1957-07-26",
+    "date_assessment": "as cataloged; negative-sequence check in archive/burgert-fill-sequence.csv",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 8272; ; negative 75258",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8272",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Not viewed."
   }
 ]

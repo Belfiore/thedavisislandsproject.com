@@ -312,7 +312,7 @@
     "access_status": "partial",
     "rights": "Marked public domain by the library. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
     "retrieved_on": "2026-12-15",
-    "examined_scope": "Item metadata and preview images for 19 items (see catalog/assets.json). 91 results for a 'Davis Islands 1925' search not yet reviewed.",
+    "examined_scope": "Batch 1: metadata and previews for 19 items. Batch 2 (2026-12-15): full-text search \"davis islands\" (659 records) plus targeted searches; metadata for 111 dredging and fill views put in date order (archive/burgert-fill-sequence.csv); item records and 700 px scans examined for about 25 items listed in catalog/assets.json.",
     "reliability_notes": "Captions and dates may be cataloger-supplied. Many digital files are later copy prints. Negative numbers give an independent chronology."
   },
   {
@@ -357,7 +357,7 @@
     "access_status": "identified",
     "rights": "Published 1927 in the U.S., so public domain if publication is confirmed. USF rights field was blank. Treat as candidate public domain; confirm before reuse.",
     "retrieved_on": "2026-12-15",
-    "examined_scope": "Catalog record only. The scans are about 765 MB and were not downloaded.",
+    "examined_scope": "Batch 2: metadata page and the 400 x 258 px USF Medium preview examined and georeferenced at index grade. The 765.6 MB master and two reverse-side scans could not be fetched (HTTP 403 Cloudflare JavaScript check, 2026-12-15).",
     "reliability_notes": "Scale about 1:4,600. Likely the best single plan for lots, blocks, canals and streets as built or planned in 1927."
   },
   {
@@ -374,7 +374,7 @@
     "access_status": "identified",
     "rights": "Federal work, public domain. Repository credit requested.",
     "retrieved_on": "2026-12-15",
-    "examined_scope": "Catalog record and preview only.",
+    "examined_scope": "Batch 2: only the 400 x 360 px USF preview could be fetched; too small to trace the islands. The 1.2 MB file returned HTTP 403 (Cloudflare check) on 2026-12-15. NOAA Historical Map & Chart Collection search needs JavaScript; no chart file id found.",
     "reliability_notes": "Has soundings. Key source for the post-1880s channel and for depths around the islands."
   },
   {
@@ -391,7 +391,7 @@
     "access_status": "inaccessible",
     "rights": "Published 1931. Enters the U.S. public domain on 2027-01-01. Do not copy images into the repo before then.",
     "retrieved_on": null,
-    "examined_scope": "Viewer needs JavaScript; our fetch returned no sheet list.",
+    "examined_scope": "Batch 2: UFDC pages for AA00041226 return only a JavaScript app shell (2026-12-15); no sheet list or images reachable. Library of Congress holds the 1931 Tampa volumes 1-4 and the 1931-1951 updated volumes, all marked \"Not available online\".",
     "reliability_notes": "Will give building footprints, materials and addresses for 1931."
   },
   {
@@ -497,5 +497,95 @@
     "access_status": "identified",
     "rights": "Original out of copyright; translations may be in copyright.",
     "examined_scope": "Not examined. src-0011 says the expedition's mapmaker noted small grassy islands near the river mouth."
+  },
+  {
+    "id": "src-0034",
+    "title": "OpenStreetMap land and road geometry for Davis Islands (snapshot in public/atlas.json)",
+    "creator": "OpenStreetMap contributors",
+    "repository": "Repository file public/atlas.json (sources sha256 9604a6ba..., 219805d1...)",
+    "url": "https://www.openstreetmap.org/",
+    "source_type": "modern vector dataset",
+    "kind": "dataset",
+    "tier": "C",
+    "access_status": "examined",
+    "rights": "ODbL 1.0, attribution '© OpenStreetMap contributors'. Derived outlines must carry the same attribution.",
+    "retrieved_on": "2026-12-15",
+    "examined_scope": "land[0], land[1] used as the modern reference outline for georeferencing the 1927 map.",
+    "reliability_notes": "Not survey grade. Shoreline digitised from imagery; accuracy probably a few metres, not stated."
+  },
+  {
+    "id": "src-0035",
+    "title": "Sanborn Fire Insurance Maps, Tampa, 1931 volumes 1-4 and 1931-1951 updated volumes (Library of Congress catalog records)",
+    "creator": "Sanborn Map Company",
+    "repository": "Library of Congress Geography and Map Division",
+    "url": "https://www.loc.gov/item/sanborn01352_013/",
+    "source_type": "fire insurance map catalog records",
+    "kind": "primary",
+    "tier": "A",
+    "access_status": "identified",
+    "rights": "LoC Sanborn collection is public domain where online; these volumes are 'Not available online'.",
+    "retrieved_on": "2026-12-15",
+    "examined_scope": "Catalog records only: sanborn01352_010 to _013 (1931 vols 1-4) and _014 to _017 (vols 1-4, 1931 to 1951). Which volume holds Davis Islands is not yet known.",
+    "reliability_notes": "The 1951 updated volumes would show Village building footprints and uses at mid-century."
+  },
+  {
+    "id": "src-0036",
+    "title": "Polk's Tampa (Hillsborough County, Fla.) city directory (HathiTrust catalog record 103292033)",
+    "creator": "R. L. Polk & Co.",
+    "repository": "HathiTrust Digital Library (search-only for later years) and Internet Archive (1916-1921 full view)",
+    "url": "https://catalog.hathitrust.org/Record/103292033",
+    "source_type": "city directory series",
+    "kind": "primary",
+    "tier": "A",
+    "access_status": "identified",
+    "rights": "Volumes after 1930 may be in copyright; facts are not. Search-only views give page hits, not text.",
+    "retrieved_on": "2026-12-15",
+    "examined_scope": "Not examined. Internet Archive has only 1916-1921 (before Davis Islands). HathiTrust full-text search returned a Cloudflare check on 2026-12-15. No free full-view directory for 1925-1960 was found.",
+    "reliability_notes": "Best source for address-by-address occupants once a legitimate copy is reachable."
+  },
+  {
+    "id": "src-0037",
+    "title": "Suniland: The Magazine of Florida, vol. 1 no. 6 (March 1925)",
+    "creator": "Suniland Publishing (Tampa)",
+    "repository": "Internet Archive",
+    "url": "https://archive.org/details/suniland_1925-03_1_6",
+    "source_type": "magazine",
+    "kind": "primary",
+    "tier": "A",
+    "access_status": "identified",
+    "rights": "1925 publication; public domain in the US.",
+    "retrieved_on": "2026-12-15",
+    "examined_scope": "Not examined. Found by an Internet Archive metadata search for Polk and Tampa. May carry Davis Islands advertising.",
+    "reliability_notes": "Promotional; dates and figures need checking."
+  },
+  {
+    "id": "src-0038",
+    "title": "City of Tampa 1926 Plat Book series (D. W. Everett and Karl E. Whitaker), USF Digital Commons",
+    "creator": "D. W. Everett; Karl E. Whitaker",
+    "repository": "USF Libraries",
+    "url": "https://digitalcommons.usf.edu/plat_1926/",
+    "source_type": "plat book",
+    "kind": "primary",
+    "tier": "A",
+    "access_status": "identified",
+    "rights": "Not checked.",
+    "retrieved_on": "2026-12-15",
+    "examined_scope": "Not examined. Search results say the maps carry January 1925 copyright dates and show subdivisions, streets and house numbers. Whether Davis Islands sheets are included is unknown.",
+    "reliability_notes": "Could give early lot and block geometry and house numbers for the Village."
+  },
+  {
+    "id": "src-0039",
+    "title": "Coast Survey's Historical Map & Chart Collection (NOAA Office of Coast Survey)",
+    "creator": "NOAA Office of Coast Survey",
+    "repository": "NOAA",
+    "url": "https://historicalcharts.noaa.gov/",
+    "source_type": "chart collection",
+    "kind": "primary",
+    "tier": "A",
+    "access_status": "identified",
+    "rights": "U.S. government works; public domain.",
+    "retrieved_on": "2026-12-15",
+    "examined_scope": "Search page loads but the catalog runs in JavaScript; no chart id for the 1887 Head of Tampa Bay chart found without a browser.",
+    "reliability_notes": "Likely holds the same 1887 chart and later editions at full resolution."
   }
 ]

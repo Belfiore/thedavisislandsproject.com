@@ -383,5 +383,58 @@
     "claim_refs": [
       "clm-0089"
     ]
+  },
+  {
+    "id": "evt-0029",
+    "title": "Construction of the Davis Arms Hotel started (later abandoned)",
+    "start": "1925",
+    "end": "1926",
+    "precision": "year",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0098"
+    ]
+  },
+  {
+    "id": "evt-0030",
+    "title": "Bay Isle Building complete and photographed",
+    "start": "1926-06-16",
+    "end": "1926-06-17",
+    "precision": "day",
+    "source_refs": [
+      "src-0020",
+      "src-0012"
+    ],
+    "claim_refs": [
+      "clm-0100"
+    ]
+  },
+  {
+    "id": "evt-0031",
+    "title": "Aerial shows north section filled, south still open water inside a perimeter line",
+    "start": "1926-02-13",
+    "end": "1926-02-14",
+    "precision": "day",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0107"
+    ]
+  },
+  {
+    "id": "evt-0032",
+    "title": "Burgert photographs the vacant Davis Arms site",
+    "start": "1928-07-07",
+    "end": "1928-07-08",
+    "precision": "day",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0099"
+    ]
   }
 ]

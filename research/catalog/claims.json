@@ -1920,5 +1920,264 @@
     "conflict_refs": [],
     "recorded_on": "2026-12-15",
     "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0098",
+    "subject": "bld-0014",
+    "predicate": "construction_started",
+    "value": "Construction of the Davis Arms Hotel was started in 1925 at Biscayne Avenue and Blanca Street",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "Burgert negative 27069 inscription (ast-0036).",
+    "notes": "The inscription is a 1928 statement by the photographer or client, not a 1925 record.",
+    "conflict_refs": [
+      "cfl-0011"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0099",
+    "subject": "bld-0014",
+    "predicate": "site_condition",
+    "value": "The Davis Arms site was open, vacant land on 7 July 1928",
+    "start": "1928-07-07",
+    "end": "1928-07-08",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "Burgert negative 27069, image and inscription (ast-0036).",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0011",
+      "cfl-0021"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0100",
+    "subject": "bld-0005",
+    "predicate": "construction_state",
+    "value": "Bay Isle Building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926",
+    "start": "1926-01-13",
+    "end": "1926-06-17",
+    "precision": "range",
+    "evidence_class": "interpretation",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "Burgert 17040 (ast-0037) and 19949 (ast-0038); identification by matching massing to the 1952 Bay Isle views (ast-0041).",
+    "notes": "Visual identification. Supports the NRHP chronology (begun Aug 1925, ready Apr 1926) and contradicts a 1925 completion.",
+    "conflict_refs": [
+      "cfl-0012"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0101",
+    "subject": "biz-0001",
+    "predicate": "occupied",
+    "value": "Davis Island Super Market sign on the Bay Isle Building",
+    "start": "1952-02-28",
+    "end": "1952-03-01",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "Burgert 69242 (ast-0041).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0102",
+    "subject": "biz-0002",
+    "predicate": "occupied",
+    "value": "Stone & Webster set up its Davis Islands offices in the Bay Isle Building",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0012"
+    ],
+    "citation": "NRHP registration 89000971, section 8.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0103",
+    "subject": "biz-0003",
+    "predicate": "occupied",
+    "value": "Palmerin Hotel operating at 115 Davis Boulevard, observed 12 Mar 1926 to 22 Sep 1936",
+    "start": "1926-03-12",
+    "end": "1936-09-23",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "Burgert 18088, C677, 39787.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0104",
+    "subject": "biz-0004",
+    "predicate": "occupied",
+    "value": "Mirasol Hotel operating at 86 Davis Boulevard, observed 26 Apr 1926 to 23 Apr 1948",
+    "start": "1926-04-26",
+    "end": "1948-04-24",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "Burgert 19080-19085, 37080, 64033.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0105",
+    "subject": "biz-0005",
+    "predicate": "occupied",
+    "value": "Davis Islands Garage at 6 Columbia Drive",
+    "start": "1927-03-09",
+    "end": "1927-03-10",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "Burgert 23036 (ast-0049).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0106",
+    "subject": "bld-0007",
+    "predicate": "construction_state",
+    "value": "Mirasol Hotel under construction 17 Aug 1925 and 13 Jan 1926",
+    "start": "1925-08-17",
+    "end": "1926-01-14",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "Burgert 15124 (ast-0043), 17035 (ast-0044).",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0011"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0107",
+    "subject": "plc-0004",
+    "predicate": "fill_stage",
+    "value": "On 13 Feb 1926 the north section was filled; to the south only a perimeter line showed, with open water inside",
+    "start": "1926-02-13",
+    "end": "1926-02-14",
+    "precision": "day",
+    "evidence_class": "interpretation",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "Aerial, Burgert collection 17603, credited Hamilton Maxwell (ast-0030).",
+    "notes": "Read from a 700 px scan; needs rectification before mapping.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0108",
+    "subject": "plc-0004",
+    "predicate": "fill_stage",
+    "value": "Dredging still under way at the south end on 12 Jun 1927",
+    "start": "1927-06-12",
+    "end": "1927-06-13",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "Burgert 23976 title (ast-0019) and 23978 image (ast-0033).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0109",
+    "subject": "plc-0004",
+    "predicate": "planned_outline",
+    "value": "The 1927 Young map outline matches the modern island within about 25 m along most of the shore; about 26 acres of modern land lie outside it",
+    "start": "1927",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "interpretation",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0023",
+      "src-0034"
+    ],
+    "citation": "geography/georeferencing/young-1927/README.md",
+    "notes": "Index-grade fit, RMS 11.5 m on 70% of the outline.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0110",
+    "subject": "plc-0004",
+    "predicate": "planned_area",
+    "value": "Outer outline of the 1927 planned island is about 852 acres, canals included (about +/- 50 acres)",
+    "start": "1927",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0023"
+    ],
+    "citation": "geography/plans/young-1927-plan-outline.geojson",
+    "notes": "Not a land area: small canals are not resolved.",
+    "conflict_refs": [
+      "cfl-0007"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
   }
 ]

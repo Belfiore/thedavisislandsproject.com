@@ -55,6 +55,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Sides: Covington: 825 acres, 11.5 miles of seawall. Hurst: about 800 acres. NRHP: 8,000 by 5,700 feet at the base. Meyer OCR: '300 to nearly 11000 acres' (garbled).
 - Possible reason: Planned versus built; different measurement bases.
 - Status: Open. Do not publish a single area as measured.
+- Batch 2: the 1927 Young plan outline, georeferenced at index grade, measures about 852 acres with canals included (+/- about 50 acres; clm-0110). Same order as 800 and 825. The 1,100 figure is not supported.
 - Claims: clm-0046, clm-0047, clm-0048
 - To resolve: Measure the 1927 Young map once georeferenced; plats.
 
@@ -86,16 +87,18 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 
 - Sides: NRHP MPDF: yes, as the seven-story Mirasol, opened 1926. Kite-Powell 2004: the Hotel Section was named for the Davis Arms Hotel, 'which was never built'.
 - Possible reason: Possibly two hotel projects: the big planned Davis Arms in the Hotel Section and a smaller building that took the name and became the Mirasol.
-- Status: Open. Important for the Village and skyline story.
-- Claims: clm-0074, clm-0075
+- Status: Leaning resolved (2026-12-15): two different projects. The Davis Arms was begun and abandoned; the Mirasol is a separate building. Kept open until a permit ledger or Tribune report confirms.
+- New evidence (batch 2): Burgert negative 27069 carries the inscription "Site on which Const. was Started in 1925 on Davis Arms Hotel ... Biscayne Ave. and Blanca St. ... July 7, 1928" and shows vacant land (ast-0036). Burgert photographs show the Mirasol under construction at 86 Davis Boulevard on 17 Aug 1925 and 13 Jan 1926 (ast-0043, ast-0044) and in use with D. P. Davis's apartment by 26 Apr 1926. So the NRHP MPDF's 'renamed Mirasol' reading is contradicted by primary evidence, and Kite-Powell's 'never built' is supported, with the detail that construction did start.
+- Change made: bld-0007 renamed 'Mirasol Hotel' (id kept, old name in name_history); new bld-0014 for the Davis Arms. Earlier conclusion preserved in bld-0007 name_history and in clm-0074, clm-0075.
+- Claims: clm-0074, clm-0075, clm-0098, clm-0099, clm-0106
 - To resolve: Permit ledgers 1925-26; 1931 Sanborn; Tribune.
 
 ## cfl-0012 Bay Isle Commercial Building: architect and date
 
 - Sides: NRHP registration (1989): Martin L. Hampton, with Franklin O. Adams Jr. supervising; Grayburn H. Cooper contractor; $75,000; begun August 1925; ready April 1926; cites three Tribune issues. TBHC blog (2024): M. Leo Elliott, completed 1925. Covington: Elliott planned a $300,000 office building with 300 offices at the same corner.
 - Possible reason: Elliott's larger scheme may have been announced and dropped, then Hampton's smaller design built.
-- Status: Leaning to the NRHP for the built building (contemporary newspaper citations). Keep the Elliott proposal as an unbuilt scheme. The site's record 'D. P. Davis develops Bay Isle' should be reviewed.
-- Claims: clm-0069, clm-0070, clm-0071
+- Status: Date part leaning resolved, architect still open. Burgert views show the building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926 (ast-0037, ast-0038; identification by massing, interpretation). That fits the NRHP (begun Aug 1925, ready Apr 1926) and not a 1925 completion. No primary evidence on the architect was found in batch 2. Keep the Elliott proposal as a possible unbuilt scheme. The site's record 'D. P. Davis develops Bay Isle' should be reviewed.
+- Claims: clm-0069, clm-0070, clm-0071, clm-0100
 - To resolve: Tribune 31 May 1925, 14 Mar 1926, 22 Apr 1926; permit ledger.
 
 ## cfl-0013 When the first buildings started
@@ -134,7 +137,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 
 - Sides: HCPLC and USF: 4 Feb 1925. Title says 'Copy of'; image shows no dredging, which began October 1924. Gandy 314 (same image) dated 1920.
 - Possible reason: The 1925 date is the copy date; 1920 is a placeholder.
-- Status: Original exposure before October 1924 (interpretation).
+- Status: Original exposure before October 1924 (interpretation). Batch 2: the negative number 13107 sits between 13035 (28 Jan 1925) and 13203 (18 Feb 1925), so the copy negative was made in early February 1925, as cataloged.
 - Claims: none yet
 - To resolve: Burgert ledger; the original print if it survives.
 
@@ -145,3 +148,28 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Open (minor).
 - Claims: none yet
 - To resolve: Check the Sunland Tribune print run.
+
+## cfl-0019 Catalog date of Burgert photo HCPLC 8560 (negative 20165)
+
+- Sides: Catalog: 7 Jul 1923. Negative sequence: 20166 is dated 7 Jul 1926; 19950 is 16 Jun 1926 and 20255 is 14 Jul 1926.
+- Possible reason: Year typed as 1923 for 1926. Davis Boulevard did not exist in 1923.
+- Status: Leaning to 1926-07-07 (interpretation).
+- Claims: none (asset ast-0050)
+- To resolve: Ask HCPLC to check the sleeve (add to the library request).
+
+## cfl-0020 Address of the 'Mirasol Plaza Hotel'
+
+- Sides: Burgert captions put the Mirasol at 86 Davis Boulevard (1926, 1934, 1935, 1936) and 84-86 (1946-47). A 1939 caption (ast-0046) says 'Mirasol Plaza Hotel, 115 Davis Boulevard', which is the Palmerin's address in 1926-1936 captions.
+- Possible reason: Caption error; or the Palmerin was run as part of a 'Mirasol Plaza' in the late 1930s; or renumbering.
+- Status: Open.
+- Claims: none yet
+- To resolve: View ast-0046 for signage; city directories 1938-1940; Sanborn 1931-1951.
+
+## cfl-0021 Date of Burgert negative 27069 (Davis Arms site)
+
+- Sides: Inscription on the negative: July 7, 1928. Catalog: July 10, 1928.
+- Possible reason: Catalog took a ledger or processing date.
+- Status: Leaning to 7 July 1928 (primary inscription).
+- Claims: clm-0099
+- To resolve: Burgert ledger.
+

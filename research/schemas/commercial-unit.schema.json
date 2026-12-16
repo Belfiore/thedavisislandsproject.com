@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Commercial unit catalog (a rentable space inside a building, which may change shape over time)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "building_ref",
+      "label",
+      "source_refs"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^unt-[0-9]{4,}$"
+      },
+      "building_ref": {
+        "type": "string",
+        "pattern": "^bld-[0-9]{4,}$"
+      },
+      "label": {
+        "type": "string"
+      },
+      "floor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "addresses": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "unit_count": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "boundaries_known": {
+        "type": "boolean"
+      },
+      "source_refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^src-[0-9]{4,}$"
+        }
+      },
+      "notes": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "additionalProperties": true
+  }
+}

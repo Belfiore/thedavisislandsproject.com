@@ -1,0 +1,166 @@
+[
+  {
+    "id": "occ-0001",
+    "business_ref": "biz-0001",
+    "building_ref": "bld-0005",
+    "unit_ref": "unt-0001",
+    "address_as_recorded": "238 East Davis Boulevard",
+    "observations": [
+      {
+        "date": "1952-02-28",
+        "source_ref": "src-0020",
+        "asset_ref": "ast-0041",
+        "basis": "Fascia sign over the left (Davis Boulevard) arcade"
+      }
+    ],
+    "first_observed": "1952-02-28",
+    "last_observed": "1952-02-28",
+    "earliest_possible_start": "1926-04",
+    "latest_possible_end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0101"
+    ],
+    "notes": "Which of the six units is unknown. A sign shows the name at that date; it does not give opening or closing."
+  },
+  {
+    "id": "occ-0002",
+    "business_ref": "biz-0002",
+    "building_ref": "bld-0005",
+    "unit_ref": null,
+    "address_as_recorded": null,
+    "observations": [
+      {
+        "date": "1926",
+        "source_ref": "src-0012",
+        "asset_ref": null,
+        "basis": "NRHP statement, undated"
+      }
+    ],
+    "first_observed": null,
+    "last_observed": null,
+    "earliest_possible_start": "1926-08",
+    "latest_possible_end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0012"
+    ],
+    "claim_refs": [
+      "clm-0102"
+    ],
+    "notes": "Earliest possible start set by the Stone & Webster deal (Aug 1926). Floor and unit not stated."
+  },
+  {
+    "id": "occ-0003",
+    "business_ref": "biz-0003",
+    "building_ref": "bld-0015",
+    "unit_ref": null,
+    "address_as_recorded": "115 Davis Boulevard / 115 East Davis Boulevard",
+    "observations": [
+      {
+        "date": "1926-03-12",
+        "source_ref": "src-0020",
+        "asset_ref": null,
+        "basis": "Burgert 18088 caption names the Palmerin Hotel lobby"
+      },
+      {
+        "date": "1928-05-12",
+        "source_ref": "src-0020",
+        "asset_ref": null,
+        "basis": "Burgert C677 convention held at the Palmerin Hotel"
+      },
+      {
+        "date": "1936-09-22",
+        "source_ref": "src-0020",
+        "asset_ref": null,
+        "basis": "Burgert 39787 caption"
+      }
+    ],
+    "first_observed": "1926-03-12",
+    "last_observed": "1936-09-22",
+    "earliest_possible_start": "1926-02",
+    "latest_possible_end": null,
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0103"
+    ],
+    "notes": "Captions are cataloger text, possibly from sleeves."
+  },
+  {
+    "id": "occ-0004",
+    "business_ref": "biz-0004",
+    "building_ref": "bld-0007",
+    "unit_ref": null,
+    "address_as_recorded": "86 Davis Boulevard; 84-86 Davis Boulevard (1946-1947)",
+    "observations": [
+      {
+        "date": "1926-04-26",
+        "source_ref": "src-0020",
+        "asset_ref": null,
+        "basis": "Burgert 19080-19085 apartment views"
+      },
+      {
+        "date": "1934-09-28",
+        "source_ref": "src-0020",
+        "asset_ref": "ast-0045",
+        "basis": "caption"
+      },
+      {
+        "date": "1948-04-23",
+        "source_ref": "src-0020",
+        "asset_ref": null,
+        "basis": "Burgert 64033 dining room"
+      }
+    ],
+    "first_observed": "1926-04-26",
+    "last_observed": "1948-04-23",
+    "earliest_possible_start": "1925-08",
+    "latest_possible_end": null,
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0104"
+    ],
+    "notes": "Continuous operation between observations is not assumed."
+  },
+  {
+    "id": "occ-0005",
+    "business_ref": "biz-0005",
+    "building_ref": "bld-0016",
+    "unit_ref": null,
+    "address_as_recorded": "6 Columbia Drive",
+    "observations": [
+      {
+        "date": "1927-03-09",
+        "source_ref": "src-0020",
+        "asset_ref": "ast-0049",
+        "basis": "caption names the business; corner neon sign visible"
+      }
+    ],
+    "first_observed": "1927-03-09",
+    "last_observed": "1927-03-09",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0020"
+    ],
+    "claim_refs": [
+      "clm-0105"
+    ],
+    "notes": null
+  }
+]

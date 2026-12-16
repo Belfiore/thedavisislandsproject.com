@@ -67,7 +67,11 @@
     "place_refs": [
       "plc-0004"
     ],
-    "notes": "Lots 1-4, Block 100, South Park Section. NRHP: designed by Martin L. Hampton with Franklin O. Adams Jr. supervising, contractor Grayburn H. Cooper, $75,000, begun August 1925, ready April 1926 (src-0012). Conflicts with the Elliott/1925 attribution (cfl-0012). Already a site place record in the app (Village)."
+    "notes": "Lots 1-4, Block 100, South Park Section. NRHP: designed by Martin L. Hampton with Franklin O. Adams Jr. supervising, contractor Grayburn H. Cooper, $75,000, begun August 1925, ready April 1926 (src-0012). Conflicts with the Elliott/1925 attribution (cfl-0012). Already a site place record in the app (Village). Batch 2: Burgert views show it in scaffolding on 13 Jan 1926 (ast-0037) and complete on 16 Jun 1926 (ast-0038), matching the NRHP chronology. Six ground-floor commercial units and second-floor offices (src-0012). Photographed 1935 (ast-0039) and 1952 (ast-0040, ast-0041).",
+    "alternate_names": [
+      "Bay Isle Business Block",
+      "Bay Isle Business Building"
+    ]
   },
   {
     "id": "bld-0006",
@@ -85,7 +89,7 @@
   },
   {
     "id": "bld-0007",
-    "name": "Davis Arms Hotel / Mirasol Hotel",
+    "name": "Mirasol Hotel, 86 (East) Davis Boulevard",
     "structure_type": "hotel",
     "existence": {
       "start": "1926",
@@ -95,7 +99,19 @@
     "place_refs": [
       "plc-0004"
     ],
-    "notes": "src-0011: seven stories, renamed Mirasol, scaled down from ten stories and $2 million to $750,000, opened 1926. src-0009 says the Davis Arms was never built (cfl-0011)."
+    "notes": "Under construction 17 Aug 1925 (ast-0043) and 13 Jan 1926 (ast-0044); D. P. Davis had an apartment here by 26 Apr 1926 (Burgert 19080-19085). Seven storeys. src-0011 equates it with the Davis Arms; primary photo evidence says otherwise (cfl-0011). Address recorded as 86 (1926-1936) and 84-86 (1946-1947) Davis Boulevard.",
+    "alternate_names": [
+      "Mirasol Plaza Hotel (1930s captions)",
+      "Gardner's Mirasol Hotel (1936 caption)",
+      "Davis Arms Hotel (name applied by the 1989 NRHP MPDF; disputed, cfl-0011)"
+    ],
+    "name_history": [
+      {
+        "changed_on": "2026-12-15",
+        "old_name": "Davis Arms Hotel / Mirasol Hotel",
+        "reason": "Burgert negative 27069 (ast-0036) shows the Davis Arms site at Biscayne Ave and Blanca St still vacant on 7 July 1928, while Burgert photographs show the Mirasol under construction at 86 Davis Boulevard from August 1925. Two different projects. Davis Arms moved to bld-0014."
+      }
+    ]
   },
   {
     "id": "bld-0008",
@@ -178,5 +194,65 @@
     },
     "place_refs": [],
     "notes": "Opened 2 Oct 1924 in the former Drawdy grocery (src-0001 says Franklin and Madison; src-0009 gives 502 Franklin Street)."
+  },
+  {
+    "id": "bld-0014",
+    "name": "Davis Arms Hotel (begun 1925, not completed), Biscayne Avenue and Blanca Street",
+    "structure_type": "hotel (unbuilt; construction started and abandoned)",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "Never completed as far as the evidence shows. Construction start 1925 is stated on the 1928 negative; site vacant on 7 July 1928."
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Evidence: Burgert negative 27069 inscription (ast-0036). Kite-Powell 2004 (src-0009) says it was never built; the NRHP MPDF (src-0011) says it became the Mirasol (cfl-0011). Whether the site lies in the Hotel Section (plc-0012) is not yet checked on a plat."
+  },
+  {
+    "id": "bld-0015",
+    "name": "Palmerin Hotel, 115 (East) Davis Boulevard",
+    "structure_type": "hotel",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year",
+      "note": "Under construction 25 Feb 1926 (ast-0047); lobby furnished by 12 Mar 1926 (Burgert 18088). End not researched."
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Three-storey Mediterranean Revival hotel with Moorish arched entrance (ast-0048). Burgert captions use both '115 Davis Boulevard' and '115 East Davis Boulevard'. Current status not checked."
+  },
+  {
+    "id": "bld-0016",
+    "name": "Davis Islands Garage, 6 Columbia Drive",
+    "structure_type": "commercial (garage and service station)",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "Standing on 9 Mar 1927 (ast-0049). Construction date and fate not researched."
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Multi-storey stucco building with a corner neon sign."
+  },
+  {
+    "id": "bld-0017",
+    "name": "Davis Islands Medical Office Building, Davis Boulevard and Columbia Drive",
+    "structure_type": "commercial (medical offices)",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "Under construction 26 Jul 1957 (ast-0052)."
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Lead only. Not viewed."
   }
 ]

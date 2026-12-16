@@ -1,0 +1,72 @@
+[
+  {
+    "id": "biz-0001",
+    "name": "Davis Island Super Market",
+    "alternate_names": [
+      "Davis Islands Super Market (possible; the final S is not visible on the sign)"
+    ],
+    "category": "grocery",
+    "organization_ref": null,
+    "first_observed": "1952-02-28",
+    "last_observed": "1952-02-28",
+    "source_refs": [
+      "src-0020"
+    ],
+    "notes": "Known only from the fascia sign in ast-0041. Opening and closing dates unknown."
+  },
+  {
+    "id": "biz-0002",
+    "name": "Stone & Webster / Davis Islands, Inc. development offices",
+    "alternate_names": [],
+    "category": "real estate development office",
+    "organization_ref": "org-0005",
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0012"
+    ],
+    "notes": "NRHP: when Stone & Webster took over development, the firm set up its offices in the Bay Isle Building. The NRHP gives no dates. The Stone & Webster deal was announced 2 Aug 1926 (evt-0023)."
+  },
+  {
+    "id": "biz-0003",
+    "name": "Palmerin Hotel",
+    "alternate_names": [],
+    "category": "hotel",
+    "organization_ref": null,
+    "first_observed": "1926-03-12",
+    "last_observed": "1936-09-22",
+    "source_refs": [
+      "src-0020"
+    ],
+    "notes": "Observed in Burgert photographs: lobby 12 Mar 1926 (18088), convention of the Florida Association of Osteopathic Physicians and Surgeons 12 May 1928 (C677), building 22 Sep 1936 (39787). Last observation is not a closing date."
+  },
+  {
+    "id": "biz-0004",
+    "name": "Mirasol Hotel",
+    "alternate_names": [
+      "Mirasol Plaza Hotel",
+      "Gardner's Mirasol Hotel"
+    ],
+    "category": "hotel",
+    "organization_ref": null,
+    "first_observed": "1926-04-26",
+    "last_observed": "1948-04-23",
+    "source_refs": [
+      "src-0020"
+    ],
+    "notes": "First observed with D. P. Davis's apartment (26 Apr 1926); last observed in the dining room photo of 23 Apr 1948 (64033). 'Gardner's' in a 1936 caption may name an operator; not researched."
+  },
+  {
+    "id": "biz-0005",
+    "name": "Davis Islands Garage",
+    "alternate_names": [],
+    "category": "garage and service station",
+    "organization_ref": null,
+    "first_observed": "1927-03-09",
+    "last_observed": "1927-03-09",
+    "source_refs": [
+      "src-0020"
+    ],
+    "notes": "One observation (ast-0049)."
+  }
+]
