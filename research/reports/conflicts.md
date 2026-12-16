@@ -328,8 +328,10 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 
 ## cfl-0040 Coliseum bowling: burned or demolished
 
-- Sides: A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60''. USF titles a Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa', catalogued circa 1967 (ast-0057). The Coliseum building record notes it burned in the 1970s (source to recheck).
-- Possible reason: The bowling alley may have burned and the remains been demolished, or the memory may refer to a later Coliseum fire. The comment may not mean the Coliseum at all.
-- Status: Open.
-- Claims: clm-0265, clm-0266
-- To resolve: Tribune or Times reports 1965-1975; view ast-0057 at full size.
+- Sides: A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60'' (original text kept; src-0188). USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa' (ast-0057; correct link https://digitalcommons.usf.edu/gandy_street/1054). The Coliseum building record said it burned in the 1970s (source since rechecked).
+- Documented record: the Coliseum, then a bowling center, burned on the night of 26 January 1967, and the remaining structure was demolished afterwards (Kite-Powell, TBHC, via dicivic.org, src-0194; Old Tampa Photos, src-0195; USF photo, src-0196). PR #5 (open) reports the same fire date.
+- Resolution 2026-12-16: Seb confirms the recollection is the same event as the 1967 demolition photo, not a separate fire (src-0193). Seb's confirmation is an owner judgment, not primary proof, and is classed interpretation.
+- On the 'burned' detail: the request noted it as not supported by the documented record. The sources show the opposite. The building did burn, on 26 January 1967, and the remains were then demolished. So 'burned to the ground' matches the documented fire, and the demolition photo shows the clearing afterwards. Both are parts of one event.
+- Status: Resolved (2026-12-16). One event: fire on 26 January 1967, then demolition of the remains in 1967. The recollection matches it. The date rests on corroborated secondary accounts; a newspaper report has not been read directly.
+- Claims: clm-0265, clm-0266, clm-0267, clm-0268, clm-0269
+- Still useful: read the January 1967 Tribune or Times reports of the fire and demolition.

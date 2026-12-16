@@ -5201,7 +5201,7 @@
       "src-0188"
     ],
     "citation": "Raised on Davis Island, group member comment",
-    "notes": "USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition' (ast-0057). Fire and later demolition can both be true.",
+    "notes": "Original recollection text kept: 'that burned to the ground. 50's to 60''. Batch 5 resolution: Seb (2026-12-16) confirms this is the Coliseum bowling, destroyed by fire on 26 January 1967 and demolished afterwards. The 'burned' detail matches the documented fire (clm-0267, clm-0268).",
     "conflict_refs": [
       "cfl-0040"
     ],
@@ -5219,10 +5219,78 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
+      "src-0099",
+      "src-0196"
+    ],
+    "citation": "USF Digital Commons gandy_street/1054 (title and date)",
+    "notes": "Link corrected 2026-12-16: gandy_street/2053 opens 'Construction Progress of Del Lago Apartments'. The demolition photo is gandy_street/1054, as PR #5 also found.",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0267",
+    "subject": "bld-0006",
+    "predicate": "fire",
+    "value": "The Davis Islands Coliseum burned on the night of 26 January 1967; the fire started about 9:30 pm and burned undetected for over an hour",
+    "start": "1967-01-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0194",
+      "src-0195"
+    ],
+    "citation": "Kite-Powell (TBHC) via dicivic.org; Old Tampa Photos Coliseum page",
+    "notes": "Two secondary accounts agree. No newspaper report read directly yet. PR #5 (open) reports the same date and cites Florida Memory PR79109.",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0268",
+    "subject": "bld-0006",
+    "predicate": "demolition",
+    "value": "After the fire, the remaining structure was demolished; a 1967 Gandy photo is titled 'Davis Islands Coliseum Bowling Demolition, Tampa'",
+    "start": "1967",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0195",
+      "src-0196",
       "src-0099"
     ],
-    "citation": "USF Digital Commons gandy_street/2053 (title and date)",
+    "citation": "Old Tampa Photos Coliseum page; USF gandy_street/1054",
     "notes": null,
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0269",
+    "subject": "bld-0006",
+    "predicate": "same_event",
+    "value": "Seb confirms the recalled bowling alley that 'burned to the ground. 50's to 60'' is the same event as the 1967 Coliseum Bowling demolition, not a separate fire",
+    "start": "1967",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0193",
+      "src-0196"
+    ],
+    "citation": "Seb, owner decision relayed 2026-12-16",
+    "notes": "Owner judgment, not primary proof. The identification also fits the sources: the Coliseum was a bowling center, it burned in January 1967, and the remains were demolished in 1967. So the recollection's 'burned' detail is supported by the documented record, contrary to the note in the request.",
     "conflict_refs": [
       "cfl-0040"
     ],
