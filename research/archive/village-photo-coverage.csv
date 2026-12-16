@@ -1,7 +1,7 @@
 business_id,business,address,photo_assets,photo_kinds,earliest_photo_date,status
 biz-0006,Davis Islands Pharmacy,232,ast-0053;ast-0060;ast-0062;ast-0063;ast-0070;ast-0078,archival;streetview,1973,dated archival or Street View photo
 biz-0007,Leonard M. Anton office,230,ast-0063,archival,1973,dated archival or Street View photo
-biz-0008,Shell service station,,,,,NO PHOTO FOUND: ask community
+biz-0008,Shell service station,311 E Davis Blvd,,,,NO PHOTO FOUND: ask community
 biz-0009,A. D. Williams real estate office,,,,,NO PHOTO FOUND: ask community
 biz-0010,Gourmet food court (name not given),238,,,,NO PHOTO FOUND: ask community
 biz-0011,Chez Bryce,238,,,,NO PHOTO FOUND: ask community
@@ -16,7 +16,7 @@ biz-0019,Davis Islands Valet,238,,,,NO PHOTO FOUND: ask community
 biz-0020,Davis Island Cleaners,238,ast-0055;ast-0072,archival;streetview,1973,dated archival or Street View photo
 biz-0021,Davis Islands Wee-Wash-It Launderette and Dry Cleaning,,ast-0056,archival,1960,dated archival or Street View photo
 biz-0022,Davis Island Supermarket (Pete's),304,ast-0058,archival,1960,dated archival or Street View photo
-biz-0023,Standard Oil service station,,,,,NO PHOTO FOUND: ask community
+biz-0023,Standard Oil service station,304 E Davis Blvd,,,,NO PHOTO FOUND: ask community
 biz-0024,Chevron service station,,ast-0054;ast-0059;ast-0061,archival,1970,dated archival or Street View photo
 biz-0025,Pink Flamingo Cafe,304,ast-0089,article,2012-05,linked article or business-site image only (copyright publisher)
 biz-0026,Molly Malone's Irish Pub,304,ast-0081;ast-0090,article;streetview,2013-06,dated archival or Street View photo
@@ -57,8 +57,35 @@ biz-0060,Kiki's Treats,340,,,,NO PHOTO FOUND: ask community
 biz-0061,7-Eleven,311,ast-0071,streetview,2007-11,dated archival or Street View photo
 biz-0062,Bank OZK,202,,,,NO PHOTO FOUND: ask community
 biz-0063,Merry Makers Club,124D,ast-0064;ast-0065;ast-0066;ast-0067;ast-0068,archival,1926-06-10,dated archival or Street View photo
-biz-0064,Kebab stand (name unknown),,,,,NO PHOTO FOUND: ask community
+biz-0064,Kebab stand (name unknown),236 E Davis Blvd,,,,NO PHOTO FOUND: ask community
 biz-0065,Rick's Italian Cafe,212,,,,NO PHOTO FOUND: ask community
 biz-0066,Yeoman's Road Pub,234,ast-0073,streetview,2010-10,dated archival or Street View photo
 biz-0067,Post office contract unit in Davis Islands Pharmacy,232,ast-0070;ast-0078,streetview,2015-09,dated archival or Street View photo
 biz-0068,Nail salon at 304 (name not fully read),304,ast-0081,streetview,2024-07,dated archival or Street View photo
+biz-0069,Ellis National Bank of Davis Islands,337 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0070,Ellis National Bank of Tampa (Davis Islands office),337 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0071,NCNB National Bank of Florida (Davis Islands branch),337 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0072,NationsBank (Davis Islands branch),337 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0073,Bank of America (Davis Island branch),337 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0074,Private pickleball courts and gym at 337 E Davis Blvd (name unknown),337 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0075,The Palm Bank (Davis Islands branch),202 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0076,C1 Bank (Davis Islands branch),202 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0077,Davis Island Hardware (Jerry Cheatam Davis Island Hardware),221 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0078,Davis Island Sentry Hardware,241 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0079,Studio Cabello (hair salon),245 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0080,Glass Reunions of Tampa,233 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0081,"The Island Gifts, Inc.",231 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0082,"Crafts Galore, Inc.",236 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0083,"Rogut's Island Bicycle Shop, Inc.",237 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0084,"Davis Island Refrigeration, Inc.",233A E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0085,"Ice Cream Heaven & Coffee Shoppe, Inc.",225 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0086,"Java and Cream, Inc.",225 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0087,"Island Beach and Bait House, LLC",241 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0088,Vin-De Inc,210 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0089,Service Associates Inc,211 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0090,"DiBlasi, Inc.",304 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0091,KE3 LLC,235 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0092,Miyako South,230 E Davis Blvd,ast-0093,archival,1974,dated archival or Street View photo
+biz-0093,Iron Mike's Pub & Grill,236 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0094,Islands Club (Davis Islands Motor Hotel),115 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0105,Habibi Kebabs (delivery listing),302 E Davis Blvd,,,,NO PHOTO FOUND: ask community

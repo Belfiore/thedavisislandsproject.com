@@ -2625,5 +2625,35 @@
     "examined_scope": "Caption only.",
     "reliability_notes": "Undated; 'circa late 1960s' per Old Tampa Photos.",
     "retrieved_on": "2026-12-16"
+  },
+  {
+    "id": "src-0170",
+    "title": "Habibi Kebabs, 302 E Davis Blvd, Tampa: delivery menu listing (Seamless; also seen on Grubhub marked 'New')",
+    "creator": "Seamless / Grubhub (delivery platforms)",
+    "repository": "seamless.com",
+    "url": "https://www.seamless.com/menu/habibi-kebabs-302-e-davis-blvd-tampa/9113920",
+    "source_type": "web_listing",
+    "kind": "secondary",
+    "tier": "D",
+    "access_status": "identified",
+    "rights": "Platform listing; cite and link only.",
+    "examined_scope": "Search-result title and URL (2026-12-16); the Grubhub listing was read by the parent's browser session the same day. Menu page not read by this bot.",
+    "reliability_notes": "Delivery platforms list virtual brands and kitchens run out of other premises. A listing at 302 (the gas station and convenience store) does not show a storefront or link to the kebab window at 236-238.",
+    "retrieved_on": "2026-12-16"
+  },
+  {
+    "id": "src-0171",
+    "title": "Tour of Davis Islands (Tampa), floridahistory.org: Wayback captures 2010-05-13, 2015-02-19, 2016-03-03 and 2019-05-30 compared with the live page of 2026-12-16",
+    "creator": "Bob Leonard (floridahistory.org); Internet Archive",
+    "repository": "Internet Archive Wayback Machine",
+    "url": "https://web.archive.org/web/20190530004729/http://floridahistory.org/davisislands.htm",
+    "source_type": "web_page",
+    "kind": "secondary",
+    "tier": "C",
+    "access_status": "examined",
+    "rights": "Text quoted briefly for citation only.",
+    "examined_scope": "Full text of four captures and the live page, searched for the restaurant paragraph.",
+    "reliability_notes": "The restaurant paragraph (Margaritas Mexicana 209, Islands Pizza Tavern 235, 'OGGI ITALIAN at 226 East Davis') is absent from all four captures through 2019-05-30 and present on the live page. It was added after 2019-05-30.",
+    "retrieved_on": "2026-12-16"
   }
 ]

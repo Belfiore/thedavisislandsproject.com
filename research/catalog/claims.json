@@ -4773,17 +4773,18 @@
     "id": "clm-0244",
     "subject": "biz-0057",
     "predicate": "earlier_oggi_226",
-    "value": "An undated floridahistory.org tour (captured 2010-2024) lists 'OGGI ITALIAN at 226 East Davis', across from Margaritas and Islands Pizza Tavern",
+    "value": "The floridahistory.org tour lists 'OGGI ITALIAN at 226 East Davis', across from Margaritas (209) and Islands Pizza Tavern (235). The line is absent from Wayback captures through 2019-05-30 and present on the live page (2026-12-16).",
     "start": null,
     "end": null,
     "precision": "unknown",
     "evidence_class": "unverified_assertion",
     "confidence": "unverified",
     "source_refs": [
-      "src-0100"
+      "src-0100",
+      "src-0171"
     ],
     "citation": "floridahistory.org tour of Davis Islands",
-    "notes": "226 is not a parcel address. The page version that first carried this line is not yet dated (cfl-0037).",
+    "notes": "226 is not a parcel address. Since the line was added after 2019, when Oggi Italian was already at 236 (from 2016), '226' is most likely a typo for 236 (interpretation, cfl-0037).",
     "conflict_refs": [
       "cfl-0037"
     ],

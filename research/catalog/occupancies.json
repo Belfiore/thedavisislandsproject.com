@@ -5105,5 +5105,37 @@
     ],
     "claim_refs": [],
     "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0092",
+    "business_ref": "biz-0105",
+    "building_ref": "bld-0030",
+    "unit_ref": null,
+    "address_as_recorded": "302 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2026-12-16",
+        "source_ref": "src-0170",
+        "asset_ref": null,
+        "basis": "Delivery platform listing at this address, marked 'New' on Grubhub",
+        "type": "listing",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2026-12-16",
+    "last_observed": "2026-12-16",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0170"
+    ],
+    "claim_refs": [],
+    "notes": "Listing only. Whether food is cooked or sold on site at 302 is not verified."
   }
 ]

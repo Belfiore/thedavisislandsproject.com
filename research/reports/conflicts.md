@@ -301,11 +301,12 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 
 ## cfl-0037 Oggi Italian at '226 East Davis'
 
-- Sides: The floridahistory.org tour (Wayback copies from 2010-05-13 to 2024) lists 'OGGI ITALIAN at 226 East Davis', across from Margaritas (209) and Islands Pizza Tavern (235). Creative Loafing, That's So Tampa and DBPR put Oggi Italian at 236 from 2016, with Oggi Pizzeria & Market at 218 from 2019.
-- Possible reason: The tour text was updated after 2016 and '226' is a typo for 236, or an earlier Oggi existed. Which capture first carries the line is not yet checked.
-- Status: Open.
+- Sides: The floridahistory.org tour (live page, 2026-12-16) lists 'OGGI ITALIAN at 226 East Davis', across from Margaritas (209) and Islands Pizza Tavern (235). Creative Loafing, That's So Tampa and DBPR put Oggi Italian at 236 from 2016, with Oggi Pizzeria & Market at 218 from 2019.
+- Checked 2026-12-16: the restaurant paragraph is absent from Wayback captures of 2010-05-13, 2015-02-19, 2016-03-03 and 2019-05-30 (src-0171). It was added after 2019-05-30, when Oggi was already at 236.
+- Possible reason: '226' is a typo for 236.
+- Status: Leaning to 236 (interpretation). Not evidence of an earlier Oggi at another address.
 - Claims: clm-0244
-- To resolve: Compare the 2010, 2015, 2016 and 2019 Wayback copies of the tour page.
+- To resolve: Later Wayback captures (2020-2025) would date the edit; low priority.
 
 ## cfl-0038 Radiant Rollers: on the island or on Platt Street
 
