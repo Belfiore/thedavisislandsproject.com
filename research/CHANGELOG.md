@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-16 (Village architecture, research/village-architecture)
+
+- New topic package research/architecture/ with a new record type building-state (bst-), schema schemas/building-state.schema.json. ADR-3201 (id block), ADR-3202 (building states by period, proposed), ADR-3203 (method).
+- New datasets in research/datasets/architecture/: City footprints, HCPA parcels and characteristics, 85 HCPA permits, address points, 2007 and 2025 lidar heights, Street View metadata, aerial index, units and frontage, unit-occupancy crosswalk, change timeline, 1938-39 aerial crop.
+- New archive files: village-reconstruction-readiness.csv and village-architecture-photo-gaps.csv. village-photo-coverage.csv gains building_refs and streetview_in_occupancy_span. 40 occupancies gain unit_ref.
+- validate.py: building-state type, asset_refs and building_refs checked, date order uses valid_from and valid_to.
+- Conflicts cfl-3201 to cfl-3203 added.
+
 
 ## 2026-12-16 (D. P. Davis sales and the "auction", research/dp-davis-auction)
 

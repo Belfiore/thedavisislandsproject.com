@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Building state catalog (dated physical states of a building, ADR-3202)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "building_ref",
+      "label",
+      "period_code",
+      "valid_from",
+      "valid_to",
+      "validity_basis",
+      "existence",
+      "attributes",
+      "carry_rule"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^bst-[0-9]{4,}$"
+      },
+      "building_ref": {
+        "type": "string",
+        "pattern": "^bld-[0-9]{4,}$"
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1
+      },
+      "period_code": {
+        "enum": [
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5"
+        ]
+      },
+      "valid_from": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$",
+        "description": "Start of the state. Null when unknown. Never filled from a later observation."
+      },
+      "valid_to": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$",
+        "description": "Exclusive end. Null when open or unknown."
+      },
+      "validity_precision": {
+        "enum": [
+          "day",
+          "month",
+          "year",
+          "decade",
+          "range",
+          "approximate",
+          "unknown"
+        ]
+      },
+      "validity_basis": {
+        "type": "string",
+        "minLength": 1
+      },
+      "observed_first": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "observed_last": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "existence": {
+        "$ref": "#/$defs/attr"
+      },
+      "attributes": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/attr"
+        }
+      },
+      "carry_rule": {
+        "type": "string",
+        "minLength": 1
+      },
+      "notes": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "additionalProperties": true
+  },
+  "$defs": {
+    "attr": {
+      "type": "object",
+      "required": [
+        "value",
+        "evidence_class",
+        "confidence",
+        "source_refs"
+      ],
+      "properties": {
+        "value": {},
+        "unit": {
+          "type": "string"
+        },
+        "evidence_class": {
+          "enum": [
+            "verified_primary_fact",
+            "corroborated_fact",
+            "interpretation",
+            "estimate",
+            "community_recollection",
+            "unverified_assertion",
+            "speculation",
+            "unknown"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "verified",
+            "supported",
+            "approximate",
+            "inferred",
+            "recollection",
+            "unverified",
+            "unknown"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^src-[0-9]{4,}$"
+          }
+        },
+        "asset_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^ast-[0-9]{4,}$"
+          }
+        },
+        "method": {
+          "type": "string"
+        },
+        "observed": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

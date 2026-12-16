@@ -16,10 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOGS = {"source": "sources", "claim": "claims", "asset": "assets", "place": "places",
             "building": "buildings", "event": "events", "person": "people", "organization": "organizations",
             "commercial-unit": "commercial-units", "business": "businesses", "occupancy": "occupancies",
-            "parcel": "parcels"}
+            "parcel": "parcels", "building-state": "building-states"}
 PREFIX = {"source": "src", "claim": "clm", "asset": "ast", "place": "plc", "building": "bld",
           "event": "evt", "person": "per", "organization": "org",
-          "commercial-unit": "unt", "business": "biz", "occupancy": "occ", "parcel": "par"}
+          "commercial-unit": "unt", "business": "biz", "occupancy": "occ", "parcel": "par",
+          "building-state": "bst"}
 errors, warnings = [], []
 
 def err(m): errors.append(m)
@@ -66,7 +67,7 @@ cfl_ids = set(re.findall(r"^#+\s*(cfl-\d{4})", conf_text, re.M))
 def walk_refs(obj, owner):
     if isinstance(obj, dict):
         for k, v in obj.items():
-            if k in ("source_refs", "place_refs", "claim_refs", "attested_in", "parcel_refs") and isinstance(v, list):
+            if k in ("source_refs", "place_refs", "claim_refs", "attested_in", "parcel_refs", "asset_refs", "building_refs") and isinstance(v, list):
                 for ref in v:
                     if ref not in ids:
                         err(f"{owner}: {k} -> missing {ref}")
@@ -92,7 +93,7 @@ for kind, rows in data.items():
         walk_refs(r, r.get("id"))
         if kind == "claim" and r.get("subject") not in ids:
             err(f"{r['id']}: subject {r.get('subject')} missing")
-        s, e = r.get("start"), r.get("end")
+        s, e = r.get("start") or r.get("valid_from"), r.get("end") or r.get("valid_to")
         ex = r.get("existence") or {}
         s, e = s or ex.get("start"), e or ex.get("end")
         if s and e and key(e) <= key(s):

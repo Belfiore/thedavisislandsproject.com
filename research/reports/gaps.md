@@ -73,3 +73,13 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 47. A photograph of the 4 Oct 1924 sale or its line (researched without success in HCPLC, USF and Florida Memory).
 48. Kite-Powell thesis chapters 7-8 (known but not reachable by script; a browser can read the PDF).
 49. Tribune for 10-12 Aug 1954 on the city auction (known but not reachable).
+
+## Architecture (added 2026-12-16, research/village-architecture)
+
+- Facades, signage, colours and door positions: unknown for every building and period. No image has been read for them. Street View panoramas are listed per building and angle in archive/village-architecture-photo-gaps.csv.
+- Before 2000: no measured outline, height or roof for any building except storeys at Bay Isle. Readiness R0 or R1.
+- Post-Helene rear and side views: no capture after 2022-04 for most rears.
+- Permits before 2005 and all plans: offline (A3202, A3203). USF blueprints series blocked to the fetcher (A3201).
+- Historic aerial frames 1947-1990: identified, frames not located (A3205 to A3207).
+- 2007 lidar: too sparse for 11 of 18 roofs and unreliable where it resolves (cfl-3203).
+- No vertical imagery after Helene found; the 2025 lidar is the only post-storm geometry.

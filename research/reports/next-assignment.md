@@ -39,3 +39,11 @@ Needs from Seb: a browser session for item 1; library card access; yes or no on 
 8. Auction page: with Seb's library card or an HCPLC visit, read the Tribune for 4-5 and 13-14 Oct 1924 (A2201). That settles four conflicts and may give a sale-day photo. Then the deed index (A2202) to name first buyers and fix parcel matches.
 9. Browser read of Kite-Powell's thesis chapters 7-8 (A2206).
 10. Recommend to Seb: add src-0011 to evt-0015's source_refs (its 2 Oct date comes from the NRHP, not Covington).
+
+## Architecture path (added 2026-12-16, research/village-architecture)
+
+1. Read the dated Street View panoramas listed in archive/village-architecture-photo-gaps.csv in a browser and describe facades, doors, signs and canopies per building and capture date (reference only, no textures). Start with the 2007-11 panoramas of 219-245 (pre-2008 canopy) and the 13 businesses that gained a candidate photo.
+2. Locate UF aerial frames 1947-1990 on the index sheets and trace outlines per decade (A3205).
+3. City Archives and Accela for permits before 2005, plans and final inspections (A3202, A3203), once Seb sends the request.
+4. Settle cfl-3201 (236) and the 234 storey question.
+5. 1931 Sanborn sheets from 1 Jan 2027 (public domain) for Bay Isle and any 1930s building.

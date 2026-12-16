@@ -105,6 +105,14 @@
     "1954 city auction of memorial park lots": {
       "readiness": "R2",
       "note": "One secondary account citing the Tribune; federal act verified."
+    },
+    "Village: architecture (outlines, heights, permits)": {
+      "readiness": "R2",
+      "note": "2025 lidar heights and City outlines for all 18 buildings; 85 HCPA permits 2005-2026. Facades, doors and anything before 2000 unknown."
+    },
+    "Village: building states by period": {
+      "readiness": "R1",
+      "note": "65 states, 90 readiness rows. Only P5 reaches R2 for all buildings."
     }
   },
   "counts": {
@@ -116,7 +124,7 @@
     "events": 76,
     "people": 45,
     "organizations": 34,
-    "conflicts": 55,
+    "conflicts": 58,
     "geojson_features": {
       "natural_islands": 4,
       "plss_reference": 9,
@@ -136,6 +144,20 @@
       "streetview_panos": 65
     },
     "storm_datasets": 18,
-    "parcels": 38
+    "parcels": 38,
+    "building_states": 65,
+    "architecture": {
+      "sources": 16,
+      "claims": 148,
+      "assets": 60,
+      "events": 31,
+      "commercial_units": 40,
+      "permits": 85,
+      "streetview_metadata": 90,
+      "aerial_index": 22,
+      "readiness_rows": 90,
+      "photo_gap_rows": 432,
+      "timeline_rows": 176
+    }
   }
 }

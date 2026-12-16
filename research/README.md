@@ -25,6 +25,10 @@ Start with these files:
 | datasets/storms/ | Storm datasets: storm list, gauges, tracks, outages, modeled flood raster, demolitions, NFIP. See its README and ANIMATION_SPEC. |
 | tools/storms/ | Scripts that build the storm datasets. |
 | reports/storms-summary.md | Evidence summary for the storms path. |
+| architecture/ | Village architecture topic package: sources, claims, assets, events, units and building states (bst-). See its README and ADR-3202. |
+| datasets/architecture/ | Village outlines, lidar heights, HCPA characteristics and permits, Street View metadata, aerial index, units, change timeline. |
+| tools/architecture/ | Scripts that build the architecture package. |
+| reports/handoff-architecture.md | How the 3D scene should use the architecture data, period by period. |
 
 ## How this fits the existing repo
 
