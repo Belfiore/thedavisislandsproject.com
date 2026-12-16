@@ -259,6 +259,6 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 
 - Sides: Old Tampa Photos lists Davis Island Cleaners among Bay Isle Building (238) occupants, with a Gandy photo of 1973. Street View 2018-05 (pano BxWc8ObiM9_pV4di7eKhyw) shows a 'Davis Island Cleaners, 24 HR Coin Laundry' sign on the storefront just north of 220 East (about 216, interpretation).
 - Possible reason: The business moved, or the OTP list mixes eras.
-- Status: Open. Kept as two occupancies (occ-0018 at bld-0005 and occ-0019 at bld-0023).
+- Status: Open. Kept as two occupancies (occ-0018 at bld-0005 and occ-0057 at bld-0023).
 - Claims: none yet.
 - To resolve: Read the Gandy 1973 image at full size; city directories 1970s and 2000s.

@@ -841,38 +841,6 @@
   },
   {
     "id": "occ-0019",
-    "business_ref": "biz-0020",
-    "building_ref": "bld-0023",
-    "unit_ref": null,
-    "address_as_recorded": "216 E Davis Blvd (interpretation: storefront north of 220 East)",
-    "observations": [
-      {
-        "date": "2018-05",
-        "source_ref": "src-0098",
-        "asset_ref": "ast-0072",
-        "basis": "Street View: Sign 'Davis Island Cleaners, 24 HR Coin Laundry' on the storefront just north of 220 East (about 216 E Davis Blvd; address is an interpretation). The sign is verified; the storefront number is an interpretation.",
-        "type": "photo",
-        "evidence_class": "interpretation"
-      }
-    ],
-    "first_observed": "2018-05",
-    "last_observed": "2018-05",
-    "earliest_possible_start": null,
-    "latest_possible_end": null,
-    "reported_opening": null,
-    "reported_closing": null,
-    "precision": "year",
-    "evidence_class": "interpretation",
-    "start_evidence_class": "interpretation",
-    "end_evidence_class": "interpretation",
-    "source_refs": [
-      "src-0098"
-    ],
-    "claim_refs": [],
-    "notes": "Second occupancy for this business, from a separate building observation. Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
-  },
-  {
-    "id": "occ-0020",
     "business_ref": "biz-0022",
     "building_ref": "bld-0031",
     "unit_ref": null,
@@ -932,7 +900,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0021",
+    "id": "occ-0020",
     "business_ref": "biz-0025",
     "building_ref": "bld-0031",
     "unit_ref": null,
@@ -1011,7 +979,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0022",
+    "id": "occ-0021",
     "business_ref": "biz-0026",
     "building_ref": "bld-0031",
     "unit_ref": "unt-0005",
@@ -1106,7 +1074,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0023",
+    "id": "occ-0022",
     "business_ref": "biz-0027",
     "building_ref": "bld-0031",
     "unit_ref": "unt-0003",
@@ -1182,7 +1150,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0024",
+    "id": "occ-0023",
     "business_ref": "biz-0028",
     "building_ref": "bld-0031",
     "unit_ref": "unt-0004",
@@ -1265,48 +1233,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0025",
-    "business_ref": "biz-0029",
-    "building_ref": "bld-0031",
-    "unit_ref": null,
-    "address_as_recorded": "304 E Davis Blvd",
-    "observations": [
-      {
-        "date": "2010-12",
-        "source_ref": "src-0046",
-        "asset_ref": null,
-        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
-        "type": "observed",
-        "evidence_class": "unverified_assertion"
-      },
-      {
-        "date": "2024-07",
-        "source_ref": "src-0098",
-        "asset_ref": "ast-0081",
-        "basis": "Street View 9gA1FZbvj1oTxKkImFrTxg (2024-07): 'Wag' sign on the 304 building.",
-        "type": "photo",
-        "evidence_class": "verified_primary_fact"
-      }
-    ],
-    "first_observed": "2010-12",
-    "last_observed": "2024-07",
-    "earliest_possible_start": null,
-    "latest_possible_end": null,
-    "reported_opening": null,
-    "reported_closing": null,
-    "precision": "range",
-    "evidence_class": "unverified_assertion",
-    "start_evidence_class": "unverified_assertion",
-    "end_evidence_class": "verified_primary_fact",
-    "source_refs": [
-      "src-0046",
-      "src-0098"
-    ],
-    "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
-  },
-  {
-    "id": "occ-0026",
+    "id": "occ-0024",
     "business_ref": "biz-0031",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -1355,7 +1282,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0027",
+    "id": "occ-0025",
     "business_ref": "biz-0032",
     "building_ref": "bld-0030",
     "unit_ref": null,
@@ -1406,7 +1333,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0028",
+    "id": "occ-0026",
     "business_ref": "biz-0033",
     "building_ref": "bld-0030",
     "unit_ref": null,
@@ -1455,7 +1382,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0029",
+    "id": "occ-0027",
     "business_ref": "biz-0034",
     "building_ref": "bld-0030",
     "unit_ref": null,
@@ -1496,7 +1423,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0030",
+    "id": "occ-0028",
     "business_ref": "biz-0035",
     "building_ref": "bld-0021",
     "unit_ref": null,
@@ -1583,7 +1510,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0031",
+    "id": "occ-0029",
     "business_ref": "biz-0036",
     "building_ref": "bld-0023",
     "unit_ref": null,
@@ -1653,7 +1580,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0032",
+    "id": "occ-0030",
     "business_ref": "biz-0037",
     "building_ref": "bld-0024",
     "unit_ref": null,
@@ -1727,7 +1654,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0033",
+    "id": "occ-0031",
     "business_ref": "biz-0038",
     "building_ref": "bld-0024",
     "unit_ref": null,
@@ -1759,7 +1686,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0034",
+    "id": "occ-0032",
     "business_ref": "biz-0039",
     "building_ref": "bld-0025",
     "unit_ref": null,
@@ -1799,7 +1726,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0035",
+    "id": "occ-0033",
     "business_ref": "biz-0040",
     "building_ref": "bld-0025",
     "unit_ref": null,
@@ -1839,7 +1766,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0036",
+    "id": "occ-0034",
     "business_ref": "biz-0041",
     "building_ref": "bld-0025",
     "unit_ref": null,
@@ -1899,7 +1826,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0037",
+    "id": "occ-0035",
     "business_ref": "biz-0042",
     "building_ref": "bld-0025",
     "unit_ref": null,
@@ -1948,7 +1875,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0038",
+    "id": "occ-0036",
     "business_ref": "biz-0043",
     "building_ref": "bld-0025",
     "unit_ref": null,
@@ -2032,7 +1959,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0039",
+    "id": "occ-0037",
     "business_ref": "biz-0044",
     "building_ref": "bld-0025",
     "unit_ref": null,
@@ -2203,7 +2130,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0040",
+    "id": "occ-0038",
     "business_ref": "biz-0045",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -2295,7 +2222,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0041",
+    "id": "occ-0039",
     "business_ref": "biz-0046",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -2327,7 +2254,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0042",
+    "id": "occ-0040",
     "business_ref": "biz-0047",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -2402,7 +2329,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0043",
+    "id": "occ-0041",
     "business_ref": "biz-0048",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -2461,7 +2388,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0044",
+    "id": "occ-0042",
     "business_ref": "biz-0049",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -2558,7 +2485,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0045",
+    "id": "occ-0043",
     "business_ref": "biz-0050",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -2598,7 +2525,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0046",
+    "id": "occ-0044",
     "business_ref": "biz-0051",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -2647,7 +2574,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0047",
+    "id": "occ-0045",
     "business_ref": "biz-0052",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -2734,7 +2661,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0048",
+    "id": "occ-0046",
     "business_ref": "biz-0053",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -2783,7 +2710,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0049",
+    "id": "occ-0047",
     "business_ref": "biz-0054",
     "building_ref": "bld-0020",
     "unit_ref": null,
@@ -2859,7 +2786,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0050",
+    "id": "occ-0048",
     "business_ref": "biz-0055",
     "building_ref": "bld-0020",
     "unit_ref": null,
@@ -2899,7 +2826,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0051",
+    "id": "occ-0049",
     "business_ref": "biz-0056",
     "building_ref": "bld-0020",
     "unit_ref": null,
@@ -2973,7 +2900,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0052",
+    "id": "occ-0050",
     "business_ref": "biz-0057",
     "building_ref": "bld-0029",
     "unit_ref": null,
@@ -3109,7 +3036,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0053",
+    "id": "occ-0051",
     "business_ref": "biz-0058",
     "building_ref": "bld-0005",
     "unit_ref": "unt-0007",
@@ -3178,7 +3105,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0054",
+    "id": "occ-0052",
     "business_ref": "biz-0059",
     "building_ref": "bld-0026",
     "unit_ref": null,
@@ -3236,7 +3163,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0055",
+    "id": "occ-0053",
     "business_ref": "biz-0060",
     "building_ref": "bld-0034",
     "unit_ref": null,
@@ -3276,7 +3203,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0056",
+    "id": "occ-0054",
     "business_ref": "biz-0061",
     "building_ref": "bld-0032",
     "unit_ref": null,
@@ -3317,7 +3244,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0057",
+    "id": "occ-0055",
     "business_ref": "biz-0062",
     "building_ref": "bld-0019",
     "unit_ref": null,
@@ -3349,7 +3276,7 @@
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   },
   {
-    "id": "occ-0058",
+    "id": "occ-0056",
     "business_ref": "biz-0063",
     "building_ref": "bld-0035",
     "unit_ref": null,
@@ -3435,6 +3362,79 @@
       "src-0060",
       "src-0061",
       "src-0095"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0057",
+    "business_ref": "biz-0020",
+    "building_ref": "bld-0023",
+    "unit_ref": null,
+    "address_as_recorded": "216 E Davis Blvd (interpretation: storefront north of 220 East)",
+    "observations": [
+      {
+        "date": "2018-05",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0072",
+        "basis": "Street View: Sign 'Davis Island Cleaners, 24 HR Coin Laundry' on the storefront just north of 220 East (about 216 E Davis Blvd; address is an interpretation). The sign is verified; the storefront number is an interpretation.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      }
+    ],
+    "first_observed": "2018-05",
+    "last_observed": "2018-05",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "interpretation",
+    "end_evidence_class": "interpretation",
+    "source_refs": [
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Second occupancy for this business, from a separate building observation. Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0058",
+    "business_ref": "biz-0029",
+    "building_ref": "bld-0031",
+    "unit_ref": null,
+    "address_as_recorded": "304 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2024-07",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0081",
+        "basis": "Street View 9gA1FZbvj1oTxKkImFrTxg (2024-07): 'Wag' sign on the 304 building.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2010-12",
+    "last_observed": "2024-07",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0046",
+      "src-0098"
     ],
     "claim_refs": [],
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
