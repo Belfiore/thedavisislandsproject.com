@@ -2,10 +2,21 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { Search, X, Menu, Bookmark, Images, MapPin, BookOpen, ArrowUpRight } from 'lucide-react'
+import {
+  Search,
+  X,
+  Menu,
+  Bookmark,
+  Images,
+  Store,
+  MapPin,
+  BookOpen,
+  ArrowUpRight,
+} from 'lucide-react'
 import { Brand } from './brand'
 import { findPlaces, mapUrl, photos } from '@/content/records'
 import { stories } from '@/content/stories'
+import { occupancies, claim } from '@/content/evidence'
 import { collection } from '@/content/photographs'
 const pages = [
   ['Home', '/'],
@@ -22,6 +33,13 @@ export function Header() {
     [term, set] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const matches = findPlaces(term)
+  const businesses = term.trim()
+    ? occupancies.filter((o) =>
+        [o.name, o.businessId, o.id].some((text) =>
+          text.toLowerCase().includes(term.trim().toLowerCase()),
+        ),
+      )
+    : []
   const reads = stories.filter((s) =>
     (s.title + ' ' + s.topic).toLowerCase().includes(term.toLowerCase().trim()),
   )
@@ -98,8 +116,8 @@ export function Header() {
               autoFocus
               type="search"
               value={term}
-              placeholder="Search places, stories and photos"
-              aria-label="Search places, stories and photos"
+              placeholder="Search places, businesses, stories and photos"
+              aria-label="Search places, businesses, stories and photos"
               onChange={(e) => set(e.target.value)}
             />
             <button aria-label="Close search" onClick={close}>
@@ -118,6 +136,17 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
+            {!!businesses.length && <p className="eyebrow">Village records</p>}
+            {businesses.map((o) => (
+              <Link key={o.id} href={'/village/records#' + o.id} onClick={close}>
+                <Store size={18} />
+                <span>
+                  {o.name}
+                  <small>{claim(o.claimId).label || 'View observations'}</small>
+                </span>
+                <ArrowUpRight />
+              </Link>
+            ))}
             {!!reads.length && <p className="eyebrow">Stories</p>}
             {reads.map((s) => (
               <Link key={s.id} href={'/stories/' + s.slug} onClick={close}>
@@ -127,17 +156,20 @@ export function Header() {
               </Link>
             ))}
             {prints.length > 0 && <p className="eyebrow">Photographs</p>}
-            {prints.map(({ id }) => (
+            {prints.map(({ id, assetId }) => (
               <Link key={id} href={'/archive/' + id} onClick={close}>
                 <Images size={18} />
                 <span>
                   {photos[id][0]}
-                  <small>{photos[id][1]}</small>
+                  <small>
+                    {assetId === 'ast-0036' ? 'Disputed date · ' : 'Catalog · '}
+                    {photos[id][1]}
+                  </small>
                 </span>
                 <ArrowUpRight />
               </Link>
             ))}
-            {!matches.length && !reads.length && !prints.length && (
+            {!matches.length && !businesses.length && !reads.length && !prints.length && (
               <p>No matches in this small collection yet. Try “pool” or “East Davis”.</p>
             )}
           </div>

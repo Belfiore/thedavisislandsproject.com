@@ -16,6 +16,9 @@ import {
   X,
 } from 'lucide-react'
 import Link from 'next/link'
+import { VillageSnapshot } from '@/components/commercial'
+import { observationYears } from '@/content/evidence'
+import { MapNote, PeriodRecord } from './period'
 import { Panel } from '@/components/panel'
 import { atPlace } from '@/content/photographs'
 import { places, placeBySlug, present, recordAt, yearStops, type Place } from '@/content/records'
@@ -33,9 +36,10 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const side = useRef<HTMLElement>(null)
   const future = village && params.get('mode') === 'future'
   const value = Number(params.get('year'))
-  const year =
-    !future && yearStops.includes(value) && (!village || value === 1952) ? value : present
-  const place = future ? undefined : placeBySlug(params.get('place') ?? '')
+  const year = !future && (village ? observationYears : yearStops).includes(value) ? value : present
+  const requested = future ? undefined : placeBySlug(params.get('place') ?? '')
+  const place =
+    requested && (!village || requested.district) ? recordAt(requested, year) : undefined
   const selectedPrint =
     place &&
     atPlace(place.id).find((item) => item.id === Number(params.get('photo')) && item.year <= year)
@@ -113,30 +117,30 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           <>
             <p className="eyebrow">{village ? 'East Davis Boulevard' : 'Interactive atlas'}</p>
             <h1>{village ? 'The Village' : 'Davis Islands'}</h1>
-            <p className="introMap">
-              {future
-                ? 'No upcoming openings or projects have verified sources here yet. The map shows today’s buildings.'
-                : village
-                  ? year === present
-                    ? 'Explore three addresses at the heart of the island’s shopping street.'
-                    : 'In 1952, new storefronts were taking shape alongside Bay Isle.'
-                  : year === present
-                    ? 'Select a landmark or a building on the map. Choose a year to see the historical records.'
-                    : 'Places documented by ' +
-                      year +
-                      '. The shoreline is a modern reference. Historical footprints are still being researched.'}
-            </p>
+            {village ? (
+              <VillageSnapshot year={year} future={future} onYear={(y) => go(undefined, y)} />
+            ) : (
+              <p className="introMap">
+                {year === present
+                  ? 'Select a landmark or a building on the map. Choose a year to see the historical records.'
+                  : year < 1924
+                    ? 'Approximate historical outlines. The modern map is hidden.'
+                    : 'The modern coast provides orientation. Historical building footprints are unknown.'}
+              </p>
+            )}
             {!future && (
               <div className="placeRows">
                 {list.map((p) => (
                   <button key={p.id} onClick={() => go(p)}>
                     <MapPin size={18} />
+                    {year === 1926 ? 'Interpretation · ' : ''}
                     {recordAt(p, year)?.name}
                     <ChevronRight size={17} />
                   </button>
                 ))}
               </div>
             )}
+            {!village && <PeriodRecord year={year} />}
             <Link className="more" href={village ? '/stories/east-davis-boulevard' : '/places'}>
               {village ? 'Read the story of East Davis' : 'Browse all places'}
               <ArrowUpRight size={17} />
@@ -159,6 +163,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               data-label={p.label}
               onClick={() => go(p)}
             >
+              {year === 1926 ? 'Interpretation · ' : ''}
               {recordAt(p, year)?.name}
             </button>
           ))}
@@ -232,23 +237,23 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                   a label or a building to open its record.
                 </p>
                 <p>
-                  Heights are approximate. Colors and trees are illustrative. Earlier years use the
-                  modern coast for reference.
+                  Heights are approximate. Colors and trees are illustrative. The earliest views use
+                  historical shoreline traces. Later years use the modern coast for reference.
                 </p>
               </section>
             )}
           </>
         )}
-        <div className="mapNote">
-          {year === present
-            ? 'Modern map · Illustrative details'
-            : 'Modern coast · ' + year + ' records'}
-        </div>
+        <MapNote year={year} />
         {!village && (
           <div className="years" role="group" aria-label="Historical records by year">
             <History size={20} />
             {yearStops.map((y) => (
-              <button key={y} aria-pressed={year === y} onClick={() => go(place, y)}>
+              <button
+                key={y}
+                aria-pressed={year === y}
+                onClick={() => go(place && recordAt(place, y), y)}
+              >
                 {y === present ? 'Today' : y}
               </button>
             ))}

@@ -16,7 +16,7 @@ export default function Home() {
           />
           <Link href={mapUrl(pool)} className="pin swim">
             <Waves size={17} />
-            Roy Jenkins Pool
+            {pool.name}
           </Link>
           <Link href="/village" className="pin shops">
             <Store size={16} />
@@ -24,7 +24,7 @@ export default function Home() {
           </Link>
           <Link href={mapUrl(airport)} className="pin air">
             <Plane size={16} />
-            Peter O. Knight Airport
+            {airport.name}
           </Link>
         </div>
         <div className="intro">
@@ -65,7 +65,7 @@ export default function Home() {
         <StoryList items={stories.slice(0, 3)} />
       </section>
       <section className="memoryInvitation">
-        <Photo id={1980} compact />
+        <Photo id={7768} compact />
         <div>
           <p className="eyebrow">From the community</p>
           <h2>What do you remember?</h2>

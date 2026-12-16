@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight, Check, LockKeyhole, LogOut, RefreshCw } from 'lucide-react'
-import { places, sources } from '@/content/records'
+import { places } from '@/content/records'
 import type { Revision, Submission } from './types'
 import { community, message, useCollection } from './client'
 import './community.css'
@@ -124,7 +124,7 @@ export function Review() {
         <>
           <p className="reviewHelp">
             Check consent, attribution and privacy before publishing. Corrections stay private.
-            Update key dates separately after checking the evidence.
+            Record proposed changes privately for research review.
           </p>
           {shown.length === 0 && (
             <p className="deck">
@@ -214,9 +214,7 @@ type EditorProps = {
 }
 function Dates({ placeId, choose, revisions, busy, post }: EditorProps) {
   const p = places.find((p) => p.id === placeId)!
-  const [event, change] = useState('')
-  const entry = p.dates.find((d) => d[3] === event) ?? p.dates[0]
-  const [date, text, source, eventId] = entry
+  const eventId = p.researchId ?? p.id
   const changes = revisions.filter((r) => r.placeId === placeId && r.eventId === eventId)
   const current = changes[0]
   function save(e: FormEvent<HTMLFormElement>) {
@@ -225,7 +223,7 @@ function Dates({ placeId, choose, revisions, busy, post }: EditorProps) {
     post(
       'revise',
       { ...fields, placeId, eventId, previousId: current?.id ?? '' },
-      'Published the revision on the place page. Earlier entries remain available.',
+      'Saved a private proposal. Only catalog claims appear in the public history.',
     )
   }
   return (
@@ -237,7 +235,6 @@ function Dates({ placeId, choose, revisions, busy, post }: EditorProps) {
             value={placeId}
             onChange={(e) => {
               choose(e.target.value)
-              change('')
             }}
           >
             {places.map((p) => (
@@ -247,20 +244,10 @@ function Dates({ placeId, choose, revisions, busy, post }: EditorProps) {
             ))}
           </select>
         </label>
-        <label>
-          Entry
-          <select value={eventId} onChange={(e) => change(e.target.value)}>
-            {p.dates.map(([y, t, , id]) => (
-              <option key={id} value={id}>
-                {y} · {t}
-              </option>
-            ))}
-          </select>
-        </label>
         <form key={eventId + (current?.id ?? '')} onSubmit={save} className="paperForm">
           <label>
             Date label
-            <input name="date" maxLength={60} defaultValue={current?.date ?? date} required />
+            <input name="date" maxLength={60} defaultValue={current?.date ?? ''} required />
           </label>
           <label>
             Description
@@ -269,7 +256,7 @@ function Dates({ placeId, choose, revisions, busy, post }: EditorProps) {
               name="text"
               minLength={5}
               maxLength={500}
-              defaultValue={current?.text ?? text}
+              defaultValue={current?.text ?? ''}
               required
             />
           </label>
@@ -279,7 +266,7 @@ function Dates({ placeId, choose, revisions, busy, post }: EditorProps) {
               name="source"
               type="url"
               placeholder="https://…"
-              defaultValue={current?.source ?? sources[source][1]}
+              defaultValue={current?.source ?? ''}
               required
             />
           </label>
@@ -288,18 +275,18 @@ function Dates({ placeId, choose, revisions, busy, post }: EditorProps) {
             <textarea name="reason" minLength={5} maxLength={500} rows={2} required />
           </label>
           <button disabled={busy} className="primary">
-            Publish revision
+            Save private proposal
           </button>
         </form>
       </div>
       <section>
         <h2>Entry history</h2>
         <p>
-          Changes appear under Key dates on the{' '}
+          Proposals remain private. A reviewed research claim is required to change the{' '}
           <Link className="textlink" href={'/places/' + p.slug}>
-            place page
+            place record
           </Link>
-          . Map dates and stories need a separate evidence review.
+          .
         </p>
         {changes.map((r) => (
           <article key={r.id}>
@@ -313,13 +300,6 @@ function Dates({ placeId, choose, revisions, busy, post }: EditorProps) {
             </a>
           </article>
         ))}
-        <article>
-          <b>Original · {date}</b>
-          <p>{text}</p>
-          <a className="inlineSource" href={sources[source][1]} target="_blank" rel="noreferrer">
-            Source <ArrowUpRight size={13} />
-          </a>
-        </article>
       </section>
     </div>
   )

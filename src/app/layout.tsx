@@ -36,6 +36,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Brand />
           <Link href="/community">Share a memory</Link>
           <Link href="/about">About the project</Link>
+          <Link href="/sources">Sources</Link>
           <a href="https://www.openstreetmap.org/copyright">
             Map data © OpenStreetMap contributors
           </a>

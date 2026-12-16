@@ -269,7 +269,7 @@ export function Contribute({
           )}
         </section>
         <aside>
-          {(!place || place.photo) && <Photo id={place?.photo ?? 4605} />}
+          {(!place || place.photo) && <Photo id={place?.photo ?? 7769} />}
           <div className="localNote">
             <LockKeyhole size={19} />
             <div>

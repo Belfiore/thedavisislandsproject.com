@@ -1,4 +1,6 @@
 'use client'
+import { photograph } from '@/content/photographs'
+import { ArchiveImage } from '@/components/archive-image'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Maximize2, X, Minus, Plus } from 'lucide-react'
 export function Zoom({ id, alt }: { id: number; alt: string }) {
@@ -21,7 +23,7 @@ export function Zoom({ id, alt }: { id: number; alt: string }) {
     box.scrollLeft = focus.current.x * box.scrollWidth - box.clientWidth / 2
     box.scrollTop = focus.current.y * box.scrollHeight - box.clientHeight / 2
   }, [scale])
-  const photo = <img src={'/archive/' + id + '.jpg'} alt={alt} />
+  const photo = <ArchiveImage id={id} eager />
   return (
     <>
       <button
@@ -59,7 +61,9 @@ export function Zoom({ id, alt }: { id: number; alt: string }) {
         >
           <div style={{ width: scale * 100 + '%', height: scale * 100 + '%' }}>{photo}</div>
         </div>
-        <p>Courtesy, Tampa-Hillsborough County Public Library System</p>
+        <p>
+          <a href={photograph(id).url}>{photograph(id).credit}</a>
+        </p>
       </dialog>
     </>
   )

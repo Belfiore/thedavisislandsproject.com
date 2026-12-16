@@ -1,70 +1,30 @@
 'use client'
 import Link from 'next/link'
 import { ArrowUpRight, Feather, MessageCircle, History } from 'lucide-react'
-import { mapUrl, places, sources, yearStops, recordAt } from '@/content/records'
-import type { PublicMemory, Revision } from './types'
+import { places, mapUrl, bay } from '@/content/records'
+import { EvidenceList } from '@/components/evidence'
+import type { PublicMemory } from './types'
 import { useCollection } from './client'
 import './community.css'
 
-type Listing = { items: PublicMemory[]; revisions: Omit<Revision, 'reason'>[] }
-
 export function PlaceHistory({ placeId }: { placeId: string }) {
   const p = places.find((p) => p.id === placeId)!
-  const { data, problem, refresh } = useCollection<Listing>('public&place=' + p.id)
+  const { data, problem, refresh } = useCollection<{ items: PublicMemory[] }>(
+    'public&place=' + p.id,
+  )
   return (
     <>
       <section className="chronology">
-        <h2>Key dates</h2>
-        {p.dates.map(([date, text, source, id, photo]) => {
-          const edits = data?.revisions.filter((r) => r.eventId === id) ?? []
-          const current = edits[0]
-          const year = Number(date)
-          return (
-            <div className="dateRow" key={id}>
-              <strong>{current?.date ?? date}</strong>
-              <div>
-                {current?.text ?? text}
-                <div className="dateLinks">
-                  <a
-                    className="inlineSource"
-                    href={current?.source ?? sources[source][1]}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {current ? 'Revised entry · Source' : 'Source'} <ArrowUpRight size={13} />
-                  </a>
-                  {!current && yearStops.includes(year) && recordAt(p, year) && (
-                    <Link
-                      className="inlineSource"
-                      href={mapUrl(p, year) + (photo ? '&photo=' + photo : '')}
-                    >
-                      View {year} in the atlas <ArrowUpRight size={13} />
-                    </Link>
-                  )}
-                </div>
-                {current && (
-                  <details className="earlier">
-                    <summary>Earlier versions</summary>
-                    {edits.slice(1).map((r) => (
-                      <p key={r.id}>
-                        {r.date} · {r.text}{' '}
-                        <a className="textlink" href={r.source}>
-                          Source
-                        </a>
-                      </p>
-                    ))}
-                    <p>
-                      {date} · {text}{' '}
-                      <a className="textlink" href={sources[source][1]}>
-                        Original source
-                      </a>
-                    </p>
-                  </details>
-                )}
-              </div>
-            </div>
-          )
-        })}
+        <h2>Research record</h2>
+        <EvidenceList ids={p.sections} />
+        {!p.sections.length && (
+          <p>Unknown · No historical claims have been released for this location.</p>
+        )}
+        {p === bay && (
+          <Link className="more textlink" href={mapUrl(p, 1952)}>
+            View the 1952 record in the atlas <ArrowUpRight size={15} />
+          </Link>
+        )}
         {problem?.status !== 403 && (
           <Link className="secondary" href={'/community?place=' + p.slug + '&kind=correction'}>
             <History size={17} />
@@ -96,7 +56,7 @@ export function PlaceHistory({ placeId }: { placeId: string }) {
                   <figure key={m.id}>
                     <p className="eyebrow">
                       <MessageCircle size={15} />
-                      Personal recollection
+                      Personal recollection · Unverified
                     </p>
                     <blockquote>{m.body}</blockquote>
                     <figcaption>

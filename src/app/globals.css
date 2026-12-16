@@ -1101,3 +1101,245 @@ dialog::backdrop {
     display: none;
   }
 }
+/* Catalog evidence */
+.statement,
+.unitRow,
+.sourceEntry,
+.businessRecord {
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+  overflow-wrap: anywhere;
+}
+.statement .factText {
+  font: 400 clamp(21px, 1.65vw, 26px)/1.35 var(--serif);
+}
+.statement .factText::first-letter {
+  text-transform: uppercase;
+}
+.evidenceLabel {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--accent);
+  font: 650 13px/1.4 var(--sans);
+}
+.sourceLinks {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.sourceLinks a,
+.claimKey {
+  font: 500 13px/1.5 var(--sans);
+  color: var(--muted);
+}
+.sourceLinks a,
+.sightings a,
+.catalogNote a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.claimKey {
+  display: inline-block;
+  margin-left: 10px;
+  letter-spacing: 0.03em;
+  font-size: 11px;
+}
+.dispute {
+  padding: 24px 28px 5px;
+  margin: 26px 0;
+  background: #f2efe3;
+  border-left: 3px solid var(--accent);
+}
+.dispute h3,
+.lower .dispute h3 {
+  margin: 13px 0 22px;
+}
+.dispute .statement {
+  border-color: #dbd6c7;
+}
+.catalogNote {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.catalogNote .statement {
+  border: none;
+  padding: 10px 0;
+}
+.catalogNote .factText {
+  font-size: 18px;
+}
+.storyEvidence {
+  max-width: 720px;
+  margin: 52px auto;
+}
+.storyEvidence figure,
+.storyEvidence h2 {
+  margin: 28px 0;
+}
+.storyEvidence > .textlink,
+.chronology > .textlink {
+  display: block;
+  margin-top: 14px;
+}
+.storyQuestion,
+.offlinePrint {
+  display: grid;
+  place-items: center;
+  background: #e7ede3;
+  color: var(--ink);
+  font: 400 76px var(--serif);
+  aspect-ratio: 1.65;
+}
+.stories .storyQuestion {
+  border-radius: 6px;
+}
+.offlinePrint {
+  font: 500 15px var(--sans);
+  text-align: center;
+  padding: 14px;
+}
+.sourceEntry {
+  scroll-margin: 40px;
+}
+.sourceEntry:target {
+  background: var(--light);
+  padding: 22px;
+}
+.sourceEntry h2,
+.commercial .unitRegister h2 {
+  font-size: clamp(27px, 2.2vw, 38px);
+  margin: 10px 0;
+}
+.businessRecord .statement {
+  padding: 0;
+  border: 0;
+}
+.businessRecord .businessSite,
+.sightings,
+.recordCodes,
+.unitRow {
+  font: 400 15px/1.6 var(--sans);
+  color: var(--muted);
+}
+.businessRecord .businessSite {
+  margin: 6px 0 10px;
+}
+.sightings,
+.unitRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.sightings {
+  font-weight: 600;
+  color: var(--ink);
+}
+.unitRow {
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+.commercial {
+  max-width: 1280px;
+}
+.commercial .deck {
+  max-width: 40em;
+}
+.commercial .businessRecord:target {
+  border-top: 2px solid var(--accent);
+  scroll-margin-block-start: 18px;
+}
+.commercial .businessRecord {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 4vw;
+  align-items: center;
+  padding-block: 42px;
+}
+.commercial .businessRecord > figure {
+  grid-column: 2;
+  grid-row: 1;
+}
+.commercial .businessRecord > div {
+  grid-row: 1;
+  grid-column: 1;
+}
+.commercial .businessRecord > div > p,
+.commercial .businessRecord .statement + .statement,
+.commercial .unitRegister {
+  margin: 16px 0;
+}
+.commercial .businessRecord > div > p + .statement {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.recordCodes {
+  font-size: 12px;
+  letter-spacing: 0.045em;
+}
+.villageSnapshot .businessRecord h3 {
+  font-size: 23px;
+}
+.villageSnapshot label {
+  font-size: 14px;
+  font-weight: 550;
+}
+.legend .dispute {
+  background: none;
+  border-left: 0;
+}
+.legend .statement {
+  padding: 12px 0;
+}
+.legend .sourceLinks a {
+  font-size: 12px;
+}
+.legend .claimKey {
+  display: block;
+  margin: 5px 0 0;
+}
+.legend .panel .statement,
+.legend .panel .dispute {
+  clear: both;
+}
+.legend .periodRecord .photo {
+  margin: 14px 0;
+}
+.archiveDetail .printDetail h1 {
+  font-size: clamp(31px, 2.6vw, 54px);
+}
+@media (max-width: 780px) {
+  .commercial .businessRecord {
+    grid-template-columns: 1fr;
+    padding-block: 28px;
+  }
+  .commercial .businessRecord > figure {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .dispute {
+    padding: 18px 17px 4px;
+  }
+  .legend .dispute {
+    padding-inline: 0;
+  }
+  .unitRow .sourceLinks {
+    margin-top: 0;
+  }
+}
+
+.printSources {
+  display: flex;
+  margin-top: 6px;
+}
+.statement .eyebrow {
+  margin-bottom: 10px;
+}
+.businessRecord .catalogNote {
+  margin: 16px 0;
+}
+.businessRecord .catalogNote .statement {
+  padding-top: 10px;
+}

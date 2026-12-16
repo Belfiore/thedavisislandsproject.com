@@ -66,21 +66,7 @@ export function GET(req: NextRequest) {
   return withStore((db) => {
     if (scope === 'review') return json({ items: db.queue(), revisions: db.revisions() })
     if (scope === 'mine') return json({ items: owner(req) ? db.mine(digest(owner(req))) : [] })
-    if (scope === 'public')
-      return json({
-        items: db.published(placeId),
-        revisions: db
-          .revisions(placeId)
-          .map(({ id, eventId, date, text, source, placeId, createdAt }) => ({
-            id,
-            eventId,
-            date,
-            text,
-            source,
-            placeId,
-            createdAt,
-          })),
-      })
+    if (scope === 'public') return json({ items: db.published(placeId) })
     return error('Unknown collection.')
   })
 }
@@ -139,7 +125,7 @@ export async function POST(req: NextRequest) {
     const { placeId, source } = input
     if (action === 'revise') {
       const { eventId, date, text, reason, previousId } = input
-      if (!place.dates.some((d) => d[3] === eventId))
+      if (eventId !== (place.researchId ?? place.id))
         return error('Choose a key date for this place.')
       const revision: RevisionDraft = { placeId, eventId, date, text, source, reason, previousId }
       return json({ item: db.revise(revision) })

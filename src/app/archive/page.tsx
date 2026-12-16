@@ -47,10 +47,11 @@ export default async function Archive({
         </Link>
       </div>
       <div className="printGrid">
-        {matching.map(({ id, print }) => (
+        {matching.map(({ id, print, assetId }) => (
           <article key={id}>
             <Photo id={id} compact />
             <p className="eyebrow">
+              {assetId === 'ast-0036' ? 'Disputed date · ' : 'Catalog · '}
               {photos[id][1]} <span>{print}</span>
             </p>
             <h3>

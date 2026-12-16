@@ -9,7 +9,12 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "editor:key": "node scripts/editor-key.mjs"
+    "editor:key": "node scripts/editor-key.mjs",
+    "catalog": "node scripts/compile-catalog.mjs",
+    "predev": "npm run catalog",
+    "pretypecheck": "npm run catalog",
+    "pretest": "npm run catalog",
+    "prebuild": "npm run catalog && tsx --test tests/evidence.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

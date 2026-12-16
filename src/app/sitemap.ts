@@ -9,6 +9,8 @@ export default function sitemap() {
     '/stories',
     '/places',
     '/about',
+    '/sources',
+    '/village/records',
     '/archive',
     '/community',
     ...collection.map((p) => '/archive/' + p.id),

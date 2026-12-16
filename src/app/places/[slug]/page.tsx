@@ -2,11 +2,11 @@ import { Save } from '@/components/bookmark'
 import { atPlace } from '@/content/photographs'
 import { PlaceHistory } from '@/community/place'
 import Link from 'next/link'
-import { photos, places, placeBySlug, mapUrl, recordAt, present } from '@/content/records'
+import { photos, places, placeBySlug, mapUrl, pool, bay } from '@/content/records'
 import { stories } from '@/content/stories'
 import { notFound } from 'next/navigation'
 import { Compass, ArrowLeft, ArrowUpRight } from 'lucide-react'
-import { Photo, Citations } from '@/components/archive'
+import { Photo } from '@/components/archive'
 import { Share } from '@/components/share'
 type Props = { params: Promise<{ slug: string }> }
 async function get({ params }: Props) {
@@ -15,7 +15,7 @@ async function get({ params }: Props) {
 export const generateStaticParams = () => places.map(({ slug }) => ({ slug }))
 export async function generateMetadata(props: Props) {
   const p = await get(props)
-  return { title: p.name, description: p.overview, alternates: { canonical: '/places/' + p.slug } }
+  return { title: p.name, description: p.gap, alternates: { canonical: '/places/' + p.slug } }
 }
 export default async function PlacePage(props: Props) {
   const p = await get(props),
@@ -41,7 +41,12 @@ export default async function PlacePage(props: Props) {
           <p className="eyebrow">{p.kind}</p>
           <h1>{p.name}</h1>
           <p className="address">{p.address} · Tampa, FL</p>
-          <p className="deck">{p.overview}</p>
+          <p className="deck">
+            {p === bay
+              ? 'What do photographs and architectural records tell us about the arcade?'
+              : 'Explore this location on the modern map or contribute a memory.'}
+          </p>
+          {p.researchId && <small>{p.researchId}</small>}
           <div className="actions">
             <Link className="primary" href={mapUrl(p)}>
               <Compass size={20} />
@@ -55,10 +60,14 @@ export default async function PlacePage(props: Props) {
           <Photo id={p.photo} />
         ) : (
           <aside>
-            <h2>At this address</h2>
-            <p>{recordAt(p, present)?.summary}</p>
-            <Link className="textlink" href="/village">
-              Explore the Village
+            <h2>{p === pool ? 'Illustrative model' : 'Research status'}</h2>
+            <p>
+              {p === pool
+                ? 'The modern pool outlines come from OpenStreetMap. The deck, towers and landscaping are illustrative.'
+                : p.gap}
+            </p>
+            <Link className="textlink" href={p.district ? '/village/records' : '/sources'}>
+              {p.district ? 'Business records' : 'Source register'}
             </Link>
           </aside>
         )}
@@ -78,7 +87,11 @@ export default async function PlacePage(props: Props) {
           )}
           <h3>Open questions</h3>
           <p>{p.gap}</p>
-          <Citations items={p.dates.map((d) => d[2])} />
+          {p.district && (
+            <Link className="textlink" href="/village/records">
+              Business &amp; unit records
+            </Link>
+          )}
         </section>
       </div>
       {atPlace(p.id).length > 1 && (

@@ -7,7 +7,7 @@ import {
   pool,
   findPlaces,
   photos,
-  yearStops,
+  bay,
   inPeriod,
   recordAt,
   present,
@@ -45,38 +45,27 @@ test('curated footprint matches stay within 35 m of their place', () => {
 test('timeline handles unknown and open dates without backdating', () => {
   assert.equal(inPeriod({}, 1930), false)
   assert.equal(inPeriod({ until: 1900 }, 1900), false)
-  assert.equal(recordAt(pool, 1928), undefined)
-  assert.equal(recordAt(pool, 1964)?.name, 'Davis Islands Swimming Pool')
-  assert.equal(recordAt(pool, 1965)?.name, 'Roy Jenkins Pool')
-  for (const p of places)
-    for (const y of yearStops) assert.ok(p.records.filter((r) => inPeriod(r, y)).length <= 1)
+  assert.equal(recordAt(pool, 1930), undefined)
+  assert.equal(recordAt(pool, present), pool)
+  assert.equal(recordAt(bay, 1925), undefined)
+  assert.equal(recordAt(bay, 1926), bay)
+  assert.equal(recordAt(bay, 1927), undefined)
+  assert.equal(recordAt(bay, 1952), bay)
 })
-test('addresses, historical names and tenants resolve to the same place ID', () => {
+test('search respects catalog names and drops unsupported occupants', () => {
   assert.equal(findPlaces('154 Columbia Dr.')[0], pool)
   assert.equal(findPlaces('Davis Islands Swimming Pool')[0], pool)
-  assert.equal(findPlaces('232 E. Davis Blvd')[0], findPlaces('Pharmacy')[0])
-  assert.equal(findPlaces('absolutely unknown').length, 0)
+  assert.equal(findPlaces('Davis Island Super Market')[0], bay)
+  assert.equal(findPlaces('Pharmacy').length, 0)
 })
-test('stories link to dates with available evidence and small, credited photos', () => {
-  for (const s of stories) if (s.place) assert.ok(recordAt(s.place, s.year ?? present))
-  for (const id of Object.keys(photos))
-    assert.ok(statSync('public/archive/' + id + '.jpg').size < 250000)
-})
-
-test('archival images are uniquely cataloged and linked to known records', () => {
-  const ids = collection.map((item) => item.id)
-  assert.equal(ids.length, new Set(ids).size)
-  assert.deepEqual(ids.map(String).sort(), Object.keys(photos).sort())
-  let year = 0
-  for (const item of collection) {
-    assert.ok(item.year >= year)
-    year = item.year
-    assert.ok(photos[item.id][1].endsWith(String(year)))
-    assert.match(item.print, /^PA [0-9]+$/)
-    assert.ok(item.negative && item.note)
-    if (item.placeId) assert.ok(places.some((p) => p.id === item.placeId))
-    if (item.storyId) assert.ok(stories.some((s) => s.id === item.storyId))
+test('photographs retain their host and research ids and link only to supported places', () => {
+  assert.deepEqual(collection.map((p) => p.id).sort(), Object.keys(photos).map(Number).sort())
+  for (const p of collection) {
+    assert.ok(p.title && p.credit && p.assetId)
+    assert.equal(p.rights, 'public_domain')
+    assert.equal(new URL(p.image).origin, new URL(p.url).origin)
+    assert.ok(stories.some((s) => s.id === p.storyId))
+    if (p.placeId) assert.ok(places.find((a) => a.id === p.placeId))
   }
-  const events = places.flatMap((p) => p.dates.map((d) => d[3]))
-  assert.equal(new Set(events).size, events.length)
+  for (const s of stories) if (s.place) assert.ok(recordAt(s.place, s.year ?? present))
 })

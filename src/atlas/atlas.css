@@ -438,3 +438,90 @@ canvas,
 .marker:not(.active)[data-label='right']:after {
   top: -19px;
 }
+.mapNote.historicNote {
+  max-width: min(300px, calc(100% - 68px));
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.historicNote > span {
+  display: block;
+}
+.historicNote .sourceLinks {
+  margin-top: 3px;
+}
+.historicNote .sourceLinks a {
+  font-size: 11px;
+}
+.periodRecord h2 {
+  font-size: 25px;
+  margin: 18px 0 8px;
+}
+.periodRecord p,
+.villageSnapshot p {
+  font-size: 15px;
+  color: var(--muted);
+}
+.periodRecord .statement,
+.panel .statement {
+  margin: 12px 0;
+}
+.legend .factText {
+  font: 400 16px/1.5 var(--sans);
+}
+.legend .dispute {
+  padding: 18px 0;
+}
+.legend .dispute h3 {
+  font-size: 25px;
+}
+.legend .dispute .eyebrow {
+  font-size: 10px;
+}
+.villageSnapshot select {
+  width: 100%;
+  display: block;
+  color: var(--ink);
+  font: 500 16px var(--sans);
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fffdf7;
+  margin: 8px 0 12px;
+}
+.villageSnapshot .more {
+  margin: 14px 0 19px;
+}
+.years {
+  max-width: calc(100% - 18px);
+  gap: 0;
+}
+.years button {
+  padding-inline: clamp(7px, 1vw, 13px);
+}
+@media (max-width: 1120px) {
+  .years svg {
+    display: none;
+  }
+  .years button {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 740px) {
+  .years button {
+    font-size: 12px;
+    padding-inline: 1.35vw;
+  }
+  .mapNote.historicNote {
+    font-size: 11px;
+    max-width: min(235px, calc(100% - 66px));
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 360px) {
+  .years button {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+}

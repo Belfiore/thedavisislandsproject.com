@@ -92,7 +92,7 @@ test('only a reviewed memory is visible, and edits or withdrawal immediately hid
   }
 })
 
-test('corrections stay private, while sourced revisions retain the original key date', async ({
+test('corrections and proposed revisions stay private pending catalog review', async ({
   page,
   browser,
   baseURL,
@@ -113,11 +113,12 @@ test('corrections stay private, while sourced revisions retain the original key 
     await editor.getByRole('button', { name: 'Mark reviewed' }).click()
     await expect(editor.getByText(/Suggestion reviewed/)).toBeVisible()
     await editor.getByRole('button', { name: 'Key dates' }).click()
+    await editor.getByLabel('Date label').fill('test date')
     await editor.getByLabel('Description').fill(update)
     await editor.getByLabel('Evidence link').fill('https://example.org/test-source')
     await editor.getByLabel(/Reason for this revision/).fill(reason)
-    await editor.getByRole('button', { name: 'Publish revision' }).click()
-    await expect(editor.getByText(/Published the revision/)).toBeVisible()
+    await editor.getByRole('button', { name: 'Save private proposal' }).click()
+    await expect(editor.getByText(/Saved a private proposal/)).toBeVisible()
     await expect(editor.getByText(reason, { exact: false })).toBeVisible()
     expect(await editor.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
     const visible = await (await request.get(endpoint + '?scope=public')).text()
@@ -125,13 +126,9 @@ test('corrections stay private, while sourced revisions retain the original key 
     expect(visible).not.toContain(privateText)
     expect(visible).not.toContain('private-correction')
     await page.goto(place)
-    await expect(page.getByText(update, { exact: false })).toBeVisible()
-    await expect(page.getByRole('link', { name: /Revised entry/ })).toHaveAttribute(
-      'href',
-      'https://example.org/test-source',
-    )
-    await page.getByText('Earlier versions').click()
-    await expect(page.getByRole('link', { name: 'Original source' })).toBeVisible()
+    expect(visible).not.toContain(update)
+    expect(visible).not.toContain('example.org/test-source')
+    await expect(page.getByText(update, { exact: false })).toHaveCount(0)
   } finally {
     await editor.close()
   }

@@ -1,8 +1,9 @@
 import { Feather, Compass, X, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
+import { Evidence } from './evidence'
 import { Photo } from './archive'
 import { Share } from './share'
-import { recordAt, sources, present, photos, type PhotoId } from '@/content/records'
+import { recordAt, bay, present, photos, type PhotoId } from '@/content/records'
 import { atPlace } from '@/content/photographs'
 import type { View } from '@/atlas/scene'
 import { centre, heightOf } from '@/atlas/geo'
@@ -32,7 +33,10 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
       <h2>{record?.name ?? p?.name ?? 'Building'}</h2>
       {p && (
         <>
-          <p className="address">{p.address}</p>
+          <p className="address">
+            {year !== present && 'Map reference · '}
+            {p.address}
+          </p>
           {image && (
             <div className="mapPhotos">
               <Photo id={image} compact linked />
@@ -53,24 +57,23 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
               </div>
             </div>
           )}
-          <p className="summary">
-            {record
-              ? year === present
-                ? p.overview
-                : record.summary
-              : 'We don’t have a record for this location at the selected date. Its present position is shown for orientation.'}
-          </p>
+          {p === bay && year === 1952 ? (
+            <Evidence id="clm-0101" />
+          ) : p === bay && year === 1926 ? (
+            <Evidence id="cfl-0012" />
+          ) : (
+            <p className="summary">
+              {year === present
+                ? p.gap
+                : 'Unknown · No cataloged observation for this place in the selected year.'}
+            </p>
+          )}
           {p.id === 'P001' && year === present && (
             <p className="caution">
               The pool outlines are mapped. Architecture and deck details are illustrative.
             </p>
           )}
           {p.district && <p className="caution">Building match approximate · Units unverified</p>}
-          {record && (
-            <a className="citation" href={sources[record.source][1]}>
-              {sources[record.source][0]} <ArrowUpRight size={13} />
-            </a>
-          )}
           <Link className="primary" href={'/places/' + p.slug}>
             Full place record <ArrowUpRight size={18} />
           </Link>

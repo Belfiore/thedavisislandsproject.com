@@ -2,6 +2,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { baySurface } from './water'
 import { geometry, dispose, highlight, details, poolModel } from './geometry'
+import { historicalLayers } from './history'
 import { atPool } from './pool'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
 import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
@@ -20,6 +21,8 @@ export function start(
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   const scene = new T.Scene()
   const { terrain, town, blocks, ground, poolOverview } = geometry(data)
+  const historical = historicalLayers()
+  scene.add(...historical.map((l) => l.mesh))
   const sun = new T.DirectionalLight('#fff1d8', 2.05)
   const lightOffset = new T.Vector3(2350, 3900, -1300)
   sun.position.copy(lightOffset)
@@ -212,7 +215,9 @@ export function start(
             : village
               ? 250
               : 0
-    const fit = span ? Math.min(2400 / span, (2400 * width) / height / span) : zoom
+    // Leave room above the plan for the always-visible accuracy note on narrow screens.
+    const overview = width < 650 && view.year === 1927 ? zoom * 0.83 : zoom
+    const fit = span ? Math.min(2400 / span, (2400 * width) / height / span) : overview
     fly(new T.Vector3(x, poolView ? 3.1 : 0, z), fit, direction, instant)
   }
   function resize() {
@@ -252,6 +257,11 @@ export function start(
     view = next
     const today = inPeriod(release.geometry, view.year)
     town.visible = today
+    terrain.visible = true
+    for (const layer of historical) {
+      layer.mesh.visible = inPeriod(layer, view.year)
+      if (layer.mesh.visible && !layer.plan) terrain.visible = false
+    }
     for (const { p, post } of evidence) {
       post.visible =
         !today &&

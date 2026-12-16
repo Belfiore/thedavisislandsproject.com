@@ -1,15 +1,23 @@
 import { test, expect } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.route('https://digitalcollections.hcplc.org/iiif/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"/>',
+    }),
+  )
+})
 test('filter the collection, inspect a print and return to its evidence year', async ({ page }) => {
   await page.goto('/archive')
   await expect(page.locator('.printGrid article')).toHaveCount(12)
-  await page.getByRole('link', { name: 'Swimming pool', exact: true }).click()
+  await page.locator('.subjects').getByRole('link', { name: 'The Village', exact: true }).click()
   await expect(page.locator('.printGrid article')).toHaveCount(5)
   await page.getByRole('link', { name: 'Oldest first' }).click()
-  await expect(page.locator('.printGrid article').first()).toContainText('1947')
-  await page.getByRole('link', { name: /Spectators at a swimming competition/ }).click()
-  await expect(page).toHaveURL(/archive\/4604$/)
-  await expect(page.getByText('PA 3391')).toBeVisible()
+  await expect(page.locator('.printGrid article').first()).toContainText('1952')
+  await page.locator('.printGrid a[href="/archive/7769"]').click()
+  await expect(page).toHaveURL(/archive\/7769$/)
+  await expect(page.getByText('PA 6926')).toBeVisible()
   await page.getByRole('button', { name: 'Enlarge photograph' }).click()
   const viewer = page.getByRole('dialog')
   await viewer.getByRole('button', { name: 'Zoom in' }).click()
@@ -19,24 +27,21 @@ test('filter the collection, inspect a print and return to its evidence year', a
   ).toBe(true)
   await page.keyboard.press('Escape')
   await expect(viewer).not.toBeVisible()
-  await page.getByRole('link', { name: 'View in 1930' }).click()
-  await expect(page.getByRole('heading', { name: 'Davis Islands Swimming Pool' })).toBeVisible()
+  await page.getByRole('link', { name: 'View in 1952' }).click()
+  await expect(page.getByRole('heading', { name: 'Bay Isle Commercial Building' })).toBeVisible()
   const image = page.locator('.mapPhotos img')
-  await expect(image).toHaveAttribute('src', '/archive/4604.jpg')
+  await expect(image).toHaveAttribute('src', /p15391coll1:7769\/full/)
   await page.getByRole('button', { name: 'Previous photograph' }).click()
-  // The 1932 and 1947 pool views cannot be shown in the earlier observation year.
-  await expect(image).toHaveAttribute('src', '/archive/4606.jpg')
-  await expect(page).toHaveURL(/photo=4606/)
+  await expect(image).toHaveAttribute('src', /p15391coll1:7768\/full/)
+  await expect(page).toHaveURL(/photo=7768/)
   await page.reload()
-  await expect(image).toHaveAttribute('src', '/archive/4606.jpg')
-  await page.getByRole('button', { name: 'Today' }).click()
-  await expect(page.getByText(/Architecture and deck details/)).toBeVisible()
+  await expect(image).toHaveAttribute('src', /p15391coll1:7768\/full/)
+  await page.getByRole('button', { name: '1926' }).click()
+  await expect(image).toHaveAttribute('src', /p15391coll1:4245\/full/)
   await page.getByRole('button', { name: 'Next photograph' }).click()
-  await expect(image).toHaveAttribute('src', '/archive/4617.jpg')
-  await page.getByRole('button', { name: '1930' }).click()
-  await expect(image).toHaveAttribute('src', '/archive/4605.jpg')
-  await page.goto('/explore?year=1930&place=roy-jenkins-pool&photo=7769')
-  await expect(image).toHaveAttribute('src', '/archive/4605.jpg')
+  await expect(image).toHaveAttribute('src', /p15391coll1:4325\/full/)
+  await page.goto('/explore?year=1926&place=bay-isle-building&photo=7769')
+  await expect(image).toHaveAttribute('src', /p15391coll1:4245\/full/)
 })
 
 test('a phone reader can search the archive and save and remove a photograph, story and place', async ({
@@ -45,14 +50,14 @@ test('a phone reader can search the archive and save and remove a photograph, st
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/archive')
   await page.getByRole('button', { name: 'Search', exact: true }).click()
-  await page.getByRole('searchbox').fill('PA 3391')
+  await page.getByRole('searchbox').fill('PA 6926')
   await page
     .getByRole('dialog')
-    .getByRole('link', { name: /Spectators/ })
+    .getByRole('link', { name: /Bay Isle Building/ })
     .click()
   for (const link of [
-    'Upstairs for a swim',
-    'Visit the place record for Roy Jenkins Pool',
+    'The storefronts of East Davis',
+    'Visit the place record for Bay Isle Commercial Building',
     'Saved items',
   ]) {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -73,4 +78,20 @@ test('a phone reader can search the archive and save and remove a photograph, st
     await expect(entries).toHaveCount(count)
   }
   await expect(page.getByText(/Save places, photographs and stories here/)).toBeVisible()
+})
+test('unreviewed prints are not served and a failed preview keeps its citation', async ({
+  page,
+  request,
+}) => {
+  for (const path of ['/archive/4604', '/archive/4604.jpg', '/archive/7769.jpg']) {
+    expect((await request.get(path)).status()).toBe(404)
+  }
+  await page.route('https://digitalcollections.hcplc.org/iiif/**', (route) => route.abort())
+  await page.goto('/archive/6428')
+  await expect(page.locator('.enlarge')).toContainText('Preview unavailable')
+  await expect(page.getByRole('link', { name: 'Library record' })).toHaveAttribute(
+    'href',
+    /hcplc.org.*\/id\/6428$/,
+  )
+  await expect(page.getByText(/Disputed catalog date/)).toBeVisible()
 })

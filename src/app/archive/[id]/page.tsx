@@ -1,3 +1,4 @@
+import { Evidence, SourceLinks } from '@/components/evidence'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
@@ -18,7 +19,7 @@ export async function generateMetadata(props: Props) {
   const item = await get(props)
   return {
     title: photos[item.id][0],
-    description: item.note,
+    description: item.credit,
     alternates: { canonical: '/archive/' + item.id },
   }
 }
@@ -54,21 +55,27 @@ export default async function ArchiveItem(props: Props) {
         </div>
       </div>
       <div className="printDetail">
-        <figure>
+        <figure data-asset-id={item.assetId} data-claim-id={item.claimId}>
           <Zoom id={item.id} alt={title} />
           <figcaption>
             <a href={archiveUrl(item.id)} target="_blank" rel="noreferrer">
-              Courtesy, Tampa-Hillsborough County Public Library System <ArrowUpRight size={14} />
+              {item.credit} <ArrowUpRight size={14} />
             </a>
           </figcaption>
         </figure>
         <div>
-          <p className="eyebrow">{date}</p>
+          <p className="eyebrow">
+            {item.assetId === 'ast-0036' ? 'Disputed catalog date' : 'Catalog date'} · {date}
+          </p>
           <h1>{title}</h1>
-          <p className="printNote">{item.note}</p>
+          <SourceLinks ids={item.sources} />
           <dl>
             <dt>Collection</dt>
             <dd>Burgert Brothers</dd>
+            <dt>Record</dt>
+            <dd>{item.assetId}</dd>
+            <dt>Rights</dt>
+            <dd>{item.rights.replaceAll('_', ' ')}</dd>
             <dt>Print</dt>
             <dd>{item.print}</dd>
             <dt>Negative</dt>
@@ -103,6 +110,18 @@ export default async function ArchiveItem(props: Props) {
           </div>
         </div>
       </div>
+      <section className="storyEvidence">
+        <h2>Related evidence</h2>
+        <Evidence
+          id={
+            item.claimId === 'clm-0099' || item.claimId === 'clm-0106'
+              ? 'cfl-0011'
+              : item.claimId === 'clm-0100'
+                ? 'cfl-0012'
+                : item.claimId
+          }
+        />
+      </section>
     </article>
   )
 }
