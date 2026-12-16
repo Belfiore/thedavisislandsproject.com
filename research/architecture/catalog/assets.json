@@ -1,0 +1,1176 @@
+[
+ {
+  "id": "ast-3201",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama d4Pnk1zFTSgIAc5wU95dgg (2025-12)",
+  "creator": "Google",
+  "date_as_cataloged": "2025-12",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "d4Pnk1zFTSgIAc5wU95dgg",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=d4Pnk1zFTSgIAc5wU95dgg",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9263389,-82.4532347. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3202",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama e32bbiyiJcBMiLPG0ES6qQ (2025-12)",
+  "creator": "Google",
+  "date_as_cataloged": "2025-12",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "e32bbiyiJcBMiLPG0ES6qQ",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=e32bbiyiJcBMiLPG0ES6qQ",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9261574,-82.4531849. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3203",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama a9wYRGyg3LPcl7WXYgsB0g (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "a9wYRGyg3LPcl7WXYgsB0g",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=a9wYRGyg3LPcl7WXYgsB0g",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9261667,-82.4537027. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3204",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama CAoSFkNJSE0wb2dLRUlDQWdJQ0V2WmJkUGc. (2017-01)",
+  "creator": "Google",
+  "date_as_cataloged": "2017-01",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "CAoSFkNJSE0wb2dLRUlDQWdJQ0V2WmJkUGc.",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CAoSFkNJSE0wb2dLRUlDQWdJQ0V2WmJkUGc.",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9266654,-82.4532479. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3205",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama 3URUql84p2jRBZ3ny_VbFQ (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "3URUql84p2jRBZ3ny_VbFQ",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=3URUql84p2jRBZ3ny_VbFQ",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9263714,-82.4537765. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3206",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama bqm5643n5oC3E-0PfZeung (2025-12)",
+  "creator": "Google",
+  "date_as_cataloged": "2025-12",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "bqm5643n5oC3E-0PfZeung",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=bqm5643n5oC3E-0PfZeung",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9266859,-82.4534225. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3207",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama 5RT51PiuB91jSHj7ek9Gfw (2025-12)",
+  "creator": "Google",
+  "date_as_cataloged": "2025-12",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "5RT51PiuB91jSHj7ek9Gfw",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=5RT51PiuB91jSHj7ek9Gfw",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9265131,-82.4533287. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3208",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama biyThb7CabDw3KFAULx2gQ (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "biyThb7CabDw3KFAULx2gQ",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=biyThb7CabDw3KFAULx2gQ",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9264533,-82.453821. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3209",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama JyJzDEnR1BbZfRUc_w8eAQ (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "JyJzDEnR1BbZfRUc_w8eAQ",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=JyJzDEnR1BbZfRUc_w8eAQ",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.92698,-82.4535822. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3210",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama HfXmL16suHSlVN5JWGy1kg (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "HfXmL16suHSlVN5JWGy1kg",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=HfXmL16suHSlVN5JWGy1kg",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9265745,-82.4538868. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3211",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama 2wm5Yhh2RkeYt8jzMuJHPg (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "2wm5Yhh2RkeYt8jzMuJHPg",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=2wm5Yhh2RkeYt8jzMuJHPg",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9271449,-82.4536718. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3212",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama VYMS2HgUOSLrFGny_w6_-w (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "VYMS2HgUOSLrFGny_w6_-w",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=VYMS2HgUOSLrFGny_w6_-w",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9267376,-82.4539754. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3213",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama pKXzjSAv3o24AEn2N_2vFQ (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "pKXzjSAv3o24AEn2N_2vFQ",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=pKXzjSAv3o24AEn2N_2vFQ",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9272872,-82.453891. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3214",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama S15lz0w_2ecmnKtiES-e4Q (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "S15lz0w_2ecmnKtiES-e4Q",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=S15lz0w_2ecmnKtiES-e4Q",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9269776,-82.4541056. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3215",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama -ZdR_-VkyVGPf1mOxi1zeg (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "-ZdR_-VkyVGPf1mOxi1zeg",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=-ZdR_-VkyVGPf1mOxi1zeg",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9272268,-82.4537162. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3216",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama bM-wJsLTLx4oLIomttbguw (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "bM-wJsLTLx4oLIomttbguw",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=bM-wJsLTLx4oLIomttbguw",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9274704,-82.4538523. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3217",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama IjadfBaWaWCQz_aymiyw-g (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "IjadfBaWaWCQz_aymiyw-g",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=IjadfBaWaWCQz_aymiyw-g",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9270649,-82.454153. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3218",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama kKlJmejVKfjGWZBOJPuxkA (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "kKlJmejVKfjGWZBOJPuxkA",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=kKlJmejVKfjGWZBOJPuxkA",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9273071,-82.4537605. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3219",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama 16K1Wd9rRqwUPy7Ifyj0hA (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "16K1Wd9rRqwUPy7Ifyj0hA",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=16K1Wd9rRqwUPy7Ifyj0hA",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9275511,-82.4539943. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3220",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama j5Qef0ojFFEvrBpmY_nM7Q (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "j5Qef0ojFFEvrBpmY_nM7Q",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=j5Qef0ojFFEvrBpmY_nM7Q",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9271507,-82.4541996. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3221",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama nw98XAv0iHUCzEsS4ZNNfw (2024-07)",
+  "creator": "Google",
+  "date_as_cataloged": "2024-07",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "nw98XAv0iHUCzEsS4ZNNfw",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=nw98XAv0iHUCzEsS4ZNNfw",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9249886,-82.4524978. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3222",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama piKfohZpsv_mKZDGv1vNNA (2024-07)",
+  "creator": "Google",
+  "date_as_cataloged": "2024-07",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "piKfohZpsv_mKZDGv1vNNA",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=piKfohZpsv_mKZDGv1vNNA",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9252307,-82.4526327. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3223",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama gZEyeLxlHe1BrIVrkuMOwg (2019-12)",
+  "creator": "Google",
+  "date_as_cataloged": "2019-12",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "gZEyeLxlHe1BrIVrkuMOwg",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=gZEyeLxlHe1BrIVrkuMOwg",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9247318,-82.4524392. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3224",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama _5vvuD0ySIbYf17JkhtzmQ (2007-11)",
+  "creator": "Google",
+  "date_as_cataloged": "2007-11",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "_5vvuD0ySIbYf17JkhtzmQ",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=_5vvuD0ySIbYf17JkhtzmQ",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9248565,-82.45296. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3225",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama omDFa6vwhIKEYpGXZxJ4Kg (2024-07)",
+  "creator": "Google",
+  "date_as_cataloged": "2024-07",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "omDFa6vwhIKEYpGXZxJ4Kg",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=omDFa6vwhIKEYpGXZxJ4Kg",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9256411,-82.4528581. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3226",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama aen_-m24mheKRWT1p8dD7Q (2024-07)",
+  "creator": "Google",
+  "date_as_cataloged": "2024-07",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "aen_-m24mheKRWT1p8dD7Q",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=aen_-m24mheKRWT1p8dD7Q",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9253945,-82.4527226. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3227",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama u-o_Pq6dTW5D9nOG8kC-5w (2007-11)",
+  "creator": "Google",
+  "date_as_cataloged": "2007-11",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "u-o_Pq6dTW5D9nOG8kC-5w",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=u-o_Pq6dTW5D9nOG8kC-5w",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9254223,-82.4532622. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3228",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama Fud3cz4ZjJOBspGfhEyTRw (2007-11)",
+  "creator": "Google",
+  "date_as_cataloged": "2007-11",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "Fud3cz4ZjJOBspGfhEyTRw",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Fud3cz4ZjJOBspGfhEyTRw",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9256714,-82.4533945. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3229",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama 82ATDtnlb9aMd3gd5FOdOw (2007-11)",
+  "creator": "Google",
+  "date_as_cataloged": "2007-11",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "82ATDtnlb9aMd3gd5FOdOw",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=82ATDtnlb9aMd3gd5FOdOw",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9258593,-82.4524124. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3230",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama q2GrQ8YvMoyUhas5DsWYZw (2024-07)",
+  "creator": "Google",
+  "date_as_cataloged": "2024-07",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "q2GrQ8YvMoyUhas5DsWYZw",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=q2GrQ8YvMoyUhas5DsWYZw",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9253125,-82.4526775. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3231",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama YIU_ARLw631r-UNs2bzT4A (2024-07)",
+  "creator": "Google",
+  "date_as_cataloged": "2024-07",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "YIU_ARLw631r-UNs2bzT4A",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=YIU_ARLw631r-UNs2bzT4A",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9250684,-82.4525436. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3232",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama tLOIAz7gDCfpbCVYzxIFdA (2007-11)",
+  "creator": "Google",
+  "date_as_cataloged": "2007-11",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "tLOIAz7gDCfpbCVYzxIFdA",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=tLOIAz7gDCfpbCVYzxIFdA",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9254448,-82.4521795. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3233",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama fQ7zB6QnTe8Jaht0PKnE_A (2021-02)",
+  "creator": "Google",
+  "date_as_cataloged": "2021-02",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "fQ7zB6QnTe8Jaht0PKnE_A",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=fQ7zB6QnTe8Jaht0PKnE_A",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9276246,-82.4538214. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3234",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama nazftHHqwUjsnjXTEbYpBw (2021-02)",
+  "creator": "Google",
+  "date_as_cataloged": "2021-02",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "nazftHHqwUjsnjXTEbYpBw",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=nazftHHqwUjsnjXTEbYpBw",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9276435,-82.4533764. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3235",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama OjOgM4SfGmD7LE9MIDTvsg (2022-04)",
+  "creator": "Google",
+  "date_as_cataloged": "2022-04",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "OjOgM4SfGmD7LE9MIDTvsg",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=OjOgM4SfGmD7LE9MIDTvsg",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9273888,-82.4538064. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3236",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama Xm_Gas2ykiyiHLdlOezWow (2021-02)",
+  "creator": "Google",
+  "date_as_cataloged": "2021-02",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "Xm_Gas2ykiyiHLdlOezWow",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=Xm_Gas2ykiyiHLdlOezWow",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9273957,-82.4532488. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3237",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama O2JM6nqyqzKYXRy8qVI8oA (2021-02)",
+  "creator": "Google",
+  "date_as_cataloged": "2021-02",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "O2JM6nqyqzKYXRy8qVI8oA",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=O2JM6nqyqzKYXRy8qVI8oA",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9272315,-82.4531592. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3238",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama zlDGcSGZtKf3JyCC4f58TQ (2025-12)",
+  "creator": "Google",
+  "date_as_cataloged": "2025-12",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "zlDGcSGZtKf3JyCC4f58TQ",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=zlDGcSGZtKf3JyCC4f58TQ",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9271049,-82.45309. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3239",
+  "asset_type": "photograph",
+  "title": "Google Street View panorama DCIvvdtrKoPcPLdtR9_dkQ (2025-12)",
+  "creator": "Google",
+  "date_as_cataloged": "2025-12",
+  "date_assessment": "Capture month from the Street View Static API metadata endpoint (free).",
+  "source_refs": [
+   "src-0098"
+  ],
+  "repository": "Google Maps",
+  "repository_identifier": "DCIvvdtrKoPcPLdtR9_dkQ",
+  "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=DCIvvdtrKoPcPLdtR9_dkQ",
+  "place_refs": [],
+  "rights_status": "Google ToS: research reference only, not for reuse as textures",
+  "rights_statement": "Metadata only. No imagery downloaded or committed.",
+  "in_repo": false,
+  "notes": "Camera at 27.9267757,-82.4529102. Architecture batch; angle and building in datasets/architecture/streetview-architecture-metadata-2026-12-16.csv."
+ },
+ {
+  "id": "ast-3240",
+  "asset_type": "photograph",
+  "title": "Village area in the 1938-39 USDA aerial mosaic (Hillsborough County HC_Aerials1938_WGS), 900 px crop",
+  "creator": "U.S. Department of Agriculture; mosaic by Hillsborough County",
+  "date_as_cataloged": "1938-11/1939-01",
+  "date_assessment": "Flight window from the county service description (November 1938 to January 1939). The exact frame date for the Village is not given.",
+  "source_refs": [
+   "src-3206"
+  ],
+  "repository": "Hillsborough County GIS",
+  "repository_identifier": "HC_Aerials1938_WGS exportImage bbox -82.4552,27.9245,-82.4515,27.9282 (EPSG:4326), 900x900, EPSG:3857",
+  "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials1938_WGS/ImageServer",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "USDA aerial photography, U.S. Government work. County mosaic, georeferenced; attribution kept.",
+  "local_copy": {
+   "path": "research/datasets/architecture/aerials/1938-39-village-usda-mosaic-crop.png",
+   "sha256": "af622d2ad8d24d02f0d90b983988cf6c000cdc0dfe695371719dbfda16a26709",
+   "in_repo": true
+  },
+  "in_repo": true,
+  "notes": "Image bbox in EPSG:4326 as above, rendered in EPSG:3857. Only the Bay Isle Building stands in the Village blocks; every other Village parcel is open ground."
+ },
+ {
+  "id": "ast-3241",
+  "asset_type": "photograph",
+  "title": "UF Aerial Photography: Florida, Hillsborough County 1938 flight (frames over Davis Islands not yet located)",
+  "creator": "Federal flight (USDA or other agency); UF Map & Imagery Library",
+  "date_as_cataloged": "1938",
+  "date_assessment": "Year from the UF flight list.",
+  "source_refs": [
+   "src-3208"
+  ],
+  "repository": "University of Florida Digital Collections",
+  "repository_identifier": "UF00071755/00022,00001,00002,00003,00004,00005",
+  "url": "https://ufdc.ufl.edu/UF00071755/00022",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain_candidate",
+  "rights_statement": "Federal photography; confirm UF rights statement per flight before download. Nothing downloaded.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3242",
+  "asset_type": "photograph",
+  "title": "UF Aerial Photography: Florida, Hillsborough County 1939 flight (frames over Davis Islands not yet located)",
+  "creator": "Federal flight (USDA or other agency); UF Map & Imagery Library",
+  "date_as_cataloged": "1939",
+  "date_assessment": "Year from the UF flight list.",
+  "source_refs": [
+   "src-3208"
+  ],
+  "repository": "University of Florida Digital Collections",
+  "repository_identifier": "UF00071755/00006",
+  "url": "https://ufdc.ufl.edu/UF00071755/00006",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain_candidate",
+  "rights_statement": "Federal photography; confirm UF rights statement per flight before download. Nothing downloaded.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3243",
+  "asset_type": "photograph",
+  "title": "UF Aerial Photography: Florida, Hillsborough County 1947 flight (frames over Davis Islands not yet located)",
+  "creator": "Federal flight (USDA or other agency); UF Map & Imagery Library",
+  "date_as_cataloged": "1947",
+  "date_assessment": "Year from the UF flight list.",
+  "source_refs": [
+   "src-3208"
+  ],
+  "repository": "University of Florida Digital Collections",
+  "repository_identifier": "UF00071755/00007",
+  "url": "https://ufdc.ufl.edu/UF00071755/00007",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain_candidate",
+  "rights_statement": "Federal photography; confirm UF rights statement per flight before download. Nothing downloaded.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3244",
+  "asset_type": "photograph",
+  "title": "UF Aerial Photography: Florida, Hillsborough County 1948 flight (frames over Davis Islands not yet located)",
+  "creator": "Federal flight (USDA or other agency); UF Map & Imagery Library",
+  "date_as_cataloged": "1948",
+  "date_assessment": "Year from the UF flight list.",
+  "source_refs": [
+   "src-3208"
+  ],
+  "repository": "University of Florida Digital Collections",
+  "repository_identifier": "UF00071755/00023,00008,00009,00010,00011",
+  "url": "https://ufdc.ufl.edu/UF00071755/00023",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain_candidate",
+  "rights_statement": "Federal photography; confirm UF rights statement per flight before download. Nothing downloaded.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3245",
+  "asset_type": "photograph",
+  "title": "UF Aerial Photography: Florida, Hillsborough County 1957 flight (frames over Davis Islands not yet located)",
+  "creator": "Federal flight (USDA or other agency); UF Map & Imagery Library",
+  "date_as_cataloged": "1957",
+  "date_assessment": "Year from the UF flight list.",
+  "source_refs": [
+   "src-3208"
+  ],
+  "repository": "University of Florida Digital Collections",
+  "repository_identifier": "UF00071755/00030,00012,00013,00014,00015,00016",
+  "url": "https://ufdc.ufl.edu/UF00071755/00030",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain_candidate",
+  "rights_statement": "Federal photography; confirm UF rights statement per flight before download. Nothing downloaded.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3246",
+  "asset_type": "photograph",
+  "title": "UF Aerial Photography: Florida, Hillsborough County 1968 flight (frames over Davis Islands not yet located)",
+  "creator": "Federal flight (USDA or other agency); UF Map & Imagery Library",
+  "date_as_cataloged": "1968",
+  "date_assessment": "Year from the UF flight list.",
+  "source_refs": [
+   "src-3208"
+  ],
+  "repository": "University of Florida Digital Collections",
+  "repository_identifier": "UF00071755/00031,00017,00018,00019,00020",
+  "url": "https://ufdc.ufl.edu/UF00071755/00031",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain_candidate",
+  "rights_statement": "Federal photography; confirm UF rights statement per flight before download. Nothing downloaded.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3247",
+  "asset_type": "photograph",
+  "title": "UF Aerial Photography: Florida, Hillsborough County 1969 flight (frames over Davis Islands not yet located)",
+  "creator": "Federal flight (USDA or other agency); UF Map & Imagery Library",
+  "date_as_cataloged": "1969",
+  "date_assessment": "Year from the UF flight list.",
+  "source_refs": [
+   "src-3208"
+  ],
+  "repository": "University of Florida Digital Collections",
+  "repository_identifier": "UF00071755/00029",
+  "url": "https://ufdc.ufl.edu/UF00071755/00029",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain_candidate",
+  "rights_statement": "Federal photography; confirm UF rights statement per flight before download. Nothing downloaded.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3248",
+  "asset_type": "photograph",
+  "title": "UF Aerial Photography: Florida, Hillsborough County 1982 flight (frames over Davis Islands not yet located)",
+  "creator": "Federal flight (USDA or other agency); UF Map & Imagery Library",
+  "date_as_cataloged": "1982",
+  "date_assessment": "Year from the UF flight list.",
+  "source_refs": [
+   "src-3208"
+  ],
+  "repository": "University of Florida Digital Collections",
+  "repository_identifier": "UF00071755/00028",
+  "url": "https://ufdc.ufl.edu/UF00071755/00028",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain_candidate",
+  "rights_statement": "Federal photography; confirm UF rights statement per flight before download. Nothing downloaded.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3249",
+  "asset_type": "photograph",
+  "title": "UF Aerial Photography: Florida, Hillsborough County 1984 flight (frames over Davis Islands not yet located)",
+  "creator": "Federal flight (USDA or other agency); UF Map & Imagery Library",
+  "date_as_cataloged": "1984",
+  "date_assessment": "Year from the UF flight list.",
+  "source_refs": [
+   "src-3208"
+  ],
+  "repository": "University of Florida Digital Collections",
+  "repository_identifier": "UF00071755/00027",
+  "url": "https://ufdc.ufl.edu/UF00071755/00027",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain_candidate",
+  "rights_statement": "Federal photography; confirm UF rights statement per flight before download. Nothing downloaded.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3250",
+  "asset_type": "photograph",
+  "title": "UF Aerial Photography: Florida, Hillsborough County 1990 flight (frames over Davis Islands not yet located)",
+  "creator": "Federal flight (USDA or other agency); UF Map & Imagery Library",
+  "date_as_cataloged": "1990",
+  "date_assessment": "Year from the UF flight list.",
+  "source_refs": [
+   "src-3208"
+  ],
+  "repository": "University of Florida Digital Collections",
+  "repository_identifier": "UF00071755/00024,00025,00026",
+  "url": "https://ufdc.ufl.edu/UF00071755/00024",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain_candidate",
+  "rights_statement": "Federal photography; confirm UF rights statement per flight before download. Nothing downloaded.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3251",
+  "asset_type": "photograph",
+  "title": "Hillsborough County orthoimagery 2013 (HC_Aerials_2013_WGS)",
+  "creator": "Hillsborough County",
+  "date_as_cataloged": "2013",
+  "date_assessment": "Year from the service name; flight months not read.",
+  "source_refs": [
+   "src-3207"
+  ],
+  "repository": "Hillsborough County GIS",
+  "repository_identifier": "HC_Aerials_2013_WGS",
+  "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2013_WGS/ImageServer",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "county imagery; reuse terms not stated",
+  "rights_statement": "Link only. Nothing downloaded into Git.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3252",
+  "asset_type": "photograph",
+  "title": "Hillsborough County orthoimagery 2014 (HC_Aerials_2014_WGS)",
+  "creator": "Hillsborough County",
+  "date_as_cataloged": "2014",
+  "date_assessment": "Year from the service name; flight months not read.",
+  "source_refs": [
+   "src-3207"
+  ],
+  "repository": "Hillsborough County GIS",
+  "repository_identifier": "HC_Aerials_2014_WGS",
+  "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2014_WGS/ImageServer",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "county imagery; reuse terms not stated",
+  "rights_statement": "Link only. Nothing downloaded into Git.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3253",
+  "asset_type": "photograph",
+  "title": "Hillsborough County orthoimagery 2016 (HC_Aerials_2016_WGS)",
+  "creator": "Hillsborough County",
+  "date_as_cataloged": "2016",
+  "date_assessment": "Year from the service name; flight months not read.",
+  "source_refs": [
+   "src-3207"
+  ],
+  "repository": "Hillsborough County GIS",
+  "repository_identifier": "HC_Aerials_2016_WGS",
+  "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2016_WGS/ImageServer",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "county imagery; reuse terms not stated",
+  "rights_statement": "Link only. Nothing downloaded into Git.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3254",
+  "asset_type": "photograph",
+  "title": "Hillsborough County orthoimagery 2017 (HC_Aerials_2017_WGS_AUX)",
+  "creator": "Hillsborough County",
+  "date_as_cataloged": "2017",
+  "date_assessment": "Year from the service name; flight months not read.",
+  "source_refs": [
+   "src-3207"
+  ],
+  "repository": "Hillsborough County GIS",
+  "repository_identifier": "HC_Aerials_2017_WGS_AUX",
+  "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2017_WGS_AUX/ImageServer",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "county imagery; reuse terms not stated",
+  "rights_statement": "Link only. Nothing downloaded into Git.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3255",
+  "asset_type": "photograph",
+  "title": "Hillsborough County orthoimagery 2018 (HC_Aerials_2018_web)",
+  "creator": "Hillsborough County",
+  "date_as_cataloged": "2018",
+  "date_assessment": "Year from the service name; flight months not read.",
+  "source_refs": [
+   "src-3207"
+  ],
+  "repository": "Hillsborough County GIS",
+  "repository_identifier": "HC_Aerials_2018_web",
+  "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2018_web/ImageServer",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "county imagery; reuse terms not stated",
+  "rights_statement": "Link only. Nothing downloaded into Git.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3256",
+  "asset_type": "photograph",
+  "title": "Hillsborough County orthoimagery 2020 (HC_Aerial_2020_WGS)",
+  "creator": "Hillsborough County",
+  "date_as_cataloged": "2020",
+  "date_assessment": "Year from the service name; flight months not read.",
+  "source_refs": [
+   "src-3207"
+  ],
+  "repository": "Hillsborough County GIS",
+  "repository_identifier": "HC_Aerial_2020_WGS",
+  "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerial_2020_WGS/ImageServer",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "county imagery; reuse terms not stated",
+  "rights_statement": "Link only. Nothing downloaded into Git.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3257",
+  "asset_type": "photograph",
+  "title": "Hillsborough County orthoimagery 2022 (HC_Aerials_2022_WGS)",
+  "creator": "Hillsborough County",
+  "date_as_cataloged": "2022",
+  "date_assessment": "Year from the service name; flight months not read.",
+  "source_refs": [
+   "src-3207"
+  ],
+  "repository": "Hillsborough County GIS",
+  "repository_identifier": "HC_Aerials_2022_WGS",
+  "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2022_WGS/ImageServer",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "county imagery; reuse terms not stated",
+  "rights_statement": "Link only. Nothing downloaded into Git.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3258",
+  "asset_type": "photograph",
+  "title": "Hillsborough County orthoimagery 2023 (HC_Aerials_2023_WGS)",
+  "creator": "Hillsborough County / Pictometry International",
+  "date_as_cataloged": "2023",
+  "date_assessment": "Year from the service name; flight months not read.",
+  "source_refs": [
+   "src-3207"
+  ],
+  "repository": "Hillsborough County GIS",
+  "repository_identifier": "HC_Aerials_2023_WGS",
+  "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "county imagery; reuse terms not stated; Pictometry licensed",
+  "rights_statement": "Link only. Nothing downloaded into Git.",
+  "in_repo": false
+ },
+ {
+  "id": "ast-3259",
+  "asset_type": "dataset",
+  "title": "City footprints for the 18 Village buildings (GeoJSON)",
+  "creator": "Hattie the Historian (research bot)",
+  "date_as_cataloged": "2026-12-16",
+  "date_assessment": "Produced in this batch.",
+  "source_refs": [
+   "src-3201"
+  ],
+  "repository": "GitHub Belfiore/thedavisislandsproject.com",
+  "url": "research/datasets/architecture/village-footprints-city-2026.geojson",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "research compilation; underlying public data",
+  "rights_statement": "Derived from public-domain or public-record data.",
+  "local_copy": {
+   "path": "research/datasets/architecture/village-footprints-city-2026.geojson",
+   "in_repo": true
+  },
+  "in_repo": true
+ },
+ {
+  "id": "ast-3260",
+  "asset_type": "dataset",
+  "title": "Lidar-derived roof heights per Village building, 2007 and 2025 epochs (CSV)",
+  "creator": "Hattie the Historian (research bot)",
+  "date_as_cataloged": "2026-12-16",
+  "date_assessment": "Produced in this batch.",
+  "source_refs": [
+   "src-3204",
+   "src-3205"
+  ],
+  "repository": "GitHub Belfiore/thedavisislandsproject.com",
+  "url": "research/datasets/architecture/village-lidar-heights.csv",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "research compilation; underlying public data",
+  "rights_statement": "Derived from public-domain or public-record data.",
+  "local_copy": {
+   "path": "research/datasets/architecture/village-lidar-heights.csv",
+   "in_repo": true
+  },
+  "in_repo": true
+ }
+]
