@@ -1,9 +1,10 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { baySurface } from './water'
-import { geometry, dispose, highlight, details } from './geometry'
+import { geometry, dispose, highlight, details, poolModel } from './geometry'
+import { atPool } from './pool'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
-import { places, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
+import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
 export interface View {
   year: number
   place?: Place
@@ -18,7 +19,7 @@ export function start(
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   const scene = new T.Scene()
-  const { terrain, town, blocks, ground } = geometry(data)
+  const { terrain, town, blocks, ground, poolOverview } = geometry(data)
   const sun = new T.DirectionalLight('#fff1d8', 2.05)
   const lightOffset = new T.Vector3(2350, 3900, -1300)
   sun.position.copy(lightOffset)
@@ -32,6 +33,8 @@ export function start(
   sun.shadow.camera.far = 9000
   scene.add(baySurface(), sun.target)
   let neighborhood: T.Mesh | undefined
+  let landmark: T.Mesh | undefined
+  const [poolX, poolZ] = local(pool.point)
   const detailCenter = new T.Vector3(Infinity, 0, 0)
   scene.add(terrain, town, new T.HemisphereLight('#fffdf8', '#eee6cd', 1.8), sun)
   scene.background = new T.Color('#66abae')
@@ -97,8 +100,17 @@ export function start(
         town.remove(neighborhood)
         dispose(neighborhood)
       }
-      neighborhood = details(data, detailCenter)
+      // Swap the simple forms for a single detailed mesh on closer modern views.
+      if (!landmark && Math.hypot(poolX - detailCenter.x, poolZ - detailCenter.z) < 600) {
+        landmark = poolModel(data)
+        if (landmark) town.add(landmark)
+      }
+      neighborhood = details(data, detailCenter, !!landmark)
       town.add(neighborhood)
+    }
+    if (landmark) {
+      landmark.visible = camera.zoom >= 6
+      poolOverview.visible = !landmark.visible
     }
     if (neighborhood) neighborhood.visible = camera.zoom >= 6
     const shadow = sun.shadow.camera
@@ -181,22 +193,27 @@ export function start(
     if (historical) point = [-82.4551, 27.9226]
     const close = !historical && !!(place || building || village)
     const [x, z] = local(point)
-    const direction = close
-      ? new T.Vector3(0.76, 0.95, 0.77)
-      : width < 650
-        ? new T.Vector3(0.26, 1.45, 1)
-        : new T.Vector3(1.5, 1.23, 0.98)
+    const poolView = !historical && place === pool
+    const direction = poolView
+      ? new T.Vector3(1, 0.9, 0.13)
+      : close
+        ? new T.Vector3(0.76, 0.95, 0.77)
+        : width < 650
+          ? new T.Vector3(0.26, 1.45, 1)
+          : new T.Vector3(1.5, 1.23, 0.98)
     const span = historical
       ? 0
-      : place?.kind === 'Aviation'
-        ? 1430
-        : building || place
-          ? 143
-          : village
-            ? 250
-            : 0
+      : poolView
+        ? 66
+        : place?.kind === 'Aviation'
+          ? 1430
+          : building || place
+            ? 143
+            : village
+              ? 250
+              : 0
     const fit = span ? Math.min(2400 / span, (2400 * width) / height / span) : zoom
-    fly(new T.Vector3(x, 0, z), fit, direction, instant)
+    fly(new T.Vector3(x, poolView ? 3.1 : 0, z), fit, direction, instant)
   }
   function resize() {
     width = host.clientWidth
@@ -242,8 +259,12 @@ export function start(
         (!view.village || p === bay || view.place === p) &&
         (!view.place || view.place === p)
     }
-    markers.forEach(({ v }) => {
-      v.y = today ? 9 : 73
+    markers.forEach(({ v, item }) => {
+      // Anchor the selected label over the pavilion to keep the water visible.
+      const origin =
+        item === pool && today && view.place === pool ? byId.get(item.building ?? -1) : undefined
+      const [x, z] = local(origin ? centre(origin) : item.point)
+      v.set(x, today ? 9 : 73, z)
     })
     terrain.material.color.set(today ? '#ffffff' : '#cbe0db')
     if (selected) {
@@ -252,7 +273,7 @@ export function start(
       selected = undefined
     }
     const b = view.building ?? byId.get(view.place?.building ?? -1)
-    if (b && today) {
+    if (b && today && view.place !== pool) {
       selected = highlight(b)
       scene.add(selected)
     }
@@ -279,10 +300,15 @@ export function start(
       ),
       camera,
     )
-    const hit = ray.intersectObjects([blocks, ground], false)[0]
+    const hit = ray.intersectObjects<T.Mesh>(
+      [blocks, ground, landmark?.visible ? landmark : poolOverview],
+      false,
+    )[0]
     if (!hit) return
     const id = hit.object.userData.ids[hit.faceIndex!]
-    const target = places.find((p) => p.building === id || p.areas?.includes(id)) ?? byId.get(id)
+    const target = atPool(id)
+      ? pool
+      : (places.find((p) => p.building === id || p.areas?.includes(id)) ?? byId.get(id))
     if (target) select(target)
   }
   const stop = () => {

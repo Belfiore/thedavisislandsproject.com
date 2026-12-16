@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { appendPool, atPool } from './pool'
 import { local, heightOf, centre, type AtlasData, type Building } from './geo'
 
 type Vertex = [number, number, number]
@@ -7,7 +8,7 @@ const xyz = ([x, z]: XY, y: number): Vertex => [x, y, z]
 
 // Non-indexed triangles keep side normals crisp. One draw per surface group,
 // with a triangle-to-feature index for picking individual walls and roofs.
-class Surface {
+export class Surface {
   positions: number[] = []
   shades: number[] = []
   ids: number[] = []
@@ -109,6 +110,7 @@ export function highlight(b: Building) {
 export function geometry(data: AtlasData) {
   const shore = new Surface(),
     modern = new Surface(),
+    coarse = new Surface(),
     buildings = new Surface()
   const green: XY[] = []
   for (const polygon of data.land) {
@@ -121,9 +123,10 @@ export function geometry(data: AtlasData) {
   for (const a of data.areas) {
     const points = a.p.map(local)
     if (a.kind === 'swimming_pool') {
-      modern.solid(points, 0.5, 4.25, '#2baaae', '#f4e8cf', a.id)
-      modern.strip(points, 3, 4.22, '#fff6df')
-      modern.strip(points, 0.38, 4.27, '#c3e4dc')
+      const water = atPool(a.id) ? coarse : modern
+      water.solid(points, 0.5, 4.25, '#2baaae', '#f4e8cf', a.id)
+      water.strip(points, 3, 4.22, '#fff6df')
+      water.strip(points, 0.38, 4.27, '#c3e4dc')
     } else modern.solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab')
   }
   for (const { p, kind } of data.lines) {
@@ -150,7 +153,7 @@ export function geometry(data: AtlasData) {
     }
   }
   for (const b of data.buildings) {
-    building(buildings, b)
+    building(atPool(b.id) ? coarse : buildings, b)
   }
   const trees = new T.InstancedMesh(
     new T.IcosahedronGeometry(1, 0),
@@ -176,9 +179,11 @@ export function geometry(data: AtlasData) {
   blocks.castShadow = blocks.receiveShadow = trees.castShadow = trunk.castShadow = true
 
   const ground = modern.mesh()
-  town.add(ground, blocks, trees, trunk)
+  const poolOverview = coarse.mesh()
+  poolOverview.castShadow = poolOverview.receiveShadow = true
+  town.add(ground, blocks, trees, trunk, poolOverview)
   ground.receiveShadow = true
-  return { terrain, town, blocks, ground }
+  return { terrain, town, blocks, ground, poolOverview }
 }
 export function dispose(obj: T.Object3D) {
   obj.traverse((mesh) => {
@@ -190,11 +195,20 @@ export function dispose(obj: T.Object3D) {
   })
 }
 
+export function poolModel(data: AtlasData) {
+  const pool = new Surface()
+  if (!appendPool(pool, data)) return
+  const mesh = pool.mesh()
+  mesh.castShadow = mesh.receiveShadow = true
+  return mesh
+}
+
 // Build a small neighborhood of illustrative facade details only at street scale.
 // Exact openings, roof materials and parapets are not part of the source layer.
-export function details(data: AtlasData, target: T.Vector3) {
+export function details(data: AtlasData, target: T.Vector3, customPool = false) {
   const batch = new Surface()
   for (const b of data.buildings) {
+    if (customPool && atPool(b.id)) continue
     const [x, z] = local(centre(b))
     if (Math.hypot(x - target.x, z - target.z) > 360) continue
     const p = b.p.map(local)
