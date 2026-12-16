@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16 (storms, research/storms)
+
+- New research path: major storms on Davis Islands, 1921-2024, with a Helene and Milton deep dive.
+- Datasets in datasets/storms/: storm history (23 storms), gauge stations, peaks, hourly series and monthly extremes; HURDAT2 tracks with wind radii; Tampa Electric Hillsborough outages (PSC); connected bathtub flood model from 2025 lidar (modeled); demolition permits 2005-2026 and 185 post-Helene parcels; NFIP claims and policies for tract 54.01.
+- 47 sources (src-1201 to src-1247), 86 claims (clm-1201 to clm-1286), 33 events, 30 assets (18 datasets in repo, 12 link-only media), 3 places, 10 organizations.
+- Conflicts cfl-1201 to cfl-1205.
+- ADR-1201 (separate id block for parallel branches), ADR-1202 (storm method).
+- reports/storms-summary.md; datasets/storms/ANIMATION_SPEC.md; tools/storms/.
+
 ## 2026-12-16 (batch 3 completion, research/village-index)
 
 - Fix: row evidence_class in the Village exports is now the weaker of the evidence behind the start and end dates. New columns start_evidence_class and end_evidence_class. Pharmacy row now corroborated_fact; Thai Island now unverified_assertion.

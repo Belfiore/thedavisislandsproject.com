@@ -30,3 +30,14 @@ Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 3). Stat
 25. 214-218 before 2018 (open). No exterior Street View found there before 2018-05, so Soobak's exact storefront and Davis Island Cleaners' move stay open (cfl-0026, cfl-0032).
 26. dicivic.org board minutes 2010-2014 and the 2015 Village & Main Street Project page (Wayback). Leads, not yet read for business names. The captured pages carry injected spam text, so read them with care.
 27. Rick's Italian Cafe: closing date unknown. Its site ran to 2014-01; a 2014 forum post asks if it is still closed.
+
+## Storms (added 2026-12-16, research/storms)
+
+S1. Measured water depth on the island during Helene (known but not reachable). No USGS high-water marks near the island; depth is modeled only (cfl-1201). A1208.
+S2. Which homes were found substantially damaged (known but not reachable). City list needs a records request. A1201.
+S3. Island power outage timeline (known but not reachable). County figures only. A1203.
+S4. Island effects of storms 1926-2016 (not researched). Needs period newspapers. A1207.
+S5. Costs beyond NFIP (not researched): private insurance, TGH, airport repair cost, City streets and parks on the island.
+S6. Demolition completion dates (not researched). Permit issue dates only. A1202 and A1205.
+S7. Bathymetry around the island for showing Milton's drained bay (not researched). Lidar covers land only.
+

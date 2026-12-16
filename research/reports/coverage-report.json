@@ -64,18 +64,42 @@
     "island-wide parcels": {
       "readiness": "R2",
       "note": "2,126 parcels; year built is assessor data."
+    },
+    "storms: storm list 1921-2024": {
+      "readiness": "R2",
+      "note": "23 storms with HURDAT2 closest approach and gauge levels. Island accounts only for 1921, 1985 and 2017-2024; 1926-2016 need newspapers."
+    },
+    "storms: Helene surge and depth": {
+      "readiness": "R3",
+      "note": "Gauges, NHC, City and news cross-checked. Depth on the island is modeled only; no island high-water marks."
+    },
+    "storms: Helene demolitions": {
+      "readiness": "R3",
+      "note": "All-parcel permit history; excess over baseline is an estimate. Substantial-damage list not obtained."
+    },
+    "storms: cost": {
+      "readiness": "R2",
+      "note": "NFIP paid and assessed for the island; other costs not found."
+    },
+    "storms: power outages": {
+      "readiness": "R1",
+      "note": "County level only."
+    },
+    "storms: Milton": {
+      "readiness": "R3",
+      "note": "Negative surge, wind, outages, NFIP."
     }
   },
   "counts": {
-    "sources": 137,
-    "claims": 181,
-    "assets": 92,
-    "places": 16,
+    "sources": 184,
+    "claims": 267,
+    "assets": 122,
+    "places": 19,
     "buildings": 35,
-    "events": 32,
+    "events": 65,
     "people": 21,
-    "organizations": 16,
-    "conflicts": 32,
+    "organizations": 26,
+    "conflicts": 37,
     "geojson_features": {
       "natural_islands": 4,
       "plss_reference": 9,
@@ -92,6 +116,7 @@
     "datasets": {
       "hcpa_parcels": 2126,
       "streetview_panos": 65
-    }
+    },
+    "storm_datasets": 18
   }
 }
