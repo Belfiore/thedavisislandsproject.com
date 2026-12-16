@@ -1,48 +1,579 @@
 import Link from 'next/link'
-export const metadata = { title: 'About', alternates: { canonical: '/about' } }
+import type { ReactNode } from 'react'
+import { ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
+import { Photo } from '@/components/archive'
+import { collection } from '@/content/photographs'
+import { airport, places, pool, sources } from '@/content/records'
+import { stories } from '@/content/stories'
+
+export const metadata = {
+  title: 'About',
+  description:
+    'Why we are gathering the photographs, places and stories of Davis Islands in Tampa, Florida, one hundred years after the first lots were sold.',
+  alternates: { canonical: '/about' },
+}
+
+// Flat colors for the drawings. They sit between the site’s ivory, teal and terracotta.
+const c = {
+  ink: '#103f3b',
+  leaf: '#2f6f5e',
+  sage: '#9dbb9f',
+  bay: '#c5dcd2',
+  deep: '#a9cabf',
+  sand: '#ecdab2',
+  wall: '#fffaf0',
+  clay: '#c26a48',
+  sun: '#eeb48f',
+}
+
+const frond = 'M0 0C13-21 43-25 63 3C45-9 20-8 0 0Z'
+/** A palm standing on x, y. The trunk is 120 units tall before scaling. */
+function Palm({ x, y, s = 1, flip = false }: { x: number; y: number; s?: number; flip?: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+      <path d="M-5 1C-5-44 0-86 9-121L14-119C7-84 5-44 6 1Z" fill={c.ink} />
+      <g transform="translate(11 -120)">
+        {[-64, -30, 8].map((turn, i) => (
+          <g key={turn} fill={i === 1 ? c.leaf : c.ink}>
+            <path d={frond} transform={`rotate(${turn}) scale(${i === 0 ? 0.82 : 1})`} />
+            <path
+              d={frond}
+              transform={`scale(-1 1) rotate(${turn + 4}) scale(${i === 0 ? 0.78 : 0.95})`}
+            />
+          </g>
+        ))}
+        <circle cx="-4" cy="5" r="4.5" fill={c.clay} />
+        <circle cx="5" cy="6" r="4.5" fill={c.clay} />
+      </g>
+    </g>
+  )
+}
+function Sailboat({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M-2-6V-74C18-56 30-34 34-12H-2Z" fill={c.wall} />
+      <path d="M-7-12V-60C-18-44-26-28-30-12Z" fill={c.sun} />
+      <path d="M-38-6H42C36 6 28 10 18 10H-18C-28 10-34 4-38-6Z" fill={c.ink} />
+    </g>
+  )
+}
+function Plane({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(-7) scale(${s})`}>
+      <path d="M-46-18L-34-4H30C42-4 48 2 48 6S40 14 28 14H-20C-36 12-46 2-54-18Z" fill={c.clay} />
+      <path d="M-14-16H30V-11H-14ZM4-12H8V-2H4ZM-12 22H30L24 29H-6ZM2 13H6V23H2Z" fill={c.ink} />
+      <path d="M50-9V20" stroke={c.ink} strokeWidth="3" strokeLinecap="round" />
+    </g>
+  )
+}
+function Drawing({
+  box,
+  className,
+  children,
+}: {
+  box: string
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <svg
+      viewBox={box}
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+      preserveAspectRatio="xMidYMax slice"
+    >
+      {children}
+    </svg>
+  )
+}
+
+function IslandScene() {
+  return (
+    <Drawing box="0 0 1600 400" className="abScene">
+      <circle cx="985" cy="205" r="112" fill={c.sun} />
+      <Plane x={430} y={70} s={1.05} />
+      <path
+        d="M1216 92q12-12 22 0q10-12 22 0M1272 122q9-9 17 0q8-9 17 0"
+        fill="none"
+        stroke={c.ink}
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path d="M0 262H1600V400H0Z" fill={c.bay} />
+      <path d="M0 262Q150 238 330 262ZM1270 262Q1430 232 1600 250V262Z" fill={c.sage} />
+      {/* The island */}
+      <path d="M300 322C420 268 560 254 800 254S1190 268 1310 322Z" fill={c.sand} />
+      <path d="M352 306C470 262 600 246 800 246S1140 262 1256 306Z" fill={c.sage} />
+      {/* A Mediterranean Revival block with its tower */}
+      <g>
+        <path d="M690 172H868V272H690Z" fill={c.wall} />
+        <path d="M680 172L698 152H860L878 172Z" fill={c.clay} />
+        <path d="M742 92H802V172H742Z" fill={c.wall} />
+        <path d="M734 94L772 64L810 94Z" fill={c.clay} />
+        <path
+          d="M762 132V118a10 10 0 0 1 20 0V132ZM704 272V234a13 13 0 0 1 26 0V272ZM744 272V234a13 13 0 0 1 26 0V272ZM784 272V234a13 13 0 0 1 26 0V272ZM824 272V234a13 13 0 0 1 26 0V272Z"
+          fill={c.ink}
+        />
+        <path
+          d="M710 188h14v18h-14zM750 188h14v18h-14zM790 188h14v18h-14zM830 188h14v18h-14z"
+          fill={c.deep}
+        />
+      </g>
+      {/* Two small houses */}
+      <path d="M948 226H1030V278H948Z" fill={c.wall} />
+      <path d="M938 228L958 206H1020L1040 228Z" fill={c.clay} />
+      <path d="M980 278V250a10 10 0 0 1 20 0V278Z" fill={c.ink} />
+      <path d="M538 232H606V280H538Z" fill={c.wall} />
+      <path d="M528 234L546 214H598L616 234Z" fill={c.clay} />
+      <path d="M562 280V256a9 9 0 0 1 18 0V280Z" fill={c.ink} />
+      <Palm x={650} y={282} s={1.15} flip />
+      <Palm x={902} y={284} s={1.32} />
+      <Palm x={1072} y={284} s={0.92} />
+      <Palm x={1110} y={290} s={0.66} flip />
+      <Palm x={490} y={290} s={0.95} />
+      <Palm x={452} y={294} s={0.62} flip />
+      <path d="M0 330Q200 314 400 330T800 330T1200 330T1600 330V400H0Z" fill={c.deep} />
+      <Sailboat x={1330} y={338} s={1.1} />
+      <Sailboat x={236} y={324} s={0.72} />
+      <path
+        d="M560 362h70m18 0h22M930 350h96m16 0h18M1120 378h64M330 382h52m14 0h80M730 384h44"
+        stroke={c.wall}
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </Drawing>
+  )
+}
+
+function Porch() {
+  return (
+    <Drawing box="0 0 320 210">
+      <circle cx="236" cy="82" r="42" fill={c.sun} />
+      <path d="M14 178Q160 152 306 178Q160 204 14 178Z" fill={c.sage} />
+      <Palm x={76} y={178} s={1.02} />
+      {[136, 212].map((x) => (
+        <g key={x} transform={`translate(${x} 176)`}>
+          <path d="M0-62Q18-72 36-62L42-22H-2Z" fill={c.clay} />
+          <path
+            d="M12-64L10-24M24-64L28-24"
+            stroke={c.wall}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <path d="M-9-36H4V-31H-9ZM38-36H51V-31H38ZM-6-24H48V-16H-6Z" fill={c.ink} />
+          <path d="M-4-33V3M46-33V3" stroke={c.ink} strokeWidth="5" strokeLinecap="round" />
+        </g>
+      ))}
+    </Drawing>
+  )
+}
+function Snapshots() {
+  return (
+    <Drawing box="0 0 320 210">
+      <g transform="rotate(-9 116 108)">
+        <path d="M44 48H178V166H44Z" fill={c.wall} stroke={c.sand} strokeWidth="2" />
+        <path d="M54 58H168V142H54Z" fill={c.sand} opacity=".62" />
+        <path d="M54 124Q110 112 168 126V142H54Z" fill={c.sage} opacity=".45" />
+      </g>
+      <g transform="rotate(7 206 112)">
+        <path d="M128 34H284V180H128Z" fill={c.wall} stroke={c.sand} strokeWidth="2" />
+        <path d="M140 46H272V152H140Z" fill={c.bay} />
+        <circle cx="238" cy="82" r="18" fill={c.sun} />
+        <path d="M140 128H272V152H140Z" fill={c.deep} />
+        <path d="M140 140Q190 118 240 138L262 152H140Z" fill={c.sand} />
+        <Palm x={182} y={136} s={0.55} />
+      </g>
+    </Drawing>
+  )
+}
+function Books() {
+  return (
+    <Drawing box="0 0 320 210">
+      <path d="M30 180H290V187H30Z" fill={c.ink} />
+      <path d="M62 152H210V180H62Z" fill={c.clay} />
+      <path d="M76 126H222V152H76Z" fill={c.leaf} />
+      <path d="M56 102H196V126H56Z" fill={c.sun} />
+      <path d="M78 152h9v28h-9zM196 126h9v26h-9zM72 102h8v24h-8z" fill={c.wall} />
+      <path d="M230 78H252V180H230ZM256 92H276V180H256Z" fill={c.ink} />
+      <path d="M230 92h22v7h-22zM256 106h20v6h-20z" fill={c.sun} />
+      {/* A loose clipping */}
+      <g transform="rotate(-12 128 66)">
+        <path d="M88 34H168V92H88Z" fill={c.wall} stroke={c.sand} strokeWidth="2" />
+        <path d="M97 44H126V68H97Z" fill={c.deep} />
+        <path
+          d="M134 46h25M134 55h25M134 64h18M97 76h62M97 84h44"
+          stroke={c.sage}
+          strokeWidth="3"
+        />
+      </g>
+    </Drawing>
+  )
+}
+function Growing() {
+  return (
+    <Drawing box="0 0 460 270" className="abGrowing">
+      <circle cx="322" cy="112" r="72" fill={c.sun} />
+      <path d="M14 238Q230 204 446 238Q230 268 14 238Z" fill={c.sage} />
+      <g transform="translate(78 234)" fill={c.leaf}>
+        <path d="M-2 2C-3-10-1-20 0-28C3-18 3-8 2 2Z" fill={c.ink} />
+        <path d="M0-14C6-32 20-38 32-34C22-28 12-20 0-14ZM0-14C-6-30-18-36-30-30C-20-26-12-20 0-14Z" />
+      </g>
+      <Palm x={158} y={232} s={0.56} />
+      <Palm x={248} y={232} s={1} flip />
+      <Palm x={348} y={232} s={1.34} />
+    </Drawing>
+  )
+}
+
+const losses = [
+  [
+    <Porch key="porch" />,
+    'The people',
+    'Many of the neighbors who grew up here in the early days are no longer with us. They knew who lived on the corner and where everyone went to swim. When nobody wrote it down, it went with them.',
+  ],
+  [
+    <Snapshots key="snapshots" />,
+    'The pictures',
+    'Old photographs end up in drawers and shoeboxes. Some fade, and some are thrown out when a house is cleared. Without a name or a date on the back, even a saved picture can lose its story.',
+  ],
+  [
+    <Books key="books" />,
+    'The pieces',
+    'What has been saved is scattered. There’s some at the library, some in books, and a little more in clippings here and there. You have to know where to look, and then how it all fits.',
+  ],
+] as const
+
+// Each scene is drawn in a 120 × 84 box on the dark timeline band.
+const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][] = [
+  [
+    'Before 1924',
+    'Two small keys',
+    'Big Grassy Key and Little Grassy Key sit at the mouth of the Hillsborough River.',
+    <>
+      <path d="M8 62Q34 42 62 62ZM64 66Q88 50 114 66Z" fill={c.sage} />
+      <path
+        d="M22 54l-4-14M28 52l0-18M34 52l5-15M82 59l-3-11M88 58l1-14M94 59l5-11"
+        stroke={c.wall}
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <path d="M6 74h40m10 0h14m12 0h30" stroke={c.deep} strokeWidth="3" strokeLinecap="round" />
+    </>,
+  ],
+  [
+    'October 4, 1924',
+    'The first lots',
+    'D. P. Davis sells 300 lots in three hours. Dredges build up the land with sand from the bay.',
+    <>
+      <path d="M14 56H84L76 70H22Z" fill={c.clay} />
+      <path d="M26 36H52V56H26Z" fill={c.wall} />
+      <path d="M32 42h14v7h-14z" fill={c.ink} />
+      <path d="M40 22h8v14h-8z" fill={c.sun} />
+      <path
+        d="M66 56L92 22L106 60"
+        fill="none"
+        stroke={c.wall}
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+      />
+      <path d="M99 60H114L110 70H102Z" fill={c.sand} />
+      <path d="M6 76h52m10 0h46" stroke={c.deep} strokeWidth="3" strokeLinecap="round" />
+    </>,
+  ],
+  [
+    '1929',
+    'A pool upstairs',
+    <>
+      The <Link href={'/places/' + pool.slug}>neighborhood pool</Link> is built on Columbia Drive,
+      with the water on the second floor.
+    </>,
+    <>
+      <path d="M14 42H106V76H14Z" fill={c.wall} />
+      <path d="M10 36H110V43H10Z" fill={c.clay} />
+      <path
+        d="M24 76V62a7 7 0 0 1 14 0V76ZM53 76V62a7 7 0 0 1 14 0V76ZM82 76V62a7 7 0 0 1 14 0V76Z"
+        fill={c.ink}
+      />
+      <path d="M26 30h68v6h-68z" fill={c.deep} />
+      <path d="M84 36V14M94 36V14M84 20h10M84 27h10" stroke={c.sand} strokeWidth="2.5" />
+      <path d="M36 30L48 14L60 30Z" fill={c.sun} />
+      <path d="M48 14V30" stroke={c.wall} strokeWidth="2" />
+    </>,
+  ],
+  [
+    '1930s',
+    'Wings over the bay',
+    <>
+      <Link href={'/places/' + airport.slug}>Peter O. Knight Airport</Link> opens up the south end,
+      with a basin for seaplanes.
+    </>,
+    <>
+      <path
+        d="M16 24L26 38H82C94 38 100 43 100 47S92 55 82 55H38C24 53 16 42 10 24Z"
+        fill={c.clay}
+      />
+      <path d="M42 24H86V30H42ZM60 30h4v9h-4zM42 64H88L82 71H48ZM58 54h4v11h-4z" fill={c.wall} />
+      <path d="M103 33V60" stroke={c.sand} strokeWidth="3" strokeLinecap="round" />
+      <path d="M8 78h30m10 0h62" stroke={c.deep} strokeWidth="3" strokeLinecap="round" />
+    </>,
+  ],
+  [
+    '1956',
+    'A busy boulevard',
+    <>
+      <Link href="/village">East Davis Boulevard</Link> counts 26 business addresses, with a toy
+      shop and a hardware store among them.
+    </>,
+    <>
+      <path d="M14 30H106V76H14Z" fill={c.wall} />
+      <path d="M22 50h30v18h-30zM84 50h14v18h-14z" fill={c.deep} />
+      <path d="M60 50h16v26h-16z" fill={c.ink} />
+      <path
+        d="M10 26H110V38a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.6 0a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.6 0Z"
+        fill={c.clay}
+      />
+      <path
+        d="M26.7 26h16.7v12a8.4 8 0 0 1-16.7 0ZM60 26h16.7v12a8.4 8 0 0 1-16.7 0ZM93.4 26h16.6v12a8.4 8 0 0 1-16.6 0Z"
+        fill={c.sun}
+      />
+    </>,
+  ],
+  [
+    '2024',
+    'One hundred years',
+    'The neighborhood marks its centennial. That September, Hurricane Helene floods the pool. Swimmers return in 2025.',
+    <>
+      <path d="M22 48H98V76H22Z" fill={c.wall} />
+      <path
+        d="M22 48H98V55q-6.3 8-12.7 0q-6.3 8-12.6 0q-6.4 8-12.7 0q-6.3 8-12.7 0q-6.3 8-12.6 0q-6.4 8-12.7 0Z"
+        fill={c.clay}
+      />
+      <path d="M38 30h6v18h-6zM57 30h6v18h-6zM76 30h6v18h-6z" fill={c.deep} />
+      <path
+        d="M41 14q7 8 0 14q-7-6 0-14ZM60 14q7 8 0 14q-7-6 0-14ZM79 14q7 8 0 14q-7-6 0-14Z"
+        fill={c.sun}
+      />
+      <path d="M12 78H108" stroke={c.sage} strokeWidth="4" strokeLinecap="round" />
+    </>,
+  ],
+]
+
+// Styles stay with this page because nothing else on the site uses them.
+const css = `
+.abHero { background: #f8f5e9; border-bottom: 1px solid var(--line); overflow: hidden; }
+.abHero > div { padding: clamp(40px, 4.6vw, 84px) var(--gutter) 0; }
+.abHero h1 { margin: 16px 0 0; max-width: 11em; }
+.abHero .deck { max-width: 29em; margin: 22px 0 0; }
+.abScene { display: block; width: 100%; height: clamp(250px, 27vw, 480px); margin-top: clamp(4px, 1vw, 20px); }
+.abWhy { padding-bottom: clamp(56px, 6vw, 104px); }
+.abWhy > h2 { max-width: 15em; }
+.abLosses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px clamp(32px, 4.5vw, 84px); margin-top: clamp(34px, 3.6vw, 60px); }
+.abLosses svg { display: block; width: 100%; max-width: 340px; height: auto; margin-bottom: 22px; }
+.abLosses p, .abTogether p:not(.eyebrow), .abNext p { font-size: 18px; line-height: 1.6; color: #314d45; text-wrap: pretty; }
+.abLosses h3 { margin-bottom: 12px; }
+.abTogether { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 110px); align-items: center; padding: 0 var(--gutter) clamp(60px, 7vw, 120px); }
+.abTogether h2 { margin-bottom: 22px; }
+.abTogether p + p, .abNext p + p { margin-top: 16px; }
+.abTogether p a, .abTime p a, .abNotes p a, .abNotes li a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.abTime { background: var(--ink); color: #fbf7ea; padding: clamp(56px, 6vw, 104px) var(--gutter); }
+.abTimeHead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px clamp(36px, 6vw, 110px); align-items: start; }
+.abTimeHead p { font-size: 18px; line-height: 1.6; color: #dbe6da; max-width: 34em; text-wrap: pretty; }
+.abTime ol { list-style: none; margin: clamp(38px, 4vw, 66px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 48px 0; }
+.abTime li { padding-right: clamp(16px, 1.8vw, 34px); }
+.abTime li svg { display: block; width: 120px; height: 84px; }
+.abTime .abDate { display: block; position: relative; border-top: 1px solid #5d827a; margin: 18px calc(-1 * clamp(16px, 1.8vw, 34px)) 10px 0; padding-top: 18px; font: 650 14px/1.4 var(--sans); color: #f0bd9c; }
+.abTime .abDate:before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: #f0bd9c; }
+.abTime li:last-child .abDate { margin-right: 0; }
+.abTime h3 { font-size: 25px; margin-bottom: 9px; }
+.abTime li p { font-size: 15px; line-height: 1.55; color: #dbe6da; text-wrap: pretty; }
+.abTime a:hover { color: #f0bd9c; }
+.abNext { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 110px); align-items: center; background: #e6ecdf; padding: clamp(50px, 5.4vw, 96px) var(--gutter); }
+.abNext h2 { margin-bottom: 20px; }
+.abNext p { max-width: 34em; }
+.abGrowing { display: block; width: 100%; max-width: 560px; height: auto; margin-inline: auto; }
+.abNotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(32px, 4.5vw, 84px); }
+.abNotes h2 { font-size: 25px; margin-bottom: 14px; }
+.abNotes p, .abNotes li { font-size: 15px; line-height: 1.6; color: var(--muted); }
+.abNotes p + p { margin-top: 12px; }
+.abNotes ul { list-style: none; margin: 0; padding: 0; }
+.abNotes li + li { margin-top: 9px; }
+#map { scroll-margin-top: 24px; }
+@media (max-width: 1180px) {
+  .abTime ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .abTime li:nth-child(3) .abDate { margin-right: 0; }
+}
+@media (max-width: 780px) {
+  .abLosses, .abTogether, .abTimeHead, .abNext, .abNotes { grid-template-columns: minmax(0, 1fr); }
+  .abHero h1 { font-size: clamp(46px, 13vw, 78px); }
+  .abLosses { gap: 44px; }
+  .abLosses svg { max-width: 290px; }
+  .abLosses p, .abTogether p:not(.eyebrow), .abNext p, .abTimeHead p { font-size: 17px; }
+  .abTime ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .abTime li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 20px; padding: 24px 0; border-top: 1px solid #3b655f; }
+  .abTime li svg { width: 84px; height: 59px; grid-row: 1 / span 3; }
+  .abTime .abDate { border: 0; margin: 0 0 6px; padding: 0; }
+  .abTime .abDate:before { display: none; }
+  .abNext .abGrowing { order: 2; max-width: 360px; }
+}
+`
+
 export default function About() {
   return (
-    <article className="wrap reading">
-      <p className="eyebrow">Tampa, Florida</p>
-      <h1>About the project</h1>
-      <p className="deck">
-        The Davis Islands Project is an independent atlas of one Tampa neighborhood.
-      </p>
-      <div className="prose">
-        <p>
-          Start with <Link href="/places/roy-jenkins-pool">a pool on Columbia Drive</Link>. Follow a
-          photograph back to 1930, or turn toward the shops on East Davis Boulevard. We’re bringing
-          photographs, maps and local research together so you can follow a familiar place through
-          time.
-        </p>
-        <h2 id="map">Reading the map</h2>
-        <p>
-          The cover is an AI-assisted illustration based on the island outline. Buildings, boats and
-          labels are artistic interpretations. The <Link href="/explore">3D atlas</Link> uses mapped
-          footprints, with approximate heights where measurements are missing. Roof colors and
-          landscaping are illustrative.
-        </p>
-        <p>
-          At earlier dates, we show records available by that year against a contemporary shoreline
-          for orientation. The earliest record here may be later than a place’s opening. We’re still
-          tracing how the land and buildings changed.
-        </p>
-        <p>
-          Map data ©{' '}
-          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The{' '}
-          <a href="/atlas.json" download>
-            adapted geographic dataset
-          </a>{' '}
-          is available under the{' '}
-          <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
-        </p>
-        <h2>The photographs</h2>
-        <p>
-          Our first collection comes from the{' '}
-          <a href="https://hcplc.org/research/burgert">Burgert Brothers Photographic Collection</a>.
-          Select the credit under any photograph to see the library’s original record.
-        </p>
-      </div>
-    </article>
+    <>
+      <style>{css}</style>
+      <section className="abHero">
+        <div>
+          <p className="eyebrow">About the project</p>
+          <h1>Before the stories slip away</h1>
+          <p className="deck">
+            The history of Davis Islands is getting harder to find. We’re bringing it together in
+            one place, while we still can.
+          </p>
+        </div>
+        <IslandScene />
+      </section>
+
+      <section className="wrap abWhy">
+        <h2>A neighborhood can forget</h2>
+        <div className="abLosses">
+          {losses.map(([drawing, title, text]) => (
+            <div key={title}>
+              {drawing}
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="abTogether">
+        <Photo id={2390} />
+        <div>
+          <h2>It makes more sense together</h2>
+          <p>
+            An old photograph is nice to look at on its own. Set it on a map, beside a date and the
+            building that stands there today, and you begin to see how the neighborhood came to be.
+          </p>
+          <p>
+            That’s what we’re making here. You can move around the island in the{' '}
+            <Link href="/explore">3D atlas</Link>, look closely at{' '}
+            <Link href="/archive">the photographs</Link> and read{' '}
+            <Link href="/stories">the stories</Link> behind them.
+          </p>
+          <p>
+            We hope it changes an ordinary walk down East Davis Boulevard. When you know what came
+            before, it’s easier to appreciate the island, and the community that grew up on it.
+          </p>
+        </div>
+      </section>
+
+      <section className="abTime">
+        <div className="abTimeHead">
+          <h2>The islands turned 100</h2>
+          <p>
+            The first lots were sold on October 4, 1924. A century later, the earliest days have
+            almost passed out of living memory. Here are a few moments to help you find your place
+            in the story.
+          </p>
+        </div>
+        <ol>
+          {moments.map(([date, title, text, scene]) => (
+            <li key={date}>
+              <Drawing box="0 0 120 84">{scene}</Drawing>
+              <p className="abDate">{date}</p>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="abNext">
+        <Growing />
+        <div>
+          <h2>This is the starting point</h2>
+          <p>
+            There’s a lot more to come. Today you’ll find {collection.length} photographs,{' '}
+            {places.length} places and {stories.length} stories. We’re adding to them as we track
+            down more pictures, addresses and dates.
+          </p>
+          <p>
+            If your family has an album or a good island story, please hold on to it. We’d love to
+            make room for it here.
+          </p>
+          <div className="actions">
+            <Link className="primary" href="/explore">
+              <Compass size={20} />
+              Explore the island
+            </Link>
+            <Link className="secondary" href="/archive">
+              See the photographs <ArrowRight size={17} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap abNotes">
+        <div>
+          <h2 id="map">Reading the map</h2>
+          <p>
+            The cover is an AI-assisted illustration based on the island outline. Its buildings,
+            boats and labels are artistic interpretations, and so are the drawings on this page. The{' '}
+            <Link href="/explore">3D atlas</Link> uses mapped footprints, with approximate heights
+            where measurements are missing. Roof colors and landscaping are illustrative.
+          </p>
+          <p>
+            At earlier dates, we show records available by that year against a contemporary
+            shoreline for orientation. The earliest record here may be later than a place’s opening.
+            We’re still tracing how the land and buildings changed.
+          </p>
+        </div>
+        <div>
+          <h2>Photographs and map data</h2>
+          <p>
+            Our first collection comes from the{' '}
+            <a href="https://hcplc.org/research/burgert">
+              Burgert Brothers Photographic Collection
+            </a>
+            . Select the credit under any photograph to see the library’s original record.
+          </p>
+          <p>
+            Map data ©{' '}
+            <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. The{' '}
+            <a href="/atlas.json" download>
+              adapted geographic dataset
+            </a>{' '}
+            is available under the{' '}
+            <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
+          </p>
+        </div>
+        <div>
+          <h2>Sources for the timeline</h2>
+          <ul>
+            {[
+              sources.city,
+              [
+                'Davis Islands Civic Association · The first land sales',
+                'https://dicivic.org/80th-anniversary-of-land-sales-for-davis-islands',
+              ],
+              sources.pool,
+              sources.plane,
+              sources.village,
+              [
+                'Creative Loafing Tampa Bay · The centennial, March 2024',
+                'https://www.cltampa.com/arts/this-months-davis-islands-historic-tour-is-part-of-the-tampa-neighborhoods-centennial-celebration-17398058/',
+              ],
+            ].map(([name, url]) => (
+              <li key={url}>
+                <a href={url}>
+                  {name} <ArrowUpRight size={14} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
   )
 }
