@@ -28,7 +28,7 @@ const labels = {
 // Promotion is explicit. A newly added claim or asset cannot auto-publish.
 const ids =
   `clm-0001 clm-0002 clm-0003 clm-0004 clm-0005 clm-0006 clm-0008 clm-0009 clm-0010 clm-0011
-clm-0013 clm-0014 clm-0019 clm-0020 clm-0049
+clm-0013 clm-0014 clm-0019 clm-0020 clm-0049 clm-0055
 clm-0069 clm-0070 clm-0071 clm-0072 clm-0073 clm-0074 clm-0075 clm-0088
 clm-0098 clm-0099 clm-0100 clm-0101 clm-0102 clm-0103 clm-0104 clm-0105
 clm-0106 clm-0107 clm-0108 clm-0109`.split(/\s+/)

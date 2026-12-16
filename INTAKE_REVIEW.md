@@ -6,7 +6,7 @@ Reviewed against main commit `c3a793d` on December 15, 2026. The [research catal
 
 Ran `python3 research/tools/export_deliveries.py --stage`. All 19 deliveries staged. All 110 candidates have unique IDs and match the catalog values, subjects, evidence classes, date bounds after partial-date expansion, precision and conflict references. Zero rows failed. All remain pending in an ignored review database. The research validator with JSON Schema support returned zero errors and zero warnings.
 
-The candidates comprise 21 verified primary facts, 7 corroborated facts, 5 estimates, 7 interpretations, 1 recollection and 69 unverified assertions. The site builds from 35 selected catalog claims. The court opinion (`src-0013`) lacks an online link, so the site links to its full citation.
+The candidates comprise 21 verified primary facts, 7 corroborated facts, 5 estimates, 7 interpretations, 1 recollection and 69 unverified assertions. The first selection of 35 claims grew to 36 after the About timeline incorporated the first sale (clm-0055). The court opinion (`src-0013`) lacks an online link, so the site links to its full citation.
 
 ## All 27 possible conflicts
 

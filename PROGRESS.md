@@ -1,3 +1,9 @@
+# Shared website integration · December 16, 2026
+
+Combined the research site with the About redesign already merged on GitHub at `38e2079`. Kept its illustrated sections and six timeline scenes. The timeline now cites the catalog for the island names, first sale, garage, airport fill and market. The pool opening remains a question. The sale entry uses the supported lot count and duration from `clm-0055`. Its citation mentions a different sale total, so the amount is omitted.
+
+The combined edition passed type checking, 23 application tests including nine build-time evidence tests, five Python tests, a production build and 14 Chrome journeys. The catalog validator reported no errors or warnings. Reviewed the About timeline at 1440 and 390 pixels. No files in `research/` changed. The repository’s main workflow validates changes without a deployment step.
+
 # Milestone 3 · Research and The Village · December 15, 2026
 
 Local branch `codex/research-site` starts at `c3a793d`, after the owner merged both research submissions. The About page corrections are separate in `9306cd0`. The website integration is in `5778ca0`. No merge, deployment or change to `research/` is included here. The following milestone supersedes the earlier walkthroughs.

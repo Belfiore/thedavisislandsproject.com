@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
+import About from '../src/app/about/page'
 import { Evidence } from '../src/components/evidence'
 import { BusinessRecord } from '../src/components/commercial'
 import { MapNote, PeriodRecord } from '../src/atlas/period'
@@ -238,4 +239,16 @@ test('story and place history sections accept only catalog references', () => {
       'Put dated history in a claim, not the introduction',
     )
   }
+})
+
+test('the illustrated About timeline keeps the formal names and cited history', () => {
+  const html = renderToStaticMarkup(createElement(About))
+  const timeline = html.split('class="abTime"')[1].split('</section>')[0]
+  audit(timeline)
+  for (const id of ['clm-0003', 'clm-0008', 'clm-0055', 'clm-0105', 'clm-0049', 'clm-0101']) {
+    assert.ok(timeline.includes('data-claim-id="' + id + '"'), id)
+  }
+  assert.match(timeline, /October 4, 1924/)
+  assert.match(timeline, /300 lots sold in three hours/)
+  assert.doesNotMatch(timeline, /Big Grassy Key|26 business addresses|1929|Hurricane Helene/)
 })
