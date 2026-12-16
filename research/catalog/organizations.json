@@ -94,5 +94,59 @@
     "name": "University of South Florida Libraries, Special Collections",
     "org_type": "repository",
     "notes": "Burgert, Gandy and map collections; Sunland Tribune hosting."
+  },
+  {
+    "id": "org-1201",
+    "name": "NOAA National Hurricane Center",
+    "org_type": "federal agency",
+    "notes": "TCRs and HURDAT2."
+  },
+  {
+    "id": "org-1202",
+    "name": "NOAA Center for Operational Oceanographic Products and Services (CO-OPS)",
+    "org_type": "federal agency",
+    "notes": "Tide gauges."
+  },
+  {
+    "id": "org-1203",
+    "name": "NOAA National Weather Service Tampa Bay",
+    "org_type": "federal agency"
+  },
+  {
+    "id": "org-1204",
+    "name": "FEMA",
+    "org_type": "federal agency",
+    "notes": "NFIP, case studies."
+  },
+  {
+    "id": "org-1205",
+    "name": "Hillsborough County Aviation Authority",
+    "org_type": "public authority",
+    "notes": "Operates Peter O. Knight Airport."
+  },
+  {
+    "id": "org-1206",
+    "name": "Tampa Electric (TECO)",
+    "org_type": "utility"
+  },
+  {
+    "id": "org-1207",
+    "name": "Florida Public Service Commission",
+    "org_type": "state agency"
+  },
+  {
+    "id": "org-1208",
+    "name": "Hillsborough County Property Appraiser",
+    "org_type": "county office"
+  },
+  {
+    "id": "org-1209",
+    "name": "Tampa General Hospital",
+    "org_type": "hospital"
+  },
+  {
+    "id": "org-1210",
+    "name": "Hillsborough County Emergency Management",
+    "org_type": "county agency"
   }
 ]

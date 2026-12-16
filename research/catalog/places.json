@@ -284,5 +284,44 @@
       "precision": "approximate"
     },
     "notes": "The islands lay within the reservation as described in the 1820s (src-0026)."
+  },
+  {
+    "id": "plc-1201",
+    "name": "Peter O. Knight Airport airfield",
+    "place_type": "airport",
+    "alternate_names": [],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "Opening date not researched in this batch; see bld-0012."
+    },
+    "notes": "Southern end of Davis Islands. Low seawalls (under 5 ft NAVD88) per src-1219."
+  },
+  {
+    "id": "plc-1202",
+    "name": "Tampa General Hospital campus",
+    "place_type": "hospital campus",
+    "alternate_names": [],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "Campus grew from the municipal hospital (bld-0009)."
+    },
+    "notes": "Northern end of Davis Islands. AquaFence perimeter in 2024 storms."
+  },
+  {
+    "id": "plc-1203",
+    "name": "Census tract 12057005401 (tract 54.01, Hillsborough County)",
+    "place_type": "statistical area",
+    "alternate_names": [],
+    "existence": {
+      "start": "2020",
+      "end": null,
+      "precision": "year",
+      "note": "2020 census vintage used."
+    },
+    "notes": "Covers all 2,126 baseline parcels and 5 public parcels and nothing off the island. Used as the island proxy for NFIP data."
   }
 ]

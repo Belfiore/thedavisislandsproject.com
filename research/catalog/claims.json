@@ -3564,5 +3564,1696 @@
     "conflict_refs": [],
     "recorded_on": "2026-12-15",
     "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1201",
+    "subject": "evt-1201",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "20 nm (23 mi) west of the island center at 1921-10-25T20:45Z, about 96 kt",
+    "start": "1921-10-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL061921",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1202",
+    "subject": "evt-1202",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "56 nm (65 mi) west of the island center at 1926-09-19T04:15Z, about 104 kt",
+    "start": "1926-09-19",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL071926",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1203",
+    "subject": "evt-1203",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "22 nm (25 mi) east of the island center at 1928-09-17T13:30Z, about 82 kt",
+    "start": "1928-09-17",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL041928",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1204",
+    "subject": "evt-1204",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "38 nm (44 mi) west of the island center at 1935-09-04T04:30Z, about 108 kt",
+    "start": "1935-09-04",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL031935",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1205",
+    "subject": "evt-1205",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "6 nm (7 mi) west of the island center at 1946-10-08T03:30Z, about 71 kt",
+    "start": "1946-10-08",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL061946",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1206",
+    "subject": "evt-1206",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "23 nm (27 mi) east of the island center at 1950-09-06T10:00Z, about 65 kt",
+    "start": "1950-09-06",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL051950",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1207",
+    "subject": "evt-1207",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "35 nm (41 mi) east of the island center at 1960-09-11T03:00Z, about 75 kt",
+    "start": "1960-09-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL051960",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1208",
+    "subject": "evt-1208",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "41 nm (47 mi) west of the island center at 1968-10-19T00:45Z, about 85 kt",
+    "start": "1968-10-19",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL141968",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1209",
+    "subject": "evt-1209",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "46 nm (53 mi) west of the island center at 1982-06-18T11:00Z, about 38 kt",
+    "start": "1982-06-18",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL021982",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1210",
+    "subject": "evt-1210",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "87 nm (100 mi) west of the island center at 1985-09-01T06:00Z, about 100 kt",
+    "start": "1985-09-01",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL051985",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1211",
+    "subject": "evt-1212",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "136 nm (157 mi) west of the island center at 1996-10-08T00:00Z, about 60 kt",
+    "start": "1996-10-08",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL101996",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1212",
+    "subject": "evt-1213",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "39 nm (45 mi) east of the island center at 2004-08-13T23:00Z, about 90 kt",
+    "start": "2004-08-13",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL032004",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1213",
+    "subject": "evt-1214",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "14 nm (16 mi) east of the island center at 2004-09-06T00:15Z, about 55 kt",
+    "start": "2004-09-06",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL062004",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1214",
+    "subject": "evt-1215",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "22 nm (26 mi) east of the island center at 2004-09-26T16:45Z, about 59 kt",
+    "start": "2004-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL112004",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1215",
+    "subject": "evt-1216",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "140 nm (161 mi) west of the island center at 2016-09-02T00:15Z, about 70 kt",
+    "start": "2016-09-02",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL092016",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1216",
+    "subject": "evt-1217",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "18 nm (21 mi) east of the island center at 2017-09-11T05:15Z, about 67 kt",
+    "start": "2017-09-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL112017",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1217",
+    "subject": "evt-1218",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "52 nm (60 mi) west of the island center at 2020-11-12T02:15Z, about 53 kt",
+    "start": "2020-11-12",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL292020",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1218",
+    "subject": "evt-1219",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "59 nm (68 mi) east of the island center at 2022-09-29T00:00Z, about 100 kt",
+    "start": "2022-09-29",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL092022",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1219",
+    "subject": "evt-1220",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "108 nm (125 mi) west of the island center at 2023-08-30T07:15Z, about 109 kt",
+    "start": "2023-08-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL102023",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1220",
+    "subject": "evt-1221",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "90 nm (103 mi) west of the island center at 2024-08-04T23:15Z, about 69 kt",
+    "start": "2024-08-04",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL042024",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1221",
+    "subject": "evt-1222",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "107 nm (123 mi) west of the island center at 2024-09-26T23:15Z, about 118 kt",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL092024",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1222",
+    "subject": "evt-1223",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "22 nm (26 mi) east of the island center at 2024-10-10T02:00Z, about 92 kt",
+    "start": "2024-10-10",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL142024",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1223",
+    "subject": "evt-1201",
+    "predicate": "storm surge in the Tampa Bay region",
+    "value": "Storm surge of up to 11 feet along the coast from Pasco County south; the highest surge inundated parts of downtown Tampa and Tarpon Springs",
+    "start": "1921-10-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1236"
+    ],
+    "citation": "NWS Tampa Bay, Hurricane of 1921 page",
+    "notes": "Regional, not an island measurement. No tide gauge in Tampa Bay in 1921.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1224",
+    "subject": "evt-1201",
+    "predicate": "city context",
+    "value": "The City of Tampa says that before 2024 the last major surge to hit the city was in 1921, before development occurred in filled areas such as Davis Islands",
+    "start": "1921",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1219"
+    ],
+    "citation": "City of Tampa Vulnerability Assessment 2025, Storm Surge Impacts",
+    "notes": "Fits clm-0034 (src-0005): Depot Key and Grassy Island submerged in 1921, three years before the fill began.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1225",
+    "subject": "evt-1205",
+    "predicate": "documented effects on Davis Islands",
+    "value": "No island-specific account found yet. The track passed closer to the island than any other storm in HURDAT2 since 1921",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unknown",
+    "confidence": "unknown",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL061946; no newspaper read",
+    "notes": "Needs Tampa Tribune October 1946.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1226",
+    "subject": "evt-1206",
+    "predicate": "Tampa Bay tide",
+    "value": "\"The tide in Tampa Bay rose 6.5 feet\"",
+    "start": "1950-09-05",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-1237"
+    ],
+    "citation": "NWS Tampa Bay historical summary of Easy (1950)",
+    "notes": "Datum not stated; may be a rise from low water, not height above normal high tide.",
+    "conflict_refs": [
+      "cfl-1203"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1227",
+    "subject": "evt-1206",
+    "predicate": "St. Petersburg gauge, monthly highest water level, September 1950",
+    "value": "2.769 ft above MHHW",
+    "start": "1950-09",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "NOAA CO-OPS 8726520 monthly means (highest)",
+    "notes": "Monthly maximum, so the storm peak can be no higher than this at St. Petersburg.",
+    "conflict_refs": [
+      "cfl-1203"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1228",
+    "subject": "bld-0009",
+    "predicate": "evacuation",
+    "value": "Patients at the 611-bed Tampa General Hospital were carried inland in ambulances, city buses and police cars as Elena threatened; about 200,000 people left Tampa lowlands",
+    "start": "1985-08-31",
+    "end": "1985-09-02",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1238"
+    ],
+    "citation": "Los Angeles Times, 1985-09-01",
+    "notes": "Contemporary report.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1229",
+    "subject": "evt-1210",
+    "predicate": "St. Petersburg record before Helene",
+    "value": "3.97 ft above MHHW at St. Petersburg, the gauge record from 1947 until Helene",
+    "start": "1985-09",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1201",
+      "src-1207"
+    ],
+    "citation": "NHC TCR Helene; CO-OPS monthly highest for 1985-08 is 3.999 ft",
+    "notes": "TCR value 3.97 ft; the CO-OPS monthly table gives about 4.0 ft. Small difference, likely rounding or series version.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1230",
+    "subject": "bld-0009",
+    "predicate": "generator relocation",
+    "value": "After Elena the hospital main generator was moved out of the basement",
+    "start": "1985",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0003"
+    ],
+    "citation": "Sunland Tribune vol. 25 article",
+    "notes": "Single secondary source.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1231",
+    "subject": "evt-1211",
+    "predicate": "St. Petersburg gauge, monthly highest water level, March 1993",
+    "value": "2.91 ft above MHHW",
+    "start": "1993-03",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "NOAA CO-OPS 8726520 monthly highest",
+    "notes": "Extratropical storm; not in HURDAT2. No island account found.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1232",
+    "subject": "evt-1212",
+    "predicate": "McKay Bay Entrance gauge, monthly highest water level, October 1996",
+    "value": "4.301 ft above MHHW; the highest monthly value in that gauge record (1976-2020)",
+    "start": "1996-10",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "NOAA CO-OPS 8726667 monthly highest",
+    "notes": "McKay Bay Entrance is about 2.9 km east of the island. Not proof of island flooding.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1233",
+    "subject": "bld-0009",
+    "predicate": "sheltering in place",
+    "value": "About 800 patients plus several hundred staff and family rode out Irma at Tampa General; the hospital is in evacuation Level A and Zone A was under mandatory evacuation",
+    "start": "2017-09-10",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1239"
+    ],
+    "citation": "The Weather Channel, 2017-09-10",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1234",
+    "subject": "evt-1217",
+    "predicate": "negative surge",
+    "value": "Water drained out of the bay: McKay Bay Entrance monthly lowest -7.329 ft relative to MHHW in September 2017",
+    "start": "2017-09",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "NOAA CO-OPS 8726667 monthly lowest",
+    "notes": "Offshore winds pushed water out (same effect as Milton).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1235",
+    "subject": "evt-1218",
+    "predicate": "street flooding",
+    "value": "Eta flooded Davis Islands streets during the high tide of the night of 11-12 November 2020, leaving a debris field",
+    "start": "2020-11-11",
+    "end": "2020-11-13",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1240",
+      "src-1219"
+    ],
+    "citation": "FOX 13, 2020-11-12; City Vulnerability Assessment (East Bay 4.47 ft NAVD88)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1236",
+    "subject": "evt-1218",
+    "predicate": "East Bay gauge peak",
+    "value": "4.47 ft NAVD88 at East Bay (8726674)",
+    "start": "2020-11",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1219",
+      "src-1207"
+    ],
+    "citation": "City of Tampa Vulnerability Assessment 2025",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1237",
+    "subject": "evt-1219",
+    "predicate": "negative surge at East Bay",
+    "value": "Minimum water level -8.35 ft relative to MHHW (-7.49 ft NAVD88) at 2022-09-28T23:42Z; residual -7.75 ft",
+    "start": "2022-09-28",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "NOAA CO-OPS 8726674 verified 6-minute data",
+    "notes": "Residual computed by this project.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1238",
+    "subject": "evt-1220",
+    "predicate": "East Bay gauge peak",
+    "value": "4.56 ft above MHHW (5.42 ft NAVD88) at 2023-08-30T11:30Z",
+    "start": "2023-08-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207",
+      "src-1219"
+    ],
+    "citation": "NOAA CO-OPS 8726674; City report gives 5.42 ft NAVD88",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1239",
+    "subject": "evt-1220",
+    "predicate": "flooding on Davis Islands",
+    "value": "Viewer drone video showed floodwater over yards and streets across Davis Islands after Idalia",
+    "start": "2023-08-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1241"
+    ],
+    "citation": "WTSP, 2023-08-30",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1240",
+    "subject": "evt-1221",
+    "predicate": "East Bay gauge peak",
+    "value": "2.97 ft above MHHW (3.82 ft NAVD88) at 2024-08-05T09:36Z",
+    "start": "2024-08-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207",
+      "src-1219"
+    ],
+    "citation": "NOAA CO-OPS 8726674; City report gives 3.82 ft NAVD88",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1241",
+    "subject": "evt-1221",
+    "predicate": "flooding on Davis Islands",
+    "value": "Davis Islands streets were covered by floodwater from rain and surge on the morning of 5 August 2024; TECO reported more than 150 island customers without power",
+    "start": "2024-08-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1242",
+      "src-1219"
+    ],
+    "citation": "WTSP, 2024-08-05; City says Debby over-topped seawalls in Tampa",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1242",
+    "subject": "evt-1222",
+    "predicate": "peak storm tide at East Bay gauge (8726674), 3.4 km from the island",
+    "value": "7.20 ft above MHHW = 8.05 ft NAVD88 at 2024-09-27T04:42Z (00:42 EDT 27 Sep 2024)",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207",
+      "src-1201",
+      "src-1219"
+    ],
+    "citation": "NOAA CO-OPS verified 6-minute data; NHC TCR Table (storm tide 8.05 ft NAVD88, inundation 7.2 ft MHHW); City report \"elevation 8 feet NAVD88\"",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1243",
+    "subject": "evt-1222",
+    "predicate": "peak storm tide at Old Port Tampa gauge (8726607)",
+    "value": "6.83 ft above MHHW = 7.62 ft NAVD88 at 2024-09-27T04:36Z",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207",
+      "src-1201"
+    ],
+    "citation": "NOAA CO-OPS; NHC TCR Table",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1244",
+    "subject": "evt-1222",
+    "predicate": "storm surge (residual) at East Bay, NHC value",
+    "value": "7.84 ft",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1201"
+    ],
+    "citation": "NHC TCR Helene, tide gauge table",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-1202"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1245",
+    "subject": "evt-1222",
+    "predicate": "storm surge (residual) at East Bay, this project",
+    "value": "7.71 ft at 2024-09-27T04:12Z (observed minus predicted tide, 6-minute data)",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "Computed by this project from CO-OPS water level and predictions",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-1202"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1246",
+    "subject": "evt-1222",
+    "predicate": "cause of flooding",
+    "value": "The flooding on Davis Islands was storm surge: wind-driven Gulf water pushed into Tampa Bay while the storm passed about 100 nm offshore. Gauge residuals reached about 7.3 to 7.8 ft above the predicted tide at the two Hillsborough Bay gauges.",
+    "start": "2024-09-26",
+    "end": "2024-09-28",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1201",
+      "src-1207",
+      "src-1219",
+      "src-1223"
+    ],
+    "citation": "NHC TCR; CO-OPS residuals; City Vulnerability Assessment (\"pushed 7 feet of coastal surge into Tampa Bay\"); WTSP",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1247",
+    "subject": "evt-1222",
+    "predicate": "regional inundation estimate",
+    "value": "Within Tampa Bay, maximum storm surge inundation of 5 to 7 ft above ground level",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1201"
+    ],
+    "citation": "NHC TCR Helene, storm surge section",
+    "notes": "NHC estimate from gauges and high-water marks across the bay, not a Davis Islands measurement.",
+    "conflict_refs": [
+      "cfl-1201"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1248",
+    "subject": "evt-1222",
+    "predicate": "reported surge on the island",
+    "value": "\"An estimated five to eight feet of storm surge flooded neighborhoods\" on Davis Islands",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-1223"
+    ],
+    "citation": "WTSP, 2024-09-28",
+    "notes": "Reporter estimate; mixes surge with depth.",
+    "conflict_refs": [
+      "cfl-1201"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1249",
+    "subject": "evt-1222",
+    "predicate": "St. Petersburg record",
+    "value": "6.31 ft above MHHW at St. Petersburg, the highest in a record back to 1947 (previous 3.97 ft, Elena 1985)",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1201",
+      "src-1207"
+    ],
+    "citation": "NHC TCR Helene",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1250",
+    "subject": "evt-1222",
+    "predicate": "NWS major flood threshold",
+    "value": "East Bay and Old Port Tampa both exceeded the NWS major coastal flood threshold of 6.0 ft above MHHW",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1208",
+      "src-1207"
+    ],
+    "citation": "CO-OPS flood levels (major 8.84 ft STND at East Bay; 36.75 ft STND at Old Port Tampa)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1251",
+    "subject": "evt-1222",
+    "predicate": "duration above island median ground (bathtub proxy)",
+    "value": "East Bay water stayed at or above 6.15 ft NAVD88 (the median ground height of the island in 2025 lidar) from 2024-09-27 01:42 to 2024-09-27 06:54 UTC, about 5.3 hours (21:42 EDT 26 Sep to 02:54 EDT 27 Sep). It was above the NWS minor flood level from 2024-09-26 22:42 to 2024-09-27 10:36 UTC, about 12 hours.",
+    "start": "2024-09-26",
+    "end": "2024-09-28",
+    "precision": "range",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1207",
+      "src-1212"
+    ],
+    "citation": "Computed by this project",
+    "notes": "Assumes island water level equals East Bay level. Real flooding started where seawalls are low and through outfalls, and drained more slowly.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1252",
+    "subject": "plc-0004",
+    "predicate": "ground elevations",
+    "value": "Interior built to grades between 5 and 7 ft NAVD88; roadways 4 to 7 ft; seawalls at Peter O. Knight Airport and along Channel Drive lower than 5 ft",
+    "start": "2025-03-14",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1219",
+      "src-1212"
+    ],
+    "citation": "City of Tampa Vulnerability Assessment 2025; 2025 lidar quartiles 5.54 to 6.77 ft NAVD88 agree",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1253",
+    "subject": "plc-0004",
+    "predicate": "seawall overtopping",
+    "value": "Helene overtopped Davis Islands seawalls and created extensive damage",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1219",
+      "src-1224"
+    ],
+    "citation": "City of Tampa Vulnerability Assessment 2025",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1254",
+    "subject": "evt-1222",
+    "predicate": "modeled flood extent and depth at East Bay peak (connected bathtub)",
+    "value": "831.5 of 858.3 land acres (97%) below 8.05 ft NAVD88 and connected to open water; median modeled depth 1.94 ft (middle half 1.35 to 2.54 ft)",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1212",
+      "src-1207"
+    ],
+    "citation": "This project: 2025 USGS lidar resampled to 2 m, priority-flood connectivity, East Bay peak",
+    "notes": "Static model. Ignores seawall timing, wave run-up, drainage and the short duration of the peak. Uses post-storm ground (Jan 2025). Depth is above bare ground, not above floors.",
+    "conflict_refs": [
+      "cfl-1201"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1255",
+    "subject": "evt-1222",
+    "predicate": "modeled flood extent and depth at Old Port Tampa peak (lower bound)",
+    "value": "802.8 acres (94%); median depth 1.54 ft (middle half 0.98 to 2.12 ft)",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1212",
+      "src-1207"
+    ],
+    "citation": "This project, same method at 7.62 ft NAVD88",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1256",
+    "subject": "plc-1201",
+    "predicate": "depth on the airfield",
+    "value": "Up to 4 ft of salt water covered Peter O. Knight Airport (three to four feet per the airport authority); the whole airfield was covered; runway and taxiway lighting, hangars and terminal flooring were damaged",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1225",
+      "src-1226",
+      "src-1227",
+      "src-1228"
+    ],
+    "citation": "HCAA releases 2024-10-01 and 2024-12-06; AIN 2024-12-12; Bay News 9 2024-11-28",
+    "notes": "Bathtub model gives airfield depths of about 2 to 4 ft at the East Bay peak, which agrees.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1257",
+    "subject": "plc-1201",
+    "predicate": "lighting damage count",
+    "value": "Over 350 light fixtures and 45 taxiway signs were affected by flooding",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1228"
+    ],
+    "citation": "Bay News 9, 2024-11-28, quoting the HCAA general aviation manager",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1258",
+    "subject": "plc-1201",
+    "predicate": "night operations resumed",
+    "value": "Night operations resumed in early December 2024 after lighting repairs, about two months after Helene",
+    "start": "2024-12-06",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1226",
+      "src-1227"
+    ],
+    "citation": "HCAA 2024-12-06; AIN 2024-12-12",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1259",
+    "subject": "plc-0004",
+    "predicate": "island closed and rescues",
+    "value": "Davis Islands stayed closed on Friday 27 September; officials said 47 people and eight dogs were rescued on the island during the storm",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1224"
+    ],
+    "citation": "FOX 13",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1260",
+    "subject": "plc-0004",
+    "predicate": "house fires",
+    "value": "Two Davis Islands homes caught fire on the morning of 27 September; one off Blanca Avenue burned while first responders could not reach it through the water. No injuries. The mayor speculated an electric vehicle caused one fire; cause under investigation.",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1223",
+      "src-1224"
+    ],
+    "citation": "WTSP 2024-09-28; FOX 13",
+    "notes": "No address recorded here.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1261",
+    "subject": "bld-0009",
+    "predicate": "flood barrier",
+    "value": "Tampa General deployed its AquaFence deployable flood barrier (bought 2019) around the main campus for Helene, and again for Milton; the hospital reports it kept floodwater out and operations continued",
+    "start": "2024-09-23",
+    "end": "2024-10-11",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1229",
+      "src-1230"
+    ],
+    "citation": "FEMA case study; Florida Politics 2024-10-06",
+    "notes": "Both accounts rest on hospital information.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1262",
+    "subject": "bld-0009",
+    "predicate": "central energy plant",
+    "value": "A 16,000 sq ft Central Energy Plant completed in 2022 sits 33 ft above sea level",
+    "start": "2022",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1229",
+      "src-1230"
+    ],
+    "citation": "FEMA case study; Florida Politics",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1263",
+    "subject": "evt-1224",
+    "predicate": "evacuation order",
+    "value": "Hillsborough County ordered mandatory evacuation of Zone A (which includes Davis Islands) and all mobile homes from 9 a.m. Wednesday 25 September; residents to be in a safe place by 5 a.m. (Thursday 26 September)",
+    "start": "2024-09-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1234",
+      "src-1239"
+    ],
+    "citation": "WUSF 2024-09-25; Zone A status of the island from weather.com 2017",
+    "notes": "The safe-by day is read from context.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1264",
+    "subject": "evt-1222",
+    "predicate": "Tampa Electric outages, system-wide",
+    "value": "Nearly 250,000 TECO customers lost power; the number out peaked at 100,000; 96% had power by the night of 27 September; flood-damaged homes needed inspection by a building official before reconnection",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1232"
+    ],
+    "citation": "Tampa Electric release 2024-09-27",
+    "notes": "System-wide, not island figures.",
+    "conflict_refs": [
+      "cfl-1205"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1265",
+    "subject": "evt-1222",
+    "predicate": "Tampa Electric outages, Hillsborough County (PSC)",
+    "value": "Highest value in the PSC reports 70,452 accounts out (10.1%) at 05:57 EDT 27 Sep; the count then fell and held at 7,623 for five reports before the 29 Sep 11:44 report showed 0",
+    "start": "2024-09-27",
+    "end": "2024-09-30",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1218"
+    ],
+    "citation": "Florida PSC hurricane reports",
+    "notes": "No report between 20:58 EDT 26 Sep and 05:57 EDT 27 Sep, so the true peak may be missed. No island-level data.",
+    "conflict_refs": [
+      "cfl-1205"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1266",
+    "subject": "evt-1222",
+    "predicate": "NFIP flood claims, census tract 54.01 (Davis Islands)",
+    "value": "936 claims, 889 with payment; paid building $108,416,388, contents $22,137,482, ICC $109,577; total $130,663,446",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1215",
+      "src-1217"
+    ],
+    "citation": "OpenFEMA NfipClaims v3 (data refresh 2026-11), block groups 120570054011-6",
+    "notes": "Paid amounts can still change. Two more 2024-09 claims (63,821 USD paid) carry no event name and are excluded.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1267",
+    "subject": "evt-1222",
+    "predicate": "NFIP assessed damage, tract 54.01",
+    "value": "Adjuster-assessed building damage $110,333,705; contents $26,391,433",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1215"
+    ],
+    "citation": "OpenFEMA NfipClaims v3",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1268",
+    "subject": "plc-1203",
+    "predicate": "NFIP policies in force on 2024-09-26",
+    "value": "1,639 policies (1,498 records); 1,387 single-family occupancy",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1216"
+    ],
+    "citation": "OpenFEMA NfipPolicies v3",
+    "notes": "Compared with 1,715 single-family parcels on the 2026 roll, about 81% (rough take-up ratio).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1269",
+    "subject": "evt-1222",
+    "predicate": "estimated residential flood damage on the island",
+    "value": "About $169 million (insured assessed damage divided by an 81% single-family policy take-up ratio). Floor: $130.7 million NFIP paid.",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-1215",
+      "src-1216",
+      "src-0095"
+    ],
+    "citation": "This project",
+    "notes": "Assumes uninsured homes were damaged like insured ones. Excludes private flood and wind insurance, uninsured contents, the hospital, the airport, City streets, parks and utilities, cars, and demolition and rebuild costs.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1270",
+    "subject": "org-0006",
+    "predicate": "citywide damage and recovery figures (Helene and Milton together)",
+    "value": "About 700 million USD in damage to private and public property; about 6,500 homes damaged, about 2,300 with major damage and 65 completely destroyed; about 17 million USD damage to public facilities; about 1 million cubic yards of debris",
+    "start": "2025-10",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1220"
+    ],
+    "citation": "City of Tampa, A Look Back at Tampa's Hurricane Recovery",
+    "notes": "Citywide, not Davis Islands.",
+    "conflict_refs": [
+      "cfl-1204"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1271",
+    "subject": "org-0006",
+    "predicate": "substantial damage letters",
+    "value": "Nearly 2,000 preliminary substantial damage letters mailed to homeowners in flood hazard areas (repair cost over 50% of value requires bringing the home to current code)",
+    "start": "2024-12-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1221"
+    ],
+    "citation": "Bay News 9, 2024-12-11",
+    "notes": "Citywide; island share unknown (public records request drafted in A20).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1272",
+    "subject": "org-0006",
+    "predicate": "storm-damage permits",
+    "value": "The City received 1,525 Helene storm-damage permits and had closed 1,463 by September 2026",
+    "start": "2026-09-24",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1222"
+    ],
+    "citation": "Bay News 9, 2026-09-24",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1273",
+    "subject": "evt-1233",
+    "predicate": "one-street account",
+    "value": "A Davis Islands homeowner said seven homes on his street had been demolished since the storm",
+    "start": "2026-09-24",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-1222"
+    ],
+    "citation": "Bay News 9, 2026-09-24",
+    "notes": "Name withheld here (living person).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1274",
+    "subject": "evt-1233",
+    "predicate": "parcels with a full-demolition permit issued 2024-09-26 to 2026-12-16",
+    "value": "185 parcels (188 permits): 178 with explicit whole-structure wording, 7 probable (demolition permit with no detail). 22 parcels have permits citing storm, flood or surge damage. Land use: 168 single-family, 14 now vacant residential, 2 multi-family, 1 airport.",
+    "start": "2024-09-26",
+    "end": "2026-12-17",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1213"
+    ],
+    "citation": "HCPA ParcelData permit history, all 2,126 parcels, read 2026-12-16; classification by this project",
+    "notes": "A permit is not proof the demolition happened. Pools, docks, interiors and partial demolitions are excluded.",
+    "conflict_refs": [
+      "cfl-1204"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1275",
+    "subject": "evt-1233",
+    "predicate": "pre-storm demolition baseline",
+    "value": "Mean 27.1 parcels a year got full-demolition permits in 2015-2023 (range 15 to 37)",
+    "start": "2015",
+    "end": "2024",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1213"
+    ],
+    "citation": "HCPA ParcelData permit history",
+    "notes": "Teardown-and-rebuild was already steady before the storms.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1276",
+    "subject": "evt-1233",
+    "predicate": "storm-attributable demolitions (excess over baseline)",
+    "value": "About 125 (range 103 to 152): 185 observed minus 60 expected from the 2015-2023 rate over 2.22 years",
+    "start": "2024-09-26",
+    "end": "2026-12-17",
+    "precision": "range",
+    "evidence_class": "estimate",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-1213"
+    ],
+    "citation": "This project",
+    "notes": "Assumes the pre-storm rate would have continued. Some storm-damaged homes were demolished under ordinary wording; some post-storm teardowns were market-driven.",
+    "conflict_refs": [
+      "cfl-1204"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1277",
+    "subject": "evt-1233",
+    "predicate": "status on the 2026 parcel layer",
+    "value": "122 of the 185 parcels show no building on the HCPA layer of 2026-12-15; 100 have a new-construction permit issued after the demolition permit",
+    "start": "2026-12-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-1213",
+      "src-0095"
+    ],
+    "citation": "HCPA layer and permit history",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1278",
+    "subject": "evt-1223",
+    "predicate": "landfall",
+    "value": "Landfall near Siesta Key at 0030 UTC 10 Oct 2024 (8:30 p.m. EDT 9 Oct) as a Category 3 hurricane",
+    "start": "2024-10-09",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1202"
+    ],
+    "citation": "NHC TCR Milton",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1279",
+    "subject": "evt-1223",
+    "predicate": "negative surge at East Bay",
+    "value": "Water fell to -5.64 ft relative to MHHW (-4.78 ft NAVD88) at 2024-10-10T02:12Z (22:12 EDT 9 Oct); residual -4.97 ft. Highest level during the storm window 1.05 ft above MHHW.",
+    "start": "2024-10-09",
+    "end": "2024-10-11",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207",
+      "src-1202"
+    ],
+    "citation": "NOAA CO-OPS verified 6-minute data; NHC TCR (1-2 ft inundation in Tampa Bay; water below normal north of landfall due to offshore winds)",
+    "notes": "Milton hit Davis Islands with wind and rain, not surge. Offshore winds drained the bay.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1280",
+    "subject": "evt-1223",
+    "predicate": "winds and rain near the island",
+    "value": "Old Port Tampa: 64 kt sustained, 80 kt gust at 0200 UTC 10 Oct. Tampa International: 53 kt sustained, 83 kt gust at 0306 UTC; storm rainfall 11.73 in.",
+    "start": "2024-10-10",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1202"
+    ],
+    "citation": "NHC TCR Milton, surface observations table",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1281",
+    "subject": "evt-1227",
+    "predicate": "evacuation order",
+    "value": "Hillsborough County ordered mandatory evacuation of Zones A and B and all mobile and manufactured homes, starting 2:30 p.m. Monday 7 October 2024",
+    "start": "2024-10-07",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1235"
+    ],
+    "citation": "Axios Tampa Bay, 2024-10-07",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1282",
+    "subject": "evt-1223",
+    "predicate": "Tampa Electric outages, Hillsborough County (PSC)",
+    "value": "Peak 529,653 accounts out (75.6% of 700,157) at 14:45 EDT 10 Oct; 0 by 11:43 EDT 17 Oct",
+    "start": "2024-10-10",
+    "end": "2024-10-18",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1218"
+    ],
+    "citation": "Florida PSC hurricane reports",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1283",
+    "subject": "evt-1223",
+    "predicate": "Tampa Electric restoration",
+    "value": "Essentially all Hillsborough customers restored by the morning of Wednesday 16 October; South Tampa named among harder-hit areas",
+    "start": "2024-10-16",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1233"
+    ],
+    "citation": "Tampa Electric release 2024-10-16",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1284",
+    "subject": "evt-1223",
+    "predicate": "NFIP claims, tract 54.01",
+    "value": "19 claims, 8 with payment; total paid $152,011",
+    "start": "2024-10-09",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1215"
+    ],
+    "citation": "OpenFEMA NfipClaims v3",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1285",
+    "subject": "plc-1201",
+    "predicate": "airport damage",
+    "value": "Peter O. Knight Airport was damaged by Helene flooding and Milton wind",
+    "start": "2024-10-09",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1228",
+      "src-1226"
+    ],
+    "citation": "Bay News 9 2024-11-28; HCAA 2024-12-06 (\"surge and wind damage from two hurricanes\")",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1286",
+    "subject": "plc-0004",
+    "predicate": "1940s resident recollection",
+    "value": "A 1940s resident recalled evacuation orders for three storms and said the family never left",
+    "start": "1940",
+    "end": null,
+    "precision": "decade",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0004"
+    ],
+    "citation": "Sunland Tribune, Davis Islands 1931-1961",
+    "notes": "Storms not named; linked to 1946 only as the closest 1940s storm (interpretation).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
   }
 ]
