@@ -8,7 +8,7 @@
     },
     "predevelopment islands: shorelines": {
       "readiness": "R2",
-      "note": "Two epochs traced (1879, 1921) with uncertainty. 1887 chart pending."
+      "note": "Two epochs traced (1879, 1921). 1887 chart blocked (bot check)."
     },
     "predevelopment: depths and bottom": {
       "readiness": "R1"
@@ -29,10 +29,12 @@
       "note": "Court opinion plus two histories."
     },
     "creation: dredging and fill": {
-      "readiness": "R2"
+      "readiness": "R2",
+      "note": "111 Burgert views in date order with sequence check; six aerials read at low resolution. No stage polygons yet."
     },
     "creation: plats": {
-      "readiness": "R1"
+      "readiness": "R1",
+      "note": "1927 Young plan outline georeferenced at index grade (RMS 11.5 m). No plat images."
     },
     "creation: sales and advertising": {
       "readiness": "R2"
@@ -48,23 +50,34 @@
       "readiness": "R1"
     },
     "commercial village tenants": {
-      "readiness": "R0",
-      "note": "Not started in this batch beyond Bay Isle."
+      "readiness": "R1",
+      "note": "5 businesses and 5 occupancies from photographs and the NRHP. No directories or newspapers yet."
+    },
+    "commercial village buildings": {
+      "readiness": "R2",
+      "note": "Bay Isle construction dated by photographs; Mirasol, Palmerin, Davis Islands Garage, Davis Arms (unbuilt) recorded."
     }
   },
   "counts": {
-    "sources": 33,
-    "claims": 97,
-    "assets": 29,
+    "sources": 39,
+    "claims": 110,
+    "assets": 52,
     "places": 16,
-    "buildings": 13,
-    "events": 28,
+    "buildings": 17,
+    "events": 32,
     "people": 21,
     "organizations": 16,
-    "conflicts": 18,
+    "conflicts": 21,
     "geojson_features": {
       "natural_islands": 4,
-      "plss_reference": 9
+      "plss_reference": 9,
+      "plan_1927_outline": 1
+    },
+    "commercial_units": 2,
+    "businesses": 5,
+    "occupancies": 5,
+    "archive_rows": {
+      "burgert_fill_sequence": 111
     }
   }
 }
