@@ -1898,5 +1898,24 @@
     "notes": "Storefront with 'Thai Island' sign and patio. Undated.",
     "id": "ast-0092",
     "in_repo": false
+  },
+  {
+    "id": "ast-0093",
+    "asset_type": "photograph",
+    "title": "Two People Looking at Menus at Miyako South, 230 E Davis Blvd (interior)",
+    "creator": "Bobby Smith",
+    "date_as_cataloged": "1974",
+    "date_assessment": "Creation date 1974 per USF; exact date unknown.",
+    "source_refs": [
+      "src-0162"
+    ],
+    "repository": "USF Digital Commons, Bobby Smith Photograph Collection",
+    "repository_identifier": "bobbysmith/225",
+    "url": "https://digitalcommons.usf.edu/bobbysmith/225/",
+    "place_refs": [],
+    "rights_status": "rights statement not shown; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Interior view. Related images bobbysmith/103 and /224 (not yet read).",
+    "in_repo": false
   }
 ]

@@ -412,23 +412,52 @@
         "basis": "OTP lists Chez Bryce in 2007 among Bay Isle Building eateries.",
         "type": "observed",
         "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2008",
+        "source_ref": "src-0156",
+        "asset_ref": null,
+        "basis": "CL Best of 2008 names Chez Bryce on Davis Islands",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2009-01-21",
+        "source_ref": "src-0152",
+        "asset_ref": null,
+        "basis": "CL guide: Chez Bryce, 238 E. Davis Blvd.",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2010-07-18",
+        "source_ref": "src-0153",
+        "asset_ref": null,
+        "basis": "CL: closing Sunday July 18, 2010",
+        "type": "closed",
+        "evidence_class": "corroborated_fact"
       }
     ],
     "first_observed": "2007",
-    "last_observed": "2007",
+    "last_observed": "2009-01-21",
     "earliest_possible_start": null,
     "latest_possible_end": null,
     "reported_opening": null,
-    "reported_closing": null,
-    "precision": "year",
+    "reported_closing": "2010-07-18",
+    "precision": "range",
     "evidence_class": "unverified_assertion",
     "start_evidence_class": "unverified_assertion",
-    "end_evidence_class": "unverified_assertion",
+    "end_evidence_class": "corroborated_fact",
     "source_refs": [
-      "src-0042"
+      "src-0042",
+      "src-0152",
+      "src-0153",
+      "src-0156"
     ],
-    "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "claim_refs": [
+      "clm-0214"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4)."
   },
   {
     "id": "occ-0010",
@@ -446,12 +475,28 @@
         "evidence_class": "unverified_assertion"
       },
       {
+        "date": "2011-01-13",
+        "source_ref": "src-0154",
+        "asset_ref": null,
+        "basis": "CL review: Bailey's at 238 E. Davis Blvd, in the former Chez Bryce space",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
         "date": "2011-04-01",
         "source_ref": "src-0082",
         "asset_ref": null,
         "basis": "Public X post mentions Bailey's as operating (earliest of 11 relevant posts in a 25-post newest-first search sample; query \"Bailey's\" \"Davis Island\").",
         "type": "observed",
         "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-04",
+        "source_ref": "src-0158",
+        "asset_ref": null,
+        "basis": "DICA minutes, April 2012: late-night crowds at Bailey's",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
       },
       {
         "date": "2012-05-04",
@@ -475,10 +520,12 @@
     "source_refs": [
       "src-0042",
       "src-0082",
-      "src-0083"
+      "src-0083",
+      "src-0154",
+      "src-0158"
     ],
     "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4)."
   },
   {
     "id": "occ-0011",
@@ -877,6 +924,22 @@
         "basis": "Store closed in 2002; building converted into five retail spaces.",
         "type": "closed",
         "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2020-07",
+        "source_ref": "src-0166",
+        "asset_ref": null,
+        "basis": "Group member: closed 'sometime in the early 2000s'",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      },
+      {
+        "date": "2023-07",
+        "source_ref": "src-0165",
+        "asset_ref": null,
+        "basis": "Group member: first full-service grocery on the island, lasted almost 50 years",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
       }
     ],
     "first_observed": "1960",
@@ -891,13 +954,16 @@
     "end_evidence_class": "unverified_assertion",
     "source_refs": [
       "src-0043",
-      "src-0099"
+      "src-0099",
+      "src-0165",
+      "src-0166"
     ],
     "claim_refs": [
       "clm-0131",
-      "clm-0132"
+      "clm-0132",
+      "clm-0218"
     ],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4)."
   },
   {
     "id": "occ-0020",
@@ -1438,6 +1504,14 @@
         "evidence_class": "unverified_assertion"
       },
       {
+        "date": "2003-10",
+        "source_ref": "src-0157",
+        "asset_ref": null,
+        "basis": "UT Journal: opened October 2003",
+        "type": "opened",
+        "evidence_class": "corroborated_fact"
+      },
+      {
         "date": "2009-05-13",
         "source_ref": "src-0072",
         "asset_ref": null,
@@ -1487,14 +1561,14 @@
       }
     ],
     "first_observed": "2009-05-13",
-    "last_observed": "2026-08-25",
+    "last_observed": "2026-12-15",
     "earliest_possible_start": null,
     "latest_possible_end": null,
-    "reported_opening": "2003",
+    "reported_opening": "2003-10",
     "reported_closing": null,
     "precision": "range",
     "evidence_class": "unverified_assertion",
-    "start_evidence_class": "unverified_assertion",
+    "start_evidence_class": "corroborated_fact",
     "end_evidence_class": "verified_primary_fact",
     "source_refs": [
       "src-0046",
@@ -1502,12 +1576,14 @@
       "src-0073",
       "src-0095",
       "src-0096",
-      "src-0106"
+      "src-0106",
+      "src-0157"
     ],
     "claim_refs": [
-      "clm-0138"
+      "clm-0138",
+      "clm-0215"
     ],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4)."
   },
   {
     "id": "occ-0029",
@@ -1523,6 +1599,14 @@
         "basis": "Blog citing Creative Loafing (Apr 2025): shop open 11 years. Gives about 2014.",
         "type": "opened",
         "evidence_class": "estimate"
+      },
+      {
+        "date": "2014-12-12",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: remodel existing restaurant to coffee shop and storage, USD 20,000 (212-216 parcel)",
+        "type": "permit",
+        "evidence_class": "interpretation"
       },
       {
         "date": "2015-05-26",
@@ -1557,7 +1641,7 @@
         "evidence_class": "verified_primary_fact"
       }
     ],
-    "first_observed": "2016-08-25",
+    "first_observed": "2014-12-12",
     "last_observed": "2026-10-22",
     "earliest_possible_start": null,
     "latest_possible_end": null,
@@ -1571,13 +1655,15 @@
       "src-0093",
       "src-0096",
       "src-0097",
-      "src-0110"
+      "src-0110",
+      "src-0140"
     ],
     "claim_refs": [
       "clm-0139",
-      "clm-0140"
+      "clm-0140",
+      "clm-0217"
     ],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4)."
   },
   {
     "id": "occ-0030",
@@ -1882,12 +1968,28 @@
     "address_as_recorded": "218 E Davis Blvd (per later listings)",
     "observations": [
       {
+        "date": "2010-08-18",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: space 218 interior remodel of existing building, USD 25,250",
+        "type": "permit",
+        "evidence_class": "interpretation"
+      },
+      {
         "date": "2010-12",
         "source_ref": "src-0046",
         "asset_ref": null,
         "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
         "type": "observed",
         "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2011-02-16",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: 'SPC#218: INT REMODEL/NEW FIRE WALL FOR \"YOGURT SHOP\"' (Soobak was a sushi and frozen yogurt shop)",
+        "type": "permit",
+        "evidence_class": "interpretation"
       },
       {
         "date": "2011-10-16",
@@ -1938,7 +2040,7 @@
         "evidence_class": "unverified_assertion"
       }
     ],
-    "first_observed": "2010-12",
+    "first_observed": "2010-08-18",
     "last_observed": "2014-07-22",
     "earliest_possible_start": null,
     "latest_possible_end": null,
@@ -1953,10 +2055,13 @@
       "src-0048",
       "src-0057",
       "src-0058",
-      "src-0094"
+      "src-0094",
+      "src-0140"
     ],
-    "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "claim_refs": [
+      "clm-0216"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4)."
   },
   {
     "id": "occ-0037",
@@ -1996,6 +2101,14 @@
         "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
         "type": "observed",
         "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2011-05-24",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: 'SPC#220: INSTALL AWNING FOR \"220 EAST RESTURANT\"'",
+        "type": "permit",
+        "evidence_class": "verified_primary_fact"
       },
       {
         "date": "2012-12-08",
@@ -2103,7 +2216,7 @@
       }
     ],
     "first_observed": "2009-03-06",
-    "last_observed": "2026-08-25",
+    "last_observed": "2026-12-15",
     "earliest_possible_start": null,
     "latest_possible_end": null,
     "reported_opening": "2000",
@@ -2122,12 +2235,13 @@
       "src-0102",
       "src-0104",
       "src-0105",
-      "src-0122"
+      "src-0122",
+      "src-0140"
     ],
     "claim_refs": [
       "clm-0178"
     ],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4)."
   },
   {
     "id": "occ-0038",
@@ -2857,6 +2971,14 @@
         "evidence_class": "unverified_assertion"
       },
       {
+        "date": "2003-03-05",
+        "source_ref": "src-0155",
+        "asset_ref": null,
+        "basis": "CL: Estela's, 209 E. Davis Blvd., Davis Islands",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
         "date": "2009-01-19",
         "source_ref": "src-0066",
         "asset_ref": null,
@@ -2894,10 +3016,11 @@
     "source_refs": [
       "src-0066",
       "src-0067",
-      "src-0117"
+      "src-0117",
+      "src-0155"
     ],
     "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4)."
   },
   {
     "id": "occ-0050",
@@ -3257,23 +3380,77 @@
         "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
         "type": "assessor_dba",
         "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-07-22",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch acquired by Bank of the Ozarks (now Bank OZK, FDIC cert 110)",
+        "type": "opened",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2016-10-27",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: illuminated sign on east elevation",
+        "type": "permit",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-10-03",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: new LED wall sign, east elevation, 'BANK OZK'",
+        "type": "permit",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2025-02-06",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: '** STORM DAMAGE ** repair of existing bank', USD 60,000",
+        "type": "permit",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2025-12-12",
+        "source_ref": "src-0168",
+        "asset_ref": null,
+        "basis": "Chamber post congratulating Bank OZK on Davis Islands on its 'Grand Reopening' (date from post id, estimate)",
+        "type": "observed",
+        "evidence_class": "estimate"
+      },
+      {
+        "date": "2026-12-16",
+        "source_ref": "src-0141",
+        "asset_ref": null,
+        "basis": "Current-year City business tax receipt, 202 E Davis Blvd",
+        "type": "observed",
+        "evidence_class": "verified_primary_fact"
       }
     ],
-    "first_observed": null,
-    "last_observed": null,
+    "first_observed": "2016-10-27",
+    "last_observed": "2026-12-16",
     "earliest_possible_start": null,
     "latest_possible_end": null,
-    "reported_opening": null,
+    "reported_opening": "2016-07-22",
     "reported_closing": null,
-    "precision": "year",
-    "evidence_class": "unverified_assertion",
-    "start_evidence_class": "unverified_assertion",
-    "end_evidence_class": "unverified_assertion",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
     "source_refs": [
-      "src-0095"
+      "src-0095",
+      "src-0138",
+      "src-0140",
+      "src-0141",
+      "src-0168"
     ],
-    "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "claim_refs": [
+      "clm-0192"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4): FDIC branch history, permits and business tax receipt added. A 2025 storm-damage permit and a December 2025 'grand reopening' post suggest a closure for repairs after the 2024 hurricanes (interpretation)."
   },
   {
     "id": "occ-0056",
@@ -3455,6 +3632,14 @@
         "evidence_class": "unverified_assertion"
       },
       {
+        "date": "2011",
+        "source_ref": "src-0158",
+        "asset_ref": null,
+        "basis": "DICA minutes 2011: armed robbery at Rick's Italian Cafe",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
         "date": "2014",
         "source_ref": "src-0111",
         "asset_ref": null,
@@ -3469,10 +3654,18 @@
         "basis": "Wayback: site gives 'Rick's Italian Café 214 E. Davis Blvd'. The site may have outlived the restaurant (a 2014 forum post asks if it is still closed).",
         "type": "observed",
         "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2014-02-25",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: interior non-structural demo for future remodel (212-216 parcel)",
+        "type": "permit",
+        "evidence_class": "interpretation"
       }
     ],
     "first_observed": "2004-01-11",
-    "last_observed": "2014-01-03",
+    "last_observed": "2014-02-25",
     "earliest_possible_start": null,
     "latest_possible_end": null,
     "reported_opening": null,
@@ -3483,10 +3676,12 @@
     "end_evidence_class": "unverified_assertion",
     "source_refs": [
       "src-0111",
-      "src-0121"
+      "src-0121",
+      "src-0140",
+      "src-0158"
     ],
     "claim_refs": [],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16 (batch 4)."
   },
   {
     "id": "occ-0060",
@@ -3495,6 +3690,22 @@
     "unit_ref": null,
     "address_as_recorded": "236 E Davis Blvd",
     "observations": [
+      {
+        "date": "2001-02-15",
+        "source_ref": "src-0147",
+        "asset_ref": null,
+        "basis": "Creative Loafing venue listing: Yeoman's Road, 236 Davis Blvd. E., Davis Islands",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2001-02-21",
+        "source_ref": "src-0148",
+        "asset_ref": null,
+        "basis": "yeomansroadpub.com captured as M.J.'s Ventures Inc. site, phone 813-251-2748",
+        "type": "observed",
+        "evidence_class": "interpretation"
+      },
       {
         "date": "2004",
         "source_ref": "src-0134",
@@ -3584,7 +3795,7 @@
         "evidence_class": "corroborated_fact"
       }
     ],
-    "first_observed": "2004-08-17",
+    "first_observed": "2001-02-15",
     "last_observed": "2014-12-24",
     "earliest_possible_start": null,
     "latest_possible_end": null,
@@ -3603,13 +3814,18 @@
       "src-0131",
       "src-0132",
       "src-0133",
-      "src-0134"
+      "src-0134",
+      "src-0147",
+      "src-0148",
+      "src-0149"
     ],
     "claim_refs": [
       "clm-0179",
-      "clm-0180"
+      "clm-0180",
+      "clm-0212",
+      "clm-0213"
     ],
-    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date. Updated 2026-12-16: first observation moved back from 2004-08-17 to 2001-02-15 (Creative Loafing listing). An aggregator gives 'established 12/22/87' (cfl-0034)."
   },
   {
     "id": "occ-0061",
@@ -3682,5 +3898,1212 @@
     ],
     "claim_refs": [],
     "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0063",
+    "business_ref": "biz-0069",
+    "building_ref": "bld-0033",
+    "unit_ref": null,
+    "address_as_recorded": "337 East Davis Boulevard (FDIC institution); 377 East Davis Boulevard (FDIC branch rows to 1995)",
+    "observations": [
+      {
+        "date": "1975-05-15",
+        "source_ref": "src-0139",
+        "asset_ref": null,
+        "basis": "FDIC: institution established",
+        "type": "opened",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1980-02-01",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: merged without assistance into Ellis National Bank of Tampa",
+        "type": "closed",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": null,
+    "last_observed": null,
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "1975-05-15",
+    "reported_closing": "1980-02-01",
+    "precision": "unknown",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0138",
+      "src-0139"
+    ],
+    "claim_refs": [
+      "clm-0182"
+    ],
+    "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0064",
+    "business_ref": "biz-0070",
+    "building_ref": "bld-0033",
+    "unit_ref": null,
+    "address_as_recorded": "337 East Davis Boulevard",
+    "observations": [
+      {
+        "date": "1980-02-01",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch acquired by this institution (change code 713)",
+        "type": "opened",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1984-05-17",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch passed to the next institution by merger",
+        "type": "closed",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": null,
+    "last_observed": null,
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "1980-02-01",
+    "reported_closing": "1984-05-17",
+    "precision": "unknown",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0138"
+    ],
+    "claim_refs": [
+      "clm-0183"
+    ],
+    "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0065",
+    "business_ref": "biz-0071",
+    "building_ref": "bld-0033",
+    "unit_ref": null,
+    "address_as_recorded": "337 East Davis Boulevard",
+    "observations": [
+      {
+        "date": "1984-05-17",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch acquired by this institution (change code 713)",
+        "type": "opened",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1995-12-21",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch passed to the next institution by merger",
+        "type": "closed",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": null,
+    "last_observed": null,
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "1984-05-17",
+    "reported_closing": "1995-12-21",
+    "precision": "unknown",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0138"
+    ],
+    "claim_refs": [
+      "clm-0184"
+    ],
+    "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0066",
+    "business_ref": "biz-0072",
+    "building_ref": "bld-0033",
+    "unit_ref": null,
+    "address_as_recorded": "337 East Davis Boulevard",
+    "observations": [
+      {
+        "date": "1995-12-21",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch acquired by this institution (change code 713)",
+        "type": "opened",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1999-07-23",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch passed to the next institution by merger",
+        "type": "closed",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": null,
+    "last_observed": null,
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "1995-12-21",
+    "reported_closing": "1999-07-23",
+    "precision": "unknown",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0138"
+    ],
+    "claim_refs": [
+      "clm-0185"
+    ],
+    "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0067",
+    "business_ref": "biz-0073",
+    "building_ref": "bld-0033",
+    "unit_ref": null,
+    "address_as_recorded": "337 East Davis Boulevard",
+    "observations": [
+      {
+        "date": "1999-07-23",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch acquired by this institution (change code 713)",
+        "type": "opened",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2014-09-16",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit list: 'INT/EXT RMDL,ADA UPGRADES,FOR \"BANK OF AMERICA\"', est. USD 100,000",
+        "type": "permit",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2021-06-29",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch closing (change code 721)",
+        "type": "closed",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2014-09-16",
+    "last_observed": "2014-09-16",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "1999-07-23",
+    "reported_closing": "2021-06-29",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0138",
+      "src-0140"
+    ],
+    "claim_refs": [
+      "clm-0186"
+    ],
+    "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0068",
+    "business_ref": "biz-0074",
+    "building_ref": "bld-0033",
+    "unit_ref": null,
+    "address_as_recorded": "337 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2022-01-06",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA sale: warranty deed, USD 5,250,000 (unqualified). Start of the post-bank period, not proof of the new use.",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2022-05-17",
+        "source_ref": "src-0142",
+        "asset_ref": null,
+        "basis": "Accela: code complaint 'Accumulations' at 337 (type of use not stated)",
+        "type": "observed",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2025-12-01",
+        "source_ref": "src-0144",
+        "asset_ref": null,
+        "basis": "Resident parking count names a 'Pickleball' block",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2025-12-03",
+        "source_ref": "src-0143",
+        "asset_ref": null,
+        "basis": "Resident letter: bank building converted into a private pickleball court with an unpermitted fence",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-12-16",
+        "source_ref": "src-0163",
+        "asset_ref": null,
+        "basis": "Seb: now a private gym with pickleball courts",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      }
+    ],
+    "first_observed": "2022-01-06",
+    "last_observed": "2026-12-16",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "community_recollection",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "community_recollection",
+    "source_refs": [
+      "src-0140",
+      "src-0142",
+      "src-0143",
+      "src-0144",
+      "src-0163"
+    ],
+    "claim_refs": [
+      "clm-0187",
+      "clm-0188"
+    ],
+    "notes": "Use start unknown: between the 2021-06-29 branch closing and December 2025. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0069",
+    "business_ref": "biz-0075",
+    "building_ref": "bld-0019",
+    "unit_ref": null,
+    "address_as_recorded": "202 E. Davis Blvd.",
+    "observations": [
+      {
+        "date": "2005-07-25",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch opening (change code 711)",
+        "type": "opened",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2010-08-26",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: interior and exterior remodel of existing bank, USD 28,000",
+        "type": "permit",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2012",
+        "source_ref": "src-0158",
+        "asset_ref": null,
+        "basis": "DICA minutes: 'Palm Bank has been purchased'",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2012-05-31",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch acquired by C1 Bank",
+        "type": "closed",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2010-08-26",
+    "last_observed": "2012",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2005-07-25",
+    "reported_closing": "2012-05-31",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0138",
+      "src-0140",
+      "src-0158"
+    ],
+    "claim_refs": [
+      "clm-0191"
+    ],
+    "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0070",
+    "business_ref": "biz-0076",
+    "building_ref": "bld-0019",
+    "unit_ref": null,
+    "address_as_recorded": "202 E. Davis Blvd.",
+    "observations": [
+      {
+        "date": "2012-05-31",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch acquired by C1 Bank",
+        "type": "opened",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2012-09-12",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: replace two awnings, existing bank",
+        "type": "permit",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2015-02-08",
+        "source_ref": "src-0160",
+        "asset_ref": null,
+        "basis": "Listed as a DICA sponsor",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2016-07-22",
+        "source_ref": "src-0138",
+        "asset_ref": null,
+        "basis": "FDIC: branch acquired by Bank of the Ozarks",
+        "type": "closed",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2012-09-12",
+    "last_observed": "2015-02-08",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2012-05-31",
+    "reported_closing": "2016-07-22",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0138",
+      "src-0140",
+      "src-0160"
+    ],
+    "claim_refs": [],
+    "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0071",
+    "business_ref": "biz-0077",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "221 E Davis Blvd (per text; title says 231)",
+    "observations": [
+      {
+        "date": "1954",
+        "source_ref": "src-0145",
+        "asset_ref": null,
+        "basis": "Opened 1954 (Old Tampa Photos)",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "1962",
+        "source_ref": "src-0145",
+        "asset_ref": null,
+        "basis": "Renamed Culp's New Davis Islands Hardware Center after 1962 purchase",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "1969",
+        "source_ref": "src-0145",
+        "asset_ref": null,
+        "basis": "Went out of business early 1969",
+        "type": "closed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1962",
+    "last_observed": "1962",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "1954",
+    "reported_closing": "1969",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0145"
+    ],
+    "claim_refs": [
+      "clm-0194"
+    ],
+    "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0072",
+    "business_ref": "biz-0078",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "241 E Davis Blvd",
+    "observations": [
+      {
+        "date": "1978",
+        "source_ref": "src-0145",
+        "asset_ref": null,
+        "basis": "Re-born by late 1978 at 241 E Davis",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2004-12-29",
+        "source_ref": "src-0145",
+        "asset_ref": null,
+        "basis": "Closed 2004-12-29 (eviction for rent)",
+        "type": "closed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": null,
+    "last_observed": null,
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "1978",
+    "reported_closing": "2004-12-29",
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0145"
+    ],
+    "claim_refs": [
+      "clm-0195"
+    ],
+    "notes": "Group members also recall 'Davis Island hardware' (src fb-ridi-2026). Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0073",
+    "business_ref": "biz-0079",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "SPC#245, 245 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2005-11-17",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: interior remodel of space 245 for 'STUDIO CABELLO SALON', USD 25,000",
+        "type": "permit",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2015-02-08",
+        "source_ref": "src-0160",
+        "asset_ref": null,
+        "basis": "DICA sponsor 'Studio Cabella'",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      }
+    ],
+    "first_observed": "2005-11-17",
+    "last_observed": "2015-02-08",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "corroborated_fact",
+    "source_refs": [
+      "src-0140",
+      "src-0160"
+    ],
+    "claim_refs": [],
+    "notes": "Old Tampa Photos says the salon took the former hardware space; that space now houses Spartaco's Kitchen (241). Current status not checked. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0074",
+    "business_ref": "biz-0080",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "SPC#233, 233 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2006-10-12",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: early start, space 233",
+        "type": "permit",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2008-06-05",
+        "source_ref": "src-0140",
+        "asset_ref": null,
+        "basis": "HCPA permit: interior remodel of existing retail 'GLASS REUNION', space 233",
+        "type": "permit",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2006-10-12",
+    "last_observed": "2008-06-05",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "interpretation",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0140"
+    ],
+    "claim_refs": [],
+    "notes": "Listing sites give Glass Reunions of Tampa at 233 E Davis Blvd (not read in full). Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0075",
+    "business_ref": "biz-0081",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "231 East Davis Blvd",
+    "observations": [
+      {
+        "date": "1975-08-15",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 231 East Davis Blvd",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1975-08-15",
+    "last_observed": "1975-08-15",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0161"
+    ],
+    "claim_refs": [
+      "clm-0197"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0076",
+    "business_ref": "biz-0082",
+    "building_ref": "bld-0029",
+    "unit_ref": null,
+    "address_as_recorded": "236 East Davis Boulevard",
+    "observations": [
+      {
+        "date": "1973-03-30",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 236 East Davis Boulevard",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1973-03-30",
+    "last_observed": "1973-03-30",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0161"
+    ],
+    "claim_refs": [
+      "clm-0198"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0077",
+    "business_ref": "biz-0083",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "237 East Davis Blvd.",
+    "observations": [
+      {
+        "date": "1976-08-20",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 237 East Davis Blvd.",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-10-20",
+        "source_ref": "src-0167",
+        "asset_ref": null,
+        "basis": "Group members recall Rogut's Bicycle Shop, later Radiant Rollers (dates not given)",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      }
+    ],
+    "first_observed": "1976-08-20",
+    "last_observed": "2026-10-20",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "community_recollection",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "community_recollection",
+    "source_refs": [
+      "src-0161",
+      "src-0167"
+    ],
+    "claim_refs": [
+      "clm-0199"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0078",
+    "business_ref": "biz-0084",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "233A East Davis Blvd",
+    "observations": [
+      {
+        "date": "1982-05-19",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 233A East Davis Blvd",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1982-05-19",
+    "last_observed": "1982-05-19",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0161"
+    ],
+    "claim_refs": [
+      "clm-0200"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0079",
+    "business_ref": "biz-0085",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "225 E. Davis Blvd.",
+    "observations": [
+      {
+        "date": "1995-06-28",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 225 E. Davis Blvd.",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1995-06-28",
+    "last_observed": "1995-06-28",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0161"
+    ],
+    "claim_refs": [
+      "clm-0201"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0080",
+    "business_ref": "biz-0086",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "225 E. Davis Blvd",
+    "observations": [
+      {
+        "date": "1998-01-08",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 225 E. Davis Blvd",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1998-01-08",
+    "last_observed": "1998-01-08",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0161"
+    ],
+    "claim_refs": [
+      "clm-0202"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0081",
+    "business_ref": "biz-0087",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "241 East Davis Blvd.",
+    "observations": [
+      {
+        "date": "2007-11-05",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 241 East Davis Blvd.",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2007-11-05",
+    "last_observed": "2007-11-05",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0161"
+    ],
+    "claim_refs": [
+      "clm-0203"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0082",
+    "business_ref": "biz-0088",
+    "building_ref": "bld-0021",
+    "unit_ref": null,
+    "address_as_recorded": "210 East Davis Blvd.",
+    "observations": [
+      {
+        "date": "1973-06-19",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 210 East Davis Blvd.",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1973-06-19",
+    "last_observed": "1973-06-19",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0161"
+    ],
+    "claim_refs": [
+      "clm-0204"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0083",
+    "business_ref": "biz-0089",
+    "building_ref": "bld-0022",
+    "unit_ref": null,
+    "address_as_recorded": "211 E Davis Blvd; 205 1/2 East Davis Blvd",
+    "observations": [
+      {
+        "date": "1969-12-17",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 211 E Davis Blvd; 205 1/2 East Davis Blvd",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1969-12-17",
+    "last_observed": "1969-12-17",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0161"
+    ],
+    "claim_refs": [
+      "clm-0205"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0084",
+    "business_ref": "biz-0090",
+    "building_ref": "bld-0031",
+    "unit_ref": null,
+    "address_as_recorded": "304 E. Davis Blvd., Unit E",
+    "observations": [
+      {
+        "date": "1997-09-16",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 304 E. Davis Blvd., Unit E",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1997-09-16",
+    "last_observed": "1997-09-16",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0161"
+    ],
+    "claim_refs": [
+      "clm-0206"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0085",
+    "business_ref": "biz-0091",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "235 E. Davis Blvd.",
+    "observations": [
+      {
+        "date": "2007-05-18",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Corporation formed; registered office 235 E. Davis Blvd.",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2007-05-18",
+    "last_observed": "2007-05-18",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0161"
+    ],
+    "claim_refs": [
+      "clm-0207"
+    ],
+    "notes": "Presence at the address is shown only by the registration. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0086",
+    "business_ref": "biz-0092",
+    "building_ref": "bld-0027",
+    "unit_ref": null,
+    "address_as_recorded": "230 E Davis Blvd",
+    "observations": [
+      {
+        "date": "1972-03-16",
+        "source_ref": "src-0161",
+        "asset_ref": null,
+        "basis": "Miyako South, Inc. formed with registered office 230 East Davis Blvd.",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "1974",
+        "source_ref": "src-0162",
+        "asset_ref": "ast-0093",
+        "basis": "USF photo record: Japanese restaurant at 230 E Davis Blvd",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-10-20",
+        "source_ref": "src-0167",
+        "asset_ref": null,
+        "basis": "Group members recall 'Myako South'",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      }
+    ],
+    "first_observed": "1972-03-16",
+    "last_observed": "2026-10-20",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "community_recollection",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "community_recollection",
+    "source_refs": [
+      "src-0161",
+      "src-0162",
+      "src-0167"
+    ],
+    "claim_refs": [
+      "clm-0208",
+      "clm-0209"
+    ],
+    "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0087",
+    "business_ref": "biz-0093",
+    "building_ref": "bld-0029",
+    "unit_ref": null,
+    "address_as_recorded": "236 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2015",
+        "source_ref": "src-0149",
+        "asset_ref": null,
+        "basis": "Aggregator: 'resided at this location from 2015 to 2016'",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016",
+        "source_ref": "src-0149",
+        "asset_ref": null,
+        "basis": "Aggregator: closed 2016",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2015",
+    "last_observed": "2016",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0149"
+    ],
+    "claim_refs": [
+      "clm-0210"
+    ],
+    "notes": "Fits the gap between Yeoman's (Feb 2015 X post) and Oggi (2016-03). Dates from an aggregator; needs a dated review, license or news item. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0088",
+    "business_ref": "biz-0064",
+    "building_ref": "bld-0005",
+    "unit_ref": "unt-0007",
+    "address_as_recorded": "Street window, addressed 236 E Davis Blvd (Buchette window)",
+    "observations": [
+      {
+        "date": "2026-12-16",
+        "source_ref": "src-0163",
+        "asset_ref": null,
+        "basis": "Seb: kebab stand was in the Buchette drinks window, very short-lived, before the window was repurposed for drinks",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      }
+    ],
+    "first_observed": "2026-12-16",
+    "last_observed": "2026-12-16",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "community_recollection",
+    "start_evidence_class": "community_recollection",
+    "end_evidence_class": "community_recollection",
+    "source_refs": [
+      "src-0163"
+    ],
+    "claim_refs": [
+      "clm-0211"
+    ],
+    "notes": "No name or dates found in free sources, X, Google Maps reviews, Yelp or the public Facebook group. Building placement follows unt-0007 (see cfl-0030). Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0089",
+    "business_ref": "biz-0023",
+    "building_ref": "bld-0030",
+    "unit_ref": null,
+    "address_as_recorded": "next door to 304 E Davis Blvd (302 lot, interpretation)",
+    "observations": [
+      {
+        "date": "1965",
+        "source_ref": "src-0043",
+        "asset_ref": null,
+        "basis": "Gandy photo of the supermarket, circa mid-1960s: 'the light from Standard Gas Station, situated next door (far right)'",
+        "type": "photo",
+        "evidence_class": "estimate"
+      }
+    ],
+    "first_observed": "1965",
+    "last_observed": "1965",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "start_evidence_class": "estimate",
+    "end_evidence_class": "estimate",
+    "source_refs": [
+      "src-0043"
+    ],
+    "claim_refs": [],
+    "notes": "Placed at the 302 parcel because it is the next lot east of 304 (interpretation). Date is the photo's estimated date. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0090",
+    "business_ref": "biz-0008",
+    "building_ref": "bld-0032",
+    "unit_ref": null,
+    "address_as_recorded": "311 E Davis Blvd site (as recalled: 'where the 7-11 is now')",
+    "observations": [
+      {
+        "date": "1972",
+        "source_ref": "src-0167",
+        "asset_ref": null,
+        "basis": "Group members: 'Jimmy's Shell where the 7-11 is now'; a crash outside Rogut's in the early 1970s by the Shell",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      }
+    ],
+    "first_observed": "1972",
+    "last_observed": "1972",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "community_recollection",
+    "start_evidence_class": "community_recollection",
+    "end_evidence_class": "community_recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "claim_refs": [],
+    "notes": "Date is a loose estimate from 'early 1970s'. HCPA year built for the current 311 building is 1996, so the Shell used an earlier structure. Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
+  },
+  {
+    "id": "occ-0091",
+    "business_ref": "biz-0094",
+    "building_ref": "bld-0015",
+    "unit_ref": null,
+    "address_as_recorded": "115 East Davis Blvd",
+    "observations": [
+      {
+        "date": "1964",
+        "source_ref": "src-0146",
+        "asset_ref": null,
+        "basis": "Bernie Little bought the hotel, renamed it Davis Island Motor Hotel, and turned the Rose Room lounge into the Islands Club",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "1989",
+        "source_ref": "src-0146",
+        "asset_ref": null,
+        "basis": "Sold in 1989; liquor license moved to the Tapper Pub",
+        "type": "closed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-10-20",
+        "source_ref": "src-0167",
+        "asset_ref": null,
+        "basis": "Group members recall the Islands Club (with a skate shop)",
+        "type": "recollection",
+        "evidence_class": "community_recollection"
+      }
+    ],
+    "first_observed": "2026-10-20",
+    "last_observed": "2026-10-20",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "1964",
+    "reported_closing": "1989",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0146",
+      "src-0167"
+    ],
+    "claim_refs": [],
+    "notes": "Batch 4 record. Row evidence_class is the weaker of the start and end evidence. Presence between observations is not verified."
   }
 ]
