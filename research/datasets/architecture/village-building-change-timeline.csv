@@ -1,0 +1,177 @@
+building_ref,site_address,date,change_type,description,physical_change,evidence_class,source_refs,record_ref
+bld-0005,238 E Davis Blvd,1925-08/1926-04,construction,"Bay Isle Building begun August 1925, ready April 1926 (NRHP)",yes,unverified_assertion,src-0012,
+bld-0005,238 E Davis Blvd,1926-01-13,photo,"Under construction, scaffolding (Burgert)",no,verified_primary_fact,src-0012,ast-0037
+bld-0005,238 E Davis Blvd,1935,site feature (assessor),Fountain Large (HCPA extra feature year),yes,unverified_assertion,src-3216,
+bld-0005,238 E Davis Blvd,1938-11/1939-01,aerial observation,Bay Isle Building standing,no,verified_primary_fact,src-3206,ast-3240
+bld-0005,238 E Davis Blvd,2002,site feature (assessor),Deck Wood (HCPA extra feature year),yes,unverified_assertion,src-3216,
+bld-0005,238 E Davis Blvd,2007,lidar observation,Roof median 6.4 m above ground,no,estimate,src-3204,
+bld-0005,238 E Davis Blvd,2011-09-12,permit: addition or site work,CONSTR WALKWAY (BRIDGE) OVER STAIRCASE OPEN HSC3,yes,verified_primary_fact,src-3216,evt-3201
+bld-0005,238 E Davis Blvd,2011-12-20,permit: facade or exterior,INSTALL AWNING FOR RESTAURANT HSC3,yes,verified_primary_fact,src-3216,evt-3202
+bld-0005,238 E Davis Blvd,2022-04/2025-12,photo coverage,"Street View captures in 2 months (2022-04 to 2025-12), metadata only",no,verified_primary_fact,src-0098,
+bld-0005,238 E Davis Blvd,2025-01,lidar observation,Roof median 7.3 m above ground,no,estimate,src-3205,
+bld-0006,Davis Islands Coliseum (outside the Village blocks),1967,demolition,"After the fire, the remaining structure was demolished; a 1967 Gandy photo is titled 'Davis Islands Coliseum Bowling Demolition, Tampa'",yes,corroborated_fact,src-0195;src-0196;src-0099,clm-0268
+bld-0006,Davis Islands Coliseum (outside the Village blocks),1967-01-26,fire,The Davis Islands Coliseum burned on the night of 26 January 1967; the fire started about 9:30 pm and burned undetected for over an hour,yes,corroborated_fact,src-0194;src-0195,clm-0267
+bld-0018,201 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0018,201 E Davis Blvd,1952,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0018,201 E Davis Blvd,2021-02/2022-04,photo coverage,"Street View captures in 2 months (2021-02 to 2022-04), metadata only",no,verified_primary_fact,src-0098,
+bld-0018,201 E Davis Blvd,2024-01-04,permit: interior renovation,interior alteration to an existing office buildin,no,verified_primary_fact,src-3216,
+bld-0018,201 E Davis Blvd,2025-01,lidar observation,Roof median 3.5 m above ground,no,estimate,src-3205,
+bld-0019,202 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0019,202 E Davis Blvd,1959,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0019,202 E Davis Blvd,2010-08-26,permit: facade or exterior,INTERIOR/EXTERIOR REMODEL OF EX BANK HS7B,yes,verified_primary_fact,src-3216,evt-3203
+bld-0019,202 E Davis Blvd,2012-09-12,permit: facade or exterior,REMOVE/REPLACE 2 AWNINGS FOR EX BANK HS7B,yes,verified_primary_fact,src-3216,evt-3204
+bld-0019,202 E Davis Blvd,2016-10-21,permit: facade or exterior,REMOVE AND REPLACE WITH NEW AWNING FABRIC USING EX,yes,verified_primary_fact,src-3216,evt-3205
+bld-0019,202 E Davis Blvd,2016-10-27,permit: sign,INSTALL (1) ILLUMINATED SIGN ON EAST ELEVATION. IN,yes,verified_primary_fact,src-3216,evt-3206
+bld-0019,202 E Davis Blvd,2018-06-06,"permit: mechanical, electrical or fire",CHANGE OUT EXISTING AC UNIT WITH A NEW TRANE 5 TON,no,verified_primary_fact,src-3216,
+bld-0019,202 E Davis Blvd,2018-10-03,permit: sign,NEW LED WALL SIGN ON EAST ELEVATION. BANK OZK,yes,verified_primary_fact,src-3216,evt-3207
+bld-0019,202 E Davis Blvd,2018-12-12,"permit: mechanical, electrical or fire",CHANGE OUT EXISTING AC UNIT WITH A NEW GOODMAN 3 T,no,verified_primary_fact,src-3216,
+bld-0019,202 E Davis Blvd,2019-12-17,"permit: mechanical, electrical or fire",CHANGE OUT EXISTING DUCTLESS AC UNIT WITH A NEW 1,no,verified_primary_fact,src-3216,
+bld-0019,202 E Davis Blvd,2020-07-29,permit: other,RECOVER ADD TAPPARED ISO MECHANICALLY ATTACHED AND,no,verified_primary_fact,src-3216,
+bld-0019,202 E Davis Blvd,2022-04/2022-04,photo coverage,"Street View captures in 1 months (2022-04 to 2022-04), metadata only",no,verified_primary_fact,src-0098,
+bld-0019,202 E Davis Blvd,2025-01,lidar observation,Roof median 4.8 m above ground,no,estimate,src-3205,
+bld-0019,202 E Davis Blvd,2025-02-06,permit: storm repair,** STORM DAMAGE ** REPAIR OF EXISTING BANK DUE TO,yes,verified_primary_fact,src-3216,evt-3208
+bld-0020,205 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0020,205 E Davis Blvd,1954,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0020,205 E Davis Blvd,2021-02/2022-04,photo coverage,"Street View captures in 2 months (2021-02 to 2022-04), metadata only",no,verified_primary_fact,src-0098,
+bld-0020,205 E Davis Blvd,2025-01,lidar observation,Roof median 3.2 m above ground,no,estimate,src-3205,
+bld-0020,205 E Davis Blvd,2026-10-29,permit: interior renovation,Interior renovation of existing space,no,verified_primary_fact,src-3216,
+bld-0021,210 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0021,210 E Davis Blvd,1951,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0021,210 E Davis Blvd,2018-05/2022-04,photo coverage,"Street View captures in 2 months (2018-05 to 2022-04), metadata only",no,verified_primary_fact,src-0098,
+bld-0021,210 E Davis Blvd,2020-05-27,permit: roof,REROOF BUILDING WITH A TPO MEMBRANE ROOF SYSTEM./1,yes,verified_primary_fact,src-3216,evt-3209
+bld-0021,210 E Davis Blvd,2025-01,lidar observation,Roof median 3.3 m above ground,no,estimate,src-3205,
+bld-0022,211 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0022,211 E Davis Blvd,1959,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0022,211 E Davis Blvd,2007,lidar observation,Roof median 3.2 m above ground,no,estimate,src-3204,
+bld-0022,211 E Davis Blvd,2017-07-28,permit: other,REMOVE EXISTING GRAVEL. INSTALL NEW EPS SEPARATOR,no,verified_primary_fact,src-3216,
+bld-0022,211 E Davis Blvd,2018-05/2024-08,photo coverage,"Street View captures in 4 months (2018-05 to 2024-08), metadata only",no,verified_primary_fact,src-0098,
+bld-0022,211 E Davis Blvd,2022-06-14,permit: interior renovation,INTERIOR DEMO ONLY.,no,verified_primary_fact,src-3216,
+bld-0022,211 E Davis Blvd,2025-01,lidar observation,Roof median 4.1 m above ground,no,estimate,src-3205,
+bld-0023,212 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0023,212 E Davis Blvd,1951,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0023,212 E Davis Blvd,2007-06-19,permit: addition or site work,CONSTRUCT STORAGE ROOM ADDN TO EX RESTRNT HS30,yes,verified_primary_fact,src-3216,evt-3210
+bld-0023,212 E Davis Blvd,2008-02-01,permit: roof,SUP#1:S/B:C#60823:NEW ROOF STRUCTURE ON EXST BLDG,yes,verified_primary_fact,src-3216,evt-3211
+bld-0023,212 E Davis Blvd,2008-05-08,permit: administrative,CHECK FINISH OF FST AREA,no,verified_primary_fact,src-3216,
+bld-0023,212 E Davis Blvd,2014-02-25,permit: interior renovation,INT NON-STRUCTURAL DEMO ONLY FOR FUTURE RMDL,no,verified_primary_fact,src-3216,
+bld-0023,212 E Davis Blvd,2014-04-09,permit: administrative,EARLY START HSGB,no,verified_primary_fact,src-3216,
+bld-0023,212 E Davis Blvd,2014-06-30,permit: change of use,CHANGE OF USE:CONVERT RESTAURANT TO OFFICE HSGB,no,verified_primary_fact,src-3216,
+bld-0023,212 E Davis Blvd,2014-09-05,permit: addition or site work,SUP#1(99156) CONSTRUCT ACCESSIBLE RAMP,yes,verified_primary_fact,src-3216,evt-3212
+bld-0023,212 E Davis Blvd,2014-12-12,permit: interior renovation,RMDL EXTNG REST TO COFFEE SHOP & STORAGE AREA/HS8R,no,verified_primary_fact,src-3216,
+bld-0023,212 E Davis Blvd,2018-06-20,"permit: mechanical, electrical or fire",CHANGE OUT OF (1) 2 TON SPLIT A/C SYSTEM,no,verified_primary_fact,src-3216,
+bld-0023,212 E Davis Blvd,2022-04/2022-04,photo coverage,"Street View captures in 1 months (2022-04 to 2022-04), metadata only",no,verified_primary_fact,src-0098,
+bld-0023,212 E Davis Blvd,2024-06-27,permit: change of use,TURN AN EXISTING OFFICE SPACE INTO A KITCHEN,no,verified_primary_fact,src-3216,
+bld-0023,212 E Davis Blvd,2025-01,lidar observation,Roof median 3.9 m above ground,no,estimate,src-3205,
+bld-0023,212 E Davis Blvd,2026-08-06,permit: facade or exterior,Replace window and door with larger door,yes,verified_primary_fact,src-3216,evt-3213
+bld-0023,212 E Davis Blvd,2026-09-09,"permit: mechanical, electrical or fire",Replace meter; add three-phase panel and refeed,no,verified_primary_fact,src-3216,
+bld-0024,215 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0024,215 E Davis Blvd,1953,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0024,215 E Davis Blvd,2007,lidar observation,Roof median 4.1 m above ground,no,estimate,src-3204,
+bld-0024,215 E Davis Blvd,2012-10/2025-12,photo coverage,"Street View captures in 4 months (2012-10 to 2025-12), metadata only",no,verified_primary_fact,src-0098,
+bld-0024,215 E Davis Blvd,2018-09-21,"permit: mechanical, electrical or fire",EXACT AC CO,no,verified_primary_fact,src-3216,
+bld-0024,215 E Davis Blvd,2018-09-22,"permit: mechanical, electrical or fire",EXACT AC CHANGE OUT,no,verified_primary_fact,src-3216,
+bld-0024,215 E Davis Blvd,2025-01,lidar observation,Roof median 3.3 m above ground,no,estimate,src-3205,
+bld-0025,218 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0025,218 E Davis Blvd,1966,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0025,218 E Davis Blvd,2007,lidar observation,Roof median 3.3 m above ground,no,estimate,src-3204,
+bld-0025,218 E Davis Blvd,2010-08-18,permit: facade or exterior,ADD ALUMINUM FRAME & FABRIC AWNING,yes,verified_primary_fact,src-3216,evt-3214
+bld-0025,218 E Davis Blvd,2010-08-18,permit: interior renovation,SPC#218:INTERIOR RMDL OF EXST BLDG,no,verified_primary_fact,src-3216,
+bld-0025,218 E Davis Blvd,2011-02-16,permit: interior renovation,"SPC#218:INT REMODEL/NEW FIRE WALL FOR ""YOGURT SHOP",no,verified_primary_fact,src-3216,
+bld-0025,218 E Davis Blvd,2011-05-24,permit: facade or exterior,"SPC#220:INSTALL AWNING FOR ""220 EAST RESTURANT""",yes,verified_primary_fact,src-3216,evt-3215
+bld-0025,218 E Davis Blvd,2015-07-10,"permit: mechanical, electrical or fire",INSTALL FIRE SUPPRESSION SYSTEM,no,verified_primary_fact,src-3216,
+bld-0025,218 E Davis Blvd,2015-09/2022-04,photo coverage,"Street View captures in 2 months (2015-09 to 2022-04), metadata only",no,verified_primary_fact,src-0098,
+bld-0025,218 E Davis Blvd,2025-01,lidar observation,Roof median 4.0 m above ground,no,estimate,src-3205,
+bld-0025,218 E Davis Blvd,2025-09-17,permit: storm repair,*FEMA SFHA: LIMITED PRIVATE PROVIDER - PLAN REVI,yes,verified_primary_fact,src-3216,evt-3216
+bld-0026,219 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0026,219 E Davis Blvd,1953,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0026,219 E Davis Blvd,2005-11-08,permit: administrative,SPC#245:EARLY START PERMIT HS48,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2005-11-17,permit: interior renovation,"SPC#245:INT REM OF SPC FOR ""STUDIO CABELLO SALON""",no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2006-10-12,permit: administrative,SPC#233: EARLY START PERMIT HS30,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2007,lidar observation,Roof median 3.6 m above ground,no,estimate,src-3204,
+bld-0026,219 E Davis Blvd,2008-04-11,permit: administrative,SPC#233:EARLY START PERMIT HS48,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2008-05-08,permit: administrative,SPC#221:EARLY START PERMIT HS7B,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2008-05-08,permit: demolition (partial),PARTIAL DEMO OF CANOPY @ EX RETAIL STRIP CNTR 7B,yes,verified_primary_fact,src-3216,evt-3217
+bld-0026,219 E Davis Blvd,2008-06-05,permit: interior renovation,"SPC#233:INTER REMOD OF EX RETL ""GLASS REUNION"" 48",no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2008-06-19,permit: facade or exterior,"REMV/REPL CANOPY EX STRIP CNTR,NEW STOREFRONTS 2X",yes,verified_primary_fact,src-3216,evt-3218
+bld-0026,219 E Davis Blvd,2008-08-28,permit: change of use,SPC#221:CNVRT RETAIL TO A RESTAURANT HS7B,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2009-03-17,permit: interior renovation,SPC#241:INTERIOR REMODEL,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2010-07-09,permit: interior renovation,INTERIOR DEMO OF EX RETAIL BLDG HS7B,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2010-10-22,permit: administrative,EARLY START,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2010-11-17,permit: interior renovation,INTERIOR REMODEL OF RETAIL SPACE,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2011-03-25,permit: interior renovation,NON-STRUCTURAL REMODEL INT DEMO:WALLS/HS8R,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2011-04-29,permit: administrative,EARLY START,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2011-05-18,permit: interior renovation,INT REMODEL EXISTING RESTAURANT,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2012-10/2025-12,photo coverage,"Street View captures in 4 months (2012-10 to 2025-12), metadata only",no,verified_primary_fact,src-0098,
+bld-0026,219 E Davis Blvd,2014-10-17,permit: administrative,ZZSPC#241:EARLY START HSGF,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2014-11-04,permit: change of use,SPC#241:CNVERT OFFICE SPACE TO RETAIL CAFE / HSA2,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2016-07-27,permit: roof,CHANGE OUT THE 5 TON ROOFTOP PACKAGE UNIT,yes,verified_primary_fact,src-3216,evt-3219
+bld-0026,219 E Davis Blvd,2016-12-01,"permit: mechanical, electrical or fire",INSTALL COMMERCIAL COOKING HOOD.,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2016-12-21,"permit: mechanical, electrical or fire","PIPE AND CONNECT RANGE, FRYER, SALAMANDER AND GRID",no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2017-01-19,"permit: mechanical, electrical or fire",INSTALL PYRO-CHEM PCL-460 PRE-ENGINEERED FIRE SUPP,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2017-07-01,permit: change of use,REMODEL AND CHANGE OF USE,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2018-10-04,"permit: mechanical, electrical or fire",HVAC 3 TON WALL UNIT CHANGE OUT.,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2019-04-01,"permit: mechanical, electrical or fire",AC CHANGE OUT- 4 TON 14.5 SEER AMERICAN STANDARD S,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2019-04-18,"permit: mechanical, electrical or fire",SUBPANEL RELOCATION AND RECEPTACLE & LIGHTING CIRC,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2019-04-18,"permit: mechanical, electrical or fire","ADDING DUCTWORK TO OFFICES, BATHROOM, HALLWAY AND",no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2020-07-17,"permit: mechanical, electrical or fire",INSTALL 4 DUPLEX RECEPTACLES AND REPAIR THE OVERHE,no,verified_primary_fact,src-3216,
+bld-0026,219 E Davis Blvd,2025-01,lidar observation,Roof median 3.9 m above ground,no,estimate,src-3205,
+bld-0027,230 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0027,230 E Davis Blvd,1960,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0027,230 E Davis Blvd,2022-04/2025-12,photo coverage,"Street View captures in 3 months (2022-04 to 2025-12), metadata only",no,verified_primary_fact,src-0098,
+bld-0027,230 E Davis Blvd,2025-01,lidar observation,Roof median 6.2 m above ground,no,estimate,src-3205,
+bld-0028,232 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0028,232 E Davis Blvd,1950,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0028,232 E Davis Blvd,2012-10/2025-12,photo coverage,"Street View captures in 3 months (2012-10 to 2025-12), metadata only",no,verified_primary_fact,src-0098,
+bld-0028,232 E Davis Blvd,2025-01,lidar observation,Roof median 3.4 m above ground,no,estimate,src-3205,
+bld-0028,232 E Davis Blvd,2025-05-06,permit: storm repair,** STORM DAMAGE ** REPAIR AFTER FLOODING,yes,verified_primary_fact,src-3216,evt-3220
+bld-0029,234 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0029,234 E Davis Blvd,1958,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0029,234 E Davis Blvd,2007,lidar observation,Roof median 3.5 m above ground,no,estimate,src-3204,
+bld-0029,234 E Davis Blvd,2010-10/2025-12,photo coverage,"Street View captures in 4 months (2010-10 to 2025-12), metadata only",no,verified_primary_fact,src-0098,
+bld-0029,234 E Davis Blvd,2017-02-20,permit: roof,UPPER 2ND STORY ONLY TEAR OFF AND ROOF WITH SBS RO,yes,verified_primary_fact,src-3216,evt-3221
+bld-0029,234 E Davis Blvd,2017-03-14,permit: roof,234 E DAVIS -RE-ROOF UPPER 2ND STORY SECTION ONLY,yes,verified_primary_fact,src-3216,evt-3222
+bld-0029,234 E Davis Blvd,2025-01,lidar observation,Roof median 6.4 m above ground,no,estimate,src-3205,
+bld-0030,302 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0030,302 E Davis Blvd,1955/1965,earlier building,Service station on the lot (Phillips 66 recalled mid-1950s; Standard photographed about 1965); replaced by the 1995 store,yes,interpretation,src-0043;src-0185,
+bld-0030,302 E Davis Blvd,1995,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0030,302 E Davis Blvd,1995,site feature (assessor),Canopy Gas Pump (HCPA extra feature year),yes,unverified_assertion,src-3216,
+bld-0030,302 E Davis Blvd,2007-11/2024-07,photo coverage,"Street View captures in 3 months (2007-11 to 2024-07), metadata only",no,verified_primary_fact,src-0098,
+bld-0030,302 E Davis Blvd,2019-05-21,permit: roof,FLAT ROOF - 1/4 SECUROCK WITH #15 FASTENERS AND RH,yes,verified_primary_fact,src-3216,evt-3223
+bld-0030,302 E Davis Blvd,2023-05-18,permit: sign,NEW BUILDING SIGN,yes,verified_primary_fact,src-3216,evt-3224
+bld-0030,302 E Davis Blvd,2025-01,lidar observation,Roof median 6.2 m above ground,no,estimate,src-3205,
+bld-0031,304 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0031,304 E Davis Blvd,1956,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0031,304 E Davis Blvd,2007,lidar observation,Roof median 6.4 m above ground,no,estimate,src-3204,
+bld-0031,304 E Davis Blvd,2007-11/2024-07,photo coverage,"Street View captures in 3 months (2007-11 to 2024-07), metadata only",no,verified_primary_fact,src-0098,
+bld-0031,304 E Davis Blvd,2010-10-11,permit: interior renovation,INTR RMDL OF EX GROOMERS,no,verified_primary_fact,src-3216,
+bld-0031,304 E Davis Blvd,2012-12-20,permit: addition or site work,SPC#5:CNSTR WOOD DECK W/OPEN AIR ROOF HS7B,yes,verified_primary_fact,src-3216,evt-3225
+bld-0031,304 E Davis Blvd,2013-02-05,permit: facade or exterior,CONST WOOD PATIO W/CANVAS AWNING HSC3,yes,verified_primary_fact,src-3216,evt-3226
+bld-0031,304 E Davis Blvd,2014,site feature (assessor),Deck Wood (HCPA extra feature year),yes,unverified_assertion,src-3216,
+bld-0031,304 E Davis Blvd,2025-01,lidar observation,Roof median 4.7 m above ground,no,estimate,src-3205,
+bld-0032,311 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0032,311 E Davis Blvd,1972,earlier building,Shell service station recalled on the lot; replaced by the 1996 7-Eleven,yes,community_recollection,src-0167;src-0186;src-0185,
+bld-0032,311 E Davis Blvd,1996,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0032,311 E Davis Blvd,1996,site feature (assessor),Canopy Gas Pump (HCPA extra feature year),yes,unverified_assertion,src-3216,
+bld-0032,311 E Davis Blvd,2007-11/2024-07,photo coverage,"Street View captures in 2 months (2007-11 to 2024-07), metadata only",no,verified_primary_fact,src-0098,
+bld-0032,311 E Davis Blvd,2010-07-21,permit: interior renovation,BLDG:INTERIOR REMODEL OF 7-ELEVEN HSC3,no,verified_primary_fact,src-3216,
+bld-0032,311 E Davis Blvd,2015-06-15,"permit: mechanical, electrical or fire",REISSUE-EQUAL CHANGE OUT 1 DAIRY CASE WITH REMOTE,no,verified_primary_fact,src-3216,
+bld-0032,311 E Davis Blvd,2019-11-01,permit: sign,INSTALL 4 SIGNS ON GAS CANOPY- 9 SQ FT EACH- TOTAL,yes,verified_primary_fact,src-3216,evt-3227
+bld-0032,311 E Davis Blvd,2019-11-18,"permit: mechanical, electrical or fire",FUEL DISPENSER CHANGE-OUT,no,verified_primary_fact,src-3216,
+bld-0032,311 E Davis Blvd,2020-11-25,permit: sign,WALL SIGN TO BUILDING FRONT,yes,verified_primary_fact,src-3216,evt-3228
+bld-0032,311 E Davis Blvd,2021-06-22,permit: interior renovation,INTERIOR ALTERATIONS (LEVEL 2) PROVIDE NEW AND UPG,no,verified_primary_fact,src-3216,
+bld-0032,311 E Davis Blvd,2023-10-23,permit: addition or site work,INSTALLATION OF PARKING BOLLARDS TO ENSURE BUILDIN,yes,verified_primary_fact,src-3216,evt-3229
+bld-0032,311 E Davis Blvd,2025-01,lidar observation,Roof median 5.4 m above ground,no,estimate,src-3205,
+bld-0033,337 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0033,337 E Davis Blvd,1981,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0033,337 E Davis Blvd,1981,site feature (assessor),Wall Cbs (HCPA extra feature year),yes,unverified_assertion,src-3216,
+bld-0033,337 E Davis Blvd,2007-11/2024-07,photo coverage,"Street View captures in 2 months (2007-11 to 2024-07), metadata only",no,verified_primary_fact,src-0098,
+bld-0033,337 E Davis Blvd,2014-09-16,permit: facade or exterior,"INT/EXT RMDL,ADA UPGRADES,FOR ""BANK OF AMERICA""",yes,verified_primary_fact,src-3216,evt-3230
+bld-0033,337 E Davis Blvd,2020-04-27,permit: roof,FLAT ROOF: REMOVE LOOSE GRAVEL SURFACING. PROVIDE,yes,verified_primary_fact,src-3216,evt-3231
+bld-0033,337 E Davis Blvd,2025-01,lidar observation,Roof median 3.7 m above ground,no,estimate,src-3205,
+bld-0034,340 E Davis Blvd,1938-11/1939-01,aerial observation,"Open ground, no building",no,verified_primary_fact,src-3206,ast-3240
+bld-0034,340 E Davis Blvd,1953,construction (assessor year),"Present building built, per HCPA actual year built",yes,unverified_assertion,src-3216,
+bld-0034,340 E Davis Blvd,2007-11/2024-07,photo coverage,"Street View captures in 3 months (2007-11 to 2024-07), metadata only",no,verified_primary_fact,src-0098,
+bld-0034,340 E Davis Blvd,2013,site feature (assessor),Carport (HCPA extra feature year),yes,unverified_assertion,src-3216,
+bld-0034,340 E Davis Blvd,2016-10-27,permit: other,SAW CUT AND REMOVE A PORTION OF THE EXISTING ASPHA,no,verified_primary_fact,src-3216,
+bld-0034,340 E Davis Blvd,2020-12-10,"permit: mechanical, electrical or fire",INSTALL 200A 120-240V 1PH OVERHEAD SERVICE AND EXI,no,verified_primary_fact,src-3216,
+bld-0034,340 E Davis Blvd,2025-01,lidar observation,Roof median 4.5 m above ground,no,estimate,src-3205,
+bld-0034,340 E Davis Blvd,2025-04-24,permit: interior renovation,Interior Remodel,no,verified_primary_fact,src-3216,

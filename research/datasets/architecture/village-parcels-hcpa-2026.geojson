@@ -1,0 +1,744 @@
+{
+ "type": "FeatureCollection",
+ "name": "village-parcels-hcpa",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "parcel-1961260000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453307,
+       27.926197
+      ],
+      [
+       -82.453599,
+       27.926072
+      ],
+      [
+       -82.453734,
+       27.926328
+      ],
+      [
+       -82.453445,
+       27.926453
+      ],
+      [
+       -82.453307,
+       27.926197
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961260000",
+    "site_address": "238 E Davis Blvd",
+    "building_ref": "bld-0005",
+    "area_m2": 997.0,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961280000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453445,
+       27.926453
+      ],
+      [
+       -82.453734,
+       27.926328
+      ],
+      [
+       -82.4538,
+       27.926454
+      ],
+      [
+       -82.453512,
+       27.926577
+      ],
+      [
+       -82.453445,
+       27.926453
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961280000",
+    "site_address": "234 E Davis Blvd",
+    "building_ref": "bld-0029",
+    "area_m2": 483.2,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961290000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453512,
+       27.926577
+      ],
+      [
+       -82.4538,
+       27.926454
+      ],
+      [
+       -82.453868,
+       27.926583
+      ],
+      [
+       -82.453583,
+       27.926707
+      ],
+      [
+       -82.453512,
+       27.926577
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961290000",
+    "site_address": "232 E Davis Blvd",
+    "building_ref": "bld-0028",
+    "area_m2": 498.2,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961300000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453583,
+       27.926707
+      ],
+      [
+       -82.453868,
+       27.926583
+      ],
+      [
+       -82.453902,
+       27.926646
+      ],
+      [
+       -82.453617,
+       27.926769
+      ],
+      [
+       -82.453583,
+       27.926707
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961300000",
+    "site_address": "230 E Davis Blvd",
+    "building_ref": "bld-0027",
+    "area_m2": 240.0,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961310000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453617,
+       27.926769
+      ],
+      [
+       -82.453902,
+       27.926646
+      ],
+      [
+       -82.454036,
+       27.9269
+      ],
+      [
+       -82.453754,
+       27.927023
+      ],
+      [
+       -82.453617,
+       27.926769
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961310000",
+    "site_address": "218 E Davis Blvd",
+    "building_ref": "bld-0025",
+    "area_m2": 967.0,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961320000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453754,
+       27.927023
+      ],
+      [
+       -82.454036,
+       27.9269
+      ],
+      [
+       -82.454103,
+       27.927028
+      ],
+      [
+       -82.453822,
+       27.927149
+      ],
+      [
+       -82.453754,
+       27.927023
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961320000",
+    "site_address": "212 E Davis Blvd",
+    "building_ref": "bld-0023",
+    "area_m2": 479.6,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961330000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453822,
+       27.927149
+      ],
+      [
+       -82.454103,
+       27.927028
+      ],
+      [
+       -82.454137,
+       27.927091
+      ],
+      [
+       -82.453856,
+       27.927212
+      ],
+      [
+       -82.453822,
+       27.927149
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961330000",
+    "site_address": "210 E Davis Blvd",
+    "building_ref": "bld-0021",
+    "area_m2": 237.9,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961340000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453856,
+       27.927212
+      ],
+      [
+       -82.454137,
+       27.927091
+      ],
+      [
+       -82.45427,
+       27.927343
+      ],
+      [
+       -82.453991,
+       27.927461
+      ],
+      [
+       -82.453856,
+       27.927212
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961340000",
+    "site_address": "202 E Davis Blvd",
+    "building_ref": "bld-0019",
+    "area_m2": 939.4,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961460000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.45254,
+       27.924785
+      ],
+      [
+       -82.452823,
+       27.924664
+      ],
+      [
+       -82.452996,
+       27.924982
+      ],
+      [
+       -82.452713,
+       27.925104
+      ],
+      [
+       -82.45254,
+       27.924785
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961460000",
+    "site_address": "340 E Davis Blvd",
+    "building_ref": "bld-0034",
+    "area_m2": 1212.1,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961520000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.452819,
+       27.925299
+      ],
+      [
+       -82.453101,
+       27.925177
+      ],
+      [
+       -82.453341,
+       27.92562
+      ],
+      [
+       -82.45306,
+       27.925742
+      ],
+      [
+       -82.452819,
+       27.925299
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961520000",
+    "site_address": "304 E Davis Blvd",
+    "building_ref": "bld-0031",
+    "area_m2": 1679.8,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961530000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.45306,
+       27.925742
+      ],
+      [
+       -82.453341,
+       27.92562
+      ],
+      [
+       -82.453508,
+       27.925928
+      ],
+      [
+       -82.453226,
+       27.926048
+      ],
+      [
+       -82.45306,
+       27.925742
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961530000",
+    "site_address": "302 E Davis Blvd",
+    "building_ref": "bld-0030",
+    "area_m2": 1162.1,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961890000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.452399,
+       27.925781
+      ],
+      [
+       -82.452673,
+       27.925663
+      ],
+      [
+       -82.452943,
+       27.92616
+      ],
+      [
+       -82.452669,
+       27.926279
+      ],
+      [
+       -82.452399,
+       27.925781
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961890000",
+    "site_address": "311 E Davis Blvd",
+    "building_ref": "bld-0032",
+    "area_m2": 1835.3,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1961920000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.452256,
+       27.924897
+      ],
+      [
+       -82.452673,
+       27.925663
+      ],
+      [
+       -82.452399,
+       27.925781
+      ],
+      [
+       -82.451985,
+       27.925014
+      ],
+      [
+       -82.452256,
+       27.924897
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1961920000",
+    "site_address": "337 E Davis Blvd",
+    "building_ref": "bld-0033",
+    "area_m2": 2810.0,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1962020000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453308,
+       27.927449
+      ],
+      [
+       -82.453585,
+       27.927329
+      ],
+      [
+       -82.453721,
+       27.927577
+      ],
+      [
+       -82.453444,
+       27.927697
+      ],
+      [
+       -82.453308,
+       27.927449
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1962020000",
+    "site_address": "201 E Davis Blvd",
+    "building_ref": "bld-0018",
+    "area_m2": 927.0,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1962030000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453206,
+       27.927262
+      ],
+      [
+       -82.453483,
+       27.927143
+      ],
+      [
+       -82.453585,
+       27.927329
+      ],
+      [
+       -82.453308,
+       27.927449
+      ],
+      [
+       -82.453206,
+       27.927262
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1962030000",
+    "site_address": "205 E Davis Blvd",
+    "building_ref": "bld-0020",
+    "area_m2": 696.2,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1962040000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453136,
+       27.927135
+      ],
+      [
+       -82.453412,
+       27.927014
+      ],
+      [
+       -82.453483,
+       27.927143
+      ],
+      [
+       -82.453206,
+       27.927262
+      ],
+      [
+       -82.453136,
+       27.927135
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1962040000",
+    "site_address": "211 E Davis Blvd",
+    "building_ref": "bld-0022",
+    "area_m2": 478.2,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1962050000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.453067,
+       27.927009
+      ],
+      [
+       -82.453342,
+       27.926887
+      ],
+      [
+       -82.453412,
+       27.927014
+      ],
+      [
+       -82.453136,
+       27.927135
+      ],
+      [
+       -82.453067,
+       27.927009
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1962050000",
+    "site_address": "215 E Davis Blvd",
+    "building_ref": "bld-0024",
+    "area_m2": 472.1,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "parcel-1962060000",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.452754,
+       27.926436
+      ],
+      [
+       -82.453029,
+       27.926316
+      ],
+      [
+       -82.453342,
+       27.926887
+      ],
+      [
+       -82.453067,
+       27.927009
+      ],
+      [
+       -82.452754,
+       27.926436
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "hcpa_folio": "1962060000",
+    "site_address": "219 E Davis Blvd",
+    "building_ref": "bld-0026",
+    "area_m2": 2128.3,
+    "source_refs": [
+     "src-0095"
+    ],
+    "note": "Assessor parcel, not a survey."
+   }
+  }
+ ]
+}

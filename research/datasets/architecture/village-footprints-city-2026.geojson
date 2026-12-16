@@ -1,0 +1,1566 @@
+{
+ "type": "FeatureCollection",
+ "name": "village-footprints-city-2026",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "bld-0005",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4533798,
+       27.9263339
+      ],
+      [
+       -82.4533894,
+       27.9263518
+      ],
+      [
+       -82.4534146,
+       27.9263411
+      ],
+      [
+       -82.4534518,
+       27.9264105
+      ],
+      [
+       -82.453472,
+       27.926402
+      ],
+      [
+       -82.4536358,
+       27.9263327
+      ],
+      [
+       -82.4536466,
+       27.9263528
+      ],
+      [
+       -82.4536643,
+       27.9263453
+      ],
+      [
+       -82.4536535,
+       27.9263252
+      ],
+      [
+       -82.4537039,
+       27.9263039
+      ],
+      [
+       -82.4536234,
+       27.9261539
+      ],
+      [
+       -82.4536335,
+       27.9261496
+      ],
+      [
+       -82.4536275,
+       27.9261384
+      ],
+      [
+       -82.4536174,
+       27.9261427
+      ],
+      [
+       -82.4535994,
+       27.9261091
+      ],
+      [
+       -82.4535898,
+       27.9260912
+      ],
+      [
+       -82.4534713,
+       27.9261413
+      ],
+      [
+       -82.4534845,
+       27.9261659
+      ],
+      [
+       -82.4534492,
+       27.9261809
+      ],
+      [
+       -82.4534829,
+       27.9262436
+      ],
+      [
+       -82.4534123,
+       27.9262734
+      ],
+      [
+       -82.4534291,
+       27.9263048
+      ],
+      [
+       -82.4534014,
+       27.9263165
+      ],
+      [
+       -82.453405,
+       27.9263232
+      ],
+      [
+       -82.4533798,
+       27.9263339
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0005",
+    "site_address": "238 E Davis Blvd",
+    "hcpa_folio": "1961260000",
+    "city_objectid": 180690,
+    "city_lastupdate": "2026-02-25",
+    "area_m2": 591.5,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-02-25",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0029",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4536038,
+       27.9263968
+      ],
+      [
+       -82.4536041,
+       27.9263974
+      ],
+      [
+       -82.4536123,
+       27.9264127
+      ],
+      [
+       -82.4535876,
+       27.926423
+      ],
+      [
+       -82.4535159,
+       27.926453
+      ],
+      [
+       -82.4535069,
+       27.9264568
+      ],
+      [
+       -82.4535555,
+       27.9265484
+      ],
+      [
+       -82.4535645,
+       27.9265446
+      ],
+      [
+       -82.4536362,
+       27.9265146
+      ],
+      [
+       -82.4537326,
+       27.9264743
+      ],
+      [
+       -82.4536854,
+       27.9263853
+      ],
+      [
+       -82.453684,
+       27.9263827
+      ],
+      [
+       -82.4536699,
+       27.9263886
+      ],
+      [
+       -82.4536661,
+       27.9263902
+      ],
+      [
+       -82.453658,
+       27.9263749
+      ],
+      [
+       -82.4536577,
+       27.9263743
+      ],
+      [
+       -82.4536038,
+       27.9263968
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0029",
+    "site_address": "234 E Davis Blvd",
+    "hcpa_folio": "1961280000",
+    "city_objectid": 406935,
+    "city_lastupdate": "2026-05-29",
+    "area_m2": 227.5,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-05-29",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0028",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4537316,
+       27.9264896
+      ],
+      [
+       -82.4535551,
+       27.9265634
+      ],
+      [
+       -82.4535439,
+       27.9265681
+      ],
+      [
+       -82.4536085,
+       27.9266901
+      ],
+      [
+       -82.4536197,
+       27.9266854
+      ],
+      [
+       -82.4538299,
+       27.9265975
+      ],
+      [
+       -82.4537982,
+       27.9265378
+      ],
+      [
+       -82.4537653,
+       27.9264755
+      ],
+      [
+       -82.4537316,
+       27.9264896
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0028",
+    "site_address": "232 E Davis Blvd",
+    "hcpa_folio": "1961290000",
+    "city_objectid": 325287,
+    "city_lastupdate": "2026-07-23",
+    "area_m2": 359.7,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-07-23",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0027",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4536112,
+       27.9267262
+      ],
+      [
+       -82.4536164,
+       27.9267357
+      ],
+      [
+       -82.4536351,
+       27.9267276
+      ],
+      [
+       -82.4536495,
+       27.9267538
+      ],
+      [
+       -82.4538689,
+       27.9266586
+      ],
+      [
+       -82.4538532,
+       27.92663
+      ],
+      [
+       -82.4538746,
+       27.9266208
+      ],
+      [
+       -82.4538577,
+       27.9265899
+      ],
+      [
+       -82.4538362,
+       27.9265992
+      ],
+      [
+       -82.4536169,
+       27.9266943
+      ],
+      [
+       -82.4536299,
+       27.9267181
+      ],
+      [
+       -82.4536112,
+       27.9267262
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0027",
+    "site_address": "230 E Davis Blvd",
+    "hcpa_folio": "1961300000",
+    "city_objectid": 147003,
+    "city_lastupdate": "2026-11-24",
+    "area_m2": 187.4,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-11-24",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0025",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4536251,
+       27.9267735
+      ],
+      [
+       -82.4536412,
+       27.9268033
+      ],
+      [
+       -82.4537472,
+       27.926758
+      ],
+      [
+       -82.4538626,
+       27.9269712
+      ],
+      [
+       -82.4540077,
+       27.9269093
+      ],
+      [
+       -82.4539393,
+       27.9267828
+      ],
+      [
+       -82.4539617,
+       27.9267733
+      ],
+      [
+       -82.4539295,
+       27.9267138
+      ],
+      [
+       -82.4539071,
+       27.9267233
+      ],
+      [
+       -82.4538776,
+       27.9266688
+      ],
+      [
+       -82.4537325,
+       27.9267307
+      ],
+      [
+       -82.4536251,
+       27.9267735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0025",
+    "site_address": "218 E Davis Blvd",
+    "hcpa_folio": "1961310000",
+    "city_objectid": 45636,
+    "city_lastupdate": "2026-02-13",
+    "area_m2": 526.9,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-02-13",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0023",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4540379,
+       27.9270542
+      ],
+      [
+       -82.4540084,
+       27.9269997
+      ],
+      [
+       -82.4539247,
+       27.9270354
+      ],
+      [
+       -82.4539193,
+       27.9270255
+      ],
+      [
+       -82.4539919,
+       27.9269945
+      ],
+      [
+       -82.4539624,
+       27.92694
+      ],
+      [
+       -82.4537726,
+       27.927021
+      ],
+      [
+       -82.453837,
+       27.92714
+      ],
+      [
+       -82.4540379,
+       27.9270542
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0023",
+    "site_address": "212 E Davis Blvd",
+    "hcpa_folio": "1961320000",
+    "city_objectid": 440648,
+    "city_lastupdate": "2026-10-20",
+    "area_m2": 301.7,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-10-20",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0021",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4538627,
+       27.9271358
+      ],
+      [
+       -82.4538406,
+       27.9271457
+      ],
+      [
+       -82.4538726,
+       27.9272022
+      ],
+      [
+       -82.4538948,
+       27.9271923
+      ],
+      [
+       -82.4540247,
+       27.9271342
+      ],
+      [
+       -82.4540192,
+       27.9271243
+      ],
+      [
+       -82.4541215,
+       27.9270785
+      ],
+      [
+       -82.4541103,
+       27.9270589
+      ],
+      [
+       -82.4541006,
+       27.9270417
+      ],
+      [
+       -82.4540674,
+       27.9270566
+      ],
+      [
+       -82.4539983,
+       27.9270875
+      ],
+      [
+       -82.4539927,
+       27.9270777
+      ],
+      [
+       -82.4538627,
+       27.9271358
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0021",
+    "site_address": "210 E Davis Blvd",
+    "hcpa_folio": "1961330000",
+    "city_objectid": 742458,
+    "city_lastupdate": "2025-10-27",
+    "area_m2": 169.0,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2025-10-27",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0019",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4540521,
+       27.9271329
+      ],
+      [
+       -82.4540101,
+       27.9271504
+      ],
+      [
+       -82.4540681,
+       27.9272599
+      ],
+      [
+       -82.4540401,
+       27.9272717
+      ],
+      [
+       -82.4540612,
+       27.9273115
+      ],
+      [
+       -82.4541116,
+       27.9272904
+      ],
+      [
+       -82.4542097,
+       27.9272494
+      ],
+      [
+       -82.4541305,
+       27.9271001
+      ],
+      [
+       -82.4540521,
+       27.9271329
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0019",
+    "site_address": "202 E Davis Blvd",
+    "hcpa_folio": "1961340000",
+    "city_objectid": 208502,
+    "city_lastupdate": "2026-07-23",
+    "area_m2": 254.4,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-07-23",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0034",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4527797,
+       27.9249928
+      ],
+      [
+       -82.4528043,
+       27.9250372
+      ],
+      [
+       -82.4528821,
+       27.9250032
+      ],
+      [
+       -82.4528575,
+       27.9249588
+      ],
+      [
+       -82.4528328,
+       27.9249144
+      ],
+      [
+       -82.4528495,
+       27.9249071
+      ],
+      [
+       -82.4528385,
+       27.9248874
+      ],
+      [
+       -82.4528219,
+       27.9248946
+      ],
+      [
+       -82.4527959,
+       27.9248478
+      ],
+      [
+       -82.452807,
+       27.9248429
+      ],
+      [
+       -82.452796,
+       27.9248232
+      ],
+      [
+       -82.4527849,
+       27.924828
+      ],
+      [
+       -82.452774,
+       27.9248083
+      ],
+      [
+       -82.4527601,
+       27.9248144
+      ],
+      [
+       -82.4527546,
+       27.9248045
+      ],
+      [
+       -82.4526268,
+       27.9248605
+      ],
+      [
+       -82.4526556,
+       27.9249123
+      ],
+      [
+       -82.4527195,
+       27.9248843
+      ],
+      [
+       -82.4527797,
+       27.9249928
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0034",
+    "site_address": "340 E Davis Blvd",
+    "hcpa_folio": "1961460000",
+    "city_objectid": 772017,
+    "city_lastupdate": "2025-02-04",
+    "area_m2": 266.3,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2025-02-04",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0031",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4530498,
+       27.9257064
+      ],
+      [
+       -82.4530861,
+       27.9256909
+      ],
+      [
+       -82.4530875,
+       27.9256933
+      ],
+      [
+       -82.4532967,
+       27.9256038
+      ],
+      [
+       -82.4533162,
+       27.9255954
+      ],
+      [
+       -82.453296,
+       27.9255582
+      ],
+      [
+       -82.4532988,
+       27.925557
+      ],
+      [
+       -82.4532827,
+       27.9255273
+      ],
+      [
+       -82.4532855,
+       27.9255261
+      ],
+      [
+       -82.4531806,
+       27.9253329
+      ],
+      [
+       -82.4531555,
+       27.9253436
+      ],
+      [
+       -82.4530718,
+       27.9253794
+      ],
+      [
+       -82.4530449,
+       27.9253299
+      ],
+      [
+       -82.4529612,
+       27.9253657
+      ],
+      [
+       -82.4529881,
+       27.9254153
+      ],
+      [
+       -82.4529463,
+       27.9254332
+      ],
+      [
+       -82.4529543,
+       27.9254481
+      ],
+      [
+       -82.4529404,
+       27.925454
+      ],
+      [
+       -82.4529646,
+       27.9254986
+      ],
+      [
+       -82.4529785,
+       27.9254927
+      ],
+      [
+       -82.4529906,
+       27.925515
+      ],
+      [
+       -82.4529767,
+       27.9255209
+      ],
+      [
+       -82.4530157,
+       27.9255928
+      ],
+      [
+       -82.4530296,
+       27.9255868
+      ],
+      [
+       -82.4530417,
+       27.9256091
+      ],
+      [
+       -82.4530278,
+       27.9256151
+      ],
+      [
+       -82.4530533,
+       27.9256622
+      ],
+      [
+       -82.453031,
+       27.9256717
+      ],
+      [
+       -82.4530498,
+       27.9257064
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0031",
+    "site_address": "304 E Davis Blvd",
+    "hcpa_folio": "1961520000",
+    "city_objectid": 695507,
+    "city_lastupdate": "2026-05-05",
+    "area_m2": 918.6,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-05-05",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0030",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4532807,
+       27.9258565
+      ],
+      [
+       -82.453404,
+       27.925805
+      ],
+      [
+       -82.4533987,
+       27.925795
+      ],
+      [
+       -82.4533881,
+       27.9257751
+      ],
+      [
+       -82.4533196,
+       27.9256457
+      ],
+      [
+       -82.4533,
+       27.9256539
+      ],
+      [
+       -82.4532187,
+       27.9256879
+      ],
+      [
+       -82.4532134,
+       27.9256779
+      ],
+      [
+       -82.453191,
+       27.9256873
+      ],
+      [
+       -82.4532029,
+       27.9257097
+      ],
+      [
+       -82.4531916,
+       27.9257144
+      ],
+      [
+       -82.453247,
+       27.9258189
+      ],
+      [
+       -82.4532583,
+       27.9258142
+      ],
+      [
+       -82.4532807,
+       27.9258565
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0030",
+    "site_address": "302 E Davis Blvd",
+    "hcpa_folio": "1961530000",
+    "city_objectid": 23340,
+    "city_lastupdate": "2026-01-12",
+    "area_m2": 280.2,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-01-12",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0032",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4524166,
+       27.9257785
+      ],
+      [
+       -82.4524285,
+       27.9258009
+      ],
+      [
+       -82.4524799,
+       27.9258979
+      ],
+      [
+       -82.4524905,
+       27.9259178
+      ],
+      [
+       -82.4526082,
+       27.9258686
+      ],
+      [
+       -82.452611,
+       27.9258674
+      ],
+      [
+       -82.4526303,
+       27.9258198
+      ],
+      [
+       -82.452629,
+       27.9258173
+      ],
+      [
+       -82.4525735,
+       27.9257128
+      ],
+      [
+       -82.4524166,
+       27.9257785
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0032",
+    "site_address": "311 E Davis Blvd",
+    "hcpa_folio": "1961890000",
+    "city_objectid": 403112,
+    "city_lastupdate": "2026-01-12",
+    "area_m2": 283.5,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-01-12",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0033",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4524492,
+       27.9255603
+      ],
+      [
+       -82.4525334,
+       27.9255252
+      ],
+      [
+       -82.4524661,
+       27.9253983
+      ],
+      [
+       -82.4524576,
+       27.9254018
+      ],
+      [
+       -82.4524437,
+       27.9254077
+      ],
+      [
+       -82.4524133,
+       27.9253504
+      ],
+      [
+       -82.4524358,
+       27.925341
+      ],
+      [
+       -82.4524133,
+       27.9252988
+      ],
+      [
+       -82.4523909,
+       27.9253081
+      ],
+      [
+       -82.4523579,
+       27.9252459
+      ],
+      [
+       -82.4522234,
+       27.9253022
+      ],
+      [
+       -82.452321,
+       27.9254863
+      ],
+      [
+       -82.4523938,
+       27.9254558
+      ],
+      [
+       -82.4524492,
+       27.9255603
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0033",
+    "site_address": "337 E Davis Blvd",
+    "hcpa_folio": "1961920000",
+    "city_objectid": 366738,
+    "city_lastupdate": "2026-07-23",
+    "area_m2": 466.3,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-07-23",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0018",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4534607,
+       27.9276553
+      ],
+      [
+       -82.4536541,
+       27.9275744
+      ],
+      [
+       -82.453662,
+       27.9275893
+      ],
+      [
+       -82.4536928,
+       27.9275764
+      ],
+      [
+       -82.4536664,
+       27.9275267
+      ],
+      [
+       -82.4536523,
+       27.9275325
+      ],
+      [
+       -82.4536246,
+       27.9274803
+      ],
+      [
+       -82.4534146,
+       27.9275681
+      ],
+      [
+       -82.4534607,
+       27.9276553
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0018",
+    "site_address": "201 E Davis Blvd",
+    "hcpa_folio": "1962020000",
+    "city_objectid": 328371,
+    "city_lastupdate": "2026-07-23",
+    "area_m2": 256.5,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-07-23",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0020",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4532666,
+       27.927315
+      ],
+      [
+       -82.4532498,
+       27.927322
+      ],
+      [
+       -82.4532657,
+       27.9273519
+      ],
+      [
+       -82.4532789,
+       27.9273768
+      ],
+      [
+       -82.4533132,
+       27.9274415
+      ],
+      [
+       -82.4533299,
+       27.9274345
+      ],
+      [
+       -82.4533804,
+       27.9274134
+      ],
+      [
+       -82.4533764,
+       27.9274059
+      ],
+      [
+       -82.4535333,
+       27.9273403
+      ],
+      [
+       -82.4535043,
+       27.9272855
+      ],
+      [
+       -82.4534987,
+       27.9272879
+      ],
+      [
+       -82.4534934,
+       27.9272779
+      ],
+      [
+       -82.4535326,
+       27.9272615
+      ],
+      [
+       -82.4534759,
+       27.9271545
+      ],
+      [
+       -82.4534423,
+       27.9271686
+      ],
+      [
+       -82.4532349,
+       27.9272553
+      ],
+      [
+       -82.4532182,
+       27.9272623
+      ],
+      [
+       -82.4532261,
+       27.9272772
+      ],
+      [
+       -82.4532428,
+       27.9272702
+      ],
+      [
+       -82.4532666,
+       27.927315
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0020",
+    "site_address": "205 E Davis Blvd",
+    "hcpa_folio": "1962030000",
+    "city_objectid": 323911,
+    "city_lastupdate": "2026-07-23",
+    "area_m2": 556.6,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-07-23",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0022",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4532122,
+       27.9271454
+      ],
+      [
+       -82.4532231,
+       27.9271652
+      ],
+      [
+       -82.453212,
+       27.92717
+      ],
+      [
+       -82.4532188,
+       27.9271824
+      ],
+      [
+       -82.4532299,
+       27.9271775
+      ],
+      [
+       -82.453234,
+       27.9271849
+      ],
+      [
+       -82.4532229,
+       27.9271898
+      ],
+      [
+       -82.4532338,
+       27.9272095
+      ],
+      [
+       -82.4532449,
+       27.9272047
+      ],
+      [
+       -82.453249,
+       27.9272121
+      ],
+      [
+       -82.4532379,
+       27.9272169
+      ],
+      [
+       -82.4532447,
+       27.9272293
+      ],
+      [
+       -82.4532558,
+       27.9272244
+      ],
+      [
+       -82.4532613,
+       27.9272343
+      ],
+      [
+       -82.4534281,
+       27.9271616
+      ],
+      [
+       -82.4534614,
+       27.927147
+      ],
+      [
+       -82.4533945,
+       27.927026
+      ],
+      [
+       -82.4533612,
+       27.9270406
+      ],
+      [
+       -82.4531944,
+       27.9271133
+      ],
+      [
+       -82.4531971,
+       27.9271183
+      ],
+      [
+       -82.453186,
+       27.9271231
+      ],
+      [
+       -82.4531942,
+       27.9271379
+      ],
+      [
+       -82.453201,
+       27.9271503
+      ],
+      [
+       -82.4532122,
+       27.9271454
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0022",
+    "site_address": "211 E Davis Blvd",
+    "hcpa_folio": "1962040000",
+    "city_objectid": 174065,
+    "city_lastupdate": "2026-07-16",
+    "area_m2": 338.5,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-07-16",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0024",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4533728,
+       27.9270277
+      ],
+      [
+       -82.4533894,
+       27.9270204
+      ],
+      [
+       -82.4533223,
+       27.9268996
+      ],
+      [
+       -82.4533056,
+       27.9269069
+      ],
+      [
+       -82.4532501,
+       27.9269312
+      ],
+      [
+       -82.4532569,
+       27.9269436
+      ],
+      [
+       -82.4531042,
+       27.9270105
+      ],
+      [
+       -82.4531645,
+       27.927119
+      ],
+      [
+       -82.4533728,
+       27.9270277
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0024",
+    "site_address": "215 E Davis Blvd",
+    "hcpa_folio": "1962050000",
+    "city_objectid": 324150,
+    "city_lastupdate": "2026-07-23",
+    "area_m2": 343.1,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-07-23",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "bld-0026",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.4530894,
+       27.9269849
+      ],
+      [
+       -82.4532856,
+       27.9269028
+      ],
+      [
+       -82.453322,
+       27.9268876
+      ],
+      [
+       -82.4530318,
+       27.9263401
+      ],
+      [
+       -82.4529953,
+       27.9263553
+      ],
+      [
+       -82.4528748,
+       27.9264057
+      ],
+      [
+       -82.4528722,
+       27.9264007
+      ],
+      [
+       -82.4528441,
+       27.9264125
+      ],
+      [
+       -82.4528468,
+       27.9264175
+      ],
+      [
+       -82.4528132,
+       27.9264315
+      ],
+      [
+       -82.4528845,
+       27.9265659
+      ],
+      [
+       -82.4528564,
+       27.9265776
+      ],
+      [
+       -82.452892,
+       27.9266448
+      ],
+      [
+       -82.4529201,
+       27.9266331
+      ],
+      [
+       -82.4530639,
+       27.9269043
+      ],
+      [
+       -82.4530302,
+       27.9269184
+      ],
+      [
+       -82.4530355,
+       27.9269284
+      ],
+      [
+       -82.4530551,
+       27.9269202
+      ],
+      [
+       -82.4530894,
+       27.9269849
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "building_ref": "bld-0026",
+    "site_address": "219 E Davis Blvd",
+    "hcpa_folio": "1962060000",
+    "city_objectid": 83149,
+    "city_lastupdate": "2026-07-16",
+    "area_m2": 1637.4,
+    "source_refs": [
+     "src-3201"
+    ],
+    "valid_as_of": "2026-07-16",
+    "period_rule": "Current outline only. Do not use for earlier periods without dated evidence (ADR-3202).",
+    "evidence_class": "estimate",
+    "note": "City outline, capture method undocumented; may include canopies."
+   }
+  }
+ ]
+}
