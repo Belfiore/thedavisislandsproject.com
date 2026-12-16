@@ -436,5 +436,699 @@
     "claim_refs": [
       "clm-0099"
     ]
+  },
+  {
+    "id": "evt-1201",
+    "title": "1921 Tampa Bay hurricane",
+    "start": "1921-10-25",
+    "end": "1921-10-26",
+    "precision": "day",
+    "source_refs": [
+      "src-1206",
+      "src-1219",
+      "src-1236"
+    ],
+    "claim_refs": [
+      "clm-1201",
+      "clm-1223",
+      "clm-1224"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL061921"
+  },
+  {
+    "id": "evt-1202",
+    "title": "1926 hurricane passes offshore",
+    "start": "1926-09-18",
+    "end": "1926-09-20",
+    "precision": "day",
+    "source_refs": [
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1202"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL071926"
+  },
+  {
+    "id": "evt-1203",
+    "title": "1928 hurricane crosses the peninsula east of Tampa",
+    "start": "1928-09-17",
+    "end": "1928-09-18",
+    "precision": "day",
+    "source_refs": [
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1203"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL041928"
+  },
+  {
+    "id": "evt-1204",
+    "title": "1935 Labor Day hurricane passes offshore",
+    "start": "1935-09-03",
+    "end": "1935-09-05",
+    "precision": "day",
+    "source_refs": [
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1204"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL031935"
+  },
+  {
+    "id": "evt-1205",
+    "title": "October 1946 hurricane crosses Tampa Bay",
+    "start": "1946-10-07",
+    "end": "1946-10-09",
+    "precision": "day",
+    "source_refs": [
+      "src-0004",
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1205",
+      "clm-1225",
+      "clm-1286"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL061946"
+  },
+  {
+    "id": "evt-1206",
+    "title": "Hurricane Easy (1950)",
+    "start": "1950-09-04",
+    "end": "1950-09-08",
+    "precision": "day",
+    "source_refs": [
+      "src-1206",
+      "src-1207",
+      "src-1237"
+    ],
+    "claim_refs": [
+      "clm-1206",
+      "clm-1226",
+      "clm-1227"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL051950"
+  },
+  {
+    "id": "evt-1207",
+    "title": "Hurricane Donna (1960)",
+    "start": "1960-09-10",
+    "end": "1960-09-12",
+    "precision": "day",
+    "source_refs": [
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1207"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL051960"
+  },
+  {
+    "id": "evt-1208",
+    "title": "Hurricane Gladys (1968)",
+    "start": "1968-10-18",
+    "end": "1968-10-20",
+    "precision": "day",
+    "source_refs": [
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1208"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL141968"
+  },
+  {
+    "id": "evt-1209",
+    "title": "June 1982 subtropical storm",
+    "start": "1982-06-18",
+    "end": "1982-06-19",
+    "precision": "day",
+    "source_refs": [
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1209"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL021982"
+  },
+  {
+    "id": "evt-1210",
+    "title": "Hurricane Elena (1985)",
+    "start": "1985-08-30",
+    "end": "1985-09-03",
+    "precision": "day",
+    "source_refs": [
+      "src-0003",
+      "src-1201",
+      "src-1206",
+      "src-1207",
+      "src-1238"
+    ],
+    "claim_refs": [
+      "clm-1210",
+      "clm-1228",
+      "clm-1229",
+      "clm-1230"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL051985"
+  },
+  {
+    "id": "evt-1211",
+    "title": "March 1993 extratropical storm",
+    "start": "1993-03-12",
+    "end": "1993-03-14",
+    "precision": "day",
+    "source_refs": [
+      "src-1207"
+    ],
+    "claim_refs": [
+      "clm-1231"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
+  },
+  {
+    "id": "evt-1212",
+    "title": "Tropical Storm Josephine (1996)",
+    "start": "1996-10-07",
+    "end": "1996-10-09",
+    "precision": "day",
+    "source_refs": [
+      "src-1206",
+      "src-1207"
+    ],
+    "claim_refs": [
+      "clm-1211",
+      "clm-1232"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL101996"
+  },
+  {
+    "id": "evt-1213",
+    "title": "Hurricane Charley (2004)",
+    "start": "2004-08-13",
+    "end": "2004-08-14",
+    "precision": "day",
+    "source_refs": [
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1212"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL032004"
+  },
+  {
+    "id": "evt-1214",
+    "title": "Hurricane Frances (2004)",
+    "start": "2004-09-05",
+    "end": "2004-09-07",
+    "precision": "day",
+    "source_refs": [
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1213"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL062004"
+  },
+  {
+    "id": "evt-1215",
+    "title": "Hurricane Jeanne (2004)",
+    "start": "2004-09-26",
+    "end": "2004-09-27",
+    "precision": "day",
+    "source_refs": [
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1214"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL112004"
+  },
+  {
+    "id": "evt-1216",
+    "title": "Hurricane Hermine (2016)",
+    "start": "2016-09-01",
+    "end": "2016-09-02",
+    "precision": "day",
+    "source_refs": [
+      "src-1206"
+    ],
+    "claim_refs": [
+      "clm-1215"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL092016"
+  },
+  {
+    "id": "evt-1217",
+    "title": "Hurricane Irma (2017)",
+    "start": "2017-09-10",
+    "end": "2017-09-12",
+    "precision": "day",
+    "source_refs": [
+      "src-1206",
+      "src-1207",
+      "src-1239"
+    ],
+    "claim_refs": [
+      "clm-1216",
+      "clm-1233",
+      "clm-1234"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL112017"
+  },
+  {
+    "id": "evt-1218",
+    "title": "Tropical Storm Eta (2020)",
+    "start": "2020-11-11",
+    "end": "2020-11-13",
+    "precision": "day",
+    "source_refs": [
+      "src-1206",
+      "src-1207",
+      "src-1219",
+      "src-1240"
+    ],
+    "claim_refs": [
+      "clm-1217",
+      "clm-1235",
+      "clm-1236"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL292020"
+  },
+  {
+    "id": "evt-1219",
+    "title": "Hurricane Ian (2022)",
+    "start": "2022-09-28",
+    "end": "2022-09-30",
+    "precision": "day",
+    "source_refs": [
+      "src-1206",
+      "src-1207"
+    ],
+    "claim_refs": [
+      "clm-1218",
+      "clm-1237"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL092022"
+  },
+  {
+    "id": "evt-1220",
+    "title": "Hurricane Idalia (2023)",
+    "start": "2023-08-29",
+    "end": "2023-08-31",
+    "precision": "day",
+    "source_refs": [
+      "src-1206",
+      "src-1207",
+      "src-1219",
+      "src-1241"
+    ],
+    "claim_refs": [
+      "clm-1219",
+      "clm-1238",
+      "clm-1239"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL102023"
+  },
+  {
+    "id": "evt-1221",
+    "title": "Hurricane Debby (2024)",
+    "start": "2024-08-04",
+    "end": "2024-08-06",
+    "precision": "day",
+    "source_refs": [
+      "src-1206",
+      "src-1207",
+      "src-1219",
+      "src-1242"
+    ],
+    "claim_refs": [
+      "clm-1220",
+      "clm-1240",
+      "clm-1241"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL042024"
+  },
+  {
+    "id": "evt-1222",
+    "title": "Hurricane Helene storm surge floods Davis Islands",
+    "start": "2024-09-26",
+    "end": "2024-09-28",
+    "precision": "day",
+    "source_refs": [
+      "src-0095",
+      "src-1201",
+      "src-1206",
+      "src-1207",
+      "src-1208",
+      "src-1212",
+      "src-1215",
+      "src-1216",
+      "src-1217",
+      "src-1218",
+      "src-1219",
+      "src-1220",
+      "src-1223",
+      "src-1224",
+      "src-1225",
+      "src-1226",
+      "src-1227",
+      "src-1228",
+      "src-1229",
+      "src-1230",
+      "src-1232"
+    ],
+    "claim_refs": [
+      "clm-1221",
+      "clm-1242",
+      "clm-1243",
+      "clm-1244",
+      "clm-1245",
+      "clm-1246",
+      "clm-1247",
+      "clm-1248",
+      "clm-1249",
+      "clm-1250",
+      "clm-1251",
+      "clm-1252",
+      "clm-1253",
+      "clm-1254",
+      "clm-1255",
+      "clm-1256",
+      "clm-1257",
+      "clm-1261",
+      "clm-1262",
+      "clm-1264",
+      "clm-1265",
+      "clm-1266",
+      "clm-1267",
+      "clm-1268",
+      "clm-1269",
+      "clm-1270"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL092024"
+  },
+  {
+    "id": "evt-1223",
+    "title": "Hurricane Milton (wind, rain and negative surge)",
+    "start": "2024-10-09",
+    "end": "2024-10-11",
+    "precision": "day",
+    "source_refs": [
+      "src-1202",
+      "src-1206",
+      "src-1207",
+      "src-1215",
+      "src-1226",
+      "src-1228"
+    ],
+    "claim_refs": [
+      "clm-1222",
+      "clm-1279",
+      "clm-1280",
+      "clm-1284",
+      "clm-1285"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm",
+    "hurdat_id": "AL142024"
+  },
+  {
+    "id": "evt-1224",
+    "title": "Helene: Hillsborough Zone A mandatory evacuation",
+    "start": "2024-09-25",
+    "end": "2024-09-26",
+    "precision": "day",
+    "source_refs": [
+      "src-1234",
+      "src-1239"
+    ],
+    "claim_refs": [
+      "clm-1263"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
+  },
+  {
+    "id": "evt-1225",
+    "title": "Helene: peak storm tide at East Bay gauge (00:42 EDT)",
+    "start": "2024-09-27",
+    "end": "2024-09-28",
+    "precision": "day",
+    "source_refs": [
+      "src-1201",
+      "src-1207",
+      "src-1219"
+    ],
+    "claim_refs": [
+      "clm-1242"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
+  },
+  {
+    "id": "evt-1226",
+    "title": "Helene: island closed, rescues and house fires",
+    "start": "2024-09-27",
+    "end": "2024-09-28",
+    "precision": "day",
+    "source_refs": [
+      "src-1223",
+      "src-1224"
+    ],
+    "claim_refs": [
+      "clm-1259",
+      "clm-1260"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
+  },
+  {
+    "id": "evt-1227",
+    "title": "Milton: Zones A and B mandatory evacuation",
+    "start": "2024-10-07",
+    "end": "2024-10-08",
+    "precision": "day",
+    "source_refs": [
+      "src-1235"
+    ],
+    "claim_refs": [
+      "clm-1281"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
+  },
+  {
+    "id": "evt-1228",
+    "title": "Milton: landfall near Siesta Key",
+    "start": "2024-10-09",
+    "end": "2024-10-10",
+    "precision": "day",
+    "source_refs": [
+      "src-1202"
+    ],
+    "claim_refs": [
+      "clm-1278"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
+  },
+  {
+    "id": "evt-1229",
+    "title": "Milton: bay drained, East Bay minimum (22:12 EDT)",
+    "start": "2024-10-09",
+    "end": "2024-10-10",
+    "precision": "day",
+    "source_refs": [
+      "src-1202",
+      "src-1207"
+    ],
+    "claim_refs": [
+      "clm-1279"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
+  },
+  {
+    "id": "evt-1230",
+    "title": "Milton: Hillsborough power outage peak and restoration",
+    "start": "2024-10-10",
+    "end": "2024-10-18",
+    "precision": "day",
+    "source_refs": [
+      "src-1218",
+      "src-1233"
+    ],
+    "claim_refs": [
+      "clm-1282",
+      "clm-1283"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
+  },
+  {
+    "id": "evt-1231",
+    "title": "Peter O. Knight Airport resumes night operations",
+    "start": "2024-12-06",
+    "end": "2024-12-07",
+    "precision": "day",
+    "source_refs": [
+      "src-1226",
+      "src-1227"
+    ],
+    "claim_refs": [
+      "clm-1258"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
+  },
+  {
+    "id": "evt-1232",
+    "title": "City mails about 2,000 substantial damage letters",
+    "start": "2024-12-11",
+    "end": "2024-12-12",
+    "precision": "day",
+    "source_refs": [
+      "src-1221"
+    ],
+    "claim_refs": [
+      "clm-1271"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
+  },
+  {
+    "id": "evt-1233",
+    "title": "Post-Helene demolition wave on Davis Islands",
+    "start": "2024-09-26",
+    "end": "2026-12-17",
+    "precision": "range",
+    "source_refs": [
+      "src-0095",
+      "src-1213",
+      "src-1222"
+    ],
+    "claim_refs": [
+      "clm-1272",
+      "clm-1273",
+      "clm-1274",
+      "clm-1275",
+      "clm-1276",
+      "clm-1277"
+    ],
+    "place_refs": [
+      "plc-0004"
+    ],
+    "category": "storm"
   }
 ]

@@ -22,8 +22,13 @@ def full(d):
     p = d.split("-")
     return "-".join((p + ["01", "01"])[:3])
 
-sources = {s["id"]: s for s in json.loads((CAT / "sources.json").read_text())}
-claims = json.loads((CAT / "claims.json").read_text())
+DIRS = [CAT] + sorted(p for p in (REPO / "research").glob("*/catalog") if p.is_dir())  # topic packages, ADR-0010
+sources, claims = {}, []
+for d in DIRS:
+    if (d / "sources.json").exists():
+        sources.update({s["id"]: s for s in json.loads((d / "sources.json").read_text())})
+    if (d / "claims.json").exists():
+        claims += json.loads((d / "claims.json").read_text())
 groups = {}
 for c in claims:
     groups.setdefault(c["source_refs"][0], []).append(c)

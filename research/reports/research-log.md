@@ -1,5 +1,194 @@
 # Research log
 
+
+## 2026-12-16 (America/New_York): D. P. Davis sales and the "auction", research/dp-davis-auction
+
+Built in parallel with research/storms (1201 block) and the Village branch, using the 2201 block (ADR-0010). Rebased onto main after PRs #5 and #6 merged.
+
+### Examined
+
+- Covington (src-0001), Meyer (src-0002), Kite-Powell 2001 and 2003-04 (src-0003, src-0004) for every sale passage, with their Tribune citations.
+- Kite-Powell's 2003 thesis (src-2201), chapters 1-6. The fetched text stopped before chapters 7-8.
+- NRHP MPDF (src-0011); Hurst v. D. P. Davis Properties, 69 F.2d 333 (src-2209); 16 U.S.C. 430y (src-2210).
+- Suniland, Oct 1924 to Feb 1925, on Internet Archive (src-2203 to src-2206).
+- HCPLC Burgert collection through CONTENTdm (12 sales items cataloged, 5 viewed and copied) and USF Burgert pages (src-2207, src-2208).
+- dicivic.org, oldtampaphotos, TampaPix, St. Augustine Record (src-0009, src-0040, src-2202, src-2211, src-2212, src-2214, src-2215).
+- HCPA parcels layer: 1,664 Davis Islands parcels queried for lot and block matches (no owner field).
+
+### Tried and failed (not worked around)
+
+- Chronicling America and loc.gov: 403 or timeouts. Newspapers.com: timeouts (paid anyway).
+- USF Digital Commons PDF downloads: 403 bot check to scripted fetches.
+- Florida Memory item pages: item URLs not obtainable; search URL cataloged.
+
+### Main findings
+
+1. No auction by Davis. Fixed prices, first come first served, two lots a buyer (clm-2201).
+2. First sale Sat 4 Oct 1924: 300 lots (or 306, cfl-2201) in about three hours for $1,683,582 (clm-2230 to clm-2232).
+3. Bay Circle, 13 Oct 1924: $1,028,200, 41 lots left. With Hyde Park, $2,711,782, which explains the NRHP's $2,711,000 (cfl-0009).
+4. The sales office was a remodel of the Drawdy grocery building, proved by a Burgert photograph of 6 Aug 1924 (cfl-2210).
+5. No sale-day photograph found (clm-2275).
+6. The one real auction: City of Tampa, 10-11 Aug 1954, 56 of 73 lots for $173,440 (clm-2273).
+
+## 2026-12-16 (America/New_York): Seb's decisions and community submissions spec, PR #6
+
+- Seb approved merging PR #5 and PR #6 on 2026-12-16 and is handling both merges himself at github.com/Belfiore/thedavisislandsproject.com. The research bot does not merge.
+- cfl-0040 resolved on Seb's confirmation that the recalled bowling alley is the same event as the 1967 Coliseum Bowling demolition. Checked the documented record: the Coliseum burned on 26 January 1967 (Kite-Powell via dicivic.org; Old Tampa Photos), and the remains were demolished afterwards. So the recollection's 'burned' detail is supported, not unsupported. Seb's confirmation is recorded as an owner judgment (interpretation).
+- ast-0057 link corrected from USF gandy_street/2053 (a different item) to gandy_street/1054, checked by page title. PR #5 reported the same link error.
+- Wrote the community submissions spec: ADR-0009, schema research/schemas/community-submission.schema.json, three fake examples, oral history template, and the Codex handoff. No website code written.
+
+## 2026-12-16 (America/New_York): batch 5, browser pass results added to PR #6
+
+Researcher: Hattie the Historian (research bot). Branch research/pre2016-village.
+
+### Examined
+
+- Sunbiz detail pages for 12 entities and one trademark, read by the parent's browser pass and passed on as transcriptions. This bot did not open Sunbiz itself. Treated as primary filing records.
+- Seven Raised on Davis Island posts, read by the parent's browser pass and summarized.
+- Old Tampa Photos pharmacy page, re-read by this bot for its photo list (7 photos catalogued link-only).
+- Old Tampa Photos supermarket page, re-read for the Pete's move question: no mention of a move.
+- HCPA parcel baseline: 421 E Davis Blvd is a single-family house, built 1945.
+- Searched the web for the obituary quoted in a group comment ('owner of the Davis Island Pharmacy from 1949 until his retirement in 1986'): not found on free sources.
+
+### Blocked
+
+- Reddit: still 403 (network security); old.reddit asks for a login. Recorded as blocked.
+- Sunbiz: reachable in a normal browser with no check. Only automated fetches were blocked.
+
+### Findings
+
+See CHANGELOG and the PR description.
+
+## 2026-12-16 (America/New_York): batch 4, research/pre2016-village
+
+Researcher: Hattie the Historian (research bot). Branch research/pre2016-village from main at 3f2a0aa.
+
+### Examined (actually read or queried)
+
+- FDIC BankFind API: institution, location and branch-history endpoints for ZIP 33606 and 'Davis' names. Read in full for UNINUM 15268 (337) and 453348 (202).
+- HCPA ParcelData service for 19 Village parcels: sales history and permit lists. Owner and grantor names were read but not recorded.
+- City of Tampa Business Tax Receipt web app: 60 current receipts on E Davis Blvd (current fiscal year only). Names of people not recorded.
+- Accela Citizen Access global search for 337 E Davis Blvd (code cases 2022-2026, list only).
+- City council agenda backup AB2-25-0000011 and AB2-25-0000012 (public comment on 2025 alcohol petitions; used only for facts about premises).
+- Wayback: 945 dicivic.org URLs listed; DICA minutes 2010-2015 read for business names; M.J.'s Ventures 2001 Yeoman's site; floridahistory.org tour captures 2010, 2015, 2016 and 2019 compared with the live page.
+- Old Tampa Photos pages for the hardware store, the pharmacy, the Bay Isle building and the supermarket.
+- Creative Loafing listings 2001, 2003, 2008-2011; UT Journal 2023; That's So Tampa 2024.
+- OpenCorporates restatements of Sunbiz filings found through web search (28 entity pages with E Davis Blvd registered addresses).
+- USF Digital Collections record for the Bobby Smith photo of Miyako South (1974).
+- Facebook group 'Raised on Davis Island' (public): three posts read by the parent's browser session and passed to me.
+- Google Maps listing for Buchette (via the parent's browser) and Street View 2025-12 panorama JKNChkv_LuhT9L83m6NSnA (viewed, not saved).
+
+### Tried and failed
+
+- Sunbiz: HTTP 403 Cloudflare check. Used the OpenCorporates restatement instead, classed unverified_assertion.
+- AddressHistory: bot check for every address except 236.
+- Reddit: HTTP 403. Instagram and Facebook beyond the one public group: login needed.
+- Wayback CDX for floridahistory.org after 2019: request failed once; not retried.
+
+### Findings
+
+See the PR description and CHANGELOG. Main ones: the 337 bank chain 1975-2021 and its conversion; the 202 bank chain from 2005; Yeoman's at 236 by 2001; the hardware chain 1954-2004; permits that place Soobak at 218; the Buchette window stays in the Bay Isle facade with Oggi as operator.
+
+## 2026-12-16 (America/New_York): storms path, research/storms
+
+Researcher: Hattie the Historian (research bot). Branch research/storms, cut from main at 3f2a0aa, built in parallel with research/pre2016-village (separate id block, ADR-1201).
+
+### Examined (actually read or queried)
+
+- NOAA CO-OPS verified 6-minute water levels and predictions for Helene, Milton, Debby, Idalia and Ian at East Bay, Old Port Tampa, St. Petersburg, Port Manatee and Clearwater Beach; monthly highest and lowest for full records incl. McKay Bay Entrance; datums and NWS flood levels.
+- NHC TCRs for Helene, Milton, Debby, Idalia, Ian (full text). HURDAT2 through 2025 (22 storms parsed).
+- NWS Tampa Bay PSH water level tables for Helene and Milton; NWS 1921 page; NWS 1950 Easy summary.
+- USGS STN high-water marks for five events (none near the island).
+- USGS 3DEP 1 m DEM, two tiles (January 2025 lidar), processed to a 2 m flood-threshold raster.
+- HCPA ParcelData for all 2,126 parcels (6,311 permit rows). Owner and sales fields dropped on download.
+- City of Tampa active permit layers (168 records in the island box).
+- OpenFEMA NFIP claims (zip 33606, 2017 on) and policies in force 2024-09-26 (tract 54.01). TIGERweb tracts and block groups.
+- Florida PSC outage PDFs (77) for Helene and Milton.
+- City Vulnerability Assessment (2025); City recovery look-back (2025-10); Tampa Electric releases (2024-09-27, 2024-10-16); HCAA releases (2024-10-01, 2024-12-06); AIN; Bay News 9 (three stories); WTSP (four); FOX 13 (two); WUSF; Axios; FEMA TGH case study; Florida Politics; LA Times 1985; weather.com 2017.
+
+### Findings
+
+- Helene: storm surge, not rain. East Bay peaked at 8.05 ft NAVD88 (7.20 ft above MHHW) at 00:42 EDT 27 Sep. Modeled: 97% of island land under water at the peak, median depth about 1.9 ft above ground (estimate).
+- 185 parcels got full-demolition permits from Helene to 16 Dec 2026, against about 60 expected; about 125 storm-attributable (estimate, range 103-152).
+- NFIP paid 130.7 million USD on 889 Davis Islands claims for Helene; Milton 152,011 USD.
+- Milton drained the bay (East Bay -4.78 ft NAVD88 at 22:12 EDT 9 Oct) and hit with wind and rain; Hillsborough TECO outages peaked at 75.6%.
+- The brief's gauge ids were off: 8726607 is Old Port Tampa and 8726667 is McKay Bay Entrance (closed 2020). East Bay 8726674 is the nearest working gauge.
+
+### Blocked
+
+- WFLA (403), AOML (403), Washington Post (paywall), Sunland Tribune PDFs via curl (bot check; earlier copies used).
+- OpenFEMA FimaNfipClaims v2 retired; v3 used.
+
+## 2026-12-16 (America/New_York): batch 3 completion, same branch
+
+Researcher: Hattie the Historian (research bot). Branch research/village-index, PR #4.
+
+### Examined (actually read or queried)
+
+- Street View: 32 Village panoramas from 2007-11 to 2025-12 reviewed storefront by storefront at headings 76 and 256, with zooms on signs. Signage written to signage_noted in the pano index. Imagery viewed only, never saved to the repo.
+- Wayback CDX API with curl (it works now): about 40 business domains. First and last captures read for content where it mattered.
+- X full-archive search (read only) for Yeoman's, kebab, shawarma, gyro, Buchette and Oggi.
+- Article and business-site lead images: 12 viewed at thumbnail size to check subject; 8 catalogued as link-only assets.
+- dicivic.org Wayback captures listed (792 URLs). The 2014-2015 pages carry injected spam text; the Village & Main Street Project page (2015) and board minutes 2010-2014 are leads, not yet read for business names.
+- HCPLC CONTENTdm and Wikimedia Commons searched again for Village storefront photos: nothing new beyond what was catalogued.
+
+### Findings
+
+- Yeoman's Road Pub was at 236 E Davis Blvd from about 2004 (estimate, 'ten years' at the final open mic of 2014-12-24) until early 2015 (site captured 2015-02-15: 'has shut it's doors on Davis Islands'). It moved downtown as Yeoman's Cask & Lion. Street View 2010-10 shows its chalkboard with the address. This is the main pre-Oggi tenant of 234-236.
+- Rick's Italian Cafe was at 214 E Davis Blvd (site 2004-01 to 2014-01). 214 is where DI Coffee Bar is now.
+- Estela's Mexican Restaurant was at 209 E Davis Blvd by 1996-12-19 (its own site).
+- 220 East: its 2010 site says 'ten years' (about 2000). The 2018 Times says 'more than two decades'. New conflict cfl-0031.
+- Davis Island Cleaners shows on a storefront about 216 in 2018-05. Old Tampa Photos puts it in the Bay Isle Building. New conflict cfl-0032; kept as two occupancies.
+- The Buchette window sits in the Bay Isle Building's north arch (Street View 2025-12 and That's So Tampa, interpretation), not in 234-236. Unit unt-0007 now points to bld-0005.
+- Oggi's roundel sign on the two-story building between Bay Isle and the pharmacy supports 234-236 for the restaurant (cfl-0023).
+- Kebab stand: still no source. See cfl-0030.
+- A USPS 'Post Office' counter at the pharmacy shows in 2015-09 and 2022-04.
+
+### Method change
+
+- Timeline and by-building rows now carry start_evidence_class and end_evidence_class. Row evidence_class is the weaker of the two. Before, it was the strongest presence observation, which overstated rows such as the pharmacy (now corroborated_fact, from the 1949 opening claim) and Thai Island (now unverified_assertion, from its own site's 2003 date). ADR-0007 amended.
+- Photo coverage now separates dated archival or Street View photos from link-only article images.
+
+### Counts after this run
+
+- Catalog: 137 sources, 181 claims, 92 assets, 68 businesses, 62 occupancies, 7 units, 35 buildings. 32 conflicts.
+- Timeline rows: 57; 35 start before 2016.
+- Photo coverage of 63 business records: 25 with a dated archival or Street View photo, 4 with a link-only article image, 34 with none (was 8 with, 52 without, of 60).
+
+## 2026-12-15 (America/New_York): batch 3, Village storefront index, parcel baseline, Merry Makers
+
+Researcher: Hattie the Historian (research bot). Branch research/village-index.
+
+### Examined (actually read or queried)
+
+- HCPA parcels layer (ArcGIS REST, HC_Parcels FeatureServer 0): 3,540 features in a bounding box, 2,126 inside the City of Tampa Davis Islands neighborhood polygon. Owner names dropped.
+- Florida DBPR Division of Hotels and Restaurants public files: District 3 food inspection files FY2016-17 to FY2020-21 (CSV) and statewide FY2021-22 to FY2025-26 (XLSX), current-year file, new license and change of ownership files. Every Hillsborough row on East Davis Blvd 33606.
+- USF Digital Commons OAI-PMH, gandy_street set: 38 records naming Davis Islands. 11 Village items catalogued.
+- HCPLC CONTENTdm: 5 Burgert Merry Makers Club photos (1926-1939).
+- Google Street View metadata: per-address and grid queries; 65 unique panoramas listed (2007-11 to 2025-12). Images viewed for signage only, not saved to the repo.
+- X full-archive search (read only) for about 30 business names. Post URL, handle and date kept as sources.
+- Web pages: Old Tampa Photos (pharmacy, Bay Isle, supermarket), dicivic.org 1950s article, floridahistory.org tour, pharmacy site and ABC Action News, Thai Island site, Islands Pizza site, Oggi site, Neighborhood News 2017, South Tampa Patch (2012, 2013), Creative Loafing (2022, 2023), That's So Tampa (2023, 2024), TBAYtoday 2024, Hoodline 2019, Carlos Eats 2012, Dive In Tampa Bay 2010, Reddit r/tampa (Rick's), Anne Bromberg blog 2026, commerceflorida.com (Tate Brothers corporation).
+
+### Blocked (not worked around)
+
+- search.sunbiz.org and opengovus.com: HTTP 403 bot checks. Needs a browser pass.
+- Wayback CDX through the fetch tool failed. Not retried by other means.
+- Yelp, Google, TripAdvisor review pages, Instagram and Facebook: not reachable without a browser or login. No review-date bounds were taken.
+
+### Findings
+
+- Merry Makers Club: 124 Danube Ave, standing, HCPA DBA "MERRY MAKERS CLUB", DOR 7700 (clubs and lodges). Burgert photographed it as newly constructed on 10 Jun 1926. Still a venue in 2013-2017 posts. Now on the map as bld-0035 with a parcel centroid.
+- The Village has 17 commercial parcels from 201 to 340 E Davis Blvd. HCPA year built runs from 1925 (Bay Isle) to 1996 (7-Eleven). Most are 1950s.
+- 51 occupancy rows in the timeline export across 16 buildings.
+- Tate Brothers Pizza was at 233-235 E Davis Blvd (corporation 1993, check-ins 2010), got a notice to vacate in Jan 2011 (St. Petersburg Times headline). Islands Pizza has been at 235 since 2012. The "300" address in listings is unconfirmed.
+- 218 E Davis Blvd turned over five times from 2016 to 2021 under one license (Tasty Roots, Amuni, Giuseppe's, Oggi Pizzeria & Market).
+- 241 E Davis Blvd: Zigi Cafe, Pascal's, Bayou Bodega, Spartaco's Kitchen, 2016-2026, one license.
+- No source names the kebab stand Seb remembers.
+
+### Counts after this batch
+
+{"sources": 116, "claims": 177, "assets": 73, "places": 16, "buildings": 35, "events": 32, "people": 21, "organizations": 16, "commercial-units": 7, "businesses": 65, "occupancies": 56}; conflicts 30.
+
 ## 2026-12-15 (America/New_York): initial foundation, charter section 40 phases A to C
 
 Researcher: Hattie the Historian (research bot). Branch research/initial-foundation.

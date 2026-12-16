@@ -1,7 +1,7 @@
 {
   "name": "Davis Islands research foundation",
-  "version": "0.2.0",
-  "generated_on": "2026-12-15",
+  "version": "0.3.1",
+  "generated_on": "2026-12-16",
   "catalogs": {
     "sources": "catalog/sources.json",
     "claims": "catalog/claims.json",
@@ -30,14 +30,61 @@
     "reports/gaps.md",
     "reports/conflicts.md",
     "reports/acquisition-queue.md",
-    "reports/next-assignment.md"
+    "reports/next-assignment.md",
+    "reports/storms-summary.md",
+    "reports/auction-summary.md"
   ],
   "tools": [
     "tools/validate.py",
-    "tools/export_deliveries.py"
+    "tools/export_deliveries.py",
+    "tools/storms/README.md",
+    "tools/auction_lot_match.py",
+    "tools/build_auction_package.py"
   ],
   "archive": [
+    "archive/README.md",
     "archive/burgert-fill-sequence.csv",
-    "archive/README.md"
-  ]
+    "archive/village-by-building.csv",
+    "archive/village-occupancy-timeline.csv",
+    "archive/village-photo-coverage.csv"
+  ],
+  "datasets": [
+    "datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv",
+    "datasets/streetview/streetview-pano-index-2026-12-15.csv",
+    "datasets/storms/README.md",
+    "datasets/storms/ANIMATION_SPEC.md",
+    "datasets/storms/storm-history.csv",
+    "datasets/storms/gauges/stations.csv",
+    "datasets/storms/gauges/storm-peaks.csv",
+    "datasets/storms/gauges/water-levels-2024-helene-milton-hourly.csv",
+    "datasets/storms/gauges/monthly-extremes-tampa-bay.csv",
+    "datasets/storms/tracks/hurdat2-track-points.csv",
+    "datasets/storms/tracks/storm-tracks.geojson",
+    "datasets/storms/outages/teco-hillsborough-psc-2024.csv",
+    "datasets/storms/flood-model/flood-threshold-4m.png",
+    "datasets/storms/flood-model/flood-threshold-4m.json",
+    "datasets/storms/flood-model/flood-threshold-4m.pgw",
+    "datasets/storms/flood-model/parcel-flood-estimates-helene.csv",
+    "datasets/storms/flood-model/flood-area-stats.json",
+    "datasets/storms/demolitions/demolition-permits-davis-islands-2005-2026.csv",
+    "datasets/storms/demolitions/demolitions-by-year.csv",
+    "datasets/storms/demolitions/post-helene-demolitions-by-parcel.csv",
+    "datasets/storms/nfip/nfip-claims-by-event.csv",
+    "datasets/storms/nfip/nfip-policies-in-force-2024-09-26.csv"
+  ],
+  "storage": "storage/r2-manifest.json",
+  "storage": "storage/r2-manifest.json",
+  "packages": {
+    "auction": {
+      "readme": "auction/README.md",
+      "catalog": "auction/catalog/",
+      "manifest": "auction/manifest.json",
+      "records": "auction/records.json",
+      "timeline": "auction/timeline.csv",
+      "page_outline": "auction/page-outline.md",
+      "lots": "auction/lots-referenced.csv",
+      "parcel_matches": "auction/lot-parcel-matches.csv",
+      "images": "auction/images/"
+    }
+  }
 }

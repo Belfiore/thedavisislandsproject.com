@@ -1,14 +1,41 @@
 # Next assignment (recommended)
 
-Updated 2026-12-15 after batch 2.
+Updated 2026-12-16 after batch 5.
 
-Batch 3: the Village, address by address, plus the browser-only map sources. In order:
+Batch 5: fill the building gaps in archive/village-building-use-gaps.csv, worst first, then return to the atlas.
 
-1. Current Village baseline (Phase F). List every commercial parcel and storefront on East Davis Boulevard and nearby from free public sources: Hillsborough County Property Appraiser data downloads, City of Tampa business tax search, business websites. Make unt, biz and occ records for today. This needs no paid access and gives the anchor for working backward.
-2. From 1 January 2027 the 1931 Sanborn sheets are public domain. With a browser session (Seb or a browser agent), save the Davis Islands sheets from UFDC AA00041226, then trace footprints for the Village and the hotels.
-3. With a browser session, download the Young 1927 master (765 MB) and the 1887 chart, and find the NOAA chart id. Then redo the georeference with street-intersection GCPs and digitise the plan streets, blocks and canals.
-4. Read the six 1926-1928 aerials at full resolution (ask HCPLC for higher-resolution files only if Seb approves contact) and draw fill-stage polygons with uncertainty.
-5. Check cfl-0020 (Mirasol Plaza at 115) by viewing ast-0046 and the 1938 street scene (Burgert 43058).
-6. Read Life on Davis Islands (2 Nov 1927) and the Suniland March 1925 issue for named businesses and the Bay Isle architect.
+1. Browser pass (Seb's session or a browser bot), no logins typed by the research bot:
+   - Raised on Davis Island post 'what was in the Yeoman's building in the 1950s and 60s': read all replies, cite as 'group member comment', no names.
+   - Groups in A25.
+   - Google Maps place at 337 E Davis Blvd for the gym or club name and first review date.
+   - Accela record details for 337 (A26).
+   - Sunbiz for the remaining A28 entities (browser works).
+   - The newly joined Facebook groups (A29) for 201, 202 before 2005, 236 in the 1950s and 60s, and the 337 gym.
+   - AddressHistory for 201, 202, 205, 210, 211, 212, 214, 216, 218, 220, 230, 232, 238, 302, 304, 311, 337 and 340.
+   - Yelp, Google and TripAdvisor first and last reviews for Iron Mike's, Slice, Glass Reunions, Studio Cabello.
+   - The LinkedIn Bank OZK 'Grand Reopening' post (about 2025-12-12).
+   - The 1992 USF Crow's Nest item on Radiant Rollers (cfl-0038).
+2. With Seb's HCPLC card (A15): Tampa Bay Times and Tribune for each Village address 1955-2015.
+3. City directories 1955-1990 (A16 if Seb pays, or HCPLC in person) for 201, 202, 205, 211, 212-217 and 236.
+4. Accela paging for every Village address (list pages are public), to extend the permit record past what HCPA shows.
+5. Atlas items carried: 1931 Sanborn sheets once public domain on 2027-01-01; Young 1927 master and 1887 chart in a browser, stored in R2 under ADR-0006.
 
-Needs from Seb: storage choice (A1); a browser session or a person to fetch four files (A1, A7, A10, A11); a yes on the library email card (A5); whether to pay for a newspaper or directory database (A3, A12; costs not checked).
+Needs from Seb: a browser session for item 1; library card access; yes or no on A16 cost.
+
+## Added 2026-12-16
+
+6. Community submissions: wait for Seb's decisions on ADR-0009 (storage, public repo, release wording, minors, moderation, credit and licence defaults). Codex builds the UI from reports/codex-handoff-community-submissions.md. The research side reviews and promotes approved submissions.
+7. Check other USF links in assets.json for the article-number versus item-number error found on ast-0057 (PR #5 lists ast-0056 and ast-0058 too).
+
+## Storms path (added 2026-12-16, research/storms)
+
+1. Seb decides whether to send the A1201 public records request (substantial damage list) and the A1203 Tampa Electric request. Drafts are in the acquisition queue.
+2. Accela pass in a browser for the 185 demolition permits: final inspection dates (A1202).
+3. Newspapers for older storms (A1207), starting with October 1946 (closest track) and September 1950 (cfl-1203).
+4. Read the City Davis Islands Stormwater Analysis (src-1244) for seawall heights by segment; refine the flood model with seawall crest heights so water enters at the right places and times.
+5. Codex can start the animation from datasets/storms/ANIMATION_SPEC.md now; layers are labeled measured or modeled.
+## Added 2026-12-16 (D. P. Davis sales batch)
+
+8. Auction page: with Seb's library card or an HCPLC visit, read the Tribune for 4-5 and 13-14 Oct 1924 (A2201). That settles four conflicts and may give a sale-day photo. Then the deed index (A2202) to name first buyers and fix parcel matches.
+9. Browser read of Kite-Powell's thesis chapters 7-8 (A2206).
+10. Recommend to Seb: add src-0011 to evt-0015's source_refs (its 2 Oct date comes from the NRHP, not Covington).

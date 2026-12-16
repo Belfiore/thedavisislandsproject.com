@@ -1139,5 +1139,1554 @@
     "rights_status": "public_domain",
     "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
     "notes": "Not viewed."
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy on Davis Blvd, C",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2939; file Gandy_2012_0870",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2939",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0053",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Chevron Service Station, Davis Islands, Tampa, C",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1970",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/4749; file Gandy_2022_0156",
+    "url": "https://digitalcommons.usf.edu/gandy_street/4749",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0054",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Island Cleaners and Laundry, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2972; file Gandy_2012_0954",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2972",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0055",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Wee-Wash-It Launderette and Dry Cleaning, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1960",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2988; file Gandy_2012_0999",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2988",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0056",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Coliseum Bowling Demolition, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1967",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/1054",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1054",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted. Link corrected 2026-12-16 from gandy_street/2053 (a different item, 'Construction Progress of Del Lago Apartments') to gandy_street/1054, checked by page title.",
+    "id": "ast-0057",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Island Super Foods with Coliseum Bowling in Background, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1960",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2982; file Gandy_2012_0991",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2982",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0058",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Chevron Service Station, Davis Islands, Tampa, A",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1970",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/4747; file Gandy_2022_0154",
+    "url": "https://digitalcommons.usf.edu/gandy_street/4747",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0059",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy on Davis Blvd, E",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2978; file Gandy_2012_0986",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2978",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0060",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Chevron Service Station, Davis Islands, Tampa, B",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1970",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/4748; file Gandy_2022_0155",
+    "url": "https://digitalcommons.usf.edu/gandy_street/4748",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0061",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy on Davis Blvd, F",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2980; file Gandy_2012_0988",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2980",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0062",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Storefronts on Davis Blvd Including Davis Islands Pharmacy, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2979; file Gandy_2012_0987",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2979",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0063",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Newly constructed Merrymaker's Club on 124 Danube Avenue on Davis Islands, Mediterranean Revival building with grouped arched windows, iron grillework, red barrel tiles, and bell tower: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-06-10",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4323; PA 3105; negative 19849",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4323",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0064",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Lounge with wicker furnishings and draped arch windows in Merrymakers Club on Davis Islands: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-06-29",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4328; PA 3110; negative 20075",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4328",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0065",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Reception hall (with ornate furnishings and low beam ceiling) of the Merrymakers Club on Davis Islands: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-06-29",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4329; PA 3111; negative 20076",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4329",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0066",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Merrymaker's Club, members and guests posed on floor and in standing and sitting ranks: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1931-05-23",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 9072; PA 8269; negative 33525",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/9072",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0067",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Warren C. Peeler at Merrymaker's Club by a new DeSoto : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1939-06-27",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 18721; PA 15502; negative 43905",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/18721",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0068",
+    "in_repo": false
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Street View panorama index for the Davis Islands Village (metadata only)",
+    "creator": "Google (metadata); compiled by research bot",
+    "date_as_cataloged": "2026-12-15",
+    "date_assessment": "Capture months per Google metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "this repo",
+    "repository_identifier": "research/datasets/streetview/streetview-pano-index-2026-12-15.csv",
+    "url": "https://developers.google.com/maps/documentation/streetview/metadata",
+    "place_refs": [],
+    "rights_status": "metadata compiled; imagery copyright Google",
+    "rights_statement": "No imagery committed.",
+    "in_repo": true,
+    "id": "ast-0069"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama V3hjLQKbVw1tglV7_AQ0_w (2015-09)",
+    "creator": "Google",
+    "date_as_cataloged": "2015-09",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "V3hjLQKbVw1tglV7_AQ0_w",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=V3hjLQKbVw1tglV7_AQ0_w",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "'Davis Islands Pharmacy' sign visible",
+    "id": "ast-0070",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama DbAJ96isb_5LjmmF8aUZGg (2007-11)",
+    "creator": "Google",
+    "date_as_cataloged": "2007-11",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "DbAJ96isb_5LjmmF8aUZGg",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=DbAJ96isb_5LjmmF8aUZGg",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "7-Eleven sign visible",
+    "id": "ast-0071",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama BxWc8ObiM9_pV4di7eKhyw (2018-05)",
+    "creator": "Google",
+    "date_as_cataloged": "2018-05",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "BxWc8ObiM9_pV4di7eKhyw",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=BxWc8ObiM9_pV4di7eKhyw",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "Sign 'Davis Island Cleaners, 24 HR Coin Laundry' on the storefront just north of 220 East (about 216 E Davis Blvd; address is an interpretation)",
+    "id": "ast-0072",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama 87FehBskf5_tBXLJ9XirfQ (2010-10)",
+    "creator": "Google",
+    "date_as_cataloged": "2010-10",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "87FehBskf5_tBXLJ9XirfQ",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=87FehBskf5_tBXLJ9XirfQ",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "Interior chalkboard reads 'Welcome to YEOMAN'S Pub & Grill, 236 E Davis Blvd, Tampa Florida'",
+    "id": "ast-0073",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama jjiI_ENMDINpNCYvpS0W4Q (2010-10)",
+    "creator": "Google",
+    "date_as_cataloged": "2010-10",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "jjiI_ENMDINpNCYvpS0W4Q",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=jjiI_ENMDINpNCYvpS0W4Q",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "Interior of a bar near 304: anchor decor, Budweiser and TouchTunes signs; no business name legible",
+    "id": "ast-0074",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View user-contributed photo CAoSFkNJSE0wb2dLRUlDQWdJRDQtdENzVGc. (2012-10)",
+    "creator": "Google Maps user contribution (credit shown in Google Maps)",
+    "date_as_cataloged": "2012-10",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "CAoSFkNJSE0wb2dLRUlDQWdJRDQtdENzVGc.",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CAoSFkNJSE0wb2dLRUlDQWdJRDQtdENzVGc.",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "User photosphere: door number '227'; tea shop interior; chalkboard '...Tea Company'",
+    "id": "ast-0075",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama zixCX5ay-JvEclRPcPP7QQ (2014-04)",
+    "creator": "Google",
+    "date_as_cataloged": "2014-04",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "zixCX5ay-JvEclRPcPP7QQ",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=zixCX5ay-JvEclRPcPP7QQ",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "'Handy Neighborhood Store' and Citgo (302)",
+    "id": "ast-0076",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama 7r7rTbGIAfafH2GCagHx7A (2022-04)",
+    "creator": "Google",
+    "date_as_cataloged": "2022-04",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "7r7rTbGIAfafH2GCagHx7A",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=7r7rTbGIAfafH2GCagHx7A",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "'220 East'; 'FARRELL'S'",
+    "id": "ast-0077",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama PoZ5w7sWShiVM_hfR_Gi4w (2022-04)",
+    "creator": "Google",
+    "date_as_cataloged": "2022-04",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "PoZ5w7sWShiVM_hfR_Gi4w",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=PoZ5w7sWShiVM_hfR_Gi4w",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "Pharmacy and 'Post Office' signs; '220 East'",
+    "id": "ast-0078",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama hyfdUz6PvPG64M2uY1unww (2024-07)",
+    "creator": "Google",
+    "date_as_cataloged": "2024-07",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "hyfdUz6PvPG64M2uY1unww",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=hyfdUz6PvPG64M2uY1unww",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "'DUCKWEED URBAN GROCERY' with 'THE BOOZY PIG' below (302)",
+    "id": "ast-0079",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama eX0WqOVvOIJPvnk5oIrVOQ (2024-07)",
+    "creator": "Google",
+    "date_as_cataloged": "2024-07",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "eX0WqOVvOIJPvnk5oIrVOQ",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=eX0WqOVvOIJPvnk5oIrVOQ",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "'DUCKWEED' and 'THE BOOZY PIG' signs (302)",
+    "id": "ast-0080",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama 9gA1FZbvj1oTxKkImFrTxg (2024-07)",
+    "creator": "Google",
+    "date_as_cataloged": "2024-07",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "9gA1FZbvj1oTxKkImFrTxg",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=9gA1FZbvj1oTxKkImFrTxg",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "'Molly Malone's Irish...'; next unit '...AILS' (nail salon); 'Wag' (304)",
+    "id": "ast-0081",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View user-contributed photo CAoSFkNJSE0wb2dLRUlDQWdJRGJnWUNySkE. (2024-08)",
+    "creator": "Google Maps user contribution (credit shown in Google Maps)",
+    "date_as_cataloged": "2024-08",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "CAoSFkNJSE0wb2dLRUlDQWdJRGJnWUNySkE.",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CAoSFkNJSE0wb2dLRUlDQWdJRGJnWUNySkE.",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "User photo: '...RRELL'S Restaurant & ...' and 'GRECIAN ISLAND RESTAURANT' signs side by side",
+    "id": "ast-0082",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama 1mGwixFUxrcgMfEKR46r9g (2025-12)",
+    "creator": "Google",
+    "date_as_cataloged": "2025-12",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "1mGwixFUxrcgMfEKR46r9g",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=1mGwixFUxrcgMfEKR46r9g",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "Second-floor roundel 'OGGI Italian Street Food' on the building between the Bay Isle Building and the pharmacy; door number not legible",
+    "id": "ast-0083",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama JKNChkv_LuhT9L83m6NSnA (2025-12)",
+    "creator": "Google",
+    "date_as_cataloged": "2025-12",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "JKNChkv_LuhT9L83m6NSnA",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=JKNChkv_LuhT9L83m6NSnA",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "Bay Isle: black awning with palm logo, cursive name probably 'Island Bistro', '238 E. Davis Blvd.'; north arch painted in Italian flag colors (Buchette window, interpretation)",
+    "id": "ast-0084",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Buchette Spritz Bar: Buchette window with its sign, staff inside, arch in Italian flag colors.",
+    "creator": "That's So Tampa",
+    "date_as_cataloged": "2024-05",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0054"
+    ],
+    "repository": "That's So Tampa",
+    "repository_identifier": "Buchette.jpg",
+    "url": "https://thatssotampa.com/wp-content/uploads/2024/05/Buchette.jpg",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Buchette window with its sign, staff inside, arch in Italian flag colors.",
+    "id": "ast-0085",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Buchette Spritz Bar: Buchette window with its sign.",
+    "creator": "TBAYtoday (screenshot of a social post)",
+    "date_as_cataloged": "2024-05",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0055"
+    ],
+    "repository": "TBAYtoday (screenshot of a social post)",
+    "repository_identifier": "screenshot-2024-05-15-at-2-25-58-pm.png",
+    "url": "https://bucketeer-d57e4b8a-9958-49c4-a7a0-a1659858cb32.s3.amazonaws.com/brightspot-migration/bc/6c/390b297a41b893881a08ef3cce11/screenshot-2024-05-15-at-2-25-58-pm.png",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Buchette window with its sign.",
+    "id": "ast-0086",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Duckweed Urban Grocery: Duckweed price sign with 'The Boozy Pig butchery + kitchen' panel. Upload folder 2022-11.",
+    "creator": "That's So Tampa",
+    "date_as_cataloged": "2022-11",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0051"
+    ],
+    "repository": "That's So Tampa",
+    "repository_identifier": "Duckweed.png",
+    "url": "https://thatssotampa.com/wp-content/uploads/2022/11/Duckweed.png",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Duckweed price sign with 'The Boozy Pig butchery + kitchen' panel. Upload folder 2022-11.",
+    "id": "ast-0087",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Bayou Bodega: Dining room interior. Location assumed from the article.",
+    "creator": "Creative Loafing Tampa Bay (image from the restaurant's social media)",
+    "date_as_cataloged": "2021-12",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0050"
+    ],
+    "repository": "Creative Loafing Tampa Bay (image from the restaurant's social media)",
+    "repository_identifier": "190978116_168177361980698_8366018153459788776_n.webp",
+    "url": "https://i0.wp.com/www.cltampa.com/wp-content/uploads/2021/12/190978116_168177361980698_8366018153459788776_n.webp",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Dining room interior. Location assumed from the article.",
+    "id": "ast-0088",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Pink Flamingo Cafe: White storefront with a banner sign and potted palms. Sign not legible at review size.",
+    "creator": "Patch",
+    "date_as_cataloged": "2012-05",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0049"
+    ],
+    "repository": "Patch",
+    "repository_identifier": "af299639e5d00701e2c0b73997e5b76e.jpg",
+    "url": "https://patch.com/img/cdn/users/73765/2012/05/raw/af299639e5d00701e2c0b73997e5b76e.jpg",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "White storefront with a banner sign and potted palms. Sign not legible at review size.",
+    "id": "ast-0089",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Molly Malone's Irish Pub: A man standing outside the pub storefront (person not identified here).",
+    "creator": "Patch",
+    "date_as_cataloged": "2013-06",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0047"
+    ],
+    "repository": "Patch",
+    "repository_identifier": "32ec1739c766fbfd38ad431455ea6d24.jpg",
+    "url": "https://patch.com/img/cdn/users/93132/2013/06/raw/32ec1739c766fbfd38ad431455ea6d24.jpg",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "A man standing outside the pub storefront (person not identified here).",
+    "id": "ast-0090",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Soobak: Wall sign 'soobäk sushi teriyaki froyo'. The photo does not show the street address.",
+    "creator": "Carlos Eats",
+    "date_as_cataloged": "2012-02",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0048"
+    ],
+    "repository": "Carlos Eats",
+    "repository_identifier": "soobak005.jpg",
+    "url": "https://carloseats.com/wp-content/uploads/2012/02/soobak005.jpg",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Wall sign 'soobäk sushi teriyaki froyo'. The photo does not show the street address.",
+    "id": "ast-0091",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Thai Island: Storefront with 'Thai Island' sign and patio. Undated.",
+    "creator": "Thai Island (business website)",
+    "date_as_cataloged": null,
+    "date_assessment": "Undated.",
+    "source_refs": [
+      "src-0106"
+    ],
+    "repository": "Thai Island (business website)",
+    "repository_identifier": "89b1ce_94721c3a67fb4e50bafcadab4ea82825~mv2.jpg",
+    "url": "https://static.wixstatic.com/media/89b1ce_94721c3a67fb4e50bafcadab4ea82825~mv2.jpg",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Storefront with 'Thai Island' sign and patio. Undated.",
+    "id": "ast-0092",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0093",
+    "asset_type": "photograph",
+    "title": "Two People Looking at Menus at Miyako South, 230 E Davis Blvd (interior)",
+    "creator": "Bobby Smith",
+    "date_as_cataloged": "1974",
+    "date_assessment": "Creation date 1974 per USF; exact date unknown.",
+    "source_refs": [
+      "src-0162"
+    ],
+    "repository": "USF Digital Commons, Bobby Smith Photograph Collection",
+    "repository_identifier": "bobbysmith/225",
+    "url": "https://digitalcommons.usf.edu/bobbysmith/225/",
+    "place_refs": [],
+    "rights_status": "rights statement not shown; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Interior view. Related images bobbysmith/103 and /224 (not yet read).",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0094",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy interior, with toy section and soda fountain in the background (Gandy Collection)",
+    "creator": "Gandy Photo Service (USF)",
+    "date_as_cataloged": null,
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "USF Gandy Collection via OTP; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Undated on the page. Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0095",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy circa 1972 (Gandy Collection)",
+    "creator": "Gandy Photo Service (USF)",
+    "date_as_cataloged": "1972",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "USF Gandy Collection via OTP; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "May be the same image as one of ast-0053, 0060, 0062; not matched. Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0096",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy and Leonard Anton, Attorney at Law office, circa 1970 (Gandy Collection)",
+    "creator": "Gandy Photo Service (USF)",
+    "date_as_cataloged": "1970",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "USF Gandy Collection via OTP; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0097",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy, 2023 (Chip Weiner)",
+    "creator": "Chip Weiner",
+    "date_as_cataloged": "2023",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "all rights reserved (site notice) ; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0098",
+    "asset_type": "photograph",
+    "title": "Davis Island Pharmacy looking west, 2023 (Chip Weiner)",
+    "creator": "Chip Weiner",
+    "date_as_cataloged": "2023",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "all rights reserved (site notice) ; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0099",
+    "asset_type": "photograph",
+    "title": "Davis Island Pharmacy looking east, 2023 (Chip Weiner)",
+    "creator": "Chip Weiner",
+    "date_as_cataloged": "2023",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "all rights reserved (site notice) ; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "id": "ast-0100",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy interior, 2023 (Chip Weiner)",
+    "creator": "Chip Weiner",
+    "date_as_cataloged": "2023",
+    "date_assessment": "As captioned by Old Tampa Photos.",
+    "source_refs": [
+      "src-0192"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [],
+    "rights_status": "all rights reserved (site notice) ; link only",
+    "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
+    "notes": "Shows bld-0028, Davis Islands Pharmacy.",
+    "in_repo": false
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Storm history for Davis Islands, 1921-2024",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1206",
+      "src-1207"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/storm-history.csv",
+      "sha256": "c1a0b188d92a51f64360637942a40f648b9aacb0feca3a19cdf3371834caf043",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1201"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Tide gauge stations used, with datum offsets",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1208"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/gauges/stations.csv",
+      "sha256": "5cd1b7a61253a4590a75fb1204a4bc017b3784e8a1e04157fc721742201d4d07",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1202"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Peak and minimum water levels and residuals per storm and gauge (2022-2024)",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1207"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/gauges/storm-peaks.csv",
+      "sha256": "be635623d12ee005b549b265781401155b34a74f65bfb6a6b503cf47f3c04e21",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1203"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Hourly water level, predicted tide and residual, Helene and Milton, five gauges",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1207"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/gauges/water-levels-2024-helene-milton-hourly.csv",
+      "sha256": "3dd3ab5b8e1686ad3cb61e59720c261a62373786ba43cc209d7a7a9554d68e65",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1204"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Monthly highest and lowest water levels, Tampa Bay gauges, full records",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1207"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/gauges/monthly-extremes-tampa-bay.csv",
+      "sha256": "53b6be460030165f5021cdfede246f61e7db4f4638a11ebdb55d569e9364e905",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1205"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "HURDAT2 track points with wind radii for 22 storms",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1206"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/tracks/hurdat2-track-points.csv",
+      "sha256": "48dd2027d6b524b314d44450637db4c845d961713bbe413b6e333b85a231717c",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1206"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "HURDAT2 storm tracks as lines",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1206"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/tracks/storm-tracks.geojson",
+      "sha256": "f244d402f5bb41979aa8d939212b37b627fef5e1bd90d930c0167f459b85c963",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1207"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Tampa Electric outages in Hillsborough County from PSC reports, Helene and Milton",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1218"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/outages/teco-hillsborough-psc-2024.csv",
+      "sha256": "5dea162fc5fd1cce91f94c74e3bb2233ae67814b2272e564997970cfcb6e9be0",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1208"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Modeled flood threshold raster (bathtub, connected), 4 m, tenths of a foot NAVD88",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1212"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/flood-model/flood-threshold-4m.png",
+      "sha256": "c7c79674ccc04a4ce5bb06fed851ca5fdbbf79323a86829f4d4e198ad453df11",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "modeled",
+    "id": "ast-1209"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Flood threshold raster metadata and encoding",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1212"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/flood-model/flood-threshold-4m.json",
+      "sha256": "faa1186cc9c90298789d6538ead04a3c986dc3251910c5cec2a33144457ffc05",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "modeled",
+    "id": "ast-1210"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "World file for the flood threshold raster (EPSG:26917)",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1212"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/flood-model/flood-threshold-4m.pgw",
+      "sha256": "156800bff3b24f976c70cf61e611922cff10f053bccb5ba88c0fbf21b7d54ad9",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "modeled",
+    "id": "ast-1211"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Modeled ground height and Helene flood depth per parcel",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1212",
+      "src-0095"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/flood-model/parcel-flood-estimates-helene.csv",
+      "sha256": "9da37177d615f672901f9b17fd6bfa3b1874facdaaf6538e8ba350441778589d",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "modeled",
+    "id": "ast-1212"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Modeled flooded area and depth by water level",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1212"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/flood-model/flood-area-stats.json",
+      "sha256": "2165e0138d57e62cc959a1226e69831d5c4058ccc91adc2130cb894063cdddfd",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "modeled",
+    "id": "ast-1213"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Demolition permits on Davis Islands parcels, 2005-2026, classified",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1213"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/demolitions/demolition-permits-davis-islands-2005-2026.csv",
+      "sha256": "baa5b7b7ecf5a59804f287768ffd1dc7aa36c0bcc75122518177623fa30b9605",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1214"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Parcels with full-demolition permits per year, 2005-2026",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1213"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/demolitions/demolitions-by-year.csv",
+      "sha256": "3dc59aa95d672a5e04bd5db0710716a77fc76865529809c0272f195478fbc4c9",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1215"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Parcels with full-demolition permits after Helene, with rebuild permit dates",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1213"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/demolitions/post-helene-demolitions-by-parcel.csv",
+      "sha256": "39b4ee33bd93d05f8e0285914bfe7997de7322a7190eb1788f962fd0a75b9046",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1216"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "NFIP claims by flood event, Davis Islands block groups and rest of zip 33606",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1215",
+      "src-1217"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/nfip/nfip-claims-by-event.csv",
+      "sha256": "fd9809cb4fea102792400d6cc5d077c0cbbfb3ed293098d396b36da0037b45d5",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1217"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "NFIP policies in force on 2024-09-26, tract 54.01, by occupancy",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1216"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/nfip/nfip-policies-in-force-2024-09-26.csv",
+      "sha256": "0cac0669e0cf380a3adf8592b6a7a9df1960a600bd52e674591324fff9af41b8",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1218"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "WTSP lead image: Davis Islands house fire during Helene storm surge",
+    "creator": "WTSP",
+    "date_as_cataloged": "2024-09-27",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1223"
+    ],
+    "repository": "WTSP",
+    "url": "https://media.wtsp.com/assets/WTSP/images/c5ea50fd-e43c-47b6-97b0-cb57a24a1a7a/20240928T021634/c5ea50fd-e43c-47b6-97b0-cb57a24a1a7a_1920x1080.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1219"
+  },
+  {
+    "asset_type": "video",
+    "title": "FOX 13 video: Fire during Helene destroys home on Davis Islands",
+    "creator": "FOX 13 Tampa Bay",
+    "date_as_cataloged": "2024-09-27",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1247"
+    ],
+    "repository": "FOX 13 Tampa Bay",
+    "url": "https://www.fox13news.com/video/1523430",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1220"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Creative Loafing photo set: Tesla damaged by Helene and Davis Islands house fire",
+    "creator": "Creative Loafing Tampa Bay",
+    "date_as_cataloged": "2024-09",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1245"
+    ],
+    "repository": "Creative Loafing Tampa Bay",
+    "url": "https://www.cltampa.com/news/photos-tesla-damaged-by-hurricane-helene-is-likely-cause-of-davis-island-house-fire-18679790/",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1221"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "HCAA photos: Peter O. Knight Airport after Helene storm surge",
+    "creator": "Hillsborough County Aviation Authority",
+    "date_as_cataloged": "2024-09/2024-10",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1225"
+    ],
+    "repository": "Hillsborough County Aviation Authority",
+    "url": "https://news.tampaairport.com/peter-o-knight-airport-remains-closed-after-storm-surge-washes-over-tampas-davis-islands/",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1222"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "HCAA photo: repaired runway lights at Peter O. Knight Airport",
+    "creator": "Hillsborough County Aviation Authority",
+    "date_as_cataloged": "2024-12",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1226"
+    ],
+    "repository": "Hillsborough County Aviation Authority",
+    "url": "https://content.presspage.com/uploads/2278/348f26a4-1792-4f77-a5f2-3b4453bf14bb/1920_rsz-tpf-runway-lights-7.jpg?10000",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1223"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Bay News 9 image: Peter O. Knight Airport hurricane damage",
+    "creator": "Bay News 9",
+    "date_as_cataloged": "2024-11",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1228"
+    ],
+    "repository": "Bay News 9",
+    "url": "https://s7d2.scene7.com/is/image/TWCNews/bn9_peter_o_knight_airport_hurricane_damage_FL",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1224"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Florida Politics image: AquaFence at Tampa General",
+    "creator": "Florida Politics (credit not recorded)",
+    "date_as_cataloged": "2024-09/2024-10",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1230"
+    ],
+    "repository": "Florida Politics (credit not recorded)",
+    "url": "https://floridapolitics.com/wp-content/uploads/2024/10/AQUAFENCE.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1225"
+  },
+  {
+    "asset_type": "video",
+    "title": "WTSP viewer drone video: Davis Islands flooding after Idalia",
+    "creator": "Viewer video via WTSP",
+    "date_as_cataloged": "2023-08-30",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1241"
+    ],
+    "repository": "Viewer video via WTSP",
+    "url": "https://www.wtsp.com/video/weather/hurricane/davis-island-flooding-drone-video/67-b614ab3f-6105-4118-92a9-6068dad679e7",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1226"
+  },
+  {
+    "asset_type": "video",
+    "title": "WTSP viewer drone video: Davis Islands streets flood from Debby",
+    "creator": "Viewer video via WTSP",
+    "date_as_cataloged": "2024-08-05",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1242"
+    ],
+    "repository": "Viewer video via WTSP",
+    "url": "https://www.wtsp.com/article/news/local/hillsboroughcounty/davis-islands-flooding-tampa-debby-storm-damage/67-47c1c834-7c47-4e1e-8dd5-94ed69a5301f",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1227"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Bay News 9 image: Davis Islands rebuilding after Helene (permits story)",
+    "creator": "Bay News 9",
+    "date_as_cataloged": "2026-09",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1222"
+    ],
+    "repository": "Bay News 9",
+    "url": "https://s7d2.scene7.com/is/image/TWCNews/BN9_Davis_Island_permits_0924",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1228"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "WTSP image: new construction beside older homes on Davis Islands",
+    "creator": "WTSP",
+    "date_as_cataloged": "2026",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1243"
+    ],
+    "repository": "WTSP",
+    "url": "https://media.wtsp.com/assets/WTSP/images/e20cc8ee-ec8b-426c-b824-d33a1c8c6d86/20260603T164953/e20cc8ee-ec8b-426c-b824-d33a1c8c6d86_1920x1080.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1229"
+  },
+  {
+    "asset_type": "document",
+    "title": "City Vulnerability Assessment figures 15-19: damaged property after Helene, Davis Islands seawall heights diagram",
+    "creator": "City of Tampa",
+    "date_as_cataloged": "2024-2025",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1219"
+    ],
+    "repository": "City of Tampa",
+    "url": "https://www.tampa.gov/sites/default/files/document/2025/cot_vulnerability_assessment_report.pdf",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public record (Florida); link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1230"
   }
 ]

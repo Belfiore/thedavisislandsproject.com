@@ -1,5 +1,69 @@
 # Changelog
 
+
+## 2026-12-16 (D. P. Davis sales and the "auction", research/dp-davis-auction)
+
+- New topic package research/auction/ (ADR-0010): 15 sources, 75 claims, 11 events, 24 people, 8 organizations, 4 places, 26 assets and 38 parcels, all in the 2201 id block. Five public-domain Burgert photographs of the sales office (714 px) in research/auction/images/.
+- Finding: Davis's 1924-25 sales were fixed-price, not auctions. The only documented auction of Davis Islands land is the City of Tampa's sale of 10-11 Aug 1954.
+- New record type parcel (par-) with schemas/parcel.schema.json. New tools: tools/auction_lot_match.py (HCPA lot candidates, no owner field) and tools/build_auction_package.py (ingestion manifest, records and timeline). New test tests/test_auction_package.py.
+- validate.py and export_deliveries.py now also read research/<topic>/catalog/ folders, and check parcel_refs and section_ref.
+- Conflicts cfl-2201 to cfl-2210 added; cfl-0009 updated (the NRHP $2,711,000 is probably the two-sale total).
+
+## 2026-12-16 (Seb's decisions and community submissions spec, research/pre2016-village)
+
+- cfl-0040 resolved: the recalled bowling alley fire is the Coliseum, which burned on 26 January 1967 and was demolished afterwards. New sources src-0193 to src-0196; new claims clm-0267 to clm-0269; clm-0265 and clm-0266 notes updated; bld-0006 notes and end date updated.
+- ast-0057 USF link corrected to gandy_street/1054.
+- Community submissions: ADR-0009 (proposed), schema research/schemas/community-submission.schema.json, research/community/ (README, oral history template, three fake examples), research/reports/codex-handoff-community-submissions.md.
+- Gaps: oral history intake recorded as a feature Seb requested.
+- Research log: Seb approved merging PR #5 and PR #6 and is handling the merges himself.
+
+## 2026-12-16 (batch 5, research/pre2016-village, browser pass results)
+
+- Sunbiz detail pages, read in a normal browser, recorded as primary sources src-0172 to src-0182, src-0183 and src-0185 (trademark src-0184). Entity filing observations upgraded from unverified_assertion (mirror) to verified_primary_fact.
+- Yeoman's Road Pub: Yeoman's Road, Inc. filed 1987-12-22 at 236. Timeline start moved from the 2004 estimate to 1987-12-22 (incorporation, start class interpretation). cfl-0034 leaning to about 1987.
+- Thai Island: opening 2003-10-30 from the trademark first-use statement, corroborated by the UT Journal and incorporation on 2003-06-30.
+- Pharmacy: Davis Islands Pharmacy, Inc. filed 1950-12-26 at 232, dissolved 1987-01-02. cfl-0022 updated, still open. Seven pharmacy photos on Old Tampa Photos catalogued link-only (ast-0094 to ast-0100).
+- Grecian Island Restaurant, Inc. filed 1994-01-20 at 223; Anchor Bar Inc. 2009-08-11 at 304 Unit A; Zigi Cafe LLC 2015-01-26 at 241; Davis Islands Pizza Inc. 2012-09-25 at 235; Tate Brothers confirmed.
+- Facebook recollections: Phillips 66 (Al Crandon) placed at the 302 site; Zudar's and Tino's placed at 214 (recalled sequence); six new unplaced businesses; new conflicts cfl-0039 (Pete's move) and cfl-0040 (bowling fire vs demolition).
+- Counts: sources 171 to 192, claims 246 to 266, assets 93 to 100, businesses 105 to 113, occupancies 92 to 95, conflicts 38 to 40. No ids renumbered.
+
+## 2026-12-16 (batch 4, research/pre2016-village)
+
+- Building-by-building use histories for the Village, before 2016 first. New archive/village-building-use-gaps.csv marks every Village building whose use sequence has decade gaps.
+- 337 E Davis Blvd bank sequence from FDIC BankFind: Ellis National Bank of Davis Islands (1975) to Bank of America (1999), closed 2021-06-29; sold 2022; private pickleball and gym use since (name and opening not found).
+- 202 E Davis Blvd: The Palm Bank (2005), C1 Bank (2012), Bank of the Ozarks (2016), now Bank OZK.
+- HCPA ParcelData permits and sales used for the first time (no owner names recorded). Permits settle Soobak at 218 (cfl-0026, interpretation) and date fit-outs at 212, 219-241, 304, 311 and 340.
+- Hardware sequence 1954-2004 at 221 and 241; Yeoman's Road Pub at 236 by 2001-02; Iron Mike's Pub at 236 about 2015-2016; Miyako South at 230 (1970s); Islands Club at 115 E Davis (1964-1989).
+- Raised on Davis Island Facebook group recollections recorded as community_recollection, citing post URLs as 'group member comment'. No poster or commenter names.
+- Kebab stand (biz-0064): Seb's 2026-12-16 account recorded; Buchette window kept in the Bay Isle Building after re-examination (cfl-0033). Habibi Kebabs delivery listing at 302 recorded separately, not linked.
+- 34 sources, 65 claims, 1 asset, 37 businesses and 30 occupancies added; 11 occupancies amended. Conflicts cfl-0033 to cfl-0038 added; cfl-0026, cfl-0030, cfl-0032 updated. No ids renumbered.
+
+## 2026-12-16 (storms, research/storms)
+
+- New research path: major storms on Davis Islands, 1921-2024, with a Helene and Milton deep dive.
+- Datasets in datasets/storms/: storm history (23 storms), gauge stations, peaks, hourly series and monthly extremes; HURDAT2 tracks with wind radii; Tampa Electric Hillsborough outages (PSC); connected bathtub flood model from 2025 lidar (modeled); demolition permits 2005-2026 and 185 post-Helene parcels; NFIP claims and policies for tract 54.01.
+- 47 sources (src-1201 to src-1247), 86 claims (clm-1201 to clm-1286), 33 events, 30 assets (18 datasets in repo, 12 link-only media), 3 places, 10 organizations.
+- Conflicts cfl-1201 to cfl-1205.
+- ADR-1201 (separate id block for parallel branches), ADR-1202 (storm method).
+- reports/storms-summary.md; datasets/storms/ANIMATION_SPEC.md; tools/storms/.
+
+## 2026-12-16 (batch 3 completion, research/village-index)
+
+- Fix: row evidence_class in the Village exports is now the weaker of the evidence behind the start and end dates. New columns start_evidence_class and end_evidence_class. Pharmacy row now corroborated_fact; Thai Island now unverified_assertion.
+- Street View signage review of 32 panoramas (2007-2025); signage_noted filled; 11 new Street View assets (metadata and link only).
+- Wayback first and last captures for Village business sites; X posts for Yeoman's Road Pub.
+- New businesses: Yeoman's Road Pub (236), post office counter in the pharmacy (232), nail salon at 304. Rick's Italian Cafe placed at 214; Wag placed at 304. Buchette window moved to the Bay Isle Building (unt-0007, bld-0005).
+- 21 sources, 4 claims, 19 assets, 3 businesses and 6 occupancies added. Occupancy ids after occ-0018 were reassigned in this unmerged PR; restored to their b3a0b64 ids in the next commit, with the two new split and Wag rows given occ-0057 and occ-0058.
+- Conflicts cfl-0031 (220 East opening) and cfl-0032 (Davis Island Cleaners building) added; cfl-0023, cfl-0026, cfl-0030 updated.
+
+## 2026-12-15 (batch 3, research/village-index)
+
+- HCPA parcel baseline for Davis Islands: datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv (2,126 parcels, no owner names).
+- Village storefront index: 17 Village buildings plus the Merry Makers Club (bld-0018 to bld-0035), 5 units, 60 businesses, 51 occupancies. Exports archive/village-occupancy-timeline.csv, archive/village-by-building.csv, archive/village-photo-coverage.csv.
+- Street View panorama index (metadata only): datasets/streetview/streetview-pano-index-2026-12-15.csv.
+- 77 sources, 67 claims, 21 assets added. Conflicts cfl-0022 to cfl-0030 added; cfl-0012 updated.
+- ADR-0006 (R2 storage), ADR-0007 (Village index method). storage/r2-manifest.json (empty).
+
 ## 2026-12-15 (batch 2, research/phase-d-atlas-commercial)
 
 - Index georeference of the 1927 G. F. Young map (preview only) and a planned-outline layer.
@@ -11,3 +75,7 @@
 ## 2026-12-15
 
 - Initial research foundation: charter copy, schemas, catalogs, predevelopment geography, 1924 contract description, reports, validator and delivery exporter. Counts in reports/coverage-report.json.
+
+## 2026-12-16 (batch 3 review, research/village-index)
+
+- Restored occupancy ids occ-0019 to occ-0056 to the ids they had at b3a0b64. Ids are never renumbered. The new Davis Island Cleaners row at bld-0023 is occ-0057 and the new Wag row is occ-0058. CSV exports and cfl-0032 updated to match.

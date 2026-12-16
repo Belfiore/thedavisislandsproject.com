@@ -71,8 +71,8 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 
 - Sides: Covington and Kite-Powell 2004: 13 Oct 1924, $1,028,200 first day. NRHP: 14 Oct, $2,711,000.
 - Possible reason: Day one versus cumulative total.
-- Status: Open.
-- Claims: clm-0056, clm-0057
+- Status: Open, but likely explained (2026-12-16). Meyer, citing the Tribune of 13-14 Oct 1924, gives $1,028,200 for Bay Circle and $2,711,782 for the Hyde Park and Bay Circle sales together. The NRHP's $2,711,000 is probably that two-sale total, and its 14 Oct date the day of the report. See clm-2241, clm-2242.
+- Claims: clm-0056, clm-0057, clm-2241, clm-2242
 - To resolve: Tribune 14-15 Oct 1924.
 
 ## cfl-0010 Plat book and page references
@@ -97,7 +97,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 
 - Sides: NRHP registration (1989): Martin L. Hampton, with Franklin O. Adams Jr. supervising; Grayburn H. Cooper contractor; $75,000; begun August 1925; ready April 1926; cites three Tribune issues. TBHC blog (2024): M. Leo Elliott, completed 1925. Covington: Elliott planned a $300,000 office building with 300 offices at the same corner.
 - Possible reason: Elliott's larger scheme may have been announced and dropped, then Hampton's smaller design built.
-- Status: Date part leaning resolved, architect still open. Burgert views show the building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926 (ast-0037, ast-0038; identification by massing, interpretation). That fits the NRHP (begun Aug 1925, ready Apr 1926) and not a 1925 completion. No primary evidence on the architect was found in batch 2. Keep the Elliott proposal as a possible unbuilt scheme. The site's record 'D. P. Davis develops Bay Isle' should be reviewed.
+- Status: Date part leaning resolved, architect still open. Batch 3: Kite-Powell's dicivic.org article 'Davis Islands in the 1950s' also names M. Leo Elliott as the Bay Isle architect. That is a second secondary source for Elliott, not primary evidence; it may repeat the same tradition. Burgert views show the building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926 (ast-0037, ast-0038; identification by massing, interpretation). That fits the NRHP (begun Aug 1925, ready Apr 1926) and not a 1925 completion. No primary evidence on the architect was found in batch 2. Keep the Elliott proposal as a possible unbuilt scheme. The site's record 'D. P. Davis develops Bay Isle' should be reviewed.
 - Claims: clm-0069, clm-0070, clm-0071, clm-0100
 - To resolve: Tribune 31 May 1925, 14 Mar 1926, 22 Apr 1926; permit ledger.
 
@@ -173,3 +173,288 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Claims: clm-0099
 - To resolve: Burgert ledger.
 
+
+## cfl-0022 Davis Islands Pharmacy: founded 1949, building dated 1950-51
+
+- Sides: Old Tampa Photos, the pharmacy's own site and ABC Action News: founded or started in 1949 (Isac Levey and Billy Neuberger). HCPA: actual year built 1950 for 232 E Davis Blvd. Kite-Powell (dicivic.org, 1950s article): 230 and 232 built 1950-1951.
+- Possible reason: The business may have started in 1949 in another spot or in a building that was then rebuilt, or the founding year is rounded in business tradition. HCPA year built is an assessor value.
+- Status: Open.
+- Claims: clm-0130, clm-0121
+- To resolve: 1949-1951 Tribune ads, city directory 1950 and 1951, building permit for 232.
+- Update 2026-12-16 (batch 5): Sunbiz shows Davis Islands Pharmacy, Inc. (doc 163764) filed 1950-12-26, principal address 232 E Davis Blvd, voluntarily dissolved 1987-01-02 (verified primary fact). A group member comment quotes an obituary: owner 'from 1949 until his retirement in 1986' (community recollection). The 1987 dissolution fits the 1986 sale. A 1949 founding and a corporation and building in 1950 can both be true: the business may have started in 1949 in rented or temporary space, or the founding year may be the founders' own start in planning. Status: Open, leaning to a 1949 start of the business with incorporation and building in 1950 (interpretation).
+
+## cfl-0023 Oggi Italian: address
+
+- Sides: DBPR license 3906947 and the Oggi site: 236 E Davis Blvd. HCPA parcel 234 DBA "PALORI EQUITIES/OGGI ITALIAN". floridahistory.org tour: 226 East Davis. Old Tampa Photos ends its Bay Isle (238) list of eateries with "now Oggi".
+- Possible reason: 226 is likely a typo. OTP may mean the corner as a whole, or Oggi may use space in the Bay Isle building too.
+- Status: Leaning to 236 (state license address) for the restaurant; OTP's point still open.
+- Claims: clm-0147
+- To resolve: Street View signage review for 234-238; ask Oggi (only if Seb approves contact).
+- Update 2026-12-16: Street View 2025-12 (pano 1mGwixFUxrcgMfEKR46r9g) shows a second-floor roundel 'OGGI Italian Street Food' on the two-story building between the Bay Isle Building and the pharmacy, so the restaurant is in bld-0029 (234-236). Street View 2025-12 (pano JKNChkv_LuhT9L83m6NSnA) and the That's So Tampa photo of May 2024 place the Buchette window in the arch at the north end of the Bay Isle facade (interpretation). That may explain OTP's 'now Oggi' for Bay Isle. Status now: restaurant at 234-236 supported by signage; OTP point partly explained (interpretation).
+
+## cfl-0024 Leonard M. Anton: attorney or accountant
+
+- Sides: Old Tampa Photos caption of a circa 1970 Gandy photo: "Leonard Anton, Attorney at Law". USF Gandy metadata for "Storefronts on Davis Blvd Including Davis Islands Pharmacy": Leonard M. Anton, Certified Public Accountant.
+- Possible reason: One caption misreads the sign, or the sign changed between photos.
+- Status: Open. The photo itself should be read.
+- Claims: none yet; see occupancy for biz-0007.
+- To resolve: View the Gandy image at full size; city directory 1970-1973.
+
+## cfl-0025 Bayou Bodega: opening date
+
+- Sides: DBPR: change of ownership on license 3917542 on 2021-01-15 and first inspection under the Bayou Bodega name on 2021-04-07. Creative Loafing (2023): opened in April 2021 (as read). South Tampa Chamber post: grand opening ribbon cutting 2021-08-27.
+- Possible reason: Soft opening in spring, formal ribbon cutting in August. Not a true contradiction.
+- Status: Leaning: open by April 2021; ribbon cutting August 2021.
+- Claims: clm-0144, clm-0145
+
+## cfl-0026 Soobak: address
+
+- Sides: Later listing sites (menupix, bizarchive; not verified): 218 E Davis Blvd. Seb: next to the coffee shop. DI Coffee Bar is at 214, two doors from 218 with 216 between. DBPR shows Tasty Roots at 218 from 2016-07-07, which fits a 2016 Soobak closing.
+- Possible reason: Probably consistent; "next to" may be loose. Not yet proven.
+- Status: Open (unconfirmed address, not a contradiction).
+- Claims: clm-0162
+- To resolve: Street View 2010-2015 signage at 214-218; DBPR records before July 2016 (not in public files).
+- Update 2026-12-16: The Wayback capture of ricksitaliancafe.com on 2014-01-03 gives 'Rick's Italian Café 214 E. Davis Blvd' (the site may have outlived the restaurant). So 214 was Rick's until about 2014, before DI Coffee Bar. Street View 2018-05 shows Davis Island Cleaners at about 216, between 214 and 218. No exterior Street View near 214-218 exists before 2018-05 in the panos found, so Street View cannot settle Soobak. The Carlos Eats photo of 2012 shows Soobak's wall sign but no address. Still open.
+- Update 2026-12-16 (batch 4): HCPA's permit list shows a 2010-08-18 interior remodel of space 218 and a 2011-02-16 permit 'SPC#218: INT REMODEL/NEW FIRE WALL FOR "YOGURT SHOP"'. Soobak was the island's sushi and frozen yogurt bar from about 2010-12. Status: Leaning to 218 (interpretation, clm-0216).
+
+## cfl-0027 Tate Brothers Pizza: address and end date
+
+- Sides: Corporate record (commerceflorida.com restating Sunbiz): Tate Brothers Pizza, Inc. at 233 E. Davis Blvd, incorporated 1993-02-24, voluntary dissolution filed 2005-09-21. Foursquare check-ins 2010-04 to 2010-09: 235 E Davis Blvd. St. Petersburg Times headline 2011-01-27: Tate Brothers disputes notice to vacate its Davis Islands location. Later listings: 300 E Davis Blvd. Check-ins with no address continue to 2014-12-09. Islands Pizza says it has been at 235 since 2012.
+- Possible reason: 233 and 235 may be one storefront. The pizzeria likely kept trading after the 1993 corporation was dissolved, under another entity. After the 2011 notice it may have moved (300 is a listing claim only) or closed in stages.
+- Status: Open.
+- Claims: clm-0176, clm-0171
+- To resolve: Read the 2011 St. Petersburg Times story (free with an HCPLC card, see acquisition queue A15); Sunbiz in a browser.
+
+## cfl-0028 DI Coffee Bar: opening date
+
+- Sides: Blog citing Creative Loafing (April 2025): open 11 years, so about 2014. @HiddenTampa on X, 2015-05-26: "newest coffee bar on Davis Islands having its grand opening".
+- Possible reason: Opened late 2014 and held a grand opening in May 2015, or the "11 years" is rounded.
+- Status: Open.
+- Claims: clm-0139, clm-0140
+
+## cfl-0029 Merry Makers Club building: 1925 or 1926
+
+- Sides: HCPA actual year built 1925. Burgert photo of 10 June 1926: "Newly constructed Merrymaker's Club on 124 Danube Avenue". floridahistory.org: 1926.
+- Possible reason: Begun in 1925, finished in 1926. Assessor years for 1920s buildings are often approximate.
+- Status: Leaning to completion by June 1926.
+- Claims: clm-0129, clm-0175
+- To resolve: Permit ledger 1925-1926; Tribune notices.
+
+## cfl-0030 The kebab stand in the Oggi window
+
+- Sides: Seb recalls a small kebab stand in the window where Oggi's walk-up wine and spritz window (Buchette, opened 2024-05-12) is now. No source found in batch 3 names it. Nearby kebab evidence: The Fountain Mediterranean (238, kabobs, by about 2016) and a delivery-only "Habibi Kebabs" listing at 302 E Davis Blvd.
+- Possible reason: A short-lived stand that left no license trace in the July 2016 onward DBPR files under its own name (it may have run under Oggi's license or a neighbor's), or it was before 2016.
+- Status: Open (unverified recollection).
+- Claims: clm-0173
+- To resolve: Instagram and Facebook in a browser; Street View 2016-2023 panoramas at 236; community call-out.
+- Update 2026-12-16: Searched X (2007 to 2024), the open web and Wayback for kebab, shawarma or gyro with Davis Islands, Oggi, Buchette or 234-236 E Davis: nothing found. 236 was Yeoman's Road Pub from about 2004 to early 2015, then Oggi from 2016. Street View 2025-12 and the May 2024 That's So Tampa photo put the Buchette window in the Bay Isle Building's north arch, not in 234-236. The Fountain Mediterranean Restaurant in the Bay Isle Building served kabobs about 2015-2016. Whether it ever sold through that window is unknown (speculation, not a claim). Still open.
+- Update 2026-12-16 (batch 4): Seb confirmed the stand was in the window that now serves drinks as Buchette Spritz Bar (Google Maps link he sent resolves to Buchette), that it was very short-lived, and that the window was repurposed for drinks. He does not know what came before it. This confirms the window is Buchette's; it does not by itself say which building the window is in (see cfl-0033). Bounds: before Buchette opened on Mother's Day, 2024-05-12 (That's So Tampa, src-0054); probably after Oggi arrived in 2016 (inference). No name found in X, the web, Google Maps reviews, Yelp or the Raised on Davis Island Facebook group. Status: Open on name and dates; location settled to the Buchette window (community recollection, clm-0211).
+
+## cfl-0031 220 East: opening year
+
+- Sides: The 220 East website captured on 2010-03-26 says it has been 'a casual fine dining staple in South Tampa for ten years' (about 2000). A Tampa Bay Times headline of October 2018 says 'more than two decades' (by about 1998).
+- Possible reason: Both are round numbers. Either could be loose, or the business had an earlier form.
+- Status: Open (estimates only).
+- Claims: clm-0177, clm-0178
+- To resolve: Sunbiz filing history in a browser; the 2018 Times story; DBPR license history before July 2016 (public records request, only if Seb approves).
+
+## cfl-0032 Davis Island Cleaners: which building
+
+- Sides: Old Tampa Photos lists Davis Island Cleaners among Bay Isle Building (238) occupants, with a Gandy photo of 1973. Street View 2018-05 (pano BxWc8ObiM9_pV4di7eKhyw) shows a 'Davis Island Cleaners, 24 HR Coin Laundry' sign on the storefront just north of 220 East (about 216, interpretation).
+- Possible reason: The business moved, or the OTP list mixes eras.
+- Status: Open. Kept as two occupancies (occ-0018 at bld-0005 and occ-0057 at bld-0023).
+- Claims: none yet.
+- To resolve: Read the Gandy 1973 image at full size; city directories 1970s and 2000s.
+- Update 2026-12-16 (batch 4): The current City business tax list has 'Davis Island Cleaners & Lndry' at 238 E Davis Blvd (Bay Isle Building), so the cleaners is in 238 today. The 2018 sign near 216 may be a branch, an older sign, or a move. Status: Open.
+
+## cfl-0033 Buchette window: which building
+
+- Sides: Google Maps lists Buchette Spritz Bar as 'Located in: Oggi Italian' at 236 E Davis Blvd, and its pin (27.9264639, -82.4534863) falls about 1 m inside the 234-236 parcel. Batch 3 read the Street View 2025-12 panorama (JKNChkv_LuhT9L83m6NSnA) and That's So Tampa's May 2024 photo as putting the window in the northernmost arch of the Bay Isle Building facade (238).
+- Re-examined 2026-12-16: the 2025-12 panorama shows the 'Buchette' sign in the last arch of the yellow two-story Bay Isle facade, directly beside the white Oggi building. The City business tax list shows Oggi's operating company with receipts at both 236 and 238. The pin sits on the parcel line, within normal pin error.
+- Possible reason: Google's 'Located in' describes the operator (Oggi), not the structure. The window is addressed and run by Oggi but sits in the Bay Isle facade.
+- Status: Leaning. Window kept in bld-0005 (unt-0007) with Oggi as operator and 236 as its address. Not a contradiction of Seb's account, which places the stand in the Buchette window and does not name a building. Interpretation; a site visit or lease record would settle it.
+- Claims: clm-0211
+- To resolve: Photograph the window and its party wall on site; HCPA building sketch for 238 and 234.
+
+## cfl-0034 Yeoman's Road Pub: start date
+
+- Sides: Batch 3 first observation 2004-08-17 (Wayback). Creative Loafing listing of Feb 15-21, 2001 puts Yeoman's Road at 236 Davis Blvd. E. An aggregator (AddressHistory) gives 'established 12/22/87'.
+- Possible reason: 1987 may be the operating company's formation date, or the pub really dates from 1987. Earlier observation simply moved the start back.
+- Status: Open. Working start: by 2001-02 (corroborated).
+- Claims: clm-0213
+- To resolve: Sunbiz record for M.J.'s Ventures Inc. (browser); 1988-2000 directories or news.
+- Update 2026-12-16 (batch 5): Sunbiz shows YEOMAN'S ROAD, INC. (doc K08357) filed 1987-12-22, principal address written '236 East David Blvd., Davis Island', administratively dissolved 2001-09-21 (verified primary fact). So the aggregator's 'established 12/22/87' is the incorporation date. M.J.'s Ventures, Inc. (P98000066750) was filed 1998-07-30 at 236 and dissolved 2004-10-01; its 2001 site used the Yeoman's phone, so it may be a later operator (interpretation). Reasoning: a corporation named for the pub, formed at its address in 1987, supports a start about 1987, and the 2004 estimate ('ten years') is set aside. Incorporation is not an opening date; the opening day is not recorded in any source seen. Status: Leaning to about 1987 (interpretation). Timeline start changed from the 2004 estimate to 1987-12-22 (incorporation).
+
+## cfl-0035 337 E Davis Blvd: address and building date
+
+- Sides: FDIC institution record for Ellis National Bank of Davis Islands (cert 22009) gives 337 East Davis Boulevard from 1975. FDIC branch rows give 377 East Davis Boulevard until 1995-12-21, then 337. HCPA's actual year built for 337 is 1981, six years after the bank opened.
+- Possible reason: 377 is likely a data-entry error corrected in 1995. The bank may have opened in a temporary or earlier building and built the present one about 1981.
+- Status: Open (address leaning to 337).
+- Claims: clm-0182, clm-0189
+- To resolve: Building permits for 337 from 1975-1982 (City archive); 1975-1981 Tribune notices of the bank's opening and new building.
+
+## cfl-0036 Davis Island Hardware: 221 or 231
+
+- Sides: Old Tampa Photos page title says 'Davis Islands Hardware Store- 231 E Davis Blvd.'; the heading and text say 221 East Davis Blvd. and that the later Sentry Hardware moved to 241.
+- Possible reason: Typo in one place.
+- Status: Leaning to 221 (text is more specific: 'three storefronts at 221').
+- Claims: clm-0194
+- To resolve: 1955-1968 city directories; the USF Gandy record for the interior photo.
+
+## cfl-0037 Oggi Italian at '226 East Davis'
+
+- Sides: The floridahistory.org tour (live page, 2026-12-16) lists 'OGGI ITALIAN at 226 East Davis', across from Margaritas (209) and Islands Pizza Tavern (235). Creative Loafing, That's So Tampa and DBPR put Oggi Italian at 236 from 2016, with Oggi Pizzeria & Market at 218 from 2019.
+- Checked 2026-12-16: the restaurant paragraph is absent from Wayback captures of 2010-05-13, 2015-02-19, 2016-03-03 and 2019-05-30 (src-0171). It was added after 2019-05-30, when Oggi was already at 236.
+- Possible reason: '226' is a typo for 236.
+- Status: Leaning to 236 (interpretation). Not evidence of an earlier Oggi at another address.
+- Claims: clm-0244
+- To resolve: Later Wayback captures (2020-2025) would date the edit; low priority.
+
+## cfl-0038 Radiant Rollers: on the island or on Platt Street
+
+- Sides: Raised on Davis Island group members recall Radiant Rollers following Rogut's Bicycle Shop (237 E Davis Blvd). A 1992 USF Crow's Nest item (search result only, not read) places Radiant Rollers behind the Conch Club at 201 W Platt St.
+- Possible reason: The business moved, or memory merged two shops.
+- Status: Open (recollection vs unread secondary).
+- Claims: none (recollection recorded on its business record).
+- To resolve: Read the 1992 Crow's Nest item; Radiant Rollers, Inc. Sunbiz filing (1983).
+
+## cfl-0039 Pete's supermarket: did it move?
+
+- Sides: Old Tampa Photos and the 1960s Gandy photo put the Davis Island Supermarket (Pete's) at 304 E Davis Blvd from 1955 until it closed in 2002 and the building was split into five spaces. Comments on a Raised on Davis Island post about Pete's Market mention '421 E. Davis Blvd just down the street from Pete's' and 'when he moved to the new location'.
+- Possible reason: 'He' may be a person (owner, worker or customer) who moved house, not the store. 421 E Davis Blvd is a single-family house today (HCPA, built 1945).
+- Status: Open, low weight. Working view: the supermarket stayed at 304 (interpretation).
+- Claims: clm-0264
+- To resolve: Read the full comment thread; 1950s-2000s city directories for 304 and 421.
+
+## cfl-0040 Coliseum bowling: burned or demolished
+
+- Sides: A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60'' (original text kept; src-0188). USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa' (ast-0057; correct link https://digitalcommons.usf.edu/gandy_street/1054). The Coliseum building record said it burned in the 1970s (source since rechecked).
+- Documented record: the Coliseum, then a bowling center, burned on the night of 26 January 1967, and the remaining structure was demolished afterwards (Kite-Powell, TBHC, via dicivic.org, src-0194; Old Tampa Photos, src-0195; USF photo, src-0196). PR #5 (open) reports the same fire date.
+- Resolution 2026-12-16: Seb confirms the recollection is the same event as the 1967 demolition photo, not a separate fire (src-0193). Seb's confirmation is an owner judgment, not primary proof, and is classed interpretation.
+- On the 'burned' detail: the request noted it as not supported by the documented record. The sources show the opposite. The building did burn, on 26 January 1967, and the remains were then demolished. So 'burned to the ground' matches the documented fire, and the demolition photo shows the clearing afterwards. Both are parts of one event.
+- Status: Resolved (2026-12-16). One event: fire on 26 January 1967, then demolition of the remains in 1967. The recollection matches it. The date rests on corroborated secondary accounts; a newspaper report has not been read directly.
+- Claims: clm-0265, clm-0266, clm-0267, clm-0268, clm-0269
+- Still useful: read the January 1967 Tribune or Times reports of the fire and demolition.
+
+## cfl-1201 How deep was the Helene water on Davis Islands
+
+- Sides: WTSP reported "an estimated five to eight feet of storm surge" on the island (src-1223). NHC gives 5 to 7 ft above ground as the maximum inundation within Tampa Bay (src-1201). This project's bathtub model, using the East Bay peak of 8.05 ft NAVD88 over 2025 lidar, gives a median depth of about 1.9 ft over island land (middle half 1.35 to 2.54 ft), with up to about 4 ft at the lowest spots such as the airfield (estimate).
+- Possible reason: These are different quantities. Surge is water above the predicted tide (about 7.3 to 7.8 ft at the gauges). Inundation is water above ground. The island was built up with fill to 5 to 7 ft NAVD88, so the same water level sits shallower there than in low areas such as Palmetto Beach. The TV figure mixes surge with depth. NHC's 5 to 7 ft is a bay-wide maximum.
+- Status: Leaning. Typical depth over the island was likely 1 to 3 ft above ground, deeper in low yards, streets near low seawalls and the airfield. Needs high-water marks on the island to confirm.
+- Claims: clm-1247, clm-1248, clm-1254
+- To resolve: Find island high-water marks (USGS returned none nearby; City or FEMA damage inspection data may have them); residents' photos of water lines on fixed objects; NFIP waterDepth field once its units are confirmed.
+
+## cfl-1202 Helene surge at East Bay: 7.84 or 7.71 ft
+
+- Sides: NHC TCR table: storm surge 7.84 ft at East Bay (src-1201). This project: maximum residual 7.71 ft at 04:12 UTC 27 Sep from verified 6-minute data minus NOAA predictions (src-1207).
+- Possible reason: NHC may use 1-minute data, a different tide prediction or a different averaging. Storm tide (8.05 ft NAVD88) and inundation (7.20 ft MHHW) match exactly.
+- Status: Open; small. Use the NHC figure in public text and keep the computed series for animation.
+- Claims: clm-1244, clm-1245
+- To resolve: Pull CO-OPS 1-minute data for the same window.
+
+## cfl-1203 Hurricane Easy (1950): tide in Tampa Bay
+
+- Sides: NWS Tampa Bay summary: "The tide in Tampa Bay rose 6.5 feet" (src-1237). St. Petersburg gauge monthly highest for September 1950: about 2.77 ft above MHHW (src-1207).
+- Possible reason: The 6.5 ft may be a rise measured from low water, a reading at another point in the bay (Easy looped near Cedar Key and pushed water north), or a later rounding.
+- Status: Open.
+- Claims: clm-1226, clm-1227
+- To resolve: Tampa Tribune 5-8 September 1950; Weather Bureau monthly weather review for September 1950.
+
+## cfl-1204 Homes destroyed versus homes demolished
+
+- Sides: City of Tampa: 65 homes completely destroyed citywide by Helene and Milton (src-1220). HCPA permits: 185 Davis Islands parcels got full-demolition permits from 26 Sep 2024 to 16 Dec 2026, about 125 above the pre-storm rate (src-1213, estimate).
+- Possible reason: "Destroyed" is a damage-inspection category at the time of the storm. Many more homes were flooded, judged substantially damaged (repair over 50% of value) and then torn down rather than raised or repaired. Some demolitions were ordinary teardowns.
+- Status: Leaning. Both can be true. Use "demolished after the storm" for the island count, never "destroyed by the storm".
+- Claims: clm-1270, clm-1274, clm-1276
+- To resolve: City substantial damage determinations by address (A20); permit full descriptions in Accela.
+
+## cfl-1205 When did island power come back after Helene
+
+- Sides: PSC Hillsborough reports show Tampa Electric outages falling to 7,623 and then 0 by 29 Sep 11:44 EDT (src-1218). Tampa Electric said flood-damaged homes could not be reconnected until a building official inspected them (src-1232).
+- Possible reason: Utilities usually stop counting homes that cannot safely take power. Many flooded island homes were likely without power for weeks, but are not in the outage counts.
+- Status: Open.
+- Claims: clm-1264, clm-1265
+- To resolve: Tampa Electric island-level outage data (A23); City reconnection inspections by address.
+## Conflicts from the D. P. Davis sales batch (research/dp-davis-auction)
+
+These use the cfl-22xx block so they cannot collide with conflict numbers added on the parallel Village and storms branches (ADR-0010).
+
+## cfl-2201 How many Hyde Park lots sold on 4 Oct 1924: 300 or 306
+
+- Sides: 300 lots (Covington, NRHP MPDF, Kite-Powell 2001/2003/2004; Meyer quotes the sale-day ad as offering 300 "highly restricted" lots). 306 lots (Meyer, citing the Tribune of 5 Oct 1924, 4F; repeated by TampaPix).
+- Possible reason: The ad offered 300 residential lots plus "several tracts suitable for ... apartment houses"; 306 may count those tracts. Or a misprint.
+- Status: Open.
+- Claims: clm-2230, clm-2231.
+- To resolve: Read the Tribune of 5 Oct 1924 (front page and 4F) and the sale-day ad of 4 Oct 1924, p. 10.
+
+## cfl-2202 When the developer's lots sold out
+
+- Sides: Summer 1925 (Hurst v. D. P. Davis Properties, 1934, statement of facts). Early October 1925, last section sold out in 31 hours by mail (Covington, Tribune 3 Oct 1925). 15 Oct 1925 (Kite-Powell 2003 and dicivic.org). 24 Oct 1925, $18,138,000 total (NRHP MPDF; clm-0058).
+- Possible reason: Different events: the mail sale of the last section, the end of contract processing, and the formal withdrawal from the market. The court's "summer" is a loose summary.
+- Status: Open.
+- Claims: clm-2251, clm-2252, clm-2253, clm-0058.
+- To resolve: Tribune 1-25 Oct 1925; Davis Properties ads of 14 and 24-25 Oct 1925.
+
+## cfl-2203 When the Franklin Street sales office opened
+
+- Sides: 2 Oct 1924 (NRHP MPDF; evt-0015). Official opening scheduled for Monday 6 Oct 1924, two days after the first sale was held there (Covington, Tribune 5 Oct 1924). Meyer: the formal opening came in late September, with the Tribune calling the offices "among the most imposing of their kind" (note 48, Tribune 5 Oct 1924 1B).
+- Possible reason: Staff moved in and took sales before a ceremonial opening.
+- Status: Open. Note for the catalog: evt-0015 cites src-0001 but its 2 Oct date comes from src-0011; recommend adding src-0011 to evt-0015 when the main catalog is next edited.
+- Claims: clm-2215, clm-2216.
+- To resolve: Tribune 1-7 Oct 1924.
+
+## cfl-2204 Street address prefix of the sales office: 502 South, 502 North or 502 Franklin
+
+- Sides: "502 South Franklin Street" (HCPLC catalog titles for negatives 11659 and 12924). "502 N Franklin St" (USF catalog for the same negatives; Kite-Powell 2003). "502 Franklin Street" (HCPLC title for neg. 12956; Kite-Powell 2001; Lloyd Skinner 1926 caption). Related: HCPLC catalogs the First National Bank as both the "southwest corner" (PA 2344) and the "northwest corner" (PA 201) of Franklin and Madison.
+- Possible reason: Cataloger-supplied prefixes. In 1924 the street number alone may have been used. Covington puts the Davis office on the northwest corner; photo neg. 12946 shows the bank across Madison Street from it, so the bank's "northwest corner" caption is probably wrong (interpretation).
+- Status: Open (low stakes; the corner itself is not in doubt).
+- Claims: clm-2205, clm-2204.
+- To resolve: 1925 Polk directory; 1915 or 1931 Sanborn sheet for the block.
+
+## cfl-2205 Average price of a Davis Islands lot
+
+- Sides: About $5,610 a lot for the Hyde Park sale (Kite-Powell; equals $1,683,000 / 300). "Lots averaged in price between $2,500 and $3,500" (NRHP MPDF, scope not stated).
+- Possible reason: Different scopes (the premium first section versus all 1924-25 sales or a later average). The $5,610 is a derived figure.
+- Status: Open.
+- Claims: clm-2233, clm-2234.
+- To resolve: Sales lists or price sheets in the Tribune; plats with price lists if any survive (TBHC).
+
+## cfl-2206 How long buyers waited, and for which sale
+
+- Sides: For 4 Oct 1924: lines formed Friday night (Covington) or "the day before" (Meyer, NRHP). Kite-Powell: "some speculators waited in line for forty hours" for the first sale. For 13 Oct 1924 (Bay Circle): line formed 43 hours before (Meyer, Tribune 12 Oct 1924); Sam Hearn waited 42 hours, Saturday afternoon to Monday morning (Covington, Tribune 14 Oct 1924).
+- Possible reason: The 40-hour wait likely belongs to the Bay Circle sale and was attached to the first sale in retelling (interpretation).
+- Status: Open.
+- Claims: clm-2224, clm-2225, clm-2226, clm-2238, clm-2239.
+- To resolve: Tribune 4-5 and 12-14 Oct 1924.
+
+## cfl-2207 Buyer name spellings: McNeel or McNeill; Cloughton or Claughton
+
+- Sides: "R. M. McNeel" of McNeel Marble Works (Meyer, quoting the Tribune of 14 Oct 1924) versus "R. M. McNeill" (Covington). "E. W. Cloughton" of Atlanta (Meyer quoting the Tribune; Covington) versus the Atlanta firm "Wynne-Claughton Realty Company" (Covington).
+- Possible reason: OCR or typesetting. McNeel Marble Works of Marietta, Georgia, supports McNeel. Cloughton and Claughton may be the same Atlanta man (speculation).
+- Status: Open.
+- Claims: clm-2243, clm-2236.
+- To resolve: Tribune text; Atlanta and Marietta directories.
+
+## cfl-2208 Which tax rolls Meyer used
+
+- Sides: Meyer's text compares the 1924 and 1925 rolls; his note 85 cites the Hillsborough County Tax Rolls for 1925 (pp. 1101-1103) and 1926 (pp. 1466-1478).
+- Possible reason: Tax years versus roll publication years.
+- Status: Open.
+- Claims: clm-2258.
+- To resolve: The rolls themselves (Hillsborough County Tax Collector or Clerk archives).
+
+## cfl-2209 Rows in Covington's 1925 resale table do not fit together
+
+- Sides: Covington's table (Tribune 2 Oct 1925) lists "Lots 10-17, Block 1, $11,500 to $40,000" and, separately, "Lot 15, Block 1, 5,75[?] to $18,000". Lot 15 falls inside 10-17. The second price is cut off in the OCR.
+- Possible reason: A misprint in the article or the OCR (for example "16-17" for "10-17", "$5,750" for "5,75").
+- Status: Open. Values kept as printed.
+- Claims: clm-2257.
+- To resolve: Page image of the Sunland Tribune vol. 4 article; the Tribune of 2 Oct 1925.
+
+## cfl-2210 New building or remodel at Franklin and Madison
+
+- Sides: Meyer: the building at Drawdy's corner was "constructed" and calls it Davis's "new office building". Covington: Davis spent nearly $10,000 "changing the former grocery store". Burgert neg. 11659 (6 Aug 1924): the existing two-story brick building with its ground floor gutted and upper-floor tenants still in place. Suniland (Feb 1925): the building "stands converted". Side note: Suniland says Davis "worked" at this corner as a boy; Covington says he looked in the grocery window when young and hungry.
+- Possible reason: Promotional wording in 1924 papers ("new headquarters").
+- Status: Resolved in favour of a remodel of the existing building (interpretation from a dated photograph). The boyhood story stays open.
+- Claims: clm-2206, clm-2208.
+- To resolve: Not needed for the remodel. For the boyhood story, the Tribune of 13 and 29 Jun 1924.

@@ -1,0 +1,16 @@
+event_id,start,end_exclusive,precision,title,sale_kind,firmest_evidence_class,claim_refs,source_refs,conflict_refs,in_geographic_scope,catalog
+evt-2211,1924-09-24,1924-10-04,range,J. P. White announces the sales procedure at the Hillsboro Hotel,announcement,corroborated_fact,clm-2201,src-0001,,False,auction
+evt-0015,1924-10-02,1924-10-03,day,Sales office opens,,unverified_assertion,clm-0054,src-0001,,True,main
+evt-2201,1924-10-03,1924-10-05,range,Line forms outside the Franklin Street sales office before the first sale,queue,corroborated_fact,clm-2224 clm-2225 clm-2226,src-0001 src-0002 src-0011,cfl-2206,False,auction
+evt-0016,1924-10-04,1924-10-05,day,"First sale, Hyde Park Section",,corroborated_fact,clm-0055,src-0001 src-0009,,True,main
+evt-2205,1924-10-04,1926-10,range,Resale market in Davis Islands lots and contracts,private_resales,unverified_assertion,clm-2256 clm-2257 clm-2258 clm-2259,src-0001 src-0002 src-0009,cfl-2208 cfl-2209,True,auction
+evt-0018,1924-10-13,1924-10-15,range,Bay Circle Section sale (13 or 14 October; cfl-0009),,unverified_assertion,clm-0056,src-0001 src-0011,cfl-0009,True,main
+evt-2202,1924-12,1925-03,range,Yacht Club Section sale (two weeks),developer_fixed_price_section_sale,unverified_assertion,clm-2248,src-0001,,True,auction
+evt-2210,1924-12,1925-01,month,Lakeland branch sales office opens (305 East Main Street),branch_office,unverified_assertion,clm-2245,src-0001,,False,auction
+evt-2203,1925-02-24,1925-02-25,day,"""Last section at development prices"" campaign opens",developer_campaign,unverified_assertion,clm-2249,src-0001,,True,auction
+evt-2204,1925-10,1925-11,month,Final section sold by mail order,developer_mail_order_sale,unverified_assertion,clm-2251,src-0001,cfl-2202,True,auction
+evt-0022,1925-10-24,1925-10-25,day,Lots sold out,,unverified_assertion,clm-0058,src-0011,,True,main
+evt-2206,1925-11-14,1925-11-15,day,"Davis Shores first sale, St. Augustine",developer_fixed_price_section_sale,unverified_assertion,clm-2264,src-2202 src-2214,,False,auction
+evt-2207,1926-09,1926-10,month,Distressed resale offers after the bust,private_resales,unverified_assertion,clm-2266,src-0001,,True,auction
+evt-2209,1935-08-20,1935-08-21,day,Congress authorizes the Spanish War Memorial Park on Davis Island,legislation,verified_primary_fact,clm-2271,src-2210,,True,auction
+evt-2208,1954-08-10,1954-08-12,range,City of Tampa auctions the former Spanish War Memorial Park lots,municipal_auction,unverified_assertion,clm-2272 clm-2273 clm-2274,src-0004 src-0040,,True,auction

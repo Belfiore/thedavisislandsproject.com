@@ -1,0 +1,40 @@
+par_id,block,lot,folio,site_addr,year_built_act,legal_excerpt,match,retrieved_on
+par-2201,1,4,1947160000,35 Davis Blvd,1955,Lot 4 Block 1,named_whole_lots_only,2026-12-16
+par-2202,1,10,1947210000,25 Davis Blvd,1928,Lots 9 And 10 Block 1,named_whole_lots_only,2026-12-16
+par-2203,1,11,1947240000,17 Davis Blvd,1987,Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor,named_with_part_lot_or_replat_terms,2026-12-16
+par-2204,1,12,1947240000,17 Davis Blvd,1987,Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor,named_with_part_lot_or_replat_terms,2026-12-16
+par-2205,1,13,1947240000,17 Davis Blvd,1987,Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor,named_with_part_lot_or_replat_terms,2026-12-16
+par-2206,1,14,1947240000,17 Davis Blvd,1987,Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor,named_with_part_lot_or_replat_terms,2026-12-16
+par-2207,1,15,1947240000,17 Davis Blvd,1987,Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor,named_with_part_lot_or_replat_terms,2026-12-16
+par-2208,1,16,1947240000,17 Davis Blvd,1987,Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor,named_with_part_lot_or_replat_terms,2026-12-16
+par-2209,1,17,1947260000,1 Davis Blvd,1958,Lots 17 18 And 19 Block 1,named_whole_lots_only,2026-12-16
+par-2210,1,22,1947280000,6 Columbia Dr,1925,Lots 20 21 And 22 And Nwly 15 Ft Of Lot 23 Block 1,named_with_part_lot_or_replat_terms,2026-12-16
+par-2211,1,23,1947240000,17 Davis Blvd,1987,Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor,named_with_part_lot_or_replat_terms,2026-12-16
+par-2211,1,23,1947280000,6 Columbia Dr,1925,Lots 20 21 And 22 And Nwly 15 Ft Of Lot 23 Block 1,named_with_part_lot_or_replat_terms,2026-12-16
+par-2212,2,3,,,,,none,2026-12-16
+par-2213,2,4,,,,,none,2026-12-16
+par-2214,2,5,,,,,none,2026-12-16
+par-2215,2,21,1947510000,45 Davis Blvd,1925,Lots 20 21 22 And 23 Block 2,named_whole_lots_only,2026-12-16
+par-2216,2,22,1947510000,45 Davis Blvd,1925,Lots 20 21 22 And 23 Block 2,named_whole_lots_only,2026-12-16
+par-2217,2,23,1947510000,45 Davis Blvd,1925,Lots 20 21 22 And 23 Block 2,named_whole_lots_only,2026-12-16
+par-2218,2,24,1947520000,36 Columbia Dr,1925,Lot 24 Block 2,named_whole_lots_only,2026-12-16
+par-2219,2,25,1947530000,38 Columbia Dr,1925,Lot 25 Block 2,named_whole_lots_only,2026-12-16
+par-2220,2,26,1947540000,40 Columbia Dr,1925,Lot 26 Block 2,named_whole_lots_only,2026-12-16
+par-2221,2,27,1947530100,42 Columbia Dr,1988,Lot 27 Block 2,named_whole_lots_only,2026-12-16
+par-2222,2,28,1947550150,44 Columbia Dr,2023,Lot 28 Block 2,named_whole_lots_only,2026-12-16
+par-2223,2,29,1947550000,46 Columbia Dr,1925,Lot 29 Block 2,named_whole_lots_only,2026-12-16
+par-2224,2,30,1947550100,48 Columbia Dr,2020,Lot 30 Block 2,named_whole_lots_only,2026-12-16
+par-2225,5,27,,,,,none,2026-12-16
+par-2226,5,28,,,,,none,2026-12-16
+par-2227,6,8,1948420100,20 Adalia Ave A,1979,Part Of Lots 8 And 9 Block 6 Desc As: From Sw Cor Of Lot 8 Run Nely Along The Bay Bdry Of Lot 8 For 20 Ft Thence S 86 Deg 33 Min E,named_with_part_lot_or_replat_terms,2026-12-16
+par-2228,6,65,1948800000,84 Davis Blvd,1925,Lot 63 Less Wly 10 Ft And Lots 64 Thru Lot 71 Incl Block 6,named_with_part_lot_or_replat_terms,2026-12-16
+par-2229,6,70,1948800000,84 Davis Blvd,1925,Lot 63 Less Wly 10 Ft And Lots 64 Thru Lot 71 Incl Block 6,named_with_part_lot_or_replat_terms,2026-12-16
+par-2230,6,71,1948800000,84 Davis Blvd,1925,Lot 63 Less Wly 10 Ft And Lots 64 Thru Lot 71 Incl Block 6,named_with_part_lot_or_replat_terms,2026-12-16
+par-2231,6,83,1948890000,120 Baltic Cir,1992,Lots 83 And 84 Block 6,named_whole_lots_only,2026-12-16
+par-2232,6,84,1948890000,120 Baltic Cir,1992,Lots 83 And 84 Block 6,named_whole_lots_only,2026-12-16
+par-2233,10,13,,,,,none,2026-12-16
+par-2234,13,12,1950580000,,,Lot 12 Block 13 Now Monarch Subdivision Pb 149 Pg 204 (2027),named_with_part_lot_or_replat_terms,2026-12-16
+par-2235,66,5,,,,,none,2026-12-16
+par-2236,66,6,,,,,none,2026-12-16
+par-2237,110,14,1962810000,606 Channel Dr,1956,Lots 14 And 15 Block 110,named_whole_lots_only,2026-12-16
+par-2238,110,15,1962810000,606 Channel Dr,1956,Lots 14 And 15 Block 110,named_whole_lots_only,2026-12-16

@@ -1,0 +1,1553 @@
+[
+ {
+  "id": "clm-2201",
+  "subject": "evt-0016",
+  "predicate": "sale_format",
+  "value": "Fixed-price sale from plats, first come first served, no favoritism, a limit of two lots per buyer. Prices, plats and terms were given out in advance. Not an auction.",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0001",
+   "src-0002"
+  ],
+  "citation": "Covington: J. P. White announced \"first come, first served\", no favoritism, two lots per purchaser (Tampa Tribune 5 Oct 1924, note 24). Meyer quotes the 4 Oct 1924 Tribune ad: \"secure plats, prices and terms at once\" and \"We have decided to limit the purchase of two lots to one person\" (notes 56-57).",
+  "notes": "Both authors rely on the Tampa Morning Tribune, but Covington also used a 1978 interview and Meyer quotes the advertisement directly, so the agreement is partly independent. No source examined calls any 1924-25 Davis Islands developer sale an auction.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2202",
+  "subject": "org-0001",
+  "predicate": "sales_method_precedent",
+  "value": "Davis's Miami sales for United Realty were advertised as fixed-price and first come, first served. The January 1922 Shadowlawn Extension sale was announced as \"not an auction\", unlike most Miami land sales, at $1,500 a lot.",
+  "start": "1922-01-18",
+  "end": "1922-01-19",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-2201"
+  ],
+  "citation": "Kite-Powell 2003, chapter 4, citing the Miami Herald, 11-18 Jan 1922 (notes 50-52).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2203",
+  "subject": "plc-0004",
+  "predicate": "auction_finding",
+  "value": "The word \"auction\" does not fit D. P. Davis's Davis Islands sales. He sold lots at fixed prices, section by section, at his Franklin Street office in downtown Tampa, then by branch office and by mail. The only documented auction of Davis Islands land found so far is the City of Tampa's sale of the former Spanish War Memorial Park lots on 10-11 Aug 1954.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-0001",
+   "src-0002",
+   "src-2201",
+   "src-0004"
+  ],
+  "citation": "Synthesis of the sale descriptions in Covington, Meyer and Kite-Powell (2003) and Kite-Powell's account of the 1954 city sale.",
+  "notes": "If Seb has a source that calls the 1924 sale an auction, it should be checked against the Tribune of 5 Oct 1924. Popular retellings often use \"auction\" loosely for the October 1924 rush.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2204",
+  "subject": "bld-0013",
+  "predicate": "location",
+  "value": "The D. P. Davis Properties sales office stood at the northwest corner of Franklin and Madison streets, on the site of the Drawdy grocery, which had been there 37 years and moved to Swann and Delaware.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington, citing Tampa Tribune 13 and 29 Jun and 27 Jul 1924 (note 18).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2205",
+  "subject": "bld-0013",
+  "predicate": "address",
+  "value": "502 Franklin Street. Catalog captions give it as 502 South Franklin (HCPLC) and 502 N Franklin (USF) for the same negatives; Kite-Powell gives 502 North Franklin and 502 Franklin.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-2207",
+   "src-2208",
+   "src-2201",
+   "src-0003"
+  ],
+  "citation": "HCPLC items 4209, 4210 (PA 2994, 2995); USF burgert/20, /273; Kite-Powell 2003 ch. 6; Kite-Powell 2001.",
+  "notes": "The number 502 is consistent across all sources. The N/S prefix is a cataloger or author addition (cfl-2204).",
+  "conflict_refs": [
+   "cfl-2204"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2206",
+  "subject": "bld-0013",
+  "predicate": "construction",
+  "value": "The office was a remodel of the existing two-story brick corner building, not a new building. On 6 Aug 1924 the ground floor was open and under rebuilding behind a sign fence while Cunningham Insurance Co. still had signs on the upper floor.",
+  "start": "1924-08-06",
+  "end": "1924-08-07",
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-2207",
+   "src-2206"
+  ],
+  "citation": "Burgert neg. 11659 (HCPLC 4209), 6 Aug 1924, viewed. Suniland Feb 1925 photo caption: \"Today the building stands converted into magnificent offices for his organization.\"",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-2210"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2207",
+  "subject": "bld-0013",
+  "predicate": "signage_1924",
+  "value": "Fence signs during the remodel read \"Excuse our dust! Tampa's Island Development\", \"This old Drawdy Corner to be occupied by D. P. Davis Properties\" and \"Let's go Tampa! 250,000 population by 1930\".",
+  "start": "1924-08-06",
+  "end": "1924-08-07",
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-2208",
+   "src-2207"
+  ],
+  "citation": "USF burgert/273 abstract; HCPLC 4209 image viewed (signs legible in part).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2208",
+  "subject": "bld-0013",
+  "predicate": "remodel_cost",
+  "value": "Davis planned to spend nearly $10,000 turning the grocery into \"the finest real estate office in the South\", with large plate glass windows on Franklin Street.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001",
+   "src-2201"
+  ],
+  "citation": "Covington note 19 (Tampa Tribune); Kite-Powell 2003 gives \"an estimated $10,000\".",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2209",
+  "subject": "bld-0013",
+  "predicate": "interior",
+  "value": "Inside, the main office was \"fitted up to represent the lounging room of a millionaire's club\", with a model of the island development in a glass cabinet. A large blueprint of the whole project hung on a wall. By November 1924 a scale model 22 ft by 17 1/2 ft, made in 60 days by Harry Bierce, was on show.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002",
+   "src-0001"
+  ],
+  "citation": "Meyer quoting Tampa Tribune 30 Sep 1924, p. 10 (note 45-46); Covington citing Tribune 2 Nov 1924 (note 32).",
+  "notes": "Meyer reports a planned model of 35-40 ft; Covington gives 22 x 17.5 ft as built. Kite-Powell (via TampaPix) gives 40 x 20 ft. Kept as separate statements; the 22 x 17.5 ft figure is the only one tied to a finished model.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2210",
+  "subject": "bld-0013",
+  "predicate": "advertised_interior",
+  "value": "A D. P. Davis Properties advertisement of December 1924 praised the \"club-like luxuriance\" of the Davis Islands executive headquarters.",
+  "start": "1924-12",
+  "end": "1925-01",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-2205"
+  ],
+  "citation": "Suniland vol. 1 no. 3 (Dec 1924), D. P. Davis Properties advertisement (OCR damaged; page image not checked).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2211",
+  "subject": "bld-0013",
+  "predicate": "neon_sign",
+  "value": "By January 1925 a large illuminated \"DAVIS ISLANDS\" sign stood on the roof of the office, visible from the 400 block of Franklin Street at dusk.",
+  "start": "1925-01-15",
+  "end": "1925-01-16",
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-2207"
+  ],
+  "citation": "Burgert negs. 12946 (HCPLC 5592) and 12956 (HCPLC 4213), images viewed. Dates are the library catalog dates (15 and 17 Jan 1925).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2212",
+  "subject": "bld-0013",
+  "predicate": "neighbors_1925",
+  "value": "Signs on the same block in January 1925 included Wier Realty Co., Thos. J. Heiter Real Estate, Cunningham Investment Co., A. A. Realty Company, L. W. Lee Real Estate and the Green Tree Tea Room.",
+  "start": "1925-01-14",
+  "end": "1925-01-18",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-2208"
+  ],
+  "citation": "USF burgert/20 and /22 abstracts (negs. 12924, 12956); cataloger readings of the signs. Cunningham and Wier signs are legible in the HCPLC 714 px copies; the others were not checked.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2213",
+  "subject": "bld-0013",
+  "predicate": "later_use_1926",
+  "value": "By 22 Nov 1926 the building at 502 Franklin Street was the Bel-mar property sales office of the Lloyd Skinner Development Corporation.",
+  "start": "1926-11-22",
+  "end": "1926-11-23",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-2207"
+  ],
+  "citation": "Burgert neg. 21772 (HCPLC 2360, PA 1085). The use comes from the catalog title; the 714 px image shows the same building with the rooftop sign gone, but window signs are not legible at that size.",
+  "notes": "Implies D. P. Davis Properties had left the corner within about three months of the Stone & Webster deal (interpretation).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2214",
+  "subject": "bld-0013",
+  "predicate": "later_use",
+  "value": "By 1930 the building was leased to Rogers Shoe Store; in the 1940s it was Madison Drug Store; the corner is now part of the 220 Madison building, with a CVS in the corner storefront.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-2211"
+  ],
+  "citation": "oldtampaphotos.com page, no citations.",
+  "notes": "Check against Polk directories 1930-1950 and HCPA.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2215",
+  "subject": "bld-0013",
+  "predicate": "official_opening",
+  "value": "The sales office was not scheduled to open officially until Monday 6 Oct 1924, two days after the first sale was held there.",
+  "start": "1924-10-06",
+  "end": "1924-10-07",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington, Tampa Tribune 5 Oct 1924.",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-2203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2216",
+  "subject": "bld-0013",
+  "predicate": "opening",
+  "value": "Davis opened his sales office in downtown Tampa on 2 Oct 1924.",
+  "start": "1924-10-02",
+  "end": "1924-10-03",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0011"
+  ],
+  "citation": "NRHP MPDF, section E.",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-2203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2217",
+  "subject": "org-0001",
+  "predicate": "sales_team",
+  "value": "Davis hired J. P. White of Chicago to run sales and F. W. Montayne of Connecticut to run advertising after the Florida Supreme Court decision of 9 Sep 1924.",
+  "start": "1924-09",
+  "end": "1924-10",
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0001",
+   "src-0002"
+  ],
+  "citation": "Covington note 23 (Tribune 19 Sep 1924); Meyer notes 39-41 (Tribune Sep 1924).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2218",
+  "subject": "org-0001",
+  "predicate": "sales_team_nrhp",
+  "value": "Davis hired W. R. Gignilliat, formerly Carl Fisher's contract manager, to run his Tampa real estate office, and Charles Sperry, former editor of the Miami Real Estate Journal, as advertising specialist.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0011"
+  ],
+  "citation": "NRHP MPDF, section E.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2219",
+  "subject": "org-0001",
+  "predicate": "advertising_campaign",
+  "value": "From summer 1924 Davis ran half- and full-page ads in Tampa's morning and evening papers and in papers across the state, guidebooks and tourist magazines, and bought time on WDAE radio.",
+  "start": "1924-06",
+  "end": "1924-10",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0009"
+  ],
+  "citation": "Kite-Powell 2004 (dicivic.org).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2220",
+  "subject": "evt-0016",
+  "predicate": "sale_day_ad",
+  "value": "On sale day the Tribune carried the first full-page Davis ad drawn by Athos Menaboni, announcing the \"Official Opening\" of the \"Great Sale\" of the Hyde Park Section's 300 \"highly restricted\" lots and several apartment and residence tracts, at \"special Pre-Development Prices\", with lots ready for sale at 10 a.m. at the new headquarters.",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer quoting Tampa Morning Tribune 4 Oct 1924, p. 10 (notes 56-57).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2221",
+  "subject": "evt-0016",
+  "predicate": "pre_sale_demand",
+  "value": "Before the sale, J. P. White said the office was getting \"scores of telephone calls from Tampans\" asking when the first section would go on the market.",
+  "start": "1924-10-01",
+  "end": "1924-10-02",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer quoting Tampa Morning Tribune 1 Oct 1924, 5A (note 52).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2222",
+  "subject": "plc-0004",
+  "predicate": "plan_sections",
+  "value": "Davis divided the islands into eight sales sections, six with names (Hyde Park, Bay Circle, South Park, Hotel, Yacht Club, Country Club), and sold them one section at a time, spacing the sales to let prices rise.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0009",
+   "src-2201"
+  ],
+  "citation": "Kite-Powell 2004 and 2003 (citing Tribune 26 Aug 1924 and the TBHC plan, note 92).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2223",
+  "subject": "org-0001",
+  "predicate": "suniland_ads",
+  "value": "D. P. Davis Properties advertised Davis Islands in the first issues of Suniland magazine, October to December 1924, with copy about Venetian canals, hotels and \"distinguished Tampa homes\".",
+  "start": "1924-10",
+  "end": "1925-01",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-2203",
+   "src-2204",
+   "src-2205"
+  ],
+  "citation": "Suniland vol. 1 nos. 1-3, OCR text.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2224",
+  "subject": "evt-0016",
+  "predicate": "line",
+  "value": "Lines began to form at the sales office on Friday night, 3 Oct 1924, and the crowd grew to thousands. A rumor said the first man in line had chained himself to the door.",
+  "start": "1924-10-03",
+  "end": "1924-10-05",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington, Tampa Tribune 5 Oct 1924 (note 24); the chain story from Rex Beach, Miracle of Coral Gables (1926), p. 45 (note 25), so it may be a Coral Gables story retold.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2225",
+  "subject": "evt-0016",
+  "predicate": "line_nrhp",
+  "value": "Heavy advertising and the two-lot limit made buyers form a line at the office doors the day before the sale.",
+  "start": "1924-10-03",
+  "end": "1924-10-04",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0011",
+   "src-0002"
+  ],
+  "citation": "NRHP MPDF section E; Meyer: \"Prospective buyers lined up the day before in front of Davis' offices\" (Tribune 5 Oct 1924).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2226",
+  "subject": "evt-0016",
+  "predicate": "wait_40h",
+  "value": "Some speculators waited in line for forty hours.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0009",
+   "src-2201",
+   "src-0003"
+  ],
+  "citation": "Kite-Powell 2001, 2003, 2004 (same author, same wording; note 93 cites Tribune 5 Oct 1924).",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-2206"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2227",
+  "subject": "evt-0016",
+  "predicate": "scene",
+  "value": "\"A veritable rush and crush ensued. It was a scene such as is described in fiction of the boom days of the West.\" The streets around the building were jammed with traffic.",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer quoting Tampa Morning Tribune 5 Oct 1924, 4F (note 58).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2228",
+  "subject": "evt-0016",
+  "predicate": "handling",
+  "value": "Sales staff numbered the lots in advance and asked each buyer for the number he wanted as he came through the door.",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "community_recollection",
+  "confidence": "recollection",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington note 24: telephone interview with Mrs. Pearl Culbreath Brewer, 23 Jul 1978.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2229",
+  "subject": "evt-0016",
+  "predicate": "speed",
+  "value": "\"The sale would have been done in much less time if it had been physically possible for the office force to handle the transactions with greater speed. Mr. Davis was literally showered with checks.\"",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer quoting Tampa Morning Tribune 5 Oct 1924, 4F (note 58).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2230",
+  "subject": "evt-0016",
+  "predicate": "lots_sold_300",
+  "value": "All 300 lots of the Hyde Park Section sold in about three hours.",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0001",
+   "src-0011",
+   "src-2201"
+  ],
+  "citation": "Covington (Tribune 5 Oct 1924); NRHP MPDF; Kite-Powell 2003 (Tribune 5 Oct 1924).",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-2201"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2231",
+  "subject": "evt-0016",
+  "predicate": "lots_sold_306",
+  "value": "\"In three hours, the entire Hyde Park Section, all 306 lots were sold.\"",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer, citing Tampa Morning Tribune 5 Oct 1924, 4F (note 58). Repeated by TampaPix (src-2215).",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-2201"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2232",
+  "subject": "evt-0016",
+  "predicate": "total",
+  "value": "Total sales of $1,683,582 (\"a world's record for the sale of subdivision lots\"); usually rounded to $1,683,000.",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0002",
+   "src-0001",
+   "src-0011",
+   "src-2201"
+  ],
+  "citation": "Meyer quotes the Tribune of 5 Oct 1924 ($1,683,582) and a Davis ad headed \"$1,683,582 In 3 Hours\"; Covington, NRHP and Kite-Powell give $1,683,000.",
+  "notes": "The rounded and exact figures agree; no conflict. Builds on clm-0055.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2233",
+  "subject": "evt-0016",
+  "predicate": "average_price",
+  "value": "Average price about $5,610 a lot.",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-2201",
+   "src-0003",
+   "src-0009"
+  ],
+  "citation": "Kite-Powell gives $5,610; it equals $1,683,000 / 300. With 306 lots and $1,683,582 the average would be about $5,502.",
+  "notes": "A derived average, not a reported price list. Individual lot prices for the Hyde Park sale have not been found.",
+  "conflict_refs": [
+   "cfl-2205"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2234",
+  "subject": "plc-0004",
+  "predicate": "average_price_nrhp",
+  "value": "Lots averaged between $2,500 and $3,500, a low pre-development price aimed at resale; Davis advertised that even so they cost half as much as Miami Beach's Venetian Isles lots.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0011"
+  ],
+  "citation": "NRHP MPDF section E.",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-2205"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2235",
+  "subject": "evt-0016",
+  "predicate": "resale_in_office",
+  "value": "Some first buyers resold their lots inside the office, at a profit, to people still waiting in line. The Tribune called the number of re-sales \"a feature of the record-breaking sale\".",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0002",
+   "src-0001",
+   "src-2201"
+  ],
+  "citation": "Meyer quoting Tribune 5 Oct 1924 (note 59); Covington (note 26); Kite-Powell 2003 (note 93).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2236",
+  "subject": "per-2207",
+  "predicate": "purchase_resale",
+  "value": "Penn Dawson of the Dawson-Thornton Dry Goods Co. bought two lots and, before leaving the office, transferred them to E. W. Cloughton of Atlanta for a $1,000 bonus.",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0002",
+   "src-0001"
+  ],
+  "citation": "Meyer quoting Tribune 5 Oct 1924 (note 60); Covington note 26.",
+  "notes": "Lot numbers not given.",
+  "conflict_refs": [
+   "cfl-2207"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2237",
+  "subject": "evt-0016",
+  "predicate": "early_sale",
+  "value": "The sale came before the dredging started and before any of the lots were above water; it was held about four weeks after the 9 Sep 1924 Supreme Court ruling.",
+  "start": "1924-10-04",
+  "end": "1924-10-05",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0001",
+   "src-2201",
+   "src-0011"
+  ],
+  "citation": "Covington (\"every lot was still under waters inhabited by mullet and catfish\"); Kite-Powell 2003; NRHP (\"although dredging had not even begun\").",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2238",
+  "subject": "evt-0018",
+  "predicate": "line_43h",
+  "value": "Buyers began forming a line in front of the Franklin Street headquarters 43 hours before the Bay Circle sale. Men arranged for wives and others to bring coffee and food.",
+  "start": "1924-10-11",
+  "end": "1924-10-14",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer quoting Tampa Morning Tribune 12 Oct 1924, 13F (note 69).",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-2206"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2239",
+  "subject": "per-2209",
+  "predicate": "wait",
+  "value": "Sam Hearn waited 42 hours, from Saturday afternoon to Monday morning. Some unemployed people held places and sold them.",
+  "start": "1924-10-11",
+  "end": "1924-10-14",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington, Tampa Tribune 14 Oct 1924 (note 27).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2240",
+  "subject": "per-2211",
+  "predicate": "quote",
+  "value": "\"In all my experience I have never seen anything like it. I have conducted many big development sales but this sort of thing is almost beyond belief.\"",
+  "start": "1924-10-13",
+  "end": "1924-10-14",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer quoting Tampa Morning Tribune 13 Oct 1924, p. 2 (note 70).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2241",
+  "subject": "evt-0018",
+  "predicate": "result",
+  "value": "About 1,000 lots offered; $1,028,200 sold on the first day; 41 lots left unsold by nightfall.",
+  "start": "1924-10-13",
+  "end": "1924-10-14",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0001",
+   "src-0002"
+  ],
+  "citation": "Covington (Tribune 14 Oct 1924); Meyer (Tribune 13-14 Oct 1924). NRHP agrees on 41 unsold.",
+  "notes": "Builds on clm-0056 and cfl-0009. Meyer adds that the two sales together took ten hours and totaled $2,711,782, which explains the NRHP's $2,711,000 as a cumulative figure.",
+  "conflict_refs": [
+   "cfl-0009"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2242",
+  "subject": "evt-0018",
+  "predicate": "cumulative_total",
+  "value": "The Hyde Park and Bay Circle sales together brought $2,711,782 in a combined ten hours of selling.",
+  "start": "1924-10-13",
+  "end": "1924-10-14",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer citing the Tribune (notes 70-71).",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-0009"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2243",
+  "subject": "per-2210",
+  "predicate": "purchase",
+  "value": "R. M. McNeel, Miami capitalist and owner of McNeel Marble Works of Marietta, Georgia, bought twelve lots worth about $75,000, \"one of the largest purchasers\" at the Bay Circle sale.",
+  "start": "1924-10-13",
+  "end": "1924-10-14",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0002",
+   "src-0001"
+  ],
+  "citation": "Meyer quoting Tribune 14 Oct 1924, 10A (note 71); Covington (note 27) gives \"R. M. McNeill of Miami and Marietta, Georgia\", twelve lots, $75,000.",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-2207"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2244",
+  "subject": "evt-0018",
+  "predicate": "press_photos",
+  "value": "The Tribune printed photographs of the crowd at the Bay Circle sale.",
+  "start": "1924-10-13",
+  "end": "1924-10-15",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer: \"photographs of the frenzied crowd of purchasers ... splashed across the pages of the Tribune\" (13-14 Oct 1924).",
+  "notes": "Not seen. Catalogued as ast-2216.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2245",
+  "subject": "plc-2203",
+  "predicate": "branch_office",
+  "value": "A branch sales office opened at 305 East Main Street, Lakeland, with corsages for the ladies, an orchestra and a bus trip to the island; hundreds visited and bought over $100,000 of lots.",
+  "start": "1924-12",
+  "end": "1925-01",
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington, section \"The Highpoint\" (Tribune, Dec 1924).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2246",
+  "subject": "org-0001",
+  "predicate": "branch_offices",
+  "value": "Sales offices followed in St. Petersburg and Clearwater with free buses and lunch; branches were planned for Tallahassee, Pensacola, Orlando, Jacksonville and Sarasota.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2247",
+  "subject": "org-0001",
+  "predicate": "buses",
+  "value": "Davis ran a fleet of buses painted with the D. P. Davis Properties name that brought prospects from as far as Sarasota, Orlando and Miami.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-2201",
+   "src-0009"
+  ],
+  "citation": "Kite-Powell 2003 (note 94: bus photographs held by TBHC and HCPLC).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2248",
+  "subject": "evt-2202",
+  "predicate": "result",
+  "value": "The Yacht Club Section, on the market for two weeks, sold 264 lots for $1,250,000.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington, narrative placed between December 1924 and an ad of February 1925; no separate note.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2249",
+  "subject": "evt-2203",
+  "predicate": "campaign",
+  "value": "A Tribune ad of 24 Feb 1925 offered the \"last section of land to be sold at development prices\": 400 to 500 lots and 60 apartment sites. Covington says lots then sold at an average of $250,000 a day.",
+  "start": "1925-02-24",
+  "end": "1925-02-25",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington notes 37 (Tampa Tribune 24 Feb 1925).",
+  "notes": "The $250,000 a day is Covington's summary, not a dated tally.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2250",
+  "subject": "per-2212",
+  "predicate": "sales",
+  "value": "Fred Dalton sold half a million dollars of Davis Islands lots in six months.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2251",
+  "subject": "evt-2204",
+  "predicate": "mail_sale",
+  "value": "In October 1925 orders were taken by mail for the last section. It sold out in 31 hours; $26,000,000 in checks arrived and $8,000,000 had to be returned.",
+  "start": "1925-10",
+  "end": "1925-11",
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington note 46 (Tampa Tribune 3 Oct 1925).",
+  "notes": "The $26 million and $8 million are the company's claims as reported; treat as promotional until the Tribune text is read.",
+  "conflict_refs": [
+   "cfl-2202"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2252",
+  "subject": "evt-0022",
+  "predicate": "sold_out_15oct",
+  "value": "After 15 Oct 1925 resales were the only way to get land on Davis Islands; Davis completed lot sales that day.",
+  "start": "1925-10-15",
+  "end": "1925-10-16",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-2201",
+   "src-2202",
+   "src-0009"
+  ],
+  "citation": "Kite-Powell 2003 and 2004 (no specific note for the date).",
+  "notes": null,
+  "conflict_refs": [
+   "cfl-2202"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2253",
+  "subject": "evt-0022",
+  "predicate": "sold_out_summer",
+  "value": "By the summer of 1925 all the lots on Davis Islands had been sold on executory contracts.",
+  "start": "1925-06",
+  "end": "1925-10",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-2209"
+  ],
+  "citation": "Hurst v. D. P. Davis Properties, 69 F.2d 333 (5th Cir. 1934), statement of facts.",
+  "notes": "What the court said; it is a summary written nine years later, not a sales record.",
+  "conflict_refs": [
+   "cfl-2202"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2254",
+  "subject": "org-0001",
+  "predicate": "contract_terms",
+  "value": "Lots were sold on executory contracts: 20 per cent of the price in cash, with purchase-money notes for the deferred installments.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-2209"
+  ],
+  "citation": "Hurst v. D. P. Davis Properties, 69 F.2d 333, statement of facts.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2255",
+  "subject": "org-0001",
+  "predicate": "financing_nrhp",
+  "value": "Most lots were bought with a down payment and a mortgage held by the First National Bank in Tampa, or with a simple promissory note, by people hoping to resell at a profit.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0011"
+  ],
+  "citation": "NRHP MPDF section E.",
+  "notes": "Not the same as the 20 per cent cash plus notes in Hurst; both may be true for different buyers.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2256",
+  "subject": "evt-2205",
+  "predicate": "resale_profits_1924",
+  "value": "A November 1924 Davis ad listed quick profits: Lots 22 and 23, Block 1, $1,000 two hours after signing; Lot 65, Block 6, sold at $1,800 profit; Lot 70, Block 6, owner refused $2,500 profit; Lot 8, Block 6, $1,500 profit taken; Lots 83 and 84, Block 6, owner refused $3,000; Lot 71, Block 6, refused $3,000 two days after purchase; Lots 3, 4 and 5, Block 2, $3,000 profit in four days.",
+  "start": "1924-11-27",
+  "end": "1924-11-28",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer quoting Tampa Morning Tribune 27 Nov 1924 (note 87), an advertisement.",
+  "notes": "Developer advertising. Amounts are claimed profits, not sale prices. Parcels: par-2210, par-2211, par-2228, par-2229, par-2227, par-2231, par-2232, par-2230, par-2212, par-2213, par-2214.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "parcel_refs": [
+   "par-2210",
+   "par-2211",
+   "par-2228",
+   "par-2229",
+   "par-2227",
+   "par-2231",
+   "par-2232",
+   "par-2230",
+   "par-2212",
+   "par-2213",
+   "par-2214"
+  ]
+ },
+ {
+  "id": "clm-2257",
+  "subject": "evt-2205",
+  "predicate": "resale_table_1925",
+  "value": "A list of original and resale prices in 1925: Lot 12, Block 13, $10,500 to $24,000; Lots 10-17, Block 1, $11,500 to $40,000; Lot 15, Block 1, \"5,75[?]\" to $18,000; Lot 4, Block 1, $6,000 to $25,000; Lots 14-15, Block 110, $10,900 to $20,000; Lot 13, Block 10, $6,500 to $12,000.",
+  "start": "1925-10-02",
+  "end": "1925-10-03",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington, table \"Lot / Block / Orig. Price / Selling Price\", note 44 (Tampa Tribune 2 Oct 1925).",
+  "notes": "Transcribed as printed in the OCR. \"5,75\" is cut off in the OCR, and Lot 15 falls inside \"Lots 10-17\", so one of those two rows is probably a misprint (cfl-2209). Original prices here are the first purchase prices; they are the only individual developer lot prices found so far.",
+  "conflict_refs": [
+   "cfl-2209"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "parcel_refs": [
+   "par-2234",
+   "par-2202",
+   "par-2203",
+   "par-2204",
+   "par-2205",
+   "par-2206",
+   "par-2207",
+   "par-2208",
+   "par-2209",
+   "par-2201",
+   "par-2237",
+   "par-2238",
+   "par-2233"
+  ]
+ },
+ {
+  "id": "clm-2258",
+  "subject": "evt-2205",
+  "predicate": "tax_roll_values",
+  "value": "On the city tax rolls Lots 21-30, Block 2, Hyde Park Section, were first assessed together at $3,000 ($300 each); the next year Lots 21, 22, 23, 27 and 30 were $600 each, Lot 25 $2,600, Lots 26 and 29 $3,800 each and Lot 24 $4,600 (ten lots $18,400). Lots 27 and 28, Block 5, went from $600 to $29,200.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer, citing Hillsborough County Tax Rolls 1925, pp. 1101-1103, and 1926, pp. 1466-1478 (note 85).",
+  "notes": "Assessed values, not sale prices. Meyer's text says 1924 and 1925; his note cites the 1925 and 1926 rolls (cfl-2208). Assessed values usually lag the market.",
+  "conflict_refs": [
+   "cfl-2208"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "parcel_refs": [
+   "par-2215",
+   "par-2216",
+   "par-2217",
+   "par-2218",
+   "par-2219",
+   "par-2220",
+   "par-2221",
+   "par-2222",
+   "par-2223",
+   "par-2224",
+   "par-2225",
+   "par-2226"
+  ]
+ },
+ {
+  "id": "clm-2259",
+  "subject": "evt-2205",
+  "predicate": "resale_50000",
+  "value": "Frank Mulford of Van Nuys, California, and W. R. Gignilliant sold two apartment-area lots to M. A. McLoughlin, a retired Denver banker, for $50,000; daily resales were showing 100% profit.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington, mid-1925 narrative (notes 43-44 nearby).",
+  "notes": "Lot numbers not given.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2260",
+  "subject": "per-2213",
+  "predicate": "purchase",
+  "value": "Charles Freed of Miami bought four houses on the first island for $54,000.",
+  "start": "1925-04",
+  "end": "1925-05",
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington note 39 (Tampa Tribune 12 Apr 1925).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2261",
+  "subject": "org-0001",
+  "predicate": "resale_division",
+  "value": "Once all lots were sold the company built up a resale division; ads said each change of hands brought profits (\"John Farrell made $1,000 driving a golf ball from the Bayshore to Davis Island but one owner made $36,000\").",
+  "start": "1925-10-14",
+  "end": "1925-10-15",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington note 47 (Tampa Tribune 14 Oct 1925).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2262",
+  "subject": "plc-0004",
+  "predicate": "binder_boys",
+  "value": "No source examined says binder boys worked the Davis Islands sales. Binder trading (30-day binders at 10 per cent, resold before they fell due) is described for Miami. On Davis Islands the documented resales were of contracts and lots, some inside the sales office on sale day.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-2201",
+   "src-0002",
+   "src-0001"
+  ],
+  "citation": "Kite-Powell 2003 ch. 4 (Miami binder boys); Meyer and Covington (resales of lots).",
+  "notes": "A web search summary claimed Davis used binder boys at Davis Islands; no source behind it was found. Keep as an open question for the Tribune read.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2263",
+  "subject": "plc-0004",
+  "predicate": "boom_context",
+  "value": "In 1924-25 Tampa was in the Florida land boom: by September 1924 more than 200 subdivisions were platted and in sale in and near Tampa.",
+  "start": "1924-09",
+  "end": "1924-10",
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0002"
+  ],
+  "citation": "Meyer, citing the Tampa Tribune of 1924 (note 22).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2264",
+  "subject": "evt-2206",
+  "predicate": "result",
+  "value": "Davis Shores, St. Augustine: first-stage lots went on sale 14 Nov 1925 and sold within a few hours for $16,268,000. Buyers usually paid 5 to 10 per cent down.",
+  "start": "1925-11-14",
+  "end": "1925-11-15",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-2202",
+   "src-2214"
+  ],
+  "citation": "Kite-Powell (dicivic.org); St. Augustine Record 2010.",
+  "notes": "Outside the geographic scope. Recorded so this sale is not confused with Davis Islands.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2265",
+  "subject": "org-0001",
+  "predicate": "second_payments",
+  "value": "In 1926 Davis expected about $4 million in second payments on Davis Islands contracts and received under $30,000.",
+  "start": "1926",
+  "end": "1927",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-0003",
+   "src-0011"
+  ],
+  "citation": "Kite-Powell 2001; NRHP MPDF (\"less than $30,000 of the $4,000,000\").",
+  "notes": "Builds on clm-0076. Both may draw on the same Tribune reporting.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2266",
+  "subject": "evt-2207",
+  "predicate": "distressed_offer",
+  "value": "In September 1926 M. A. Glott of Chicago advertised Lots 5 and 6, Block 66, at a $3,000 loss and let the buyer set the terms.",
+  "start": "1926-09",
+  "end": "1926-10",
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0001"
+  ],
+  "citation": "Covington, Tampa Tribune Sept 1926 (between notes 60 and 61).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "parcel_refs": [
+   "par-2235",
+   "par-2236"
+  ]
+ },
+ {
+  "id": "clm-2267",
+  "subject": "org-0003",
+  "predicate": "completion_cost",
+  "value": "Stone & Webster's company completed the improvements on Davis Islands at a cost of about $9,000,000, about a third of it realized from the sales contracts.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-2209"
+  ],
+  "citation": "Hurst v. D. P. Davis Properties, 69 F.2d 333, statement of facts.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2268",
+  "subject": "org-0001",
+  "predicate": "defaults",
+  "value": "By summer 1926 many buyers at Davis Islands and Davis Shores had stopped paying, and others sought to escape future payments.",
+  "start": "1926-06",
+  "end": "1926-09",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-2209"
+  ],
+  "citation": "Hurst v. D. P. Davis Properties, statement of facts.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2269",
+  "subject": "org-0005",
+  "predicate": "marketing_1928",
+  "value": "Davis Islands, Inc. kept advertising on a smaller budget; its 1928 brochure Florida's Wonder Spot used photographs rather than the drawn art of the 1924-25 material.",
+  "start": "1928",
+  "end": "1929",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0003"
+  ],
+  "citation": "Kite-Powell 2001 (TBHC collection).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2270",
+  "subject": "evt-0028",
+  "predicate": "lots_1945",
+  "value": "The 1945 sale of Davis Islands, Inc. included its realty of between 800 and 1,000 lots on the island and the Davis Islands Country Club.",
+  "start": "1945-10-22",
+  "end": "1945-10-23",
+  "precision": "day",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0004"
+  ],
+  "citation": "Kite-Powell, citing Tampa Morning Tribune 23 Oct 1945 (note 22).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2271",
+  "subject": "plc-2204",
+  "predicate": "federal_act",
+  "value": "Congress provided that Davis Island land designated by the Secretary of the Interior and donated by the City of Tampa would be set apart as the Spanish War Memorial Park.",
+  "start": "1935-08-20",
+  "end": "1935-08-21",
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-2210"
+  ],
+  "citation": "Act of Aug. 20, 1935, ch. 575, sec. 1, 49 Stat. 661 (16 U.S.C. 430y).",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2272",
+  "subject": "plc-2204",
+  "predicate": "never_built",
+  "value": "The memorial park and museum were never built; the city kept the land and the \"non-existent complex\" appeared on Tampa street maps into the 1940s.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0004"
+  ],
+  "citation": "Kite-Powell, The Continued Evolution of Davis Islands, 1931-1961.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2273",
+  "subject": "evt-2208",
+  "predicate": "result",
+  "value": "On 10 and 11 Aug 1954 the City of Tampa auctioned these lots. 56 of 73 lots offered sold for a total of $173,440; every lot brought at least its appraised value. The city held 55 more lots for later sale. Builders and agents bought some, but most buyers were prospective homeowners.",
+  "start": "1954-08-10",
+  "end": "1954-08-12",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-0004",
+   "src-0040"
+  ],
+  "citation": "Kite-Powell, citing Tampa Morning Tribune 10, 11 and 12 Aug 1954 (note 36); dicivic.org \"Davis Islands in the 1950s\" (same author and wording).",
+  "notes": "This is the only documented auction of Davis Islands land found. It was held by the city, not by D. P. Davis.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2274",
+  "subject": "evt-2208",
+  "predicate": "average",
+  "value": "Average price about $3,097 a lot.",
+  "start": "1954-08-10",
+  "end": "1954-08-12",
+  "precision": "range",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-0004"
+  ],
+  "citation": "$173,440 / 56 lots.",
+  "notes": "Derived; individual prices not seen.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-2275",
+  "subject": "evt-0016",
+  "predicate": "photo_search",
+  "value": "No photograph of the 4 Oct 1924 sale, its line or its crowd was found in the HCPLC Burgert collection, the USF Burgert collection or Florida Memory. The earliest catalogued Burgert views of the finished office date from 14-17 Jan 1925.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-2207",
+   "src-2208",
+   "src-2213"
+  ],
+  "citation": "HCPLC CONTENTdm searches on 2026-12-16 (\"Davis Properties\", \"D. P. Davis\", \"sales office\", \"Davis Islands office\", \"crowd Davis\", \"Franklin Street Madison\", \"Davis Islands\", 659 hits filtered to 1924-1926); USF item pages; Florida Memory result list.",
+  "notes": "Tribune news photos of the Bay Circle crowd are reported (clm for evt-0018) but not seen. A Hampton Dunn Collection photo \"Drowdy's Corner, Franklin Street, 1925\" is reproduced in Covington.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ }
+]

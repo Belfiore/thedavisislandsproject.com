@@ -2179,5 +2179,4813 @@
     ],
     "recorded_on": "2026-12-15",
     "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0111",
+    "subject": "bld-0018",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1952; effective year 2000",
+    "start": "1952",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1962020000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0112",
+    "subject": "bld-0019",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1959; effective year 1995",
+    "start": "1959",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961340000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0113",
+    "subject": "bld-0020",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1954; effective year 1985",
+    "start": "1954",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1962030000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0114",
+    "subject": "bld-0021",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1951; effective year 1991",
+    "start": "1951",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961330000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0115",
+    "subject": "bld-0022",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1959; effective year 1990",
+    "start": "1959",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1962040000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0116",
+    "subject": "bld-0023",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1951; effective year 2009",
+    "start": "1951",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961320000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0117",
+    "subject": "bld-0024",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1953; effective year 1989",
+    "start": "1953",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1962050000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0118",
+    "subject": "bld-0025",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1966; effective year 1995",
+    "start": "1966",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961310000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0119",
+    "subject": "bld-0026",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1953; effective year 2013",
+    "start": "1953",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1962060000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0120",
+    "subject": "bld-0027",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1960; effective year 2015",
+    "start": "1960",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961300000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0121",
+    "subject": "bld-0028",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1950; effective year 1988",
+    "start": "1950",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961290000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0122",
+    "subject": "bld-0029",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1958; effective year 1983",
+    "start": "1958",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961280000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0123",
+    "subject": "bld-0005",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1925; effective year 1995",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961260000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0124",
+    "subject": "bld-0030",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1995; effective year 1995",
+    "start": "1995",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961530000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0125",
+    "subject": "bld-0031",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1956; effective year 1996",
+    "start": "1956",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961520000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0126",
+    "subject": "bld-0032",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1996; effective year 1996",
+    "start": "1996",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961890000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0127",
+    "subject": "bld-0033",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1981; effective year 1995",
+    "start": "1981",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961920000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0128",
+    "subject": "bld-0034",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1953; effective year 1975",
+    "start": "1953",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961460000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0129",
+    "subject": "bld-0035",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1925; effective year 1986",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1950960000",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0029"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0130",
+    "subject": "biz-0006",
+    "predicate": "opened_at_address",
+    "value": "Davis Islands Pharmacy opened at 232 E Davis Blvd: 1949",
+    "start": "1949",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0041",
+      "src-0044",
+      "src-0045"
+    ],
+    "citation": "Founded 1949 by Isac Levey and Billy Neuberger (OTP); 'serving since 1949' (business site); 'started here in 1949' (ABC28). Not independent of business tradition; no 1949 primary seen.",
+    "notes": "Building 230-232 built 1950-1951 per Kite-Powell and HCPA ACT 1950, so 1949 start may predate this building or the date is approximate. Logged as conflict.",
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0131",
+    "subject": "biz-0022",
+    "predicate": "opened_at_address",
+    "value": "Davis Island Supermarket (Pete's) opened at 304 E Davis Blvd: 1955",
+    "start": "1955",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0043"
+    ],
+    "citation": "Peter Gregorio built it in 1955 for $20,000; beer and wine license 1960.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0132",
+    "subject": "biz-0022",
+    "predicate": "closed_at_address",
+    "value": "Davis Island Supermarket (Pete's) closed at 304 E Davis Blvd: 2002",
+    "start": null,
+    "end": "2002",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0043"
+    ],
+    "citation": "Store closed in 2002; building converted into five retail spaces.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0133",
+    "subject": "biz-0025",
+    "predicate": "opened_at_address",
+    "value": "Pink Flamingo Cafe opened at 304 E Davis Blvd: 2003",
+    "start": "2003",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0049"
+    ],
+    "citation": "Opened at 304 E. Davis in 2003 per TBO via Patch; before that six years at a location a block away (so about 1997, address unknown).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0134",
+    "subject": "biz-0025",
+    "predicate": "closed_at_address",
+    "value": "Pink Flamingo Cafe closed at 304 E Davis Blvd: 2012",
+    "start": null,
+    "end": "2012",
+    "precision": "approximate",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0047"
+    ],
+    "citation": "Pink Flamingo preceded Molly Malone's in the same space; closed before Molly Malone's opened (2012).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0135",
+    "subject": "biz-0025",
+    "predicate": "closed_at_address",
+    "value": "Pink Flamingo Cafe closed at 304 E Davis Blvd: 2012-05",
+    "start": null,
+    "end": "2012-05",
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0049",
+      "src-0047"
+    ],
+    "citation": "Patch 14 May 2012 reports it has closed.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0136",
+    "subject": "biz-0026",
+    "predicate": "opened_at_address",
+    "value": "Molly Malone's Irish Pub opened at 304 E Davis Blvd: 2012",
+    "start": "2012",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0047"
+    ],
+    "citation": "Patch June 2013: owner John Nolan opened Molly Malone's 'last year' where Pink Flamingo Cafe used to operate; bar at 304 E. Davis.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0137",
+    "subject": "biz-0032",
+    "predicate": "opened_at_address",
+    "value": "Duckweed Urban Grocery opened at 302 E Davis Blvd: 2023-02",
+    "start": "2023-02",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0051"
+    ],
+    "citation": "That's So Tampa 21 Feb 2023: officially open at 302 E Davis Blvd, with gas.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0138",
+    "subject": "biz-0035",
+    "predicate": "opened_at_address",
+    "value": "Thai Island opened at 210 E Davis Blvd: 2003",
+    "start": "2003",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0106"
+    ],
+    "citation": "Business site: Penn and her mom Pat 'in this kitchen since 2003'.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0139",
+    "subject": "biz-0036",
+    "predicate": "opened_at_address",
+    "value": "DI Coffee Bar opened at 214 E Davis Blvd: 2014",
+    "start": "2014",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0110"
+    ],
+    "citation": "Blog citing Creative Loafing (Apr 2025): shop open 11 years. Gives about 2014.",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0028"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0140",
+    "subject": "biz-0036",
+    "predicate": "opened_at_address",
+    "value": "DI Coffee Bar opened at building bld-0023: 2015-05-26",
+    "start": "2015-05-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0093"
+    ],
+    "citation": "Hidden Tampa: newest coffee bar on Davis Islands having grand opening",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0028"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0141",
+    "subject": "biz-0041",
+    "predicate": "opened_at_address",
+    "value": "Uncle Giuseppe's / Giuseppe's Mecato & Cibo opened at 218 E Davis Blvd: 2019-04",
+    "start": "2019-04",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0053"
+    ],
+    "citation": "Hoodline 11 Apr 2019: recently opened at 218 E. Davis Blvd.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0142",
+    "subject": "biz-0049",
+    "predicate": "opened_at_address",
+    "value": "Islands Pizza opened at building bld-0026: 2012",
+    "start": "2012",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0107"
+    ],
+    "citation": "Business site: 'Since 2012'.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0143",
+    "subject": "biz-0049",
+    "predicate": "opened_at_address",
+    "value": "Islands Pizza opened at 235 E Davis Blvd: 2012-10",
+    "start": "2012-10",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0110"
+    ],
+    "citation": "Real estate blog: at 235 since October 2012.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0144",
+    "subject": "biz-0052",
+    "predicate": "opened_at_address",
+    "value": "Bayou Bodega opened at 241 E Davis Blvd: 2021-04",
+    "start": "2021-04",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0050"
+    ],
+    "citation": "CL Feb 2023: launched 'in April'; CL named it a best restaurant in 2021 so the April is 2021 (inference).",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0025"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0145",
+    "subject": "biz-0052",
+    "predicate": "opened_at_address",
+    "value": "Bayou Bodega opened at 241 E Davis Blvd: 2021-08-27",
+    "start": "2021-08-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0092"
+    ],
+    "citation": "South Tampa Chamber congratulates Bayou Bodega on its grand opening",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0025"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0146",
+    "subject": "biz-0052",
+    "predicate": "closed_at_address",
+    "value": "Bayou Bodega closed at 241 E Davis Blvd: 2023-02-25",
+    "start": null,
+    "end": "2023-02-25",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0050"
+    ],
+    "citation": "Last day 'might be tomorrow, Feb. 25' per CL 24 Feb 2023.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0147",
+    "subject": "biz-0057",
+    "predicate": "opened_at_address",
+    "value": "Oggi Italian opened at 236 E Davis Blvd: 2016-03-28",
+    "start": "2016-03-28",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0084"
+    ],
+    "citation": "Post says Oggi on Davis Island has a soft opening right now",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0023"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0148",
+    "subject": "biz-0058",
+    "predicate": "opened_at_address",
+    "value": "Buchette Spritz Bar opened at 236 E Davis Blvd: 2024-05-12",
+    "start": "2024-05-12",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0054",
+      "src-0055"
+    ],
+    "citation": "Opened to the public on Mother's Day (12 May 2024); walk-up wine window, spinoff of Oggi Italian.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0149",
+    "subject": "biz-0006",
+    "predicate": "recollected",
+    "value": "Recollection: There is a pharmacy.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0150",
+    "subject": "biz-0016",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3912111 (Island Bistro and Bar LLC; prior Cotacata, LLC)",
+    "start": "2021-06-08",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0151",
+    "subject": "biz-0017",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3912111 (NS Bistro LLC)",
+    "start": "2023-09-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0152",
+    "subject": "biz-0027",
+    "predicate": "recollected",
+    "value": "Recollection: Anchor Bar is on the high street.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0153",
+    "subject": "biz-0028",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3915588 (Sub Tenn LLC)",
+    "start": "2022-12-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0154",
+    "subject": "biz-0028",
+    "predicate": "recollected",
+    "value": "Recollection: Subway was on the high street.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0155",
+    "subject": "biz-0032",
+    "predicate": "announced",
+    "value": "Announced as coming, corner of Biscayne and E Davis, across from 7-Eleven.",
+    "start": "2022-11-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0052"
+    ],
+    "citation": "Announced as coming, corner of Biscayne and E Davis, across from 7-Eleven.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0156",
+    "subject": "biz-0033",
+    "predicate": "announced",
+    "value": "Announced to be housed in the Davis Island Duckweed.",
+    "start": "2023-02-21",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0051"
+    ],
+    "citation": "Announced to be housed in the Davis Island Duckweed.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0157",
+    "subject": "biz-0035",
+    "predicate": "recollected",
+    "value": "Recollection: There is a Thai place.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0158",
+    "subject": "biz-0036",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3917570",
+    "start": "2019-08-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0159",
+    "subject": "biz-0037",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership (Plum Tree of Florida LLC)",
+    "start": "2016-09-07",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0160",
+    "subject": "biz-0041",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership at 218, license 3916495 (Oggi Franchise Group)",
+    "start": "2018-11-02",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0161",
+    "subject": "biz-0042",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership at 218, license 3916495 (DJ Coop LLC)",
+    "start": "2019-08-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0162",
+    "subject": "biz-0043",
+    "predicate": "recollected",
+    "value": "Recollection: Soobak was next to the coffee shop.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0026"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0163",
+    "subject": "biz-0047",
+    "predicate": "recollected",
+    "value": "Recollection: There is a Greek place.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0164",
+    "subject": "biz-0048",
+    "predicate": "recollected",
+    "value": "Recollection: There is a vet on the high street.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0165",
+    "subject": "biz-0051",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3917542 (Three Mahas LLC)",
+    "start": "2018-07-23",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0166",
+    "subject": "biz-0052",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3917542 (Juicy Pot LLC); new license file entry 2021-01-20",
+    "start": "2021-01-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0167",
+    "subject": "biz-0053",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3917542 (Spartaco Trattoria Italiana Inc)",
+    "start": "2023-04-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0168",
+    "subject": "biz-0057",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership filed (new licensee company Euro Pie Holdings LLC)",
+    "start": "2017-02-03",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0169",
+    "subject": "biz-0057",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership filed (Euro Pie Holdings LLC)",
+    "start": "2017-02-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0170",
+    "subject": "biz-0057",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership (Ogster LLC)",
+    "start": "2019-05-22",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0171",
+    "subject": "biz-0059",
+    "predicate": "recollected",
+    "value": "Recollection: There was a pizza place called Tate's.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0027"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0172",
+    "subject": "biz-0063",
+    "predicate": "recollected",
+    "value": "Recollection: Merry Makers is part of the island's history.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0173",
+    "subject": "biz-0064",
+    "predicate": "recollected",
+    "value": "Recollection: A small kebab stand operated in the window where Oggi's hole-in-the-wall drink and wine window is now.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0030"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0174",
+    "subject": "biz-0063",
+    "predicate": "description",
+    "value": "Two-story stucco young adults' club set up in the 1920s 'to tame those restless youth'; dated 1926",
+    "start": "1926",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0100"
+    ],
+    "citation": "floridahistory.org tour",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0175",
+    "subject": "bld-0035",
+    "predicate": "newly_constructed",
+    "value": "Burgert photo calls the Merrymaker's Club at 124 Danube Avenue newly constructed",
+    "start": "1926-06-10",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "HCPLC CONTENTdm id 4323, negative 19849",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0029"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0176",
+    "subject": "biz-0059",
+    "predicate": "corporate_record",
+    "value": "Tate Brothers Pizza, Inc. (P93000013793) incorporated 1993-02-24 at 233 E. Davis Blvd; voluntary dissolution filed 2005-09-21",
+    "start": "1993-02-24",
+    "end": "2005-09-21",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0101"
+    ],
+    "citation": "commerceflorida.com restating Sunbiz",
+    "notes": "Sunbiz not seen (bot check).",
+    "conflict_refs": [
+      "cfl-0027"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0177",
+    "subject": "biz-0044",
+    "predicate": "operating_duration",
+    "value": "Operating for 'more than two decades' as of Oct 2018, so opened by about 1998 or earlier",
+    "start": "1998",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0102"
+    ],
+    "citation": "Tampa Bay Times headline via @TB_Times, 2018-10-15",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0031"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0178",
+    "subject": "biz-0044",
+    "predicate": "opened_at_address",
+    "value": "220 East opened at building bld-0025: 2000",
+    "start": "2000",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0122"
+    ],
+    "citation": "Site text of 2010-03-26 ('ten years') implies an opening about 2000. Estimate. Conflicts with the 2018 Times 'more than two decades' (about 1998).",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0031"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0179",
+    "subject": "biz-0066",
+    "predicate": "opened_at_address",
+    "value": "Yeoman's Road Pub opened at building bld-0029: 2004",
+    "start": "2004",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0134"
+    ],
+    "citation": "Final open mic post of 2014-12-24 says 'ten years', so the pub opened about 2004. Estimate.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0180",
+    "subject": "biz-0066",
+    "predicate": "closed_at_address",
+    "value": "Yeoman's Road Pub closed at building bld-0029: 2015-02-15",
+    "start": null,
+    "end": "2015-02-15",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0120",
+      "src-0134"
+    ],
+    "citation": "Closed between 2014-12-24 (final open mic post) and 2015-02-15 (site: 'Yeoman's has shut it's doors on Davis Islands'). Date is the latest possible.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0181",
+    "subject": "biz-0066",
+    "predicate": "relocated",
+    "value": "After leaving Davis Islands the pub reopened downtown as Yeoman's Cask & Lion",
+    "start": "2015",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0137",
+      "src-0135"
+    ],
+    "citation": "Creative Loafing review, 2015-11-11; X post @lreiley 2015-04-30",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0182",
+    "subject": "biz-0069",
+    "predicate": "established",
+    "value": "Ellis National Bank of Davis Islands established 1975-05-15 at 337 East Davis Boulevard (FDIC cert 22009)",
+    "start": "1975-05-15",
+    "end": "1980-02-01",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0139",
+      "src-0138"
+    ],
+    "citation": "FDIC BankFind institution 22009 and history UNINUM 15268",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0035"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0183",
+    "subject": "biz-0070",
+    "predicate": "branch_tenure",
+    "value": "Ellis National Bank of Tampa (Davis Islands office) held the branch at 337 E Davis Blvd from 1980-02-01 to 1984-05-17",
+    "start": "1980-02-01",
+    "end": "1984-05-17",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0138"
+    ],
+    "citation": "FDIC BankFind history, UNINUM 15268",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0184",
+    "subject": "biz-0071",
+    "predicate": "branch_tenure",
+    "value": "NCNB National Bank of Florida (Davis Islands branch) held the branch at 337 E Davis Blvd from 1984-05-17 to 1995-12-21",
+    "start": "1984-05-17",
+    "end": "1995-12-21",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0138"
+    ],
+    "citation": "FDIC BankFind history, UNINUM 15268",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0185",
+    "subject": "biz-0072",
+    "predicate": "branch_tenure",
+    "value": "NationsBank (Davis Islands branch) held the branch at 337 E Davis Blvd from 1995-12-21 to 1999-07-23",
+    "start": "1995-12-21",
+    "end": "1999-07-23",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0138"
+    ],
+    "citation": "FDIC BankFind history, UNINUM 15268",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0186",
+    "subject": "biz-0073",
+    "predicate": "branch_tenure",
+    "value": "Bank of America (Davis Island branch) held the branch at 337 E Davis Blvd from 1999-07-23 to 2021-06-29 (branch closed)",
+    "start": "1999-07-23",
+    "end": "2021-06-29",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0138"
+    ],
+    "citation": "FDIC BankFind history, UNINUM 15268",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0187",
+    "subject": "biz-0074",
+    "predicate": "use",
+    "value": "The former bank building at 337 E Davis Blvd was used as private pickleball courts by December 2025",
+    "start": "2025-12-01",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0143",
+      "src-0144"
+    ],
+    "citation": "Two December 2025 written comments to City Council (one says 'converted the site into a private pickle ball court'; another's parking count names a 'Pickleball' block)",
+    "notes": "Both writers are residents, not officials; they agree on the use. Opening date unknown; sale to the current owner was 2022-01-06 (HCPA).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0188",
+    "subject": "biz-0074",
+    "predicate": "use",
+    "value": "Seb: the former Bank of America is now a private gym with pickleball courts",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0163"
+    ],
+    "citation": "Seb Belfiore, message 2026-12-16",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0189",
+    "subject": "bld-0033",
+    "predicate": "year_built_conflict",
+    "value": "HCPA actual year built for 337 E Davis Blvd is 1981, but FDIC has a bank at this address from 1975-05-15. The 1975 bank may have used an earlier or temporary building, or the assessor year reflects a rebuild.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0140",
+      "src-0139"
+    ],
+    "citation": "HCPA parcel 1961920000; FDIC cert 22009",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0035"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0190",
+    "subject": "bld-0033",
+    "predicate": "sales",
+    "value": "HCPA sales for 337: 1979-03 (USD 185,000 qualified, and a USD 100 quit claim), 1980-08-01 USD 185,000, 2022-01-06 USD 5,250,000",
+    "start": "1979-03",
+    "end": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0140"
+    ],
+    "citation": "HCPA ParcelData folio 1961920000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0191",
+    "subject": "biz-0075",
+    "predicate": "branch_opening",
+    "value": "The Palm Bank opened its branch at 202 E. Davis Blvd on 2005-07-25",
+    "start": "2005-07-25",
+    "end": "2012-05-31",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0138"
+    ],
+    "citation": "FDIC history UNINUM 453348",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0192",
+    "subject": "biz-0062",
+    "predicate": "storm_closure",
+    "value": "Bank OZK's Davis Islands branch was repaired under a 2025 storm-damage permit and celebrated a 'grand reopening' about December 2025, so it was likely closed for a period after the 2024 hurricanes",
+    "start": "2025-02-06",
+    "end": "2025-12-12",
+    "precision": "range",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0140",
+      "src-0168"
+    ],
+    "citation": "HCPA permit BLD-25-0513523; LinkedIn Ybor City Chamber post",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0193",
+    "subject": "bld-0019",
+    "predicate": "pre_2005_use_gap",
+    "value": "FDIC shows no bank branch at 202 E Davis Blvd before The Palm Bank's 2005-07-25 opening, yet HCPA dates the building to 1959 and a 2010 permit calls it an 'existing bank'. Uses from 1959 to 2005 are not yet known.",
+    "start": "1959",
+    "end": "2005-07-25",
+    "precision": "range",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0138",
+      "src-0140"
+    ],
+    "citation": "FDIC history ZIP 33606; HCPA folio 1961340000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0194",
+    "subject": "biz-0077",
+    "predicate": "history",
+    "value": "Opened 1954 as the Jerry Cheatam Davis Island Hardware in three storefronts at 221 E Davis Blvd; bought from an estate in 1962 and renamed Culp's New Davis Islands Hardware Center; for sale 1966-67; out of business early 1969",
+    "start": "1954",
+    "end": "1969",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0145"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Hardware Store",
+    "notes": "Page title says 231 E Davis Blvd; text says 221.",
+    "conflict_refs": [
+      "cfl-0036"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0195",
+    "subject": "biz-0078",
+    "predicate": "history",
+    "value": "Davis Island Sentry Hardware opened by late 1978 at 241 E Davis and closed on 2004-12-29 after the operator fell behind on rent",
+    "start": "1978",
+    "end": "2004-12-29",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0145"
+    ],
+    "citation": "Old Tampa Photos",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0196",
+    "subject": "bld-0026",
+    "predicate": "strip_remodel_2008",
+    "value": "The Village Shops strip had its canopy removed and replaced with new storefronts in 2008 (permit USD 250,000), and space 221 was converted from retail to a restaurant in 2008",
+    "start": "2008-05-08",
+    "end": "2008-08-28",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0140"
+    ],
+    "citation": "HCPA permit list, folio 1962060000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0197",
+    "subject": "biz-0081",
+    "predicate": "incorporated",
+    "value": "The Island Gifts, Inc. formed 1975-08-15 (Sunbiz 482987); registered office 231 East Davis Blvd",
+    "start": "1975-08-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz 482987",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0198",
+    "subject": "biz-0082",
+    "predicate": "incorporated",
+    "value": "Crafts Galore, Inc. formed 1973-03-30 (Sunbiz 422420); registered office 236 East Davis Boulevard",
+    "start": "1973-03-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz 422420",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0199",
+    "subject": "biz-0083",
+    "predicate": "incorporated",
+    "value": "Rogut's Island Bicycle Shop, Inc. formed 1976-08-20 (Sunbiz 511348); registered office 237 East Davis Blvd.",
+    "start": "1976-08-20",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz 511348",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0200",
+    "subject": "biz-0084",
+    "predicate": "incorporated",
+    "value": "Davis Island Refrigeration, Inc. formed 1982-05-19 (Sunbiz F82047); registered office 233A East Davis Blvd",
+    "start": "1982-05-19",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz F82047",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0201",
+    "subject": "biz-0085",
+    "predicate": "incorporated",
+    "value": "Ice Cream Heaven & Coffee Shoppe, Inc. formed 1995-06-28 (Sunbiz P95000050568); registered office 225 E. Davis Blvd.",
+    "start": "1995-06-28",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz P95000050568",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0202",
+    "subject": "biz-0086",
+    "predicate": "incorporated",
+    "value": "Java and Cream, Inc. formed 1998-01-08 (Sunbiz P98000001693); registered office 225 E. Davis Blvd",
+    "start": "1998-01-08",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz P98000001693",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0203",
+    "subject": "biz-0087",
+    "predicate": "incorporated",
+    "value": "Island Beach and Bait House, LLC formed 2007-11-05 (Sunbiz L07000111873); registered office 241 East Davis Blvd.",
+    "start": "2007-11-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz L07000111873",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0204",
+    "subject": "biz-0088",
+    "predicate": "incorporated",
+    "value": "Vin-De Inc formed 1973-06-19 (Sunbiz 428650); registered office 210 East Davis Blvd.",
+    "start": "1973-06-19",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz 428650",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0205",
+    "subject": "biz-0089",
+    "predicate": "incorporated",
+    "value": "Service Associates Inc formed 1969-12-17 (Sunbiz 356967); registered office 211 E Davis Blvd; 205 1/2 East Davis Blvd",
+    "start": "1969-12-17",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz 356967",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0206",
+    "subject": "biz-0090",
+    "predicate": "incorporated",
+    "value": "DiBlasi, Inc. formed 1997-09-16 (Sunbiz P97000080023); registered office 304 E. Davis Blvd., Unit E",
+    "start": "1997-09-16",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz P97000080023",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0207",
+    "subject": "biz-0091",
+    "predicate": "incorporated",
+    "value": "KE3 LLC formed 2007-05-18 (Sunbiz L07000053335); registered office 235 E. Davis Blvd.",
+    "start": "2007-05-18",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, restating Sunbiz L07000053335",
+    "notes": "Sunbiz not seen (bot check). Address may be from a later filing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0208",
+    "subject": "biz-0092",
+    "predicate": "incorporated",
+    "value": "Miyako South, Inc. formed 1972-03-16 (Sunbiz 397510), registered office 230 East Davis Blvd.",
+    "start": "1972-03-16",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz 397510",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0209",
+    "subject": "biz-0092",
+    "predicate": "located",
+    "value": "Miyako South was a Japanese restaurant at 230 E Davis Blvd, photographed 1974",
+    "start": "1974",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0162",
+      "src-0161"
+    ],
+    "citation": "USF Bobby Smith Collection image 225 catalog record; Sunbiz 397510 address",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0210",
+    "subject": "biz-0093",
+    "predicate": "located",
+    "value": "Iron Mike's Pub & Grill operated at 236 E Davis Blvd, between Yeoman's Road Pub (to early 2015) and Oggi Italian (from 2016), about 2015-2016",
+    "start": "2015",
+    "end": "2016",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0150",
+      "src-0149"
+    ],
+    "citation": "unilocal listing; AddressHistory",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0211",
+    "subject": "biz-0064",
+    "predicate": "recollected",
+    "value": "Seb: a very short-lived kebab stand operated in the walk-up window that now serves drinks as Buchette Spritz Bar; the window was repurposed for drinks; what was there before is unknown",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0163"
+    ],
+    "citation": "Seb Belfiore, message 2026-12-16",
+    "notes": "End bound is Buchette's opening on Mother's Day 2024 (src-0054). Start likely after Oggi arrived in 2016 (inference only). Upper bound 2024-05-12 is stated here, not in the end field, because the stand's dates are unknown.",
+    "conflict_refs": [
+      "cfl-0030"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0212",
+    "subject": "biz-0066",
+    "predicate": "observed",
+    "value": "Yeoman's Road was listed at 236 Davis Blvd. E., Davis Islands, in the Feb 15-21, 2001 Creative Loafing",
+    "start": "2001-02-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0147",
+      "src-0148"
+    ],
+    "citation": "Creative Loafing 'Venues', Feb 2001; Wayback yeomansroadpub.com 2001-02-21",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0213",
+    "subject": "biz-0066",
+    "predicate": "established",
+    "value": "Aggregator says Yeoman's Road Pub was established 12/22/87 at 236 E Davis Blvd (possibly a company formation date)",
+    "start": "1987-12-22",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0149"
+    ],
+    "citation": "AddressHistory 236 E Davis Blvd",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0214",
+    "subject": "biz-0011",
+    "predicate": "closed_at_address",
+    "value": "Chez Bryce at 238 E Davis Blvd closed on Sunday 2010-07-18, citing the recession",
+    "start": "2010-07-18",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0153"
+    ],
+    "citation": "Creative Loafing 2010-07-13",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0215",
+    "subject": "biz-0035",
+    "predicate": "opened_at_address",
+    "value": "Thai Island opened in October 2003 (UT Journal); its own site says since 2003",
+    "start": "2003-10",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0157"
+    ],
+    "citation": "University of Tampa Journal 2023-07-27",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0216",
+    "subject": "biz-0043",
+    "predicate": "located",
+    "value": "A 2011 permit fits out space 218 as a 'yogurt shop'; Soobak, the island's sushi and frozen-yogurt bar of 2010-2014, is the only yogurt shop known there, so Soobak was at 218",
+    "start": "2011-02-16",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0140"
+    ],
+    "citation": "HCPA permit list folio 1961310000",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0026"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0217",
+    "subject": "biz-0036",
+    "predicate": "fit_out",
+    "value": "A December 2014 permit converted an existing restaurant in the 212-216 building into a coffee shop, matching DI Coffee Bar's reported 2014 opening",
+    "start": "2014-12-12",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0140"
+    ],
+    "citation": "HCPA permit list folio 1961320000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0218",
+    "subject": "biz-0022",
+    "predicate": "closed_early_2000s",
+    "value": "Pete's (Davis Island Supermarket) closed in the early 2000s; Old Tampa Photos gives 2002 and says the building was then split into five retail spaces (now Subway, a dog groomer, a nail salon and two bars)",
+    "start": "2002",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0043",
+      "src-0166"
+    ],
+    "citation": "Old Tampa Photos; Raised on Davis Island group post July 2020",
+    "notes": "The exact year 2002 rests on Old Tampa Photos alone.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0219",
+    "subject": "bld-0015",
+    "predicate": "later_uses",
+    "value": "The Palmerin building was the Hudson Manor Hotel at mid-century, the Davis Island Motor Hotel from 1964, and became Hudson Manor assisted living from 1990 (renovated 2004)",
+    "start": "1964",
+    "end": "1990",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0146"
+    ],
+    "citation": "Old Tampa Photos",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0220",
+    "subject": "biz-0006",
+    "predicate": "founding",
+    "value": "Davis Islands Pharmacy was founded in 1949 by Isac Levey and Billy Neuberger at 232 E Davis Blvd, with a soda fountain and a post office substation; a pharmacist bought it in 1986",
+    "start": "1949",
+    "end": "1986",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0041",
+      "src-0167"
+    ],
+    "citation": "Old Tampa Photos; group member recalls being a soda jerk there in 1954 for 'Billy Newberger'",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0221",
+    "subject": "biz-0095",
+    "predicate": "recollected",
+    "value": "Group members name drugstores 'Chris & Webs' on the island",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0222",
+    "subject": "biz-0096",
+    "predicate": "recollected",
+    "value": "Group members recall a 'Zudar's' that later moved to Platt St (today's Zudar's on Platt is a deli; link unproven)",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0223",
+    "subject": "biz-0097",
+    "predicate": "recollected",
+    "value": "Group members recall Radiant Rollers after Rogut's Bicycle Shop. A 1992 USF Crow's Nest item places Radiant Rollers at 201 W Platt St, not Davis Islands (not read)",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0224",
+    "subject": "biz-0098",
+    "predicate": "recollected",
+    "value": "Group members: FINA owners in order the Pine family, John Blue, then George Delery; location on Davis Blvd not stated",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0225",
+    "subject": "biz-0099",
+    "predicate": "recollected",
+    "value": "Group members recall a '66' station",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0226",
+    "subject": "biz-0100",
+    "predicate": "recollected",
+    "value": "Group members recall 'Mr. T's (Rick's)'; a Mr. T's Italian Restaurant is at 927 S Howard Ave today; relation to Rick's Italian Cafe (214) unproven",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0227",
+    "subject": "biz-0101",
+    "predicate": "recollected",
+    "value": "Group members recall The Ad Lib, a hippie store",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0228",
+    "subject": "biz-0102",
+    "predicate": "recollected",
+    "value": "Group members recall The Clipper barber shop",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0229",
+    "subject": "biz-0103",
+    "predicate": "recollected",
+    "value": "Group members recall a skate shop with the Islands Club",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0167"
+    ],
+    "citation": "Raised on Davis Island group thread 2026-10-20 (group member comments)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0230",
+    "subject": "biz-0049",
+    "predicate": "incorporated",
+    "value": "Davis Islands Pizza Inc. formed 2012-09-25 (Sunbiz P12000081154), registered office 235 E. Davis Blvd.",
+    "start": "2012-09-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz P12000081154",
+    "notes": "Fits Islands Pizza's 2012 opening.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0231",
+    "subject": "biz-0031",
+    "predicate": "incorporated",
+    "value": "Sweetwater Tea Company formed 2010-01-20 (Sunbiz P10000005892), registered office 227 Davis Blvd E",
+    "start": "2010-01-20",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz P10000005892",
+    "notes": "Interpretation: probably TeBella's company (TeBella at 227 from 2010-12).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0232",
+    "subject": "biz-0050",
+    "predicate": "incorporated",
+    "value": "Zigi Cafe LLC formed 2015-01-26 (Sunbiz L15000014900), registered office 241 E. Davis Blvd",
+    "start": "2015-01-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz L15000014900",
+    "notes": "A 2014-11-04 permit converted office space 241 to a retail cafe.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0233",
+    "subject": "biz-0027",
+    "predicate": "incorporated",
+    "value": "The Anchor Bar Inc. formed 2009-08-11 (Sunbiz P09000067783), registered office 304 East Davis Blvd., Unit A",
+    "start": "2009-08-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz P09000067783",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0234",
+    "subject": "biz-0047",
+    "predicate": "incorporated",
+    "value": "Grecian Island Restaurant, Inc. formed 1994-01-20 (Sunbiz P94000007386), registered office 223 E Davis Blvd",
+    "start": "1994-01-20",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz P94000007386",
+    "notes": "Formation in 1994 suggests the Grecian may date from about 1994, earlier than its first 2004 observation (interpretation).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0235",
+    "subject": "biz-0048",
+    "predicate": "incorporated",
+    "value": "The Davis Island Animal Clinic, Inc. formed 2011-03-10 (Sunbiz P11000024724), registered office 225 East Davis Boulevard",
+    "start": "2011-03-10",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz P11000024724",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0236",
+    "subject": "biz-0004",
+    "predicate": "incorporated",
+    "value": "Hotel Mirasol Inc formed 1940-07-06 (Sunbiz 139320), registered office 238 East Davis Blvd.",
+    "start": "1940-07-06",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "OpenCorporates via Exa, Sunbiz 139320",
+    "notes": "The hotel company's registered office was in the Bay Isle Building (address date unknown).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0237",
+    "subject": "biz-0050",
+    "predicate": "fit_out",
+    "value": "Permit of 2014-11-04 converted office space 241 to a retail cafe (USD 26,000)",
+    "start": "2014-11-04",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0140"
+    ],
+    "citation": "HCPA permit list folio 1962060000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0238",
+    "subject": "biz-0027",
+    "predicate": "btr_current",
+    "value": "Anchor Bar, 304 E Davis Blvd, holds a current-year City business tax receipt",
+    "start": "2026-12-16",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0141"
+    ],
+    "citation": "City of Tampa BTR inquiry",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0239",
+    "subject": "biz-0013",
+    "predicate": "dica_venue",
+    "value": "DICA held its 2012-11-06 meeting in the Fountain Restaurant meeting room, and its October 2014 Halloween contest at Fountain Square",
+    "start": "2012-11-06",
+    "end": "2014-10",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0158",
+      "src-0159"
+    ],
+    "citation": "DICA minutes; DICA Halloween 2014 post",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0240",
+    "subject": "bld-0005",
+    "predicate": "prior_tenants",
+    "value": "Owner history text: the corner of East Davis and Biscayne in the Bay Isle Building previously held a deli, a Cuban cafe, a French bistro and Bailey's before The Fountain (established 2014, bought August 2014)",
+    "start": "2014-08",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0151"
+    ],
+    "citation": "unilocal listing for The Fountain Mediterranean Cuisine",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0241",
+    "subject": "biz-0104",
+    "predicate": "observed",
+    "value": "DICA's 2011-08-02 meeting was held at Slice restaurant during National Night Out and the Taste of Davis Islands in the DI business district",
+    "start": "2011-08-02",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0158"
+    ],
+    "citation": "DICA 2011 minutes (Wayback)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0242",
+    "subject": "bld-0034",
+    "predicate": "kiki_status",
+    "value": "As of December 2025 Kiki's Ice Cream Parlor at 340 E Davis Blvd had not opened; an April 2025 permit covered a USD 250,000 interior remodel",
+    "start": "2025-04-24",
+    "end": "2025-12-01",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0144",
+      "src-0140"
+    ],
+    "citation": "Resident comment; HCPA permit list folio 1961460000",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0243",
+    "subject": "bld-0025",
+    "predicate": "two_restaurants",
+    "value": "A supporter's December 2025 letter says 218-220 once ran as two restaurants, 220 East and Oggi Pizzeria, while Fountain Square operated",
+    "start": "2019",
+    "end": "2021",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0144"
+    ],
+    "citation": "Written comment on AB2-25-0000021",
+    "notes": "Matches DBPR: Oggi Pizzeria & Market at 218 from 2019-08.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0244",
+    "subject": "biz-0057",
+    "predicate": "earlier_oggi_226",
+    "value": "The floridahistory.org tour lists 'OGGI ITALIAN at 226 East Davis', across from Margaritas (209) and Islands Pizza Tavern (235). The line is absent from Wayback captures through 2019-05-30 and present on the live page (2026-12-16).",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0100",
+      "src-0171"
+    ],
+    "citation": "floridahistory.org tour of Davis Islands",
+    "notes": "226 is not a parcel address. Since the line was added after 2019, when Oggi Italian was already at 236 (from 2016), '226' is most likely a typo for 236 (interpretation, cfl-0037).",
+    "conflict_refs": [
+      "cfl-0037"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0245",
+    "subject": "bld-0031",
+    "predicate": "conversion",
+    "value": "Pete's building (built 1955 by Peter Gregorio for USD 20,000) was split into five retail spaces after the store closed in 2002",
+    "start": "2002",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0043"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Supermarket",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0246",
+    "subject": "bld-0022",
+    "predicate": "entity",
+    "value": "Service Associates Inc (formed 1969-12-17) used 211 E Davis Blvd and 205 1/2 East Davis Blvd",
+    "start": "1969-12-17",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0161"
+    ],
+    "citation": "Sunbiz 356967 via OpenCorporates",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0247",
+    "subject": "biz-0081",
+    "predicate": "incorporated",
+    "value": "The Island Gifts, Inc. (doc 482987) filed 1975-08-15, principal address 231 E Davis Blvd; involuntarily dissolved 1989-10-13",
+    "start": "1975-08-15",
+    "end": "1989-10-13",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0172"
+    ],
+    "citation": "Sunbiz 482987",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0248",
+    "subject": "biz-0082",
+    "predicate": "incorporated",
+    "value": "Crafts Galore, Inc. (doc 422420) filed 1973-03-30, principal address 236 E Davis Blvd; cancelled for non-payment 1976-09-03",
+    "start": "1973-03-30",
+    "end": "1976-09-03",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0173"
+    ],
+    "citation": "Sunbiz 422420",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0249",
+    "subject": "biz-0083",
+    "predicate": "incorporated",
+    "value": "Rogut's Island Bicycle Shop, Inc. (doc 511348) filed 1976-08-20, principal address 237 E Davis Blvd; involuntarily dissolved 1978-12-05",
+    "start": "1976-08-20",
+    "end": "1978-12-05",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0174"
+    ],
+    "citation": "Sunbiz 511348",
+    "notes": "Dissolution of the corporation is not proof the shop closed.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0250",
+    "subject": "biz-0047",
+    "predicate": "incorporated",
+    "value": "Grecian Island Restaurant, Inc. (P94000007386) filed 1994-01-20, principal address 223 E Davis Blvd, active",
+    "start": "1994-01-20",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0175"
+    ],
+    "citation": "Sunbiz P94000007386",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0251",
+    "subject": "biz-0027",
+    "predicate": "incorporated",
+    "value": "The Anchor Bar Inc. (P09000067783) filed 2009-08-11, principal address 304 E Davis Blvd Unit A, active; related The Anchor Bar and Grill Inc. (P13000037711) mails to 304 E Davis Blvd Ste A",
+    "start": "2009-08-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0176"
+    ],
+    "citation": "Sunbiz P09000067783",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0252",
+    "subject": "biz-0050",
+    "predicate": "incorporated",
+    "value": "Zigi Cafe LLC (L15000014900) filed 2015-01-26, principal address 241 E Davis Blvd; administratively dissolved 2018-09-28",
+    "start": "2015-01-26",
+    "end": "2018-09-28",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0177"
+    ],
+    "citation": "Sunbiz L15000014900",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0253",
+    "subject": "biz-0049",
+    "predicate": "operator_entity",
+    "value": "Davis Islands Pizza Inc. (P12000081154) filed 2012-09-25, principal address 235 E Davis Blvd, active; likely the Islands Pizza operator",
+    "start": "2012-09-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0178"
+    ],
+    "citation": "Sunbiz P12000081154",
+    "notes": "Filing facts are primary; the link to Islands Pizza is an interpretation from name and address.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0254",
+    "subject": "biz-0059",
+    "predicate": "incorporated",
+    "value": "Tate Brothers Pizza, Inc. (P93000013793) filed 1993-02-24, principal address 233 E Davis Blvd; voluntary dissolution 2005-09-21",
+    "start": "1993-02-24",
+    "end": "2005-09-21",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0181"
+    ],
+    "citation": "Sunbiz P93000013793",
+    "notes": "Still trading 2010-2011, so a later operator entity is likely.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0255",
+    "subject": "biz-0035",
+    "predicate": "incorporated",
+    "value": "Thai Islands, Inc. (P03000074373) filed 2003-06-30, principal address 210 E Davis Blvd, active",
+    "start": "2003-06-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0182"
+    ],
+    "citation": "Sunbiz P03000074373",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0256",
+    "subject": "biz-0035",
+    "predicate": "opened_at_address",
+    "value": "Thai Island first used its name on 2003-10-30 (trademark first-use statement), consistent with 'opened October 2003' and incorporation on 2003-06-30",
+    "start": "2003-10-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0183",
+      "src-0157",
+      "src-0182"
+    ],
+    "citation": "Sunbiz trademark T16000000795; UT Journal 2023-07-27",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0257",
+    "subject": "biz-0006",
+    "predicate": "incorporated",
+    "value": "Davis Islands Pharmacy, Inc. (doc 163764) filed 1950-12-26, principal address 232 E Davis Blvd; voluntarily dissolved 1987-01-02",
+    "start": "1950-12-26",
+    "end": "1987-01-02",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0184"
+    ],
+    "citation": "Sunbiz 163764",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0258",
+    "subject": "biz-0006",
+    "predicate": "founding_recollection",
+    "value": "A group member comment quotes an obituary saying the owner ran the Davis Island Pharmacy 'from 1949 until his retirement in 1986'",
+    "start": "1949",
+    "end": "1986",
+    "precision": "year",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0189"
+    ],
+    "citation": "Raised on Davis Island, group member comment",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0259",
+    "subject": "biz-0066",
+    "predicate": "incorporated",
+    "value": "Yeoman's Road, Inc. (doc K08357) filed 1987-12-22, principal address '236 East David Blvd., Davis Island'; administratively dissolved 2001-09-21",
+    "start": "1987-12-22",
+    "end": "2001-09-21",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0180"
+    ],
+    "citation": "Sunbiz K08357",
+    "notes": "This is the 12/22/87 date the aggregator gave as 'established'.",
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0260",
+    "subject": "biz-0066",
+    "predicate": "operator_entity",
+    "value": "M.J.'s Ventures, Inc. (P98000066750) filed 1998-07-30, principal address 236 E Davis Blvd; administratively dissolved 2004-10-01. Its 2001 website used the Yeoman's phone.",
+    "start": "1998-07-30",
+    "end": "2004-10-01",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0179"
+    ],
+    "citation": "Sunbiz P98000066750; Wayback yeomansroadpub.com 2001-02-21",
+    "notes": "Link to Yeoman's as operator is interpretation.",
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0261",
+    "subject": "biz-0066",
+    "predicate": "start_at_address",
+    "value": "Yeoman's Road was at 236 E Davis Blvd from about 1987: a company of that name was formed there in 1987-12, and the pub is listed there in 2001-02",
+    "start": "1987-12",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0180",
+      "src-0147"
+    ],
+    "citation": "Sunbiz K08357; Creative Loafing 2001",
+    "notes": "Incorporation is not an opening date. No source gives the opening day.",
+    "conflict_refs": [
+      "cfl-0034"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0262",
+    "subject": "biz-0109",
+    "predicate": "location_recollection",
+    "value": "Recalled 'old ice cream shop next to the Handy', with pinball machines; a milk machine next to the Shell",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0187"
+    ],
+    "citation": "Raised on Davis Island, group member comment",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0263",
+    "subject": "biz-0006",
+    "predicate": "founders_recollection",
+    "value": "A group member lists Levy as the druggist among early East Davis businesses; OTP names Isac Levey as co-founder in 1949",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0189",
+      "src-0041"
+    ],
+    "citation": "Raised on Davis Island, group member comment; Old Tampa Photos",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0264",
+    "subject": "biz-0022",
+    "predicate": "moved_recollection",
+    "value": "Comments on a Pete's Market post mention '421 E. Davis Blvd just down the street from Pete's' and 'when he moved to the new location'. It is not clear who moved or where.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0191"
+    ],
+    "citation": "Raised on Davis Island, group member comments",
+    "notes": "'He' may be the owner or a customer, not the store. 421 E Davis Blvd is a single-family house today (HCPA, built 1945), so it is unlikely to be a later store site. No other source says the supermarket moved. Kept as a lead.",
+    "conflict_refs": [
+      "cfl-0039"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0265",
+    "subject": "bld-0006",
+    "predicate": "end_recollection",
+    "value": "A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60''",
+    "start": "1950",
+    "end": "1969",
+    "precision": "decade",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0188"
+    ],
+    "citation": "Raised on Davis Island, group member comment",
+    "notes": "Original recollection text kept: 'that burned to the ground. 50's to 60''. Batch 5 resolution: Seb (2026-12-16) confirms this is the Coliseum bowling, destroyed by fire on 26 January 1967 and demolished afterwards. The 'burned' detail matches the documented fire (clm-0267, clm-0268).",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0266",
+    "subject": "bld-0006",
+    "predicate": "demolition_photo",
+    "value": "USF Gandy photo titled 'Davis Islands Coliseum Bowling Demolition, Tampa', catalogued circa 1967",
+    "start": "1967",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0099",
+      "src-0196"
+    ],
+    "citation": "USF Digital Commons gandy_street/1054 (title and date)",
+    "notes": "Link corrected 2026-12-16: gandy_street/2053 opens 'Construction Progress of Del Lago Apartments'. The demolition photo is gandy_street/1054, as PR #5 also found.",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0267",
+    "subject": "bld-0006",
+    "predicate": "fire",
+    "value": "The Davis Islands Coliseum burned on the night of 26 January 1967; the fire started about 9:30 pm and burned undetected for over an hour",
+    "start": "1967-01-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0194",
+      "src-0195"
+    ],
+    "citation": "Kite-Powell (TBHC) via dicivic.org; Old Tampa Photos Coliseum page",
+    "notes": "Two secondary accounts agree. No newspaper report read directly yet. PR #5 (open) reports the same date and cites Florida Memory PR79109.",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0268",
+    "subject": "bld-0006",
+    "predicate": "demolition",
+    "value": "After the fire, the remaining structure was demolished; a 1967 Gandy photo is titled 'Davis Islands Coliseum Bowling Demolition, Tampa'",
+    "start": "1967",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0195",
+      "src-0196",
+      "src-0099"
+    ],
+    "citation": "Old Tampa Photos Coliseum page; USF gandy_street/1054",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0269",
+    "subject": "bld-0006",
+    "predicate": "same_event",
+    "value": "Seb confirms the recalled bowling alley that 'burned to the ground. 50's to 60'' is the same event as the 1967 Coliseum Bowling demolition, not a separate fire",
+    "start": "1967",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0193",
+      "src-0196"
+    ],
+    "citation": "Seb, owner decision relayed 2026-12-16",
+    "notes": "Owner judgment, not primary proof. The identification also fits the sources: the Coliseum was a bowling center, it burned in January 1967, and the remains were demolished in 1967. So the recollection's 'burned' detail is supported by the documented record, contrary to the note in the request.",
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1201",
+    "subject": "evt-1201",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "20 nm (23 mi) west of the island center at 1921-10-25T20:45Z, about 96 kt",
+    "start": "1921-10-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL061921",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1202",
+    "subject": "evt-1202",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "56 nm (65 mi) west of the island center at 1926-09-19T04:15Z, about 104 kt",
+    "start": "1926-09-19",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL071926",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1203",
+    "subject": "evt-1203",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "22 nm (25 mi) east of the island center at 1928-09-17T13:30Z, about 82 kt",
+    "start": "1928-09-17",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL041928",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1204",
+    "subject": "evt-1204",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "38 nm (44 mi) west of the island center at 1935-09-04T04:30Z, about 108 kt",
+    "start": "1935-09-04",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL031935",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1205",
+    "subject": "evt-1205",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "6 nm (7 mi) west of the island center at 1946-10-08T03:30Z, about 71 kt",
+    "start": "1946-10-08",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL061946",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1206",
+    "subject": "evt-1206",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "23 nm (27 mi) east of the island center at 1950-09-06T10:00Z, about 65 kt",
+    "start": "1950-09-06",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL051950",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1207",
+    "subject": "evt-1207",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "35 nm (41 mi) east of the island center at 1960-09-11T03:00Z, about 75 kt",
+    "start": "1960-09-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL051960",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1208",
+    "subject": "evt-1208",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "41 nm (47 mi) west of the island center at 1968-10-19T00:45Z, about 85 kt",
+    "start": "1968-10-19",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL141968",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1209",
+    "subject": "evt-1209",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "46 nm (53 mi) west of the island center at 1982-06-18T11:00Z, about 38 kt",
+    "start": "1982-06-18",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL021982",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1210",
+    "subject": "evt-1210",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "87 nm (100 mi) west of the island center at 1985-09-01T06:00Z, about 100 kt",
+    "start": "1985-09-01",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL051985",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1211",
+    "subject": "evt-1212",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "136 nm (157 mi) west of the island center at 1996-10-08T00:00Z, about 60 kt",
+    "start": "1996-10-08",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL101996",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1212",
+    "subject": "evt-1213",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "39 nm (45 mi) east of the island center at 2004-08-13T23:00Z, about 90 kt",
+    "start": "2004-08-13",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL032004",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1213",
+    "subject": "evt-1214",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "14 nm (16 mi) east of the island center at 2004-09-06T00:15Z, about 55 kt",
+    "start": "2004-09-06",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL062004",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1214",
+    "subject": "evt-1215",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "22 nm (26 mi) east of the island center at 2004-09-26T16:45Z, about 59 kt",
+    "start": "2004-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL112004",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1215",
+    "subject": "evt-1216",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "140 nm (161 mi) west of the island center at 2016-09-02T00:15Z, about 70 kt",
+    "start": "2016-09-02",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL092016",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1216",
+    "subject": "evt-1217",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "18 nm (21 mi) east of the island center at 2017-09-11T05:15Z, about 67 kt",
+    "start": "2017-09-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL112017",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1217",
+    "subject": "evt-1218",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "52 nm (60 mi) west of the island center at 2020-11-12T02:15Z, about 53 kt",
+    "start": "2020-11-12",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL292020",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1218",
+    "subject": "evt-1219",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "59 nm (68 mi) east of the island center at 2022-09-29T00:00Z, about 100 kt",
+    "start": "2022-09-29",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL092022",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1219",
+    "subject": "evt-1220",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "108 nm (125 mi) west of the island center at 2023-08-30T07:15Z, about 109 kt",
+    "start": "2023-08-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL102023",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1220",
+    "subject": "evt-1221",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "90 nm (103 mi) west of the island center at 2024-08-04T23:15Z, about 69 kt",
+    "start": "2024-08-04",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL042024",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1221",
+    "subject": "evt-1222",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "107 nm (123 mi) west of the island center at 2024-09-26T23:15Z, about 118 kt",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL092024",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1222",
+    "subject": "evt-1223",
+    "predicate": "closest approach of storm center to Davis Islands (HURDAT2)",
+    "value": "22 nm (26 mi) east of the island center at 2024-10-10T02:00Z, about 92 kt",
+    "start": "2024-10-10",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL142024",
+    "notes": "Computed by this project from HURDAT2 (src-1206): track interpolated every 15 minutes; distance to 27.915 N, 82.455 W. Best-track positions are themselves estimates; older storms carry more uncertainty.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1223",
+    "subject": "evt-1201",
+    "predicate": "storm surge in the Tampa Bay region",
+    "value": "Storm surge of up to 11 feet along the coast from Pasco County south; the highest surge inundated parts of downtown Tampa and Tarpon Springs",
+    "start": "1921-10-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1236"
+    ],
+    "citation": "NWS Tampa Bay, Hurricane of 1921 page",
+    "notes": "Regional, not an island measurement. No tide gauge in Tampa Bay in 1921.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1224",
+    "subject": "evt-1201",
+    "predicate": "city context",
+    "value": "The City of Tampa says that before 2024 the last major surge to hit the city was in 1921, before development occurred in filled areas such as Davis Islands",
+    "start": "1921",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1219"
+    ],
+    "citation": "City of Tampa Vulnerability Assessment 2025, Storm Surge Impacts",
+    "notes": "Fits clm-0034 (src-0005): Depot Key and Grassy Island submerged in 1921, three years before the fill began.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1225",
+    "subject": "evt-1205",
+    "predicate": "documented effects on Davis Islands",
+    "value": "No island-specific account found yet. The track passed closer to the island than any other storm in HURDAT2 since 1921",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unknown",
+    "confidence": "unknown",
+    "source_refs": [
+      "src-1206"
+    ],
+    "citation": "HURDAT2 AL061946; no newspaper read",
+    "notes": "Needs Tampa Tribune October 1946.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1226",
+    "subject": "evt-1206",
+    "predicate": "Tampa Bay tide",
+    "value": "\"The tide in Tampa Bay rose 6.5 feet\"",
+    "start": "1950-09-05",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-1237"
+    ],
+    "citation": "NWS Tampa Bay historical summary of Easy (1950)",
+    "notes": "Datum not stated; may be a rise from low water, not height above normal high tide.",
+    "conflict_refs": [
+      "cfl-1203"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1227",
+    "subject": "evt-1206",
+    "predicate": "St. Petersburg gauge, monthly highest water level, September 1950",
+    "value": "2.769 ft above MHHW",
+    "start": "1950-09",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "NOAA CO-OPS 8726520 monthly means (highest)",
+    "notes": "Monthly maximum, so the storm peak can be no higher than this at St. Petersburg.",
+    "conflict_refs": [
+      "cfl-1203"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1228",
+    "subject": "bld-0009",
+    "predicate": "evacuation",
+    "value": "Patients at the 611-bed Tampa General Hospital were carried inland in ambulances, city buses and police cars as Elena threatened; about 200,000 people left Tampa lowlands",
+    "start": "1985-08-31",
+    "end": "1985-09-02",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1238"
+    ],
+    "citation": "Los Angeles Times, 1985-09-01",
+    "notes": "Contemporary report.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1229",
+    "subject": "evt-1210",
+    "predicate": "St. Petersburg record before Helene",
+    "value": "3.97 ft above MHHW at St. Petersburg, the gauge record from 1947 until Helene",
+    "start": "1985-09",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1201",
+      "src-1207"
+    ],
+    "citation": "NHC TCR Helene; CO-OPS monthly highest for 1985-08 is 3.999 ft",
+    "notes": "TCR value 3.97 ft; the CO-OPS monthly table gives about 4.0 ft. Small difference, likely rounding or series version.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1230",
+    "subject": "bld-0009",
+    "predicate": "generator relocation",
+    "value": "After Elena the hospital main generator was moved out of the basement",
+    "start": "1985",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0003"
+    ],
+    "citation": "Sunland Tribune vol. 25 article",
+    "notes": "Single secondary source.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1231",
+    "subject": "evt-1211",
+    "predicate": "St. Petersburg gauge, monthly highest water level, March 1993",
+    "value": "2.91 ft above MHHW",
+    "start": "1993-03",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "NOAA CO-OPS 8726520 monthly highest",
+    "notes": "Extratropical storm; not in HURDAT2. No island account found.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1232",
+    "subject": "evt-1212",
+    "predicate": "McKay Bay Entrance gauge, monthly highest water level, October 1996",
+    "value": "4.301 ft above MHHW; the highest monthly value in that gauge record (1976-2020)",
+    "start": "1996-10",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "NOAA CO-OPS 8726667 monthly highest",
+    "notes": "McKay Bay Entrance is about 2.9 km east of the island. Not proof of island flooding.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1233",
+    "subject": "bld-0009",
+    "predicate": "sheltering in place",
+    "value": "About 800 patients plus several hundred staff and family rode out Irma at Tampa General; the hospital is in evacuation Level A and Zone A was under mandatory evacuation",
+    "start": "2017-09-10",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1239"
+    ],
+    "citation": "The Weather Channel, 2017-09-10",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1234",
+    "subject": "evt-1217",
+    "predicate": "negative surge",
+    "value": "Water drained out of the bay: McKay Bay Entrance monthly lowest -7.329 ft relative to MHHW in September 2017",
+    "start": "2017-09",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "NOAA CO-OPS 8726667 monthly lowest",
+    "notes": "Offshore winds pushed water out (same effect as Milton).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1235",
+    "subject": "evt-1218",
+    "predicate": "street flooding",
+    "value": "Eta flooded Davis Islands streets during the high tide of the night of 11-12 November 2020, leaving a debris field",
+    "start": "2020-11-11",
+    "end": "2020-11-13",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1240",
+      "src-1219"
+    ],
+    "citation": "FOX 13, 2020-11-12; City Vulnerability Assessment (East Bay 4.47 ft NAVD88)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1236",
+    "subject": "evt-1218",
+    "predicate": "East Bay gauge peak",
+    "value": "4.47 ft NAVD88 at East Bay (8726674)",
+    "start": "2020-11",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1219",
+      "src-1207"
+    ],
+    "citation": "City of Tampa Vulnerability Assessment 2025",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1237",
+    "subject": "evt-1219",
+    "predicate": "negative surge at East Bay",
+    "value": "Minimum water level -8.35 ft relative to MHHW (-7.49 ft NAVD88) at 2022-09-28T23:42Z; residual -7.75 ft",
+    "start": "2022-09-28",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "NOAA CO-OPS 8726674 verified 6-minute data",
+    "notes": "Residual computed by this project.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1238",
+    "subject": "evt-1220",
+    "predicate": "East Bay gauge peak",
+    "value": "4.56 ft above MHHW (5.42 ft NAVD88) at 2023-08-30T11:30Z",
+    "start": "2023-08-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207",
+      "src-1219"
+    ],
+    "citation": "NOAA CO-OPS 8726674; City report gives 5.42 ft NAVD88",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1239",
+    "subject": "evt-1220",
+    "predicate": "flooding on Davis Islands",
+    "value": "Viewer drone video showed floodwater over yards and streets across Davis Islands after Idalia",
+    "start": "2023-08-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1241"
+    ],
+    "citation": "WTSP, 2023-08-30",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1240",
+    "subject": "evt-1221",
+    "predicate": "East Bay gauge peak",
+    "value": "2.97 ft above MHHW (3.82 ft NAVD88) at 2024-08-05T09:36Z",
+    "start": "2024-08-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207",
+      "src-1219"
+    ],
+    "citation": "NOAA CO-OPS 8726674; City report gives 3.82 ft NAVD88",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1241",
+    "subject": "evt-1221",
+    "predicate": "flooding on Davis Islands",
+    "value": "Davis Islands streets were covered by floodwater from rain and surge on the morning of 5 August 2024; TECO reported more than 150 island customers without power",
+    "start": "2024-08-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1242",
+      "src-1219"
+    ],
+    "citation": "WTSP, 2024-08-05; City says Debby over-topped seawalls in Tampa",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1242",
+    "subject": "evt-1222",
+    "predicate": "peak storm tide at East Bay gauge (8726674), 3.4 km from the island",
+    "value": "7.20 ft above MHHW = 8.05 ft NAVD88 at 2024-09-27T04:42Z (00:42 EDT 27 Sep 2024)",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207",
+      "src-1201",
+      "src-1219"
+    ],
+    "citation": "NOAA CO-OPS verified 6-minute data; NHC TCR Table (storm tide 8.05 ft NAVD88, inundation 7.2 ft MHHW); City report \"elevation 8 feet NAVD88\"",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1243",
+    "subject": "evt-1222",
+    "predicate": "peak storm tide at Old Port Tampa gauge (8726607)",
+    "value": "6.83 ft above MHHW = 7.62 ft NAVD88 at 2024-09-27T04:36Z",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207",
+      "src-1201"
+    ],
+    "citation": "NOAA CO-OPS; NHC TCR Table",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1244",
+    "subject": "evt-1222",
+    "predicate": "storm surge (residual) at East Bay, NHC value",
+    "value": "7.84 ft",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1201"
+    ],
+    "citation": "NHC TCR Helene, tide gauge table",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-1202"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1245",
+    "subject": "evt-1222",
+    "predicate": "storm surge (residual) at East Bay, this project",
+    "value": "7.71 ft at 2024-09-27T04:12Z (observed minus predicted tide, 6-minute data)",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1207"
+    ],
+    "citation": "Computed by this project from CO-OPS water level and predictions",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-1202"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1246",
+    "subject": "evt-1222",
+    "predicate": "cause of flooding",
+    "value": "The flooding on Davis Islands was storm surge: wind-driven Gulf water pushed into Tampa Bay while the storm passed about 100 nm offshore. Gauge residuals reached about 7.3 to 7.8 ft above the predicted tide at the two Hillsborough Bay gauges.",
+    "start": "2024-09-26",
+    "end": "2024-09-28",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1201",
+      "src-1207",
+      "src-1219",
+      "src-1223"
+    ],
+    "citation": "NHC TCR; CO-OPS residuals; City Vulnerability Assessment (\"pushed 7 feet of coastal surge into Tampa Bay\"); WTSP",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1247",
+    "subject": "evt-1222",
+    "predicate": "regional inundation estimate",
+    "value": "Within Tampa Bay, maximum storm surge inundation of 5 to 7 ft above ground level",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1201"
+    ],
+    "citation": "NHC TCR Helene, storm surge section",
+    "notes": "NHC estimate from gauges and high-water marks across the bay, not a Davis Islands measurement.",
+    "conflict_refs": [
+      "cfl-1201"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1248",
+    "subject": "evt-1222",
+    "predicate": "reported surge on the island",
+    "value": "\"An estimated five to eight feet of storm surge flooded neighborhoods\" on Davis Islands",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-1223"
+    ],
+    "citation": "WTSP, 2024-09-28",
+    "notes": "Reporter estimate; mixes surge with depth.",
+    "conflict_refs": [
+      "cfl-1201"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1249",
+    "subject": "evt-1222",
+    "predicate": "St. Petersburg record",
+    "value": "6.31 ft above MHHW at St. Petersburg, the highest in a record back to 1947 (previous 3.97 ft, Elena 1985)",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1201",
+      "src-1207"
+    ],
+    "citation": "NHC TCR Helene",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1250",
+    "subject": "evt-1222",
+    "predicate": "NWS major flood threshold",
+    "value": "East Bay and Old Port Tampa both exceeded the NWS major coastal flood threshold of 6.0 ft above MHHW",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1208",
+      "src-1207"
+    ],
+    "citation": "CO-OPS flood levels (major 8.84 ft STND at East Bay; 36.75 ft STND at Old Port Tampa)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1251",
+    "subject": "evt-1222",
+    "predicate": "duration above island median ground (bathtub proxy)",
+    "value": "East Bay water stayed at or above 6.15 ft NAVD88 (the median ground height of the island in 2025 lidar) from 2024-09-27 01:42 to 2024-09-27 06:54 UTC, about 5.3 hours (21:42 EDT 26 Sep to 02:54 EDT 27 Sep). It was above the NWS minor flood level from 2024-09-26 22:42 to 2024-09-27 10:36 UTC, about 12 hours.",
+    "start": "2024-09-26",
+    "end": "2024-09-28",
+    "precision": "range",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1207",
+      "src-1212"
+    ],
+    "citation": "Computed by this project",
+    "notes": "Assumes island water level equals East Bay level. Real flooding started where seawalls are low and through outfalls, and drained more slowly.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1252",
+    "subject": "plc-0004",
+    "predicate": "ground elevations",
+    "value": "Interior built to grades between 5 and 7 ft NAVD88; roadways 4 to 7 ft; seawalls at Peter O. Knight Airport and along Channel Drive lower than 5 ft",
+    "start": "2025-03-14",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1219",
+      "src-1212"
+    ],
+    "citation": "City of Tampa Vulnerability Assessment 2025; 2025 lidar quartiles 5.54 to 6.77 ft NAVD88 agree",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1253",
+    "subject": "plc-0004",
+    "predicate": "seawall overtopping",
+    "value": "Helene overtopped Davis Islands seawalls and created extensive damage",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1219",
+      "src-1224"
+    ],
+    "citation": "City of Tampa Vulnerability Assessment 2025",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1254",
+    "subject": "evt-1222",
+    "predicate": "modeled flood extent and depth at East Bay peak (connected bathtub)",
+    "value": "831.5 of 858.3 land acres (97%) below 8.05 ft NAVD88 and connected to open water; median modeled depth 1.94 ft (middle half 1.35 to 2.54 ft)",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1212",
+      "src-1207"
+    ],
+    "citation": "This project: 2025 USGS lidar resampled to 2 m, priority-flood connectivity, East Bay peak",
+    "notes": "Static model. Ignores seawall timing, wave run-up, drainage and the short duration of the peak. Uses post-storm ground (Jan 2025). Depth is above bare ground, not above floors.",
+    "conflict_refs": [
+      "cfl-1201"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1255",
+    "subject": "evt-1222",
+    "predicate": "modeled flood extent and depth at Old Port Tampa peak (lower bound)",
+    "value": "802.8 acres (94%); median depth 1.54 ft (middle half 0.98 to 2.12 ft)",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-1212",
+      "src-1207"
+    ],
+    "citation": "This project, same method at 7.62 ft NAVD88",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1256",
+    "subject": "plc-1201",
+    "predicate": "depth on the airfield",
+    "value": "Up to 4 ft of salt water covered Peter O. Knight Airport (three to four feet per the airport authority); the whole airfield was covered; runway and taxiway lighting, hangars and terminal flooring were damaged",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1225",
+      "src-1226",
+      "src-1227",
+      "src-1228"
+    ],
+    "citation": "HCAA releases 2024-10-01 and 2024-12-06; AIN 2024-12-12; Bay News 9 2024-11-28",
+    "notes": "Bathtub model gives airfield depths of about 2 to 4 ft at the East Bay peak, which agrees.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1257",
+    "subject": "plc-1201",
+    "predicate": "lighting damage count",
+    "value": "Over 350 light fixtures and 45 taxiway signs were affected by flooding",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1228"
+    ],
+    "citation": "Bay News 9, 2024-11-28, quoting the HCAA general aviation manager",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1258",
+    "subject": "plc-1201",
+    "predicate": "night operations resumed",
+    "value": "Night operations resumed in early December 2024 after lighting repairs, about two months after Helene",
+    "start": "2024-12-06",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1226",
+      "src-1227"
+    ],
+    "citation": "HCAA 2024-12-06; AIN 2024-12-12",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1259",
+    "subject": "plc-0004",
+    "predicate": "island closed and rescues",
+    "value": "Davis Islands stayed closed on Friday 27 September; officials said 47 people and eight dogs were rescued on the island during the storm",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1224"
+    ],
+    "citation": "FOX 13",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1260",
+    "subject": "plc-0004",
+    "predicate": "house fires",
+    "value": "Two Davis Islands homes caught fire on the morning of 27 September; one off Blanca Avenue burned while first responders could not reach it through the water. No injuries. The mayor speculated an electric vehicle caused one fire; cause under investigation.",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1223",
+      "src-1224"
+    ],
+    "citation": "WTSP 2024-09-28; FOX 13",
+    "notes": "No address recorded here.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1261",
+    "subject": "bld-0009",
+    "predicate": "flood barrier",
+    "value": "Tampa General deployed its AquaFence deployable flood barrier (bought 2019) around the main campus for Helene, and again for Milton; the hospital reports it kept floodwater out and operations continued",
+    "start": "2024-09-23",
+    "end": "2024-10-11",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1229",
+      "src-1230"
+    ],
+    "citation": "FEMA case study; Florida Politics 2024-10-06",
+    "notes": "Both accounts rest on hospital information.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1262",
+    "subject": "bld-0009",
+    "predicate": "central energy plant",
+    "value": "A 16,000 sq ft Central Energy Plant completed in 2022 sits 33 ft above sea level",
+    "start": "2022",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1229",
+      "src-1230"
+    ],
+    "citation": "FEMA case study; Florida Politics",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1263",
+    "subject": "evt-1224",
+    "predicate": "evacuation order",
+    "value": "Hillsborough County ordered mandatory evacuation of Zone A (which includes Davis Islands) and all mobile homes from 9 a.m. Wednesday 25 September; residents to be in a safe place by 5 a.m. (Thursday 26 September)",
+    "start": "2024-09-25",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1234",
+      "src-1239"
+    ],
+    "citation": "WUSF 2024-09-25; Zone A status of the island from weather.com 2017",
+    "notes": "The safe-by day is read from context.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1264",
+    "subject": "evt-1222",
+    "predicate": "Tampa Electric outages, system-wide",
+    "value": "Nearly 250,000 TECO customers lost power; the number out peaked at 100,000; 96% had power by the night of 27 September; flood-damaged homes needed inspection by a building official before reconnection",
+    "start": "2024-09-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1232"
+    ],
+    "citation": "Tampa Electric release 2024-09-27",
+    "notes": "System-wide, not island figures.",
+    "conflict_refs": [
+      "cfl-1205"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1265",
+    "subject": "evt-1222",
+    "predicate": "Tampa Electric outages, Hillsborough County (PSC)",
+    "value": "Highest value in the PSC reports 70,452 accounts out (10.1%) at 05:57 EDT 27 Sep; the count then fell and held at 7,623 for five reports before the 29 Sep 11:44 report showed 0",
+    "start": "2024-09-27",
+    "end": "2024-09-30",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1218"
+    ],
+    "citation": "Florida PSC hurricane reports",
+    "notes": "No report between 20:58 EDT 26 Sep and 05:57 EDT 27 Sep, so the true peak may be missed. No island-level data.",
+    "conflict_refs": [
+      "cfl-1205"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1266",
+    "subject": "evt-1222",
+    "predicate": "NFIP flood claims, census tract 54.01 (Davis Islands)",
+    "value": "936 claims, 889 with payment; paid building $108,416,388, contents $22,137,482, ICC $109,577; total $130,663,446",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1215",
+      "src-1217"
+    ],
+    "citation": "OpenFEMA NfipClaims v3 (data refresh 2026-11), block groups 120570054011-6",
+    "notes": "Paid amounts can still change. Two more 2024-09 claims (63,821 USD paid) carry no event name and are excluded.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1267",
+    "subject": "evt-1222",
+    "predicate": "NFIP assessed damage, tract 54.01",
+    "value": "Adjuster-assessed building damage $110,333,705; contents $26,391,433",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1215"
+    ],
+    "citation": "OpenFEMA NfipClaims v3",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1268",
+    "subject": "plc-1203",
+    "predicate": "NFIP policies in force on 2024-09-26",
+    "value": "1,639 policies (1,498 records); 1,387 single-family occupancy",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1216"
+    ],
+    "citation": "OpenFEMA NfipPolicies v3",
+    "notes": "Compared with 1,715 single-family parcels on the 2026 roll, about 81% (rough take-up ratio).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1269",
+    "subject": "evt-1222",
+    "predicate": "estimated residential flood damage on the island",
+    "value": "About $169 million (insured assessed damage divided by an 81% single-family policy take-up ratio). Floor: $130.7 million NFIP paid.",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "estimate",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-1215",
+      "src-1216",
+      "src-0095"
+    ],
+    "citation": "This project",
+    "notes": "Assumes uninsured homes were damaged like insured ones. Excludes private flood and wind insurance, uninsured contents, the hospital, the airport, City streets, parks and utilities, cars, and demolition and rebuild costs.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1270",
+    "subject": "org-0006",
+    "predicate": "citywide damage and recovery figures (Helene and Milton together)",
+    "value": "About 700 million USD in damage to private and public property; about 6,500 homes damaged, about 2,300 with major damage and 65 completely destroyed; about 17 million USD damage to public facilities; about 1 million cubic yards of debris",
+    "start": "2025-10",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1220"
+    ],
+    "citation": "City of Tampa, A Look Back at Tampa's Hurricane Recovery",
+    "notes": "Citywide, not Davis Islands.",
+    "conflict_refs": [
+      "cfl-1204"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1271",
+    "subject": "org-0006",
+    "predicate": "substantial damage letters",
+    "value": "Nearly 2,000 preliminary substantial damage letters mailed to homeowners in flood hazard areas (repair cost over 50% of value requires bringing the home to current code)",
+    "start": "2024-12-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1221"
+    ],
+    "citation": "Bay News 9, 2024-12-11",
+    "notes": "Citywide; island share unknown (public records request drafted in A20).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1272",
+    "subject": "org-0006",
+    "predicate": "storm-damage permits",
+    "value": "The City received 1,525 Helene storm-damage permits and had closed 1,463 by September 2026",
+    "start": "2026-09-24",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1222"
+    ],
+    "citation": "Bay News 9, 2026-09-24",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1273",
+    "subject": "evt-1233",
+    "predicate": "one-street account",
+    "value": "A Davis Islands homeowner said seven homes on his street had been demolished since the storm",
+    "start": "2026-09-24",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-1222"
+    ],
+    "citation": "Bay News 9, 2026-09-24",
+    "notes": "Name withheld here (living person).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1274",
+    "subject": "evt-1233",
+    "predicate": "parcels with a full-demolition permit issued 2024-09-26 to 2026-12-16",
+    "value": "185 parcels (188 permits): 178 with explicit whole-structure wording, 7 probable (demolition permit with no detail). 22 parcels have permits citing storm, flood or surge damage. Land use: 168 single-family, 14 now vacant residential, 2 multi-family, 1 airport.",
+    "start": "2024-09-26",
+    "end": "2026-12-17",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1213"
+    ],
+    "citation": "HCPA ParcelData permit history, all 2,126 parcels, read 2026-12-16; classification by this project",
+    "notes": "A permit is not proof the demolition happened. Pools, docks, interiors and partial demolitions are excluded.",
+    "conflict_refs": [
+      "cfl-1204"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1275",
+    "subject": "evt-1233",
+    "predicate": "pre-storm demolition baseline",
+    "value": "Mean 27.1 parcels a year got full-demolition permits in 2015-2023 (range 15 to 37)",
+    "start": "2015",
+    "end": "2024",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1213"
+    ],
+    "citation": "HCPA ParcelData permit history",
+    "notes": "Teardown-and-rebuild was already steady before the storms.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1276",
+    "subject": "evt-1233",
+    "predicate": "storm-attributable demolitions (excess over baseline)",
+    "value": "About 125 (range 103 to 152): 185 observed minus 60 expected from the 2015-2023 rate over 2.22 years",
+    "start": "2024-09-26",
+    "end": "2026-12-17",
+    "precision": "range",
+    "evidence_class": "estimate",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-1213"
+    ],
+    "citation": "This project",
+    "notes": "Assumes the pre-storm rate would have continued. Some storm-damaged homes were demolished under ordinary wording; some post-storm teardowns were market-driven.",
+    "conflict_refs": [
+      "cfl-1204"
+    ],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1277",
+    "subject": "evt-1233",
+    "predicate": "status on the 2026 parcel layer",
+    "value": "122 of the 185 parcels show no building on the HCPA layer of 2026-12-15; 100 have a new-construction permit issued after the demolition permit",
+    "start": "2026-12-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-1213",
+      "src-0095"
+    ],
+    "citation": "HCPA layer and permit history",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1278",
+    "subject": "evt-1223",
+    "predicate": "landfall",
+    "value": "Landfall near Siesta Key at 0030 UTC 10 Oct 2024 (8:30 p.m. EDT 9 Oct) as a Category 3 hurricane",
+    "start": "2024-10-09",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1202"
+    ],
+    "citation": "NHC TCR Milton",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1279",
+    "subject": "evt-1223",
+    "predicate": "negative surge at East Bay",
+    "value": "Water fell to -5.64 ft relative to MHHW (-4.78 ft NAVD88) at 2024-10-10T02:12Z (22:12 EDT 9 Oct); residual -4.97 ft. Highest level during the storm window 1.05 ft above MHHW.",
+    "start": "2024-10-09",
+    "end": "2024-10-11",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1207",
+      "src-1202"
+    ],
+    "citation": "NOAA CO-OPS verified 6-minute data; NHC TCR (1-2 ft inundation in Tampa Bay; water below normal north of landfall due to offshore winds)",
+    "notes": "Milton hit Davis Islands with wind and rain, not surge. Offshore winds drained the bay.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1280",
+    "subject": "evt-1223",
+    "predicate": "winds and rain near the island",
+    "value": "Old Port Tampa: 64 kt sustained, 80 kt gust at 0200 UTC 10 Oct. Tampa International: 53 kt sustained, 83 kt gust at 0306 UTC; storm rainfall 11.73 in.",
+    "start": "2024-10-10",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1202"
+    ],
+    "citation": "NHC TCR Milton, surface observations table",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1281",
+    "subject": "evt-1227",
+    "predicate": "evacuation order",
+    "value": "Hillsborough County ordered mandatory evacuation of Zones A and B and all mobile and manufactured homes, starting 2:30 p.m. Monday 7 October 2024",
+    "start": "2024-10-07",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1235"
+    ],
+    "citation": "Axios Tampa Bay, 2024-10-07",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1282",
+    "subject": "evt-1223",
+    "predicate": "Tampa Electric outages, Hillsborough County (PSC)",
+    "value": "Peak 529,653 accounts out (75.6% of 700,157) at 14:45 EDT 10 Oct; 0 by 11:43 EDT 17 Oct",
+    "start": "2024-10-10",
+    "end": "2024-10-18",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1218"
+    ],
+    "citation": "Florida PSC hurricane reports",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1283",
+    "subject": "evt-1223",
+    "predicate": "Tampa Electric restoration",
+    "value": "Essentially all Hillsborough customers restored by the morning of Wednesday 16 October; South Tampa named among harder-hit areas",
+    "start": "2024-10-16",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1233"
+    ],
+    "citation": "Tampa Electric release 2024-10-16",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1284",
+    "subject": "evt-1223",
+    "predicate": "NFIP claims, tract 54.01",
+    "value": "19 claims, 8 with payment; total paid $152,011",
+    "start": "2024-10-09",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1215"
+    ],
+    "citation": "OpenFEMA NfipClaims v3",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1285",
+    "subject": "plc-1201",
+    "predicate": "airport damage",
+    "value": "Peter O. Knight Airport was damaged by Helene flooding and Milton wind",
+    "start": "2024-10-09",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-1228",
+      "src-1226"
+    ],
+    "citation": "Bay News 9 2024-11-28; HCAA 2024-12-06 (\"surge and wind damage from two hurricanes\")",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-1286",
+    "subject": "plc-0004",
+    "predicate": "1940s resident recollection",
+    "value": "A 1940s resident recalled evacuation orders for three storms and said the family never left",
+    "start": "1940",
+    "end": null,
+    "precision": "decade",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0004"
+    ],
+    "citation": "Sunland Tribune, Davis Islands 1931-1961",
+    "notes": "Storms not named; linked to 1946 only as the closest 1940s storm (interpretation).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16",
+    "recorded_by": "Hattie the Historian (research bot)"
   }
 ]

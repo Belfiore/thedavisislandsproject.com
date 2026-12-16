@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "id": "sub-0003",
+  "type": "oral_history",
+  "story_text": "EXAMPLE ONLY: summary of an example interview about growing up near the Village.",
+  "oral_history": {
+    "narrator_display": "Example Narrator C",
+    "interviewer": "example interviewer",
+    "interview_date": "2026-12-16",
+    "audio_ref": "community/originals/sub-0003/audio.mp3",
+    "transcript_ref": "community/originals/sub-0003/transcript.txt",
+    "transcript_status": "machine_draft",
+    "release_signed_on": "2026-12-16",
+    "access_limits": "Example: transcript may be quoted; audio not online.",
+    "template_version": "draft-0"
+  },
+  "submitter": {
+    "anonymous": false,
+    "display_name": "Example Narrator C",
+    "contact_ref": "private:example-contact-3"
+  },
+  "linked_ids": [
+    "bld-0026",
+    "biz-0066"
+  ],
+  "received_on": "2026-12-16",
+  "about_date": {
+    "start": "1988",
+    "end": "2000",
+    "precision": "range",
+    "as_stated": "late 1980s to 2000 (example)"
+  },
+  "consent": {
+    "publish": false,
+    "credit_name": true,
+    "license": "permission_only",
+    "rights_confirmed": true,
+    "consent_text_version": "draft-0",
+    "given_on": "2026-12-16",
+    "withdrawn_on": null,
+    "guardian_consent": null
+  },
+  "moderation": {
+    "status": "needs_info",
+    "reviewer": "example reviewer",
+    "reviewed_on": "2026-12-17",
+    "reviewer_notes": "Example: publish consent not yet given; ask narrator.",
+    "rejection_reason": null,
+    "history": []
+  },
+  "evidence_class": "community_recollection",
+  "privacy": {
+    "mentions_living_people": true,
+    "living_people_consent": "unknown",
+    "redactions": [],
+    "contains_private_address_or_contact": false
+  },
+  "promotion": null
+}

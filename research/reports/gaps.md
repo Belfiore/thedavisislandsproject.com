@@ -1,6 +1,6 @@
 # Gaps
 
-Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 2). Status words: not researched, researched without success, known but not reachable, unlikely to survive, estimate only.
+Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 3). Status words: not researched, researched without success, known but not reachable, unlikely to survive, estimate only.
 
 1. Period newspapers not read directly (not researched). Almost every 1924-1926 date rests on Covington, Meyer and Kite-Powell. No free Tampa Tribune or Daily Times run for 1924-1960 was found online. Needed for cfl-0006, 0008, 0009, 0011, 0012 and for Village occupants.
 2. City directories 1925-1960 (known but not reachable). The free runs stop at 1921 (Internet Archive) and 1922 (PALMM). HathiTrust is search-only and sits behind a bot check. This is the main block on address-by-address Village occupancy.
@@ -17,4 +17,59 @@ Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 2). Stat
 13. Building permit ledgers 1925-1932 (known, location to confirm).
 14. Corporate filings for D. P. Davis Properties, Davis Islands, Inc. and Island Investment Company (not researched).
 15. Coliseum demolition or fire date and hospital opening date (not researched).
-16. Current Village businesses (not started). Phase F baseline still to do.
+16. Current Village businesses (baseline done in batch 3 for food and drink from DBPR, 2016 to now). Retail, salons, offices and services are thin: no free state license feed was used for them. City of Tampa business tax records not yet searched.
+17. Village occupants 1960-2015 (researched, thin). Photos (Gandy), a few news items and posts only. Directories and newspapers are the fix (A3, A12, A15).
+18. Photos per business (researched, thin). 52 of 60 business records have no catalogued photo. List in archive/village-photo-coverage.csv for a community call-out.
+19. Kebab stand in the 236 window (researched without success). Needs Instagram/Facebook in a browser and Street View 2016-2023 at 236.
+20. Review-site date bounds (known but not reachable). Yelp, Google and TripAdvisor need a browser.
+21. Sunbiz entity histories (known but not reachable). Bot check. Would date Anchor Bar, Tate Brothers, Merry Makers Club of Tampa Inc, and others.
+22. Building alteration histories (not researched). Only HCPA year built and effective year exist. Permits are needed for a record of changes.
+
+23. Pre-2016 Village tenants (improved 2026-12-16, still thin). 35 timeline rows now start before 2016, mostly from Gandy photos, Wayback business sites and X posts. Directories and newspapers are still the fix.
+24. Photos (improved). 25 business records have a dated archival or Street View photo, 4 have only a link-only article image, 34 have none.
+25. 214-218 before 2018 (open). No exterior Street View found there before 2018-05, so Soobak's exact storefront and Davis Island Cleaners' move stay open (cfl-0026, cfl-0032).
+26. dicivic.org board minutes 2010-2014 and the 2015 Village & Main Street Project page (Wayback). Leads, not yet read for business names. The captured pages carry injected spam text, so read them with care.
+27. Rick's Italian Cafe: closing date unknown. Its site ran to 2014-01; a 2014 forum post asks if it is still closed.
+
+## Added 2026-12-16 (batch 4)
+
+28. Building use sequences with decade gaps (see archive/village-building-use-gaps.csv). Worst: 201 (no use recorded at all), 211 (only a 1969 entity), 340 (nothing before 2026 apart from the 2025 remodel permit), 202 (1959 to 2005), 205, 212-216 and 215-217 before 2000, 236 in the 1950s and 1960s. A decade marked covered does not mean every storefront is known.
+29. 337 E Davis Blvd after 2021 (researched without success). The private gym and pickleball use is from council comments and Seb. Name, operator and opening date not found. Google Maps in a browser and Accela record details would settle it.
+30. 304 E Davis Blvd units 1 to 5 after the supermarket closed in 2002 (thin). Anchor Bar (2009 entity), Subway, Wag, nail salon, groomer (permit 2010) known; the order of tenants per unit is not.
+31. Facebook-recalled businesses not yet placed: Chris & Webs, Zudar's, Radiant Rollers, Mr. Pine's station / George's FINA, a 66 station, Mr. T's (Rick's) pizza, The Ad Lib, The Clipper barber shop, the Islands Club skate shop, Slice. Dates are unknown or estimates.
+32. Oldest bank at 202 (not researched). The building dates to 1959. FDIC lists only branches from 2005; an earlier bank there would show in FDIC history only if it was FDIC-insured under another address.
+33. Kebab stand name and dates (researched without success, low priority per Seb). Window known; bounded before 2024-05-12.
+
+## Added 2026-12-16 (batch 5)
+
+34. Yeoman's opening day (open). Incorporation 1987-12-22 supports a start about 1987, but no source gives the opening date. Directories or ads 1987-1990 would settle it.
+35. Pharmacy 1949 vs 1950 (open, cfl-0022). The obituary quoted on Facebook was not found. Tribune 1949-1950 or a 1950 directory would settle it.
+36. Unplaced recalled businesses now include Island Amoco, T Scanio's Coiffures, Boulevard Drug store, the ice cream shop next to the Handy, Weber beauty shop, Wheelock watch repair and Hendrix deli, besides the batch 4 list.
+37. 214 sequence (recollection only): Zudar's, Tino's Italian place, Rick's, DI Coffee Bar. Dates unknown.
+38. 302 station sequence (open): Phillips 66 in the mid-1950s (recalled) and Standard in the mid-1960s (photo). Brand and operator changes unknown.
+39. 337 gym name (still open). Sunbiz address search for 337 returned no records; Google Maps lists only the address.
+40. Reddit (blocked). Still 403 for automated access; login on old.reddit.
+
+## Added 2026-12-16 (Seb's decisions)
+
+41. Oral history intake (requested feature). A structured oral history intake path is now an explicit feature Seb requested. It is pending the schema and ADR-0009 (proposed), and Seb's decisions on storage, release wording, minors and moderation. Draft template: research/community/oral-history-template.md.
+42. Community photos for businesses without one (requested feature). 78 businesses in archive/village-photo-coverage.csv have no photo. The "photo wanted" prompts in ADR-0009 would use this list once the feature is built.
+43. Coliseum fire (improved). Fire date 26 January 1967 from two secondary accounts. January 1967 newspaper reports not read directly.
+
+## Storms (added 2026-12-16, research/storms)
+
+S1. Measured water depth on the island during Helene (known but not reachable). No USGS high-water marks near the island; depth is modeled only (cfl-1201). A1208.
+S2. Which homes were found substantially damaged (known but not reachable). City list needs a records request. A1201.
+S3. Island power outage timeline (known but not reachable). County figures only. A1203.
+S4. Island effects of storms 1926-2016 (not researched). Needs period newspapers. A1207.
+S5. Costs beyond NFIP (not researched): private insurance, TGH, airport repair cost, City streets and parks on the island.
+S6. Demolition completion dates (not researched). Permit issue dates only. A1202 and A1205.
+S7. Bathymetry around the island for showing Milton's drained bay (not researched). Lidar covers land only.
+## Added 2026-12-16 (D. P. Davis sales batch)
+
+44. Tribune pages for the first two sales, 4-5 and 13-14 Oct 1924 (known but not reachable). Would settle cfl-2201, cfl-2203, cfl-2206 and cfl-0009, and name buyers. See A2201.
+45. A buyers' register or the 1924-26 deed index for D. P. Davis Properties (not researched beyond online checks). See A2202.
+46. 1924-25 plat sheets with section and block numbers (not researched). Needed to turn the 38 parcel candidates into proven matches.
+47. A photograph of the 4 Oct 1924 sale or its line (researched without success in HCPLC, USF and Florida Memory).
+48. Kite-Powell thesis chapters 7-8 (known but not reachable by script; a browser can read the PDF).
+49. Tribune for 10-12 Aug 1954 on the city auction (known but not reachable).

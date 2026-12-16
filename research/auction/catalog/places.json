@@ -1,0 +1,130 @@
+[
+ {
+  "id": "plc-2201",
+  "name": "Drawdy's Corner: northwest corner of Franklin and Madison streets, downtown Tampa (site of the D. P. Davis Properties sales office, 502 Franklin Street)",
+  "place_type": "street corner (mainland venue)",
+  "alternate_names": [
+   {
+    "name": "Drowdy's Corner",
+    "attested_in": [
+     "src-2207",
+     "src-0001"
+    ],
+    "note": "Burgert caption spelling; Covington uses it in a photo caption."
+   },
+   {
+    "name": "Drawdy corner",
+    "attested_in": [
+     "src-0001",
+     "src-0002"
+    ],
+    "note": "Drawdy grocery stood here for 37 years (Covington)."
+   },
+   {
+    "name": "502 Franklin Street",
+    "attested_in": [
+     "src-2207",
+     "src-2208",
+     "src-0003"
+    ]
+   },
+   {
+    "name": "502 North Franklin Street",
+    "attested_in": [
+     "src-2201",
+     "src-2208"
+    ],
+    "note": "Modern-style prefix (cfl-2204)."
+   },
+   {
+    "name": "502 South Franklin Street",
+    "attested_in": [
+     "src-2207"
+    ],
+    "note": "HCPLC catalog titles (cfl-2204)."
+   }
+  ],
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown"
+  },
+  "notes": "Venue of every developer lot sale of 1924-25 in Tampa. Outside the island; it is linked here because the sales happened on paper, downtown, while the lots were still under water. Corner per src-0001; 502 Franklin per HCPLC and USF Burgert captions and src-0003 (street prefix varies: cfl-2204). Today's use (220 Madison building, CVS) is per src-2211 only. No coordinates recorded: the historic building footprint has not been located on a Sanborn sheet yet.",
+  "source_refs": [
+   "src-0001",
+   "src-2207",
+   "src-2208",
+   "src-2211"
+  ]
+ },
+ {
+  "id": "plc-2202",
+  "name": "Hillsboro Hotel, Tampa (venue of the pre-sale sales session)",
+  "place_type": "hotel (mainland)",
+  "alternate_names": [
+   {
+    "name": "Hillsborough Hotel",
+    "attested_in": [
+     "src-0001"
+    ],
+    "note": "Covington spells Hillsboro."
+   }
+  ],
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown"
+  },
+  "notes": "Covington: J. P. White announced the sales procedure \"in a sales session held at the Hillsboro Hotel\" (src-0001). Date of the session not given.",
+  "source_refs": [
+   "src-0001"
+  ]
+ },
+ {
+  "id": "plc-2203",
+  "name": "D. P. Davis Properties branch sales office, 305 East Main Street, Lakeland",
+  "place_type": "branch sales office (mainland, Polk County)",
+  "alternate_names": [],
+  "existence": {
+   "start": "1924-12",
+   "end": null,
+   "precision": "month"
+  },
+  "notes": "Opened by December 1924 per src-0001. Outside the geographic scope; recorded because Davis Islands lots were sold there.",
+  "source_refs": [
+   "src-0001"
+  ]
+ },
+ {
+  "id": "plc-2204",
+  "name": "City-owned tract on Davis Islands set aside for the Spanish War Memorial Park (later sold as residential lots, 1954)",
+  "place_type": "land tract",
+  "alternate_names": [
+   {
+    "name": "Spanish American War Memorial Park and Museum site",
+    "attested_in": [
+     "src-0004"
+    ]
+   },
+   {
+    "name": "Spanish War Memorial Park",
+    "attested_in": [
+     "src-2210"
+    ]
+   }
+  ],
+  "existence": {
+   "start": "1935",
+   "end": "1954-08-12",
+   "precision": "range"
+  },
+  "notes": "Congress authorized the park in 1935 on Davis Island land to be donated by the City of Tampa (src-2210). Kite-Powell says the complex was never built, appeared on street maps into the 1940s, and the city auctioned the lots in August 1954 (src-0004). Boundaries and lot numbers not yet identified.",
+  "source_refs": [
+   "src-2210",
+   "src-0004"
+  ],
+  "place_refs": [
+   "plc-0004"
+  ]
+ }
+]

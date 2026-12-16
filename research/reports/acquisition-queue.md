@@ -1,6 +1,6 @@
 # Acquisition queue
 
-Nothing here has been requested, bought or contacted by the research bot. Seb sends or approves each item. Costs marked "not checked" have not been looked up. Updated 2026-12-15 (batch 2).
+Nothing here has been requested, bought or contacted by the research bot. Seb sends or approves each item. Costs marked "not checked" have not been looked up. Updated 2026-12-15 (batch 3).
 
 | # | Item | Holder | Why | Cost | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -17,6 +17,14 @@ Nothing here has been requested, bought or contacted by the research bot. Seb se
 | A11 | Same chart or later editions in NOAA's Historical Map & Chart Collection | NOAA Office of Coast Survey | Higher-resolution chart and soundings | Free | Catalog needs a browser to find the file id |
 | A12 | Polk's Tampa city directories 1925-1960 | HCPLC (print or microfilm, to confirm); HathiTrust (search-only); MyHeritage and Ancestry (paid) | Address-by-address Village occupants | Library free on site; paid databases not checked | identified |
 | A13 | Sanborn Tampa 1931-1951 updated volumes | Library of Congress (not online); possibly HCPLC or USF | Mid-century footprints and uses | Not checked | identified |
+| A14 | Tampa Bay Times archive on Newspapers.com (1855-2026) | Newspapers.com | Village openings and closings, Tate Brothers 2011 story, Soobak, 220 East | $29.95 plus tax for 6 months (Tampa Bay Times gift page, seen 2026-12-15); Publisher Extra $79.99 plus tax for 6 months | Not bought. Ask Seb |
+| A15 | HCPLC library databases: Tampa Bay Times Collection (1987-present), Tampa Tribune Archives (1990-2016), St. Petersburg Times archive (NewsBank) | Hillsborough County Public Library Cooperative | Same as A14 for 1987 onward | Free with an HCPLC library card (Hillsborough residents). Needs Seb's login; the bot cannot use it | Recommended first. Seb or a browser session |
+| A16 | City directories 1950-1990 (Polk's Tampa) online | Ancestry U.S. City Directories | Address-by-address occupants | Ancestry plans from about $24.99 a month (search result, not checked on the vendor page) | Not bought. HCPLC in-person copies are free (A12) |
+| A17 | Sunbiz entity pages (Anchor Bar Inc, Tate Brothers Pizza Inc P93000013793, Merry Makers Club of Tampa Florida Inc, Flat Tyre Inc, Davis Islands Pizza Inc) | Florida Division of Corporations | Formation and dissolution dates, principal addresses | Free | Needs a browser pass (403 bot check) |
+| A18 | Wayback snapshots of business sites and Yelp pages for Village businesses | Internet Archive | First and last capture dates | Free | Needs a browser pass (CDX fetch failed) |
+| A19 | Instagram and Facebook pages for Oggi, Buchette and Village businesses | Meta | Kebab stand; photos; opening posts | Free, but login walls | Needs a browser pass; no login by the bot |
+| A20 | City of Tampa building permits for 201-340 E Davis Blvd | City of Tampa (Accela) | Build and alteration history per building | Search free; copy fees not checked | identified |
+| A21 | Gandy photos at full size: pharmacy storefronts, Davis Island Cleaners, Super Foods, Chevron | USF Digital Commons | Read signs (cfl-0024) | Free | Item pages linked in assets; images not reviewed in detail |
 
 ## Tribune and Times issues cited by secondary sources
 
@@ -25,3 +33,50 @@ Nothing here has been requested, bought or contacted by the research bot. Seb se
 ## Library request (A5)
 
 The batch 1 draft that was here has been replaced by the version Seb asked for on 2026-12-15: sent from tbarner85@gmail.com to AskUs@hcfl.gov, subject "Davis Islands history project: Burgert Brothers negatives and related materials". It explains the project, asks for ledger dates on negatives 5255 to 5258 and 13107, asks what else the library holds on Davis Islands and whether they would share, and offers credit and a link. It is waiting on Seb.
+
+## Browser pass list (batch 3)
+
+search.sunbiz.org; opengovus.com; web.archive.org CDX; yelp.com; tripadvisor.com; Google Maps reviews; instagram.com; facebook.com; HCPLC NewsBank (Seb's card).
+
+## Draft request (not sent): community photo call-out
+
+To: Davis Islands Civic Association or a neighborhood group, as Seb chooses. From: Seb.
+Subject: Old photos of the Village storefronts?
+Body: We are building a public history of the Davis Islands Village, address by address. We are looking for dated photos of shops and restaurants on East Davis Boulevard from any year, especially Tate Brothers Pizza, Soobak, Pink Flamingo Cafe, Estela's, Rick's Italian Cafe, Chez Bryce, Bailey's, Zigi Cafe, Pascal's, Bayou Bodega, and a small kebab stand that used the window at 236 E Davis Blvd. If you have one, please reply with the photo, the year, and whether we may show it with credit.
+
+## Added 2026-12-16
+
+| id | item | holder | why | cost | status |
+| --- | --- | --- | --- | --- | --- |
+| A22 | Tampa Bay Times story on Yeoman's Road Pub leaving Davis Islands (2014-2015) and 220 East anniversary story (2018) | Tampa Bay Times archive (HCPLC card) | Dates for 236 and cfl-0031 | Free with library card | identified |
+| A23 | Instagram and Facebook posts for Oggi, Buchette, Fountain Mediterranean and 'kebab' at Davis Islands | Meta (browser, logged out where possible) | cfl-0030 kebab stand | Free; needs a browser | identified |
+| A24 | dicivic.org board minutes 2010-2014 (Wayback) | Internet Archive | Village business mentions | Free | identified |
+| A25 | Facebook groups 'Davis Islands Village' (facebook.com/groups/1922652954798360/) and 'Davis / Harbour Island Social Group' (facebook.com/groups/1940071282883034/) | Meta (Seb's browser session) | More recollections and dated photos of Village storefronts; cite as 'group member comment' | Free; needs a browser and may need to join | identified |
+| A26 | Accela Citizen Access record details for 337 E Davis Blvd and other Village addresses (permits, code cases) | City of Tampa | Gym and pickleball conversion date and operator | Free; record detail pages need a browser | identified |
+| A27 | USF Bobby Smith Collection images of E Davis Blvd (Miyako South 1974 and related) | USF Digital Collections | Dated storefront photos | Free to view; reuse terms to check | identified |
+| A28 | Sunbiz filing histories for E Davis Blvd entities | Florida Division of Corporations | Formation, address changes and dissolution dates | Free | Done in part 2026-12-16: a normal browser read 12 entity pages and 1 trademark with no check. Only automated fetches are blocked. Remaining entities from the batch 4 list can be read the same way |
+| A29 | Facebook groups: Davis Islands Village, Davis / Harbour Island Social Group, RealTampa (joined 2026-12-16 by the browser pass); Tampa History and Old Tampa Photos (join request pending) | Meta | Recollections and photos of Village storefronts | Free | joined / pending |
+| A30 | Obituary quoted on Facebook: owner of the Davis Island Pharmacy 'from 1949 until his retirement in 1986' | Tampa Bay Times or Tribune obituaries (HCPLC card) | cfl-0022 | Free with library card | not found on free web search |
+| A1201 | City of Tampa substantial damage determinations for Davis Islands addresses after Helene (letters, final determinations, elevation or demolition outcomes) | City of Tampa Development and Growth Management (public records request) | Ties each demolition to a damage finding; settles cfl-1204 | Florida public records: free to inspect; copy and staff-time fees possible (not checked) | Draft request below. Not sent |
+| A1202 | Full Accela permit records (complete descriptions, final inspection dates) for the 185 post-Helene demolition permits | City of Tampa Accela citizen portal | Demolition completion dates for the animation | Free to view; needs a browser session | identified |
+| A1203 | Tampa Electric outage and restoration times for Davis Islands feeders, Helene and Milton | Tampa Electric (request) or Florida PSC storm filings | Island blackout timeline (cfl-1205) | Not checked | Draft request below. Not sent |
+| A1204 | Hillsborough County and City of Tampa after-action reports, Helene and Milton | Hillsborough County Emergency Management; City of Tampa | Evacuation, rescues and road closures on the island | Probably free (public record); not checked | Not found online in this run |
+| A1205 | HCPA or county aerial imagery 2024-2026 | Hillsborough County Property Appraiser / county GIS | Confirm demolitions visually; post-storm water lines | Free to view online; bulk download not checked | identified |
+| A1206 | City Council transcript reportedly citing 34 residential structures destroyed | City of Tampa Clerk | Check the destroyed count | Free | Not found in this run (reported in a search result only) |
+| A1207 | Tampa Tribune and Tampa Times for storms of 1926, 1928, 1935, 1946, 1950, 1960, 1968, 1985, 2004 | Same as A3 and A14 | Island effects for older storms | Same as A3 and A14 | identified |
+| A1208 | Hurricane Helene high-water marks on Davis Islands (any agency or FEMA contractor) | USGS, FEMA Region 4, City of Tampa | Measured depth on the island (cfl-1201) | Not checked | identified |
+
+Draft for A1201 (for Seb to send if he wants; not sent): To: City of Tampa public records (via the City's records request portal). Subject: Public records request, substantial damage determinations, Davis Islands. Body: Under Chapter 119, Florida Statutes, I request copies or an export of the substantial damage determinations (preliminary letters and final determinations) issued after Hurricane Helene (September 2024) for properties on Davis Islands, Tampa (census tract 54.01), showing folio or address, determination date, finding (substantial or not) and outcome (repair, elevate, demolish) where recorded. Electronic format is fine. Please tell me in advance if fees will exceed 25 dollars. Thank you, Sebastian Belfiore.
+
+Draft for A1203 (not sent): To: Tampa Electric customer relations. Subject: Research request, outage times on Davis Islands, Helene and Milton. Body: For a public local-history project, could you share outage start and restoration times, or counts by hour, for circuits serving Davis Islands during Hurricanes Helene (26-30 September 2024) and Milton (9-17 October 2024)? Aggregate data with no customer details is all we need. Thank you, Sebastian Belfiore, The Davis Islands Project.
+
+## Added 2026-12-16 (D. P. Davis sales batch, ids in the 2201 block per ADR-0010)
+
+| id | item | holder | why | cost | status |
+| --- | --- | --- | --- | --- | --- |
+| A2201 | Tampa Morning Tribune 4-5 and 12-15 Oct 1924, 1-25 Oct 1925, 10-12 Aug 1954 | HCPLC microfilm (free in person); Newspapers.com (paid, price not checked) | Sale-day facts, buyer names, crowd photos, sell-out date, 1954 auction | Free in person; paid online | identified; draft request in reports/auction-summary.md |
+| A2202 | Grantor index, D. P. Davis Properties, Oct 1924 to 1926 | Hillsborough County Clerk, Official Records | First buyers by lot | Copy fees not checked | identified; draft request in reports/auction-summary.md |
+| A2203 | 1924-25 sales brochures, price lists, section plats | Tampa Bay History Center | Prices and section numbering | Unknown | identified; draft request in reports/auction-summary.md |
+| A2204 | Burgert negatives, 502 Franklin St, 1-15 Oct 1924 | HCPLC | Sale-day photograph, if one exists | Scan fees not checked | identified |
+| A2205 | Hampton Dunn photograph of the sales office (rights) | Holder unknown; shown on oldtampaphotos | Use on the page | Unknown | identified; draft question in reports/auction-summary.md |
+| A2206 | Kite-Powell thesis PDF, chapters 7-8 | USF Digital Commons | Later sales and the bust | Free; needs a browser | identified |
