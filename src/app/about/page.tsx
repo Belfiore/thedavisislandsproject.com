@@ -10,10 +10,11 @@ export default function About() {
       </p>
       <div className="prose">
         <p>
-          Start with <Link href="/places/roy-jenkins-pool">a pool on Columbia Drive</Link>. Follow a
-          photograph back to 1930, or turn toward the shops on East Davis Boulevard. We’re bringing
-          photographs, maps and local research together so you can follow a familiar place through
-          time.
+          Start with <Link href="/places/roy-jenkins-pool">a pool on Columbia Drive</Link>. Explore
+          the
+          <Link href="/archive"> photo archive</Link>, or turn toward the shops on East Davis
+          Boulevard. We’re bringing photographs, maps and local research together so you can follow
+          a familiar place through time.
         </p>
         <h2 id="map">Reading the map</h2>
         <p>
@@ -23,7 +24,7 @@ export default function About() {
           landscaping are illustrative.
         </p>
         <p>
-          At earlier dates, we show records available by that year against a contemporary shoreline
+          Earlier views distinguish approximate chart traces, a proposed outline and a modern coast
           for orientation. The earliest record here may be later than a place’s opening. We’re still
           tracing how the land and buildings changed.
         </p>
