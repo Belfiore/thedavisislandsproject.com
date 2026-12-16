@@ -80,3 +80,12 @@ pano_id, capture_month (Google metadata), lat, lon, query, signage_noted, rights
 ## Social media sources
 
 X posts are sources with the post URL, handle (creator) and post date (date_published). Business accounts and public posts only. Check-ins bound dates; they do not prove openings.
+
+### Village exports: evidence columns (amended 2026-12-16)
+
+- start_evidence_class: class of the evidence behind the start date. If start_type is reported_opening, the class of that opening claim; otherwise the class of the first presence observation.
+- end_evidence_class: class of the evidence behind the end date. If end_type is reported_closing, the class of that closing claim; otherwise the class of the last presence observation (also used for rows still open).
+- evidence_class: the weaker of start_evidence_class and end_evidence_class, by the order verified_primary_fact, corroborated_fact, interpretation, estimate, unverified_assertion, community_recollection, speculation, unknown. It is not the strongest observation in the list. Each observation keeps its own class in catalog/occupancies.json.
+- village-photo-coverage.csv adds photo_kinds (archival, streetview, article), earliest_photo_date and a status of 'dated archival or Street View photo', 'linked article or business-site image only (copyright publisher)' or 'NO PHOTO FOUND: ask community'.
+- Street View pano index signage_noted: text read from the panorama, 'reviewed ... no business name legible', or 'not reviewed for signage'.
+- A business can have more than one occupancy when evidence puts it in more than one building (Davis Island Cleaners).

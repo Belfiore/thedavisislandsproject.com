@@ -1,5 +1,41 @@
 # Research log
 
+## 2026-12-16 (America/New_York): batch 3 completion, same branch
+
+Researcher: Hattie the Historian (research bot). Branch research/village-index, PR #4.
+
+### Examined (actually read or queried)
+
+- Street View: 32 Village panoramas from 2007-11 to 2025-12 reviewed storefront by storefront at headings 76 and 256, with zooms on signs. Signage written to signage_noted in the pano index. Imagery viewed only, never saved to the repo.
+- Wayback CDX API with curl (it works now): about 40 business domains. First and last captures read for content where it mattered.
+- X full-archive search (read only) for Yeoman's, kebab, shawarma, gyro, Buchette and Oggi.
+- Article and business-site lead images: 12 viewed at thumbnail size to check subject; 8 catalogued as link-only assets.
+- dicivic.org Wayback captures listed (792 URLs). The 2014-2015 pages carry injected spam text; the Village & Main Street Project page (2015) and board minutes 2010-2014 are leads, not yet read for business names.
+- HCPLC CONTENTdm and Wikimedia Commons searched again for Village storefront photos: nothing new beyond what was catalogued.
+
+### Findings
+
+- Yeoman's Road Pub was at 236 E Davis Blvd from about 2004 (estimate, 'ten years' at the final open mic of 2014-12-24) until early 2015 (site captured 2015-02-15: 'has shut it's doors on Davis Islands'). It moved downtown as Yeoman's Cask & Lion. Street View 2010-10 shows its chalkboard with the address. This is the main pre-Oggi tenant of 234-236.
+- Rick's Italian Cafe was at 214 E Davis Blvd (site 2004-01 to 2014-01). 214 is where DI Coffee Bar is now.
+- Estela's Mexican Restaurant was at 209 E Davis Blvd by 1996-12-19 (its own site).
+- 220 East: its 2010 site says 'ten years' (about 2000). The 2018 Times says 'more than two decades'. New conflict cfl-0031.
+- Davis Island Cleaners shows on a storefront about 216 in 2018-05. Old Tampa Photos puts it in the Bay Isle Building. New conflict cfl-0032; kept as two occupancies.
+- The Buchette window sits in the Bay Isle Building's north arch (Street View 2025-12 and That's So Tampa, interpretation), not in 234-236. Unit unt-0007 now points to bld-0005.
+- Oggi's roundel sign on the two-story building between Bay Isle and the pharmacy supports 234-236 for the restaurant (cfl-0023).
+- Kebab stand: still no source. See cfl-0030.
+- A USPS 'Post Office' counter at the pharmacy shows in 2015-09 and 2022-04.
+
+### Method change
+
+- Timeline and by-building rows now carry start_evidence_class and end_evidence_class. Row evidence_class is the weaker of the two. Before, it was the strongest presence observation, which overstated rows such as the pharmacy (now corroborated_fact, from the 1949 opening claim) and Thai Island (now unverified_assertion, from its own site's 2003 date). ADR-0007 amended.
+- Photo coverage now separates dated archival or Street View photos from link-only article images.
+
+### Counts after this run
+
+- Catalog: 137 sources, 181 claims, 92 assets, 68 businesses, 62 occupancies, 7 units, 35 buildings. 32 conflicts.
+- Timeline rows: 57; 35 start before 2016.
+- Photo coverage of 63 business records: 25 with a dated archival or Street View photo, 4 with a link-only article image, 34 with none (was 8 with, 52 without, of 60).
+
 ## 2026-12-15 (America/New_York): batch 3, Village storefront index, parcel baseline, Merry Makers
 
 Researcher: Hattie the Historian (research bot). Branch research/village-index.

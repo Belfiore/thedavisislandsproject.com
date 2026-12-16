@@ -88,7 +88,8 @@
       "src-0095",
       "src-0098",
       "src-0099",
-      "src-0116"
+      "src-0116",
+      "src-0118"
     ],
     "notes": null
   },
@@ -228,10 +229,11 @@
     "category": "restaurant",
     "organization_ref": null,
     "first_observed": "2021-05-05",
-    "last_observed": "2023-06-06",
+    "last_observed": "2025-12",
     "source_refs": [
       "src-0096",
-      "src-0097"
+      "src-0097",
+      "src-0098"
     ],
     "notes": null
   },
@@ -375,7 +377,9 @@
       "src-0047",
       "src-0088",
       "src-0089",
-      "src-0096"
+      "src-0096",
+      "src-0098",
+      "src-0127"
     ],
     "notes": null
   },
@@ -394,7 +398,8 @@
       "src-0062",
       "src-0063",
       "src-0096",
-      "src-0116"
+      "src-0116",
+      "src-0128"
     ],
     "notes": null
   },
@@ -424,11 +429,12 @@
     "category": "dog grooming (per listings)",
     "organization_ref": null,
     "first_observed": "2010-12",
-    "last_observed": "2010-12",
+    "last_observed": "2024-07",
     "source_refs": [
-      "src-0046"
+      "src-0046",
+      "src-0098"
     ],
-    "notes": "No address evidenced yet; no occupancy created."
+    "notes": null
   },
   {
     "id": "biz-0030",
@@ -450,9 +456,10 @@
     "category": "tea shop",
     "organization_ref": null,
     "first_observed": "2010-12",
-    "last_observed": "2010-12",
+    "last_observed": "2015-09",
     "source_refs": [
-      "src-0046"
+      "src-0046",
+      "src-0098"
     ],
     "notes": null
   },
@@ -464,11 +471,12 @@
     ],
     "category": "grocery and gas",
     "organization_ref": null,
-    "first_observed": "2022-11-11",
-    "last_observed": "2023-02",
+    "first_observed": "2022-11",
+    "last_observed": "2024-07",
     "source_refs": [
       "src-0051",
-      "src-0052"
+      "src-0052",
+      "src-0098"
     ],
     "notes": null
   },
@@ -479,10 +487,11 @@
     "category": "in-store food concept",
     "organization_ref": null,
     "first_observed": "2023-02-21",
-    "last_observed": "2023-08-10",
+    "last_observed": "2024-07",
     "source_refs": [
       "src-0051",
-      "src-0096"
+      "src-0096",
+      "src-0098"
     ],
     "notes": null
   },
@@ -492,10 +501,11 @@
     "alternate_names": [],
     "category": "convenience store and gas",
     "organization_ref": null,
-    "first_observed": "2026-12-15",
+    "first_observed": "2014-04",
     "last_observed": "2026-12-15",
     "source_refs": [
-      "src-0095"
+      "src-0095",
+      "src-0098"
     ],
     "notes": null
   },
@@ -546,11 +556,12 @@
     ],
     "category": "restaurant",
     "organization_ref": null,
-    "first_observed": "2016-07-14",
+    "first_observed": "2015-02-12",
     "last_observed": "2026-08-14",
     "source_refs": [
       "src-0096",
-      "src-0097"
+      "src-0097",
+      "src-0126"
     ],
     "notes": null
   },
@@ -651,7 +662,7 @@
     "alternate_names": [],
     "category": "restaurant (American)",
     "organization_ref": null,
-    "first_observed": "2010-12",
+    "first_observed": "2000",
     "last_observed": "2026-12-15",
     "source_refs": [
       "src-0046",
@@ -659,9 +670,11 @@
       "src-0077",
       "src-0095",
       "src-0096",
+      "src-0098",
       "src-0102",
       "src-0104",
-      "src-0105"
+      "src-0105",
+      "src-0122"
     ],
     "notes": null
   },
@@ -677,7 +690,8 @@
       "src-0046",
       "src-0074",
       "src-0075",
-      "src-0096"
+      "src-0096",
+      "src-0098"
     ],
     "notes": null
   },
@@ -702,12 +716,14 @@
     ],
     "category": "restaurant (Greek)",
     "organization_ref": null,
-    "first_observed": "2010-12",
+    "first_observed": "2004-03-24",
     "last_observed": "2026-11-03",
     "source_refs": [
       "src-0046",
       "src-0096",
-      "src-0116"
+      "src-0098",
+      "src-0116",
+      "src-0123"
     ],
     "notes": null
   },
@@ -722,7 +738,9 @@
     "source_refs": [
       "src-0086",
       "src-0087",
-      "src-0116"
+      "src-0098",
+      "src-0116",
+      "src-0125"
     ],
     "notes": null
   },
@@ -743,7 +761,8 @@
       "src-0069",
       "src-0096",
       "src-0107",
-      "src-0110"
+      "src-0110",
+      "src-0124"
     ],
     "notes": null
   },
@@ -816,7 +835,8 @@
       "src-0046",
       "src-0078",
       "src-0079",
-      "src-0096"
+      "src-0096",
+      "src-0098"
     ],
     "notes": null
   },
@@ -841,11 +861,12 @@
     ],
     "category": "restaurant (Mexican)",
     "organization_ref": null,
-    "first_observed": "2009-01-19",
+    "first_observed": "1996-12-19",
     "last_observed": "2010-09-11",
     "source_refs": [
       "src-0066",
-      "src-0067"
+      "src-0067",
+      "src-0117"
     ],
     "notes": null
   },
@@ -865,6 +886,7 @@
       "src-0095",
       "src-0096",
       "src-0097",
+      "src-0098",
       "src-0100",
       "src-0109"
     ],
@@ -878,11 +900,12 @@
     ],
     "category": "walk-up wine and spritz window",
     "organization_ref": null,
-    "first_observed": "2024-05-12",
-    "last_observed": "2025-07",
+    "first_observed": "2024-05",
+    "last_observed": "2025-12",
     "source_refs": [
       "src-0054",
       "src-0055",
+      "src-0098",
       "src-0108"
     ],
     "notes": null
@@ -989,15 +1012,73 @@
     "id": "biz-0065",
     "name": "Rick's Italian Cafe",
     "alternate_names": [
-      "Ricks"
+      "Ricks",
+      "Rick's Italian Café"
     ],
     "category": "restaurant (Italian)",
     "organization_ref": null,
-    "first_observed": "2014",
-    "last_observed": "2014",
+    "first_observed": "2004-01-11",
+    "last_observed": "2014-01-03",
     "source_refs": [
-      "src-0111"
+      "src-0111",
+      "src-0121"
     ],
-    "notes": "No address evidenced yet; no occupancy created."
+    "notes": null
+  },
+  {
+    "id": "biz-0066",
+    "name": "Yeoman's Road Pub",
+    "alternate_names": [
+      "Yeoman's Pub",
+      "Yeoman's Pub & Grill",
+      "Yeomans Road Pub"
+    ],
+    "category": "bar (British-style pub)",
+    "organization_ref": null,
+    "first_observed": "2004",
+    "last_observed": "2015-02-15",
+    "source_refs": [
+      "src-0098",
+      "src-0119",
+      "src-0120",
+      "src-0129",
+      "src-0130",
+      "src-0131",
+      "src-0132",
+      "src-0133",
+      "src-0134",
+      "src-0135",
+      "src-0136",
+      "src-0137"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0067",
+    "name": "Post office contract unit in Davis Islands Pharmacy",
+    "alternate_names": [
+      "Post Office (sign)"
+    ],
+    "category": "postal counter",
+    "organization_ref": null,
+    "first_observed": "2015-09",
+    "last_observed": "2022-04",
+    "source_refs": [
+      "src-0098"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0068",
+    "name": "Nail salon at 304 (name not fully read)",
+    "alternate_names": [],
+    "category": "nail salon",
+    "organization_ref": null,
+    "first_observed": "2024-07",
+    "last_observed": "2024-07",
+    "source_refs": [
+      "src-0098"
+    ],
+    "notes": null
   }
 ]

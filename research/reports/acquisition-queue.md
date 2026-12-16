@@ -43,3 +43,11 @@ search.sunbiz.org; opengovus.com; web.archive.org CDX; yelp.com; tripadvisor.com
 To: Davis Islands Civic Association or a neighborhood group, as Seb chooses. From: Seb.
 Subject: Old photos of the Village storefronts?
 Body: We are building a public history of the Davis Islands Village, address by address. We are looking for dated photos of shops and restaurants on East Davis Boulevard from any year, especially Tate Brothers Pizza, Soobak, Pink Flamingo Cafe, Estela's, Rick's Italian Cafe, Chez Bryce, Bailey's, Zigi Cafe, Pascal's, Bayou Bodega, and a small kebab stand that used the window at 236 E Davis Blvd. If you have one, please reply with the photo, the year, and whether we may show it with credit.
+
+## Added 2026-12-16
+
+| id | item | holder | why | cost | status |
+| --- | --- | --- | --- | --- | --- |
+| A22 | Tampa Bay Times story on Yeoman's Road Pub leaving Davis Islands (2014-2015) and 220 East anniversary story (2018) | Tampa Bay Times archive (HCPLC card) | Dates for 236 and cfl-0031 | Free with library card | identified |
+| A23 | Instagram and Facebook posts for Oggi, Buchette, Fountain Mediterranean and 'kebab' at Davis Islands | Meta (browser, logged out where possible) | cfl-0030 kebab stand | Free; needs a browser | identified |
+| A24 | dicivic.org board minutes 2010-2014 (Wayback) | Internet Archive | Village business mentions | Free | identified |

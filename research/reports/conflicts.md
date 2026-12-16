@@ -189,6 +189,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Leaning to 236 (state license address) for the restaurant; OTP's point still open.
 - Claims: clm-0147
 - To resolve: Street View signage review for 234-238; ask Oggi (only if Seb approves contact).
+- Update 2026-12-16: Street View 2025-12 (pano 1mGwixFUxrcgMfEKR46r9g) shows a second-floor roundel 'OGGI Italian Street Food' on the two-story building between the Bay Isle Building and the pharmacy, so the restaurant is in bld-0029 (234-236). Street View 2025-12 (pano JKNChkv_LuhT9L83m6NSnA) and the That's So Tampa photo of May 2024 place the Buchette window in the arch at the north end of the Bay Isle facade (interpretation). That may explain OTP's 'now Oggi' for Bay Isle. Status now: restaurant at 234-236 supported by signage; OTP point partly explained (interpretation).
 
 ## cfl-0024 Leonard M. Anton: attorney or accountant
 
@@ -212,6 +213,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Open (unconfirmed address, not a contradiction).
 - Claims: clm-0162
 - To resolve: Street View 2010-2015 signage at 214-218; DBPR records before July 2016 (not in public files).
+- Update 2026-12-16: The Wayback capture of ricksitaliancafe.com on 2014-01-03 gives 'Rick's Italian Café 214 E. Davis Blvd' (the site may have outlived the restaurant). So 214 was Rick's until about 2014, before DI Coffee Bar. Street View 2018-05 shows Davis Island Cleaners at about 216, between 214 and 218. No exterior Street View near 214-218 exists before 2018-05 in the panos found, so Street View cannot settle Soobak. The Carlos Eats photo of 2012 shows Soobak's wall sign but no address. Still open.
 
 ## cfl-0027 Tate Brothers Pizza: address and end date
 
@@ -243,3 +245,20 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Open (unverified recollection).
 - Claims: clm-0173
 - To resolve: Instagram and Facebook in a browser; Street View 2016-2023 panoramas at 236; community call-out.
+- Update 2026-12-16: Searched X (2007 to 2024), the open web and Wayback for kebab, shawarma or gyro with Davis Islands, Oggi, Buchette or 234-236 E Davis: nothing found. 236 was Yeoman's Road Pub from about 2004 to early 2015, then Oggi from 2016. Street View 2025-12 and the May 2024 That's So Tampa photo put the Buchette window in the Bay Isle Building's north arch, not in 234-236. The Fountain Mediterranean Restaurant in the Bay Isle Building served kabobs about 2015-2016. Whether it ever sold through that window is unknown (speculation, not a claim). Still open.
+
+## cfl-0031 220 East: opening year
+
+- Sides: The 220 East website captured on 2010-03-26 says it has been 'a casual fine dining staple in South Tampa for ten years' (about 2000). A Tampa Bay Times headline of October 2018 says 'more than two decades' (by about 1998).
+- Possible reason: Both are round numbers. Either could be loose, or the business had an earlier form.
+- Status: Open (estimates only).
+- Claims: clm-0177, clm-0178
+- To resolve: Sunbiz filing history in a browser; the 2018 Times story; DBPR license history before July 2016 (public records request, only if Seb approves).
+
+## cfl-0032 Davis Island Cleaners: which building
+
+- Sides: Old Tampa Photos lists Davis Island Cleaners among Bay Isle Building (238) occupants, with a Gandy photo of 1973. Street View 2018-05 (pano BxWc8ObiM9_pV4di7eKhyw) shows a 'Davis Island Cleaners, 24 HR Coin Laundry' sign on the storefront just north of 220 East (about 216, interpretation).
+- Possible reason: The business moved, or the OTP list mixes eras.
+- Status: Open. Kept as two occupancies (occ-0018 at bld-0005 and occ-0019 at bld-0023).
+- Claims: none yet.
+- To resolve: Read the Gandy 1973 image at full size; city directories 1970s and 2000s.

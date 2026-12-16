@@ -1,5 +1,5 @@
 {
-  "generated_on": "2026-12-15",
+  "generated_on": "2026-12-16",
   "readiness_scale": "R0 none, R1 sources identified, R2 sources examined, R3 claims cross-checked, R4 ready to publish",
   "topics": {
     "predevelopment islands: names": {
@@ -51,7 +51,7 @@
     },
     "commercial village tenants": {
       "readiness": "R2",
-      "note": "Food and drink 2016-2026 from DBPR (primary). Before 2016 thin: photos, news, posts. Retail and services thin."
+      "note": "Food and drink 2016-2026 from DBPR (primary). Before 2016: Gandy photos, Wayback business sites, X posts, Street View from 2007; 35 rows start before 2016. Retail and services thin."
     },
     "commercial village buildings": {
       "readiness": "R2",
@@ -67,27 +67,27 @@
     }
   },
   "counts": {
-    "sources": 116,
-    "claims": 177,
-    "assets": 73,
+    "sources": 137,
+    "claims": 181,
+    "assets": 92,
     "places": 16,
     "buildings": 35,
     "events": 32,
     "people": 21,
     "organizations": 16,
-    "conflicts": 30,
+    "conflicts": 32,
     "geojson_features": {
       "natural_islands": 4,
       "plss_reference": 9,
       "plan_1927_outline": 1
     },
     "commercial_units": 7,
-    "businesses": 65,
-    "occupancies": 56,
+    "businesses": 68,
+    "occupancies": 62,
     "archive_rows": {
       "burgert_fill_sequence": 111,
-      "village_occupancy_timeline": 51,
-      "village_photo_coverage": 60
+      "village_occupancy_timeline": 57,
+      "village_photo_coverage": 63
     },
     "datasets": {
       "hcpa_parcels": 2126,

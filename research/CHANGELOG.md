@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16 (batch 3 completion, research/village-index)
+
+- Fix: row evidence_class in the Village exports is now the weaker of the evidence behind the start and end dates. New columns start_evidence_class and end_evidence_class. Pharmacy row now corroborated_fact; Thai Island now unverified_assertion.
+- Street View signage review of 32 panoramas (2007-2025); signage_noted filled; 11 new Street View assets (metadata and link only).
+- Wayback first and last captures for Village business sites; X posts for Yeoman's Road Pub.
+- New businesses: Yeoman's Road Pub (236), post office counter in the pharmacy (232), nail salon at 304. Rick's Italian Cafe placed at 214; Wag placed at 304. Buchette window moved to the Bay Isle Building (unt-0007, bld-0005).
+- 21 sources, 4 claims, 19 assets, 3 businesses and 6 occupancies added. Occupancy ids after occ-0018 were reassigned in this unmerged PR.
+- Conflicts cfl-0031 (220 East opening) and cfl-0032 (Davis Island Cleaners building) added; cfl-0023, cfl-0026, cfl-0030 updated.
+
 ## 2026-12-15 (batch 3, research/village-index)
 
 - HCPA parcel baseline for Davis Islands: datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv (2,126 parcels, no owner names).

@@ -21,3 +21,12 @@ Before 2016 the index depends on photos, news and posts, so coverage is thin and
 
 ## Reversibility
 High. The exports are derived; the build is repeatable from the catalogs.
+
+## Amendment 2026-12-16: row evidence class
+
+Original approach: a timeline row took the strongest class among its presence observations.
+New approach: the row carries the class of the evidence behind its start and its end, and its evidence_class is the weaker of the two.
+Reason: a row is read as 'this business was here from X to Y'. A strong recent inspection should not make a weak opening date look verified. Example: Davis Islands Pharmacy showed verified_primary_fact while its 1949 opening rests on a corroborated claim in conflict cfl-0022.
+Evidence: build output 2026-12-16; pharmacy now corroborated_fact, Thai Island unverified_assertion.
+Trade-offs: rows look weaker overall. Observation-level classes are unchanged, so nothing is lost.
+Reversibility: High. One function in the build.

@@ -3479,6 +3479,88 @@
     ],
     "citation": "Tampa Bay Times headline via @TB_Times, 2018-10-15",
     "notes": null,
+    "conflict_refs": [
+      "cfl-0031"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0178",
+    "subject": "biz-0044",
+    "predicate": "opened_at_address",
+    "value": "220 East opened at building bld-0025: 2000",
+    "start": "2000",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0122"
+    ],
+    "citation": "Site text of 2010-03-26 ('ten years') implies an opening about 2000. Estimate. Conflicts with the 2018 Times 'more than two decades' (about 1998).",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0031"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0179",
+    "subject": "biz-0066",
+    "predicate": "opened_at_address",
+    "value": "Yeoman's Road Pub opened at building bld-0029: 2004",
+    "start": "2004",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0134"
+    ],
+    "citation": "Final open mic post of 2014-12-24 says 'ten years', so the pub opened about 2004. Estimate.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0180",
+    "subject": "biz-0066",
+    "predicate": "closed_at_address",
+    "value": "Yeoman's Road Pub closed at building bld-0029: 2015-02-15",
+    "start": null,
+    "end": "2015-02-15",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0120",
+      "src-0134"
+    ],
+    "citation": "Closed between 2014-12-24 (final open mic post) and 2015-02-15 (site: 'Yeoman's has shut it's doors on Davis Islands'). Date is the latest possible.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0181",
+    "subject": "biz-0066",
+    "predicate": "relocated",
+    "value": "After leaving Davis Islands the pub reopened downtown as Yeoman's Cask & Lion",
+    "start": "2015",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0137",
+      "src-0135"
+    ],
+    "citation": "Creative Loafing review, 2015-11-11; X post @lreiley 2015-04-30",
+    "notes": null,
     "conflict_refs": [],
     "recorded_on": "2026-12-15",
     "recorded_by": "Hattie the Historian (research bot)"

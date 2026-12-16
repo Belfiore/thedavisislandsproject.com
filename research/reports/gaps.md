@@ -24,3 +24,9 @@ Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 3). Stat
 20. Review-site date bounds (known but not reachable). Yelp, Google and TripAdvisor need a browser.
 21. Sunbiz entity histories (known but not reachable). Bot check. Would date Anchor Bar, Tate Brothers, Merry Makers Club of Tampa Inc, and others.
 22. Building alteration histories (not researched). Only HCPA year built and effective year exist. Permits are needed for a record of changes.
+
+23. Pre-2016 Village tenants (improved 2026-12-16, still thin). 35 timeline rows now start before 2016, mostly from Gandy photos, Wayback business sites and X posts. Directories and newspapers are still the fix.
+24. Photos (improved). 25 business records have a dated archival or Street View photo, 4 have only a link-only article image, 34 have none.
+25. 214-218 before 2018 (open). No exterior Street View found there before 2018-05, so Soobak's exact storefront and Davis Island Cleaners' move stay open (cfl-0026, cfl-0032).
+26. dicivic.org board minutes 2010-2014 and the 2015 Village & Main Street Project page (Wayback). Leads, not yet read for business names. The captured pages carry injected spam text, so read them with care.
+27. Rick's Italian Cafe: closing date unknown. Its site ran to 2014-01; a 2014 forum post asks if it is still closed.

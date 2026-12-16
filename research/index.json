@@ -1,7 +1,7 @@
 {
   "name": "Davis Islands research foundation",
-  "version": "0.3.0",
-  "generated_on": "2026-12-15",
+  "version": "0.3.1",
+  "generated_on": "2026-12-16",
   "catalogs": {
     "sources": "catalog/sources.json",
     "claims": "catalog/claims.json",
