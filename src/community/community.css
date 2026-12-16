@@ -1,0 +1,336 @@
+.communityPage h1 {
+  font-size: clamp(44px, 4.8vw, 88px);
+  margin: 15px 0 26px;
+}
+.communityPage h1:focus {
+  outline: none;
+}
+.communityPage button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.contributeGrid,
+.dateEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 7vw;
+  align-items: start;
+}
+.contributeGrid aside {
+  padding-top: 10px;
+}
+.contributeGrid aside .photo img {
+  aspect-ratio: 1.29;
+  object-fit: cover;
+  transform: none;
+}
+.switches {
+  display: inline-flex;
+  padding: 5px;
+  background: #e9eade;
+  border-radius: 32px;
+  gap: 3px;
+  margin-bottom: 26px;
+}
+.switches button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 20px;
+  border-radius: 28px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.switches [aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.paperForm {
+  display: grid;
+  gap: 21px;
+  min-width: 0;
+}
+.paperForm label {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  min-width: 0;
+}
+.paperForm label span {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.paperForm input,
+.paperForm textarea,
+.paperForm select {
+  display: block;
+  width: 100%;
+  padding: 13px 15px;
+  font: 400 16px/1.5 var(--sans);
+  color: var(--ink);
+  background: #fffef9;
+  border: 1px solid #a8b6ac;
+  border-radius: 7px;
+  margin-top: 7px;
+}
+.paperForm textarea {
+  resize: vertical;
+}
+.paperForm .hint {
+  margin-top: -15px;
+  color: var(--muted);
+}
+.formPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.paperForm .permission {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 420;
+  cursor: pointer;
+}
+.permission input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--ink);
+}
+.paperForm .actions,
+.myNotes .actions {
+  margin: 0;
+}
+.paperForm > .primary {
+  justify-self: start;
+}
+.localNote {
+  display: flex;
+  gap: 15px;
+  padding-top: 22px;
+  margin-top: 25px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.localNote p,
+.myNotes > p,
+.voices > div > p:not(.eyebrow) {
+  color: var(--muted);
+  margin-top: 5px;
+}
+.localNote svg {
+  margin-top: 2px;
+}
+.myNotes {
+  border-top: 1px solid var(--line);
+  margin-top: 58px;
+  padding-top: 40px;
+  max-width: 900px;
+}
+.myNotes article {
+  padding: 27px 0;
+  border-bottom: 1px solid var(--line);
+}
+.myNotes article h3 {
+  margin-top: 12px;
+}
+.myNotes > h2 {
+  margin-bottom: 15px;
+}
+.noteBody,
+.memories blockquote {
+  font: 400 clamp(21px, 1.6vw, 27px)/1.45 var(--serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 14px 0;
+}
+.danger,
+.errorNote {
+  color: #a23b2f;
+}
+.errorNote,
+.notice {
+  padding: 14px;
+  background: #f6e9d9;
+  border-radius: 5px;
+  margin: 15px 0;
+}
+.notice {
+  background: #e9efe2;
+}
+.receipt {
+  padding-top: 20px;
+}
+.voices {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: center;
+  grid-column: 1/-1;
+  grid-row: 2;
+  padding: 36px 0 0;
+  border-top: 1px solid var(--line);
+}
+.voices h2 {
+  margin: 12px 0 0;
+}
+.voices .primary {
+  justify-self: start;
+}
+.memories {
+  grid-column: 1/-1;
+}
+.memories figure {
+  padding: 20px 0 6px;
+  max-width: 780px;
+}
+.memories figcaption {
+  font-size: 15px;
+}
+.inlineSource {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  width: fit-content;
+}
+.earlier {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.earlier summary {
+  cursor: pointer;
+}
+.earlier p {
+  margin: 8px 0;
+}
+.dateRow {
+  overflow-wrap: anywhere;
+}
+.dateRow strong {
+  flex: 0 0 5em;
+}
+.dateLinks {
+  display: flex;
+  column-gap: 18px;
+  flex-wrap: wrap;
+}
+.myNotes,
+.memories,
+.reviewList {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.unlock {
+  max-width: 520px;
+  padding-top: 14px;
+}
+.unlock code {
+  background: #e8eadf;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.editorTools,
+.editorTools > div:last-child {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.editorTools {
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 25px;
+}
+.editorTools .switches {
+  margin: 0;
+}
+.reviewHelp {
+  max-width: 720px;
+}
+.reviewList {
+  margin-top: 25px;
+  padding-top: 0;
+}
+.dateEditor section h2 {
+  margin-bottom: 18px;
+}
+.dateEditor article {
+  margin-top: 20px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.dateEditor article small {
+  display: block;
+  color: var(--muted);
+  margin-top: 10px;
+}
+@media (max-width: 820px) {
+  .contributeGrid,
+  .dateEditor {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .contributeGrid aside {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 20px;
+  }
+  .localNote {
+    margin-top: 0;
+  }
+  .voices {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .switches button {
+    font-size: 14px;
+    padding: 10px 13px;
+  }
+  .editorTools {
+    gap: 12px;
+  }
+  .editorTools > div:last-child {
+    gap: 16px;
+  }
+}
+@media (max-width: 780px) {
+  .voices {
+    grid-row: 3;
+  }
+}
+@media (max-width: 540px) {
+  .formPair {
+    grid-template-columns: 1fr;
+  }
+  .admin .switches button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .communityPage h1 {
+    font-size: 44px;
+  }
+  .communityPage {
+    padding-top: 34px;
+  }
+  .contributeGrid aside {
+    display: block;
+  }
+  .contributeGrid aside figure {
+    display: none;
+  }
+  .myNotes {
+    margin-top: 32px;
+  }
+}

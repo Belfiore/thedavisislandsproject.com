@@ -1,5 +1,8 @@
+import { Save } from '@/components/bookmark'
+import { atPlace } from '@/content/photographs'
+import { PlaceHistory } from '@/community/place'
 import Link from 'next/link'
-import { places, placeBySlug, mapUrl, recordAt, present } from '@/content/records'
+import { photos, places, placeBySlug, mapUrl, recordAt, present } from '@/content/records'
 import { stories } from '@/content/stories'
 import { notFound } from 'next/navigation'
 import { Compass, ArrowLeft, ArrowUpRight } from 'lucide-react'
@@ -44,6 +47,7 @@ export default async function PlacePage(props: Props) {
               <Compass size={20} />
               Explore in 3D
             </Link>
+            <Save id={p.id} />
             <Share />
           </div>
         </div>
@@ -60,15 +64,7 @@ export default async function PlacePage(props: Props) {
         )}
       </div>
       <div className="split lower">
-        <section>
-          <h2>Key dates</h2>
-          {p.dates.map(([year, line]) => (
-            <div className="dateRow" key={year}>
-              <strong>{year}</strong>
-              {line}
-            </div>
-          ))}
-        </section>
+        <PlaceHistory key={p.id} placeId={p.id} />
         <section>
           {story && (
             <>
@@ -85,6 +81,26 @@ export default async function PlacePage(props: Props) {
           <Citations items={p.dates.map((d) => d[2])} />
         </section>
       </div>
+      {atPlace(p.id).length > 1 && (
+        <section className="placePrints">
+          <div className="sectionHead">
+            <h2>Photo archive</h2>
+            <Link href="/archive">
+              All photos <ArrowUpRight size={19} />
+            </Link>
+          </div>
+          <div className="archiveStrip">
+            {atPlace(p.id).map(({ id }) => (
+              <article key={id}>
+                <Photo compact id={id} />
+                <Link href={'/archive/' + id} aria-label={photos[id][0] + ' · ' + photos[id][1]}>
+                  {photos[id][1]} <ArrowUpRight size={16} />
+                </Link>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </article>
   )
 }

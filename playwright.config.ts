@@ -1,8 +1,16 @@
 import { defineConfig } from '@playwright/test'
+import { randomBytes } from 'node:crypto'
 const port = 3131
 const baseURL = process.env.TEST_URL ?? 'http://127.0.0.1:' + port
+// The runner, the child server and workers share a fresh, disposable review store.
+if (!process.env.TEST_URL && !process.env.TEST_WORKER_INDEX) {
+  process.env.DIP_TEST_FOLDER = 'test-' + randomBytes(16).toString('hex')
+  process.env.DIP_TEST_KEY = randomBytes(32).toString('hex')
+  process.env.DIP_LOCAL_REVIEW = '1'
+}
 export default defineConfig({
   testDir: 'tests/browser',
+  globalTeardown: './tests/browser/teardown.ts',
   workers: 1,
   timeout: 45000,
   expect: { timeout: 12000 },

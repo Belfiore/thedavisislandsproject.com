@@ -1,0 +1,11 @@
+import { rmdirSync, unlinkSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+
+export default function teardown() {
+  const folder = process.env.DIP_TEST_FOLDER
+  if (process.env.TEST_URL || !folder || !/^test-[a-f0-9]{32}$/.test(folder)) return
+  const root = join(process.cwd(), '.local', 'community', folder)
+  const database = join(root, 'review.db')
+  if (existsSync(database)) unlinkSync(database)
+  if (existsSync(root)) rmdirSync(root)
+}

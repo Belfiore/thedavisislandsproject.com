@@ -1,3 +1,4 @@
+import { collection } from '@/content/photographs'
 import { places } from '@/content/records'
 import { stories } from '@/content/stories'
 export default function sitemap() {
@@ -8,6 +9,9 @@ export default function sitemap() {
     '/stories',
     '/places',
     '/about',
+    '/archive',
+    '/community',
+    ...collection.map((p) => '/archive/' + p.id),
     ...places.map((p) => '/places/' + p.slug),
     ...stories.map((s) => '/stories/' + s.slug),
   ].map((path) => ({
