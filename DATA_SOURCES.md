@@ -1,6 +1,6 @@
 # Source and gap register
 
-Reviewed 2026-12-15. The application uses the local files below. No public service is queried at runtime.
+Reviewed 2026-12-15. The website builds from local catalogs. Browsers request approved images from the library.
 
 ## Geography in use
 
@@ -24,32 +24,17 @@ cmp .local/atlas.json public/atlas.json
 
 The extractor only writes to staging. Identical inputs produce identical output. A difference needs a geometry, licensing and privacy review, including overlap with the five place anchors. Check closure, holes, coordinate bounds, height outliers, building counts, and imagery at both zooms. Version the old snapshot, then promote the reviewed release through a pull request, update the release interval and rerun tests. Preserve raw bytes with their checksums in controlled storage before relying on long-term reproduction.
 
+## Historical geography
+
+The atlas uses [natural island traces](research/geography/predevelopment/natural-islands.geojson) for 1879 and 1921, with uncertainty estimates of 40 and 50 m respectively. The [1927 outline](research/geography/plans/young-1927-plan-outline.geojson) is a proposed plan. The [fit](research/geography/georeferencing/young-1927/fit.json) is based on a preview and the closest 70% of the modern coastline. See [the intake review](INTAKE_REVIEW.md) for limitations.
+
 ## Photographic register
 
-The twelve Burgert Brothers Photographic Collection item records mark the photographs public domain. The [library use statement](https://hcplc.org/research/burgert) requests “Courtesy, Tampa-Hillsborough County Public Library System” alongside each image. Keep the item links and that exact credit. The small JPEGs under `public/archive` are the library's web derivatives. Fetch by item ID with `https://digitalcollections.hcplc.org/iiif/2/p15391coll1:ID/full/full/0/default.jpg`. Metadata is available at `https://digitalcollections.hcplc.org/digital/api/singleitem/collection/p15391coll1/id/ID`. Dates refer to exposures. Some prints were made decades later.
+The [asset catalog](research/catalog/assets.json) supplies titles, dates, credit requirements, rights and host links. The [compiler](scripts/compile-catalog.mjs) accepts a reviewed list of public domain library photographs and derives image service URLs from their item identifiers. Keep the credit “Courtesy, Tampa-Hillsborough County Public Library System” and the link to each library item. If a preview is offline, the reader can still follow that link. Keep original scans, restricted imagery, private storage URLs and cached derivatives out of Git. See the [twelve-photo comparison](INTAKE_REVIEW.md#twelve-original-archive-entries) for the changes from the earlier edition.
 
-| Item | Subject | Date | Print | Negative |
-|---|---|---|---|---|
-| [4262](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4262) | Islands under development | 1926-02-13 | PA 3045 | 17603 |
-| [2390](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2390) | Dredging | 1927-06-12 | PA 1115 | 23976 |
-| [4604](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4604) | Swimming competition | 1930-02-15 | PA 3391 | 31139 |
-| [4605](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4605) | Pool deck | 1930-10-10 | PA 3393 | 32400 |
-| [4606](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4606) | Pool entrance | 1930-10-10 | PA 3392 | 32399 |
-| [4617](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4617) | Garden entrance and diver | 1932-06 | PA 3403 | 34936 |
-| [5396](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/5396) | Airport administration building | 1939-04 | PA 4200 | V2029 |
-| [4205](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4205) | Airport aerial | 1939-07-19 | PA 2989 | V2103 |
-| [1980](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/1980) | Swimming and sunbathing | 1947-06-01 | PA 693 | 62156 |
-| [7768](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7768) | Bay Isle arcade | 1952-02-28 | PA 6925 | 69241 |
-| [7769](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7769) | Bay Isle | 1952-02-28 | PA 6926 | 69242 |
-| [5414](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/5414) | Yacht basin | Spring 1956 | PA 4219 | V3186-1 |
+## Written and commercial sources
 
-The catalog assigns 4262 to Burgert Brothers. A Harrison Maxfield imprint is visible on the photograph. Keep both observations available until authorship is resolved. The structured dates for 4617 and 5414 give only the year. Their notes supply the month and season respectively. The [archive catalog](src/content/photographs.ts) stores date precision separately. Item 4604 establishes a meet by February 1930. The first public swim remains an open question.
-
-**Art01** · The homepage WebP is an AI-assisted editorial illustration guided by a projected G01 rendering. Its building details, boats, label positions and skyline are illustrative. Never use it for measurements or archival claims.
-
-## Written sources
-
-The [reviewed content register](src/content/records.ts) links source keys to URLs. The [city reopening notice](https://www.tampa.gov/news/2025-07/roy-jenkins-pool-reopens-hurricane-repairs-update-170466) supports the 1929 construction, 1965 naming and 2025 reopening. [Public art notes](https://www.tampa.gov/sites/default/files/content/files/migrated/roy_jenkins-cero_plus_nager.pdf) document the 2014 renovation. [City neighborhood history](https://www.tampa.gov/neighborhoods/davis-islands) covers the keys and dredging. The civic association supplies secondary accounts of [the pool](https://dicivic.org/davis-islands-swimming-pool), [the shopping district](https://dicivic.org/davis-islands-in-the-1950s) and [airport](https://dicivic.org/tampa-general-and-peter-o-knight-airport-then-and-now). The [pharmacy website](https://davisislandspharmacy.com/) lists its address. This on-site statement was checked on 2026-12-15 and supplies no historical tenancy start or reliable opening hours. No original prose or other source imagery is licensed by these citations.
+[Claims](research/catalog/claims.json), the [source catalog](research/catalog/sources.json) and the [conflict register](research/reports/conflicts.md) govern historical statements. Treat uncataloged material from earlier versions as research leads. Preserve both sides of a dispute. [Unit groups](research/catalog/commercial-units.json), [businesses](research/catalog/businesses.json) and [occupancies](research/catalog/occupancies.json) retain their distinct IDs. A sighting does not prove a continuous tenancy. Individual Bay Isle unit geometry and current occupants remain unknown.
 
 ## Candidates for review
 

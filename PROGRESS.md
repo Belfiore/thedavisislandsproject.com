@@ -1,3 +1,24 @@
+# Milestone 3 · Research and The Village · December 15, 2026
+
+Local branch `codex/research-site` starts at `c3a793d`, after the owner merged both research submissions. The About page corrections are separate in `9306cd0`. The website integration is in `5778ca0`. No merge, deployment or change to `research/` is included here. The following milestone supersedes the earlier walkthroughs.
+
+## Review locally
+
+- [Business and unit records](http://127.0.0.1:3030/village/records) show five businesses, five occupancy records and two unit groups. [The Village in 1952](http://127.0.0.1:3030/village?year=1952) demonstrates a dated observation. Search also links to businesses without a map position.
+- [Bay Isle](http://127.0.0.1:3030/places/bay-isle-building), [the two hotel sites](http://127.0.0.1:3030/stories/two-hotel-sites) and [the early names](http://127.0.0.1:3030/stories/making-the-islands) preserve conflicting evidence. The [source register](http://127.0.0.1:3030/sources) includes an offline court citation. The [archive](http://127.0.0.1:3030/archive) links to 12 public domain photographs on the library’s host.
+- [Chart traces](http://127.0.0.1:3030/explore?year=1879) and the [approximate plan](http://127.0.0.1:3030/explore?year=1927) use separate periods. The modern pool model stays illustrative. All historical narratives use catalog claims and source links. The local editor stores private proposals, and approved community memories remain labeled as personal recollections.
+- See [the intake review](INTAKE_REVIEW.md) for all 27 potential conflict pairs, 33 flagged claims, four sequence flags, the comparison of the original twelve photographs, withheld facts and specific questions for the researchers.
+
+## Verification
+
+All 19 deliveries and 110 candidates staged successfully. Research schema validation reported zero errors or warnings. Type checking, 22 application tests, five Python tests, the production build and 14 Chrome journeys passed. Eight of the application tests also run as a required prebuild check. The build generated 38 static pages. The browser suite uses a disposable store. The separate PostGIS migration smoke test was not run this time because the local PostgreSQL installation lacks PostGIS. No database migration changed.
+
+All twelve real previews loaded in Chrome. Additional checks covered 18 pages at nine widths from 320 to 1440 pixels, with no horizontal overflow, broken links among 35 internal destinations or browser exceptions. Screenshots are kept in the ignored `.local/screenshots/` folder.
+
+## Remaining work
+
+The research team can review the [flagged records](INTAKE_REVIEW.md#findings-for-the-research-maintainers), identify individual commercial suites and supply catalog support for the pool chronology and omitted photographs. Story questions, ordering, controls, modern location anchors and the illustration are editorial. Keep new historical prose in catalog claims. The build checks structured statements and linked records. Free-form editorial text still needs human review.
+
 # Milestone 2 · Local landmark walkthrough · December 15, 2026
 
 The [shared baseline](https://github.com/Belfiore/thedavisislandsproject.com/commit/75e2fafe74142fba5b0a091aa7e6cdfa74ba8d57) passed [GitHub checks](https://github.com/Belfiore/thedavisislandsproject.com/actions/runs/49627805041), including the PostGIS migration. All 65 baseline files matched the local Git objects. Keep using the latest `main` in [Belfiore/thedavisislandsproject.com](https://github.com/Belfiore/thedavisislandsproject.com) for research branches.

@@ -11,18 +11,24 @@ npm ci
 npm run dev -- --port 3030
 ```
 
-Open [the homepage](http://127.0.0.1:3030/). Try [the island](http://127.0.0.1:3030/explore), [the Village](http://127.0.0.1:3030/village) and [the pool in 1930](http://127.0.0.1:3030/explore?place=roy-jenkins-pool&year=1930). Drag to orbit, Shift-drag to pan, scroll to zoom or use two fingers on a touchscreen. Select a building, choose a year and copy the link. The [directory](http://127.0.0.1:3030/places) works without WebGL. Canonical links use the intended domain by default. See [.env.example](.env.example) for overrides.
+Open [the homepage](http://127.0.0.1:3030/). Try [the island](http://127.0.0.1:3030/explore), [the Village](http://127.0.0.1:3030/village) and [the approximate Young plan](http://127.0.0.1:3030/explore?year=1927). Drag to orbit, Shift-drag to pan, scroll to zoom or use two fingers on a touchscreen. Select a building, choose a year and copy the link. The [directory](http://127.0.0.1:3030/places) works without WebGL. Canonical links use the intended domain by default. See [.env.example](.env.example) for overrides.
 
-## Try the pool and the archive
+## Try a catalog record
 
-Start with the [1930 swimming competition](http://127.0.0.1:3030/archive/4604). Choose **View in 1930**, browse the other dated photographs, then choose **Today** to see the [pool model](POOL_MODEL.md). Copy the link to retain the place, observation year and selected image. The [photo archive](http://127.0.0.1:3030/archive) supports subject filters, chronological order and a full-screen viewer. Save a photograph, place or story to [Saved items](http://127.0.0.1:3030/saved) in this browser.
+Start with [Bay Isle](http://127.0.0.1:3030/archive/7769). Choose **View in 1952**, browse the dated photographs, then open the full place record to compare attributions. The [archive](http://127.0.0.1:3030/archive) filters, sorts and enlarges library-hosted prints. Save a photograph, place or story to [Saved items](http://127.0.0.1:3030/saved) in this browser. The modern [pool model](POOL_MODEL.md) remains illustrative.
+
+Use **Past** in [The Village](http://127.0.0.1:3030/village) to select an observation year. The [business register](http://127.0.0.1:3030/village/records) includes undated entries. Search for a business name or research ID to jump to its record. Compare [hotel accounts](http://127.0.0.1:3030/stories/two-hotel-sites) or browse [sources](http://127.0.0.1:3030/sources) without loading the map.
+
+## Catalog updates
+
+Read [the intake review](INTAKE_REVIEW.md) before changing the selection. Keep `research/` read-only during site work. The [compiler](scripts/compile-catalog.mjs) runs before development, type checking, unit tests and builds. After an approved research update, rerun `npm run catalog` if the development server is already running. Generated files are ignored. Use `clm-` references for statements and `cfl-` references for disputes. Keep unreviewed historical narratives out of page copy. The build runs [evidence tests](tests/evidence.test.ts) before Next.js.
 
 ## Try local editorial review
 
 1. In the development server, open [Share a memory](http://127.0.0.1:3030/community?place=roy-jenkins-pool). Use a non-sensitive example. A display name and date are optional. You can edit or withdraw your contributions in the same browser. Clearing cookies removes your access.
 2. In a separate interactive terminal at the project root, run `npm run editor:key`. It creates or reads the private local key. Keep the key out of chat, screenshots and Git.
 3. Open [Editorial review](http://127.0.0.1:3030/admin) in a private browser window. Sign in, review consent and attribution, then publish or decline the memory. Check the [place record](http://127.0.0.1:3030/places/roy-jenkins-pool#memories). A later edit returns a memory to review. Withdrawal deletes its stored versions.
-4. Corrections are always private. Under **Key dates**, an editor can publish a separate local revision with a citation and a private reason. The place page keeps earlier versions. Changes to the map, stories and shared catalog require a separate review in Git.
+4. Corrections are always private. Under **Key dates**, an editor can save a private proposal with a citation and reason. Historical changes require a reviewed catalog claim. The public response omits revisions and corrections.
 
 This preview stores a SQLite database and private key under the ignored `.local/community/` folder. Only the local development server enables it automatically. Production builds leave the API disabled by default. Do not expose the development server, local storage or editor key to the public.
 
