@@ -1,0 +1,895 @@
+[
+ {
+  "id": "par-2201",
+  "label": "Davis Islands Lot 4, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "4",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947160000",
+    "site_addr": "35 Davis Blvd",
+    "assessor_year_built": 1955,
+    "legal_excerpt": "Lot 4 Block 1",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2202",
+  "label": "Davis Islands Lot 10, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "10",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947210000",
+    "site_addr": "25 Davis Blvd",
+    "assessor_year_built": 1928,
+    "legal_excerpt": "Lots 9 And 10 Block 1",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2203",
+  "label": "Davis Islands Lot 11, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "11",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947240000",
+    "site_addr": "17 Davis Blvd",
+    "assessor_year_built": 1987,
+    "legal_excerpt": "Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2204",
+  "label": "Davis Islands Lot 12, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "12",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947240000",
+    "site_addr": "17 Davis Blvd",
+    "assessor_year_built": 1987,
+    "legal_excerpt": "Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2205",
+  "label": "Davis Islands Lot 13, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "13",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947240000",
+    "site_addr": "17 Davis Blvd",
+    "assessor_year_built": 1987,
+    "legal_excerpt": "Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2206",
+  "label": "Davis Islands Lot 14, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "14",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947240000",
+    "site_addr": "17 Davis Blvd",
+    "assessor_year_built": 1987,
+    "legal_excerpt": "Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2207",
+  "label": "Davis Islands Lot 15, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "15",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947240000",
+    "site_addr": "17 Davis Blvd",
+    "assessor_year_built": 1987,
+    "legal_excerpt": "Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2208",
+  "label": "Davis Islands Lot 16, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "16",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947240000",
+    "site_addr": "17 Davis Blvd",
+    "assessor_year_built": 1987,
+    "legal_excerpt": "Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2209",
+  "label": "Davis Islands Lot 17, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "17",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947260000",
+    "site_addr": "1 Davis Blvd",
+    "assessor_year_built": 1958,
+    "legal_excerpt": "Lots 17 18 And 19 Block 1",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2210",
+  "label": "Davis Islands Lot 22, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "22",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947280000",
+    "site_addr": "6 Columbia Dr",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lots 20 21 And 22 And Nwly 15 Ft Of Lot 23 Block 1",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2211",
+  "label": "Davis Islands Lot 23, Block 1",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "1",
+  "lot": "23",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947240000",
+    "site_addr": "17 Davis Blvd",
+    "assessor_year_built": 1987,
+    "legal_excerpt": "Lots 11 Thru 16 Incl Block 1 Lots 24 Thru 26 Block 1 And Part Of Lot 23 Block 1 Being More Particularly Desc As Follows: Beg At Most Sly Cor",
+    "match": "named_with_part_lot_or_replat_terms"
+   },
+   {
+    "folio": "1947280000",
+    "site_addr": "6 Columbia Dr",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lots 20 21 And 22 And Nwly 15 Ft Of Lot 23 Block 1",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2212",
+  "label": "Davis Islands Lot 3, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "3",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": "No modern parcel legal description naming this lot was found among the 1,664 parcels whose LEGAL1 starts with DAVIS IS. The lot may sit inside a condominium, a replat or a metes-and-bounds description. Check the plat and the HCPA legal search."
+ },
+ {
+  "id": "par-2213",
+  "label": "Davis Islands Lot 4, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "4",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": "No modern parcel legal description naming this lot was found among the 1,664 parcels whose LEGAL1 starts with DAVIS IS. The lot may sit inside a condominium, a replat or a metes-and-bounds description. Check the plat and the HCPA legal search."
+ },
+ {
+  "id": "par-2214",
+  "label": "Davis Islands Lot 5, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "5",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": "No modern parcel legal description naming this lot was found among the 1,664 parcels whose LEGAL1 starts with DAVIS IS. The lot may sit inside a condominium, a replat or a metes-and-bounds description. Check the plat and the HCPA legal search."
+ },
+ {
+  "id": "par-2215",
+  "label": "Davis Islands Lot 21, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "21",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947510000",
+    "site_addr": "45 Davis Blvd",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lots 20 21 22 And 23 Block 2",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2216",
+  "label": "Davis Islands Lot 22, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "22",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947510000",
+    "site_addr": "45 Davis Blvd",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lots 20 21 22 And 23 Block 2",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2217",
+  "label": "Davis Islands Lot 23, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "23",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947510000",
+    "site_addr": "45 Davis Blvd",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lots 20 21 22 And 23 Block 2",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2218",
+  "label": "Davis Islands Lot 24, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "24",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947520000",
+    "site_addr": "36 Columbia Dr",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lot 24 Block 2",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2219",
+  "label": "Davis Islands Lot 25, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "25",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947530000",
+    "site_addr": "38 Columbia Dr",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lot 25 Block 2",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2220",
+  "label": "Davis Islands Lot 26, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "26",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947540000",
+    "site_addr": "40 Columbia Dr",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lot 26 Block 2",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2221",
+  "label": "Davis Islands Lot 27, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "27",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947530100",
+    "site_addr": "42 Columbia Dr",
+    "assessor_year_built": 1988,
+    "legal_excerpt": "Lot 27 Block 2",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2222",
+  "label": "Davis Islands Lot 28, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "28",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947550150",
+    "site_addr": "44 Columbia Dr",
+    "assessor_year_built": 2023,
+    "legal_excerpt": "Lot 28 Block 2",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2223",
+  "label": "Davis Islands Lot 29, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "29",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947550000",
+    "site_addr": "46 Columbia Dr",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lot 29 Block 2",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2224",
+  "label": "Davis Islands Lot 30, Block 2",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "2",
+  "lot": "30",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1947550100",
+    "site_addr": "48 Columbia Dr",
+    "assessor_year_built": 2020,
+    "legal_excerpt": "Lot 30 Block 2",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2225",
+  "label": "Davis Islands Lot 27, Block 5",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "5",
+  "lot": "27",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": "No modern parcel legal description naming this lot was found among the 1,664 parcels whose LEGAL1 starts with DAVIS IS. The lot may sit inside a condominium, a replat or a metes-and-bounds description. Check the plat and the HCPA legal search."
+ },
+ {
+  "id": "par-2226",
+  "label": "Davis Islands Lot 28, Block 5",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "5",
+  "lot": "28",
+  "section_ref": "plc-0009",
+  "section_note": "Hyde Park Section per src-0002 (Meyer names Blocks 2 and 5 as Hyde Park).",
+  "modern_parcel_candidates": [],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": "No modern parcel legal description naming this lot was found among the 1,664 parcels whose LEGAL1 starts with DAVIS IS. The lot may sit inside a condominium, a replat or a metes-and-bounds description. Check the plat and the HCPA legal search."
+ },
+ {
+  "id": "par-2227",
+  "label": "Davis Islands Lot 8, Block 6",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "6",
+  "lot": "8",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1948420100",
+    "site_addr": "20 Adalia Ave A",
+    "assessor_year_built": 1979,
+    "legal_excerpt": "Part Of Lots 8 And 9 Block 6 Desc As: From Sw Cor Of Lot 8 Run Nely Along The Bay Bdry Of Lot 8 For 20 Ft Thence S 86 Deg 33 Min E",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2228",
+  "label": "Davis Islands Lot 65, Block 6",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "6",
+  "lot": "65",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1948800000",
+    "site_addr": "84 Davis Blvd",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lot 63 Less Wly 10 Ft And Lots 64 Thru Lot 71 Incl Block 6",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2229",
+  "label": "Davis Islands Lot 70, Block 6",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "6",
+  "lot": "70",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1948800000",
+    "site_addr": "84 Davis Blvd",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lot 63 Less Wly 10 Ft And Lots 64 Thru Lot 71 Incl Block 6",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2230",
+  "label": "Davis Islands Lot 71, Block 6",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "6",
+  "lot": "71",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1948800000",
+    "site_addr": "84 Davis Blvd",
+    "assessor_year_built": 1925,
+    "legal_excerpt": "Lot 63 Less Wly 10 Ft And Lots 64 Thru Lot 71 Incl Block 6",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2231",
+  "label": "Davis Islands Lot 83, Block 6",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "6",
+  "lot": "83",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1948890000",
+    "site_addr": "120 Baltic Cir",
+    "assessor_year_built": 1992,
+    "legal_excerpt": "Lots 83 And 84 Block 6",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2232",
+  "label": "Davis Islands Lot 84, Block 6",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "6",
+  "lot": "84",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1948890000",
+    "site_addr": "120 Baltic Cir",
+    "assessor_year_built": 1992,
+    "legal_excerpt": "Lots 83 And 84 Block 6",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2233",
+  "label": "Davis Islands Lot 13, Block 10",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "10",
+  "lot": "13",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": "No modern parcel legal description naming this lot was found among the 1,664 parcels whose LEGAL1 starts with DAVIS IS. The lot may sit inside a condominium, a replat or a metes-and-bounds description. Check the plat and the HCPA legal search."
+ },
+ {
+  "id": "par-2234",
+  "label": "Davis Islands Lot 12, Block 13",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "13",
+  "lot": "12",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1950580000",
+    "site_addr": null,
+    "assessor_year_built": null,
+    "legal_excerpt": "Lot 12 Block 13 Now Monarch Subdivision Pb 149 Pg 204 (2027)",
+    "match": "named_with_part_lot_or_replat_terms"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2235",
+  "label": "Davis Islands Lot 5, Block 66",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "66",
+  "lot": "5",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": "No modern parcel legal description naming this lot was found among the 1,664 parcels whose LEGAL1 starts with DAVIS IS. The lot may sit inside a condominium, a replat or a metes-and-bounds description. Check the plat and the HCPA legal search."
+ },
+ {
+  "id": "par-2236",
+  "label": "Davis Islands Lot 6, Block 66",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "66",
+  "lot": "6",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": "No modern parcel legal description naming this lot was found among the 1,664 parcels whose LEGAL1 starts with DAVIS IS. The lot may sit inside a condominium, a replat or a metes-and-bounds description. Check the plat and the HCPA legal search."
+ },
+ {
+  "id": "par-2237",
+  "label": "Davis Islands Lot 14, Block 110",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "110",
+  "lot": "14",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1962810000",
+    "site_addr": "606 Channel Dr",
+    "assessor_year_built": 1956,
+    "legal_excerpt": "Lots 14 And 15 Block 110",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ },
+ {
+  "id": "par-2238",
+  "label": "Davis Islands Lot 15, Block 110",
+  "plat_ref": "Davis Islands, Plat Book 10 pages 52-57 and Plat Book 17 pages 5-9 (as cited in modern HCPA legal descriptions); original 1924-25 plat sheets not examined",
+  "block": "110",
+  "lot": "15",
+  "section_ref": null,
+  "section_note": "Section not stated by the source that names this lot. Block numbers on the modern legal descriptions run across the whole island, so the block number alone does not give the section.",
+  "modern_parcel_candidates": [
+   {
+    "folio": "1962810000",
+    "site_addr": "606 Channel Dr",
+    "assessor_year_built": 1956,
+    "legal_excerpt": "Lots 14 And 15 Block 110",
+    "match": "named_whole_lots_only"
+   }
+  ],
+  "match_method": "Modern HCPA legal descriptions (HC_Parcels FeatureServer 0, LEGAL1 starting DAVIS IS) parsed for Lot/Block phrases by research/tools/auction_lot_match.py on 2026-12-16. A candidate means the modern legal names this original lot; boundaries may have changed (part lots, replats). No owner data was requested.",
+  "evidence_class": "interpretation",
+  "source_refs": [
+   "src-0095",
+   "src-0029"
+  ],
+  "notes": null
+ }
+]
