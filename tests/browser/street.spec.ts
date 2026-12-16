@@ -32,3 +32,40 @@ for (const width of [390, 1240])
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     expect(errors).toEqual([])
   })
+
+test('A long slider drag stays within Safari’s limit on address updates', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  // WebKit throws after 100 history updates in ten seconds. Chromium only ignores the excess.
+  await page.addInitScript(() => {
+    const replace = history.replaceState
+    const calls: number[] = []
+    history.replaceState = function (...args) {
+      const now = performance.now()
+      while (calls.length && now - calls[0] > 10000) calls.shift()
+      if (calls.push(now) > 100) throw new DOMException('Too many updates', 'SecurityError')
+      return replace.apply(this, args)
+    }
+  })
+  await page.goto('/village?year=2026&walk=bank')
+  const slider = page.getByRole('slider')
+  await expect(slider).toHaveValue('34')
+  const { x, y, width, height } = (await slider.boundingBox())!
+  await page.mouse.move(x + width * 0.12, y + height / 2)
+  await page.mouse.down()
+  for (let i = 0; i <= 240; i++)
+    await page.mouse.move(x + width * (0.1 + (0.8 * i) / 240), y + height / 2)
+  // The view follows the pointer before the address is saved.
+  expect(Number(await slider.inputValue())).toBeGreaterThan(250)
+  await page.mouse.up()
+  const distance = await slider.inputValue()
+  await expect(page).toHaveURL(new RegExp('walk=bank&m=' + distance + '$'))
+  await expect(slider).toHaveValue(distance)
+  // Leaving the walk during the pause must not restore it.
+  await slider.press('ArrowLeft')
+  await page.getByRole('button', { name: 'Map view', exact: true }).click()
+  await page.waitForTimeout(400)
+  await expect(page).not.toHaveURL(/walk=|m=/)
+  await expect(slider).toHaveCount(0)
+  expect(errors).toEqual([])
+})

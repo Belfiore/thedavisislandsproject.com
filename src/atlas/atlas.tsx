@@ -37,6 +37,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<ReturnType<typeof start> | null>(null)
   const side = useRef<HTMLElement>(null)
+  const [slide, setSlide] = useState<{ index: number; station: number }>()
+  const saving = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const future = village && params.get('mode') === 'future'
   const value = Number(params.get('year'))
   const year = !future && (village ? observationYears : yearStops).includes(value) ? value : present
@@ -56,22 +58,44 @@ export default function Atlas({ village = false }: { village?: boolean }) {
       : -1
   const stop = stops[index]
   const distance = params.has('m') ? Number(params.get('m')) : NaN
-  const station =
+  const saved =
     stop && Number.isFinite(distance) ? Math.min(length, Math.max(0, distance)) : stop?.s
+  const station = stop && slide?.index === index ? slide.station : saved
   const walk = stop ? { index, station } : undefined
   const view: View = { place, building, year, village, walk }
-  function stroll(i: number, m?: number) {
+  function settle() {
+    clearTimeout(saving.current)
+    saving.current = undefined
+    setSlide(undefined)
+  }
+  // Move at once but save the address after a pause. Safari throws when a page makes more than
+  // 100 history updates in ten seconds, which one slider drag can exceed.
+  function slideTo(m: number) {
+    setSlide({ index, station: m })
+    setHelp(false)
+    clearTimeout(saving.current)
+    saving.current = setTimeout(() => {
+      saving.current = undefined
+      const query = new URLSearchParams(location.search)
+      // The reader may have gone back or forward during the pause.
+      if (query.get('walk') !== stops[index].key) return setSlide(undefined)
+      query.set('m', String(m))
+      window.history.replaceState(null, '', location.pathname + '?' + query)
+    }, 200)
+  }
+  function stroll(i: number) {
+    settle()
     const query = new URLSearchParams(location.search)
     const method = query.has('walk') && i >= 0 ? 'replaceState' : 'pushState'
     if (i < 0) query.delete('walk')
     else query.set('walk', stops[i].key)
-    if (m === undefined) query.delete('m')
-    else query.set('m', String(m))
+    query.delete('m')
     window.history[method](null, '', location.pathname + '?' + query)
     setHelp(false)
   }
   const list = places.filter((p) => (!village || p.district) && recordAt(p, year))
   function go(selection?: Place | Building, date = year, upcoming = false) {
+    settle()
     const query = new URLSearchParams({ year: String(date) })
     if (selection)
       query.set(
@@ -86,6 +110,11 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     else window.history.pushState(null, '', url)
     setHelp(false)
   }
+  useEffect(() => {
+    // The address has caught up, unless the slider has moved again since.
+    if (!saving.current) setSlide(undefined)
+  }, [params])
+  useEffect(() => () => clearTimeout(saving.current), [])
   useEffect(() => {
     let live = true
     const abort = new AbortController()
@@ -368,7 +397,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                     max={length}
                     step="0.5"
                     value={station}
-                    onChange={(e) => stroll(index, Number(e.target.value))}
+                    onChange={(e) => slideTo(Number(e.target.value))}
                   />
                   <span>S</span>
                 </div>

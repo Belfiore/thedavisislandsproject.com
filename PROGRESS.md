@@ -72,6 +72,8 @@ On `codex/east-davis`, the present-day Village has a 346 m walk between the two 
 
 TypeScript, 25 unit tests, the local production build and all 16 browser tests passed with Chrome, including 390 and 1240 px walk tests. The scene was rendered locally using Blender 5.2.6. Physical phone performance and a façade-by-façade photographic survey remain open. No deployment.
 
+The distance slider now saves its position to the address after a 200 ms pause. Previously a long drag exceeded Safari’s limit on history updates and crashed the page. A browser test reproduces the limit.
+
 ## Research baseline
 
 The shared repository is now [Belfiore/thedavisislandsproject.com](https://github.com/Belfiore/thedavisislandsproject.com). The previous repository is preserved. Research agents can branch from main using the [handoff format](RESEARCH.md) and [gap register](DATA_SOURCES.md). Website feature development continues on separate branches.
