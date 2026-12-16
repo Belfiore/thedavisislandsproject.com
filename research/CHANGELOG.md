@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-16 (Seb's decisions and community submissions spec, research/pre2016-village)
+
+- cfl-0040 resolved: the recalled bowling alley fire is the Coliseum, which burned on 26 January 1967 and was demolished afterwards. New sources src-0193 to src-0196; new claims clm-0267 to clm-0269; clm-0265 and clm-0266 notes updated; bld-0006 notes and end date updated.
+- ast-0057 USF link corrected to gandy_street/1054.
+- Community submissions: ADR-0009 (proposed), schema research/schemas/community-submission.schema.json, research/community/ (README, oral history template, three fake examples), research/reports/codex-handoff-community-submissions.md.
+- Gaps: oral history intake recorded as a feature Seb requested.
+- Research log: Seb approved merging PR #5 and PR #6 and is handling the merges himself.
+
 ## 2026-12-16 (batch 5, research/pre2016-village, browser pass results)
 
 - Sunbiz detail pages, read in a normal browser, recorded as primary sources src-0172 to src-0182, src-0183 and src-0185 (trademark src-0184). Entity filing observations upgraded from unverified_assertion (mirror) to verified_primary_fact.

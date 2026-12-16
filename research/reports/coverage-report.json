@@ -72,11 +72,15 @@
     "Village: pre-2016 tenants": {
       "readiness": "R2",
       "note": "Batches 4 and 5. Sunbiz filings read in a browser give primary filing dates for 12 Village entities. Directories and newspapers still unread."
+    },
+    "Community submissions and oral histories": {
+      "readiness": "R1",
+      "note": "Spec only: ADR-0009 (proposed), submission schema, fake examples, oral history template, Codex handoff. Requested by Seb 2026-12-16."
     }
   },
   "counts": {
-    "sources": 192,
-    "claims": 266,
+    "sources": 196,
+    "claims": 269,
     "assets": 100,
     "places": 16,
     "buildings": 35,

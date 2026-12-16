@@ -1,0 +1,668 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://davisislandsproject.com/research/schemas/community-submission.schema.json",
+  "title": "Community submission (story, photo, oral history or correction)",
+  "description": "One record per submission from the public. Kept apart from verified research in research/community/. A submission never edits catalog claims directly. Default evidence class is community_recollection. Examples in research/community/examples/ are fake.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "submitter",
+    "linked_ids",
+    "received_on",
+    "consent",
+    "moderation",
+    "evidence_class",
+    "privacy",
+    "schema_version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^sub-[0-9]{4,}$",
+      "description": "Stable submission id. Never renumbered. Assigned by the system on receipt."
+    },
+    "type": {
+      "enum": [
+        "story",
+        "photo",
+        "oral_history",
+        "correction"
+      ]
+    },
+    "story_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 20000
+    },
+    "correction": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "pattern": "^(src|clm|ast|plc|bld|biz|evt|per|org|occ)-[0-9]{4,}$"
+        },
+        "proposed_change": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_id",
+        "proposed_change"
+      ]
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file_ref",
+          "rights_grant"
+        ],
+        "properties": {
+          "file_ref": {
+            "type": "string",
+            "description": "Storage key of the uploaded file, e.g. community/originals/sub-0001/01.jpg. Never a Git path."
+          },
+          "original_filename": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date_taken": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"
+          },
+          "date_taken_precision": {
+            "enum": [
+              "day",
+              "month",
+              "year",
+              "decade",
+              "approximate",
+              "unknown",
+              null
+            ]
+          },
+          "photographer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As stated by the submitter. 'unknown' allowed."
+          },
+          "back_of_photo_notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rights_grant": {
+            "enum": [
+              "cc_by_4_0",
+              "permission_only_display",
+              "permission_only_research",
+              "unknown"
+            ]
+          },
+          "people_visible": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "oral_history": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "narrator_display": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Name to show, or null if the narrator wants no name shown."
+        },
+        "interviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "interview_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "audio_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Storage key of the audio. Never in Git."
+        },
+        "transcript_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transcript_status": {
+          "enum": [
+            "none",
+            "machine_draft",
+            "checked",
+            "narrator_approved",
+            null
+          ]
+        },
+        "release_signed_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "access_limits": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Any limits the narrator set, e.g. no audio online, or closed until a date."
+        },
+        "template_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "submitter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anonymous"
+      ],
+      "properties": {
+        "anonymous": {
+          "type": "boolean"
+        },
+        "display_name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Shown only if consent.credit_name is true and anonymous is false."
+        },
+        "contact_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Pointer to contact details held in private storage. The contact itself is never stored in this record and never published."
+        },
+        "relationship": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional, e.g. former resident, family of a business owner."
+        }
+      }
+    },
+    "linked_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(evt|biz|bld|plc|per)-[0-9]{4,}$"
+      },
+      "description": "Research ids the submission is about. May be empty if the submitter cannot place it; a reviewer may add links."
+    },
+    "linked_ids_added_by_reviewer": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(evt|biz|bld|plc|per)-[0-9]{4,}$"
+      }
+    },
+    "received_on": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "about_date": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"
+        },
+        "end": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"
+        },
+        "precision": {
+          "enum": [
+            "day",
+            "month",
+            "year",
+            "decade",
+            "range",
+            "approximate",
+            "unknown"
+          ]
+        },
+        "as_stated": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The submitter's own words about the date, e.g. 'late 1950s'."
+        }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publish",
+        "credit_name",
+        "license",
+        "rights_confirmed",
+        "consent_text_version",
+        "given_on"
+      ],
+      "properties": {
+        "publish": {
+          "type": "boolean",
+          "description": "May the project show this on the public site?"
+        },
+        "credit_name": {
+          "type": "boolean",
+          "description": "May the project show the submitter's display name?"
+        },
+        "license": {
+          "enum": [
+            "cc_by_4_0",
+            "permission_only",
+            "none"
+          ]
+        },
+        "rights_confirmed": {
+          "type": "boolean",
+          "description": "Submitter confirms they own the rights or have permission from the rights holder."
+        },
+        "consent_text_version": {
+          "type": "string"
+        },
+        "given_on": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "withdrawn_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "guardian_consent": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Required if the submitter is under 18."
+        }
+      }
+    },
+    "moderation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "received",
+            "in_review",
+            "needs_info",
+            "approved_for_display",
+            "promoted_to_source",
+            "rejected",
+            "withdrawn"
+          ]
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Reviewer role or initials, not a private person's name."
+        },
+        "reviewed_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "reviewer_notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Internal. Never published."
+        },
+        "rejection_reason": {
+          "enum": [
+            "spam",
+            "rights_unclear",
+            "privacy",
+            "off_topic",
+            "abusive",
+            "duplicate",
+            "other",
+            null
+          ]
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "on"
+            ],
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "on": {
+                "type": "string"
+              },
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence_class": {
+      "enum": [
+        "community_recollection",
+        "unverified_assertion",
+        "interpretation",
+        "unknown"
+      ],
+      "default": "community_recollection",
+      "description": "A submission is never verified_primary_fact or corroborated_fact by itself. Promotion into the research catalog is a separate step."
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mentions_living_people",
+        "living_people_consent"
+      ],
+      "properties": {
+        "mentions_living_people": {
+          "type": "boolean"
+        },
+        "living_people_consent": {
+          "enum": [
+            "not_applicable",
+            "unknown",
+            "given",
+            "refused"
+          ]
+        },
+        "redactions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What a reviewer removed before display, described without repeating private details."
+        },
+        "contains_private_address_or_contact": {
+          "type": "boolean"
+        }
+      }
+    },
+    "promotion": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^src-[0-9]{4,}$"
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^clm-[0-9]{4,}$"
+          }
+        },
+        "asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^ast-[0-9]{4,}$"
+          }
+        },
+        "promoted_on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "Set only when a reviewer creates src-/clm-/ast- records from this submission. Those records link back by citing the sub- id."
+    },
+    "photo_wanted_for": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^biz-[0-9]{4,}$",
+      "description": "Set when the submission answers a 'photo wanted' prompt from archive/village-photo-coverage.csv."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "story"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "story_text"
+        ],
+        "properties": {
+          "story_text": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "photo"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "photos"
+        ],
+        "properties": {
+          "photos": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "oral_history"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "oral_history"
+        ],
+        "properties": {
+          "oral_history": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "correction"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "correction"
+        ],
+        "properties": {
+          "correction": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "submitter": {
+            "properties": {
+              "anonymous": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "consent": {
+            "properties": {
+              "credit_name": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "moderation": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "approved_for_display",
+                  "promoted_to_source"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "consent": {
+            "properties": {
+              "publish": {
+                "const": true
+              },
+              "rights_confirmed": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

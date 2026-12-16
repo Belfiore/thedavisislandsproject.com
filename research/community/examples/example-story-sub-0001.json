@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "id": "sub-0001",
+  "type": "story",
+  "story_text": "EXAMPLE ONLY, NOT A REAL SUBMISSION. As a child I remember buying ice cream at the shop near the corner and watching the boats go by.",
+  "submitter": {
+    "anonymous": false,
+    "display_name": "Example Submitter A",
+    "contact_ref": "private:example-contact-1",
+    "relationship": "former resident (example)"
+  },
+  "linked_ids": [
+    "biz-0109"
+  ],
+  "received_on": "2026-12-16",
+  "about_date": {
+    "start": "1960",
+    "end": null,
+    "precision": "decade",
+    "as_stated": "early 1960s (example)"
+  },
+  "consent": {
+    "publish": true,
+    "credit_name": true,
+    "license": "cc_by_4_0",
+    "rights_confirmed": true,
+    "consent_text_version": "draft-0",
+    "given_on": "2026-12-16",
+    "withdrawn_on": null,
+    "guardian_consent": null
+  },
+  "moderation": {
+    "status": "approved_for_display",
+    "reviewer": "example reviewer",
+    "reviewed_on": "2026-12-17",
+    "reviewer_notes": "Example.",
+    "rejection_reason": null,
+    "history": [
+      {
+        "status": "received",
+        "on": "2026-12-16",
+        "by": "system",
+        "note": null
+      }
+    ]
+  },
+  "evidence_class": "community_recollection",
+  "privacy": {
+    "mentions_living_people": false,
+    "living_people_consent": "not_applicable",
+    "redactions": [],
+    "contains_private_address_or_contact": false
+  },
+  "promotion": null
+}

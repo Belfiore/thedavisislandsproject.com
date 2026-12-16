@@ -1,5 +1,12 @@
 # Research log
 
+## 2026-12-16 (America/New_York): Seb's decisions and community submissions spec, PR #6
+
+- Seb approved merging PR #5 and PR #6 on 2026-12-16 and is handling both merges himself at github.com/Belfiore/thedavisislandsproject.com. The research bot does not merge.
+- cfl-0040 resolved on Seb's confirmation that the recalled bowling alley is the same event as the 1967 Coliseum Bowling demolition. Checked the documented record: the Coliseum burned on 26 January 1967 (Kite-Powell via dicivic.org; Old Tampa Photos), and the remains were demolished afterwards. So the recollection's 'burned' detail is supported, not unsupported. Seb's confirmation is recorded as an owner judgment (interpretation).
+- ast-0057 link corrected from USF gandy_street/2053 (a different item) to gandy_street/1054, checked by page title. PR #5 reported the same link error.
+- Wrote the community submissions spec: ADR-0009, schema research/schemas/community-submission.schema.json, three fake examples, oral history template, and the Codex handoff. No website code written.
+
 ## 2026-12-16 (America/New_York): batch 5, browser pass results added to PR #6
 
 Researcher: Hattie the Historian (research bot). Branch research/pre2016-village.

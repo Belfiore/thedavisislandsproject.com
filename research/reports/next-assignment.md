@@ -21,3 +21,9 @@ Batch 5: fill the building gaps in archive/village-building-use-gaps.csv, worst 
 5. Atlas items carried: 1931 Sanborn sheets once public domain on 2027-01-01; Young 1927 master and 1887 chart in a browser, stored in R2 under ADR-0006.
 
 Needs from Seb: a browser session for item 1; library card access; yes or no on A16 cost.
+
+## Added 2026-12-16
+
+6. Community submissions: wait for Seb's decisions on ADR-0009 (storage, public repo, release wording, minors, moderation, credit and licence defaults). Codex builds the UI from reports/codex-handoff-community-submissions.md. The research side reviews and promotes approved submissions.
+7. Check other USF links in assets.json for the article-number versus item-number error found on ast-0057 (PR #5 lists ast-0056 and ast-0058 too).
+

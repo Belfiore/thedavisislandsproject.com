@@ -10,3 +10,4 @@ Only consequential departures from the charter or the existing repo are logged h
 - ADR-0006 Large assets in Cloudflare R2 (proposed storage)
 - ADR-0007 Village index method
 - ADR-0008 Free public registries (FDIC, HCPA permits, City BTR, entity mirrors, public group posts) for Village use histories
+- ADR-0009 Community submissions (stories, photos, oral histories, corrections) kept apart from verified research (proposed)

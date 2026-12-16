@@ -50,3 +50,9 @@ Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 3). Stat
 39. 337 gym name (still open). Sunbiz address search for 337 returned no records; Google Maps lists only the address.
 40. Reddit (blocked). Still 403 for automated access; login on old.reddit.
 
+## Added 2026-12-16 (Seb's decisions)
+
+41. Oral history intake (requested feature). A structured oral history intake path is now an explicit feature Seb requested. It is pending the schema and ADR-0009 (proposed), and Seb's decisions on storage, release wording, minors and moderation. Draft template: research/community/oral-history-template.md.
+42. Community photos for businesses without one (requested feature). 78 businesses in archive/village-photo-coverage.csv have no photo. The "photo wanted" prompts in ADR-0009 would use this list once the feature is built.
+43. Coliseum fire (improved). Fire date 26 January 1967 from two secondary accounts. January 1967 newspaper reports not read directly.
+
