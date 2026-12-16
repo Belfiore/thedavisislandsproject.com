@@ -1930,7 +1930,7 @@
     "end": null,
     "precision": "year",
     "evidence_class": "verified_primary_fact",
-    "confidence": "supported",
+    "confidence": "verified",
     "source_refs": [
       "src-0020"
     ],
@@ -1973,7 +1973,7 @@
     "end": "1926-06-17",
     "precision": "range",
     "evidence_class": "interpretation",
-    "confidence": "supported",
+    "confidence": "inferred",
     "source_refs": [
       "src-0020"
     ],
@@ -2089,7 +2089,7 @@
     "end": "1926-01-14",
     "precision": "range",
     "evidence_class": "verified_primary_fact",
-    "confidence": "supported",
+    "confidence": "verified",
     "source_refs": [
       "src-0020"
     ],
@@ -2110,7 +2110,7 @@
     "end": "1926-02-14",
     "precision": "day",
     "evidence_class": "interpretation",
-    "confidence": "approximate",
+    "confidence": "inferred",
     "source_refs": [
       "src-0020"
     ],
@@ -2148,7 +2148,7 @@
     "end": null,
     "precision": "year",
     "evidence_class": "interpretation",
-    "confidence": "approximate",
+    "confidence": "inferred",
     "source_refs": [
       "src-0023",
       "src-0034"

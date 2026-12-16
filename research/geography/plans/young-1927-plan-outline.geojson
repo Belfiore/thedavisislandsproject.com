@@ -3131,7 +3131,7 @@
     "positional_uncertainty_m": 12,
     "positional_uncertainty_note": "RMS 11.5 m on the 70% of boundary points that matched the modern outline (trimmed ICP, similarity transform). Larger where the shoreline later changed, and at canal mouths the source cannot resolve.",
     "evidence_class": "interpretation",
-    "confidence": "approximate",
+    "confidence": "inferred",
     "method": "Colour-thresholded the island on the USF 400 x 258 px 'Medium' preview of fl_maps_local/21, then registered the outline to the 2026 OpenStreetMap land polygon in public/atlas.json by grid search plus trimmed (70%) ICP, similarity transform, about 10.0 m per pixel. See geography/georeferencing/young-1927/README.md.",
     "notes": "Index-grade georeference only. Replace with a fit on the 765 MB master scan once it can be downloaded. Includes the detached western island, which the low-resolution mask joins to the main island.",
     "created_on": "2026-12-15",

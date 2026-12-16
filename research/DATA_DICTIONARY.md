@@ -32,3 +32,18 @@ tier: A primary record or official map, B scholarly or official secondary, C pop
 ## Asset rights_status
 
 public_domain, public_domain_candidate (likely but confirm), in_copyright_until_YYYY-MM-DD, unknown. Assets are linked, not copied, unless already in public/archive.
+
+## Commercial records (added 2026-12-15, batch 2)
+
+Three linked catalogs, kept separate as the charter asks (section 18 and 20):
+
+- catalog/commercial-units.json (unt-): a rentable space in a building. building_ref, label, floor, addresses (each with as_of and source_ref), unit_count, boundaries_known. When a source gives only a count (for example "six commercial units"), one record holds the count with boundaries_known false. Split it into one record per unit only when a plan, Sanborn sheet or directory shows the layout. Never invent unit numbers.
+- catalog/businesses.json (biz-): the enterprise itself. name, alternate_names, category, organization_ref, first_observed, last_observed.
+- catalog/occupancies.json (occ-): a business in a building (and unit when known). observations is a list of dated sightings, each with source_ref, asset_ref and basis (sign, caption, directory line, advertisement). first_observed and last_observed come from the observations. earliest_possible_start and latest_possible_end are hard limits from other facts (for example the building's completion). An occupancy does not assert continuous operation between observations, and gaps are not vacancies.
+
+Query pattern for "what was here in year Y": occupancies where first_observed <= Y <= last_observed are definite for Y; those where earliest_possible_start <= Y <= latest_possible_end but outside the observed span are possible only.
+
+## Plan geography
+
+geography/plans/ holds planned or advertised layouts (not built conditions). Each feature carries depiction_type. Keep planned and built layers separate.
+
