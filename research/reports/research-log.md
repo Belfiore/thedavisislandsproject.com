@@ -1,5 +1,75 @@
 # Research log
 
+## 2026-12-16 (America/New_York): batch 3 completion, same branch
+
+Researcher: Hattie the Historian (research bot). Branch research/village-index, PR #4.
+
+### Examined (actually read or queried)
+
+- Street View: 32 Village panoramas from 2007-11 to 2025-12 reviewed storefront by storefront at headings 76 and 256, with zooms on signs. Signage written to signage_noted in the pano index. Imagery viewed only, never saved to the repo.
+- Wayback CDX API with curl (it works now): about 40 business domains. First and last captures read for content where it mattered.
+- X full-archive search (read only) for Yeoman's, kebab, shawarma, gyro, Buchette and Oggi.
+- Article and business-site lead images: 12 viewed at thumbnail size to check subject; 8 catalogued as link-only assets.
+- dicivic.org Wayback captures listed (792 URLs). The 2014-2015 pages carry injected spam text; the Village & Main Street Project page (2015) and board minutes 2010-2014 are leads, not yet read for business names.
+- HCPLC CONTENTdm and Wikimedia Commons searched again for Village storefront photos: nothing new beyond what was catalogued.
+
+### Findings
+
+- Yeoman's Road Pub was at 236 E Davis Blvd from about 2004 (estimate, 'ten years' at the final open mic of 2014-12-24) until early 2015 (site captured 2015-02-15: 'has shut it's doors on Davis Islands'). It moved downtown as Yeoman's Cask & Lion. Street View 2010-10 shows its chalkboard with the address. This is the main pre-Oggi tenant of 234-236.
+- Rick's Italian Cafe was at 214 E Davis Blvd (site 2004-01 to 2014-01). 214 is where DI Coffee Bar is now.
+- Estela's Mexican Restaurant was at 209 E Davis Blvd by 1996-12-19 (its own site).
+- 220 East: its 2010 site says 'ten years' (about 2000). The 2018 Times says 'more than two decades'. New conflict cfl-0031.
+- Davis Island Cleaners shows on a storefront about 216 in 2018-05. Old Tampa Photos puts it in the Bay Isle Building. New conflict cfl-0032; kept as two occupancies.
+- The Buchette window sits in the Bay Isle Building's north arch (Street View 2025-12 and That's So Tampa, interpretation), not in 234-236. Unit unt-0007 now points to bld-0005.
+- Oggi's roundel sign on the two-story building between Bay Isle and the pharmacy supports 234-236 for the restaurant (cfl-0023).
+- Kebab stand: still no source. See cfl-0030.
+- A USPS 'Post Office' counter at the pharmacy shows in 2015-09 and 2022-04.
+
+### Method change
+
+- Timeline and by-building rows now carry start_evidence_class and end_evidence_class. Row evidence_class is the weaker of the two. Before, it was the strongest presence observation, which overstated rows such as the pharmacy (now corroborated_fact, from the 1949 opening claim) and Thai Island (now unverified_assertion, from its own site's 2003 date). ADR-0007 amended.
+- Photo coverage now separates dated archival or Street View photos from link-only article images.
+
+### Counts after this run
+
+- Catalog: 137 sources, 181 claims, 92 assets, 68 businesses, 62 occupancies, 7 units, 35 buildings. 32 conflicts.
+- Timeline rows: 57; 35 start before 2016.
+- Photo coverage of 63 business records: 25 with a dated archival or Street View photo, 4 with a link-only article image, 34 with none (was 8 with, 52 without, of 60).
+
+## 2026-12-15 (America/New_York): batch 3, Village storefront index, parcel baseline, Merry Makers
+
+Researcher: Hattie the Historian (research bot). Branch research/village-index.
+
+### Examined (actually read or queried)
+
+- HCPA parcels layer (ArcGIS REST, HC_Parcels FeatureServer 0): 3,540 features in a bounding box, 2,126 inside the City of Tampa Davis Islands neighborhood polygon. Owner names dropped.
+- Florida DBPR Division of Hotels and Restaurants public files: District 3 food inspection files FY2016-17 to FY2020-21 (CSV) and statewide FY2021-22 to FY2025-26 (XLSX), current-year file, new license and change of ownership files. Every Hillsborough row on East Davis Blvd 33606.
+- USF Digital Commons OAI-PMH, gandy_street set: 38 records naming Davis Islands. 11 Village items catalogued.
+- HCPLC CONTENTdm: 5 Burgert Merry Makers Club photos (1926-1939).
+- Google Street View metadata: per-address and grid queries; 65 unique panoramas listed (2007-11 to 2025-12). Images viewed for signage only, not saved to the repo.
+- X full-archive search (read only) for about 30 business names. Post URL, handle and date kept as sources.
+- Web pages: Old Tampa Photos (pharmacy, Bay Isle, supermarket), dicivic.org 1950s article, floridahistory.org tour, pharmacy site and ABC Action News, Thai Island site, Islands Pizza site, Oggi site, Neighborhood News 2017, South Tampa Patch (2012, 2013), Creative Loafing (2022, 2023), That's So Tampa (2023, 2024), TBAYtoday 2024, Hoodline 2019, Carlos Eats 2012, Dive In Tampa Bay 2010, Reddit r/tampa (Rick's), Anne Bromberg blog 2026, commerceflorida.com (Tate Brothers corporation).
+
+### Blocked (not worked around)
+
+- search.sunbiz.org and opengovus.com: HTTP 403 bot checks. Needs a browser pass.
+- Wayback CDX through the fetch tool failed. Not retried by other means.
+- Yelp, Google, TripAdvisor review pages, Instagram and Facebook: not reachable without a browser or login. No review-date bounds were taken.
+
+### Findings
+
+- Merry Makers Club: 124 Danube Ave, standing, HCPA DBA "MERRY MAKERS CLUB", DOR 7700 (clubs and lodges). Burgert photographed it as newly constructed on 10 Jun 1926. Still a venue in 2013-2017 posts. Now on the map as bld-0035 with a parcel centroid.
+- The Village has 17 commercial parcels from 201 to 340 E Davis Blvd. HCPA year built runs from 1925 (Bay Isle) to 1996 (7-Eleven). Most are 1950s.
+- 51 occupancy rows in the timeline export across 16 buildings.
+- Tate Brothers Pizza was at 233-235 E Davis Blvd (corporation 1993, check-ins 2010), got a notice to vacate in Jan 2011 (St. Petersburg Times headline). Islands Pizza has been at 235 since 2012. The "300" address in listings is unconfirmed.
+- 218 E Davis Blvd turned over five times from 2016 to 2021 under one license (Tasty Roots, Amuni, Giuseppe's, Oggi Pizzeria & Market).
+- 241 E Davis Blvd: Zigi Cafe, Pascal's, Bayou Bodega, Spartaco's Kitchen, 2016-2026, one license.
+- No source names the kebab stand Seb remembers.
+
+### Counts after this batch
+
+{"sources": 116, "claims": 177, "assets": 73, "places": 16, "buildings": 35, "events": 32, "people": 21, "organizations": 16, "commercial-units": 7, "businesses": 65, "occupancies": 56}; conflicts 30.
+
 ## 2026-12-15 (America/New_York): initial foundation, charter section 40 phases A to C
 
 Researcher: Hattie the Historian (research bot). Branch research/initial-foundation.

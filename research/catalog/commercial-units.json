@@ -30,5 +30,93 @@
       "src-0012"
     ],
     "notes": "NRHP: the second floor contains offices. Number of suites unknown."
+  },
+  {
+    "id": "unt-0003",
+    "building_ref": "bld-0031",
+    "label": "Suite A",
+    "floor": "1",
+    "addresses": [
+      {
+        "address_as_recorded": "304 E Davis Blvd #A"
+      }
+    ],
+    "unit_count": 1,
+    "boundaries_known": false,
+    "source_refs": [
+      "src-0096"
+    ],
+    "notes": "Anchor Bar per DBPR."
+  },
+  {
+    "id": "unt-0004",
+    "building_ref": "bld-0031",
+    "label": "Suite B",
+    "floor": "1",
+    "addresses": [
+      {
+        "address_as_recorded": "304-B E Davis Blvd"
+      },
+      {
+        "address_as_recorded": "304 East Davis Blvd, Ste B"
+      }
+    ],
+    "unit_count": 1,
+    "boundaries_known": false,
+    "source_refs": [
+      "src-0096"
+    ],
+    "notes": "Subway per DBPR. A current Subway locator says 304B, Suite 4."
+  },
+  {
+    "id": "unt-0005",
+    "building_ref": "bld-0031",
+    "label": "Suite E",
+    "floor": "1",
+    "addresses": [
+      {
+        "address_as_recorded": "304 E Davis Blvd Ste E"
+      }
+    ],
+    "unit_count": 1,
+    "boundaries_known": false,
+    "source_refs": [
+      "src-0096"
+    ],
+    "notes": "Molly Malone's per DBPR."
+  },
+  {
+    "id": "unt-0006",
+    "building_ref": "bld-0005",
+    "label": "Suite 102",
+    "floor": "1",
+    "addresses": [
+      {
+        "address_as_recorded": "238 East Davis Blvd #102"
+      }
+    ],
+    "unit_count": 1,
+    "boundaries_known": false,
+    "source_refs": [
+      "src-0096"
+    ],
+    "notes": "Ground-floor restaurant suite. Relation to unt-0001 subdivisions unknown."
+  },
+  {
+    "id": "unt-0007",
+    "building_ref": "bld-0005",
+    "label": "Street window (Buchette)",
+    "floor": "1",
+    "addresses": [
+      {
+        "address_as_recorded": "236 E Davis Blvd"
+      }
+    ],
+    "unit_count": 1,
+    "boundaries_known": false,
+    "source_refs": [
+      "src-0054"
+    ],
+    "notes": "Walk-up wine window, opened 2024-05-12, addressed 236 E Davis Blvd. Street View 2025-12 and the That's So Tampa photo place it in the arch at the north end of the Bay Isle Building facade, painted in Italian flag colors (interpretation; batch 3 first placed it in bld-0029). The space Seb recalls as a kebab stand window."
   }
 ]

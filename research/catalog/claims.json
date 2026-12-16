@@ -2179,5 +2179,1390 @@
     ],
     "recorded_on": "2026-12-15",
     "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0111",
+    "subject": "bld-0018",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1952; effective year 2000",
+    "start": "1952",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1962020000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0112",
+    "subject": "bld-0019",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1959; effective year 1995",
+    "start": "1959",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961340000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0113",
+    "subject": "bld-0020",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1954; effective year 1985",
+    "start": "1954",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1962030000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0114",
+    "subject": "bld-0021",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1951; effective year 1991",
+    "start": "1951",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961330000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0115",
+    "subject": "bld-0022",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1959; effective year 1990",
+    "start": "1959",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1962040000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0116",
+    "subject": "bld-0023",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1951; effective year 2009",
+    "start": "1951",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961320000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0117",
+    "subject": "bld-0024",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1953; effective year 1989",
+    "start": "1953",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1962050000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0118",
+    "subject": "bld-0025",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1966; effective year 1995",
+    "start": "1966",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961310000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0119",
+    "subject": "bld-0026",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1953; effective year 2013",
+    "start": "1953",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1962060000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0120",
+    "subject": "bld-0027",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1960; effective year 2015",
+    "start": "1960",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961300000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0121",
+    "subject": "bld-0028",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1950; effective year 1988",
+    "start": "1950",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961290000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0122",
+    "subject": "bld-0029",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1958; effective year 1983",
+    "start": "1958",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961280000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0123",
+    "subject": "bld-0005",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1925; effective year 1995",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961260000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0124",
+    "subject": "bld-0030",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1995; effective year 1995",
+    "start": "1995",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961530000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0125",
+    "subject": "bld-0031",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1956; effective year 1996",
+    "start": "1956",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961520000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0126",
+    "subject": "bld-0032",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1996; effective year 1996",
+    "start": "1996",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961890000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0127",
+    "subject": "bld-0033",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1981; effective year 1995",
+    "start": "1981",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961920000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0128",
+    "subject": "bld-0034",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1953; effective year 1975",
+    "start": "1953",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1961460000",
+    "notes": "Assessor value. Effective year reflects remodeling or condition, not a dated alteration.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0129",
+    "subject": "bld-0035",
+    "predicate": "year_built_assessor",
+    "value": "HCPA actual year built 1925; effective year 1986",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0095"
+    ],
+    "citation": "HCPA folio 1950960000",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0029"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0130",
+    "subject": "biz-0006",
+    "predicate": "opened_at_address",
+    "value": "Davis Islands Pharmacy opened at 232 E Davis Blvd: 1949",
+    "start": "1949",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0041",
+      "src-0044",
+      "src-0045"
+    ],
+    "citation": "Founded 1949 by Isac Levey and Billy Neuberger (OTP); 'serving since 1949' (business site); 'started here in 1949' (ABC28). Not independent of business tradition; no 1949 primary seen.",
+    "notes": "Building 230-232 built 1950-1951 per Kite-Powell and HCPA ACT 1950, so 1949 start may predate this building or the date is approximate. Logged as conflict.",
+    "conflict_refs": [
+      "cfl-0022"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0131",
+    "subject": "biz-0022",
+    "predicate": "opened_at_address",
+    "value": "Davis Island Supermarket (Pete's) opened at 304 E Davis Blvd: 1955",
+    "start": "1955",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0043"
+    ],
+    "citation": "Peter Gregorio built it in 1955 for $20,000; beer and wine license 1960.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0132",
+    "subject": "biz-0022",
+    "predicate": "closed_at_address",
+    "value": "Davis Island Supermarket (Pete's) closed at 304 E Davis Blvd: 2002",
+    "start": null,
+    "end": "2002",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0043"
+    ],
+    "citation": "Store closed in 2002; building converted into five retail spaces.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0133",
+    "subject": "biz-0025",
+    "predicate": "opened_at_address",
+    "value": "Pink Flamingo Cafe opened at 304 E Davis Blvd: 2003",
+    "start": "2003",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0049"
+    ],
+    "citation": "Opened at 304 E. Davis in 2003 per TBO via Patch; before that six years at a location a block away (so about 1997, address unknown).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0134",
+    "subject": "biz-0025",
+    "predicate": "closed_at_address",
+    "value": "Pink Flamingo Cafe closed at 304 E Davis Blvd: 2012",
+    "start": null,
+    "end": "2012",
+    "precision": "approximate",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0047"
+    ],
+    "citation": "Pink Flamingo preceded Molly Malone's in the same space; closed before Molly Malone's opened (2012).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0135",
+    "subject": "biz-0025",
+    "predicate": "closed_at_address",
+    "value": "Pink Flamingo Cafe closed at 304 E Davis Blvd: 2012-05",
+    "start": null,
+    "end": "2012-05",
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0049",
+      "src-0047"
+    ],
+    "citation": "Patch 14 May 2012 reports it has closed.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0136",
+    "subject": "biz-0026",
+    "predicate": "opened_at_address",
+    "value": "Molly Malone's Irish Pub opened at 304 E Davis Blvd: 2012",
+    "start": "2012",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0047"
+    ],
+    "citation": "Patch June 2013: owner John Nolan opened Molly Malone's 'last year' where Pink Flamingo Cafe used to operate; bar at 304 E. Davis.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0137",
+    "subject": "biz-0032",
+    "predicate": "opened_at_address",
+    "value": "Duckweed Urban Grocery opened at 302 E Davis Blvd: 2023-02",
+    "start": "2023-02",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0051"
+    ],
+    "citation": "That's So Tampa 21 Feb 2023: officially open at 302 E Davis Blvd, with gas.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0138",
+    "subject": "biz-0035",
+    "predicate": "opened_at_address",
+    "value": "Thai Island opened at 210 E Davis Blvd: 2003",
+    "start": "2003",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0106"
+    ],
+    "citation": "Business site: Penn and her mom Pat 'in this kitchen since 2003'.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0139",
+    "subject": "biz-0036",
+    "predicate": "opened_at_address",
+    "value": "DI Coffee Bar opened at 214 E Davis Blvd: 2014",
+    "start": "2014",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0110"
+    ],
+    "citation": "Blog citing Creative Loafing (Apr 2025): shop open 11 years. Gives about 2014.",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0028"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0140",
+    "subject": "biz-0036",
+    "predicate": "opened_at_address",
+    "value": "DI Coffee Bar opened at building bld-0023: 2015-05-26",
+    "start": "2015-05-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0093"
+    ],
+    "citation": "Hidden Tampa: newest coffee bar on Davis Islands having grand opening",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0028"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0141",
+    "subject": "biz-0041",
+    "predicate": "opened_at_address",
+    "value": "Uncle Giuseppe's / Giuseppe's Mecato & Cibo opened at 218 E Davis Blvd: 2019-04",
+    "start": "2019-04",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0053"
+    ],
+    "citation": "Hoodline 11 Apr 2019: recently opened at 218 E. Davis Blvd.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0142",
+    "subject": "biz-0049",
+    "predicate": "opened_at_address",
+    "value": "Islands Pizza opened at building bld-0026: 2012",
+    "start": "2012",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0107"
+    ],
+    "citation": "Business site: 'Since 2012'.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0143",
+    "subject": "biz-0049",
+    "predicate": "opened_at_address",
+    "value": "Islands Pizza opened at 235 E Davis Blvd: 2012-10",
+    "start": "2012-10",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0110"
+    ],
+    "citation": "Real estate blog: at 235 since October 2012.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0144",
+    "subject": "biz-0052",
+    "predicate": "opened_at_address",
+    "value": "Bayou Bodega opened at 241 E Davis Blvd: 2021-04",
+    "start": "2021-04",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0050"
+    ],
+    "citation": "CL Feb 2023: launched 'in April'; CL named it a best restaurant in 2021 so the April is 2021 (inference).",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0025"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0145",
+    "subject": "biz-0052",
+    "predicate": "opened_at_address",
+    "value": "Bayou Bodega opened at 241 E Davis Blvd: 2021-08-27",
+    "start": "2021-08-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0092"
+    ],
+    "citation": "South Tampa Chamber congratulates Bayou Bodega on its grand opening",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0025"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0146",
+    "subject": "biz-0052",
+    "predicate": "closed_at_address",
+    "value": "Bayou Bodega closed at 241 E Davis Blvd: 2023-02-25",
+    "start": null,
+    "end": "2023-02-25",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0050"
+    ],
+    "citation": "Last day 'might be tomorrow, Feb. 25' per CL 24 Feb 2023.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0147",
+    "subject": "biz-0057",
+    "predicate": "opened_at_address",
+    "value": "Oggi Italian opened at 236 E Davis Blvd: 2016-03-28",
+    "start": "2016-03-28",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0084"
+    ],
+    "citation": "Post says Oggi on Davis Island has a soft opening right now",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0023"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0148",
+    "subject": "biz-0058",
+    "predicate": "opened_at_address",
+    "value": "Buchette Spritz Bar opened at 236 E Davis Blvd: 2024-05-12",
+    "start": "2024-05-12",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0054",
+      "src-0055"
+    ],
+    "citation": "Opened to the public on Mother's Day (12 May 2024); walk-up wine window, spinoff of Oggi Italian.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0149",
+    "subject": "biz-0006",
+    "predicate": "recollected",
+    "value": "Recollection: There is a pharmacy.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0150",
+    "subject": "biz-0016",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3912111 (Island Bistro and Bar LLC; prior Cotacata, LLC)",
+    "start": "2021-06-08",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0151",
+    "subject": "biz-0017",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3912111 (NS Bistro LLC)",
+    "start": "2023-09-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0152",
+    "subject": "biz-0027",
+    "predicate": "recollected",
+    "value": "Recollection: Anchor Bar is on the high street.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0153",
+    "subject": "biz-0028",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3915588 (Sub Tenn LLC)",
+    "start": "2022-12-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0154",
+    "subject": "biz-0028",
+    "predicate": "recollected",
+    "value": "Recollection: Subway was on the high street.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0155",
+    "subject": "biz-0032",
+    "predicate": "announced",
+    "value": "Announced as coming, corner of Biscayne and E Davis, across from 7-Eleven.",
+    "start": "2022-11-11",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0052"
+    ],
+    "citation": "Announced as coming, corner of Biscayne and E Davis, across from 7-Eleven.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0156",
+    "subject": "biz-0033",
+    "predicate": "announced",
+    "value": "Announced to be housed in the Davis Island Duckweed.",
+    "start": "2023-02-21",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0051"
+    ],
+    "citation": "Announced to be housed in the Davis Island Duckweed.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0157",
+    "subject": "biz-0035",
+    "predicate": "recollected",
+    "value": "Recollection: There is a Thai place.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0158",
+    "subject": "biz-0036",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3917570",
+    "start": "2019-08-27",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0159",
+    "subject": "biz-0037",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership (Plum Tree of Florida LLC)",
+    "start": "2016-09-07",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0160",
+    "subject": "biz-0041",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership at 218, license 3916495 (Oggi Franchise Group)",
+    "start": "2018-11-02",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0161",
+    "subject": "biz-0042",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership at 218, license 3916495 (DJ Coop LLC)",
+    "start": "2019-08-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0162",
+    "subject": "biz-0043",
+    "predicate": "recollected",
+    "value": "Recollection: Soobak was next to the coffee shop.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0026"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0163",
+    "subject": "biz-0047",
+    "predicate": "recollected",
+    "value": "Recollection: There is a Greek place.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0164",
+    "subject": "biz-0048",
+    "predicate": "recollected",
+    "value": "Recollection: There is a vet on the high street.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0165",
+    "subject": "biz-0051",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3917542 (Three Mahas LLC)",
+    "start": "2018-07-23",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0166",
+    "subject": "biz-0052",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3917542 (Juicy Pot LLC); new license file entry 2021-01-20",
+    "start": "2021-01-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0167",
+    "subject": "biz-0053",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership, license 3917542 (Spartaco Trattoria Italiana Inc)",
+    "start": "2023-04-05",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0168",
+    "subject": "biz-0057",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership filed (new licensee company Euro Pie Holdings LLC)",
+    "start": "2017-02-03",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0169",
+    "subject": "biz-0057",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership filed (Euro Pie Holdings LLC)",
+    "start": "2017-02-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0170",
+    "subject": "biz-0057",
+    "predicate": "license_ownership_change",
+    "value": "Change of ownership (Ogster LLC)",
+    "start": "2019-05-22",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0097"
+    ],
+    "citation": "DBPR change of ownership file",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0171",
+    "subject": "biz-0059",
+    "predicate": "recollected",
+    "value": "Recollection: There was a pizza place called Tate's.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0027"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0172",
+    "subject": "biz-0063",
+    "predicate": "recollected",
+    "value": "Recollection: Merry Makers is part of the island's history.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0173",
+    "subject": "biz-0064",
+    "predicate": "recollected",
+    "value": "Recollection: A small kebab stand operated in the window where Oggi's hole-in-the-wall drink and wine window is now.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-0116"
+    ],
+    "citation": "Seb Belfiore, message to research director, 2026-12-15",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0030"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0174",
+    "subject": "biz-0063",
+    "predicate": "description",
+    "value": "Two-story stucco young adults' club set up in the 1920s 'to tame those restless youth'; dated 1926",
+    "start": "1926",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0100"
+    ],
+    "citation": "floridahistory.org tour",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0175",
+    "subject": "bld-0035",
+    "predicate": "newly_constructed",
+    "value": "Burgert photo calls the Merrymaker's Club at 124 Danube Avenue newly constructed",
+    "start": "1926-06-10",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0020"
+    ],
+    "citation": "HCPLC CONTENTdm id 4323, negative 19849",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0029"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0176",
+    "subject": "biz-0059",
+    "predicate": "corporate_record",
+    "value": "Tate Brothers Pizza, Inc. (P93000013793) incorporated 1993-02-24 at 233 E. Davis Blvd; voluntary dissolution filed 2005-09-21",
+    "start": "1993-02-24",
+    "end": "2005-09-21",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0101"
+    ],
+    "citation": "commerceflorida.com restating Sunbiz",
+    "notes": "Sunbiz not seen (bot check).",
+    "conflict_refs": [
+      "cfl-0027"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0177",
+    "subject": "biz-0044",
+    "predicate": "operating_duration",
+    "value": "Operating for 'more than two decades' as of Oct 2018, so opened by about 1998 or earlier",
+    "start": "1998",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0102"
+    ],
+    "citation": "Tampa Bay Times headline via @TB_Times, 2018-10-15",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0031"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0178",
+    "subject": "biz-0044",
+    "predicate": "opened_at_address",
+    "value": "220 East opened at building bld-0025: 2000",
+    "start": "2000",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0122"
+    ],
+    "citation": "Site text of 2010-03-26 ('ten years') implies an opening about 2000. Estimate. Conflicts with the 2018 Times 'more than two decades' (about 1998).",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-0031"
+    ],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0179",
+    "subject": "biz-0066",
+    "predicate": "opened_at_address",
+    "value": "Yeoman's Road Pub opened at building bld-0029: 2004",
+    "start": "2004",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-0134"
+    ],
+    "citation": "Final open mic post of 2014-12-24 says 'ten years', so the pub opened about 2004. Estimate.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0180",
+    "subject": "biz-0066",
+    "predicate": "closed_at_address",
+    "value": "Yeoman's Road Pub closed at building bld-0029: 2015-02-15",
+    "start": null,
+    "end": "2015-02-15",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0120",
+      "src-0134"
+    ],
+    "citation": "Closed between 2014-12-24 (final open mic post) and 2015-02-15 (site: 'Yeoman's has shut it's doors on Davis Islands'). Date is the latest possible.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-0181",
+    "subject": "biz-0066",
+    "predicate": "relocated",
+    "value": "After leaving Davis Islands the pub reopened downtown as Yeoman's Cask & Lion",
+    "start": "2015",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0137",
+      "src-0135"
+    ],
+    "citation": "Creative Loafing review, 2015-11-11; X post @lreiley 2015-04-30",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-15",
+    "recorded_by": "Hattie the Historian (research bot)"
   }
 ]

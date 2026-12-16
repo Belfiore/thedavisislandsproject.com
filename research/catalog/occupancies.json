@@ -162,5 +162,3525 @@
       "clm-0105"
     ],
     "notes": null
+  },
+  {
+    "id": "occ-0006",
+    "business_ref": "biz-0006",
+    "building_ref": "bld-0028",
+    "unit_ref": null,
+    "address_as_recorded": "232 E Davis Blvd",
+    "observations": [
+      {
+        "date": "1949",
+        "source_ref": "src-0041",
+        "asset_ref": null,
+        "basis": "Founded 1949 by Isac Levey and Billy Neuberger (OTP); 'serving since 1949' (business site); 'started here in 1949' (ABC28). Not independent of business tradition; no 1949 primary seen.",
+        "type": "opened",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "1970",
+        "source_ref": "src-0041",
+        "asset_ref": null,
+        "basis": "Gandy Collection photo circa 1970 shows Davis Islands Pharmacy and Leonard Anton, Attorney at Law office (as reproduced and captioned by OTP).",
+        "type": "observed",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1972",
+        "source_ref": "src-0041",
+        "asset_ref": null,
+        "basis": "Gandy Collection photo 'circa 1972' (USF).",
+        "type": "observed",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1973",
+        "source_ref": "src-0099",
+        "asset_ref": "ast-0053",
+        "basis": "Gandy photo 'Davis Islands Pharmacy on Davis Blvd, C' shows the business (title).",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1973",
+        "source_ref": "src-0099",
+        "asset_ref": "ast-0060",
+        "basis": "Gandy photo 'Davis Islands Pharmacy on Davis Blvd, E' shows the business (title).",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1973",
+        "source_ref": "src-0099",
+        "asset_ref": "ast-0062",
+        "basis": "Gandy photo 'Davis Islands Pharmacy on Davis Blvd, F' shows the business (title).",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1973",
+        "source_ref": "src-0099",
+        "asset_ref": "ast-0063",
+        "basis": "Gandy photo 'Storefronts on Davis Blvd Including Davis Islands Pharmacy, Tampa' shows the business (title).",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1977-01-19",
+        "source_ref": "src-0041",
+        "asset_ref": null,
+        "basis": "Gandy Collection photo after snow, January 19, 1977 (USF), as captioned by OTP.",
+        "type": "observed",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1986",
+        "source_ref": "src-0041",
+        "asset_ref": null,
+        "basis": "Bob Bobo bought the pharmacy from Neuberger in 1986.",
+        "type": "ownership_change",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2007-12-01",
+        "source_ref": "src-0118",
+        "asset_ref": null,
+        "basis": "Wayback: 'Davis Islands Pharmacy & Compounding Lab 232 East Davis Blvd'.",
+        "type": "observed",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2015-09",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0070",
+        "basis": "Street View: 'Davis Islands Pharmacy' sign visible.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2021-11-11",
+        "source_ref": "src-0090",
+        "asset_ref": null,
+        "basis": "Public X post mentions Davis Islands Pharmacy as operating (earliest of 23 relevant posts in a 25-post newest-first search sample; query \"Davis Islands Pharmacy\" OR \"Davis Island Pharmacy\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2022-04",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0078",
+        "basis": "Street View PoZ5w7sWShiVM_hfR_Gi4w (2022-04): Pharmacy sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-12-10",
+        "source_ref": "src-0091",
+        "asset_ref": null,
+        "basis": "Public X post mentions Davis Islands Pharmacy as operating (latest of 23 relevant posts in a 25-post newest-first search sample; query \"Davis Islands Pharmacy\" OR \"Davis Island Pharmacy\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0044",
+        "asset_ref": null,
+        "basis": "Business website lists 232 East Davis Blvd (read 2026-12-15).",
+        "type": "observed",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0095",
+        "asset_ref": null,
+        "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
+        "type": "assessor_dba",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1970",
+    "last_observed": "2026-12-15",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "1949",
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "start_evidence_class": "corroborated_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0041",
+      "src-0044",
+      "src-0045",
+      "src-0090",
+      "src-0091",
+      "src-0095",
+      "src-0098",
+      "src-0099",
+      "src-0118"
+    ],
+    "claim_refs": [
+      "clm-0130"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0007",
+    "business_ref": "biz-0007",
+    "building_ref": "bld-0027",
+    "unit_ref": null,
+    "address_as_recorded": "230 E Davis Blvd (probable)",
+    "observations": [
+      {
+        "date": "1970",
+        "source_ref": "src-0041",
+        "asset_ref": null,
+        "basis": "Office sign beside the pharmacy in Gandy photo circa 1970. Exact address not stated.",
+        "type": "observed",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1973",
+        "source_ref": "src-0099",
+        "asset_ref": "ast-0063",
+        "basis": "Gandy storefront photo metadata names Leonard M. Anton, Certified Public Accountant, beside the pharmacy.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "1970",
+    "last_observed": "1973",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0041",
+      "src-0099"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0008",
+    "business_ref": "biz-0010",
+    "building_ref": "bld-0005",
+    "unit_ref": null,
+    "address_as_recorded": "238 E Davis Blvd (Bay Isle Building)",
+    "observations": [
+      {
+        "date": "1991",
+        "source_ref": "src-0042",
+        "asset_ref": null,
+        "basis": "OTP lists Gourmet food court (name not given) in 1991 among Bay Isle Building eateries.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1991",
+    "last_observed": "1991",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0042"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0009",
+    "business_ref": "biz-0011",
+    "building_ref": "bld-0005",
+    "unit_ref": null,
+    "address_as_recorded": "238 E Davis Blvd (Bay Isle Building)",
+    "observations": [
+      {
+        "date": "2007",
+        "source_ref": "src-0042",
+        "asset_ref": null,
+        "basis": "OTP lists Chez Bryce in 2007 among Bay Isle Building eateries.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2007",
+    "last_observed": "2007",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0042"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0010",
+    "business_ref": "biz-0012",
+    "building_ref": "bld-0005",
+    "unit_ref": null,
+    "address_as_recorded": "238 E Davis Blvd (Bay Isle Building); 238 E Davis Blvd (per OTP)",
+    "observations": [
+      {
+        "date": "2011",
+        "source_ref": "src-0042",
+        "asset_ref": null,
+        "basis": "OTP lists Bailey's in 2011 among Bay Isle Building eateries.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2011-04-01",
+        "source_ref": "src-0082",
+        "asset_ref": null,
+        "basis": "Public X post mentions Bailey's as operating (earliest of 11 relevant posts in a 25-post newest-first search sample; query \"Bailey's\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-05-04",
+        "source_ref": "src-0083",
+        "asset_ref": null,
+        "basis": "Public X post mentions Bailey's as operating (latest of 11 relevant posts in a 25-post newest-first search sample; query \"Bailey's\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2011",
+    "last_observed": "2012-05-04",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0042",
+      "src-0082",
+      "src-0083"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0011",
+    "business_ref": "biz-0013",
+    "building_ref": "bld-0005",
+    "unit_ref": "unt-0006",
+    "address_as_recorded": "238 E Davis Blvd; 238 E Davis Blvd (Bay Isle Building); 238 EAST DAVIS BLVD #102; 238 EAST DAVIS BLVD., #102",
+    "observations": [
+      {
+        "date": "2012-12-27",
+        "source_ref": "src-0080",
+        "asset_ref": null,
+        "basis": "Public X post mentions Fountain Square (restaurant and bar) as operating (earliest of 23 relevant posts in a 25-post newest-first search sample; query \"Fountain Square\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2013",
+        "source_ref": "src-0042",
+        "asset_ref": null,
+        "basis": "OTP lists Fountain Square (restaurant) in 2013 among Bay Isle Building eateries.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2014-07-29",
+        "source_ref": "src-0081",
+        "asset_ref": null,
+        "basis": "Public X post mentions Fountain Square (restaurant and bar) as operating (latest of 23 relevant posts in a 25-post newest-first search sample; query \"Fountain Square\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-09-22",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3912111, DBA 'FOUNTAIN SQUARE RESTAURANT', location '238 EAST DAVIS BLVD., #102'. 8 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2017-12-04",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3912111, DBA 'FOUNTAIN SQUARE RESTAURANT', location '238 EAST DAVIS BLVD., #102'. 8 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-07-24",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3912111, DBA 'FOUNTAIN SQUARE RESTAURANT', location '238 EAST DAVIS BLVD #102'. 8 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2020-11-30",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3912111, DBA 'FOUNTAIN SQUARE RESTAURANT', location '238 EAST DAVIS BLVD #102'. 8 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0095",
+        "asset_ref": null,
+        "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
+        "type": "assessor_dba",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2012-12-27",
+    "last_observed": "2020-11-30",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0042",
+      "src-0080",
+      "src-0081",
+      "src-0095",
+      "src-0096"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0012",
+    "business_ref": "biz-0014",
+    "building_ref": "bld-0005",
+    "unit_ref": null,
+    "address_as_recorded": "238 E Davis Blvd (Bay Isle Building)",
+    "observations": [
+      {
+        "date": "2015",
+        "source_ref": "src-0042",
+        "asset_ref": null,
+        "basis": "OTP lists The Fountain in 2015 among Bay Isle Building eateries.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2015",
+    "last_observed": "2015",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0042"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0013",
+    "business_ref": "biz-0015",
+    "building_ref": "bld-0005",
+    "unit_ref": null,
+    "address_as_recorded": "238 E Davis Blvd (Bay Isle Building)",
+    "observations": [
+      {
+        "date": "2016",
+        "source_ref": "src-0042",
+        "asset_ref": null,
+        "basis": "OTP: after The Fountain (2015), then Fountain Mediterranean Restaurant, now Oggi Italian. Year not given; 2016 is a placeholder lower bound only.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2016",
+    "last_observed": "2016",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0042"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0014",
+    "business_ref": "biz-0016",
+    "building_ref": "bld-0005",
+    "unit_ref": "unt-0006",
+    "address_as_recorded": "238 E DAVIS BLVD #102; 238 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2021-05-05",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3912111, DBA 'ISLAND BISTRO', location '238 E DAVIS BLVD #102'. 7 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2021-06-08",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership, license 3912111 (Island Bistro and Bar LLC; prior Cotacata, LLC)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2023-06-06",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3912111, DBA 'ISLAND BISTRO', location '238 E DAVIS BLVD #102'. 7 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2025-12",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0084",
+        "basis": "Street View JKNChkv_LuhT9L83m6NSnA (2025-12): Black awning with palm logo; cursive name read as 'Island Bistro'; '238 E. Davis Blvd.' Name reading is an interpretation.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      }
+    ],
+    "first_observed": "2021-05-05",
+    "last_observed": "2025-12",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "interpretation",
+    "source_refs": [
+      "src-0096",
+      "src-0097",
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0015",
+    "business_ref": "biz-0017",
+    "building_ref": "bld-0005",
+    "unit_ref": "unt-0006",
+    "address_as_recorded": "238 E DAVIS BLVD STE 102",
+    "observations": [
+      {
+        "date": "2023-09-15",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership, license 3912111 (NS Bistro LLC)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2024-06-05",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3912111, DBA 'NS BISTRO LLC', location '238 E DAVIS BLVD STE 102'. 3 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2025-05-01",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3912111, DBA 'NS BISTRO LLC', location '238 E DAVIS BLVD STE 102'. 3 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2023-09-15",
+    "last_observed": "2025-05-01",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096",
+      "src-0097"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0016",
+    "business_ref": "biz-0018",
+    "building_ref": "bld-0005",
+    "unit_ref": null,
+    "address_as_recorded": "238 E Davis Blvd (Bay Isle Building)",
+    "observations": [
+      {
+        "date": "1926",
+        "source_ref": "src-0042",
+        "asset_ref": null,
+        "basis": "Among the first businesses (real estate).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1926",
+    "last_observed": "1926",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0042"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0017",
+    "business_ref": "biz-0019",
+    "building_ref": "bld-0005",
+    "unit_ref": null,
+    "address_as_recorded": "238 E Davis Blvd (Bay Isle Building)",
+    "observations": [
+      {
+        "date": "1926",
+        "source_ref": "src-0042",
+        "asset_ref": null,
+        "basis": "Among the first businesses (tailoring and dry cleaning).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1926",
+    "last_observed": "1926",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0042"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0018",
+    "business_ref": "biz-0020",
+    "building_ref": "bld-0005",
+    "unit_ref": null,
+    "address_as_recorded": null,
+    "observations": [
+      {
+        "date": "1973",
+        "source_ref": "src-0099",
+        "asset_ref": "ast-0055",
+        "basis": "Gandy photo 'Davis Island Cleaners and Laundry, Tampa' shows the business (title).",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "1973",
+    "last_observed": "1973",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0099"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0019",
+    "business_ref": "biz-0022",
+    "building_ref": "bld-0031",
+    "unit_ref": null,
+    "address_as_recorded": "304 E Davis Blvd",
+    "observations": [
+      {
+        "date": "1955",
+        "source_ref": "src-0043",
+        "asset_ref": null,
+        "basis": "Peter Gregorio built it in 1955 for $20,000; beer and wine license 1960.",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "1960",
+        "source_ref": "src-0099",
+        "asset_ref": "ast-0058",
+        "basis": "Gandy photo 'Davis Island Super Foods with Coliseum Bowling in Background, Tampa' shows the business (title).",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1965",
+        "source_ref": "src-0043",
+        "asset_ref": null,
+        "basis": "Gandy Collection photo circa mid-1960s (USF), Standard gas station next door.",
+        "type": "observed",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2002",
+        "source_ref": "src-0043",
+        "asset_ref": null,
+        "basis": "Store closed in 2002; building converted into five retail spaces.",
+        "type": "closed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1960",
+    "last_observed": "1965",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "1955",
+    "reported_closing": "2002",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0043",
+      "src-0099"
+    ],
+    "claim_refs": [
+      "clm-0131",
+      "clm-0132"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0020",
+    "business_ref": "biz-0025",
+    "building_ref": "bld-0031",
+    "unit_ref": null,
+    "address_as_recorded": "304 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2003",
+        "source_ref": "src-0049",
+        "asset_ref": null,
+        "basis": "Opened at 304 E. Davis in 2003 per TBO via Patch; before that six years at a location a block away (so about 1997, address unknown).",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2008-02-03",
+        "source_ref": "src-0064",
+        "asset_ref": null,
+        "basis": "Public X post mentions Pink Flamingo Cafe as operating (earliest of 14 relevant posts in a 25-post newest-first search sample; query \"Pink Flamingo\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012",
+        "source_ref": "src-0047",
+        "asset_ref": null,
+        "basis": "Pink Flamingo preceded Molly Malone's in the same space; closed before Molly Malone's opened (2012).",
+        "type": "closed",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2012-05",
+        "source_ref": "src-0049",
+        "asset_ref": null,
+        "basis": "Patch 14 May 2012 reports it has closed.",
+        "type": "closed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2012-05",
+        "source_ref": "src-0049",
+        "asset_ref": "ast-0089",
+        "basis": "Linked image (Patch): White storefront with a banner sign and potted palms. Sign not legible at review size.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2013-06-04",
+        "source_ref": "src-0065",
+        "asset_ref": null,
+        "basis": "Public X post mentions Pink Flamingo Cafe as operating (latest of 14 relevant posts in a 25-post newest-first search sample; query \"Pink Flamingo\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2008-02-03",
+    "last_observed": "2013-06-04",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2003",
+    "reported_closing": "2012-05",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "corroborated_fact",
+    "source_refs": [
+      "src-0047",
+      "src-0049",
+      "src-0064",
+      "src-0065"
+    ],
+    "claim_refs": [
+      "clm-0133",
+      "clm-0134",
+      "clm-0135"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0021",
+    "business_ref": "biz-0026",
+    "building_ref": "bld-0031",
+    "unit_ref": "unt-0005",
+    "address_as_recorded": "304 E DAVIS BLVD STE E; 304 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2012",
+        "source_ref": "src-0047",
+        "asset_ref": null,
+        "basis": "Patch June 2013: owner John Nolan opened Molly Malone's 'last year' where Pink Flamingo Cafe used to operate; bar at 304 E. Davis.",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2013-06",
+        "source_ref": "src-0047",
+        "asset_ref": "ast-0090",
+        "basis": "Linked image (Patch): A man standing outside the pub storefront (person not identified here).",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2015-02-21",
+        "source_ref": "src-0127",
+        "asset_ref": null,
+        "basis": "Wayback: pub site live. No address read.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-09-28",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3915612, DBA 'MOLLY MALONE'S IRISH PUB', location '304 E DAVIS BLVD STE E'. 44 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-03-25",
+        "source_ref": "src-0088",
+        "asset_ref": null,
+        "basis": "Public X post mentions Molly Malone's Irish Pub as operating (earliest of 7 relevant posts in a 25-post newest-first search sample; query \"Molly Malone's\" Tampa).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2024-07",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0081",
+        "basis": "Street View 9gA1FZbvj1oTxKkImFrTxg (2024-07): 'Molly Malone's Irish...' sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-04-17",
+        "source_ref": "src-0089",
+        "asset_ref": null,
+        "basis": "Public X post mentions Molly Malone's Irish Pub as operating (latest of 7 relevant posts in a 25-post newest-first search sample; query \"Molly Malone's\" Tampa).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-11-03",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3915612, DBA 'MOLLY MALONE'S IRISH PUB', location '304 E DAVIS BLVD STE E'. 44 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2013-06",
+    "last_observed": "2026-11-03",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2012",
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0047",
+      "src-0088",
+      "src-0089",
+      "src-0096",
+      "src-0098",
+      "src-0127"
+    ],
+    "claim_refs": [
+      "clm-0136"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0022",
+    "business_ref": "biz-0027",
+    "building_ref": "bld-0031",
+    "unit_ref": "unt-0003",
+    "address_as_recorded": "304 E DAVIS BLVD #A; 304 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2010-04-07",
+        "source_ref": "src-0062",
+        "asset_ref": null,
+        "basis": "Public X post mentions The Anchor Bar as operating (earliest of 22 relevant posts in a 25-post newest-first search sample; query \"Anchor Bar\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2010-04-18",
+        "source_ref": "src-0128",
+        "asset_ref": null,
+        "basis": "Wayback: 'Anchor Bar Tampa' site live. No address read.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-10-18",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3916464, DBA 'THE ANCHOR BAR INC', location '304 E DAVIS BLVD #A'. 26 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-09-20",
+        "source_ref": "src-0063",
+        "asset_ref": null,
+        "basis": "Public X post mentions The Anchor Bar as operating (latest of 22 relevant posts in a 25-post newest-first search sample; query \"Anchor Bar\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-10-07",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3916464, DBA 'THE ANCHOR BAR INC', location '304 E DAVIS BLVD #A'. 26 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2010-04-07",
+    "last_observed": "2026-10-07",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0046",
+      "src-0062",
+      "src-0063",
+      "src-0096",
+      "src-0128"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0023",
+    "business_ref": "biz-0028",
+    "building_ref": "bld-0031",
+    "unit_ref": "unt-0004",
+    "address_as_recorded": "304 EAST DAVIS BLVD, STE B; 304-B E DAVIS BLVD; 304B E Davis Blvd (current listing)",
+    "observations": [
+      {
+        "date": "2009-10-14",
+        "source_ref": "src-0070",
+        "asset_ref": null,
+        "basis": "Public X post mentions Subway (Davis Islands) as operating (earliest of 21 relevant posts in a 25-post newest-first search sample; query \"Davis Islands\" Subway).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-07-18",
+        "source_ref": "src-0071",
+        "asset_ref": null,
+        "basis": "Public X post mentions Subway (Davis Islands) as operating (latest of 21 relevant posts in a 25-post newest-first search sample; query \"Davis Islands\" Subway).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-08-08",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3915588, DBA 'SUBWAY #30375', location '304-B E DAVIS BLVD'. 13 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2022-08-15",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3915588, DBA 'SUBWAY #30375', location '304-B E DAVIS BLVD'. 13 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2022-12-05",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership, license 3915588 (Sub Tenn LLC)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2023-04-11",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3915588, DBA 'SUBWAY 30375', location '304 EAST DAVIS BLVD, STE B'. 2 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2023-08-04",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3915588, DBA 'SUBWAY 30375', location '304 EAST DAVIS BLVD, STE B'. 2 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2009-10-14",
+    "last_observed": "2023-08-04",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0070",
+      "src-0071",
+      "src-0096",
+      "src-0097"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0024",
+    "business_ref": "biz-0031",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "227 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-10",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0075",
+        "basis": "Street View CAoSFkNJSE0wb2dLRUlDQWdJRDQtdENzVGc. (2012-10): User photosphere: door number '227' and a chalkboard ending '...Tea Company' inside a tea shop. Name match to TeBella is an interpretation.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2015-09",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0070",
+        "basis": "Street View V3hjLQKbVw1tglV7_AQ0_w (2015-09): 'TeBella' sign on the odd side.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      }
+    ],
+    "first_observed": "2010-12",
+    "last_observed": "2015-09",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "interpretation",
+    "source_refs": [
+      "src-0046",
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0025",
+    "business_ref": "biz-0032",
+    "building_ref": "bld-0030",
+    "unit_ref": null,
+    "address_as_recorded": "302 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2022-11",
+        "source_ref": "src-0051",
+        "asset_ref": "ast-0087",
+        "basis": "Linked image (That's So Tampa): Duckweed price sign with 'The Boozy Pig butchery + kitchen' panel. Upload folder 2022-11.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2023-02",
+        "source_ref": "src-0051",
+        "asset_ref": null,
+        "basis": "That's So Tampa 21 Feb 2023: officially open at 302 E Davis Blvd, with gas.",
+        "type": "opened",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2024-07",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0079",
+        "basis": "Street View hyfdUz6PvPG64M2uY1unww (2024-07): 'DUCKWEED URBAN GROCERY' sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2022-11",
+    "last_observed": "2024-07",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2023-02",
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "start_evidence_class": "corroborated_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0051",
+      "src-0098"
+    ],
+    "claim_refs": [
+      "clm-0137"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0026",
+    "business_ref": "biz-0033",
+    "building_ref": "bld-0030",
+    "unit_ref": null,
+    "address_as_recorded": "302 E DAVIS BLVD; 302 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2023-04-19",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3919095, DBA 'THE BOOZY PIG', location '302 E DAVIS BLVD'. 2 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2023-08-10",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3919095, DBA 'THE BOOZY PIG', location '302 E DAVIS BLVD'. 2 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2024-07",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0079",
+        "basis": "Street View hyfdUz6PvPG64M2uY1unww (2024-07): 'THE BOOZY PIG' sign below the Duckweed sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2023-04-19",
+    "last_observed": "2024-07",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096",
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0027",
+    "business_ref": "biz-0034",
+    "building_ref": "bld-0030",
+    "unit_ref": null,
+    "address_as_recorded": "302 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2014-04",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0076",
+        "basis": "Street View zixCX5ay-JvEclRPcPP7QQ (2014-04): 'Handy Neighborhood Store' and Citgo signs.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0095",
+        "asset_ref": null,
+        "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
+        "type": "assessor_dba",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2014-04",
+    "last_observed": "2014-04",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0095",
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0028",
+    "business_ref": "biz-0035",
+    "building_ref": "bld-0021",
+    "unit_ref": null,
+    "address_as_recorded": "210 E DAVIS BLVD; 210 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2003",
+        "source_ref": "src-0106",
+        "asset_ref": null,
+        "basis": "Business site: Penn and her mom Pat 'in this kitchen since 2003'.",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2009-05-13",
+        "source_ref": "src-0072",
+        "asset_ref": null,
+        "basis": "Public X post mentions Thai Island as operating (earliest of 21 relevant posts in a 25-post newest-first search sample; query \"Thai Island\" Tampa).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-08-23",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3900753, DBA 'THAI ISLAND', location '210 E DAVIS BLVD'. 31 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2019-05-31",
+        "source_ref": "src-0073",
+        "asset_ref": null,
+        "basis": "Public X post mentions Thai Island as operating (latest of 21 relevant posts in a 25-post newest-first search sample; query \"Thai Island\" Tampa).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-08-25",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3900753, DBA 'THAI ISLAND', location '210 E DAVIS BLVD'. 31 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0095",
+        "asset_ref": null,
+        "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
+        "type": "assessor_dba",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2009-05-13",
+    "last_observed": "2026-08-25",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2003",
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0046",
+      "src-0072",
+      "src-0073",
+      "src-0095",
+      "src-0096",
+      "src-0106"
+    ],
+    "claim_refs": [
+      "clm-0138"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0029",
+    "business_ref": "biz-0036",
+    "building_ref": "bld-0023",
+    "unit_ref": null,
+    "address_as_recorded": "214 E DAVIS BLVD; 214 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2014",
+        "source_ref": "src-0110",
+        "asset_ref": null,
+        "basis": "Blog citing Creative Loafing (Apr 2025): shop open 11 years. Gives about 2014.",
+        "type": "opened",
+        "evidence_class": "estimate"
+      },
+      {
+        "date": "2015-05-26",
+        "source_ref": "src-0093",
+        "asset_ref": null,
+        "basis": "Hidden Tampa: newest coffee bar on Davis Islands having grand opening",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-08-25",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3917570, DBA 'DI COFFEE BAR', location '214 E DAVIS BLVD'. 18 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2019-08-27",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership, license 3917570",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-10-22",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3917570, DBA 'DI COFFEE BAR', location '214 E DAVIS BLVD'. 18 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2016-08-25",
+    "last_observed": "2026-10-22",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2014",
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "estimate",
+    "start_evidence_class": "estimate",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0093",
+      "src-0096",
+      "src-0097",
+      "src-0110"
+    ],
+    "claim_refs": [
+      "clm-0139",
+      "clm-0140"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0030",
+    "business_ref": "biz-0037",
+    "building_ref": "bld-0024",
+    "unit_ref": null,
+    "address_as_recorded": "215 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2015-02-12",
+        "source_ref": "src-0126",
+        "asset_ref": null,
+        "basis": "Wayback: 'Plum Tree - Tampa - FL - 33606 - Chinese'.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-07-14",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3915490, DBA 'NEW PLUM TREE RESTAURANT', location '215 E DAVIS BLVD'. 2 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2016-07-25",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3915490, DBA 'NEW PLUM TREE RESTAURANT', location '215 E DAVIS BLVD'. 2 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2016-09-07",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership (Plum Tree of Florida LLC)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2016-12-15",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3915490, DBA 'PLUM TREE', location '215 E DAVIS BLVD'. 22 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-08-14",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3915490, DBA 'PLUM TREE', location '215 E DAVIS BLVD'. 22 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2015-02-12",
+    "last_observed": "2026-08-14",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096",
+      "src-0097",
+      "src-0126"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0031",
+    "business_ref": "biz-0038",
+    "building_ref": "bld-0024",
+    "unit_ref": null,
+    "address_as_recorded": "215 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0095",
+        "asset_ref": null,
+        "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
+        "type": "assessor_dba",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": null,
+    "last_observed": null,
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0095"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0032",
+    "business_ref": "biz-0039",
+    "building_ref": "bld-0025",
+    "unit_ref": null,
+    "address_as_recorded": "218 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2016-07-07",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3916495, DBA 'TASTY ROOTS', location '218 E DAVIS BLVD'. 6 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-03-27",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3916495, DBA 'TASTY ROOTS', location '218 E DAVIS BLVD'. 6 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2016-07-07",
+    "last_observed": "2018-03-27",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0033",
+    "business_ref": "biz-0040",
+    "building_ref": "bld-0025",
+    "unit_ref": null,
+    "address_as_recorded": "218 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2018-10-18",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3916495, DBA 'AMUNI', location '218 E DAVIS BLVD'. 2 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-11-01",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3916495, DBA 'AMUNI', location '218 E DAVIS BLVD'. 2 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2018-10-18",
+    "last_observed": "2018-11-01",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0034",
+    "business_ref": "biz-0041",
+    "building_ref": "bld-0025",
+    "unit_ref": null,
+    "address_as_recorded": "218 E DAVIS BLVD; 218 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2018-10-18",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3916495, DBA 'GIUSEPPE'S MECATO & CIBO', location '218 E DAVIS BLVD'. 4 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-11-02",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership at 218, license 3916495 (Oggi Franchise Group)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2019-04",
+        "source_ref": "src-0053",
+        "asset_ref": null,
+        "basis": "Hoodline 11 Apr 2019: recently opened at 218 E. Davis Blvd.",
+        "type": "opened",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2019-06-19",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3916495, DBA 'GIUSEPPE'S MECATO & CIBO', location '218 E DAVIS BLVD'. 4 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2018-10-18",
+    "last_observed": "2019-06-19",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2019-04",
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "start_evidence_class": "corroborated_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0053",
+      "src-0096",
+      "src-0097"
+    ],
+    "claim_refs": [
+      "clm-0141"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0035",
+    "business_ref": "biz-0042",
+    "building_ref": "bld-0025",
+    "unit_ref": null,
+    "address_as_recorded": "218 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2019-08-05",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership at 218, license 3916495 (DJ Coop LLC)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2020-12-28",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3916495, DBA 'OGGI PIZZERIA & MARKET', location '218 E DAVIS BLVD'. 2 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2021-05-17",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3916495, DBA 'OGGI PIZZERIA & MARKET', location '218 E DAVIS BLVD'. 2 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2019-08-05",
+    "last_observed": "2021-05-17",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096",
+      "src-0097"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0036",
+    "business_ref": "biz-0043",
+    "building_ref": "bld-0025",
+    "unit_ref": null,
+    "address_as_recorded": "218 E Davis Blvd (per later listings)",
+    "observations": [
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2011-10-16",
+        "source_ref": "src-0094",
+        "asset_ref": null,
+        "basis": "Post calls Soobak Sushi the 'new hotspot of Davis Island', so it opened by October 2011.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-01",
+        "source_ref": "src-0048",
+        "asset_ref": null,
+        "basis": "Blog review of a January 2012 visit; sushi and Korean dishes.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-01-25",
+        "source_ref": "src-0057",
+        "asset_ref": null,
+        "basis": "Public X post mentions Soobak as operating (earliest of 20 relevant posts in a 25-post newest-first search sample; query Soobak Tampa).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-01-25",
+        "source_ref": "src-0057",
+        "asset_ref": null,
+        "basis": "Earliest Soobak post in sample",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-02",
+        "source_ref": "src-0048",
+        "asset_ref": "ast-0091",
+        "basis": "Linked image (Carlos Eats): Wall sign 'soobäk sushi teriyaki froyo'. The photo does not show the street address.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2014-07-22",
+        "source_ref": "src-0058",
+        "asset_ref": null,
+        "basis": "Public X post mentions Soobak as operating (latest of 20 relevant posts in a 25-post newest-first search sample; query Soobak Tampa).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2010-12",
+    "last_observed": "2014-07-22",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0046",
+      "src-0048",
+      "src-0057",
+      "src-0058",
+      "src-0094"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0037",
+    "business_ref": "biz-0044",
+    "building_ref": "bld-0025",
+    "unit_ref": null,
+    "address_as_recorded": "218 E Davis Blvd; 220 E DAVID BLVD; 220 E DAVIS BLVD; 220 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2000",
+        "source_ref": "src-0122",
+        "asset_ref": null,
+        "basis": "Site text of 2010-03-26 ('ten years') implies an opening about 2000. Estimate. Conflicts with the 2018 Times 'more than two decades' (about 1998).",
+        "type": "opened",
+        "evidence_class": "estimate"
+      },
+      {
+        "date": "2009-03-06",
+        "source_ref": "src-0122",
+        "asset_ref": null,
+        "basis": "Wayback: business site '220 East Food, Friends, and Fun!'.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2010-03-26",
+        "source_ref": "src-0122",
+        "asset_ref": null,
+        "basis": "Wayback: site says 220 East has been 'a casual fine dining staple in South Tampa for ten years', 'in the heart of the Davis Island shopping district'.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-12-08",
+        "source_ref": "src-0076",
+        "asset_ref": null,
+        "basis": "Public X post mentions 220 East as operating (earliest of 18 relevant posts in a 25-post newest-first search sample; query \"220 East\" Tampa).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-08-17",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3911559, DBA '220 EAST', location '220 E DAVIS BLVD'. 12 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-05",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0072",
+        "basis": "Street View BxWc8ObiM9_pV4di7eKhyw (2018-05): '220 East' sign on the 218-220 building.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-10-15",
+        "source_ref": "src-0102",
+        "asset_ref": null,
+        "basis": "Tampa Bay Times headline: 'After more than two decades, Davis Islands' 220 East still brings its A game'.",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2019-06-05",
+        "source_ref": "src-0104",
+        "asset_ref": null,
+        "basis": "Radio segment with the owner of 220 East on Davis Island.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2021-01-01",
+        "source_ref": "src-0077",
+        "asset_ref": null,
+        "basis": "Public X post mentions 220 East as operating (latest of 18 relevant posts in a 25-post newest-first search sample; query \"220 East\" Tampa).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2021-02-18",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3911559, DBA '220 EAST', location '220 E DAVIS BLVD'. 12 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2021-09-14",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3911559, DBA '220 EAST', location '220 E DAVID BLVD'. 14 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2022-04",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0077",
+        "basis": "Street View 7r7rTbGIAfafH2GCagHx7A (2022-04): '220 East' sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2022-04",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0078",
+        "basis": "Street View PoZ5w7sWShiVM_hfR_Gi4w (2022-04): '220 East' sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2024-09-07",
+        "source_ref": "src-0105",
+        "asset_ref": null,
+        "basis": "Post thanks 220 East for a fundraiser.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-08-25",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3911559, DBA '220 EAST', location '220 E DAVID BLVD'. 14 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0095",
+        "asset_ref": null,
+        "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
+        "type": "assessor_dba",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2009-03-06",
+    "last_observed": "2026-08-25",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2000",
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "estimate",
+    "start_evidence_class": "estimate",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0046",
+      "src-0076",
+      "src-0077",
+      "src-0095",
+      "src-0096",
+      "src-0098",
+      "src-0102",
+      "src-0104",
+      "src-0105",
+      "src-0122"
+    ],
+    "claim_refs": [
+      "clm-0178"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0038",
+    "business_ref": "biz-0045",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "219 E DAVIS BLVD; 221 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2010-09-23",
+        "source_ref": "src-0074",
+        "asset_ref": null,
+        "basis": "Public X post mentions Farrell's on the Island as operating (earliest of 15 relevant posts in a 25-post newest-first search sample; query \"Farrell's\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2015-09",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0070",
+        "basis": "Street View V3hjLQKbVw1tglV7_AQ0_w (2015-09): 'FARRELL'S on the ISLAND' sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2016-08-08",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3916506, DBA 'FARRELL'S ON THE ISLAND', location '219 E DAVIS BLVD'. 21 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2022-04",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0077",
+        "basis": "Street View 7r7rTbGIAfafH2GCagHx7A (2022-04): 'FARRELL'S' sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2022-06-10",
+        "source_ref": "src-0075",
+        "asset_ref": null,
+        "basis": "Public X post mentions Farrell's on the Island as operating (latest of 15 relevant posts in a 25-post newest-first search sample; query \"Farrell's\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2024-08",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0082",
+        "basis": "Street View CAoSFkNJSE0wb2dLRUlDQWdJRGJnWUNySkE. (2024-08): User photo: '...RRELL'S Restaurant & ...' sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-08-14",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3916506, DBA 'FARRELL'S ON THE ISLAND', location '219 E DAVIS BLVD'. 21 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2010-09-23",
+    "last_observed": "2026-08-14",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0046",
+      "src-0074",
+      "src-0075",
+      "src-0096",
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0039",
+    "business_ref": "biz-0046",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "221 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2019-02-05",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3952655, DBA 'LUPE'S LATIN CRAVINGS LLC', location '221 E DAVIS BLVD'. 1 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2019-02-05",
+    "last_observed": "2019-02-05",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0040",
+    "business_ref": "biz-0047",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "223 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2004-03-24",
+        "source_ref": "src-0123",
+        "asset_ref": null,
+        "basis": "Wayback: grecianisland.com live (title and logo only). No address read.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2015-09",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0070",
+        "basis": "Street View V3hjLQKbVw1tglV7_AQ0_w (2015-09): Partial sign '...land Restaurant' beside Farrell's.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2016-08-02",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3900593, DBA 'GRECIAN ISLAND RESTAURANT', location '223 E DAVIS BLVD'. 21 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2024-08",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0082",
+        "basis": "Street View CAoSFkNJSE0wb2dLRUlDQWdJRGJnWUNySkE. (2024-08): User photo: 'GRECIAN ISLAND RESTAURANT' sign beside Farrell's.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-11-03",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3900593, DBA 'GRECIAN ISLAND RESTAURANT', location '223 E DAVIS BLVD'. 21 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2004-03-24",
+    "last_observed": "2026-11-03",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0046",
+      "src-0096",
+      "src-0098",
+      "src-0123"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0041",
+    "business_ref": "biz-0048",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "225 E Davis Blvd (per listings)",
+    "observations": [
+      {
+        "date": "2012-06-05",
+        "source_ref": "src-0086",
+        "asset_ref": null,
+        "basis": "Public X post mentions Davis Island Animal Clinic as operating (earliest of 8 relevant posts in a 25-post newest-first search sample; query \"Davis Island Animal Clinic\" OR \"Davis Islands Animal Clinic\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2013-04-03",
+        "source_ref": "src-0125",
+        "asset_ref": null,
+        "basis": "Wayback: clinic site live. No address read.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2015-09",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0070",
+        "basis": "Street View V3hjLQKbVw1tglV7_AQ0_w (2015-09): Partial sign 'Davis Animal...'.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2021-07-07",
+        "source_ref": "src-0087",
+        "asset_ref": null,
+        "basis": "Public X post mentions Davis Island Animal Clinic as operating (latest of 8 relevant posts in a 25-post newest-first search sample; query \"Davis Island Animal Clinic\" OR \"Davis Islands Animal Clinic\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2012-06-05",
+    "last_observed": "2021-07-07",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0086",
+      "src-0087",
+      "src-0098",
+      "src-0125"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0042",
+    "business_ref": "biz-0049",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "235 E DAVIS BLVD; 235 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012",
+        "source_ref": "src-0107",
+        "asset_ref": null,
+        "basis": "Business site: 'Since 2012'.",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-10",
+        "source_ref": "src-0110",
+        "asset_ref": null,
+        "basis": "Real estate blog: at 235 since October 2012.",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-11-28",
+        "source_ref": "src-0124",
+        "asset_ref": null,
+        "basis": "Wayback: islandspizza.com shows 'ISLANDS Pizza' (2011-02-02 capture was a parked page).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2012-12-08",
+        "source_ref": "src-0068",
+        "asset_ref": null,
+        "basis": "Public X post mentions Islands Pizza as operating (earliest of 21 relevant posts in a 25-post newest-first search sample; query \"Islands Pizza\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-10-03",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3910555, DBA 'ISLANDS PIZZA', location '235 E DAVIS BLVD'. 36 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2022-11-13",
+        "source_ref": "src-0069",
+        "asset_ref": null,
+        "basis": "Public X post mentions Islands Pizza as operating (latest of 21 relevant posts in a 25-post newest-first search sample; query \"Islands Pizza\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-11-03",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3910555, DBA 'ISLANDS PIZZA', location '235 E DAVIS BLVD'. 36 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2010-12",
+    "last_observed": "2026-11-03",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2012",
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0046",
+      "src-0068",
+      "src-0069",
+      "src-0096",
+      "src-0107",
+      "src-0110",
+      "src-0124"
+    ],
+    "claim_refs": [
+      "clm-0142",
+      "clm-0143"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0043",
+    "business_ref": "biz-0050",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "241 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2016-08-01",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3917542, DBA 'ZIGI CAFE', location '241 E DAVIS BLVD'. 6 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2017-11-08",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3917542, DBA 'ZIGI CAFE', location '241 E DAVIS BLVD'. 6 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2016-08-01",
+    "last_observed": "2017-11-08",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0044",
+    "business_ref": "biz-0051",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "241 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2018-07-23",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3917542, DBA 'PASCAL'S ARTISAN BISTRO AND GOURMET COFFEE', location '241 E DAVIS BLVD'. 4 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-07-23",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership, license 3917542 (Three Mahas LLC)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2020-09-21",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3917542, DBA 'PASCAL'S ARTISAN BISTRO AND GOURMET COFFEE', location '241 E DAVIS BLVD'. 4 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2018-07-23",
+    "last_observed": "2020-09-21",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096",
+      "src-0097"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0045",
+    "business_ref": "biz-0052",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "241 E DAVIS BLVD; 241 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2021-01-15",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership, license 3917542 (Juicy Pot LLC); new license file entry 2021-01-20",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2021-04",
+        "source_ref": "src-0050",
+        "asset_ref": null,
+        "basis": "CL Feb 2023: launched 'in April'; CL named it a best restaurant in 2021 so the April is 2021 (inference).",
+        "type": "opened",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2021-04-07",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3917542, DBA 'BAYOU BODEGA', location '241 E DAVIS BLVD'. 5 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2021-08-27",
+        "source_ref": "src-0092",
+        "asset_ref": null,
+        "basis": "South Tampa Chamber congratulates Bayou Bodega on its grand opening",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2021-12",
+        "source_ref": "src-0050",
+        "asset_ref": "ast-0088",
+        "basis": "Linked image (Creative Loafing Tampa Bay (image from the restaurant's social media)): Dining room interior. Location assumed from the article.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2022-12-07",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3917542, DBA 'BAYOU BODEGA', location '241 E DAVIS BLVD'. 5 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2023-02-25",
+        "source_ref": "src-0050",
+        "asset_ref": null,
+        "basis": "Last day 'might be tomorrow, Feb. 25' per CL 24 Feb 2023.",
+        "type": "closed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2021-01-15",
+    "last_observed": "2022-12-07",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2021-04",
+    "reported_closing": "2023-02-25",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "interpretation",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0050",
+      "src-0092",
+      "src-0096",
+      "src-0097"
+    ],
+    "claim_refs": [
+      "clm-0144",
+      "clm-0145",
+      "clm-0146"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0046",
+    "business_ref": "biz-0053",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "241 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2023-04-05",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership, license 3917542 (Spartaco Trattoria Italiana Inc)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2023-10-24",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3917542, DBA 'SPARTACO'S KITCHEN', location '241 E DAVIS BLVD'. 8 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-08-12",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3917542, DBA 'SPARTACO'S KITCHEN', location '241 E DAVIS BLVD'. 8 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2023-04-05",
+    "last_observed": "2026-08-12",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096",
+      "src-0097"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0047",
+    "business_ref": "biz-0054",
+    "building_ref": "bld-0020",
+    "unit_ref": null,
+    "address_as_recorded": "209 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2013-10-26",
+        "source_ref": "src-0078",
+        "asset_ref": null,
+        "basis": "Public X post mentions Margaritas Mexican Restaurant as operating (earliest of 19 relevant posts in a 25-post newest-first search sample; query \"Margaritas\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-08-02",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3911330, DBA 'MARGARITAS MEXICAN RESTAURANT', location '209 E DAVIS BLVD'. 28 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2018-05",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0072",
+        "basis": "Street View BxWc8ObiM9_pV4di7eKhyw (2018-05): 'Margaritas Mexican Restaurant' sign on the odd side.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2025-01-26",
+        "source_ref": "src-0079",
+        "asset_ref": null,
+        "basis": "Public X post mentions Margaritas Mexican Restaurant as operating (latest of 19 relevant posts in a 25-post newest-first search sample; query \"Margaritas\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-08-25",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3911330, DBA 'MARGARITAS MEXICAN RESTAURANT', location '209 E DAVIS BLVD'. 28 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2010-12",
+    "last_observed": "2026-08-25",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0046",
+      "src-0078",
+      "src-0079",
+      "src-0096",
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0048",
+    "business_ref": "biz-0055",
+    "building_ref": "bld-0020",
+    "unit_ref": null,
+    "address_as_recorded": "209 E DAVIS BLVD; 209 E DAVIS ISLAND BLVD",
+    "observations": [
+      {
+        "date": "2020-12-29",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3952877, DBA 'FUSION GOURMET DELIGHTS', location '209 E DAVIS BLVD'. 1 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2025-03-28",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3954328, DBA 'FUSION GOURMET DELIGHTS LLC', location '209 E DAVIS ISLAND BLVD'. 1 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2020-12-29",
+    "last_observed": "2025-03-28",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0049",
+    "business_ref": "biz-0056",
+    "building_ref": "bld-0020",
+    "unit_ref": null,
+    "address_as_recorded": "209 E Davis Blvd; 209 E Davis Blvd (per listings)",
+    "observations": [
+      {
+        "date": "1996-12-19",
+        "source_ref": "src-0117",
+        "asset_ref": null,
+        "basis": "Wayback: business site reads 'Estela's Mexican Restaurant of Davis Island ... 209 E. Davis Blvd'.",
+        "type": "observed",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1999-10",
+        "source_ref": "src-0117",
+        "asset_ref": null,
+        "basis": "Business site (2010 capture) quotes a Weekly Planet review of October 1999. Quotation not checked against the paper.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2000-07-28",
+        "source_ref": "src-0117",
+        "asset_ref": null,
+        "basis": "Business site (2010 capture) quotes a St. Petersburg Times review of 28 July 2000. Quotation not checked against the paper.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2009-01-19",
+        "source_ref": "src-0066",
+        "asset_ref": null,
+        "basis": "Public X post mentions Estela's Mexican Restaurant as operating (earliest of 2 relevant posts in a 25-post newest-first search sample; query \"Estela's\" Tampa \"Davis\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2010",
+        "source_ref": "src-0117",
+        "asset_ref": null,
+        "basis": "Wayback: business site still live in 2010. A live site does not prove the restaurant was open.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2010-09-11",
+        "source_ref": "src-0067",
+        "asset_ref": null,
+        "basis": "Public X post mentions Estela's Mexican Restaurant as operating (latest of 2 relevant posts in a 25-post newest-first search sample; query \"Estela's\" Tampa \"Davis\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1996-12-19",
+    "last_observed": "2010-09-11",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0066",
+      "src-0067",
+      "src-0117"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0050",
+    "business_ref": "biz-0057",
+    "building_ref": "bld-0029",
+    "unit_ref": null,
+    "address_as_recorded": "234 E Davis Blvd; 234-236 E Davis Blvd; 236 E DAVIS BLVD; 236 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2016-03-28",
+        "source_ref": "src-0084",
+        "asset_ref": null,
+        "basis": "Public X post mentions Oggi Italian as operating (earliest of 18 relevant posts in a 25-post newest-first search sample; query \"Oggi\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-03-28",
+        "source_ref": "src-0084",
+        "asset_ref": null,
+        "basis": "Post says Oggi on Davis Island has a soft opening right now",
+        "type": "opened",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2016-07-14",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3906947, DBA 'OGGI ITALIAN STREET FOOD', location '236 E DAVIS BLVD'. 9 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2017-02-03",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership filed (new licensee company Euro Pie Holdings LLC)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2017-02-15",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership filed (Euro Pie Holdings LLC)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2017-10-17",
+        "source_ref": "src-0109",
+        "asset_ref": null,
+        "basis": "Article: Davis Islands location of Oggi exists; second location opening on Bearss Ave.",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2018-07-18",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3906947, DBA 'OGGI ITALIAN STREET FOOD', location '236 E DAVIS BLVD'. 9 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2019-04-11",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3906947, DBA 'OGGI ITALIAN', location '236 E DAVIS BLVD'. 17 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2019-05-22",
+        "source_ref": "src-0097",
+        "asset_ref": null,
+        "basis": "Change of ownership (Ogster LLC)",
+        "type": "ownership_change",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2025-12",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0083",
+        "basis": "Street View 1mGwixFUxrcgMfEKR46r9g (2025-12): Second-floor roundel 'OGGI Italian Street Food' on the two-story building between the Bay Isle Building and the pharmacy.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-09-02",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3906947, DBA 'OGGI ITALIAN', location '236 E DAVIS BLVD'. 17 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-12-13",
+        "source_ref": "src-0085",
+        "asset_ref": null,
+        "basis": "Public X post mentions Oggi Italian as operating (latest of 18 relevant posts in a 25-post newest-first search sample; query \"Oggi\" \"Davis Island\").",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0095",
+        "asset_ref": null,
+        "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
+        "type": "assessor_dba",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2016-03-28",
+    "last_observed": "2026-12-13",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2016-03-28",
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0084",
+      "src-0085",
+      "src-0095",
+      "src-0096",
+      "src-0097",
+      "src-0098",
+      "src-0109"
+    ],
+    "claim_refs": [
+      "clm-0147"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0051",
+    "business_ref": "biz-0058",
+    "building_ref": "bld-0005",
+    "unit_ref": "unt-0007",
+    "address_as_recorded": "236 E Davis Blvd; 238 E Davis Blvd (Bay Isle arch; addressed 236)",
+    "observations": [
+      {
+        "date": "2024-05",
+        "source_ref": "src-0054",
+        "asset_ref": "ast-0085",
+        "basis": "Linked image (That's So Tampa): Buchette window with its sign, staff inside, arch in Italian flag colors.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2024-05",
+        "source_ref": "src-0055",
+        "asset_ref": "ast-0086",
+        "basis": "Linked image (TBAYtoday (screenshot of a social post)): Buchette window with its sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2024-05-12",
+        "source_ref": "src-0054",
+        "asset_ref": null,
+        "basis": "Opened to the public on Mother's Day (12 May 2024); walk-up wine window, spinoff of Oggi Italian.",
+        "type": "opened",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2025-07",
+        "source_ref": "src-0108",
+        "asset_ref": null,
+        "basis": "Business site and a 2025 blog describe the window at 236 E Davis Blvd beside the Oggi entrance.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2025-12",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0084",
+        "basis": "Street View JKNChkv_LuhT9L83m6NSnA (2025-12): Arch at the north end of the Bay Isle facade painted in Italian flag colors, matching the Buchette window in That's So Tampa's May 2024 photo. Interpretation.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      }
+    ],
+    "first_observed": "2024-05",
+    "last_observed": "2025-12",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2024-05-12",
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "corroborated_fact",
+    "end_evidence_class": "interpretation",
+    "source_refs": [
+      "src-0054",
+      "src-0055",
+      "src-0098",
+      "src-0108"
+    ],
+    "claim_refs": [
+      "clm-0148"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0052",
+    "business_ref": "biz-0059",
+    "building_ref": "bld-0026",
+    "unit_ref": null,
+    "address_as_recorded": "233 E Davis Blvd; 235 E Davis Blvd; Davis Islands location (235 E Davis Blvd per 2010 check-ins)",
+    "observations": [
+      {
+        "date": "1993-02-24",
+        "source_ref": "src-0101",
+        "asset_ref": null,
+        "basis": "Tate Brothers Pizza, Inc. incorporated, principal address 233 E. Davis Blvd (Sunbiz data via aggregator).",
+        "type": "incorporated",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2005-09-21",
+        "source_ref": "src-0101",
+        "asset_ref": null,
+        "basis": "Most recent filing: voluntary dissolution of the corporation (via aggregator). The pizzeria may have continued under another entity; X posts run to 2014.",
+        "type": "corp_dissolved",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2010-09-21",
+        "source_ref": "src-0112",
+        "asset_ref": null,
+        "basis": "Foursquare check-in names the venue 'Tate Brothers Pizza (235 E Davis Blvd, Tampa)'. Same address in check-ins from 2010-04-18.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2011-01-27",
+        "source_ref": "src-0113",
+        "asset_ref": null,
+        "basis": "St. Petersburg Times headline: Tate Brothers Pizza disputes notice to vacate Davis Islands location.",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      }
+    ],
+    "first_observed": "1993-02-24",
+    "last_observed": "2011-01-27",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "corroborated_fact",
+    "source_refs": [
+      "src-0101",
+      "src-0112",
+      "src-0113"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0053",
+    "business_ref": "biz-0060",
+    "building_ref": "bld-0034",
+    "unit_ref": null,
+    "address_as_recorded": "340 E DAVIS BLVD",
+    "observations": [
+      {
+        "date": "2026-02-26",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (first in public files), license 3919519, DBA 'KIKI'S TREATS', location '340 E DAVIS BLVD'. 3 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-10-28",
+        "source_ref": "src-0096",
+        "asset_ref": null,
+        "basis": "DBPR food service inspection (last in public files), license 3919519, DBA 'KIKI'S TREATS', location '340 E DAVIS BLVD'. 3 inspection dates in files.",
+        "type": "inspection",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2026-02-26",
+    "last_observed": "2026-10-28",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0096"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0054",
+    "business_ref": "biz-0061",
+    "building_ref": "bld-0032",
+    "unit_ref": null,
+    "address_as_recorded": "311 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2007-11",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0071",
+        "basis": "Street View: 7-Eleven sign visible.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0095",
+        "asset_ref": null,
+        "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
+        "type": "assessor_dba",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2007-11",
+    "last_observed": "2007-11",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0095",
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0055",
+    "business_ref": "biz-0062",
+    "building_ref": "bld-0019",
+    "unit_ref": null,
+    "address_as_recorded": "202 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0095",
+        "asset_ref": null,
+        "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
+        "type": "assessor_dba",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": null,
+    "last_observed": null,
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0095"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0056",
+    "business_ref": "biz-0063",
+    "building_ref": "bld-0035",
+    "unit_ref": null,
+    "address_as_recorded": "124 Danube Ave",
+    "observations": [
+      {
+        "date": "1926-06-10",
+        "source_ref": "src-0020",
+        "asset_ref": "ast-0064",
+        "basis": "Burgert photo: Newly constructed Merrymaker's Club on 124 Danube Avenue on Davis Islands, Mediterranean Revival building with grouped a",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1926-06-29",
+        "source_ref": "src-0020",
+        "asset_ref": "ast-0065",
+        "basis": "Burgert photo: Lounge with wicker furnishings and draped arch windows in Merrymakers Club on Davis Islands: Tampa, Fla.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1926-06-29",
+        "source_ref": "src-0020",
+        "asset_ref": "ast-0066",
+        "basis": "Burgert photo: Reception hall (with ornate furnishings and low beam ceiling) of the Merrymakers Club on Davis Islands: Tampa, Fla.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1931-05-23",
+        "source_ref": "src-0020",
+        "asset_ref": "ast-0067",
+        "basis": "Burgert photo: Merrymaker's Club, members and guests posed on floor and in standing and sitting ranks: Tampa, Fla.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "1939-06-27",
+        "source_ref": "src-0020",
+        "asset_ref": "ast-0068",
+        "basis": "Burgert photo: Warren C. Peeler at Merrymaker's Club by a new DeSoto : Tampa, Fla.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2013-03-14",
+        "source_ref": "src-0060",
+        "asset_ref": null,
+        "basis": "Public X post mentions Merry Makers Club (as event venue) as operating (earliest of 10 relevant posts in a 25-post newest-first search sample; query \"Merry Makers\" Tampa).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2017-08-04",
+        "source_ref": "src-0061",
+        "asset_ref": null,
+        "basis": "Public X post mentions Merry Makers Club (as event venue) as operating (latest of 10 relevant posts in a 25-post newest-first search sample; query \"Merry Makers\" Tampa).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2026-12-15",
+        "source_ref": "src-0095",
+        "asset_ref": null,
+        "basis": "HCPA parcel DBA field names the business (undated; may be stale).",
+        "type": "assessor_dba",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "1926-06-10",
+    "last_observed": "2017-08-04",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0020",
+      "src-0060",
+      "src-0061",
+      "src-0095"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0057",
+    "business_ref": "biz-0020",
+    "building_ref": "bld-0023",
+    "unit_ref": null,
+    "address_as_recorded": "216 E Davis Blvd (interpretation: storefront north of 220 East)",
+    "observations": [
+      {
+        "date": "2018-05",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0072",
+        "basis": "Street View: Sign 'Davis Island Cleaners, 24 HR Coin Laundry' on the storefront just north of 220 East (about 216 E Davis Blvd; address is an interpretation). The sign is verified; the storefront number is an interpretation.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      }
+    ],
+    "first_observed": "2018-05",
+    "last_observed": "2018-05",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "interpretation",
+    "end_evidence_class": "interpretation",
+    "source_refs": [
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Second occupancy for this business, from a separate building observation. Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0058",
+    "business_ref": "biz-0029",
+    "building_ref": "bld-0031",
+    "unit_ref": null,
+    "address_as_recorded": "304 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2010-12",
+        "source_ref": "src-0046",
+        "asset_ref": null,
+        "basis": "Listed in Dive In Tampa Bay Davis Islands guide (URL dated 2010-12-06). No addresses.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2024-07",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0081",
+        "basis": "Street View 9gA1FZbvj1oTxKkImFrTxg (2024-07): 'Wag' sign on the 304 building.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2010-12",
+    "last_observed": "2024-07",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0046",
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0059",
+    "business_ref": "biz-0065",
+    "building_ref": "bld-0023",
+    "unit_ref": null,
+    "address_as_recorded": "214 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2004-01-11",
+        "source_ref": "src-0121",
+        "asset_ref": null,
+        "basis": "Wayback: ricksitaliancafe.com live. No address read in this capture.",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      },
+      {
+        "date": "2014",
+        "source_ref": "src-0111",
+        "asset_ref": null,
+        "basis": "Forum post asks if Rick's Italian Cafe on Davis Island is still closed and calls it an institution.",
+        "type": "observed",
+        "evidence_class": "community_recollection"
+      },
+      {
+        "date": "2014-01-03",
+        "source_ref": "src-0121",
+        "asset_ref": null,
+        "basis": "Wayback: site gives 'Rick's Italian Café 214 E. Davis Blvd'. The site may have outlived the restaurant (a 2014 forum post asks if it is still closed).",
+        "type": "observed",
+        "evidence_class": "unverified_assertion"
+      }
+    ],
+    "first_observed": "2004-01-11",
+    "last_observed": "2014-01-03",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "start_evidence_class": "unverified_assertion",
+    "end_evidence_class": "unverified_assertion",
+    "source_refs": [
+      "src-0111",
+      "src-0121"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0060",
+    "business_ref": "biz-0066",
+    "building_ref": "bld-0029",
+    "unit_ref": null,
+    "address_as_recorded": "236 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2004",
+        "source_ref": "src-0134",
+        "asset_ref": null,
+        "basis": "Final open mic post of 2014-12-24 says 'ten years', so the pub opened about 2004. Estimate.",
+        "type": "opened",
+        "evidence_class": "estimate"
+      },
+      {
+        "date": "2004-08-17",
+        "source_ref": "src-0119",
+        "asset_ref": null,
+        "basis": "Wayback: yeomanspub.com live with title 'Yeomans Road Pub :::Home:::'. No address read.",
+        "type": "observed",
+        "evidence_class": "interpretation"
+      },
+      {
+        "date": "2008-03-11",
+        "source_ref": "src-0129",
+        "asset_ref": null,
+        "basis": "X post: open mic at Yeoman's pub on Davis Island.",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2008-10-18",
+        "source_ref": "src-0130",
+        "asset_ref": null,
+        "basis": "X post mentions Yeoman's on Davis Island.",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2009-03-10",
+        "source_ref": "src-0131",
+        "asset_ref": null,
+        "basis": "X post: 'Yeoman's Pub Located at 236 E.Davis Blvd'.",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2010-06-18",
+        "source_ref": "src-0132",
+        "asset_ref": null,
+        "basis": "X post: 'Yeoman's Pub 236 E Davis Blvd'.",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2010-10",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0073",
+        "basis": "Street View: Interior chalkboard reads 'Welcome to YEOMAN'S Pub & Grill, 236 E Davis Blvd, Tampa Florida'.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2012-03-19",
+        "source_ref": "src-0120",
+        "asset_ref": null,
+        "basis": "Wayback: business site gives '236 E. Davis Blvd. Tampa Florida 33606'.",
+        "type": "observed",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2013-08-01",
+        "source_ref": "src-0133",
+        "asset_ref": null,
+        "basis": "X post mentions Yeoman's on Davis Island.",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2014-12-24",
+        "source_ref": "src-0134",
+        "asset_ref": null,
+        "basis": "X post: 'The final Open Mic @ Yeoman's Road on Davis Island'.",
+        "type": "observed",
+        "evidence_class": "corroborated_fact"
+      },
+      {
+        "date": "2015-02-15",
+        "source_ref": "src-0120",
+        "asset_ref": null,
+        "basis": "Closed between 2014-12-24 (final open mic post) and 2015-02-15 (site: 'Yeoman's has shut it's doors on Davis Islands'). Date is the latest possible.",
+        "type": "closed",
+        "evidence_class": "corroborated_fact"
+      }
+    ],
+    "first_observed": "2004-08-17",
+    "last_observed": "2014-12-24",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": "2004",
+    "reported_closing": "2015-02-15",
+    "precision": "range",
+    "evidence_class": "estimate",
+    "start_evidence_class": "estimate",
+    "end_evidence_class": "corroborated_fact",
+    "source_refs": [
+      "src-0098",
+      "src-0119",
+      "src-0120",
+      "src-0129",
+      "src-0130",
+      "src-0131",
+      "src-0132",
+      "src-0133",
+      "src-0134"
+    ],
+    "claim_refs": [
+      "clm-0179",
+      "clm-0180"
+    ],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0061",
+    "business_ref": "biz-0067",
+    "building_ref": "bld-0028",
+    "unit_ref": null,
+    "address_as_recorded": "232 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2015-09",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0070",
+        "basis": "Street View V3hjLQKbVw1tglV7_AQ0_w (2015-09): USPS 'Post Office' sign at the pharmacy.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      },
+      {
+        "date": "2022-04",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0078",
+        "basis": "Street View PoZ5w7sWShiVM_hfR_Gi4w (2022-04): 'Post Office' sign.",
+        "type": "photo",
+        "evidence_class": "verified_primary_fact"
+      }
+    ],
+    "first_observed": "2015-09",
+    "last_observed": "2022-04",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "start_evidence_class": "verified_primary_fact",
+    "end_evidence_class": "verified_primary_fact",
+    "source_refs": [
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
+  },
+  {
+    "id": "occ-0062",
+    "business_ref": "biz-0068",
+    "building_ref": "bld-0031",
+    "unit_ref": null,
+    "address_as_recorded": "304 E Davis Blvd",
+    "observations": [
+      {
+        "date": "2024-07",
+        "source_ref": "src-0098",
+        "asset_ref": "ast-0081",
+        "basis": "Street View 9gA1FZbvj1oTxKkImFrTxg (2024-07): Partial sign '...AILS' in the next unit.",
+        "type": "photo",
+        "evidence_class": "interpretation"
+      }
+    ],
+    "first_observed": "2024-07",
+    "last_observed": "2024-07",
+    "earliest_possible_start": null,
+    "latest_possible_end": null,
+    "reported_opening": null,
+    "reported_closing": null,
+    "precision": "year",
+    "evidence_class": "interpretation",
+    "start_evidence_class": "interpretation",
+    "end_evidence_class": "interpretation",
+    "source_refs": [
+      "src-0098"
+    ],
+    "claim_refs": [],
+    "notes": "Row evidence_class is the weaker of the evidence behind the start and end dates (batch 3 fix). Observed dates only. Presence between observations is not verified. DBPR public files start July 2016, so a first DBPR date of 2016 is a floor of the files, not an opening date."
   }
 ]

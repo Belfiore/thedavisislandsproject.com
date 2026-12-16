@@ -97,7 +97,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 
 - Sides: NRHP registration (1989): Martin L. Hampton, with Franklin O. Adams Jr. supervising; Grayburn H. Cooper contractor; $75,000; begun August 1925; ready April 1926; cites three Tribune issues. TBHC blog (2024): M. Leo Elliott, completed 1925. Covington: Elliott planned a $300,000 office building with 300 offices at the same corner.
 - Possible reason: Elliott's larger scheme may have been announced and dropped, then Hampton's smaller design built.
-- Status: Date part leaning resolved, architect still open. Burgert views show the building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926 (ast-0037, ast-0038; identification by massing, interpretation). That fits the NRHP (begun Aug 1925, ready Apr 1926) and not a 1925 completion. No primary evidence on the architect was found in batch 2. Keep the Elliott proposal as a possible unbuilt scheme. The site's record 'D. P. Davis develops Bay Isle' should be reviewed.
+- Status: Date part leaning resolved, architect still open. Batch 3: Kite-Powell's dicivic.org article 'Davis Islands in the 1950s' also names M. Leo Elliott as the Bay Isle architect. That is a second secondary source for Elliott, not primary evidence; it may repeat the same tradition. Burgert views show the building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926 (ast-0037, ast-0038; identification by massing, interpretation). That fits the NRHP (begun Aug 1925, ready Apr 1926) and not a 1925 completion. No primary evidence on the architect was found in batch 2. Keep the Elliott proposal as a possible unbuilt scheme. The site's record 'D. P. Davis develops Bay Isle' should be reviewed.
 - Claims: clm-0069, clm-0070, clm-0071, clm-0100
 - To resolve: Tribune 31 May 1925, 14 Mar 1926, 22 Apr 1926; permit ledger.
 
@@ -173,3 +173,92 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Claims: clm-0099
 - To resolve: Burgert ledger.
 
+
+## cfl-0022 Davis Islands Pharmacy: founded 1949, building dated 1950-51
+
+- Sides: Old Tampa Photos, the pharmacy's own site and ABC Action News: founded or started in 1949 (Isac Levey and Billy Neuberger). HCPA: actual year built 1950 for 232 E Davis Blvd. Kite-Powell (dicivic.org, 1950s article): 230 and 232 built 1950-1951.
+- Possible reason: The business may have started in 1949 in another spot or in a building that was then rebuilt, or the founding year is rounded in business tradition. HCPA year built is an assessor value.
+- Status: Open.
+- Claims: clm-0130, clm-0121
+- To resolve: 1949-1951 Tribune ads, city directory 1950 and 1951, building permit for 232.
+
+## cfl-0023 Oggi Italian: address
+
+- Sides: DBPR license 3906947 and the Oggi site: 236 E Davis Blvd. HCPA parcel 234 DBA "PALORI EQUITIES/OGGI ITALIAN". floridahistory.org tour: 226 East Davis. Old Tampa Photos ends its Bay Isle (238) list of eateries with "now Oggi".
+- Possible reason: 226 is likely a typo. OTP may mean the corner as a whole, or Oggi may use space in the Bay Isle building too.
+- Status: Leaning to 236 (state license address) for the restaurant; OTP's point still open.
+- Claims: clm-0147
+- To resolve: Street View signage review for 234-238; ask Oggi (only if Seb approves contact).
+- Update 2026-12-16: Street View 2025-12 (pano 1mGwixFUxrcgMfEKR46r9g) shows a second-floor roundel 'OGGI Italian Street Food' on the two-story building between the Bay Isle Building and the pharmacy, so the restaurant is in bld-0029 (234-236). Street View 2025-12 (pano JKNChkv_LuhT9L83m6NSnA) and the That's So Tampa photo of May 2024 place the Buchette window in the arch at the north end of the Bay Isle facade (interpretation). That may explain OTP's 'now Oggi' for Bay Isle. Status now: restaurant at 234-236 supported by signage; OTP point partly explained (interpretation).
+
+## cfl-0024 Leonard M. Anton: attorney or accountant
+
+- Sides: Old Tampa Photos caption of a circa 1970 Gandy photo: "Leonard Anton, Attorney at Law". USF Gandy metadata for "Storefronts on Davis Blvd Including Davis Islands Pharmacy": Leonard M. Anton, Certified Public Accountant.
+- Possible reason: One caption misreads the sign, or the sign changed between photos.
+- Status: Open. The photo itself should be read.
+- Claims: none yet; see occupancy for biz-0007.
+- To resolve: View the Gandy image at full size; city directory 1970-1973.
+
+## cfl-0025 Bayou Bodega: opening date
+
+- Sides: DBPR: change of ownership on license 3917542 on 2021-01-15 and first inspection under the Bayou Bodega name on 2021-04-07. Creative Loafing (2023): opened in April 2021 (as read). South Tampa Chamber post: grand opening ribbon cutting 2021-08-27.
+- Possible reason: Soft opening in spring, formal ribbon cutting in August. Not a true contradiction.
+- Status: Leaning: open by April 2021; ribbon cutting August 2021.
+- Claims: clm-0144, clm-0145
+
+## cfl-0026 Soobak: address
+
+- Sides: Later listing sites (menupix, bizarchive; not verified): 218 E Davis Blvd. Seb: next to the coffee shop. DI Coffee Bar is at 214, two doors from 218 with 216 between. DBPR shows Tasty Roots at 218 from 2016-07-07, which fits a 2016 Soobak closing.
+- Possible reason: Probably consistent; "next to" may be loose. Not yet proven.
+- Status: Open (unconfirmed address, not a contradiction).
+- Claims: clm-0162
+- To resolve: Street View 2010-2015 signage at 214-218; DBPR records before July 2016 (not in public files).
+- Update 2026-12-16: The Wayback capture of ricksitaliancafe.com on 2014-01-03 gives 'Rick's Italian Café 214 E. Davis Blvd' (the site may have outlived the restaurant). So 214 was Rick's until about 2014, before DI Coffee Bar. Street View 2018-05 shows Davis Island Cleaners at about 216, between 214 and 218. No exterior Street View near 214-218 exists before 2018-05 in the panos found, so Street View cannot settle Soobak. The Carlos Eats photo of 2012 shows Soobak's wall sign but no address. Still open.
+
+## cfl-0027 Tate Brothers Pizza: address and end date
+
+- Sides: Corporate record (commerceflorida.com restating Sunbiz): Tate Brothers Pizza, Inc. at 233 E. Davis Blvd, incorporated 1993-02-24, voluntary dissolution filed 2005-09-21. Foursquare check-ins 2010-04 to 2010-09: 235 E Davis Blvd. St. Petersburg Times headline 2011-01-27: Tate Brothers disputes notice to vacate its Davis Islands location. Later listings: 300 E Davis Blvd. Check-ins with no address continue to 2014-12-09. Islands Pizza says it has been at 235 since 2012.
+- Possible reason: 233 and 235 may be one storefront. The pizzeria likely kept trading after the 1993 corporation was dissolved, under another entity. After the 2011 notice it may have moved (300 is a listing claim only) or closed in stages.
+- Status: Open.
+- Claims: clm-0176, clm-0171
+- To resolve: Read the 2011 St. Petersburg Times story (free with an HCPLC card, see acquisition queue A15); Sunbiz in a browser.
+
+## cfl-0028 DI Coffee Bar: opening date
+
+- Sides: Blog citing Creative Loafing (April 2025): open 11 years, so about 2014. @HiddenTampa on X, 2015-05-26: "newest coffee bar on Davis Islands having its grand opening".
+- Possible reason: Opened late 2014 and held a grand opening in May 2015, or the "11 years" is rounded.
+- Status: Open.
+- Claims: clm-0139, clm-0140
+
+## cfl-0029 Merry Makers Club building: 1925 or 1926
+
+- Sides: HCPA actual year built 1925. Burgert photo of 10 June 1926: "Newly constructed Merrymaker's Club on 124 Danube Avenue". floridahistory.org: 1926.
+- Possible reason: Begun in 1925, finished in 1926. Assessor years for 1920s buildings are often approximate.
+- Status: Leaning to completion by June 1926.
+- Claims: clm-0129, clm-0175
+- To resolve: Permit ledger 1925-1926; Tribune notices.
+
+## cfl-0030 The kebab stand in the Oggi window
+
+- Sides: Seb recalls a small kebab stand in the window where Oggi's walk-up wine and spritz window (Buchette, opened 2024-05-12) is now. No source found in batch 3 names it. Nearby kebab evidence: The Fountain Mediterranean (238, kabobs, by about 2016) and a delivery-only "Habibi Kebabs" listing at 302 E Davis Blvd.
+- Possible reason: A short-lived stand that left no license trace in the July 2016 onward DBPR files under its own name (it may have run under Oggi's license or a neighbor's), or it was before 2016.
+- Status: Open (unverified recollection).
+- Claims: clm-0173
+- To resolve: Instagram and Facebook in a browser; Street View 2016-2023 panoramas at 236; community call-out.
+- Update 2026-12-16: Searched X (2007 to 2024), the open web and Wayback for kebab, shawarma or gyro with Davis Islands, Oggi, Buchette or 234-236 E Davis: nothing found. 236 was Yeoman's Road Pub from about 2004 to early 2015, then Oggi from 2016. Street View 2025-12 and the May 2024 That's So Tampa photo put the Buchette window in the Bay Isle Building's north arch, not in 234-236. The Fountain Mediterranean Restaurant in the Bay Isle Building served kabobs about 2015-2016. Whether it ever sold through that window is unknown (speculation, not a claim). Still open.
+
+## cfl-0031 220 East: opening year
+
+- Sides: The 220 East website captured on 2010-03-26 says it has been 'a casual fine dining staple in South Tampa for ten years' (about 2000). A Tampa Bay Times headline of October 2018 says 'more than two decades' (by about 1998).
+- Possible reason: Both are round numbers. Either could be loose, or the business had an earlier form.
+- Status: Open (estimates only).
+- Claims: clm-0177, clm-0178
+- To resolve: Sunbiz filing history in a browser; the 2018 Times story; DBPR license history before July 2016 (public records request, only if Seb approves).
+
+## cfl-0032 Davis Island Cleaners: which building
+
+- Sides: Old Tampa Photos lists Davis Island Cleaners among Bay Isle Building (238) occupants, with a Gandy photo of 1973. Street View 2018-05 (pano BxWc8ObiM9_pV4di7eKhyw) shows a 'Davis Island Cleaners, 24 HR Coin Laundry' sign on the storefront just north of 220 East (about 216, interpretation).
+- Possible reason: The business moved, or the OTP list mixes eras.
+- Status: Open. Kept as two occupancies (occ-0018 at bld-0005 and occ-0057 at bld-0023).
+- Claims: none yet.
+- To resolve: Read the Gandy 1973 image at full size; city directories 1970s and 2000s.

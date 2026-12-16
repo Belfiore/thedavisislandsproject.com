@@ -254,5 +254,491 @@
       "plc-0004"
     ],
     "notes": "Lead only. Not viewed."
+  },
+  {
+    "id": "bld-0018",
+    "name": "201 E Davis Blvd office building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1952 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "201 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1962020000",
+    "centroid": [
+      -82.453515,
+      27.927513
+    ],
+    "assessor": {
+      "year_built_act": "1952",
+      "effective_year_eff": "2000",
+      "heated_area_sqft": "2560.0",
+      "stories": "1.0",
+      "dor_code": "1730",
+      "dba": "FORMERLY FRIJOUF, ROUST, & PYLE P."
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0019",
+    "name": "202 E Davis Blvd bank building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1959 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "202 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961340000",
+    "centroid": [
+      -82.454064,
+      27.927276
+    ],
+    "assessor": {
+      "year_built_act": "1959",
+      "effective_year_eff": "1995",
+      "heated_area_sqft": "2389.0",
+      "stories": "1.0",
+      "dor_code": "2300",
+      "dba": "BANK OF THE OZARKS"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0020",
+    "name": "205 E Davis Blvd storefront building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1954 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "205 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1962030000",
+    "centroid": [
+      -82.453395,
+      27.927296
+    ],
+    "assessor": {
+      "year_built_act": "1954",
+      "effective_year_eff": "1985",
+      "heated_area_sqft": "5056.0",
+      "stories": "1.0",
+      "dor_code": "1630",
+      "dba": "CRISTAL LAW GROUP"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0021",
+    "name": "210 E Davis Blvd storefront (Thai Island)",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1951 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "210 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961330000",
+    "centroid": [
+      -82.45398,
+      27.92712
+    ],
+    "assessor": {
+      "year_built_act": "1951",
+      "effective_year_eff": "1991",
+      "heated_area_sqft": "1552.0",
+      "stories": "1.0",
+      "dor_code": "2103",
+      "dba": "THAI ISLAND RESTAURANT"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0022",
+    "name": "211 E Davis Blvd office building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1959 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "211 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1962040000",
+    "centroid": [
+      -82.45331,
+      27.927138
+    ],
+    "assessor": {
+      "year_built_act": "1959",
+      "effective_year_eff": "1990",
+      "heated_area_sqft": "2940.0",
+      "stories": "1.0",
+      "dor_code": "1730",
+      "dba": "DAVIS ISLAND LAW"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0023",
+    "name": "212-216 E Davis Blvd mixed-use storefront building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1951 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "212 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961320000",
+    "centroid": [
+      -82.453929,
+      27.927025
+    ],
+    "assessor": {
+      "year_built_act": "1951",
+      "effective_year_eff": "2009",
+      "heated_area_sqft": "2750.0",
+      "stories": "1.0",
+      "dor_code": "1630",
+      "dba": "MIXED USE DAVIS BLVD"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0024",
+    "name": "215-217 E Davis Blvd storefront building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1953 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "215 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1962050000",
+    "centroid": [
+      -82.453239,
+      27.927011
+    ],
+    "assessor": {
+      "year_built_act": "1953",
+      "effective_year_eff": "1989",
+      "heated_area_sqft": "3400.0",
+      "stories": "1.0",
+      "dor_code": "1630",
+      "dba": "BADAR'S HAIRI & NAIL"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0025",
+    "name": "218-220 E Davis Blvd storefront building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1966 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "218 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961310000",
+    "centroid": [
+      -82.453827,
+      27.926834
+    ],
+    "assessor": {
+      "year_built_act": "1966",
+      "effective_year_eff": "1995",
+      "heated_area_sqft": "5236.0",
+      "stories": "1.0",
+      "dor_code": "1630",
+      "dba": "220 EAST"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0026",
+    "name": "219-241 E Davis Blvd, 'The Village Shops at Davis Island'",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1953 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "219 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1962060000",
+    "centroid": [
+      -82.453048,
+      27.926662
+    ],
+    "assessor": {
+      "year_built_act": "1953",
+      "effective_year_eff": "2013",
+      "heated_area_sqft": "14668.0",
+      "stories": "1.0",
+      "dor_code": "1630",
+      "dba": "THE VILLAGE SHOPS AT DAVIS ISLAND"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0027",
+    "name": "230 E Davis Blvd office building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1960 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "230 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961300000",
+    "centroid": [
+      -82.453743,
+      27.926676
+    ],
+    "assessor": {
+      "year_built_act": "1960",
+      "effective_year_eff": "2015",
+      "heated_area_sqft": "4188.0",
+      "stories": "2.0",
+      "dor_code": "1730",
+      "dba": "RICHARD BOKOR P.A."
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0028",
+    "name": "232 E Davis Blvd, Davis Islands Pharmacy building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1950 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "232 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961290000",
+    "centroid": [
+      -82.45369,
+      27.92658
+    ],
+    "assessor": {
+      "year_built_act": "1950",
+      "effective_year_eff": "1988",
+      "heated_area_sqft": "3675.0",
+      "stories": "1.0",
+      "dor_code": "1130",
+      "dba": "DAVIS ISLAND PHARMACY"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0029",
+    "name": "234-236 E Davis Blvd storefront building (Oggi)",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1958 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "234 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961280000",
+    "centroid": [
+      -82.453623,
+      27.926453
+    ],
+    "assessor": {
+      "year_built_act": "1958",
+      "effective_year_eff": "1983",
+      "heated_area_sqft": "6900.0",
+      "stories": "2.0",
+      "dor_code": "1217",
+      "dba": "PALORI EQUITIES/OGGI ITALIAN"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0030",
+    "name": "302 E Davis Blvd convenience store and gas station",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1995 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "302 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961530000",
+    "centroid": [
+      -82.453284,
+      27.925834
+    ],
+    "assessor": {
+      "year_built_act": "1995",
+      "effective_year_eff": "1995",
+      "heated_area_sqft": "2536.0",
+      "stories": "1.0",
+      "dor_code": "1421",
+      "dba": "HANDY NEIGHBORHOOD STORE/CITGO GAS"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0031",
+    "name": "304 E Davis Blvd multi-tenant building (former Davis Island Supermarket)",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1956 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "304 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961520000",
+    "centroid": [
+      -82.45308,
+      27.925459
+    ],
+    "assessor": {
+      "year_built_act": "1956",
+      "effective_year_eff": "1996",
+      "heated_area_sqft": "7875.0",
+      "stories": "1.0",
+      "dor_code": "1630",
+      "dba": "DAVIS BLVD MULTI TENANT"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0032",
+    "name": "311 E Davis Blvd convenience store (7-Eleven)",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1996 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "311 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961890000",
+    "centroid": [
+      -82.452671,
+      27.925971
+    ],
+    "assessor": {
+      "year_built_act": "1996",
+      "effective_year_eff": "1996",
+      "heated_area_sqft": "2990.0",
+      "stories": "1.0",
+      "dor_code": "1421",
+      "dba": "7 ELEVEN"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0033",
+    "name": "337 E Davis Blvd bank building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1981 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "337 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961920000",
+    "centroid": [
+      -82.452329,
+      27.925339
+    ],
+    "assessor": {
+      "year_built_act": "1981",
+      "effective_year_eff": "1995",
+      "heated_area_sqft": "3837.0",
+      "stories": "1.0",
+      "dor_code": "2300",
+      "dba": "VACANT BANK"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0034",
+    "name": "340 E Davis Blvd service building",
+    "structure_type": "commercial",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown",
+      "note": "HCPA actual year built 1953 (assessor value, not verified)."
+    },
+    "place_refs": [],
+    "address": "340 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1961460000",
+    "centroid": [
+      -82.452768,
+      27.924884
+    ],
+    "assessor": {
+      "year_built_act": "1953",
+      "effective_year_eff": "1975",
+      "heated_area_sqft": "1708.0",
+      "stories": "1.0",
+      "dor_code": "2753",
+      "dba": "DI ELECTRIC VEHICLES - PROPOSED REDEVELOPMENT"
+    },
+    "notes": "Created from the HCPA parcel baseline. Parcel, not a surveyed footprint. Construction history beyond the assessor year is not yet researched."
+  },
+  {
+    "id": "bld-0035",
+    "name": "Merry Makers Club, 124 Danube Avenue",
+    "structure_type": "clubhouse",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year",
+      "note": "Burgert photo of 10 Jun 1926 calls it newly constructed. HCPA actual year 1925."
+    },
+    "place_refs": [],
+    "address": "124 Danube Ave, Tampa FL 33606",
+    "hcpa_folio": "1950960000",
+    "centroid": [
+      -82.455912,
+      27.927944
+    ],
+    "assessor": {
+      "year_built_act": "1925",
+      "effective_year_eff": "1986",
+      "heated_area_sqft": "6386.0",
+      "stories": "2.0",
+      "dor_code": "7700",
+      "dba": "MERRY MAKERS CLUB"
+    },
+    "notes": "Still standing and in club use per HCPA DBA and 2013-2017 event posts."
   }
 ]

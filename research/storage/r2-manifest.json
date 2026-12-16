@@ -1,0 +1,8 @@
+{
+  "bucket": "davis-islands-research",
+  "provider": "Cloudflare R2",
+  "visibility": "private",
+  "decision": "decisions/ADR-0006-storage-r2.md",
+  "updated_on": "2026-12-15",
+  "objects": []
+}

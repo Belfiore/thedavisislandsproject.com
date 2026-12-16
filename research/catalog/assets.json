@@ -1139,5 +1139,764 @@
     "rights_status": "public_domain",
     "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
     "notes": "Not viewed."
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy on Davis Blvd, C",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2939; file Gandy_2012_0870",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2939",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0053",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Chevron Service Station, Davis Islands, Tampa, C",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1970",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/4749; file Gandy_2022_0156",
+    "url": "https://digitalcommons.usf.edu/gandy_street/4749",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0054",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Island Cleaners and Laundry, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2972; file Gandy_2012_0954",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2972",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0055",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Wee-Wash-It Launderette and Dry Cleaning, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1960",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2988; file Gandy_2012_0999",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2988",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0056",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Coliseum Bowling Demolition, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1967",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2053; file Gandy_2008_0972",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2053",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0057",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Island Super Foods with Coliseum Bowling in Background, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1960",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2982; file Gandy_2012_0991",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2982",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0058",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Chevron Service Station, Davis Islands, Tampa, A",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1970",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/4747; file Gandy_2022_0154",
+    "url": "https://digitalcommons.usf.edu/gandy_street/4747",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0059",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy on Davis Blvd, E",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2978; file Gandy_2012_0986",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2978",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0060",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Chevron Service Station, Davis Islands, Tampa, B",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1970",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/4748; file Gandy_2022_0155",
+    "url": "https://digitalcommons.usf.edu/gandy_street/4748",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0061",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy on Davis Blvd, F",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2980; file Gandy_2012_0988",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2980",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0062",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Storefronts on Davis Blvd Including Davis Islands Pharmacy, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2979; file Gandy_2012_0987",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2979",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0063",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Newly constructed Merrymaker's Club on 124 Danube Avenue on Davis Islands, Mediterranean Revival building with grouped arched windows, iron grillework, red barrel tiles, and bell tower: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-06-10",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4323; PA 3105; negative 19849",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4323",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0064",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Lounge with wicker furnishings and draped arch windows in Merrymakers Club on Davis Islands: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-06-29",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4328; PA 3110; negative 20075",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4328",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0065",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Reception hall (with ornate furnishings and low beam ceiling) of the Merrymakers Club on Davis Islands: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-06-29",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4329; PA 3111; negative 20076",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4329",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0066",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Merrymaker's Club, members and guests posed on floor and in standing and sitting ranks: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1931-05-23",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 9072; PA 8269; negative 33525",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/9072",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0067",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Warren C. Peeler at Merrymaker's Club by a new DeSoto : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1939-06-27",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 18721; PA 15502; negative 43905",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/18721",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0068",
+    "in_repo": false
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Street View panorama index for the Davis Islands Village (metadata only)",
+    "creator": "Google (metadata); compiled by research bot",
+    "date_as_cataloged": "2026-12-15",
+    "date_assessment": "Capture months per Google metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "this repo",
+    "repository_identifier": "research/datasets/streetview/streetview-pano-index-2026-12-15.csv",
+    "url": "https://developers.google.com/maps/documentation/streetview/metadata",
+    "place_refs": [],
+    "rights_status": "metadata compiled; imagery copyright Google",
+    "rights_statement": "No imagery committed.",
+    "in_repo": true,
+    "id": "ast-0069"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama V3hjLQKbVw1tglV7_AQ0_w (2015-09)",
+    "creator": "Google",
+    "date_as_cataloged": "2015-09",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "V3hjLQKbVw1tglV7_AQ0_w",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=V3hjLQKbVw1tglV7_AQ0_w",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "'Davis Islands Pharmacy' sign visible",
+    "id": "ast-0070",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama DbAJ96isb_5LjmmF8aUZGg (2007-11)",
+    "creator": "Google",
+    "date_as_cataloged": "2007-11",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "DbAJ96isb_5LjmmF8aUZGg",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=DbAJ96isb_5LjmmF8aUZGg",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "7-Eleven sign visible",
+    "id": "ast-0071",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama BxWc8ObiM9_pV4di7eKhyw (2018-05)",
+    "creator": "Google",
+    "date_as_cataloged": "2018-05",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "BxWc8ObiM9_pV4di7eKhyw",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=BxWc8ObiM9_pV4di7eKhyw",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "Sign 'Davis Island Cleaners, 24 HR Coin Laundry' on the storefront just north of 220 East (about 216 E Davis Blvd; address is an interpretation)",
+    "id": "ast-0072",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama 87FehBskf5_tBXLJ9XirfQ (2010-10)",
+    "creator": "Google",
+    "date_as_cataloged": "2010-10",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "87FehBskf5_tBXLJ9XirfQ",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=87FehBskf5_tBXLJ9XirfQ",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "Interior chalkboard reads 'Welcome to YEOMAN'S Pub & Grill, 236 E Davis Blvd, Tampa Florida'",
+    "id": "ast-0073",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama jjiI_ENMDINpNCYvpS0W4Q (2010-10)",
+    "creator": "Google",
+    "date_as_cataloged": "2010-10",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "jjiI_ENMDINpNCYvpS0W4Q",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=jjiI_ENMDINpNCYvpS0W4Q",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "Interior of a bar near 304: anchor decor, Budweiser and TouchTunes signs; no business name legible",
+    "id": "ast-0074",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View user-contributed photo CAoSFkNJSE0wb2dLRUlDQWdJRDQtdENzVGc. (2012-10)",
+    "creator": "Google Maps user contribution (credit shown in Google Maps)",
+    "date_as_cataloged": "2012-10",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "CAoSFkNJSE0wb2dLRUlDQWdJRDQtdENzVGc.",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CAoSFkNJSE0wb2dLRUlDQWdJRDQtdENzVGc.",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "User photosphere: door number '227'; tea shop interior; chalkboard '...Tea Company'",
+    "id": "ast-0075",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama zixCX5ay-JvEclRPcPP7QQ (2014-04)",
+    "creator": "Google",
+    "date_as_cataloged": "2014-04",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "zixCX5ay-JvEclRPcPP7QQ",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=zixCX5ay-JvEclRPcPP7QQ",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "'Handy Neighborhood Store' and Citgo (302)",
+    "id": "ast-0076",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama 7r7rTbGIAfafH2GCagHx7A (2022-04)",
+    "creator": "Google",
+    "date_as_cataloged": "2022-04",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "7r7rTbGIAfafH2GCagHx7A",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=7r7rTbGIAfafH2GCagHx7A",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "'220 East'; 'FARRELL'S'",
+    "id": "ast-0077",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama PoZ5w7sWShiVM_hfR_Gi4w (2022-04)",
+    "creator": "Google",
+    "date_as_cataloged": "2022-04",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "PoZ5w7sWShiVM_hfR_Gi4w",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=PoZ5w7sWShiVM_hfR_Gi4w",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "Pharmacy and 'Post Office' signs; '220 East'",
+    "id": "ast-0078",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama hyfdUz6PvPG64M2uY1unww (2024-07)",
+    "creator": "Google",
+    "date_as_cataloged": "2024-07",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "hyfdUz6PvPG64M2uY1unww",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=hyfdUz6PvPG64M2uY1unww",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "'DUCKWEED URBAN GROCERY' with 'THE BOOZY PIG' below (302)",
+    "id": "ast-0079",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama eX0WqOVvOIJPvnk5oIrVOQ (2024-07)",
+    "creator": "Google",
+    "date_as_cataloged": "2024-07",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "eX0WqOVvOIJPvnk5oIrVOQ",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=eX0WqOVvOIJPvnk5oIrVOQ",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "'DUCKWEED' and 'THE BOOZY PIG' signs (302)",
+    "id": "ast-0080",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama 9gA1FZbvj1oTxKkImFrTxg (2024-07)",
+    "creator": "Google",
+    "date_as_cataloged": "2024-07",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "9gA1FZbvj1oTxKkImFrTxg",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=9gA1FZbvj1oTxKkImFrTxg",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "'Molly Malone's Irish...'; next unit '...AILS' (nail salon); 'Wag' (304)",
+    "id": "ast-0081",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View user-contributed photo CAoSFkNJSE0wb2dLRUlDQWdJRGJnWUNySkE. (2024-08)",
+    "creator": "Google Maps user contribution (credit shown in Google Maps)",
+    "date_as_cataloged": "2024-08",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "CAoSFkNJSE0wb2dLRUlDQWdJRGJnWUNySkE.",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=CAoSFkNJSE0wb2dLRUlDQWdJRGJnWUNySkE.",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "User photo: '...RRELL'S Restaurant & ...' and 'GRECIAN ISLAND RESTAURANT' signs side by side",
+    "id": "ast-0082",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama 1mGwixFUxrcgMfEKR46r9g (2025-12)",
+    "creator": "Google",
+    "date_as_cataloged": "2025-12",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "1mGwixFUxrcgMfEKR46r9g",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=1mGwixFUxrcgMfEKR46r9g",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "Second-floor roundel 'OGGI Italian Street Food' on the building between the Bay Isle Building and the pharmacy; door number not legible",
+    "id": "ast-0083",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama JKNChkv_LuhT9L83m6NSnA (2025-12)",
+    "creator": "Google",
+    "date_as_cataloged": "2025-12",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "JKNChkv_LuhT9L83m6NSnA",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=JKNChkv_LuhT9L83m6NSnA",
+    "place_refs": [],
+    "rights_status": "copyright Google or the contributor; view only",
+    "rights_statement": "Not committed. Linked by pano id only.",
+    "notes": "Bay Isle: black awning with palm logo, cursive name probably 'Island Bistro', '238 E. Davis Blvd.'; north arch painted in Italian flag colors (Buchette window, interpretation)",
+    "id": "ast-0084",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Buchette Spritz Bar: Buchette window with its sign, staff inside, arch in Italian flag colors.",
+    "creator": "That's So Tampa",
+    "date_as_cataloged": "2024-05",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0054"
+    ],
+    "repository": "That's So Tampa",
+    "repository_identifier": "Buchette.jpg",
+    "url": "https://thatssotampa.com/wp-content/uploads/2024/05/Buchette.jpg",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Buchette window with its sign, staff inside, arch in Italian flag colors.",
+    "id": "ast-0085",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Buchette Spritz Bar: Buchette window with its sign.",
+    "creator": "TBAYtoday (screenshot of a social post)",
+    "date_as_cataloged": "2024-05",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0055"
+    ],
+    "repository": "TBAYtoday (screenshot of a social post)",
+    "repository_identifier": "screenshot-2024-05-15-at-2-25-58-pm.png",
+    "url": "https://bucketeer-d57e4b8a-9958-49c4-a7a0-a1659858cb32.s3.amazonaws.com/brightspot-migration/bc/6c/390b297a41b893881a08ef3cce11/screenshot-2024-05-15-at-2-25-58-pm.png",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Buchette window with its sign.",
+    "id": "ast-0086",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Duckweed Urban Grocery: Duckweed price sign with 'The Boozy Pig butchery + kitchen' panel. Upload folder 2022-11.",
+    "creator": "That's So Tampa",
+    "date_as_cataloged": "2022-11",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0051"
+    ],
+    "repository": "That's So Tampa",
+    "repository_identifier": "Duckweed.png",
+    "url": "https://thatssotampa.com/wp-content/uploads/2022/11/Duckweed.png",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Duckweed price sign with 'The Boozy Pig butchery + kitchen' panel. Upload folder 2022-11.",
+    "id": "ast-0087",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Bayou Bodega: Dining room interior. Location assumed from the article.",
+    "creator": "Creative Loafing Tampa Bay (image from the restaurant's social media)",
+    "date_as_cataloged": "2021-12",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0050"
+    ],
+    "repository": "Creative Loafing Tampa Bay (image from the restaurant's social media)",
+    "repository_identifier": "190978116_168177361980698_8366018153459788776_n.webp",
+    "url": "https://i0.wp.com/www.cltampa.com/wp-content/uploads/2021/12/190978116_168177361980698_8366018153459788776_n.webp",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Dining room interior. Location assumed from the article.",
+    "id": "ast-0088",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Pink Flamingo Cafe: White storefront with a banner sign and potted palms. Sign not legible at review size.",
+    "creator": "Patch",
+    "date_as_cataloged": "2012-05",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0049"
+    ],
+    "repository": "Patch",
+    "repository_identifier": "af299639e5d00701e2c0b73997e5b76e.jpg",
+    "url": "https://patch.com/img/cdn/users/73765/2012/05/raw/af299639e5d00701e2c0b73997e5b76e.jpg",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "White storefront with a banner sign and potted palms. Sign not legible at review size.",
+    "id": "ast-0089",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Molly Malone's Irish Pub: A man standing outside the pub storefront (person not identified here).",
+    "creator": "Patch",
+    "date_as_cataloged": "2013-06",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0047"
+    ],
+    "repository": "Patch",
+    "repository_identifier": "32ec1739c766fbfd38ad431455ea6d24.jpg",
+    "url": "https://patch.com/img/cdn/users/93132/2013/06/raw/32ec1739c766fbfd38ad431455ea6d24.jpg",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "A man standing outside the pub storefront (person not identified here).",
+    "id": "ast-0090",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Soobak: Wall sign 'soobäk sushi teriyaki froyo'. The photo does not show the street address.",
+    "creator": "Carlos Eats",
+    "date_as_cataloged": "2012-02",
+    "date_assessment": "Upload or article month, not a verified capture date.",
+    "source_refs": [
+      "src-0048"
+    ],
+    "repository": "Carlos Eats",
+    "repository_identifier": "soobak005.jpg",
+    "url": "https://carloseats.com/wp-content/uploads/2012/02/soobak005.jpg",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Wall sign 'soobäk sushi teriyaki froyo'. The photo does not show the street address.",
+    "id": "ast-0091",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Thai Island: Storefront with 'Thai Island' sign and patio. Undated.",
+    "creator": "Thai Island (business website)",
+    "date_as_cataloged": null,
+    "date_assessment": "Undated.",
+    "source_refs": [
+      "src-0106"
+    ],
+    "repository": "Thai Island (business website)",
+    "repository_identifier": "89b1ce_94721c3a67fb4e50bafcadab4ea82825~mv2.jpg",
+    "url": "https://static.wixstatic.com/media/89b1ce_94721c3a67fb4e50bafcadab4ea82825~mv2.jpg",
+    "place_refs": [],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "notes": "Storefront with 'Thai Island' sign and patio. Undated.",
+    "id": "ast-0092",
+    "in_repo": false
   }
 ]
