@@ -39,3 +39,14 @@ Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 3). Stat
 31. Facebook-recalled businesses not yet placed: Chris & Webs, Zudar's, Radiant Rollers, Mr. Pine's station / George's FINA, a 66 station, Mr. T's (Rick's) pizza, The Ad Lib, The Clipper barber shop, the Islands Club skate shop, Slice. Dates are unknown or estimates.
 32. Oldest bank at 202 (not researched). The building dates to 1959. FDIC lists only branches from 2005; an earlier bank there would show in FDIC history only if it was FDIC-insured under another address.
 33. Kebab stand name and dates (researched without success, low priority per Seb). Window known; bounded before 2024-05-12.
+
+## Added 2026-12-16 (batch 5)
+
+34. Yeoman's opening day (open). Incorporation 1987-12-22 supports a start about 1987, but no source gives the opening date. Directories or ads 1987-1990 would settle it.
+35. Pharmacy 1949 vs 1950 (open, cfl-0022). The obituary quoted on Facebook was not found. Tribune 1949-1950 or a 1950 directory would settle it.
+36. Unplaced recalled businesses now include Island Amoco, T Scanio's Coiffures, Boulevard Drug store, the ice cream shop next to the Handy, Weber beauty shop, Wheelock watch repair and Hendrix deli, besides the batch 4 list.
+37. 214 sequence (recollection only): Zudar's, Tino's Italian place, Rick's, DI Coffee Bar. Dates unknown.
+38. 302 station sequence (open): Phillips 66 in the mid-1950s (recalled) and Standard in the mid-1960s (photo). Brand and operator changes unknown.
+39. 337 gym name (still open). Sunbiz address search for 337 returned no records; Google Maps lists only the address.
+40. Reddit (blocked). Still 403 for automated access; login on old.reddit.
+

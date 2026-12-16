@@ -1,6 +1,6 @@
 # Next assignment (recommended)
 
-Updated 2026-12-16 after batch 4.
+Updated 2026-12-16 after batch 5.
 
 Batch 5: fill the building gaps in archive/village-building-use-gaps.csv, worst first, then return to the atlas.
 
@@ -9,7 +9,8 @@ Batch 5: fill the building gaps in archive/village-building-use-gaps.csv, worst 
    - Groups in A25.
    - Google Maps place at 337 E Davis Blvd for the gym or club name and first review date.
    - Accela record details for 337 (A26).
-   - Sunbiz for the A28 entities.
+   - Sunbiz for the remaining A28 entities (browser works).
+   - The newly joined Facebook groups (A29) for 201, 202 before 2005, 236 in the 1950s and 60s, and the 337 gym.
    - AddressHistory for 201, 202, 205, 210, 211, 212, 214, 216, 218, 220, 230, 232, 238, 302, 304, 311, 337 and 340.
    - Yelp, Google and TripAdvisor first and last reviews for Iron Mike's, Slice, Glass Reunions, Studio Cabello.
    - The LinkedIn Bank OZK 'Grand Reopening' post (about 2025-12-12).

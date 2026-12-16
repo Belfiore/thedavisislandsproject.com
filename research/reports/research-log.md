@@ -1,5 +1,27 @@
 # Research log
 
+## 2026-12-16 (America/New_York): batch 5, browser pass results added to PR #6
+
+Researcher: Hattie the Historian (research bot). Branch research/pre2016-village.
+
+### Examined
+
+- Sunbiz detail pages for 12 entities and one trademark, read by the parent's browser pass and passed on as transcriptions. This bot did not open Sunbiz itself. Treated as primary filing records.
+- Seven Raised on Davis Island posts, read by the parent's browser pass and summarized.
+- Old Tampa Photos pharmacy page, re-read by this bot for its photo list (7 photos catalogued link-only).
+- Old Tampa Photos supermarket page, re-read for the Pete's move question: no mention of a move.
+- HCPA parcel baseline: 421 E Davis Blvd is a single-family house, built 1945.
+- Searched the web for the obituary quoted in a group comment ('owner of the Davis Island Pharmacy from 1949 until his retirement in 1986'): not found on free sources.
+
+### Blocked
+
+- Reddit: still 403 (network security); old.reddit asks for a login. Recorded as blocked.
+- Sunbiz: reachable in a normal browser with no check. Only automated fetches were blocked.
+
+### Findings
+
+See CHANGELOG and the PR description.
+
 ## 2026-12-16 (America/New_York): batch 4, research/pre2016-village
 
 Researcher: Hattie the Historian (research bot). Branch research/pre2016-village from main at 3f2a0aa.

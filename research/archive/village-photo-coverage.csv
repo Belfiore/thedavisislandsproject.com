@@ -1,5 +1,5 @@
 business_id,business,address,photo_assets,photo_kinds,earliest_photo_date,status
-biz-0006,Davis Islands Pharmacy,232,ast-0053;ast-0060;ast-0062;ast-0063;ast-0070;ast-0078,archival;streetview,1973,dated archival or Street View photo
+biz-0006,Davis Islands Pharmacy,232,ast-0053;ast-0060;ast-0062;ast-0063;ast-0070;ast-0078;ast-0094;ast-0095;ast-0096;ast-0097;ast-0098;ast-0099;ast-0100,archival;link-only OTP/Gandy;streetview,1973,dated archival or Street View photo
 biz-0007,Leonard M. Anton office,230,ast-0063,archival,1973,dated archival or Street View photo
 biz-0008,Shell service station,311 E Davis Blvd,,,,NO PHOTO FOUND: ask community
 biz-0009,A. D. Williams real estate office,,,,,NO PHOTO FOUND: ask community
@@ -88,4 +88,22 @@ biz-0091,KE3 LLC,235 E Davis Blvd,,,,NO PHOTO FOUND: ask community
 biz-0092,Miyako South,230 E Davis Blvd,ast-0093,archival,1974,dated archival or Street View photo
 biz-0093,Iron Mike's Pub & Grill,236 E Davis Blvd,,,,NO PHOTO FOUND: ask community
 biz-0094,Islands Club (Davis Islands Motor Hotel),115 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0095,Chris & Webs,,unplaced,,,NO PHOTO FOUND: ask community
+biz-0096,"Zudar's (early drugstore, as recalled)",214 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0097,Radiant Rollers (as recalled after Rogut's),,unplaced,,,NO PHOTO FOUND: ask community
+biz-0098,Mr. Pine's gas station / George's FINA,,unplaced,,,NO PHOTO FOUND: ask community
+biz-0099,"Phillips 66 service station (Al Crandon, mid-1950s, as recalled)",302 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0100,Mr. T's (Rick's) pizza (as recalled),,unplaced,,,NO PHOTO FOUND: ask community
+biz-0101,The Ad Lib,,unplaced,,,NO PHOTO FOUND: ask community
+biz-0102,The Clipper (barber shop),,unplaced,,,NO PHOTO FOUND: ask community
+biz-0103,Skate shop at the Islands Club (as recalled),,unplaced,,,NO PHOTO FOUND: ask community
+biz-0104,Slice (restaurant),,unplaced,,,NO PHOTO FOUND: ask community
 biz-0105,Habibi Kebabs (delivery listing),302 E Davis Blvd,,,,NO PHOTO FOUND: ask community
+biz-0106,"Island Amoco (service station, as recalled)",,unplaced,,,NO PHOTO FOUND: ask community
+biz-0107,T Scanio's Coiffures (as recalled),,unplaced,,,NO PHOTO FOUND: ask community
+biz-0108,Boulevard Drug store (as recalled),,unplaced,,,NO PHOTO FOUND: ask community
+biz-0109,Ice cream shop next to the Handy (as recalled),,unplaced,,,NO PHOTO FOUND: ask community
+biz-0110,Weber beauty shop (as recalled),,unplaced,,,NO PHOTO FOUND: ask community
+biz-0111,Wheelock watch repair (as recalled),,unplaced,,,NO PHOTO FOUND: ask community
+biz-0112,Hendrix deli (as recalled),,unplaced,,,NO PHOTO FOUND: ask community
+biz-0113,Tino's Italian restaurant (as recalled),214 E Davis Blvd,,,,NO PHOTO FOUND: ask community

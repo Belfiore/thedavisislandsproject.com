@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-16 (batch 5, research/pre2016-village, browser pass results)
+
+- Sunbiz detail pages, read in a normal browser, recorded as primary sources src-0172 to src-0182, src-0183 and src-0185 (trademark src-0184). Entity filing observations upgraded from unverified_assertion (mirror) to verified_primary_fact.
+- Yeoman's Road Pub: Yeoman's Road, Inc. filed 1987-12-22 at 236. Timeline start moved from the 2004 estimate to 1987-12-22 (incorporation, start class interpretation). cfl-0034 leaning to about 1987.
+- Thai Island: opening 2003-10-30 from the trademark first-use statement, corroborated by the UT Journal and incorporation on 2003-06-30.
+- Pharmacy: Davis Islands Pharmacy, Inc. filed 1950-12-26 at 232, dissolved 1987-01-02. cfl-0022 updated, still open. Seven pharmacy photos on Old Tampa Photos catalogued link-only (ast-0094 to ast-0100).
+- Grecian Island Restaurant, Inc. filed 1994-01-20 at 223; Anchor Bar Inc. 2009-08-11 at 304 Unit A; Zigi Cafe LLC 2015-01-26 at 241; Davis Islands Pizza Inc. 2012-09-25 at 235; Tate Brothers confirmed.
+- Facebook recollections: Phillips 66 (Al Crandon) placed at the 302 site; Zudar's and Tino's placed at 214 (recalled sequence); six new unplaced businesses; new conflicts cfl-0039 (Pete's move) and cfl-0040 (bowling fire vs demolition).
+- Counts: sources 171 to 192, claims 246 to 266, assets 93 to 100, businesses 105 to 113, occupancies 92 to 95, conflicts 38 to 40. No ids renumbered.
+
 ## 2026-12-16 (batch 4, research/pre2016-village)
 
 - Building-by-building use histories for the Village, before 2016 first. New archive/village-building-use-gaps.csv marks every Village building whose use sequence has decade gaps.

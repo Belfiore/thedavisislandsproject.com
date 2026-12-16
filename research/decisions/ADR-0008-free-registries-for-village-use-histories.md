@@ -19,3 +19,6 @@ Evidence: 337 bank chain 1975-2021 and 202 chain 2005-2016 from FDIC; Soobak pla
 Trade-offs: entity filings over-report (offices, mail drops). Permits lag openings. The decade test can call a decade covered when only one storefront is known.
 
 Reversibility: records keep their source ids; any class can be raised or lowered when Sunbiz or directories are read.
+
+Amendment 2026-12-16 (batch 5): Sunbiz detail pages can be read in a normal browser with no check; only automated fetches get the bot check. Sunbiz filings read that way are primary records (verified_primary_fact) of incorporation, status changes and the principal address as filed. Incorporation is recorded separately from opening: a filing date used as a timeline start is classed interpretation. A trademark first-use date is the owner's own statement and counts as corroborated only when an independent account agrees.
+
