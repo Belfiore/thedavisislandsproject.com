@@ -23,6 +23,9 @@ import { Panel } from '@/components/panel'
 import { atPlace } from '@/content/photographs'
 import { places, placeBySlug, present, recordAt, yearStops, type Place } from '@/content/records'
 import { type AtlasData, type Building } from './geo'
+import { Footprints, ChevronLeft } from 'lucide-react'
+import { length } from './street/route'
+import { stops } from './street/stops'
 import type { start, View } from './scene'
 import './atlas.css'
 
@@ -47,7 +50,26 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     !future && year === present && !place
       ? data?.buildings.find((b) => b.id === Number(params.get('building')))
       : undefined
-  const view: View = { place, building, year, village }
+  const index =
+    village && year === present && !future
+      ? stops.findIndex((stop) => stop.key === params.get('walk'))
+      : -1
+  const stop = stops[index]
+  const distance = params.has('m') ? Number(params.get('m')) : NaN
+  const station =
+    stop && Number.isFinite(distance) ? Math.min(length, Math.max(0, distance)) : stop?.s
+  const walk = stop ? { index, station } : undefined
+  const view: View = { place, building, year, village, walk }
+  function stroll(i: number, m?: number) {
+    const query = new URLSearchParams(location.search)
+    const method = query.has('walk') && i >= 0 ? 'replaceState' : 'pushState'
+    if (i < 0) query.delete('walk')
+    else query.set('walk', stops[i].key)
+    if (m === undefined) query.delete('m')
+    else query.set('m', String(m))
+    window.history[method](null, '', location.pathname + '?' + query)
+    setHelp(false)
+  }
   const list = places.filter((p) => (!village || p.district) && recordAt(p, year))
   function go(selection?: Place | Building, date = year, upcoming = false) {
     const query = new URLSearchParams({ year: String(date) })
@@ -92,7 +114,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     }
   }, [])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building })
+    if (status === 'ready') engine.current?.update({ place, year, village, building, walk })
+  }, [place, building, year, status, village, future, index, station])
+  useEffect(() => {
     side.current?.scrollTo(0, 0)
   }, [place, building, year, status, village, future])
   return (
@@ -111,7 +135,36 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             ))}
           </div>
         )}
-        {place || building ? (
+        {walk && status === 'ready' ? (
+          <section className="streetLegend">
+            <p className="eyebrow">East Davis Boulevard</p>
+            <h1>Street level</h1>
+            <p>Drag to look around. Use the slider to move between crossings.</p>
+            <p className="caution">
+              Illustrative present-day model. Heights, storefronts and parking are approximate.
+              Signs may reflect earlier observations.
+            </p>
+            <details>
+              <summary>View references</summary>
+              <p>
+                OpenStreetMap outlines and street views from 2022–2025. Little Palm’s exterior
+                follows three newer photographs supplied to the project. Some shop boundaries and
+                signs remain unverified.
+              </p>
+              <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+              <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=27.926519,-82.453299&heading=251">
+                East Davis street imagery
+              </a>
+              {stops
+                .filter((s) => s.source)
+                .map((s) => (
+                  <a key={s.key} href={s.source}>
+                    {s.name}
+                  </a>
+                ))}
+            </details>
+          </section>
+        ) : place || building ? (
           <Panel view={view} photo={selectedPrint?.id} close={() => go()} />
         ) : (
           <>
@@ -233,8 +286,14 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                 </button>
                 <h3>Map controls</h3>
                 <p>
-                  Drag to orbit. Shift-drag or use two fingers to pan. Scroll or pinch to zoom. Tap
-                  a label or a building to open its record.
+                  {walk ? (
+                    'Drag to look around, scroll to zoom, or use the arrows beside the stop list. The slider moves along East Davis.'
+                  ) : (
+                    <>
+                      Drag to orbit. Shift-drag or use two fingers to pan. Scroll or pinch to zoom.
+                      Tap a label or a building to open its record.
+                    </>
+                  )}
                 </p>
                 <p>
                   Heights are approximate. Colors and trees are illustrative. The earliest views use
@@ -244,7 +303,84 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             )}
           </>
         )}
-        <MapNote year={year} />
+        {village && year === present && !future && status === 'ready' ? (
+          <>
+            <button
+              className="streetEntry"
+              onClick={() =>
+                stroll(
+                  walk
+                    ? -1
+                    : Math.max(
+                        0,
+                        stops.findIndex(
+                          (s) => s.id !== undefined && s.id === (building?.id ?? place?.building),
+                        ),
+                      ),
+                )
+              }
+            >
+              {walk ? (
+                <>
+                  <Map size={17} /> Map view
+                </>
+              ) : (
+                <>
+                  <Footprints size={18} /> Walk East Davis
+                </>
+              )}
+            </button>
+            {walk ? (
+              <div className="walkBar" aria-label="East Davis walk" role="group">
+                <div>
+                  <button
+                    aria-label="Previous stop"
+                    disabled={!index}
+                    onClick={() => stroll(index - 1)}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <select
+                    aria-label="Street stop"
+                    value={index}
+                    onChange={(e) => stroll(Number(e.target.value))}
+                  >
+                    {stops.map((s, i) => (
+                      <option key={s.key} value={i}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    aria-label="Next stop"
+                    disabled={index === stops.length - 1}
+                    onClick={() => stroll(index + 1)}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </div>
+                <div>
+                  <span>N</span>
+                  <input
+                    aria-label="Position along East Davis"
+                    type="range"
+                    min="0"
+                    max={length}
+                    step="0.5"
+                    value={station}
+                    onChange={(e) => stroll(index, Number(e.target.value))}
+                  />
+                  <span>S</span>
+                </div>
+                <small>Illustrative · {Math.round(station)} m from north crossing</small>
+              </div>
+            ) : (
+              <div className="streetNote">Illustrative · Modern map</div>
+            )}
+          </>
+        ) : (
+          <MapNote year={year} />
+        )}
         {!village && (
           <div className="years" role="group" aria-label="Historical records by year">
             <History size={20} />

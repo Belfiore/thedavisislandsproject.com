@@ -66,6 +66,12 @@ The current model is a proof of concept. Heights are unverified, windows and tre
 
 Physical mobile GPU performance, accessibility with assistive technology, label density under arbitrary rotations and precise geographic registration need further testing. No production hosting, authentication, public submissions, editor UI, alerts or live business feeds are enabled. Next, complete the [Roy Jenkins Pool milestone and independent assignments](ROADMAP.md).
 
+## East Davis street study
+
+On `codex/east-davis`, the present-day Village has a 346 m walk between the two supplied crossings with 11 stops, a distance slider and selectable detailed buildings in the atlas. The website and an editable Blender scene share geometry. No cars are modeled. See [the source notes and rebuild steps](EAST_DAVIS.md) for the field checks still needed. All research was read-only. No research PR was merged.
+
+TypeScript, 25 unit tests, the local production build and all 16 browser tests passed with Chrome, including 390 and 1240 px walk tests. The scene was rendered locally using Blender 5.2.6. Physical phone performance and a façade-by-façade photographic survey remain open. No deployment.
+
 ## Research baseline
 
 The shared repository is now [Belfiore/thedavisislandsproject.com](https://github.com/Belfiore/thedavisislandsproject.com). The previous repository is preserved. Research agents can branch from main using the [handoff format](RESEARCH.md) and [gap register](DATA_SOURCES.md). Website feature development continues on separate branches.
