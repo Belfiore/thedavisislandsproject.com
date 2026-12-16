@@ -1,0 +1,108 @@
+import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
+import { collection } from '@/content/photographs'
+import { places, photos, archiveUrl, mapUrl, yearStops, recordAt } from '@/content/records'
+import { stories } from '@/content/stories'
+import { Share } from '@/components/share'
+import { Save } from '@/components/bookmark'
+import { Zoom } from './zoom'
+import '../gallery.css'
+type Props = { params: Promise<{ id: string }> }
+export const generateStaticParams = () => collection.map((p) => ({ id: String(p.id) }))
+async function get({ params }: Props) {
+  const { id } = await params
+  return collection.find((p) => String(p.id) === id) ?? notFound()
+}
+export async function generateMetadata(props: Props) {
+  const item = await get(props)
+  return {
+    title: photos[item.id][0],
+    description: item.note,
+    alternates: { canonical: '/archive/' + item.id },
+  }
+}
+export default async function ArchiveItem(props: Props) {
+  const item = await get(props),
+    index = collection.indexOf(item)
+  const [title, date] = photos[item.id]
+  const place = places.find((p) => p.id === item.placeId),
+    story = stories.find((s) => s.id === item.storyId)
+  const { year } = item
+  const mapYear = yearStops.find((y) => y === year && place && recordAt(place, y))
+  return (
+    <article className="wrap archiveDetail">
+      <div className="printNav">
+        <Link href="/archive">
+          <ArrowLeft size={18} />
+          Photo archive
+        </Link>
+        <div>
+          <Link
+            aria-label="Previous photograph"
+            href={'/archive/' + collection[(index + collection.length - 1) % collection.length].id}
+          >
+            <ArrowLeft size={19} />
+          </Link>
+          {index + 1} / {collection.length}
+          <Link
+            aria-label="Next photograph"
+            href={'/archive/' + collection[(index + 1) % collection.length].id}
+          >
+            <ArrowRight size={19} />
+          </Link>
+        </div>
+      </div>
+      <div className="printDetail">
+        <figure>
+          <Zoom id={item.id} alt={title} />
+          <figcaption>
+            <a href={archiveUrl(item.id)} target="_blank" rel="noreferrer">
+              Courtesy, Tampa-Hillsborough County Public Library System <ArrowUpRight size={14} />
+            </a>
+          </figcaption>
+        </figure>
+        <div>
+          <p className="eyebrow">{date}</p>
+          <h1>{title}</h1>
+          <p className="printNote">{item.note}</p>
+          <dl>
+            <dt>Collection</dt>
+            <dd>Burgert Brothers</dd>
+            <dt>Print</dt>
+            <dd>{item.print}</dd>
+            <dt>Negative</dt>
+            <dd>{item.negative}</dd>
+          </dl>
+          <div className="printLinks">
+            {place && (
+              <Link href={'/places/' + place.slug}>
+                {place.name}
+                <ArrowUpRight size={16} />
+              </Link>
+            )}
+            {story && (
+              <Link href={'/stories/' + story.slug}>
+                {story.title}
+                <ArrowUpRight size={16} />
+              </Link>
+            )}
+            <a href={archiveUrl(item.id)} target="_blank" rel="noreferrer">
+              Library record <ArrowUpRight size={16} />
+            </a>
+          </div>
+          <div className="actions">
+            {place && (
+              <Link className="primary" href={mapUrl(place, mapYear) + '&photo=' + item.id}>
+                <Compass size={17} />
+                {mapYear ? 'View in ' + mapYear : 'Map today'}
+              </Link>
+            )}
+            <Save id={'A' + item.id} />
+            <Share />
+          </div>
+        </div>
+      </div>
+    </article>
+  )
+}

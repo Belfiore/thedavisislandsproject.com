@@ -2,16 +2,18 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { Search, X, Menu, MapPin, BookOpen, ArrowUpRight } from 'lucide-react'
+import { Search, X, Menu, Bookmark, Images, MapPin, BookOpen, ArrowUpRight } from 'lucide-react'
 import { Brand } from './brand'
-import { findPlaces, mapUrl } from '@/content/records'
+import { findPlaces, mapUrl, photos } from '@/content/records'
 import { stories } from '@/content/stories'
+import { collection } from '@/content/photographs'
 const pages = [
   ['Home', '/'],
   ['Explore', '/explore'],
   ['The Village', '/village'],
   ['Stories', '/stories'],
   ['Places', '/places'],
+  ['Archive', '/archive'],
   ['About', '/about'],
 ]
 export function Header() {
@@ -23,6 +25,13 @@ export function Header() {
   const reads = stories.filter((s) =>
     (s.title + ' ' + s.topic).toLowerCase().includes(term.toLowerCase().trim()),
   )
+  const prints = term.trim()
+    ? collection.filter((p) =>
+        (photos[p.id].join(' ') + ' ' + p.collection + ' ' + p.print + ' ' + p.negative)
+          .toLowerCase()
+          .includes(term.trim().toLowerCase()),
+      )
+    : []
   function close() {
     dialog.current?.close()
     toggle(false)
@@ -57,6 +66,15 @@ export function Header() {
         <Search size={21} />
         <span>Search</span>
       </button>
+      <Link
+        href="/saved"
+        aria-label="Saved items"
+        className="savedLink"
+        title="Saved items"
+        onClick={close}
+      >
+        <Bookmark size={21} />
+      </Link>
       <button
         aria-controls="navigation"
         aria-label={open ? 'Close navigation' : 'Open navigation'}
@@ -80,8 +98,8 @@ export function Header() {
               autoFocus
               type="search"
               value={term}
-              placeholder="Search places, addresses and stories"
-              aria-label="Search places, addresses and stories"
+              placeholder="Search places, stories and photos"
+              aria-label="Search places, stories and photos"
               onChange={(e) => set(e.target.value)}
             />
             <button aria-label="Close search" onClick={close}>
@@ -108,7 +126,18 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {!matches.length && !reads.length && (
+            {prints.length > 0 && <p className="eyebrow">Photographs</p>}
+            {prints.map(({ id }) => (
+              <Link key={id} href={'/archive/' + id} onClick={close}>
+                <Images size={18} />
+                <span>
+                  {photos[id][0]}
+                  <small>{photos[id][1]}</small>
+                </span>
+                <ArrowUpRight />
+              </Link>
+            ))}
+            {!matches.length && !reads.length && !prints.length && (
               <p>No matches in this small collection yet. Try “pool” or “East Davis”.</p>
             )}
           </div>

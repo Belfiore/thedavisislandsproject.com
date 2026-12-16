@@ -1,14 +1,26 @@
-import { Compass, X, ArrowUpRight } from 'lucide-react'
+import { Feather, Compass, X, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { Photo } from './archive'
 import { Share } from './share'
-import { recordAt, sources, present } from '@/content/records'
+import { recordAt, sources, present, photos, type PhotoId } from '@/content/records'
+import { atPlace } from '@/content/photographs'
 import type { View } from '@/atlas/scene'
 import { centre, heightOf } from '@/atlas/geo'
-export function Panel({ view, close }: { view: View; close: () => void }) {
+export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; close: () => void }) {
   const { place: p, building: b, year } = view
   const record = p && recordAt(p, year)
-  const image = year === present ? p?.photo : record?.photo
+  const prints = p && record ? atPlace(p.id).filter((item) => item.year <= year) : []
+  const suggested = photo ?? (year === present ? p?.photo : record?.photo)
+  const index = Math.max(
+    0,
+    prints.findIndex((item) => item.id === suggested),
+  )
+  const image = prints[index]?.id
+  function browse(offset: number) {
+    const query = new URLSearchParams(location.search)
+    query.set('photo', String(prints[(index + offset + prints.length) % prints.length].id))
+    window.history.pushState(null, '', '?' + query)
+  }
   return (
     <section className="panel" aria-label="Selected place" aria-live="polite">
       <div className="bar">
@@ -21,7 +33,26 @@ export function Panel({ view, close }: { view: View; close: () => void }) {
       {p && (
         <>
           <p className="address">{p.address}</p>
-          {image && <Photo id={image} compact />}
+          {image && (
+            <div className="mapPhotos">
+              <Photo id={image} compact linked />
+              <div className="photoControls">
+                {prints.length > 1 && (
+                  <button aria-label="Previous photograph" onClick={() => browse(-1)}>
+                    <ChevronLeft size={18} />
+                  </button>
+                )}
+                <Link href={'/archive/' + image}>
+                  {photos[image][1]} <ArrowUpRight size={13} />
+                </Link>
+                {prints.length > 1 && (
+                  <button aria-label="Next photograph" onClick={() => browse(1)}>
+                    <ChevronRight size={18} />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           <p className="summary">
             {record
               ? year === present
@@ -29,6 +60,11 @@ export function Panel({ view, close }: { view: View; close: () => void }) {
                 : record.summary
               : 'We don’t have a record for this location at the selected date. Its present position is shown for orientation.'}
           </p>
+          {p.id === 'P001' && year === present && (
+            <p className="caution">
+              The pool outlines are mapped. Architecture and deck details are illustrative.
+            </p>
+          )}
           {p.district && <p className="caution">Building match approximate · Units unverified</p>}
           {record && (
             <a className="citation" href={sources[record.source][1]}>
@@ -37,6 +73,9 @@ export function Panel({ view, close }: { view: View; close: () => void }) {
           )}
           <Link className="primary" href={'/places/' + p.slug}>
             Full place record <ArrowUpRight size={18} />
+          </Link>
+          <Link className="secondary panelMemory" href={'/community?place=' + p.slug}>
+            <Feather size={16} /> Share a memory
           </Link>
         </>
       )}

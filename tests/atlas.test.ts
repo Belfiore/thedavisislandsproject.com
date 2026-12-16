@@ -12,6 +12,7 @@ import {
   recordAt,
   present,
 } from '../src/content/records'
+import { collection } from '../src/content/photographs'
 import { stories } from '../src/content/stories'
 const layer: AtlasData = JSON.parse(readFileSync('public/atlas.json', 'utf8'))
 test('coordinate frame is metric, east and north have correct orientation', () => {
@@ -60,4 +61,22 @@ test('stories link to dates with available evidence and small, credited photos',
   for (const s of stories) if (s.place) assert.ok(recordAt(s.place, s.year ?? present))
   for (const id of Object.keys(photos))
     assert.ok(statSync('public/archive/' + id + '.jpg').size < 250000)
+})
+
+test('archival images are uniquely cataloged and linked to known records', () => {
+  const ids = collection.map((item) => item.id)
+  assert.equal(ids.length, new Set(ids).size)
+  assert.deepEqual(ids.map(String).sort(), Object.keys(photos).sort())
+  let year = 0
+  for (const item of collection) {
+    assert.ok(item.year >= year)
+    year = item.year
+    assert.ok(photos[item.id][1].endsWith(String(year)))
+    assert.match(item.print, /^PA [0-9]+$/)
+    assert.ok(item.negative && item.note)
+    if (item.placeId) assert.ok(places.some((p) => p.id === item.placeId))
+    if (item.storyId) assert.ok(stories.some((s) => s.id === item.storyId))
+  }
+  const events = places.flatMap((p) => p.dates.map((d) => d[3]))
+  assert.equal(new Set(events).size, events.length)
 })

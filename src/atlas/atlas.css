@@ -46,6 +46,35 @@ body:has(.atlas) footer {
 .panel .summary {
   margin: 20px 0 12px;
 }
+.photoControls,
+.photoControls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.photoControls {
+  gap: 8px;
+  font-size: 14px;
+  margin: 6px 0 -7px;
+  font-weight: 550;
+}
+.photoControls button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.photoControls a {
+  text-align: center;
+  flex: 1;
+}
+.mapPhotos .photo a {
+  display: block;
+}
+.mapPhotos .photo:focus-within {
+  outline: 3px solid #cb6239;
+  outline-offset: 3px;
+}
 .panel .primary {
   width: 100%;
   margin-bottom: 10px;
@@ -289,16 +318,28 @@ canvas,
   .panel .address {
     margin-bottom: 14px;
   }
-  .panel figure {
+  .mapPhotos {
     float: right;
     margin-left: 15px;
+    margin-bottom: 10px;
     width: 40%;
+  }
+  .photoControls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .photoControls a {
+    grid-area: 1/1/2/3;
+  }
+  .photoControls button {
+    width: 100%;
+    border-radius: 20px;
   }
   .panel .primary {
     clear: both;
-  }
-  .panel .compact figcaption a {
-    font-size: 9px;
   }
   .modes {
     margin-bottom: 12px;

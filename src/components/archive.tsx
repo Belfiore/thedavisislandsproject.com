@@ -3,12 +3,26 @@ import { ArrowUpRight } from 'lucide-react'
 import { photos, archiveUrl, sources, type Source, type PhotoId } from '@/content/records'
 import { type Story } from '@/content/stories'
 
-export function Photo({ id, compact = false }: { id: PhotoId; compact?: boolean }) {
+export function Photo({
+  id,
+  compact = false,
+  linked = !compact,
+}: {
+  id: PhotoId
+  compact?: boolean
+  linked?: boolean
+}) {
   const [alt, date] = photos[id]
   return (
     <figure className={compact ? 'compact' : ''}>
       <div className="photo">
-        <img src={'/archive/' + id + '.jpg'} loading="lazy" alt={alt} />
+        {!linked ? (
+          <img src={'/archive/' + id + '.jpg'} loading="lazy" alt={alt} />
+        ) : (
+          <Link href={'/archive/' + id} aria-label={'View photograph · ' + alt}>
+            <img src={'/archive/' + id + '.jpg'} loading="lazy" alt={alt} />
+          </Link>
+        )}
       </div>
       <figcaption>
         {!compact && (

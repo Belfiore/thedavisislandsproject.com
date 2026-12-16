@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { Panel } from '@/components/panel'
+import { atPlace } from '@/content/photographs'
 import { places, placeBySlug, present, recordAt, yearStops, type Place } from '@/content/records'
 import { type AtlasData, type Building } from './geo'
 import type { start, View } from './scene'
@@ -35,6 +36,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const year =
     !future && yearStops.includes(value) && (!village || value === 1952) ? value : present
   const place = future ? undefined : placeBySlug(params.get('place') ?? '')
+  const selectedPrint =
+    place &&
+    atPlace(place.id).find((item) => item.id === Number(params.get('photo')) && item.year <= year)
   const building =
     !future && year === present && !place
       ? data?.buildings.find((b) => b.id === Number(params.get('building')))
@@ -48,6 +52,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
         typeof selection.id === 'string' ? 'place' : 'building',
         String('slug' in selection ? selection.slug : selection.id),
       )
+    if (selection === place && selectedPrint && selectedPrint.year <= date)
+      query.set('photo', String(selectedPrint.id))
     if (upcoming) query.set('mode', 'future')
     const url = location.pathname + '?' + query
     if (location.pathname + location.search === url) engine.current?.reset()
@@ -102,7 +108,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           </div>
         )}
         {place || building ? (
-          <Panel view={view} close={() => go()} />
+          <Panel view={view} photo={selectedPrint?.id} close={() => go()} />
         ) : (
           <>
             <p className="eyebrow">{village ? 'East Davis Boulevard' : 'Interactive atlas'}</p>

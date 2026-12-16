@@ -13,6 +13,10 @@ export const sources = {
     'Davis Islands Civic Association · Davis Islands Swimming Pool',
     'https://dicivic.org/davis-islands-swimming-pool',
   ],
+  meet: [
+    'Burgert Brothers · Swimming competition, February 15, 1930',
+    'https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4604',
+  ],
   village: [
     'Davis Islands Civic Association · Davis Islands in the 1950s',
     'https://dicivic.org/davis-islands-in-the-1950s',
@@ -29,6 +33,12 @@ export const sources = {
 }
 export type Source = keyof typeof sources
 export const photos = {
+  4262: ['The islands taking shape, looking north', 'February 13, 1926'],
+  4604: ['Spectators at a swimming competition', 'February 15, 1930'],
+  4617: ['A diver above the garden entrance', 'June 1932'],
+  1980: ['A day at the pool', 'June 1, 1947'],
+  7768: ['The Bay Isle arcade from across the street', 'February 28, 1952'],
+  5414: ['Aerial view of the Davis Islands Yacht Basin', 'Spring 1956'],
   4606: ['The pool entrance seen from the garden', 'October 10, 1930'],
   4605: ['Swimmers on the upper deck', 'October 10, 1930'],
   7769: ['The Bay Isle Building on East Davis Boulevard', 'February 28, 1952'],
@@ -56,7 +66,7 @@ export type Place = {
   district?: boolean
   label?: 'below' | 'high' | 'right'
   records: (Period & { name: string; summary: string; source: Source; photo?: PhotoId })[]
-  dates: [string, string, Source][]
+  dates: [date: string, text: string, source: Source, eventId: string, photo?: PhotoId][]
 }
 export const places: Place[] = [
   {
@@ -106,10 +116,22 @@ export const places: Place[] = [
       },
     ],
     dates: [
-      ['1929', 'Built for $75,000 as the Davis Islands Swimming Pool.', 'pool'],
-      ['1965', 'Renamed in memory of Roy E. Jenkins.', 'pool'],
-      ['2014', 'An elevator and new artwork join the original upstairs deck.', 'art'],
-      ['2025', 'The city announces reopening after flooding from Hurricane Helene.', 'pool'],
+      ['1929', 'Built for $75,000 as the Davis Islands Swimming Pool.', 'pool', 'E001'],
+      [
+        '1930',
+        'On February 15, spectators lined the deck for a swimming competition.',
+        'meet',
+        'E011',
+        4604,
+      ],
+      ['1965', 'Renamed in memory of Roy E. Jenkins.', 'pool', 'E002'],
+      ['2014', 'An elevator and new artwork join the original upstairs deck.', 'art', 'E003'],
+      [
+        '2025',
+        'The city announces reopening after flooding from Hurricane Helene.',
+        'pool',
+        'E004',
+      ],
     ],
   },
   {
@@ -137,8 +159,8 @@ export const places: Place[] = [
       },
     ],
     dates: [
-      ['1920s', 'D. P. Davis develops Bay Isle as a retail building.', 'village'],
-      ['1956', 'The boulevard has grown to 26 business addresses.', 'village'],
+      ['1920s', 'D. P. Davis develops Bay Isle as a retail building.', 'village', 'E005'],
+      ['1956', 'The boulevard has grown to 26 business addresses.', 'village', 'E006'],
     ],
   },
   {
@@ -162,7 +184,7 @@ export const places: Place[] = [
         source: 'plane',
       },
     ],
-    dates: [['1930s', 'The airport’s first terminal is built of coquina block.', 'plane']],
+    dates: [['1930s', 'The airport’s first terminal is built of coquina block.', 'plane', 'E007']],
   },
   {
     id: 'P004',
@@ -195,8 +217,8 @@ export const places: Place[] = [
       },
     ],
     dates: [
-      ['1950–51', 'Two new commercial buildings join Bay Isle.', 'village'],
-      ['2026', 'Davis Islands Pharmacy lists this address.', 'pharmacy'],
+      ['1950–51', 'Two new commercial buildings join Bay Isle.', 'village', 'E008'],
+      ['2026', 'Davis Islands Pharmacy lists this address.', 'pharmacy', 'E009'],
     ],
   },
   {
@@ -221,7 +243,9 @@ export const places: Place[] = [
         source: 'village',
       },
     ],
-    dates: [['1950–51', 'Construction along this part of East Davis Boulevard.', 'village']],
+    dates: [
+      ['1950–51', 'Construction along this part of East Davis Boulevard.', 'village', 'E010'],
+    ],
   },
 ]
 export const [pool, bay, airport] = places

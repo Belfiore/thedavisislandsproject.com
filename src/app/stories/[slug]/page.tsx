@@ -1,3 +1,4 @@
+import { Save } from '@/components/bookmark'
 import { stories } from '@/content/stories'
 import { mapUrl } from '@/content/records'
 import { Photo, Citations } from '@/components/archive'
@@ -44,6 +45,7 @@ export default async function Read(props: Props) {
             <Compass size={20} />
             {s.place ? 'Open ' + s.year + ' in the atlas' : 'Explore the island today'}
           </Link>
+          <Save id={s.id} />
           <Share />
         </div>
         <Citations items={s.sources} />

@@ -1,0 +1,67 @@
+import Link from 'next/link'
+import { ArrowUpRight, ArrowDownWideNarrow } from 'lucide-react'
+import { Photo } from '@/components/archive'
+import { collection } from '@/content/photographs'
+import { photos } from '@/content/records'
+import './gallery.css'
+export const metadata = { title: 'Photo archive', alternates: { canonical: '/archive' } }
+export default async function Archive({
+  searchParams,
+}: {
+  searchParams: Promise<{ subject?: string; order?: string }>
+}) {
+  const query = await searchParams
+  const subjects = ['All photographs', ...new Set(collection.map((p) => p.collection))]
+  const active = subjects.find((s) => s === query.subject) ?? subjects[0]
+  const newest = query.order === 'newest'
+  const matching = collection.filter((p) => active === subjects[0] || p.collection === active)
+  if (newest) matching.reverse()
+  const url = (subject: string, reverse: boolean) => {
+    const q = new URLSearchParams()
+    if (subject !== subjects[0]) q.set('subject', subject)
+    if (reverse) q.set('order', 'newest')
+    return '/archive' + (q.size ? '?' + q : '')
+  }
+  return (
+    <section className="wrap gallery">
+      <p className="eyebrow">
+        Burgert Brothers · {collection[0].year}–{collection.at(-1)?.year}
+      </p>
+      <h1>Photo archive</h1>
+      <div className="filterBar">
+        <div className="subjects">
+          {subjects.map((s) => (
+            <Link
+              scroll={false}
+              key={s}
+              aria-current={active === s ? 'true' : undefined}
+              href={url(s, newest)}
+            >
+              {s}
+            </Link>
+          ))}
+        </div>
+        <Link className="sortPhotos" scroll={false} href={url(active, !newest)}>
+          <ArrowDownWideNarrow size={18} />
+          {newest ? 'Newest first' : 'Oldest first'}
+        </Link>
+      </div>
+      <div className="printGrid">
+        {matching.map(({ id, print }) => (
+          <article key={id}>
+            <Photo id={id} compact />
+            <p className="eyebrow">
+              {photos[id][1]} <span>{print}</span>
+            </p>
+            <h3>
+              <Link href={'/archive/' + id}>
+                {photos[id][0]}
+                <ArrowUpRight size={19} />
+              </Link>
+            </h3>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
