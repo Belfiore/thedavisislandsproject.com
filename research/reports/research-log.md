@@ -1,5 +1,39 @@
 # Research log
 
+## 2026-12-15 (America/New_York): batch 3, Village storefront index, parcel baseline, Merry Makers
+
+Researcher: Hattie the Historian (research bot). Branch research/village-index.
+
+### Examined (actually read or queried)
+
+- HCPA parcels layer (ArcGIS REST, HC_Parcels FeatureServer 0): 3,540 features in a bounding box, 2,126 inside the City of Tampa Davis Islands neighborhood polygon. Owner names dropped.
+- Florida DBPR Division of Hotels and Restaurants public files: District 3 food inspection files FY2016-17 to FY2020-21 (CSV) and statewide FY2021-22 to FY2025-26 (XLSX), current-year file, new license and change of ownership files. Every Hillsborough row on East Davis Blvd 33606.
+- USF Digital Commons OAI-PMH, gandy_street set: 38 records naming Davis Islands. 11 Village items catalogued.
+- HCPLC CONTENTdm: 5 Burgert Merry Makers Club photos (1926-1939).
+- Google Street View metadata: per-address and grid queries; 65 unique panoramas listed (2007-11 to 2025-12). Images viewed for signage only, not saved to the repo.
+- X full-archive search (read only) for about 30 business names. Post URL, handle and date kept as sources.
+- Web pages: Old Tampa Photos (pharmacy, Bay Isle, supermarket), dicivic.org 1950s article, floridahistory.org tour, pharmacy site and ABC Action News, Thai Island site, Islands Pizza site, Oggi site, Neighborhood News 2017, South Tampa Patch (2012, 2013), Creative Loafing (2022, 2023), That's So Tampa (2023, 2024), TBAYtoday 2024, Hoodline 2019, Carlos Eats 2012, Dive In Tampa Bay 2010, Reddit r/tampa (Rick's), Anne Bromberg blog 2026, commerceflorida.com (Tate Brothers corporation).
+
+### Blocked (not worked around)
+
+- search.sunbiz.org and opengovus.com: HTTP 403 bot checks. Needs a browser pass.
+- Wayback CDX through the fetch tool failed. Not retried by other means.
+- Yelp, Google, TripAdvisor review pages, Instagram and Facebook: not reachable without a browser or login. No review-date bounds were taken.
+
+### Findings
+
+- Merry Makers Club: 124 Danube Ave, standing, HCPA DBA "MERRY MAKERS CLUB", DOR 7700 (clubs and lodges). Burgert photographed it as newly constructed on 10 Jun 1926. Still a venue in 2013-2017 posts. Now on the map as bld-0035 with a parcel centroid.
+- The Village has 17 commercial parcels from 201 to 340 E Davis Blvd. HCPA year built runs from 1925 (Bay Isle) to 1996 (7-Eleven). Most are 1950s.
+- 51 occupancy rows in the timeline export across 16 buildings.
+- Tate Brothers Pizza was at 233-235 E Davis Blvd (corporation 1993, check-ins 2010), got a notice to vacate in Jan 2011 (St. Petersburg Times headline). Islands Pizza has been at 235 since 2012. The "300" address in listings is unconfirmed.
+- 218 E Davis Blvd turned over five times from 2016 to 2021 under one license (Tasty Roots, Amuni, Giuseppe's, Oggi Pizzeria & Market).
+- 241 E Davis Blvd: Zigi Cafe, Pascal's, Bayou Bodega, Spartaco's Kitchen, 2016-2026, one license.
+- No source names the kebab stand Seb remembers.
+
+### Counts after this batch
+
+{"sources": 116, "claims": 177, "assets": 73, "places": 16, "buildings": 35, "events": 32, "people": 21, "organizations": 16, "commercial-units": 7, "businesses": 65, "occupancies": 56}; conflicts 30.
+
 ## 2026-12-15 (America/New_York): initial foundation, charter section 40 phases A to C
 
 Researcher: Hattie the Historian (research bot). Branch research/initial-foundation.

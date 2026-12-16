@@ -1139,5 +1139,403 @@
     "rights_status": "public_domain",
     "rights_statement": "Library item record: NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
     "notes": "Not viewed."
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy on Davis Blvd, C",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2939; file Gandy_2012_0870",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2939",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0053",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Chevron Service Station, Davis Islands, Tampa, C",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1970",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/4749; file Gandy_2022_0156",
+    "url": "https://digitalcommons.usf.edu/gandy_street/4749",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0054",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Island Cleaners and Laundry, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2972; file Gandy_2012_0954",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2972",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0055",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Wee-Wash-It Launderette and Dry Cleaning, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1960",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2988; file Gandy_2012_0999",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2988",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0056",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Coliseum Bowling Demolition, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1967",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2053; file Gandy_2008_0972",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2053",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0057",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Island Super Foods with Coliseum Bowling in Background, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1960",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2982; file Gandy_2012_0991",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2982",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0058",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Chevron Service Station, Davis Islands, Tampa, A",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1970",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/4747; file Gandy_2022_0154",
+    "url": "https://digitalcommons.usf.edu/gandy_street/4747",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0059",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy on Davis Blvd, E",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2978; file Gandy_2012_0986",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2978",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0060",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Chevron Service Station, Davis Islands, Tampa, B",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1970",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/4748; file Gandy_2022_0155",
+    "url": "https://digitalcommons.usf.edu/gandy_street/4748",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0061",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy on Davis Blvd, F",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2980; file Gandy_2012_0988",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2980",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0062",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Storefronts on Davis Blvd Including Davis Islands Pharmacy, Tampa",
+    "creator": "Gandy Photographs",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF stores circa dates as 1 January; treat as approximate year.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons",
+    "repository_identifier": "gandy_street/2979; file Gandy_2012_0987",
+    "url": "https://digitalcommons.usf.edu/gandy_street/2979",
+    "place_refs": [],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "Per USF Digital Commons. Linked, not copied into the repo.",
+    "notes": "Not committed. Metadata harvested by OAI-PMH; image not reviewed in detail unless noted.",
+    "id": "ast-0063",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Newly constructed Merrymaker's Club on 124 Danube Avenue on Davis Islands, Mediterranean Revival building with grouped arched windows, iron grillework, red barrel tiles, and bell tower: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-06-10",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4323; PA 3105; negative 19849",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4323",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0064",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Lounge with wicker furnishings and draped arch windows in Merrymakers Club on Davis Islands: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-06-29",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4328; PA 3110; negative 20075",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4328",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0065",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Reception hall (with ornate furnishings and low beam ceiling) of the Merrymakers Club on Davis Islands: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1926-06-29",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 4329; PA 3111; negative 20076",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4329",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0066",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Merrymaker's Club, members and guests posed on floor and in standing and sitting ranks: Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1931-05-23",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 9072; PA 8269; negative 33525",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/9072",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0067",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Warren C. Peeler at Merrymaker's Club by a new DeSoto : Tampa, Fla.",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1939-06-27",
+    "date_assessment": "as cataloged",
+    "source_refs": [
+      "src-0020"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library System",
+    "repository_identifier": "CONTENTdm p15391coll1 id 18721; PA 15502; negative 43905",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/18721",
+    "place_refs": [],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US. Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+    "notes": "Catalogued and linked; not committed in this batch.",
+    "id": "ast-0068",
+    "in_repo": false
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Street View panorama index for the Davis Islands Village (metadata only)",
+    "creator": "Google (metadata); compiled by research bot",
+    "date_as_cataloged": "2026-12-15",
+    "date_assessment": "Capture months per Google metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "this repo",
+    "repository_identifier": "research/datasets/streetview/streetview-pano-index-2026-12-15.csv",
+    "url": "https://developers.google.com/maps/documentation/streetview/metadata",
+    "place_refs": [],
+    "rights_status": "metadata compiled; imagery copyright Google",
+    "rights_statement": "No imagery committed.",
+    "in_repo": true,
+    "id": "ast-0069"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama V3hjLQKbVw1tglV7_AQ0_w (2015-09)",
+    "creator": "Google",
+    "date_as_cataloged": "2015-09",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "V3hjLQKbVw1tglV7_AQ0_w",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=V3hjLQKbVw1tglV7_AQ0_w",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "'Davis Islands Pharmacy' sign visible",
+    "id": "ast-0070",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama DbAJ96isb_5LjmmF8aUZGg (2007-11)",
+    "creator": "Google",
+    "date_as_cataloged": "2007-11",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "DbAJ96isb_5LjmmF8aUZGg",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=DbAJ96isb_5LjmmF8aUZGg",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "7-Eleven sign visible",
+    "id": "ast-0071",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama BxWc8ObiM9_pV4di7eKhyw (2018-05)",
+    "creator": "Google",
+    "date_as_cataloged": "2018-05",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "BxWc8ObiM9_pV4di7eKhyw",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=BxWc8ObiM9_pV4di7eKhyw",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "Partial sign '...vis Island Cleaners' visible; exact storefront not determined",
+    "id": "ast-0072",
+    "in_repo": false
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Google Street View panorama 87FehBskf5_tBXLJ9XirfQ (2010-10)",
+    "creator": "Google",
+    "date_as_cataloged": "2010-10",
+    "date_assessment": "Capture month from Street View metadata.",
+    "source_refs": [
+      "src-0098"
+    ],
+    "repository": "Google Maps",
+    "repository_identifier": "87FehBskf5_tBXLJ9XirfQ",
+    "url": "https://www.google.com/maps/@?api=1&map_action=pano&pano=87FehBskf5_tBXLJ9XirfQ",
+    "place_refs": [],
+    "rights_status": "copyright Google; view only",
+    "rights_statement": "Not committed.",
+    "notes": "Interior of a pub with a 'Yeoman's' chalkboard; business not identified",
+    "id": "ast-0073",
+    "in_repo": false
   }
 ]

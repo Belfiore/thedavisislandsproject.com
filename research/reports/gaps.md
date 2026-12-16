@@ -1,6 +1,6 @@
 # Gaps
 
-Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 2). Status words: not researched, researched without success, known but not reachable, unlikely to survive, estimate only.
+Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 3). Status words: not researched, researched without success, known but not reachable, unlikely to survive, estimate only.
 
 1. Period newspapers not read directly (not researched). Almost every 1924-1926 date rests on Covington, Meyer and Kite-Powell. No free Tampa Tribune or Daily Times run for 1924-1960 was found online. Needed for cfl-0006, 0008, 0009, 0011, 0012 and for Village occupants.
 2. City directories 1925-1960 (known but not reachable). The free runs stop at 1921 (Internet Archive) and 1922 (PALMM). HathiTrust is search-only and sits behind a bot check. This is the main block on address-by-address Village occupancy.
@@ -17,4 +17,10 @@ Ranked by value to the story and the 3D work. Updated 2026-12-15 (batch 2). Stat
 13. Building permit ledgers 1925-1932 (known, location to confirm).
 14. Corporate filings for D. P. Davis Properties, Davis Islands, Inc. and Island Investment Company (not researched).
 15. Coliseum demolition or fire date and hospital opening date (not researched).
-16. Current Village businesses (not started). Phase F baseline still to do.
+16. Current Village businesses (baseline done in batch 3 for food and drink from DBPR, 2016 to now). Retail, salons, offices and services are thin: no free state license feed was used for them. City of Tampa business tax records not yet searched.
+17. Village occupants 1960-2015 (researched, thin). Photos (Gandy), a few news items and posts only. Directories and newspapers are the fix (A3, A12, A15).
+18. Photos per business (researched, thin). 52 of 60 business records have no catalogued photo. List in archive/village-photo-coverage.csv for a community call-out.
+19. Kebab stand in the 236 window (researched without success). Needs Instagram/Facebook in a browser and Street View 2016-2023 at 236.
+20. Review-site date bounds (known but not reachable). Yelp, Google and TripAdvisor need a browser.
+21. Sunbiz entity histories (known but not reachable). Bot check. Would date Anchor Bar, Tate Brothers, Merry Makers Club of Tampa Inc, and others.
+22. Building alteration histories (not researched). Only HCPA year built and effective year exist. Permits are needed for a record of changes.

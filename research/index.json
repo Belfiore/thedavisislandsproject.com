@@ -1,6 +1,6 @@
 {
   "name": "Davis Islands research foundation",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "generated_on": "2026-12-15",
   "catalogs": {
     "sources": "catalog/sources.json",
@@ -37,7 +37,15 @@
     "tools/export_deliveries.py"
   ],
   "archive": [
+    "archive/README.md",
     "archive/burgert-fill-sequence.csv",
-    "archive/README.md"
-  ]
+    "archive/village-by-building.csv",
+    "archive/village-occupancy-timeline.csv",
+    "archive/village-photo-coverage.csv"
+  ],
+  "datasets": [
+    "datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv",
+    "datasets/streetview/streetview-pano-index-2026-12-15.csv"
+  ],
+  "storage": "storage/r2-manifest.json"
 }

@@ -31,3 +31,7 @@ Credit line for every image: "Courtesy, Tampa-Hillsborough County Public Library
 | 1928-06-23 | 1981, 26964; 6417, 26965 | North end with the hospital and scattered houses; "completed lots with streets and seawalls" (title of 6417). |
 
 These are readings of small scans, not measurements. Before any stage polygon is drawn, each aerial needs a higher-resolution copy and rectification. Obliques need a camera model. Treat stage boundaries as unknown until then.
+
+## Village index (batch 3)
+
+- village-occupancy-timeline.csv: by time. village-by-building.csv: by building. village-photo-coverage.csv: photo status per business. All three are derived from the catalogs; see DATA_DICTIONARY.md.

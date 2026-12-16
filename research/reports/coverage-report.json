@@ -50,34 +50,48 @@
       "readiness": "R1"
     },
     "commercial village tenants": {
-      "readiness": "R1",
-      "note": "5 businesses and 5 occupancies from photographs and the NRHP. No directories or newspapers yet."
+      "readiness": "R2",
+      "note": "Food and drink 2016-2026 from DBPR (primary). Before 2016 thin: photos, news, posts. Retail and services thin."
     },
     "commercial village buildings": {
       "readiness": "R2",
-      "note": "Bay Isle construction dated by photographs; Mirasol, Palmerin, Davis Islands Garage, Davis Arms (unbuilt) recorded."
+      "note": "17 parcels with assessor year built. No permits or alteration histories yet."
+    },
+    "clubs: Merry Makers Club": {
+      "readiness": "R2",
+      "note": "Burgert 1926-1939 photos, HCPA parcel, event posts 2013-2017. Founding story secondary only."
+    },
+    "island-wide parcels": {
+      "readiness": "R2",
+      "note": "2,126 parcels; year built is assessor data."
     }
   },
   "counts": {
-    "sources": 39,
-    "claims": 110,
-    "assets": 52,
+    "sources": 116,
+    "claims": 177,
+    "assets": 73,
     "places": 16,
-    "buildings": 17,
+    "buildings": 35,
     "events": 32,
     "people": 21,
     "organizations": 16,
-    "conflicts": 21,
+    "conflicts": 30,
     "geojson_features": {
       "natural_islands": 4,
       "plss_reference": 9,
       "plan_1927_outline": 1
     },
-    "commercial_units": 2,
-    "businesses": 5,
-    "occupancies": 5,
+    "commercial_units": 7,
+    "businesses": 65,
+    "occupancies": 56,
     "archive_rows": {
-      "burgert_fill_sequence": 111
+      "burgert_fill_sequence": 111,
+      "village_occupancy_timeline": 51,
+      "village_photo_coverage": 60
+    },
+    "datasets": {
+      "hcpa_parcels": 2126,
+      "streetview_panos": 65
     }
   }
 }

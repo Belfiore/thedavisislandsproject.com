@@ -1,6 +1,6 @@
 # Acquisition queue
 
-Nothing here has been requested, bought or contacted by the research bot. Seb sends or approves each item. Costs marked "not checked" have not been looked up. Updated 2026-12-15 (batch 2).
+Nothing here has been requested, bought or contacted by the research bot. Seb sends or approves each item. Costs marked "not checked" have not been looked up. Updated 2026-12-15 (batch 3).
 
 | # | Item | Holder | Why | Cost | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -17,6 +17,14 @@ Nothing here has been requested, bought or contacted by the research bot. Seb se
 | A11 | Same chart or later editions in NOAA's Historical Map & Chart Collection | NOAA Office of Coast Survey | Higher-resolution chart and soundings | Free | Catalog needs a browser to find the file id |
 | A12 | Polk's Tampa city directories 1925-1960 | HCPLC (print or microfilm, to confirm); HathiTrust (search-only); MyHeritage and Ancestry (paid) | Address-by-address Village occupants | Library free on site; paid databases not checked | identified |
 | A13 | Sanborn Tampa 1931-1951 updated volumes | Library of Congress (not online); possibly HCPLC or USF | Mid-century footprints and uses | Not checked | identified |
+| A14 | Tampa Bay Times archive on Newspapers.com (1855-2026) | Newspapers.com | Village openings and closings, Tate Brothers 2011 story, Soobak, 220 East | $29.95 plus tax for 6 months (Tampa Bay Times gift page, seen 2026-12-15); Publisher Extra $79.99 plus tax for 6 months | Not bought. Ask Seb |
+| A15 | HCPLC library databases: Tampa Bay Times Collection (1987-present), Tampa Tribune Archives (1990-2016), St. Petersburg Times archive (NewsBank) | Hillsborough County Public Library Cooperative | Same as A14 for 1987 onward | Free with an HCPLC library card (Hillsborough residents). Needs Seb's login; the bot cannot use it | Recommended first. Seb or a browser session |
+| A16 | City directories 1950-1990 (Polk's Tampa) online | Ancestry U.S. City Directories | Address-by-address occupants | Ancestry plans from about $24.99 a month (search result, not checked on the vendor page) | Not bought. HCPLC in-person copies are free (A12) |
+| A17 | Sunbiz entity pages (Anchor Bar Inc, Tate Brothers Pizza Inc P93000013793, Merry Makers Club of Tampa Florida Inc, Flat Tyre Inc, Davis Islands Pizza Inc) | Florida Division of Corporations | Formation and dissolution dates, principal addresses | Free | Needs a browser pass (403 bot check) |
+| A18 | Wayback snapshots of business sites and Yelp pages for Village businesses | Internet Archive | First and last capture dates | Free | Needs a browser pass (CDX fetch failed) |
+| A19 | Instagram and Facebook pages for Oggi, Buchette and Village businesses | Meta | Kebab stand; photos; opening posts | Free, but login walls | Needs a browser pass; no login by the bot |
+| A20 | City of Tampa building permits for 201-340 E Davis Blvd | City of Tampa (Accela) | Build and alteration history per building | Search free; copy fees not checked | identified |
+| A21 | Gandy photos at full size: pharmacy storefronts, Davis Island Cleaners, Super Foods, Chevron | USF Digital Commons | Read signs (cfl-0024) | Free | Item pages linked in assets; images not reviewed in detail |
 
 ## Tribune and Times issues cited by secondary sources
 
@@ -25,3 +33,13 @@ Nothing here has been requested, bought or contacted by the research bot. Seb se
 ## Library request (A5)
 
 The batch 1 draft that was here has been replaced by the version Seb asked for on 2026-12-15: sent from tbarner85@gmail.com to AskUs@hcfl.gov, subject "Davis Islands history project: Burgert Brothers negatives and related materials". It explains the project, asks for ledger dates on negatives 5255 to 5258 and 13107, asks what else the library holds on Davis Islands and whether they would share, and offers credit and a link. It is waiting on Seb.
+
+## Browser pass list (batch 3)
+
+search.sunbiz.org; opengovus.com; web.archive.org CDX; yelp.com; tripadvisor.com; Google Maps reviews; instagram.com; facebook.com; HCPLC NewsBank (Seb's card).
+
+## Draft request (not sent): community photo call-out
+
+To: Davis Islands Civic Association or a neighborhood group, as Seb chooses. From: Seb.
+Subject: Old photos of the Village storefronts?
+Body: We are building a public history of the Davis Islands Village, address by address. We are looking for dated photos of shops and restaurants on East Davis Boulevard from any year, especially Tate Brothers Pizza, Soobak, Pink Flamingo Cafe, Estela's, Rick's Italian Cafe, Chez Bryce, Bailey's, Zigi Cafe, Pascal's, Bayou Bodega, and a small kebab stand that used the window at 236 E Davis Blvd. If you have one, please reply with the photo, the year, and whether we may show it with credit.

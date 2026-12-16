@@ -68,5 +68,936 @@
       "src-0020"
     ],
     "notes": "One observation (ast-0049)."
+  },
+  {
+    "id": "biz-0006",
+    "name": "Davis Islands Pharmacy",
+    "alternate_names": [
+      "Davis Island Pharmacy"
+    ],
+    "category": "pharmacy",
+    "organization_ref": null,
+    "first_observed": "1949",
+    "last_observed": "2026-12-15",
+    "source_refs": [
+      "src-0041",
+      "src-0044",
+      "src-0045",
+      "src-0090",
+      "src-0091",
+      "src-0095",
+      "src-0098",
+      "src-0099",
+      "src-0116"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0007",
+    "name": "Leonard M. Anton office",
+    "alternate_names": [],
+    "category": "professional office (attorney or CPA; sources conflict)",
+    "organization_ref": null,
+    "first_observed": "1970",
+    "last_observed": "1973",
+    "source_refs": [
+      "src-0041",
+      "src-0099"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0008",
+    "name": "Shell service station",
+    "alternate_names": [],
+    "category": "service station",
+    "organization_ref": null,
+    "first_observed": "1949",
+    "last_observed": "1949",
+    "source_refs": [
+      "src-0041"
+    ],
+    "notes": "No address evidenced yet; no occupancy created."
+  },
+  {
+    "id": "biz-0009",
+    "name": "A. D. Williams real estate office",
+    "alternate_names": [],
+    "category": "real estate office",
+    "organization_ref": null,
+    "first_observed": "1949",
+    "last_observed": "1949",
+    "source_refs": [
+      "src-0041"
+    ],
+    "notes": "No address evidenced yet; no occupancy created."
+  },
+  {
+    "id": "biz-0010",
+    "name": "Gourmet food court (name not given)",
+    "alternate_names": [],
+    "category": "food court",
+    "organization_ref": null,
+    "first_observed": "1991",
+    "last_observed": "1991",
+    "source_refs": [
+      "src-0042"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0011",
+    "name": "Chez Bryce",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2007",
+    "last_observed": "2007",
+    "source_refs": [
+      "src-0042"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0012",
+    "name": "Bailey's",
+    "alternate_names": [
+      "Bailey's Catering & Restaurant"
+    ],
+    "category": "restaurant and catering",
+    "organization_ref": null,
+    "first_observed": "2011",
+    "last_observed": "2012-05-04",
+    "source_refs": [
+      "src-0042",
+      "src-0082",
+      "src-0083"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0013",
+    "name": "Fountain Square",
+    "alternate_names": [
+      "Fountain Square Restaurant",
+      "Fountain Square Corner Bar"
+    ],
+    "category": "restaurant and bar",
+    "organization_ref": null,
+    "first_observed": "2012-12-27",
+    "last_observed": "2026-12-15",
+    "source_refs": [
+      "src-0042",
+      "src-0080",
+      "src-0081",
+      "src-0095",
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0014",
+    "name": "The Fountain",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2015",
+    "last_observed": "2015",
+    "source_refs": [
+      "src-0042"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0015",
+    "name": "The Fountain Mediterranean Restaurant",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2016",
+    "last_observed": "2016",
+    "source_refs": [
+      "src-0042"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0016",
+    "name": "Island Bistro",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2021-05-05",
+    "last_observed": "2023-06-06",
+    "source_refs": [
+      "src-0096",
+      "src-0097"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0017",
+    "name": "NS Bistro",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2023-09-15",
+    "last_observed": "2025-05-01",
+    "source_refs": [
+      "src-0096",
+      "src-0097"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0018",
+    "name": "Hodgson Bros. & Mills",
+    "alternate_names": [],
+    "category": "real estate office",
+    "organization_ref": null,
+    "first_observed": "1926",
+    "last_observed": "1926",
+    "source_refs": [
+      "src-0042"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0019",
+    "name": "Davis Islands Valet",
+    "alternate_names": [],
+    "category": "valet and cleaning",
+    "organization_ref": null,
+    "first_observed": "1926",
+    "last_observed": "1926",
+    "source_refs": [
+      "src-0042"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0020",
+    "name": "Davis Island Cleaners",
+    "alternate_names": [
+      "Davis Island Cleaners and Laundry"
+    ],
+    "category": "dry cleaner and laundry",
+    "organization_ref": null,
+    "first_observed": "1973",
+    "last_observed": "2018-05",
+    "source_refs": [
+      "src-0098",
+      "src-0099"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0021",
+    "name": "Davis Islands Wee-Wash-It Launderette and Dry Cleaning",
+    "alternate_names": [],
+    "category": "launderette",
+    "organization_ref": null,
+    "first_observed": "1960",
+    "last_observed": "1960",
+    "source_refs": [
+      "src-0099"
+    ],
+    "notes": "No address evidenced yet; no occupancy created."
+  },
+  {
+    "id": "biz-0022",
+    "name": "Davis Island Supermarket (Pete's)",
+    "alternate_names": [
+      "Davis Island Super Foods",
+      "Pete's"
+    ],
+    "category": "grocery",
+    "organization_ref": null,
+    "first_observed": "1955",
+    "last_observed": "2002",
+    "source_refs": [
+      "src-0043",
+      "src-0099"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0023",
+    "name": "Standard Oil service station",
+    "alternate_names": [],
+    "category": "service station",
+    "organization_ref": null,
+    "first_observed": "1965",
+    "last_observed": "1965",
+    "source_refs": [
+      "src-0043"
+    ],
+    "notes": "No address evidenced yet; no occupancy created."
+  },
+  {
+    "id": "biz-0024",
+    "name": "Chevron service station",
+    "alternate_names": [],
+    "category": "service station",
+    "organization_ref": null,
+    "first_observed": "1970",
+    "last_observed": "1970",
+    "source_refs": [
+      "src-0099"
+    ],
+    "notes": "No address evidenced yet; no occupancy created."
+  },
+  {
+    "id": "biz-0025",
+    "name": "Pink Flamingo Cafe",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "1997",
+    "last_observed": "2013-06-04",
+    "source_refs": [
+      "src-0047",
+      "src-0049",
+      "src-0064",
+      "src-0065"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0026",
+    "name": "Molly Malone's Irish Pub",
+    "alternate_names": [],
+    "category": "bar (pub)",
+    "organization_ref": null,
+    "first_observed": "2012",
+    "last_observed": "2026-11-03",
+    "source_refs": [
+      "src-0047",
+      "src-0088",
+      "src-0089",
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0027",
+    "name": "The Anchor Bar",
+    "alternate_names": [
+      "The Anchor Bar Inc"
+    ],
+    "category": "bar",
+    "organization_ref": null,
+    "first_observed": "2010-04-07",
+    "last_observed": "2026-10-07",
+    "source_refs": [
+      "src-0046",
+      "src-0062",
+      "src-0063",
+      "src-0096",
+      "src-0116"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0028",
+    "name": "Subway",
+    "alternate_names": [
+      "Subway #30375"
+    ],
+    "category": "sandwich shop (chain)",
+    "organization_ref": null,
+    "first_observed": "2009-10-14",
+    "last_observed": "2023-08-04",
+    "source_refs": [
+      "src-0070",
+      "src-0071",
+      "src-0096",
+      "src-0097",
+      "src-0116"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0029",
+    "name": "Wag",
+    "alternate_names": [],
+    "category": "dog grooming (per listings)",
+    "organization_ref": null,
+    "first_observed": "2010-12",
+    "last_observed": "2010-12",
+    "source_refs": [
+      "src-0046"
+    ],
+    "notes": "No address evidenced yet; no occupancy created."
+  },
+  {
+    "id": "biz-0030",
+    "name": "Serendipity",
+    "alternate_names": [],
+    "category": "shop (type not recorded)",
+    "organization_ref": null,
+    "first_observed": "2010-12",
+    "last_observed": "2010-12",
+    "source_refs": [
+      "src-0046"
+    ],
+    "notes": "No address evidenced yet; no occupancy created."
+  },
+  {
+    "id": "biz-0031",
+    "name": "TeBella Tea Company",
+    "alternate_names": [],
+    "category": "tea shop",
+    "organization_ref": null,
+    "first_observed": "2010-12",
+    "last_observed": "2010-12",
+    "source_refs": [
+      "src-0046"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0032",
+    "name": "Duckweed Urban Grocery",
+    "alternate_names": [
+      "Duckweed"
+    ],
+    "category": "grocery and gas",
+    "organization_ref": null,
+    "first_observed": "2022-11-11",
+    "last_observed": "2023-02",
+    "source_refs": [
+      "src-0051",
+      "src-0052"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0033",
+    "name": "The Boozy Pig",
+    "alternate_names": [],
+    "category": "in-store food concept",
+    "organization_ref": null,
+    "first_observed": "2023-02-21",
+    "last_observed": "2023-08-10",
+    "source_refs": [
+      "src-0051",
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0034",
+    "name": "Handy Neighborhood Store / Citgo",
+    "alternate_names": [],
+    "category": "convenience store and gas",
+    "organization_ref": null,
+    "first_observed": "2026-12-15",
+    "last_observed": "2026-12-15",
+    "source_refs": [
+      "src-0095"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0035",
+    "name": "Thai Island",
+    "alternate_names": [
+      "Thai Island Restaurant"
+    ],
+    "category": "restaurant (Thai)",
+    "organization_ref": null,
+    "first_observed": "2003",
+    "last_observed": "2026-12-15",
+    "source_refs": [
+      "src-0046",
+      "src-0072",
+      "src-0073",
+      "src-0095",
+      "src-0096",
+      "src-0106",
+      "src-0116"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0036",
+    "name": "DI Coffee Bar",
+    "alternate_names": [
+      "Davis Islands Coffee Bar"
+    ],
+    "category": "coffee shop",
+    "organization_ref": null,
+    "first_observed": "2014",
+    "last_observed": "2026-10-22",
+    "source_refs": [
+      "src-0093",
+      "src-0096",
+      "src-0097",
+      "src-0110"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0037",
+    "name": "Plum Tree",
+    "alternate_names": [
+      "New Plum Tree Restaurant"
+    ],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2016-07-14",
+    "last_observed": "2026-08-14",
+    "source_refs": [
+      "src-0096",
+      "src-0097"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0038",
+    "name": "Badar's Hair & Nail",
+    "alternate_names": [],
+    "category": "salon",
+    "organization_ref": null,
+    "first_observed": "2026-12-15",
+    "last_observed": "2026-12-15",
+    "source_refs": [
+      "src-0095"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0039",
+    "name": "Tasty Roots",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2016-07-07",
+    "last_observed": "2018-03-27",
+    "source_refs": [
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0040",
+    "name": "Amuni",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2018-10-18",
+    "last_observed": "2018-11-01",
+    "source_refs": [
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0041",
+    "name": "Uncle Giuseppe's / Giuseppe's Mecato & Cibo",
+    "alternate_names": [
+      "Uncle Giuseppe's Wood Fired Pizza and Market",
+      "Giuseppe's Mecato & Cibo"
+    ],
+    "category": "pizza and market",
+    "organization_ref": null,
+    "first_observed": "2018-10-18",
+    "last_observed": "2019-06-19",
+    "source_refs": [
+      "src-0053",
+      "src-0096",
+      "src-0097"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0042",
+    "name": "Oggi Pizzeria & Market",
+    "alternate_names": [],
+    "category": "pizza and market",
+    "organization_ref": null,
+    "first_observed": "2019-08-05",
+    "last_observed": "2021-05-17",
+    "source_refs": [
+      "src-0096",
+      "src-0097"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0043",
+    "name": "Soobak",
+    "alternate_names": [
+      "Soobak Sushi"
+    ],
+    "category": "sushi, Korean food and frozen yogurt",
+    "organization_ref": null,
+    "first_observed": "2010-12",
+    "last_observed": "2014-07-22",
+    "source_refs": [
+      "src-0046",
+      "src-0048",
+      "src-0057",
+      "src-0058",
+      "src-0094",
+      "src-0116"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0044",
+    "name": "220 East",
+    "alternate_names": [],
+    "category": "restaurant (American)",
+    "organization_ref": null,
+    "first_observed": "2010-12",
+    "last_observed": "2026-12-15",
+    "source_refs": [
+      "src-0046",
+      "src-0076",
+      "src-0077",
+      "src-0095",
+      "src-0096",
+      "src-0102",
+      "src-0104",
+      "src-0105"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0045",
+    "name": "Farrell's on the Island",
+    "alternate_names": [],
+    "category": "restaurant",
+    "organization_ref": null,
+    "first_observed": "2010-09-23",
+    "last_observed": "2026-08-14",
+    "source_refs": [
+      "src-0046",
+      "src-0074",
+      "src-0075",
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0046",
+    "name": "Lupe's Latin Cravings",
+    "alternate_names": [],
+    "category": "mobile food vendor",
+    "organization_ref": null,
+    "first_observed": "2019-02-05",
+    "last_observed": "2019-02-05",
+    "source_refs": [
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0047",
+    "name": "Grecian Island Restaurant",
+    "alternate_names": [
+      "Grecian Island"
+    ],
+    "category": "restaurant (Greek)",
+    "organization_ref": null,
+    "first_observed": "2010-12",
+    "last_observed": "2026-11-03",
+    "source_refs": [
+      "src-0046",
+      "src-0096",
+      "src-0116"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0048",
+    "name": "Davis Island Animal Clinic",
+    "alternate_names": [],
+    "category": "veterinary clinic",
+    "organization_ref": null,
+    "first_observed": "2012-06-05",
+    "last_observed": "2021-07-07",
+    "source_refs": [
+      "src-0086",
+      "src-0087",
+      "src-0116"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0049",
+    "name": "Islands Pizza",
+    "alternate_names": [
+      "Island's Pizza",
+      "Islands Pizza Tavern"
+    ],
+    "category": "pizza restaurant",
+    "organization_ref": null,
+    "first_observed": "2010-12",
+    "last_observed": "2026-11-03",
+    "source_refs": [
+      "src-0046",
+      "src-0068",
+      "src-0069",
+      "src-0096",
+      "src-0107",
+      "src-0110"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0050",
+    "name": "Zigi Cafe",
+    "alternate_names": [],
+    "category": "cafe",
+    "organization_ref": null,
+    "first_observed": "2016-08-01",
+    "last_observed": "2017-11-08",
+    "source_refs": [
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0051",
+    "name": "Pascal's Artisan Bistro and Gourmet Coffee",
+    "alternate_names": [],
+    "category": "cafe",
+    "organization_ref": null,
+    "first_observed": "2018-07-23",
+    "last_observed": "2020-09-21",
+    "source_refs": [
+      "src-0096",
+      "src-0097"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0052",
+    "name": "Bayou Bodega",
+    "alternate_names": [],
+    "category": "restaurant (Latin-Creole)",
+    "organization_ref": null,
+    "first_observed": "2021-01-15",
+    "last_observed": "2023-02-25",
+    "source_refs": [
+      "src-0050",
+      "src-0092",
+      "src-0096",
+      "src-0097"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0053",
+    "name": "Spartaco's Kitchen",
+    "alternate_names": [],
+    "category": "restaurant (Italian)",
+    "organization_ref": null,
+    "first_observed": "2023-04-05",
+    "last_observed": "2026-08-12",
+    "source_refs": [
+      "src-0096",
+      "src-0097"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0054",
+    "name": "Margaritas Mexican Restaurant",
+    "alternate_names": [],
+    "category": "restaurant (Mexican)",
+    "organization_ref": null,
+    "first_observed": "2010-12",
+    "last_observed": "2026-08-25",
+    "source_refs": [
+      "src-0046",
+      "src-0078",
+      "src-0079",
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0055",
+    "name": "Fusion Gourmet Delights",
+    "alternate_names": [],
+    "category": "food service",
+    "organization_ref": null,
+    "first_observed": "2020-12-29",
+    "last_observed": "2025-03-28",
+    "source_refs": [
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0056",
+    "name": "Estela's Mexican Restaurant",
+    "alternate_names": [
+      "Estela's"
+    ],
+    "category": "restaurant (Mexican)",
+    "organization_ref": null,
+    "first_observed": "2009-01-19",
+    "last_observed": "2010-09-11",
+    "source_refs": [
+      "src-0066",
+      "src-0067"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0057",
+    "name": "Oggi Italian",
+    "alternate_names": [
+      "Oggi Italian Street Food"
+    ],
+    "category": "restaurant (Italian)",
+    "organization_ref": null,
+    "first_observed": "2016-03-28",
+    "last_observed": "2026-12-15",
+    "source_refs": [
+      "src-0084",
+      "src-0085",
+      "src-0095",
+      "src-0096",
+      "src-0097",
+      "src-0100",
+      "src-0109"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0058",
+    "name": "Buchette Spritz Bar",
+    "alternate_names": [
+      "Buchette Oggi Spritz Bar"
+    ],
+    "category": "walk-up wine and spritz window",
+    "organization_ref": null,
+    "first_observed": "2024-05-12",
+    "last_observed": "2025-07",
+    "source_refs": [
+      "src-0054",
+      "src-0055",
+      "src-0108"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0059",
+    "name": "Tate Brothers Pizza",
+    "alternate_names": [
+      "Tate Brothers Pizza, Inc.",
+      "Tate's"
+    ],
+    "category": "pizza restaurant",
+    "organization_ref": null,
+    "first_observed": "1993-02-24",
+    "last_observed": "2014-12-09",
+    "source_refs": [
+      "src-0059",
+      "src-0101",
+      "src-0112",
+      "src-0113",
+      "src-0114",
+      "src-0115",
+      "src-0116"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0060",
+    "name": "Kiki's Treats",
+    "alternate_names": [],
+    "category": "food service",
+    "organization_ref": null,
+    "first_observed": "2026-02-26",
+    "last_observed": "2026-10-28",
+    "source_refs": [
+      "src-0096"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0061",
+    "name": "7-Eleven",
+    "alternate_names": [],
+    "category": "convenience store",
+    "organization_ref": null,
+    "first_observed": "2007-11",
+    "last_observed": "2026-12-15",
+    "source_refs": [
+      "src-0095",
+      "src-0098"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0062",
+    "name": "Bank OZK",
+    "alternate_names": [
+      "Bank of the Ozarks"
+    ],
+    "category": "bank",
+    "organization_ref": null,
+    "first_observed": "2026-12-15",
+    "last_observed": "2026-12-15",
+    "source_refs": [
+      "src-0095"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0063",
+    "name": "Merry Makers Club",
+    "alternate_names": [
+      "Merrymakers Club",
+      "Merrymaker's Club",
+      "Merry Makers Club of Tampa, Florida, Inc."
+    ],
+    "category": "social club",
+    "organization_ref": null,
+    "first_observed": "1926-06-10",
+    "last_observed": "2026-12-15",
+    "source_refs": [
+      "src-0020",
+      "src-0060",
+      "src-0061",
+      "src-0095",
+      "src-0116"
+    ],
+    "notes": null
+  },
+  {
+    "id": "biz-0064",
+    "name": "Kebab stand (name unknown)",
+    "alternate_names": [],
+    "category": "food stand (recollected)",
+    "organization_ref": null,
+    "first_observed": null,
+    "last_observed": null,
+    "source_refs": [
+      "src-0116"
+    ],
+    "notes": "No address evidenced yet; no occupancy created."
+  },
+  {
+    "id": "biz-0065",
+    "name": "Rick's Italian Cafe",
+    "alternate_names": [
+      "Ricks"
+    ],
+    "category": "restaurant (Italian)",
+    "organization_ref": null,
+    "first_observed": "2014",
+    "last_observed": "2014",
+    "source_refs": [
+      "src-0111"
+    ],
+    "notes": "No address evidenced yet; no occupancy created."
   }
 ]
