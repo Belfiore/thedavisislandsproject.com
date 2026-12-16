@@ -2043,5 +2043,650 @@
     "rights_statement": "Old Tampa Photos: all content property of Chip Weiner Photographic Arts, all rights reserved. Not committed.",
     "notes": "Shows bld-0028, Davis Islands Pharmacy.",
     "in_repo": false
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Storm history for Davis Islands, 1921-2024",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1206",
+      "src-1207"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/storm-history.csv",
+      "sha256": "c1a0b188d92a51f64360637942a40f648b9aacb0feca3a19cdf3371834caf043",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1201"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Tide gauge stations used, with datum offsets",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1208"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/gauges/stations.csv",
+      "sha256": "5cd1b7a61253a4590a75fb1204a4bc017b3784e8a1e04157fc721742201d4d07",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1202"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Peak and minimum water levels and residuals per storm and gauge (2022-2024)",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1207"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/gauges/storm-peaks.csv",
+      "sha256": "be635623d12ee005b549b265781401155b34a74f65bfb6a6b503cf47f3c04e21",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1203"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Hourly water level, predicted tide and residual, Helene and Milton, five gauges",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1207"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/gauges/water-levels-2024-helene-milton-hourly.csv",
+      "sha256": "3dd3ab5b8e1686ad3cb61e59720c261a62373786ba43cc209d7a7a9554d68e65",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1204"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Monthly highest and lowest water levels, Tampa Bay gauges, full records",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1207"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/gauges/monthly-extremes-tampa-bay.csv",
+      "sha256": "53b6be460030165f5021cdfede246f61e7db4f4638a11ebdb55d569e9364e905",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1205"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "HURDAT2 track points with wind radii for 22 storms",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1206"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/tracks/hurdat2-track-points.csv",
+      "sha256": "48dd2027d6b524b314d44450637db4c845d961713bbe413b6e333b85a231717c",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1206"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "HURDAT2 storm tracks as lines",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1206"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/tracks/storm-tracks.geojson",
+      "sha256": "f244d402f5bb41979aa8d939212b37b627fef5e1bd90d930c0167f459b85c963",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1207"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Tampa Electric outages in Hillsborough County from PSC reports, Helene and Milton",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1218"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/outages/teco-hillsborough-psc-2024.csv",
+      "sha256": "5dea162fc5fd1cce91f94c74e3bb2233ae67814b2272e564997970cfcb6e9be0",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1208"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Modeled flood threshold raster (bathtub, connected), 4 m, tenths of a foot NAVD88",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1212"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/flood-model/flood-threshold-4m.png",
+      "sha256": "c7c79674ccc04a4ce5bb06fed851ca5fdbbf79323a86829f4d4e198ad453df11",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "modeled",
+    "id": "ast-1209"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Flood threshold raster metadata and encoding",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1212"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/flood-model/flood-threshold-4m.json",
+      "sha256": "faa1186cc9c90298789d6538ead04a3c986dc3251910c5cec2a33144457ffc05",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "modeled",
+    "id": "ast-1210"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "World file for the flood threshold raster (EPSG:26917)",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1212"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/flood-model/flood-threshold-4m.pgw",
+      "sha256": "156800bff3b24f976c70cf61e611922cff10f053bccb5ba88c0fbf21b7d54ad9",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "modeled",
+    "id": "ast-1211"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Modeled ground height and Helene flood depth per parcel",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1212",
+      "src-0095"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/flood-model/parcel-flood-estimates-helene.csv",
+      "sha256": "9da37177d615f672901f9b17fd6bfa3b1874facdaaf6538e8ba350441778589d",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "modeled",
+    "id": "ast-1212"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Modeled flooded area and depth by water level",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1212"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/flood-model/flood-area-stats.json",
+      "sha256": "2165e0138d57e62cc959a1226e69831d5c4058ccc91adc2130cb894063cdddfd",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "modeled",
+    "id": "ast-1213"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Demolition permits on Davis Islands parcels, 2005-2026, classified",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1213"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/demolitions/demolition-permits-davis-islands-2005-2026.csv",
+      "sha256": "baa5b7b7ecf5a59804f287768ffd1dc7aa36c0bcc75122518177623fa30b9605",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1214"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Parcels with full-demolition permits per year, 2005-2026",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1213"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/demolitions/demolitions-by-year.csv",
+      "sha256": "3dc59aa95d672a5e04bd5db0710716a77fc76865529809c0272f195478fbc4c9",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1215"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "Parcels with full-demolition permits after Helene, with rebuild permit dates",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1213"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/demolitions/post-helene-demolitions-by-parcel.csv",
+      "sha256": "39b4ee33bd93d05f8e0285914bfe7997de7322a7190eb1788f962fd0a75b9046",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1216"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "NFIP claims by flood event, Davis Islands block groups and rest of zip 33606",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1215",
+      "src-1217"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/nfip/nfip-claims-by-event.csv",
+      "sha256": "fd9809cb4fea102792400d6cc5d077c0cbbfb3ed293098d396b36da0037b45d5",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1217"
+  },
+  {
+    "asset_type": "dataset",
+    "title": "NFIP policies in force on 2024-09-26, tract 54.01, by occupancy",
+    "creator": "The Davis Islands Project (derived)",
+    "date_as_cataloged": "2026-12-16",
+    "source_refs": [
+      "src-1216"
+    ],
+    "repository": "research/datasets/storms",
+    "rights_status": "project-derived; underlying data public domain or public record",
+    "rights_statement": "Derived by this project from the cited sources. No owner names.",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "local_copy": {
+      "path": "research/datasets/storms/nfip/nfip-policies-in-force-2024-09-26.csv",
+      "sha256": "0cac0669e0cf380a3adf8592b6a7a9df1960a600bd52e674591324fff9af41b8",
+      "in_repo": true
+    },
+    "in_repo": true,
+    "evidence_layer": "measured or recorded",
+    "id": "ast-1218"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "WTSP lead image: Davis Islands house fire during Helene storm surge",
+    "creator": "WTSP",
+    "date_as_cataloged": "2024-09-27",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1223"
+    ],
+    "repository": "WTSP",
+    "url": "https://media.wtsp.com/assets/WTSP/images/c5ea50fd-e43c-47b6-97b0-cb57a24a1a7a/20240928T021634/c5ea50fd-e43c-47b6-97b0-cb57a24a1a7a_1920x1080.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1219"
+  },
+  {
+    "asset_type": "video",
+    "title": "FOX 13 video: Fire during Helene destroys home on Davis Islands",
+    "creator": "FOX 13 Tampa Bay",
+    "date_as_cataloged": "2024-09-27",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1247"
+    ],
+    "repository": "FOX 13 Tampa Bay",
+    "url": "https://www.fox13news.com/video/1523430",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1220"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Creative Loafing photo set: Tesla damaged by Helene and Davis Islands house fire",
+    "creator": "Creative Loafing Tampa Bay",
+    "date_as_cataloged": "2024-09",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1245"
+    ],
+    "repository": "Creative Loafing Tampa Bay",
+    "url": "https://www.cltampa.com/news/photos-tesla-damaged-by-hurricane-helene-is-likely-cause-of-davis-island-house-fire-18679790/",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1221"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "HCAA photos: Peter O. Knight Airport after Helene storm surge",
+    "creator": "Hillsborough County Aviation Authority",
+    "date_as_cataloged": "2024-09/2024-10",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1225"
+    ],
+    "repository": "Hillsborough County Aviation Authority",
+    "url": "https://news.tampaairport.com/peter-o-knight-airport-remains-closed-after-storm-surge-washes-over-tampas-davis-islands/",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1222"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "HCAA photo: repaired runway lights at Peter O. Knight Airport",
+    "creator": "Hillsborough County Aviation Authority",
+    "date_as_cataloged": "2024-12",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1226"
+    ],
+    "repository": "Hillsborough County Aviation Authority",
+    "url": "https://content.presspage.com/uploads/2278/348f26a4-1792-4f77-a5f2-3b4453bf14bb/1920_rsz-tpf-runway-lights-7.jpg?10000",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1223"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Bay News 9 image: Peter O. Knight Airport hurricane damage",
+    "creator": "Bay News 9",
+    "date_as_cataloged": "2024-11",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1228"
+    ],
+    "repository": "Bay News 9",
+    "url": "https://s7d2.scene7.com/is/image/TWCNews/bn9_peter_o_knight_airport_hurricane_damage_FL",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1224"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Florida Politics image: AquaFence at Tampa General",
+    "creator": "Florida Politics (credit not recorded)",
+    "date_as_cataloged": "2024-09/2024-10",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1230"
+    ],
+    "repository": "Florida Politics (credit not recorded)",
+    "url": "https://floridapolitics.com/wp-content/uploads/2024/10/AQUAFENCE.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1225"
+  },
+  {
+    "asset_type": "video",
+    "title": "WTSP viewer drone video: Davis Islands flooding after Idalia",
+    "creator": "Viewer video via WTSP",
+    "date_as_cataloged": "2023-08-30",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1241"
+    ],
+    "repository": "Viewer video via WTSP",
+    "url": "https://www.wtsp.com/video/weather/hurricane/davis-island-flooding-drone-video/67-b614ab3f-6105-4118-92a9-6068dad679e7",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1226"
+  },
+  {
+    "asset_type": "video",
+    "title": "WTSP viewer drone video: Davis Islands streets flood from Debby",
+    "creator": "Viewer video via WTSP",
+    "date_as_cataloged": "2024-08-05",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1242"
+    ],
+    "repository": "Viewer video via WTSP",
+    "url": "https://www.wtsp.com/article/news/local/hillsboroughcounty/davis-islands-flooding-tampa-debby-storm-damage/67-47c1c834-7c47-4e1e-8dd5-94ed69a5301f",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1227"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "Bay News 9 image: Davis Islands rebuilding after Helene (permits story)",
+    "creator": "Bay News 9",
+    "date_as_cataloged": "2026-09",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1222"
+    ],
+    "repository": "Bay News 9",
+    "url": "https://s7d2.scene7.com/is/image/TWCNews/BN9_Davis_Island_permits_0924",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1228"
+  },
+  {
+    "asset_type": "photograph",
+    "title": "WTSP image: new construction beside older homes on Davis Islands",
+    "creator": "WTSP",
+    "date_as_cataloged": "2026",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1243"
+    ],
+    "repository": "WTSP",
+    "url": "https://media.wtsp.com/assets/WTSP/images/e20cc8ee-ec8b-426c-b824-d33a1c8c6d86/20260603T164953/e20cc8ee-ec8b-426c-b824-d33a1c8c6d86_1920x1080.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright holder as credited; link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1229"
+  },
+  {
+    "asset_type": "document",
+    "title": "City Vulnerability Assessment figures 15-19: damaged property after Helene, Davis Islands seawall heights diagram",
+    "creator": "City of Tampa",
+    "date_as_cataloged": "2024-2025",
+    "date_assessment": "Date from the publishing page; capture date not independently checked.",
+    "source_refs": [
+      "src-1219"
+    ],
+    "repository": "City of Tampa",
+    "url": "https://www.tampa.gov/sites/default/files/document/2025/cot_vulnerability_assessment_report.pdf",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public record (Florida); link only",
+    "rights_statement": "Not committed. Catalogued and linked only.",
+    "in_repo": false,
+    "id": "ast-1230"
   }
 ]

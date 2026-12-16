@@ -27,3 +27,10 @@ Needs from Seb: a browser session for item 1; library card access; yes or no on 
 6. Community submissions: wait for Seb's decisions on ADR-0009 (storage, public repo, release wording, minors, moderation, credit and licence defaults). Codex builds the UI from reports/codex-handoff-community-submissions.md. The research side reviews and promotes approved submissions.
 7. Check other USF links in assets.json for the article-number versus item-number error found on ast-0057 (PR #5 lists ast-0056 and ast-0058 too).
 
+## Storms path (added 2026-12-16, research/storms)
+
+1. Seb decides whether to send the A1201 public records request (substantial damage list) and the A1203 Tampa Electric request. Drafts are in the acquisition queue.
+2. Accela pass in a browser for the 185 demolition permits: final inspection dates (A1202).
+3. Newspapers for older storms (A1207), starting with October 1946 (closest track) and September 1950 (cfl-1203).
+4. Read the City Davis Islands Stormwater Analysis (src-1244) for seawall heights by segment; refine the flood model with seawall crest heights so water enters at the right places and times.
+5. Codex can start the animation from datasets/storms/ANIMATION_SPEC.md now; layers are labeled measured or modeled.

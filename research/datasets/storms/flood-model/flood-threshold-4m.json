@@ -1,0 +1,27 @@
+{
+ "crs": "EPSG:26917",
+ "pixel_size_m": 4.0,
+ "width": 764,
+ "height": 1182,
+ "upper_left_x": 355326,
+ "upper_left_y": 3091944,
+ "corners_lonlat": {
+  "nw": [
+   -82.47058113158467,
+   27.94467554211286
+  ],
+  "ne": [
+   -82.43952561168197,
+   27.94500382392214
+  ],
+  "sw": [
+   -82.47000374543845,
+   27.90200811351139
+  ],
+  "se": [
+   -82.43896040832435,
+   27.90233580772791
+  ]
+ },
+ "encoding": "uint8 value = flood threshold in tenths of a foot NAVD88 (value/10 = lowest bay water level, ft NAVD88, at which the cell is reached by surface water from the bay; 0 = open water or below 1 ft; 255 = no data). Threshold is the minimum over 2x2 block of 2 m cells."
+}

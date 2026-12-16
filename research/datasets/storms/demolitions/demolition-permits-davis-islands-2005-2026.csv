@@ -1,0 +1,697 @@
+folio,permit_number,permit_type_code,property_type_code,issue_date,demolition_class,storm_wording_in_description,site_address,dor_code_2026,centroid_lon,centroid_lat,permit_url
+1693720000,001,A,R,2005-05-13,partial,False,81 Martinique Ave,0100,-82.46014,27.909293,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1694320000,004,A,R,2005-05-16,partial,False,101 Martinique Ave,0100,-82.457103,27.909416,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=004
+1958800000,11,D,R,2005-10-06,full_explicit,False,640 Hudson Ave,0100,-82.45265,27.917931,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=11
+1951690000,001,A,R,2006-01-11,full_explicit,False,11 Baffin Ave,0100,-82.459463,27.928511,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1951420000,001,D,R,2006-01-25,full_explicit,False,149 Baltic Cir,0100,-82.458172,27.928311,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1693940000,001,D,R,2006-02-07,full_probable,False,51 Martinique Ave,0100,-82.459022,27.912077,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1957280000,001,D,R,2006-02-14,full_explicit,False,611 Marmora Ave,0100,-82.454473,27.915835,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1953730000,001,D,R,2006-02-16,full_explicit,False,506 Erie Ave,0100,-82.457307,27.920636,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1953780000,001,D,R,2006-02-27,full_explicit,False,519 Erie Ave,0100,-82.4579,27.920062,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1957140000,001,D,R,2006-03-15,full_explicit,False,610 Marmora Ave,0100,-82.455171,27.915163,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1957090000,001,D,R,2006-03-16,full_explicit,False,608 Ontario Ave,0100,-82.454752,27.91479,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1950740000,001,A,R,2006-04-03,partial,False,141 Chippewa Ave,0100,-82.455723,27.927281,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1967220000,284896,D,R,2006-04-04,full_explicit,False,522 Danube Ave,0100,-82.452217,27.921529,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=284896
+1954330000,001,D,R,2006-04-18,full_explicit,False,112 Ladoga Ave,0100,-82.460488,27.917783,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1988401102,001,D,X,2006-04-20,full_explicit,False,901 Villa Venicia Way,0106,-82.456633,27.932428,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1956020000,001,D,R,2006-04-27,full_explicit,False,635 Riviera Dr,0100,-82.460788,27.914194,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1957580000,001,D,R,2006-05-02,full_explicit,False,551 Suwanee Cir,0100,-82.454961,27.918384,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1957200000,001,D,R,2006-05-11,full_explicit,False,627 Marmora Ave,0100,-82.453366,27.916566,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1692900000,005,D,R,2006-06-12,full_explicit,False,532 Severn Ave,0100,-82.456493,27.913078,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=005
+1959950000,001,D,R,2006-06-15,full_explicit,False,601 Bosphorous Ave,0100,-82.453186,27.920633,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1693580000,001,D,R,2006-06-26,full_explicit,False,44 Martinique Ave,0100,-82.459272,27.913084,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1953050000,001,D,R,2006-06-27,full_explicit,False,329 Blanca Ave,0100,-82.461406,27.923522,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1948830000,009,D,R,2006-07-10,full_explicit,False,102 Baltic Cir,0100,-82.457759,27.930708,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=009
+1962280000,003,D,R,2006-07-11,full_explicit,False,308 Channel Dr,0100,-82.45155,27.926426,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=003
+1963530000,005,D,R,2006-07-17,full_explicit,False,505 Erie Ave,0100,-82.456802,27.92003,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=005
+1955020000,004,D,R,2006-07-21,full_explicit,False,507 W Davis Blvd,0100,-82.4578,27.914717,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=004
+1960060000,001,D,R,2006-07-25,full_explicit,False,626 Luzon Ave,0100,-82.451619,27.919566,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1956530000,007,A,R,2006-08-14,partial,False,546 Riviera Dr,0100,-82.461914,27.915472,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=007
+1968140000,006,D,R,2006-10-04,full_explicit,False,98 Huron Ave,0100,-82.454029,27.922125,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=006
+1953070000,001,D,R,2006-11-22,full_explicit,False,341 Blanca Ave,0100,-82.461013,27.923192,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1964530000,001,D,R,2006-12-12,full_explicit,False,531 Severn Ave,0100,-82.455905,27.913107,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1959160000,001,D,R,2006-12-22,full_explicit,False,629 E Davis Blvd,0100,-82.449016,27.920175,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1964775000,001,D,R,2006-12-28,full_explicit,False,545 Severn Ave,0000,-82.455703,27.912256,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1957750000,001,D,R,2007-01-29,full_explicit,False,494 Suwanee Cir,0100,-82.455812,27.918562,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1954170000,001,D,R,2007-02-12,full_probable,False,9 Ladoga Ave,0100,-82.459877,27.920371,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1957520000,001,D,R,2007-03-07,full_explicit,False,569 Suwanee Cir,0100,-82.456062,27.917899,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1947620000,001,D,R,2007-03-27,full_explicit,False,70 Columbia Dr,0100,-82.456237,27.932729,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1959030000,001,D,R,2007-03-30,full_explicit,False,601 Danube Ave,0100,-82.451281,27.921154,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1952560000,001,D,R,2007-04-26,full_probable,False,101 Chesapeake Ave,0100,-82.454255,27.924207,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1949410000,001,A,R,2007-05-04,full_explicit,False,220 Blanca Ave,0100,-82.461839,27.925647,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1950900000,001,D,R,2007-05-10,full_explicit,False,137 Bosphorous Ave,0100,-82.456579,27.927417,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1957150000,008,D,R,2007-05-14,full_explicit,False,606 Marmora Ave,0100,-82.455427,27.915189,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=008
+1958690000,001,D,R,2007-05-17,full_explicit,False,627 Jamaica Ave,0100,-82.452604,27.918537,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1964080000,001,A,R,2007-08-13,full_explicit,False,499 Severn Ave,0100,-82.456911,27.915503,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1964410000,001,D,R,2007-08-23,full_explicit,False,588 Marmora Ave,0100,-82.456487,27.916159,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1954130000,001,D,R,2007-08-30,full_explicit,False,29 Ladoga Ave,0100,-82.46102,27.920963,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1947610000,001,D,R,2007-09-27,full_probable,False,66 Columbia Dr,0100,-82.456324,27.932951,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1955940000,001,A,R,2007-12-03,full_explicit,False,659 Riviera Dr,0100,-82.460856,27.915978,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1949760000,001,D,R,2007-12-14,full_explicit,False,92 Adriatic Ave,0100,-82.460207,27.931841,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1958650000,004,D,R,2007-12-20,full_explicit,False,679 Geneva Pl,0100,-82.454677,27.917026,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=004
+1948880000,001,D,R,2007-12-26,full_explicit,False,114 Baltic Cir,0100,-82.458858,27.930622,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1949835000,001,D,R,2008-01-10,full_explicit,False,108 Bermuda Ave,0100,-82.458046,27.929812,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1955960000,001,A,R,2008-01-15,full_explicit,False,653 Riviera Dr,0100,-82.46093,27.915539,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1949060000,001,D,R,2008-01-22,full_explicit,False,44 Bahama Cir,0100,-82.461086,27.929779,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1954310000,003,A,R,2008-02-27,unspecified,False,458 Lucerne Ave,0100,-82.460044,27.917535,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=003
+1955830000,001,D,R,2008-04-16,full_explicit,False,551 Riviera Dr,0100,-82.46129,27.915226,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1962060000,003,A,C,2008-05-08,partial,False,219 E Davis Blvd,1630,-82.453048,27.926662,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=003
+1954410000,001,D,R,2008-07-09,full_explicit,False,82 Ladoga Ave,0000,-82.462058,27.918834,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1947320000,001,D,R,2008-07-15,full_explicit,False,22 Columbia Dr,0000,-82.458313,27.935569,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1952130000,003,D,R,2008-07-29,full_explicit,False,207 Caspian St,0100,-82.459307,27.924741,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=003
+1955500000,001,D,R,2008-07-31,full_explicit,False,470 W Davis Blvd,0100,-82.458687,27.917052,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1956780000,001,D,R,2008-09-23,full_explicit,False,482 Lucerne Ave,0100,-82.459341,27.915977,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1956640000,001,D,R,2008-10-23,full_explicit,False,514 Riviera Dr,0100,-82.461073,27.917277,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1947330000,001,D,R,2008-11-05,full_explicit,False,24 Columbia Dr,0000,-82.458206,27.935469,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1962370000,001,D,R,2008-11-12,full_explicit,False,436 Channel Dr,0100,-82.450308,27.924135,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1954180000,001,D,R,2008-12-11,full_explicit,False,7 Ladoga Ave,0100,-82.459691,27.920228,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1964730000,010,N,R,2008-12-24,full_explicit,False,622 Superior Ave,0100,-82.455618,27.913371,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=010
+1949700000,001,D,R,2009-02-10,full_explicit,False,110 Adriatic Ave,0100,-82.459091,27.932235,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1956470000,001,A,R,2009-03-03,partial,False,572 Riviera Dr,0100,-82.461903,27.913691,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1964530000,003,D,R,2009-03-31,full_explicit,False,531 Severn Ave,0100,-82.455905,27.913107,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=003
+1956420000,002,D,R,2009-06-02,full_explicit,False,586 Riviera Dr,0100,-82.461917,27.912703,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1951700000,002,D,R,2009-07-15,full_explicit,False,15 Baffin Ave,0000,-82.459667,27.928575,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1956470000,002,D,R,2009-07-30,full_explicit,False,572 Riviera Dr,0100,-82.461903,27.913691,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1964350000,002,D,R,2009-07-31,full_explicit,False,584 Marmora Ave,0100,-82.456567,27.916576,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1951360000,004,A,R,2009-08-05,accessory,False,165 Baltic Cir,0100,-82.458757,27.92721,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=004
+1954860000,002,D,R,2009-08-27,full_explicit,False,451 Lucerne Ave,0100,-82.459913,27.918464,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1958080000,011,D,R,2009-10-01,full_explicit,False,670 Geneva Pl,0100,-82.455491,27.916883,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=011
+1949350000,002,D,R,2009-11-09,full_explicit,False,200 Blanca Ave,0100,-82.461432,27.927342,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1947260000,002,A,C,2009-12-10,partial,False,1 Davis Blvd,7519,-82.45955,27.936563,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1693450000,002,D,R,2010-02-11,full_explicit,False,74 Martinique Ave,0100,-82.461742,27.910446,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1964210000,002,A,R,2010-02-12,accessory,False,465 Severn Ave,0100,-82.457341,27.917818,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1952180000,002,D,R,2010-03-04,full_explicit,False,211 W Davis Blvd,0100,-82.458257,27.924602,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1955510000,002,D,R,2010-03-08,full_explicit,False,472 W Davis Blvd,0100,-82.4586,27.916794,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1966450000,002,A,R,2010-04-22,partial,False,637 Hudson Ave,0100,-82.452216,27.917621,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1693920000,008,D,R,2010-05-03,full_explicit,False,47 Martinique Ave,0100,-82.458885,27.912526,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=008
+1951160000,003,A,R,2010-05-11,partial,False,131 W Davis Blvd,0100,-82.457532,27.927479,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=003
+1951160000,004,A,R,2010-05-11,partial,False,131 W Davis Blvd,0100,-82.457532,27.927479,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=004
+1954320000,002,D,R,2010-05-21,full_explicit,False,116 Ladoga Ave,0100,-82.460233,27.917657,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1951490000,002,D,R,2010-06-03,partial,False,132 W Davis Blvd,0100,-82.458119,27.927774,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1693030000,002,D,R,2010-06-23,full_explicit,False,625 Superior Ave,0100,-82.455107,27.913521,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1962060000,002,A,C,2010-07-09,partial,False,219 E Davis Blvd,1630,-82.453048,27.926662,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1956470000,002,D,R,2010-09-27,full_explicit,False,572 Riviera Dr,0100,-82.461903,27.913691,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1957680000,003,A,R,2010-10-22,accessory,False,513 Suwanee Cir,0100,-82.455052,27.919866,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=003
+1962250000,002,A,R,2010-10-26,partial,False,324 Channel Dr,0100,-82.451257,27.925891,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1961000000,002,D,R,2010-11-19,full_explicit,False,427 Chippewa Ave,0100,-82.452935,27.923326,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1948650000,012,D,R,2010-12-06,full_explicit,False,90 Adalia Ave,0100,-82.46039,27.930798,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=012
+1958890000,006,D,R,2010-12-14,full_explicit,False,629 Danube Ave,0100,-82.449838,27.919471,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=006
+1955930000,002,D,R,2010-12-23,full_explicit,False,663 Riviera Dr,0100,-82.460799,27.916187,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1953320000,002,D,R,2011-02-01,full_explicit,False,364 Blanca Ave,0100,-82.460048,27.922429,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1948130000,002,A,R,2011-02-10,partial,False,36 Aegean Ave,0100,-82.459412,27.934378,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1947730000,005,D,R,2011-03-15,full_explicit,False,49 Albemarle Ave,0100,-82.458263,27.9337,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=005
+1947730000,013,D,R,2011-03-15,full_explicit,False,49 Albemarle Ave,0100,-82.458263,27.9337,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=013
+1962060000,002,A,C,2011-03-25,partial,False,219 E Davis Blvd,1630,-82.453048,27.926662,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1953060000,001,A,R,2011-05-05,full_explicit,False,331 Blanca Ave,0100,-82.461312,27.923276,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1951970000,002,A,R,2011-06-28,accessory,False,195 Corsica St,0100,-82.460325,27.925899,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1951970000,004,A,R,2011-06-28,accessory,False,195 Corsica St,0100,-82.460325,27.925899,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=004
+1692810000,001,D,D,2011-07-13,accessory,False,543 W Davis Blvd,0100,-82.456516,27.912037,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1952290000,005,D,R,2011-08-08,full_explicit,False,121 Biscayne Ave,0100,-82.45659,27.925018,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=005
+1693140000,002,D,R,2011-08-24,full_explicit,False,616 Ontario St,0100,-82.454766,27.913986,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1966970000,002,D,R,2011-09-21,accessory,False,734 S Davis Blvd,0100,-82.451789,27.917583,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1948140000,001,A,R,2011-10-18,partial,False,32 Aegean Ave,0100,-82.459399,27.934649,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=001
+1693810000,004,A,R,2011-10-19,accessory,False,67 Martinique Ave,0100,-82.460778,27.910677,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=004
+1963150000,002,D,R,2011-12-09,full_explicit,False,406 Bosphorous Ave,0100,-82.456987,27.922981,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1961760000,002,A,R,2011-12-13,full_explicit,False,415 E Davis Blvd,0100,-82.451797,27.924363,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1958420000,002,D,R,2012-02-13,full_explicit,False,490 Bosphorous Ave,0100,-82.455739,27.920372,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1957840000,011,D,R,2012-02-13,full_explicit,False,506 Suwanee Cir,0100,-82.455422,27.919191,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=011
+1957770000,005,D,R,2012-03-01,full_explicit,False,534 Suwanee Cir,0100,-82.455463,27.918757,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=005
+1953600000,002,D,R,2012-03-14,full_explicit,False,422 Erie Ave,0100,-82.457702,27.92176,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1954340000,002,D,R,2012-03-26,full_explicit,False,108 Ladoga Ave,0100,-82.460758,27.917867,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1966220000,011,D,R,2012-04-09,full_explicit,False,812 S Davis Blvd,0100,-82.453886,27.914607,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=011
+1960440000,009,D,R,2012-04-13,full_explicit,False,87 Huron Ave,0100,-82.4533,27.922485,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=009
+1948180000,002,A,C,2012-04-27,unspecified,False,20 Davis Blvd,0340,-82.459413,27.935273,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1948180000,003,A,C,2012-04-27,unspecified,False,20 Davis Blvd,0340,-82.459413,27.935273,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=003
+1962300000,002,D,R,2012-06-27,full_explicit,False,301 Columbia Dr,0100,-82.451976,27.926465,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1951010000,006,D,R,2012-07-09,full_explicit,False,148 Chippewa Ave,0100,-82.456354,27.926978,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=006
+1953790000,002,D,R,2012-07-16,full_explicit,False,511 Erie Ave,0100,-82.457413,27.919936,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1958590000,006,D,R,2012-08-07,full_explicit,False,689 Geneva Pl,0100,-82.453993,27.917342,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=006
+1954540000,002,D,R,2012-08-09,full_explicit,False,42 Ladoga Ave,0100,-82.461691,27.921712,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1953060000,002,D,R,2012-08-27,full_explicit,False,331 Blanca Ave,0100,-82.461312,27.923276,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1959090000,009,D,R,2012-09-07,full_explicit,False,616 E Davis Blvd,0100,-82.450315,27.920662,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=009
+1948910000,002,D,R,2012-09-19,full_explicit,False,128 Baltic Cir,0100,-82.458707,27.929685,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1954520000,002,D,R,2012-09-19,full_explicit,False,52 Ladoga Ave,0100,-82.462198,27.921134,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1966410000,002,A,R,2012-10-16,accessory,False,641 Hudson Ave,0100,-82.452378,27.917452,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1948160000,002,A,R,2012-11-09,accessory,False,26 Aegean Ave,0100,-82.459387,27.935022,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1963110000,002,D,R,2012-11-09,full_explicit,False,136 Chesapeake Ave,0100,-82.457331,27.923387,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1948600000,002,D,R,2013-01-04,full_explicit,False,78 Adalia Ave,0100,-82.460944,27.93179,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1953740000,002,D,R,2013-01-25,full_explicit,False,508 Erie Ave,0100,-82.457297,27.920415,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1962480000,002,D,D,2013-01-28,accessory,False,423 Columbia Dr,0100,-82.450842,27.924365,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1960370000,002,D,R,2013-02-04,full_explicit,False,483 Bosphorous Ave,0100,-82.456004,27.921385,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1958950000,002,D,R,2013-03-12,full_explicit,False,617 Danube Ave,0100,-82.450421,27.92024,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1954530000,002,D,R,2013-03-14,full_explicit,False,50 Ladoga Ave,0100,-82.462002,27.921518,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1693290000,002,D,R,2013-04-10,full_explicit,False,104 Martinique Ave,0100,-82.458855,27.908679,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1951590000,002,D,R,2013-04-11,full_explicit,False,69 Bahama Cir,0100,-82.460295,27.928347,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1956180000,002,D,R,2013-05-23,full_explicit,False,654 Riviera Dr,0100,-82.460299,27.915565,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1952890000,002,D,R,2013-06-05,full_explicit,False,155 Cyprus Ave,0100,-82.459091,27.923189,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1956050000,002,D,R,2013-06-18,full_explicit,False,629 Riviera Dr,0100,-82.460749,27.913782,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1956030000,006,D,R,2013-06-18,full_explicit,False,631 Riviera Dr,0100,-82.460751,27.913992,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=006
+1959780000,003,A,R,2013-06-26,accessory,False,520 E Davis Blvd,0100,-82.451265,27.92195,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=003
+1692400000,010,D,R,2013-06-27,full_explicit,False,543 Lucerne Ave,0100,-82.457698,27.911748,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=010
+1955130000,002,D,R,2013-07-02,full_explicit,False,475 W Davis Blvd,0100,-82.458024,27.917117,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1964030000,002,D,R,2013-07-08,full_explicit,False,471 Marmora Ave,0100,-82.456707,27.918953,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1693480000,009,D,R,2013-07-15,full_explicit,False,64 Martinique Ave,0100,-82.460973,27.911223,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=009
+1954160000,002,D,R,2013-07-31,full_explicit,False,15 Ladoga Ave,0100,-82.460329,27.920602,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1954280000,002,D,R,2013-08-05,full_explicit,False,464 Lucerne Ave,0100,-82.459766,27.91722,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1951690000,002,D,D,2013-08-07,accessory,False,11 Baffin Ave,0100,-82.459463,27.928511,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1957330000,010,D,R,2013-08-08,full_explicit,False,603 Marmora Ave,0100,-82.455339,27.915704,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=010
+1962340000,014,D,R,2013-08-20,full_explicit,False,325 Columbia Dr,0100,-82.451588,27.925751,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=014
+1952100000,002,D,R,2013-08-29,full_explicit,False,200 Caspian St,0100,-82.45978,27.925261,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1964560000,002,D,R,2013-08-29,full_explicit,False,523 Severn Ave,0100,-82.456338,27.913851,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1962270000,002,D,R,2013-09-11,full_explicit,False,314 Channel Dr,0100,-82.451452,27.926249,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1955740000,002,D,R,2013-09-18,full_explicit,False,571 Riviera Dr,0100,-82.461253,27.913759,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1965230000,002,D,R,2013-09-18,full_explicit,False,834 S Davis Blvd,0000,-82.453919,27.913011,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1955190000,002,D,R,2013-09-19,full_explicit,False,474 Severn Ave,0100,-82.457697,27.917258,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1952770000,002,D,R,2013-09-20,full_explicit,False,128 Biscayne Ave,0100,-82.456993,27.924309,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1966180000,002,D,R,2013-10-07,full_explicit,False,810 S Davis Blvd,0100,-82.453853,27.914796,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1964190000,010,D,R,2013-10-10,full_explicit,False,471 Severn Ave,0100,-82.457184,27.917433,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=010
+1948450000,002,A,R,2013-10-18,partial,False,26 Adalia Ave,0100,-82.460382,27.935052,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1957900000,002,D,R,2013-10-31,full_explicit,False,522 Suwanee Cir,0100,-82.454632,27.919094,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1955810000,002,D,R,2013-11-19,full_explicit,False,557 Riviera Dr,0100,-82.461266,27.914683,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1949210000,002,D,R,2013-12-02,full_explicit,False,80 Bahama Cir,0100,-82.459866,27.927765,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1953100000,002,D,R,2013-12-03,full_explicit,False,353 Blanca Ave,0100,-82.460306,27.923049,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1964775000,002,D,R,2013-12-16,full_explicit,False,545 Severn Ave,0000,-82.455703,27.912256,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1956600000,002,A,R,2013-12-26,accessory,False,526 Riviera Dr,0100,-82.462127,27.917077,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1694210000,002,D,R,2013-12-27,full_explicit,False,95 Martinique Ave,0100,-82.458116,27.909323,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1960080000,002,D,R,2013-12-27,full_explicit,False,628 Luzon Ave,0100,-82.451469,27.91944,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1948630000,003,A,R,2014-01-03,full_explicit,False,84 Adalia Ave,0000,-82.460846,27.930997,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=003
+1955260000,005,D,R,2014-02-11,full_explicit,False,488 Severn Ave,0100,-82.457501,27.916281,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=005
+1955590000,002,D,R,2014-02-12,full_explicit,False,508 W Davis Blvd,0100,-82.458448,27.914618,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1961320000,002,A,C,2014-02-25,partial,False,212 E Davis Blvd,1630,-82.453929,27.927025,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1947370000,002,A,C,2014-04-30,partial,False,34 Columbia Dr,7500,-82.457722,27.93501,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1949370000,002,D,R,2014-05-15,full_explicit,False,206 Blanca Ave,0100,-82.46171,27.926869,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1693410000,002,D,R,2014-06-09,full_explicit,False,82 Martinique Ave,0100,-82.461644,27.909501,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1964580000,002,D,R,2014-06-16,full_explicit,False,515 Severn Ave,0100,-82.456587,27.91427,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1949500000,002,D,R,2014-06-30,full_explicit,False,111 Adalia Ave,0100,-82.459078,27.931833,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1949170000,002,D,R,2014-07-03,full_explicit,False,70 Bahama Cir,0100,-82.460462,27.927857,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1968510000,002,D,R,2014-07-03,full_explicit,False,527 Luzon Ave,0100,-82.455672,27.922422,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1949720000,002,D,R,2014-07-11,full_explicit,False,104 Adriatic Ave,0100,-82.459449,27.932114,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1964680000,002,D,R,2014-07-23,full_explicit,False,610 Superior Ave,0100,-82.45625,27.914348,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1963990000,002,D,R,2014-08-05,full_explicit,False,493 Suwanee Cir,0100,-82.456335,27.918714,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1957010000,007,D,R,2014-08-20,full_explicit,False,524 Severn Ave,0100,-82.456822,27.913624,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=007
+1956510000,002,D,R,2014-10-29,full_explicit,False,556 Riviera Dr,0100,-82.461885,27.914932,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1951530000,002,D,R,2014-11-06,full_explicit,False,146 W Davis Bv,0100,-82.45851,27.926773,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1966870000,002,D,R,2014-11-18,full_explicit,False,706 S Davis Blvd,0100,-82.450424,27.918549,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1949190000,002,D,R,2014-12-01,full_explicit,False,74 Bahama Cir,0100,-82.460179,27.927802,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=002
+1949510000,BDE-15-0437343,D,R,2015-02-11,full_explicit,False,115 Adalia Ave,0100,-82.458756,27.931943,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437343
+1964740000,BDE-15-0437349,D,R,2015-02-13,full_explicit,False,626 Superior Ave,0100,-82.455511,27.913086,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437349
+1954070000,BDE-15-0437356,D,R,2015-02-20,full_explicit,False,460 Severn Ave,0100,-82.458248,27.918395,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437356
+1693620000,BDE-15-0437389,D,R,2015-03-19,full_explicit,False,579 W Davis Blvd,0100,-82.460344,27.909698,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437389
+1949370000,BDE-15-0437395,A,R,2015-03-31,full_explicit,False,206 Blanca Ave,0100,-82.46171,27.926869,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437395
+1952500000,BDE-15-0437412,D,R,2015-04-06,full_explicit,False,151 Barbados Ave,0100,-82.455601,27.926599,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437412
+1694160000,BDE-15-0437430,D,R,2015-04-14,full_explicit,False,567 W Davis Blvd,0100,-82.458593,27.909863,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437430
+1956600000,BDE-15-0437445,D,R,2015-04-21,full_explicit,False,526 Riviera Dr,0100,-82.462127,27.917077,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437445
+1956590000,BDE-15-0437446,D,R,2015-04-21,full_explicit,False,528 Riviera Dr,0000,-82.462118,27.916849,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437446
+1955910000,BDE-15-0437457,D,R,2015-05-06,full_explicit,False,505 Riviera Dr,0000,-82.460851,27.916539,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437457
+1952980000,BLD-15-0438499,N,R,2015-05-08,full_explicit,False,175 Cyprus Ave,0100,-82.460347,27.924052,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-15-0438499
+1952910000,BDE-15-0437506,D,R,2015-06-09,full_explicit,False,309 Caspian St,0100,-82.459437,27.923712,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437506
+1967890000,BDE-15-0437530,D,R,2015-07-07,full_explicit,False,118 Huron Ave,0100,-82.455571,27.922738,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437530
+1955110000,BDE-15-0437536,D,R,2015-07-07,full_explicit,False,477 W Davis Blvd,0100,-82.457951,27.916854,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437536
+1951020000,BDE-15-0437559,D,R,2015-07-17,full_explicit,False,150 Chippewa Ave,0100,-82.456418,27.926772,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437559
+1964970000,DMO-BG,D,R,2015-08-03,other_code_case,False,625 Ontario Ave,0100,-82.454251,27.91333,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=DMO-BG
+1694180000,BDE-15-0437583,D,R,2015-08-06,full_explicit,False,560 Madeira Ave,0100,-82.458006,27.909773,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437583
+1956710000,BLD-15-0440984,N,R,2015-08-27,full_explicit,False,518 W Davis Blvd,0100,-82.458031,27.913633,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-15-0440984
+1962660000,BDE-15-0437602,D,R,2015-08-28,full_explicit,False,512 Channel Dr,0100,-82.449822,27.923227,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437602
+1956730000,BDE-15-0437605,D,R,2015-08-28,full_explicit,False,524 W Davis Blvd,0100,-82.457835,27.913342,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437605
+1948630000,BDE-15-0437621,D,R,2015-09-02,full_explicit,False,84 Adalia Ave,0000,-82.460846,27.930997,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437621
+1965290000,BDE-15-0437636,D,R,2015-09-15,full_explicit,False,838 S Davis Blvd,0100,-82.454108,27.912698,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-15-0437636
+1948510000,BLD-15-0437998,A,R,2015-09-25,partial,False,46 Adalia Ave,0100,-82.460577,27.933606,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-15-0437998
+1952880000,DMO-BG,D,R,2015-09-28,other_code_case,False,145 Chesapeake Ave,0100,-82.458032,27.923683,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=DMO-BG
+1962850000,BDE-16-0437660,D,C,2015-10-05,full_probable,False,35 Columbia Dr,8900,-82.455561,27.933542,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437660
+1962250000,BDE-16-0437665,D,R,2015-10-05,full_explicit,False,324 Channel Dr,0100,-82.451257,27.925891,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437665
+1958040000,BDE-16-0437673,D,R,2015-10-08,full_explicit,False,682 Geneva Pl,0100,-82.454699,27.916457,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437673
+1957570000,BDE-16-0437734,D,R,2015-11-10,full_explicit,False,553 Suwanee Cir,0100,-82.455105,27.918333,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437734
+1958000000,BDE-16-0437754,D,R,2015-12-07,full_explicit,False,694 Geneva Pl,0100,-82.453831,27.916911,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437754
+1952970000,BDE-16-0437788,D,R,2015-12-17,full_explicit,False,177 Cyprus Ave,0100,-82.46066,27.924116,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437788
+1956300000,BDE-16-0437798,D,R,2015-12-23,full_explicit,False,620 Riviera Dr,0100,-82.460121,27.913308,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437798
+1960810000,BDE-16-0437796,D,R,2016-01-11,full_explicit,False,418 Chippewa Ave,0100,-82.45365,27.922939,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437796
+1957050000,BDE-16-0437920,D,R,2016-03-08,full_explicit,False,607 Superior Ave,0100,-82.455887,27.914747,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437920
+1954840000,BLD-16-0443383,N,R,2016-03-08,full_explicit,False,457 Lucerne Ave,0100,-82.459646,27.918051,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-16-0443383
+1954840000,DMO-443383,D,R,2016-03-08,other_code_case,False,457 Lucerne Ave,0100,-82.459646,27.918051,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=DMO-443383
+1694310000,BDE-16-0437977,A,R,2016-04-19,accessory,False,103 Martinique Ave,0000,-82.456855,27.909465,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437977
+1954430000,BDE-16-0437986,D,R,2016-04-21,full_explicit,False,76 Ladoga Ave,0100,-82.462121,27.91947,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437986
+1960600000,BDE-16-0437988,D,R,2016-04-25,full_explicit,False,405 Bosphorous Ave,0100,-82.456589,27.923239,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437988
+1693950000,BDE-16-0437993,D,R,2016-04-26,full_explicit,False,53 Martinique Ave,0100,-82.459153,27.911857,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0437993
+1958320000,BDE-16-0438001,D,R,2016-04-29,full_explicit,False,568 Bosphorous Ave,0100,-82.453464,27.920178,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438001
+1967150000,BDE-16-0438033,D,R,2016-05-17,full_explicit,False,520 Danube Ave,0100,-82.452315,27.921691,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438033
+1961660000,BDE-16-0438090,D,R,2016-06-20,full_explicit,False,438 E Davis Blvd,0100,-82.451979,27.923439,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438090
+1949340000,BDE-16-0438097,D,R,2016-06-23,full_explicit,False,198 Blanca Ave,0100,-82.461223,27.927392,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438097
+1693070000,BDE-16-0438137,D,R,2016-07-19,full_explicit,False,617 Superior Ave,0100,-82.45529,27.914013,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438137
+1954570000,BDE-16-0438138,D,R,2016-07-19,full_explicit,False,26 Ladoga Ave,0100,-82.460368,27.92123,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438138
+1955820000,BDE-16-0438185,D,R,2016-08-17,full_explicit,False,553 Riviera Dr,0100,-82.461276,27.914949,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438185
+1948540000,BDE-16-0438186,D,R,2016-08-17,full_explicit,False,52 Adalia Ave,0100,-82.460696,27.933009,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438186
+1963220000,BDE-16-0438206,D,R,2016-08-30,full_explicit,False,420 Bosphorous Ave,0100,-82.456899,27.922616,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438206
+1953940000,BDE-16-0438223,D,R,2016-09-14,full_explicit,False,465 W Davis Blvd,0100,-82.458397,27.917907,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438223
+1959040000,BDE-16-0438198,D,R,2016-10-07,full_explicit,False,72 Cayuga Ave,0100,-82.450914,27.92138,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-16-0438198
+1948860000,BDE-17-0438266,D,R,2016-10-13,full_explicit,False,108 Baltic Cir,0100,-82.458182,27.930676,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438266
+1959770000,BDE-17-0438325,D,R,2016-11-04,full_probable,False,514 E Davis Blvd,0100,-82.45146,27.922309,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438325
+1960010000,BDE-17-0438335,D,R,2016-11-14,full_explicit,False,614 Luzon Ave,0100,-82.452344,27.920283,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438335
+1959690000,BDE-17-0438351,D,R,2016-11-28,full_explicit,False,503 Danube Ave,0100,-82.452207,27.922785,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438351
+1948440000,BDE-17-0438374,D,R,2016-12-08,full_explicit,False,22 Adalia Ave,0100,-82.460333,27.935393,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438374
+1959860000,DMO-515,D,R,2016-12-13,other_code_case,False,623 Bosphorous Ave,0100,-82.452122,27.919436,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=DMO-515
+1956370000,BDE-17-0438387,D,R,2016-12-22,full_explicit,False,596 Riviera Dr,0100,-82.461305,27.911968,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438387
+1955100000,BDE-17-0438388,D,R,2016-12-29,full_explicit,False,481 W Davis Blvd,0100,-82.457906,27.916623,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438388
+1962290000,BLD-17-0448294,Z,Z,2017-01-04,accessory,False,302 Channel Dr,0100,-82.451648,27.926606,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-17-0448294
+1960520000,BDE-17-0438390,D,R,2017-01-05,full_probable,False,111 Huron Ave,0100,-82.454904,27.923013,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438390
+1953910000,BDE-17-0438417,D,R,2017-01-13,full_explicit,False,458 Marmora Ave,0100,-82.457388,27.918815,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438417
+1951390000,BDE-17-0438429,D,R,2017-01-30,full_explicit,False,157 Baltic Cir,0100,-82.458585,27.927727,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438429
+1949240000,BDE-17-0438430,D,R,2017-01-30,full_explicit,False,166 Baltic Cir,0100,-82.459351,27.927101,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438430
+1953580000,BTR-17-0464587,Z,Z,2017-02-07,unspecified,False,410 Erie Ave,0100,-82.457869,27.922835,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BTR-17-0464587
+1948960000,BDE-17-0438443,D,R,2017-02-08,full_explicit,False,2 Bahama Cir,0100,-82.458479,27.928711,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438443
+1963080052,BDE-17-0438446,D,C,2017-02-09,full_probable,False,91 Davis Blvd 201,0400,-82.456364,27.931274,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438446
+1948900000,BDE-17-0438476,D,R,2017-03-01,full_explicit,False,124 Baltic Cir,0100,-82.458939,27.92991,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438476
+1692440000,BDE-17-0438494,D,R,2017-03-09,full_explicit,False,533 Lucerne Ave,0100,-82.45792,27.912518,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438494
+1693430000,BDE-17-0438498,D,R,2017-03-13,full_explicit,False,78 Martinique Ave,0100,-82.46176,27.909964,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438498
+1954080000,BLD-17-0450636,Z,Z,2017-03-14,accessory,False,464 Severn Ave,0100,-82.458098,27.918097,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-17-0450636
+1956990000,BDE-17-0438515,D,R,2017-03-22,full_explicit,False,520 Severn Ave,0100,-82.45692,27.913804,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438515
+1693100000,BDE-17-0438552,D,R,2017-04-19,full_explicit,False,604 Oconee Ave,0100,-82.455309,27.914373,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438552
+1963080042,BDE-17-0438581,D,R,2017-05-01,full_explicit,False,92 W Davis Blvd,0106,-82.456898,27.93058,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438581
+1957730000,BDE-17-0438606,D,R,2017-05-17,full_explicit,False,501 Suwanee Cir,0100,-82.456061,27.919491,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438606
+1958930000,BDE-17-0438639,D,R,2017-06-02,full_explicit,False,621 Danube Ave,0000,-82.450213,27.920031,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438639
+1957070000,BDE-17-0438652,D,R,2017-06-05,full_explicit,False,609 Oconee Ave,0100,-82.455352,27.914869,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438652
+1948870000,BDE-17-0438663,D,R,2017-06-14,full_explicit,False,112 Baltic Cir,0100,-82.458463,27.930711,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438663
+1966900000,BDE-17-0438667,D,R,2017-06-16,full_explicit,False,714 S Davis Blvd,0100,-82.450963,27.918195,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438667
+1966060000,BDE-17-0438666,D,R,2017-06-20,full_explicit,False,804 S Davis Blvd,0100,-82.453676,27.915329,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438666
+1951570000,BDE-17-0438685,D,R,2017-06-23,full_explicit,False,63 Bahama Cir,0100,-82.460613,27.928685,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438685
+1693530000,BDE-17-0438689,D,R,2017-06-26,full_explicit,False,54 Martinique Ave,0100,-82.459754,27.912011,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438689
+1952660000,BDE-17-0438718,D,R,2017-07-11,full_explicit,False,125 Chesapeake Ave,0100,-82.456529,27.924056,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438718
+1948720000,BDE-17-0438674,D,R,2017-07-14,full_explicit,False,106 Adalia Ave,0100,-82.459152,27.931243,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438674
+1957870000,BDE-17-0438692,D,R,2017-07-31,full_explicit,False,514 Suwanee Cir,0100,-82.454774,27.919408,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438692
+1948540000,BLD-17-0451712,Z,Z,2017-08-01,unspecified,True,52 Adalia Ave,0100,-82.460696,27.933009,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-17-0451712
+1949450000,BDE-17-0438758,D,R,2017-08-02,full_probable,False,97 Adalia Ave,0100,-82.46004,27.931472,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438758
+1965680000,BDE-17-0438759,D,R,2017-08-02,full_explicit,False,605 Ontario Ave,0100,-82.454192,27.914991,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438759
+1963410000,BLD-17-0454400,D,D,2017-08-31,accessory,False,480 Bosphorous Ave,0100,-82.456507,27.921169,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-17-0454400
+1964150000,BDE-17-0438823,D,R,2017-09-20,full_explicit,False,481 Severn Ave,0100,-82.456998,27.916747,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438823
+1955300000,BDE-17-0438833,D,R,2017-09-29,full_explicit,False,498 Severn Ave,0100,-82.457457,27.915446,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-17-0438833
+1957480000,BDE-18-0438888,D,R,2017-10-19,full_explicit,False,577 Marmora Ave,0100,-82.456098,27.917048,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0438888
+1967490000,BDE-18-0438959,D,R,2017-11-30,full_probable,False,616 Danube Ave,0100,-82.450915,27.920012,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0438959
+1967420000,BDE-18-0438891,D,R,2017-12-13,full_explicit,False,610 Danube Ave,0100,-82.451273,27.920341,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0438891
+1952770000,BDE-18-0438946,D,R,2018-01-09,full_explicit,False,128 Biscayne Ave,0100,-82.456993,27.924309,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0438946
+1692680000,BLD-18-0456201,A,R,2018-02-02,accessory,False,114 Martinique Ave,0100,-82.457738,27.908716,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-18-0456201
+1957940000,BDE-18-0439026,D,R,2018-02-15,full_explicit,False,530 Suwanee Cir,0100,-82.455229,27.918856,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439026
+1952480000,BDE-18-0439091,D,R,2018-02-15,full_explicit,False,207 Chippewa Ave,0100,-82.455832,27.926105,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439091
+1959830000,BDE-18-0439104,D,R,2018-03-02,full_explicit,False,631 Bosphorous Ave,0100,-82.451652,27.919114,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439104
+1968160000,BDE-18-0439148,D,R,2018-03-20,full_explicit,False,96 Huron Ave,0100,-82.453839,27.92208,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439148
+1948750000,BDE-18-0439175,D,R,2018-04-04,full_explicit,False,116 Adalia Ave,0100,-82.458424,27.931424,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439175
+1958090000,BDE-18-0439197,D,R,2018-04-20,full_probable,False,668 Geneva Pl,0100,-82.455521,27.9171,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439197
+1951100000,BDE-18-0439230,A,R,2018-05-04,accessory,False,151 W Davis Blvd,0100,-82.45802,27.926059,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439230
+1963430000,BDE-18-0439244,D,R,2018-05-11,full_explicit,False,484 Bosphorous Ave,0100,-82.456388,27.920724,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439244
+1964260000,BDE-18-0439272,D,R,2018-05-23,full_explicit,False,576 Marmora Ave,0100,-82.45673,27.917226,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439272
+1951300000,BDE-18-0439285,D,R,2018-06-06,full_explicit,False,156 Bosphorous Ave,0100,-82.457582,27.926132,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439285
+1955040000,BDE-18-0439278,D,R,2018-06-07,full_explicit,False,503 W Davis Blvd,0100,-82.457828,27.915083,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439278
+1694060000,BDE-18-0439311,D,R,2018-06-08,full_explicit,False,543 Ladrone Ave,0000,-82.45842,27.911261,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439311
+1955230000,BDE-18-0439288,D,R,2018-06-11,full_explicit,False,484 Severn Ave,0100,-82.457547,27.916583,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439288
+1693640000,BDE-18-0439338,D,R,2018-06-21,full_explicit,False,575 W Davis Blvd,0100,-82.459795,27.909678,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439338
+1964180000,DMO-515,A,R,2018-07-23,other_code_case,False,473 Severn Ave,0100,-82.457107,27.917212,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=DMO-515
+1960750000,BDE-18-0439429,D,R,2018-08-13,full_explicit,False,406 Chippewa Av,0100,-82.454555,27.923297,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439429
+1693710000,BLD-18-0460353,A,R,2018-08-20,partial,False,83 Martinique Ave,0100,-82.459903,27.909295,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-18-0460353
+1950640000,BDE-18-0439473,D,X,2018-09-06,full_explicit,False,128 E Davis Blvd,0000,-82.455378,27.928645,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439473
+1959990000,BDE-18-0439526,D,R,2018-09-26,full_probable,False,608 Luzon Ave,0100,-82.45265,27.920637,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439526
+1948010000,BDE-18-0439520,A,R,2018-10-02,accessory,False,101 Adriatic Ave,0100,-82.459755,27.932591,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439520
+1952110000,BDE-18-0439475,D,R,2018-10-03,full_probable,False,199 Ceylon Ave,0100,-82.46013,27.925238,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-18-0439475
+1692970000,BDE-19-0439569,D,R,2018-10-17,full_explicit,False,542 Severn Ave,0100,-82.456287,27.912533,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439569
+1694000000,BDE-19-0439570,D,R,2018-10-17,full_explicit,False,534 Ladrone Ave,0100,-82.458897,27.911611,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439570
+1963040000,BDE-19-0439577,D,R,2018-10-24,full_probable,False,310 Blanca Ln,0100,-82.461875,27.924427,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439577
+1958250000,BDE-19-0439596,D,R,2018-10-24,full_explicit,False,624 Jamaica Ave,0100,-82.452939,27.919078,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439596
+1959080000,BDE-19-0439605,D,R,2018-10-26,full_explicit,False,612 E Davis Blvd,0100,-82.450441,27.920801,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439605
+1953550000,BDE-19-0439601,D,R,2018-11-16,full_explicit,False,401 W Davis Blvd,0100,-82.458238,27.923058,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439601
+1962760000,BDE-19-0439625,D,R,2018-11-21,full_explicit,False,607 Columbia Dr,0100,-82.449319,27.921703,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439625
+1948300000,BDE-19-0439701,D,R,2019-01-02,full_explicit,False,47 Adalia Ave,0100,-82.459902,27.933461,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439701
+1955400000,BDE-19-0439738,D,R,2019-01-22,full_explicit,False,499 Lucerne Ave,0100,-82.458856,27.914884,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439738
+1949740000,BDE-19-0439723,D,R,2019-01-25,full_explicit,False,100 Adriatic Ave,0100,-82.459767,27.932007,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439723
+1952040000,BLD-19-0463536,A,R,2019-01-27,full_explicit,False,192 Ceylon Ave,0100,-82.45966,27.925831,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-19-0463536
+1954570000,EPC62423,D,R,2019-02-26,accessory,False,26 Ladoga Ave,0100,-82.460368,27.92123,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=EPC62423
+1961940050,BTR-19-0495664,Z,Z,2019-03-04,unspecified,False,242 Columbia Dr,0106,-82.452625,27.926643,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BTR-19-0495664
+1957550000,BTR-19-0496137,Z,Z,2019-03-13,full_explicit,False,563 Suwanee Cir,0100,-82.45564,27.918148,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BTR-19-0496137
+1693160000,BDE-19-0439886,D,R,2019-04-01,full_explicit,False,624 Ontario Ave,0100,-82.454779,27.913528,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439886
+1949370000,BLD-19-0465808,A,R,2019-04-01,full_explicit,False,206 Blanca Ave,0100,-82.46171,27.926869,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-19-0465808
+1949270000,BDE-19-0439823,D,R,2019-04-02,full_explicit,False,180 Baltic Cir,0100,-82.459882,27.926668,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439823
+1948310000,BDE-19-0439896,D,R,2019-05-03,full_explicit,False,51 Adalia Ave,0100,-82.459941,27.933193,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439896
+1962700000,TS-500,T,S,2019-06-05,unspecified,False,522 Channel Dr,0100,-82.449481,27.922609,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=TS-500
+1967260000,BDE-19-0439957,D,R,2019-06-06,full_explicit,False,530 Danube Ave,0100,-82.451945,27.921121,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0439957
+1964910000,BDE-19-0440010,D,R,2019-07-01,full_explicit,False,629 Ontario Ave,0100,-82.45442,27.912942,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440010
+1958820000,BDE-19-0440030,D,R,2019-07-03,full_explicit,False,644 Hudson Ave,0100,-82.453065,27.917763,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440030
+1959000000,BDE-19-0440008,D,R,2019-07-15,full_explicit,False,607 Danube Ave,0100,-82.450963,27.920772,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440008
+1693350000,BDE-19-0440049,D,R,2019-07-15,full_explicit,False,92 Martinique Ave,0000,-82.460688,27.908699,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440049
+1962830000,BLD-19-0467908,A,R,2019-07-17,unspecified,False,612 Channel Dr,0100,-82.448853,27.921529,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-19-0467908
+1963670000,BDE-19-0440054,D,R,2019-07-26,full_explicit,False,429 Erie Ave,0100,-82.45703,27.921535,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440054
+1962700000,BDE-19-0440017,D,R,2019-07-30,full_explicit,False,522 Channel Dr,0100,-82.449481,27.922609,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440017
+1961160025,BDE-19-0440020,D,C,2019-08-01,full_explicit,False,207 Como St,7200,-82.455008,27.926481,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440020
+1958060000,BLD-19-0467935,A,R,2019-08-01,full_explicit,False,676 Geneva Pl,0100,-82.455257,27.916516,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-19-0467935
+1962850050,BLD-19-0468130,A,C,2019-08-01,unspecified,False,1 Tampa General Cir,8510,-82.458909,27.937986,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-19-0468130
+1956930000,BDE-19-0440080,D,R,2019-08-06,full_probable,False,511 W Davis Blvd,0100,-82.457565,27.91419,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440080
+1965430000,BDE-19-0440068,D,R,2019-08-12,full_explicit,False,854 S Davis Blvd,0100,-82.454788,27.912212,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440068
+1958060000,BDE-19-0440108,D,R,2019-08-21,full_explicit,False,676 Geneva Pl,0100,-82.455257,27.916516,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440108
+1959240000,BDE-19-0440104,D,R,2019-08-27,full_explicit,False,609 E Davis Blvd,0100,-82.449965,27.921234,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440104
+1951730000,BDE-19-0440081,D,R,2019-09-05,full_probable,False,21 Baffin Ave,0100,-82.46029,27.928673,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440081
+1693320000,BDE-19-0440181,D,R,2019-09-17,full_explicit,False,96 Martinique Ave,0100,-82.46013,27.908601,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440181
+1966260000,BDE-20-0440216,D,R,2019-10-08,full_explicit,False,814 S Davis Blvd,0100,-82.453879,27.914381,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440216
+1692660000,BDE-20-0440230,D,R,2019-10-10,full_explicit,False,110 Martinique Ave,0100,-82.458014,27.908701,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440230
+1692360000,BDE-20-0440286,D,R,2019-10-31,full_explicit,False,545 Lucerne Ave,0100,-82.45749,27.911508,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440286
+1962850050,BLD-20-0470482,A,C,2019-11-01,unspecified,False,1 Tampa General Cir,8510,-82.458909,27.937986,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-20-0470482
+1954890000,BDE-20-0440315,D,R,2019-11-20,full_explicit,False,443 Lucerne Ave,0100,-82.46011,27.91885,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440315
+1960720000,BDE-20-0440320,D,R,2019-12-30,full_explicit,False,108 Chesapeake Ave,0100,-82.454938,27.923529,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440320
+1965720000,BDE-20-0440421,D,R,2019-12-31,full_explicit,False,603 Ontario Ave,0100,-82.454135,27.915199,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440421
+1694360000,BDE-20-0440423,D,R,2020-01-02,full_explicit,False,551 W Davis Blvd,0100,-82.456835,27.911502,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440423
+1963950000,BDE-20-0440429,D,R,2020-01-02,full_explicit,False,405 Erie Ave,0100,-82.457348,27.923023,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440429
+1694130000,BDE-20-0440384,D,R,2020-01-21,full_explicit,False,554 W Davis Blvd,0100,-82.45803,27.910916,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440384
+1957100000,BDE-20-0440452,D,R,2020-01-24,full_explicit,False,606 Ontario Ave,0100,-82.454723,27.914974,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440452
+1962850050,BDE-20-0440474,A,C,2020-02-19,partial,False,1 Tampa General Cir,8510,-82.458909,27.937986,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440474
+1694200000,BDE-20-0440529,D,R,2020-02-25,full_explicit,False,97 Martinique Ave,0100,-82.457819,27.90934,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440529
+1954560000,BLD-20-0471919,I,R,2020-03-01,accessory,False,30 Ladoga Ave,0100,-82.460718,27.921498,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-20-0471919
+1948210000,BDE-20-0440600,D,R,2020-04-01,full_explicit,False,25 Adalia Ave,0100,-82.459739,27.935088,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440600
+1957650000,BDE-20-0440560,D,R,2020-04-03,full_explicit,False,519 Suwanee Cir,0100,-82.454184,27.919798,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440560
+1955770000,BDE-20-0440629,D,R,2020-04-14,full_explicit,False,567 Riviera Dr,0100,-82.461236,27.913995,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440629
+1967140000,BDE-20-0440567,D,R,2020-04-23,full_explicit,False,744 S Davis Blvd,0000,-82.452543,27.9168,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440567
+1964710000,BDE-20-0440628,D,R,2020-04-23,full_explicit,False,618 Superior Ave,0100,-82.455844,27.913775,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440628
+1692610000,BTR-20-0514730,Z,Z,2020-05-04,full_explicit,False,528 Lucerne Ave,0100,-82.458503,27.912457,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BTR-20-0514730
+1957460000,BDE-20-0440654,D,R,2020-05-05,full_explicit,False,585 Marmora Av,0100,-82.456012,27.916685,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440654
+1949360000,BDE-20-0440668,A,R,2020-05-28,accessory,False,202 Blanca Ave,0000,-82.461611,27.927199,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440668
+1965000000,BDE-20-0440670,D,R,2020-05-28,full_explicit,False,621 Ontario Ave,0100,-82.454227,27.913529,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440670
+1967610000,BDE-20-0440704,D,R,2020-06-15,full_explicit,False,629 Luzon Ave,0100,-82.450975,27.919648,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440704
+1694310000,BDE-20-0440746,D,R,2020-07-21,full_explicit,False,103 Martinique Ave,0000,-82.456855,27.909465,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440746
+1958940000,BDE-19-0440126,D,R,2020-08-18,full_probable,False,619 Danube Av,0100,-82.450319,27.920135,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-19-0440126
+1958120000,BDE-20-0440825,D,R,2020-08-27,full_explicit,False,658 Geneva Pl,0100,-82.455172,27.917694,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440825
+1958920000,BDE-20-0440890,D,R,2020-09-01,full_explicit,False,623 Danube Ave,0000,-82.450114,27.919926,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440890
+1959270000,BDE-20-0440850,D,R,2020-09-02,full_explicit,False,610 Columbia Dr,0100,-82.449689,27.921384,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440850
+1951640000,BDE-20-0440859,D,R,2020-09-09,full_explicit,False,81 Bahama Cir,0100,-82.459381,27.928145,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440859
+1967360000,BDE-20-0440901,D,R,2020-09-25,full_explicit,False,606 Danube Ave,0100,-82.451579,27.920658,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440901
+1966520000,BDE-20-0440863,D,R,2020-10-01,full_explicit,False,633 Hudson Ave,0100,-82.451875,27.917945,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440863
+1951830000,BDE-21-0440937,D,R,2020-10-15,full_explicit,False,221 Blanca Ave,0000,-82.461204,27.925774,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0440937
+1952830000,BDE-21-0440972,D,R,2020-10-21,full_probable,False,140 Biscayne Ave,0100,-82.457763,27.924146,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0440972
+1962800000,BDE-21-0440998,D,R,2020-11-04,full_explicit,False,602 Channel Dr,0000,-82.449256,27.922208,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0440998
+1956130000,BDE-21-0440984,A,R,2020-11-12,accessory,False,619 Riviera Dr,0100,-82.460782,27.91314,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0440984
+1953500000,BDE-21-0441000,D,R,2020-11-12,full_probable,False,423 Blanca Ave,0100,-82.458059,27.921748,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441000
+1948620000,BDE-21-0440959,D,R,2020-11-18,full_explicit,False,82 Adalia Ave,0000,-82.460989,27.931236,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0440959
+1961740000,BDE-21-0441057,D,R,2020-12-10,full_explicit,False,403 E Davis Blvd,0100,-82.451987,27.924714,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441057
+1952620000,BDE-21-0441044,D,R,2020-12-15,full_explicit,False,314 Como St,0100,-82.454595,27.924598,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441044
+1952010000,BDE-21-0441107,D,R,2020-12-17,full_explicit,False,181 Baltic Cir,0100,-82.459761,27.926181,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441107
+1964020000,BDE-21-0441152,D,R,2021-01-07,full_explicit,False,473 Marmora Ave,0100,-82.456661,27.918653,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441152
+1963400000,BDE-21-0441155,D,R,2021-01-19,full_explicit,False,478 Bosphorous Ave,0100,-82.456561,27.921369,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441155
+1694450000,BDE-21-0441186,D,R,2021-02-18,full_explicit,False,107 Martinique Ave,0000,-82.456145,27.90971,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441186
+1954830000,BDE-21-0441222,D,R,2021-03-02,full_explicit,False,459 Lucerne Ave,0100,-82.459541,27.917894,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441222
+1963700000,BDE-20-0440817,D,R,2021-03-09,full_explicit,False,427 Erie Ave,0100,-82.457089,27.921684,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-20-0440817
+1960040000,BLD-21-0481312,A,R,2021-03-09,unspecified,False,622 Luzon Ave,0100,-82.451941,27.919854,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-21-0481312
+1960030000,BDE-21-0441299,D,R,2021-04-14,full_explicit,False,620 Luzon Ave,0100,-82.452069,27.919988,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441299
+1955180000,BDE-21-0441340,D,R,2021-04-23,full_explicit,False,470 Severn Ave,0000,-82.457796,27.91751,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441340
+1962650000,BDE-21-0441379,D,R,2021-04-27,full_explicit,False,510 Channel Dr,0100,-82.449889,27.923351,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441379
+1961190000,BDE-21-0441395,D,R,2021-05-07,full_explicit,False,203 Como St,0106,-82.455162,27.926765,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441395
+1694420000,BLD-21-0482179,I,R,2021-05-07,accessory,False,559 Lucerne Ave,0100,-82.456516,27.910069,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-21-0482179
+1960050000,BDE-21-0441336,D,R,2021-05-18,full_explicit,False,624 Luzon Ave,0100,-82.451782,27.919698,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441336
+1694120000,BDE-21-0441441,D,R,2021-05-19,full_explicit,False,558 W Davis Blvd,0100,-82.458194,27.910757,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441441
+1692500000,BDE-21-0441471,D,R,2021-05-24,full_explicit,False,536 W Davis Blvd,0100,-82.45748,27.91264,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441471
+1955640000,BDE-21-0441385,D,R,2021-06-01,full_explicit,False,599 Riviera Dr,0100,-82.461048,27.912517,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441385
+1693370000,BDE-21-0441496,D,R,2021-06-10,full_explicit,False,90 Martinique Ave,0100,-82.460937,27.908812,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441496
+1959590000,BDE-21-0441506,D,R,2021-06-17,full_explicit,False,519 Danube Ave,0100,-82.451673,27.921722,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441506
+1957710000,BDE-21-0441518,D,R,2021-06-22,full_explicit,False,507 Suwanee Cir,0100,-82.455671,27.919667,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441518
+1967700000,BDE-21-0441427,D,R,2021-06-23,full_explicit,False,621 Luzon Ave,0100,-82.451525,27.920178,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441427
+1953010000,BDE-21-0441473,D,R,2021-06-25,full_explicit,False,302 Caspian St,0000,-82.459928,27.924303,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441473
+1694400000,BDE-21-0441541,D,R,2021-06-25,full_explicit,False,555 Lucerne Ave,0100,-82.456705,27.9105,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441541
+1956400000,IN-494,A,R,2021-07-23,full_explicit,False,590 Riviera Dr,0000,-82.46182,27.912357,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=IN-494
+1962950632,BLD-21-0483919,A,K,2021-08-02,partial,False,160 Columbia Dr,0902,-82.453731,27.928501,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-21-0483919
+1957420000,BDE-21-0441613,D,R,2021-08-13,full_explicit,False,591 Marmora Ave,0100,-82.455905,27.916151,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441613
+1694170000,BDE-21-0441585,D,R,2021-08-16,full_explicit,False,563 W Davis Blvd,0100,-82.45806,27.910043,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441585
+1693830000,BDE-22-0441782,D,R,2021-10-12,full_explicit,False,578 W Davis Blvd,0100,-82.460784,27.910366,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441782
+1693960000,BDE-21-0441718,D,R,2021-10-13,full_explicit,False,55 Martinique Ave,0100,-82.459293,27.911638,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441718
+1952860000,BDE-21-0441748,D,R,2021-10-13,full_explicit,False,139 Chesapeake Ave,0100,-82.45768,27.923797,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441748
+1959560000,BDE-21-0441750,D,R,2021-10-20,full_explicit,False,531 Danube Ave,0000,-82.451488,27.921434,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441750
+1956140000,BDE-22-0441762,D,R,2021-10-29,full_explicit,False,615 Riviera Dr,0100,-82.46083,27.912833,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441762
+1954350000,BDE-22-0441804,D,R,2021-11-02,full_explicit,False,104 Ladoga Ave,0100,-82.46104,27.91793,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441804
+1956400000,BDE-22-0441790,D,R,2021-11-05,full_explicit,False,590 Riviera Dr,0000,-82.46182,27.912357,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441790
+1954460000,BDE-22-0441853,D,R,2021-11-08,full_explicit,False,60 Ladoga Ave,0000,-82.462153,27.920285,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441853
+1948200000,BDE-22-0441913,D,R,2021-11-22,full_probable,False,23 Adalia Ave,0000,-82.459738,27.935241,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441913
+1951670000,BDE-22-0441900,D,R,2021-11-23,full_explicit,False,5 Bahama Cir,0100,-82.459038,27.92835,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441900
+1957440000,BDE-22-0441914,D,R,2021-11-30,full_explicit,False,587 Marmora Ave,0000,-82.455991,27.91643,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441914
+1962290000,BDE-21-0441074,D,R,2021-12-07,full_explicit,False,302 Channel Dr,0100,-82.451648,27.926606,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441074
+1948470000,BDE-22-0441925,D,R,2021-12-21,full_explicit,False,34 Adalia Ave,0000,-82.460448,27.934573,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441925
+1959710000,BDE-22-0441969,D,X,2021-12-21,full_explicit,False,500 E Davis Blvd,0000,-82.451865,27.923114,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441969
+1949360000,BDE-21-0441076,D,R,2021-12-30,full_explicit,False,202 Blanca Ave,0000,-82.461611,27.927199,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-21-0441076
+1953890000,BDE-22-0441967,D,R,2021-12-30,full_probable,False,466 Marmora Ave,0100,-82.457151,27.918312,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441967
+1949660000,BDE-22-0441981,D,R,2022-01-03,full_explicit,False,120 Adriatic Ave,0100,-82.458279,27.932447,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441981
+1954540000,BDE-22-0441992,A,R,2022-01-03,accessory,False,42 Ladoga Ave,0100,-82.461691,27.921712,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0441992
+1693150000,BDE-22-0442038,D,R,2022-01-27,full_explicit,False,618 Ontario Ave,0100,-82.454765,27.913751,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442038
+1957480000,BDE-22-0442024,D,R,2022-02-24,full_explicit,False,577 Marmora Ave,0100,-82.456098,27.917048,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442024
+1961720000,BDE-22-0442128,D,R,2022-03-23,full_explicit,False,408 Columbia Dr,0000,-82.451558,27.924682,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442128
+1960770000,BDE-22-0442134,D,R,2022-03-23,full_explicit,False,410 Chippewa Ave,0100,-82.454267,27.923144,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442134
+1968000000,DMO-515,D,R,2022-03-29,other_code_case,False,108 Huron Ave,0100,-82.45498,27.922444,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=DMO-515
+1952960000,BDE-22-0442152,D,R,2022-03-31,full_explicit,False,312 W Davis Blvd,0100,-82.458896,27.923284,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442152
+1949980000,BDE-22-0442190,D,R,2022-04-28,full_explicit,False,108 W Davis Blvd,0000,-82.45721,27.929512,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442190
+1955540000,DMO-515,D,R,2022-05-19,other_code_case,False,488 W Davis Blvd,0100,-82.458462,27.916011,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=DMO-515
+1949650000,BDE-22-0442284,D,R,2022-06-08,full_probable,False,124 Adriatic Ave,0100,-82.457982,27.932494,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442284
+1962040000,BLD-22-0491432,Z,Z,2022-06-14,partial,False,211 E Davis Blvd,1730,-82.45331,27.927138,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-22-0491432
+1953630000,BDE-22-0442418,D,R,2022-07-27,full_explicit,False,431 W Davis Blvd,0000,-82.458037,27.920611,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442418
+1949380000,BDE-22-0442423,D,R,2022-07-27,full_explicit,False,210 Blanca Ave,0000,-82.46172,27.926542,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442423
+1962850050,BLD-22-0494671,Z,Z,2022-08-04,accessory,False,1 Tampa General Cir,8510,-82.458909,27.937986,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-22-0494671
+1956620000,BDE-22-0442124,D,R,2022-08-16,full_explicit,False,522 Riviera Dr,0000,-82.461806,27.917416,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442124
+1692910000,BDE-22-0442521,D,R,2022-09-12,full_explicit,False,538 Severn Ave,0100,-82.45639,27.912888,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442521
+1949120000,BDE-22-0442540,D,R,2022-09-19,full_explicit,False,58 Bahama Cir,0100,-82.461323,27.928751,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442540
+1955290000,BDE-23-0442562,D,R,2022-10-11,full_explicit,False,496 Severn Ave,0100,-82.45747,27.915691,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442562
+1963470000,BDE-22-0442438,D,R,2022-10-28,full_explicit,False,503 Erie Ave,0000,-82.456542,27.920213,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442438
+1958560000,DMO-515,D,R,2022-11-29,other_code_case,False,695 Geneva Pl,0100,-82.4535,27.917517,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=DMO-515
+1959560000,BDE-23-0442714,D,R,2023-01-13,full_explicit,False,531 Danube Ave,0000,-82.451488,27.921434,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442714
+1962850050,BLD-22-0492340,A,C,2023-01-30,unspecified,False,1 Tampa General Cir,8510,-82.458909,27.937986,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-22-0492340
+1952990000,BDE-23-0442750,D,R,2023-02-23,full_explicit,False,308 Caspian St,0000,-82.460017,27.923878,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442750
+1692850000,BDE-23-0442763,D,R,2023-02-24,full_probable,False,529 W Davis Blvd,0000,-82.456861,27.912981,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442763
+1964550000,BDE-23-0442761,D,R,2023-03-13,full_explicit,False,527 Severn Ave,0000,-82.456215,27.913656,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442761
+1967730000,BDE-23-0442803,D,R,2023-03-22,full_explicit,False,615 Luzon Ave,0100,-82.451994,27.920655,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442803
+1955360000,BDE-23-0442956,A,R,2023-05-31,accessory,False,515 Lucerne Ave,0100,-82.458666,27.913948,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442956
+1960330000,BDE-23-0442935,D,R,2023-06-01,full_explicit,False,495 Bosphorous Ave,0000,-82.455346,27.920912,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442935
+1960386000,BDE-23-0442978,A,R,2023-06-09,accessory,False,526 Luzon Ave,0100,-82.456167,27.922198,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442978
+1967120000,BDE-23-0442972,D,R,2023-06-22,full_probable,False,742 S Davis Blvd,0000,-82.452314,27.917008,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442972
+1963780000,BDE-23-0443012,D,R,2023-07-26,full_explicit,False,423 Erie Ave,0000,-82.457196,27.921986,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0443012
+1954610000,BDE-22-0442209,D,R,2023-07-31,full_probable,False,10 Ladoga Ave,0000,-82.459288,27.920624,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-22-0442209
+1694040000,BDE-23-0443043,D,R,2023-07-31,full_probable,False,530 Lucerne Ave,0000,-82.458466,27.912276,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0443043
+1958510000,BDE-23-0443074,D,R,2023-08-04,full_explicit,False,649 Geneva Pl,0100,-82.454339,27.917565,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0443074
+1960690000,BDE-23-0443076,D,R,2023-08-04,full_explicit,False,116 Chesapeake Ave,0000,-82.455651,27.923611,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0443076
+1964590000,BDE-23-0443061,D,R,2023-08-07,full_explicit,False,511 Severn Ave,0100,-82.4567,27.914498,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0443061
+1965250000,BDE-23-0442954,D,R,2023-09-13,full_explicit,False,836 S Davis Blvd,0000,-82.454009,27.912859,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442954
+1965040000,BDE-23-0443123,D,R,2023-09-14,full_explicit,False,619 Ontario Ave,0100,-82.454202,27.913714,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0443123
+1955060000,BDE-23-0443127,D,R,2023-09-28,full_explicit,False,497 W Davis Blvd,0100,-82.457813,27.915588,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0443127
+1955710000,BDE-23-0443179,D,R,2023-09-28,full_explicit,False,577 Riviera Dr,0000,-82.461273,27.913521,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0443179
+1960490000,BDE-23-0443190,A,R,2023-10-03,full_explicit,False,103 Huron Ave,0000,-82.454361,27.922776,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0443190
+1951800000,BDE-24-0443199,D,R,2023-10-05,full_explicit,False,21 Bahama Cir,0100,-82.46002,27.929368,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443199
+1949040000,BDE-23-0443164,D,R,2023-10-06,full_explicit,False,36 Bahama Cir,0000,-82.460538,27.93005,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0443164
+1961680000,BDE-24-0443194,D,R,2023-11-06,full_explicit,False,430 Columbia Dr,0000,-82.451182,27.923985,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443194
+1960180000,BDE-24-0443200,D,R,2023-11-07,full_explicit,False,515 Bosphorous Ave,0000,-82.454933,27.920985,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443200
+1956080000,BDE-24-0443228,D,R,2023-11-07,full_explicit,False,625 Riviera Dr,0100,-82.460747,27.913577,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443228
+1958220000,BDE-24-0443298,D,R,2023-11-30,full_explicit,False,634 Jamaica Ave,0000,-82.453351,27.918525,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443298
+1694500000,BDE-24-0443301,D,R,2023-12-05,full_explicit,False,552 Severn Ave,0100,-82.456443,27.910908,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443301
+1962850050,BDE-24-0443206,D,C,2023-12-21,full_explicit,False,1 Tampa General Cir,8510,-82.458909,27.937986,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443206
+1959960000,DMO-515,D,R,2024-01-18,other_code_case,False,602 Luzon Ave,0000,-82.452919,27.920989,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=DMO-515
+1961750000,BDE-24-0443402,D,R,2024-02-05,full_explicit,False,409 E Davis Blvd,0000,-82.451891,27.924537,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443402
+1951370000,BDE-24-0443395,D,R,2024-02-14,full_explicit,False,161 Baltic Cir,0000,-82.458704,27.92741,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443395
+1949550000,BDE-24-0443410,D,R,2024-02-27,full_explicit,False,123 Adalia Ave,0000,-82.458168,27.932124,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443410
+1948600000,BDE-24-0443562,A,R,2024-04-15,accessory,False,78 Adalia Ave,0100,-82.460944,27.93179,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443562
+1968360000,BDE-24-0443440,D,R,2024-04-16,full_explicit,False,567 Luzon Ave,0000,-82.454827,27.922027,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443440
+1962420000,BDE-24-0443591,D,R,2024-05-01,full_explicit,False,408 Channel Dr,0000,-82.450802,27.925052,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443591
+1693760000,BDE-24-0443595,D,R,2024-05-08,full_explicit,False,563 Rhine Ave,0000,-82.459405,27.910716,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443595
+1693120000,BDE-24-0443607,D,R,2024-05-17,full_explicit,False,610 Ontario Ave,0000,-82.454787,27.914417,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443607
+1961080000,BDE-24-0443618,D,R,2024-05-22,full_explicit,False,90 Biscayne Ave,0000,-82.454344,27.925418,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443618
+1961070000,BDE-24-0443619,D,X,2024-05-22,full_explicit,False,305 Como St,0000,-82.454484,27.925356,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443619
+1954690000,BDE-24-0443622,D,R,2024-05-22,full_explicit,False,75 Ladoga Ave,0000,-82.46137,27.919435,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443622
+1950840000,BDE-24-0443645,D,R,2024-05-22,full_explicit,False,116 Barbados Ave,0000,-82.455556,27.927104,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443645
+1961060000,BDE-24-0443620,D,X,2024-06-03,full_explicit,False,307 Como St,0000,-82.454312,27.9252,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443620
+1952020000,BDE-23-0442716,D,R,2024-06-10,full_explicit,False,179 Baltic Cir,0000,-82.459566,27.926233,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-23-0442716
+1952020000,BDE-24-0443623,D,R,2024-06-14,full_explicit,False,179 Baltic Cir,0000,-82.459566,27.926233,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443623
+1962260000,BDE-24-0443691,D,R,2024-06-24,full_explicit,False,318 Channel Dr,0000,-82.451354,27.926069,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443691
+1693850000,BDE-24-0443752,D,R,2024-08-20,full_explicit,False,574 W Davis Blvd,0000,-82.460301,27.910348,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443752
+1692450000,BDE-24-0443775,D,R,2024-08-22,full_explicit,False,529 Lucerne Ave,0000,-82.458033,27.912823,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443775
+1966410000,BDE-24-0443806,D,R,2024-08-29,full_explicit,False,641 Hudson Ave,0100,-82.452378,27.917452,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443806
+1949310000,BDE-24-0443873,D,R,2024-09-19,full_explicit,False,196 Blanca Ave,0100,-82.46101,27.927343,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443873
+1693460000,BDE-24-0443861,D,R,2024-09-24,full_explicit,False,72 Martinique Ave,0000,-82.461626,27.910767,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443861
+1956970000,BDE-24-0443881,D,R,2024-09-24,full_explicit,False,516 Severn Ave,0000,-82.45709,27.914119,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443881
+1956900000,BDE-24-0443274,D,R,2024-10-04,full_explicit,False,519 W Davis Blvd,0000,-82.457286,27.913751,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443274
+1694250000,BDE-24-0443906,D,R,2024-10-21,full_explicit,False,559 W Davis Blvd,0000,-82.457516,27.910462,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443906
+1958520000,BDE-25-0443998,D,R,2024-11-18,full_explicit,False,647 Geneva Pl,0100,-82.454176,27.917623,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443998
+1948140000,BDE-25-0443915,D,R,2024-11-21,full_explicit,True,32 Aegean Ave,0100,-82.459399,27.934649,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443915
+1694010000,BDE-25-0443927,D,R,2024-11-21,full_explicit,True,532 Ladrone Ave,0000,-82.458744,27.91179,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443927
+1694390000,BDE-25-0443967,D,R,2024-11-21,full_explicit,False,553 Lucerne Ave,0000,-82.456816,27.910723,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443967
+1693620000,BLD-24-0511133,A,R,2024-11-25,accessory,False,579 W Davis Blvd,0100,-82.460344,27.909698,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-24-0511133
+1957640000,BDE-25-0443958,D,R,2024-11-27,full_explicit,True,525 Suwanee Cir,0000,-82.453998,27.919595,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443958
+1953530000,BDE-25-0443996,A,R,2024-11-27,full_explicit,True,409 W Davis Blvd,0100,-82.458202,27.922494,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443996
+1692730000,BDE-25-0443966,D,R,2024-12-04,full_explicit,False,551 Lucerne Ave,0000,-82.456942,27.910999,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443966
+1952330000,BDE-25-0444038,D,R,2024-12-04,full_explicit,False,208 Chippewa Ave,0000,-82.456173,27.92543,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444038
+1967530000,BDE-25-0443910,D,R,2024-12-06,full_explicit,True,622 Danube Ave,0100,-82.450648,27.919744,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443910
+1693090000,BDE-25-0443934,D,R,2024-12-06,full_explicit,False,609 Superior Ave,0000,-82.455642,27.914415,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443934
+1966370000,BDE-25-0443969,D,R,2024-12-06,full_explicit,False,633 Marmora Ave,0000,-82.453063,27.916416,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443969
+1692880000,BDE-25-0444061,D,R,2024-12-06,full_explicit,False,530 Severn Ave,0000,-82.456609,27.913275,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444061
+1956790000,BDE-25-0444013,D,R,2024-12-09,full_explicit,False,486 Lucerne Ave,0000,-82.459349,27.915701,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444013
+1964940000,BDE-25-0443945,D,R,2024-12-12,full_explicit,False,627 Ontario Ave,0100,-82.454317,27.913133,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443945
+1962950810,BLD-24-0511156,A,K,2024-12-12,partial,True,2 Adalia Ave Apt 907,0400,-82.460333,27.93636,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-24-0511156
+1949390000,BDE-25-0444103,D,R,2024-12-13,full_explicit,False,214 Blanca Ave,0000,-82.461745,27.926338,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444103
+1954450000,BDE-25-0444142,D,R,2024-12-23,full_explicit,False,70 Ladoga Ave,0100,-82.462127,27.919938,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444142
+1966590000,BDE-25-0443993,D,R,2024-12-27,full_explicit,False,629 Hudson Ave,0100,-82.451573,27.918171,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443993
+1953230000,BDE-25-0444112,D,R,2024-12-27,full_explicit,False,430 W Davis Blvd,0100,-82.458679,27.920864,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444112
+1957630000,BDE-25-0443959,D,R,2024-12-30,full_explicit,True,533 Suwanee Cir,0000,-82.453888,27.919302,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443959
+1954450000,BDE-25-0444130,D,R,2024-12-30,full_explicit,False,70 Ladoga Ave,0100,-82.462127,27.919938,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444130
+1692860000,BDE-25-0444163,D,R,2025-01-02,full_explicit,False,527 W Davis Blvd,0100,-82.456957,27.913185,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444163
+1949330000,BLD-25-0513572,A,R,2025-01-02,partial,True,192 Blanca Ave,0100,-82.460769,27.927235,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-25-0513572
+1948220000,BDE-25-0444127,D,R,2025-01-06,full_explicit,False,27 Adalia Ave,0100,-82.459757,27.934952,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444127
+1957920000,BDE-25-0444125,D,R,2025-01-07,full_explicit,False,526 Suwanee Cir,0100,-82.454924,27.918974,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444125
+1949010000,BDE-25-0443946,D,R,2025-01-08,full_explicit,True,18 Bahama Cir,0100,-82.459459,27.929607,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443946
+1960560000,BDE-25-0444060,D,R,2025-01-08,full_explicit,False,119 Huron Ave,0100,-82.455492,27.92326,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444060
+1949990000,BDE-25-0443909,D,R,2025-01-13,full_explicit,True,110 W Davis Blvd,0100,-82.457289,27.92931,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443909
+1951260000,BDE-25-0444165,D,R,2025-01-13,full_explicit,False,146 Bosphorous Ave,0100,-82.457401,27.926785,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444165
+1960360000,BDE-25-0444177,D,R,2025-01-13,full_explicit,False,485 Bosphorous Ave,0100,-82.455953,27.921251,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444177
+1958790000,BDE-25-0444186,D,R,2025-01-13,full_explicit,False,638 Hudson Ave,0100,-82.452486,27.918101,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444186
+1954540000,BDE-25-0443949,D,R,2025-01-14,full_explicit,True,42 Ladoga Ave,0100,-82.461691,27.921712,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443949
+1693560000,BDE-25-0444111,D,R,2025-01-16,full_explicit,False,48 Martinique Ave,0100,-82.459474,27.912665,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444111
+1966880000,BLD-24-0511221,A,R,2025-01-17,full_explicit,False,708 S Davis Blvd,0100,-82.450583,27.918426,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-24-0511221
+1964130000,BDE-25-0444104,D,R,2025-01-24,full_explicit,False,487 Severn Ave,0100,-82.456909,27.916231,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444104
+1956770000,BDE-25-0444194,D,R,2025-01-24,full_explicit,False,480 Lucerne Ave,0100,-82.459363,27.916271,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444194
+1957670000,BDE-25-0444223,D,R,2025-01-24,full_explicit,False,515 Suwanee Cir,0100,-82.454832,27.919918,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444223
+1962230000,BDE-25-0444224,D,R,2025-01-24,full_explicit,False,336 Channel Dr,0100,-82.45106,27.925532,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444224
+1968300000,BDE-25-0444192,D,R,2025-01-27,full_explicit,False,585 Luzon Ave,0100,-82.453495,27.921714,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444192
+1959140100,BDE-25-0443935,D,R,2025-01-28,full_explicit,False,630 E Davis Blvd,0100,-82.449561,27.919795,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443935
+1693820000,BDE-25-0444175,D,R,2025-01-28,full_explicit,False,69 Martinique Ave,0100,-82.46103,27.910479,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444175
+1958020000,BDE-25-0444237,D,R,2025-01-29,full_explicit,False,690 Geneva Pl,0100,-82.45406,27.91681,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444237
+1956530000,BDE-24-0443683,D,R,2025-01-31,full_explicit,False,546 Riviera Dr,0100,-82.461914,27.915472,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-24-0443683
+1952320000,BDE-25-0444138,D,R,2025-02-03,full_explicit,False,113 Biscayne Ave,0100,-82.456003,27.925231,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444138
+1694140000,BDE-25-0444200,D,R,2025-02-06,full_explicit,False,548 Lucerne Ave,0100,-82.457977,27.911266,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444200
+1955430000,BDE-25-0444284,D,R,2025-02-11,full_explicit,False,489 Lucerne Ave,0100,-82.458797,27.915701,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444284
+1962240000,BDE-25-0444135,D,R,2025-02-12,full_explicit,False,330 Channel Dr,0100,-82.45116,27.925714,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444135
+1951310000,BDE-25-0444162,D,R,2025-02-14,full_explicit,False,160 Bosphorous Ave,0100,-82.457636,27.925918,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444162
+1964040000,BDE-25-0444331,D,R,2025-02-17,full_explicit,False,467 Marmora Ave,0100,-82.456808,27.919238,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444331
+1959450000,BDE-25-0444325,D,R,2025-02-18,full_explicit,False,502 Columbia Dr,0100,-82.450941,27.923506,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444325
+1948190000,BLD-24-0511587,A,C,2025-02-19,partial,False,16 Davis Blvd,0340,-82.459688,27.935541,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-24-0511587
+1957960000,BDE-25-0444246,D,R,2025-02-21,full_explicit,True,704 Geneva Pl,0100,-82.453035,27.917101,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444246
+1958130000,BDE-25-0444273,D,R,2025-02-21,full_explicit,False,654 Geneva Pl,0100,-82.454951,27.917828,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444273
+1964850000,BDE-25-0444298,A,R,2025-02-21,full_explicit,False,633 Ontario Ave,0100,-82.454779,27.912574,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444298
+1964600000,BDE-25-0444326,D,R,2025-02-21,full_explicit,False,509 Severn Ave,0100,-82.456818,27.914763,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444326
+1959150000,BDE-25-0444300,D,R,2025-02-25,full_explicit,False,632 E Davis Bv,0100,-82.449506,27.919648,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444300
+1958330000,BDE-25-0444339,D,R,2025-02-25,full_explicit,False,564 Bosphorous Ave,0100,-82.453748,27.920339,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444339
+1956820000,BDE-25-0444369,D,R,2025-02-27,full_explicit,False,498 Lucerne Ave,0100,-82.459427,27.914862,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444369
+1958050000,BDE-25-0444372,D,R,2025-02-27,full_explicit,False,678 Geneva Pl,0100,-82.455034,27.916399,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444372
+1964610000,BDE-25-0444289,D,R,2025-03-04,full_explicit,False,604 Superior Ave,0100,-82.456597,27.914913,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444289
+1958680000,BDE-25-0444340,D,R,2025-03-07,full_explicit,False,631 Jamaica Ave,0100,-82.452749,27.918369,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444340
+1952870000,BDE-25-0444341,D,R,2025-03-07,full_explicit,False,143 Chesapeake Ave,0100,-82.457891,27.92373,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444341
+1956390000,BDE-25-0444363,D,R,2025-03-11,full_explicit,False,592 Riviera Dr,0100,-82.461698,27.912191,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444363
+1955200000,BDE-25-0444418,D,R,2025-03-13,full_explicit,False,478 Severn Ave,0100,-82.457616,27.917007,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444418
+1956220000,BDE-25-0444434,D,R,2025-03-17,full_explicit,False,638 Riviera Dr,0100,-82.460223,27.914371,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444434
+1692710000,BDE-25-0444338,D,R,2025-03-18,full_explicit,False,122 Martinique Ave,0100,-82.456769,27.908806,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444338
+1693630000,BDE-25-0444419,D,R,2025-03-20,full_explicit,False,577 W Davis Blvd,0100,-82.460078,27.909675,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444419
+1947980000,BDE-25-0444435,D,R,2025-03-20,full_probable,True,58 Albemarle Ave,0100,-82.45829,27.932916,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444435
+1949630000,BDE-25-0444400,D,R,2025-03-21,full_explicit,False,130 Adriatic Ave,0100,-82.457531,27.932574,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444400
+1958240000,BDE-25-0444469,D,R,2025-03-28,full_probable,False,628 Jamaica Ave,0100,-82.453031,27.918869,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444469
+1964230000,BDE-25-0444481,D,R,2025-03-31,full_explicit,False,572 Marmora Ave,0100,-82.456892,27.917623,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444481
+1951600000,BDE-25-0444335,D,R,2025-04-01,full_explicit,False,73 Bahama Cir,0100,-82.460079,27.928304,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444335
+1959740000,BDE-25-0444426,D,R,2025-04-01,full_explicit,True,508 E Davis Blvd,0100,-82.451673,27.922732,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444426
+1961780000,BDE-25-0444442,D,R,2025-04-03,full_explicit,False,431 E Davis Blvd,0100,-82.451514,27.92384,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444442
+1959130000,BDE-25-0444343,D,R,2025-04-07,full_explicit,False,626 E Davis Blvd,0100,-82.449722,27.92003,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444343
+1959390000,BDE-25-0444395,D,R,2025-04-08,full_explicit,False,513 E Davis Blvd,0100,-82.450904,27.922749,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444395
+1953300000,BDE-25-0444455,D,R,2025-04-08,full_explicit,False,402 Blanca Ave,0100,-82.459641,27.92226,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444455
+1957720000,BDE-25-0444377,D,R,2025-04-10,full_explicit,False,503 Suwanee Cir,0100,-82.455886,27.919572,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444377
+1962350000,BDE-25-0444499,D,R,2025-04-14,full_explicit,False,329 Columbia Dr,0100,-82.451491,27.925573,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444499
+1957660000,BDE-25-0444548,D,R,2025-04-14,full_explicit,False,517 Suwanee Cir,0100,-82.454499,27.919921,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444548
+1957550000,BDE-25-0444428,D,R,2025-04-16,full_explicit,False,563 Suwanee Cir,0100,-82.45564,27.918148,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444428
+1962440000,BDE-25-0444521,D,R,2025-04-17,full_explicit,False,401 Columbia Dr,0100,-82.451218,27.925065,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444521
+1948700000,BDE-25-0444526,D,R,2025-04-17,full_probable,True,104 Adalia Ave,0100,-82.459368,27.931171,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444526
+1953810000,BDE-25-0444518,D,R,2025-04-23,full_explicit,False,439 Marmora Ave,0100,-82.458701,27.91983,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444518
+1958110000,BDE-25-0444574,D,R,2025-04-23,full_explicit,False,660 Geneva Pl,0100,-82.455381,27.917496,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444574
+1953390000,BDE-25-0444545,D,R,2025-04-24,full_explicit,False,334 Blanca Ave,0100,-82.462058,27.923196,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444545
+1950990000,BDE-25-0444572,D,R,2025-04-24,full_explicit,False,140 Chippewa Ave,0100,-82.456174,27.927456,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444572
+1955210000,BDE-25-0444407,D,R,2025-04-25,full_explicit,False,480 Severn Ave,0100,-82.457578,27.916782,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444407
+1967560000,BDE-25-0444570,D,R,2025-05-05,full_explicit,False,626 Danube Ave,0100,-82.450498,27.919557,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444570
+1948980000,BDE-25-0444635,D,R,2025-05-07,full_explicit,False,8 Bahama Cir,0100,-82.45894,27.928836,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444635
+1694150000,BDE-25-0444636,D,R,2025-05-07,full_explicit,False,550 Lucerne Ave,0100,-82.457795,27.911063,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444636
+1947550000,BDE-25-0444589,D,R,2025-05-16,full_explicit,False,46 Columbia Dr,0100,-82.457004,27.934194,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444589
+1954820000,BDE-25-0444610,D,R,2025-05-16,full_explicit,False,463 Lucerne Ave,0100,-82.459411,27.917695,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444610
+1965860000,BDE-25-0444611,D,R,2025-05-16,full_explicit,False,620 Marmora Ave,0100,-82.453883,27.915666,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444611
+1965210000,BDE-25-0444654,D,R,2025-05-16,full_explicit,False,830 S Davis Blvd,0100,-82.453853,27.913344,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444654
+1965170000,BDE-25-0444495,D,R,2025-05-19,full_explicit,False,828 S Davis Blvd,0100,-82.453829,27.913506,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444495
+1961710000,BDE-25-0444620,D,R,2025-05-22,full_explicit,False,414 Columbia Dr,0100,-82.451464,27.924509,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444620
+1965560000,BDE-25-0444621,D,R,2025-05-27,full_explicit,False,613 Ontario Ave,0100,-82.454235,27.914245,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444621
+1953300000,DMO-25-0000021,A,R,2025-05-31,other_code_case,False,402 Blanca Ave,0100,-82.459641,27.92226,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=DMO-25-0000021
+1947970000,BDE-25-0444676,D,R,2025-06-04,full_explicit,False,52 Albemarle Ave,0100,-82.458515,27.933114,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444676
+1957910000,BDE-25-0444640,D,R,2025-06-05,full_explicit,False,524 Suwanee Cir,0100,-82.454777,27.919033,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444640
+1959680000,BDE-25-0444641,D,R,2025-06-09,full_explicit,False,507 Danube Ave,0100,-82.452137,27.92263,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444641
+1959720000,BDE-25-0444704,D,R,2025-06-09,full_explicit,False,502 E Davis Blvd,0100,-82.451795,27.922983,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444704
+1960020000,BDE-25-0444647,D,R,2025-06-17,full_explicit,False,618 Luzon Ave,0100,-82.452196,27.920118,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444647
+1967960000,BDE-25-0444746,D,R,2025-06-17,full_explicit,False,112 Huron Ave,0100,-82.455159,27.922529,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444746
+1955000000,BDE-25-0444749,D,R,2025-06-17,full_explicit,False,458 W Davis Blvd,0100,-82.459236,27.918032,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444749
+1693990000,BDE-25-0444634,D,R,2025-06-18,full_explicit,False,566 Rhine Ave,0100,-82.45918,27.911172,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444634
+1964570000,BDE-25-0444712,D,R,2025-06-23,full_explicit,False,517 Severn Ave,0100,-82.456472,27.914065,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444712
+1957260000,BDE-25-0443911,D,R,2025-06-24,full_explicit,True,617 Marmora Ave,0100,-82.45418,27.916092,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0443911
+1968280000,BDE-25-0444767,D,R,2025-06-24,full_explicit,False,591 Luzon Ave,0100,-82.453001,27.921653,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444767
+1693080000,BDE-25-0444451,D,R,2025-06-26,full_explicit,False,613 Superior Ave,0100,-82.455497,27.914196,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444451
+1960385000,BDE-25-0444684,D,R,2025-06-27,full_explicit,False,481 Bosphorous Ave,0100,-82.45606,27.921541,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444684
+1960130000,BDE-25-0444766,D,R,2025-06-27,full_explicit,False,575 Bosphorous Ave,0100,-82.453744,27.920878,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444766
+1960160000,BDE-25-0444751,D,R,2025-06-30,full_explicit,False,519 Bosphorous Ave,0100,-82.454498,27.921029,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444751
+1962690000,BDE-25-0444710,D,R,2025-07-01,full_explicit,False,518 Channel Dr,0100,-82.449618,27.922856,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444710
+1692830000,BDE-25-0444730,D,R,2025-07-01,full_explicit,False,537 W Davis Blvd,0100,-82.456709,27.912549,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444730
+1693760000,BDE-25-0444740,D,R,2025-07-15,full_explicit,True,563 Rhine Ave,0000,-82.459405,27.910716,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444740
+1947700000,BDE-25-0444764,D,R,2025-07-21,full_explicit,False,55 Albemarle Ave,0100,-82.458001,27.93334,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444764
+1947690000,BDE-25-0444765,D,R,2025-07-21,full_explicit,False,57 Albemarle Ave,0100,-82.457927,27.933212,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444765
+1950580000,BDE-25-0444812,D,R,2025-08-04,full_explicit,False,,0800,-82.45598,27.928573,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444812
+1954590000,BDE-25-0444815,D,R,2025-08-04,full_explicit,False,18 Ladoga Ave,0100,-82.459869,27.921069,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444815
+1956770000,BDE-25-0444902,D,R,2025-08-04,full_explicit,False,480 Lucerne Ave,0100,-82.459363,27.916271,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444902
+1961600000,BDE-25-0444883,D,R,2025-08-08,full_explicit,False,404 E Davis Blvd,0100,-82.452549,27.924487,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444883
+1967450000,BDE-25-0444900,D,R,2025-08-08,full_explicit,False,612 Danube Ave,0100,-82.451102,27.920169,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444900
+1957600000,BDE-25-0444775,D,R,2025-08-12,full_explicit,False,547 Suwanee Cir,0100,-82.454572,27.918547,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444775
+1958070000,BDE-25-0444896,D,R,2025-08-12,full_explicit,False,672 Geneva Pl,0100,-82.455412,27.916706,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444896
+1951440000,BDE-25-0444493,D,R,2025-08-15,full_explicit,False,116 W Davis Blvd,0100,-82.457693,27.928616,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444493
+1960320000,BDE-25-0444849,D,R,2025-08-18,full_explicit,False,590 Luzon Ave,0100,-82.453256,27.921174,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444849
+1965140000,BDE-25-0444924,D,R,2025-08-19,full_probable,False,826 S Davis Blvd,0100,-82.45382,27.91367,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444924
+1693200000,BDE-25-0444940,D,C,2025-08-21,full_probable,False,825 Severn Ave,8680,-82.449521,27.914417,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444940
+1693880000,BDE-25-0444789,D,R,2025-08-22,full_explicit,False,568 W Davis Blvd,0100,-82.459541,27.910357,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444789
+1960385500,BDE-25-0444922,D,R,2025-09-02,full_explicit,False,479 Bosphorous Ave,0100,-82.456122,27.921732,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444922
+1957270000,BDE-25-0444906,D,R,2025-09-12,full_explicit,False,615 Marmora Ave,0100,-82.454287,27.915985,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444906
+1960200000,BDE-25-0444997,D,R,2025-09-23,full_explicit,False,564 Luzon Ave,0100,-82.455136,27.921613,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444997
+1956380000,BDE-25-0445001,D,R,2025-09-29,full_explicit,True,594 Riviera Dr,0100,-82.461522,27.912051,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0445001
+1966140000,BDE-25-0444689,D,R,2025-10-02,full_explicit,False,808 S Davis Blvd,0100,-82.453811,27.914971,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444689
+1949410000,BLD-25-0518437,D,R,2025-10-03,accessory,False,220 Blanca Ave,0100,-82.461839,27.925647,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BLD-25-0518437
+1967780000,BDE-25-0444156,D,R,2025-10-06,full_explicit,False,601 Luzon Ave,0100,-82.452571,27.921497,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444156
+1967580000,BDE-25-0444936,D,R,2025-10-06,full_probable,False,630 Danube Ave,0100,-82.450356,27.919327,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444936
+1967320000,BDE-25-0445019,D,R,2025-10-06,full_explicit,False,604 Danube Ave,0100,-82.451727,27.92081,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0445019
+1959280000,BDE-25-0445034,D,R,2025-10-07,full_explicit,False,612 Columbia Dr,0100,-82.449574,27.92124,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0445034
+1958150000,BDE-25-0445041,D,R,2025-10-09,full_explicit,False,648 Geneva Pl,0100,-82.454425,27.918057,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0445041
+1951800000,BDE-26-0445089,D,R,2025-11-04,full_explicit,False,21 Bahama Cir,0100,-82.46002,27.929368,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445089
+1950100000,BDE-26-0445131,D,R,2025-11-04,full_explicit,False,120 Bosphorous Ave,0100,-82.456402,27.928803,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445131
+1964200000,BDE-26-0445074,D,R,2025-11-06,full_explicit,True,469 Severn Ave,0100,-82.457254,27.917615,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445074
+1693420000,BDE-26-0445127,D,R,2025-11-07,full_explicit,False,80 Martinique Ave,0100,-82.461717,27.909723,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445127
+1960400000,BDE-26-0445070,D,R,2025-11-12,full_explicit,False,490 Itasca Ave,0100,-82.455491,27.921166,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445070
+1952530000,BDE-26-0445094,D,R,2025-11-13,full_explicit,False,210 Como St,0100,-82.455391,27.92609,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445094
+1962390000,BDE-26-0445119,D,R,2025-11-13,full_explicit,False,424 Channel Dr,0100,-82.450509,27.924509,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445119
+1952680000,BDE-26-0445113,D,R,2025-11-14,full_explicit,True,119 Chesapeake Ave,0100,-82.456009,27.924143,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445113
+1967850000,BDE-26-0445145,D,R,2025-11-14,full_explicit,True,130 Huron Ave,0100,-82.456063,27.922896,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445145
+1949200000,BDE-26-0445167,D,R,2025-11-25,full_explicit,False,86 Bahama Cir,0100,-82.459544,27.927663,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445167
+1953260000,BDE-25-0444126,D,R,2025-12-01,full_explicit,True,418 Blanca Ave,0100,-82.458899,27.921626,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444126
+1960390000,BDE-26-0445238,D,R,2025-12-16,full_explicit,False,484 Itasca Ave,0100,-82.455651,27.921562,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445238
+1952440000,BDE-26-0445260,D,R,2025-12-29,full_explicit,False,109 Biscayne Ave,0100,-82.455572,27.925437,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445260
+1958540000,BDE-26-0445281,D,R,2026-01-21,full_explicit,False,641 Geneva Pl,0100,-82.453852,27.917743,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445281
+1955250000,BDE-26-0445305,D,R,2026-01-28,full_explicit,False,486 Severn Ave,0100,-82.457525,27.916417,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445305
+1959550000,BDE-26-0445230,D,R,2026-01-29,full_explicit,False,524 Columbia Dr,0100,-82.450195,27.922134,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445230
+1950090000,BDE-25-0444817,D,X,2026-01-30,full_explicit,False,118 Bosphorous Ave,0800,-82.456281,27.928985,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-25-0444817
+1692870000,BDE-26-0445265,D,R,2026-02-03,full_explicit,False,523 W Davis Blvd,0100,-82.457071,27.913397,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445265
+1959110000,BDE-26-0445270,D,R,2026-02-05,full_explicit,False,620 E Davis Blvd,0100,-82.450078,27.920417,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445270
+1954010000,BDE-26-0445293,D,R,2026-02-05,full_explicit,False,451 W Davis Blvd,0100,-82.458928,27.918864,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445293
+1958180000,BDE-26-0445322,D,R,2026-02-05,accessory,False,642 Geneva Pl,0100,-82.453959,27.918218,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445322
+1955490000,BDE-26-0445367,D,R,2026-03-06,full_probable,False,468 W Davis Blvd,0100,-82.458802,27.917296,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445367
+1959530000,BDE-26-0445384,D,R,2026-03-11,full_explicit,False,520 Columbia Dr,0100,-82.450331,27.922384,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445384
+1964070000,BDE-26-0445372,D,R,2026-03-19,full_explicit,False,503 Severn Ave,0100,-82.456895,27.915233,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445372
+1693650000,BDE-26-0445392,D,R,2026-03-27,full_explicit,False,573 W Davis Blvd,0100,-82.459512,27.909687,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445392
+1959590000,BDE-26-0445411,D,R,2026-03-27,full_explicit,False,519 Danube Ave,0100,-82.451673,27.921722,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445411
+1964300000,BDE-26-0445447,D,R,2026-04-02,full_explicit,False,580 Marmora Ave,0100,-82.456667,27.917023,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445447
+1694100000,BDE-26-0445308,D,R,2026-04-07,full_explicit,False,562 W Davis Blvd,0100,-82.458553,27.910507,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445308
+1954980000,BDE-26-0445456,D,R,2026-04-09,full_explicit,False,450 W Davis Blvd,0100,-82.459527,27.918508,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445456
+1966620000,BDE-26-0445476,D,R,2026-05-01,full_explicit,False,621 Hudson Ave,0100,-82.451247,27.918391,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445476
+1964380000,BDE-26-0445487,D,R,2026-05-01,full_explicit,False,586 Marmora Ave,0100,-82.456538,27.916379,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445487
+1966550000,BDE-26-0445508,A,R,2026-05-13,full_explicit,False,631 Hudson Ave,0100,-82.451715,27.918068,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445508
+1958550000,BDE-26-0445510,D,R,2026-05-13,full_explicit,False,639 Geneva Pl,0100,-82.453602,27.917846,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445510
+1957770000,BDE-26-0445438,D,R,2026-05-14,full_explicit,True,534 Suwanee Cir,0100,-82.455463,27.918757,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445438
+1954310000,BDE-26-0445522,D,R,2026-05-15,full_explicit,False,458 Lucerne Ave,0100,-82.460044,27.917535,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445522
+1960120000,BDE-26-0445527,D,R,2026-05-20,full_explicit,False,577 Bosphorous Ave,0100,-82.45349,27.920818,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445527
+1956680000,BDE-26-0445552,D,R,2026-06-23,full_explicit,False,523 Lucerne Ave,0100,-82.458202,27.913154,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445552
+1960280000,BDE-26-0445621,D,R,2026-06-29,full_explicit,False,578 Luzon Ave,0100,-82.454169,27.921324,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445621
+1968480000,BDE-26-0445580,D,R,2026-07-14,full_explicit,False,531 Luzon Ave,0100,-82.455485,27.922318,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445580
+1953690000,BDE-26-0445652,D,R,2026-07-17,full_explicit,True,432 Blanca Ave,0100,-82.457452,27.921058,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445652
+1953920000,BDE-26-0445714,D,R,2026-07-28,full_explicit,False,456 Marmora Ave,0100,-82.457568,27.918821,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445714
+1962330000,BDE-26-0445641,D,R,2026-08-03,full_explicit,False,319 Columbia Dr,0100,-82.451685,27.925929,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445641
+1948640000,BDE-26-0445658,D,R,2026-08-03,full_explicit,False,88 Adalia Ave,0100,-82.460604,27.930834,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445658
+1948640000,BDE-26-0445658:,D,R,2026-08-03,full_explicit,False,88 Adalia Ave,0100,-82.460604,27.930834,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445658:
+1953330000,BDE-26-0445731,D,R,2026-08-04,full_explicit,False,360 Blanca Ave,0100,-82.46049,27.922535,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445731
+1964880000,BDE-26-0445704,D,R,2026-08-05,full_explicit,False,631 Ontario Ave,0100,-82.454569,27.912749,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445704
+1968110000,BDE-26-0445756,D,R,2026-08-18,full_explicit,False,100 Huron Ave,0100,-82.454222,27.922183,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445756
+1962310000,BDE-26-0445775,D,R,2026-08-28,full_explicit,False,307 Columbia Dr,0100,-82.451878,27.926285,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445775
+1957610000,BDE-26-0445572,D,R,2026-09-10,full_explicit,False,545 Suwanee Cir,0100,-82.454328,27.91867,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445572
+1962450000,BDE-26-0445805,D,R,2026-09-14,full_explicit,False,403 Columbia Dr,0100,-82.451133,27.924911,https://aca-prod.accela.com/TAMPA/Cap/GlobalSearchResults.aspx?isNewQuery=yes&QueryText=BDE-26-0445805
