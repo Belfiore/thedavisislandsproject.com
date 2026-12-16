@@ -1,0 +1,7 @@
+station_id,name,lat,lon,established,removed,mhhw_minus_navd88_ft,datum_epoch,distance_to_davis_islands_center_km,notes
+8726674,East Bay,27.9231,-82.4214,2019-09-09,,0.86,1983-2001,3.4,Closest operating NOAA tide gauge to Davis Islands in 2024 (Hillsborough Bay side).
+8726607,Old Port Tampa,27.8578,-82.5528,1991-07-17,,0.79,1983-2001,11.5,Old Port Tampa (western Hillsborough Bay / Old Tampa Bay side).
+8726520,St. Petersburg,27.7606,-82.6269,1947 (record start per NHC),,0.78,1983-2001,24.0,
+8726384,Port Manatee,27.6387,-82.5621,,,0.58,1983-2001,32.4,
+8726724,Clearwater Beach,27.9783,-82.8317,,,0.95,1983-2001,37.6,
+8726667,McKay Bay Entrance,27.9133,-82.425,1976-03-24,2020-05-20,0.99,1983-2001,2.9,Removed 2020-05-20; no 2022-2024 data. The assignment brief listed 8726607 as McKay Bay and 8726667 as Old Port Tampa; CO-OPS metadata shows the reverse.
