@@ -65,4 +65,11 @@ S4. Island effects of storms 1926-2016 (not researched). Needs period newspapers
 S5. Costs beyond NFIP (not researched): private insurance, TGH, airport repair cost, City streets and parks on the island.
 S6. Demolition completion dates (not researched). Permit issue dates only. A1202 and A1205.
 S7. Bathymetry around the island for showing Milton's drained bay (not researched). Lidar covers land only.
+## Added 2026-12-16 (D. P. Davis sales batch)
 
+44. Tribune pages for the first two sales, 4-5 and 13-14 Oct 1924 (known but not reachable). Would settle cfl-2201, cfl-2203, cfl-2206 and cfl-0009, and name buyers. See A2201.
+45. A buyers' register or the 1924-26 deed index for D. P. Davis Properties (not researched beyond online checks). See A2202.
+46. 1924-25 plat sheets with section and block numbers (not researched). Needed to turn the 38 parcel candidates into proven matches.
+47. A photograph of the 4 Oct 1924 sale or its line (researched without success in HCPLC, USF and Florida Memory).
+48. Kite-Powell thesis chapters 7-8 (known but not reachable by script; a browser can read the PDF).
+49. Tribune for 10-12 Aug 1954 on the city auction (known but not reachable).

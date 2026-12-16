@@ -34,3 +34,8 @@ Needs from Seb: a browser session for item 1; library card access; yes or no on 
 3. Newspapers for older storms (A1207), starting with October 1946 (closest track) and September 1950 (cfl-1203).
 4. Read the City Davis Islands Stormwater Analysis (src-1244) for seawall heights by segment; refine the flood model with seawall crest heights so water enters at the right places and times.
 5. Codex can start the animation from datasets/storms/ANIMATION_SPEC.md now; layers are labeled measured or modeled.
+## Added 2026-12-16 (D. P. Davis sales batch)
+
+8. Auction page: with Seb's library card or an HCPLC visit, read the Tribune for 4-5 and 13-14 Oct 1924 (A2201). That settles four conflicts and may give a sale-day photo. Then the deed index (A2202) to name first buyers and fix parcel matches.
+9. Browser read of Kite-Powell's thesis chapters 7-8 (A2206).
+10. Recommend to Seb: add src-0011 to evt-0015's source_refs (its 2 Oct date comes from the NRHP, not Covington).

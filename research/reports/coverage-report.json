@@ -37,7 +37,8 @@
       "note": "1927 Young plan outline georeferenced at index grade (RMS 11.5 m). No plat images."
     },
     "creation: sales and advertising": {
-      "readiness": "R2"
+      "readiness": "R3",
+      "note": "Sales events cross-checked across Covington, Meyer, Kite-Powell, NRHP and the 1934 court record (research/auction). Period newspapers not read directly; buyers beyond a few named in histories unknown."
     },
     "creation: first buildings": {
       "readiness": "R2"
@@ -100,18 +101,22 @@
     "storms: Milton": {
       "readiness": "R3",
       "note": "Negative surge, wind, outages, NFIP."
+    },
+    "1954 city auction of memorial park lots": {
+      "readiness": "R2",
+      "note": "One secondary account citing the Tribune; federal act verified."
     }
   },
   "counts": {
-    "sources": 243,
-    "claims": 355,
-    "assets": 130,
-    "places": 19,
+    "sources": 258,
+    "claims": 430,
+    "assets": 156,
+    "places": 23,
     "buildings": 35,
-    "events": 65,
-    "people": 21,
-    "organizations": 26,
-    "conflicts": 45,
+    "events": 76,
+    "people": 45,
+    "organizations": 34,
+    "conflicts": 55,
     "geojson_features": {
       "natural_islands": 4,
       "plss_reference": 9,
@@ -130,6 +135,7 @@
       "hcpa_parcels": 2126,
       "streetview_panos": 65
     },
-    "storm_datasets": 18
+    "storm_datasets": 18,
+    "parcels": 38
   }
 }

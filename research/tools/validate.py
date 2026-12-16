@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Validate the research catalogs and GeoJSON in research/.
 
-Checks: JSON parses (all catalogs, including commercial units, businesses and occupancies); JSON Schema (if the jsonschema package is installed);
+Checks: JSON parses (all catalogs, including commercial units, businesses,
+occupancies and parcels, plus topic packages under research/<topic>/catalog/,
+for example research/auction/catalog/); JSON Schema (if the jsonschema package is installed);
 id format and uniqueness; every reference resolves; conflict ids exist in
 reports/conflicts.md; date order (end is exclusive); GeoJSON ring closure,
 lon/lat order and a Tampa Bay bounding box. Exit code 1 on any error.
@@ -13,10 +15,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGS = {"source": "sources", "claim": "claims", "asset": "assets", "place": "places",
             "building": "buildings", "event": "events", "person": "people", "organization": "organizations",
-            "commercial-unit": "commercial-units", "business": "businesses", "occupancy": "occupancies"}
+            "commercial-unit": "commercial-units", "business": "businesses", "occupancy": "occupancies",
+            "parcel": "parcels"}
 PREFIX = {"source": "src", "claim": "clm", "asset": "ast", "place": "plc", "building": "bld",
           "event": "evt", "person": "per", "organization": "org",
-          "commercial-unit": "unt", "business": "biz", "occupancy": "occ"}
+          "commercial-unit": "unt", "business": "biz", "occupancy": "occ", "parcel": "par"}
 errors, warnings = [], []
 
 def err(m): errors.append(m)
@@ -33,9 +36,17 @@ except ImportError:
     jsonschema = None
     warnings.append("jsonschema not installed: schema checks skipped")
 
+# Topic packages (ADR-0010) keep their own catalog folder with the same file names
+# and schemas, so parallel research branches do not edit the shared arrays.
+CATALOG_DIRS = [ROOT / "catalog"] + sorted(p for p in ROOT.glob("*/catalog") if p.is_dir())
+
 data, ids = {}, {}
 for kind, name in CATALOGS.items():
-    rows = load(ROOT / "catalog" / f"{name}.json") or []
+    rows = []
+    for d in CATALOG_DIRS:
+        f = d / f"{name}.json"
+        if f.exists():
+            rows += load(f) or []
     data[kind] = rows
     if jsonschema:
         schema = load(ROOT / "schemas" / f"{kind}.schema.json")
@@ -55,11 +66,11 @@ cfl_ids = set(re.findall(r"^#+\s*(cfl-\d{4})", conf_text, re.M))
 def walk_refs(obj, owner):
     if isinstance(obj, dict):
         for k, v in obj.items():
-            if k in ("source_refs", "place_refs", "claim_refs", "attested_in") and isinstance(v, list):
+            if k in ("source_refs", "place_refs", "claim_refs", "attested_in", "parcel_refs") and isinstance(v, list):
                 for ref in v:
                     if ref not in ids:
                         err(f"{owner}: {k} -> missing {ref}")
-            elif k in ("building_ref", "business_ref", "unit_ref", "organization_ref", "asset_ref", "source_ref", "place_ref") and isinstance(v, str):
+            elif k in ("building_ref", "business_ref", "unit_ref", "organization_ref", "asset_ref", "source_ref", "place_ref", "section_ref") and isinstance(v, str):
                 if v not in ids:
                     err(f"{owner}: {k} -> missing {v}")
             elif k == "conflict_refs":

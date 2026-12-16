@@ -1,0 +1,641 @@
+[
+ {
+  "id": "ast-2201",
+  "asset_type": "photograph",
+  "title": "Drowdy's Corner being refurbished for future occupancy by D. P. Davis Properties at 502 South Franklin Street, on the corner with Madison Street: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1924-08-06",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207",
+   "src-2208"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 4209; PA 2994; negative 11659",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4209",
+  "printing": "1978 printing",
+  "place_refs": [
+   "plc-2201"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "yes; 714 px access derivative, unmodified bytes as served by digitalcollections.hcplc.org/digital/api/singleitem/image/p15391coll1/4209/default.jpg on 2026-12-16",
+  "notes": "Viewed. Two-story brick corner building with the ground floor gutted behind a sign fence; Cunningham Insurance Co. signs upstairs. Fence signs include \"THE OLD DRAWDY CORNER ... D. P. DAVIS PROPERTIES\" and \"LET'S GO TAMPA!\". Evidence the office was a remodel (cfl-2210).",
+  "alternate_copies": [
+   {
+    "repository": "USF Libraries Special Collections",
+    "url": "https://digitalcommons.usf.edu/burgert/273",
+    "identifier": "burgert/273, Box 2 Folder 5"
+   }
+  ],
+  "local_copy": {
+   "path": "research/auction/images/hcplc-4209-neg11659-714px.jpg",
+   "sha256": "1406f5dfdf7a5f83d399a0da43c573339ce71623192c48b9d92011bae7717c2e",
+   "in_repo": true
+  },
+  "file_format": "JPEG",
+  "file_size_bytes": 69134,
+  "image_dimensions_px": [
+   714,
+   568
+  ]
+ },
+ {
+  "id": "ast-2202",
+  "asset_type": "photograph",
+  "title": "D. P. Davis Properties office on corner of 502 South Franklin Street, with Madison Street: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925-01-14",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207",
+   "src-2208"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 4210; PA 2995; negative 12924",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4210",
+  "printing": "1978 printing",
+  "place_refs": [
+   "plc-2201"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "yes; 714 px access derivative, unmodified bytes as served by digitalcollections.hcplc.org/digital/api/singleitem/image/p15391coll1/4210/default.jpg on 2026-12-16",
+  "notes": "Viewed. Finished office: two-story corner building with a rebuilt arcaded ground floor of plate glass, a corner door under an arched fanlight, benches on the sidewalk and the rooftop DAVIS ISLANDS sign. About three months after the first sale.",
+  "alternate_copies": [
+   {
+    "repository": "USF Libraries Special Collections",
+    "url": "https://digitalcommons.usf.edu/burgert/20",
+    "identifier": "burgert/20, Box 3 Folder 7"
+   }
+  ],
+  "local_copy": {
+   "path": "research/auction/images/hcplc-4210-neg12924-714px.jpg",
+   "sha256": "5417fa9f494e626afdf515f7dab8f418e65dc2c954265f1c299a91daefa7ff54",
+   "in_repo": true
+  },
+  "file_format": "JPEG",
+  "file_size_bytes": 51924,
+  "image_dimensions_px": [
+   714,
+   568
+  ]
+ },
+ {
+  "id": "ast-2203",
+  "asset_type": "photograph",
+  "title": "D. P. Davis Properties offices with pedestrian traffic on corner of 502 Franklin Street with Madison Street: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925-01-17",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207",
+   "src-2208"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 4213; PA 2998; negative 12956",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4213",
+  "printing": "1978 printing",
+  "place_refs": [
+   "plc-2201"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "yes; 714 px access derivative, unmodified bytes as served by digitalcollections.hcplc.org/digital/api/singleitem/image/p15391coll1/4213/default.jpg on 2026-12-16",
+  "notes": "Viewed. Street-level view: arcaded ground floor with plate glass, awnings above, rooftop DAVIS ISLANDS sign, people on the sidewalk. The best available picture of the sale venue, but taken 15 weeks after the first sale.",
+  "alternate_copies": [
+   {
+    "repository": "USF Libraries Special Collections",
+    "url": "https://digitalcommons.usf.edu/burgert/22",
+    "identifier": "burgert/22, Box 3 Folder 10"
+   }
+  ],
+  "local_copy": {
+   "path": "research/auction/images/hcplc-4213-neg12956-714px.jpg",
+   "sha256": "3d1bd8b2554524a15dde4ab868a08ce9256dd6786bd45d3a07d97f576f9aa9a1",
+   "in_repo": true
+  },
+  "file_format": "JPEG",
+  "file_size_bytes": 64662,
+  "image_dimensions_px": [
+   714,
+   568
+  ]
+ },
+ {
+  "id": "ast-2204",
+  "asset_type": "photograph",
+  "title": "The 400 and 500 blocks of Franklin Street at dusk, showing illuminated \"Davis Islands\" neon sign and partial view of First National Bank building: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925-01-15",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 5592; PA 4398; negative 12946",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/5592",
+  "printing": "1980 printing",
+  "place_refs": [
+   "plc-2201"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "yes; 714 px access derivative, unmodified bytes as served by digitalcollections.hcplc.org/digital/api/singleitem/image/p15391coll1/5592/default.jpg on 2026-12-16",
+  "notes": "Viewed. Elevated view: First National Bank in the left foreground, the Davis office across Madison Street with the lit sign on its roof. Shows the corner's setting.",
+  "local_copy": {
+   "path": "research/auction/images/hcplc-5592-neg12946-714px.jpg",
+   "sha256": "5bf5b5ab1ee6d43c276e04cb20513d4243b8ab7e8ba20f7780f350bb7b728379",
+   "in_repo": true
+  },
+  "file_format": "JPEG",
+  "file_size_bytes": 57215,
+  "image_dimensions_px": [
+   711,
+   577
+  ]
+ },
+ {
+  "id": "ast-2205",
+  "asset_type": "photograph",
+  "title": "Bel-mar property sales office of Lloyd Skinner Development Corporation at 502 Franklin Street: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1926-11-22",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 2360; PA 1085; negative 21772",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2360",
+  "printing": "1977 printing",
+  "place_refs": [
+   "plc-2201"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "yes; 714 px access derivative, unmodified bytes as served by digitalcollections.hcplc.org/digital/api/singleitem/image/p15391coll1/2360/default.jpg on 2026-12-16",
+  "notes": "Viewed. Same building and ground-floor arcade; the rooftop DAVIS ISLANDS sign is gone. In use by another developer about three months after the Stone & Webster deal.",
+  "local_copy": {
+   "path": "research/auction/images/hcplc-2360-neg21772-714px.jpg",
+   "sha256": "6745403cfe8cf329e9b64c26fe5bf50804505927eb66b7ce5cb906e48c43d11e",
+   "in_repo": true
+  },
+  "file_format": "JPEG",
+  "file_size_bytes": 65484,
+  "image_dimensions_px": [
+   703,
+   572
+  ]
+ },
+ {
+  "id": "ast-2206",
+  "asset_type": "photograph",
+  "title": "Bus and seated chauffer for D. P. Davis Properties on Davis Islands: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925-01-19",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 4214; PA 2999; negative 12971",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4214",
+  "printing": "not recorded",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "no; linked only",
+  "notes": "Prospect bus used to tour buyers."
+ },
+ {
+  "id": "ast-2207",
+  "asset_type": "photograph",
+  "title": "D. P. Davis Properties bus: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925-01-21",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 14441; PA 14319; negative 12970",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/14441",
+  "printing": "not recorded",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "no; linked only",
+  "notes": "Prospect bus."
+ },
+ {
+  "id": "ast-2208",
+  "asset_type": "photograph",
+  "title": "D.P. Davis Properties Buses in front of Davis Islands, Inc.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925",
+  "date_assessment": "circa 1925 per catalog",
+  "source_refs": [
+   "src-2208"
+  ],
+  "repository": "USF Libraries Special Collections",
+  "repository_identifier": "burgert/26; negative 13986; Box 3 Folder 24",
+  "url": "https://digitalcommons.usf.edu/burgert/26",
+  "place_refs": [],
+  "rights_status": "not_stated",
+  "rights_statement": "USF item page rights field blank. Published-before-1931 status not confirmed. Link only.",
+  "in_repo": "no; linked only",
+  "notes": "Six buses signed \"Davis Islands. Tampa in the bay.\" USF subject heading says St. Augustine; the building with a tower may not be in Tampa. Not placed on the island."
+ },
+ {
+  "id": "ast-2209",
+  "asset_type": "photograph",
+  "title": "Tourists waiting to board passenger ship, Pokanoket, docked at Davis Islands: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925-01-28",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 3870; PA 2645; negative 13036",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3870",
+  "printing": "not recorded",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "no; linked only",
+  "notes": "Boat tours of prospects; compare Covington's account of the Indiana Society trip on the Pokanoket."
+ },
+ {
+  "id": "ast-2210",
+  "asset_type": "photograph",
+  "title": "Tourists leaving Davis Island on the Pokanoket ship: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925-01-28",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 3641; PA 2410; negative 13037",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3641",
+  "printing": "not recorded",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "no; linked only",
+  "notes": "Same tour as ast-2209."
+ },
+ {
+  "id": "ast-2211",
+  "asset_type": "photograph",
+  "title": "Crowd at shore observing boat load of tourists leaving Davis Islands: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925-01-28",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 2273; PA 995; negative 13035",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2273",
+  "printing": "not recorded",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "no; linked only",
+  "notes": "Same tour as ast-2209. A crowd photograph, but not of a sale."
+ },
+ {
+  "id": "ast-2212",
+  "asset_type": "photograph",
+  "title": "Copy - D. P. Davis watching Helen Wainwright signing contract for Davis Islands promotion: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925-10-07",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 1719; PA 433; negative 15623",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/1719",
+  "printing": "not recorded",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "no; linked only",
+  "notes": "Copy negative; the original event date may be earlier (Covington dates the contract 1925)."
+ },
+ {
+  "id": "ast-2213",
+  "asset_type": "document",
+  "title": "D. P. Davis Properties advertisement, Suniland vol. 1 no. 1 (\"Picture too, a city of double the present population of Tampa ... Now hold this picture\")",
+  "creator": "D. P. Davis Properties",
+  "date_as_cataloged": "1924-10",
+  "date_assessment": "publication date",
+  "source_refs": [
+   "src-2203"
+  ],
+  "repository": "Internet Archive",
+  "repository_identifier": "suniland_1924-10_1_1",
+  "url": "https://archive.org/details/suniland_1924-10_1_1",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Published 1924 in the U.S.",
+  "in_repo": "no; linked only",
+  "notes": "Text found in OCR; page number not fixed (Covington cites p. 42). Page image not reviewed."
+ },
+ {
+  "id": "ast-2214",
+  "asset_type": "document",
+  "title": "D. P. Davis Properties advertisement, Suniland vol. 1 no. 2 (\"GREAT POWER made Florida the world beyond the house\")",
+  "creator": "D. P. Davis Properties",
+  "date_as_cataloged": "1924-11",
+  "date_assessment": "publication date",
+  "source_refs": [
+   "src-2204"
+  ],
+  "repository": "Internet Archive",
+  "repository_identifier": "suniland_1924-11_1_2",
+  "url": "https://archive.org/details/suniland_1924-11_1_2",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Published 1924 in the U.S.",
+  "in_repo": "no; linked only",
+  "notes": "OCR text only reviewed."
+ },
+ {
+  "id": "ast-2215",
+  "asset_type": "document",
+  "title": "D. P. Davis Properties advertisement, Suniland vol. 1 no. 3, on the Davis Islands executive headquarters (\"club-like luxuriance\")",
+  "creator": "D. P. Davis Properties",
+  "date_as_cataloged": "1924-12",
+  "date_assessment": "publication date",
+  "source_refs": [
+   "src-2205"
+  ],
+  "repository": "Internet Archive",
+  "repository_identifier": "suniland_1924-12_1_3",
+  "url": "https://archive.org/details/suniland_1924-12_1_3",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Published 1924 in the U.S.",
+  "in_repo": "no; linked only",
+  "notes": "May include a drawing or photo of the office interior. Page image not reviewed; worth checking for the page."
+ },
+ {
+  "id": "ast-2216",
+  "asset_type": "photograph",
+  "title": "Tampa Morning Tribune news photographs of the Bay Circle sale crowd",
+  "creator": "Tampa Morning Tribune",
+  "date_as_cataloged": "1924-10-13",
+  "date_assessment": "publication date",
+  "source_refs": [
+   "src-0002",
+   "src-0030"
+  ],
+  "repository": "Tampa Morning Tribune (microfilm at HCPLC and USF; Newspapers.com)",
+  "repository_identifier": "issues of 13-14 Oct 1924 (page not known)",
+  "url": "",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Published 1924 in the U.S.; public domain. Access copies are on paid databases or microfilm.",
+  "in_repo": "no; linked only",
+  "notes": "Known from Meyer only. Not seen. Top target for the sale-day page (acquisition queue A22)."
+ },
+ {
+  "id": "ast-2217",
+  "asset_type": "document",
+  "title": "Sale-day full-page advertisement, \"Official Opening ... Great Sale\", Hyde Park Section, art by Athos Menaboni",
+  "creator": "D. P. Davis Properties",
+  "date_as_cataloged": "1924-10-04",
+  "date_assessment": "publication date",
+  "source_refs": [
+   "src-0002",
+   "src-0030"
+  ],
+  "repository": "Tampa Morning Tribune",
+  "repository_identifier": "4 Oct 1924, p. 10 (per Meyer note 56)",
+  "url": "",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Published 1924 in the U.S.",
+  "in_repo": "no; linked only",
+  "notes": "Not seen; quoted by Meyer."
+ },
+ {
+  "id": "ast-2218",
+  "asset_type": "document",
+  "title": "Davis advertisement \"To Tampa Goes the World Real Estate Sales Record ... $1,683,582 In 3 Hours\"",
+  "creator": "D. P. Davis Properties",
+  "date_as_cataloged": null,
+  "date_assessment": "undated",
+  "source_refs": [
+   "src-0002",
+   "src-0030"
+  ],
+  "repository": "Tampa Morning Tribune",
+  "repository_identifier": "October 1924 issue (not identified)",
+  "url": "",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Published 1924 in the U.S.",
+  "in_repo": "no; linked only",
+  "notes": "Not seen; described by Meyer right after the sale."
+ },
+ {
+  "id": "ast-2219",
+  "asset_type": "photograph",
+  "title": "\"Where the action was: Drowdy's Corner, Franklin Street, 1925\" (Hampton Dunn Collection photograph reproduced in Covington 1978)",
+  "creator": "unknown (Hampton Dunn Collection)",
+  "date_as_cataloged": "1925",
+  "date_assessment": "publication date",
+  "source_refs": [
+   "src-0001"
+  ],
+  "repository": "Hampton Dunn Collection (repository to confirm; possibly USF Special Collections)",
+  "repository_identifier": "unknown",
+  "url": "https://digitalcommons.usf.edu/sunlandtribune/vol4/iss1/5",
+  "place_refs": [
+   "plc-2201"
+  ],
+  "rights_status": "unknown",
+  "rights_statement": "Rights unknown. Seen only as a reproduction caption in the OCR text.",
+  "in_repo": "no; linked only",
+  "notes": "Original not located."
+ },
+ {
+  "id": "ast-2220",
+  "asset_type": "document",
+  "title": "Davis Islands sales brochure (circa 1924)",
+  "creator": "D. P. Davis Properties",
+  "date_as_cataloged": null,
+  "date_assessment": "undated",
+  "source_refs": [
+   "src-2212"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library archives (per oldtampaphotos.com)",
+  "repository_identifier": "not given",
+  "url": "https://www.oldtampaphotos.com/davis-islands-sales-brochure-1924",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "likely_public_domain",
+  "rights_statement": "If published in 1924-25 it is public domain in the U.S.; the web scans are posted by a third party who asserts copyright on the page. Link only.",
+  "in_repo": "no; linked only",
+  "notes": "Date is the site's estimate. Find the HCPLC catalog record before reuse."
+ },
+ {
+  "id": "ast-2221",
+  "asset_type": "document",
+  "title": "Life on Davis Islands, Tampa in the Bay (booklet, embossed leather cover, Courier-Journal Lithography Co.)",
+  "creator": "D. P. Davis Properties",
+  "date_as_cataloged": "1925",
+  "date_assessment": "publication date",
+  "source_refs": [
+   "src-0002",
+   "src-0003"
+  ],
+  "repository": "Tampa Bay History Center (Hillsborough County Collection) per Kite-Powell",
+  "repository_identifier": "not given",
+  "url": "",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "likely_public_domain",
+  "rights_statement": "Published 1925; public domain in the U.S. if published without later renewal. Holder's reproduction terms apply.",
+  "in_repo": "no; linked only",
+  "notes": "Given to buyers at the Administration Building, 32 Davis Boulevard. Meyer reproduces three pages."
+ },
+ {
+  "id": "ast-2222",
+  "asset_type": "document",
+  "title": "Florida's Wonder Spot (Davis Islands, Inc. brochure)",
+  "creator": "Davis Islands, Inc.",
+  "date_as_cataloged": "1928",
+  "date_assessment": "publication date",
+  "source_refs": [
+   "src-0003"
+  ],
+  "repository": "Tampa Bay History Center per Kite-Powell",
+  "repository_identifier": "not given",
+  "url": "",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "likely_public_domain",
+  "rights_statement": "Published 1928; U.S. works of 1928 entered the public domain on 2024-01-01. Holder's terms apply.",
+  "in_repo": "no; linked only",
+  "notes": "Post-Davis sales material."
+ },
+ {
+  "id": "ast-2223",
+  "asset_type": "document",
+  "title": "Advertisement for Davis Island - Tampa, Florida (Florida Memory RC11050)",
+  "creator": "D. P. Davis Properties",
+  "date_as_cataloged": null,
+  "date_assessment": "undated",
+  "source_refs": [
+   "src-2213"
+  ],
+  "repository": "State Archives of Florida",
+  "repository_identifier": "RC11050",
+  "url": "https://www.floridamemory.com/find?keywords=RC11050",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "not_checked",
+  "rights_statement": "Not checked.",
+  "in_repo": "no; linked only",
+  "notes": "Catalog date \"1920 (circa)\" cannot be right; Davis Islands was named 24 Sep 1924."
+ },
+ {
+  "id": "ast-2224",
+  "asset_type": "document",
+  "title": "Magazine advertisement for property at Davis Islands (Florida Memory RC01953)",
+  "creator": "D. P. Davis Properties",
+  "date_as_cataloged": null,
+  "date_assessment": "undated",
+  "source_refs": [
+   "src-2213"
+  ],
+  "repository": "State Archives of Florida",
+  "repository_identifier": "RC01953",
+  "url": "https://www.floridamemory.com/find?keywords=RC01953",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "not_checked",
+  "rights_statement": "Not checked.",
+  "in_repo": "no; linked only",
+  "notes": "Catalog date \"1920 (circa)\"; see ast-2223."
+ },
+ {
+  "id": "ast-2225",
+  "asset_type": "photograph",
+  "title": "Photograph captioned \"At this Franklin Street corner 'Dave' Davis worked. Today the building stands converted into magnificent offices for his organization\" (Suniland, Feb 1925)",
+  "creator": "unknown (Suniland)",
+  "date_as_cataloged": "1925-02",
+  "date_assessment": "publication date",
+  "source_refs": [
+   "src-2206"
+  ],
+  "repository": "Internet Archive",
+  "repository_identifier": "suniland_1925-02_1_5",
+  "url": "https://archive.org/details/suniland_1925-02_1_5",
+  "place_refs": [
+   "plc-2201"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Published 1925 in the U.S.",
+  "in_repo": "no; linked only",
+  "notes": "Caption read in OCR; image not reviewed. Says Davis worked at the corner, while Covington says he only looked in the grocery window as a boy (cfl-2210 notes)."
+ },
+ {
+  "id": "ast-2226",
+  "asset_type": "photograph",
+  "title": "People walking on unpaved Davis Boulevard viewing construction at Davis Islands: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1925-01-14",
+  "date_assessment": "as cataloged; not independently checked",
+  "source_refs": [
+   "src-2207"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 id 4212; PA (not read); negative (not read)",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4212",
+  "printing": "not recorded",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "public_domain",
+  "rights_statement": "Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System.\"",
+  "in_repo": "no; linked only",
+  "notes": "Visitors on the island in January 1925; catalog record not opened for PA and negative numbers."
+ }
+]

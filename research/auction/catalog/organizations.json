@@ -1,0 +1,50 @@
+[
+ {
+  "id": "org-2201",
+  "name": "Dawson-Thornton Dry Goods Company",
+  "org_type": "retailer",
+  "notes": "Tampa firm. Penn Dawson of this company bought two lots on 4 Oct 1924 (src-0001, src-0002)."
+ },
+ {
+  "id": "org-2202",
+  "name": "Wynne-Claughton Realty Company (Atlanta)",
+  "org_type": "real estate company",
+  "notes": "Covington: contracts signed in October 1924 for a million-dollar apartment hotel on the islands (src-0001). Possible link to E. W. Cloughton, the Atlanta buyer of Penn Dawson's lots (cfl-2207)."
+ },
+ {
+  "id": "org-2203",
+  "name": "McNeel Marble Works (Marietta, Georgia)",
+  "org_type": "manufacturer",
+  "notes": "Owned by R. M. McNeel, a large buyer at the Bay Circle sale (src-0002, quoting the Tribune)."
+ },
+ {
+  "id": "org-2204",
+  "name": "Lloyd Skinner Development Corporation",
+  "org_type": "developer",
+  "notes": "Used 502 Franklin Street as the Bel-mar sales office by 22 Nov 1926 (Burgert, src-2207)."
+ },
+ {
+  "id": "org-2205",
+  "name": "First National Bank of Tampa",
+  "org_type": "bank",
+  "notes": "Across Madison Street from the Davis office (Burgert neg. 12946). NRHP: most Davis Islands lots were bought with a down payment and a mortgage held by the First National Bank, or a promissory note (src-0011)."
+ },
+ {
+  "id": "org-2206",
+  "name": "WDAE radio (Tampa)",
+  "org_type": "broadcaster",
+  "notes": "Davis bought airtime on WDAE for Davis Islands sales (src-0009)."
+ },
+ {
+  "id": "org-2207",
+  "name": "Courier-Journal Lithography Company",
+  "org_type": "printer",
+  "notes": "Printed the booklet Life on Davis Islands, Tampa in the Bay (1925) for D. P. Davis Properties (src-0003)."
+ },
+ {
+  "id": "org-2208",
+  "name": "United Realty Company (Miami)",
+  "org_type": "real estate company",
+  "notes": "Davis was its sales manager by 1921 (src-0003). Its January 1922 Shadowlawn Extension sale was advertised as fixed-price, first come first served, \"not an auction\" (src-2201)."
+ }
+]

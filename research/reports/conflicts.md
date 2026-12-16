@@ -71,8 +71,8 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 
 - Sides: Covington and Kite-Powell 2004: 13 Oct 1924, $1,028,200 first day. NRHP: 14 Oct, $2,711,000.
 - Possible reason: Day one versus cumulative total.
-- Status: Open.
-- Claims: clm-0056, clm-0057
+- Status: Open, but likely explained (2026-12-16). Meyer, citing the Tribune of 13-14 Oct 1924, gives $1,028,200 for Bay Circle and $2,711,782 for the Hyde Park and Bay Circle sales together. The NRHP's $2,711,000 is probably that two-sale total, and its 14 Oct date the day of the report. See clm-2241, clm-2242.
+- Claims: clm-0056, clm-0057, clm-2241, clm-2242
 - To resolve: Tribune 14-15 Oct 1924.
 
 ## cfl-0010 Plat book and page references
@@ -375,3 +375,86 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Open.
 - Claims: clm-1264, clm-1265
 - To resolve: Tampa Electric island-level outage data (A23); City reconnection inspections by address.
+## Conflicts from the D. P. Davis sales batch (research/dp-davis-auction)
+
+These use the cfl-22xx block so they cannot collide with conflict numbers added on the parallel Village and storms branches (ADR-0010).
+
+## cfl-2201 How many Hyde Park lots sold on 4 Oct 1924: 300 or 306
+
+- Sides: 300 lots (Covington, NRHP MPDF, Kite-Powell 2001/2003/2004; Meyer quotes the sale-day ad as offering 300 "highly restricted" lots). 306 lots (Meyer, citing the Tribune of 5 Oct 1924, 4F; repeated by TampaPix).
+- Possible reason: The ad offered 300 residential lots plus "several tracts suitable for ... apartment houses"; 306 may count those tracts. Or a misprint.
+- Status: Open.
+- Claims: clm-2230, clm-2231.
+- To resolve: Read the Tribune of 5 Oct 1924 (front page and 4F) and the sale-day ad of 4 Oct 1924, p. 10.
+
+## cfl-2202 When the developer's lots sold out
+
+- Sides: Summer 1925 (Hurst v. D. P. Davis Properties, 1934, statement of facts). Early October 1925, last section sold out in 31 hours by mail (Covington, Tribune 3 Oct 1925). 15 Oct 1925 (Kite-Powell 2003 and dicivic.org). 24 Oct 1925, $18,138,000 total (NRHP MPDF; clm-0058).
+- Possible reason: Different events: the mail sale of the last section, the end of contract processing, and the formal withdrawal from the market. The court's "summer" is a loose summary.
+- Status: Open.
+- Claims: clm-2251, clm-2252, clm-2253, clm-0058.
+- To resolve: Tribune 1-25 Oct 1925; Davis Properties ads of 14 and 24-25 Oct 1925.
+
+## cfl-2203 When the Franklin Street sales office opened
+
+- Sides: 2 Oct 1924 (NRHP MPDF; evt-0015). Official opening scheduled for Monday 6 Oct 1924, two days after the first sale was held there (Covington, Tribune 5 Oct 1924). Meyer: the formal opening came in late September, with the Tribune calling the offices "among the most imposing of their kind" (note 48, Tribune 5 Oct 1924 1B).
+- Possible reason: Staff moved in and took sales before a ceremonial opening.
+- Status: Open. Note for the catalog: evt-0015 cites src-0001 but its 2 Oct date comes from src-0011; recommend adding src-0011 to evt-0015 when the main catalog is next edited.
+- Claims: clm-2215, clm-2216.
+- To resolve: Tribune 1-7 Oct 1924.
+
+## cfl-2204 Street address prefix of the sales office: 502 South, 502 North or 502 Franklin
+
+- Sides: "502 South Franklin Street" (HCPLC catalog titles for negatives 11659 and 12924). "502 N Franklin St" (USF catalog for the same negatives; Kite-Powell 2003). "502 Franklin Street" (HCPLC title for neg. 12956; Kite-Powell 2001; Lloyd Skinner 1926 caption). Related: HCPLC catalogs the First National Bank as both the "southwest corner" (PA 2344) and the "northwest corner" (PA 201) of Franklin and Madison.
+- Possible reason: Cataloger-supplied prefixes. In 1924 the street number alone may have been used. Covington puts the Davis office on the northwest corner; photo neg. 12946 shows the bank across Madison Street from it, so the bank's "northwest corner" caption is probably wrong (interpretation).
+- Status: Open (low stakes; the corner itself is not in doubt).
+- Claims: clm-2205, clm-2204.
+- To resolve: 1925 Polk directory; 1915 or 1931 Sanborn sheet for the block.
+
+## cfl-2205 Average price of a Davis Islands lot
+
+- Sides: About $5,610 a lot for the Hyde Park sale (Kite-Powell; equals $1,683,000 / 300). "Lots averaged in price between $2,500 and $3,500" (NRHP MPDF, scope not stated).
+- Possible reason: Different scopes (the premium first section versus all 1924-25 sales or a later average). The $5,610 is a derived figure.
+- Status: Open.
+- Claims: clm-2233, clm-2234.
+- To resolve: Sales lists or price sheets in the Tribune; plats with price lists if any survive (TBHC).
+
+## cfl-2206 How long buyers waited, and for which sale
+
+- Sides: For 4 Oct 1924: lines formed Friday night (Covington) or "the day before" (Meyer, NRHP). Kite-Powell: "some speculators waited in line for forty hours" for the first sale. For 13 Oct 1924 (Bay Circle): line formed 43 hours before (Meyer, Tribune 12 Oct 1924); Sam Hearn waited 42 hours, Saturday afternoon to Monday morning (Covington, Tribune 14 Oct 1924).
+- Possible reason: The 40-hour wait likely belongs to the Bay Circle sale and was attached to the first sale in retelling (interpretation).
+- Status: Open.
+- Claims: clm-2224, clm-2225, clm-2226, clm-2238, clm-2239.
+- To resolve: Tribune 4-5 and 12-14 Oct 1924.
+
+## cfl-2207 Buyer name spellings: McNeel or McNeill; Cloughton or Claughton
+
+- Sides: "R. M. McNeel" of McNeel Marble Works (Meyer, quoting the Tribune of 14 Oct 1924) versus "R. M. McNeill" (Covington). "E. W. Cloughton" of Atlanta (Meyer quoting the Tribune; Covington) versus the Atlanta firm "Wynne-Claughton Realty Company" (Covington).
+- Possible reason: OCR or typesetting. McNeel Marble Works of Marietta, Georgia, supports McNeel. Cloughton and Claughton may be the same Atlanta man (speculation).
+- Status: Open.
+- Claims: clm-2243, clm-2236.
+- To resolve: Tribune text; Atlanta and Marietta directories.
+
+## cfl-2208 Which tax rolls Meyer used
+
+- Sides: Meyer's text compares the 1924 and 1925 rolls; his note 85 cites the Hillsborough County Tax Rolls for 1925 (pp. 1101-1103) and 1926 (pp. 1466-1478).
+- Possible reason: Tax years versus roll publication years.
+- Status: Open.
+- Claims: clm-2258.
+- To resolve: The rolls themselves (Hillsborough County Tax Collector or Clerk archives).
+
+## cfl-2209 Rows in Covington's 1925 resale table do not fit together
+
+- Sides: Covington's table (Tribune 2 Oct 1925) lists "Lots 10-17, Block 1, $11,500 to $40,000" and, separately, "Lot 15, Block 1, 5,75[?] to $18,000". Lot 15 falls inside 10-17. The second price is cut off in the OCR.
+- Possible reason: A misprint in the article or the OCR (for example "16-17" for "10-17", "$5,750" for "5,75").
+- Status: Open. Values kept as printed.
+- Claims: clm-2257.
+- To resolve: Page image of the Sunland Tribune vol. 4 article; the Tribune of 2 Oct 1925.
+
+## cfl-2210 New building or remodel at Franklin and Madison
+
+- Sides: Meyer: the building at Drawdy's corner was "constructed" and calls it Davis's "new office building". Covington: Davis spent nearly $10,000 "changing the former grocery store". Burgert neg. 11659 (6 Aug 1924): the existing two-story brick building with its ground floor gutted and upper-floor tenants still in place. Suniland (Feb 1925): the building "stands converted". Side note: Suniland says Davis "worked" at this corner as a boy; Covington says he looked in the grocery window when young and hungry.
+- Possible reason: Promotional wording in 1924 papers ("new headquarters").
+- Status: Resolved in favour of a remodel of the existing building (interpretation from a dated photograph). The boyhood story stays open.
+- Claims: clm-2206, clm-2208.
+- To resolve: Not needed for the remodel. For the boyhood story, the Tribune of 13 and 29 Jun 1924.

@@ -31,12 +31,15 @@
     "reports/conflicts.md",
     "reports/acquisition-queue.md",
     "reports/next-assignment.md",
-    "reports/storms-summary.md"
+    "reports/storms-summary.md",
+    "reports/auction-summary.md"
   ],
   "tools": [
     "tools/validate.py",
     "tools/export_deliveries.py",
-    "tools/storms/README.md"
+    "tools/storms/README.md",
+    "tools/auction_lot_match.py",
+    "tools/build_auction_package.py"
   ],
   "archive": [
     "archive/README.md",
@@ -69,5 +72,19 @@
     "datasets/storms/nfip/nfip-claims-by-event.csv",
     "datasets/storms/nfip/nfip-policies-in-force-2024-09-26.csv"
   ],
-  "storage": "storage/r2-manifest.json"
+  "storage": "storage/r2-manifest.json",
+  "storage": "storage/r2-manifest.json",
+  "packages": {
+    "auction": {
+      "readme": "auction/README.md",
+      "catalog": "auction/catalog/",
+      "manifest": "auction/manifest.json",
+      "records": "auction/records.json",
+      "timeline": "auction/timeline.csv",
+      "page_outline": "auction/page-outline.md",
+      "lots": "auction/lots-referenced.csv",
+      "parcel_matches": "auction/lot-parcel-matches.csv",
+      "images": "auction/images/"
+    }
+  }
 }

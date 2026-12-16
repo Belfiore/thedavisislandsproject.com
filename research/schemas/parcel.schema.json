@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Parcel catalog (historical platted lots and their modern parcel candidates)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "label",
+      "block",
+      "lot",
+      "match_method",
+      "evidence_class",
+      "source_refs"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^par-[0-9]{4,}$"
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1
+      },
+      "plat_ref": {
+        "type": "string"
+      },
+      "block": {
+        "type": "string"
+      },
+      "lot": {
+        "type": "string"
+      },
+      "section_ref": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^plc-[0-9]{4,}$"
+      },
+      "section_note": {
+        "type": "string"
+      },
+      "modern_parcel_candidates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "folio",
+            "match"
+          ],
+          "properties": {
+            "folio": {
+              "type": "string",
+              "pattern": "^[0-9]{10}$"
+            },
+            "site_addr": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "assessor_year_built": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "legal_excerpt": {
+              "type": "string"
+            },
+            "match": {
+              "enum": [
+                "named_whole_lots_only",
+                "named_with_part_lot_or_replat_terms"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "match_method": {
+        "type": "string",
+        "minLength": 1
+      },
+      "evidence_class": {
+        "enum": [
+          "verified_primary_fact",
+          "corroborated_fact",
+          "interpretation",
+          "estimate",
+          "community_recollection",
+          "unverified_assertion",
+          "speculation",
+          "unknown"
+        ]
+      },
+      "source_refs": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^src-[0-9]{4,}$"
+        },
+        "minItems": 1
+      },
+      "notes": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "additionalProperties": true
+  }
+}

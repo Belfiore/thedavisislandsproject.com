@@ -1,0 +1,51 @@
+{
+ "version": 1,
+ "source": {
+  "id": "dip-research-auction",
+  "kind": "dataset",
+  "title": "The Davis Islands Project research package: D. P. Davis lot sales 1924-1925 and the 1954 city auction",
+  "locator": "https://github.com/Belfiore/thedavisislandsproject.com/tree/main/research/auction",
+  "rights": "Research compilation by The Davis Islands Project. Each row cites its own sources, which keep their own rights (research/auction/catalog/sources.json). Committed images are public domain per the Tampa-Hillsborough County Public Library.",
+  "retrieved_on": "2026-12-16"
+ },
+ "data": "records.json",
+ "sha256": "38cd4cc36d3b29964eda0c61a886c52569c21cea197b0a9f3475cf7a95517c06",
+ "originals": [
+  {
+   "locator": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4209",
+   "sha256": "1406f5dfdf7a5f83d399a0da43c573339ce71623192c48b9d92011bae7717c2e",
+   "path": "research/auction/images/hcplc-4209-neg11659-714px.jpg",
+   "asset": "ast-2201",
+   "rights": "public_domain"
+  },
+  {
+   "locator": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4210",
+   "sha256": "5417fa9f494e626afdf515f7dab8f418e65dc2c954265f1c299a91daefa7ff54",
+   "path": "research/auction/images/hcplc-4210-neg12924-714px.jpg",
+   "asset": "ast-2202",
+   "rights": "public_domain"
+  },
+  {
+   "locator": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4213",
+   "sha256": "3d1bd8b2554524a15dde4ab868a08ce9256dd6786bd45d3a07d97f576f9aa9a1",
+   "path": "research/auction/images/hcplc-4213-neg12956-714px.jpg",
+   "asset": "ast-2203",
+   "rights": "public_domain"
+  },
+  {
+   "locator": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/5592",
+   "sha256": "5bf5b5ab1ee6d43c276e04cb20513d4243b8ab7e8ba20f7780f350bb7b728379",
+   "path": "research/auction/images/hcplc-5592-neg12946-714px.jpg",
+   "asset": "ast-2204",
+   "rights": "public_domain"
+  },
+  {
+   "locator": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2360",
+   "sha256": "6745403cfe8cf329e9b64c26fe5bf50804505927eb66b7ce5cb906e48c43d11e",
+   "path": "research/auction/images/hcplc-2360-neg21772-714px.jpg",
+   "asset": "ast-2205",
+   "rights": "public_domain"
+  }
+ ],
+ "processing": "Built from research/auction/catalog/claims.json by research/tools/build_auction_package.py. Partial dates expanded to the first day of the period; end bounds exclusive. Text ids are provisional subject keys (ADR-0001)."
+}
