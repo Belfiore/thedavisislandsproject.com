@@ -178,7 +178,9 @@
   "source_refs": [
    "src-0001"
   ],
-  "claim_refs": [],
+  "claim_refs": [
+   "clm-2245"
+  ],
   "sale_kind": "branch_office",
   "place_refs": [
    "plc-2203"
