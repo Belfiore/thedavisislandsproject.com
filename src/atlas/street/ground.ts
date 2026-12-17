@@ -68,12 +68,14 @@ const lidar = (basis: string, confidence: Provenance['confidence']): Provenance 
 export function surface(road: Tools) {
   const paint = road.group('Lane paint and parking')
   paint.part.from = lidar('Paint lines read from the brightness of lidar ground returns. The centre line is yellow as the dated street views show it; every other line is drawn white.', 'measured')
+  // Lines that cross are kept half a millimetre apart in height, so no two faces lie in one plane.
+  let n = 0
   for (const l of paintLines) {
     if (l.centre && l.width >= 0.3) {
       // A double line: two stripes inside the measured width.
       const out = l.width / 2 - 0.06
       for (const k of [-1, 1]) paint.line(yellow, l.a[0], l.a[1] + k * out, l.b[0], l.b[1] + k * out, 0.11)
-    } else paint.line(l.centre ? yellow : white, l.a[0], l.a[1], l.b[0], l.b[1], Math.max(0.1, Math.min(l.width, 0.5)))
+    } else paint.line(l.centre ? yellow : white, l.a[0], l.a[1], l.b[0], l.b[1], Math.max(0.1, Math.min(l.width, 0.5)), 0.012 + (n++ % 24) * 0.0005)
   }
   const paving = road.group('Kerb, apron and walk')
   paving.part.from = lidar(

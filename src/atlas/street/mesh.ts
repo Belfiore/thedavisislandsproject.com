@@ -7,9 +7,9 @@ import { walls } from './outline'
 import { depthAt } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
 import { promenade } from './promenade'
-import { surroundings } from './surround'
+import { surroundings, type Detail } from './surround'
 import { scaleFigures } from './ground'
-import { Tools, type Model, type Letters, type Part } from './parts'
+import { Tools, finishOf, type Finish, type Model, type Letters, type Part } from './parts'
 import { length } from './route'
 
 // One shared text atlas. Source photographs never become web textures.
@@ -47,35 +47,94 @@ function lettering(signs: Letters[]) {
   )
 }
 
-// Triangles for one set of parts, with the picking id of each triangle.
+// The finishes the web scene tells apart. Stucco is matt, as is everything unnamed.
+const kinds = ['matt', 'brick', 'glass', 'metal'] as const
+const kindOf = (f?: Finish) => (f === 'brick' ? 1 : f === 'glass' ? 2 : f === 'metal' ? 3 : 0)
+/** Brick courses, 75 mm high and 225 mm long, as a tone laid over the wall colour. */
+export const course = { long: 0.225, high: 0.075 }
+// Triangles for one set of parts, grouped by finish, with the picking id of each triangle.
 function triangles(parts: Model) {
-  const positions: number[] = [],
-    shades: number[] = [],
-    ids: number[] = [],
-    palette = new Map<string, T.Color>()
-  for (const { faces, id } of parts)
-    for (const [color, a, b, c, d] of faces) {
+  const sets = kinds.map(() => ({ positions: [] as number[], shades: [] as number[], uvs: [] as number[], ids: [] as number[] }))
+  const palette = new Map<string, T.Color>()
+  const p = new T.Vector3(),
+    q = new T.Vector3(),
+    n = new T.Vector3(),
+    u = new T.Vector3(),
+    v = new T.Vector3(),
+    up = new T.Vector3(0, 1, 0)
+  for (const part of parts)
+    for (const [color, a, b, c, d] of part.faces) {
       let tint = palette.get(color)
       if (!tint) palette.set(color, (tint = new T.Color(color)))
-      positions.push(...a, ...b, ...c)
-      ids.push(id)
-      if (d) {
-        positions.push(...a, ...c, ...d)
-        ids.push(id)
+      const kind = kindOf(finishOf(part, color))
+      const set = sets[kind]
+      const corners = d ? [a, b, c, a, c, d] : [a, b, c]
+      if (kind === 1) {
+        // Courses run level along the wall, whichever way it faces.
+        n.crossVectors(p.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]), q.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])).normalize()
+        u.crossVectors(up, n)
+        if (u.lengthSq() < 1e-6) u.set(1, 0, 0)
+        u.normalize()
+        v.crossVectors(n, u)
+        if (v.y < 0) v.negate()
       }
-      for (let i = 0; i < (d ? 6 : 3); i++) shades.push(tint.r, tint.g, tint.b)
+      for (const corner of corners) {
+        set.positions.push(...corner)
+        set.shades.push(tint.r, tint.g, tint.b)
+        if (kind === 1) set.uvs.push(p.set(...corner).dot(u) / (course.long * 2), p.dot(v) / (course.high * 4))
+        else set.uvs.push(0, 0)
+      }
+      set.ids.push(part.id)
+      if (d) set.ids.push(part.id)
     }
   const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  geo.setAttribute('color', new T.Float32BufferAttribute(shades, 3))
+  geo.setAttribute('position', new T.Float32BufferAttribute(sets.flatMap((s) => s.positions), 3))
+  geo.setAttribute('color', new T.Float32BufferAttribute(sets.flatMap((s) => s.shades), 3))
+  geo.setAttribute('uv', new T.Float32BufferAttribute(sets.flatMap((s) => s.uvs), 2))
+  let start = 0
+  sets.forEach((s, i) => {
+    if (s.ids.length) geo.addGroup(start, s.ids.length * 3, i)
+    start += s.ids.length * 3
+  })
   geo.computeVertexNormals()
-  return { geo, ids }
+  return { geo, ids: sets.flatMap((s) => s.ids) }
 }
 
+let bricks: T.Texture | undefined
+/** Two bricks by four courses in running bond: a tone over the wall colour, with darker joints. */
+function brickwork() {
+  if (bricks) return bricks
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 128
+  const pen = canvas.getContext('2d')!
+  pen.fillStyle = '#b9b9b9'
+  pen.fillRect(0, 0, 128, 128)
+  // Fixed tones, so the wall looks the same on every visit.
+  const tones = [246, 232, 252, 238, 228, 250, 240, 234]
+  for (let row = 0; row < 4; row++)
+    for (let i = -1; i < 2; i++) {
+      const tone = tones[(row * 2 + i + 8) % 8]
+      pen.fillStyle = `rgb(${tone},${tone},${tone})`
+      pen.fillRect(i * 64 + (row % 2) * 32 + 2, row * 32 + 2, 60, 27)
+    }
+  bricks = new T.CanvasTexture(canvas)
+  bricks.wrapS = bricks.wrapT = T.RepeatWrapping
+  bricks.colorSpace = T.SRGBColorSpace
+  bricks.anisotropy = 8
+  return bricks
+}
+/** One material for each finish, in the order of the geometry's groups. */
+const finished = () => [
+  solid(),
+  new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: brickwork() }),
+  // Glass and metal catch the sun; walls do not.
+  new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, shininess: 140, specular: '#93a7b2' }),
+  new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, shininess: 38, specular: '#4d4c48' }),
+]
 const solid = () => new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
 /** One draw call for every copy of a repeated prop, such as a street tree. */
 function copies(part: Part) {
-  const mesh = new T.InstancedMesh(triangles([part]).geo, solid(), part.instances!.length)
+  const mesh = new T.InstancedMesh(triangles([part]).geo, finished(), part.instances!.length)
   const matrix = new T.Matrix4(),
     spin = new T.Quaternion(),
     up = new T.Vector3(0, 1, 0)
@@ -91,7 +150,7 @@ function copies(part: Part) {
 }
 function layer(parts: Model) {
   const { geo, ids } = triangles(parts.filter((p) => !p.ghost && !p.instances))
-  const mesh = new T.Mesh(geo, solid())
+  const mesh = new T.Mesh(geo, finished())
   mesh.userData.ids = ids
   mesh.castShadow = mesh.receiveShadow = true
   const signs = parts.flatMap((p) => p.signs)
@@ -105,11 +164,31 @@ export function figureMesh() {
   scaleFigures(parts)
   return layer(parts)
 }
-/** The blocks around the Village today, as one mesh, with the lidar's tree crowns as instances. */
+/**
+ * The blocks around the Village today, with the lidar's tree crowns as instances. The buildings
+ * a block away come at two levels of detail, built when first wanted: `detail(true)` shows their
+ * roofs, `detail(false)` level-topped masses.
+ */
 export function surroundMesh() {
-  const parts: Model = []
-  surroundings(parts)
-  return layer(parts)
+  const group = new T.Group()
+  const tier = (detail: Detail) => {
+    const parts: Model = []
+    surroundings(parts, detail)
+    const mesh = layer(parts)
+    group.add(mesh)
+    return mesh
+  }
+  tier('near')
+  let full: T.Mesh | undefined, plain: T.Mesh | undefined
+  return {
+    group,
+    detail(close: boolean) {
+      if (close) full ??= tier('far, full')
+      else plain ??= tier('far, plain')
+      if (full) full.visible = close
+      if (plain) plain.visible = !close
+    },
+  }
 }
 /** What decides how the buildings are drawn: two years with the same key share one mesh. */
 export function streetKey(year: number) {

@@ -32,37 +32,92 @@ def collection(name):
         scene.collection.children.link(collections[name])
     return collections[name]
 
-def material(hexcolor):
-    if hexcolor in materials:
-        return materials[hexcolor]
+def material(hexcolor, finish=None):
+    """One material for each colour and finish. Brick and stucco come from the street survey."""
+    key = (hexcolor, finish)
+    if key in materials:
+        return materials[key]
     rgba = tuple((u / 255) ** 2.2 for u in bytes.fromhex(hexcolor[1:])) + (1,)
-    m = bpy.data.materials.new(hexcolor)
+    m = bpy.data.materials.new(hexcolor + (' • ' + finish if finish else ''))
     m.diffuse_color = rgba
     m.use_nodes = True
+    m['finish'] = finish or ''
     nt = m.node_tree
     bsdf = nt.nodes.get('Principled BSDF')
     bsdf.inputs['Base Color'].default_value = rgba
-    glass = hexcolor in ('#294047', '#354d53', '#537075')
-    bsdf.inputs['Roughness'].default_value = .14 if glass else .77
+    glass = finish == 'glass' or hexcolor in ('#294047', '#354d53', '#537075')
+    bsdf.inputs['Roughness'].default_value = .77
+    base = None
     if glass:
         bsdf.inputs['Metallic'].default_value = .8
         bsdf.inputs['Roughness'].default_value = .055
         bsdf.inputs['Coat Weight'].default_value = .94
         bsdf.inputs['Coat Roughness'].default_value = .05
-    if hexcolor in ('#716f6d', '#c8c2b6', '#f7f6ee', '#ad713f', '#b97a47', '#bf8851',
-                    '#f0d6a1', '#faf6e9','#88847e','#efd696','#bcbab0'):
-        noise = nt.nodes.new('ShaderNodeTexNoise')
-        noise.inputs['Scale'].default_value = 34 if hexcolor != '#716f6d' else 16
-        noise.inputs['Detail'].default_value = 4
+    elif finish == 'metal':
+        # Painted and anodised metal: frames, railings, posts and rooftop plant.
+        bsdf.inputs['Metallic'].default_value = .72
+        bsdf.inputs['Roughness'].default_value = .36
+    elif finish == 'brick':
+        # Courses 75 mm high and 225 mm long, laid along each wall by the mesh's wall coordinates.
+        uv = nt.nodes.new('ShaderNodeUVMap')
+        uv.uv_map = 'Wall'
+        brick = nt.nodes.new('ShaderNodeTexBrick')
+        brick.inputs['Scale'].default_value = 1
+        brick.inputs['Brick Width'].default_value = .225
+        brick.inputs['Row Height'].default_value = .075
+        brick.inputs['Mortar Size'].default_value = .009
+        brick.inputs['Mortar Smooth'].default_value = .1
+        brick.inputs['Bias'].default_value = -.25
+        brick.inputs['Color1'].default_value = rgba
+        brick.inputs['Color2'].default_value = tuple(c * .78 for c in rgba[:3]) + (1,)
+        brick.inputs['Mortar'].default_value = tuple(.5 * c + .5 * .42 for c in rgba[:3]) + (1,)
         bump = nt.nodes.new('ShaderNodeBump')
-        bump.inputs['Strength'].default_value = .23
+        bump.inputs['Strength'].default_value = .5
+        bump.inputs['Distance'].default_value = .006
+        nt.links.new(uv.outputs['UV'], brick.inputs['Vector'])
+        nt.links.new(brick.outputs['Fac'], bump.inputs['Height'])
+        bump.invert = True
+        nt.links.new(bump.outputs['Normal'], bsdf.inputs['Normal'])
+        bsdf.inputs['Roughness'].default_value = .86
+        base = brick.outputs['Color']
+        uv.location, brick.location, bump.location = (-890, 90), (-670, 90), (-370, -160)
+    elif finish == 'stucco' or hexcolor in ('#716f6d', '#c8c2b6', '#f7f6ee', '#ad713f', '#b97a47', '#bf8851',
+                    '#f0d6a1', '#faf6e9','#88847e','#efd696','#bcbab0'):
+        # A fine sand finish for stucco; a coarser grain for paving.
+        noise = nt.nodes.new('ShaderNodeTexNoise')
+        noise.inputs['Scale'].default_value = 16 if hexcolor == '#716f6d' else 46 if finish == 'stucco' else 34
+        noise.inputs['Detail'].default_value = 5 if finish == 'stucco' else 4
+        bump = nt.nodes.new('ShaderNodeBump')
+        bump.inputs['Strength'].default_value = .3 if finish == 'stucco' else .23
         bump.inputs['Distance'].default_value = .013
         tex = nt.nodes.new('ShaderNodeTexCoord')
         nt.links.new(tex.outputs['Object'], noise.inputs['Vector'])
         nt.links.new(noise.outputs['Fac'], bump.inputs['Height'])
         nt.links.new(bump.outputs['Normal'],bsdf.inputs['Normal'])
+        bsdf.inputs['Roughness'].default_value = .9 if finish == 'stucco' else .77
         tex.location, noise.location, bump.location = (-890,90),(-670,90),(-370,90)
-    materials[hexcolor] = m
+    if not glass:
+        # Ambient occlusion: corners, reveals and the ground under canopies take less of the sky.
+        shade = nt.nodes.new('ShaderNodeAmbientOcclusion')
+        shade.inputs['Distance'].default_value = 1.1
+        shade.samples = 4
+        if base:
+            nt.links.new(base, shade.inputs['Color'])
+        else:
+            shade.inputs['Color'].default_value = rgba
+        # Mixed in at a little over half strength, so shaded corners keep their colour.
+        mix = nt.nodes.new('ShaderNodeMix')
+        mix.data_type = 'RGBA'
+        mix.inputs[0].default_value = .55
+        first, second = [i for i in mix.inputs if i.type == 'RGBA'][:2]
+        if base:
+            nt.links.new(base, first)
+        else:
+            first.default_value = rgba
+        nt.links.new(shade.outputs['Color'], second)
+        nt.links.new([o for o in mix.outputs if o.type == 'RGBA'][0], bsdf.inputs['Base Color'])
+        shade.location, mix.location = (-370, 320), (-180, 320)
+    materials[key] = m
     return m
 
 def provenance(obj, source):
@@ -117,10 +172,25 @@ for part in data['parts']:
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata([v-center for v in vertices], [], faces)
         palette = list(dict.fromkeys(colors))
+        finishes = part.get('finish') or {}
         for color in palette:
-            mesh.materials.append(material(color))
+            mesh.materials.append(material(color, finishes.get(color)))
         for face, color in zip(mesh.polygons, colors):
             face.material_index = palette.index(color)
+        if 'brick' in finishes.values():
+            # Wall coordinates in metres: along the wall and up it, so courses run level and meet at corners.
+            wall = mesh.uv_layers.new(name='Wall')
+            for poly in mesh.polygons:
+                along = Vector((0, 0, 1)).cross(poly.normal)
+                if along.length < 1e-6:
+                    along = Vector((1, 0, 0))
+                along.normalize()
+                rise = poly.normal.cross(along)
+                if rise.z < 0:
+                    rise = -rise
+                for k in poly.loop_indices:
+                    at = mesh.vertices[mesh.loops[k].vertex_index].co + center
+                    wall.data[k].uv = (at.dot(along), at.dot(rise))
         mesh.validate()
         mesh.update()
         if copies is not None:
@@ -181,19 +251,33 @@ for i,(name,pos,target,lens) in enumerate(data['cameras']):
     cam.data.clip_end = 1800
     cameras.append(cam)
 scene.camera = cameras[0]
+# Warm Tampa daylight: a low-angle sun the colour of late afternoon and a clear blue sky filling the shade.
 sun = bpy.data.lights.new('Afternoon', 'SUN')
-sun.energy = 3.6
-sun.angle = .065
+sun.energy = 4.1
+sun.color = (1.0, .9, .74)
+# A sun disc a little wider than the real one, so shadow edges soften with distance.
+sun.angle = .045
 light = bpy.data.objects.new(sun.name,sun)
 rig.objects.link(light)
 light.rotation_euler = Vector((.47,.48,-1)).to_track_quat('-Z','Y').to_euler()
 world = bpy.data.worlds.new('Bay daylight')
 world.use_nodes = True
-world.node_tree.nodes['Background'].inputs[0].default_value = (.66,.82,1.0,1)
-world.node_tree.nodes['Background'].inputs[1].default_value = .84
+# The sky: warm haze at the horizon, clear blue overhead.
+sky = world.node_tree
+look = sky.nodes.new('ShaderNodeTexCoord')
+split = sky.nodes.new('ShaderNodeSeparateXYZ')
+ramp = sky.nodes.new('ShaderNodeValToRGB')
+ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0, (.95, .86, .74, 1)
+ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = .5, (.20, .43, .95, 1)
+middle = ramp.color_ramp.elements.new(.09)
+middle.color = (.48, .70, 1.0, 1)
+sky.links.new(look.outputs['Generated'], split.inputs[0])
+sky.links.new(split.outputs['Z'], ramp.inputs[0])
+sky.links.new(ramp.outputs['Color'], sky.nodes['Background'].inputs[0])
+sky.nodes['Background'].inputs[1].default_value = .92
 scene.world = world
 scene.render.engine = 'CYCLES'
-scene.cycles.samples = 12
+scene.cycles.samples = 24
 scene.cycles.max_bounces = 4
 scene.cycles.use_denoising = True
 scene.render.resolution_x, scene.render.resolution_y = 1440,900
@@ -201,7 +285,7 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.view_settings.view_transform = 'AgX'
 scene.view_settings.look = 'AgX - Medium High Contrast'
-scene.view_settings.exposure = .55
+scene.view_settings.exposure = .18
 for screen in bpy.data.screens:
     for area in screen.areas:
         if area.type == 'VIEW_3D':

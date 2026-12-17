@@ -292,7 +292,18 @@ test('the Blender exchange carries every part, camera and each building’s prov
     for (const w of b.shared) assert.equal(w.evidence, 'interpretation')
   }
   for (const p of scene.parts) assert.ok(typeof p.name === 'string' && Number.isInteger(p.id) && Array.isArray(p.faces) && Array.isArray(p.signs))
-  assert.equal(scene.cameras.length, 7)
+  assert.equal(scene.cameras.length, 10)
+  // One view from each end of the boulevard, looking along it, and one from the air over the Village.
+  const along = (name: string) => {
+    const [, from, to] = scene.cameras.find((c) => c[0] === name)!
+    return [street(from[0], from[2]), street(to[0], to[2]), from[1] - 0.76] as const
+  }
+  const [north, toSouth, northEye] = along('From the north end')
+  const [south, toNorth, southEye] = along('From the south end')
+  assert.ok(north[0] < 0 && toSouth[0] > 100 && Math.abs(north[1]) < 3 && northEye < 2)
+  assert.ok(south[0] > 346 && toNorth[0] < 246 && Math.abs(south[1]) < 3 && southEye < 2)
+  const [above, down, high] = along('Over the Village')
+  assert.ok(high > 100 && down[0] > 100 && down[0] < 250 && Math.abs(down[1]) < 10 && Math.hypot(above[0] - down[0], above[1] - down[1]) < 300)
   for (const [name, position, target, lens] of scene.cameras) assert.ok(name && position.length === 3 && target.length === 3 && lens > 20)
   // A past year exports its own state: plain blocks, no modern fronts.
   const past = exchange(1975, data.buildings)

@@ -4,11 +4,11 @@
 import { type Building, local } from '../geo'
 import { building, present } from '../../content/village'
 import { street, world, type V } from './route'
-import { Tools, type Model, type Provenance, dark, chalk, bronze } from './parts'
+import { Tools, type Finish, type Model, type Provenance, dark, chalk, bronze } from './parts'
 import { record, type Face, type Front, type Item, type Look } from './record'
 import { appearance, bays, signed, viewDates, type Appearance } from './looks'
 import { meetAt, walls, type XY } from './outline'
-import { surveySign, surveyed } from '../../content/streetscape'
+import { coloursOf, surveySign, surveyed } from '../../content/streetscape'
 import { sceneBuilding, sourceTitle } from '../../content/scene'
 import { confidenceOf } from './props'
 import { wording } from './today'
@@ -416,5 +416,30 @@ function today(model: Model, id: string, shell: Tools, mark: number, a: Appearan
     refs: [id, ...(a.survey?.rows ?? [])],
   }
   shell.part.from ??= from
-  for (const part of model.slice(mark)) if (part.ref === id) part.from ??= from
+  const mine = [shell.part, ...model.slice(mark).filter((part) => part.ref === id)]
+  for (const part of mine) part.from ??= from
+  // Brick and stucco, where the survey's colour row names them for a colour drawn here.
+  const named = surveyFinishes(id)
+  if (named.length)
+    for (const part of mine) {
+      for (const [paint] of part.faces) {
+        if (part.finish?.[paint]) continue
+        const [r, g, b] = rgb(paint)
+        const near = named.map((n) => ({ ...n, far: Math.hypot(r - n.rgb[0], g - n.rgb[1], b - n.rgb[2]) })).sort((x, y) => x.far - y.far)[0]
+        if (near.far <= 24) (part.finish ??= {})[paint] = near.finish
+      }
+    }
+}
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+/**
+ * The wall finishes the street survey names for a building: each colour it gives, with the word
+ * beside it. "Buff brick (#C8A97E)" is brick; "cream stucco (#E6E1D3)" is stucco. Anything else is left plain.
+ */
+export function surveyFinishes(id: string): { hex: string; rgb: number[]; finish: Finish; row: string }[] {
+  const row = coloursOf(id)
+  if (!row) return []
+  return row.facade.text.split(';').flatMap((phrase) => {
+    const finish: Finish | undefined = /brick/i.test(phrase) ? 'brick' : /stucco/i.test(phrase) ? 'stucco' : undefined
+    return finish ? [...phrase.matchAll(/#[0-9a-f]{6}/gi)].map(([hex]) => ({ hex: hex.toLowerCase(), rgb: rgb(hex), finish, row: row.id })) : []
+  })
 }

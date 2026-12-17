@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { baySurface } from './water'
+import { occlusion } from './occlusion'
 import { figureMesh, streetMesh, surroundMesh } from './street/mesh'
 import { replaced } from './street/surround'
 import { streetCamera } from './street/camera'
@@ -27,6 +28,8 @@ export interface View {
   water?: number
   /** Debug: stand a 1.8 m person and a 4.5 m car in the street to check the scale. */
   scale?: boolean
+  /** False turns off the shading of corners and recesses on the street (`?shade=0`). */
+  shade?: boolean
 }
 export function start(
   canvas: HTMLCanvasElement,
@@ -39,8 +42,9 @@ export function start(
   const { terrain, town, blocks, ground, poolOverview, streetOverview } = geometry(data)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
   const around = surroundMesh()
-  town.add(around)
+  town.add(around.group)
   let figures: ReturnType<typeof figureMesh> | undefined
+  let shade: ReturnType<typeof occlusion> | undefined
   let street: ReturnType<typeof streetMesh> | undefined
   // The Village street follows the year shown. Elsewhere it appears only at close range.
   function lay(year: number) {
@@ -147,6 +151,8 @@ export function start(
     }
     if (neighborhood) neighborhood.visible = camera.zoom >= 6
     const walk = view.walk
+    // A block from the boulevard, roofs are drawn only when the map is close enough to show them.
+    if (around.group.visible) around.detail(!walk && camera.zoom >= 3)
     const target = walk ? walker.pose(width, height) : controls.target
     const close = view.village
       ? view.year >= first
@@ -161,13 +167,26 @@ export function start(
     shadow.updateProjectionMatrix()
     sun.target.position.copy(target)
     sun.position.copy(target).add(lightOffset)
-    daylight.intensity = walk ? 2.35 : 1.8
-    daylight.groundColor.set(walk ? '#f1f4fc' : '#eee6cd')
+    daylight.intensity = walk ? 2.2 : 1.8
+    // On the street: a warm low-angle sun, a cool sky and light bounced up from pale paving.
+    daylight.color.set(walk ? '#eef4ff' : '#fffdf8')
+    daylight.groundColor.set(walk ? '#f6ead4' : '#eee6cd')
+    sun.color.set(walk ? '#ffe6bf' : '#fff1d8')
+    sun.intensity = walk ? 2.3 : 2.05
+    // Shadow edges soften with distance from what casts them.
+    sun.shadow.radius = walk ? 2.6 : 1
     sun.shadow.normalBias = walk ? 0.092 : 0.45
     sun.shadow.bias = walk ? -0.000014 : -0.00004
     scene.background = walk ? walker.sky : backdrop
     scene.fog = walk ? walker.fog : null
-    renderer.render(scene, walk ? walker.camera : camera)
+    // On the street, on a screen wide enough to carry it, corners and recesses are shaded.
+    if (walk && view.shade !== false && width >= 750) {
+      if (!shade) {
+        shade = occlusion(renderer, scene, walker.camera)
+        shade.resize(width, height, renderer.getPixelRatio())
+      }
+      shade.render()
+    } else renderer.render(scene, walk ? walker.camera : camera)
     if (walk) {
       for (const { el } of markers) el.hidden = true
       return
@@ -291,6 +310,7 @@ export function start(
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65))
     renderer.setSize(width, height, false)
+    shade?.resize(width, height, renderer.getPixelRatio())
     if (view) focus(true)
   }
   camera.position.set(4900, 4100, 3200)
@@ -318,7 +338,7 @@ export function start(
     controls.enabled = !view.walk
     walker.update(view.walk)
     town.visible = today
-    around.visible = surveyed(view.year)
+    around.group.visible = surveyed(view.year)
     if (view.scale && !figures) scene.add((figures = figureMesh()))
     if (figures) figures.visible = !!view.scale && view.village
     terrain.visible = true
@@ -447,6 +467,7 @@ export function start(
       canvas.removeEventListener('webglcontextlost', fail)
       dispose(scene)
       sun.shadow.dispose()
+      shade?.dispose()
       renderer.dispose()
     },
   }

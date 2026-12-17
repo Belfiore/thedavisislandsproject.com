@@ -129,12 +129,23 @@ const sides = (t: Tools, color: string, ring: XY[], z: number, top: number) => {
 /** How one building was drawn, for the tests and the scene's notes. */
 export type Massing = 'flat' | 'parapet' | 'gable' | 'hip' | 'pitched, schematic' | 'flat at the median height'
 
-/** One building as a plain mass under its roof. Returns the roof that could be drawn. */
-export function mass(t: Tools, b: SceneBuilding): Massing {
-  const ring = outline(b.ring)
-  const holes = (b.holes ?? []).map((h) => outline(h).reverse())
+/**
+ * One building as a plain mass under its roof. Returns the roof that could be drawn.
+ * `far` draws it for a distant view: the outline loosened by up to 0.6 m and a level top at the
+ * measured height, with no roof form.
+ */
+export function mass(t: Tools, b: SceneBuilding, far = false): Massing {
+  const ring = far ? loose(outline(b.ring)) : outline(b.ring)
+  const holes = far ? [] : (b.holes ?? []).map((h) => outline(h).reverse())
   const { eave, top, value } = b.height
   const pitched = b.roof.type === 'hip' || b.roof.type === 'gable'
+  if (far) {
+    // The same height as the full drawing reaches at its walls: the deck, or the eave under a pitched roof.
+    const level = floor + (pitched ? (eave + value) / 2 : (b.roof.deck ?? value))
+    sides(t, wall, ring, foot, level)
+    cap(t, pitched ? slope : deck, ring, level)
+    return pitched ? 'flat at the median height' : 'flat'
+  }
   if (!pitched || top - eave < 0.5 || ring.length < 3) {
     // Flat, shed and unread roofs stand at the deck height. A shed's fall is not known, so it is not drawn.
     const level = floor + (b.roof.deck ?? value)
@@ -241,7 +252,9 @@ function crowns(model: Model) {
 // The area the scene data covers, in street metres: the Village and one block beyond on every side.
 const corners = (sceneScope?.corners ?? []).map((p) => street(...(local(p) as [number, number])))
 const span = (k: 0 | 1) => (corners.length ? [Math.min(...corners.map((c) => c[k])), Math.max(...corners.map((c) => c[k]))] : [0, -1])
-const [[s0, s1], [d0, d1]] = [span(0), span(1)]
+/** The covered area in street metres: stations, then offsets. */
+export const scope = [span(0), span(1)]
+const [[s0, s1], [d0, d1]] = scope
 /** Whether a point of the scene lies in the area the present-day data covers. */
 export function inScope(east: number, south: number) {
   const [s, d] = street(east, south)
@@ -271,14 +284,26 @@ export function replaced(b: Building) {
   return plans.some((ring) => within(at, ring))
 }
 
+/** A distant outline: corners closer than 0.6 m to the line between their neighbours are dropped. */
+const loose = (ring: XY[]) => {
+  const plain = smooth(ring, 0.6)
+  return plain.length >= 3 && Math.abs(area(plain)) > Math.abs(area(ring)) * 0.9 ? plain : ring
+}
 export type Around = { building: SceneBuilding; massing: Massing }
-/** Every building around the Village and the tree crowns among them. */
-export function surroundings(model: Model): Around[] {
-  const drawn = around.map((b) => {
+/**
+ * The level of detail of the blocks around the Village. The buildings next to the boulevard
+ * (level 1 in the data) always carry their roofs. Those a block away (level 2) are drawn twice:
+ * in full, and as level-topped masses for the street-level view and the wide map.
+ */
+export type Detail = 'near' | 'far, full' | 'far, plain' | 'all'
+/** Buildings around the Village and, with them, the tree crowns. */
+export function surroundings(model: Model, detail: Detail = 'all'): Around[] {
+  const mine = around.filter((b) => detail === 'all' || (detail === 'near') === (b.lod === 1))
+  const drawn = mine.map((b) => {
     const t = new Tools(model, 'Building • ' + b.id)
     t.part.from = sourceOf(b)
-    return { building: b, massing: mass(t, b) }
+    return { building: b, massing: mass(t, b, detail === 'far, plain') }
   })
-  crowns(model)
+  if (detail === 'all' || detail === 'near') crowns(model)
   return drawn
 }
