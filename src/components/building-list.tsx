@@ -7,8 +7,12 @@ import {
   photographsOf,
   present,
   tally,
+  titleName,
+  titleOf,
 } from '@/content/village'
+import { cardPhoto, otherNames, streetOf } from '@/content/village-media'
 import { BuildingPicture, PhotoCredit } from './building-card'
+import { CardPicture, MediaCredit, StreetButton } from './village-media'
 
 /** Every Village building in street order, with a filter over all its businesses, past and present. */
 export function BuildingList({
@@ -29,7 +33,10 @@ export function BuildingList({
 }) {
   const list = useRef<HTMLUListElement>(null)
   const found = findBuildings(query)
-  const credited = found.flatMap(({ building }) => photographsOf(building.id, year).slice(0, 1))
+  // Today a card shows its main photograph; an earlier year only a photograph taken by then.
+  const today = year === present
+  const credited = today ? [] : found.flatMap(({ building }) => photographsOf(building.id, year).slice(0, 1))
+  const credits = today ? found.flatMap(({ building }) => cardPhoto(building.id) ?? []) : []
   useEffect(() => {
     // A building pointed at on the map is brought into view in the list, without moving the page.
     const row = hovered?.map && list.current?.querySelector('[data-building="' + hovered.id + '"]')
@@ -65,8 +72,10 @@ export function BuildingList({
       <ul ref={list} onMouseLeave={() => onHover()}>
         {found.map(({ building: site, matches }) => {
           const { label, names } = occupantLine(site.id, year)
+          const photo = today ? cardPhoto(site.id) : undefined
+          const street = today && !photo ? streetOf(site.id) : undefined
           return (
-            <li key={site.id}>
+            <li key={site.id} className={street ? 'withStreet' : undefined}>
               <button
                 className={hovered?.id === site.id ? 'buildingRow pointed' : 'buildingRow'}
                 data-building={site.id}
@@ -75,9 +84,14 @@ export function BuildingList({
                 onBlur={() => onHover()}
                 onClick={() => open(site.id)}
               >
-                <BuildingPicture site={site} photo={photographsOf(site.id, year)[0]} />
+                {today ? (
+                  <CardPicture picture={photo} name={titleName(site)} address={site.address} />
+                ) : (
+                  <BuildingPicture site={site} photo={photographsOf(site.id, year)[0]} />
+                )}
                 <span className="rowText">
-                  <strong>{site.address}</strong>
+                  <strong>{titleOf(site)}</strong>
+                  {otherNames(site.id).length > 0 && <small className="otherNames">{otherNames(site.id).join(' · ')}</small>}
                   <span className="rowNow">
                     {label} {names.length > 0 && <b>{names.join(', ')}</b>}
                   </span>
@@ -88,6 +102,8 @@ export function BuildingList({
                 </span>
                 <ChevronRight size={17} />
               </button>
+              {/* A button may not sit inside the row's button, so it lies over the picture beside it. */}
+              {street && <StreetButton sv={street} title={titleOf(site)} className="onPicture" />}
             </li>
           )
         })}
@@ -97,11 +113,16 @@ export function BuildingList({
           No building matches. Try a shop name, a street number or a trade such as “bank”.
         </p>
       )}
-      {credited.length > 0 && (
+      {credited.length + credits.length > 0 && (
         <details className="listCredits">
           <summary>Photograph credits</summary>
           {credited.map((photo) => (
             <PhotoCredit key={photo.id} photo={photo} />
+          ))}
+          {credits.map((photo) => (
+            <span key={photo.asset_id} data-asset-id={photo.asset_id}>
+              <MediaCredit credit={photo.credit} href={photo.href} licence={photo.licence} />
+            </span>
           ))}
         </details>
       )}

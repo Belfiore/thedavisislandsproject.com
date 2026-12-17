@@ -68,8 +68,11 @@ test('Village distinguishes historical addresses and unknown future activity', a
   await expect(legend.getByText(/February 28, 1952/).first()).toBeVisible()
   await legend.getByLabel('Observation year').selectOption('1927')
   await expect(legend.getByRole('heading', { name: 'Davis Islands Garage' })).toBeVisible()
-  await expect(legend.getByText('Davis Island Super Market')).toHaveCount(0)
-  await expect(legend.getByText('Davis Islands Pharmacy')).toHaveCount(0)
+  // The businesses on record in 1927. A building's own title, such as Davis Islands Pharmacy, stays on its row.
+  const snapshot = legend.locator('.villageSnapshot')
+  await expect(snapshot.getByText('Davis Island Super Market')).toHaveCount(0)
+  await expect(snapshot.getByText('Davis Islands Pharmacy')).toHaveCount(0)
+  await expect(legend.locator('.rowNow', { hasText: 'Davis Islands Pharmacy' })).toHaveCount(0)
   await legend.getByRole('button', { name: 'Future' }).click()
   await expect(legend.getByText(/No upcoming openings/)).toBeVisible()
   await page.goBack()

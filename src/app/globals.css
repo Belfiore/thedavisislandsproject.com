@@ -1685,3 +1685,352 @@ dialog::backdrop {
 .photoCredit {
   font-size: 11px;
 }
+
+/* ── Village photographs (batch 92xx) ─────────────────────────────────────── */
+/* A building with no photograph we can show yet: a plate with its name, never a bare number. */
+.titlePlate {
+  padding: 10px;
+  text-align: center;
+}
+.addressPlate.titlePlate b {
+  font: 400 clamp(20px, 3.2cqw, 30px)/1.1 var(--serif);
+}
+.otherNames {
+  margin: 2px 0 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.cardPicture {
+  position: relative;
+}
+.streetButton {
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.streetButton.onPicture {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: #faf8f0f2;
+}
+/* A live street view, or its link when no embed key is set. */
+.streetEmbed {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.5;
+  border: 0;
+  border-radius: 5px;
+  background: var(--light);
+}
+.streetLink {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 16px;
+  text-align: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+.streetLink span {
+  font: 400 20px/1.2 var(--serif);
+}
+.streetLink small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.mainPhoto figcaption {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.leadMedia {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.viewAll {
+  gap: 8px;
+  justify-self: start;
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+/* The full-window gallery. */
+.mediaSheet .sheetClose {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  padding: 10px;
+  z-index: 1;
+}
+.mediaSheet .streetEmbed {
+  width: min(1000px, 100%);
+  max-height: 70dvh;
+  aspect-ratio: 1.6;
+}
+.mediaSheet .streetLink,
+.mediaSheet .streetLink small,
+.mediaSheet a {
+  color: inherit;
+}
+.mediaSheet > .streetEmbed + p {
+  font-size: 13px;
+}
+.galleryBody {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  max-width: 1000px;
+  min-height: 0;
+  touch-action: pan-y;
+}
+.galleryFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 16px;
+  font-size: 12px;
+  padding-right: 44px;
+}
+.galleryFilters label {
+  display: grid;
+  gap: 3px;
+}
+.galleryFilters select {
+  min-height: 36px;
+  max-width: 260px;
+  font: inherit;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.galleryFilters output {
+  margin-left: auto;
+  font-weight: 600;
+}
+.slide {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 0;
+}
+.slideMedia {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  min-height: 0;
+}
+.slideMedia > img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: 68dvh;
+  object-fit: contain;
+}
+.slideMedia .offlinePrint {
+  color: var(--ink);
+}
+.sourceCard {
+  font-size: 13px;
+}
+.slideText {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  padding: 24px;
+  text-align: center;
+  border: 1px solid #ffffff40;
+  border-radius: 8px;
+}
+.slideText strong {
+  font: 400 28px/1.1 var(--serif);
+}
+.slideText small {
+  color: #ffffffb3;
+}
+.mediaSheet .slideMeta {
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+.mediaSheet .classTag {
+  color: #ffffffcc;
+  border-color: #ffffff59;
+  margin-right: 6px;
+}
+.galleryNav {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.galleryNav .secondary {
+  min-height: 44px;
+  padding: 8px 18px;
+  color: white;
+  border-color: #ffffff59;
+}
+/* Pictures in the building page: tiles, timeline rows and quiet chips. */
+.mediaTile {
+  margin: 0;
+  min-width: 0;
+}
+.mediaOpen {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.mediaOpen img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+}
+.thumbPlate {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: 1.6;
+  color: var(--muted);
+  background: #e7ede3;
+}
+.thumbPlate small {
+  font: 600 11px var(--sans);
+}
+.mediaTile figcaption {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.tileNote {
+  display: block;
+}
+.mediaCredit {
+  overflow-wrap: anywhere;
+}
+.photoTimeline .viewAll {
+  margin-bottom: 8px;
+}
+.mediaDecade h4 {
+  margin: 18px 0 8px;
+  font: 400 21px/1.2 var(--serif);
+}
+.mediaDecade ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mediaRow {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+  align-items: start;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mediaRow .mediaOpen img,
+.mediaRow .thumbPlate {
+  aspect-ratio: 1.35;
+}
+.mediaRowText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.aerialRow {
+  display: grid;
+  grid-template-columns: none;
+  gap: 2px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--line);
+  background: #f3f2e8;
+  border-radius: 0 6px 6px 0;
+}
+.atCapture h5 {
+  margin: 14px 0 6px;
+  font: 600 12px var(--sans);
+  color: var(--muted);
+}
+.atCapture ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mediaChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.historyPhotos {
+  margin-bottom: 14px;
+}
+.historyPhotos .aerialRows {
+  margin-top: 12px;
+}
+.streetscapeStrip {
+  margin: 18px 0;
+}
+.streetscapeStrip h3 {
+  margin-bottom: 8px;
+}
+/* On a list row the street view button sits over the row's picture. */
+.buildingList li.withStreet {
+  position: relative;
+}
+.buildingList li.withStreet .streetButton.onPicture {
+  left: 14px;
+  right: auto;
+  bottom: 14px;
+  min-height: 26px;
+  padding: 2px 7px;
+  gap: 4px;
+  font-size: 11px;
+}
+.buildingRow .titlePlate b {
+  font-size: 13px;
+  line-height: 1.15;
+}
+@media (max-width: 740px) {
+  .mediaRow {
+    grid-template-columns: 88px 1fr;
+  }
+  .galleryFilters select {
+    max-width: 44vw;
+  }
+}
+.buildingList li.withStreet .titlePlate {
+  place-content: start center;
+  padding-top: 8px;
+}
+.mediaRow.aerialRow {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 740px) {
+  .buildingList li.withStreet .streetButton.onPicture {
+    left: 18px;
+    bottom: 16px;
+    width: 32px;
+    min-height: 28px;
+    padding: 0;
+  }
+  .buildingList li.withStreet .streetLabel {
+    display: none;
+  }
+}

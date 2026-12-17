@@ -21,10 +21,7 @@ import {
   gapsOf,
   latest,
   noteOf,
-  photographDate,
   photographsOf,
-  pictureLinkText,
-  picturesOf,
   present,
   sourcesOf,
   spanText,
@@ -49,9 +46,10 @@ import { front } from '@/atlas/street/record'
 import { places } from '@/content/records'
 import { BuildingPicture, PhotoCredit } from './building-card'
 import { HowDrawn, Refs } from './village'
-import { Enlarge } from './enlarge'
 import { Share } from './share'
 import { Invite } from '@/community/invite'
+import { BusinessPhotos, HistoryPhotos, MainPhoto, PhotoTimeline, ViewAll } from './village-media'
+import { otherNames } from '@/content/village-media'
 
 /** The evidence label of a statement. In a building's story every statement carries one. */
 export function Label({ of }: { of: EvidenceClass }) {
@@ -143,8 +141,6 @@ function Entry({
     name.categoryBasis && basis[name.categoryBasis],
     name.alternates.length > 0 && `Also recorded as ${name.alternates.join(', ')}.`,
   ].filter((text): text is string => !!text)
-  // These belong to the dates of this business. None is ever lent to an earlier or a later one.
-  const pictures = picturesOf(o)
   const sources = [
     ...new Set([...o.sources, ...o.observations.flatMap((obs) => obs.source ?? [])]),
   ].filter((id) => villageSource(id))
@@ -187,36 +183,8 @@ function Entry({
           <Refs ids={sources} max={99} />
         </div>
       </details>
-      {pictures.length > 0 && (
-        <div className={'entryPhotos' + (pictures.length > 1 ? ' several' : '')}>
-          {pictures.map((photo) => (
-            <figure key={photo.id}>
-              <Enlarge photo={photo}>
-                <span className="photoDate">{photographDate(photo)}</span>
-              </Enlarge>
-              <figcaption>
-                {!photo.licence.href && photo.title + ' · '}
-                <PhotoCredit photo={photo} />
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      )}
-      {o.pictureLinks.length > 0 && (
-        <div className="entryLinks">
-          {o.pictureLinks.map((link) => {
-            const { text, date } = pictureLinkText(link)
-            return (
-              <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                {text}{' '}
-                <span>
-                  <small>{date}</small> <ArrowUpRight size={13} />
-                </span>
-              </a>
-            )
-          })}
-        </div>
-      )}
+      {/* Research ties these pictures to this business (batch 92xx), each within its dates. */}
+      <BusinessPhotos building={o.building} occupancy={o.id} title={name.name} />
     </li>
   )
 }
@@ -399,7 +367,9 @@ export function BuildingStory({
         <div>
           <p className="eyebrow">Village building</p>
           <h2>{titleOf(site)}</h2>
-          <p className="address">{site.address}</p>
+          {otherNames(id).length > 0 && (
+            <p className="otherNames">Also known as {otherNames(id).join(' · ')}</p>
+          )}
           <p className="builtLine">
             {start.text} <Label of={start.evidence_class} />
             {start.basis && <small>{start.basis}</small>}
@@ -407,18 +377,27 @@ export function BuildingStory({
           </p>
           <p className="builtLine">{tally(id).text}</p>
         </div>
-        <figure className="leadPhoto">
-          <BuildingPicture site={site} photo={lead} eager />
-          <figcaption>
-            {lead ? (
-              <PhotoCredit photo={lead} />
-            ) : photographsOf(id).length ? (
-              `The photographs we can show are later than ${year}.`
-            ) : (
-              'No photograph of this building can be shown yet.'
-            )}
-          </figcaption>
-        </figure>
+        <div className="leadMedia">
+          {/* Today the main photo leads, live from Street View where no archival one is chosen. An
+              earlier year shows only a photograph taken by then. */}
+          {year === present ? (
+            <MainPhoto id={id} title={titleOf(site)} />
+          ) : (
+            <figure className="leadPhoto">
+              <BuildingPicture site={site} photo={lead} eager />
+              <figcaption>
+                {lead ? (
+                  <PhotoCredit photo={lead} />
+                ) : photographsOf(id).length ? (
+                  `The photographs we can show are later than ${year}.`
+                ) : (
+                  'No photograph of this building can be shown yet.'
+                )}
+              </figcaption>
+            </figure>
+          )}
+          <ViewAll id={id} title={titleOf(site)} />
+        </div>
       </header>
       <p className="storySummary">{summary.text}</p>
       <Occupants id={id} year={year} />
@@ -461,6 +440,7 @@ export function BuildingStory({
       </section>
       <section aria-label="Building history">
         <h3>Building history</h3>
+        <HistoryPhotos id={id} title={titleOf(site)} />
         <ul className="moments">
           {changes.main.map(change)}
           {site.helene?.depthFt != null && (
@@ -486,6 +466,7 @@ export function BuildingStory({
           </details>
         )}
       </section>
+      <PhotoTimeline id={id} title={titleOf(site)} />
       <section aria-label="Gaps in the record">
         <h3>Gaps in the record</h3>
         {gaps.runs.length ? (
