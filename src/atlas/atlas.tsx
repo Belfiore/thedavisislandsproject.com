@@ -16,13 +16,17 @@ import {
   X,
 } from 'lucide-react'
 import Link from 'next/link'
-import { VillageSnapshot } from '@/components/commercial'
-import { observationYears } from '@/content/evidence'
+import { Surge, VillageTimeline, VillageYear } from '@/components/village'
+import { first, surge } from '@/content/village'
+import { appearances, streetscape, monthText } from './street/looks'
 import { MapNote, PeriodRecord } from './period'
 import { Panel } from '@/components/panel'
 import { atPlace } from '@/content/photographs'
 import { places, placeBySlug, present, recordAt, yearStops, type Place } from '@/content/records'
 import { type AtlasData, type Building } from './geo'
+import { Footprints, ChevronLeft } from 'lucide-react'
+import { length } from './street/route'
+import { stops } from './street/stops'
 import type { start, View } from './scene'
 import './atlas.css'
 
@@ -34,9 +38,21 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<ReturnType<typeof start> | null>(null)
   const side = useRef<HTMLElement>(null)
+  const [slide, setSlide] = useState<{ index: number; station: number }>()
+  const saving = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // The year being dragged on the Village timeline, ahead of the address.
+  // The hour shown on the Hurricane Helene water-level layer. Undefined when the layer is off.
+  const [hour, setHour] = useState<number>()
+  const [dial, setDial] = useState<number>()
+  const turning = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const future = village && params.get('mode') === 'future'
   const value = Number(params.get('year'))
-  const year = !future && (village ? observationYears : yearStops).includes(value) ? value : present
+  // The Village has a state for every year from 1925. The island atlas has dated stops.
+  const year =
+    dial ??
+    (!future && (village ? Number.isInteger(value) && value >= first && value <= present : yearStops.includes(value))
+      ? value
+      : present)
   const requested = future ? undefined : placeBySlug(params.get('place') ?? '')
   const place =
     requested && (!village || requested.district) ? recordAt(requested, year) : undefined
@@ -44,12 +60,72 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     place &&
     atPlace(place.id).find((item) => item.id === Number(params.get('photo')) && item.year <= year)
   const building =
-    !future && year === present && !place
+    !future && (village || year === present) && !place
       ? data?.buildings.find((b) => b.id === Number(params.get('building')))
       : undefined
-  const view: View = { place, building, year, village }
+  const index = village && !future ? stops.findIndex((stop) => stop.key === params.get('walk')) : -1
+  const stop = stops[index]
+  const distance = params.has('m') ? Number(params.get('m')) : NaN
+  const saved =
+    stop && Number.isFinite(distance) ? Math.min(length, Math.max(0, distance)) : stop?.s
+  const station = stop && slide?.index === index ? slide.station : saved
+  const walk = stop ? { index, station } : undefined
+  const storm = village && !future && year === 2024 ? hour : undefined
+  const water = storm === undefined ? undefined : surge.hours[storm].ft
+  // `?scale=1` stands a 1.8 m person and a 4.5 m car in the street: a check that one unit is one metre.
+  const scale = village && params.get('scale') === '1'
+  // `?shade=0` draws the street without ambient occlusion, for slow machines and for comparing.
+  const shade = params.get('shade') !== '0'
+  const view: View = { place, building, year, village, walk, water, scale, shade }
+  function settle() {
+    clearTimeout(saving.current)
+    clearTimeout(turning.current)
+    saving.current = turning.current = undefined
+    setSlide(undefined)
+    setDial(undefined)
+  }
+  // Show the year at once and save the address after a pause, for the same Safari limit.
+  function turn(y: number) {
+    setDial(y)
+    setHelp(false)
+    clearTimeout(turning.current)
+    turning.current = setTimeout(() => {
+      turning.current = undefined
+      const query = new URLSearchParams(location.search)
+      query.set('year', String(y))
+      query.delete('mode')
+      query.delete('photo')
+      window.history.replaceState(null, '', location.pathname + '?' + query)
+    }, 200)
+  }
+  // Move at once but save the address after a pause. Safari throws when a page makes more than
+  // 100 history updates in ten seconds, which one slider drag can exceed.
+  function slideTo(m: number) {
+    setSlide({ index, station: m })
+    setHelp(false)
+    clearTimeout(saving.current)
+    saving.current = setTimeout(() => {
+      saving.current = undefined
+      const query = new URLSearchParams(location.search)
+      // The reader may have gone back or forward during the pause.
+      if (query.get('walk') !== stops[index].key) return setSlide(undefined)
+      query.set('m', String(m))
+      window.history.replaceState(null, '', location.pathname + '?' + query)
+    }, 200)
+  }
+  function stroll(i: number) {
+    settle()
+    const query = new URLSearchParams(location.search)
+    const method = query.has('walk') && i >= 0 ? 'replaceState' : 'pushState'
+    if (i < 0) query.delete('walk')
+    else query.set('walk', stops[i].key)
+    query.delete('m')
+    window.history[method](null, '', location.pathname + '?' + query)
+    setHelp(false)
+  }
   const list = places.filter((p) => (!village || p.district) && recordAt(p, year))
   function go(selection?: Place | Building, date = year, upcoming = false) {
+    settle()
     const query = new URLSearchParams({ year: String(date) })
     if (selection)
       query.set(
@@ -59,11 +135,32 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     if (selection === place && selectedPrint && selectedPrint.year <= date)
       query.set('photo', String(selectedPrint.id))
     if (upcoming) query.set('mode', 'future')
+    // Opening or closing a record on the street keeps the reader where they stand.
+    else if (walk && village) {
+      query.set('walk', stops[index].key)
+      if (station !== stops[index].s) query.set('m', String(station))
+    }
     const url = location.pathname + '?' + query
     if (location.pathname + location.search === url) engine.current?.reset()
     else window.history.pushState(null, '', url)
     setHelp(false)
   }
+  const select = useRef<(target: Place | Building) => void>(() => {})
+  useEffect(() => {
+    select.current = (target) => go(target, village ? year : present)
+  })
+  useEffect(() => {
+    // The address has caught up, unless the slider has moved again since.
+    if (!saving.current) setSlide(undefined)
+    if (!turning.current) setDial(undefined)
+  }, [params])
+  useEffect(
+    () => () => {
+      clearTimeout(saving.current)
+      clearTimeout(turning.current)
+    },
+    [],
+  )
   useEffect(() => {
     let live = true
     const abort = new AbortController()
@@ -80,7 +177,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
       .then(([{ start }, geo]) => {
         if (!live || !canvas.current) return
         setData(geo)
-        engine.current = start(canvas.current, geo, (b) => go(b, present), fail)
+        // Selecting in the Village keeps the year on screen. Elsewhere buildings are present-day.
+        engine.current = start(canvas.current, geo, (b) => select.current(b), fail)
         setStatus('ready')
       })
       .catch(fail)
@@ -92,7 +190,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     }
   }, [])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building })
+    if (status === 'ready') engine.current?.update({ place, year, village, building, walk, water, scale, shade })
+  }, [place, building, year, status, village, future, index, station, water, scale, shade])
+  useEffect(() => {
     side.current?.scrollTo(0, 0)
   }, [place, building, year, status, village, future])
   return (
@@ -104,21 +204,74 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               <button
                 key={title}
                 aria-pressed={future ? i === 2 : year === present ? i === 1 : i === 0}
-                onClick={() => go(undefined, i === 0 ? 1952 : present, i === 2)}
+                onClick={() => go(i === 2 ? undefined : (building ?? place), i === 0 ? 1952 : present, i === 2)}
               >
                 {title}
               </button>
             ))}
           </div>
         )}
+        {village && !future && <VillageTimeline year={year} onYear={turn} />}
         {place || building ? (
-          <Panel view={view} photo={selectedPrint?.id} close={() => go()} />
+          <>
+            <Panel view={view} photo={selectedPrint?.id} close={() => go()} />
+            {village && year === 2024 && <Surge hour={storm} onHour={setHour} />}
+          </>
+        ) : walk && status === 'ready' ? (
+          <section className="streetLegend">
+            <p className="eyebrow">East Davis Boulevard</p>
+            <h1>Street level</h1>
+            <p>Drag to look around. Select a storefront to see who was there. The slider moves between crossings.</p>
+            <p className="caution">
+              {(() => {
+                const drawn = appearances(year)
+                const dated = drawn.filter((a) => a.look).length
+                const plain = drawn.filter((a) => a.shown === 'unknown').length
+                return `${year === present ? 'Today' : year} · ${dated} of ${drawn.length} buildings drawn from dated views${plain ? `, ${plain} as plain blocks of unknown form` : ''}.`
+              })()}{' '}
+              Footprints follow the City’s 2026 outlines and heights the 2025 lidar survey. Storefront
+              details and colours are approximate. A sign appears only where that business was seen
+              in the year shown.
+            </p>
+            {year === 2024 && <Surge hour={storm} onHour={setHour} />}
+            <details>
+              <summary>View references</summary>
+              <p>
+                City of Tampa building outlines, the 2025 lidar survey and dated street views from
+                2014 to 2025. Each building’s record lists the views it was matched to. The street
+                layout is drawn from {monthText(streetscape.from)} on.
+              </p>
+              <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+              {streetscape.views.map((v) => (
+                <a key={v.id} href={'https://www.google.com/maps/@?api=1&map_action=pano&pano=' + v.id}>
+                  Street view · {monthText(v.month)}
+                </a>
+              ))}
+              {stops
+                .filter((s) => s.source)
+                .map((s) => (
+                  <a key={s.key} href={s.source}>
+                    {s.name}
+                  </a>
+                ))}
+            </details>
+          </section>
         ) : (
           <>
             <p className="eyebrow">{village ? 'East Davis Boulevard' : 'Interactive atlas'}</p>
             <h1>{village ? 'The Village' : 'Davis Islands'}</h1>
             {village ? (
-              <VillageSnapshot year={year} future={future} onYear={(y) => go(undefined, y)} />
+              <VillageYear
+                year={year}
+                future={future}
+                onYear={(y) => go(undefined, y)}
+                open={(way) => {
+                  const b = data?.buildings.find((item) => item.id === way)
+                  if (b) go(places.find((p) => p.building === way && recordAt(p, year)) ?? b)
+                }}
+              >
+                {year === 2024 && <Surge hour={storm} onHour={setHour} />}
+              </VillageYear>
             ) : (
               <p className="introMap">
                 {year === present
@@ -233,8 +386,14 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                 </button>
                 <h3>Map controls</h3>
                 <p>
-                  Drag to orbit. Shift-drag or use two fingers to pan. Scroll or pinch to zoom. Tap
-                  a label or a building to open its record.
+                  {walk ? (
+                    'Drag to look around, scroll to zoom, or use the arrows beside the stop list. The slider moves along East Davis.'
+                  ) : (
+                    <>
+                      Drag to orbit. Shift-drag or use two fingers to pan. Scroll or pinch to zoom.
+                      Tap a label or a building to open its record.
+                    </>
+                  )}
                 </p>
                 <p>
                   Heights are approximate. Colors and trees are illustrative. The earliest views use
@@ -244,7 +403,90 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             )}
           </>
         )}
-        <MapNote year={year} />
+        {village && !future && status === 'ready' ? (
+          <>
+            <button
+              className="streetEntry"
+              onClick={() =>
+                stroll(
+                  walk
+                    ? -1
+                    : Math.max(
+                        0,
+                        stops.findIndex(
+                          (s) => s.id !== undefined && s.id === (building?.id ?? place?.building),
+                        ),
+                      ),
+                )
+              }
+            >
+              {walk ? (
+                <>
+                  <Map size={17} /> Map view
+                </>
+              ) : (
+                <>
+                  <Footprints size={18} /> Walk East Davis
+                </>
+              )}
+            </button>
+            {walk ? (
+              <div className="walkBar" aria-label="East Davis walk" role="group">
+                <div>
+                  <button
+                    aria-label="Previous stop"
+                    disabled={!index}
+                    onClick={() => stroll(index - 1)}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <select
+                    aria-label="Street stop"
+                    value={index}
+                    onChange={(e) => stroll(Number(e.target.value))}
+                  >
+                    {stops.map((s, i) => (
+                      <option key={s.key} value={i}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    aria-label="Next stop"
+                    disabled={index === stops.length - 1}
+                    onClick={() => stroll(index + 1)}
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </div>
+                <div>
+                  <span>N</span>
+                  <input
+                    aria-label="Position along East Davis"
+                    type="range"
+                    min="0"
+                    max={length}
+                    step="0.5"
+                    value={station}
+                    onChange={(e) => slideTo(Number(e.target.value))}
+                  />
+                  <span>S</span>
+                </div>
+                <small>
+                  {year === present ? 'Today' : year} · {Math.round(station ?? 0)} m from north crossing
+                </small>
+              </div>
+            ) : (
+              <div className="streetNote">
+                {year === present
+                  ? 'Modern map · Village from dated records'
+                  : `The Village in ${year} · surroundings not drawn`}
+              </div>
+            )}
+          </>
+        ) : (
+          <MapNote year={year} />
+        )}
         {!village && (
           <div className="years" role="group" aria-label="Historical records by year">
             <History size={20} />

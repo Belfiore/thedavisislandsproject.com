@@ -1,0 +1,76 @@
+import { test, expect } from '@playwright/test'
+for (const width of [390, 1240])
+  test('Walk East Davis today and in a past year at ' + width, async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => {
+      if (m.text().includes('Shader Error')) errors.push(m.text())
+    })
+    await page.setViewportSize({ width, height: 815 })
+    await page.goto('/village?year=2026')
+    await page.getByRole('button', { name: 'Walk East Davis' }).click()
+    const stop = page.getByLabel('Street stop')
+    await expect(stop).toHaveValue('0')
+    await page.getByLabel('Next stop').click()
+    await expect(page).toHaveURL(/walk=bank/)
+    await stop.selectOption({ label: 'Little Palm Café' })
+    await expect(page).toHaveURL(/walk=little-palm/)
+    await page.getByLabel('Position along East Davis').press('ArrowRight')
+    await expect(page).toHaveURL(/m=47.5/)
+    await page.reload()
+    await expect(page.getByLabel('Position along East Davis')).toHaveValue('47.5')
+    await stop.selectOption({ label: 'KIKI' })
+    await page.getByLabel('Next stop').click()
+    await expect(page.getByLabel('Next stop')).toBeDisabled()
+    await page.getByRole('button', { name: 'Map view', exact: true }).click()
+    await expect(stop).toHaveCount(0)
+    // The street can be walked in any year. A past year stays on the walk bar and in the legend.
+    await page.getByRole('button', { name: 'Past' }).click()
+    await expect(page.getByText('Davis Island Super Market')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Walk East Davis' })).toBeVisible()
+    await page.goto('/village?year=1952&walk=little-palm')
+    await expect(stop).toHaveValue('2')
+    await expect(page.locator('.walkBar small')).toContainText('1952')
+    await expect(page.locator('.streetLegend')).toContainText('1 of 18 buildings drawn from dated views')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    expect(errors).toEqual([])
+  })
+
+test('A long slider drag stays within Safari’s limit on address updates', async ({ page }) => {
+  // 241 pointer moves, each waiting for a frame: allow three times as long on a machine with no graphics card.
+  test.slow()
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  // WebKit throws after 100 history updates in ten seconds. Chromium only ignores the excess.
+  await page.addInitScript(() => {
+    const replace = history.replaceState
+    const calls: number[] = []
+    history.replaceState = function (...args) {
+      const now = performance.now()
+      while (calls.length && now - calls[0] > 10000) calls.shift()
+      if (calls.push(now) > 100) throw new DOMException('Too many updates', 'SecurityError')
+      return replace.apply(this, args)
+    }
+  })
+  await page.goto('/village?year=2026&walk=bank')
+  const slider = page.getByLabel('Position along East Davis')
+  await expect(slider).toHaveValue('34')
+  const { x, y, width, height } = (await slider.boundingBox())!
+  await page.mouse.move(x + width * 0.12, y + height / 2)
+  await page.mouse.down()
+  for (let i = 0; i <= 240; i++)
+    await page.mouse.move(x + width * (0.1 + (0.8 * i) / 240), y + height / 2)
+  // The view follows the pointer before the address is saved.
+  expect(Number(await slider.inputValue())).toBeGreaterThan(250)
+  await page.mouse.up()
+  const distance = await slider.inputValue()
+  await expect(page).toHaveURL(new RegExp('walk=bank&m=' + distance + '$'))
+  await expect(slider).toHaveValue(distance)
+  // Leaving the walk during the pause must not restore it.
+  await slider.press('ArrowLeft')
+  await page.getByRole('button', { name: 'Map view', exact: true }).click()
+  await page.waitForTimeout(400)
+  await expect(page).not.toHaveURL(/walk=|m=/)
+  await expect(slider).toHaveCount(0)
+  expect(errors).toEqual([])
+})

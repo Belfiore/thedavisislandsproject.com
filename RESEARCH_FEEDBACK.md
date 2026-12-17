@@ -1,0 +1,102 @@
+# Research feedback
+
+Notes for the research director from the platform pass of 2026-12-16. `research/` was read and never edited. Each item gives the record and what was seen. Nothing here has been changed in the app to work around the research: where a record is unclear the app shows it as unknown.
+
+## Needed to draw or label a building
+
+| Record | What was seen | What would help |
+| --- | --- | --- |
+| bld-0020 (205–209) | Little Palm Café at 205 is not a business in the catalog. The app draws its front from three undated photographs supplied to the project and labels them undated. It is the only lettered name that does not come from a research business. | A business and occupancy record with a dated sighting, and a dated, rights-cleared photograph. |
+| bld-0034 (340) | Kiki's Treats (biz-0060, unt-3239) has no catalog photograph. The app draws the 2026 front from the business's own published photograph and marks it undated. | A dated photograph or a dated street view. |
+| bld-0034 units | The unit list puts 330 and 340 at the north end of the building. The patio canopy that carries the Kiki's front is at the south end of the City outline (stations 320 to 327 in the app, about 578 to 585 in research stations). | Confirm which end unt-3239 occupies. |
+| bld-0026 (219–241) | The present state is recorded as one state from 2008. Dated views show three looks since 2015: a red-brown roof band with round columns in September 2015, an orange band in April 2022, and a navy band with square columns in December 2025. | Split the state where the roof and columns changed, with the date each was first seen. |
+| bld-0024 (215–217) | Three units are listed (A, B, C) with frontages 4.5, 4.9 and 5.6 m. The April 2022 view shows three shopfronts, but which unit is which could not be confirmed, and the red awning's extent is uncertain. | Unit order north to south, read from a dated view. |
+| bld-0030 (302) | The lidar "edge" height of 6.17 m falls on a pitched roof with its ridge at 8.86 m. The app infers an eave of about 3.6 m and marks the height approximate. | An eave height, or a note that edge readings on pitched roofs are mid-slope. |
+| bld-0030 signage | The July 2024 view reads "Duckweed Urban Grocery" on the gable. A listing in the record names Habibi at the same address. The app letters only Duckweed, and only for 2024. | Which business the sign served, and from when. |
+| bld-0033 (337) | OSM way 769482746 is the drive-through canopy, not enclosed floor area. The City outline includes it. | A note on the building record, so area and frontage are not read as enclosed. |
+| bld-0005 (Bay Isle) | The 1926, 1935 and 1952 photographs (ast-0038, ast-0039, ast-0041) are cited for the early look, but arch counts, window counts and the court plan are not recorded as attributes. The app draws them as approximate. | Counts per face read from the photographs. |
+| bld-0006 (Coliseum) | No outline or position is recorded, so the 1967 fire and demolition appear on the timeline but not in place. | A dated position for the building, even approximate. |
+| bld-0030, bld-0032 | Both records note an earlier building on the lot (the app shows the site only for those years). Neither earlier building has a record of its own, so their tenants attach to buildings built decades later. | Separate building records for the earlier structures. |
+| All 18 | Facade materials, door positions, awnings and sign positions are unread for every state before the first dated street view (2014 to 2022, depending on the building). | Any dated photograph, aerial or plan for 1953 to 2013. The app shows these years as plain blocks and offers "photo wanted". |
+
+## Dates and identifiers
+
+| Record | What was seen |
+| --- | --- |
+| occ-0077, occ-0086, occ-0094, occ-0095 | A recollection's date is stored as an observation date. The app does not count recollections as sightings, so these never read as "seen". |
+| Businesses vs. occupancies | For some businesses the opening year on the business record differs from the first sighting on its occupancy. The app uses occupancy observations only. |
+| archive/village-by-building.csv and related | `signage` and `validity_basis` cells quote permit descriptions, some with personal names. The app reduces them to a class and a date (ADR-1202) and asserts that no permit wording is published. |
+| Gandy photograph URLs | Ten of eleven links open unrelated items: the item number is off by 999. |
+| USF photographs dataset | Some stored links are expired signed URLs. The app publishes only stable catalog links. |
+| research/auction/images | Five library images (public-domain Burgert photographs, 714 px) are committed here, against the stated rule that image files stay out of Git. Either move them or record the exception. |
+| clm-0055 and cfl-2201 | The public About page says 300 lots sold in three hours. cfl-2201 holds an open conflict between 300 and 306. The page should say the count is disputed until the conflict is settled. |
+| City outlines vs. OpenStreetMap | In the middle block the City outlines sit about 2 m south of the OSM footprints, and they include canopies at 210, 211, 212–216 and 232 that OSM leaves out. The app uses the City outline and sets the wall back where the outline traces a canopy. |
+
+## Street views used but not in the catalog
+
+The research lists dated panoramas per building, and every look in the app cites those ids. These panoramas were also looked at for geometry and colour and are not in the catalog: zOTwmV2zCsMCNPuqQj0-Gw, r3I7RLYKQizI1JCovjwP9A, iLzG7R9RMR01-EMpf1QzLg, JKNChkv_LuhT9L83m6NSnA, Ipd1FQfCoiiRaLxT0geSsw, 5IWIsUgijcFy84lGPUL26w, SbKlX4TG_SG0LXp-d2MYYQ, UbLgaio1XzdY4Sel3-8m2g, DbAJ96isb_5LjmmF8aUZGg. None is cited by the app. A January 2020 view of 340 (white walls, blue roof) could not be tied to an id and is not used.
+
+## Street layout
+
+The lane paint, parking, crossings, lamps and trees are matched to the April 2022, July 2024 and December 2025 views and are drawn from April 2022 on. The September 2015 and April 2014 panoramas were not checked for the layout. If research confirms the same layout in those views, the app can draw it from the earlier date by changing one value (`streetscape.from`).
+
+## Shared walls and the street survey (added 2026-12-16)
+
+| Record | What was seen | What would help |
+| --- | --- | --- |
+| village-footprints-city-2026.geojson | Ten pairs of neighbours are 0.4 to 2.6 m apart in the City outlines: bld-0019/0021, 0021/0023, 0023/0025, 0025/0027, 0027/0028, 0028/0029, 0029/0005, 0020/0022, 0022/0024, 0024/0026. The owner reports that they touch. The app keeps the outline and, for 2026 only, draws both walls on the parcel line, marked as an interpretation. | `village-adjacency.csv`, with one row per pair, the date observed and whether the walls meet along their full depth. |
+| bld-0029 and bld-0005 | The outlines are 2.6 m apart only at the rear (about 31 to 39 m from the centreline). At the street the fronts are 7 m apart, with a patio between them in the December 2025 view. The app closes the rear and leaves the patio open. | Confirm where these two buildings touch. |
+| village-parcels-hcpa-2026.geojson | Adjacent parcel sides are up to 0.4 m apart or overlapping. The app takes the wall line midway. The file says it is an assessor parcel layer, not a survey. | A surveyed party-wall line, if one exists. |
+| bld-0020 | The City outline has a notch 1.2 m wide and 0.5 m deep between the 205 front and the 207–209 front. The app draws the fronts as continuous. | Whether the notch is a real recess. |
+| Street survey | Tree positions, lamp positions, table positions, awning colours and sign positions are read by eye from the dated views. | `village-signage-2026.csv`, `village-trees-2026.csv`, `village-streetlights-2026.csv`: the app will replace its estimates with them. |
+
+
+## Street survey of December 2026 (added 2026-12-17)
+
+The survey is merged and in use for the present street. These are the points where it could not be used as delivered, or where the app had to choose.
+
+| Record | What was seen | What would help |
+| --- | --- | --- |
+| Dataset location | The brief names `research/datasets/architecture/` for the survey files. They are in `research/datasets/streetscape/`. The app reads them from there. | Nothing, unless the path in the brief is the intended one. |
+| adj-6211 (bld-0024 / bld-0026, 215 and 219) | The owner's note lists this pair as touching. The survey marks it unclear and says to keep the City gap of about 1.2 m. The app leaves it open and marks it “not settled”. A December 2025 street view (pano bqm5643n5oC3E-0PfZeung, looked at for shape only) shows a white return wall at the north end of 219 and no daylight between the two, but it does not settle it. | A site photo of the gap from the pavement, or a decision from the owner. |
+| adj-6207 (bld-0029 / bld-0005, 234 and 238) | The survey says to close the gap at the street face. In the City outlines the two are 2.6 m apart only at the rear; at the street the fronts are about 7 m apart with a patio between. The app closes the rear and leaves the patio open. | Whether the 234 storefront really runs to 238 at the pavement. |
+| sgn-6222 and sgn-6223 (bld-0026) | sgn-6223 is “[...]S”, white on orange-red, over 221 in December 2025, offered as possibly Lupe's. Its colours and place match the Farrell's panel of sgn-6222, and the catalog has Farrell's here today (occ-0038). The app draws one Farrell's panel and does not draw a second. | A clear view of the panel over 219–221. |
+| sgn-6204 (bld-0025, 218) | “OGGI / WOOD FIRED” on the awning valance in April 2022. Oggi's sign is on 234 in December 2025 (sgn-6211) and no occupancy covers 218 after 2022. The awning is drawn with a plain valance. | Who is at 218 now. |
+| sgn-6216, sgn-6219, sgn-6220, sgn-6206 | Words read only in April 2022, with no occupancy on record: the 201 law office fascia, PROforma at 211, the salon panel at 215 C and the lawyer's post sign at 230. Drawn as plain panels (the 211 window lettering is left off). | An occupancy row or a later view for each. |
+| sgn-6213 (bld-0005) | “Island B[...]” is noted as likely Island Bistro but not matched. The app does not complete the name. | A view in which the awning script can be read. |
+| sgn-6238 and occ-0022 (bld-0031) | The catalog has “The Anchor Bar”; both signs read “Anchor Tavern” (cfl-6207). The app letters what the signs say. | The business name on record. |
+| sgn-6205 (bld-0025) | The position says “right end of 218-220”, which is the north end seen from the street, but the row is for 220, the south unit. The app keeps the sign over the 220 patio. | Which end the raised parapet is at. |
+| sgn-6210 (bld-0028) | “South end wall of 232.” 232 and 234 share that wall, so the panel is drawn at the south end of the street front. | Whether the panel faces the street or the side. |
+| clr-6211 (bld-0028) | The survey has light blue-grey siding in December 2025. The app's earlier reading of the 2015 and 2025 views was cream. The survey is used for 2026. | Nothing, unless the survey colour is of a different surface. |
+| village-streetlights-2026.csv | Nine of thirteen rows are lidar candidates with no view. They are drawn as plain poles marked interpreted. Only four lamps are confirmed, so the street reads darker than it is. | Views for lgt-6201, 6203 and 6206 to 6212. |
+| village-trees-2026.csv | The five City inventory rows (tre-6283 to 6287) have a height range and no crown size. They are drawn at 3.6 m, marked estimated. One lidar crown peak (tre-6212) lies in a travel lane and its trunk is moved 0.5 m to the lane edge. | Measured sizes for the inventory trees. |
+| village-street-furniture-2026.csv | In the 300 block the `side` column reads opposite to the addresses (7-Eleven at 311 is listed W; items at 304 are listed E). Rows other than parking carry a nominal position on a line 9 m from the centreline, so only their station is used. Crosswalks, the median, kerb ramps, hydrants and signals are not recorded. | Corrected sides, and real positions where they matter. |
+| Units without a sign row | 233 A (unt-3224), 337 (unt-3237), 330 to 340 (unt-3238 to 3240) have no sign row. 340 keeps the front from the owner's own reference. The others are drawn without a sign. | Sign rows where a sign exists. |
+
+## Scene data for 2026 (added 2026-12-17)
+
+Found while building `data/scene/buildings-2026.json` and `data/scene/street-2026.json` from the City outlines and the 2025 USGS lidar. Nothing under `research/` was changed.
+
+| Record | What was seen | What would help |
+|---|---|---|
+| village-footprints-city-2026.geojson, bld-0023 (212) | The roof edge in the 2025 lidar lies 1.46 m from the outline: 0.85 m south and 1.19 m west, in the street's frame. | A check of the outline against the 2026 aerial, or a corrected outline. |
+| village-footprints-city-2026.geojson, bld-0005 (238) | The roof edge lies 1.28 m from the outline (0.82 m north, 0.98 m west), and the lidar shows about 70 square metres of roof beyond it on the west side. The federal aerial shows the same. | The same, and whether the extra roof is part of the building record. |
+| village-lidar-heights.csv, src-3205 | The 2025 lidar tiles sit 0.66 m from the City outlines as a whole (0.34 m west, 0.57 m north): NAD83(2011) against the WGS84 of the City layer. The app removes this before joining its own heights to outlines. The Village heights are taken from the research file as they stand; whether they were joined with or without such a shift is not known to the app. | A line in the dataset notes naming the datum of each layer, and whether the heights were joined after a datum shift. |
+| City outlines with no building | Eight outlines in the surrounding blocks have no roof in the 2025 lidar (`removed` in the scene data: city-117567, city-263502, city-742456, city-8615 and four OpenStreetMap ways). None is a Village building. | Nothing for the Village. Noted in case the lot build-out work meets the same lots. |
+| village-street-furniture-2026.csv, parking rows | The note gives stall angles of "45 to 60 degrees". The 2025 lidar's intensity shows the stall stripes directly: 64 stripes with a median of 45.7 degrees to the kerb. The app draws the measured lines. | The measured angle could replace the range. |
+| village-street-furniture-2026.csv, fur-6225 to fur-6228 | As noted above, `side` reads opposite to the addresses in the 300 block. The app places the picnic tables and lattice fence at 304 on the west side and the bike rack and bollards at 311 (7-Eleven) on the east side. | Corrected `side` values. |
+| village-street-furniture-2026.csv, all rows | Rows give a station along the street and no distance from the centreline. The app sets each item against the frontage its note names and marks the position as estimated. Curved kerb ends, arrows and symbols, the other utility poles and the lights over the 220 patio are not drawn. | An offset from the centreline or a point for each item. |
+| village-colours-2026.csv, facade wording | The app reads brick and stucco from the words beside each colour ("buff brick (#C8A97E)"). Siding, ribbed panels and stone veneer are left plain. 205 to 209 names two finishes; only the chimney's brick could be matched to a drawn surface. | A material column for each surface, if the survey can give one. |
+| City parking spaces (not in research) | The app reads the City's public parking-space points directly for the disabled-space markers and to check the stall count: 86 points lie on the boulevard between Barbados and Chippewa. | Whether research wants this layer in the catalog as a source. |
+
+## Shared walls by date (added 2026-12-17)
+
+The app now draws each touching pair from the year of its earliest dated evidence instead of 2026 only. Nothing under `research/` was changed.
+
+| Record | What was seen | What would help |
+|---|---|---|
+| village-adjacency.csv, adj-6201 to adj-6205 | `image_date` is 2022-04 and `period` is "P5 present day" (October 2024 on). The app draws these five pairs touching from 2022, on the April 2022 view. For 2022 to September 2024 that is earlier than the row's stated period. | Confirmation that the April 2022 view dates the pair as touching, or an `observed_first` (and a `valid_from` where known) on each row. |
+| village-adjacency.csv, adj-6206 and adj-6207 | `image_date` is 2025-12, and the lidar columns show roof across the gap (1.00 and 0.94). The app dates these from the lidar, flown January 2025 (src-3205), so they are drawn touching in 2025 and 2026. | Whether an earlier dated view shows 232/234 and 234/238, which would let them close before 2025. |
+| village-adjacency.csv, adj-6209 and adj-6210 | No `image_date`. The rows rest on the lidar and the parcel lines. The app draws 205/211 and 211/215 touching from 2025. | A dated view of each joint. |
+| village-adjacency.csv, lidar columns | The rows do not say which lidar survey the roof shares come from. The app takes it to be the newest in `village-lidar-heights.csv` (`valid_as_of` 2025-01), because the rows cite src-3205. | A `lidar_epoch` column on the rows. |
+
