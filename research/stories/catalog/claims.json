@@ -170,5 +170,382 @@
     "citation": "Airport authority reopening release, paragraph on lighting. Date of report.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4211",
+    "subject": "per-0001",
+    "predicate": "appointment",
+    "value": "Delaney told the Associated Press that he left Davis just before midnight on Tuesday and expected to resume their business conversation at ten on Wednesday morning.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4214"
+    ],
+    "citation": "Sarasota Herald, October 16, center and right columns. Evidence of what Delaney reported.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4212",
+    "subject": "per-0001",
+    "predicate": "sailing schedule",
+    "value": "The Evening Star listed Majestic first under the day’s sailings from New York on October 9, 1926. The scheduled time was 10 a.m. and the ports were Cherbourg and Southampton.",
+    "start": "1926-10-09",
+    "end": "1926-10-10",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4213"
+    ],
+    "citation": "Shipping News, page 7.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4213",
+    "subject": "per-0001",
+    "predicate": "voyage",
+    "value": "David Paul Davis sailed from New York for Europe aboard White Star’s Majestic with his son George, aged ten. His attorney Le Roy Delaney was also aboard.",
+    "start": "1926-10-09",
+    "end": "1926-10-14",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4212",
+      "src-4217",
+      "src-4219",
+      "src-4214"
+    ],
+    "citation": "Kite-Powell, pp. 104–106. TampaPix, voyage section. AP interview. GG Archives, ship identification. New York photo ast-4218.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4214",
+    "subject": "per-0001",
+    "predicate": "promotion",
+    "value": "A library copy negative dated October 7, 1925 shows D. P. Davis with Helen Wainwright as she signs a promotion contract for Davis Islands.",
+    "start": "1925-10-07",
+    "end": "1925-10-08",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-2207"
+    ],
+    "citation": "Burgert negative 15623, ast-2212. Date of copy, not necessarily the signing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4215",
+    "subject": "per-0001",
+    "predicate": "date of loss",
+    "value": "Rodney Kite-Powell dates the loss to October 12, 1926.",
+    "start": "1926-10-12",
+    "end": "1926-10-13",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-4212"
+    ],
+    "citation": "Casualties of the Boom, pp. 104–105.",
+    "conflict_refs": [
+      "cfl-4211"
+    ],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4216",
+    "subject": "per-0001",
+    "predicate": "date of loss",
+    "value": "Mark Chirnside places the alarm at 5 a.m. on October 13, 1926. The Associated Press account specifies Wednesday, which fell on the 13th.",
+    "start": "1926-10-13",
+    "end": "1926-10-14",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4211",
+      "src-4214"
+    ],
+    "citation": "Man Overboard and AP dispatch from Paris, October 15.",
+    "conflict_refs": [
+      "cfl-4211"
+    ],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4217",
+    "subject": "per-0001",
+    "predicate": "suite",
+    "value": "Chirnside puts Davis and his companion in sitting room D42 after dinner and George asleep in D44. The later plan he reproduces shows a sofa and two portholes in the sitting room.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-4211"
+    ],
+    "citation": "Opening, plan and caption. The plan is from 1933 and the deck designation changed.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4218",
+    "subject": "per-0001",
+    "predicate": "witness account",
+    "value": "Chirnside names Lucile Gehring. In his account Davis had been drinking, stopped her leaving, gestured at a porthole and put money on a table. She described briefly catching his arm and believed he slipped.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-4211"
+    ],
+    "citation": "Chirnside, following the deck plan. The spelling is retained as printed.",
+    "conflict_refs": [
+      "cfl-4212"
+    ],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4219",
+    "subject": "per-0001",
+    "predicate": "witness account",
+    "value": "The Associated Press calls her Lucille Zehring. Delaney identified her and her mother Alice Smith as the two witnesses. His account describes Davis showing off on a window ledge.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4214",
+      "src-4215"
+    ],
+    "citation": "AP via Sarasota Herald, left and middle columns. Names also in the Milwaukee Sentinel photograph caption.",
+    "conflict_refs": [
+      "cfl-4212"
+    ],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4220",
+    "subject": "per-0001",
+    "predicate": "witness account",
+    "value": "Kite-Powell records that Davis’s brother Milton understood the loss as accidental. In Milton’s retelling Zehring tried to hold Davis by the leg in the storm.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-4212"
+    ],
+    "citation": "Kite-Powell, p. 105, note 120. Secondhand recollection.",
+    "conflict_refs": [
+      "cfl-4212"
+    ],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4221",
+    "subject": "per-0001",
+    "predicate": "search",
+    "value": "In Chirnside’s account, night watchman R. W. Tyrell heard a scream and alerted the bridge. The ship turned, two illuminated lifebuoys went over the side and lookouts searched in wind and rain. The search lasted about an hour.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4211",
+      "src-4212"
+    ],
+    "citation": "Chirnside, closing paragraphs. Tampa Daily Times extra corroborates the search, not every detail.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4222",
+    "subject": "per-0001",
+    "predicate": "theories",
+    "value": "Kite-Powell reports that the captain suspected suicide. He also discusses rumors of a push and a staged disappearance. No body was recovered and he regards the cause as unresolved.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "speculation",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-4212"
+    ],
+    "citation": "Kite-Powell, pp. 104–107. No conclusion about intent.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4223",
+    "subject": "per-0001",
+    "predicate": "insurance",
+    "value": "According to Kite-Powell, Victory National Life insured Davis for $300,000. Sumter Lowry sent an investigator to England and paid the claim after the investigator concluded Davis had died.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-4212"
+    ],
+    "citation": "Kite-Powell, pp. 104–105, quoting Lowry. The policy and case file have not been inspected.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4224",
+    "subject": "per-0001",
+    "predicate": "notification",
+    "value": "The Tampa Daily Times extra reported a wireless message to Arthur Y. Milam signed “Raymond and Monty.” It asked him to notify the family.",
+    "start": "1926-10-13",
+    "end": "1926-10-14",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4212",
+      "src-0003"
+    ],
+    "citation": "Newspaper facsimile reproduced on printed p. 106. Tampa news date per project catalog clm-0083.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4225",
+    "subject": "per-0001",
+    "predicate": "work on the islands",
+    "value": "James Covington reports that construction on Davis Islands stopped in tribute when the news arrived. Kite-Powell documents continued work under Stone & Webster later that year.",
+    "start": "1926-10-13",
+    "end": "1927-01-01",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0001",
+      "src-4212"
+    ],
+    "citation": "Covington, account of news reaching Tampa. Kite-Powell, Stone & Webster Continue Davis’ Vision.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4226",
+    "subject": "ast-4216",
+    "predicate": "return voyage",
+    "value": "The Berengaria passenger list shows a departure from Cherbourg on October 23 and arrival at New York on October 29, 1926. George R. Davis, ten, is listed between Elizabeth Davis and Le Roy Delaney.",
+    "start": "1926-10-29",
+    "end": "1926-10-30",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4216"
+    ],
+    "citation": "Sheet 9, lines 23–25. Excerpt ast-4216.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4227",
+    "subject": "per-0001",
+    "predicate": "family",
+    "value": "In an interview recounted by TampaPix, George remembered being awakened and told the captain could not find his father. The Associated Press identified Elizabeth as George’s stepmother.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-4217",
+      "src-4214"
+    ],
+    "citation": "TampaPix, George’s return voyage. AP, second column.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4228",
+    "subject": "ast-4218",
+    "predicate": "ship photograph",
+    "value": "GG Archives identifies the Bain image as Majestic at New York around 1925. The exact date is unknown.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-4218",
+      "src-4219"
+    ],
+    "citation": "Bain 5742-5. GG Archives image 1e3d2cba06.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4229",
+    "subject": "ast-4220",
+    "predicate": "departure city",
+    "value": "The Army aerial photograph of Lower Manhattan is dated May 26, 1926. It provides a view of the departure city, not the specific berth.",
+    "start": "1926-05-26",
+    "end": "1926-05-27",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4220"
+    ],
+    "citation": "NARA 7455641, date visible on photograph.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4230",
+    "subject": "ast-4221",
+    "predicate": "ship interior",
+    "value": "The brochure shows the first-class dining saloon of Majestic. It does not show the travelers or establish their table.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4221"
+    ],
+    "citation": "1922 White Star brochure photograph.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4231",
+    "subject": "ast-4215",
+    "predicate": "shipboard group",
+    "value": "The Milwaukee Sentinel caption identifies Lucille Zehring, Alice Smith, Raymond Schindler and Gay Young aboard Majestic. The photograph is undated.",
+    "start": "1927-04-10",
+    "end": "1927-04-11",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4215"
+    ],
+    "citation": "April 10, 1927 edition. Publication date only.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
   }
 ]

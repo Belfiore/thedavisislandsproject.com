@@ -483,3 +483,17 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Status: Leaning to 2025 for present-day heights. 2007 values stay published as low-confidence estimates for 2007 only.
 - Claims: clm-3291, clm-3292, clm-3293, clm-3294, clm-3299, clm-3300, clm-3309, clm-3310, clm-3321, clm-3322, clm-3323, clm-3324.
 - To resolve: 2007 and 2012 Street View panoramas for 234 and 304; permits before 2005 (Accela, City Archives).
+
+## cfl-4211 Date of the loss of D. P. Davis
+
+- Sides: Kite-Powell gives October 12. Chirnside gives October 13. The Associated Press reports a Wednesday morning, supporting October 13.
+- Status: October 13 better supported. Tampa publication date alone does not establish the date at sea.
+- Claims: clm-4215, clm-4216.
+- To resolve: original ship log and shipboard inquiry.
+
+## cfl-4212 Witnesses in the sitting room
+
+- Sides: Chirnside uses Gehring and reports a grip on an arm. The AP names Zehring and her mother as witnesses in Delaney’s version. Milton Davis recalled a grip on a leg.
+- Status: Unresolved. Retain the spellings, distinguish eyewitness accounts from retellings and avoid inferring the absence of anyone simply omitted.
+- Claims: clm-4218, clm-4219, clm-4220.
+- To resolve: original testimony and eastbound passenger list.

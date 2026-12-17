@@ -1,0 +1,152 @@
+[
+  {
+    "id": "ast-4214",
+    "asset_type": "document",
+    "title": "The Sarasota Herald, October 16, 1926. The headline gives Delaney’s explanation.",
+    "date_as_cataloged": "1926-10-16",
+    "date_assessment": "Publication date",
+    "source_refs": [
+      "src-4214"
+    ],
+    "url": "https://www.tampapix.com/Davis-article-Sarasota-Hera.jpg",
+    "rights_status": "public_domain",
+    "rights_statement": "US newspaper published in 1926, public domain.",
+    "credit": "Associated Press · Sarasota Herald via TampaPix",
+    "description": "Newspaper clipping reporting the lawyer’s claim of an accidental fall and naming two witnesses.",
+    "preview_url": "https://www.tampapix.com/Davis-article-Sarasota-Hera.jpg",
+    "image_dimensions_px": [
+      648,
+      400
+    ],
+    "local_copy": {
+      "path": "public/stories/majestic/sarasota-herald.jpg",
+      "in_repo": true,
+      "sha256": "98524e94595597f63026c4594d6a77bc91a49c61c4f0556b6b2bed9864a2e57e"
+    }
+  },
+  {
+    "id": "ast-4215",
+    "asset_type": "photograph",
+    "title": "From left, Lucille Zehring, Alice Smith, Raymond Schindler and Gay Young. The Milwaukee Sentinel printed the picture in April 1927.",
+    "date_as_cataloged": "1927-04-10",
+    "date_assessment": "Publication date only. The evening of the disappearance is not established.",
+    "source_refs": [
+      "src-4215"
+    ],
+    "url": "https://www.tampapix.com/1927-April-10-Milwaukee-sto.jpg",
+    "rights_status": "public_domain",
+    "rights_statement": "Group photograph published in the United States in 1927, public domain.",
+    "credit": "Milwaukee Sentinel via TampaPix",
+    "description": "Four people seated around a table on the Majestic, with flowers and glasses in front of them.",
+    "preview_url": "https://www.tampapix.com/Alice-Smith-Majestic-small.jpg",
+    "image_dimensions_px": [
+      800,
+      356
+    ],
+    "local_copy": {
+      "path": "public/stories/majestic/fellow-travelers.jpg",
+      "in_repo": true,
+      "sha256": "0aa7bbd42a588bcda36e8c3f8e47710ab9d9256ec4668cfa7169b1aa5a9590f6"
+    }
+  },
+  {
+    "id": "ast-4216",
+    "asset_type": "document",
+    "title": "The Berengaria’s passenger list. Look at line 24.",
+    "date_as_cataloged": "1926-10-29",
+    "date_assessment": "New York arrival date",
+    "source_refs": [
+      "src-4216"
+    ],
+    "url": "https://www.tampapix.com/Davis,-George-Oct-29,-1926-.jpg",
+    "rights_status": "public_domain",
+    "rights_statement": "1926 federal immigration record, public domain.",
+    "credit": "US immigration record via TampaPix",
+    "description": "Passenger list showing Elizabeth Davis on line 23, George R. Davis, age ten, on line 24 and Le Roy Delaney on line 25.",
+    "preview_url": "https://www.tampapix.com/Davis,-George-Oct-29,-1926-.jpg",
+    "image_dimensions_px": [
+      787,
+      193
+    ],
+    "local_copy": {
+      "path": "public/stories/majestic/berengaria.jpg",
+      "in_repo": true,
+      "sha256": "eaff5b0a5d1d6679d6d8c891d7060e638062c27b312bf8a7f80fee8028517157"
+    }
+  },
+  {
+    "id": "ast-4218",
+    "asset_type": "photograph",
+    "title": "RMS Majestic at New York, circa 1925. The date of this harbor view is approximate.",
+    "date_as_cataloged": null,
+    "date_assessment": "GG Archives suggests circa 1925. The exact day is unknown.",
+    "source_refs": [
+      "src-4218"
+    ],
+    "url": "https://hdl.loc.gov/loc.pnp/ggbain.34329",
+    "rights_status": "public_domain",
+    "rights_statement": "Library of Congress, Bain Collection, ggbain.34329. No known restrictions. Public domain per Wikimedia Commons, File:RMS Majestic.jpg.",
+    "credit": "Bain News Service · Library of Congress",
+    "description": "Three funnels rise above the decks of the Majestic as a tug presses against her bow.",
+    "preview_url": "https://tile.loc.gov/storage-services/service/pnp/ggbain/34300/34329v.jpg",
+    "image_dimensions_px": [
+      1024,
+      741
+    ],
+    "local_copy": {
+      "path": "public/stories/majestic/majestic.jpg",
+      "in_repo": true,
+      "sha256": "e923e5126d54109cf6abc5aa57abe1c2a449c95a66e8e6eb8bc7162f48d2910e"
+    }
+  },
+  {
+    "id": "ast-4220",
+    "asset_type": "photograph",
+    "title": "Lower Manhattan and New York Harbor, May 26, 1926, the spring before the crossing.",
+    "date_as_cataloged": "1926-05-26",
+    "date_assessment": "Date on print",
+    "source_refs": [
+      "src-4220"
+    ],
+    "url": "https://commons.wikimedia.org/wiki/File:Aerial_Photograph_of_Lower_Manhattan_in_New_York_City_-_NARA_-_7455641.jpg",
+    "rights_status": "public_domain",
+    "rights_statement": "US federal photograph, public domain per NARA and Commons.",
+    "credit": "US National Archives · 7455641",
+    "description": "An aerial view looking past the towers and piers of Lower Manhattan into the harbor.",
+    "preview_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Aerial_Photograph_of_Lower_Manhattan_in_New_York_City_-_NARA_-_7455641.jpg/960px-Aerial_Photograph_of_Lower_Manhattan_in_New_York_City_-_NARA_-_7455641.jpg",
+    "image_dimensions_px": [
+      960,
+      724
+    ],
+    "local_copy": {
+      "path": "public/stories/majestic/new-york.jpg",
+      "in_repo": true,
+      "sha256": "f24acc2c4d4adb1df5f0dcac3051d55789e9c6a17f38e53b10641474c50019a2"
+    }
+  },
+  {
+    "id": "ast-4221",
+    "asset_type": "photograph",
+    "title": "The first-class dining saloon in a 1922 White Star Line brochure.",
+    "date_as_cataloged": "1922",
+    "date_assessment": "Brochure year",
+    "source_refs": [
+      "src-4221"
+    ],
+    "url": "https://commons.wikimedia.org/wiki/File:First_Class_Dining_Saloon_of_the_RMS_Majestic_(1914).jpg",
+    "rights_status": "public_domain",
+    "rights_statement": "Anonymous photograph published in 1922. Public domain per Commons.",
+    "credit": "White Star Line via Wikimedia Commons",
+    "description": "Small tables with individual lamps beneath a painted ceiling in the Majestic’s first-class dining saloon.",
+    "preview_url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/First_Class_Dining_Saloon_of_the_RMS_Majestic_%281914%29.jpg",
+    "image_dimensions_px": [
+      500,
+      366
+    ],
+    "local_copy": {
+      "path": "public/stories/majestic/dining-saloon.jpg",
+      "in_repo": true,
+      "sha256": "76645f69f51438dc0c93495b1d89ff01ec92fc119e2aa3336acc7f5b325cf238"
+    }
+  }
+]
