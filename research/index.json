@@ -45,7 +45,9 @@
     "reports/auction-summary.md",
     "reports/architecture-summary.md",
     "reports/handoff-architecture.md",
-    "reports/handoff-timeline.md"
+    "reports/handoff-timeline.md",
+    "reports/handoff-village-frontage.md",
+    "reports/prompts/claude-village-frontage.md"
   ],
   "tools": [
     "tools/validate.py",
@@ -102,7 +104,15 @@
     "datasets/timeline/lot-buildout-validation.csv",
     "datasets/timeline/lot-buildout-hcpa-mismatches.csv",
     "datasets/timeline/georeference-control.csv",
-    "datasets/timeline/fdot-aplus-frames.csv"
+    "datasets/timeline/fdot-aplus-frames.csv",
+    "datasets/streetscape/README.md",
+    "datasets/streetscape/village-adjacency.csv",
+    "datasets/streetscape/village-units-frontage-survey-2026.csv",
+    "datasets/streetscape/village-signage-2026.csv",
+    "datasets/streetscape/village-trees-2026.csv",
+    "datasets/streetscape/village-streetlights-2026.csv",
+    "datasets/streetscape/village-colours-materials-2026.csv",
+    "datasets/streetscape/village-street-furniture-2026.csv"
   ],
   "storage": "storage/r2-manifest.json",
   "packages": {
@@ -123,6 +133,11 @@
       "datasets": "datasets/architecture/",
       "handoff": "reports/handoff-architecture.md",
       "id_block": 3201
+    },
+    "streetscape": {
+      "path": "streetscape/",
+      "id_block": "62xx",
+      "adr": "ADR-6201"
     }
   }
 }

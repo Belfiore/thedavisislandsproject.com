@@ -85,6 +85,22 @@ Seb's question: are there enough images for an AI builder to show the island yea
 - EarthExplorer, FDOT APLUS: sign-ins not approved.
 - No lot counts, shadow heights or directory pages yet.
 
+## 2026-12-16 late evening (America/New_York): East Davis streetscape as built today, research/village-frontage-signage
+
+Why: Seb found the 3D Village model too far from the real street (buildings standing apart, no signs, no real trees, lights or colours).
+
+Done:
+- Wall pairs: 14 neighbouring pairs checked against 2025 lidar roof returns, HCPA lot lines and Street View. 9 touch, 4 have real gaps, 1 unclear (215/219). The City footprint gaps of 0.4 to 2.6 m are drawing artefacts for the touching pairs.
+- Street View Static API: 158 image requests (budget 500). Images viewed, none committed.
+- Signs: 42 read, 18 fully legible, 21 partial.
+- Frontage: 43 of 45 units with an image-based description.
+- Trees: 87 (lidar crowns within 20 m of the centreline plus City inventory points). City inventory has only 6 points in the corridor.
+- Lights: 13 poles (4 seen in imagery). City light layers empty here.
+- Colours and materials for 18 buildings; 31 street furniture rows; City parking, sidewalk, tree and light layers queried.
+- New: ADR-6201, sources src-6201, src-6202, src-6204 to src-6206, conflicts cfl-6201 to cfl-6208, handoff-village-frontage.md and prompts/claude-village-frontage.md.
+
+Findings that change the record: the bld-0026 arcade (219-245) was reroofed from red clay tile to dark metal tile and refaced between 2022-04 and 2025-12 (cfl-6204). The streetlight in front of 230 changed from a grey davit pole to a black decorative pole in the same window. New present-day tenants not in the records: Grecian Island Restaurant, DI Pilates, L'Atelier, T&L Nails, Duckweed Urban Grocery, Davis Islands Pharmacy (sign).
+
 ## 2026-12-16 (America/New_York): Village architecture, research/village-architecture
 
 Seb's redirect (16 Dec 2026): reconstruction evidence for every Village building, and today's look never carried back. Ids in the 3201 block (ADR-3201).

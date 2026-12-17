@@ -555,3 +555,59 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Possible reason: HCPA year built errors (cfl-3202), a building on a lot that was later replatted, or a misreading under trees.
 - Status: Open. Both values kept per parcel.
 - To resolve: Read each by eye on the next-sharpest image; check HCPA permit history.
+
+## cfl-6201 A door numbered 238 inside the 234 frontage
+
+- Sides: Street View 2025-12 (sgn-6212) shows "238" over a glass door at the south end of the 234 storefront (bld-0029). The City address point for 238 sits in the Bay Isle Building (bld-0005).
+- Possible reason: An annex or side entrance of a 238 business, or a renumbered door (interpretation). Related to cfl-3201.
+- Status: Open.
+- To resolve: A site photo of the door and any small text under the number; Accela permits for 234 and 238.
+
+## cfl-6202 Law office sign at 230 with no occupancy record
+
+- Sides: A freestanding "Lawyer" post sign stands in front of 230 in 2022-04 (sgn-6206). The catalog has no occupancy for 230.
+- Possible reason: Gap in the occupancy record, not a true conflict.
+- Status: Open (gap).
+- To resolve: Sunbiz or Florida Bar address search for 230 E Davis Blvd; a current photo.
+
+## cfl-6203 Fusion and sushi sign at 236/238 not in the records
+
+- Sides: A "[...] FUSION & SUSHI" panel sits at the Bay Isle ground floor in 2025-12 (sgn-6214). Records for 236 list Buchette Spritz Bar (occ-0051) and a kebab stand (occ-0088); 238 lists Island Bistro and others.
+- Possible reason: A newer tenant, or a menu sign of an existing tenant (interpretation).
+- Status: Open.
+- To resolve: Google Maps and Sunbiz for 236 and 238; a current photo of the full sign.
+
+## cfl-6204 Farrell's at 219 and the 2022-2025 change on bld-0026
+
+- Sides: Street View 2022-04 shows Farrell's at door 219 under a red clay tile roof (sgn-6222). In 2025-12 the same arcade has a dark navy metal tile roof and new fascia panels. There is no unit row for 219 and no Farrell's business record.
+- Possible reason: The building was reroofed and refaced between 2022-04 and 2025-12, perhaps after the 2024 storms (interpretation). 219 may be part of unit 221 or a separate unit.
+- Status: Open.
+- To resolve: HCPA and Accela permits for 219-245 E Davis Blvd 2022-2025; Street View captures between those dates.
+
+## cfl-6205 245 E Davis Blvd: Studio Cabello on record, DI Pilates on the sign
+
+- Sides: occ-0073 places Studio Cabello (hair salon) at 245. Street View 2025-12 shows "[...] PILATES" and a "DI PILATES" window logo (sgn-6234).
+- Possible reason: A change of tenant after the occupancy's last observation (interpretation).
+- Status: Open. Use DI Pilates for the present-day model only.
+- To resolve: Business listings and Sunbiz for 245; last observed date for occ-0073.
+
+## cfl-6206 302 E Davis Blvd: Duckweed Urban Grocery not in the records
+
+- Sides: The 302 gable carries "DUCKWEED / URBAN GROCERY" above "THE BOOZY PIG" in 2024-07 (sgn-6235, sgn-6236). Records list The Boozy Pig (occ-0026), Handy Neighborhood Store / Citgo (occ-0027) and Habibi Kebabs (occ-0092) at 302.
+- Possible reason: Two businesses share 302 (interpretation).
+- Status: Open (gap).
+- To resolve: Business listings and Sunbiz for Duckweed at 302.
+
+## cfl-6207 Anchor Tavern or The Anchor Bar at 304 A
+
+- Sides: occ-0022 names "The Anchor Bar". Both signs in 2024-07 read "ANCHOR TAVERN" (sgn-6238).
+- Possible reason: A rename or an informal name in the source of occ-0022 (interpretation).
+- Status: Open.
+- To resolve: Sunbiz and the liquor licence record for 304 E Davis Blvd.
+
+## cfl-6208 304 B: Subway on record, liquor store graphics on the glass
+
+- Sides: occ-0023 places Subway at 304 B. In 2024-07 the door marked 304 near the north end carries liquor bottle graphics (sgn-6239). Unit letters are not legible, so the graphics may belong to another 304 unit.
+- Possible reason: Change of tenant, or the unit letter is misassigned (interpretation).
+- Status: Open.
+- To resolve: Unit letters from a site visit; Sunbiz and licence records for 304.
