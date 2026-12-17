@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 for (const width of [390, 1240])
-  test('Walk East Davis and return to the historical records at ' + width, async ({ page }) => {
+  test('Walk East Davis today and in a past year at ' + width, async ({ page }) => {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('console', (m) => {
@@ -15,20 +15,23 @@ for (const width of [390, 1240])
     await expect(page).toHaveURL(/walk=bank/)
     await stop.selectOption({ label: 'Little Palm Café' })
     await expect(page).toHaveURL(/walk=little-palm/)
-    await page.getByRole('slider').press('ArrowRight')
+    await page.getByLabel('Position along East Davis').press('ArrowRight')
     await expect(page).toHaveURL(/m=47.5/)
     await page.reload()
-    await expect(page.getByRole('slider')).toHaveValue('47.5')
+    await expect(page.getByLabel('Position along East Davis')).toHaveValue('47.5')
     await stop.selectOption({ label: 'KIKI' })
     await page.getByLabel('Next stop').click()
     await expect(page.getByLabel('Next stop')).toBeDisabled()
     await page.getByRole('button', { name: 'Map view', exact: true }).click()
     await expect(stop).toHaveCount(0)
+    // The street can be walked in any year. A past year stays on the walk bar and in the legend.
     await page.getByRole('button', { name: 'Past' }).click()
-    await expect(page.getByText('Walk East Davis')).toHaveCount(0)
-    await page.goto('/village?year=1952&walk=little-palm')
     await expect(page.getByText('Davis Island Super Market')).toBeVisible()
-    await expect(stop).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Walk East Davis' })).toBeVisible()
+    await page.goto('/village?year=1952&walk=little-palm')
+    await expect(stop).toHaveValue('2')
+    await expect(page.locator('.walkBar small')).toContainText('1952')
+    await expect(page.locator('.streetLegend')).toContainText('1 of 18 buildings drawn from dated views')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     expect(errors).toEqual([])
   })
@@ -48,7 +51,7 @@ test('A long slider drag stays within Safari’s limit on address updates', asyn
     }
   })
   await page.goto('/village?year=2026&walk=bank')
-  const slider = page.getByRole('slider')
+  const slider = page.getByLabel('Position along East Davis')
   await expect(slider).toHaveValue('34')
   const { x, y, width, height } = (await slider.boundingBox())!
   await page.mouse.move(x + width * 0.12, y + height / 2)

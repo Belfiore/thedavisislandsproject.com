@@ -28,7 +28,8 @@ import {
 } from './elements'
 
 /** Paint for a building whose form is unknown in the year drawn. */
-export const unknownPaint = '#c9cfca'
+export const unknownPaint = '#d9ddd6'
+const unknownEdge = '#7f8c86'
 /** A nominal storey, used only for blocks of unknown form. It is not a measurement. */
 export const nominal = 3.6
 
@@ -296,8 +297,15 @@ export function buildings(model: Model, year = present, osm: Building[] = []): D
       return drawn
     }
     if (!a.look) {
+      // Standing, form unknown: a pale block with its edges ruled, so it reads as a placeholder.
       shell.part.ghost = true
       shell.slab(unknownPaint, ring, 0.16, 0.16 + nominal)
+      for (let i = 0; i < ring.length; i++) {
+        const [u, v] = ring[i],
+          [U, V] = ring[(i + 1) % ring.length]
+        shell.line(unknownEdge, u, v, U, V, 0.14, nominal + 0.165)
+        shell.box(unknownEdge, u, v, 0.16, 0.12, 0.12, nominal)
+      }
       return drawn
     }
     const look = a.look,

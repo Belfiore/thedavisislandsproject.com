@@ -4,7 +4,10 @@ import { baySurface } from './water'
 import { streetMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
-import { isFront, facing } from './street/outline'
+import { isFront, facing, walls } from './street/outline'
+import { frontOfWay } from './street/record'
+import { appearance } from './street/looks'
+import { nominal } from './street/fronts'
 import type { Walk } from './street/stops'
 import { geometry, dispose, highlight, details, poolModel } from './geometry'
 import { historicalLayers } from './history'
@@ -29,15 +32,10 @@ export function start(
   const scene = new T.Scene()
   const { terrain, town, blocks, ground, poolOverview, streetOverview } = geometry(data)
   let street: ReturnType<typeof streetMesh> | undefined
-  // The Village street is rebuilt for the year shown. Elsewhere it appears only at close range.
+  // The Village street follows the year shown. Elsewhere it appears only at close range.
   function lay(year: number) {
-    if (street?.year === year) return
-    if (street) {
-      scene.remove(street.group)
-      dispose(street.group)
-    }
-    street = streetMesh(data, year)
-    scene.add(street.group)
+    if (!street) scene.add((street = streetMesh(data)).group)
+    street.show(year, inPeriod(release.geometry, year))
   }
   const walker = streetCamera(canvas, request)
   const mid = new T.Vector3(...world(173, 0))
@@ -78,7 +76,7 @@ export function start(
     height = 0,
     frame = 0,
     zoom = 1
-  let view: View, selected: T.Mesh | undefined
+  let view: View, selected: T.Mesh | T.LineSegments | undefined
   let tween:
     | {
         start: number
@@ -334,12 +332,31 @@ export function start(
       dispose(selected)
       selected = undefined
     }
+    const b = view.building ?? byId.get(view.place?.building ?? -1)
+    const f = b && view.village ? frontOfWay(b.id) : undefined
+    if (f) {
+      // Outline the selected Village building at the ground and at the height it is drawn.
+      const a = appearance(f.building, view.year)
+      if (a.shown !== 'absent' && a.shown !== 'unrecorded') {
+        const top = a.height?.value ?? (a.shown === 'earlier' ? 0.3 : nominal)
+        const ring = walls(f)
+        const edges = ring.flatMap(([s, d], i) => {
+          const [S, D] = ring[(i + 1) % ring.length]
+          return [world(s, d, 0.2), world(S, D, 0.2), world(s, d, top + 0.3), world(S, D, top + 0.3), world(s, d, 0.2), world(s, d, top + 0.3)]
+        })
+        const outline = new T.LineSegments(
+          new T.BufferGeometry().setFromPoints(edges.map((v) => new T.Vector3(...v))),
+          new T.LineBasicMaterial({ color: '#a65032', depthTest: false }),
+        )
+        outline.renderOrder = 5
+        scene.add((selected = outline))
+      }
+    }
     if (view.walk) {
       tween = undefined
       request()
       return
     }
-    const b = view.building ?? byId.get(view.place?.building ?? -1)
     if (b && today && view.place !== pool && !isFront(b.id)) {
       selected = highlight(b)
       scene.add(selected)
@@ -352,7 +369,6 @@ export function start(
   }
   function onUp(e: PointerEvent) {
     if (
-      !!view.walk ||
       !down ||
       !(town.visible || street?.group.visible) ||
       Math.hypot(down.clientX - e.clientX, down.clientY - e.clientY) > 5
@@ -366,11 +382,12 @@ export function start(
         ((e.clientX - rect.left) * 2) / width - 1,
         1 - ((e.clientY - rect.top) * 2) / height,
       ),
-      camera,
+      view.walk ? walker.camera : camera,
     )
+    // On the street only the street model can be picked. A drag to look around never selects.
     const hit = ray.intersectObjects<T.Mesh>(
       [
-        ...(town.visible ? [blocks, ground, landmark?.visible ? landmark : poolOverview] : []),
+        ...(town.visible && !view.walk ? [blocks, ground, landmark?.visible ? landmark : poolOverview] : []),
         ...(street?.group.visible ? street.pick : town.visible ? [streetOverview] : []),
       ],
       false,

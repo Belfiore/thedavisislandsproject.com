@@ -152,6 +152,28 @@ const pharmacy: Item[] = [
   { kind: 'sign', business: 'biz-0006', text: 'DAVIS ISLANDS PHARMACY', ink: dark, at: 109.7, z: 3.02, width: 4.3, out: 0.75 },
   { kind: 'sign', business: 'biz-0067', text: 'POST OFFICE', ink: '#1d3f73', at: 104.2, z: 2.25, width: 2.3, board: chalk, height: 0.36, out: 0.47 },
 ]
+// Bay Isle steps back from the corner in three faces that look onto the court.
+// The 1926 photograph shows the arcade and upper windows continuing along them.
+const court = (trim?: string): Face[] =>
+  (
+    [
+      [148.5, 152.1, 20.1, 1],
+      [152.4, 159.6, 27.8, 3],
+      [160, 162.8, 31.7, 1],
+    ] as const
+  ).map(([from, to, wall, bays]) => ({
+    from,
+    to,
+    wall,
+    items: [
+      { kind: 'panel', from: from + 0.3, to: to - 0.3, base: 0.2, height: 3.2, paint: '#2e3a40', out: 0.06 },
+      { kind: 'arcade', from, to, bays, height: 3.8, rise: 0.84, out: 0.3 },
+      ...Array.from({ length: bays }, (_, i): Item => {
+        const mid = from + ((to - from) * (i + 0.5)) / bays
+        return { kind: 'windows', from: mid - 0.5, to: mid + 0.5, base: 4.9, height: 1.75, panes: 2, trim }
+      }),
+    ],
+  }))
 const oggi = (ground: string, round: boolean): Item[] => [
   { kind: 'shop', from: 118.9, to: 124, door: 'south', wall: ground, trim: '#a8322a' },
   { kind: 'shop', from: 124.4, to: 129.5, door: 'north', wall: ground },
@@ -521,7 +543,7 @@ export const record: Front[] = [
         note: 'Two storeys of stucco with a tile roof, corner towers and a continuous ground-floor arcade, as photographed in 1926, 1935 and 1952. Arch and window counts are not yet read from the photographs.',
         paint: '#ece3cf',
         confidence: { facade: 'approximate', colour: 'unknown', signage: 'unknown' },
-        faces: [{ from: 136.8, to: 148.4, wall: 17, items: [{ kind: 'special', name: 'bayIsleEarly' }] }],
+        faces: [{ from: 136.8, to: 148.4, wall: 17, items: [{ kind: 'special', name: 'bayIsleEarly' }] }, ...court(chalk)],
       },
       {
         from: '2025-12',
@@ -529,7 +551,7 @@ export const record: Front[] = [
         note: 'Two storeys of warm yellow stucco with ground-floor arches. A black barrel awning marks the entry, with a wrought-iron balcony above. The north arch is painted red and green. A garden and fountain fill the south corner, and the arches continue along Biscayne Avenue.',
         paint: '#f0d6a1',
         confidence: seen,
-        faces: [{ from: 136.8, to: 148.4, wall: 17, items: [{ kind: 'special', name: 'bayIsle' }] }],
+        faces: [{ from: 136.8, to: 148.4, wall: 17, items: [{ kind: 'special', name: 'bayIsle' }] }, ...court(chalk)],
       },
     ],
   },

@@ -1,8 +1,11 @@
 import * as T from 'three'
 import type { AtlasData } from '../geo'
-import { buildings } from './fronts'
+import { buildings, type Drawn } from './fronts'
+import { record } from './record'
+import { appearance, furnished, signed } from './looks'
 import { promenade } from './promenade'
-import type { Model, Letters } from './parts'
+import { Tools, type Model, type Letters } from './parts'
+import { length } from './route'
 
 // One shared text atlas. Source photographs never become web textures.
 function lettering(signs: Letters[]) {
@@ -64,73 +67,88 @@ function triangles(parts: Model) {
   return { geo, ids }
 }
 
-/**
- * The street for one year. `pick` lists the meshes a click may land on.
- * Buildings of unknown form are a separate see-through mesh, so they never read as surveyed.
- */
-export function streetMesh(data: AtlasData, year: number) {
-  const parts: Model = []
-  const drawn = buildings(parts, year, data.buildings)
-  promenade(parts, year)
+const solid = () => new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+function layer(parts: Model) {
   const { geo, ids } = triangles(parts.filter((p) => !p.ghost))
-  const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-  // Use the scene position so grain stays anchored as the camera turns.
-  // A narrow reflection band gives the glazing a horizon without borrowing imagery.
-  material.onBeforeCompile = (shader) => {
-    shader.vertexShader =
-      'varying vec3 surfacePoint;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\nsurfacePoint=position;',
-      )
-    shader.fragmentShader =
-      `
-   varying vec3 surfacePoint;
-   float fleck(vec3 p) {
-     vec3 v=fract(p*.1031);
-     v+=dot(v,v.yzx+33.33);
-     return fract((v.x+v.y)*v.z);
-   }
-   ` +
-      shader.fragmentShader.replace(
-        '#include <color_fragment>',
-        `
-   #include <color_fragment>
-   vec3 p=surfacePoint;
-   vec3 pigment=diffuseColor.rgb;
-   float grain=fleck(floor(p*64.0))-.5;
-   float nearView=1.0-smoothstep(35.0,95.0,distance(cameraPosition,p));
-   if(nearView>0.0){
-     if(p.y<.94){
-       diffuseColor.rgb*=1.0+nearView*(.26*grain+.055*(fleck(floor(p*3.0))-.5));
-     } else if (distance(pigment,vec3(.02217,.05127,.06301))<.002 ||
-                 distance(pigment,vec3(.0356,.0742,.0865))<.002) {
-       vec3 ray=normalize(p-cameraPosition);
-       float band=smoothstep(-.06,.07,ray.y);
-       float ridge=.102+.025*sin(p.x*1.74+p.z*.58);
-       float sky=smoothstep(ridge-.01,ridge+.02,ray.y);
-       vec3 reflection=mix(vec3(.066,.085,.091),vec3(.008,.017,.019),band)+sky*vec3(.052,.091,.11);
-       diffuseColor.rgb=mix(pigment,reflection,.86*nearView);
-     } else {
-       diffuseColor.rgb*=1.0+grain*.055*nearView;
-     }
-   }
-   `,
-      )
-  }
-  const mesh = new T.Mesh(geo, material)
+  const mesh = new T.Mesh(geo, solid())
   mesh.userData.ids = ids
   mesh.castShadow = mesh.receiveShadow = true
   const signs = parts.flatMap((p) => p.signs)
   if (signs.length) mesh.add(lettering(signs))
-  const unknown = triangles(parts.filter((p) => p.ghost))
-  const ghost = new T.Mesh(
-    unknown.geo,
-    new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false }),
-  )
-  ghost.userData.ids = unknown.ids
-  ghost.renderOrder = 2
+  return mesh
+}
+/** What decides how the buildings are drawn: two years with the same key share one mesh. */
+export function streetKey(year: number) {
+  return record
+    .map((f) => {
+      const a = appearance(f.building, year)
+      const signs = a.look
+        ? a.look.faces.flatMap((face) => face.items.flatMap((i) => (i.kind === 'sign' && signed(i.business, f.building, year) ? i.business : [])))
+        : []
+      return [a.shown, a.look?.from ?? '', a.height?.value ?? '', ...signs].join(':')
+    })
+    .join('|')
+}
+/**
+ * The street through time. `show(year)` swaps in the buildings and roadway for that year and
+ * returns the meshes a click may land on. Buildings of unknown form are a separate see-through
+ * mesh, so they never read as surveyed. Each distinct state is built once.
+ */
+export function streetMesh(data: AtlasData) {
   const group = new T.Group()
-  group.add(mesh, ghost)
-  return { group, pick: [mesh, ghost], drawn, year }
+  const states = new Map<string, { group: T.Group; pick: T.Mesh[]; drawn: Drawn[] }>()
+  const roads = new Map<boolean, T.Mesh>()
+  let pick: T.Mesh[] = [],
+    drawn: Drawn[] = []
+  // A plain sheet under the Village for years when the surrounding town is not drawn.
+  const sheet: Model = []
+  new Tools(sheet, 'Village ground').box('#e6e3d2', length / 2, 0, -0.32, length + 70, 150, 0.2)
+  const plate = layer(sheet)
+  plate.castShadow = false
+  group.add(plate)
+  /** `context` is true when the modern town around the Village is drawn. */
+  function show(year: number, context: boolean) {
+    plate.visible = !context
+    const key = streetKey(year)
+    let state = states.get(key)
+    if (!state) {
+      const parts: Model = []
+      const list = buildings(parts, year, data.buildings)
+      const mesh = layer(parts)
+      const unknown = triangles(parts.filter((p) => p.ghost))
+      const ghost = new T.Mesh(
+        unknown.geo,
+        new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.78, depthWrite: false }),
+      )
+      ghost.userData.ids = unknown.ids
+      ghost.renderOrder = 2
+      state = { group: new T.Group(), pick: [mesh, ghost], drawn: list }
+      state.group.add(mesh, ghost)
+      states.set(key, state)
+      group.add(state.group)
+    }
+    const fitted = furnished(year)
+    let road = roads.get(fitted)
+    if (!road) {
+      const parts: Model = []
+      promenade(parts, year)
+      road = layer(parts)
+      roads.set(fitted, road)
+      group.add(road)
+    }
+    for (const other of states.values()) other.group.visible = other === state
+    for (const [kind, mesh] of roads) mesh.visible = kind === fitted
+    pick = [...state.pick, road]
+    drawn = state.drawn
+  }
+  return {
+    group,
+    show,
+    get pick() {
+      return pick
+    },
+    get drawn() {
+      return drawn
+    },
+  }
 }

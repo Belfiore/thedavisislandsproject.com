@@ -641,3 +641,308 @@ canvas,
     font-size: 11px;
   }
 }
+
+/* The Village through time: the year control, the year's record and one building's record. */
+.modes:has(+ .timeline) {
+  margin-bottom: 12px;
+}
+.timeline {
+  margin-bottom: 22px;
+}
+.timelineHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.timelineHead output {
+  font: 500 30px/1 var(--serif);
+  color: var(--ink);
+}
+.timelineHead button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.timelineHead button:disabled {
+  opacity: 0.3;
+}
+.timelineTrack {
+  position: relative;
+  padding-top: 9px;
+}
+.timelineTrack input {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.ticks,
+.timelineScale {
+  position: relative;
+  margin-inline: 8px;
+}
+.ticks {
+  position: absolute;
+  inset: 0 8px auto;
+  height: 9px;
+}
+.ticks i,
+.timelineKey i {
+  width: 2px;
+  height: 9px;
+  background: var(--muted);
+}
+.ticks i {
+  position: absolute;
+  top: 0;
+  transform: translateX(-1px);
+}
+.ticks .storm,
+.timelineKey .storm {
+  background: var(--accent);
+}
+.ticks .sale,
+.timelineKey .sale {
+  background: #c79a2e;
+}
+.timelineScale {
+  height: 16px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.timelineScale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.timelineScale span:first-child {
+  transform: none;
+}
+.timelineScale span:last-child {
+  transform: translateX(-100%);
+}
+.timelineKey {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.timelineKey i {
+  display: inline-block;
+  margin-left: 8px;
+}
+.timelineKey i:first-child {
+  margin-left: 0;
+}
+.villageSnapshot h3,
+.buildingRecord h3 {
+  font: 600 12px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 20px 0 8px;
+}
+.villageSnapshot label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.villageSnapshot details {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.villageSnapshot summary {
+  cursor: pointer;
+  font-weight: 550;
+  color: var(--ink);
+  padding: 6px 0;
+}
+.drawnSummary strong {
+  color: var(--ink);
+}
+.moments,
+.stays,
+.tenantRows,
+.levels {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.moment,
+.stay {
+  display: grid;
+  gap: 2px;
+  padding: 9px 0 9px 11px;
+  border-left: 2px solid var(--line);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.moment + .moment,
+.stay + .stay {
+  margin-top: 6px;
+}
+.moment.storm {
+  border-color: var(--accent);
+}
+.moment.sale {
+  border-color: #c79a2e;
+}
+.momentKind,
+.stayDates {
+  font-size: 12px;
+  color: var(--muted);
+}
+.momentKind svg {
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+.classTag {
+  display: inline-block;
+  font: 600 10px/1.5 var(--sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 6px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.classTag.estimate,
+.classTag.interpretation {
+  border-style: dashed;
+}
+.tenantRows button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 14px;
+}
+.tenantRows strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+.tenantRows span {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.buildingRecord section + section {
+  margin-top: 6px;
+}
+.drawnAs {
+  display: inline-block;
+  font: 600 12px/1.6 var(--sans);
+  color: #fff;
+  background: var(--ink);
+  border-radius: 11px;
+  padding: 1px 10px;
+  margin-bottom: 8px;
+}
+/* Anything not seen in the year shown is marked as such, never as a confident statement. */
+.drawnAs.carried,
+.drawnAs.unknown,
+.drawnAs.earlier,
+.drawnAs.unrecorded,
+.drawnAs.absent {
+  color: var(--ink);
+  background: none;
+  border: 1px dashed var(--muted);
+}
+.levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+  margin: 4px 0 10px;
+}
+.levels li {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: var(--ink);
+  padding-left: 9px;
+  border-left: 2px solid var(--ink);
+}
+.levels em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+}
+.levels .approximate {
+  border-left-style: dashed;
+  border-color: var(--accent);
+}
+.levels .unknown {
+  border-left-style: dotted;
+  border-color: var(--muted);
+}
+.sourceLinks.matched {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.stay.definite {
+  border-color: var(--ink);
+}
+.stay.possible {
+  border-left-style: dashed;
+  border-color: var(--accent);
+}
+.stayName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.stayName a {
+  font-weight: 550;
+  color: var(--ink);
+}
+.stayName em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--accent);
+}
+.photoWanted {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  font: 550 12px var(--sans);
+  color: var(--accent);
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+  padding: 3px 9px;
+  margin-top: 3px;
+}
+.buildingRecord .caution {
+  margin-top: 10px;
+}
+@media (max-width: 740px) {
+  .timeline {
+    margin-bottom: 12px;
+  }
+  .timelineHead output {
+    font-size: 24px;
+  }
+  .timelineKey {
+    display: none;
+  }
+  .village .legend {
+    height: 46%;
+  }
+}
