@@ -48,7 +48,8 @@ clm-8201 clm-8202 clm-8203 clm-8204 clm-8205 clm-8206 clm-8207 clm-8208 clm-8209
 clm-8211 clm-8213 clm-8214 clm-8215 clm-8216 clm-8217 clm-8218 clm-8219 clm-8220
 clm-8221 clm-8222 clm-8223 clm-8224 clm-8225 clm-8226 clm-8227 clm-8228 clm-8229 clm-8230 clm-8231
 clm-8241 clm-8242 clm-8243 clm-8244 clm-8245 clm-8246 clm-8247 clm-8248 clm-8249 clm-8250 clm-8251 clm-8252 clm-8253 clm-8254
-clm-8261 clm-8262 clm-8263 clm-8264 clm-8265 clm-8266 clm-8267 clm-8268 clm-8269`.split(/\s+/)
+clm-8261 clm-8262 clm-8263 clm-8264 clm-8265 clm-8266 clm-8267 clm-8268 clm-8269
+clm-8281 clm-8282 clm-8283 clm-8284 clm-8285 clm-8286 clm-8287 clm-8288 clm-8289`.split(/\s+/)
 const claims = ids.map((id) => {
   const {
     subject,
@@ -161,6 +162,9 @@ const sources = [...sourceIds].map((id) => {
 })
 // Local story previews have separate credits from the library’s IIIF collection.
 const storyMedia = [
+  ['ast-8281', 'clm-8281'],
+  ['ast-8282', 'clm-8282'],
+  ['ast-8283', 'clm-8283'],
   ['ast-8261', 'clm-8261'],
   ['ast-8262', 'clm-8262'],
   ['ast-8241', 'clm-8241'],
@@ -185,7 +189,7 @@ const storyMedia = [
   assert.ok(claims.find((c) => c.id === claimId)?.source_refs.includes(sourceId), id)
   assert.equal(sources.find((s) => s.id === sourceId)?.href, a.url, id)
   const { path, sha256 } = a.local_copy
-  assert.match(path, /^public\/stories\/(?:majestic|coliseum|swim)\/[a-z-]+\.jpg$/)
+  assert.match(path, /^public\/stories\/(?:majestic|coliseum|swim|airport)\/[a-z-]+\.jpg$/)
   assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), sha256, id)
   const [width, height] = a.image_dimensions_px
   return {

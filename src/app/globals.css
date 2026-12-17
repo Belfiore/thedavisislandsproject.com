@@ -1445,3 +1445,243 @@ dialog::backdrop {
   margin-top: 18px;
   font-size: 15px;
 }
+
+/* A building's picture: a dated photograph, or a plain plate with its address. */
+.buildingPicture {
+  position: relative;
+}
+.buildingPicture img,
+.enlarges img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.addressPlate {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 100%;
+  aspect-ratio: 1.65;
+  color: var(--ink);
+  background: #e7ede3;
+}
+.addressPlate b {
+  font: 400 clamp(34px, 5cqw, 60px)/1 var(--serif);
+}
+.addressPlate span {
+  margin-top: 6px;
+  font: 550 12px var(--sans);
+  color: var(--muted);
+}
+.photoDate {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  font: 600 11px/1.6 var(--sans);
+  color: var(--ink);
+  background: #faf8f0eb;
+  border-radius: 9px;
+}
+.enlarges {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.enlargeMark {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: #faf8f0eb;
+}
+/* A photograph opened to the whole window. */
+.photoView[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 60px 20px 20px;
+  border-radius: 0;
+  color: white;
+  background: #0c211f;
+}
+.photoView > img {
+  flex: 0 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-width: 1000px;
+  object-fit: contain;
+}
+.photoView > button {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  padding: 10px;
+}
+.photoView p {
+  max-width: 900px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+.photoView .photoCredit {
+  font-size: 13px;
+}
+.photoView .photoDate {
+  position: static;
+  margin-right: 6px;
+}
+.buildingRow .buildingPicture img,
+.buildingRow .addressPlate,
+.buildingRow .offlinePrint {
+  aspect-ratio: 1.2;
+}
+.buildingRow .addressPlate b {
+  font-size: 27px;
+}
+.buildingRow .addressPlate span {
+  display: none;
+}
+.buildingRow .offlinePrint {
+  padding: 4px;
+  font-size: 0;
+}
+.buildingRow .photoDate {
+  left: 4px;
+  bottom: 4px;
+  padding: 0 5px;
+  font-size: 9px;
+}
+/* The Village strip sits under Island stories as its pair. */
+.featured:has(+ .villageStrip) {
+  padding-bottom: 0;
+}
+.villageStrip .cardNow,
+.villageStrip .cardCount {
+  margin-top: 7px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.villageStrip .cardCount {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.villageStrip .cardCredit {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.cardCredit a {
+  position: relative;
+  z-index: 1;
+}
+/* The strip scrolls sideways, three cards at a time, with an arrow over each edge. */
+.carousel {
+  --gap: 2.1vw;
+  --card: calc((100cqw - 2 * var(--gap)) / 3);
+  container-type: inline-size;
+}
+.carousel .rail {
+  position: relative;
+}
+.carousel .stories {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--card);
+  grid-template-columns: none;
+  gap: 0 var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.carousel .stories::-webkit-scrollbar {
+  display: none;
+}
+.carousel li {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.carousel h3 {
+  font-size: 27px;
+}
+.carousel .turn {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--card) / 1.65 / 2 - 23px);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  box-shadow: 0 2px 10px #103f3b24;
+  transition: opacity 0.2s ease;
+}
+.carousel .back {
+  left: -23px;
+}
+.carousel .on {
+  right: -23px;
+}
+.carousel .turn:hover:not(:disabled) {
+  color: white;
+  background: var(--ink);
+}
+.carousel .turn:disabled {
+  color: #a3ada5;
+  box-shadow: none;
+  cursor: default;
+}
+.carousel .position {
+  margin: -12px 0 12px;
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+@media (max-width: 1000px) {
+  .carousel {
+    --card: calc((100cqw - var(--gap)) / 2);
+  }
+}
+@media (max-width: 740px) {
+  .carousel {
+    --gap: 16px;
+    --card: 76cqw;
+  }
+  .carousel .position {
+    margin-top: -6px;
+  }
+  .carousel .back {
+    left: -14px;
+  }
+  .carousel .on {
+    right: -14px;
+  }
+}
+
+.photoCredit {
+  font-size: 11px;
+}

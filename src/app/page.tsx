@@ -2,7 +2,9 @@ import Link from 'next/link'
 import { ArrowRight, Compass, Store, Plane, Waves, BookOpen } from 'lucide-react'
 import { stories } from '@/content/stories'
 import { pool, airport, mapUrl } from '@/content/records'
-import { Photo, StoryList } from '@/components/archive'
+import { StoryList } from '@/components/archive'
+import { VillageStrip } from '@/components/building-card'
+import { HomeInvitation } from '@/community/invite'
 export const metadata = { alternates: { canonical: '/' } }
 export default function Home() {
   return (
@@ -64,25 +66,8 @@ export default function Home() {
         </div>
         <StoryList items={stories.slice(0, 3)} />
       </section>
-      <section className="memoryInvitation">
-        <Photo id={7768} compact />
-        <div>
-          <p className="eyebrow">From the community</p>
-          <h2>What do you remember?</h2>
-          <p>
-            A swim on Columbia Drive. A familiar storefront on East Davis. Help tell the history of
-            a place you know.
-          </p>
-          <div className="actions">
-            <Link className="primary" href="/community">
-              Share a memory <ArrowRight size={18} />
-            </Link>
-            <Link className="secondary" href="/archive">
-              Photo archive <ArrowRight size={17} />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <VillageStrip />
+      <HomeInvitation />
     </>
   )
 }

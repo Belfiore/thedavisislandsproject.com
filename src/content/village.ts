@@ -2,6 +2,7 @@
 // scripts/compile-village.mjs. This module owns every rule that turns a year into an answer.
 // Two rules hold throughout: nothing is carried back from a later date, and unknown stays unknown.
 import data from './village.generated.json'
+import notes from './village-notes.json'
 
 export type EvidenceClass =
   | 'verified_primary_fact'
@@ -51,6 +52,8 @@ export type Building = {
   address: string
   side: 'odd' | 'even'
   assessorYear: number | null
+  /** The county property appraiser's year built, for every building. An estimate. */
+  countyYear: number | null
   storeys: number | null
   existence: { start: string | null; end: string | null; precision: string }
   outline: { ring: [number, number][]; asOf: string }
@@ -92,6 +95,8 @@ export type Business = {
   name: string
   alternates: string[]
   category: string
+  /** Set when the category is not from a direct record: read from the name, a listing or a memory. */
+  categoryBasis: 'name' | 'listing' | 'recollection' | null
   photo: 'wanted' | 'dated' | 'other' | 'unlisted'
 }
 export type Observation = {
@@ -118,6 +123,43 @@ export type Occupancy = {
   startClass: EvidenceClass
   endClass: EvidenceClass
   observations: Observation[]
+  sources: string[]
+  stay: Stay
+  /** Photographs of this business that may be shown, and the rest as links. */
+  pictures: string[]
+  pictureLinks: PictureLink[]
+}
+/** Photographs of a business that may only be linked to: one link for each page that holds them. */
+export type PictureLink = {
+  href: string
+  repository: string
+  assets: string[]
+  /** Dates on record, oldest first. */
+  dates: string[]
+  /** True when at least one of them has no date. */
+  undated: boolean
+}
+/** One row of the occupancy timeline. The types decide how each date may be worded. */
+export type Stay = {
+  start: string | null
+  startType: 'first_observed' | 'reported_opening'
+  end: string | null
+  endType: 'last_observed' | 'reported_closing' | 'open' | 'assessor'
+  unit: string
+  address: string
+  assets: string[]
+}
+/** A photograph that may be shown, with the attribution it must carry. */
+export type Photograph = {
+  id: string
+  title: string
+  date: string
+  circa: boolean
+  image: string
+  href: string
+  credit: string
+  licence: { name: string; href: string }
+  buildings: string[]
   sources: string[]
 }
 export type Storm = {
@@ -216,6 +258,11 @@ export type Village = {
   openWalls: OpenWall[]
   sales: Sale[]
   assets: Asset[]
+  photographs: Photograph[]
+  /** Decades in which research found no business at all, per building. */
+  gaps: { building: string; decades: number[] }[]
+  /** A short account of each building. Every sentence rests on records named in village-summaries.json. */
+  summaries: { building: string; text: string; sources: string[] }[]
   panos: { building: string; id: string; month: string; angle: string }[]
   sources: Source[]
 }
@@ -564,3 +611,346 @@ export const partyWalls = village.partyWalls
 export const partyWallsOf = (id: string) => partyWalls.filter((w) => w.a === id || w.b === id)
 export const openWalls = village.openWalls
 export const openWallsOf = (id: string) => openWalls.filter((w) => w.a === id || w.b === id)
+
+// ── A building's story: every business, in words the record supports ─────────
+/** Labels for the story panel, where every statement carries one, verified ones included. */
+export const evidenceLabel: Record<EvidenceClass, string> = {
+  verified_primary_fact: 'Verified',
+  corroborated_fact: 'Corroborated',
+  interpretation: 'Interpretation',
+  estimate: 'Estimate',
+  community_recollection: 'Recollection',
+  unverified_assertion: 'Unverified',
+  speculation: 'Unverified',
+  unknown: 'Unknown',
+}
+/** A note reviewed for publication. The research notes themselves stay in research/. */
+export const noteOf = (occupancy: string) => (notes as Record<string, string>)[occupancy]
+
+const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** "2026-12-15" reads as "December 2026", or in full with `day`. A range reads "from to to". */
+export function when(date: string, day = false): string {
+  if (date.includes('/')) {
+    const [a, b] = date.split('/').map((d) => when(d, day))
+    return a === b ? a : `${a} to ${b}`
+  }
+  const [y, m, d] = date.split('-')
+  if (!m) return y
+  return day && d ? `${monthNames[Number(m) - 1]} ${Number(d)}, ${y}` : `${monthNames[Number(m) - 1]} ${y}`
+}
+
+/** "2022-01-06" reads as "Jan 2022", for the quiet line under a date span. */
+const briefly = (date: string) => when(date).replace(/^(\w{3})\w* /, '$1 ')
+
+const street = [...village.buildings].sort((a, b) => parseInt(a.address) - parseInt(b.address))
+/** The Village as one walk down East Davis Boulevard, by street number. */
+export const alongStreet = street
+/** The buildings before and after this one on that walk. */
+export function beside(id: string) {
+  const i = street.findIndex((b) => b.id === id)
+  return { previous: street[i - 1], next: street[i + 1] }
+}
+/** "202 E Davis Blvd bank building" is titled "Bank building", since its address is shown beside it. */
+export function titleOf(b: Building) {
+  const known = /'(.+)'/.exec(b.name) ?? /\((former .+)\)/.exec(b.name)
+  const title = known ? known[1] : b.name.replace(/^[\d-]+ E Davis Blvd,? /, '').replace(/, \d+ East Davis Boulevard$/, '')
+  return title[0].toUpperCase() + title.slice(1)
+}
+
+const recollected = (obs: Observation) => obs.type === 'recollection' || obs.evidence_class === 'community_recollection'
+/** True when a business is known from memory alone. */
+export const onlyRecalled = (o: Occupancy) => o.observations.length > 0 && o.observations.every(recollected)
+/** The dates a business has on record that are its own. The day a memory was posted is not one. */
+function recordedDates(o: Occupancy) {
+  if (onlyRecalled(o) && yearOf(o.stay.start) === present) return []
+  if (onlyRecalled(o)) return o.stay.start ? [o.stay.start] : []
+  const own = o.observations.filter((obs) => obs.date && !recollected(obs) && !/assessor_dba|corp_dissolved/.test(obs.type))
+  const reports = [o.stay.startType === 'reported_opening' && o.stay.start, o.stay.endType === 'reported_closing' && o.stay.end]
+  return [...own.map((obs) => obs.date!), ...reports.filter((d): d is string => !!d)].sort()
+}
+/** First and last year on record, or undefined when no date is known. */
+export function yearsOf(o: Occupancy) {
+  const dates = recordedDates(o)
+  return dates.length ? { first: yearOf(dates[0])!, last: Math.max(...dates.map((d) => lastYearOf(d)!)) } : undefined
+}
+const sentence = (text: string) => text[0].toUpperCase() + text.slice(1)
+/**
+ * The years a business was here, short enough to lead its card. "By" marks a start that is only a
+ * first record, "now" a business seen this year. `stayText` says how each end is known.
+ */
+export function spanText(o: Occupancy): string {
+  const { start, startType, end, endType } = o.stay
+  if (!start && o.earliest && yearsOf(o)) return `${yearOf(o.earliest)} or later`
+  if (!start || (onlyRecalled(o) && yearOf(start) === present)) return 'Dates unknown'
+  if (onlyRecalled(o)) return o.precision === 'decade' ? `Mid-${start.slice(0, 3)}0s` : `About ${yearOf(start)}`
+  const from = yearOf(start)!
+  // A memory posted this year does not show that a shop is open this year.
+  const to =
+    endType !== 'open' ? (lastYearOf(end) ?? from) : seen(o)?.last === present ? present : lastYearOf(recordedDates(o).at(-1))!
+  if (from === to) return String(from)
+  return `${startType === 'reported_opening' ? '' : 'By '}${from} – ${endType === 'open' && to === present ? 'now' : to}`
+}
+/**
+ * How the dates of a business are known, in words the evidence supports. The first sighting reads
+ * "first observed", a paper record "first recorded", a last sighting "seen until". Only a reported
+ * opening or closing is called one.
+ */
+export function stayText(o: Occupancy): string {
+  const { start, startType, end, endType } = o.stay
+  if (onlyRecalled(o)) {
+    if (!start || yearOf(start) === present) return `Dates unknown · recalled in ${present}`
+    return o.precision === 'decade' ? `Recalled, mid-${start.slice(0, 3)}0s` : `Recalled, about ${yearOf(start)}`
+  }
+  if (!start) return 'Dates unknown' + (endType === 'assessor' ? ' · named in the county assessor’s record' : o.earliest ? ` · not before ${briefly(o.earliest)}` : '')
+  const listed = o.observations.every((obs) => obs.type === 'listing')
+  if (listed) return `Listed online in ${briefly(start)}`
+  const span = seen(o)
+  const observed = !!span && yearOf(span.firstDate) === yearOf(start) && span.firstDate.slice(0, start.length) <= start
+  const opening =
+    startType === 'reported_opening'
+      ? `reported opening ${briefly(start)}`
+      : `first ${observed ? 'observed' : 'recorded'} ${briefly(start)}`
+  if (!end) return sentence(opening)
+  if (endType === 'reported_closing') return sentence(`${opening}, reported closing ${briefly(end)}`)
+  if (endType === 'open') {
+    if (span && span.last === present) return sentence(`${opening}, seen as of ${briefly(span.lastDate)}`)
+    const last = recordedDates(o).at(-1)!
+    return sentence(last > start ? `${opening}, seen until ${briefly(last)}` : opening) + `. Recalled in ${present}`
+  }
+  if (startType === 'first_observed' && when(start) === when(end)) return (span ? 'Seen in ' : 'On record in ') + briefly(start)
+  return sentence(`${opening}, seen until ${briefly(end)}`)
+}
+/** Dated records that disagree with a reported opening or closing. Both are kept. */
+export function dateConflicts(o: Occupancy): string[] {
+  const span = seen(o)
+  if (!span) return []
+  const { start, startType, end, endType } = o.stay
+  const out: string[] = []
+  // Dates are compared only as closely as both are known.
+  const before = (a: string, b: string) => {
+    const n = Math.min(a.length, b.length)
+    return a.slice(0, n) < b.slice(0, n)
+  }
+  if (startType === 'reported_opening' && start && before(span.firstDate, start))
+    out.push(`A record from ${when(span.firstDate)} is earlier than the reported opening.`)
+  if (endType === 'reported_closing' && end && before(end, span.lastDate))
+    out.push(`A record from ${when(span.lastDate)} is later than the reported closing.`)
+  return out
+}
+/** Set when a business is dated well before the building that stands there now. */
+export function beforeBuilding(o: Occupancy) {
+  const first = yearsOf(o)?.first
+  const start = startOf(o.building)
+  // An assessor year is an estimate, so a year or two of difference says nothing.
+  return first !== undefined && start && first < start.year - 2
+    ? `This is earlier than the present building, dated ${start.year}${start.assessor ? ' by the county assessor' : ''}.`
+    : undefined
+}
+/** Every business recorded in a building, newest first. Those with no known date come last. */
+export function newestFirst(id: string) {
+  const key = (o: Occupancy) => recordedDates(o)
+  return occupanciesOf(id)
+    .map((occupancy) => ({ occupancy, business: business(occupancy.business)!, dates: key(occupancy) }))
+    .sort(
+      (a, b) =>
+        (b.dates.at(-1) ?? '').localeCompare(a.dates.at(-1) ?? '') || (b.dates[0] ?? '').localeCompare(a.dates[0] ?? ''),
+    )
+    .map(({ occupancy, business }) => ({ occupancy, business }))
+}
+/**
+ * The same businesses under the decade each was last on record, for the marks along the timeline.
+ * Those with no date of their own come last, under no decade.
+ */
+export function byDecade(id: string) {
+  const groups: { decade: string; stays: ReturnType<typeof newestFirst> }[] = []
+  for (const stay of newestFirst(id)) {
+    const last = yearsOf(stay.occupancy)?.last
+    const decade = last === undefined ? 'Undated' : `${Math.floor(last / 10)}0s`
+    if (groups.at(-1)?.decade === decade) groups.at(-1)!.stays.push(stay)
+    else groups.push({ decade, stays: [stay] })
+  }
+  return groups
+}
+/** The short account at the top of a building's story. */
+export const summaryOf = (id: string) => village.summaries.find((s) => s.building === id)!
+/** How many businesses a building has on record, and the first year any of them is dated to. */
+export function tally(id: string) {
+  const list = occupanciesOf(id)
+  const count = new Set(list.map((o) => o.business)).size
+  const firsts = list.flatMap((o) => yearsOf(o)?.first ?? [])
+  const since = firsts.length ? Math.min(...firsts) : undefined
+  return {
+    count,
+    since,
+    text: !count
+      ? 'No business on record'
+      : `${count} ${count === 1 ? 'business' : 'businesses'}${since ? (count === 1 ? ' on record, ' : ' since ') + since : ''}`,
+  }
+}
+export type Latest = {
+  /** True when at least one business was seen here in the present year. */
+  current: boolean
+  /** The date of the newest sighting among them, or of the newest record when there is none. */
+  asOf?: string
+  stays: { occupancy: Occupancy; business: Business; asOf: string }[]
+}
+/**
+ * Who is in a building now: every business seen there this year. When there is none, the last one
+ * recorded, with its own date, so that an old sighting is never presented as today.
+ */
+export function latest(id: string): Latest {
+  const rows = newestFirst(id)
+  const seenRows = rows.flatMap((r) => {
+    const span = seen(r.occupancy)
+    return span ? [{ ...r, asOf: span.lastDate, last: span.last }] : []
+  })
+  const now = seenRows.filter((r) => r.last === present)
+  const dated = seenRows.length
+    ? seenRows
+    : rows.flatMap((r) => (yearsOf(r.occupancy) ? [{ ...r, asOf: recordedDates(r.occupancy).at(-1)! }] : []))
+  const newest = dated.map((r) => r.asOf).sort().at(-1)
+  const stays = (now.length ? now : dated.filter((r) => r.asOf.slice(0, 7) === newest?.slice(0, 7)))
+    .map(({ occupancy, business, asOf }) => ({ occupancy, business, asOf }))
+    .sort((a, b) => b.asOf.localeCompare(a.asOf))
+  return { current: now.length > 0, asOf: stays[0]?.asOf, stays }
+}
+/** One line for a list row or a card: who is here now, or who was seen in the year shown. */
+export function occupantLine(id: string, year = present): { label: string; names: string[] } {
+  if (year !== present) {
+    const names = tenantsAt(id, year).filter((t) => t.presence === 'definite').map((t) => t.business.name)
+    return names.length ? { label: `Seen in ${year}:`, names } : { label: `No dated sighting in ${year}`, names: [] }
+  }
+  const { current, asOf, stays } = latest(id)
+  if (!stays.length) return { label: 'Current business unknown', names: [] }
+  const names = stays.map((s) => s.business.name)
+  return { label: current ? 'Now:' : `Last recorded ${when(asOf!)}:`, names }
+}
+
+/** Photographs of a building taken by a given year, newest first. A later one is never offered. */
+export const photographsOf = (id: string, year = present) =>
+  village.photographs
+    .filter((p) => p.buildings.includes(id) && yearOf(p.date)! <= year)
+    .sort((a, b) => b.date.localeCompare(a.date))
+export const photographDate = (p: Photograph) => (p.circa ? 'About ' : '') + when(p.date, true)
+
+/** The photographs of one business that may be shown, oldest first. Each falls within its dates. */
+export const picturesOf = (o: Occupancy) => village.photographs.filter((p) => o.pictures.includes(p.id))
+/** What a link to photographs says: how many, whether they are archival, where, and from when. */
+export function pictureLinkText({ assets, dates, undated, repository }: PictureLink) {
+  const years = [...new Set(dates.map((d) => (d.length > 4 ? briefly(d) : d)))]
+  const many = assets.length > 1
+  const span = many && years.length > 1 ? `${yearOf(dates[0])} to ${yearOf(dates.at(-1))}` : years[0]
+  // Archival means taken before 2000. A recent street view or news picture is not called that.
+  const kind = dates.length && !undated && dates.every((d) => d < '2000') ? 'archival photo' : 'photo'
+  return {
+    text: `View ${many ? assets.length + ' ' : ''}${kind}${many ? 's' : ''} at ${repository}`,
+    date: [span, undated && (span ? 'some undated' : 'undated')].filter(Boolean).join(', '),
+  }
+}
+
+/** When the present building went up: the recorded construction, or the assessor's year. */
+export function built(id: string) {
+  const row = changesOf(id).find((c) => c.type.startsWith('construction'))!
+  const b = building(id)!
+  const assessor = row.type !== 'construction'
+  return {
+    text: assessor ? `Built about ${when(row.date)}` : `Built ${when(row.date)}`,
+    basis: assessor
+      ? 'The county assessor’s year built, which is an estimate.'
+      : b.countyYear && b.countyYear !== yearOf(b.existence.start)
+        ? `The county assessor gives ${b.countyYear}.`
+        : '',
+    evidence_class: row.evidence_class,
+    sources: row.sources,
+  }
+}
+/** The assessor's feature codes in plain words. */
+const features: Record<string, string> = {
+  'Fountain Large': 'Large fountain',
+  'Deck Wood': 'Wood deck',
+  'Canopy Gas Pump': 'Gas pump canopy',
+  'Wall Cbs': 'Concrete block wall',
+  Carport: 'Carport',
+}
+/** A building's own changes in plain words. Survey and permit paperwork is kept apart. */
+export function buildingHistory(id: string) {
+  const rows = changesOf(id).map((c) => ({
+    ...c,
+    when: when(c.date, true),
+    text: c.type.startsWith('permit')
+      ? `Permit issued: ${c.type.slice(8)}`
+      : c.type === 'construction'
+        ? 'Construction began, and the building was ready by the later date'
+        : c.type === 'construction (assessor year)'
+          ? 'Present building built, by the county assessor’s estimate'
+          : c.type === 'site feature (assessor)'
+            ? `${features[c.text.replace(/ \(HCPA.*/, '')] ?? c.text}, listed by the county assessor`
+            : c.type === 'photo coverage'
+              ? `Street views exist from ${c.date.split('/').map((d) => when(d)).filter((d, i, all) => all.indexOf(d) === i).join(' to ')}`
+              : c.text.replace(/ \((?:NRHP|Burgert)\)/, ''),
+  }))
+  const main = (c: Change) => c.physical || c.type === 'aerial observation' || c.type === 'photo'
+  return { main: rows.filter(main), other: rows.filter((c) => !main(c)) }
+}
+
+export type Gap = { from: number; to: number; text: string }
+/**
+ * Runs of years outside every business's first and last record, since the first building or
+ * business here. Presence between two records of one business is not verified, so a year that is
+ * not listed is not proven either.
+ */
+export function gapsOf(id: string): { runs: Gap[]; decades: number[]; since: number } {
+  const since = Math.min(startOf(id)?.year ?? present, tally(id).since ?? present)
+  const spans = occupanciesOf(id).flatMap((o) => yearsOf(o) ?? [])
+  const runs: Gap[] = []
+  for (let year = since; year <= present; year++) {
+    if (spans.some((s) => s.first <= year && year <= s.last)) continue
+    const run = runs.at(-1)
+    if (run && run.to === year - 1) run.to = year
+    else runs.push({ from: year, to: year, text: '' })
+  }
+  for (const run of runs) run.text = run.from === run.to ? String(run.from) : `${run.from} to ${run.to}`
+  return { runs, decades: village.gaps.find((g) => g.building === id)?.decades ?? [], since }
+}
+/** Every source cited for a building, its businesses and its changes. */
+export const sourcesOf = (id: string) =>
+  [
+    ...new Set([
+      ...changesOf(id).flatMap((c) => c.sources),
+      ...occupanciesOf(id).flatMap((o) => [...o.sources, ...o.observations.flatMap((obs) => obs.source ?? [])]),
+      ...photographsOf(id).flatMap((p) => p.sources),
+      ...summaryOf(id).sources,
+    ]),
+  ]
+    .flatMap((ref) => villageSource(ref) ?? [])
+    .sort((a, b) => a.title.localeCompare(b.title))
+
+const plain = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ'’.]/g, '')
+    .replace(/\beast\b/g, 'e')
+    .replace(/\bboulevard\b/g, 'blvd')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+/**
+ * Buildings matching a business, an address or a category, in street order. Every business counts,
+ * past or present, and the ones that matched are named so the result explains itself.
+ */
+export function findBuildings(query: string) {
+  const q = plain(query)
+  return street.flatMap((b) => {
+    if (!q) return [{ building: b, matches: [] as string[] }]
+    const addresses = [b.address, b.name, ...unitsOf(b.id).map((u) => u.address), ...occupanciesOf(b.id).map((o) => o.address)]
+    const matches = [
+      ...new Set(
+        occupanciesOf(b.id)
+          .map((o) => business(o.business)!)
+          .filter((item) => [item.name, ...item.alternates, item.category].some((t) => plain(t).includes(q)))
+          .map((item) => item.name),
+      ),
+    ]
+    return matches.length || addresses.some((a) => plain(a).includes(q)) ? [{ building: b, matches }] : []
+  })
+}

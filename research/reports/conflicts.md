@@ -114,7 +114,8 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Sides: Kite-Powell: begun June 1934, operating early 1937, terminal of Florida Keys limestone completed 1938. Covington: opened 1936. The current site describes the terminal as coquina.
 - Possible reason: Coquina versus keystone (Florida Keys coral limestone) are often confused.
 - Status: Open on opening date. Material: the site should not say coquina without a source.
-- Claims: clm-0088
+- Further account: TampaPix gives 1935. The 1936 aerial shows runways but does not settle the service date.
+- Claims: clm-0088, clm-8289
 - To resolve: WPA project records; Tribune 1936-38; NRHP/terminal survey files.
 
 ## cfl-0015 Was D. P. Davis a Tampa native?
@@ -639,3 +640,12 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Claims: clm-8271, clm-8272.
 - Status: Unresolved. Supersedes the combined reading in clm-2265 for story use. Retain original intake.
 - To resolve: Compare the 1926 receivables schedule with the developer’s distribution accounts.
+
+## cfl-7201 Built count falls between the 1976 and 1982 readings
+
+- Sides: FDOT frame HIL1774-07-20 (9 Jan 1976) reads 1,870 parcels built, 58 vacant, 58 unclear. UF flight 182 frame 52 (12 Jan 1982) reads 1,830 built, 29 vacant, 127 unclear. FDOT HIL3112-06-18 (24 Apr 1984) reads 1,887 built. Of the parcels read built in 1976, 71 read unclear in 1982 and 3 vacant.
+- Possible reason: The 1982 frame is softer and its model leaves more parcels unclear; most of the drop is unclear, not vacant. A few may be real demolitions between 1976 and 1982.
+- Status: Leaning: mostly a reading artifact, not a fall in buildings. Show both counts as ranges (built to built plus unclear: 1976 1,870 to 1,928; 1982 1,830 to 1,957; 1984 1,887 to 1,962).
+- Claims: clm-5204, clm-7201, clm-7202.
+- To resolve: Read the 74 parcels that go from built (1976) to unclear or vacant (1982) by eye on the 1982 frame.
+

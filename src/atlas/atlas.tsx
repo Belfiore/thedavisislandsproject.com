@@ -17,10 +17,13 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { Surge, VillageTimeline, VillageYear } from '@/components/village'
-import { first, surge } from '@/content/village'
+import { building as villageBuilding, first, surge } from '@/content/village'
 import { appearances, streetscape, monthText } from './street/looks'
 import { MapNote, PeriodRecord } from './period'
 import { Panel } from '@/components/panel'
+import { BuildingList } from '@/components/building-list'
+import { BuildingStory } from '@/components/story'
+import { front, frontOfWay } from './street/record'
 import { atPlace } from '@/content/photographs'
 import { places, placeBySlug, present, recordAt, yearStops, type Place } from '@/content/records'
 import { type AtlasData, type Building } from './geo'
@@ -30,6 +33,10 @@ import { stops } from './street/stops'
 import type { start, View } from './scene'
 import type { IslandBuilding } from '@/content/island'
 import './atlas.css'
+
+/** The Village building a map footprint or a place stands for, if research has a record of it. */
+const siteAt = (target?: Place | Building) =>
+  target && frontOfWay((typeof target.id === 'number' ? target.id : (target as Place).building) ?? -1)?.building
 
 export default function Atlas({ village = false }: { village?: boolean }) {
   const params = useSearchParams()
@@ -57,14 +64,20 @@ export default function Atlas({ village = false }: { village?: boolean }) {
       ? value
       : present)
   const requested = future ? undefined : placeBySlug(params.get('place') ?? '')
+  // A Village building is addressed by its research ID. Links by map footprint or place still open it.
+  const asked = params.get('building') ?? ''
+  const site =
+    village && !future
+      ? (villageBuilding(asked)?.id ?? frontOfWay(Number(asked))?.building ?? siteAt(requested))
+      : undefined
   const place =
-    requested && (!village || requested.district) ? recordAt(requested, year) : undefined
+    !site && requested && (!village || requested.district) ? recordAt(requested, year) : undefined
   const selectedPrint =
     place &&
     atPlace(place.id).find((item) => item.id === Number(params.get('photo')) && item.year <= year)
   const building =
     !future && (village || year === present) && !place
-      ? data?.buildings.find((b) => b.id === Number(params.get('building')))
+      ? data?.buildings.find((b) => b.id === (site ? front(site)!.ways[0] : Number(asked)))
       : undefined
   const index = village && !future ? stops.findIndex((stop) => stop.key === params.get('walk')) : -1
   const stop = stops[index]
@@ -126,16 +139,32 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     window.history[method](null, '', location.pathname + '?' + query)
     setHelp(false)
   }
+  // The list's filter and position are kept while a building is open, and restored on the way back.
+  const [query, setQuery] = useState('')
+  const listed = useRef({ top: 0, id: '' })
+  const [hovered, setHovered] = useState<{ id: string; map: boolean }>()
+  function point(id?: string) {
+    setHovered(id ? { id, map: false } : undefined)
+  }
+  function open(id?: string) {
+    if (id && !selection) listed.current = { top: side.current?.scrollTop ?? 0, id }
+    if (id) listed.current.id = id
+    point()
+    go(id)
+  }
   const list = places.filter((p) => (!village || p.district) && recordAt(p, year))
-  function go(selection?: Place | Building, date = year, upcoming = false) {
+  function go(selection?: Place | Building | string, date = year, upcoming = false) {
     settle()
-    const query = new URLSearchParams({ year: String(date) })
-    if (selection)
+    const query = new URLSearchParams()
+    if (!village || date !== present || upcoming) query.set('year', String(date))
+    const found = typeof selection === 'string' ? selection : village ? siteAt(selection) : undefined
+    if (found) query.set('building', found)
+    else if (selection && typeof selection !== 'string')
       query.set(
         typeof selection.id === 'string' ? 'place' : 'building',
         String('slug' in selection ? selection.slug : selection.id),
       )
-    if (selection === place && selectedPrint && selectedPrint.year <= date)
+    if (place && selection === place && selectedPrint && selectedPrint.year <= date)
       query.set('photo', String(selectedPrint.id))
     if (upcoming) query.set('mode', 'future')
     // Opening or closing a record on the street keeps the reader where they stand.
@@ -149,9 +178,26 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     setHelp(false)
   }
   const select = useRef<(target: Place | Building) => void>(() => {})
+  const leave = useRef<() => void>(() => {})
   useEffect(() => {
-    select.current = (target) => go(target, village ? year : present)
+    select.current = (target) => {
+      const id = village && siteAt(target)
+      if (id) open(id)
+      else go(target, village ? year : present)
+    }
+    leave.current = () => (help ? setHelp(false) : selection && go())
   })
+  useEffect(() => {
+    if (!village) return
+    // Escape goes back to the list, unless it belongs to a dialog or to the control being used.
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
+      if ((e.target as HTMLElement).closest?.('select, textarea, input:not([type=range])')) return
+      leave.current()
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [village])
   useEffect(() => {
     // The address has caught up, unless the slider has moved again since.
     if (!saving.current) setSlide(undefined)
@@ -185,7 +231,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
         if (!live || !canvas.current) return
         setData(geo)
         // Selecting in the Village keeps the year on screen. Elsewhere buildings are present-day.
-        engine.current = start(canvas.current, geo, (b) => select.current(b), fail)
+        engine.current = start(canvas.current, geo, (b) => select.current(b), fail, (id) =>
+          setHovered(id ? { id, map: true } : undefined),
+        )
         setStatus('ready')
         return isle.then((m) => {
           if (!live) return
@@ -204,11 +252,32 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   useEffect(() => {
     if (status === 'ready') engine.current?.update({ place, year, village, building, walk, water, scale, shade })
   }, [place, building, year, status, village, future, index, station, water, scale, shade])
+  const selection = site ?? (asked || params.get('place') || '')
+  useEffect(() => {
+    if (status === 'ready') engine.current?.hover(hovered?.id)
+  }, [hovered, status])
   useEffect(() => {
     side.current?.scrollTo(0, 0)
-  }, [place, building, year, status, village, future])
+  }, [year, village, future])
+  const shown = useRef<string>(undefined)
+  useEffect(() => {
+    const before = shown.current
+    shown.current = selection
+    // Nothing moves on the first view, so a reader who has already started is not interrupted.
+    if (before === undefined || before === selection) return
+    window.scrollTo(0, 0)
+    if (selection || !village) {
+      side.current?.scrollTo(0, 0)
+      if (!before) side.current?.querySelector<HTMLElement>('.buildingStory')?.focus({ preventScroll: true })
+      return
+    }
+    side.current?.scrollTo(0, listed.current.top)
+    side.current
+      ?.querySelector<HTMLElement>('.buildingRow[data-building="' + listed.current.id + '"]')
+      ?.focus({ preventScroll: true })
+  }, [selection, village])
   return (
-    <div className={'atlas ' + (village ? 'village' : '') + (place || building ? ' selected' : '')}>
+    <div className={'atlas ' + (village ? 'village' : '') + (site ? ' selected story' : place || building ? ' selected' : '')}>
       <aside className="legend" ref={side}>
         {village && (
           <div className="modes">
@@ -216,7 +285,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               <button
                 key={title}
                 aria-pressed={future ? i === 2 : year === present ? i === 1 : i === 0}
-                onClick={() => go(i === 2 ? undefined : (building ?? place), i === 0 ? 1952 : present, i === 2)}
+                onClick={() => go(i === 2 ? undefined : (site ?? building ?? place), i === 0 ? 1952 : present, i === 2)}
               >
                 {title}
               </button>
@@ -224,7 +293,11 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           </div>
         )}
         {village && !future && <VillageTimeline year={year} onYear={turn} />}
-        {place || building ? (
+        {site ? (
+          <BuildingStory id={site} year={year} open={open} close={() => go()}>
+            {year === 2024 && <Surge hour={storm} onHour={setHour} />}
+          </BuildingStory>
+        ) : place || building ? (
           <>
             <Panel view={view} photo={selectedPrint?.id} close={() => go()} measured={building && year === present ? measured?.(building.id)[0] : undefined} />
             {village && year === 2024 && <Surge hour={storm} onHour={setHour} />}
@@ -273,17 +346,21 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             <p className="eyebrow">{village ? 'East Davis Boulevard' : 'Interactive atlas'}</p>
             <h1>{village ? 'The Village' : 'Davis Islands'}</h1>
             {village ? (
-              <VillageYear
-                year={year}
-                future={future}
-                onYear={(y) => go(undefined, y)}
-                open={(way) => {
-                  const b = data?.buildings.find((item) => item.id === way)
-                  if (b) go(places.find((p) => p.building === way && recordAt(p, year)) ?? b)
-                }}
-              >
-                {year === 2024 && <Surge hour={storm} onHour={setHour} />}
-              </VillageYear>
+              <>
+                {!future && (
+                  <BuildingList
+                    year={year}
+                    query={query}
+                    onQuery={setQuery}
+                    hovered={hovered}
+                    onHover={point}
+                    open={open}
+                  />
+                )}
+                <VillageYear year={year} future={future} onYear={(y) => go(undefined, y)} open={open}>
+                  {year === 2024 && <Surge hour={storm} onHour={setHour} />}
+                </VillageYear>
+              </>
             ) : (
               <p className="introMap">
                 {year === present
@@ -293,7 +370,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                     : 'The modern coast provides orientation. Historical building footprints are unknown.'}
               </p>
             )}
-            {!future && (
+            {!village && (
               <div className="placeRows">
                 {list.map((p) => (
                   <button key={p.id} onClick={() => go(p)}>
@@ -326,7 +403,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               className={'pin marker ' + (place === p ? 'active' : '')}
               data-place={p.id}
               data-label={p.label}
-              onClick={() => go(p)}
+              onClick={() => select.current(p)}
             >
               {year === 1926 ? 'Interpretation · ' : ''}
               {recordAt(p, year)?.name}
@@ -429,7 +506,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                     : Math.max(
                         0,
                         stops.findIndex(
-                          (s) => s.id !== undefined && s.id === (building?.id ?? place?.building),
+                          (s) =>
+                            s.id !== undefined &&
+                            (site ? front(site)!.ways.includes(s.id) : s.id === (building?.id ?? place?.building)),
                         ),
                       ),
                 )

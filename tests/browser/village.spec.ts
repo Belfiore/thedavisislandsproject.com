@@ -78,7 +78,9 @@ test('a storefront shows how it is drawn, who was there and what is missing', as
   const first = panel.locator('.stay').first()
   await expect(first).toContainText('seen this year')
   await expect(first.locator('.sourceLinks a').first()).toHaveAttribute('href', /^https:/)
-  await expect(panel.getByText('Photo wanted').first()).toBeVisible()
+  // One quiet line asks for photographs, not a mark on every business.
+  await expect(panel.getByText('Have an old photo of a business here?')).toHaveCount(1)
+  await expect(panel.locator('.stayEntry .photoWanted')).toHaveCount(0)
   await expect(panel.getByText(/A gap is not a vacancy/)).toBeVisible()
   // 2018 falls between two different dated looks, so the modern front is not shown.
   await page.goto('/village?year=2018&building=522963672')
@@ -88,7 +90,7 @@ test('a storefront shows how it is drawn, who was there and what is missing', as
   // 1952: Bay Isle is drawn from its dated public-domain photographs, with the credit line.
   await page.goto('/village?year=1952&building=522963677')
   await expect(panel.locator('.drawnAs')).toHaveText('As seen 1926 to February 1952')
-  await expect(panel.getByText('Courtesy, Tampa-Hillsborough County Public Library System')).toBeVisible()
+  await expect(panel.getByText('Courtesy, Tampa-Hillsborough County Public Library System').first()).toBeVisible()
   await expect(panel.locator('.levels')).toContainText('Colourunknown')
   // 1930: a building first recorded later is not shown at all.
   await page.goto('/village?year=1930&building=522963672')

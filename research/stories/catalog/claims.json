@@ -448,7 +448,7 @@
     "id": "clm-8226",
     "subject": "ast-8216",
     "predicate": "return voyage",
-    "value": "The Berengaria passenger list shows a departure from Cherbourg on October 23 and arrival at New York on October 29, 1926. George R. Davis, ten, is listed between Elizabeth Davis and Le Roy Delaney.",
+    "value": "The Berengaria passenger list shows a departure from Cherbourg on October 23 and arrival at New York on October 29, 1926. Line 23: Elizabeth Davis, 23, married, born Ocala, of Tampa. Line 24: George R. Davis, 10, born Jacksonville, surname spelled “Davies”. Line 25: Le Roy Delaney, 45.",
     "start": "1926-10-29",
     "end": "1926-10-30",
     "precision": "day",
@@ -855,8 +855,8 @@
     "start": "1926-04-26",
     "end": "1926-04-27",
     "precision": "day",
-    "evidence_class": "verified_primary_fact",
-    "confidence": "verified",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
     "source_refs": [
       "src-8263"
     ],
@@ -872,8 +872,8 @@
     "start": null,
     "end": null,
     "precision": "unknown",
-    "evidence_class": "verified_primary_fact",
-    "confidence": "verified",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
     "source_refs": [
       "src-8263"
     ],
@@ -1058,6 +1058,165 @@
     ],
     "citation": "April 10, 1927, page 9, second column. Reported narrative only. No independent verification of its dollar claims.",
     "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8281",
+    "subject": "plc-1201",
+    "predicate": "airfield photograph",
+    "value": "A twin-engine plane and a row of cars flank a group of people below the terminal tower.",
+    "start": "1940-12-20",
+    "end": "1940-12-21",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-8281"
+    ],
+    "citation": "Burgert Brothers, USF image 226, ast-8281.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8282",
+    "subject": "plc-1201",
+    "predicate": "airfield photograph",
+    "value": "Intersecting pale runways occupy the tip of the islands with water on three sides and Tampa in the distance.",
+    "start": "1936-10-08",
+    "end": "1936-10-09",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-8282"
+    ],
+    "citation": "Burgert Brothers, USF image 210, ast-8282.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8283",
+    "subject": "plc-1201",
+    "predicate": "airfield photograph",
+    "value": "Dark trees frame a white waterfront terminal with a tower rising above its flat roof.",
+    "start": "1938-07-09",
+    "end": "1938-07-10",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-8283"
+    ],
+    "citation": "Burgert Brothers, USF image 730, ast-8283.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8284",
+    "subject": "plc-1201",
+    "predicate": "terminal",
+    "value": "Chip Weiner identifies Tampa lawyer Peter Oliphant Knight as the namesake and describes a restaurant, dance floor and seaplane basin.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8284"
+    ],
+    "citation": "Opening paragraph. No floor plan inspected.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8285",
+    "subject": "plc-1201",
+    "predicate": "airline transfer",
+    "value": "Eastern and National moved to Drew Field in 1946 as larger aircraft outgrew the island field.",
+    "start": "1946",
+    "end": "1947",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-8284",
+      "src-8285"
+    ],
+    "citation": "Weiner, airline paragraph. TampaPix, international airport section.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8286",
+    "subject": "plc-1201",
+    "predicate": "wrong airport",
+    "value": "On July 20, 2012, an Air Force C-17 intended for MacDill landed at Peter O. Knight, about four miles away. WUSF and Patch reported 23 passengers and 19 crew. The airport closed temporarily.",
+    "start": "2012-07-20",
+    "end": "2012-07-21",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-8286",
+      "src-8288",
+      "src-8289"
+    ],
+    "citation": "Contemporary reports and AOPA retrospective.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8287",
+    "subject": "plc-1201",
+    "predicate": "departure",
+    "value": "According to The Aviationist, the crew burned fuel to reduce weight and the aircraft departed shortly before sunset. The report notes similarly oriented runways.",
+    "start": "2012-07-20",
+    "end": "2012-07-21",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8287"
+    ],
+    "citation": "First two paragraphs. No finding about the cause of the mistake.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8288",
+    "subject": "plc-1201",
+    "predicate": "terminal reuse",
+    "value": "Weiner describes an unsuccessful 1952 yacht club proposal and replacement of the original building in 1965.",
+    "start": "1952",
+    "end": "1966",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8284"
+    ],
+    "citation": "Third paragraph.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8289",
+    "subject": "plc-1201",
+    "predicate": "opening year",
+    "value": "TampaPix gives 1935 for opening. The 1936 aerial alone cannot date the start of service.",
+    "start": "1935",
+    "end": "1936",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8285",
+      "src-8282"
+    ],
+    "citation": "Drew Field history and dated photograph. Compare cfl-0014.",
+    "conflict_refs": [
+      "cfl-0014"
+    ],
     "recorded_on": "2026-12-17"
   }
 ]

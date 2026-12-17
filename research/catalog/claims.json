@@ -1647,8 +1647,10 @@
       "src-0003"
     ],
     "citation": "Kite-Powell gives 12 Oct as the date of death in a later article.",
-    "notes": null,
-    "conflict_refs": [],
+    "notes": "See stories/catalog clm-8215 and clm-8216 (72xx cross-reference): Kite-Powell (src-8212) gives 12 Oct; Chirnside (src-8211) and the AP account (src-8214) put the alarm early on Wednesday 13 Oct. Keep the range.",
+    "conflict_refs": [
+      "cfl-8211"
+    ],
     "recorded_on": "2026-12-15",
     "recorded_by": "Hattie the Historian (research bot)"
   },

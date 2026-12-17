@@ -1,5 +1,29 @@
 # Research log
 
+## 2026-12-17 (America/New_York): Build-out batch 72xx, research/timeline-72xx
+
+Seb's ask (17 Dec 2026): go ahead with the next research batch: 1976, 1984 and 1995 snapshots, the 1938-39 north half by eye, the ast-0058 link and the story sources. Ids in the 72xx block.
+
+### Done
+- Decoded FDOT HIL1774-07-20, HIL3112-06-18 and HIL4316-06-21 at half resolution, set a first transform by SIFT against the warped 1982 frame, then registered each to City centerlines (44, 35 and 46 control points; leave-one-out RMS 1.74, 2.03 and 1.68 m).
+- Read all 2,126 parcels for each year. 526 parcel-year readings by eye: random and low-score samples to train one model per year, then every model vacant call, every built-to-vacant change between snapshots, and a 28-parcel random held-out check per year.
+- 1976: 132 parcels read by eye to train (76 built). Leave-one-out agreement 88%; 94% on the 87% of parcels with a confident score.
+- 1984: 114 read (90 built). Leave-one-out 86%; 96% on the 82% with a confident score.
+- 1995: 108 read (90 built). Leave-one-out 93%; 95% on the 94% with a confident score.
+- Held-out check: the model and the eye agreed on all 28 parcels in each year, but all 28 were built, so this tests built calls only.
+- 1938-39: reviewed all 145 unclear parcels in bands A and B. 10 built, 29 vacant, 106 still unclear.
+- ast-0058: URL corrected to gandy_street/1983 (title checked on the page).
+- Story sources src-8211 to src-8216 and src-8263 were already catalogued in stories/catalog with claims. I did not copy them as new 72xx sources, which would duplicate records. Instead the main record now points to them: evt-0024 gains their claims and sources, new evt-7201 (Majestic sails, 9 Oct 1926) and evt-7202 (Berengaria arrives, 29 Oct 1926), and per-0001 and clm-0083 cross-reference cfl-8211.
+
+### Findings
+1. By January 1976 the island was close to full: 1,870 to 1,928 of 1,986 parcels built. Between 1965 and 1976 about 215 parcels changed from vacant or unclear to built.
+2. The built count dips on the 1982 frame (cfl-7201); this is mostly a softer image, not demolition.
+3. Seven parcels read built in 1965 are vacant in 1976 by eye: demolitions or 1965 misreads.
+
+### Not done
+- FDOT 1973, 1975, 1980, 1987 and 1991 frames are not counted.
+- No FDOT image was committed or uploaded (A5201 open).
+
 ## 2026-12-16 and 17 (America/New_York): Lot-by-lot build-out, research/lot-buildout
 
 Seb's ask: count the island lot by lot from the aerials, and use the FDOT downloads for the 1960s-1990s gap. Ids in the 52xx block (ADR-5201). Stacks on PR #10 (timeline imagery).

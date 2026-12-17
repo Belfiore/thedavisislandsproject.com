@@ -326,10 +326,17 @@
     "end": "1926-10-14",
     "precision": "range",
     "source_refs": [
-      "src-0003"
+      "src-0003",
+      "src-8211",
+      "src-8212",
+      "src-8214"
     ],
     "claim_refs": [
-      "clm-0083"
+      "clm-0083",
+      "clm-8215",
+      "clm-8216",
+      "clm-8221",
+      "clm-8224"
     ]
   },
   {
@@ -1130,5 +1137,36 @@
       "plc-0004"
     ],
     "category": "storm"
+  },
+  {
+    "id": "evt-7201",
+    "title": "D. P. Davis sails from New York aboard the Majestic",
+    "start": "1926-10-09",
+    "end": "1926-10-10",
+    "precision": "day",
+    "source_refs": [
+      "src-8213",
+      "src-8212",
+      "src-8214"
+    ],
+    "claim_refs": [
+      "clm-8212",
+      "clm-8213"
+    ],
+    "place_refs": []
+  },
+  {
+    "id": "evt-7202",
+    "title": "Elizabeth Davis, George R. Davis and Le Roy Delaney reach New York aboard the Berengaria",
+    "start": "1926-10-29",
+    "end": "1926-10-30",
+    "precision": "day",
+    "source_refs": [
+      "src-8216"
+    ],
+    "claim_refs": [
+      "clm-8226"
+    ],
+    "place_refs": []
   }
 ]

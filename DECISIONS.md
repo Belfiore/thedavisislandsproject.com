@@ -153,6 +153,49 @@ A machine that draws quickly is never held and looks as it did. With software re
 
 Considered and rejected: turning the effects off by the name of the renderer, which guesses at speed instead of measuring it; and shortening the two tests, which would have hidden the same wait from anyone on a weak machine.
 
+## The memory-sharing preview does not exist on a hosted site (2026-12-17)
+
+The site is about to be published from `main` for the first time since the memory-sharing preview and its review desk were added. That preview was built for one trusted computer: it has no accounts, no abuse controls and a single local key (see ARCHITECTURE.md). Its endpoint already refused anything but this computer, but `/community` and `/admin` still drew their forms on any build, and the footer, the home page, the place pages, the map panel and the Village panel all linked to them.
+
+One switch now decides whether the preview exists: `localEdition()` in `src/community/edition.ts`.
+
+- **On** in the development server, and in a build started on this computer with `DIP_LOCAL_REVIEW=1`. The browser tests use the second.
+- **Off** everywhere else, and always off where a host's own settings are present (`VERCEL` and its kin), even if the local switch is set there by mistake.
+
+When it is off:
+
+- `/community` and `/admin` answer 404 with the ordinary "Page not found", without their titles or forms. Both are decided when the page is asked for, not when the site is built, so one build serves a host and this computer.
+- `/api/community` answers 404 to every request before it reads anything. The store module is loaded only after that check, and `storagePath()` refuses to create a folder, so nothing can be written.
+- No page links to the preview. The links are drawn in the browser, only on this computer, after the endpoint has said it is on. A page at a public address never asks. The home page's invitation and the footer link are not in the page a host sends, and `/community` is out of the sitemap.
+- The Village still says "Photo wanted" where a dated photograph is missing, as plain words.
+
+Considered and rejected: putting the two pages behind a password, which would publish a sign-in for a store that cannot run on a host; and deciding at build time, which would need two builds to test the preview and the closed site.
+
+Before real contributions are taken in public, the identity and storage design in ARCHITECTURE.md has to be replaced. That is a separate piece of work and needs the owner's go-ahead.
+
+## A building's story says only what its dates support (2026-12-17)
+
+The Village is now browsed by building. The rules for what a panel may say are in `src/content/village.ts` and are tested in `tests/buildings.test.ts`.
+
+- **Wording of dates.** A first sighting reads "first observed", a paper record "first recorded", a last sighting "seen until". The card leads with the years alone ("1999 – 2021", "By 2022 – 2025"), where "by" marks a start that is only a first record. Only the research types `reported_opening` and `reported_closing` read "reported opening" and "reported closing". Where a dated record disagrees with a reported date, the entry says so.
+- **"Now".** A business is named as current only when it was seen in the present year. Otherwise the line reads "Last recorded December 2025:", with that date. So Bay Isle, on the home page too, does not say "Now".
+- **Memories.** A memory is not a sighting, and the day it was posted is not the date of a shop. The timeline marks three businesses as open whose only 2026 record is a memory. They read "recalled in 2026".
+- **Photographs.** Only public domain and CC BY 3.0 photographs are shown, from the library's own host, each with its date, credit and licence. The list and the header never use one later than the year on the timeline. An entry in the timeline may show the photograph of that business, with its own date.
+- **Gaps.** A gap is a run of years outside the first and last record of every business. The panel also says that the years between two records of one business are not verified.
+- **Notes.** Research notes stay in `research/`, as before. `src/content/village-notes.json` holds 25 short remarks written for readers from them.
+- **Names.** Titles of sources that name a private person, or carry a personal account's handle, are reworded ("Public post on X"). The link to the source is kept.
+
+Considered and rejected: "Now" for anything the timeline calls open, which would present a December 2025 sighting as today; and leaving out businesses with no dates, which would hide what residents remember.
+
+## Summaries and pictures on a building's timeline (2026-12-17)
+
+- **Summaries.** `src/content/village-summaries.json` holds two to four sentences for each of the 18 buildings. Every sentence names the research records it rests on (a claim, a building state, a dated change, a business, or the building's own catalog entry). `scripts/compile-village.mjs` stops if a record is not about that building, or if a sentence holds a year that its records do not. The panel lists those sources apart. The machine checks years and records only: the wording is a reading of them and is reviewed by a person.
+- **What is not known is said.** Only Bay Isle has a documented architect and builder. Every other summary gives the county assessor's year as an estimate and says what is missing.
+- **Pictures on cards.** A card carries every picture that research ties to that business, from the timeline and the coverage file. Public domain and CC BY 3.0 pictures are shown. All others are links, street views included, with the repository and the date. A picture must fall within the dates of the business, or be a dated sighting of it.
+- **"Archival".** A link says "archival photo" only for pictures taken before 2000. A street view or a news picture says "photo".
+- **The home page strip** runs in street order, as the owner asked. It is a plain scrolling list with arrows added, so it works by touch, trackpad and keyboard. It opens at the Bay Isle building, because the first three buildings have no photograph that can be shown (owner's choice, 2026-12-17).
+
+Considered and rejected: generating the summaries from the data at build time, which reads like a log; and showing street views or news pictures on the cards, which their rights do not allow.
 
 ## The rest of the island has its own data file, measured by the Village's rule (2026-12-17)
 

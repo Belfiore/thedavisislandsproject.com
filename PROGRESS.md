@@ -1,3 +1,20 @@
+# The Village by building · December 17, 2026
+
+Branch `claude/village-buildings`, up to date with main at `bc70b17`. Not merged and not deployed. `research/` was read and not changed.
+
+- **Home page.** "The Village" sits under "Island stories" as its pair: three buildings with a dated photograph, who is there now and how many businesses are on record.
+- **/village.** The panel lists all 18 buildings in street order, with a filter over every business past and present. The list and the map highlight each other.
+- **A building.** Selecting one widens the panel to 47 percent and recentres the map on it. It shows who is there now, every business before, the building's own changes, the gaps and the sources. `/village?building=bld-0005` opens it directly, and older links by map footprint or place still work. On a phone the story is a sheet below the map.
+- **Data.** `scripts/compile-village.mjs` now reads the occupancy timeline, the gaps and the photographs that may be reused. All 88 Village rows of the timeline appear, with two catalog records it leaves out. Two rows belong to buildings outside the Village (occ-0091 at bld-0015 and occ-0056 at bld-0035) and are not shown.
+
+Fourteen of the 18 buildings have no photograph that may be shown, and have a plain plate with the address. The project has no lint command. With software rendering (`SOFTWARE_GL=1`) the two "Walk East Davis" tests fail now and then, on main as well as here: a key press on the walk slider is sometimes not saved to the address.
+
+The panel's links into the memory-sharing preview use `Invite`, so a hosted site draws none of them. Typecheck, 100 application tests, the production build and 32 Chrome journeys passed on the merged code. Checked at 1440 and 390 pixels. See [DECISIONS.md](DECISIONS.md) for the wording rules and [RESEARCH_FEEDBACK.md](RESEARCH_FEEDBACK.md) for what research could settle.
+
+# Airport story • December 17, 2026
+
+Expanded [Peter O. Knight Airport](http://127.0.0.1:3182/stories/an-airport-on-the-bay) with three USF previews, coverage of the 2012 C-17 diversion and the earlier commercial terminal. [Source notes](stories-sources.md) preserve three opening dates and the missing newspaper original. Typecheck, 24 application tests, 10 Python tests, research validation and checksums, build and 17 browser journeys passed. All three images loaded at 1440 and 390 pixels. Local airport revision only.
+
 # Land bust • December 17, 2026
 
 [The year Davis Islands ran out of buyers](http://127.0.0.1:3182/stories/1926-real-estate-bust) adds three property histories and two aerials. [Source review](stories-sources.md) records the competing interpretations of the $4 million figure and missing original classified. Corrected the two related essays. Catalog validation, checksums, typecheck, build, 24 application tests, 10 Python tests and 17 browser tests passed. Checked live image loading at 1440 and 390 pixels. Local only.
@@ -189,6 +206,29 @@ Open questions for the owner:
 - At 304 the catalog has "The Anchor Bar" and both signs read "Anchor Tavern". The scene letters what the signs say; the name on record is the research director's call (in `RESEARCH_FEEDBACK.md`).
 - The ten lidar-traced outlines go one step beyond the brief's three footprint sources. Keep them, or leave those buildings out until a layer has them?
 - The pool keeps its illustrative model; its real buildings are in the data with lidar heights (for example a 6.8 m gabled hall). Rebuild the pool from the data next?
+
+## First deployment from this repository · 2026-12-17
+
+The owner connected the host to this repository on 2026-12-17. Until then the live site served the build of 2026-12-15 from an older repository. Every push to `main` now publishes, so the memory-sharing preview was closed first, on branch `claude/production-gate` (pull request 16).
+
+- [x] **The preview is closed on a hosted site.** `/community`, `/admin` and `/api/community` answer 404 anywhere but the local edition, the review store is never opened there, and no page links to them (`src/community/edition.ts`, `local.ts`, `invite.tsx`; DECISIONS.md, "The memory-sharing preview does not exist on a hosted site"). The local edition works as before in the development server and in the browser tests.
+- [x] **Tests.** `tests/edition.test.ts` covers the switch, the store and the endpoint in each closed configuration. `tests/browser/production.spec.ts` runs against a second test server started as a host starts it. Taking the host rule or the endpoint's check out makes them fail.
+- [x] **Checked by hand on the production build**, started three ways: plain, with a host's setting and the local switch both set, and as the local edition for comparison. In the first two every page and request above answered 404, also when the request posed as this computer, and no file was written.
+
+Visible changes on a hosted site: the home page ends after the stories (the "What do you remember?" block belongs to the local edition), the footer has no "Share a memory" link, and place pages show the research record without the memories section. The place page's opening line no longer says "or contribute a memory".
+
+Published on 2026-12-17: on the owner's instruction pull request 16 was merged into `main` (merge commit `d4db4bd`), and the host published it within a minute. Checked on https://davisislandsproject.com afterwards: `/admin`, `/community` and every request to `/api/community` answer 404, eleven public pages and the sitemap carry no mention of the preview, and `TEST_URL=https://davisislandsproject.com npx playwright test tests/browser/production.spec.ts` passes (it only reads). Research pull requests 15 and 13 were merged the same day and published the same way: a merge to `main` is now a deployment.
+
+## The Village, second pass · 2026-12-17
+
+On branch `claude/village-polish`, from `main` at `1456294` (pull request 17 is merged and live). Merged as pull request 18 (`e0c1a34`) and live the same day.
+
+- [x] **Home page strip** is a carousel of all 18 buildings in street order: three cards at a time, about one and a third on a phone, with arrows, arrow keys, Home and End, and a position ("1–3 of 18"). `src/components/carousel.tsx`.
+- [x] **A sourced summary** at the top of every building's panel (`src/content/village-summaries.json`, checked when the catalog is compiled).
+- [x] **The timeline** is a line of cards under decade marks. A card leads with its years, then the name, the trade and how the dates are known. Source links and notes are inside the card. The "Photo wanted" pill on each row is gone, with one quiet line at the end instead.
+- [x] **Photographs on cards**: 29 businesses in 12 buildings. 7 photographs are shown on 5 cards (one photograph belongs to two businesses), and the rest are links. A shown photograph opens to the whole window (`src/components/enlarge.tsx`).
+
+201, 202 and 205 come first on the street and have no photograph that can be shown, so the owner chose to open the home page strip at the Bay Isle building (card 13). The street order is unchanged and the left arrow leads back to 201. On branch `claude/carousel-bay-isle`.
 
 ## Island heights: measured buildings for the whole island · 2026-12-17
 

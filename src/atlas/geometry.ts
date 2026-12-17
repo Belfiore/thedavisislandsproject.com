@@ -193,7 +193,7 @@ export function geometry(data: AtlasData) {
 }
 export function dispose(obj: T.Object3D) {
   obj.traverse((mesh) => {
-    if (mesh instanceof T.Mesh) {
+    if (mesh instanceof T.Mesh || mesh instanceof T.LineSegments) {
       mesh.geometry.dispose()
       // A street mesh carries one material for each finish.
       for (const material of [mesh.material].flat() as (T.Material & { map?: T.Texture | null })[]) {
