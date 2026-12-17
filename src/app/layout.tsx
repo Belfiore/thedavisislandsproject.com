@@ -5,6 +5,7 @@ import './globals.css'
 import { Header } from '@/components/header'
 import type { Metadata } from 'next'
 import { Brand } from '@/components/brand'
+import { FooterInvite } from '@/community/invite'
 import Link from 'next/link'
 const title = 'The Davis Islands Project'
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <main id="main">{children}</main>
         <footer>
           <Brand />
-          <Link href="/community">Share a memory</Link>
+          <FooterInvite />
           <Link href="/about">About the project</Link>
           <Link href="/sources">Sources</Link>
           <a href="https://www.openstreetmap.org/copyright">

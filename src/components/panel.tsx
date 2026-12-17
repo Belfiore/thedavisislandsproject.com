@@ -10,6 +10,7 @@ import { centre, heightOf } from '@/atlas/geo'
 import { facing } from '@/atlas/street/outline'
 import { building as villageBuilding } from '@/content/village'
 import { BuildingRecord } from './village'
+import { Invite } from '@/community/invite'
 export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; close: () => void }) {
   const { place: p, building: b, year } = view
   const record = p && recordAt(p, year)
@@ -84,9 +85,9 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
           <Link className="primary" href={'/places/' + p.slug}>
             Full place record <ArrowUpRight size={18} />
           </Link>
-          <Link className="secondary panelMemory" href={'/community?place=' + p.slug}>
+          <Invite className="secondary panelMemory" href={'/community?place=' + p.slug}>
             <Feather size={16} /> Share a memory
-          </Link>
+          </Invite>
         </>
       )}
       {site && <BuildingRecord id={site.id} year={year} />}

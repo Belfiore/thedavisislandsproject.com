@@ -1,6 +1,11 @@
+import { localOnly, localTitle } from '@/community/local'
 import { Review } from '@/community/review'
-export const metadata = { title: 'Editorial review', robots: { index: false, follow: false } }
-export default function Admin() {
+export const generateMetadata = localTitle({
+  title: 'Editorial review',
+  robots: { index: false, follow: false },
+})
+export default async function Admin() {
+  await localOnly()
   return (
     <section className="wrap communityPage admin">
       <p className="eyebrow">Local edition</p>

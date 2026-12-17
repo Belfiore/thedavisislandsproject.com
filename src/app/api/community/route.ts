@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { places } from '@/content/records'
-import { CommunityStore, StoreError } from '@/community/store'
+import type { CommunityStore } from '@/community/store'
+import { localEdition } from '@/community/edition'
 import {
   authenticated,
   digest,
@@ -37,7 +38,9 @@ function session(name: string, token: string, seconds: number, payload: unknown 
   })
   return res
 }
-function withStore(run: (db: CommunityStore) => NextResponse) {
+async function withStore(run: (db: CommunityStore) => NextResponse) {
+  // Loaded only for a request that has passed the checks below, so a hosted build never loads it.
+  const { CommunityStore, StoreError } = await import('@/community/store')
   let db: CommunityStore | undefined
   try {
     db = new CommunityStore(storagePath())
@@ -55,9 +58,13 @@ function owner(req: NextRequest) {
 }
 const denied = () => error('Sign in with the local editor key.', 401)
 const inactive = () => error('Community review is only available in the local edition.', 403)
-export function GET(req: NextRequest) {
+// Away from the local edition the endpoint does not exist: no action, no sign-in, no store.
+const absent = () => error('Not found.', 404)
+export async function GET(req: NextRequest) {
+  if (!localEdition()) return absent()
   if (!localRequest(req)) return inactive()
   const scope = req.nextUrl.searchParams.get('scope')
+  if (scope === 'status') return json({ on: true })
   const placeId = req.nextUrl.searchParams.get('place') ?? undefined
   if (placeId && !places.some((p) => p.id === placeId))
     return error('Choose a place in the directory.')
@@ -90,6 +97,7 @@ async function payload(req: Request) {
   return JSON.parse(s + decoder.decode())
 }
 export async function POST(req: NextRequest) {
+  if (!localEdition()) return absent()
   if (!localRequest(req)) return inactive()
   const input = await payload(req).catch(() => null)
   if (!input || typeof input.action !== 'string') return error('Check the form and try again.')
