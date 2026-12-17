@@ -229,6 +229,8 @@ Also listed, not drawn: 24 roofs of 30 square metres or more that no layer outli
 
 **Checks at the last commit (2026-12-17).** `npm run typecheck` clean, `npm test` 100 of 100, `npm run build` (47 static pages), and the 24 browser tests twice: with a graphics card and with software rendering as on GitHub's machine.
 
+**Against `main` as it stands now (`1456294`).** `main` has moved since this branch was cut: pull requests 13 and 17 are merged. A trial merge made in memory, with nothing written to the folder, finds conflicts in five files. Three are these notes (`PROGRESS.md`, `DECISIONS.md`, `RESEARCH_FEEDBACK.md`, where both sides added sections at the end). Two are code: one line in `src/atlas/scene.ts`, where both sides add a function to the engine, and the head of `src/components/panel.tsx`, where `main` reworked the Village panel and this branch added the measured-building block. The branch is not merged with `main`; that waits for the owner's say-so, and the checks above are for the branch as it stands.
+
 ### Not done, and why
 
 - **No outline is traced from the lidar on the island.** The Village pass traced ten; here the 24 roofs with no outline are listed as gaps instead, so every drawn building stands on the City's or OpenStreetMap's outline as the brief asks. This leaves out some standing buildings, among them the new houses on lots that were cleared and rebuilt.
