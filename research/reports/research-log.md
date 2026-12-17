@@ -23,7 +23,7 @@ Seb's question: are there enough images for an AI builder to show the island yea
 
 ### Blocked or not done
 
-- R2 upload: no bucket endpoint (Cloudflare account id) available. Crops kept on the box.
+- R2 upload: first recorded as blocked because the bot did not know the endpoint. The endpoint was already set up; on 2026-12-16 all 13 crops were confirmed in R2 under timeline/derived/ and verified by HEAD, size and sha256 (storage/r2-manifest.json).
 - EarthExplorer, FDOT APLUS: sign-ins not approved.
 - No lot counts, shadow heights or directory pages yet.
 

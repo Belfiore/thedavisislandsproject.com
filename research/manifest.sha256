@@ -1,4 +1,4 @@
-587f79ce73460af366db47d871b36945fc106bbb5238602400487ea5849a5074  ./CHANGELOG.md
+bd7b688c54aa9b067212858f274b0b3f86012292502df0b1b529d992d7c04024  ./CHANGELOG.md
 a20fb2cb1af4e8f0c3c2529d42e7c9c371dd55cd30e33d595657b8f8a753eec3  ./DATA_DICTIONARY.md
 9f6eb50e5517f425ec481405eb38e36e1fd1b03405b4b5dfe34d0e9796437a60  ./GEOGRAPHIC_STANDARDS.md
 f104d6fceb00d0876c370897250688d1d43fe3a6fcb52b19a19e534454c4bb0a  ./PROJECT_CHARTER.md
@@ -93,10 +93,10 @@ c1a0b188d92a51f64360637942a40f648b9aacb0feca3a19cdf3371834caf043  ./datasets/sto
 48dd2027d6b524b314d44450637db4c845d961713bbe413b6e333b85a231717c  ./datasets/storms/tracks/hurdat2-track-points.csv
 f244d402f5bb41979aa8d939212b37b627fef5e1bd90d930c0167f459b85c963  ./datasets/storms/tracks/storm-tracks.geojson
 2b6be6b58ea6783795815ad49bfc260805133f27893d8a6a986f452b0f53e04c  ./datasets/streetview/streetview-pano-index-2026-12-15.csv
-84acb1d23f24902c3e458af5186ace495569d409cfa7ea2d37382bd1a0ecb94c  ./datasets/timeline/README.md
+6b660e5e390482436a3a3f9f8f8a003ef4c9866cb7158bacaa31336381c117bc  ./datasets/timeline/README.md
 e6dfb08f1a647ef7b32de8d4ecb9d00c95cff2591303f9cea34ee2ce27730f62  ./datasets/timeline/area-buildout-hcpa-yearbuilt.csv
 71f3cc72d92a6fbcc70a1e8c85be0445ae3f7ce46565a82722885967ce8fafdc  ./datasets/timeline/directory-structure-counts.csv
-79fed2879830ddb99f9d976206e9fd8b5573f12fb9264dba089e67aa52449ff1  ./datasets/timeline/imagery-by-period.csv
+d330aa0a0a680be4a6c5ca317db9cce05e259535f5e0fce82c2ea7a914b01842  ./datasets/timeline/imagery-by-period.csv
 547b09890bf780fece43123f895a4bb932952020181708c3a0909745da5d192d  ./datasets/timeline/previews/ufdc-1938-11-21-BQF-1-20-north-end-crop-preview.jpg
 6a57390ddf7732c1175936b4739c4855b4f5eabb417870ac6b998cd125994e19  ./datasets/timeline/previews/ufdc-1947-48-BQF-index-sheet3-davis-islands-crop-preview.jpg
 6064f8371be928db4b37e36bb3256833da44baf80f8e08b882deb2840fd2402f  ./datasets/timeline/previews/ufdc-1957-03-23-BQF-4T-64-island-crop-preview.jpg
@@ -121,7 +121,7 @@ c82d7feec5c3f051aef7722388b1bae964fabf67245bde7f98c5d7697d4ba6bd  ./decisions/AD
 a173e6bc0c930efacd38e6be22c8f3d7c737c0caab1a37ada9eef76ee21ec4f4  ./decisions/ADR-3201-architecture-id-block.md
 cd8c7eb54dffd9836aeaa9e749ede77b5a4c7299eadb074e219a74e8413ac3ee  ./decisions/ADR-3202-building-states-by-period.md
 21055e129e80e5819ca5d6f2134608d26e62a8e7a15b33cfc9c4639d1011ae25  ./decisions/ADR-3203-architecture-method.md
-9c06739254b8fe640d7a92b1ee2322891a749ab9dd29f28c88a080aabe5abca7  ./decisions/ADR-4201-timeline-snapshots.md
+81a4b7fb750b4d97f5453bb23430a7306e433813c2170dbb153914161bb33a36  ./decisions/ADR-4201-timeline-snapshots.md
 d33c915560d0de81fc7462fbcfd1344b0f3dcaf5cd8f6ea4c3735b1022b623f1  ./decisions/README.md
 7419bccd8fd606400abdb9b47c2f81b8d5aa20a7508990298dd1efffad685817  ./geography/coordinate-system.json
 bc69023c37052eafb8b2d8845e2bcfdbc719604a212d6b0a46c2f128ab0fb79e  ./geography/georeferencing/young-1927/README.md
@@ -134,7 +134,7 @@ cb1753055c0c5cc54477e165f342cf7b1f9f508b611ee7558e4c34f8c454738c  ./geography/le
 bda1a00f1fe0fe7d2ec8df4f485b0dbacb79cd4a3dc9d4d1053f111cd0905d3b  ./geography/predevelopment/natural-islands.geojson
 91a267d93bb991a5c6a5ecd7a62e03e44c85a27b8c52231928385b4549bf07e7  ./geography/reference/plss-sections-cadnsdi.geojson
 7cbcd25ceed6f648e96e1eda229312936ceb88689ea381f5c7d20a147eb6da6f  ./index.json
-8a3fcda7c97a873480ca41e64ebcbc4593523bb87c9b6a75bbac815c6ca09d18  ./reports/acquisition-queue.md
+8d835372c1caa3b201f66da73a9448a87a104a5204fc01f3de66e63621aa0a9b  ./reports/acquisition-queue.md
 7b46af263ffb67c6178ab890c30d8adc84f2cc84a875362c58b50ec181d26e3a  ./reports/architecture-summary.md
 b0deb970fe7e39a40b0f4a406d395fdb65b69e89a9b4710c6f7de17f4ef786fd  ./reports/auction-summary.md
 651c1a14c7b7cc471d2cffec2d0aad0d99fda15ff36ecdac270e18945a87908a  ./reports/batch-4-property-photos-coliseum.md
@@ -143,9 +143,9 @@ e9b6585b9ccc56247c46245862689834bf01fe95cf0eca546c9f5d745ce6d900  ./reports/conf
 c65b48eb2d7223973896e02f66836bf4497b3b7fbc5685a16adc3fbeab78256d  ./reports/coverage-report.json
 04152895cd8ebd06facdb9fda43cd9e5acef1ebb47c9dcf86aeeb69a67513b13  ./reports/gaps.md
 228f04bbecb99298f7b00603b7fe20b3047d9a7da7c5699c26576454a34703cf  ./reports/handoff-architecture.md
-8098a1fd77c154bb0a411184c903b99eb14ff58c886efa52f15a835aca5a6c23  ./reports/handoff-timeline.md
+4096de93dbe3f62e8d2e944a21946ebd8b50d70cf01adeb7bd5bfce7d7613153  ./reports/handoff-timeline.md
 d2db9e07d66c09ca9243d650a55af832f6feacd2993b4a8ca9bae888c13adece  ./reports/next-assignment.md
-28c2bd8d1766e92bd0066a74343afd89db2f7f66830f6f0593214805d69c389d  ./reports/research-log.md
+7e160fc56fffc2d00a629d1bef199f90156ff49da051c77659452aee3fcaf1ea  ./reports/research-log.md
 75f84edf6e3aacd3182f5c9fe17c58ade82a2d0465f94428ee8e1a3ee23e4601  ./reports/storms-summary.md
 b98237f19d0dc9d7269b20540f75fcfb6433eda1bbfc78be06a9b51e1d95c29b  ./schemas/asset.schema.json
 3437fe2cb7079931c0efc891bf4b04ac397272cd778c956a6ec5750a29175ae6  ./schemas/building-state.schema.json
@@ -162,9 +162,8 @@ e2c9bfaf3b454e8bedf2d3e3f36c1d1c878ec3d29c6ff0b9e6f7a2fd1a079717  ./schemas/orga
 04f2bd6f807082fe22cf7eaf47032798db05294feb5c84582694b1552bab8ec9  ./schemas/person.schema.json
 b8bdd3bd7afc69c612e68d5f8bcbef7d52f8173edc62d97ecc1d1cd803ad0c4e  ./schemas/place.schema.json
 70c0c44d74b2a11434ad41279d6ab914cd05fedcebaf7053463c4b2391b99ad9  ./schemas/source.schema.json
-b06a68b50d849246fd69814b4afc1c84e4069487404eeebb6b81930ac80a01fa  ./storage/r2-manifest.json
-32f6eaac1658afe2bf7eae35e157758edac2dbc21207fb55209d81f56c005dfb  ./storage/timeline-derived-pending-r2.json
-31f6b366b96864ac5f94f3bb3068043662a37e34de5aa9595851d5007880b3b2  ./timeline/catalog/assets.json
+740233d07c03a6610d395a58965c68ff6a9e24af603c73fe4f6fa61ccca59300  ./storage/r2-manifest.json
+f82c1cb750de58cb6a696378cf6f6b6ed88822b293ea115d8debfd85a6ce4536  ./timeline/catalog/assets.json
 fa1c12570d36a7f6667913db49b6055ebc656249d106135b015066e27536824d  ./timeline/catalog/buildings.json
 f6d09120c735de3514136884598bbf922e9b46d9a1b15dd007846b2beedb1816  ./timeline/catalog/claims.json
 23c7a9dcc6855fe26380d9a595791242e0f4082d00bd4d28b25979e0935dc775  ./timeline/catalog/events.json

@@ -5,7 +5,7 @@
 - New topic package research/timeline/catalog/ (ADR-4201): 22 sources, 77 assets, 52 claims, 8 events, 3 buildings, all in the 42xx block.
 - New datasets in research/datasets/timeline/: snapshots, snapshot-features, imagery-by-period, directory-structure-counts, area-buildout-hcpa-yearbuilt, sanborn-1931-davis-islands-sheets, ufdc-hillsborough-volumes, five previews.
 - New handoff reports/handoff-timeline.md with site uses and 14 methods for the 1940s-1990s gap.
-- storage/timeline-derived-pending-r2.json lists 13 crops kept on the box (R2 endpoint missing).
+- 13 derived crops stored in R2 under timeline/derived/ and recorded in storage/r2-manifest.json.
 - Conflicts cfl-4201 to cfl-4206 added.
 
 ## 2026-12-16 (Village architecture, research/village-architecture)

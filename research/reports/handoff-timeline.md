@@ -80,7 +80,7 @@ Each method says what it can prove, how to do it, and how to label the result.
 
 ## What I could not do
 
-- No R2 upload: the bucket endpoint needs the Cloudflare account id, which the bot does not have. Crops are on the box (storage/timeline-derived-pending-r2.json, about 26 MB).
+- The 13 full-size crops (about 26 MB) are in the private R2 bucket davis-islands-research under timeline/derived/ (storage/r2-manifest.json). The bucket is private, so public display needs a separate publishing decision.
 - No EarthExplorer or FDOT APLUS sign-in (Seb's decision).
 - No newspaper, directory or postcard pages read in this batch.
 - No lot counts or shadow measurements made yet. These are the next assignment.

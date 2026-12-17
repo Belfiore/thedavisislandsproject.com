@@ -19,11 +19,11 @@
   "view_type": "vertical",
   "image_dimensions": "5566 x 5525 px master",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/ufdc-1938-11-21-BQF-1-20-north-end-crop.jpg",
-   "planned_r2_key": "timeline/derived/ufdc-1938-11-21-BQF-1-20-north-end-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1938-11-21-BQF-1-20-north-end-crop.jpg",
    "sha256": "64f26642411ae788897c820cefeda0249d2306963ad8fbe89a430282f6329d6c",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 1451525,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "repo_preview": {
    "path": "datasets/timeline/previews/ufdc-1938-11-21-BQF-1-20-north-end-crop-preview.jpg",
@@ -54,11 +54,11 @@
   "view_type": "vertical",
   "image_dimensions": "7008 x 5888 px master",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/ufdc-1947-48-BQF-index-sheet3-davis-islands-crop.jpg",
-   "planned_r2_key": "timeline/derived/ufdc-1947-48-BQF-index-sheet3-davis-islands-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1947-48-BQF-index-sheet3-davis-islands-crop.jpg",
    "sha256": "62bb0764669076016dac65fa9d7e5cae126dfe631cad9bd01f036be757fe5bf4",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 859496,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "repo_preview": {
    "path": "datasets/timeline/previews/ufdc-1947-48-BQF-index-sheet3-davis-islands-crop-preview.jpg",
@@ -89,11 +89,11 @@
   "view_type": "vertical",
   "image_dimensions": "5673 x 5691 px master",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/ufdc-1957-03-23-BQF-4T-63-full.jpg",
-   "planned_r2_key": "timeline/derived/ufdc-1957-03-23-BQF-4T-63-full.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1957-03-23-BQF-4T-63-full.jpg",
    "sha256": "7d5ec58c129ad05f99b040434ba0e8887b5a47bde752ee57bab02932e81e1ea2",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 4846822,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "place_refs": [
    "plc-0004"
@@ -119,11 +119,11 @@
   "view_type": "vertical",
   "image_dimensions": "5677 x 5677 px master",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/ufdc-1957-03-23-BQF-4T-64-island-crop.jpg",
-   "planned_r2_key": "timeline/derived/ufdc-1957-03-23-BQF-4T-64-island-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1957-03-23-BQF-4T-64-island-crop.jpg",
    "sha256": "793107db5c5bd58e92b077093a26e955e8b8b63ff2bf0a789e3d93a2f5c5628b",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 2342612,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "repo_preview": {
    "path": "datasets/timeline/previews/ufdc-1957-03-23-BQF-4T-64-island-crop-preview.jpg",
@@ -154,11 +154,11 @@
   "view_type": "vertical",
   "image_dimensions": "5608 x 5608 px master",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/ufdc-1957-03-23-BQF-4T-65-full.jpg",
-   "planned_r2_key": "timeline/derived/ufdc-1957-03-23-BQF-4T-65-full.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1957-03-23-BQF-4T-65-full.jpg",
    "sha256": "441b78e2ee55ad3ba2c0d295eee41d8f7f933dd9f562fdd710e40722da7d4fd5",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 5683338,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "place_refs": [
    "plc-0004"
@@ -184,11 +184,11 @@
   "view_type": "vertical",
   "image_dimensions": "6197 x 6127 px master",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/ufdc-1982-flight182-52-island-crop.jpg",
-   "planned_r2_key": "timeline/derived/ufdc-1982-flight182-52-island-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1982-flight182-52-island-crop.jpg",
    "sha256": "d2a261246aff59a51f802c8dcdde68f1b853aa18b9844be92de8c3d4b5e5d7da",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 1902320,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "repo_preview": {
    "path": "datasets/timeline/previews/ufdc-1982-flight182-52-island-crop-preview.jpg",
@@ -239,11 +239,11 @@
   "display_class": "display_with_credit",
   "view_type": "map",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/usgs-tampa-quad-1944-davis-islands-crop.jpg",
-   "planned_r2_key": "timeline/derived/usgs-tampa-quad-1944-davis-islands-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1944-davis-islands-crop.jpg",
    "sha256": "655fa42542e4183d08021fc3ac0bac1362bcbcca25c230355f2ee367588a9c9b",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 711670,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "place_refs": [
    "plc-0004"
@@ -267,11 +267,11 @@
   "display_class": "display_with_credit",
   "view_type": "map",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/usgs-tampa-quad-1947a-davis-islands-crop.jpg",
-   "planned_r2_key": "timeline/derived/usgs-tampa-quad-1947a-davis-islands-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1947a-davis-islands-crop.jpg",
    "sha256": "39882aee1ec85db4b3e97f618ea56eb0b1ac8af618e09a22d7fd158147b8ed65",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 1874061,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "place_refs": [
    "plc-0004"
@@ -295,11 +295,11 @@
   "display_class": "display_with_credit",
   "view_type": "map",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/usgs-tampa-quad-1947b-davis-islands-crop.jpg",
-   "planned_r2_key": "timeline/derived/usgs-tampa-quad-1947b-davis-islands-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1947b-davis-islands-crop.jpg",
    "sha256": "205055d7dc880e497a7a41040b61a1ad95605ed168e3964b04ce963c072b1297",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 1820044,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "place_refs": [
    "plc-0004"
@@ -323,11 +323,11 @@
   "display_class": "display_with_credit",
   "view_type": "map",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/usgs-tampa-quad-1956-davis-islands-crop.jpg",
-   "planned_r2_key": "timeline/derived/usgs-tampa-quad-1956-davis-islands-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1956-davis-islands-crop.jpg",
    "sha256": "686febff60e887e972c4f2ed2d2dbddf0376d9c6b6876395350f4f5d7f446e0c",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 929686,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "place_refs": [
    "plc-0004"
@@ -351,11 +351,11 @@
   "display_class": "display_with_credit",
   "view_type": "map",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/usgs-tampa-quad-1956pr1969-davis-islands-crop.jpg",
-   "planned_r2_key": "timeline/derived/usgs-tampa-quad-1956pr1969-davis-islands-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1956pr1969-davis-islands-crop.jpg",
    "sha256": "e5780be24fd4aaf2d68227c292f035e981b7ce61ebe54382ad61efcd4e8f8d75",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 1523921,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "place_refs": [
    "plc-0004"
@@ -379,11 +379,11 @@
   "display_class": "display_with_credit",
   "view_type": "map",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/usgs-tampa-quad-1956pr1981-davis-islands-crop.jpg",
-   "planned_r2_key": "timeline/derived/usgs-tampa-quad-1956pr1981-davis-islands-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1956pr1981-davis-islands-crop.jpg",
    "sha256": "609456f6a27621c0f455669440dd93e2dc87ae1cbba67fdfe96a72ea415b843e",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 1258740,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "place_refs": [
    "plc-0004"
@@ -428,11 +428,11 @@
   "display_class": "display_with_credit",
   "view_type": "map",
   "local_copy": {
-   "path": "box:/workspace/davis-islands/work/timeline/derived/usgs-tampa-quad-1995-davis-islands-crop.jpg",
-   "planned_r2_key": "timeline/derived/usgs-tampa-quad-1995-davis-islands-crop.jpg",
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1995-davis-islands-crop.jpg",
    "sha256": "f1d8d87f5a0c7934dca7c2b3c3a4b0549ccae898ced7651da58b7a1361999c00",
    "in_repo": false,
-   "storage_status": "not yet uploaded: R2 endpoint (Cloudflare account id) not available to the bot on 2026-12-16; regenerate from the linked public-domain original if the box copy is lost"
+   "size_bytes": 1090564,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
   },
   "place_refs": [
    "plc-0004"

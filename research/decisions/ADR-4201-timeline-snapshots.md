@@ -9,7 +9,7 @@ The charter (sections 10, 26 and 40) asks for period layers. Earlier batches bui
 1. New package research/timeline/ with catalog files in the 42xx id block (src-4201 to src-4222, ast-4201 to ast-4277, clm-4201 to clm-4252, evt-4201 to evt-4208, bld-4201 to bld-4203). Next free numbers: src-4223, ast-4278, clm-4253, evt-4209, bld-4204.
 2. Island-wide snapshots (datasets/timeline/snapshots.csv): each snapshot is tied to a dated observation (an aerial, a survey, a Sanborn edition), not to a decade. Decade bins where we hold no observation are named as gaps (snap-1960s, snap-1970s) and marked low evidence.
 3. snapshot-features.csv records only what a source shows at that snapshot. Nothing carries forward or back automatically. A builder may interpolate between snapshots, but must show it as interpolation.
-4. Derived image crops are kept on the box until R2 has an endpoint (storage/timeline-derived-pending-r2.json). Small previews (under 300 KB each, public-domain federal images) are committed in datasets/timeline/previews/.
+4. Derived image crops are stored in R2 under timeline/derived/ and listed in storage/r2-manifest.json. Small previews (under 300 KB each, public-domain federal images) are committed in datasets/timeline/previews/.
 5. A new dataset type, directory-structure-counts.csv, puts secondary directory counts beside HCPA survivor counts so the loss of buildings over time can be estimated.
 
 ## Reason
