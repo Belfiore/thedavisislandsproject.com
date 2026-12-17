@@ -1,3 +1,7 @@
+# City auction • December 17, 2026
+
+[The park Tampa sold by the lot](http://127.0.0.1:3182/stories/1954-city-auction) is the eleventh local story. [Source review](stories-sources.md) distinguishes the reported figures from verified arithmetic and records the missing Tribune pages and sale map. Typecheck, 24 application tests, 10 Python tests, catalog and checksum checks, build and 17 Chrome journeys passed. Inspected at 1440 and 390 pixels. No deployment.
+
 # Story source review · December 17, 2026
 
 [Hattie’s review file](stories-sources.md) maps the three essays to records and rights, with two scans. Removed the outbound date, distinguished the Tampa report from the loss and added George’s Paris stop. Swim details from indexed text are marked unconfirmed. The city auction is the next research choice. Typecheck, build, 24 application tests, 10 Python tests, catalog validation, manifest and 17 browser journeys passed locally. No deployment.

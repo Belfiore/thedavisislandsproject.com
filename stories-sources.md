@@ -1,4 +1,4 @@
-# Three island stories • source review for Hattie
+# Island stories • source review for Hattie
 
 Reviewed December 17, 2026. Local editorial review only. Numbers below are source IDs without the src- prefix. The linked register gives titles, dates and repositories. Printed page numbers refer to the publication, not PDF position. For unpaginated pages use the named passage or image. “Unconfirmed” includes details with only indexed text or an incomplete locator. An interview proves what someone said. It does not establish what happened inside the cabin.
 
@@ -111,6 +111,19 @@ Linked only, no local reproduction of the full pages or plans
 - 4245, George Skip Gandy IV, Coliseum Lanes, Tampa, USF Gandy 08_0961, circa 1950s–60s, [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/).
 - 4211, Chirnside collection, 1933 plan, rights unknown. 4212, 1926 Tampa extra reproduced on p. 106, newspaper public domain, later publication rights unknown. 4215, full Milwaukee page, 1927 US publication, public domain.
 
-## Next selection
+## The park Tampa sold by the lot • 1954 city auction
 
-**The city’s 1954 auction.** It is a separate event from the 1924 sales. [Davis Islands in the 1950s](https://dicivic.org/davis-islands-in-the-1950s), undated, paragraph beginning with the two August sale dates, reports 56 of 73 lots sold for $173,440 on August 10–11. [The Continued Evolution of Davis Islands, 1931–1961](https://digitalcommons.usf.edu/sunlandtribune/vol27/iss1/9), vol. 27, note 36, is the same author. Treat this as one account, clm-2273. Check the Tampa Morning Tribune of August 10–12 and the municipal sale returns before presenting the figures as independently confirmed. The airport and Helene already appear in other essays. No new story drafted in this review.
+Local story S011, reviewed December 17, 2026. The opening house hunt, pencil and hypothetical extra $100 are illustrations. No historical buyer is quoted.
+
+| Passage | Evidence |
+|---|---|
+| Park on maps, proposed museum, continuing city ownership | Rodney Kite-Powell, [The Continued Evolution of Davis Islands, 1931–1961](https://digitalcommons.usf.edu/sunlandtribune/vol27/iss1/9), Sunland Tribune vol. 27, article 9, park discussion preceding note 36. Printed page and original map edition unconfirmed. See clm-2272. |
+| Federal conditions | [Act of August 20, 1935](https://www.law.cornell.edu/uscode/text/16/430y), ch. 575 § 1, 49 Stat. 661, codified at 16 USC § 430y. Designation, donation without cost and US title were conditions. The act alone supplies no lot boundaries or proof of conveyance. See clm-2271. |
+| Fixed prices in 1924 | Covington, 0001 above, note 24, and Thomas Meyer, [Davis Islands](https://digitalcommons.usf.edu/sunlandtribune/vol18/iss1/8), vol. 18, article 8, notes 56–57. See clm-2201. |
+| City auction, appraisals, buyers and results | Kite-Powell, vol. 27 above, auction passage and note 36. Compare his [Davis Islands in the 1950s](https://dicivic.org/davis-islands-in-the-1950s), undated, unpaginated paragraph on city sales at the southern end. The latter confirms his dates and totals but is the same author. Buyer mix and appraisal floor rely on the longer account. See clm-2273, unconfirmed independently. |
+
+**Arithmetic check.** August 10–11, 1954. Reported $173,440 ÷ 56 = $3,097.142857… per lot, rounded to $3,097.14 (clm-2274). Of 73 offered, 73 − 56 = 17 unsold. Counting another 55 held back separately gives 72 by inference, excluding golf course land. This does not verify individual prices, a later sale or the revenue total. The original SVG tally shows the reported outcome only. Its dots have no geographic meaning.
+
+**Newspaper search.** The project’s [auction research](research/reports/auction-summary.md) traces note 36 to the Tampa Morning Tribune, August 10, 11 and 12, 1954. Article titles and pages unconfirmed. Date, amount and location searches did not yield readable originals. Newspapers.com blocked automated access. [HCPLC’s newspaper guide](https://tbl.hcplc.org/research/news) lists a separate Tribune archive beginning in 1990 and the Newspapers.com collection. No scans reproduced.
+
+**Parcel search.** Filtering the [county sales extract](research/datasets/property/hcpa-sales-history-davis-islands-2026-09-18.csv) for sale_date beginning 1954- returns only five rows, all January 1 with zero book and page numbers. None identifies a winning bid. The [parcel extract](research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv) describes current property. No marked sale plat found. [Tampa City Archives](https://www.tampa.gov/city-clerk/info/archives/records) lists council minutes covering 1954 and resolutions. Look for authorizations, acceptances and deed schedules after August 11. A sale notice can identify offerings. Match accepted bids or city conveyances to a contemporary plat by subdivision, block and lot before drawing sold parcels.

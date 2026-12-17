@@ -129,7 +129,37 @@ function Storm() {
     </>
   )
 }
-const scenes = { pool: Pool, storm: Storm, runway: Runway }
+function Auction() {
+  return (
+    <>
+      <rect width="660" height="400" fill="#124b46" />
+      <circle cx="95" cy="166" r="57" fill="#ffdb8c" />
+      <path fill="#85b6ac" d="M0 211 Q92 189 185 213 T400 208 V400 H0Z" />
+      <path fill="#e8ba80" d="M0 285 Q160 186 308 253 L356 400 H0Z" />
+      <Palm x={123} y={300} scale={1.02} />
+      <g transform="rotate(-5 420 200)">
+        <rect x="215" y="42" width="390" height="320" fill="#aa5139" rx="5" />
+        <rect x="205" y="32" width="390" height="320" fill="#fff2d7" rx="5" />
+        <text x="236" y="93" fill="#124b46" fontFamily="Georgia,serif" fontSize="48">
+          1954
+        </text>
+        <path stroke="#aa5139" strokeWidth="4" d="M356 79H563" />
+        {Array.from({ length: 73 }, (_, i) => (
+          <circle
+            key={i}
+            cx={242 + (i % 10) * 35}
+            cy={126 + Math.floor(i / 10) * 28}
+            r={9}
+            fill={i < 56 ? '#aa5139' : 'none'}
+            stroke="#aa5139"
+            strokeWidth="2"
+          />
+        ))}
+      </g>
+    </>
+  )
+}
+const scenes = { auction: Auction, pool: Pool, storm: Storm, runway: Runway }
 export function StoryArt({ scene }: { scene: keyof typeof scenes }) {
   const Scene = scenes[scene]
   return (

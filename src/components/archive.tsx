@@ -126,7 +126,11 @@ export function StoryCover({ story, compact = false }: { story: Story; compact?:
   ) : (
     <figure className={compact ? 'compact' : ''}>
       <StoryArt scene={story.illustration} />
-      <figcaption>Illustration · The Davis Islands Project</figcaption>
+      <figcaption>
+        {story.illustration === 'auction' && !compact
+          ? 'Reported results · 56 filled circles for lots sold, 17 open for lots unsold. Counts only, not a parcel map.'
+          : 'Illustration · The Davis Islands Project'}
+      </figcaption>
     </figure>
   )
 }

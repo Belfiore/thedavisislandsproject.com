@@ -2,7 +2,7 @@ import { airport, bay, pool, type Place } from './records'
 import { assets } from './evidence'
 
 export type StoryId =
-  'S001' | 'S002' | 'S003' | 'S004' | 'S005' | 'S006' | 'S007' | 'S008' | 'S009' | 'S010'
+  'S001' | 'S002' | 'S003' | 'S004' | 'S005' | 'S006' | 'S007' | 'S008' | 'S009' | 'S010' | 'S011'
 export type Story = {
   id: StoryId
   slug: string
@@ -11,7 +11,9 @@ export type Story = {
   deck: string
   place?: Place
   year?: number
-} & ({ cover: string } | { photo: number } | { illustration: 'pool' | 'runway' | 'storm' })
+} & (
+  { cover: string } | { photo: number } | { illustration: 'pool' | 'runway' | 'storm' | 'auction' }
+)
 
 export const print = (assetId: string) => assets.find((a) => a.assetId === assetId)!.id
 
@@ -24,6 +26,14 @@ export const stories: Story[] = [
     topic: 'Lost at sea',
     cover: 'ast-4218',
     deck: 'Aboard the Majestic, the man who built Davis Islands made an appointment for ten in the morning. At five, the ship turned around to look for him.',
+  },
+  {
+    id: 'S011',
+    slug: '1954-city-auction',
+    title: 'The park Tampa sold by the lot',
+    topic: 'City auction',
+    illustration: 'auction',
+    deck: 'A park appeared on maps of Davis Islands for years. Try finding a bench there. By the time Tampa put the land up for auction, nobody had built the park.',
   },
   {
     id: 'S009',

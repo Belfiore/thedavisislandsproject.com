@@ -111,6 +111,61 @@ export const essays: Record<StoryId, Passage[]> = {
       },
     },
   ],
+  S011: [
+    {
+      paragraphs: [
+        'Suppose you’re house hunting in Tampa in August 1954. You’ve got a street map, a pencil and one firm requirement. You’d like a house across from a park.',
+        'At the south end of Davis Islands, you might have done considerably better. You could have bought a piece of the park.',
+        'There was just one catch. As historian Rodney Kite-Powell tells it, the Spanish War Memorial Park had made it onto Tampa street maps well into the 1940s. On the ground, the park and its museum had never materialized.',
+      ],
+      references: ['clm-2272', 'clm-2273'],
+      furtherReading: {
+        id: 'src-0004',
+        label: 'Find the park in Kite-Powell’s history of the islands',
+      },
+    },
+    {
+      heading: 'The most important word was “when”',
+      paragraphs: [
+        'The park had made it quite a bit farther than the city limits. On August 20, 1935, it got an act of Congress.',
+        'Read the first word of the law. “When.” The secretary of the interior would pick out suitable land. Tampa would give it to the United States for free. When the federal government had title, the land would become a memorial park.',
+        'You could put the name on a street map a good deal faster than you could get all that done. Kite-Powell says the land stayed with Tampa. Nineteen summers later, the city had a different idea for it.',
+      ],
+      references: ['clm-2271', 'clm-2272', 'clm-2273'],
+      furtherReading: { id: 'src-2210', label: 'Read the one-sentence law' },
+    },
+    {
+      heading: 'This time you could bid',
+      paragraphs: [
+        'The first people who bought lots on Davis Islands in 1924 had to be quick. D. P. Davis set the prices in advance. If somebody ahead of you picked the lot you wanted, offering Davis another hundred dollars wasn’t going to move you up the line.',
+        'Thirty years later, the seller was City Hall. And this time, an extra hundred might actually do you some good.',
+        'On August 10 and 11, 1954, Tampa offered 73 lots at auction. In Kite-Powell’s account, builders and real estate agents took some, but most buyers were people looking for a place to build a home. Every lot that sold met or beat its appraisal.',
+      ],
+      references: ['clm-2201', 'clm-2273'],
+      relatedStory: 'S006',
+    },
+    {
+      heading: 'What would $3,097 buy?',
+      paragraphs: [
+        'Possibly nothing. That’s the problem with averages.',
+        'Kite-Powell reports that 56 lots sold for a combined $173,440. Divide the money by the lots that changed hands and you get $3,097.14 apiece. We don’t know of a single buyer who wrote a check for that amount.',
+        'And here’s where the arithmetic gets interesting. If the city offered 73 and sold 56, how many lots did it still have?',
+        'Seventeen is a perfectly good answer to a slightly different question. That’s how many went unsold in the auction. Tampa had another 55 waiting for a later sale. Count both groups and the city still had 72 lots, just one shy of putting on the whole show again.',
+      ],
+      references: ['clm-2273', 'clm-2274'],
+      furtherReading: { id: 'src-0040', label: 'Check the figures in Davis Islands in the 1950s' },
+    },
+    {
+      heading: 'Was your house one of the 56?',
+      paragraphs: [
+        'This is where we’d like to hand you a map and a pencil again.',
+        'We can check the arithmetic. The original August 10–12 Tampa Morning Tribune coverage cited by Kite-Powell and a list of winning bids are still missing from our files. The totals remain unconfirmed beyond his account.',
+        'Even a map showing all 73 lots would leave us with a puzzle. Which 17 should we leave blank? To put a dot on your house, we’d need a sale record giving the lot and block, then a map from the time to put those numbers on the ground.',
+        'Until then, there’s a particularly good reason to be careful about what we draw on a map of Davis Islands. Remember the park.',
+      ],
+      references: ['clm-2272', 'clm-2273'],
+    },
+  ],
   S009: [
     {
       paragraphs: [
