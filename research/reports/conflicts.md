@@ -114,7 +114,8 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Sides: Kite-Powell: begun June 1934, operating early 1937, terminal of Florida Keys limestone completed 1938. Covington: opened 1936. The current site describes the terminal as coquina.
 - Possible reason: Coquina versus keystone (Florida Keys coral limestone) are often confused.
 - Status: Open on opening date. Material: the site should not say coquina without a source.
-- Claims: clm-0088
+- Further account: TampaPix gives 1935. The 1936 aerial shows runways but does not settle the service date.
+- Claims: clm-0088, clm-8289
 - To resolve: WPA project records; Tribune 1936-38; NRHP/terminal survey files.
 
 ## cfl-0015 Was D. P. Davis a Tampa native?
@@ -632,3 +633,10 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Status: Open. The sales could be separate transactions. Neither Gandy photograph establishes an opening date.
 - Claims: clm-8249, clm-8250.
 - To resolve: Check deeds, city directories and dated opening advertisements. The fire and demolition are a separate question, resolved in cfl-0040.
+
+## cfl-8271 What did the $4 million measure?
+
+- Sides: Covington discusses second payments. The National Register context uses a share of profits.
+- Claims: clm-8271, clm-8272.
+- Status: Unresolved. Supersedes the combined reading in clm-2265 for story use. Retain original intake.
+- To resolve: Compare the 1926 receivables schedule with the developer’s distribution accounts.

@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 import { randomBytes } from 'node:crypto'
-const port = 3131
+// TEST_PORT moves both test servers, so two checkouts on one computer can run the suite at once.
+const port = Number(process.env.TEST_PORT ?? 3131)
 const baseURL = process.env.TEST_URL ?? 'http://127.0.0.1:' + port
 // The runner, the child server and workers share a fresh, disposable review store.
 if (!process.env.TEST_URL && !process.env.TEST_WORKER_INDEX) {
@@ -18,11 +19,24 @@ export default defineConfig({
     baseURL,
     browserName: 'chromium',
     channel: process.env.CHROME_CHANNEL,
-    launchOptions: { args: ['--enable-unsafe-swiftshader'] },
+    // SOFTWARE_GL=1 draws WebGL on the processor, as a machine with no graphics card does (GitHub's
+    // included), so its timing can be reproduced here.
+    launchOptions: { args: ['--enable-unsafe-swiftshader', ...(process.env.SOFTWARE_GL ? ['--use-angle=swiftshader'] : [])] },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
+  // Two servers run the one build. The first is the local edition, with the review store. The
+  // second is started as a host starts it, with none of the local settings, for production.spec.ts.
   webServer: process.env.TEST_URL
     ? undefined
-    : { command: 'npm run start -- --port ' + port, url: baseURL, timeout: 45000 },
+    : [
+        { command: 'npm run start -- --port ' + port, url: baseURL, timeout: 45000 },
+        {
+          command:
+            'env -u DIP_LOCAL_REVIEW -u DIP_TEST_FOLDER -u DIP_TEST_KEY npm run start -- --port ' +
+            (port + 1),
+          url: 'http://127.0.0.1:' + (port + 1),
+          timeout: 45000,
+        },
+      ],
 })

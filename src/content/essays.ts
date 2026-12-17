@@ -28,10 +28,10 @@ export const essays: Record<StoryId, Passage[]> = {
       paragraphs: [
         'That’s Davis on the right, watching Helen Wainwright sign a contract to promote Davis Islands. For a man who made his living selling real estate, he’d done unusually well with a piece of Tampa Bay.',
         'Two years before the crossing, people had lined up to buy lots in his new neighborhood. In about three hours, the first section sold out. Some customers made a profit selling to the people behind them in line. A fish could still have swum across every lot.',
-        'Then came the part of the deal that took a little longer. When the second payments came due in 1926, Davis expected about $4 million. He collected less than $30,000.',
+        'Then came the part of the deal that took a little longer. James Covington puts the second payments Davis expected in 1926 at $4 million and the money received below $30,000. A National Register history calls those figures Davis’s share of profits. The distinction is unresolved.',
         'After the Majestic sailed, some people back in Florida would try to solve the mystery of the porthole by doing that subtraction.',
       ],
-      references: ['clm-8214', 'cfl-2201', 'clm-2235', 'clm-2237', 'clm-2265', 'clm-8222'],
+      references: ['clm-8214', 'cfl-2201', 'clm-2235', 'clm-2237', 'cfl-8271', 'clm-8222'],
     },
     {
       heading: 'Out of New York',
@@ -108,6 +108,75 @@ export const essays: Record<StoryId, Passage[]> = {
       furtherReading: {
         id: 'src-8217',
         label: 'Explore the passenger records and newspaper clippings at TampaPix',
+      },
+    },
+  ],
+  S012: [
+    {
+      paragraphs: [
+        'In September 1926, M. A. Glott of Chicago had two lots to sell on Davis Islands. Lots 5 and 6, Block 66. Glott was prepared to lose $3,000 on the deal.',
+        'That was only the opening offer. According to historian James Covington’s account of the ad in the Tampa Tribune, the buyer could name the terms.',
+        'There’s a little suspense left in that classified ad. Did anybody answer? We haven’t found a sale. But a few streets’ worth of island history survives in the paperwork for three houses, and it gives us a pretty good idea of what it meant to own real estate in Tampa when the line of people waiting to buy it disappeared.',
+      ],
+      references: ['clm-2266', 'clm-8273', 'clm-8274', 'clm-0108'],
+    },
+    {
+      heading: 'Twenty cents down',
+      photo: print('ast-0030'),
+      paragraphs: [
+        'Look at the southern end of the islands in this February 1926 photograph. You can see the outline of a neighborhood. You can also see water where a good deal of the neighborhood ought to be.',
+        'The financing worked a little like the dredging. You could get the outline down on paper and fill in the middle later.',
+        'Take a $5,000 lot. Under the arrangement described in a later federal court case, you could put down $1,000 in cash and sign notes for the other $4,000. Now suppose somebody offered you $6,000 for it the next morning. Before costs, you’d have doubled the cash you put in.',
+        'There was a reason to think somebody might. At the first sale, buyers had turned around and sold to people still in line. Then came the morning when your next payment was due and the only person interested in your lot was the fellow who held your note.',
+      ],
+      references: ['clm-0107', 'clm-2254', 'clm-2235', 'clm-2268'],
+      relatedStory: 'S006',
+    },
+    {
+      heading: 'A penny on the dollar would have been an improvement',
+      paragraphs: [
+        'Covington says Davis expected $4 million in second payments in 1926 and took in less than $30,000. At a penny on the dollar he’d have collected $40,000.',
+        'There’s a catch in those famous numbers. The National Register history of Davis Islands gives the same two amounts but calls the money Davis’s share of the profits. A dollar a customer owes the company and a dollar the owner gets to keep are two very different dollars. Without the books, we can’t settle which calculation survived.',
+        'What the court record does give us is a summer full of people who’d stopped paying or were trying to get out of paying. And on Columbia Drive, we can put a name to one man who eventually gave up his house.',
+      ],
+      references: ['cfl-8271', 'clm-2268', 'clm-8273'],
+    },
+    {
+      heading: 'The broker who lost his tower',
+      paragraphs: [
+        'Herbert C. Draper sold real estate for a living. In 1926 the Tampa Investment Company built him a $20,000 house at 36 Columbia Drive. It had a name fit for a little castle. La Torreta.',
+        'The history filed with the National Register says the bust ruined Draper. By the end of the decade he’d handed the title back to Davis Islands, Inc. In 1930 the company sold the house to Robert Washington.',
+        'We don’t know what Washington paid. We do know why you’d have trouble finding the next two houses by looking for two front doors.',
+      ],
+      references: ['clm-8273', 'clm-8275'],
+      furtherReading: { id: 'src-8271', label: 'Read the history of La Torreta on PDF page 8' },
+    },
+    {
+      heading: 'One buyer, two houses',
+      paragraphs: [
+        'In September 1925, architect Franklin O. Adams and the Wishart Construction Company got permits for a pair of houses at 129 and 131 West Davis Boulevard. The permits valued each at $8,000.',
+        'The boom ended. Both houses were still available. Another two years went by.',
+        'Then, in November 1928, along came Thomas J. Hanlon. He had a professional interest in the neighborhood. He was a senior man at Stone & Webster, the firm that had taken over management of the unsold property.',
+        'Hanlon bought both houses. Then he hired Adams, the same architect named on the permits, to turn them into one.',
+        'By May 1929, Frost Construction had finished the job. In 1931 Hanlon sold the combined house to Dr. Revel Ely.',
+      ],
+      references: ['clm-8274', 'clm-8275'],
+      furtherReading: {
+        id: 'src-8272',
+        label: 'See the two addresses in the property history on PDF page 7',
+      },
+    },
+    {
+      heading: 'The house missing from the count',
+      paragraphs: [
+        'In April 1927, the Milwaukee Sentinel gave its readers a wonderfully tidy version of the boom. The checks poured in, Boston bankers took charge and the story hurried on to the mystery of Davis’s death. Turn back to the aerial photograph at the top of this page, taken two months after that article appeared. The dredging was still going on.',
+        'The company that finished the improvements spent about $9 million on the job, according to the federal court account. Sales contracts covered roughly a third.',
+        'But for a measure of the bust you can carry around the neighborhood, try the address on the National Register form. It says 131 West Davis Boulevard. The remarkable thing about that house is how much of 129 came with it.',
+      ],
+      references: ['clm-8276', 'clm-0108', 'clm-2267', 'clm-8275'],
+      furtherReading: {
+        id: 'src-8215',
+        label: 'Read the original Milwaukee Sentinel feature, page 9',
       },
     },
   ],
@@ -344,14 +413,14 @@ export const essays: Record<StoryId, Passage[]> = {
       paragraphs: [
         'In about three hours the Hyde Park section was gone. Most accounts put the count at 300 lots. Historian Thomas Meyer gives 306. Either way, the word to watch is “sold.”',
         'A later court case spells out the arrangement. Buyers put down 20 percent in cash and signed notes for the rest. For every dollar of land sold, eighty cents still had to come through the door.',
-        'In 1926 Davis expected about $4 million in second payments. Less than $30,000 came in. By summer, many buyers had stopped paying. The company that finished the improvements spent about $9 million doing it. Sales contracts covered roughly a third.',
+        'By summer, many buyers had stopped paying. The company that finished the improvements spent about $9 million doing it. Sales contracts covered roughly a third.',
         'Look back at the bright sign on Franklin Street. The photograph dates to January 1925, a few months after the rush. Penn Dawson managed to get his money before he left the building. The man whose name was up in lights never had it that easy.',
       ],
       references: [
         'cfl-2201',
         'cfl-2207',
         'clm-2254',
-        'clm-2265',
+        'cfl-8271',
         'clm-2268',
         'clm-2267',
         'clm-2211',
@@ -484,27 +553,73 @@ export const essays: Record<StoryId, Passage[]> = {
   S004: [
     {
       paragraphs: [
-        'You can land a plane on a piece of Davis Islands where a boat once had a way through. To see how that happened, count the islands on the original plan. There were three.',
-        'In the 1930s, fill for Peter O. Knight Airport closed the southeast entrance to Currituck Channel. Two of the islands became one. An airport had changed the route through the neighborhood for anyone traveling by water.',
+        'On Friday afternoon, July 20, 2012, an Air Force cargo jet carrying 23 passengers and 19 crew came to a stop at the south end of Davis Islands. Forty-two people had just arrived in Tampa. They were about four miles from the airport.',
+        'Their airport, that is.',
+        'The C-17 Globemaster was supposed to land at MacDill Air Force Base. Instead, it had landed at Peter O. Knight. The little airport closed while the Air Force and local officials worked out how to get the plane off the island.',
+        'Anyone with a long memory for Tampa aviation might have appreciated the predicament. The city’s airlines had moved out in 1946 for fear of running out of runway.',
       ],
-      references: ['clm-0049'],
+      references: ['clm-8286', 'clm-8285', 'clm-8281'],
+      furtherReading: {
+        id: 'src-8286',
+        label: 'Read WUSF’s report while the plane was still there',
+      },
     },
     {
-      heading: 'Two ways to open an airport',
+      figure: 'ast-8282',
+      heading: 'Where the runway used to be a shortcut',
       paragraphs: [
-        'The historians give us two dates to circle. James Covington says the airport opened in 1936. Rodney Kite-Powell puts it in operation in early 1937. It would help to know exactly what each man meant by “open.”',
-        'Nearly ninety years later, the airport gave us a pretty good demonstration of just how many things that word can mean.',
+        'For a sense of the room available, take a look at the picture the Burgert Brothers made on October 8, 1936. Pick a runway. Run your finger along it. Now try to make it longer.',
+        'That water had already given up quite a bit of ground. The 1924 plan for Davis Islands had three islands. In the 1930s, crews filling land for the airport plugged the southeast entrance to Currituck Channel and joined two of them. Before a pilot could take a shortcut to downtown Tampa, somebody in a boat had lost one.',
+        'There’s a small argument in the history books about when planes could start coming in. TampaPix gives 1935, James Covington says 1936 and Rodney Kite-Powell puts the airport in operation early in 1937. The photograph settles one question. By October 1936 you could find the runways from the air.',
       ],
-      references: ['cfl-0014'],
+      references: ['clm-8282', 'clm-0049', 'cfl-0014'],
     },
     {
-      heading: 'Flying after dark',
+      figure: 'ast-8283',
+      heading: 'A table by the water',
       paragraphs: [
-        'On September 26, 2024, Hurricane Helene pushed salt water over the entire airfield, three to four feet deep by the airport authority’s account. The flood reached more than 350 light fixtures and 45 taxiway signs. In October, Milton added wind damage.',
-        'Imagine flying in at dusk. The lights that show you where to land are only the beginning. Once your wheels are on the ground, you still have to find your way to the hangar.',
-        'The runway lights were back the week of Thanksgiving. The taxiway lights took until Friday, December 6. That day, two months after the bay had rolled across the field, the airport had a very precise answer to the question of whether it was open. You could fly in after sunset again.',
+        'Here’s the terminal in July 1938. If you guessed waterfront restaurant, you’d get partial credit. Local historian Chip Weiner says the building had one. It also had a dance floor.',
+        'The airport took its name from Tampa lawyer Peter Oliphant Knight. It even had a place for seaplanes. And for a while, if you booked a flight out of Tampa on Eastern or National, this was where you came to catch it.',
+        'Look again at the picture at the top of the story. It’s December 1940. A twin-engine airplane has pulled up so close to the building that the people arriving by car appear to have the longer walk.',
+      ],
+      references: ['clm-8283', 'clm-8284', 'clm-8281', 'clm-8285'],
+      furtherReading: {
+        id: 'src-8284',
+        label: 'See the terminal mural and more photographs at Old Tampa Photos',
+      },
+    },
+    {
+      heading: 'The yacht club that almost got an airport',
+      paragraphs: [
+        'As the airliners grew, the island had very little to offer them in the way of extra pavement. In 1946 Eastern and National packed up for Drew Field, the site of today’s Tampa International Airport.',
+        'That left a choice piece of waterfront real estate with a restaurant and a dance floor in its past. In 1952, according to Weiner, a group of residents proposed an entirely sensible tenant. The Davis Islands Yacht Club.',
+        'The answer was no. The old building came down in 1965. The airport stayed.',
+      ],
+      references: ['clm-8285', 'clm-8288', 'clm-8284'],
+    },
+    {
+      heading: 'Four miles to go',
+      paragraphs: [
+        'Back to that Friday afternoon. The two airfields had one thing in common that was hard to appreciate from the ground. A runway at Peter O. Knight pointed in much the same direction as the one at MacDill. The resemblance ended well before the far end of the pavement.',
+        'How do you get a very big airplane off a very small island? In this case, by making the airplane lighter. David Cenciotti reported in The Aviationist that the jet burned fuel for hours.',
+        'Just before sunset, the C-17 took off. After all that time on the ground, its destination was still only four miles away.',
+      ],
+      references: ['clm-8286', 'clm-8287'],
+      furtherReading: { id: 'src-8287', label: 'Watch the C-17 leave Davis Islands' },
+    },
+    {
+      heading: 'The last lights to come back on',
+      paragraphs: [
+        'There’s another way to lose a runway on Davis Islands. On September 26, 2024, Hurricane Helene put the entire airfield under three to four feet of salt water, according to the airport authority. The flood reached more than 350 light fixtures and 45 taxiway signs. In October, Milton added wind damage.',
+        'The runway lights came back the week of Thanksgiving. That left a surprisingly important part of the trip in the dark. Once you’ve landed, you still have to find your way to the hangar.',
+        'On Friday, December 6, the taxiway lights were back, too. For the first time in more than two months, a pilot could arrive at Peter O. Knight after sunset.',
+        'On purpose.',
       ],
       references: ['clm-1256', 'clm-1257', 'clm-1285', 'clm-8210', 'clm-1258'],
+      furtherReading: {
+        id: 'src-1226',
+        label: 'Read the airport authority’s reopening announcement',
+      },
     },
   ],
 }

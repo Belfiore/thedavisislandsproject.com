@@ -23,6 +23,30 @@ export async function community<T>(scope: string, body?: object): Promise<T> {
   if (!res.ok) throw new CommunityError(result.error, res.status)
   return result
 }
+// Whether this page is open on the computer that runs the local edition. A page at a public address
+// never asks: the endpoint only ever answers the computer it runs on. Until the answer is in, and on
+// the server, this is false, so a built page holds no link into the preview.
+let asked: Promise<boolean> | undefined
+const here = () =>
+  (asked ??= ['localhost', '127.0.0.1'].includes(location.hostname)
+    ? fetch('/api/community?scope=status', { cache: 'no-store' }).then(
+        (res) => res.ok,
+        () => false,
+      )
+    : Promise.resolve(false))
+export function useLocalEdition() {
+  const [on, set] = useState(false)
+  useEffect(() => {
+    let live = true
+    here().then((yes) => {
+      if (live) set(yes)
+    })
+    return () => {
+      live = false
+    }
+  }, [])
+  return on
+}
 export function useCollection<T>(scope: string) {
   const [data, setData] = useState<T>()
   const [problem, setProblem] = useState<CommunityError>()

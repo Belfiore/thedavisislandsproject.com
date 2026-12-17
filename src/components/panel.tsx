@@ -7,9 +7,17 @@ import { recordAt, bay, present, photos, type PhotoId } from '@/content/records'
 import { atPlace } from '@/content/photographs'
 import type { View } from '@/atlas/scene'
 import { centre, heightOf } from '@/atlas/geo'
+import { facing } from '@/atlas/street/outline'
+import { building as villageBuilding } from '@/content/village'
+import { BuildingRecord } from './village'
+import { Invite } from '@/community/invite'
 export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; close: () => void }) {
   const { place: p, building: b, year } = view
   const record = p && recordAt(p, year)
+  const elevation = b && facing(b.id)
+  // An East Davis building with a research record, selected directly or through its place.
+  const research = view.village ? facing(b?.id ?? p?.building ?? -1)?.building : undefined
+  const site = research ? villageBuilding(research) : undefined
   const prints = p && record ? atPlace(p.id).filter((item) => item.year <= year) : []
   const suggested = photo ?? (year === present ? p?.photo : record?.photo)
   const index = Math.max(
@@ -25,12 +33,12 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
   return (
     <section className="panel" aria-label="Selected place" aria-live="polite">
       <div className="bar">
-        <p className="eyebrow">{p?.kind ?? 'Mapped footprint'}</p>
+        <p className="eyebrow">{p?.kind ?? (site ? 'Village building' : 'Mapped footprint')}</p>
         <button aria-label="Close details" onClick={close}>
           <X />
         </button>
       </div>
-      <h2>{record?.name ?? p?.name ?? 'Building'}</h2>
+      <h2>{record?.name ?? p?.name ?? (site ? site.name || site.address : 'Building')}</h2>
       {p && (
         <>
           <p className="address">
@@ -73,16 +81,17 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
               The pool outlines are mapped. Architecture and deck details are illustrative.
             </p>
           )}
-          {p.district && <p className="caution">Building match approximate · Units unverified</p>}
+          {p.district && !site && <p className="caution">Building match approximate · Units unverified</p>}
           <Link className="primary" href={'/places/' + p.slug}>
             Full place record <ArrowUpRight size={18} />
           </Link>
-          <Link className="secondary panelMemory" href={'/community?place=' + p.slug}>
+          <Invite className="secondary panelMemory" href={'/community?place=' + p.slug}>
             <Feather size={16} /> Share a memory
-          </Link>
+          </Invite>
         </>
       )}
-      {b && (
+      {site && <BuildingRecord id={site.id} year={year} />}
+      {b && !site && (
         <>
           <p className="address">
             {centre(b)
@@ -91,12 +100,22 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
               .join(', ')}
           </p>
           <p className="summary">
-            This building has a mapped outline. Its construction date and use haven’t been
-            researched yet.
+            {elevation
+              ? 'Illustrative street elevation. The mapped outline is approximate. Individual unit boundaries are unverified.'
+              : 'Construction date and use are unknown in this map record.'}
           </p>
           <p className="summary">
-            Model height · {heightOf(b).toFixed(1)} m<br />
-            {b.height ? 'From the map, unverified' : 'Illustrative estimate'}
+            {elevation ? (
+              <>
+                Approximate roof height · {elevation.height.toFixed(1)} m<br />
+                Street model estimate
+              </>
+            ) : (
+              <>
+                Model height · {heightOf(b).toFixed(1)} m<br />
+                {b.height ? 'From the map, unverified' : 'Illustrative estimate'}
+              </>
+            )}
           </p>
           <a className="citation" href={'https://www.openstreetmap.org/way/' + b.id}>
             OpenStreetMap · Way {b.id} <ArrowUpRight size={14} />

@@ -519,9 +519,512 @@ canvas,
     padding: 6px 9px;
   }
 }
+.streetEntry,
+.walkBar,
+.streetNote {
+  position: absolute;
+  background: var(--paper);
+  box-shadow: 0 3px 15px #20464030;
+  border-radius: 12px;
+  z-index: 2;
+}
+.streetEntry {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  top: 22px;
+  left: 21px;
+  color: var(--paper);
+  background: var(--ink);
+  font: 600 15px var(--sans);
+  padding: 13px 17px;
+}
+.streetNote {
+  bottom: 22px;
+  left: 16px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.walkBar {
+  width: min(350px, calc(100% - 30px));
+  padding: 8px 14px 10px;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.walkBar div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.walkBar button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e7ebdf;
+}
+.walkBar button:disabled {
+  opacity: 0.32;
+}
+.walkBar select {
+  max-width: calc(100% - 100px);
+  border: none;
+  color: var(--ink);
+  font: 550 16px var(--sans);
+  background: transparent;
+  text-align: center;
+  height: 40px;
+}
+.walkBar span {
+  font-size: 12px;
+  font-weight: 600;
+}
+.walkBar input {
+  flex: 1;
+  accent-color: var(--ink);
+  height: 32px;
+  cursor: ew-resize;
+}
+.walkBar small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.streetLegend details {
+  font-size: 14px;
+  margin: 1em 0;
+}
+.streetLegend summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.streetLegend details a {
+  display: block;
+  text-decoration: underline;
+  padding: 4px 0;
+}
+.streetLegend .caution {
+  margin-top: 1em;
+}
+@media (max-width: 740px) {
+  .streetEntry {
+    top: 10px;
+    left: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .streetNote {
+    bottom: 22px;
+    font-size: 11px;
+  }
+  .walkBar {
+    padding: 6px 10px 8px;
+  }
+  .streetLegend .eyebrow {
+    display: none;
+  }
+  .atlas:has(.walkBar) .controls {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .atlas:has(.walkBar) .controls button {
+    border: none;
+  }
+}
 @media (max-width: 360px) {
   .years button {
     padding-inline: 3px;
     font-size: 11px;
   }
+}
+
+/* The Village through time: the year control, the year's record and one building's record. */
+.modes:has(+ .timeline) {
+  margin-bottom: 12px;
+}
+.timeline {
+  margin-bottom: 22px;
+}
+.timelineHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.timelineHead output {
+  font: 500 30px/1 var(--serif);
+  color: var(--ink);
+}
+.timelineHead button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.timelineHead button:disabled {
+  opacity: 0.3;
+}
+.timelineTrack {
+  position: relative;
+  padding-top: 9px;
+}
+.timelineTrack input {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.ticks,
+.timelineScale {
+  position: relative;
+  margin-inline: 8px;
+}
+.ticks {
+  position: absolute;
+  inset: 0 8px auto;
+  height: 9px;
+}
+.ticks i,
+.timelineKey i {
+  width: 2px;
+  height: 9px;
+  background: var(--muted);
+}
+.ticks i {
+  position: absolute;
+  top: 0;
+  transform: translateX(-1px);
+}
+.ticks .storm,
+.timelineKey .storm {
+  background: var(--accent);
+}
+.ticks .sale,
+.timelineKey .sale {
+  background: var(--gold);
+}
+.timelineScale {
+  height: 16px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.timelineScale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.timelineScale span:first-child {
+  transform: none;
+}
+.timelineScale span:last-child {
+  transform: translateX(-100%);
+}
+.timelineKey {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.timelineKey i {
+  display: inline-block;
+  margin-left: 8px;
+}
+.timelineKey i:first-child {
+  margin-left: 0;
+}
+.villageSnapshot h3,
+.buildingRecord h3 {
+  font: 600 12px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 20px 0 8px;
+}
+.villageSnapshot label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.villageSnapshot details {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.villageSnapshot summary {
+  cursor: pointer;
+  font-weight: 550;
+  color: var(--ink);
+  padding: 6px 0;
+}
+.drawnSummary strong {
+  color: var(--ink);
+}
+.moments,
+.stays,
+.tenantRows,
+.levels {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.moment,
+.stay {
+  display: grid;
+  gap: 2px;
+  padding: 9px 0 9px 11px;
+  border-left: 2px solid var(--line);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.moment + .moment,
+.stay + .stay {
+  margin-top: 6px;
+}
+.moment.storm {
+  border-color: var(--accent);
+}
+.moment.sale {
+  border-color: var(--gold);
+}
+.momentKind,
+.stayDates {
+  font-size: 12px;
+  color: var(--muted);
+}
+.momentKind svg {
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+.classTag {
+  display: inline-block;
+  font: 600 10px/1.5 var(--sans);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 6px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.classTag.estimate,
+.classTag.interpretation {
+  border-style: dashed;
+}
+.tenantRows button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 14px;
+}
+.tenantRows strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+.tenantRows span {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.buildingRecord section + section {
+  margin-top: 6px;
+}
+.drawnAs {
+  display: inline-block;
+  font: 600 12px/1.6 var(--sans);
+  color: #fff;
+  background: var(--ink);
+  border-radius: 11px;
+  padding: 1px 10px;
+  margin-bottom: 8px;
+}
+/* Anything not seen in the year shown is marked as such, never as a confident statement. */
+.drawnAs.carried,
+.drawnAs.unknown,
+.drawnAs.earlier,
+.drawnAs.unrecorded,
+.drawnAs.absent {
+  color: var(--ink);
+  background: none;
+  border: 1px dashed var(--muted);
+}
+.levels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+  margin: 4px 0 10px;
+}
+.levels li {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: var(--ink);
+  padding-left: 9px;
+  border-left: 2px solid var(--ink);
+}
+.levels em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+}
+.levels .approximate {
+  border-left-style: dashed;
+  border-color: var(--accent);
+}
+.levels .unknown {
+  border-left-style: dotted;
+  border-color: var(--muted);
+}
+.sourceLinks.matched {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.stay.definite {
+  border-color: var(--ink);
+}
+.stay.possible {
+  border-left-style: dashed;
+  border-color: var(--accent);
+}
+.stayName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.stayName a {
+  font-weight: 550;
+  color: var(--ink);
+}
+.stayName em {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--accent);
+}
+.photoWanted {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  font: 550 12px var(--sans);
+  color: var(--accent);
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+  padding: 3px 9px;
+  margin-top: 3px;
+}
+.buildingRecord .caution {
+  margin-top: 10px;
+}
+@media (max-width: 740px) {
+  .timeline {
+    margin-bottom: 12px;
+  }
+  .timelineHead output {
+    font-size: 24px;
+  }
+  .timelineKey {
+    display: none;
+  }
+  .village .legend {
+    height: 46%;
+  }
+}
+
+/* Hurricane Helene: the measured gauge curve and the modelled depth, labelled apart. */
+.surge {
+  margin: 18px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.surge h3 {
+  font: 600 12px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 10px;
+}
+.surge > svg {
+  display: block;
+  width: 100%;
+  height: 60px;
+}
+.surge > svg polyline {
+  fill: none;
+  stroke: var(--water);
+  stroke-width: 2;
+}
+.surge > svg line {
+  stroke: var(--muted);
+  stroke-dasharray: 2 3;
+}
+.surge > svg circle {
+  fill: var(--ink);
+}
+.surge input {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0 0 6px;
+  accent-color: var(--ink);
+}
+.surge p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.surge strong {
+  color: var(--ink);
+}
+.classTag.measured {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.surgeButtons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.surge .secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+/* The storm plays hour by hour only when motion is welcome. The slider always works. */
+@media (prefers-reduced-motion: reduce) {
+  .surgePlay {
+    display: none;
+  }
+}
+
+/* Shared walls: an interpretation, said beside the confidence list. */
+.sharedWalls {
+  margin: 0.35rem 0 0.55rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.sharedWalls .classTag {
+  margin-right: 0.3rem;
 }

@@ -21,7 +21,7 @@ Reviewed December 17, 2026. Local editorial review only. Numbers below are sourc
 | David Paul Davis, October 1926 North Atlantic crossing, first class, George aged ten asleep in D44, father and companion in adjoining D42, rain and wind, feet on sofa in porthole recess | 8211 opening, plan caption and witness narrative. 8212 pp. 104–105 for identity. Plan dates to 1933. Original room arrangement unconfirmed independently. |
 | Davis watching Wainwright sign a promotion contract | 2212 below. October 7 dates the copy negative. |
 | First section sold in about three hours two years earlier, profitable resales to people in line, submerged lots | 0009 first sale passage, 0001 sale discussion and note 26. Exact printed page of 0001 unconfirmed. Fish is figurative. |
-| Expected $4 million in second payments in 1926, received under $30,000 | 0003 discussion of defaults and 0011 historical context, search “30,000”. Printed page unconfirmed. No accounting records examined. Financial motive unconfirmed. |
+| Expected $4 million, received under $30,000 | See cfl-8271 in the bust review below. Covington describes second payments and 0011 describes a profit share. No accounting records examined. Financial motive unconfirmed. |
 | New York to Europe, White Star, George and Delaney aboard | 8212 pp. 104–105, 8217 paragraph following Milwaukee group image, 8219 route and line. 8211 opening. Outbound date removed. Evening Star, Oct. 9, 1926, p. 7 listed a schedule only. No pier confirmed. |
 | Tuesday night business talk, Wednesday at ten, lawyer’s view of intent | 8214 cols. 2–3 above. |
 | Gehring spelling, company since dinner, champagne and rye, three attempts to leave, Tyrell’s familiarity and inaction, threat, money, belief he was bluffing, reported words, arm caught briefly and belief he slipped | 8211 three paragraphs following the plan. Entire scene follows this reconstruction. No original inquiry transcript examined. |
@@ -127,3 +127,62 @@ Local story S011, reviewed December 17, 2026. The opening house hunt, pencil and
 **Newspaper search.** The project’s [auction research](research/reports/auction-summary.md) traces note 36 to the Tampa Morning Tribune, August 10, 11 and 12, 1954. Article titles and pages unconfirmed. Date, amount and location searches did not yield readable originals. Newspapers.com blocked automated access. [HCPLC’s newspaper guide](https://tbl.hcplc.org/research/news) lists a separate Tribune archive beginning in 1990 and the Newspapers.com collection. No scans reproduced.
 
 **Parcel search.** Filtering the [county sales extract](research/datasets/property/hcpa-sales-history-davis-islands-2026-09-18.csv) for sale_date beginning 1954- returns only five rows, all January 1 with zero book and page numbers. None identifies a winning bid. The [parcel extract](research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv) describes current property. No marked sale plat found. [Tampa City Archives](https://www.tampa.gov/city-clerk/info/archives/records) lists council minutes covering 1954 and resolutions. Look for authorizations, acceptances and deed schedules after August 11. A sale notice can identify offerings. Match accepted bids or city conveyances to a contemporary plat by subdivision, block and lot before drawing sold parcels.
+
+## The year Davis Islands ran out of buyers • S012
+
+Reviewed December 17, 2026. The title describes a market collapse. Some transactions continued.
+
+### The numbers
+
+- [James W. Covington, The Story of Davis Islands 1924–1926](https://digitalcommons.usf.edu/sunlandtribune/vol4/iss1/5), The Sunland Tribune, vol. 4, 1978, spring 1926 passage immediately before note 57 ([volume scan, PDF p. 45](https://files.core.ac.uk/download/pdf/154480048.pdf#page=45)). Covington identifies the expected $4 million and receipts under $30,000 with second payments. The scan host has been intermittent. Use the USF record as the stable reference.
+- [Mediterranean Revival Style Buildings of Davis Islands](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/64500118_text#page=14), 1989, National Register context, section E, printed p. 13. The same amounts refer here to Davis’s profit share. These accounts cannot independently establish a collection rate. One percent of $4 million equals $40,000. Less than $30,000 is under 0.75% of $4 million. No original ledger located. See cfl-8271 and clm-8271–8272. This correction also applies to the first sale and disappearance essays.
+- [Hurst v. D. P. Davis Properties](https://app.midpage.ai/document/hurst-v-d-p-davis-6858209), 69 F.2d 333, Fifth Circuit, 1934, opening statement of facts on contracts, defaults and completion. Twenty percent cash with notes for the balance, nonpayment by summer 1926, roughly $9 million to finish improvements and about a third realized from sales contracts. The $5,000 purchase and $6,000 resale are hypothetical, before costs. For first-day resales see Covington note 26 and clm-2235.
+
+### Newspaper coverage and owners
+
+- [Milwaukee Sentinel, April 10, 1927, p. 9, scan via TampaPix](https://www.tampapix.com/1927-April-10-Milwaukee-sto.jpg), second column, Davis Islands sales and Boston bankers. Headline cropped. Original illustrated coverage viewed. Its receivership discussion concerns Davis Shores in St. Augustine. Its check totals are unverified. Linked only.
+- Tampa Tribune, September 1926, M. A. Glott of Chicago, Lots 5 and 6, Block 66. Covington above, between notes 60 and 61, reports a proposed $3,000 loss and terms left to the buyer. Original ad, exact day, page, closing and realized loss unconfirmed. No claim Glott was a first buyer.
+- [36 Columbia Drive, National Register nomination](https://npgallery.nps.gov/GetAsset/22f1bc62-a1fd-4949-b6d1-b0f968bb939d#page=8), 1989, section 8, PDF p. 8. La Torreta, Tampa Investment Company, $20,000 construction cost in 1926, broker Herbert C. Draper’s surrender of title and sale by Davis Islands, Inc. to Robert Washington in 1930. Narrative says Avenue, cover says Drive. No foreclosure inferred.
+- [131 West Davis Boulevard, National Register nomination](https://npgallery.nps.gov/GetAsset/0646715f-f2cf-4907-8db5-7dd803f78ec3#page=7), 1989, section 8, PDF p. 7. Permits at 129 and 131 in September 1925, $8,000 each, unsold inventory, Stone & Webster management, Thomas J. Hanlon’s November 1928 purchase, Franklin O. Adams redesign, Frost Construction completion by May 1929 and sale to Dr. Revel Ely in 1931. Permit figures are separate from prices. Both house histories are retrospective. Independent deed checks remain open.
+
+### Photographs
+
+Burgert Brothers, courtesy Tampa–Hillsborough County Public Library System. Public domain in the US per the library records. Library-hosted previews. Neither identifies a specific buyer’s lot.
+
+- [Davis Islands aerial view looking north of dredging in progress](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2390), June 12, 1927, PA 1115, negative 23976, ast-0019. Cover.
+- [Aerial view of Davis Islands under development, looking north](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4262), February 13, 1926, PA 3045, negative 17603, ast-0030. Compare the southern perimeter and open water.
+
+## Peter O. Knight Airport • S004
+
+Reviewed December 17, 2026. Same story ID and URL as the earlier lighting essay. Web reports below are unpaginated. Dates in the photo list refer to the images.
+
+### What supports the narrative
+
+- July 20, 2012 landing. WUSF’s opening paragraphs and Rice’s same-day Patch community post report 23 passengers plus 19 crew, giving 42 aboard. AOPA’s C-17 caption and discussion confirm the date and approximately four miles to MacDill. Patch reports the temporary closure. WUSF and the later aviation accounts differ on runway lengths, so no dimensions are asserted.
+- Departure. Cenciotti’s first two paragraphs cover fuel burn, runway orientation and departure shortly before sunset. The story links to the original video page. Similar alignment is an observation, not an investigation finding. The cause of the error is unconfirmed.
+- Newspaper gap. Patch cites the Tampa Tribune’s July 20, 2012 article at www2.tbo.com, article 437276. The host did not resolve and the Wayback availability lookup returned no capture for the cited URL. Original headline and print page unconfirmed. Omitted the attributed stopping distance. No contemporary opening-day clipping verified. The original local reports listed here are online news and community coverage.
+- Geography and dates. National Register and City of Tampa, clm-0049, three islands and Currituck Channel. TampaPix gives 1935, Covington 1936, Kite-Powell early 1937 with the administration building completed in 1938. See cfl-0014. USF’s 1936 aerial establishes visible runways only.
+- Terminal and airline years. Weiner’s first three paragraphs identify the namesake, seaplane basin, dining and dancing, yacht club proposal in 1952 and replacement in 1965. Compare TampaPix’s account of Eastern and National moving to Drew Field in 1946. The walk from car to terminal is a visual impression.
+- Helene and Milton. Airport authority releases cover inundation and restoration. Bay News 9 reports fixture and sign counts, plus Milton damage. The December release distinguishes runway repairs around Thanksgiving from taxiway repairs on December 6. See clm-1256–1258, clm-1285 and clm-8210.
+
+### Photos and references
+
+All three local images are unmodified medium previews credited to Burgert Brothers, USF Libraries. Each item links to [No Copyright – United States](https://rightsstatements.org/vocab/NoC-US/1.0/). The 1940 cover depicts the commercial era. No image or video of the 2012 incident is hosted locally.
+
+- 8281 [Airplane on the Tarmac of Peter O. Knight Airport on Davis Islands, December 20, 1940](https://digitalcommons.usf.edu/burgert/226/) · Burgert Brothers · 1940-12-20
+- 8282 [Aerial View of Tampa, Davis Islands, and the Peter O. Knight Airport, October 8, 1936](https://digitalcommons.usf.edu/burgert/210/) · Burgert Brothers · 1936-10-08
+- 8283 [Peter O. Knight Airport on Davis Islands, July 9, 1938](https://digitalcommons.usf.edu/burgert/730/) · Burgert Brothers · 1938-07-09
+- 8286 [A Military Cargo Plane Mistakenly Lands on a Civilian Airfield](https://www.wusf.org/american-homefront/2012-07-20/a-military-cargo-plane-mistakenly-lands-on-a-civilian-airfield) · Bobbie O’Brien · 2012-07-20
+- 8288 [Military Plane Inadvertently Lands at Peter O. Knight](https://patch.com/florida/southtampa/military-plane-lands-at-peter-o-knight-can-t-take-off-again) · David Rice · 2012-07-20
+- 8287 [Video: The C-17 Globemaster that made an “unscheduled stop” at Tampa’s Peter O. Knight departs from the small regional airport](https://theaviationist.com/2012/07/21/video-c17-departs-tampa/) · David Cenciotti · 2012-07-21
+- 8289 [Destination confusion](https://www.aopa.org/news-and-media/all-news/2015/may/05/destination-confusion) · Aircraft Owners and Pilots Association · 2015-05-05
+- 8284 [Peter O. Knight Airport, Davis Islands](https://www.oldtampaphotos.com/peter-o-knight-airport-on-davis-islands) · Chip Weiner · undated in catalog
+- 8285 [Tampa’s Airport History – Drew Field and Tampa International](https://tampapix.com/drewfield.htm) · TampaPix · undated in catalog
+- 0001 [The Story of Davis Islands 1924-1926](https://digitalcommons.usf.edu/sunlandtribune/vol4/iss1/5) · Covington, James W. · 1978-11
+- 0004 [The Continued Evolution of Davis Islands, 1931-1961](https://digitalcommons.usf.edu/sunlandtribune/vol27/iss1/9) · Kite-Powell, Rodney, II · undated in catalog
+- 0011 [Mediterranean Revival Style Buildings of Davis Islands (National Register Multiple Property Documentation Form)](https://npgallery.nps.gov/NRHP/AssetDetail?assetID=64500118) · Florida Bureau of Historic Preservation (prepared for the National Park Service) · 1989
+- 0031 [Davis Islands (City of Tampa neighborhood page)](https://www.tampa.gov/neighborhoods/davis-islands) · tampa.gov · undated in catalog
+- 1225 [Peter O. Knight Airport remains closed after storm surge washes over Tampa's Davis Islands](https://news.tampaairport.com/peter-o-knight-airport-remains-closed-after-storm-surge-washes-over-tampas-davis-islands/) · Hillsborough County Aviation Authority · 2024-10-01
+- 1226 [Peter O. Knight Airport resumes nighttime operations](https://news.tampaairport.com/peter-o-knight-airport-resumes-nighttime-operations/) · Hillsborough County Aviation Authority · 2024-12-06
+- 1227 [Tampa's KTPF Now Fully Operational Two Months after Hurricane Damage](https://www.ainonline.com/aviation-news/business-aviation/2024-12-12/tampas-ga-airport-now-fully-operational-after-storms) · Aviation International News · 2024-12-12
+- 1228 [Tampa's smaller airports are back operating after hurricanes](https://baynews9.com/fl/tampa/news/2024/11/28/tampa-airports-hurricane-damage) · Bay News 9 (Spectrum News) · 2024-11-28

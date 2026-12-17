@@ -21,3 +21,155 @@ Next.js App Router, strict TypeScript and plain CSS provide server-generated HTM
 Use standard-library Python for small deterministic imports. Move complex reprojection, geometry repair and raster alignment to pinned GDAL, PyProj and Shapely tooling when those inputs arrive. Inspect control points and topology in QGIS. GeoPackage is a useful handoff container. GeoJSON is the normalized spatial interchange. Keep large originals and generated models in controlled object storage with hashes and rights metadata when provisioned. Git holds reviewed web derivatives and recipes.
 
 PostgreSQL/PostGIS supports spatial joins, range queries and durable constraints. Supabase is a candidate for a hosted database, email accounts, private assets and policy enforcement. First build and test limited roles, moderation, retention and a one-way approved export locally. Authentication, notification delivery and administration need explicit application design. The initial site has no database credentials or public mutation path. Vercel is a candidate for future Next.js hosting. No cloud project, production domain or deployment has been configured.
+
+# Decisions · 2026-12-16
+
+## One compiled Village record
+
+`scripts/compile-village.mjs` projects the research files for the 18 East Davis buildings into one generated file that the app reads: buildings, dated states, changes, units, businesses, occupancies, storms, land sales, photographs and sources. The compiler fails if a cited source is missing, and it publishes no permit wording, owner names or storage links. The app never reads `research/` at run time and never edits it.
+
+## A building's look belongs to its dates
+
+Each building has a list of looks. A look is drawn only for years inside the range of the dated views it was matched to. After the newest look's last view it is still drawn, labelled "Last seen" with the month. A year before the first look, or between two different looks, shows a plain see-through block of nominal height with no facade. A year before the building is recorded shows nothing, and a lot that held an earlier building shows only the site. The rule lives in `src/atlas/street/looks.ts` and is tested for every year from 1925.
+
+Considered and rejected: fading the modern front back in time, or drawing a "typical" mid-century storefront. Both would invent appearance.
+
+## Measured where there is a measurement
+
+Footprints come from the City of Tampa outlines (2026) and wall heights from the 2025 lidar survey. Both are marked measured only for the years they describe. Used for an earlier year they are marked approximate: the outline then only marks where the building stood. Storefronts, colours and signs come from dated street views and photographs and carry their own confidence level. The levels are data on each look, and the interface shows them beside the building.
+
+## Lettering needs a sighting
+
+A sign is lettered only when research has a dated sighting of that business in that building in the year shown. The wording comes from the research business name. Street views inform position and colour only. No street-view imagery is used as a texture.
+
+## Street furniture from its first dated view
+
+Lane paint, parking, crossings, lamps and trees are drawn from April 2022, the first dated view the layout was matched to. Earlier years show the carriageway and pavements alone. Surrounding blocks come from the 2026 map and are hidden in earlier years.
+
+## Storms: measured and modelled stay apart
+
+Hurricane Helene shows the hourly water level at the East Bay tide gauge as measured, and the depth at each building as modelled (gauge level minus lidar ground height), with the research wording on screen. Water is drawn at buildings only, to each building's own depth. Street depth is not modelled, so it is not drawn. Hurricane Milton, the track, outages and demolitions from the research animation notes are not built yet.
+
+## Community hooks without a backend
+
+A business with no dated photograph, and a building in a year with no dated view, show a "Photo wanted" marker that links to the existing community page. No submission is stored or sent. ADR-0009 stays proposed.
+
+## Repository state on this machine
+
+The Codex worktree's Git pointer could not be reached from this session's sandbox. The pointer file was renamed to `.git-codex-worktree-pointer` (ignored locally) and a standalone repository was created in the same folder on branch `claude/platform-pass`, with the GitHub repository as `origin`. Nothing was pushed. To return to the Codex worktree, delete `.git` and rename the pointer back to `.git`.
+
+## Shared walls stand on the parcel line, for the present street only
+
+*Changed in part on 2026-12-17: the walls now follow their own dates. See "Each shared wall closes from the year of its own evidence" below. The rest of this section stands.*
+
+The City outlines leave slots of 0.4 to 2.6 m between ten pairs of neighbours that the owner reports as touching (16 December 2026). For the present year the model sets both facing walls on the assessor's parcel line between them, moving no corner more than 1.6 m. The City outline stays in the compiled record unchanged. Each moved wall is recorded on the building as an interpretation, with the parcel dataset and its source, and is shown that way in the panel and in the Blender scene. Earlier years keep the City outline as it is: a 2026 parcel line and a 2026 field note say nothing about 1960.
+
+Considered and rejected: closing the slots by stretching one building over the other, which would need a guess at whose wall it is; and editing the outline in the data, which would hide the difference between what was measured and what was inferred.
+
+The pair list lives in `src/content/village-adjacency.json` until research delivers `village-adjacency.csv`. At 234 and 238 the walls meet at the rear only. The patio between their street fronts is open in the December 2025 view and stays open.
+
+## One street model, with the first study's detail
+
+`codex/east-davis` is merged. Its 19 files were already on this branch unchanged, so the merge keeps this branch's tree. Four buildings are Codex's hand-built models, refitted to the measured widths and heights: Bank OZK, Little Palm, Bay Isle and Kiki's. For the other fourteen Codex drew a generic shop row, and this branch's building-specific fronts are kept. Detail that the quality pass had removed is restored from Codex: full oak canopies, parapets with copings, café tables, the awnings and sign at 234, and the number at 340. Heights stay at the lidar survey values, which are 0.5 to 1.4 m lower than Codex's estimates.
+
+
+## The street survey is the present street, and only that
+
+Research delivered a street survey on 17 December 2026 (`research/datasets/streetscape/`, branch `research/village-frontage-signage`, merged at `780932d`). `npm run catalog` compiles it to `src/content/streetscape.generated.json` and the scene reads it from there. It is used for the year 2026 and for no other year: `surveyed(year)` is true only for the present. The years 2022 to 2025 keep the looks, planting and lamps read by eye from the dated views.
+
+Shared walls now come from the survey's `village-adjacency.csv`: nine pairs touch, four gaps are real. One pair is not settled. The owner's note lists 215 and 219 as touching. The survey found open ground in part of the gap and says not to close it. The scene leaves it open and both the panel and `openWalls` mark it as disputed, so closing it later is a one-line change to the pair list.
+
+Trees and street lights are placed from the survey rows, each as a copy of a shared prototype with its `tre-` or `lgt-` id, date and confidence. A light that the survey has only as a lidar candidate is a plain pale pole marked interpreted, never a lamp.
+
+## Signs letter what was read, and say when it was read
+
+For 2026 every row of `village-signage-2026.csv` is either drawn or listed in `undrawn` with the reason (`src/atlas/street/today.ts`). The rules:
+
+- A line is lettered only if the survey read it in full, or it is the name of the catalog business the survey matched the sign to. A partly read name is never completed: the 238 awning keeps its street number and not “Island B…”.
+- No logo is copied. A brand panel is a plain panel in its colours with the name in plain type.
+- The survey's views run from April 2022 to December 2025. Words read in a view from the last two years are lettered, the same allowance (`grace`) the occupancy record uses. Words seen only in the April 2022 view are lettered when the catalog still has that business in the building today (Bank OZK, Thai Island, 220 East, Plum Tree, Farrell's). Otherwise the panel is drawn in its colours without words: the 201 fascia, the 218 awning valance, the 215 C panel, the 230 post sign, and the 211 window lettering is left off.
+- Each sign is its own part with source, date and confidence, in the web scene and in the Blender file.
+
+Considered and rejected: lettering every legible row whatever its date. The 218 awning read “OGGI / WOOD FIRED” in April 2022, and by December 2025 Oggi's sign is on 234. Lettering both would show a business in two places on the strength of a four-year-old view.
+
+Survey colours are estimates from street views, so they are drawn slightly muted (`soft()`), and the confidence for colour stays “approximate”. Where the survey and the earlier reading of the same view disagree (232 is blue-grey siding in the survey, cream in the first reading; 210's sign is on the parapet band, not the roof edge) the survey wins for 2026.
+
+## The present-day scene is built from one data file, and the mapped blocks give way to it
+
+`data/scene/buildings-2026.json` holds every building drawn for 2026 in the Village and one block around it: outline, height, storeys, roof form, source and confidence. `scripts/scene/` builds it; `scripts/compile-scene.mjs` checks it and the app reads it through `src/content/scene.ts`. Inside the covered area the OpenStreetMap blocks are no longer drawn for the present day: their heights were tags or defaults, and 173 of 185 stood more than 2 m too tall (`docs/scene-removed-blocks.md`). The rules:
+
+- **Outlines** come from the research file for the 18 Village buildings, then the City's public layer, then OpenStreetMap where the City has none (flagged). Ten roofs the lidar shows clearly, over 60 square metres and in neither source, are traced from the lidar and marked interpreted. This goes one step beyond the three sources the brief lists; the alternative was to leave standing buildings out.
+- **Heights** are the median lidar return on the roof minus the ground beside it; the Village buildings take theirs from the research lidar file. One outline (city-3299) has no roof returns and falls back to the County roll's storey count times 3.2 m, marked estimated and flagged as possibly cleared. Only the storey count and year built are read from the County parcel layer, never an owner field. Elsewhere storeys are the wall height at 3.2 m a storey, marked estimated.
+- **The lidar is shifted 0.66 m** (0.335 m west, 0.572 m north) before any join: the tiles are in NAD83(2011) and the City layers in WGS84. The figure is read from the City server's own reprojection of three outlines, which agree to the millimetre. Without it the outlines fit the lidar roofs best when slid 0.5 to 0.75 m along the street.
+- **Roof form** is read from the slope of the returns, with a confidence. A pitched roof is drawn whole only on a near-rectangular plan; otherwise as schematic slopes or a level top at the median height, and the data says which.
+- **Shared walls** are closed on the parcel line only where the research adjacency file says "touching". The City geometry stays in the data and each closed wall is marked interpreted. 215/219 is "not settled" in research and stays open.
+- **The pool** keeps its own illustrative model. Its buildings are in the data with their lidar heights, marked `landmark`, and are not drawn twice.
+- **Earlier years** see none of this: `surveyed(year)` is true for the present year alone, and the tests assert it for buildings, paint, furniture, finishes and the exchange file. The one exception is the shared walls, which follow their own dates (next section).
+
+## Each shared wall closes from the year of its own evidence (2026-12-17)
+
+The walls were first closed for 2026 only. That left 2022 to 2025 drawing slots of 0.4 to 2.6 m that come from the City's outline file, between buildings that a street view of April 2022 shows touching. The owner left the choice to the engineer on 2026-12-17.
+
+The rule now: a shared wall stands on the parcel line from the year of the earliest dated evidence that the pair touches, and in no earlier year. The date is compiled, not typed in. It is the survey row's street view month where there is one, or the month the lidar was flown (January 2025, from the research lidar file) where the row reads roof across the gap, whichever is earlier. A pair with neither would be dated by the owner's note of December 2026.
+
+| Pairs | Earliest evidence | Closed from |
+|---|---|---|
+| 202/210, 210/212, 212/218, 218/230, 230/232 | Street view, April 2022 | 2022 |
+| 232/234, 234/238 | Lidar, January 2025 (street view December 2025) | 2025 |
+| 205/211, 211/215 | Lidar, January 2025 (no dated view) | 2025 |
+
+Why this does not break the rule against carrying today's look back: no year uses evidence dated after it, and the tests assert that for every pair and year. From 2022 to 2024 the five pairs rest on the April 2022 view, with the 2025 lidar agreeing at the far end. A wall is closed only while both buildings stand, and a building drawn as a plain block for lack of a dated view still meets its neighbour, so no pair is left half closed.
+
+What is still inferred: where the wall stands. The line is the assessor's 2026 parcel line, as before, and every closed wall stays marked as an interpretation. The outlines in those years were already the City's 2026 outlines, shown as approximate before 2026.
+
+Considered and rejected: closing all nine walls for all of 2022 to 2025, which would put four walls in years with no evidence for them; and keeping 2026 only, which leaves 2022 contradicting its own dated view. Research labels every adjacency row "P5 present day" (October 2024 on), so the use of the April 2022 view for 2022 to September 2024 is put to the research director in `RESEARCH_FEEDBACK.md`. If research disagrees, the dates change in the data and the code follows.
+
+Considered and rejected: correcting the OpenStreetMap heights in place. The scene would then mix two outline sources for the same building, and the island outside the covered area would still carry the old tags. Outside the covered area the island map still uses those tags; that is out of this pass's scope and is listed in PROGRESS.md.
+
+## Today's paint, kerbs and furniture are measured or placed against measurements
+
+The 2025 lidar records how bright each ground return is, and road paint is far brighter than asphalt. `scripts/scene/lidar.py street` reads straight paint lines from that (a line must be at least 1.5 m long, three quarters painted, and brighter than the ground on both sides) and the gutter and kerb every 2 m from the heights. The present street is drawn from these. Curved lines, arrows and symbols are not read and not drawn. The centre line is yellow because the dated views show it so; the lidar gives position, not colour.
+
+Street furniture comes from the survey's rows. A row gives a station and no distance from the centreline, so each item is set against the frontage its note names and marked estimated, or interpreted where the last view is older than 2024. A row that cannot be placed is listed with the reason (`furniture()` returns every row).
+
+Finishes follow the same rule as signs: brick and stucco only where the survey's own words name them beside a colour that is drawn. The courses on a brick wall are a texture of the finish, not a count of bricks.
+
+Considered and rejected: drawing stalls from the City's parking points at an assumed angle. The points give a count and a place but no angle or line, and the lidar gives the lines themselves.
+
+## Screen effects are not records
+
+Soft shadows, ambient occlusion, the warmer sun on the street, and the two levels of detail for distant blocks change how the scene looks, not what it claims. They carry no provenance and apply to every year alike. The scale figures (`?scale=1`) and the ground plane and mapped streets in the Blender file are labelled as not surveyed and are left out of the public record.
+
+## A slow machine is sent one frame at a time (2026-12-17)
+
+The first run of the checks on GitHub failed on two browser tests: the long drag of the walk slider and sixty-six year steps in a row. GitHub's machine has no graphics card. Each frame took it seconds, every slider move waited for a frame, and both tests ran out of time. With the same software rendering on this computer the 241 moves of the drag took 142 seconds.
+
+The scene now times its frames (`src/atlas/pace.ts`). The graphics card is asked to signal when it has finished a frame, and the time that takes is the frame's cost.
+
+- **Pacing.** When two frames in a row cost more than a tenth of a second, the next frame waits until the last one is done, and then for a rest of twice the time the frame ran over, up to a second and a half. The page and its controls get the card in between, so a slider follows the pointer while the view catches up behind it. One slow frame changes nothing: the first frame of any view is slow on every machine.
+- **Shading.** The ambient occlusion on the street is tried only after a plain frame has been timed and found quick, and it is dropped for the rest of the visit after two shaded frames in a row that each took over a quarter of a second. A machine with no graphics card never draws a shaded frame.
+
+A machine that draws quickly is never held and looks as it did. With software rendering the same drag now takes about 6 seconds here. The two long-drag tests are also allowed three times the usual time, and `SOFTWARE_GL=1` runs the browser tests with software rendering to reproduce GitHub's timing.
+
+Considered and rejected: turning the effects off by the name of the renderer, which guesses at speed instead of measuring it; and shortening the two tests, which would have hidden the same wait from anyone on a weak machine.
+
+## The memory-sharing preview does not exist on a hosted site (2026-12-17)
+
+The site is about to be published from `main` for the first time since the memory-sharing preview and its review desk were added. That preview was built for one trusted computer: it has no accounts, no abuse controls and a single local key (see ARCHITECTURE.md). Its endpoint already refused anything but this computer, but `/community` and `/admin` still drew their forms on any build, and the footer, the home page, the place pages, the map panel and the Village panel all linked to them.
+
+One switch now decides whether the preview exists: `localEdition()` in `src/community/edition.ts`.
+
+- **On** in the development server, and in a build started on this computer with `DIP_LOCAL_REVIEW=1`. The browser tests use the second.
+- **Off** everywhere else, and always off where a host's own settings are present (`VERCEL` and its kin), even if the local switch is set there by mistake.
+
+When it is off:
+
+- `/community` and `/admin` answer 404 with the ordinary "Page not found", without their titles or forms. Both are decided when the page is asked for, not when the site is built, so one build serves a host and this computer.
+- `/api/community` answers 404 to every request before it reads anything. The store module is loaded only after that check, and `storagePath()` refuses to create a folder, so nothing can be written.
+- No page links to the preview. The links are drawn in the browser, only on this computer, after the endpoint has said it is on. A page at a public address never asks. The home page's invitation and the footer link are not in the page a host sends, and `/community` is out of the sitemap.
+- The Village still says "Photo wanted" where a dated photograph is missing, as plain words.
+
+Considered and rejected: putting the two pages behind a password, which would publish a sign-in for a store that cannot run on a host; and deciding at build time, which would need two builds to test the preview and the closed site.
+
+Before real contributions are taken in public, the identity and storage design in ARCHITECTURE.md has to be replaced. That is a separate piece of work and needs the owner's go-ahead.
+

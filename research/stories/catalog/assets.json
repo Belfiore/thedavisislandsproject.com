@@ -302,5 +302,80 @@
       "in_repo": true,
       "sha256": "142967efb28c94d4662f64f2ef52849ef7f0364918a840fdb742c785c8697ae6"
     }
+  },
+  {
+    "id": "ast-8281",
+    "asset_type": "photograph",
+    "title": "December 20, 1940. The airplane gets the front door. The cars have to share.",
+    "date_as_cataloged": "1940-12-20",
+    "date_assessment": "Archive date",
+    "source_refs": [
+      "src-8281"
+    ],
+    "url": "https://digitalcommons.usf.edu/burgert/226/",
+    "rights_status": "public_domain",
+    "rights_statement": "USF No Copyright – United States. http://rightsstatements.org/vocab/NoC-US/1.0/",
+    "credit": "Burgert Brothers · USF Libraries",
+    "description": "A twin-engine plane and a row of cars flank a group of people below the terminal tower.",
+    "preview_url": "https://digitalcommons.usf.edu/burgert/1225/preview.jpg",
+    "image_dimensions_px": [
+      400,
+      316
+    ],
+    "local_copy": {
+      "path": "public/stories/airport/tarmac.jpg",
+      "in_repo": true,
+      "sha256": "58786a313736a1c60424572bd84b854a69889f6ebbd20e938f390aa39bab1826"
+    }
+  },
+  {
+    "id": "ast-8282",
+    "asset_type": "photograph",
+    "title": "October 8, 1936. Follow any runway to either end.",
+    "date_as_cataloged": "1936-10-08",
+    "date_assessment": "Archive date",
+    "source_refs": [
+      "src-8282"
+    ],
+    "url": "https://digitalcommons.usf.edu/burgert/210/",
+    "rights_status": "public_domain",
+    "rights_statement": "USF No Copyright – United States. http://rightsstatements.org/vocab/NoC-US/1.0/",
+    "credit": "Burgert Brothers · USF Libraries",
+    "description": "Intersecting pale runways occupy the tip of the islands with water on three sides and Tampa in the distance.",
+    "preview_url": "https://digitalcommons.usf.edu/burgert/1209/preview.jpg",
+    "image_dimensions_px": [
+      400,
+      315
+    ],
+    "local_copy": {
+      "path": "public/stories/airport/runways.jpg",
+      "in_repo": true,
+      "sha256": "23855cabc6dbcc06e2b03dff638e4d1750fd6f0b45c5211d141c54742faf5649"
+    }
+  },
+  {
+    "id": "ast-8283",
+    "asset_type": "photograph",
+    "title": "July 9, 1938. The view from the other side of the water.",
+    "date_as_cataloged": "1938-07-09",
+    "date_assessment": "Archive date",
+    "source_refs": [
+      "src-8283"
+    ],
+    "url": "https://digitalcommons.usf.edu/burgert/730/",
+    "rights_status": "public_domain",
+    "rights_statement": "USF No Copyright – United States. http://rightsstatements.org/vocab/NoC-US/1.0/",
+    "credit": "Burgert Brothers · USF Libraries",
+    "description": "Dark trees frame a white waterfront terminal with a tower rising above its flat roof.",
+    "preview_url": "https://digitalcommons.usf.edu/burgert/1729/preview.jpg",
+    "image_dimensions_px": [
+      400,
+      322
+    ],
+    "local_copy": {
+      "path": "public/stories/airport/terminal.jpg",
+      "in_repo": true,
+      "sha256": "cc0f7091c4915ccb93f26c7c2e0ec38b6fa7a79637dbb0298b57c1c694a469c2"
+    }
   }
 ]

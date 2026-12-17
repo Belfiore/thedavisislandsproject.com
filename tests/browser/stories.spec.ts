@@ -7,11 +7,11 @@ for (const width of [1440, 390, 320]) {
     await page.route('https://digitalcollections.hcplc.org/iiif/**', (route) => route.abort())
     await page.goto('/stories')
     const links = page.locator('.stories h2 a')
-    await expect(links).toHaveCount(11)
+    await expect(links).toHaveCount(12)
     await expect(links.first()).toContainText('disappearance of D. P. Davis')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     const paths = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')))
-    expect(new Set(paths).size).toBe(11)
+    expect(new Set(paths).size).toBe(12)
     await links.first().click()
     for (const path of paths) {
       await expect(page).toHaveURL(new URL(path!, page.url()).href)
@@ -30,6 +30,11 @@ for (const width of [1440, 390, 320]) {
         await expect(page.locator('.storyArt circle[stroke]')).toHaveCount(73)
         await expect(page.locator('.storyArt circle[fill="none"]')).toHaveCount(17)
         await expect(page.locator('.passage').last()).toContainText('unconfirmed')
+      }
+      if (path?.endsWith('/an-airport-on-the-bay')) {
+        await expect(page.locator('figure')).toHaveCount(3)
+        await expect(page.locator('.passage').first()).toContainText('MacDill')
+        await expect(page.locator('.passage').last()).toContainText('December 6')
       }
       const passages = page.locator('.passage')
       expect(await passages.count()).toBeGreaterThanOrEqual(3)

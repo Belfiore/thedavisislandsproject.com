@@ -953,5 +953,270 @@
     "citation": "ISHOF closing paragraph and Olympedia biography.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8271",
+    "subject": "org-0001",
+    "predicate": "collection estimate",
+    "value": "James Covington says buyers failed to make second payments. He puts the expectation at $4 million and receipts below $30,000.",
+    "start": "1926",
+    "end": "1927",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0001"
+    ],
+    "citation": "Spring 1926 paragraph before note 57. Replaces the combined attribution in clm-2265 for publication.",
+    "conflict_refs": [
+      "cfl-8271"
+    ],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8272",
+    "subject": "org-0001",
+    "predicate": "profit estimate",
+    "value": "The National Register history describes the same figures as Davis’s expected share of profits and the amount he received.",
+    "start": "1926",
+    "end": "1927",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0011"
+    ],
+    "citation": "Section E, page 13. A profit share differs from installment collections.",
+    "conflict_refs": [
+      "cfl-8271"
+    ],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8273",
+    "subject": "plc-0004",
+    "predicate": "Columbia Drive ownership",
+    "value": "According to the nomination, the Tampa Investment Company built La Torreta for broker Herbert C. Draper for $20,000 in 1926. Draper surrendered title to Davis Islands, Inc. after the crash. Robert Washington bought it in 1930.",
+    "start": "1926",
+    "end": "1931",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8271"
+    ],
+    "citation": "36 Columbia Drive, section 8. The instrument and consideration for the surrender remain unconfirmed.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8274",
+    "subject": "plc-0004",
+    "predicate": "paired houses",
+    "value": "The nomination reports September 1925 permits for two houses at 129 and 131 West Davis Boulevard, valued at $8,000 each. Both remained unsold through the bust.",
+    "start": "1925",
+    "end": "1929",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8272"
+    ],
+    "citation": "Section 8, second paragraph. Permit values are not sale prices.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8275",
+    "subject": "plc-0004",
+    "predicate": "West Davis ownership",
+    "value": "The nomination identifies Stone & Webster’s Thomas J. Hanlon as buyer of both houses in November 1928. Franklin O. Adams combined them in a design built by Frost Construction by May 1929. Hanlon sold to Dr. Revel Ely in 1931.",
+    "start": "1928",
+    "end": "1932",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8272"
+    ],
+    "citation": "Section 8, final paragraphs. Sale prices unknown.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8276",
+    "subject": "per-0001",
+    "predicate": "press account",
+    "value": "The Milwaukee Sentinel depicted a rush of checks and a transfer to Boston bankers. Its discussion of receivership names Davis Shores in St. Augustine.",
+    "start": "1927-04-10",
+    "end": "1927-04-11",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-8215"
+    ],
+    "citation": "April 10, 1927, page 9, second column. Reported narrative only. No independent verification of its dollar claims.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8281",
+    "subject": "plc-1201",
+    "predicate": "airfield photograph",
+    "value": "A twin-engine plane and a row of cars flank a group of people below the terminal tower.",
+    "start": "1940-12-20",
+    "end": "1940-12-21",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-8281"
+    ],
+    "citation": "Burgert Brothers, USF image 226, ast-8281.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8282",
+    "subject": "plc-1201",
+    "predicate": "airfield photograph",
+    "value": "Intersecting pale runways occupy the tip of the islands with water on three sides and Tampa in the distance.",
+    "start": "1936-10-08",
+    "end": "1936-10-09",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-8282"
+    ],
+    "citation": "Burgert Brothers, USF image 210, ast-8282.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8283",
+    "subject": "plc-1201",
+    "predicate": "airfield photograph",
+    "value": "Dark trees frame a white waterfront terminal with a tower rising above its flat roof.",
+    "start": "1938-07-09",
+    "end": "1938-07-10",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-8283"
+    ],
+    "citation": "Burgert Brothers, USF image 730, ast-8283.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8284",
+    "subject": "plc-1201",
+    "predicate": "terminal",
+    "value": "Chip Weiner identifies Tampa lawyer Peter Oliphant Knight as the namesake and describes a restaurant, dance floor and seaplane basin.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8284"
+    ],
+    "citation": "Opening paragraph. No floor plan inspected.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8285",
+    "subject": "plc-1201",
+    "predicate": "airline transfer",
+    "value": "Eastern and National moved to Drew Field in 1946 as larger aircraft outgrew the island field.",
+    "start": "1946",
+    "end": "1947",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-8284",
+      "src-8285"
+    ],
+    "citation": "Weiner, airline paragraph. TampaPix, international airport section.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8286",
+    "subject": "plc-1201",
+    "predicate": "wrong airport",
+    "value": "On July 20, 2012, an Air Force C-17 intended for MacDill landed at Peter O. Knight, about four miles away. WUSF and Patch reported 23 passengers and 19 crew. The airport closed temporarily.",
+    "start": "2012-07-20",
+    "end": "2012-07-21",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-8286",
+      "src-8288",
+      "src-8289"
+    ],
+    "citation": "Contemporary reports and AOPA retrospective.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8287",
+    "subject": "plc-1201",
+    "predicate": "departure",
+    "value": "According to The Aviationist, the crew burned fuel to reduce weight and the aircraft departed shortly before sunset. The report notes similarly oriented runways.",
+    "start": "2012-07-20",
+    "end": "2012-07-21",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8287"
+    ],
+    "citation": "First two paragraphs. No finding about the cause of the mistake.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8288",
+    "subject": "plc-1201",
+    "predicate": "terminal reuse",
+    "value": "Weiner describes an unsuccessful 1952 yacht club proposal and replacement of the original building in 1965.",
+    "start": "1952",
+    "end": "1966",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8284"
+    ],
+    "citation": "Third paragraph.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8289",
+    "subject": "plc-1201",
+    "predicate": "opening year",
+    "value": "TampaPix gives 1935 for opening. The 1936 aerial alone cannot date the start of service.",
+    "start": "1935",
+    "end": "1936",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8285",
+      "src-8282"
+    ],
+    "citation": "Drew Field history and dated photograph. Compare cfl-0014.",
+    "conflict_refs": [
+      "cfl-0014"
+    ],
+    "recorded_on": "2026-12-17"
   }
 ]

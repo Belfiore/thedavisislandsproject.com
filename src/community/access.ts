@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { readFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { localEdition } from './edition'
 
 export const ownerCookie = 'dip-writer'
 export const editorCookie = 'dip-editor'
@@ -8,6 +9,8 @@ const root = join(process.cwd(), '.local', 'community')
 export const digest = (raw: string) => createHash('sha256').update(raw).digest('hex')
 export const ticket = () => randomBytes(32).toString('base64url')
 export function storagePath() {
+  // Nothing is created on disk outside the local edition, whoever calls this.
+  if (!localEdition()) throw new Error('The review store only opens in the local edition')
   const test = process.env.DIP_TEST_FOLDER
   if (test !== undefined) {
     if (!/^test-[a-f0-9]{32}$/.test(test)) throw new Error('Invalid test directory')
@@ -19,6 +22,7 @@ export function storagePath() {
   return join(root, 'review.db')
 }
 function configuredKey() {
+  if (!localEdition()) return ''
   if (process.env.DIP_TEST_FOLDER !== undefined) return process.env.DIP_TEST_KEY ?? ''
   try {
     return readFileSync(join(root, 'editor.key'), 'utf8').trim()
@@ -62,7 +66,7 @@ export function rateLimited(action: string) {
 export function localRequest(request: Request) {
   const host = request.headers.get('host') ?? ''
   return (
-    (process.env.NODE_ENV === 'development' || process.env.DIP_LOCAL_REVIEW === '1') &&
+    localEdition() &&
     /^(?:127\.0\.0\.1|localhost)(:\d+)?$/.test(host) &&
     (request.method === 'GET' || request.headers.get('origin') === 'http://' + host)
   )
