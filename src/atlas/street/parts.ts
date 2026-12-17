@@ -5,7 +5,21 @@ import { world, type V } from './route'
 // A face is a planar triangle or quad, in the web scene's metre coordinate system.
 export type Face = [paint: string, a: V, b: V, c: V, d?: V]
 export type Letters = { text: string; color: string; corners: V[] }
+/** How firmly a thing in the scene is established. */
+export type Confidence = 'measured' | 'estimated' | 'interpreted'
+/** Where a building or prop comes from: a research row or dataset, its date and how sure it is. */
+export type Provenance = {
+  source: string
+  date: string
+  confidence: Confidence
+  /** The research evidence class, or a short note on what was assumed. */
+  basis?: string
+  refs?: string[]
+}
+/** One placed copy of a part whose faces are drawn once, in its own frame, base at the origin. */
+export type Instance = { at: V; scale: V; turn: number; from: Provenance }
 // `ref` is the research building. `ghost` marks a mass whose form is unknown for the year drawn.
+// A part with `instances` is a prototype: its faces are local, and each instance places a copy.
 export type Part = {
   name: string
   id: number
@@ -13,6 +27,8 @@ export type Part = {
   signs: Letters[]
   ref?: string
   ghost?: boolean
+  from?: Provenance
+  instances?: Instance[]
 }
 export type Model = Part[]
 export const dark = '#262c30',

@@ -9,7 +9,9 @@ import { facing, isFront, measured, met, meetAt, reach, walls } from '../src/atl
 import { appearance, bays, signed, viewDates, firstYear, lastYear, furnished, streetscape } from '../src/atlas/street/looks'
 import { buildings, nominal } from '../src/atlas/street/fronts'
 import { promenade, crossings, parking } from '../src/atlas/street/promenade'
-import type { Model } from '../src/atlas/street/parts'
+import type { Model, Part } from '../src/atlas/street/parts'
+import { planted, lane, young, lanternHeight, confidenceOf } from '../src/atlas/street/props'
+import { survey, surveyed } from '../src/content/streetscape'
 import { exchange } from '../src/atlas/street/exchange'
 import { village, building, business, partyWalls, openWalls, startOf, yearOf, first, present } from '../src/content/village'
 
@@ -254,6 +256,9 @@ test('the present model has finite surfaces and stays inside the triangle budget
     for (const s of part.signs) assert.ok(s.corners.flat().every(Number.isFinite))
   }
   assert.ok(triangles < 260000)
+  // Repeated props are drawn once and placed many times. What reaches the screen stays in budget too.
+  const onScreen = model.reduce((n, p) => n + p.faces.reduce((k, f) => k + f.length - 3, 0) * (p.instances ? p.instances.length : 1), 0)
+  assert.ok(onScreen < 300000, 'too many triangles on screen: ' + onScreen)
   // Every building part carries its research id and a mapped way for picking.
   for (const part of model.filter((p) => p.ref)) assert.ok(front(part.ref!)!.ways.includes(part.id))
 })
@@ -390,7 +395,8 @@ test('the present street keeps the detail of the first street study', () => {
   assert.ok(19.6 - sign.out > 0.3, 'the Oggi sign is hidden behind the shop wall')
   assert.ok(lettering.some((s) => s.text === '340' && s.ref === 'bld-0034'))
   // Street trees are as full as before the quality pass thinned them.
-  assert.ok(triangles(named(/planting|tree|oak/i)) > 100000, 'street trees are thin')
+  const placed = (list: typeof parts) => list.reduce((n, p) => n + triangles([p]) * (p.instances ? p.instances.length : 1), 0)
+  assert.ok(placed(named(/planting|tree|oak/i)) > 100000, 'street trees are thin')
   // None of this reaches a year before the looks were seen.
   const past: Model = []
   buildings(past, 2010, data.buildings)
@@ -398,3 +404,72 @@ test('the present street keeps the detail of the first street study', () => {
   assert.equal(past.flatMap((p) => p.signs).length, 0)
 })
 
+
+test('today\'s trees and street lights stand where the street survey puts them', () => {
+  const model: Model = []
+  promenade(model, present)
+  const prototypes = model.filter((p) => p.instances)
+  const copies = prototypes.flatMap((p) => p.instances!.map((i) => ({ part: p, ...i })))
+  const trees = planted()
+  // Every surveyed tree is accounted for: drawn once, or left out with a reason.
+  assert.equal(trees.length, survey.trees.length)
+  assert.equal(copies.length, trees.filter((t) => t.drawn).length)
+  assert.equal(new Set(copies.map((c) => c.from.source)).size, copies.length)
+  for (const t of trees) if (!t.drawn) assert.ok(t.note, t.tree.id + ' is left out without a reason')
+  const outlines = record.map((f) => walls(f, true))
+  const inside = (p: number[], ring: number[][]) => ring.reduce((hit, [a, b], i) => {
+    const [e, f] = ring[(i + ring.length - 1) % ring.length]
+    return b > p[1] !== f > p[1] && p[0] < ((e - a) * (p[1] - b)) / (f - b) + a ? !hit : hit
+  }, false)
+  for (const c of copies) {
+    const row = survey.trees.find((t) => t.id === c.from.source)!
+    const [x, , z] = c.at
+    const [s, d] = street(x, z)
+    // A copy stands within 2 m of the surveyed crown peak, never in a travel lane or inside a building.
+    const [x0, z0] = local(row.at)
+    assert.ok(Math.hypot(x - x0, z - z0) <= 2.001, row.id + ' moved too far')
+    assert.ok(Math.abs(d) >= lane - 0.001, row.id + ' stands in a travel lane')
+    assert.ok(!outlines.some((ring) => inside([s, d], ring)), row.id + ' stands inside a building')
+    // Palms and broadleaf trees are separate prototypes.
+    assert.equal(/^Palm/.test(c.part.name), row.kind === 'palm', row.id)
+    // Size comes from lidar where it was measured. The scale keeps the prototype upright.
+    assert.ok(c.scale.every((k) => k > 0.2 && k < 6), row.id + ' has an odd scale')
+    assert.match(c.from.confidence, /^(measured|estimated|interpreted)$/)
+    assert.ok(c.from.refs!.length && c.from.refs!.every((id) => survey.sources.some((src) => src.id === id)), row.id + ' cites nothing')
+  }
+  // The drawn height of each copy is the lidar height: check the tallest palm and a young inventory tree.
+  const top = (p: Part) => Math.max(...p.faces.flatMap((f) => (f.slice(1) as number[][]).map((c) => c[1])))
+  for (const c of copies) {
+    const t = trees.find((x) => x.tree.id === c.from.source)!
+    assert.ok(Math.abs(top(c.part) * c.scale[1] - t.height) < 0.01, t.tree.id + ' is drawn at the wrong height')
+    if (t.tree.height == null) assert.equal(t.height, young.height)
+  }
+  // Lights: one part per survey row, at its surveyed height, in the form a dated view shows.
+  const lights = model.filter((p) => /^Street light • lgt-/.test(p.name))
+  assert.equal(lights.length, survey.lights.length)
+  for (const l of survey.lights) {
+    const part = lights.find((p) => p.from!.source === l.id)!
+    assert.ok(Math.abs(top(part) - 0.76 - (l.height ?? lanternHeight)) < 0.35, l.id + ' is the wrong height')
+    // A lidar candidate without a view is a plain pole and says so.
+    assert.equal(part.from!.confidence, l.form === 'unverified' ? 'interpreted' : confidenceOf(l.evidence))
+    if (l.form === 'unverified') assert.ok(part.faces.length <= 16, l.id + ' is drawn with detail nobody saw')
+  }
+  assert.ok(survey.lights.filter((l) => l.form !== 'unverified').length >= 4)
+})
+
+test('the street survey never reaches an earlier year', () => {
+  assert.ok(surveyed(present))
+  for (const year of [1926, 1975, 2010, 2022, 2025]) {
+    assert.ok(!surveyed(year))
+    const model: Model = []
+    promenade(model, year)
+    assert.equal(model.filter((p) => p.instances || p.from).length, 0, 'survey props drawn in ' + year)
+  }
+  // The years with dated views keep the first study's planting, read by eye.
+  const before: Model = []
+  promenade(before, 2024)
+  assert.ok(before.some((p) => /planting/i.test(p.name) && p.faces.length > 1000))
+  const today: Model = []
+  promenade(today, present)
+  assert.ok(!today.some((p) => p.name === 'Street planting'), 'by-eye planting mixed with the survey')
+})

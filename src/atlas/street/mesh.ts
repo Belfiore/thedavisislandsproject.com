@@ -5,8 +5,9 @@ import { record } from './record'
 import { appearance, furnished, signed } from './looks'
 import { walls } from './outline'
 import { depthAt } from '../../content/village'
+import { surveyed } from '../../content/streetscape'
 import { promenade } from './promenade'
-import { Tools, type Model, type Letters } from './parts'
+import { Tools, type Model, type Letters, type Part } from './parts'
 import { length } from './route'
 
 // One shared text atlas. Source photographs never become web textures.
@@ -70,13 +71,30 @@ function triangles(parts: Model) {
 }
 
 const solid = () => new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+/** One draw call for every copy of a repeated prop, such as a street tree. */
+function copies(part: Part) {
+  const mesh = new T.InstancedMesh(triangles([part]).geo, solid(), part.instances!.length)
+  const matrix = new T.Matrix4(),
+    spin = new T.Quaternion(),
+    up = new T.Vector3(0, 1, 0)
+  part.instances!.forEach(({ at, scale, turn }, i) => {
+    matrix.compose(new T.Vector3(...at), spin.setFromAxisAngle(up, turn), new T.Vector3(...scale))
+    mesh.setMatrixAt(i, matrix)
+  })
+  mesh.instanceMatrix.needsUpdate = true
+  mesh.castShadow = mesh.receiveShadow = true
+  // Props are not records a visitor can open, so a click passes through them.
+  mesh.raycast = () => {}
+  return mesh
+}
 function layer(parts: Model) {
-  const { geo, ids } = triangles(parts.filter((p) => !p.ghost))
+  const { geo, ids } = triangles(parts.filter((p) => !p.ghost && !p.instances))
   const mesh = new T.Mesh(geo, solid())
   mesh.userData.ids = ids
   mesh.castShadow = mesh.receiveShadow = true
   const signs = parts.flatMap((p) => p.signs)
   if (signs.length) mesh.add(lettering(signs))
+  for (const p of parts) if (p.instances?.length) mesh.add(copies(p))
   return mesh
 }
 /** What decides how the buildings are drawn: two years with the same key share one mesh. */
@@ -99,7 +117,8 @@ export function streetKey(year: number) {
 export function streetMesh(data: AtlasData) {
   const group = new T.Group()
   const states = new Map<string, { group: T.Group; pick: T.Mesh[]; drawn: Drawn[] }>()
-  const roads = new Map<boolean, T.Mesh>()
+  // The roadway has three states: bare, furnished from dated views, and today's surveyed street.
+  const roads = new Map<string, T.Mesh>()
   let pick: T.Mesh[] = [],
     drawn: Drawn[] = []
   // A plain sheet under the Village for years when the surrounding town is not drawn.
@@ -166,7 +185,7 @@ export function streetMesh(data: AtlasData) {
       states.set(key, state)
       group.add(state.group)
     }
-    const fitted = furnished(year)
+    const fitted = surveyed(year) ? 'surveyed' : furnished(year) ? 'furnished' : 'bare'
     let road = roads.get(fitted)
     if (!road) {
       const parts: Model = []

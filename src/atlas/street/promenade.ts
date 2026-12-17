@@ -1,6 +1,8 @@
 import { Tools, type Model, circle, dark, curb } from './parts'
 import { present } from '../../content/village'
+import { surveyed } from '../../content/streetscape'
 import { furnished } from './looks'
+import { lighting, planting } from './props'
 import { type V, street, length } from './route'
 
 export function inside(east: number, south: number) {
@@ -264,6 +266,14 @@ export function promenade(model: Model, year = present) {
   }
   rack(furniture, 155, 8.25)
   rack(furniture, 11, 9.3)
+  if (surveyed(year)) {
+    // Today's street: every tree and pole stands where the street survey puts it.
+    lighting(model)
+    planting(model)
+    return
+  }
+  // Before the survey year the planting and lamps are those of the first street study, read by
+  // eye from the dated views. They are approximate and are never mixed with the survey.
   for (const s of [18, 39, 65, 97, 124, 149, 193, 222, 258, 287, 326])
     for (const k of [-1, 1]) light(furniture, s + k * 2.7, 11.17 * k)
   const trees = road.group('Street planting')

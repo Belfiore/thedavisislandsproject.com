@@ -65,6 +65,14 @@ def material(hexcolor):
     materials[hexcolor] = m
     return m
 
+def provenance(obj, source):
+    # Source, date and confidence travel with every surveyed object.
+    obj['research_id'] = source['source']
+    obj['date'] = source['date']
+    obj['confidence'] = source['confidence']
+    obj['basis'] = source.get('basis', '')
+    obj['sources'] = ', '.join(source.get('refs', []))
+
 labels = []
 for part in data['parts']:
     owner, name = part['id'], part['name']
@@ -82,6 +90,9 @@ for part in data['parts']:
             group['height'] = json.dumps(record.get('height'))
             # Walls set on the parcel line so neighbours touch. Each is marked as an interpretation.
             group['shared_walls'] = json.dumps(record.get('shared', []))
+    elif part.get('instances') is not None or part.get('from'):
+        # Surveyed props: trees and street lights, grouped by kind.
+        group = collection('02 • ' + name.split(' • ')[0])
     else:
         group = collection(f'OSM {owner}' if owner else '00 • Streetscape')
     if part['faces']:
@@ -100,7 +111,9 @@ for part in data['parts']:
             if len(ids) >= 3:
                 faces.append(ids)
                 colors.append(c)
-        center = sum(vertices, Vector()) / len(vertices)
+        copies = part.get('instances')
+        # A repeated prop keeps its base at the origin, so every copy can be placed and scaled.
+        center = Vector() if copies is not None else sum(vertices, Vector()) / len(vertices)
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata([v-center for v in vertices], [], faces)
         palette = list(dict.fromkeys(colors))
@@ -110,9 +123,22 @@ for part in data['parts']:
             face.material_index = palette.index(color)
         mesh.validate()
         mesh.update()
+        if copies is not None:
+            # One mesh, many linked objects. Each carries the survey row it stands for.
+            for copy in copies:
+                obj = bpy.data.objects.new(f"{name} • {copy['from']['source']}", mesh)
+                obj.location = coord(copy['at'])
+                sx, sy, sz = copy['scale']
+                obj.scale = (sx, sz, sy)
+                obj.rotation_euler = (0, 0, copy['turn'])
+                provenance(obj, copy['from'])
+                group.objects.link(obj)
+            continue
         obj = bpy.data.objects.new(name, mesh)
         obj.location = center
         group.objects.link(obj)
+        if part.get('from'):
+            provenance(obj, part['from'])
         if part.get('ghost'):
             obj['form'] = 'unknown for this year'
         if owner:

@@ -119,6 +119,7 @@ Scope: East Davis Blvd 200 and 300 blocks plus one block on every side (Bosphoro
 - [x] **Step 2 · Shared walls from the survey.** Nine pairs touch (survey rows adj-6201 to 6207, 6209, 6210). Four real gaps stay open. **215/219 is left open and flagged**: the brief lists it as touching, the survey found open ground in part of the gap and marks it unclear. The panel says "Not settled" on both buildings.
 - [ ] Step 1 · Real footprints and lidar heights for the surrounding blocks (lidar tiles downloading)
 - [ ] Step 3 · Signs, colours and facade detail from the survey
-- [ ] Step 4 · Trees, lights and street furniture from the survey
+- [x] **Step 4a · Trees and street lights from the survey.** All 87 surveyed trees are drawn at their surveyed place and lidar size as instances of three prototypes (large broadleaf, small broadleaf, palm): 67 broadleaf or unclear, 20 palms. One crown peak fell in a travel lane and its trunk is moved 0.5 m to the lane edge. Five City inventory trees have no measured size and are drawn small (3.6 m), marked as an estimate. All 13 light rows are drawn: 4 in the style a dated view shows (two lanterns, one cobra head on a wood pole, one plain shaft), 9 as plain pale poles marked "interpreted" because the survey could not confirm what they are. Each copy carries its `tre-`/`lgt-` id, date and confidence into the web scene and the Blender file. Years 2022 to 2025 keep the first study's by-eye planting; nothing from the survey reaches them.
+- [ ] Step 4b · Street furniture, parking runs, scale figures
 - [ ] Step 5 · Lighting, aerial self-check, new renders
 
