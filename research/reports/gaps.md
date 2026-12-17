@@ -83,3 +83,15 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - Historic aerial frames 1947-1990: identified, frames not located (A3205 to A3207).
 - 2007 lidar: too sparse for 11 of 18 roofs and unreliable where it resolves (cfl-3203).
 - No vertical imagery after Helene found; the 2025 lidar is the only post-storm geometry.
+
+## Streetscape (added 2026-12-16, research/village-frontage-signage)
+
+- West 200 block signs are from 2022-04 imagery; a 2025 or later look is needed.
+- 337 and 330-340: fronts hidden by trees; no signs read.
+- Partial signs: 21 rows with unread text (see legibility in village-signage-2026.csv). A site photo walk would close most.
+- Unit letters at 215 and 304 not legible; sign-to-unit links there are uncertain.
+- Street trees: species inferred for all but 6 rows; no trunk diameters except City points.
+- Streetlights: no City or usable TECO layer; 9 poles are lidar candidates only. The TECO light layer queried in the interrupted run returned one point 38 m off the street; its service URL was not kept and must be re-found before it is cited.
+- Not recorded: crosswalks, median, curb ramps, hydrants, signals, street-name signs, utility boxes.
+- Present-day tenants seen but not in the catalog: Grecian Island Restaurant (221 A), DI Pilates (245), L'Atelier (243), T&L Nails (304 C), Duckweed Urban Grocery (302), Davis Islands Pharmacy (232), PROforma (211), [...]y Room (237), CR[...] (229), [...]rijouf Rust & Pyle PA (201).
+- Snapped footprint GeoJSON not written; the adjacency instructions are enough for the build.
