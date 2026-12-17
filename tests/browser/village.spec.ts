@@ -80,3 +80,23 @@ test('the Village record fits a phone', async ({ page }) => {
   for (const button of await page.locator('.timelineHead button').all())
     expect((await button.boundingBox())!.width).toBeGreaterThanOrEqual(44)
 })
+
+test('Helene keeps the measured gauge and the modelled depth apart', async ({ page }) => {
+  await page.goto('/village?year=2024')
+  const card = page.locator('.surge')
+  await card.getByRole('button', { name: 'Show the water level' }).click()
+  await expect(card.locator('.classTag.measured')).toHaveText('Measured')
+  await expect(card.locator('.classTag.estimate')).toHaveText('Modelled')
+  await expect(card).toContainText('8.0 ft above NAVD88')
+  await expect(card).toContainText('18 of 18 Village buildings')
+  await expect(card).toContainText('Modeled from tide gauge and 2025 lidar')
+  await expect(card.getByRole('link').first()).toHaveAttribute('href', /noaa\.gov/)
+  const time = card.getByRole('slider', { name: 'Time during Hurricane Helene' })
+  await time.fill('0')
+  await expect(card).toContainText('No Village building has water at this level')
+  await card.getByRole('button', { name: 'Hide' }).click()
+  await expect(card.getByRole('button', { name: 'Show the water level' })).toBeVisible()
+  // The layer belongs to 2024 only.
+  await page.goto('/village?year=2023')
+  await expect(page.locator('.surge')).toHaveCount(0)
+})

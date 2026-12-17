@@ -3,6 +3,8 @@ import type { AtlasData } from '../geo'
 import { buildings, type Drawn } from './fronts'
 import { record } from './record'
 import { appearance, furnished, signed } from './looks'
+import { walls } from './outline'
+import { depthAt } from '../../content/village'
 import { promenade } from './promenade'
 import { Tools, type Model, type Letters } from './parts'
 import { length } from './route'
@@ -106,6 +108,43 @@ export function streetMesh(data: AtlasData) {
   const plate = layer(sheet)
   plate.castShadow = false
   group.add(plate)
+  // Modelled flood depth, drawn as a band on each building up to its own depth.
+  const water = new T.Mesh(
+    new T.BufferGeometry(),
+    new T.MeshBasicMaterial({
+      color: '#3f7fae',
+      transparent: true,
+      opacity: 0.58,
+      depthWrite: false,
+      side: T.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -4,
+    }),
+  )
+  water.renderOrder = 3
+  group.add(water)
+  /** Shows the modelled depth at each building for a gauge level in feet, or clears it. */
+  function flood(level?: number) {
+    const parts: Model = []
+    if (level !== undefined)
+      for (const f of record) {
+        const depth = depthAt(f.building, level)
+        if (!depth) continue
+        // Spread the band a little past the walls so it wraps canopies and shopfronts.
+        const ring = walls(f)
+        const cs = ring.reduce((n, p) => n + p[0], 0) / ring.length,
+          cd = ring.reduce((n, p) => n + p[1], 0) / ring.length
+        const wide = ring.map(([s, d]): [number, number] => {
+          const reach = Math.hypot(s - cs, d - cd) || 1
+          return [s + ((s - cs) / reach) * 1.4, d + ((d - cd) / reach) * 1.4]
+        })
+        new Tools(parts, 'Water').slab('#3f7fae', wide, 0.1, 0.16 + depth * 0.3048)
+      }
+    water.geometry.dispose()
+    water.geometry = triangles(parts).geo
+    water.visible = parts.length > 0
+  }
   /** `context` is true when the modern town around the Village is drawn. */
   function show(year: number, context: boolean) {
     plate.visible = !context
@@ -144,6 +183,7 @@ export function streetMesh(data: AtlasData) {
   return {
     group,
     show,
+    flood,
     get pick() {
       return pick
     },

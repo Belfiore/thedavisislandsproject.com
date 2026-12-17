@@ -946,3 +946,67 @@ canvas,
     height: 46%;
   }
 }
+
+/* Hurricane Helene: the measured gauge curve and the modelled depth, labelled apart. */
+.surge {
+  margin: 18px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.surge h3 {
+  font: 600 12px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 10px;
+}
+.surge > svg {
+  display: block;
+  width: 100%;
+  height: 60px;
+}
+.surge > svg polyline {
+  fill: none;
+  stroke: #3f7fae;
+  stroke-width: 2;
+}
+.surge > svg line {
+  stroke: var(--muted);
+  stroke-dasharray: 2 3;
+}
+.surge > svg circle {
+  fill: var(--ink);
+}
+.surge input {
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0 0 6px;
+  accent-color: var(--ink);
+}
+.surge p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.surge strong {
+  color: var(--ink);
+}
+.classTag.measured {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.surgeButtons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.surge .secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+}

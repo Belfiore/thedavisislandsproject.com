@@ -294,6 +294,24 @@ const storms = table('datasets/storms/storm-history.csv').map((s) => ({
   effectsClass: cls(s.island_effects_evidence_class, s.event_id),
   sources: refs(s.source_refs, 'src-'),
 }))
+// Hurricane Helene at the nearest tide gauge: measured hourly water levels, in feet above NAVD88.
+// The flood depth at each building is modelled from this curve and the lidar ground height.
+const surge = {
+  storm: 'evt-1222',
+  station: 'East Bay tide gauge, NOAA 8726674',
+  source: 'src-1207',
+  hours: table('datasets/storms/gauges/water-levels-2024-helene-milton-hourly.csv')
+    .filter(
+      (r) =>
+        r.storm === 'helene' &&
+        r.station_id === '8726674' &&
+        r.time_utc >= '2024-09-25T16:00Z' &&
+        r.time_utc <= '2024-09-28T16:00Z' &&
+        r.water_level_ft_navd88 !== '',
+    )
+    .map((r) => ({ at: r.time_local, ft: Number(r.water_level_ft_navd88) })),
+}
+assert.ok(surge.hours.length > 60 && surge.hours.every((h) => Number.isFinite(h.ft)), 'Helene gauge series is incomplete')
 const sales = table('auction/timeline.csv').map((e) => ({
   id: e.event_id,
   start: e.start,
@@ -390,6 +408,7 @@ const village = {
   businesses,
   occupancies,
   storms,
+  surge,
   sales,
   assets,
   panos,

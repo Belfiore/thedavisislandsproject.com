@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import * as villageModule from '../src/content/village'
 import {
   village,
   existence,
@@ -185,4 +186,23 @@ test('photo wanted is driven by the research coverage list', () => {
   for (const b of photoWanted) assert.ok(village.occupancies.some((o) => o.business === b.id), b.id)
   // The pharmacy has dated photographs; it is not on the list.
   assert.ok(!photoWanted.some((b) => b.name === 'Davis Islands Pharmacy'))
+})
+
+test('Helene: the gauge curve is measured and building depths stay modest', () => {
+  const { surge, surgePeak, depthAt } = villageModule
+  assert.ok(surge.hours.length >= 60)
+  assert.ok(surge.hours.every((h) => /^2024-09-2[5-8]T\d{2}:00-04:00$/.test(h.at) && Number.isFinite(h.ft)))
+  const peak = surge.hours[surgePeak].ft
+  // The hourly series peaks a little under the 6-minute record of 8.05 ft NAVD88.
+  assert.ok(peak > 7.8 && peak <= 8.05)
+  assert.ok(villageModule.villageSource(surge.source)?.href.startsWith('https://'))
+  for (const b of village.buildings) {
+    const depth = depthAt(b.id, peak)!
+    // Depth is the level minus that building's ground height, never the level itself.
+    assert.ok(Math.abs(depth - Math.max(0, peak - b.helene!.groundFt!)) < 0.01, b.id)
+    assert.ok(Math.abs(depth - b.helene!.depthFt!) < 0.12, b.id + ' differs from the research estimate')
+    assert.ok(depth < 3, b.id + ' shows more water than the model supports')
+    assert.equal(depthAt(b.id, 5), 0)
+  }
+  assert.equal(depthAt('bld-9999', peak), undefined)
 })

@@ -1,14 +1,18 @@
+import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Camera, ChevronLeft, ChevronRight, CloudLightning } from 'lucide-react'
+import { ArrowUpRight, Camera, ChevronLeft, ChevronRight, CloudLightning, Pause, Play } from 'lucide-react'
 import {
   building,
   changesOf,
   classLabel,
+  depthAt,
   first,
   history,
   moments,
   momentsIn,
   present,
+  surge,
+  surgePeak,
   tenantsAt,
   unitsOf,
   village,
@@ -131,11 +135,13 @@ export function VillageYear({
   future,
   onYear,
   open,
+  children,
 }: {
   year: number
   future: boolean
   onYear: (y: number) => void
   open: (way: number) => void
+  children?: ReactNode
 }) {
   if (future)
     return (
@@ -206,6 +212,7 @@ export function VillageYear({
           </ul>
         </>
       )}
+      {children}
       <label>
         Observation year
         <select
@@ -416,5 +423,106 @@ export function BuildingRecord({ id, year }: { id: string; year: number }) {
         </section>
       )}
     </div>
+  )
+}
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** "2024-09-26T20:00-04:00" reads as "Sep 26, 8 PM EDT". The gauge file is already in local time. */
+const hourText = (at: string) => {
+  const [, month, day, h] = /^\d{4}-(\d{2})-(\d{2})T(\d{2})/.exec(at)!.map(Number)
+  return `${months[month - 1]} ${day}, ${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'} EDT`
+}
+/**
+ * Hurricane Helene in the Village. The gauge curve is measured. The depth at each building is
+ * modelled from it, and the two are labelled apart wherever they appear.
+ */
+export function Surge({ hour, onHour }: { hour?: number; onHour: (hour?: number) => void }) {
+  const [playing, setPlaying] = useState(false)
+  const last = surge.hours.length - 1
+  useEffect(() => {
+    if (!playing || hour === undefined) return
+    if (hour >= last) {
+      setPlaying(false)
+      return
+    }
+    const timer = setTimeout(() => onHour(hour + 1), 320)
+    return () => clearTimeout(timer)
+  }, [playing, hour, last, onHour])
+  if (hour === undefined)
+    return (
+      <section className="surge" aria-label="Hurricane Helene water level">
+        <h3>Hurricane Helene · September 2024</h3>
+        <button className="secondary" onClick={() => onHour(surgePeak)}>
+          <CloudLightning size={16} /> Show the water level
+        </button>
+      </section>
+    )
+  const now = surge.hours[hour]
+  const depths = village.buildings.map((b) => depthAt(b.id, now.ft) ?? 0)
+  const wet = depths.filter((d) => d > 0)
+  const top = Math.max(...surge.hours.map((h) => h.ft))
+  const x = (i: number) => (i / last) * 300,
+    y = (ft: number) => 56 - (Math.max(0, ft) / top) * 50
+  return (
+    <section className="surge" aria-label="Hurricane Helene water level">
+      <h3>Hurricane Helene · September 2024</h3>
+      <svg viewBox="0 0 300 60" role="img" aria-label={`Measured water level at the East Bay gauge, peaking at ${top.toFixed(1)} feet`}>
+        <polyline points={surge.hours.map((h, i) => `${x(i).toFixed(1)},${y(h.ft).toFixed(1)}`).join(' ')} />
+        <line x1={x(hour)} x2={x(hour)} y1="2" y2="58" />
+        <circle cx={x(hour)} cy={y(now.ft)} r="3.5" />
+      </svg>
+      <input
+        type="range"
+        aria-label="Time during Hurricane Helene"
+        aria-valuetext={hourText(now.at)}
+        min={0}
+        max={last}
+        value={hour}
+        onChange={(e) => {
+          setPlaying(false)
+          onHour(Number(e.target.value))
+        }}
+      />
+      <p>
+        <span className="classTag measured">Measured</span> <strong>{now.ft.toFixed(1)} ft</strong> above NAVD88 ·{' '}
+        {hourText(now.at)}. {surge.station}. <Refs ids={[surge.source]} />
+      </p>
+      <p>
+        <span className="classTag estimate">Modelled</span>{' '}
+        {wet.length ? (
+          <>
+            Water at{' '}
+            <strong>
+              {wet.length} of {depths.length}
+            </strong>{' '}
+            Village buildings, up to <strong>{Math.max(...wet).toFixed(1)} ft</strong> deep.
+          </>
+        ) : (
+          'No Village building has water at this level.'
+        )}{' '}
+        Modeled from tide gauge and 2025 lidar. Real water entered through low seawalls and drains and drained more
+        slowly. Street depth is not drawn.
+      </p>
+      <div className="surgeButtons">
+        <button
+          className="secondary"
+          onClick={() => {
+            if (!playing && hour >= last) onHour(0)
+            setPlaying(!playing)
+          }}
+        >
+          {playing ? <Pause size={15} /> : <Play size={15} />} {playing ? 'Pause' : 'Play'}
+        </button>
+        <button
+          className="secondary"
+          onClick={() => {
+            setPlaying(false)
+            onHour(undefined)
+          }}
+        >
+          Hide
+        </button>
+      </div>
+    </section>
   )
 }

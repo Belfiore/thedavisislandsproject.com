@@ -16,8 +16,8 @@ import {
   X,
 } from 'lucide-react'
 import Link from 'next/link'
-import { VillageTimeline, VillageYear } from '@/components/village'
-import { first } from '@/content/village'
+import { Surge, VillageTimeline, VillageYear } from '@/components/village'
+import { first, surge } from '@/content/village'
 import { appearances, streetscape, monthText } from './street/looks'
 import { MapNote, PeriodRecord } from './period'
 import { Panel } from '@/components/panel'
@@ -41,6 +41,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const [slide, setSlide] = useState<{ index: number; station: number }>()
   const saving = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   // The year being dragged on the Village timeline, ahead of the address.
+  // The hour shown on the Hurricane Helene water-level layer. Undefined when the layer is off.
+  const [hour, setHour] = useState<number>()
   const [dial, setDial] = useState<number>()
   const turning = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const future = village && params.get('mode') === 'future'
@@ -68,7 +70,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     stop && Number.isFinite(distance) ? Math.min(length, Math.max(0, distance)) : stop?.s
   const station = stop && slide?.index === index ? slide.station : saved
   const walk = stop ? { index, station } : undefined
-  const view: View = { place, building, year, village, walk }
+  const storm = village && !future && year === 2024 ? hour : undefined
+  const water = storm === undefined ? undefined : surge.hours[storm].ft
+  const view: View = { place, building, year, village, walk, water }
   function settle() {
     clearTimeout(saving.current)
     clearTimeout(turning.current)
@@ -182,8 +186,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     }
   }, [])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building, walk })
-  }, [place, building, year, status, village, future, index, station])
+    if (status === 'ready') engine.current?.update({ place, year, village, building, walk, water })
+  }, [place, building, year, status, village, future, index, station, water])
   useEffect(() => {
     side.current?.scrollTo(0, 0)
   }, [place, building, year, status, village, future])
@@ -205,7 +209,10 @@ export default function Atlas({ village = false }: { village?: boolean }) {
         )}
         {village && !future && <VillageTimeline year={year} onYear={turn} />}
         {place || building ? (
-          <Panel view={view} photo={selectedPrint?.id} close={() => go()} />
+          <>
+            <Panel view={view} photo={selectedPrint?.id} close={() => go()} />
+            {village && year === 2024 && <Surge hour={storm} onHour={setHour} />}
+          </>
         ) : walk && status === 'ready' ? (
           <section className="streetLegend">
             <p className="eyebrow">East Davis Boulevard</p>
@@ -222,6 +229,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               details and colours are approximate. A sign appears only where that business was seen
               in the year shown.
             </p>
+            {year === 2024 && <Surge hour={storm} onHour={setHour} />}
             <details>
               <summary>View references</summary>
               <p>
@@ -257,7 +265,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                   const b = data?.buildings.find((item) => item.id === way)
                   if (b) go(places.find((p) => p.building === way && recordAt(p, year)) ?? b)
                 }}
-              />
+              >
+                {year === 2024 && <Surge hour={storm} onHour={setHour} />}
+              </VillageYear>
             ) : (
               <p className="introMap">
                 {year === present

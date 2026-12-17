@@ -172,6 +172,8 @@ export type Village = {
   businesses: Business[]
   occupancies: Occupancy[]
   storms: Storm[]
+  /** Measured hourly water level at the nearest tide gauge during Hurricane Helene. */
+  surge: { storm: string; station: string; source: string; hours: { at: string; ft: number }[] }
   sales: Sale[]
   assets: Asset[]
   panos: { building: string; id: string; month: string; angle: string }[]
@@ -502,3 +504,17 @@ export const stormsBy = (year: number) => village.storms.filter((s) => (yearOf(s
 /** Businesses with no dated photograph in research: the "photo wanted" list (ADR-0009, proposed). */
 export const photoWanted = village.businesses.filter((b) => b.photo === 'wanted')
 export const wantsPhoto = (id: string) => business(id)?.photo === 'wanted'
+
+// ── Hurricane Helene: measured water level, modelled depth at each building ──
+export const surge = village.surge
+export const surgePeak = surge.hours.reduce((best, h, i) => (h.ft > surge.hours[best].ft ? i : best), 0)
+/**
+ * Modelled depth of water at a building, in feet, for a measured gauge level.
+ * It is the level minus the building's median ground height from lidar. Real water came in
+ * through low seawalls and drains and left more slowly, so this is an estimate, never a record.
+ */
+export function depthAt(id: string, levelFt: number) {
+  const ground = building(id)?.helene?.groundFt
+  return ground == null ? undefined : Math.max(0, Math.round((levelFt - ground) * 100) / 100)
+}
+

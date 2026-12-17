@@ -21,6 +21,8 @@ export interface View {
   building?: Building
   village: boolean
   walk?: Walk
+  /** A tide-gauge level in feet above NAVD88. Buildings show their modelled depth at that level. */
+  water?: number
 }
 export function start(
   canvas: HTMLCanvasElement,
@@ -304,6 +306,7 @@ export function start(
     const today = inPeriod(release.geometry, next.year)
     view = next.village && next.year >= first ? next : { ...next, walk: undefined }
     if (view.village && view.year >= first) lay(view.year)
+    street?.flood(view.village ? view.water : undefined)
     controls.enabled = !view.walk
     walker.update(view.walk)
     town.visible = today
