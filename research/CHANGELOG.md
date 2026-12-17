@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16 (Lot-by-lot build-out, research/lot-buildout)
+
+- New package research/buildout/catalog/ (ADR-5201): 1 source, 98 assets (FDOT frames), 15 claims, 9 events, all in the 52xx block.
+- New datasets: lot-buildout.csv, lot-buildout-summary.csv, lot-buildout-validation.csv, lot-buildout-hcpa-mismatches.csv, georeference-control.csv, fdot-aplus-frames.csv; previews lot-buildout-1938/1957/1965/1982.jpg; homographies in timeline/georef/.
+- snapshots.csv: nine dated FDOT snapshots (snap-1965 to snap-1995) added; 1938-39, 1957 and 1981-82 rows gain build-out counts. snapshot-features.csv: four lot_buildout rows. imagery-by-period.csv: nine FDOT rows.
+- tools/buildout/: registration, reading and catalog scripts.
+- Three georeferenced images in R2 under timeline/buildout/ (storage/r2-manifest.json).
+- Conflicts cfl-5201 to cfl-5203; acquisition A5201, A5202; A4209 marked sent by Seb.
+
 ## 2026-12-16 (Timeline imagery, research/timeline-imagery)
 
 - New topic package research/timeline/catalog/ (ADR-4201): 22 sources, 77 assets, 52 claims, 8 events, 3 buildings, all in the 42xx block.

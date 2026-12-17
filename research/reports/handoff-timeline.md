@@ -84,3 +84,32 @@ Each method says what it can prove, how to do it, and how to label the result.
 - No EarthExplorer or FDOT APLUS sign-in (Seb's decision).
 - No newspaper, directory or postcard pages read in this batch.
 - No lot counts or shadow measurements made yet. These are the next assignment.
+
+## Lot-by-lot build-out (added 16 Dec 2026, ADR-5201)
+
+What exists now: a status for every parcel (built, vacant or unclear) in four dated snapshots: the 1938-39 county mosaic, 23 March 1957, 27 October 1965 and 12 January 1982. This is not a footprint layer. It says whether a lot had a building, not its shape.
+
+### Files and how to use them
+
+- datasets/timeline/lot-buildout.csv: one row per HCPA parcel. Join key parcel_id = HCPA folio = FOLIO in the parcels layer (src-0095) and hcpa_folio in catalog/buildings.json. bld_refs and unt_refs are filled for Village parcels. Per year: status_YYYY, confidence_YYYY (high, medium, low), model_score_YYYY (0 to 1), method_YYYY (model or visual), source_asset_YYYY.
+- datasets/timeline/lot-buildout-summary.csv: counts by band for the timeline's structure counter.
+- datasets/timeline/previews/lot-buildout-1938.jpg, -1957.jpg, -1982.jpg: what the layer looks like over each image. The 1965 preview shows parcels only, because FDOT reuse terms are not confirmed.
+- R2 timeline/buildout/: the three georeferenced public-domain images (0.5 m, UTM 17N, JPEG plus .jgw world file). Private bucket; publishing needs Seb's decision.
+- timeline/georef/*.json: homographies and control points if you need to place other layers on the raw frames.
+
+### Year slider of built lots
+
+1. Steps: snap-1938-39, snap-1957, snap-1965, snap-1981-82, then modern footprints (City layer) for today. Do not invent steps between them. If you animate between two steps, label it as interpolation.
+2. Draw each parcel by status: built = solid fill; vacant = outline only; unclear = hatched; condo_unit_no_geometry = skip (read the parent parcel); not_observed = no fill. Never fill unclear or not_observed parcels as built or vacant.
+3. Show confidence: full opacity for high, lighter for medium, lightest for low. Show "Interpretation from aerial photograph" on hover with the source asset and image date.
+4. Keep periods separate (ADR-3202). A parcel that is built in 1957 shows no 1957 footprint shape, because there is none yet. Never place today's building footprint in 1938, 1957, 1965 or 1982, even when HCPA says it is old. HCPA year built is a separate layer and an estimate.
+5. Counter: use lot-buildout-summary.csv and show ranges (built to built plus unclear), not single numbers, beside Kite-Powell's directory counts from directory-structure-counts.csv. They count different things.
+6. Today's parcel lines are used for all years. Say so in the legend.
+
+### Joins to buildings and units
+- Village: parcel_id to bld- via hcpa_folio; bld- to unt- via village-units-frontage.csv building_ref. Use building-states (bst-) for the Village look, and this file only for the "was the lot built" question.
+- A parcel built in 1957 whose HCPA year is later held an earlier building that has since been replaced (or was misread). The notes column says which.
+
+### What not to do
+- Do not use FDOT 1965-1995 images on the site until A5201 is answered.
+- Do not treat 1938 vacant calls as fact; the model misses many 1920s houses there (see gaps).

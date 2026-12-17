@@ -121,6 +121,14 @@
     "Timeline: island build-out counts": {
       "readiness": "R1",
       "note": "Directory counts 1931-1961 (secondary) and HCPA survivors. No lot counts per aerial yet."
+    },
+    "build-out by year (lot level)": {
+      "readiness": "R2",
+      "note": "Every parcel read for 1938-39, 1957, 1965 and 1982 (interpretation, model plus visual sample). 1938 weak. FDOT 1973-1995 held, not counted."
+    },
+    "georeferenced historic aerials": {
+      "readiness": "R3",
+      "note": "1938 mosaic, 1938 frame 20, 1957 frames 63-65, 1965 FDOT, 1982 frame: leave-one-out about 1.8-2.1 m against City centerlines."
     }
   },
   "counts": {
