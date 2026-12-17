@@ -1,6 +1,7 @@
 """Fetch the public layers the 2026 scene is measured from, into .local/scene (never committed).
 
   python scripts/scene/fetch.py footprints   City of Tampa building footprints around the Village
+  python scripts/scene/fetch.py street       City on-street parking spaces and sidewalk lines
   python scripts/scene/fetch.py lidar        the two USGS 3DEP 2025 lidar tiles (about 1.7 GB)
 
 Sources are the ones the research catalog cites: src-3201 (City of Tampa GIS, BuildingFootprint)
@@ -18,7 +19,11 @@ from pathlib import Path
 OUT = Path('.local/scene')
 # A box in WGS84 that holds the Village blocks and one block beyond them on every side.
 BOX = (-82.4580, 27.9215, -82.4485, 27.9305)
-FOOTPRINTS = 'https://arcgis.tampagov.net/arcgis/rest/services/BaseMaps/BuildingFootprint/FeatureServer/0'
+CITY = 'https://arcgis.tampagov.net/arcgis/rest/services/'
+FOOTPRINTS = CITY + 'BaseMaps/BuildingFootprint/FeatureServer/0'
+# One point per marked on-street space, and the City's sidewalk lines with their nominal width.
+PARKING = CITY + 'Parking/TampaParking/FeatureServer/2'
+SIDEWALKS = CITY + 'Transportation/Sidewalks/FeatureServer/0'
 LIDAR = (
     'https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/'
     'FL_HillsboroughPinellas_B24/FL_HillsboroughPinellas_1_B24/LAZ/'
@@ -33,27 +38,36 @@ def get(url, headers=None, timeout=120):
         return response.read(), response.headers
 
 
-def footprints():
+def layer(url, fields, name):
     query = {
         'where': '1=1',
         'geometry': ','.join(map(str, BOX)),
         'geometryType': 'esriGeometryEnvelope',
         'inSR': 4326,
         'spatialRel': 'esriSpatialRelIntersects',
-        # No owner, folio or address fields are requested: the scene needs the outline and its date.
-        'outFields': 'OBJECTID,FEATURECODE,LASTUPDATE,ROOFFORM,FLOORCOUNT',
+        'outFields': fields,
         'outSR': 4326,
         'f': 'geojson',
     }
-    body, _ = get(FOOTPRINTS + '/query?' + urllib.parse.urlencode(query))
+    body, _ = get(url + '/query?' + urllib.parse.urlencode(query))
     data = json.loads(body)
     if data.get('exceededTransferLimit') or data.get('properties', {}).get('exceededTransferLimit'):
-        raise SystemExit('The footprint query was truncated. Narrow the box.')
-    layer = json.loads(get(FOOTPRINTS + '?f=json')[0])
-    data['fetched'] = {'layer': FOOTPRINTS, 'copyright': layer.get('copyrightText', '').strip(), 'box': BOX}
+        raise SystemExit(f'The {name} query was truncated. Narrow the box.')
+    about = json.loads(get(url + '?f=json')[0])
+    data['fetched'] = {'layer': url, 'copyright': about.get('copyrightText', '').strip(), 'box': BOX, 'on': time.strftime('%Y-%m-%d')}
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / 'city-footprints.geojson').write_text(json.dumps(data))
-    print(len(data['features']), 'City footprints saved')
+    (OUT / f'city-{name}.geojson').write_text(json.dumps(data))
+    print(len(data['features']), f'City {name} saved')
+
+
+def footprints():
+    # No owner, folio or address fields are requested: the scene needs the outline and its date.
+    layer(FOOTPRINTS, 'OBJECTID,FEATURECODE,LASTUPDATE,ROOFFORM,FLOORCOUNT', 'footprints')
+
+
+def street():
+    layer(PARKING, 'OBJECTID,SPACETYPE,LASTUPDATE', 'parking')
+    layer(SIDEWALKS, 'OBJECTID,WIDTH,SURFTYPE,STATUS,LASTUPDATE', 'sidewalks')
 
 
 def tile(name, workers=8, part=4 << 20):
@@ -101,6 +115,8 @@ if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else ''
     if what == 'footprints':
         footprints()
+    elif what == 'street':
+        street()
     elif what == 'lidar':
         for name in TILES:
             tile(name)
