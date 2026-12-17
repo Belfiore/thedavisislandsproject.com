@@ -1,0 +1,295 @@
+[
+ {
+  "id": "clm-5201",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-5201"
+  ],
+  "subject": "plc-0004",
+  "predicate": "lot_buildout_count",
+  "value": "snap-1938-39: 276 parcels read as built, 1143 vacant, 567 unclear (of 1986 parcels with their own footprint; 140 condo unit records excluded). Built parcels therefore lie between 276 and 843.",
+  "start": "1938-11",
+  "end": null,
+  "precision": "range",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-0095",
+   "src-3206"
+  ],
+  "citation": "research/datasets/timeline/lot-buildout.csv; method in decisions/ADR-5201-lot-buildout-method.md",
+  "notes": "Model trained on 88 visually read parcels (leave-one-out agreement 69%; 87% on the 59% of parcels with a confident score). Today's parcel lines, not historic lots. Model reliability for 1938 is low."
+ },
+ {
+  "id": "clm-5202",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-5202"
+  ],
+  "subject": "plc-0004",
+  "predicate": "lot_buildout_count",
+  "value": "snap-1957: 1311 parcels read as built, 282 vacant, 393 unclear (of 1986 parcels with their own footprint; 140 condo unit records excluded). Built parcels therefore lie between 1311 and 1704.",
+  "start": "1957-03-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-0095",
+   "src-4201"
+  ],
+  "citation": "research/datasets/timeline/lot-buildout.csv; method in decisions/ADR-5201-lot-buildout-method.md",
+  "notes": "Model trained on 77 visually read parcels (leave-one-out agreement 82%; 90% on the 81% of parcels with a confident score). Today's parcel lines, not historic lots."
+ },
+ {
+  "id": "clm-5203",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "plc-0004",
+  "predicate": "lot_buildout_count",
+  "value": "snap-1965: 1678 parcels read as built, 123 vacant, 185 unclear (of 1986 parcels with their own footprint; 140 condo unit records excluded). Built parcels therefore lie between 1678 and 1863.",
+  "start": "1965-10-27",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-0095",
+   "src-5201"
+  ],
+  "citation": "research/datasets/timeline/lot-buildout.csv; method in decisions/ADR-5201-lot-buildout-method.md",
+  "notes": "Model trained on 45 visually read parcels (leave-one-out agreement 87%; 93% on the 91% of parcels with a confident score). Today's parcel lines, not historic lots."
+ },
+ {
+  "id": "clm-5204",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "plc-0004",
+  "predicate": "lot_buildout_count",
+  "value": "snap-1981-82: 1830 parcels read as built, 29 vacant, 127 unclear (of 1986 parcels with their own footprint; 140 condo unit records excluded). Built parcels therefore lie between 1830 and 1957.",
+  "start": "1982-01-12",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-0095",
+   "src-4205"
+  ],
+  "citation": "research/datasets/timeline/lot-buildout.csv; method in decisions/ADR-5201-lot-buildout-method.md",
+  "notes": "Model trained on 46 visually read parcels (leave-one-out agreement 93%; 95% on the 96% of parcels with a confident score). Today's parcel lines, not historic lots."
+ },
+ {
+  "id": "clm-5205",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "ast-4206",
+  "predicate": "photo_date",
+  "value": "The margin of UF flight 182 frame 52 reads \"1-12-82\", so the frame was flown 12 January 1982.",
+  "start": "1982-01-12",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4205"
+  ],
+  "citation": "Frame margin, UF00071755_00028 tile 52 (read 2026-12-16).",
+  "notes": "Earlier catalogued only as 1982."
+ },
+ {
+  "id": "clm-5206",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "src-5201",
+  "predicate": "flight_date",
+  "value": "FDOT flight 0277 over Hillsborough County was flown on 1965-10-27 (read from frame margin \"10-27-65\" (frame 6-18)).",
+  "start": "1965-10-27",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-5201"
+  ],
+  "citation": "Frame margin of one frame per flight, FDOT APLUS download (2026-12-16).",
+  "notes": "Other frames of the flight assumed to share the date."
+ },
+ {
+  "id": "clm-5207",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "src-5201",
+  "predicate": "flight_date",
+  "value": "FDOT flight 1222 over Hillsborough County was flown on 1973-09-13 (read from frame margin, first digit partly cut off (\"?-13-73\", read as 9-13-73); confirm).",
+  "start": "1973-09-13",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-5201"
+  ],
+  "citation": "Frame margin of one frame per flight, FDOT APLUS download (2026-12-16).",
+  "notes": "Other frames of the flight assumed to share the date."
+ },
+ {
+  "id": "clm-5208",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "src-5201",
+  "predicate": "flight_date",
+  "value": "FDOT flight 1668 over Hillsborough County was flown on 1975-03-04 (read from frame margin \"3-4-75\").",
+  "start": "1975-03-04",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-5201"
+  ],
+  "citation": "Frame margin of one frame per flight, FDOT APLUS download (2026-12-16).",
+  "notes": "Other frames of the flight assumed to share the date."
+ },
+ {
+  "id": "clm-5209",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "src-5201",
+  "predicate": "flight_date",
+  "value": "FDOT flight 1774 over Hillsborough County was flown on 1976-01-09 (read from frame margin \"1-9-76\").",
+  "start": "1976-01-09",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-5201"
+  ],
+  "citation": "Frame margin of one frame per flight, FDOT APLUS download (2026-12-16).",
+  "notes": "Other frames of the flight assumed to share the date."
+ },
+ {
+  "id": "clm-5210",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "src-5201",
+  "predicate": "flight_date",
+  "value": "FDOT flight 2687 over Hillsborough County was flown on 1980-10-13 (read from frame margin \"10-13-80\").",
+  "start": "1980-10-13",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-5201"
+  ],
+  "citation": "Frame margin of one frame per flight, FDOT APLUS download (2026-12-16).",
+  "notes": "Other frames of the flight assumed to share the date."
+ },
+ {
+  "id": "clm-5211",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "src-5201",
+  "predicate": "flight_date",
+  "value": "FDOT flight 3112 over Hillsborough County was flown on 1984-04-24 (read from frame margin \"4-24-84\").",
+  "start": "1984-04-24",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-5201"
+  ],
+  "citation": "Frame margin of one frame per flight, FDOT APLUS download (2026-12-16).",
+  "notes": "Other frames of the flight assumed to share the date."
+ },
+ {
+  "id": "clm-5212",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "src-5201",
+  "predicate": "flight_date",
+  "value": "FDOT flight 3620 over Hillsborough County was flown on 1987-10-22 (read from frame margin \"10-22-87\").",
+  "start": "1987-10-22",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-5201"
+  ],
+  "citation": "Frame margin of one frame per flight, FDOT APLUS download (2026-12-16).",
+  "notes": "Other frames of the flight assumed to share the date."
+ },
+ {
+  "id": "clm-5213",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "src-5201",
+  "predicate": "flight_date",
+  "value": "FDOT flight 3951 over Hillsborough County was flown on 1991-04-01 (read from frame margin \"4-1-91\"; scale 1\"=2083' printed).",
+  "start": "1991-04-01",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-5201"
+  ],
+  "citation": "Frame margin of one frame per flight, FDOT APLUS download (2026-12-16).",
+  "notes": "Other frames of the flight assumed to share the date."
+ },
+ {
+  "id": "clm-5214",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "src-5201",
+  "predicate": "flight_date",
+  "value": "FDOT flight 4316 over Hillsborough County was flown on 1995-03-20 (read from frame margin \"3-20-95\"; scale 1\"=2083' printed).",
+  "start": "1995-03-20",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-5201"
+  ],
+  "citation": "Frame margin of one frame per flight, FDOT APLUS download (2026-12-16).",
+  "notes": "Other frames of the flight assumed to share the date."
+ },
+ {
+  "id": "clm-5215",
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "ast-4201",
+  "predicate": "sun_geometry",
+  "value": "For 21 Nov 1938 at 9:50 a.m. the sun stood about 30.6 degrees high at azimuth 139.5 degrees if the time is Eastern Standard Time, or 37.9 degrees at 154.2 degrees if it is Central time. A 10 m building would cast a shadow of about 17 m (EST) or 13 m (CST).",
+  "start": "1938-11-21",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-4203"
+  ],
+  "citation": "Computed with the standard low-precision solar position formula for 27.937 N, 82.458 W.",
+  "notes": "Which time standard the data strip uses is not known. Shadow measurement was not completed (see gaps)."
+ }
+]

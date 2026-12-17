@@ -38,7 +38,7 @@ export const places: Place[] = [
     building: 775139314,
     areas: [775139318, 775139319],
     gap: 'When was the first public swim? We’re looking for an opening notice or a dated program.',
-    sections: ['clm-4201', 'clm-4204', 'clm-4205', 'clm-4208'],
+    sections: ['clm-8201', 'clm-8204', 'clm-8205', 'clm-8208'],
   },
   {
     id: 'P002',

@@ -14,7 +14,16 @@
     "commercial_units": "catalog/commercial-units.json",
     "businesses": "catalog/businesses.json",
     "occupancies": "catalog/occupancies.json",
-    "building_states": "architecture/catalog/building-states.json"
+    "building_states": "architecture/catalog/building-states.json",
+    "timeline_sources": "timeline/catalog/sources.json",
+    "timeline_assets": "timeline/catalog/assets.json",
+    "timeline_claims": "timeline/catalog/claims.json",
+    "timeline_events": "timeline/catalog/events.json",
+    "timeline_buildings": "timeline/catalog/buildings.json",
+    "buildout_sources": "buildout/catalog/sources.json",
+    "buildout_assets": "buildout/catalog/assets.json",
+    "buildout_claims": "buildout/catalog/claims.json",
+    "buildout_events": "buildout/catalog/events.json"
   },
   "schemas": "schemas/",
   "geography": [
@@ -35,7 +44,10 @@
     "reports/storms-summary.md",
     "reports/auction-summary.md",
     "reports/architecture-summary.md",
-    "reports/handoff-architecture.md"
+    "reports/handoff-architecture.md",
+    "reports/handoff-timeline.md",
+    "reports/handoff-village-frontage.md",
+    "reports/prompts/claude-village-frontage.md"
   ],
   "tools": [
     "tools/validate.py",
@@ -43,7 +55,8 @@
     "tools/storms/README.md",
     "tools/auction_lot_match.py",
     "tools/build_auction_package.py",
-    "tools/architecture/build_architecture.py"
+    "tools/architecture/build_architecture.py",
+    "tools/buildout/"
   ],
   "archive": [
     "archive/README.md",
@@ -77,7 +90,29 @@
     "datasets/storms/demolitions/post-helene-demolitions-by-parcel.csv",
     "datasets/storms/nfip/nfip-claims-by-event.csv",
     "datasets/storms/nfip/nfip-policies-in-force-2024-09-26.csv",
-    "datasets/architecture/README.md"
+    "datasets/architecture/README.md",
+    "datasets/timeline/README.md",
+    "datasets/timeline/area-buildout-hcpa-yearbuilt.csv",
+    "datasets/timeline/directory-structure-counts.csv",
+    "datasets/timeline/imagery-by-period.csv",
+    "datasets/timeline/sanborn-1931-davis-islands-sheets.csv",
+    "datasets/timeline/snapshot-features.csv",
+    "datasets/timeline/snapshots.csv",
+    "datasets/timeline/ufdc-hillsborough-volumes.csv",
+    "datasets/timeline/lot-buildout.csv",
+    "datasets/timeline/lot-buildout-summary.csv",
+    "datasets/timeline/lot-buildout-validation.csv",
+    "datasets/timeline/lot-buildout-hcpa-mismatches.csv",
+    "datasets/timeline/georeference-control.csv",
+    "datasets/timeline/fdot-aplus-frames.csv",
+    "datasets/streetscape/README.md",
+    "datasets/streetscape/village-adjacency.csv",
+    "datasets/streetscape/village-units-frontage-survey-2026.csv",
+    "datasets/streetscape/village-signage-2026.csv",
+    "datasets/streetscape/village-trees-2026.csv",
+    "datasets/streetscape/village-streetlights-2026.csv",
+    "datasets/streetscape/village-colours-materials-2026.csv",
+    "datasets/streetscape/village-street-furniture-2026.csv"
   ],
   "storage": "storage/r2-manifest.json",
   "packages": {
@@ -99,9 +134,14 @@
       "handoff": "reports/handoff-architecture.md",
       "id_block": 3201
     },
+    "streetscape": {
+      "path": "streetscape/",
+      "id_block": "62xx",
+      "adr": "ADR-6201"
+    },
     "stories": {
       "catalog": "stories/catalog/",
-      "id_block": 4201
+      "id_block": 8201
     }
   }
 }

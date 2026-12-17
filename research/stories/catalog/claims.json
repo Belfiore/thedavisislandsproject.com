@@ -1,6 +1,6 @@
 [
   {
-    "id": "clm-4201",
+    "id": "clm-8201",
     "subject": "bld-0010",
     "predicate": "construction",
     "value": "The Davis Islands pool was built in 1929 at a cost of $75,000.",
@@ -10,15 +10,15 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4201",
-      "src-4203"
+      "src-8201",
+      "src-8203"
     ],
     "citation": "Kite-Powell, opening and cost paragraphs. City reopening notice, historical note.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4202",
+    "id": "clm-8202",
     "subject": "bld-0010",
     "predicate": "proposed facilities",
     "value": "Kite-Powell describes plans for 400 bathers to change, half for the main pool and half for a proposed sunken pool to the south. Much of the plan went unbuilt.",
@@ -28,14 +28,14 @@
     "evidence_class": "unverified_assertion",
     "confidence": "unverified",
     "source_refs": [
-      "src-4201"
+      "src-8201"
     ],
     "citation": "Kite-Powell, paragraph on the layout of the block. Original plans still needed.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4203",
+    "id": "clm-8203",
     "subject": "bld-0010",
     "predicate": "deck entry",
     "value": "Kite-Powell describes showers and a basin with circulating water meant to clean feet and discourage street shoes on deck.",
@@ -45,14 +45,14 @@
     "evidence_class": "unverified_assertion",
     "confidence": "unverified",
     "source_refs": [
-      "src-4201"
+      "src-8201"
     ],
     "citation": "Kite-Powell, account of water treatment and deck access citing the September 15, 1929 Tampa Morning Tribune.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4204",
+    "id": "clm-8204",
     "subject": "bld-0010",
     "predicate": "namesake",
     "value": "Tampa named the pool for Roy E. Jenkins in 1965. He spent eleven years officiating at the Tampa Invitational Swim Meet.",
@@ -62,15 +62,15 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4201",
-      "src-4203"
+      "src-8201",
+      "src-8203"
     ],
     "citation": "Kite-Powell and city reopening notice, sections on Roy E. Jenkins. The date refers to the naming.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4205",
+    "id": "clm-8205",
     "subject": "bld-0010",
     "predicate": "renovation",
     "value": "Tampa kept the original second-floor deck and added an elevator during the 2014 renovation.",
@@ -80,14 +80,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4202"
+      "src-8202"
     ],
     "citation": "City art program, site description.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4206",
+    "id": "clm-8206",
     "subject": "bld-0010",
     "predicate": "artwork",
     "value": "The elevator shaft at deck level features Swimming with the Wind, a tile swimmer by Celso Gonzalez and Roberto Biaggi. Ray Nager made the stainless steel swimmers for the two gates below.",
@@ -97,14 +97,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4202"
+      "src-8202"
     ],
     "citation": "City art program, Swimming with the Wind and Swimmers.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4207",
+    "id": "clm-8207",
     "subject": "bld-0010",
     "predicate": "annual attendance",
     "value": "Tampa counted 28,880 visits to Roy Jenkins Pool in 2023.",
@@ -114,14 +114,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4203"
+      "src-8203"
     ],
     "citation": "City reopening notice, attendance paragraph.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4208",
+    "id": "clm-8208",
     "subject": "bld-0010",
     "predicate": "reopening report",
     "value": "On July 9, 2025, Tampa reported the pool open again after nine months. Repairs after Hurricane Helene cost over $600,000 and included the pumps, filters and elevator.",
@@ -131,14 +131,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4203"
+      "src-8203"
     ],
     "citation": "City reopening notice, first two paragraphs. Date of announcement.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4209",
+    "id": "clm-8209",
     "subject": "bld-0009",
     "predicate": "hospital staffing",
     "value": "During Irma, Tampa General said it had at least 100 patients on ventilators. Some staff brought their children to the hospital.",
@@ -155,7 +155,7 @@
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4210",
+    "id": "clm-8210",
     "subject": "plc-1201",
     "predicate": "lighting repairs",
     "value": "The airport authority reported that runway lighting was restored the week of Thanksgiving. Taxiway lighting repairs finished on December 6, 2024.",
@@ -172,7 +172,7 @@
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4211",
+    "id": "clm-8211",
     "subject": "per-0001",
     "predicate": "appointment",
     "value": "Delaney told the Associated Press that he left Davis just before midnight on Tuesday and expected to resume their business conversation at ten on Wednesday morning.",
@@ -182,14 +182,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4214"
+      "src-8214"
     ],
     "citation": "Sarasota Herald, October 16, center and right columns. Evidence of what Delaney reported.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4212",
+    "id": "clm-8212",
     "subject": "per-0001",
     "predicate": "sailing schedule",
     "value": "The Evening Star listed Majestic first under the day’s sailings from New York on October 9, 1926. The scheduled time was 10 a.m. and the ports were Cherbourg and Southampton.",
@@ -199,14 +199,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4213"
+      "src-8213"
     ],
     "citation": "Shipping News, page 7.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4213",
+    "id": "clm-8213",
     "subject": "per-0001",
     "predicate": "voyage",
     "value": "David Paul Davis sailed from New York for Europe aboard White Star’s Majestic with his son George, aged ten. His attorney Le Roy Delaney was also aboard.",
@@ -216,17 +216,17 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4212",
-      "src-4217",
-      "src-4219",
-      "src-4214"
+      "src-8212",
+      "src-8217",
+      "src-8219",
+      "src-8214"
     ],
-    "citation": "Kite-Powell, pp. 104–106. TampaPix, voyage section. AP interview. GG Archives, ship identification. New York photo ast-4218.",
+    "citation": "Kite-Powell, pp. 104–106. TampaPix, voyage section. AP interview. GG Archives, ship identification. New York photo ast-8218.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4214",
+    "id": "clm-8214",
     "subject": "per-0001",
     "predicate": "promotion",
     "value": "A library copy negative dated October 7, 1925 shows D. P. Davis with Helen Wainwright as she signs a promotion contract for Davis Islands.",
@@ -243,7 +243,7 @@
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4215",
+    "id": "clm-8215",
     "subject": "per-0001",
     "predicate": "date of loss",
     "value": "Rodney Kite-Powell dates the loss to October 12, 1926.",
@@ -253,16 +253,16 @@
     "evidence_class": "unverified_assertion",
     "confidence": "unverified",
     "source_refs": [
-      "src-4212"
+      "src-8212"
     ],
     "citation": "Casualties of the Boom, pp. 104–105.",
     "conflict_refs": [
-      "cfl-4211"
+      "cfl-8211"
     ],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4216",
+    "id": "clm-8216",
     "subject": "per-0001",
     "predicate": "date of loss",
     "value": "Mark Chirnside places the alarm at 5 a.m. on October 13, 1926. The Associated Press account specifies Wednesday, which fell on the 13th.",
@@ -272,17 +272,17 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4211",
-      "src-4214"
+      "src-8211",
+      "src-8214"
     ],
     "citation": "Man Overboard and AP dispatch from Paris, October 15.",
     "conflict_refs": [
-      "cfl-4211"
+      "cfl-8211"
     ],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4217",
+    "id": "clm-8217",
     "subject": "per-0001",
     "predicate": "suite",
     "value": "Chirnside puts Davis and his companion in sitting room D42 after dinner and George asleep in D44. The later plan he reproduces shows a sofa and two portholes in the sitting room.",
@@ -292,14 +292,14 @@
     "evidence_class": "unverified_assertion",
     "confidence": "unverified",
     "source_refs": [
-      "src-4211"
+      "src-8211"
     ],
     "citation": "Opening, plan and caption. The plan is from 1933 and the deck designation changed.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4218",
+    "id": "clm-8218",
     "subject": "per-0001",
     "predicate": "witness account",
     "value": "Chirnside names Lucile Gehring. In his account Davis had been drinking, stopped her leaving, gestured at a porthole and put money on a table. She described briefly catching his arm and believed he slipped.",
@@ -309,16 +309,16 @@
     "evidence_class": "unverified_assertion",
     "confidence": "unverified",
     "source_refs": [
-      "src-4211"
+      "src-8211"
     ],
     "citation": "Chirnside, following the deck plan. The spelling is retained as printed.",
     "conflict_refs": [
-      "cfl-4212"
+      "cfl-8212"
     ],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4219",
+    "id": "clm-8219",
     "subject": "per-0001",
     "predicate": "witness account",
     "value": "The Associated Press calls her Lucille Zehring. Delaney identified her and her mother Alice Smith as the two witnesses. His account describes Davis showing off on a window ledge.",
@@ -328,17 +328,17 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4214",
-      "src-4215"
+      "src-8214",
+      "src-8215"
     ],
     "citation": "AP via Sarasota Herald, left and middle columns. Names also in the Milwaukee Sentinel photograph caption.",
     "conflict_refs": [
-      "cfl-4212"
+      "cfl-8212"
     ],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4220",
+    "id": "clm-8220",
     "subject": "per-0001",
     "predicate": "witness account",
     "value": "Kite-Powell records that Davis’s brother Milton understood the loss as accidental. In Milton’s retelling Zehring tried to hold Davis by the leg in the storm.",
@@ -348,16 +348,16 @@
     "evidence_class": "community_recollection",
     "confidence": "recollection",
     "source_refs": [
-      "src-4212"
+      "src-8212"
     ],
     "citation": "Kite-Powell, p. 105, note 120. Secondhand recollection.",
     "conflict_refs": [
-      "cfl-4212"
+      "cfl-8212"
     ],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4221",
+    "id": "clm-8221",
     "subject": "per-0001",
     "predicate": "search",
     "value": "In Chirnside’s account, night watchman R. W. Tyrell heard a scream and alerted the bridge. The ship turned, two illuminated lifebuoys went over the side and lookouts searched in wind and rain. The search lasted about an hour.",
@@ -367,15 +367,15 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4211",
-      "src-4212"
+      "src-8211",
+      "src-8212"
     ],
     "citation": "Chirnside, closing paragraphs. Tampa Daily Times extra corroborates the search, not every detail.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4222",
+    "id": "clm-8222",
     "subject": "per-0001",
     "predicate": "theories",
     "value": "Kite-Powell reports that the captain suspected suicide. He also discusses rumors of a push and a staged disappearance. No body was recovered and he regards the cause as unresolved.",
@@ -385,14 +385,14 @@
     "evidence_class": "speculation",
     "confidence": "unverified",
     "source_refs": [
-      "src-4212"
+      "src-8212"
     ],
     "citation": "Kite-Powell, pp. 104–107. No conclusion about intent.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4223",
+    "id": "clm-8223",
     "subject": "per-0001",
     "predicate": "insurance",
     "value": "According to Kite-Powell, Victory National Life insured Davis for $300,000. Sumter Lowry sent an investigator to England and paid the claim after the investigator concluded Davis had died.",
@@ -402,14 +402,14 @@
     "evidence_class": "unverified_assertion",
     "confidence": "unverified",
     "source_refs": [
-      "src-4212"
+      "src-8212"
     ],
     "citation": "Kite-Powell, pp. 104–105, quoting Lowry. The policy and case file have not been inspected. Date of settlement unknown.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4224",
+    "id": "clm-8224",
     "subject": "per-0001",
     "predicate": "notification",
     "value": "The Tampa Daily Times extra reported a wireless message to Arthur Y. Milam signed “Raymond and Monty.” It asked him to notify the family. News reached Tampa on October 13. This is a reporting date.",
@@ -419,7 +419,7 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4212",
+      "src-8212",
       "src-0003"
     ],
     "citation": "Newspaper facsimile reproduced on printed p. 106. Tampa news date per project catalog clm-0083.",
@@ -427,7 +427,7 @@
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4225",
+    "id": "clm-8225",
     "subject": "per-0001",
     "predicate": "work on the islands",
     "value": "James Covington reports that construction on Davis Islands stopped in tribute when the news arrived. Kite-Powell documents continued work under Stone & Webster later that year.",
@@ -438,15 +438,15 @@
     "confidence": "supported",
     "source_refs": [
       "src-0001",
-      "src-4212"
+      "src-8212"
     ],
     "citation": "Covington, account of news reaching Tampa. Kite-Powell, Stone & Webster Continue Davis’ Vision.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4226",
-    "subject": "ast-4216",
+    "id": "clm-8226",
+    "subject": "ast-8216",
     "predicate": "return voyage",
     "value": "The Berengaria passenger list shows a departure from Cherbourg on October 23 and arrival at New York on October 29, 1926. George R. Davis, ten, is listed between Elizabeth Davis and Le Roy Delaney.",
     "start": "1926-10-29",
@@ -455,14 +455,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4216"
+      "src-8216"
     ],
-    "citation": "Sheet 9, lines 23–25. Excerpt ast-4216.",
+    "citation": "Sheet 9, lines 23–25. Excerpt ast-8216.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4227",
+    "id": "clm-8227",
     "subject": "per-0001",
     "predicate": "family",
     "value": "In an interview recounted by TampaPix, George remembered being awakened and told the captain could not find his father. The Associated Press identified Elizabeth as George’s stepmother. TampaPix also recounts sightseeing in Paris after docking. The AP places George in Paris on October 15.",
@@ -472,16 +472,16 @@
     "evidence_class": "community_recollection",
     "confidence": "recollection",
     "source_refs": [
-      "src-4217",
-      "src-4214"
+      "src-8217",
+      "src-8214"
     ],
     "citation": "TampaPix, George’s return voyage. AP, second column.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4228",
-    "subject": "ast-4218",
+    "id": "clm-8228",
+    "subject": "ast-8218",
     "predicate": "ship photograph",
     "value": "GG Archives identifies the Bain image as Majestic at New York around 1925. The exact date is unknown.",
     "start": null,
@@ -490,16 +490,16 @@
     "evidence_class": "interpretation",
     "confidence": "inferred",
     "source_refs": [
-      "src-4218",
-      "src-4219"
+      "src-8218",
+      "src-8219"
     ],
     "citation": "Bain 5742-5. GG Archives image 1e3d2cba06.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4229",
-    "subject": "ast-4220",
+    "id": "clm-8229",
+    "subject": "ast-8220",
     "predicate": "departure city",
     "value": "The Army aerial photograph of Lower Manhattan is dated May 26, 1926. It provides a view of the departure city, not the specific berth.",
     "start": "1926-05-26",
@@ -508,15 +508,15 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4220"
+      "src-8220"
     ],
     "citation": "NARA 7455641, date visible on photograph.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4230",
-    "subject": "ast-4221",
+    "id": "clm-8230",
+    "subject": "ast-8221",
     "predicate": "ship interior",
     "value": "The brochure shows the first-class dining saloon of Majestic. It does not show the travelers or establish their table.",
     "start": null,
@@ -525,15 +525,15 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4221"
+      "src-8221"
     ],
     "citation": "1922 White Star brochure photograph.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4231",
-    "subject": "ast-4215",
+    "id": "clm-8231",
+    "subject": "ast-8215",
     "predicate": "shipboard group",
     "value": "The Milwaukee Sentinel caption identifies Lucille Zehring, Alice Smith, Raymond Schindler and Gay Young aboard Majestic. The photograph is undated.",
     "start": "1927-04-10",
@@ -542,14 +542,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4215"
+      "src-8215"
     ],
     "citation": "April 10, 1927 edition. Publication date only.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
   {
-    "id": "clm-4241",
+    "id": "clm-8241",
     "subject": "bld-0006",
     "predicate": "facade",
     "value": "The October 1927 street view shows the paired towers and a rooftop sign on the Chesapeake Avenue building.",
@@ -559,14 +559,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4241"
+      "src-8241"
     ],
-    "citation": "Burgert Brothers, ast-4241.",
+    "citation": "Burgert Brothers, ast-8241.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4242",
+    "id": "clm-8242",
     "subject": "bld-0006",
     "predicate": "interior",
     "value": "The March 1926 photograph shows an arched roof, perimeter seating, hardwood floor and stage.",
@@ -576,14 +576,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4242"
+      "src-8242"
     ],
-    "citation": "Burgert Brothers, ast-4242.",
+    "citation": "Burgert Brothers, ast-8242.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4243",
+    "id": "clm-8243",
     "subject": "bld-0006",
     "predicate": "context",
     "value": "USF identifies Coliseum Bowling in the left background of a 1960s photograph of Davis Island Super Foods.",
@@ -593,14 +593,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4243"
+      "src-8243"
     ],
-    "citation": "Gandy, ast-4243. The sign cannot be read at this size.",
+    "citation": "Gandy, ast-8243. The sign cannot be read at this size.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4244",
+    "id": "clm-8244",
     "subject": "bld-0006",
     "predicate": "demolition",
     "value": "The remaining structure was demolished after the fire. Gandy photographed a tower partway down. USF dates the view to about 1967.",
@@ -610,15 +610,15 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4244",
+      "src-8244",
       "src-0195"
     ],
-    "citation": "Photograph ast-4244, compared with the closing paragraphs of Weiner. See clm-0268 and resolved cfl-0040.",
+    "citation": "Photograph ast-8244, compared with the closing paragraphs of Weiner. See clm-0268 and resolved cfl-0040.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4245",
+    "id": "clm-8245",
     "subject": "bld-0006",
     "predicate": "opening",
     "value": "The stock-financed Coliseum opened in 1925. Both histories describe dances, conventions and car shows.",
@@ -636,7 +636,7 @@
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4246",
+    "id": "clm-8246",
     "subject": "bld-0006",
     "predicate": "opening night",
     "value": "Chip Weiner dates opening night to December 15 and describes three orchestras and fireworks.",
@@ -653,7 +653,7 @@
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4247",
+    "id": "clm-8247",
     "subject": "bld-0006",
     "predicate": "program",
     "value": "Rodney Kite-Powell lists the Gasparilla Coronation Ball among the formal events held here.",
@@ -670,7 +670,7 @@
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4248",
+    "id": "clm-8248",
     "subject": "bld-0006",
     "predicate": "skating",
     "value": "The ballroom became a roller rink for more than two decades. Weiner describes weekend lessons and roller derby.",
@@ -688,7 +688,7 @@
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4249",
+    "id": "clm-8249",
     "subject": "bld-0006",
     "predicate": "bowling proposal",
     "value": "Weiner describes plans for 36 lanes, a nursery, a playground and closed-circuit television for parents. His account places a sale and renovation in 1959.",
@@ -702,12 +702,12 @@
     ],
     "citation": "Weiner, bowling conversion. Camera installation is not established.",
     "conflict_refs": [
-      "cfl-4241"
+      "cfl-8241"
     ],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4250",
+    "id": "clm-8250",
     "subject": "bld-0006",
     "predicate": "bowling conversion",
     "value": "Kite-Powell puts Harry Warner’s sale in 1963 and places the transition to bowling after that sale.",
@@ -721,12 +721,12 @@
     ],
     "citation": "Kite-Powell, paragraph on Warner and the rink.",
     "conflict_refs": [
-      "cfl-4241"
+      "cfl-8241"
     ],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4251",
+    "id": "clm-8251",
     "subject": "bld-0006",
     "predicate": "proposed reuse",
     "value": "According to Kite-Powell, Warner regained the property, failed to secure commercial zoning for a grocery and offered it to Tampa as a recreation building for $100,000. It remained vacant.",
@@ -743,7 +743,7 @@
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4252",
+    "id": "clm-8252",
     "subject": "bld-0006",
     "predicate": "fire",
     "value": "A fire gutted the vacant Coliseum at Chesapeake and Danube on January 26, 1967.",
@@ -761,7 +761,7 @@
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4253",
+    "id": "clm-8253",
     "subject": "bld-0006",
     "predicate": "response",
     "value": "Kite-Powell places ignition around 9:30 p.m. and firefighting from 10:40 until past midnight. He reports more than 100 firefighters, 23 trucks and nearly a thousand spectators. Residents used garden hoses against embers. No other building was lost. Kite-Powell reports the blaze was visible from St. Petersburg and says fire marshal Joe Gomez attributed it to vandals.",
@@ -778,7 +778,7 @@
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4254",
+    "id": "clm-8254",
     "subject": "bld-0006",
     "predicate": "bowling",
     "value": "The Gandy collection includes a view of the lanes. USF supplies a broad date range, insufficient to date the conversion.",
@@ -788,14 +788,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4245"
+      "src-8245"
     ],
     "citation": "Gandy 08_0961, catalog description.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4261",
+    "id": "clm-8261",
     "subject": "per-2219",
     "predicate": "photograph",
     "value": "The Bain photograph identifies Riggin, Ederle and Wainwright in that order. The image does not establish their destination.",
@@ -805,14 +805,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4261"
+      "src-8261"
     ],
-    "citation": "Bain negative, ast-4261.",
+    "citation": "Bain negative, ast-8261.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4262",
+    "id": "clm-8262",
     "subject": "per-2219",
     "predicate": "photograph",
     "value": "The photograph of Wainwright poised above the water appeared in August 1922.",
@@ -822,14 +822,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4262"
+      "src-8262"
     ],
-    "citation": "Keystone Photo, page 15, ast-4262.",
+    "citation": "Keystone Photo, page 15, ast-8262.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4263",
+    "id": "clm-8263",
     "subject": "per-2219",
     "predicate": "promotion",
     "value": "Davis hired Wainwright to swim around the islands. Kite-Powell also lists boat races, stunt flights, tennis and golf as attractions.",
@@ -841,14 +841,14 @@
     "source_refs": [
       "src-0001",
       "src-0009",
-      "src-4263"
+      "src-8263"
     ],
     "citation": "Covington on publicity, Kite-Powell on the sale, Herald on the swim. See per-2219 and ast-2212.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4264",
+    "id": "clm-8264",
     "subject": "per-2219",
     "predicate": "reported swim",
     "value": "Unconfirmed beyond indexed newspaper text. On April 26, 1926, the Manchester Evening Herald described a ten-mile swim in wind, rain and adverse tides, taking four hours and fifty minutes. These are the newspaper’s figures. The report does not supply a surveyed course.",
@@ -858,14 +858,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4263"
+      "src-8263"
     ],
     "citation": "Helen Wainwright Seeks Laurels, p. 10. Date is publication, not the day of the swim.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4265",
+    "id": "clm-8265",
     "subject": "per-2219",
     "predicate": "teaching",
     "value": "Unconfirmed beyond indexed newspaper text. The same sports report described Wainwright teaching on Davis Islands over the winter, coaching Tampa high school girls and chairing the regatta’s water sports committee.",
@@ -875,14 +875,14 @@
     "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
-      "src-4263"
+      "src-8263"
     ],
     "citation": "Manchester Evening Herald, April 26, 1926, p. 10, final paragraph on Tampa.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4266",
+    "id": "clm-8266",
     "subject": "per-2219",
     "predicate": "Olympic results",
     "value": "Wainwright, born in March 1906, took silver in the springboard in Antwerp in 1920 and the 400-meter freestyle in Paris in 1924. Riggin recalled losing the diving trials to her and reversing the result at the Games.",
@@ -892,15 +892,15 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4264",
-      "src-4265"
+      "src-8264",
+      "src-8265"
     ],
     "citation": "Olympedia results and ISHOF induction account. Use the competition records for the host city.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4267",
+    "id": "clm-8267",
     "subject": "per-2219",
     "predicate": "Channel plans",
     "value": "Wainwright was the first choice for the 1925 Channel attempt. A pulled muscle kept her out. Ederle tried and fell short. A 1926 newspaper still listed Wainwright as a prospective competitor.",
@@ -910,16 +910,16 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4264",
-      "src-4263",
-      "src-4267"
+      "src-8264",
+      "src-8263",
+      "src-8267"
     ],
     "citation": "ISHOF selection account, Smithsonian on the earlier attempt and April 26 sports report.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4268",
+    "id": "clm-8268",
     "subject": "per-2219",
     "predicate": "Channel crossing",
     "value": "On August 6 Gertrude Ederle became the first woman to swim the English Channel.",
@@ -929,15 +929,15 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4267",
-      "src-4264"
+      "src-8267",
+      "src-8264"
     ],
     "citation": "Smithsonian, Ederle profile. Date refers to the crossing.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
   {
-    "id": "clm-4269",
+    "id": "clm-8269",
     "subject": "per-2219",
     "predicate": "stage career",
     "value": "Wainwright toured American theaters with a portable tank. The Hall of Fame names Riggin and Ederle as her companions after the crossing.",
@@ -947,8 +947,8 @@
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4264",
-      "src-4265"
+      "src-8264",
+      "src-8265"
     ],
     "citation": "ISHOF closing paragraph and Olympedia biography.",
     "conflict_refs": [],

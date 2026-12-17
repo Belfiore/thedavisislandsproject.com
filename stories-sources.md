@@ -18,19 +18,19 @@ Reviewed December 17, 2026. Local editorial review only. Numbers below are sourc
 
 | Fact or passage | Source and exact locator |
 |---|---|
-| David Paul Davis, October 1926 North Atlantic crossing, first class, George aged ten asleep in D44, father and companion in adjoining D42, rain and wind, feet on sofa in porthole recess | 4211 opening, plan caption and witness narrative. 4212 pp. 104–105 for identity. Plan dates to 1933. Original room arrangement unconfirmed independently. |
+| David Paul Davis, October 1926 North Atlantic crossing, first class, George aged ten asleep in D44, father and companion in adjoining D42, rain and wind, feet on sofa in porthole recess | 8211 opening, plan caption and witness narrative. 8212 pp. 104–105 for identity. Plan dates to 1933. Original room arrangement unconfirmed independently. |
 | Davis watching Wainwright sign a promotion contract | 2212 below. October 7 dates the copy negative. |
 | First section sold in about three hours two years earlier, profitable resales to people in line, submerged lots | 0009 first sale passage, 0001 sale discussion and note 26. Exact printed page of 0001 unconfirmed. Fish is figurative. |
 | Expected $4 million in second payments in 1926, received under $30,000 | 0003 discussion of defaults and 0011 historical context, search “30,000”. Printed page unconfirmed. No accounting records examined. Financial motive unconfirmed. |
-| New York to Europe, White Star, George and Delaney aboard | 4212 pp. 104–105, 4217 paragraph following Milwaukee group image, 4219 route and line. 4211 opening. Outbound date removed. Evening Star, Oct. 9, 1926, p. 7 listed a schedule only. No pier confirmed. |
-| Tuesday night business talk, Wednesday at ten, lawyer’s view of intent | 4214 cols. 2–3 above. |
-| Gehring spelling, company since dinner, champagne and rye, three attempts to leave, Tyrell’s familiarity and inaction, threat, money, belief he was bluffing, reported words, arm caught briefly and belief he slipped | 4211 three paragraphs following the plan. Entire scene follows this reconstruction. No original inquiry transcript examined. |
-| Scream, watchman alert, five o’clock, turn, two lighted buoys, boats and lookouts, hour of circling, no recovery | 4211 final search paragraph. 4212 pp. 104–106. |
-| Wireless to Arthur Y. Milam and its wording, Tampa reporting on October 13 | 4212 p. 106, Tampa Daily Times extra reproduced there, and 0003 opening. Original newspaper page number unconfirmed. Work paused per 0001 concluding discussion, page and duration unconfirmed. |
-| October 12 versus October 13 | 4212 pp. 104–105 and 4217 opening give the 12th. 4211 opening gives the 13th. 4214 col. 1 says Wednesday, consistent with the 13th. October 13 is the Tampa reporting date. Date at sea unresolved. |
-| Two women, relationship, shipboard group, later illustration | 4215 group caption and illustration, 4217 accompanying transcription. 4214 cols. 1–2 attributes window balancing and two witnesses to Delaney. 4211 does not mention Smith in the room. Photograph date and presence of Smith at the fall unconfirmed. |
-| Milton’s interview and account of a leg rather than an arm, accident, captain’s suspicion of suicide, rumors of push or staged disappearance, no body | 4212 pp. 104–107, particularly p. 105 note 120. Compare 4211, 4214 and 4217 opening. All theories unconfirmed. |
-| Sumter Lowry, Victory National Life, $300,000, investigation in England, steward at door, conclusion and payment | 4212 pp. 104–105 quoting Lowry. Policy, investigator file and settlement date unconfirmed. Door argument is interpretation. |
+| New York to Europe, White Star, George and Delaney aboard | 8212 pp. 104–105, 8217 paragraph following Milwaukee group image, 8219 route and line. 8211 opening. Outbound date removed. Evening Star, Oct. 9, 1926, p. 7 listed a schedule only. No pier confirmed. |
+| Tuesday night business talk, Wednesday at ten, lawyer’s view of intent | 8214 cols. 2–3 above. |
+| Gehring spelling, company since dinner, champagne and rye, three attempts to leave, Tyrell’s familiarity and inaction, threat, money, belief he was bluffing, reported words, arm caught briefly and belief he slipped | 8211 three paragraphs following the plan. Entire scene follows this reconstruction. No original inquiry transcript examined. |
+| Scream, watchman alert, five o’clock, turn, two lighted buoys, boats and lookouts, hour of circling, no recovery | 8211 final search paragraph. 8212 pp. 104–106. |
+| Wireless to Arthur Y. Milam and its wording, Tampa reporting on October 13 | 8212 p. 106, Tampa Daily Times extra reproduced there, and 0003 opening. Original newspaper page number unconfirmed. Work paused per 0001 concluding discussion, page and duration unconfirmed. |
+| October 12 versus October 13 | 8212 pp. 104–105 and 8217 opening give the 12th. 8211 opening gives the 13th. 8214 col. 1 says Wednesday, consistent with the 13th. October 13 is the Tampa reporting date. Date at sea unresolved. |
+| Two women, relationship, shipboard group, later illustration | 8215 group caption and illustration, 8217 accompanying transcription. 8214 cols. 1–2 attributes window balancing and two witnesses to Delaney. 8211 does not mention Smith in the room. Photograph date and presence of Smith at the fall unconfirmed. |
+| Milton’s interview and account of a leg rather than an arm, accident, captain’s suspicion of suicide, rumors of push or staged disappearance, no body | 8212 pp. 104–107, particularly p. 105 note 120. Compare 8211, 8214 and 8217 opening. All theories unconfirmed. |
+| Sumter Lowry, Victory National Life, $300,000, investigation in England, steward at door, conclusion and payment | 8212 pp. 104–105 quoting Lowry. Policy, investigator file and settlement date unconfirmed. Door argument is interpretation. |
 | George awakened, France, Paris and homeward trip | Documents and TampaPix passage above. |
 
 ## The last crowd at the Davis Islands Coliseum
@@ -39,26 +39,26 @@ Reviewed December 17, 2026. Local editorial review only. Numbers below are sourc
 |---|---|
 | Corner of Chesapeake and Danube, night of January 26, 1967, visible from St. Petersburg, nearly 1,000 onlookers, bridge and Tribune coverage | 0194 opening and final paragraphs. 0195 closing fire account confirms date. Bridge detail is secondhand. |
 | December 15, 1925 opening, fireworks, three orchestras | 0195 grand opening paragraph. 0194 confirms construction year. |
-| Arched lights, stage, chairs and polished floor, paired towers | 4242 interior and 4241 facade. The shy dancer is imaginary. |
+| Arched lights, stage, chairs and polished floor, paired towers | 8242 interior and 8241 facade. The shy dancer is imaginary. |
 | Gasparilla Coronation Ball and automobile shows | 0194 paragraph on early programs. 0195 early uses also mentions car shows. No boxing or wrestling asserted. |
 | More than twenty years of skating, weekend lessons and roller derby | 0194 Warner paragraph, 0195 skating paragraph beginning in 1936. No claim of a particular derby match. |
-| Bowling, 36 lanes planned, childcare, playground, proposed camera system | 0195 renovation paragraph, 4245 abstract. Actual installation unconfirmed. 0195 puts renovations in 1959 and 0194 places bowling after a 1963 sale. Conversion year unresolved. |
-| Super Foods and bowling building at left | 4243 abstract. Identification by cataloger. |
+| Bowling, 36 lanes planned, childcare, playground, proposed camera system | 0195 renovation paragraph, 8245 abstract. Actual installation unconfirmed. 0195 puts renovations in 1959 and 0194 places bowling after a 1963 sale. Conversion year unresolved. |
+| Super Foods and bowling building at left | 8243 abstract. Identification by cataloger. |
 | Warner regained property, grocery zoning refused, $100,000 recreation proposal refused, vacant eighteen months | 0194 paragraphs on Warner and city. |
 | 9:30 estimate, unnoticed over an hour, 10:40 response, 23 trucks, over 100 firefighters past midnight, Joe Gomez attributed fire to vandals, embers, hoses, no other building lost, smoldering next night | 0194 opening and last four paragraphs. Cause attributed to marshal through historian. Original incident report unconfirmed. |
-| Fire then demolition, line and leaning tower with roof | 0195 final account, 4244 image compared with 4241. Exact demolition day unconfirmed. |
+| Fire then demolition, line and leaning tower with roof | 0195 final account, 8244 image compared with 8241. Exact demolition day unconfirmed. |
 
 ## The Olympian who swam around Davis Islands
 
 | Fact or passage | Source and locator |
 |---|---|
-| Three women, order, flowers and white hat | 4261 inscription and image. Occasion unconfirmed. Wainwright poised above water in 4262 p. 15. |
-| Both fourteen, trials and reversed diving result, silver in Antwerp 1920 springboard and Paris 1924 400 m freestyle | 4264 record and Riggin recollection, 4265 results and birth date. Riggin’s quoted city in the Hall entry conflicts with the event history. Use the competition record for Antwerp. |
-| First choice, muscle injury and Ederle’s unsuccessful first attempt, successful crossing August 6, 1926 and first woman | 4264 final two paragraphs and 4267 Gertrude Ederle opening. Removed claim of another withdrawal. |
+| Three women, order, flowers and white hat | 8261 inscription and image. Occasion unconfirmed. Wainwright poised above water in 8262 p. 15. |
+| Both fourteen, trials and reversed diving result, silver in Antwerp 1920 springboard and Paris 1924 400 m freestyle | 8264 record and Riggin recollection, 8265 results and birth date. Riggin’s quoted city in the Hall entry conflicts with the event history. Use the competition record for Antwerp. |
+| First choice, muscle injury and Ederle’s unsuccessful first attempt, successful crossing August 6, 1926 and first woman | 8264 final two paragraphs and 8267 Gertrude Ederle opening. Removed claim of another withdrawal. |
 | Davis promotion, races along Bayshore, stunt flights, circuit around islands and contract copy | 0009 sports promotion paragraph, 0001 discussion of publicity, photo 2212. Sales pitch is interpretation. |
-| Ten miles, 4 hours 50 minutes, rain, wind, tides, apparent lack of fatigue, Channel plans | 4263 sports feature p. 10, indexed text only. Unconfirmed. No surveyed route, swim date or start time. Saturday from eight to ten to one is explicitly hypothetical. |
-| Winter instructor, regatta committee chair, coaching high school girls | 4263 final Tampa paragraph, unconfirmed. Sixteen-year-old pupil is hypothetical. |
-| Post-crossing theater tour with portable tank | 4264 closing paragraph, 4265 biography. |
+| Ten miles, 4 hours 50 minutes, rain, wind, tides, apparent lack of fatigue, Channel plans | 8263 sports feature p. 10, indexed text only. Unconfirmed. No surveyed route, swim date or start time. Saturday from eight to ten to one is explicitly hypothetical. |
+| Winter instructor, regatta committee chair, coaching high school girls | 8263 final Tampa paragraph, unconfirmed. Sixteen-year-old pupil is hypothetical. |
+| Post-crossing theater tour with portable tank | 8264 closing paragraph, 8265 biography. |
 
 ## Linked register
 
@@ -70,46 +70,46 @@ Dates are publication or catalog dates where available. Web articles without fol
 - **0011** [Mediterranean Revival Style Buildings of Davis Islands (National Register Multiple Property Documentation Form)](https://npgallery.nps.gov/NRHP/AssetDetail?assetID=64500118) · Florida Bureau of Historic Preservation (prepared for the National Park Service) · NPGallery · 1989
 - **0194** [The Davis Islands Coliseum](https://dicivic.org/davis-islands-coliseum) · Rodney Kite-Powell, Tampa Bay History Center, via Davis Islands Civic Association · dicivic.org · undated
 - **0195** [Davis Islands Coliseum](https://www.oldtampaphotos.com/davis-islands-coliseum) · Chip Weiner, Old Tampa Photos · oldtampaphotos.com · undated
-- **4211** [Man Overboard: Majestic, October 1926](https://markchirnside.co.uk/man-overboard-majestic-october-1926/) · Mark Chirnside · Mark Chirnside’s Reception Room · 2024-03-05
-- **4212** [In Search of D.P. Davis: A Biographical Study of One of Florida’s Premier Real Estate Promoters](https://digitalcommons.usf.edu/sunlandtribune/vol29/iss1/7/) · Rodney Kite-Powell · The Sunland Tribune, vol. 29, Tampa Historical Society · 2003 issue, USF citation 2018
-- **4214** [Claim Davis Was Drowned Accidentally](https://www.tampapix.com/Davis-article-Sarasota-Hera.jpg) · Associated Press · Sarasota Herald via TampaPix · 1926-10-16
-- **4215** [Davis and his fellow travelers aboard the Majestic (descriptive title, headline unconfirmed)](https://www.tampapix.com/1927-April-10-Milwaukee-sto.jpg) · Milwaukee Sentinel · TampaPix · 1927-04-10
-- **4216** [List of United States Citizens, Berengaria, sheet 9](https://www.tampapix.com/Davis,-George-Oct-29,-1926-.jpg) · US immigration passenger record · TampaPix · 1926-10-29
-- **4217** [Stories of D. P. Davis’ Death](https://www.tampapix.com/dpdavis3.htm) · TampaPix · TampaPix · undated
-- **4219** [RMS Majestic Archival Collection](https://www.ggarchives.com/OT/Ships/Majestic.html) · GG Archives · GG Archives · undated
-- **4245** [Coliseum Lanes, Tampa](https://digitalcommons.usf.edu/gandy_commercial/3221/) · George Skip Gandy IV · University of South Florida Libraries, Digital Commons · undated
-- **4263** [Helen Wainwright Seeks Laurels, sports page 10](https://manchesterhistory.org/research-hub/) · Manchester Evening Herald · Manchester Historical Society, Connecticut · 1926-04-26
-- **4264** [Helen Wainwright](https://ishof.org/honoree/honoree-helen-wainwright/) · International Swimming Hall of Fame · ISHOF · undated
-- **4265** [Helen Wainwright](https://www.olympedia.org/athletes/51228) · Olympedia · Olympedia · undated
-- **4267** [Spotlight Biography: Athletes, Gertrude Ederle](https://www.smithsonianeducation.org/spotlight/olympics.html) · Smithsonian Education · Smithsonian Institution · undated
+- **8211** [Man Overboard: Majestic, October 1926](https://markchirnside.co.uk/man-overboard-majestic-october-1926/) · Mark Chirnside · Mark Chirnside’s Reception Room · 2024-03-05
+- **8212** [In Search of D.P. Davis: A Biographical Study of One of Florida’s Premier Real Estate Promoters](https://digitalcommons.usf.edu/sunlandtribune/vol29/iss1/7/) · Rodney Kite-Powell · The Sunland Tribune, vol. 29, Tampa Historical Society · 2003 issue, USF citation 2018
+- **8214** [Claim Davis Was Drowned Accidentally](https://www.tampapix.com/Davis-article-Sarasota-Hera.jpg) · Associated Press · Sarasota Herald via TampaPix · 1926-10-16
+- **8215** [Davis and his fellow travelers aboard the Majestic (descriptive title, headline unconfirmed)](https://www.tampapix.com/1927-April-10-Milwaukee-sto.jpg) · Milwaukee Sentinel · TampaPix · 1927-04-10
+- **8216** [List of United States Citizens, Berengaria, sheet 9](https://www.tampapix.com/Davis,-George-Oct-29,-1926-.jpg) · US immigration passenger record · TampaPix · 1926-10-29
+- **8217** [Stories of D. P. Davis’ Death](https://www.tampapix.com/dpdavis3.htm) · TampaPix · TampaPix · undated
+- **8219** [RMS Majestic Archival Collection](https://www.ggarchives.com/OT/Ships/Majestic.html) · GG Archives · GG Archives · undated
+- **8245** [Coliseum Lanes, Tampa](https://digitalcommons.usf.edu/gandy_commercial/3221/) · George Skip Gandy IV · University of South Florida Libraries, Digital Commons · undated
+- **8263** [Helen Wainwright Seeks Laurels, sports page 10](https://manchesterhistory.org/research-hub/) · Manchester Evening Herald · Manchester Historical Society, Connecticut · 1926-04-26
+- **8264** [Helen Wainwright](https://ishof.org/honoree/honoree-helen-wainwright/) · International Swimming Hall of Fame · ISHOF · undated
+- **8265** [Helen Wainwright](https://www.olympedia.org/athletes/51228) · Olympedia · Olympedia · undated
+- **8267** [Spotlight Biography: Athletes, Gertrude Ederle](https://www.smithsonianeducation.org/spotlight/olympics.html) · Smithsonian Education · Smithsonian Institution · undated
 
-4263 links to the Manchester Historical Society search. Search for “Helen Wainwright Seeks Laurels” in the April 26, 1926 issue. The direct scan returned 403. The original CORE mirror for 4212 failed the repeat check, so use USF’s article record. For 4214–4216 TampaPix supplies reproductions, not institutional accession numbers. The Milwaukee page number is unconfirmed.
+8263 links to the Manchester Historical Society search. Search for “Helen Wainwright Seeks Laurels” in the April 26, 1926 issue. The direct scan returned 403. The original CORE mirror for 8212 failed the repeat check, so use USF’s article record. For 8214–8216 TampaPix supplies reproductions, not institutional accession numbers. The Milwaukee page number is unconfirmed.
 
 ## Images and reuse
 
 Catalog numbers below are project asset IDs. Links go to the holding record or the credited reproduction when an institutional item page is unavailable. US rights review only. No license is inferred for a host’s surrounding text. Previews are unmodified files. The two Gandy images require attribution and a license link.
 
-- **4218** [RMS Majestic at New York, circa 1925. The date of this harbor view is approximate.](https://commons.wikimedia.org/wiki/File:RMS_Majestic.jpg) · Bain News Service · Library of Congress · GG Archives suggests circa 1925. The exact day is unknown. · Library of Congress, Bain Collection, ggbain.34329. No known restrictions. Public domain per Wikimedia Commons, File:RMS Majestic.jpg.
+- **8218** [RMS Majestic at New York, circa 1925. The date of this harbor view is approximate.](https://commons.wikimedia.org/wiki/File:RMS_Majestic.jpg) · Bain News Service · Library of Congress · GG Archives suggests circa 1925. The exact day is unknown. · Library of Congress, Bain Collection, ggbain.34329. No known restrictions. Public domain per Wikimedia Commons, File:RMS Majestic.jpg.
 - **2212** [Copy - D. P. Davis watching Helen Wainwright signing contract for Davis Islands promotion: Tampa, Fla.](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/1719) · Tampa-Hillsborough County Public Library System · 1925-10-07 · Marked public domain by Tampa-Hillsborough County Public Library System (rightsstatements.org NoC-US). Credit line: "Courtesy, Tampa-Hillsborough County Public Library System."
   PA 433, negative 15623, CONTENTdm 1719. Shared by both Davis and Wainwright. Library-hosted.
-- **4220** [Lower Manhattan and New York Harbor, May 26, 1926, the spring before the crossing.](https://commons.wikimedia.org/wiki/File:Aerial_Photograph_of_Lower_Manhattan_in_New_York_City_-_NARA_-_7455641.jpg) · US National Archives · 7455641 · 1926-05-26 · US federal photograph, public domain per NARA and Commons.
-- **4221** [The first-class dining saloon in a 1922 White Star Line brochure.](https://commons.wikimedia.org/wiki/File:First_Class_Dining_Saloon_of_the_RMS_Majestic_(1914).jpg) · White Star Line via Wikimedia Commons · 1922 · Anonymous photograph published in 1922. Public domain per Commons.
-- **4215** [From left, Lucille Zehring, Alice Smith, Raymond Schindler and Gay Young. The Milwaukee Sentinel printed the picture in April 1927.](https://www.tampapix.com/1927-April-10-Milwaukee-sto.jpg) · Milwaukee Sentinel via TampaPix · 1927-04-10 · Group photograph published in the United States in 1927, public domain.
-- **4214** [The Sarasota Herald, October 16, 1926. The headline gives Delaney’s explanation.](https://www.tampapix.com/Davis-article-Sarasota-Hera.jpg) · Associated Press · Sarasota Herald via TampaPix · 1926-10-16 · US newspaper published in 1926, public domain.
-- **4216** [The Berengaria’s passenger list. Look at line 24.](https://www.tampapix.com/Davis,-George-Oct-29,-1926-.jpg) · US immigration record via TampaPix · 1926-10-29 · 1926 federal immigration record, public domain.
-- **4241** [The Coliseum on Chesapeake Avenue, October 5, 1927. Keep an eye on the open windows at the tops of the towers.](https://digitalcommons.usf.edu/burgert/55/) · Burgert Brothers · USF Libraries · 1927-10-05 · USF designates this photograph No Copyright – United States. http://rightsstatements.org/vocab/NoC-US/1.0/
-- **4242** [March 23, 1926. The chairs have the best view in the house.](https://digitalcommons.usf.edu/burgert/33/) · Burgert Brothers · USF Libraries · 1926-03-23 · USF designates this photograph No Copyright – United States. http://rightsstatements.org/vocab/NoC-US/1.0/
-- **4243** [Davis Island Super Foods in the 1960s. USF identifies the building at far left as Coliseum Bowling.](https://digitalcommons.usf.edu/gandy_street/1983/) · George Skip Gandy IV · USF Libraries · USF dates this view to the 1960s. Preview of ast-0058. Use the article page for attribution, not the numerical image directory. · CC BY 3.0 per USF. Unmodified medium preview. https://creativecommons.org/licenses/by/3.0/
+- **8220** [Lower Manhattan and New York Harbor, May 26, 1926, the spring before the crossing.](https://commons.wikimedia.org/wiki/File:Aerial_Photograph_of_Lower_Manhattan_in_New_York_City_-_NARA_-_7455641.jpg) · US National Archives · 7455641 · 1926-05-26 · US federal photograph, public domain per NARA and Commons.
+- **8221** [The first-class dining saloon in a 1922 White Star Line brochure.](https://commons.wikimedia.org/wiki/File:First_Class_Dining_Saloon_of_the_RMS_Majestic_(1914).jpg) · White Star Line via Wikimedia Commons · 1922 · Anonymous photograph published in 1922. Public domain per Commons.
+- **8215** [From left, Lucille Zehring, Alice Smith, Raymond Schindler and Gay Young. The Milwaukee Sentinel printed the picture in April 1927.](https://www.tampapix.com/1927-April-10-Milwaukee-sto.jpg) · Milwaukee Sentinel via TampaPix · 1927-04-10 · Group photograph published in the United States in 1927, public domain.
+- **8214** [The Sarasota Herald, October 16, 1926. The headline gives Delaney’s explanation.](https://www.tampapix.com/Davis-article-Sarasota-Hera.jpg) · Associated Press · Sarasota Herald via TampaPix · 1926-10-16 · US newspaper published in 1926, public domain.
+- **8216** [The Berengaria’s passenger list. Look at line 24.](https://www.tampapix.com/Davis,-George-Oct-29,-1926-.jpg) · US immigration record via TampaPix · 1926-10-29 · 1926 federal immigration record, public domain.
+- **8241** [The Coliseum on Chesapeake Avenue, October 5, 1927. Keep an eye on the open windows at the tops of the towers.](https://digitalcommons.usf.edu/burgert/55/) · Burgert Brothers · USF Libraries · 1927-10-05 · USF designates this photograph No Copyright – United States. http://rightsstatements.org/vocab/NoC-US/1.0/
+- **8242** [March 23, 1926. The chairs have the best view in the house.](https://digitalcommons.usf.edu/burgert/33/) · Burgert Brothers · USF Libraries · 1926-03-23 · USF designates this photograph No Copyright – United States. http://rightsstatements.org/vocab/NoC-US/1.0/
+- **8243** [Davis Island Super Foods in the 1960s. USF identifies the building at far left as Coliseum Bowling.](https://digitalcommons.usf.edu/gandy_street/1983/) · George Skip Gandy IV · USF Libraries · USF dates this view to the 1960s. Preview of ast-0058. Use the article page for attribution, not the numerical image directory. · CC BY 3.0 per USF. Unmodified medium preview. https://creativecommons.org/licenses/by/3.0/
   Davis Island Super Foods with Coliseum Bowling in Background, Tampa · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
-- **4244** [The demolition, circa 1967. A line runs from the tipping tower to the right edge of the frame.](https://digitalcommons.usf.edu/gandy_street/1054/) · George Skip Gandy IV · USF Libraries · 1967 · CC BY 3.0 per USF. Unmodified medium preview. https://creativecommons.org/licenses/by/3.0/
+- **8244** [The demolition, circa 1967. A line runs from the tipping tower to the right edge of the frame.](https://digitalcommons.usf.edu/gandy_street/1054/) · George Skip Gandy IV · USF Libraries · 1967 · CC BY 3.0 per USF. Unmodified medium preview. https://creativecommons.org/licenses/by/3.0/
   Davis Islands Coliseum Bowling Demolition, Tampa · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
-- **4261** [From left, Aileen Riggin, Gertrude Ederle and Helen Wainwright, June 17, 1925.](https://commons.wikimedia.org/wiki/File:Riggin-Ederle-Wainwright_LCCN2014718382.jpg) · Bain News Service · Library of Congress · 1925-06-17 · Public domain per Commons. Library of Congress, Bain Collection, no known restrictions.
-- **4262** [Helen Wainwright, published in August 1922, between her two trips to the Olympics.](https://commons.wikimedia.org/wiki/File:Helen_Wainwright_-_Aug_1922_HD.jpg) · Keystone Photo · Wikimedia Commons · 1922-08 · US publication from 1922. Public domain per Commons.
+- **8261** [From left, Aileen Riggin, Gertrude Ederle and Helen Wainwright, June 17, 1925.](https://commons.wikimedia.org/wiki/File:Riggin-Ederle-Wainwright_LCCN2014718382.jpg) · Bain News Service · Library of Congress · 1925-06-17 · Public domain per Commons. Library of Congress, Bain Collection, no known restrictions.
+- **8262** [Helen Wainwright, published in August 1922, between her two trips to the Olympics.](https://commons.wikimedia.org/wiki/File:Helen_Wainwright_-_Aug_1922_HD.jpg) · Keystone Photo · Wikimedia Commons · 1922-08 · US publication from 1922. Public domain per Commons.
 
 Linked only, no local reproduction of the full pages or plans
 
-- 4245, George Skip Gandy IV, Coliseum Lanes, Tampa, USF Gandy 08_0961, circa 1950s–60s, [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/).
-- 4211, Chirnside collection, 1933 plan, rights unknown. 4212, 1926 Tampa extra reproduced on p. 106, newspaper public domain, later publication rights unknown. 4215, full Milwaukee page, 1927 US publication, public domain.
+- 8245, George Skip Gandy IV, Coliseum Lanes, Tampa, USF Gandy 08_0961, circa 1950s–60s, [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/).
+- 8211, Chirnside collection, 1933 plan, rights unknown. 8212, 1926 Tampa extra reproduced on p. 106, newspaper public domain, later publication rights unknown. 8215, full Milwaukee page, 1927 US publication, public domain.
 
 ## The park Tampa sold by the lot • 1954 city auction
 

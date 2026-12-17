@@ -89,3 +89,7 @@ X posts are sources with the post URL, handle (creator) and post date (date_publ
 - village-photo-coverage.csv adds photo_kinds (archival, streetview, article), earliest_photo_date and a status of 'dated archival or Street View photo', 'linked article or business-site image only (copyright publisher)' or 'NO PHOTO FOUND: ask community'.
 - Street View pano index signage_noted: text read from the panorama, 'reviewed ... no business name legible', or 'not reviewed for signage'.
 - A business can have more than one occupancy when evidence puts it in more than one building (Davis Island Cleaners).
+
+## Streetscape rows (ADR-6201)
+
+Present-day CSV rows in datasets/streetscape/, each with its own row id: adj- (building pair), sgn- (sign), tre- (tree), lgt- (street light), clr- (colours and materials of a building), fur- (street surface or furniture item). Common columns: streetview_pano, heading, image_date (capture month), evidence_class, source_refs, period (always "P5 present day"). Station is metres along the E Davis Blvd centreline; offset is metres from it, positive east. Full column notes: datasets/streetscape/README.md.

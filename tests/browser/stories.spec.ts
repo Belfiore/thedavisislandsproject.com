@@ -49,6 +49,6 @@ for (const width of [1440, 390, 320]) {
     await expect(page).toHaveURL(/upstairs-for-a-swim$/)
     await expect(page.locator('.passage').first()).toContainText('1929')
     await page.getByRole('link', { name: /Visit the place record for Roy Jenkins/ }).click()
-    await expect(page.locator('[data-claim-id="clm-4201"]')).toContainText('1929')
+    await expect(page.locator('[data-claim-id="clm-8201"]')).toContainText('1929')
   })
 }

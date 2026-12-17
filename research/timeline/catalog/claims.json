@@ -1,0 +1,1093 @@
+[
+ {
+  "id": "clm-4201",
+  "subject": "ast-4204",
+  "predicate": "capture_date",
+  "value": "USDA flight BQF-4T photographed Davis Islands on 23 March 1957 (date printed on frames 63, 64 and 65)",
+  "start": "1957-03-23",
+  "end": "1957-03-24",
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4201"
+  ],
+  "citation": "UF00071755_00014, frames 63-65, data strip.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4203",
+   "ast-4204",
+   "ast-4205"
+  ]
+ },
+ {
+  "id": "clm-4202",
+  "subject": "plc-0004",
+  "predicate": "island_state_1957_aerial",
+  "value": "In March 1957 the island outline matches the modern outline except the south end. The west lobes are densely built with houses. Blocks east of Davis Boulevard toward Seddon Channel are more open, with many vacant lots. The south end east of the airport is an undeveloped curved arm.",
+  "start": "1957-03-23",
+  "end": "1957-03-24",
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-4201"
+  ],
+  "citation": "Read by eye from ast-4204 (island crop about 1.5 m per pixel equivalent at frame centre).",
+  "notes": "No house count made. Single unrectified frame; do not trace lot lines from it. Compare with HCPA year-built (area-buildout-hcpa-yearbuilt.csv), which shows the 1950s as the largest surviving building decade.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4204"
+  ]
+ },
+ {
+  "id": "clm-4203",
+  "subject": "plc-1201",
+  "predicate": "airport_layout_1957",
+  "value": "Peter O. Knight Airport shows three paved runways in a triangle with an apron and buildings at its northwest corner in March 1957",
+  "start": "1957-03-23",
+  "end": "1957-03-24",
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-4201"
+  ],
+  "citation": "ast-4204 and ast-4203.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4203",
+   "ast-4204"
+  ]
+ },
+ {
+  "id": "clm-4204",
+  "subject": "ast-4201",
+  "predicate": "capture_date",
+  "value": "USDA frame BQF-1-20 was exposed on 21 November 1938 at 9:50 AM at a nominal scale of 1:20,000",
+  "start": "1938-11-21",
+  "end": "1938-11-22",
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4203"
+  ],
+  "citation": "UF00071755_00001, Tile 20, data strip.",
+  "notes": "Falls inside the county mosaic window (src-3206, November 1938 to January 1939). A single dated frame for the north end.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4201"
+  ]
+ },
+ {
+  "id": "clm-4205",
+  "subject": "plc-0004",
+  "predicate": "north_end_1938",
+  "value": "On 21 Nov 1938 the north end of Davis Islands is filled and built, with the bridge from the mainland in place",
+  "start": "1938-11-21",
+  "end": "1938-11-22",
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-4203"
+  ],
+  "citation": "Lower right quarter of ast-4201.",
+  "notes": "Frame corner; strong distortion. Use for presence only.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4201"
+  ]
+ },
+ {
+  "id": "clm-4206",
+  "subject": "src-4202",
+  "predicate": "index_legend",
+  "value": "USDA PMA Hillsborough County photo index: symbol BQF, USDA 287-47, item 3, photo scale 1:20,000, flying completed 2-2-48, index copied 5-6-48, by Harry Tubis, Inc., Newark, N.J.",
+  "start": "1948-02-02",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4202"
+  ],
+  "citation": "UF00071755_00023, sheet 3 legend.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4202"
+  ]
+ },
+ {
+  "id": "clm-4207",
+  "subject": "ast-4202",
+  "predicate": "frames_covering_davis_islands",
+  "value": "On the 1948 index the island lies on frames BQF-1D-22 and 1D-23 (with overlap from 1D-112 and 1D-113)",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4202"
+  ],
+  "citation": "Frame labels on index sheet 3.",
+  "notes": "These are the frames to order or scan (A4201).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4202"
+  ]
+ },
+ {
+  "id": "clm-4208",
+  "subject": "ast-4202",
+  "predicate": "flight_date_estimate",
+  "value": "Frames BQF-1D-22 and 1D-23 were probably flown on 28 December 1947, the date stamped on frame 1D-33 of the same run",
+  "start": "1947-12-28",
+  "end": "1947-12-29",
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-4202"
+  ],
+  "citation": "Frame BQF-1D-33 data strip reads 28 DEC 47; UF files frames 1-43 of Flight 1D under 1947.",
+  "notes": "Not seen on the frames themselves. The flying window is late 1947 to 2 Feb 1948 in any case.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4209",
+  "subject": "src-4206",
+  "predicate": "uf_digitization_gap",
+  "value": "UF digitized mostly rural frames. Frames over urban Tampa, including all Davis Islands frames of 1938 Flight 1 (21-47), 1947-48 Flight 1D (8-32, 53-74, 104-125) and 1968 Flight 3JJ (77-87), are absent from the digital set",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4206"
+  ],
+  "citation": "METS frame lists, UF00071755_00001, _00007, _00008, _00019.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4210",
+  "subject": "ast-4207",
+  "predicate": "davis_islands_not_on_1968_index",
+  "value": "The 1968 USDA ASCS index for Hillsborough County leaves the South Tampa block blank; Davis Islands does not appear on any of the five sheets",
+  "start": "1968-01-20",
+  "end": "1968-01-22",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4204"
+  ],
+  "citation": "UF00071755_00031 sheets 1-5.",
+  "notes": "Interpretation: the 1968 county flight probably omitted urban South Tampa, so no USDA 1968 frame of the island may exist. EarthExplorer or FDOT 1965 may fill this.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4207"
+  ]
+ },
+ {
+  "id": "clm-4211",
+  "subject": "plc-0004",
+  "predicate": "island_state_1982_aerial",
+  "value": "In 1982 the island appears built out across all residential areas; the airport keeps its runways; boat docks line the south basin; Seddon (Harbour) Island to the east is still largely undeveloped",
+  "start": "1982",
+  "end": "1983",
+  "precision": "year",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-4205"
+  ],
+  "citation": "Read by eye from ast-4206.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4206"
+  ]
+ },
+ {
+  "id": "clm-4212",
+  "subject": "src-4207",
+  "predicate": "edition_identification",
+  "value": "TNM items for the Tampa 1:24,000 quad dated 1956 are four different editions: 348783 is the 1956 edition; 348784 is 1956 photorevised 1969 (AMS 4539 IV NW, series V847); 348780 and 348785 are 1956 photorevised 1981 (DMA); 348782 is the 1995 edition (NIMA)",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4207"
+  ],
+  "citation": "Imprint lines on each GeoTIFF.",
+  "notes": "TNM lists all four as 1956. Use the imprint year as the snapshot year (cfl-4206).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4213",
+  "subject": "plc-0004",
+  "predicate": "island_on_1944_1947_quads",
+  "value": "The 1944 and 1947 Tampa quads show the full island outline and street network, with Peter O. Knight Municipal Airport and a Seaplane Basin labeled at the south end",
+  "start": "1944",
+  "end": "1948",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4208"
+  ],
+  "citation": "ast-4208, ast-4209, ast-4210.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4208",
+   "ast-4209",
+   "ast-4210"
+  ]
+ },
+ {
+  "id": "clm-4214",
+  "subject": "ast-4221",
+  "predicate": "sanborn_1931_coverage",
+  "value": "The 1931 Sanborn atlas covers Davis Islands on Volume 4 sheets 808, 809 and 810 only (with 805 for the Seddon Island strips). The southern two thirds of the island have block numbers on the key map but no sheets",
+  "start": "1931-03",
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Key Map 3 (800 series), UF page 00310.",
+  "notes": "Interpretation: Sanborn mapped only areas with insurable buildings; the south was largely vacant in 1931. Corrects src-0035, which did not know the volume.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4221"
+  ]
+ },
+ {
+  "id": "clm-4215",
+  "subject": "ast-4223",
+  "predicate": "structures_count_sheet_808",
+  "value": "About 65 structures are drawn on sheet 808 (north end)",
+  "start": "1931-03",
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Automated count of colored building areas on a quarter-resolution copy, checked by eye.",
+  "notes": "Counts include outbuildings and garages; plus or minus about 10.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4223"
+  ]
+ },
+ {
+  "id": "clm-4216",
+  "subject": "ast-4224",
+  "predicate": "structures_count_sheet_809",
+  "value": "About 30 structures are drawn on sheet 809 (west lobes)",
+  "start": "1931-03",
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "As clm-4215.",
+  "notes": "Plus or minus about 5.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4224"
+  ]
+ },
+ {
+  "id": "clm-4217",
+  "subject": "ast-4225",
+  "predicate": "structures_count_sheet_810",
+  "value": "About 13 structures are drawn on sheet 810, which covers the Village blocks; almost every lot on Davis Boulevard is empty",
+  "start": "1931-03",
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Counted by eye: Palmerin Hotel, pool, pier office, Merry Makers Club, about five houses on Bosphorus Avenue, Bay Isle (238), the planned arcade (bld-4201), Biscayne Hotel, Coliseum inset.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4225"
+  ]
+ },
+ {
+  "id": "clm-4218",
+  "subject": "bld-0005",
+  "predicate": "sanborn_1931",
+  "value": "A building at 238 East Davis Boulevard, divided into stores, stands on the northwest corner of Biscayne Avenue in Block 100 in 1931",
+  "start": "1931-03",
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-4212",
+   "src-0012"
+  ],
+  "citation": "Sanborn 1931 sheet 810; NRHP form gives lots 1-4, Block 100, South Park Section.",
+  "notes": "Agrees with the NRHP block and with the 1938-39 aerial (clm-3201).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4225"
+  ]
+ },
+ {
+  "id": "clm-4219",
+  "subject": "bld-0009",
+  "predicate": "sanborn_1931",
+  "value": "Tampa Municipal Hospital: \"Fire Proof Construction, Built 1926; steel fr., conc. fls & rf., 12 in. br. curtain walls, 8 in. tile interior walls\"; six-storey wings off a long corridor; boiler room and laundry at the east end",
+  "start": "1926",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 808 inset.",
+  "notes": "The \"Built 1926\" is a Sanborn note. Catalog opening year is 1927 (cfl-4202).",
+  "conflict_refs": [
+   "cfl-4202"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4223"
+  ]
+ },
+ {
+  "id": "clm-4220",
+  "subject": "bld-0016",
+  "predicate": "sanborn_1931",
+  "value": "Garage, capacity 100 cars, \"Fire Proof Constr., Built 1926\", concrete frame, floors and roof, 8 in. brick curtain walls, ramps, office and battery repair; three storeys; street numbers 6, 8 and 10",
+  "start": "1926",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 808.",
+  "notes": "Gives bld-0016 (Davis Islands Garage, 6 Columbia Drive) a construction year it lacked. Street name for 6-10 not printed beside the building; matching to Columbia Drive rests on the number 6 and the catalog record (interpretation).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4223"
+  ]
+ },
+ {
+  "id": "clm-4221",
+  "subject": "bld-0007",
+  "predicate": "sanborn_1931",
+  "value": "The Mirasol Apartment Hotel, 84-88: \"Fire proof constrn ... Built 1925\", concrete frame, 12 in. tile curtain walls; seven-storey centre block with three-storey end wings",
+  "start": "1925",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 808.",
+  "notes": "Photos show it under construction in Aug 1925 and Jan 1926 (ast-0043, ast-0044): cfl-4201.",
+  "conflict_refs": [
+   "cfl-4201"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4223"
+  ]
+ },
+ {
+  "id": "clm-4222",
+  "subject": "bld-0008",
+  "predicate": "sanborn_1931",
+  "value": "Palazzo Firenze apartment hotel stands in 1931: two storeys marked TILE, with a long one-storey tile wing",
+  "start": null,
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 808.",
+  "notes": "Gives a latest-possible completion date (before March 1931) for bld-0008, whose completion was unknown.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4223"
+  ]
+ },
+ {
+  "id": "clm-4223",
+  "subject": "bld-4201",
+  "predicate": "sanborn_1931",
+  "value": "A fireproof commercial building with an arcade, concrete piers and tile curtain walls is drawn \"From Plans\" on the southeast corner of East Davis Boulevard and Biscayne Avenue (Block 104)",
+  "start": "1931-03",
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 810.",
+  "notes": "\"From Plans\" means not observed complete. With clm-3201 (1938-39: only Bay Isle in the Village blocks), it was probably never built (interpretation).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4225"
+  ]
+ },
+ {
+  "id": "clm-4224",
+  "subject": "bld-0010",
+  "predicate": "sanborn_1931",
+  "value": "Davis Island Swimming Pool: \"Fire proof constr., Built 1929\", concrete frame, floors and roof, 8 in. tile curtain walls; locker rooms on two sides; pump room",
+  "start": "1929",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-4212",
+   "src-0003"
+  ],
+  "citation": "Sanborn 1931 sheet 810; agrees with src-0003 (1929).",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4225"
+  ]
+ },
+ {
+  "id": "clm-4225",
+  "subject": "bld-0015",
+  "predicate": "sanborn_1931",
+  "value": "The Palmerin Hotel at 115 stands in 1931: three storeys marked TILE around a courtyard; a small one-storey office and a wooden pier on the yacht basin across the street",
+  "start": null,
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 810.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4225"
+  ]
+ },
+ {
+  "id": "clm-4226",
+  "subject": "bld-0006",
+  "predicate": "sanborn_1931",
+  "value": "The Coliseum at 410 stands in 1931: frame construction with a stage at the west end, \"no heat, lights elec.\"; a sub-station is drawn dashed to the south",
+  "start": null,
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 810 inset.",
+  "notes": "Street for 410 is read from the inset as Danube Avenue frontage between Chesapeake and the next street (interpretation).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4225"
+  ]
+ },
+ {
+  "id": "clm-4227",
+  "subject": "bld-0035",
+  "predicate": "sanborn_1931",
+  "value": "Merry Makers Club at 124: frame building with a two-storey tile section and an open dance floor",
+  "start": null,
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 810; agrees with the catalog address 124 Danube Ave.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4225"
+  ]
+ },
+ {
+  "id": "clm-4228",
+  "subject": "bld-0004",
+  "predicate": "sanborn_1931",
+  "value": "Tennis Club: a narrow one- to two-storey tile building in 1931",
+  "start": null,
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 808.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4223"
+  ]
+ },
+ {
+  "id": "clm-4229",
+  "subject": "bld-4202",
+  "predicate": "sanborn_1931",
+  "value": "Biscayne Hotel at 102-106: three connected three-storey blocks marked TILE with fire escapes; hot water heat and electric light",
+  "start": null,
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 810.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4225"
+  ]
+ },
+ {
+  "id": "clm-4230",
+  "subject": "bld-0003",
+  "predicate": "sanborn_1931_use",
+  "value": "In 1931 the building numbered 32 at the north end is labeled \"Sea Born Academy\", two storeys, colored as frame",
+  "start": null,
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 808.",
+  "notes": "Matching this building to bld-0003 (Administration Building, 32 Davis Blvd) rests on the number 32 and src-0004 naming a Seaborn school there. The frame coloring should be checked against photographs before it is used for the 3D model.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4223"
+  ]
+ },
+ {
+  "id": "clm-4231",
+  "subject": "ast-4221",
+  "predicate": "sanborn_edition_date",
+  "value": "The 1931 Tampa atlas carries \"March 19, 1931\" stamped on sheet 1",
+  "start": "1931-03-19",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "UF MODS note for AA00041226.",
+  "notes": "Use 1931-03 as the snapshot date for the Sanborn layer.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4232",
+  "subject": "bld-4203",
+  "predicate": "sanborn_1931",
+  "value": "Catholic Women's Club: two-storey building marked TILE on Davis Boulevard at the north end",
+  "start": null,
+  "end": "1931-04",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 808.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4223"
+  ]
+ },
+ {
+  "id": "clm-4233",
+  "subject": "src-4209",
+  "predicate": "aerial_set_1929_1960",
+  "value": "HCPLC holds at least 52 more Burgert aerial or elevated views touching Davis Islands dated 1929 to 1960, including whole-island obliques dated 1937-10-03 (copy), 1938-02-03, 1939-03, 1939-07-19, 1941-07-02, 1947-09-26, 1953-07-14, 1959-03-04 and 1959-06-23",
+  "start": "1929",
+  "end": "1961",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4209"
+  ],
+  "citation": "CONTENTdm records; list in datasets/timeline/imagery-by-period.csv.",
+  "notes": "Dates are library catalog dates.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4234",
+  "subject": "src-4214",
+  "predicate": "fdot_years",
+  "value": "FDOT lists Hillsborough County black-and-white aerials for 1965, 1973, 1975, 1976, 1980, 1984, 1987, 1991 and 1995, and orthophotos from 2000 to 2023",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4214"
+  ],
+  "citation": "FDOT county list PDF.",
+  "notes": "Coverage of Davis Islands frame by frame not checked; APLUS needs an FDOT ISA sign-in.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4235",
+  "subject": "src-4215",
+  "predicate": "netr_price",
+  "value": "NETR charges $10, $30 or $90 for a pre-2000 JPG or PNG download (1800, 3600 or 7200 px) and $20, $60 or $180 for a GeoTIFF",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4215"
+  ],
+  "citation": "historicaerials.com/pricing, read 2026-12-16.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4236",
+  "subject": "src-4213",
+  "predicate": "fl1952a_coverage",
+  "value": "NOAA shoreline set FL1952A (T-11079 to T-11090, 1952-54) covers lower Tampa Bay and Sarasota localities, not Hillsborough Bay",
+  "start": "1952",
+  "end": "1955",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4213"
+  ],
+  "citation": "Covers of all 12 descriptive reports (ngs.noaa.gov/desc_reports).",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4237",
+  "subject": "ast-4216",
+  "predicate": "whole_island_1958",
+  "value": "Graber images 1958-0537 and 1958-0538 show the whole island from the north and from the southeast",
+  "start": "1956",
+  "end": "1960",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4210"
+  ],
+  "citation": "USF item previews.",
+  "notes": "Date range per the item description (cfl-4203).",
+  "conflict_refs": [
+   "cfl-4203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "asset_refs": [
+   "ast-4216",
+   "ast-4217"
+  ]
+ },
+ {
+  "id": "clm-4238",
+  "subject": "src-4206",
+  "predicate": "uf_1990_frames",
+  "value": "The UF 1990 Hillsborough frames (flights 1389, 1789, 2089; 17 frames) are all rural and do not show Davis Islands",
+  "start": "1990",
+  "end": "1991",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4206"
+  ],
+  "citation": "Viewed as contact sheet.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4239",
+  "subject": "src-4206",
+  "predicate": "uf_1984_index",
+  "value": "The UF item labeled 1984 Index for Hillsborough is a line-map flight index, not a photo; and UF00071755_00029, listed as 1969 in the architecture aerial index, is a 1969 citrus grove index for Central Florida, not a Hillsborough flight",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4206"
+  ],
+  "citation": "METS titles and images of UF00071755_00027 and _00029.",
+  "notes": "",
+  "conflict_refs": [
+   "cfl-4205"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4240",
+  "subject": "plc-0004",
+  "predicate": "surviving_buildings_by_decade",
+  "value": "Of buildings standing in 2026, the largest share was built in the 1950s by HCPA year built (see area-buildout-hcpa-yearbuilt.csv); about 110 surviving buildings date from the 1920s and 1930s",
+  "start": "1920",
+  "end": "2027",
+  "precision": "range",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-0095"
+  ],
+  "citation": "HCPA parcels extract 2026-12-15, deduplicated by year and position.",
+  "notes": "Survivorship bias; HCPA year built is not verified (cfl-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4241",
+  "subject": "plc-1201",
+  "predicate": "admin_building_replaced",
+  "value": "The 1930s WPA administration building at Peter O. Knight Airport was demolished after about 1958 and a new administration building was completed in 1965",
+  "start": "1958",
+  "end": "1966",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4222"
+  ],
+  "citation": "Search summary of oldtampaphotos and USF florida_photograph/79; pages not read.",
+  "notes": "If true, any 3D scene after about 1965 must not show the 1938 terminal (bld-0012). Check against the 1957 frame (terminal visible?) and FDOT 1965/1973 frames.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4242",
+  "subject": "plc-0004",
+  "predicate": "structures_1931",
+  "value": "About 1931 the island held 115 structures: 92 homes, 11 apartment buildings, 2 hotels and 10 commercial and public buildings",
+  "start": "1931",
+  "end": "1932",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, p. 77, from the 1931 Tampa city directory.",
+  "notes": "Secondary count from a directory. Compare Sanborn 1931: about 108 structures drawn on sheets 808-810 including outbuildings (clm-4215 to clm-4217). The two agree in size.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4243",
+  "subject": "plc-0004",
+  "predicate": "streets_in_1931_directory",
+  "value": "Only 17 of the island's 51 present-day streets were listed in the 1931 city directory",
+  "start": "1931",
+  "end": "1932",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, from TCD 1931.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4244",
+  "subject": "plc-0004",
+  "predicate": "structures_1941",
+  "value": "By 1941 the island held 175 homes, 15 apartment and hotel buildings and 13 commercial and public buildings, 203 structures; 74 homes were added after 1936",
+  "start": "1941",
+  "end": "1942",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, from TCD 1936 and 1941.",
+  "notes": "Implies about 101 homes in 1936, matching his 101 homeowners in the 1936 directory.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4245",
+  "subject": "plc-0004",
+  "predicate": "homes_1941_1946",
+  "value": "About 70 homes were built between 1941 and 1946, most during the war; Jamaica and Riviera streets opened",
+  "start": "1941",
+  "end": "1947",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, from TCD 1941 and 1946.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4246",
+  "subject": "plc-0004",
+  "predicate": "homes_1946_1951",
+  "value": "Over 200 homes were built between 1946 and 1951",
+  "start": "1946",
+  "end": "1952",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, from TCD 1946 and 1951.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4247",
+  "subject": "plc-0004",
+  "predicate": "housing_1956",
+  "value": "Housing inventory reached 861 in 1956, with 36 apartment buildings; South Davis Boulevard did not exist before the mid 1950s",
+  "start": "1956",
+  "end": "1957",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, from TCD 1951, 1956 and 1961.",
+  "notes": "\"Housing inventory\" may count dwelling units, not buildings (interpretation). Check against a lot count on the 1957 USDA frame (A4210).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4248",
+  "subject": "plc-0004",
+  "predicate": "housing_1961",
+  "value": "In 1961 the island had 1,375 homes and 61 apartment buildings; the 1961 directory lists 1,510 structures, about 74 percent of the buildings on the island when the article was written",
+  "start": "1961",
+  "end": "1962",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, from TCD 1961 and HCPA.",
+  "notes": "The author warns both numbers are probably off.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4249",
+  "subject": "plc-0004",
+  "predicate": "village_1956",
+  "value": "By 1956 there were 26 business addresses on East Davis Boulevard, including two service stations; 230 and 232 East Davis Boulevard were built 1950-51 and Bay Isle stood alone before them",
+  "start": "1950",
+  "end": "1957",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, from TCD 1951, 1956 and 1958.",
+  "notes": "Fits clm-3201 (Bay Isle alone in 1938-39).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4250",
+  "subject": "plc-0004",
+  "predicate": "civic_1958",
+  "value": "Fire Station 17 opened on the island in 1958 and a hospital addition was completed in 1958; the Davis Islands Yacht Club began in 1955 and uses the old seaplane basin",
+  "start": "1955",
+  "end": "1959",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, notes 40 and 43.",
+  "notes": "",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4251",
+  "subject": "plc-1201",
+  "predicate": "terminal_demolished_1960s",
+  "value": "The 1938 limestone airport terminal was demolished in the 1960s and replaced by a low concrete block building",
+  "start": "1960",
+  "end": "1970",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, p. 87.",
+  "notes": "Agrees in decade with clm-4241 (new administration building 1965, search summary). Two independent-looking secondary sources; still no primary.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-4252",
+  "subject": "plc-0004",
+  "predicate": "spanish_american_war_memorial",
+  "value": "In the late 1930s the City acquired about 40 acres near the airport for a planned Spanish-American War memorial park and museum, abandoned in World War II; the City auctioned 56 of 73 lots there on 10-11 August 1954 for $173,440",
+  "start": "1938",
+  "end": "1954-08-12",
+  "precision": "range",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-4219"
+  ],
+  "citation": "Kite-Powell, notes 13 and 36 (Tampa Morning Tribune, 10-12 Aug 1954).",
+  "notes": "Matches the auction package (evt-2208). Explains why the south end stayed empty until after 1954.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ }
+]

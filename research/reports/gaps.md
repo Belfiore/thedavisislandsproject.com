@@ -83,3 +83,35 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - Historic aerial frames 1947-1990: identified, frames not located (A3205 to A3207).
 - 2007 lidar: too sparse for 11 of 18 roofs and unreliable where it resolves (cfl-3203).
 - No vertical imagery after Helene found; the 2025 lidar is the only post-storm geometry.
+
+## Timeline (added 2026-12-16, research/timeline-imagery)
+
+- No vertical aerial of the island between 23 Mar 1957 and 1982 in hand. FDOT 1965-1995 and USGS NHAP/NAPP frames identified, not read (sign-ins).
+- Davis Islands frames of the 1938 and 1947-48 USDA flights exist on paper but are not digitized (A4201).
+- No building-level source for the southern two thirds before 1957.
+- No lot counts per aerial; no shadow heights.
+- Directory counts are secondary (Kite-Powell). Directories themselves not read.
+- Sanborn after 1931 (any 1951 paste-over edition) not located.
+- Postcards, newspaper ads, church and school histories, FAA and Corps files: identified only.
+
+## Added 2026-12-16 (lot build-out, ADR-5201)
+
+- Shadow heights on the 1938 frame (not done). Sun geometry was computed (clm-5215), but on the 5,600 px UF scan the hospital's shadow edge cannot be separated from trees and lawns. Needs a sharper scan (A5202) or a stereo method with the 1957 frames 63, 64 and 65 (all now georeferenced).
+- 1938 build-out is weak (estimate only). Leave-one-out agreement 69%. A check of 21 parcels with HCPA years 1924-1936 that the first model called vacant found 14 that show a building. Treat 1938 vacant calls as low confidence.
+- FDOT 1973, 1975, 1976, 1980, 1984, 1987, 1991, 1995 (held, not counted). The frames are on the box and their coverage is listed, but they are not yet georeferenced or counted.
+- FDOT reuse terms (known but not confirmed). A5201.
+- Footprint shapes by year (not researched). The build-out is per parcel. Footprints for 1957 and 1965 could be traced from the georeferenced images.
+- Condo unit records (140) have no footprint of their own and are not counted.
+- Shadow and stereo heights for named landmarks (not done).
+
+## Streetscape (added 2026-12-16, research/village-frontage-signage)
+
+- West 200 block signs are from 2022-04 imagery; a 2025 or later look is needed.
+- 337 and 330-340: fronts hidden by trees; no signs read.
+- Partial signs: 21 rows with unread text (see legibility in village-signage-2026.csv). A site photo walk would close most.
+- Unit letters at 215 and 304 not legible; sign-to-unit links there are uncertain.
+- Street trees: species inferred for all but 6 rows; no trunk diameters except City points.
+- Streetlights: no City or usable TECO layer; 9 poles are lidar candidates only. The TECO light layer queried in the interrupted run returned one point 38 m off the street; its service URL was not kept and must be re-found before it is cited.
+- Not recorded: crosswalks, median, curb ramps, hydrants, signals, street-name signs, utility boxes.
+- Present-day tenants seen but not in the catalog: Grecian Island Restaurant (221 A), DI Pilates (245), L'Atelier (243), T&L Nails (304 C), Duckweed Urban Grocery (302), Davis Islands Pharmacy (232), PROforma (211), [...]y Room (237), CR[...] (229), [...]rijouf Rust & Pyle PA (201).
+- Snapped footprint GeoJSON not written; the adjacency instructions are enough for the build.

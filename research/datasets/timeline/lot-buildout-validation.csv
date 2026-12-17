@@ -1,0 +1,328 @@
+parcel_id,snapshot_id,visual_reading,sample,sample_design,reader,evidence_class
+1947600000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960230000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954170000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962460000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693740000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954030000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947610000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1957140000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963230000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1961680000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953980000,snap-1938-39,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947870000,snap-1938-39,unclear,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947600000,snap-1957,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960230000,snap-1957,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954170000,snap-1957,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962460000,snap-1957,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693740000,snap-1957,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954030000,snap-1957,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947610000,snap-1957,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1957140000,snap-1957,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963230000,snap-1957,vacant,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1961680000,snap-1957,unclear,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953980000,snap-1957,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947870000,snap-1957,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947600000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960230000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954170000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962460000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693740000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954030000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947610000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1957140000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963230000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1961680000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953980000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947870000,snap-1981-82,built,val_a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947780000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693640000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960370000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693990000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959670000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948440000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950480000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954590000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1968350000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1967750000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950980000,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962800050,snap-1938-39,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947780000,snap-1957,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693640000,snap-1957,unclear,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960370000,snap-1957,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693990000,snap-1957,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959670000,snap-1957,unclear,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948440000,snap-1957,unclear,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950480000,snap-1957,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954590000,snap-1957,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1968350000,snap-1957,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1967750000,snap-1957,vacant,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950980000,snap-1957,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962800050,snap-1957,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947780000,snap-1981-82,unclear,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693640000,snap-1981-82,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960370000,snap-1981-82,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693990000,snap-1981-82,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959670000,snap-1981-82,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948440000,snap-1981-82,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950480000,snap-1981-82,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954590000,snap-1981-82,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1968350000,snap-1981-82,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1967750000,snap-1981-82,unclear,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950980000,snap-1981-82,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962800050,snap-1981-82,built,val_b,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948920000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950090000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954700000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952160000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1694130000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959470100,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959440000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951350000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1694420000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952010000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951550000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955880000,snap-1938-39,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948920000,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950090000,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954700000,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952160000,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1694130000,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959470100,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959440000,snap-1957,vacant,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951350000,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1694420000,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952010000,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951550000,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955880000,snap-1957,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948920000,snap-1981-82,unclear,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950090000,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954700000,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952160000,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1694130000,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959470100,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959440000,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951350000,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1694420000,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952010000,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951550000,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955880000,snap-1981-82,built,val_c,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947530000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950885000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947350000,snap-1938-39,unclear,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953670000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951280000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951500000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951220000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947280000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954090000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960640000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947880000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952080000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949560000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947600000,snap-1938-39,unclear,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948790000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951350100,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948040000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948130000,snap-1938-39,unclear,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962560000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949950000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949300000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951380000,snap-1938-39,unclear,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948850000,snap-1938-39,built,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947550000,snap-1938-39,unclear,t38,targeted: HCPA year <=1938,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960950100,snap-1957,vacant,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959850000,snap-1957,built,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960880028,snap-1957,unclear,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952860000,snap-1957,built,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951870000,snap-1957,built,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963080046,snap-1957,vacant,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1694480000,snap-1957,unclear,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1956860000,snap-1957,built,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1961050000,snap-1957,vacant,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960870050,snap-1957,unclear,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1958350000,snap-1957,unclear,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947630000,snap-1957,built,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950140018,snap-1957,vacant,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950140038,snap-1957,vacant,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948820000,snap-1957,built,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1965470000,snap-1957,vacant,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959160000,snap-1957,built,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959920000,snap-1957,built,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1968550000,snap-1957,vacant,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947900100,snap-1957,built,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949220000,snap-1957,unclear,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955100000,snap-1957,built,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947450000,snap-1957,vacant,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959040000,snap-1957,vacant,t57,targeted: HCPA year >=1960,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951730000,snap-1981-82,unclear,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953070000,snap-1981-82,built,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952750050,snap-1981-82,unclear,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1988401072,snap-1981-82,vacant,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954840000,snap-1981-82,built,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952010000,snap-1981-82,unclear,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1958080000,snap-1981-82,built,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948310000,snap-1981-82,unclear,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1961000000,snap-1981-82,built,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1957200000,snap-1981-82,built,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963700000,snap-1981-82,unclear,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948750000,snap-1981-82,unclear,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954160000,snap-1981-82,built,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1967150000,snap-1981-82,unclear,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959140000,snap-1981-82,unclear,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1964740000,snap-1981-82,built,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693510000,snap-1981-82,built,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1988401082,snap-1981-82,unclear,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1956310000,snap-1981-82,built,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693590000,snap-1981-82,built,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1692850000,snap-1981-82,unclear,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959810000,snap-1981-82,vacant,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960385550,snap-1981-82,vacant,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963080042,snap-1981-82,vacant,t82,targeted: HCPA year >=1985,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963000000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950910000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952450000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950450000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947440100,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959770100,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953380000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963085018,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954130000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949150000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949270000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959540000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960320000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963920000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962470000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953660050,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950930000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962950917,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953300000,snap-1938-39,built,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960310000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959400000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959050000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962290000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952260000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948330000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952150500,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963085008,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962520000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962250000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953000000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949770000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948080000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950890000,snap-1938-39,built,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950390000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1961860000,snap-1938-39,vacant,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963220000,snap-1938-39,unclear,t38b,"random, north half","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949340000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959960000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949660000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950140028,snap-1957,vacant,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1964560000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954780000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962670000,snap-1957,vacant,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960790000,snap-1957,unclear,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1961000000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951420000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955810000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962290000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1957460000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1967700000,snap-1957,vacant,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1964690000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949050000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963080048,snap-1957,vacant,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949670000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954160000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1988401112,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960388000,snap-1957,unclear,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1956350050,snap-1957,unclear,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960860000,snap-1957,built,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953950000,snap-1957,unclear,chk57,"check: model built, HCPA year >1960","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948230000,snap-1938-39,unclear,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948240000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948250000,snap-1938-39,unclear,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948450000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947770000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947780000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947790000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948120000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948160000,snap-1938-39,unclear,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948920000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952340000,snap-1938-39,unclear,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950870000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952850000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947540000,snap-1938-39,vacant,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951940000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1962540000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947810000,snap-1938-39,unclear,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948190000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955280000,snap-1938-39,vacant,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952160000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953510000,snap-1938-39,built,mm1938,"check: model vacant, HCPA year <=1937","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948240000,snap-1957,unclear,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949570000,snap-1957,built,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947670000,snap-1957,unclear,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947900000,snap-1957,built,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947940010,snap-1957,unclear,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948160000,snap-1957,unclear,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959490100,snap-1957,unclear,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947810000,snap-1957,built,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959070000,snap-1957,built,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1961330000,snap-1957,built,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1964380000,snap-1957,built,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1965790000,snap-1957,unclear,mm1957,"check: model vacant, HCPA year <=1956","Hattie (visual, chip sheets at 0.5 m)",interpretation
+1693500000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955110000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948480000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1957570000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947730000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948280000,snap-1965,unclear,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947630000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1694310000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960340000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951850000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1956890000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955150000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960390000,snap-1965,vacant,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1949220000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1965390000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948455000,snap-1965,unclear,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1966550000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1950830000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963085016,snap-1965,unclear,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1963670000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1952710100,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947900100,snap-1965,unclear,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1964170000,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948300100,snap-1965,built,v65a,random,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955020000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1956800000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1953070000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1958580000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1957710000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947630000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960870000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1959860000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954840000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1960600100,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1957150000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1964030000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955500000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951160200,snap-1965,vacant,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1957680000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954890000,snap-1965,vacant,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1951450000,snap-1965,vacant,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1967260000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948420400,snap-1965,vacant,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1954340000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1692800000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1955010100,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948110000,snap-1965,unclear,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948670000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1957460000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1947550100,snap-1965,unclear,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1694290000,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1694180000,snap-1965,unclear,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1948300100,snap-1965,built,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation
+1958830000,snap-1965,vacant,v65b,targeted: HCPA year >=1968,"Hattie (visual, chip sheets at 0.5 m)",interpretation

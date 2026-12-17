@@ -122,9 +122,9 @@ test('missing claim, missing source and missing interpretation label each fail t
 })
 test('disputed evidence retains both accounts, even when a side lives in the register', () => {
   for (const [key, terms] of Object.entries({
-    'cfl-4241': ['1959', '1963', 'Weiner', 'Kite-Powell'],
-    'cfl-4211': ['October 12', 'October 13', 'Chirnside', 'Kite-Powell'],
-    'cfl-4212': ['Gehring', 'Zehring', 'Smith', 'Recollection', 'Unverified'],
+    'cfl-8241': ['1959', '1963', 'Weiner', 'Kite-Powell'],
+    'cfl-8211': ['October 12', 'October 13', 'Chirnside', 'Kite-Powell'],
+    'cfl-8212': ['Gehring', 'Zehring', 'Smith', 'Recollection', 'Unverified'],
     'cfl-2207': ['Cloughton', 'Claughton', 'McNeel', 'McNeill', 'Penn Dawson', '$1,000'],
     'cfl-2201': ['300 lots', '306 lots', 'Meyer', 'Unverified'],
     'cfl-0001': ['Depot Key', 'Grassy Island', 'Big Grassy Key', 'Little Grassy Island'],

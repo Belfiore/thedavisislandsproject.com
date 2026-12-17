@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-16 (East Davis streetscape as built today, research/village-frontage-signage)
+
+- New datasets in research/datasets/streetscape/: village-adjacency.csv (14), village-units-frontage-survey-2026.csv (45), village-signage-2026.csv (42), village-trees-2026.csv (87), village-streetlights-2026.csv (13), village-colours-materials-2026.csv (18), village-street-furniture-2026.csv (31). All present day only.
+- New topic package research/streetscape/ with sources src-6201, src-6202, src-6204 to src-6206. ADR-6201 (id block and row ids adj-, sgn-, tre-, lgt-, clr-, fur-).
+- Conflicts cfl-6201 to cfl-6208. Handoff reports/handoff-village-frontage.md and prompt reports/prompts/claude-village-frontage.md.
+
+## 2026-12-16 (Lot-by-lot build-out, research/lot-buildout)
+
+- New package research/buildout/catalog/ (ADR-5201): 1 source, 98 assets (FDOT frames), 15 claims, 9 events, all in the 52xx block.
+- New datasets: lot-buildout.csv, lot-buildout-summary.csv, lot-buildout-validation.csv, lot-buildout-hcpa-mismatches.csv, georeference-control.csv, fdot-aplus-frames.csv; previews lot-buildout-1938/1957/1965/1982.jpg; homographies in timeline/georef/.
+- snapshots.csv: nine dated FDOT snapshots (snap-1965 to snap-1995) added; 1938-39, 1957 and 1981-82 rows gain build-out counts. snapshot-features.csv: four lot_buildout rows. imagery-by-period.csv: nine FDOT rows.
+- tools/buildout/: registration, reading and catalog scripts.
+- Three georeferenced images in R2 under timeline/buildout/ (storage/r2-manifest.json).
+- Conflicts cfl-5201 to cfl-5203; acquisition A5201, A5202; A4209 marked sent by Seb.
+
+## 2026-12-16 (Timeline imagery, research/timeline-imagery)
+
+- New topic package research/timeline/catalog/ (ADR-4201): 22 sources, 77 assets, 52 claims, 8 events, 3 buildings, all in the 42xx block.
+- New datasets in research/datasets/timeline/: snapshots, snapshot-features, imagery-by-period, directory-structure-counts, area-buildout-hcpa-yearbuilt, sanborn-1931-davis-islands-sheets, ufdc-hillsborough-volumes, five previews.
+- New handoff reports/handoff-timeline.md with site uses and 14 methods for the 1940s-1990s gap.
+- 13 derived crops stored in R2 under timeline/derived/ and recorded in storage/r2-manifest.json.
+- Conflicts cfl-4201 to cfl-4206 added.
+
 ## 2026-12-16 (Village architecture, research/village-architecture)
 
 - New topic package research/architecture/ with a new record type building-state (bst-), schema schemas/building-state.schema.json. ADR-3201 (id block), ADR-3202 (building states by period, proposed), ADR-3203 (method).

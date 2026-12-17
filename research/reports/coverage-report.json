@@ -113,6 +113,26 @@
     "Village: building states by period": {
       "readiness": "R1",
       "note": "65 states, 90 readiness rows. Only P5 reaches R2 for all buildings."
+    },
+    "Timeline: dated imagery 1879-today": {
+      "readiness": "R2",
+      "note": "40 imagery rows, 23 snapshots. 1936-1959 well covered; 1960-1999 thin (one vertical, three quads). Sign-ins needed for FDOT and EarthExplorer."
+    },
+    "Timeline: island build-out counts": {
+      "readiness": "R1",
+      "note": "Directory counts 1931-1961 (secondary) and HCPA survivors. No lot counts per aerial yet."
+    },
+    "build-out by year (lot level)": {
+      "readiness": "R2",
+      "note": "Every parcel read for 1938-39, 1957, 1965 and 1982 (interpretation, model plus visual sample). 1938 weak. FDOT 1973-1995 held, not counted."
+    },
+    "georeferenced historic aerials": {
+      "readiness": "R3",
+      "note": "1938 mosaic, 1938 frame 20, 1957 frames 63-65, 1965 FDOT, 1982 frame: leave-one-out about 1.8-2.1 m against City centerlines."
+    },
+    "streetscape_present_day": {
+      "readiness": "R3 for walls, signs and colours on the 200 block east side; R2 elsewhere",
+      "notes": "Present day only. See datasets/streetscape/README.md."
     }
   },
   "counts": {
@@ -124,7 +144,7 @@
     "events": 76,
     "people": 45,
     "organizations": 34,
-    "conflicts": 58,
+    "conflicts": 75,
     "geojson_features": {
       "natural_islands": 4,
       "plss_reference": 9,
@@ -158,6 +178,24 @@
       "readiness_rows": 90,
       "photo_gap_rows": 432,
       "timeline_rows": 176
+    },
+    "streetscape": {
+      "adjacency_pairs": 14,
+      "pairs_touching": 9,
+      "pairs_real_gap": 4,
+      "pairs_unclear": 1,
+      "units_surveyed": 43,
+      "units_total": 45,
+      "signs": 42,
+      "signs_fully_legible": 18,
+      "signs_partial": 21,
+      "trees": 87,
+      "streetlights": 13,
+      "streetlights_seen_in_imagery": 4,
+      "colour_rows": 18,
+      "furniture_rows": 31,
+      "streetview_static_requests": 158,
+      "sources": 5
     }
   }
 }

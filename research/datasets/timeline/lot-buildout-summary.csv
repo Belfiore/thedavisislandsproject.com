@@ -1,0 +1,29 @@
+snapshot_id,image_date,band,band_name,parcels,built,vacant,unclear,not_observed,built_share_min_pct,built_share_max_pct,evidence_class,notes
+snap-1938-39,1938-11 to 1939-01,A,North end,176,46,68,62,0,26.1,61.4,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1938-39,1938-11 to 1939-01,B,North-central,396,58,255,83,0,14.6,35.6,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1938-39,1938-11 to 1939-01,C,Central incl. Village,655,82,408,165,0,12.5,37.7,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1938-39,1938-11 to 1939-01,D,South-central,494,54,292,148,0,10.9,40.9,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1938-39,1938-11 to 1939-01,E,South,264,36,120,108,0,13.6,54.5,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1938-39,1938-11 to 1939-01,F,Airport,1,0,0,1,0,0.0,100.0,interpretation,"Airport is one parcel; read the image, not this row."
+snap-1938-39,1938-11 to 1939-01,all,Whole island,1986,276,1143,567,0,13.9,42.4,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1957,1957-03-23,A,North end,176,139,5,32,0,79.0,97.2,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1957,1957-03-23,B,North-central,396,261,54,81,0,65.9,86.4,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1957,1957-03-23,C,Central incl. Village,655,362,133,160,0,55.3,79.7,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1957,1957-03-23,D,South-central,494,360,65,69,0,72.9,86.8,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1957,1957-03-23,E,South,264,189,25,50,0,71.6,90.5,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1957,1957-03-23,F,Airport,1,0,0,1,0,0.0,100.0,interpretation,"Airport is one parcel; read the image, not this row."
+snap-1957,1957-03-23,all,Whole island,1986,1311,282,393,0,66.0,85.8,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1965,1965-10-27,A,North end,176,145,5,26,0,82.4,97.2,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1965,1965-10-27,B,North-central,396,306,39,51,0,77.3,90.2,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1965,1965-10-27,C,Central incl. Village,655,528,53,74,0,80.6,91.9,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1965,1965-10-27,D,South-central,494,460,13,21,0,93.1,97.4,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1965,1965-10-27,E,South,264,239,13,12,0,90.5,95.1,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1965,1965-10-27,F,Airport,1,0,0,1,0,0.0,100.0,interpretation,"Airport is one parcel; read the image, not this row."
+snap-1965,1965-10-27,all,Whole island,1986,1678,123,185,0,84.5,93.8,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1981-82,1982-01-12,A,North end,176,146,3,27,0,83.0,98.3,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1981-82,1982-01-12,B,North-central,396,331,20,45,0,83.6,94.9,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1981-82,1982-01-12,C,Central incl. Village,655,616,4,35,0,94.0,99.4,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1981-82,1982-01-12,D,South-central,494,482,1,11,0,97.6,99.8,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1981-82,1982-01-12,E,South,264,255,1,8,0,96.6,99.6,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.
+snap-1981-82,1982-01-12,F,Airport,1,0,0,1,0,0.0,100.0,interpretation,"Airport is one parcel; read the image, not this row."
+snap-1981-82,1982-01-12,all,Whole island,1986,1830,29,127,0,92.1,98.5,interpretation,Counts of today's parcels. Range = built only to built plus unclear. Airport (band F) is one parcel and is not a lot count.

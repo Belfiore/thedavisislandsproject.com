@@ -1,0 +1,128 @@
+[
+ {
+  "id": "evt-5201",
+  "title": "FDOT aerial flight 0277 over Hillsborough County (covers Davis Islands)",
+  "start": "1965-10-27",
+  "end": "1965-10-28",
+  "precision": "day",
+  "source_refs": [
+   "src-5201"
+  ],
+  "claim_refs": [
+   "clm-5206"
+  ],
+  "event_type": "map_survey"
+ },
+ {
+  "id": "evt-5202",
+  "title": "FDOT aerial flight 1222 over Hillsborough County (covers Davis Islands)",
+  "start": "1973-09-13",
+  "end": "1973-09-14",
+  "precision": "day",
+  "source_refs": [
+   "src-5201"
+  ],
+  "claim_refs": [
+   "clm-5207"
+  ],
+  "event_type": "map_survey"
+ },
+ {
+  "id": "evt-5203",
+  "title": "FDOT aerial flight 1668 over Hillsborough County (covers Davis Islands)",
+  "start": "1975-03-04",
+  "end": "1975-03-05",
+  "precision": "day",
+  "source_refs": [
+   "src-5201"
+  ],
+  "claim_refs": [
+   "clm-5208"
+  ],
+  "event_type": "map_survey"
+ },
+ {
+  "id": "evt-5204",
+  "title": "FDOT aerial flight 1774 over Hillsborough County (covers Davis Islands)",
+  "start": "1976-01-09",
+  "end": "1976-01-10",
+  "precision": "day",
+  "source_refs": [
+   "src-5201"
+  ],
+  "claim_refs": [
+   "clm-5209"
+  ],
+  "event_type": "map_survey"
+ },
+ {
+  "id": "evt-5205",
+  "title": "FDOT aerial flight 2687 over Hillsborough County (covers Davis Islands)",
+  "start": "1980-10-13",
+  "end": "1980-10-14",
+  "precision": "day",
+  "source_refs": [
+   "src-5201"
+  ],
+  "claim_refs": [
+   "clm-5210"
+  ],
+  "event_type": "map_survey"
+ },
+ {
+  "id": "evt-5206",
+  "title": "FDOT aerial flight 3112 over Hillsborough County (covers Davis Islands)",
+  "start": "1984-04-24",
+  "end": "1984-04-25",
+  "precision": "day",
+  "source_refs": [
+   "src-5201"
+  ],
+  "claim_refs": [
+   "clm-5211"
+  ],
+  "event_type": "map_survey"
+ },
+ {
+  "id": "evt-5207",
+  "title": "FDOT aerial flight 3620 over Hillsborough County (covers Davis Islands)",
+  "start": "1987-10-22",
+  "end": "1987-10-23",
+  "precision": "day",
+  "source_refs": [
+   "src-5201"
+  ],
+  "claim_refs": [
+   "clm-5212"
+  ],
+  "event_type": "map_survey"
+ },
+ {
+  "id": "evt-5208",
+  "title": "FDOT aerial flight 3951 over Hillsborough County (covers Davis Islands)",
+  "start": "1991-04-01",
+  "end": "1991-04-02",
+  "precision": "day",
+  "source_refs": [
+   "src-5201"
+  ],
+  "claim_refs": [
+   "clm-5213"
+  ],
+  "event_type": "map_survey"
+ },
+ {
+  "id": "evt-5209",
+  "title": "FDOT aerial flight 4316 over Hillsborough County (covers Davis Islands)",
+  "start": "1995-03-20",
+  "end": "1995-03-21",
+  "precision": "day",
+  "source_refs": [
+   "src-5201"
+  ],
+  "claim_refs": [
+   "clm-5214"
+  ],
+  "event_type": "map_survey"
+ }
+]

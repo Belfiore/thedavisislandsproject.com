@@ -24,7 +24,7 @@ export const stories: Story[] = [
     slug: 'disappearance-of-d-p-davis',
     title: 'The disappearance of D. P. Davis',
     topic: 'Lost at sea',
-    cover: 'ast-4218',
+    cover: 'ast-8218',
     deck: 'Aboard the Majestic, the man who built Davis Islands made an appointment for ten in the morning. At five, the ship turned around to look for him.',
   },
   {
@@ -40,7 +40,7 @@ export const stories: Story[] = [
     slug: 'davis-islands-coliseum',
     title: 'The last crowd at the Davis Islands Coliseum',
     topic: 'Dance halls',
-    cover: 'ast-4241',
+    cover: 'ast-8241',
     deck: 'First came the dancers, then the roller skaters, then the bowlers. By the time nearly a thousand people came to watch the place go up in flames, the doors had been shut for eighteen months.',
   },
   {
@@ -48,7 +48,7 @@ export const stories: Story[] = [
     slug: 'helen-wainwright',
     title: 'The Olympian who swam around Davis Islands',
     topic: 'Open water',
-    cover: 'ast-4261',
+    cover: 'ast-8261',
     deck: 'D. P. Davis wanted to sell waterfront lots. Helen Wainwright wanted to swim to England. For nearly five hours in Tampa Bay, their plans lined up perfectly.',
   },
   {

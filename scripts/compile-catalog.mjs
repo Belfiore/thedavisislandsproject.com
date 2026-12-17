@@ -44,11 +44,11 @@ clm-0017 clm-0023 clm-0131 clm-0137
 clm-1228 clm-1233 clm-1246 clm-1256 clm-1257 clm-1258 clm-1261 clm-1262 clm-1285
 clm-2201 clm-2211 clm-2228 clm-2230 clm-2231 clm-2235 clm-2236 clm-2237 clm-2243
 clm-2254 clm-2265 clm-2267 clm-2268 clm-2271 clm-2272 clm-2273 clm-2274
-clm-4201 clm-4202 clm-4203 clm-4204 clm-4205 clm-4206 clm-4207 clm-4208 clm-4209 clm-4210
-clm-4211 clm-4213 clm-4214 clm-4215 clm-4216 clm-4217 clm-4218 clm-4219 clm-4220
-clm-4221 clm-4222 clm-4223 clm-4224 clm-4225 clm-4226 clm-4227 clm-4228 clm-4229 clm-4230 clm-4231
-clm-4241 clm-4242 clm-4243 clm-4244 clm-4245 clm-4246 clm-4247 clm-4248 clm-4249 clm-4250 clm-4251 clm-4252 clm-4253 clm-4254
-clm-4261 clm-4262 clm-4263 clm-4264 clm-4265 clm-4266 clm-4267 clm-4268 clm-4269`.split(/\s+/)
+clm-8201 clm-8202 clm-8203 clm-8204 clm-8205 clm-8206 clm-8207 clm-8208 clm-8209 clm-8210
+clm-8211 clm-8213 clm-8214 clm-8215 clm-8216 clm-8217 clm-8218 clm-8219 clm-8220
+clm-8221 clm-8222 clm-8223 clm-8224 clm-8225 clm-8226 clm-8227 clm-8228 clm-8229 clm-8230 clm-8231
+clm-8241 clm-8242 clm-8243 clm-8244 clm-8245 clm-8246 clm-8247 clm-8248 clm-8249 clm-8250 clm-8251 clm-8252 clm-8253 clm-8254
+clm-8261 clm-8262 clm-8263 clm-8264 clm-8265 clm-8266 clm-8267 clm-8268 clm-8269`.split(/\s+/)
 const claims = ids.map((id) => {
   const {
     subject,
@@ -161,18 +161,18 @@ const sources = [...sourceIds].map((id) => {
 })
 // Local story previews have separate credits from the library’s IIIF collection.
 const storyMedia = [
-  ['ast-4261', 'clm-4261'],
-  ['ast-4262', 'clm-4262'],
-  ['ast-4241', 'clm-4241'],
-  ['ast-4242', 'clm-4242'],
-  ['ast-4243', 'clm-4243'],
-  ['ast-4244', 'clm-4244'],
-  ['ast-4218', 'clm-4228'],
-  ['ast-4220', 'clm-4229'],
-  ['ast-4221', 'clm-4230'],
-  ['ast-4215', 'clm-4231'],
-  ['ast-4214', 'clm-4211'],
-  ['ast-4216', 'clm-4226'],
+  ['ast-8261', 'clm-8261'],
+  ['ast-8262', 'clm-8262'],
+  ['ast-8241', 'clm-8241'],
+  ['ast-8242', 'clm-8242'],
+  ['ast-8243', 'clm-8243'],
+  ['ast-8244', 'clm-8244'],
+  ['ast-8218', 'clm-8228'],
+  ['ast-8220', 'clm-8229'],
+  ['ast-8221', 'clm-8230'],
+  ['ast-8215', 'clm-8231'],
+  ['ast-8214', 'clm-8211'],
+  ['ast-8216', 'clm-8226'],
 ].map(([id, claimId]) => {
   const a = lookup('assets', id)
   const [sourceId] = a.source_refs
@@ -204,7 +204,7 @@ const storyMedia = [
   }
 })
 const assetSelection = [
-  ['ast-2212', 'D. P. Davis', 'clm-4214'],
+  ['ast-2212', 'D. P. Davis', 'clm-8214'],
   ['ast-2204', 'Land sales', 'clm-2211'],
   ['ast-0019', 'From the air', 'clm-0108'],
   ['ast-0030', 'From the air', 'clm-0107'],

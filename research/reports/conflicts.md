@@ -484,23 +484,151 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Claims: clm-3291, clm-3292, clm-3293, clm-3294, clm-3299, clm-3300, clm-3309, clm-3310, clm-3321, clm-3322, clm-3323, clm-3324.
 - To resolve: 2007 and 2012 Street View panoramas for 234 and 304; permits before 2005 (Accela, City Archives).
 
-## cfl-4211 Date of the loss of D. P. Davis
+
+## cfl-4201 Mirasol construction year: Sanborn "Built 1925" or 1926
+
+- Sides: Sanborn 1931 sheet 808 writes "Built 1925" on the Mirasol Apartment Hotel (clm-4221). Burgert photographs show it under construction in August 1925 and January 1926 (ast-0043, ast-0044).
+- Possible reason: Sanborn construction notes often give the start year or the owner's stated year (interpretation).
+- Status: Open. For the timeline, show it under construction through early 1926 and complete by March 1931.
+- Claims: clm-4221.
+- To resolve: Tampa Tribune opening notice; City permit (A3202).
+
+## cfl-4202 Hospital: Sanborn "Built 1926" versus opening in 1927
+
+- Sides: Sanborn 1931 sheet 808: "Built 1926" (clm-4219). Catalog and Kite-Powell: opened 1927.
+- Possible reason: Both can be true: built in 1926, opened in 1927 (interpretation).
+- Status: Leaning to "construction 1926, opening 1927". Not a true contradiction unless a source gives a different opening.
+- Claims: clm-4219.
+- To resolve: Opening day newspaper report.
+
+## cfl-4203 Graber images: 1958 or 1956-1959
+
+- Sides: Item titles "1958-0537" and "1958-0538". Item description: taken between 1956 and 1959.
+- Possible reason: The number prefix may be a filing year rather than a flight date (interpretation).
+- Status: Open. Use 1956-1959 as the range.
+- Claims: clm-4237.
+- To resolve: Compare buildings on the images with the dated 23 Mar 1957 USDA frame and with Fire Station 17 (opened 1958, clm-4250).
+
+## cfl-4204 Gandy collection licence
+
+- Sides: gandy/167 links CC BY 3.0. gandy_aerials/252 shows no licence. A search summary called the collection CC BY-NC 3.0.
+- Possible reason: Different sub-collections with different terms.
+- Status: Open. Reference only.
+- Claims: none (asset rights fields ast-4218 to ast-4220).
+- To resolve: Read each item page in a browser, or ask USF (draft in acquisition queue, not sent).
+
+## cfl-4205 UF00071755_00029 is not a 1969 Hillsborough flight
+
+- Sides: research/datasets/architecture/aerial-index.csv lists UF00071755_00029 as a 1969 Hillsborough aerial. Its METS title and images show a 1969 citrus grove index for Central Florida.
+- Possible reason: Catalog volume sits inside the Hillsborough series on UFDC.
+- Status: Resolved: not a Davis Islands source. The architecture aerial index row should be corrected in a later batch (left unchanged here to keep this PR inside its package).
+- Claims: clm-4239.
+- To resolve: Done.
+
+## cfl-4206 USGS quad years: TNM "1956" versus imprint editions
+
+- Sides: The National Map lists items 348780, 348782, 348783, 348784 and 348785 all as 1956. Their imprints read 1956, 1956 photorevised 1969, 1956 photorevised 1981 (two) and 1995.
+- Possible reason: TNM indexes the base survey year.
+- Status: Resolved: use the imprint year as the snapshot year.
+- Claims: clm-4212.
+- To resolve: Done.
+
+## cfl-5201 Built lots in 1938-39 versus Kite-Powell's 1941 count
+
+- Sides: The aerial reading of the 1938-39 county mosaic gives 276 parcels built, plus 567 unclear (clm-5201). Kite-Powell counts 203 structures in 1941 and 115 in 1931 from city directories (directory-structure-counts.csv).
+- Possible reason: The model is weak in 1938 (leave-one-out 69%) and calls some tree clumps buildings, and it also misses houses. Some historic estates now sit on two or more parcels. Directories count listed addresses, not garages or outbuildings.
+- Status: Open. Both kept.
+- Claims: clm-5201
+- To resolve: Read the 1938 BQF-1 frames 21-47 at full resolution (A4201) parcel by parcel for the north half, and the 1931 Sanborn sheets after 1 Jan 2027.
+
+## cfl-5202 Built lots in March 1957 versus 861 homes in 1956
+
+- Sides: The aerial reading of frame BQF-4T-64 gives 1311 parcels built, plus 393 unclear (clm-5202). Kite-Powell gives 861 homes in 1956.
+- Possible reason: "Homes" may leave out apartments, the hospital, commercial lots and garage apartments. Building continued from 1956 into March 1957. A check of 24 model "built" parcels whose HCPA year is after 1960 found 16 clearly built, 4 wrong and 4 unclear, so the model over-counts a little. Some 1950s lots were later split.
+- Status: Open. Both kept. The true 1957 figure is likely between about 1,100 and 1,300 parcels with a building, but that is an estimate.
+- Claims: clm-5202
+- To resolve: Polk 1957 or 1958 directory counts by street (A4206); stereo check with frames 63 and 65.
+
+## cfl-5203 HCPA year built earlier than a vacant aerial reading
+
+- Sides: 12 parcel-year rows where the aerial reading is vacant but HCPA's actual year built is earlier (datasets/timeline/lot-buildout-hcpa-mismatches.csv).
+- Possible reason: HCPA year built errors (cfl-3202), a building on a lot that was later replatted, or a misreading under trees.
+- Status: Open. Both values kept per parcel.
+- To resolve: Read each by eye on the next-sharpest image; check HCPA permit history.
+
+## cfl-6201 A door numbered 238 inside the 234 frontage
+
+- Sides: Street View 2025-12 (sgn-6212) shows "238" over a glass door at the south end of the 234 storefront (bld-0029). The City address point for 238 sits in the Bay Isle Building (bld-0005).
+- Possible reason: An annex or side entrance of a 238 business, or a renumbered door (interpretation). Related to cfl-3201.
+- Status: Open.
+- To resolve: A site photo of the door and any small text under the number; Accela permits for 234 and 238.
+
+## cfl-6202 Law office sign at 230 with no occupancy record
+
+- Sides: A freestanding "Lawyer" post sign stands in front of 230 in 2022-04 (sgn-6206). The catalog has no occupancy for 230.
+- Possible reason: Gap in the occupancy record, not a true conflict.
+- Status: Open (gap).
+- To resolve: Sunbiz or Florida Bar address search for 230 E Davis Blvd; a current photo.
+
+## cfl-6203 Fusion and sushi sign at 236/238 not in the records
+
+- Sides: A "[...] FUSION & SUSHI" panel sits at the Bay Isle ground floor in 2025-12 (sgn-6214). Records for 236 list Buchette Spritz Bar (occ-0051) and a kebab stand (occ-0088); 238 lists Island Bistro and others.
+- Possible reason: A newer tenant, or a menu sign of an existing tenant (interpretation).
+- Status: Open.
+- To resolve: Google Maps and Sunbiz for 236 and 238; a current photo of the full sign.
+
+## cfl-6204 Farrell's at 219 and the 2022-2025 change on bld-0026
+
+- Sides: Street View 2022-04 shows Farrell's at door 219 under a red clay tile roof (sgn-6222). In 2025-12 the same arcade has a dark navy metal tile roof and new fascia panels. There is no unit row for 219 and no Farrell's business record.
+- Possible reason: The building was reroofed and refaced between 2022-04 and 2025-12, perhaps after the 2024 storms (interpretation). 219 may be part of unit 221 or a separate unit.
+- Status: Open.
+- To resolve: HCPA and Accela permits for 219-245 E Davis Blvd 2022-2025; Street View captures between those dates.
+
+## cfl-6205 245 E Davis Blvd: Studio Cabello on record, DI Pilates on the sign
+
+- Sides: occ-0073 places Studio Cabello (hair salon) at 245. Street View 2025-12 shows "[...] PILATES" and a "DI PILATES" window logo (sgn-6234).
+- Possible reason: A change of tenant after the occupancy's last observation (interpretation).
+- Status: Open. Use DI Pilates for the present-day model only.
+- To resolve: Business listings and Sunbiz for 245; last observed date for occ-0073.
+
+## cfl-6206 302 E Davis Blvd: Duckweed Urban Grocery not in the records
+
+- Sides: The 302 gable carries "DUCKWEED / URBAN GROCERY" above "THE BOOZY PIG" in 2024-07 (sgn-6235, sgn-6236). Records list The Boozy Pig (occ-0026), Handy Neighborhood Store / Citgo (occ-0027) and Habibi Kebabs (occ-0092) at 302.
+- Possible reason: Two businesses share 302 (interpretation).
+- Status: Open (gap).
+- To resolve: Business listings and Sunbiz for Duckweed at 302.
+
+## cfl-6207 Anchor Tavern or The Anchor Bar at 304 A
+
+- Sides: occ-0022 names "The Anchor Bar". Both signs in 2024-07 read "ANCHOR TAVERN" (sgn-6238).
+- Possible reason: A rename or an informal name in the source of occ-0022 (interpretation).
+- Status: Open.
+- To resolve: Sunbiz and the liquor licence record for 304 E Davis Blvd.
+
+## cfl-6208 304 B: Subway on record, liquor store graphics on the glass
+
+- Sides: occ-0023 places Subway at 304 B. In 2024-07 the door marked 304 near the north end carries liquor bottle graphics (sgn-6239). Unit letters are not legible, so the graphics may belong to another 304 unit.
+- Possible reason: Change of tenant, or the unit letter is misassigned (interpretation).
+- Status: Open.
+- To resolve: Unit letters from a site visit; Sunbiz and licence records for 304.
+
+## cfl-8211 Date of the loss of D. P. Davis
 
 - Sides: Kite-Powell gives October 12. Chirnside gives October 13. The Associated Press reports a Wednesday morning, supporting October 13.
 - Status: October 13 better supported. Tampa publication date alone does not establish the date at sea.
-- Claims: clm-4215, clm-4216.
+- Claims: clm-8215, clm-8216.
 - To resolve: original ship log and shipboard inquiry.
 
-## cfl-4212 Witnesses in the sitting room
+## cfl-8212 Witnesses in the sitting room
 
 - Sides: Chirnside uses Gehring and reports a grip on an arm. The AP names Zehring and her mother as witnesses in Delaney’s version. Milton Davis recalled a grip on a leg.
 - Status: Unresolved. Retain the spellings, distinguish eyewitness accounts from retellings and avoid inferring the absence of anyone simply omitted.
-- Claims: clm-4218, clm-4219, clm-4220.
+- Claims: clm-8218, clm-8219, clm-8220.
 - To resolve: original testimony and eastbound passenger list.
 
-## cfl-4241 When did bowling replace skating at the Coliseum?
+## cfl-8241 When did bowling replace skating at the Coliseum?
 
 - Sides: Weiner places a sale and bowling renovations in 1959. Kite-Powell places the transition after a sale in 1963.
 - Status: Open. The sales could be separate transactions. Neither Gandy photograph establishes an opening date.
-- Claims: clm-4249, clm-4250.
+- Claims: clm-8249, clm-8250.
 - To resolve: Check deeds, city directories and dated opening advertisements. The fire and demolition are a separate question, resolved in cfl-0040.
