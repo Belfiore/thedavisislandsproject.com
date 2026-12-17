@@ -125,3 +125,15 @@ From placing every photograph on the card of its business. Nothing under `resear
 | occ-0006 and ast-0094 to ast-0100 | Seven pharmacy pictures are in `village-photo-coverage.csv` and not in the timeline's `photo_assets`. The app links to them. | The same list in both files. |
 | occ-0028 and ast-0092 | The Thai Island picture is only in the coverage file and has no date. The app links to it as undated. | A date. |
 | ast-0087 (Duckweed, November 2022) | The picture is earlier than the reported opening in February 2023. The app shows both. | Nothing needed. |
+
+## Island scene data for 2026 (added 2026-12-17)
+
+Found while measuring the buildings outside the Village blocks for `data/scene/island-2026.json`. Nothing under `research/` was changed.
+
+| Record | What was seen | What would help |
+|---|---|---|
+| src-3216, County parcel layer (`HC_Parcels`), field `tSTORIES` | The field is a total for the parcel, not a building's storey count. A parcel listed with 2 buildings and 7 storeys measures 6.4 m and 16.7 m in the 2025 lidar (`city-27588`, `city-112817`); one with 2 buildings and 9 storeys measures 26.1 m and 4.5 m (`city-755139`, `city-368629`); the hospital parcel lists 14 buildings and 75 storeys. The per-building file `hcpa-building-characteristics-2026-12-16.csv` comes from the building records and is not affected. | A line in the source notes that the parcel layer's `tSTORIES` and `tBLDGS` are parcel totals. |
+| src-3216, storey counts against the lidar | On the 1,457 measured buildings that stand alone on their parcel, storeys at 3.2 m come within 3.2 m of the lidar median for 95 % and within 2 m for 67 %, and run 0.7 m low at the median. | Nothing needed. Noted for anyone estimating a height from the roll. |
+| src-3201, City building footprints, island-wide | Of 1,881 measured buildings, 250 show roof beyond their outline in the 2025 lidar (the largest are rebuilt houses) and 135 outlines lie more than 1 m from their roof edges. 27 City outlines have no roof at all, 22 of them with no building on the County roll. Each is flagged or listed by id in `data/scene/island-2026.json` (`flags`, `removed`). | Nothing for the Village. Useful if the lot build-out work dates rebuilt houses: an outline older than its roof marks a rebuild. |
+| Cleared and rebuilt lots (src-3201, src-3205, src-3216 together) | 35 mapped OpenStreetMap buildings have no City outline and no roof in the January 2025 lidar: cleared lots. On 7 of them the County roll lists a building dated 2024 to 2026, and on 3 City outlines with no roof it lists one dated 2025 or 2026. The ids are under `removed` and `flags` in the island file. | Nothing needed now. A ready list if research takes up teardowns and rebuilds. |
+| OpenStreetMap heights on Davis Islands (not a research source) | Of 1,782 mapped buildings compared with a lidar height, 1,632 were more than 2 m off, 1,593 of them too tall: the median was mapped at 12.3 m and measures 4.65 m. The list is `docs/island-tagged-heights.md`. | A caution wherever a height or level count is taken from OpenStreetMap. |

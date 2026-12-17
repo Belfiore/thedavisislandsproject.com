@@ -3,6 +3,11 @@
   python scripts/scene/lidar.py crop        cut both tiles to the scene and cache the points
   python scripts/scene/lidar.py measure     heights, roof forms, kerbs and outline checks
 
+For the rest of Davis Islands, outside the Village blocks:
+
+  python scripts/scene/lidar.py crop island      file every tile's returns around the island's outlines
+  python scripts/scene/lidar.py measure island   heights, roof forms and outline checks, block by block
+
 Needs laspy with a LAZ backend and numpy (a local environment under .local/lidar is enough).
 Everything it writes stays in .local/scene, which Git ignores. No raster or point file is committed.
 
@@ -437,16 +442,25 @@ def trace(cells, cell, s_min, d_min, tolerance=0.7):
     return np.column_stack([s_min + ring[:, 0] * cell, d_min + ring[:, 1] * cell])
 
 
-def registration(found, results, S, D, CLS):
+def registration(found, results, S, D, CLS, frame=None, own=None, inside=None, cells_from=60):
     """How well each outline sits on the lidar building returns, and building returns with no outline.
+    By default the ground is the Village blocks. For another piece of ground pass `frame` (its first
+    station and offset and its size in quarter-metre cells), `own` (the outlines to check, by id; the
+    rest only mark ground as taken) and `inside` (whether a station and offset belong to the piece).
+    A roof with no outline comes with its grid cells when it covers `cells_from` square metres or more.
 
     Along every wall that faces open ground, the edge of the roof is found in the lidar and its
     distance from the outline is noted. A building drawn in the wrong place shows opposite signs on
     opposite walls; eaves and canopies show the same sign all round. The two are separated by
     least squares: `shift` is how far the roof lies from the outline, `eaves` how far it overhangs."""
     cell = 0.25
-    s_min, d_min = SCOPE['s'][0] - MARGIN, SCOPE['d'][0] - MARGIN
-    shape = (int((SCOPE['s'][1] - SCOPE['s'][0] + 2 * MARGIN) / cell) + 1, int((SCOPE['d'][1] - SCOPE['d'][0] + 2 * MARGIN) / cell) + 1)
+    if frame:
+        s_min, d_min, shape = frame
+    else:
+        s_min, d_min = SCOPE['s'][0] - MARGIN, SCOPE['d'][0] - MARGIN
+        shape = (int((SCOPE['s'][1] - SCOPE['s'][0] + 2 * MARGIN) / cell) + 1, int((SCOPE['d'][1] - SCOPE['d'][0] + 2 * MARGIN) / cell) + 1)
+    if inside is None:
+        inside = lambda s, d: SCOPE['s'][0] <= s <= SCOPE['s'][1] and SCOPE['d'][0] <= d <= SCOPE['d'][1]
     occ = np.zeros(shape, dtype=bool)
     b6 = CLS == 6
     i, j = ((S[b6] - s_min) / cell).astype(int), ((D[b6] - d_min) / cell).astype(int)
@@ -468,7 +482,7 @@ def registration(found, results, S, D, CLS):
     steps = np.arange(-3.0, 3.01, cell)
     for n, b in enumerate(real):
         out = results[b['id']]
-        if out.get('status') != 'measured':
+        if out.get('status') != 'measured' or (own is not None and b['id'] not in own):
             continue
         ring = b['ring']
         mine = owner == n
@@ -539,11 +553,12 @@ def registration(found, results, S, D, CLS):
             continue
         rows, cols = np.array(group).T
         s, d = s_min + (rows.mean() + 0.5) * 2 * cell, d_min + (cols.mean() + 0.5) * 2 * cell
-        if not (SCOPE['s'][0] <= s <= SCOPE['s'][1] and SCOPE['d'][0] <= d <= SCOPE['d'][1]):
+        if not inside(s, d):
             continue
         lon, lat = lonlat_of(*unstreet(s, d))
-        missing.append({'at': [round(lon, 7), round(lat, 7)], 's': round(float(s), 1), 'd': round(float(d), 1), 'area': round(area, 1), 'cells': [[int(r), int(c)] for r, c in group] if area >= 60 else None})
-    print(len(missing), 'groups of building returns lie outside every outline')
+        missing.append({'at': [round(lon, 7), round(lat, 7)], 's': round(float(s), 1), 'd': round(float(d), 1), 'area': round(area, 1), 'cells': [[int(r), int(c)] for r, c in group] if area >= cells_from else None})
+    if frame is None:
+        print(len(missing), 'groups of building returns lie outside every outline')
     return {'missing': missing, 'missing_grid': {'cell': 2 * cell, 's': s_min, 'd': d_min}}
 
 
@@ -888,6 +903,84 @@ def street_measure():
     (CACHE / 'street-section.json').write_text(json.dumps(out))
 
 
+def survey(b, S, D, H, CLS, RET, OF):
+    """One outline against the returns around it, which are sorted by station: the ground beside
+    it, the roof inside it, its height and its roof form."""
+
+    def near(s0, s1, d0, d1):
+        a, b = np.searchsorted(S, [s0, s1])
+        return np.nonzero((D[a:b] >= d0) & (D[a:b] <= d1))[0] + a
+
+    ring = b['ring']
+    (s0, d0), (s1, d1) = ring.min(axis=0), ring.max(axis=0)
+    idx = near(s0 - 20, s1 + 20, d0 - 20, d1 + 20)
+    pts = np.column_stack([S[idx], D[idx]]).astype(float)
+    out = {'id': b['id'], 'city': b['city'], 'area': round(area_of(ring), 1), 'points': 0}
+    if b.get('osm'):
+        out['osm'] = b['osm']
+    if out['area'] < 4:
+        out['status'] = 'not a building: under 4 square metres'
+        return out
+    if not len(idx):
+        out['status'] = 'no lidar returns'
+        return out
+    box = (pts[:, 0] >= s0) & (pts[:, 0] <= s1) & (pts[:, 1] >= d0) & (pts[:, 1] <= d1)
+    inside = np.zeros(len(idx), dtype=bool)
+    inside[box] = within(pts[box], ring)
+    for hole in b['holes']:
+        inside[box] &= ~within(pts[box], hole)
+    # Ground: class 2 returns 2 to 20 m outside the outline.
+    ground = CLS[idx] == 2
+    gpts = pts[ground & ~inside]
+    around = np.array([])
+    if len(gpts):
+        gd = edge_distance(gpts, ring)
+        around = H[idx][ground & ~inside][(gd >= 2) & (gd <= 20)]
+    if len(around) < 30:
+        out['status'] = 'no ground returns around the outline'
+        return out
+    base = float(np.median(around))
+    out['ground'] = round(base, 2)
+    out['ground_points'] = int(len(around))
+    ins = np.nonzero(inside)[0]
+    edge = edge_distance(pts[ins], ring)
+    cls = CLS[idx][ins]
+    high = H[idx][ins] - base
+    last = RET[idx][ins] == OF[idx][ins]
+    # Roof: building-class returns inside the outline. Small outlines keep those nearer the edge.
+    inset = 0.75 if out['area'] >= 40 else 0.3
+    roof = (cls == 6) & (edge >= inset)
+    method = 'building-class returns'
+    need = max(20, 0.5 * out['area'])
+    if roof.sum() < need:
+        # Not classed as a building, often under trees: last returns well above the ground.
+        roof = (cls != 2) & (cls != 7) & (cls != 9) & (cls != 18) & last & (edge >= inset) & (high > 2)
+        method = 'last returns above 2 m'
+        need = max(20, 0.25 * out['area'])
+    out['points'] = int(roof.sum())
+    out['density'] = round(float(roof.sum()) / max(out['area'], 1), 1)
+    out['method'] = method
+    if roof.sum() < need or (method != 'building-class returns' and out['density'] < 8):
+        # A few scattered returns over an outline are branches, not a roof.
+        out['status'] = 'no roof in the lidar'
+        return out
+    deck_zone = roof & (edge >= 2.25)
+    deck = float(np.median(high[deck_zone])) if deck_zone.sum() >= 20 else float(np.median(high[roof]))
+    # A parapet: a fair share of the returns along the outline stand 0.2 to 1.8 m above the deck.
+    # Higher returns there belong to a taller neighbour on a shared wall.
+    rim = (cls == 6) & (edge < 1.0) & (high > 1.5) & (high < deck + 1.8)
+    raised = rim & (high >= deck + 0.2)
+    lip = None
+    if rim.sum() >= 20:
+        lip = float(np.median(high[raised])) - deck if raised.sum() >= 0.25 * rim.sum() else 0.0
+    form = roof_form(pts[ins][roof], high[roof], edge[roof], ring, lip)
+    out.update({k: (round(v, 2) if isinstance(v, float) else v) for k, v in form.items()})
+    out['status'] = 'measured'
+    if b['village']:
+        out['units'] = rooftop(pts[ins], high, edge, cls, last, form)
+    return out
+
+
 def measure():
     path = CACHE / 'lidar-scope.npz'
     if not path.exists():
@@ -896,86 +989,10 @@ def measure():
     order = np.argsort(data['s'], kind='stable')
     S, D, H = data['s'][order], data['d'][order], data['h'][order]
     CLS, RET, OF = data['cls'][order], data['ret'][order], data['of'][order]
-
-    def near(s0, s1, d0, d1):
-        a, b = np.searchsorted(S, [s0, s1])
-        return np.nonzero((D[a:b] >= d0) & (D[a:b] <= d1))[0] + a
-
     found = footprints()
     results = {}
-
-    def one(b):
-        ring = b['ring']
-        (s0, d0), (s1, d1) = ring.min(axis=0), ring.max(axis=0)
-        idx = near(s0 - 20, s1 + 20, d0 - 20, d1 + 20)
-        pts = np.column_stack([S[idx], D[idx]]).astype(float)
-        out = {'id': b['id'], 'city': b['city'], 'area': round(area_of(ring), 1), 'points': 0}
-        if b.get('osm'):
-            out['osm'] = b['osm']
-        results[b['id']] = out
-        if out['area'] < 4:
-            out['status'] = 'not a building: under 4 square metres'
-            return
-        if not len(idx):
-            out['status'] = 'no lidar returns'
-            return
-        box = (pts[:, 0] >= s0) & (pts[:, 0] <= s1) & (pts[:, 1] >= d0) & (pts[:, 1] <= d1)
-        inside = np.zeros(len(idx), dtype=bool)
-        inside[box] = within(pts[box], ring)
-        for hole in b['holes']:
-            inside[box] &= ~within(pts[box], hole)
-        # Ground: class 2 returns 2 to 20 m outside the outline.
-        ground = CLS[idx] == 2
-        gpts = pts[ground & ~inside]
-        around = np.array([])
-        if len(gpts):
-            gd = edge_distance(gpts, ring)
-            around = H[idx][ground & ~inside][(gd >= 2) & (gd <= 20)]
-        if len(around) < 30:
-            out['status'] = 'no ground returns around the outline'
-            return
-        base = float(np.median(around))
-        out['ground'] = round(base, 2)
-        out['ground_points'] = int(len(around))
-        ins = np.nonzero(inside)[0]
-        edge = edge_distance(pts[ins], ring)
-        cls = CLS[idx][ins]
-        high = H[idx][ins] - base
-        last = RET[idx][ins] == OF[idx][ins]
-        # Roof: building-class returns inside the outline. Small outlines keep those nearer the edge.
-        inset = 0.75 if out['area'] >= 40 else 0.3
-        roof = (cls == 6) & (edge >= inset)
-        method = 'building-class returns'
-        need = max(20, 0.5 * out['area'])
-        if roof.sum() < need:
-            # Not classed as a building, often under trees: last returns well above the ground.
-            roof = (cls != 2) & (cls != 7) & (cls != 9) & (cls != 18) & last & (edge >= inset) & (high > 2)
-            method = 'last returns above 2 m'
-            need = max(20, 0.25 * out['area'])
-        out['points'] = int(roof.sum())
-        out['density'] = round(float(roof.sum()) / max(out['area'], 1), 1)
-        out['method'] = method
-        if roof.sum() < need or (method != 'building-class returns' and out['density'] < 8):
-            # A few scattered returns over an outline are branches, not a roof.
-            out['status'] = 'no roof in the lidar'
-            return
-        deck_zone = roof & (edge >= 2.25)
-        deck = float(np.median(high[deck_zone])) if deck_zone.sum() >= 20 else float(np.median(high[roof]))
-        # A parapet: a fair share of the returns along the outline stand 0.2 to 1.8 m above the deck.
-        # Higher returns there belong to a taller neighbour on a shared wall.
-        rim = (cls == 6) & (edge < 1.0) & (high > 1.5) & (high < deck + 1.8)
-        raised = rim & (high >= deck + 0.2)
-        lip = None
-        if rim.sum() >= 20:
-            lip = float(np.median(high[raised])) - deck if raised.sum() >= 0.25 * rim.sum() else 0.0
-        form = roof_form(pts[ins][roof], high[roof], edge[roof], ring, lip)
-        out.update({k: (round(v, 2) if isinstance(v, float) else v) for k, v in form.items()})
-        out['status'] = 'measured'
-        if b['village']:
-            out['units'] = rooftop(pts[ins], high, edge, cls, last, form)
-
     for b in found:
-        one(b)
+        results[b['id']] = survey(b, S, D, H, CLS, RET, OF)
     # Roofs that no outline layer has: trace them from the lidar itself and measure them too.
     first = registration(found, results, S, D, CLS)
     grid = first['missing_grid']
@@ -990,7 +1007,7 @@ def measure():
         closed = [[round(float(x), 7), round(float(y), 7)] for x, y in zip(lon, lat)]
         b = {'id': name, 'city': None, 'lidar': True, 'rings': [closed + closed[:1]], 'ring': ring, 'holes': [], 'village': False}
         found.append(b)
-        one(b)
+        results[name] = survey(b, S, D, H, CLS, RET, OF)
         results[name]['traced'] = closed + closed[:1]
     extra = registration(found, results, S, D, CLS)
     trees = canopy(found, results, S, D, H, CLS, OF)
@@ -1007,6 +1024,320 @@ def measure():
     print(len(results), 'outlines ·', kinds)
 
 
+# ── The rest of the island ──
+# Outside the Village blocks, Davis Islands is measured the same way: the same outlines in the same
+# order, the same ground and roof rules, the same checks. Its returns come from the tiles above and
+# the others the island lies on. They are kept on disk in squares, one folder a tile, and read back
+# a block at a time, so the whole island is never in memory at once.
+ISLAND = CACHE / 'island'
+# The squares the island's returns are filed in, and the blocks it is measured in, in metres. Both
+# count from CORNER, a station and offset north-west of the whole island.
+SQUARE, BLOCK = 200.0, 400.0
+CORNER = (-1600.0, -1800.0)
+EXTENT = (4000.0, 2200.0)
+POINT = np.dtype([('s', '<f4'), ('d', '<f4'), ('h', '<f4'), ('cls', 'u1'), ('ret', 'u1'), ('of', 'u1')])
+
+
+def in_village(s, d):
+    """Whether a station and offset lie in the Village blocks, which have their own data file."""
+    return SCOPE['s'][0] <= s <= SCOPE['s'][1] and SCOPE['d'][0] <= d <= SCOPE['d'][1]
+
+
+def cells_of(ring, cell, s_min, d_min, shape, holes=()):
+    """Rows and columns of the grid cells whose middles lie inside an outline."""
+    (s0, d0), (s1, d1) = ring.min(axis=0) - cell, ring.max(axis=0) + cell
+    a0, a1 = max(0, int((s0 - s_min) / cell)), min(shape[0], int((s1 - s_min) / cell) + 1)
+    c0, c1 = max(0, int((d0 - d_min) / cell)), min(shape[1], int((d1 - d_min) / cell) + 1)
+    if a0 >= a1 or c0 >= c1:
+        return np.zeros(0, dtype=int), np.zeros(0, dtype=int)
+    rows, cols = np.meshgrid(np.arange(a0, a1), np.arange(c0, c1), indexing='ij')
+    centres = np.column_stack([s_min + (rows.ravel() + 0.5) * cell, d_min + (cols.ravel() + 0.5) * cell])
+    mask = within(centres, ring)
+    for hole in holes:
+        mask &= ~within(centres, hole)
+    return rows.ravel()[mask], cols.ravel()[mask]
+
+
+def city_parts(feature):
+    """The outlines in one City row, largest first. Nearly every row is a single outline."""
+    g = feature['geometry']
+    parts = [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']
+    return sorted(parts, key=lambda rings: -area_of(ring_street(rings[0])))
+
+
+def island_footprints():
+    """Every outline on Davis Islands outside the Village blocks: the City layer first, then
+    OpenStreetMap where the City has no building, to be confirmed or dropped by the lidar.
+    Returns them and, apart, the outlines the Village data file already holds, which only mark
+    their ground as taken."""
+    path = CACHE / 'city-footprints-island.geojson'
+    if not path.exists():
+        raise SystemExit('Run `scripts/scene/fetch.py footprints island` first.')
+    city = json.loads(path.read_text())
+    atlas = json.loads(Path('public/atlas.json').read_text())
+    shores = [ring_street(r) for r in atlas['land']]
+    on_land = lambda mid: any(within(mid[None, :], shore)[0] for shore in shores)
+    held = []
+    for b in json.loads(Path('data/scene/buildings-2026.json').read_text())['buildings']:
+        held.append({'id': b['id'], 'held': True, 'ring': ring_street(b['footprint']['ring']), 'holes': [ring_street(h) for h in b['footprint'].get('holes', [])]})
+    found = []
+    for f in city['features']:
+        # A few City rows are several outlines in one. Each part stands as a building of its own.
+        for k, rings in enumerate(city_parts(f)):
+            ring = ring_street(rings[0])
+            mid = ring.mean(axis=0)
+            # Outlines across the water (Harbour Island, Hyde Park) are in the box but not on the island.
+            if in_village(*mid) or not on_land(mid):
+                continue
+            name = f"city-{f['properties']['OBJECTID']}" + (f'-{k + 1}' if k else '')
+            found.append({'id': name, 'city': f['properties']['OBJECTID'], 'part': k, 'rings': rings, 'ring': ring, 'holes': [ring_street(r) for r in rings[1:]], 'village': False})
+    cell = 0.5
+    s_min, d_min = CORNER
+    shape = (int(EXTENT[0] / cell), int(EXTENT[1] / cell))
+    real = [b for b in found + held if area_of(b['ring']) >= 4]
+    covered = raster(real, cell, shape, s_min, d_min) >= 0
+    for way in atlas['buildings']:
+        ring = ring_street(way['p'])
+        if in_village(*ring.mean(axis=0)) or area_of(ring) < 12:
+            continue
+        rows, cols = cells_of(ring, cell, s_min, d_min, shape)
+        if len(rows) and covered[rows, cols].mean() < 0.25:
+            found.append({'id': f"osm-{way['id']}", 'city': None, 'osm': way['id'], 'rings': [way['p']], 'ring': ring, 'holes': [], 'village': False})
+    for b in found + held:
+        b['box'] = (*b['ring'].min(axis=0), *b['ring'].max(axis=0))
+    return found, held
+
+
+def crop_island():
+    """Cut every tile to the ground around the island's outlines and file the returns in squares.
+    A tile already filed is left alone, so tiles can be added as they arrive."""
+    import laspy
+
+    if not TILES:
+        raise SystemExit('No tiles in .local/scene/lidar. Run scripts/scene/fetch.py lidar first.')
+    found, _ = island_footprints()
+    # Kept: every return within 30 m of an island outline, and every building-class return on
+    # the island's land, which is how a roof that no outline layer has is found.
+    grain = 10.0
+    shape = (int(EXTENT[0] / grain), int(EXTENT[1] / grain))
+    keep = np.zeros(shape, dtype=bool)
+    for b in found:
+        s0, d0, s1, d1 = b['box']
+        keep[max(0, int((s0 - 30 - CORNER[0]) / grain)) : int((s1 + 30 - CORNER[0]) / grain) + 1, max(0, int((d0 - 30 - CORNER[1]) / grain)) : int((d1 + 30 - CORNER[1]) / grain) + 1] = True
+    shores = [{'ring': ring_street(r), 'holes': []} for r in json.loads(Path('public/atlas.json').read_text())['land']]
+    shore = raster(shores, grain, shape, *CORNER, grow=20.0) >= 0
+    corners = [to_plane(*lonlat_of(*unstreet(s, d))) for s in (CORNER[0], CORNER[0] + EXTENT[0]) for d in (CORNER[1], CORNER[1] + EXTENT[1])]
+    e0, e1 = min(c[0] for c in corners) / FTUS, max(c[0] for c in corners) / FTUS
+    n0, n1 = min(c[1] for c in corners) / FTUS, max(c[1] for c in corners) / FTUS
+    for path in TILES:
+        folder = ISLAND / path.stem
+        if (folder / 'done.json').exists() and '--again' not in sys.argv:
+            print(path.name, 'already filed')
+            continue
+        if path.with_suffix('.parts').exists():
+            print(path.name, 'is still downloading, skipped')
+            continue
+        if folder.exists():
+            for old in folder.iterdir():
+                old.unlink()
+        folder.mkdir(parents=True, exist_ok=True)
+        kept = 0
+        with laspy.open(path) as reader:
+            header = reader.header
+            bounds = [float(header.mins[0]), float(header.mins[1]), float(header.maxs[0]), float(header.maxs[1])]
+            seen = 0
+            for chunk in reader.chunk_iterator(4_000_000):
+                seen += len(chunk)
+                east, north = np.asarray(chunk.x), np.asarray(chunk.y)
+                near = (east >= e0) & (east <= e1) & (north >= n0) & (north <= n1)
+                if near.any():
+                    lon, lat = to_lonlat(east[near] * FTUS, north[near] * FTUS)
+                    x, z = scene(lon, lat)
+                    s, d = street(x + DATUM[0], z - DATUM[1])
+                    cls = np.asarray(chunk.classification)[near]
+                    i, j = np.floor((s - CORNER[0]) / grain).astype(int), np.floor((d - CORNER[1]) / grain).astype(int)
+                    ok = (i >= 0) & (i < shape[0]) & (j >= 0) & (j < shape[1])
+                    take = np.zeros(len(s), dtype=bool)
+                    take[ok] = keep[i[ok], j[ok]] | ((cls[ok] == 6) & shore[i[ok], j[ok]])
+                    rows = np.zeros(int(take.sum()), dtype=POINT)
+                    rows['s'], rows['d'] = s[take], d[take]
+                    rows['h'] = np.asarray(chunk.z)[near][take] * FTUS
+                    rows['cls'] = cls[take]
+                    rows['ret'] = np.asarray(chunk.return_number)[near][take]
+                    rows['of'] = np.asarray(chunk.number_of_returns)[near][take]
+                    square = np.floor((rows['s'] - CORNER[0]) / SQUARE).astype(np.int64) * 1000 + np.floor((rows['d'] - CORNER[1]) / SQUARE).astype(np.int64)
+                    order = np.argsort(square, kind='stable')
+                    rows, square = rows[order], square[order]
+                    for part in np.split(np.arange(len(rows)), np.flatnonzero(np.diff(square)) + 1):
+                        if len(part):
+                            with open(folder / f'{square[part[0]] // 1000:02d}-{square[part[0]] % 1000:02d}.bin', 'ab') as f:
+                                f.write(rows[part].tobytes())
+                    kept += len(rows)
+                print(f'\r{path.name[-13:]} {seen * 100 // header.point_count:3d}%  kept {kept / 1e6:.1f} M', end='', flush=True)
+            print()
+        (folder / 'done.json').write_text(json.dumps({'tile': path.name, 'points': kept, 'bounds_ftus': bounds}))
+
+
+def island_tiles():
+    """The tiles whose returns are filed, with the ground each covers in zone feet."""
+    return [json.loads(done.read_text()) for done in sorted(ISLAND.glob('*/done.json'))]
+
+
+SQUARES = {}
+
+
+def island_cloud(s0, s1, d0, d1, tiles):
+    """The returns filed for a piece of ground, sorted by station."""
+    parts = []
+    for i in range(int((s0 - CORNER[0]) // SQUARE), int((s1 - CORNER[0]) // SQUARE) + 1):
+        for j in range(int((d0 - CORNER[1]) // SQUARE), int((d1 - CORNER[1]) // SQUARE) + 1):
+            if (i, j) not in SQUARES:
+                if len(SQUARES) >= 48:
+                    SQUARES.pop(next(iter(SQUARES)))
+                files = [ISLAND / Path(t['tile']).stem / f'{i:02d}-{j:02d}.bin' for t in tiles]
+                files = [np.fromfile(f, dtype=POINT) for f in files if f.exists()]
+                SQUARES[(i, j)] = np.concatenate(files) if files else np.zeros(0, dtype=POINT)
+            parts.append(SQUARES[(i, j)])
+    points = np.concatenate(parts) if parts else np.zeros(0, dtype=POINT)
+    points = points[(points['s'] >= s0) & (points['s'] <= s1) & (points['d'] >= d0) & (points['d'] <= d1)]
+    return points[np.argsort(points['s'], kind='stable')]
+
+
+def measure_island():
+    """Heights, roof forms and outline checks for every outline on the island outside the Village
+    blocks, a block at a time, and the mapped OpenStreetMap block each one takes the place of."""
+    tiles = island_tiles()
+    if not tiles:
+        raise SystemExit('Run `scripts/scene/lidar.py crop island` first.')
+    found, held = island_footprints()
+    everything = found + held
+    atlas = json.loads(Path('public/atlas.json').read_text())
+    shores = [ring_street(r) for r in atlas['land']]
+
+    def flown(s0, d0, s1, d1):
+        """Whether a piece of ground lies wholly on tiles that are filed."""
+        for s, d in ((s0, d0), (s0, d1), (s1, d0), (s1, d1)):
+            e, n = to_plane(*lonlat_of(*unstreet(s, d)))
+            if not any(t['bounds_ftus'][0] <= e / FTUS <= t['bounds_ftus'][2] and t['bounds_ftus'][1] <= n / FTUS <= t['bounds_ftus'][3] for t in tiles):
+                return False
+        return True
+
+    blocks = {}
+    for b in found:
+        s, d = b['ring'].mean(axis=0)
+        blocks.setdefault((int((s - CORNER[0]) // BLOCK), int((d - CORNER[1]) // BLOCK)), []).append(b)
+    results, missing, waiting, beyond = {}, [], 0, {}
+    cell = 0.25
+    for n, i in enumerate(range(int(EXTENT[0] // BLOCK))):
+        for j in range(int(EXTENT[1] // BLOCK)):
+            own = blocks.get((i, j), [])
+            # The block itself, stretched to hold the whole of each of its own outlines.
+            s0, d0 = CORNER[0] + i * BLOCK, CORNER[1] + j * BLOCK
+            s1, d1 = s0 + BLOCK, d0 + BLOCK
+            for b in own:
+                s0, d0, s1, d1 = min(s0, b['box'][0]), min(d0, b['box'][1]), max(s1, b['box'][2]), max(d1, b['box'][3])
+            s0, d0, s1, d1 = s0 - 30, d0 - 30, s1 + 30, d1 + 30
+            cloud = island_cloud(s0, s1, d0, d1, tiles)
+            if not len(cloud):
+                for b in own:
+                    results[b['id']] = {'id': b['id'], 'city': b['city'], 'area': round(area_of(b['ring']), 1), 'points': 0, 'status': 'lidar tile not fetched' if not flown(*b['box']) else 'no lidar returns', **({'osm': b['osm']} if b.get('osm') else {})}
+                    waiting += results[b['id']]['status'] == 'lidar tile not fetched'
+                continue
+            S, D, H, CLS, RET, OF = (cloud[k] for k in ('s', 'd', 'h', 'cls', 'ret', 'of'))
+            for b in own:
+                box = (b['box'][0] - 20, b['box'][1] - 20, b['box'][2] + 20, b['box'][3] + 20)
+                if not flown(*box):
+                    # Part of its ground is on a tile that has not been fetched: not measured yet.
+                    results[b['id']] = {'id': b['id'], 'city': b['city'], 'area': round(area_of(b['ring']), 1), 'points': 0, 'status': 'lidar tile not fetched', **({'osm': b['osm']} if b.get('osm') else {})}
+                    waiting += 1
+                else:
+                    results[b['id']] = survey(b, S, D, H, CLS, RET, OF)
+            around = [b for b in everything if b['box'][0] <= s1 and b['box'][2] >= s0 and b['box'][1] <= d1 and b['box'][3] >= d0]
+            local = {b['id']: results.get(b['id']) or {'area': round(area_of(b['ring']), 1)} for b in around}
+            shape = (int((s1 - s0) / cell) + 1, int((d1 - d0) / cell) + 1)
+
+            def mine(s, d, i=i, j=j):
+                here = int((s - CORNER[0]) // BLOCK) == i and int((d - CORNER[1]) // BLOCK) == j
+                return here and not in_village(s, d) and any(within(np.array([[s, d]]), shore)[0] for shore in shores) and flown(s - 5, d - 5, s + 5, d + 5)
+
+            extra = registration(around, local, S, D, CLS, frame=(s0, d0, shape), own={b['id'] for b in own}, inside=mine, cells_from=0)
+            grid = extra['missing_grid']
+            for group in extra['missing']:
+                # A roof that leans on an outlined building is part of that building, missed by its
+                # outline: often a house rebuilt larger since the outline was drawn. It is noted on
+                # the building and not listed as a roof of its own.
+                at = np.array(group.pop('cells'), dtype=float)
+                at = np.column_stack([grid['s'] + (at[:, 0] + 0.5) * grid['cell'], grid['d'] + (at[:, 1] + 0.5) * grid['cell']])
+                (a0, c0), (a1, c1) = at.min(axis=0) - 3, at.max(axis=0) + 3
+                host, nearest = None, 2.25
+                for b in around:
+                    if b['box'][0] > a1 or b['box'][2] < a0 or b['box'][1] > c1 or b['box'][3] < c0 or local[b['id']]['area'] < 4:
+                        continue
+                    gap = float(edge_distance(at, b['ring']).min())
+                    if gap < nearest:
+                        host, nearest = b, gap
+                if host is not None and not host.get('held'):
+                    beyond[host['id']] = beyond.get(host['id'], 0.0) + group['area']
+                else:
+                    missing.append(group)
+        print(f'\rblock row {n + 1} of {int(EXTENT[0] // BLOCK)} · {len(results)} outlines', end='', flush=True)
+    print()
+    for name, area in beyond.items():
+        results[name]['beyond'] = round(area)
+    # A roof on the line between two blocks is seen from both. The larger sighting is kept.
+    missing.sort(key=lambda g: -g['area'])
+    gaps = []
+    for g in missing:
+        if all(math.hypot(g['s'] - k['s'], g['d'] - k['d']) > 6 for k in gaps):
+            gaps.append(g)
+    gaps.sort(key=lambda g: (g['s'], g['d']))
+
+    # The mapped block each outline takes the place of, and the outline that stands where each
+    # mapped block was drawn: whichever shares the most ground, on half-metre squares.
+    cell = 0.5
+    s_min, d_min = CORNER
+    shape = (int(EXTENT[0] / cell), int(EXTENT[1] / cell))
+    ways = [{'id': w['id'], 'ring': ring_street(w['p']), 'holes': []} for w in atlas['buildings']]
+    way_at = raster(ways, cell, shape, s_min, d_min)
+    way_cells = np.bincount(way_at[way_at >= 0], minlength=len(ways))
+    real = [b for b in everything if area_of(b['ring']) >= 4]
+    mine_at = raster(real, cell, shape, s_min, d_min)
+    for b in found:
+        rows, cols = cells_of(b['ring'], cell, s_min, d_min, shape, b['holes'])
+        over = way_at[rows, cols]
+        over = over[over >= 0]
+        if not len(over):
+            continue
+        which, shared = np.unique(over, return_counts=True)
+        k = int(shared.argmax())
+        share = float(shared[k]) / max(1, min(len(rows), int(way_cells[which[k]])))
+        if share >= 1 / 3:
+            results[b['id']]['mapped'] = {'way': ways[int(which[k])]['id'], 'share': round(share, 2)}
+    joins = {}
+    for n, w in enumerate(ways):
+        s, d = w['ring'].mean(axis=0)
+        if in_village(s, d):
+            continue
+        over = mine_at[way_at == n]
+        if not len(over):
+            continue
+        inside = over[over >= 0]
+        join = {'s': round(float(s), 1), 'd': round(float(d), 1), 'covered': round(len(inside) / len(over), 2)}
+        if len(inside):
+            which, shared = np.unique(inside, return_counts=True)
+            k = int(shared.argmax())
+            join.update({'in': real[int(which[k])]['id'], 'share': round(float(shared[k]) / len(over), 2)})
+        joins[str(w['id'])] = join
+    osm_date = atlas['sources'][0]['timestamp'][:10]
+    (CACHE / 'island-heights.json').write_text(json.dumps({'epoch': '2025', 'tiles': [t['tile'] for t in tiles], 'source': LIDAR_URL, 'osm_date': osm_date, 'buildings': results, 'missing': gaps, 'ways': joins}, indent=1))
+    kinds = {}
+    for r in results.values():
+        key = r.get('type', r.get('status'))
+        kinds[key] = kinds.get(key, 0) + 1
+    print(len(results), 'outlines ·', kinds)
+    print(len(gaps), 'groups of building returns lie outside every outline ·', waiting, 'outlines wait for a tile')
+
+
 def _has_pyproj():
     try:
         import pyproj  # noqa: F401
@@ -1018,10 +1349,11 @@ def _has_pyproj():
 
 if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else ''
+    island = sys.argv[2:3] == ['island']
     if what == 'crop':
-        crop()
+        crop_island() if island else crop()
     elif what == 'measure':
-        measure()
+        measure_island() if island else measure()
     elif what == 'street':
         street_measure()
     elif what == 'check':

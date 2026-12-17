@@ -31,6 +31,7 @@ import { Footprints, ChevronLeft } from 'lucide-react'
 import { length } from './street/route'
 import { stops } from './street/stops'
 import type { start, View } from './scene'
+import type { IslandBuilding } from '@/content/island'
 import './atlas.css'
 
 /** The Village building a map footprint or a place stands for, if research has a record of it. */
@@ -44,6 +45,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const [help, setHelp] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<ReturnType<typeof start> | null>(null)
+  // The measured buildings that stand where a mapped block was drawn, once the island data is in.
+  const [measured, setMeasured] = useState<(way: number) => IslandBuilding[]>()
   const side = useRef<HTMLElement>(null)
   const [slide, setSlide] = useState<{ index: number; station: number }>()
   const saving = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -213,6 +216,10 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     function fail() {
       if (live) setStatus('failed')
     }
+    // The island's measured buildings are a large file. It is fetched alongside the map and
+    // added when it arrives, so the first view never waits for it.
+    const isle = import('@/content/island')
+    isle.catch(() => {})
     Promise.all([
       import('./scene'),
       fetch('/atlas.json', { signal: abort.signal }).then((r) => {
@@ -228,6 +235,11 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           setHovered(id ? { id, map: true } : undefined),
         )
         setStatus('ready')
+        return isle.then((m) => {
+          if (!live) return
+          engine.current?.island(m.islandBuildings, m.islandFor)
+          setMeasured(() => m.islandFor)
+        })
       })
       .catch(fail)
     return () => {
@@ -287,7 +299,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           </BuildingStory>
         ) : place || building ? (
           <>
-            <Panel view={view} photo={selectedPrint?.id} close={() => go()} />
+            <Panel view={view} photo={selectedPrint?.id} close={() => go()} measured={building && year === present ? measured?.(building.id)[0] : undefined} />
             {village && year === 2024 && <Surge hour={storm} onHour={setHour} />}
           </>
         ) : walk && status === 'ready' ? (
@@ -473,8 +485,11 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                   )}
                 </p>
                 <p>
-                  Heights are approximate. Colors and trees are illustrative. The earliest views use
-                  historical shoreline traces. Later years use the modern coast for reference.
+                  Today’s buildings stand on City of Tampa outlines. Their heights are measured
+                  from the 2025 lidar survey, and a height not yet measured is an estimate that
+                  says so. Their walls are left plain. Street trees outside the Village are
+                  illustrative. The earliest views use historical shoreline traces. Later years
+                  use the modern coast for reference.
                 </p>
               </section>
             )}

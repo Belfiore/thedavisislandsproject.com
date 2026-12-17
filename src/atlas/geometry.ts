@@ -95,28 +95,18 @@ const widths: Record<string, number> = {
   taxiway: 10,
   pier: 3,
 }
-function building(batch: Surface, b: Building, selected = false) {
+function building(batch: Surface, b: Building) {
   // East Davis blocks take the surveyed height. Raw map tags there run to 18 m for one storey.
   const h = facing(b.id)?.height ?? heightOf(b)
   const p = b.p.map(local)
   const roof = b.levels && b.levels >= 5 ? '#cbc5ae' : palette[b.id % palette.length]
-  batch.solid(p, 0.5, h + 0.5, selected ? '#ff8649' : roof, selected ? '#f6ac5c' : '#f8e9cb', b.id)
-}
-export function highlight(b: Building) {
-  const surface = new Surface()
-  building(surface, b, true)
-  const obj = surface.mesh()
-  obj.material.polygonOffset = true
-  obj.material.polygonOffsetFactor = -2
-  obj.material.polygonOffsetUnits = -2
-  return obj
+  batch.solid(p, 0.5, h + 0.5, roof, '#f8e9cb', b.id)
 }
 export function geometry(data: AtlasData) {
   const shore = new Surface(),
     modern = new Surface(),
     coarse = new Surface(),
-    streetBlocks = new Surface(),
-    buildings = new Surface()
+    streetBlocks = new Surface()
   const green: XY[] = []
   for (const polygon of data.land) {
     const p = polygon.map(local)
@@ -163,9 +153,12 @@ export function geometry(data: AtlasData) {
     }
   }
   for (const b of data.buildings) {
-    // Around the Village the mapped blocks give way to the City outlines and lidar heights.
+    // No mapped block is drawn at its tagged height any more: the island's buildings come from
+    // the scene data, on City outlines at lidar heights (street/mesh.ts). The mapped forms are
+    // kept only for the pool landmark and for the far view of the Village fronts, which stand
+    // at their surveyed heights.
     if (!isFront(b.id) && replaced(b)) continue
-    building(atPool(b.id) ? coarse : isFront(b.id) ? streetBlocks : buildings, b)
+    building(atPool(b.id) ? coarse : streetBlocks, b)
   }
   const trees = new T.InstancedMesh(
     new T.IcosahedronGeometry(1, 0),
@@ -185,19 +178,18 @@ export function geometry(data: AtlasData) {
     trunk.setMatrixAt(i, m.makeTranslation(x, 2.5, z))
   })
   const terrain = shore.mesh(),
-    town = new T.Group(),
-    blocks = buildings.mesh()
+    town = new T.Group()
   terrain.receiveShadow = true
-  blocks.castShadow = blocks.receiveShadow = trees.castShadow = trunk.castShadow = true
+  trees.castShadow = trunk.castShadow = true
 
   const ground = modern.mesh()
   const poolOverview = coarse.mesh()
   poolOverview.castShadow = poolOverview.receiveShadow = true
   const streetOverview = streetBlocks.mesh()
   streetOverview.castShadow = streetOverview.receiveShadow = true
-  town.add(ground, blocks, trees, trunk, poolOverview, streetOverview)
+  town.add(ground, trees, trunk, poolOverview, streetOverview)
   ground.receiveShadow = true
-  return { terrain, town, blocks, ground, poolOverview, streetOverview }
+  return { terrain, town, ground, poolOverview, streetOverview }
 }
 export function dispose(obj: T.Object3D) {
   obj.traverse((mesh) => {
@@ -221,8 +213,9 @@ export function poolModel(data: AtlasData) {
   return mesh
 }
 
-// Build a small neighborhood of illustrative facade details only at street scale.
-// Exact openings, roof materials and parapets are not part of the source layer.
+// Illustrative facade details at street scale, for a mapped block that is still drawn as one.
+// Since the island's buildings come from the scene data this is only the pool, and only when
+// its own model cannot be built. Exact openings are not part of the source layer.
 export function details(data: AtlasData, target: T.Vector3, customPool = false) {
   const batch = new Surface()
   for (const b of data.buildings) {

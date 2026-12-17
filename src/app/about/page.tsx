@@ -549,8 +549,10 @@ export default function About() {
           <p>
             The cover is an AI-assisted illustration based on the island outline. Its buildings,
             boats and labels are artistic interpretations, and so are the drawings on this page. The{' '}
-            <Link href="/explore">3D atlas</Link> uses mapped footprints, with approximate heights
-            where measurements are missing. Roof colors and landscaping are illustrative.
+            <Link href="/explore">3D atlas</Link> draws today’s buildings on City of Tampa outlines,
+            or OpenStreetMap’s where the City has none, at heights measured from the 2025 USGS
+            lidar survey. A height that could not be measured is an estimate and says so. Walls
+            are left plain, and landscaping outside the Village is illustrative.
           </p>
           <p>
             The earliest views use approximate chart traces. The{' '}

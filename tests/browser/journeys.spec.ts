@@ -54,9 +54,9 @@ test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
     [0.38, 0.51],
   ]) {
     await stage.click({ position: { x: x * box.width, y: y * box.height } })
-    if (await page.getByText(/Mapped footprint|Village building/).isVisible()) break
+    if (await page.getByText(/Mapped footprint|Measured building|Surveyed outline|Village building/).isVisible()) break
   }
-  await expect(page.getByText(/Mapped footprint|Village building/)).toBeVisible()
+  await expect(page.getByText(/Mapped footprint|Measured building|Surveyed outline|Village building/)).toBeVisible()
   await expect(page).toHaveURL(/building=/)
 })
 test('Village distinguishes historical addresses and unknown future activity', async ({ page }) => {

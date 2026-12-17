@@ -2,6 +2,9 @@
 
   python scripts/scene/check.py lidar       outlines, roof forms and tree crowns over the lidar
   python scripts/scene/check.py aerial      outlines over a recent public aerial photograph
+  python scripts/scene/check.py island      the island outside the Village: one picture a block,
+                                            outlines over the lidar, and a small picture of it all
+  python scripts/scene/check.py island -1130 -135   one picture, 240 m square, around a station and offset
 
 Station runs down the picture and offset to the right, so the boulevard is a vertical line and
 east is on the right. Two pixels to the metre.
@@ -199,11 +202,75 @@ def aerial():
     print('wrote', OUT / 'aerial-outlines.png', image.shape, '·', AERIAL_CREDIT)
 
 
+def island_picture(s0, d0, s1, d1, px, found, held, measured, tiles):
+    """Outlines over the lidar for one piece of the island. Roofs are warm, by height; trees
+    green; ground grey. An outline takes the colour of its roof form; red where nothing stands
+    in it, grey where its tile has not been fetched, white for the Village's own. Magenta rings
+    mark roofs that no outline layer has."""
+    global S0, D0, PX
+    S0, D0, PX = s0, d0, px
+    rows, cols = int((s1 - s0) * px), int((d1 - d0) * px)
+    cloud = L.island_cloud(s0, s1, d0, d1, tiles)
+    image = np.full((rows, cols, 3), 20, dtype=np.uint8)
+    r, c = ((cloud['s'] - s0) * px).astype(int), ((cloud['d'] - d0) * px).astype(int)
+    ok = (r >= 0) & (r < rows) & (c >= 0) & (c < cols)
+    g = ok & (cloud['cls'] == 2)
+    image[r[g], c[g]] = (70, 70, 70)
+    v = ok & (cloud['cls'] == 1) & (cloud['of'] >= 2)
+    image[r[v], c[v]] = (30, 90, 40)
+    top = np.full((rows, cols), -99, dtype=np.float32)
+    b = ok & (cloud['cls'] == 6)
+    np.maximum.at(top, (r[b], c[b]), cloud['h'][b])
+    roof = top > -50
+    tone = np.clip((top[roof] - 3) * 22, 40, 255).astype(np.uint8)
+    image[roof] = np.column_stack([tone, (tone * 0.8).astype(np.uint8), (tone * 0.55).astype(np.uint8)])
+    for one in held + found:
+        if one['box'][2] < s0 or one['box'][0] > s1 or one['box'][3] < d0 or one['box'][1] > d1 or L.area_of(one['ring']) < 4:
+            continue
+        m = measured['buildings'].get(one['id'], {})
+        colour = (255, 255, 255) if one.get('held') else TYPES.get(m.get('type'), (150, 150, 150) if m.get('status') == 'lidar tile not fetched' else (255, 0, 0))
+        ring(image, one['ring'], colour, 2 if px >= 2 else 1)
+        for hole in one['holes']:
+            ring(image, hole, colour)
+    for m in measured.get('missing', []):
+        if s0 <= m['s'] <= s1 and d0 <= m['d'] <= d1:
+            disc(image, m['s'], m['d'], max(3, (m['area'] / np.pi) ** 0.5), (255, 0, 255))
+    return image
+
+
+def island():
+    found, held = L.island_footprints()
+    measured = json.loads((L.CACHE / 'island-heights.json').read_text())
+    tiles = L.island_tiles()
+    if len(sys.argv) >= 4:
+        s, d = float(sys.argv[2]), float(sys.argv[3])
+        half = float(sys.argv[4]) if len(sys.argv) > 4 else 120
+        path = OUT / 'island' / f'at{int(s):+05d}{int(d):+05d}.png'
+        png(path, island_picture(s - half, d - half, s + half, d + half, 4, found, held, measured, tiles))
+        print('wrote', path)
+        return
+    stations = [b['box'][0] for b in found] + [b['box'][2] for b in found]
+    offsets = [b['box'][1] for b in found] + [b['box'][3] for b in found]
+    s0, s1, d0, d1 = min(stations) - 30, max(stations) + 30, min(offsets) - 30, max(offsets) + 30
+    png(OUT / 'island' / 'all.png', island_picture(s0, d0, s1, d1, 0.5, found, held, measured, tiles))
+    n = 0
+    for i in range(int(L.EXTENT[0] // L.BLOCK)):
+        for j in range(int(L.EXTENT[1] // L.BLOCK)):
+            a, b = L.CORNER[0] + i * L.BLOCK, L.CORNER[1] + j * L.BLOCK
+            if not any(a <= (o['box'][0] + o['box'][2]) / 2 < a + L.BLOCK and b <= (o['box'][1] + o['box'][3]) / 2 < b + L.BLOCK for o in found):
+                continue
+            png(OUT / 'island' / f'block-{i:02d}-{j:02d}.png', island_picture(a - 20, b - 20, a + L.BLOCK + 20, b + L.BLOCK + 20, 3, found, held, measured, tiles))
+            n += 1
+    print('wrote', OUT / 'island', '·', n, 'blocks and all.png')
+
+
 if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else ''
     if what == 'lidar':
         lidar()
     elif what == 'aerial':
         aerial()
+    elif what == 'island':
+        island()
     else:
         raise SystemExit(__doc__)

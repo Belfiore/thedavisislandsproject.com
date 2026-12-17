@@ -5,10 +5,11 @@
 //
 // Present day only (research ADR-3202): `surroundings` is called for the survey year alone.
 import { ShapeUtils, Vector2 } from 'three'
-import { canopy, sceneBuildings, sceneScope, sourceTitle, surroundings as around, type SceneBuilding } from '../../content/scene'
-import { centre, local, type Building } from '../geo'
+import { canopy, sceneScope, sourceTitle, surroundings as around, type SceneBuilding } from '../../content/scene'
+import { surveyed } from '../../content/streetscape'
+import { local, type Building } from '../geo'
 import { atPool } from '../pool'
-import { Tools, type Model, type Provenance } from './parts'
+import { Tools, type Face, type Model, type Provenance } from './parts'
 import { street, world, type V } from './route'
 
 export type XY = [number, number]
@@ -131,11 +132,11 @@ export type Massing = 'flat' | 'parapet' | 'gable' | 'hip' | 'pitched, schematic
 
 /**
  * One building as a plain mass under its roof. Returns the roof that could be drawn.
- * `far` draws it for a distant view: the outline loosened by up to 0.6 m and a level top at the
- * measured height, with no roof form.
+ * `far` draws it for a distant view: the outline loosened by up to `slack` metres and a level top
+ * at the measured height, with no roof form.
  */
-export function mass(t: Tools, b: SceneBuilding, far = false): Massing {
-  const ring = far ? loose(outline(b.ring)) : outline(b.ring)
+export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6): Massing {
+  const ring = far ? loose(outline(b.ring), slack) : outline(b.ring)
   const holes = far ? [] : (b.holes ?? []).map((h) => outline(h).reverse())
   const { eave, top, value } = b.height
   const pitched = b.roof.type === 'hip' || b.roof.type === 'gable'
@@ -260,34 +261,50 @@ export function inScope(east: number, south: number) {
   const [s, d] = street(east, south)
   return s >= s0 && s <= s1 && d >= d0 && d <= d1
 }
-const within = ([x, y]: XY, ring: XY[]) => {
-  let hit = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [a, b] = ring[i],
-      [c, e] = ring[j]
-    if (b > y !== e > y && x < ((c - a) * (y - b)) / (e - b) + a) hit = !hit
-  }
-  return hit
-}
-const plans = sceneBuildings.map((b) => outline(b.ring))
 /**
- * Whether a mapped OpenStreetMap block gives way to the scene data. Inside the covered area
- * every block does: its height there is a tag or a default, not a measurement, and the real
- * building, where there is one, is drawn from its City outline and lidar height instead.
+ * Whether a mapped OpenStreetMap block gives way to the scene data. On the whole island every
+ * block does: its height is a tag or a default, not a measurement, and the real building, where
+ * there is one, is drawn from its City outline and lidar height instead (the Village blocks from
+ * src/content/scene.ts, the rest of the island from src/content/island.ts).
  */
 export function replaced(b: Building) {
   // The pool is a landmark with a model of its own.
-  if (atPool(b.id)) return false
-  const [east, south] = local(centre(b))
-  if (inScope(east, south)) return true
-  const at = street(east, south) as XY
-  return plans.some((ring) => within(at, ring))
+  return !atPool(b.id)
 }
 
-/** A distant outline: corners closer than 0.6 m to the line between their neighbours are dropped. */
-const loose = (ring: XY[]) => {
-  const plain = smooth(ring, 0.6)
-  return plain.length >= 3 && Math.abs(area(plain)) > Math.abs(area(ring)) * 0.9 ? plain : ring
+/** A distant outline: corners closer than `slack` to the line between their neighbours are dropped. */
+const loose = (ring: XY[], slack: number): XY[] => {
+  const plain = smooth(ring, slack)
+  if (plain.length >= 3 && Math.abs(area(plain)) > Math.abs(area(ring)) * 0.9) return plain
+  // Too much of the plan went with them: try again with half the slack.
+  return slack > 0.6 ? loose(ring, Math.max(0.6, slack / 2)) : ring
+}
+/** How far an outline is loosened for the whole-island view, where a house is a few pixels wide. */
+export const distant = 2
+/**
+ * The island beyond the Village blocks: one plain mass a building, as around the Village. A
+ * part's id is the mapped OpenStreetMap way the building takes the place of, so a click on it
+ * opens the same record the mapped block did. `far` draws level tops on outlines loosened
+ * further than around the Village, for the view of the whole island.
+ *
+ * These buildings were measured today (research ADR-3202): for any year but the survey's,
+ * nothing is drawn.
+ */
+export function island(model: Model, buildings: (SceneBuilding & { mapped?: number })[], year: number, far: boolean): Around[] {
+  if (!surveyed(year)) return []
+  return buildings.map((b) => {
+    const t = new Tools(model, 'Building • ' + b.id, b.mapped ?? 0)
+    t.part.from = sourceOf(b)
+    return { building: b, massing: mass(t, b, far, distant) }
+  })
+}
+/** The tones of a selected building: walls, then roof. */
+export const chosen = ['#f6ac5c', '#ff8649']
+/** A building picked out on the map: its own mass under its roof, in the selection's tones. */
+export function selection(model: Model, b: SceneBuilding) {
+  const t = new Tools(model, 'Selected • ' + b.id)
+  mass(t, b)
+  t.part.faces = t.part.faces.map(([paint, ...corners]) => [paint === wall ? chosen[0] : chosen[1], ...corners] as Face)
 }
 export type Around = { building: SceneBuilding; massing: Massing }
 /**
