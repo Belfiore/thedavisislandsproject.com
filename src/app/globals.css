@@ -5,6 +5,9 @@
   --light: #edefe5;
   --accent: #a65032;
   --line: #d9d9ca;
+  /* Map keys only: land sales on the timeline, and modelled flood water. */
+  --gold: #b8892b;
+  --water: #3f7fae;
   --serif: 'Newsreader Variable', Georgia, serif;
   --sans: 'DM Sans Variable', Arial, sans-serif;
   --gutter: clamp(28px, 6.25vw, 116px);

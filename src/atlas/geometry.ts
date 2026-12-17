@@ -1,4 +1,7 @@
 import * as T from 'three'
+import { isFront, facing } from './street/outline'
+import { inside } from './street/promenade'
+import { inScope, replaced } from './street/surround'
 import { appendPool, atPool } from './pool'
 import { local, heightOf, centre, type AtlasData, type Building } from './geo'
 
@@ -93,7 +96,8 @@ const widths: Record<string, number> = {
   pier: 3,
 }
 function building(batch: Surface, b: Building, selected = false) {
-  const h = heightOf(b)
+  // East Davis blocks take the surveyed height. Raw map tags there run to 18 m for one storey.
+  const h = facing(b.id)?.height ?? heightOf(b)
   const p = b.p.map(local)
   const roof = b.levels && b.levels >= 5 ? '#cbc5ae' : palette[b.id % palette.length]
   batch.solid(p, 0.5, h + 0.5, selected ? '#ff8649' : roof, selected ? '#f6ac5c' : '#f8e9cb', b.id)
@@ -111,6 +115,7 @@ export function geometry(data: AtlasData) {
   const shore = new Surface(),
     modern = new Surface(),
     coarse = new Surface(),
+    streetBlocks = new Surface(),
     buildings = new Surface()
   const green: XY[] = []
   for (const polygon of data.land) {
@@ -148,12 +153,19 @@ export function geometry(data: AtlasData) {
       const length = Math.hypot(dx, dz)
       for (let dist = 8; dist < length; dist += 21) {
         const side = (green.length % 2 ? 1 : -1) * (w * 0.5 + 3)
-        green.push([x + (dx * dist - dz * side) / length, z + (dz * dist + dx * side) / length])
+        const tree: XY = [
+          x + (dx * dist - dz * side) / length,
+          z + (dz * dist + dx * side) / length,
+        ]
+        // Around the Village the tree crowns come from the lidar, so no stand-in trees are placed.
+        if (!inside(...tree) && !inScope(...tree)) green.push(tree)
       }
     }
   }
   for (const b of data.buildings) {
-    building(atPool(b.id) ? coarse : buildings, b)
+    // Around the Village the mapped blocks give way to the City outlines and lidar heights.
+    if (!isFront(b.id) && replaced(b)) continue
+    building(atPool(b.id) ? coarse : isFront(b.id) ? streetBlocks : buildings, b)
   }
   const trees = new T.InstancedMesh(
     new T.IcosahedronGeometry(1, 0),
@@ -181,15 +193,21 @@ export function geometry(data: AtlasData) {
   const ground = modern.mesh()
   const poolOverview = coarse.mesh()
   poolOverview.castShadow = poolOverview.receiveShadow = true
-  town.add(ground, blocks, trees, trunk, poolOverview)
+  const streetOverview = streetBlocks.mesh()
+  streetOverview.castShadow = streetOverview.receiveShadow = true
+  town.add(ground, blocks, trees, trunk, poolOverview, streetOverview)
   ground.receiveShadow = true
-  return { terrain, town, blocks, ground, poolOverview }
+  return { terrain, town, blocks, ground, poolOverview, streetOverview }
 }
 export function dispose(obj: T.Object3D) {
   obj.traverse((mesh) => {
     if (mesh instanceof T.Mesh) {
       mesh.geometry.dispose()
-      mesh.material.dispose()
+      // A street mesh carries one material for each finish.
+      for (const material of [mesh.material].flat() as (T.Material & { map?: T.Texture | null })[]) {
+        material.map?.dispose()
+        material.dispose()
+      }
     }
     if (mesh instanceof T.InstancedMesh) mesh.dispose()
   })
@@ -208,7 +226,7 @@ export function poolModel(data: AtlasData) {
 export function details(data: AtlasData, target: T.Vector3, customPool = false) {
   const batch = new Surface()
   for (const b of data.buildings) {
-    if (customPool && atPool(b.id)) continue
+    if (isFront(b.id) || replaced(b) || (customPool && atPool(b.id))) continue
     const [x, z] = local(centre(b))
     if (Math.hypot(x - target.x, z - target.z) > 360) continue
     const p = b.p.map(local)

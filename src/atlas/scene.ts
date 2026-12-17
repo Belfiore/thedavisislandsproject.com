@@ -1,16 +1,36 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { baySurface } from './water'
+import { occlusion } from './occlusion'
+import { pacer } from './pace'
+import { figureMesh, streetMesh, surroundMesh } from './street/mesh'
+import { replaced } from './street/surround'
+import { streetCamera } from './street/camera'
+import { world } from './street/route'
+import { isFront, facing, walls } from './street/outline'
+import { frontOfWay } from './street/record'
+import { appearance } from './street/looks'
+import { nominal } from './street/fronts'
+import type { Walk } from './street/stops'
 import { geometry, dispose, highlight, details, poolModel } from './geometry'
 import { historicalLayers } from './history'
 import { atPool } from './pool'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
 import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
+import { first } from '@/content/village'
+import { surveyed } from '@/content/streetscape'
 export interface View {
   year: number
   place?: Place
   building?: Building
   village: boolean
+  walk?: Walk
+  /** A tide-gauge level in feet above NAVD88. Buildings show their modelled depth at that level. */
+  water?: number
+  /** Debug: stand a 1.8 m person and a 4.5 m car in the street to check the scale. */
+  scale?: boolean
+  /** False turns off the shading of corners and recesses on the street (`?shade=0`). */
+  shade?: boolean
 }
 export function start(
   canvas: HTMLCanvasElement,
@@ -19,8 +39,28 @@ export function start(
   fail: () => void,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
+  // Times each frame. A machine that draws slowly is sent one frame at a time, with a rest after it.
+  // The street's shading waits for the first plain frame to be timed, then is drawn if it was quick.
+  let unshaded = false
+  const pace = pacer(renderer.getContext() as WebGL2RenderingContext, () => {
+    // The first frame of a view is slow on any machine, so a second plain frame is timed before deciding.
+    if (unshaded && (pace.mayShade() || pace.unsure())) request()
+  })
   const scene = new T.Scene()
-  const { terrain, town, blocks, ground, poolOverview } = geometry(data)
+  const { terrain, town, blocks, ground, poolOverview, streetOverview } = geometry(data)
+  // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
+  const around = surroundMesh()
+  town.add(around.group)
+  let figures: ReturnType<typeof figureMesh> | undefined
+  let shade: ReturnType<typeof occlusion> | undefined
+  let street: ReturnType<typeof streetMesh> | undefined
+  // The Village street follows the year shown. Elsewhere it appears only at close range.
+  function lay(year: number) {
+    if (!street) scene.add((street = streetMesh(data)).group)
+    street.show(year, inPeriod(release.geometry, year))
+  }
+  const walker = streetCamera(canvas, request)
+  const mid = new T.Vector3(...world(173, 0))
   const historical = historicalLayers()
   scene.add(...historical.map((l) => l.mesh))
   const sun = new T.DirectionalLight('#fff1d8', 2.05)
@@ -39,8 +79,10 @@ export function start(
   let landmark: T.Mesh | undefined
   const [poolX, poolZ] = local(pool.point)
   const detailCenter = new T.Vector3(Infinity, 0, 0)
-  scene.add(terrain, town, new T.HemisphereLight('#fffdf8', '#eee6cd', 1.8), sun)
-  scene.background = new T.Color('#66abae')
+  const daylight = new T.HemisphereLight('#fffdf8', '#eee6cd', 1.8)
+  scene.add(terrain, town, daylight, sun)
+  const backdrop = new T.Color('#66abae')
+  scene.background = backdrop
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 20000)
   const controls = new OrbitControls(camera, canvas)
   controls.screenSpacePanning = false
@@ -56,7 +98,7 @@ export function start(
     height = 0,
     frame = 0,
     zoom = 1
-  let view: View, selected: T.Mesh | undefined
+  let view: View, selected: T.Mesh | T.LineSegments | undefined
   let tween:
     | {
         start: number
@@ -77,6 +119,9 @@ export function start(
   function paint(time: number) {
     frame = 0
     if (!view) return
+    // On a slow machine the newest state is drawn once the last frame is done and the page has had
+    // its turn, so sliders and keys are not queued behind the drawing.
+    if (pace.held()) return request()
     if (tween) {
       const t = tween,
         ratio = T.MathUtils.clamp((time - t.start) / t.duration, 0, 1)
@@ -116,14 +161,53 @@ export function start(
       poolOverview.visible = !landmark.visible
     }
     if (neighborhood) neighborhood.visible = camera.zoom >= 6
+    const walk = view.walk
+    // A block from the boulevard, roofs are drawn only when the map is close enough to show them.
+    if (around.group.visible) around.detail(!walk && camera.zoom >= 3)
+    const target = walk ? walker.pose(width, height) : controls.target
+    const close = view.village
+      ? view.year >= first
+      : town.visible && camera.zoom >= 4 && target.distanceTo(mid) < 800
+    if (close) lay(view.year)
+    if (street) street.group.visible = close
+    streetOverview.visible = !close
     const shadow = sun.shadow.camera
-    const extent = Math.min(3300, (1700 * Math.max(1, width / height)) / camera.zoom)
+    const extent = walk ? 43 : Math.min(3300, (1700 * Math.max(1, width / height)) / camera.zoom)
     shadow.left = shadow.bottom = -extent
     shadow.top = shadow.right = extent
     shadow.updateProjectionMatrix()
-    sun.target.position.copy(controls.target)
-    sun.position.copy(controls.target).add(lightOffset)
-    renderer.render(scene, camera)
+    sun.target.position.copy(target)
+    sun.position.copy(target).add(lightOffset)
+    daylight.intensity = walk ? 2.2 : 1.8
+    // On the street: a warm low-angle sun, a cool sky and light bounced up from pale paving.
+    daylight.color.set(walk ? '#eef4ff' : '#fffdf8')
+    daylight.groundColor.set(walk ? '#f6ead4' : '#eee6cd')
+    sun.color.set(walk ? '#ffe6bf' : '#fff1d8')
+    sun.intensity = walk ? 2.3 : 2.05
+    // Shadow edges soften with distance from what casts them.
+    sun.shadow.radius = walk ? 2.6 : 1
+    sun.shadow.normalBias = walk ? 0.092 : 0.45
+    sun.shadow.bias = walk ? -0.000014 : -0.00004
+    scene.background = walk ? walker.sky : backdrop
+    scene.fog = walk ? walker.fog : null
+    // On the street, on a screen wide enough to carry it, corners and recesses are shaded.
+    // It waits until a plain frame has been timed and found quick, and a machine that then needs
+    // more than a quarter of a second for each of two shaded frames goes without.
+    const wanted = !!walk && view.shade !== false && width >= 750
+    const shaded = wanted && pace.mayShade()
+    unshaded = wanted && !shaded
+    if (shaded) {
+      if (!shade) {
+        shade = occlusion(renderer, scene, walker.camera)
+        shade.resize(width, height, renderer.getPixelRatio())
+      }
+      shade.render()
+    } else renderer.render(scene, walk ? walker.camera : camera)
+    pace.drawn(shaded)
+    if (walk) {
+      for (const { el } of markers) el.hidden = true
+      return
+    }
     const shown: DOMRect[] = []
     for (const { item, el, v } of markers) {
       const projected = v.clone().project(camera)
@@ -192,11 +276,20 @@ export function start(
     let point: Point = village ? [-82.45369, 27.92647] : [-82.4551, 27.9226]
     if (place) point = place.point
     if (building) point = centre(building)
-    const historical = !inPeriod(release.geometry, view.year)
+    // The Village has a street model for every year from 1925. Other past years show the island.
+    const historical = !inPeriod(release.geometry, view.year) && !(village && view.year >= first)
     if (historical) point = [-82.4551, 27.9226]
     const close = !historical && !!(place || building || village)
     const [x, z] = local(point)
     const poolView = !historical && place === pool
+    const facade = close ? facing(building?.id ?? place?.building ?? -1) : undefined
+    if (facade) {
+      const { station: s, side, d, height: h } = facade
+      const target = new T.Vector3(...world(s, side * d, h * 0.35))
+      const offset = new T.Vector3(...world(s + 7, side * (d - 20), 12)).sub(target)
+      fly(target, Math.min(45, (2400 * width) / height / 48), offset, instant)
+      return
+    }
     const direction = poolView
       ? new T.Vector3(1, 0.9, 0.13)
       : close
@@ -234,6 +327,7 @@ export function start(
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65))
     renderer.setSize(width, height, false)
+    shade?.resize(width, height, renderer.getPixelRatio())
     if (view) focus(true)
   }
   camera.position.set(4900, 4100, 3200)
@@ -254,9 +348,16 @@ export function start(
   const byId = new Map(data.buildings.map((b) => [b.id, b]))
   function update(next: View) {
     const initial = !view
-    view = next
-    const today = inPeriod(release.geometry, view.year)
+    const today = inPeriod(release.geometry, next.year)
+    view = next.village && next.year >= first ? next : { ...next, walk: undefined }
+    if (view.village && view.year >= first) lay(view.year)
+    street?.flood(view.village ? view.water : undefined)
+    controls.enabled = !view.walk
+    walker.update(view.walk)
     town.visible = today
+    around.group.visible = surveyed(view.year)
+    if (view.scale && !figures) scene.add((figures = figureMesh()))
+    if (figures) figures.visible = !!view.scale && view.village
     terrain.visible = true
     for (const layer of historical) {
       layer.mesh.visible = inPeriod(layer, view.year)
@@ -265,8 +366,8 @@ export function start(
     for (const { p, post } of evidence) {
       post.visible =
         !today &&
+        !view.village &&
         !!recordAt(p, view.year) &&
-        (!view.village || p === bay || view.place === p) &&
         (!view.place || view.place === p)
     }
     markers.forEach(({ v, item }) => {
@@ -283,7 +384,31 @@ export function start(
       selected = undefined
     }
     const b = view.building ?? byId.get(view.place?.building ?? -1)
-    if (b && today && view.place !== pool) {
+    const f = b && view.village ? frontOfWay(b.id) : undefined
+    if (f) {
+      // Outline the selected Village building at the ground and at the height it is drawn.
+      const a = appearance(f.building, view.year)
+      if (a.shown !== 'absent' && a.shown !== 'unrecorded') {
+        const top = a.height?.value ?? (a.shown === 'earlier' ? 0.3 : nominal)
+        const ring = walls(f, view.year)
+        const edges = ring.flatMap(([s, d], i) => {
+          const [S, D] = ring[(i + 1) % ring.length]
+          return [world(s, d, 0.2), world(S, D, 0.2), world(s, d, top + 0.3), world(S, D, top + 0.3), world(s, d, 0.2), world(s, d, top + 0.3)]
+        })
+        const outline = new T.LineSegments(
+          new T.BufferGeometry().setFromPoints(edges.map((v) => new T.Vector3(...v))),
+          new T.LineBasicMaterial({ color: '#a65032', depthTest: false }),
+        )
+        outline.renderOrder = 5
+        scene.add((selected = outline))
+      }
+    }
+    if (view.walk) {
+      tween = undefined
+      request()
+      return
+    }
+    if (b && today && view.place !== pool && !isFront(b.id) && !replaced(b)) {
       selected = highlight(b)
       scene.add(selected)
     }
@@ -296,7 +421,7 @@ export function start(
   function onUp(e: PointerEvent) {
     if (
       !down ||
-      !town.visible ||
+      !(town.visible || street?.group.visible) ||
       Math.hypot(down.clientX - e.clientX, down.clientY - e.clientY) > 5
     )
       return
@@ -308,10 +433,14 @@ export function start(
         ((e.clientX - rect.left) * 2) / width - 1,
         1 - ((e.clientY - rect.top) * 2) / height,
       ),
-      camera,
+      view.walk ? walker.camera : camera,
     )
+    // On the street only the street model can be picked. A drag to look around never selects.
     const hit = ray.intersectObjects<T.Mesh>(
-      [blocks, ground, landmark?.visible ? landmark : poolOverview],
+      [
+        ...(town.visible && !view.walk ? [blocks, ground, landmark?.visible ? landmark : poolOverview] : []),
+        ...(street?.group.visible ? street.pick : town.visible ? [streetOverview] : []),
+      ],
       false,
     )[0]
     if (!hit) return
@@ -331,18 +460,22 @@ export function start(
   canvas.addEventListener('webglcontextlost', fail)
   return {
     update,
-    zoom: (factor: number) => fly(controls.target.clone(), camera.zoom * factor),
-    reset: () => focus(),
+    zoom: (factor: number) =>
+      view.walk ? walker.adjust(factor) : fly(controls.target.clone(), camera.zoom * factor),
+    reset: () => (view.walk ? walker.reset() : focus()),
     rotate: (angle: number) =>
-      fly(
-        controls.target.clone(),
-        camera.zoom,
-        camera.position
-          .clone()
-          .sub(controls.target)
-          .applyAxisAngle(new T.Vector3(0, 1, 0), angle),
-      ),
+      view.walk
+        ? walker.rotate(angle)
+        : fly(
+            controls.target.clone(),
+            camera.zoom,
+            camera.position
+              .clone()
+              .sub(controls.target)
+              .applyAxisAngle(new T.Vector3(0, 1, 0), angle),
+          ),
     destroy() {
+      walker.dispose()
       observer.disconnect()
       cancelAnimationFrame(frame)
       controls.dispose()
@@ -351,6 +484,8 @@ export function start(
       canvas.removeEventListener('webglcontextlost', fail)
       dispose(scene)
       sun.shadow.dispose()
+      shade?.dispose()
+      pace.dispose()
       renderer.dispose()
     },
   }
