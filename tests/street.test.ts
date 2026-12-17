@@ -115,7 +115,8 @@ test('each front sits on the measured outline and inside the surveyed height', (
   const { model } = build(present)
   for (const f of record) {
     const survey = building(f.building)!.lidar.find((l) => l.epoch === 2025)!
-    const top = Math.max(...model.filter((p) => p.ref === f.building).flatMap((p) => p.faces.flatMap(([, ...v]) => v.map((c) => c![1]))))
+    // Plant on the roof is small against the roof, so it stands above the roof's 98th percentile: it is checked on its own.
+    const top = Math.max(...model.filter((p) => p.ref === f.building && p.name !== 'Rooftop units').flatMap((p) => p.faces.flatMap(([, ...v]) => v.map((c) => c![1]))))
     // Nothing rises more than a parapet above the tallest surveyed point, or falls far short of the eave.
     assert.ok(top - 0.76 <= survey.top! + 0.75, `${f.building} model top ${(top - 0.76).toFixed(2)} over lidar ${survey.top}`)
     assert.ok(top - 0.76 >= (f.wall?.height ?? survey.edge!) - 0.1, `${f.building} model top ${(top - 0.76).toFixed(2)} under eave`)
@@ -419,7 +420,8 @@ test('the present street keeps the detail of the first street study', () => {
 test('today\'s trees and street lights stand where the street survey puts them', () => {
   const model: Model = []
   promenade(model, present)
-  const prototypes = model.filter((p) => p.instances)
+  // Trees are instances of three prototypes. Other repeated things (pickets, bulbs, bollards) are furniture.
+  const prototypes = model.filter((p) => p.instances && !p.name.includes('fur-'))
   const copies = prototypes.flatMap((p) => p.instances!.map((i) => ({ part: p, ...i })))
   const trees = planted()
   // Every surveyed tree is accounted for: drawn once, or left out with a reason.

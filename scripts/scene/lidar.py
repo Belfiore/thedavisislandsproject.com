@@ -622,56 +622,270 @@ def canopy(found, results, S, D, H, CLS, OF):
     return trees
 
 
+# The lengths of boulevard between the three brick crossings, where its section and paint are read.
+BLOCKS = ((9.5, 164.6), (183.9, 337.1))
+
+
 def section(S, D, H, CLS, I):
-    """The boulevard's cross-section from ground returns, every 5 m: where the asphalt ends at
-    the gutter, and where the kerb stands behind the parking bays."""
-    ground = (CLS == 2) & (np.abs(D) <= 30)
-    S, D, H, I = S[ground], D[ground], H[ground], I[ground]
-    edges = np.arange(-30, 30.01, 0.25)
+    """The boulevard's cross-section from ground returns, every 2 m: the gutter where the
+    carriageway is lowest, and the kerb, if there is one, where the ground first steps up
+    behind it. Returns the cleaned rows."""
+    ground = (CLS == 2) & (np.abs(D) <= 22)
+    S, D, H = S[ground], D[ground], H[ground]
+    step = 0.25
+    edges = np.arange(3.0, 20.01, step)
     mid = (edges[:-1] + edges[1:]) / 2
-    rows = []
-    for station in np.arange(10, LENGTH - 5, 5.0):
-        a, b = np.searchsorted(S, [station - 2.5, station + 2.5])
-        which = np.digitize(D[a:b], edges) - 1
-        order = np.argsort(which, kind='stable')
-        which, hh = which[order], H[a:b][order]
-        lo, hi = np.searchsorted(which, np.arange(len(mid))), np.searchsorted(which, np.arange(len(mid)), side='right')
-        h = np.array([np.median(hh[i:j]) if j - i >= 5 else np.nan for i, j in zip(lo, hi)])
-        row = {'s': float(station)}
-        for side, name in ((-1, 'west'), (1, 'east')):
-            cells = sorted((k for k in range(len(mid)) if side * mid[k] > 5), key=lambda k: side * mid[k])
-            low = [k for k in cells if 6 <= side * mid[k] <= 11 and np.isfinite(h[k])]
-            if len(low) < 12:
-                row[name] = None
+    stations = np.concatenate([np.arange(a + 0.5, b, 2.0) for a, b in BLOCKS])
+    raw = {-1: [], 1: []}
+    for station in stations:
+        a, b = np.searchsorted(S, [station - 1.0, station + 1.0])
+        for side in (-1, 1):
+            d, h = side * D[a:b], H[a:b]
+            which = np.digitize(d, edges) - 1
+            hh = np.full(len(mid), np.nan)
+            for j in range(len(mid)):
+                mine = h[which == j]
+                if len(mine) >= 4:
+                    hh[j] = np.median(mine)
+            seen = np.isfinite(hh[(mid > 4) & (mid < 14)]).mean()
+            low = [j for j in range(len(mid)) if 7.5 <= mid[j] <= 10.5 and np.isfinite(hh[j])]
+            if seen < 0.6 or len(low) < 6:
+                raw[side].append(None)
                 continue
-            gutter = side * mid[min(low, key=lambda k: h[k])]
-            kerb, rise = None, 0.055
-            for n in range(len(cells) - 2):
-                k0, k2 = cells[n], cells[n + 2]
-                at = side * mid[cells[n + 1]]
-                if gutter <= at <= gutter + 8 and np.isfinite(h[k0]) and np.isfinite(h[k2]) and h[k2] - h[k0] > rise:
-                    rise, kerb = float(h[k2] - h[k0]), float(at)
-            row[name] = {'gutter': round(float(gutter), 2), 'kerb': None if kerb is None else round(kerb, 2), 'rise': round(rise, 2) if kerb else None}
-        rows.append(row)
+            g = min(low, key=lambda j: hh[j])
+            kerb = rise = None
+            for j in range(max(1, g - 2), len(mid) - 2):
+                if mid[j] > 14.5:
+                    break
+                if np.isfinite(hh[j - 1]) and np.isfinite(hh[j + 1]) and hh[j + 1] - hh[j - 1] > 0.06:
+                    after = hh[j + 1 : j + 4]
+                    kerb, rise = float(mid[j]), float(np.nanmax(after) - hh[j - 1])
+                    break
+            raw[side].append({'gutter': float(mid[g]), 'kerb': kerb, 'rise': rise})
+
+    # Clean each side along the street: one stray reading between two that agree gives way, and
+    # a run of like readings shares its median offset. Stations hidden by trees take their
+    # neighbours' reading and are marked as not seen.
+    def kind(r):
+        return None if r is None else 0 if r['kerb'] is None else 1 if r['kerb'] <= 10.6 else 2
+
+    rows = [{'s': round(float(st), 1)} for st in stations]
+    for side, name in ((-1, 'west'), (1, 'east')):
+        kinds = [kind(r) for r in raw[side]]
+        for i in range(1, len(kinds) - 1):
+            if kinds[i - 1] is not None and kinds[i - 1] == kinds[i + 1] and kinds[i] != kinds[i - 1] and abs(stations[i + 1] - stations[i - 1]) < 5:
+                kinds[i] = kinds[i - 1]
+                if raw[side][i] is not None and kinds[i] == 0:
+                    raw[side][i]['kerb'] = raw[side][i]['rise'] = None
+                elif raw[side][i] is None or raw[side][i]['kerb'] is None or kind(raw[side][i]) != kinds[i]:
+                    raw[side][i] = None
+        known = [i for i, k in enumerate(kinds) if k is not None]
+        filled = [kinds[min(known, key=lambda j: abs(j - i))] if kinds[i] is None else kinds[i] for i in range(len(kinds))]
+        i = 0
+        while i < len(filled):
+            j = i
+            while j + 1 < len(filled) and filled[j + 1] == filled[i] and stations[j + 1] - stations[j] < 3:
+                j += 1
+            members = [raw[side][k] for k in range(i, j + 1) if raw[side][k] is not None and kind(raw[side][k]) == filled[i]]
+            kerb = round(float(np.median([m['kerb'] for m in members])), 2) if filled[i] and members else None
+            rise = round(float(np.median([m['rise'] for m in members])), 2) if filled[i] and members else None
+            for k in range(i, j + 1):
+                around = [raw[side][n]['gutter'] for n in range(max(0, k - 2), min(len(filled), k + 3)) if raw[side][n] is not None and abs(stations[n] - stations[k]) < 5]
+                gutter = round(float(np.median(around)), 2) if around else 9.1
+                # A kerb never stands inside the gutter line.
+                rows[k][name] = {'gutter': min(gutter, kerb) if kerb else gutter, 'kerb': kerb, 'rise': rise, 'seen': raw[side][k] is not None}
+            i = j + 1
 
     def typical(name, key, a, b):
-        values = [r[name][key] for r in rows if r[name] and r[name][key] is not None and a <= r['s'] < b]
+        values = [r[name][key] for r in rows if r[name][key] is not None and a <= r['s'] < b]
         return round(float(np.median(values)), 2) if values else None
+
+    def share(name, test, a, b):
+        mine = [r[name] for r in rows if a <= r['s'] < b]
+        return round(sum(1 for m in mine if test(m)) / len(mine), 2)
 
     blocks = (('200', 40, 150), ('300', 200, 330))
     summary = {f'{name}_{label}_{key}': typical(name, key, a, b) for name in ('west', 'east') for label, a, b in blocks for key in ('gutter', 'kerb')}
+    summary.update({f'{name}_{label}_flush': share(name, lambda m: m['kerb'] is None, a, b) for name in ('west', 'east') for label, a, b in blocks})
+    print('street section (m from the centreline):', summary)
+    return {
+        'method': 'Median ground-return height in 0.25 m strips across the street, in 2 m lengths between the brick crossings. The gutter is the lowest strip 7.5 to 10.5 m from the centreline. The kerb is the first rise of more than 6 cm over half a metre behind it; where there is none, the paving runs flush up to the walk. A lone reading between two that agree is dropped, and each run shares its median.',
+        'date': '2025',
+        'confidence': 'estimated',
+        'summary': summary,
+        'stations': rows,
+    }
+
+
+def paint(S, D, CLS, I):
+    """Straight paint lines on the carriageway, read from lidar intensity: lane lines, stall
+    stripes and hatching. Fresh paint returns far more light than asphalt. Each line is found
+    with a Hough transform over the bright ground returns, fitted, and cut where bare asphalt
+    shows it has stopped. Where trees hide the ground a line is carried across the gap."""
+    bright_at, reach, res = 50000, 10.9, 0.15
+    # A line is read in half-metre lengths: long enough that paint 10 cm wide is all but sure to be hit.
+    CUT = 0.5
+    thetas = np.radians(np.arange(0.0, 180.0, 1.0))
+    cos, sin = np.cos(thetas), np.sin(thetas)
+    every = np.arange(len(thetas))
+    found = []
+    for a, b in ((BLOCKS[0][0] + 2.5, BLOCKS[0][1] - 2.5), (BLOCKS[1][0] + 2.5, BLOCKS[1][1] - 2.5)):
+        lo, hi = np.searchsorted(S, [a, b])
+        ground = (CLS[lo:hi] == 2) & (np.abs(D[lo:hi]) <= reach)
+        gs, gd, gi = S[lo:hi][ground], D[lo:hi][ground], I[lo:hi][ground]
+        # Bright means bright for the ground it lies on: concrete returns more light than asphalt.
+        # The ground's own level is the lower third of its cell, so a cell half full of paint still reads as asphalt.
+        cell = np.floor((gs - a) / 2).astype(np.int64) * 64 + np.floor((gd + 12) / 2).astype(np.int64)
+        order = np.argsort(cell, kind='stable')
+        ground_level = np.empty(len(gi))
+        for group in np.split(order, np.flatnonzero(np.diff(cell[order])) + 1):
+            ground_level[group] = np.percentile(gi[group], 30)
+        lit = gi >= np.maximum(bright_at, ground_level + 12000)
+        x, y = gs[lit], gd[lit]
+        rho = x[:, None] * cos + y[:, None] * sin
+        base = rho.min()
+        idx = ((rho - base) / res).astype(np.int64)
+        width = int(idx.max()) + 2
+        acc = np.zeros((len(thetas), width), np.int32)
+        np.add.at(acc, (np.broadcast_to(every, idx.shape), idx), 1)
+        alive = np.ones(len(x), bool)
+        dead = np.zeros((len(thetas), width - 1), bool)
+        for _ in range(4000):
+            pair = acc[:, :-1] + acc[:, 1:]
+            pair[dead] = 0
+            t, j = np.unravel_index(int(pair.argmax()), pair.shape)
+            if pair[t, j] < 9:
+                break
+            # The line through the peak, then fitted to the returns that lie on it.
+            ux, uy = -sin[t], cos[t]
+            cx, cy = (base + (j + 1) * res) * cos[t], (base + (j + 1) * res) * sin[t]
+            for grip in (0.22, 0.16, 0.14):
+                off = (x - cx) * -uy + (y - cy) * ux
+                on = alive & (np.abs(off) <= grip)
+                if on.sum() < 6:
+                    break
+                cx, cy = x[on].mean(), y[on].mean()
+                _, _, v = np.linalg.svd(np.column_stack([x[on] - cx, y[on] - cy]), full_matrices=False)
+                ux, uy = v[0]
+            off = (x - cx) * -uy + (y - cy) * ux
+            along = (x - cx) * ux + (y - cy) * uy
+            on = alive & (np.abs(off) <= 0.14)
+            took = np.zeros(len(x), bool)
+            if on.sum() >= 6:
+                goff = (gs - cx) * -uy + (gd - cy) * ux
+                gall = (gs - cx) * ux + (gd - cy) * uy
+                galong = gall[np.abs(goff) <= 0.14]
+                t0 = along[on].min()
+                n = int((along[on].max() - t0) / CUT) + 1
+                marks = np.bincount(((along[on] - t0) / CUT).astype(int), minlength=n)
+                inside = (galong >= t0) & (galong < t0 + n * CUT)
+                shown = np.bincount(((galong[inside] - t0) / CUT).astype(int), minlength=n)
+                # Along the street a line may pass under a whole tree; across it, only a branch.
+                level = abs(uy) < 0.05
+                bridge = 60 if level else 10
+                k = 0
+                while k < n:
+                    if not marks[k]:
+                        k += 1
+                        continue
+                    end, bare, hidden, m = k, 0, 0, k + 1
+                    while m < n:
+                        if marks[m]:
+                            end, bare, hidden = m, 0, 0
+                        elif shown[m] >= 2:
+                            bare += 1
+                            if bare > 1:
+                                break
+                        else:
+                            hidden += 1
+                            if hidden > bridge:
+                                break
+                        m += 1
+                    span = on & (along >= t0 + k * CUT) & (along < t0 + (end + 1) * CUT)
+                    length = float(along[span].max() - along[span].min()) if span.any() else 0.0
+                    painted = int((marks[k : end + 1] > 0).sum())
+                    seen = int(((marks[k : end + 1] > 0) | (shown[k : end + 1] >= 2)).sum())
+                    # A true line is paint nearly all the way. One that only crosses other lines is not.
+                    if length >= 1.5 and painted / max(seen, 1) >= 0.75 and span.sum() / length >= 4:
+                        t1, t2 = float(along[span].min()), float(along[span].max())
+                        # Paint stands out from the ground on both sides of it. The edge of a
+                        # concrete apron is bright on one side only, and is not paint.
+                        here = (gall >= t1) & (gall <= t2)
+                        core = np.median(gi[here & (np.abs(goff) <= 0.1)]) if (here & (np.abs(goff) <= 0.1)).sum() >= 5 else 0
+                        flanks = [gi[here & (side * goff >= 0.45) & (side * goff <= 0.95)] for side in (-1, 1)]
+                        if any(len(f) >= 8 and core - np.median(f) < 8000 for f in flanks):
+                            k = end + 1
+                            continue
+                        band = alive & (np.abs(off) <= 0.42) & (along >= t1) & (along <= t2)
+                        wide = float(min(0.6, max(0.1, 3.46 * np.std(off[band]))))
+                        take = alive & (np.abs(off) <= max(0.2, wide / 2 + 0.07)) & (along >= t1 - 0.1) & (along <= t2 + 0.1)
+                        took |= take
+                        shift = float(off[take].mean())
+                        p1 = (cx + ux * t1 - uy * shift, cy + uy * t1 + ux * shift)
+                        p2 = (cx + ux * t2 - uy * shift, cy + uy * t2 + ux * shift)
+                        found.append({'a': p1, 'b': p2, 'width': round(wide, 2), 'hidden': round(1 - seen / (end - k + 1), 2)})
+                    k = end + 1
+            if took.any():
+                alive &= ~took
+                np.subtract.at(acc, (np.broadcast_to(every, idx[took].shape), idx[took]), 1)
+            else:
+                dead[t, j] = True
+    # Lines that run with the street come out in pieces, because a long line is never quite
+    # straight. Pieces on the same line, less than 6 m apart, are joined end to end.
+    found = [dict(f, a=min(f['a'], f['b']), b=max(f['a'], f['b'])) for f in found]
+    level = sorted((f for f in found if abs(f['b'][1] - f['a'][1]) < 0.035 * (f['b'][0] - f['a'][0])), key=lambda f: f['a'][0])
+    for f in level:
+        if f.get('gone'):
+            continue
+        while True:
+            nxt = [g for g in level if g is not f and not g.get('gone') and -1.0 <= g['a'][0] - f['b'][0] <= 6.0 and abs(g['a'][1] - f['b'][1]) <= 0.3 and g['b'][0] > f['b'][0]]
+            if not nxt:
+                break
+            g = min(nxt, key=lambda g: g['a'][0])
+            if any(a <= f['b'][0] <= b for a, b in BLOCKS) != any(a <= g['a'][0] <= b for a, b in BLOCKS):
+                break
+            f['hidden'] = round(max(f['hidden'], g['hidden']), 2)
+            f['width'] = round((f['width'] + g['width']) / 2, 2)
+            f['b'] = g['b']
+            g['gone'] = True
+    found = [f for f in found if not f.get('gone') and np.hypot(f['b'][0] - f['a'][0], f['b'][1] - f['a'][1]) >= 1.5]
+    lines = []
+    for f in sorted(found, key=lambda f: (min(f['a'][0], f['b'][0]), f['a'][1])):
+        (s1, d1), (s2, d2) = sorted((f['a'], f['b']))
+        lines.append({
+            # In double precision: a single-precision longitude is only good to 0.75 m.
+            'line': [[round(float(v), 7) for v in lonlat_of(*unstreet(float(s), float(d)))] for s, d in ((s1, d1), (s2, d2))],
+            'width': f['width'],
+            'station': [round(float(s1), 2), round(float(s2), 2)],
+            'offset': [round(float(d1), 2), round(float(d2), 2)],
+            'hidden': f['hidden'],
+        })
+    slant = [np.degrees(np.arctan2(abs(l['offset'][1] - l['offset'][0]), abs(l['station'][1] - l['station'][0]))) for l in lines if 3.5 <= np.hypot(l['offset'][1] - l['offset'][0], l['station'][1] - l['station'][0]) <= 10]
+    slant = [v for v in slant if 25 <= v <= 80]
+    print(len(lines), 'paint lines ·', len(slant), 'stall stripes, median angle to the kerb', round(float(np.median(slant)), 1) if slant else None)
+    return {
+        'method': 'Bright ground returns (intensity of 50,000 or more out of 65,535, and 12,000 above the ground around them) within 10.9 m of the centreline, between the brick crossings. Lines found by a Hough transform, fitted to their returns, and cut where bare asphalt shows between marks. Only lines of 1.5 m or more that are brighter than the ground on both sides are kept. A line is carried across ground hidden by trees. Width from the spread of returns across the line. Curves, arrows and symbols are not traced.',
+        'date': '2025',
+        'confidence': 'measured',
+        'stall_angle': round(float(np.median(slant)), 1) if slant else None,
+        'lines': lines,
+    }
+
+
+def street_measure():
+    """The street's own measurements: its section and its paint."""
+    path = CACHE / 'lidar-scope.npz'
+    if not path.exists():
+        raise SystemExit('Run `scripts/scene/lidar.py crop` first.')
+    data = np.load(path)
+    order = np.argsort(data['s'], kind='stable')
+    S, D, H, CLS, I = data['s'][order], data['d'][order], data['h'][order], data['cls'][order], data['i'][order]
     out = {
         'source': {'title': 'USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)', 'url': LIDAR_URL, 'rights': 'Public domain (U.S. Geological Survey).', 'research': 'src-3205'},
-        'section': {
-            'method': 'Median ground-return height in 0.25 m strips across the street, in 5 m lengths. The gutter is the lowest strip 6 to 11 m from the centreline. The kerb is the largest rise of more than 5.5 cm over half a metre within 8 m behind the gutter; where there is none, the parking apron is flush with the walk.',
-            'date': '2025',
-            'confidence': 'estimated',
-            'summary': summary,
-            'stations': rows,
-        },
+        'section': section(S, D, H, CLS, I),
+        'paint': paint(S, D, CLS, I),
     }
     (CACHE / 'street-section.json').write_text(json.dumps(out))
-    print('street section (m from the centreline):', summary)
 
 
 def measure():
@@ -780,7 +994,6 @@ def measure():
         results[name]['traced'] = closed + closed[:1]
     extra = registration(found, results, S, D, CLS)
     trees = canopy(found, results, S, D, H, CLS, OF)
-    section(S, D, H, CLS, data['i'][order])
     atlas = Path('public/atlas.json')
     osm_date = json.loads(atlas.read_text())['sources'][0]['timestamp'][:10] if atlas.exists() else None
     for group in extra['missing']:
@@ -809,6 +1022,8 @@ if __name__ == '__main__':
         crop()
     elif what == 'measure':
         measure()
+    elif what == 'street':
+        street_measure()
     elif what == 'check':
         # Round trip of the projection on the boulevard's north end.
         e, n = to_plane(*NORTH)

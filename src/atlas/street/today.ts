@@ -362,6 +362,16 @@ export const undrawn: Record<string, string> = {
 const repaint = (item: Item, swap: Record<string, string>): Item =>
   JSON.parse(JSON.stringify(item), (_, v) => (typeof v === 'string' && swap[v.toLowerCase()] ? swap[v.toLowerCase()] : v))
 
+/**
+ * Umbrella colours the street survey read, by building. They are laid over the record's tables
+ * in order; `more` adds a table at the survey's own station where it saw more than the record has.
+ */
+export const umbrellas: Record<string, { row: string; cloths: string[]; more?: [number, number][] }> = {
+  'bld-0021': { row: 'fur-6221', cloths: ['#b23a2e'] },
+  'bld-0023': { row: 'fur-6222', cloths: ['#74777a'], more: [[54.4, -14.6]] },
+  'bld-0025': { row: 'fur-6220', cloths: ['#b23a2e', '#3f8f8c'] },
+  'bld-0029': { row: 'fur-6223', cloths: ['#b23a2e'] },
+}
 export type Today = { look: Look; note: string; rows: string[] }
 /** The newest look of a building with the present-day survey laid over it. */
 export function today(id: string, look: Look): Today | undefined {
@@ -369,13 +379,23 @@ export function today(id: string, look: Look): Today | undefined {
   if (!patch) return undefined
   const swap = patch.swap ?? {}
   const faces = look.faces.map((face) => ({ ...face, items: face.items.map((i) => repaint(i, swap)) }))
-  const drawn = patch.faces ? patch.faces(faces) : faces
+  const patched = patch.faces ? patch.faces(faces) : faces
+  const shade = umbrellas[id]
+  let n = 0
+  const drawn = shade
+    ? patched.map((face) => ({
+        ...face,
+        items: face.items.flatMap((i): Item[] =>
+          i.kind === 'tables' ? [...i.at, ...(shade.more ?? [])].map((at): Item => ({ kind: 'tables', at: [at], cloth: shade.cloths[n++ % shade.cloths.length] })) : [i],
+        ),
+      }))
+    : patched
   const signs = drawn.flatMap((face) => face.items.flatMap((i) => (i.kind === 'survey' ? [i.sign] : [])))
   const colours = coloursOf(id)
   return {
     look: { ...look, paint: patch.paint ?? look.paint, faces: drawn },
     note: patch.note,
-    rows: [...new Set([...(colours ? [colours.id] : []), ...signs])],
+    rows: [...new Set([...(colours ? [colours.id] : []), ...signs, ...(shade ? [shade.row] : [])])],
   }
 }
 /** Every survey sign placed on a building today, with whether its words are lettered. */

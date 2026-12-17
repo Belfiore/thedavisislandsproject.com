@@ -106,6 +106,8 @@ def street():
         measured = json.loads(section.read_text())
         data['sources']['usgs-lidar-2025'] = measured['source']
         data['section'] = measured['section']
+        if measured.get('paint'):
+            data['paint'] = measured['paint']
     write('street-2026.json', data)
     print(len(spaces), 'parking spaces,', len(lines), 'sidewalk lines', '· section' if section.exists() else '· no lidar section yet')
 

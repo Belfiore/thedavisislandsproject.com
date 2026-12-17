@@ -1,8 +1,10 @@
-import { Tools, type Model, circle, dark, curb } from './parts'
+import { Tools, type Model, type Provenance, circle, dark, curb } from './parts'
 import { present } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
 import { furnished } from './looks'
 import { lighting, planting } from './props'
+import { surface } from './ground'
+import { furniture as surveyedFurniture } from './furniture'
 import { type V, street, length } from './route'
 
 export function inside(east: number, south: number) {
@@ -201,45 +203,56 @@ export function promenade(model: Model, year = present) {
     for (const k of [-1, 1]) plain.box('#c8c2b6', length / 2, k * 19.6, 0, length + 19, 18.2, 0.15)
     return
   }
-  const strip = road.group('Lane paint and parking')
-  for (const [a, b] of [
-    [9.1, 164.4],
-    [183.9, length - 9.2],
-  ])
-    for (const k of [-1, 1]) {
-      strip.line(yellow, a, 0.124 * k, b, 0.124 * k, 0.102)
-      strip.line(paint, a, 3.74 * k, b, 3.74 * k, 0.12)
-    }
-  for (const [side, a, b, count] of parking) {
-    for (let i = 0; i <= count; i++) {
-      const x = a + 2 + ((b - a - 4) * i) / count
-      strip.line(paint, x + side * 1.86, side * 5.04, x - side * 1.86, side * 10.15, 0.11)
-    }
-  }
-  for (const [k, start, end] of [
-    [-1, 185, 201],
-    [1, 186, 196],
-    [1, 216, 222],
-    [-1, 256, 263],
-    [1, 264, 276],
-    [-1, 151.4, 156.9],
-  ]) {
-    for (let s = start; s < end; s += 2.2)
-      strip.line(paint, s, 3.8 * k, s - k * 2.4, k * 7.86, 0.21)
-  }
-  for (let s = 187; s < 199; s += 2.8) strip.rod('#dfaf3f', [s, -5.57, 0.02], [s, -5.57, 1], 0.046)
-  const sidewalk = road.group('Curb, sidewalk and driveways')
-  for (const k of [-1, 1]) {
+  // Today's street is drawn from measurements. Earlier furnished years keep the layout read by
+  // eye from the dated views, which is approximate and is never mixed with the survey.
+  const today = surveyed(year)
+  const first: Provenance = { source: 'First street study, from dated street views', date: '2022 to 2025', confidence: 'interpreted', basis: 'Read by eye from the dated views; not measured.' }
+  if (today) {
+    road.part.from = { source: 'USGS 3DEP lidar 2025', date: '2025', confidence: 'estimated', basis: 'The carriageway between the gutter lines the lidar shows.' }
+    surface(road)
+  } else {
+    const strip = road.group('Lane paint and parking')
     for (const [a, b] of [
-      [9.5, 164.6],
-      [183.9, 337.1],
-    ]) {
-      sidewalk.box('#c8c2b6', (a + b) / 2, k * 19.6, 0, b - a, 18.2, 0.15)
-      sidewalk.box(curb, (a + b) / 2, k * 10.51, 0, b - a, 0.29, 0.166)
-      for (let s = a; s < b; s += 2.22)
-        sidewalk.line('#a39f95', s, k * 10.7, s, k * 27, 0.016, 0.155)
-      sidewalk.line('#ada79a', a, k * 13, b, k * 13, 0.02, 0.157)
+      [9.1, 164.4],
+      [183.9, length - 9.2],
+    ])
+      for (const k of [-1, 1]) {
+        strip.line(yellow, a, 0.124 * k, b, 0.124 * k, 0.102)
+        strip.line(paint, a, 3.74 * k, b, 3.74 * k, 0.12)
+      }
+    for (const [side, a, b, count] of parking) {
+      for (let i = 0; i <= count; i++) {
+        const x = a + 2 + ((b - a - 4) * i) / count
+        strip.line(paint, x + side * 1.86, side * 5.04, x - side * 1.86, side * 10.15, 0.11)
+      }
     }
+    for (const [k, start, end] of [
+      [-1, 185, 201],
+      [1, 186, 196],
+      [1, 216, 222],
+      [-1, 256, 263],
+      [1, 264, 276],
+      [-1, 151.4, 156.9],
+    ]) {
+      for (let s = start; s < end; s += 2.2)
+        strip.line(paint, s, 3.8 * k, s - k * 2.4, k * 7.86, 0.21)
+    }
+    for (let s = 187; s < 199; s += 2.8) strip.rod('#dfaf3f', [s, -5.57, 0.02], [s, -5.57, 1], 0.046)
+  }
+  const sidewalk = road.group(today ? 'Driveways' : 'Curb, sidewalk and driveways')
+  if (today) sidewalk.part.from = first
+  for (const k of [-1, 1]) {
+    if (!today)
+      for (const [a, b] of [
+        [9.5, 164.6],
+        [183.9, 337.1],
+      ]) {
+        sidewalk.box('#c8c2b6', (a + b) / 2, k * 19.6, 0, b - a, 18.2, 0.15)
+        sidewalk.box(curb, (a + b) / 2, k * 10.51, 0, b - a, 0.29, 0.166)
+        for (let s = a; s < b; s += 2.22)
+          sidewalk.line('#a39f95', s, k * 10.7, s, k * 27, 0.016, 0.155)
+        sidewalk.line('#ada79a', a, k * 13, b, k * 13, 0.02, 0.157)
+      }
     for (const [a, b] of k < 0
       ? [
           [18, 39],
@@ -260,16 +273,20 @@ export function promenade(model: Model, year = present) {
     }
   }
   const furniture = road.group('Racks, lamps and signs')
+  if (today) furniture.part.from = first
   for (const s of crossings) {
-    junction(road.group('Brick crossing • ' + Math.round(s) + ' m'), s)
+    const crossing = road.group('Brick crossing • ' + Math.round(s) + ' m')
+    if (today) crossing.part.from = { ...first, basis: 'Brick paving and corner kerbs read by eye from the dated views. The 2025 lidar shows a crossing at this station.' }
+    junction(crossing, s)
     for (const k of [-1, 1]) if (s + k * 10 > 0 && s + k * 10 < length) stop(furniture, s, k)
   }
   rack(furniture, 155, 8.25)
   rack(furniture, 11, 9.3)
-  if (surveyed(year)) {
-    // Today's street: every tree and pole stands where the street survey puts it.
+  if (today) {
+    // Today's street: every tree, pole and piece of furniture stands where the street survey puts it.
     lighting(model)
     planting(model)
+    surveyedFurniture(model)
     return
   }
   // Before the survey year the planting and lamps are those of the first street study, read by

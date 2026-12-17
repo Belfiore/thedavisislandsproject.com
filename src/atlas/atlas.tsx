@@ -72,7 +72,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const walk = stop ? { index, station } : undefined
   const storm = village && !future && year === 2024 ? hour : undefined
   const water = storm === undefined ? undefined : surge.hours[storm].ft
-  const view: View = { place, building, year, village, walk, water }
+  // `?scale=1` stands a 1.8 m person and a 4.5 m car in the street: a check that one unit is one metre.
+  const scale = village && params.get('scale') === '1'
+  const view: View = { place, building, year, village, walk, water, scale }
   function settle() {
     clearTimeout(saving.current)
     clearTimeout(turning.current)
@@ -186,8 +188,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     }
   }, [])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building, walk, water })
-  }, [place, building, year, status, village, future, index, station, water])
+    if (status === 'ready') engine.current?.update({ place, year, village, building, walk, water, scale })
+  }, [place, building, year, status, village, future, index, station, water, scale])
   useEffect(() => {
     side.current?.scrollTo(0, 0)
   }, [place, building, year, status, village, future])

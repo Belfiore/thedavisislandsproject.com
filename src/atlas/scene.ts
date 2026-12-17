@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { baySurface } from './water'
-import { streetMesh, surroundMesh } from './street/mesh'
+import { figureMesh, streetMesh, surroundMesh } from './street/mesh'
 import { replaced } from './street/surround'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
@@ -25,6 +25,8 @@ export interface View {
   walk?: Walk
   /** A tide-gauge level in feet above NAVD88. Buildings show their modelled depth at that level. */
   water?: number
+  /** Debug: stand a 1.8 m person and a 4.5 m car in the street to check the scale. */
+  scale?: boolean
 }
 export function start(
   canvas: HTMLCanvasElement,
@@ -38,6 +40,7 @@ export function start(
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
   const around = surroundMesh()
   town.add(around)
+  let figures: ReturnType<typeof figureMesh> | undefined
   let street: ReturnType<typeof streetMesh> | undefined
   // The Village street follows the year shown. Elsewhere it appears only at close range.
   function lay(year: number) {
@@ -316,6 +319,8 @@ export function start(
     walker.update(view.walk)
     town.visible = today
     around.visible = surveyed(view.year)
+    if (view.scale && !figures) scene.add((figures = figureMesh()))
+    if (figures) figures.visible = !!view.scale && view.village
     terrain.visible = true
     for (const layer of historical) {
       layer.mesh.visible = inPeriod(layer, view.year)

@@ -4,11 +4,12 @@
 import { type Building, local } from '../geo'
 import { building, present } from '../../content/village'
 import { street, world, type V } from './route'
-import { Tools, type Model, dark, chalk, bronze } from './parts'
+import { Tools, type Model, type Provenance, dark, chalk, bronze } from './parts'
 import { record, type Face, type Front, type Item, type Look } from './record'
-import { appearance, bays, signed, type Appearance } from './looks'
+import { appearance, bays, signed, viewDates, type Appearance } from './looks'
 import { meetAt, walls, type XY } from './outline'
-import { surveySign } from '../../content/streetscape'
+import { surveySign, surveyed } from '../../content/streetscape'
+import { sceneBuilding, sourceTitle } from '../../content/scene'
 import { confidenceOf } from './props'
 import { wording } from './today'
 import {
@@ -374,11 +375,46 @@ export function buildings(model: Model, year = present, osm: Building[] = []): D
       shell.quad(look.paint, [u, v, deck], [U, V, deck], [U, V, h + 0.16], [u, v, h + 0.16])
       shell.line(stone, u, v, U, V, 0.17, h + 0.165)
     }
+    const mark = model.length
     for (const recorded of look.faces) {
       const face = meet ? fitted(f, recorded) : recorded
       const t = along(model, f, face.wall, 'Street elevation')
       for (const item of face.items) draw(t, item, { model, f, look, face, h: face.height ?? h, year, osm })
     }
+    if (surveyed(year)) today(model, f.building, shell, mark, a, deck)
     return drawn
   })
+}
+/**
+ * The present day only: plant on the roof where the 2025 lidar shows it, and, on every part of
+ * the building, where its outline, height and front come from.
+ */
+function today(model: Model, id: string, shell: Tools, mark: number, a: Appearance, deck: number) {
+  const data = sceneBuilding(id)
+  if (!data) return
+  const lidar = sourceTitle(data.height.source)
+  if (data.roof.units?.length) {
+    const roof = shell.group('Rooftop units')
+    roof.part.from = { source: lidar, date: data.height.date ?? '2025', confidence: 'estimated', basis: 'Boxes standing more than 0.45 m above the roof deck in the lidar: plant, hoods and the like. Their sizes are to the nearest half metre.' }
+    for (const u of data.roof.units) {
+      // Drawn from the deck as built here up to the height the lidar gives above its own deck.
+      const top = 0.16 + (data.roof.deck ?? data.height.value) + u.height
+      if (top - deck >= 0.3) roof.box('#b4b7b6', u.s, u.d, deck, u.along, u.across, top - deck)
+    }
+  }
+  const dates = a.look ? viewDates(a.look) : []
+  const from: Provenance = {
+    source: `${sourceTitle(data.outline.source)}; ${lidar}`,
+    date: dates.at(-1) ?? data.height.date ?? '2025',
+    // The outline and height are measured. The front is read from dated views, which is an estimate.
+    confidence: a.confidence.facade === 'measured' ? data.confidence : data.confidence === 'interpreted' ? 'interpreted' : 'estimated',
+    basis:
+      `Outline: City of Tampa, as in the research record ${id}. Height: ${a.height?.basis ?? 'lidar'} Front: ${a.label.toLowerCase()}` +
+      (dates.length ? `, from dated views of ${dates[0]} to ${dates.at(-1)}` : '') +
+      (a.survey ? `, with the street survey laid over it (${a.survey.rows.join(', ')}).` : '.') +
+      (a.shared.length ? ' Shared walls are set on the parcel line: an interpretation.' : ''),
+    refs: [id, ...(a.survey?.rows ?? [])],
+  }
+  shell.part.from ??= from
+  for (const part of model.slice(mark)) if (part.ref === id) part.from ??= from
 }

@@ -14,7 +14,7 @@ export const confidenceOf = (evidence: EvidenceClass | null): Confidence =>
 
 /** A prototype is drawn in its own frame: x and y on the ground, z up, base at the origin. */
 const frame = (x: number, y: number, z: number): V => [x, z, y]
-function prototype(model: Model, name: string) {
+export function prototype(model: Model, name: string) {
   const t = new Tools(model, name, 0, frame)
   t.part.instances = []
   return t

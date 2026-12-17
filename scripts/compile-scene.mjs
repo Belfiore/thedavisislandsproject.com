@@ -74,6 +74,17 @@ const parking = (street?.parking ?? []).map((p) => {
 const section = street?.section
   ? { date: street.section.date, confidence: street.section.confidence, source: 'usgs-lidar-2025', method: street.section.method, stations: street.section.stations }
   : null
+// One row a paint line: its two ends [longitude, latitude] and its width in metres.
+const paint = street?.paint
+  ? {
+      source: 'usgs-lidar-2025',
+      date: street.paint.date,
+      confidence: street.paint.confidence,
+      method: street.paint.method,
+      stallAngle: street.paint.stall_angle,
+      lines: street.paint.lines.map((l) => [...lonLat(l.line[0], 'paint'), ...lonLat(l.line[1], 'paint'), l.width]),
+    }
+  : null
 // One row a crown: longitude, latitude, height and radius. All share one source.
 const canopy = crowns
   ? {
@@ -97,7 +108,8 @@ writeFileSync(
     gaps: built?.gaps ?? [],
     parking,
     section,
+    paint,
     canopy,
   }),
 )
-console.log(`Scene 2026 · ${buildings.length} buildings · ${parking.length} parking spaces · ${canopy?.trees.length ?? 0} tree crowns`)
+console.log(`Scene 2026 · ${buildings.length} buildings · ${parking.length} parking spaces · ${paint?.lines.length ?? 0} paint lines · ${canopy?.trees.length ?? 0} tree crowns`)

@@ -8,6 +8,7 @@ import { depthAt } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
 import { promenade } from './promenade'
 import { surroundings } from './surround'
+import { scaleFigures } from './ground'
 import { Tools, type Model, type Letters, type Part } from './parts'
 import { length } from './route'
 
@@ -97,6 +98,12 @@ function layer(parts: Model) {
   if (signs.length) mesh.add(lettering(signs))
   for (const p of parts) if (p.instances?.length) mesh.add(copies(p))
   return mesh
+}
+/** A 1.8 m person and a 4.5 m car by the kerb, for checking the scene's scale. */
+export function figureMesh() {
+  const parts: Model = []
+  scaleFigures(parts)
+  return layer(parts)
 }
 /** The blocks around the Village today, as one mesh, with the lidar's tree crowns as instances. */
 export function surroundMesh() {

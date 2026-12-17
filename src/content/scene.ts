@@ -44,8 +44,15 @@ export interface SceneBuilding {
   flags: string[]
 }
 export type ParkingSpace = { id: string; at: Point; type: 'open' | 'disabled'; source: SourceId; date: string | null; confidence: Level }
-export type Kerb = { gutter: number; kerb: number | null; rise: number | null }
-export type SectionStation = { s: number; west: Kerb | null; east: Kerb | null }
+/**
+ * One side of the street at a station, in metres from the centreline: where the carriageway is
+ * lowest, and where the ground steps up behind it. No kerb means the paving runs flush to the
+ * walk. `seen` is false where trees hid the ground and the reading is its neighbours'.
+ */
+export type Kerb = { gutter: number; kerb: number | null; rise: number | null; seen: boolean }
+/** A straight paint line on the carriageway: both ends and its width in metres. */
+export type PaintLine = [longitude: number, latitude: number, longitude2: number, latitude2: number, width: number]
+export type SectionStation = { s: number; west: Kerb; east: Kerb }
 export type Crown = [longitude: number, latitude: number, height: number, radius: number]
 
 const scene = data as unknown as {
@@ -59,6 +66,7 @@ const scene = data as unknown as {
   gaps: { at: Point; area: number }[]
   parking: ParkingSpace[]
   section: { date: string; confidence: Level; source: SourceId; method: string; stations: SectionStation[] } | null
+  paint: { source: SourceId; date: string; confidence: Level; method: string; stallAngle: number | null; lines: PaintLine[] } | null
   canopy: { source: SourceId; date: string; confidence: Level; trees: Crown[] } | null
 }
 
@@ -74,6 +82,7 @@ export const sceneRemoved = scene.removed
 export const sceneGaps = scene.gaps
 export const parkingSpaces = scene.parking
 export const streetSection = scene.section
+export const streetPaint = scene.paint
 export const canopy = scene.canopy
 
 const byId = new Map(sceneBuildings.map((b) => [b.id, b]))
