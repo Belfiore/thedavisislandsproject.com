@@ -190,44 +190,49 @@ Open questions for the owner:
 - The ten lidar-traced outlines go one step beyond the brief's three footprint sources. Keep them, or leave those buildings out until a layer has them?
 - The pool keeps its illustrative model; its real buildings are in the data with lidar heights (for example a 6.8 m gabled hall). Rebuild the pool from the data next?
 
-## Island heights: measured buildings for the whole island · started 2026-12-17
+## Island heights: measured buildings for the whole island · 2026-12-17
 
 Branch `claude/island-heights`, cut from `main` at `4d9075c`. Not pushed. Present day (2026) only.
 
 - [x] **The pipeline reaches the whole island.** `scripts/scene/fetch.py footprints island` reads every City of Tampa building outline in the island's box (4,478 rows, listed by id first because the City server drops a row from each page). `lidar.py crop island` files the lidar returns near an outline in 200 m squares under `.local/scene/island/`; `lidar.py measure island` measures each outline by the Village's rule, 400 m at a time. `build.py island` writes `data/scene/island-2026.json`; `check.py island` draws check pictures into `.local/scene/check/island/`. The Village outputs were rebuilt after the changes and are the same byte for byte.
-- [x] **The lidar question was put to the owner (2026-12-17) and is not answered yet.** The two tiles already here cover the northern half. The rest of the island lies on five more: 471802 (446 MB), 471803 (375 MB), 472103 (150 MB), 472102 (56 MB) and 471202 (1,951 MB, the hospital end, 9 outlines), 3.0 GB together. None has been downloaded.
-- [x] **Meanwhile the unmeasured half is drawn at a marked estimate.** `fetch.py storeys island` reads the County parcel layer once for the island: parcel shape, storey count, year built and count of buildings, nothing else, and the shapes are not kept. The roll's storey count turned out to be a total for the parcel, not for a building, so it is shared among as many of the largest outlines as the roll counts buildings. Checked against the 457 measured buildings that stand alone on their parcel: the estimate is within one storey (3.2 m) of the lidar for 96 % and within 2 m for 69 %, and runs 0.8 m low at the median.
-- [x] **The island map draws these buildings for 2026 in place of the tagged blocks.** No OpenStreetMap block is raised to a tag any more, anywhere on the island. The pool keeps its own model. The island's data is fetched after the first view (294 KB compressed) and drawn in 400 m squares: from afar, level tops on outlines loosened by up to 2 m, 36,248 triangles against 33,435 for the old blocks; in a close view, the squares in sight get their roofs. A click opens the height, its method, the outline's source and date, the roof form and every caution.
+- [x] **The lidar tiles.** The two tiles already here cover the northern half. The owner was asked about the five others on 2026-12-17 and answered "All five" in the parent chat the same day. They were fetched from the same USGS server: 471802 (446 MB), 471803 (375 MB), 472103 (150 MB), 472102 (56 MB) and 471202 (1,951 MB, the hospital end), 3.0 GB together. All seven tiles (4.4 GB) are in `.local/scene/lidar/` and the filed returns (3.0 GB) in `.local/scene/island/`. Neither is in Git. Tile 471203 has no island building on it and was not fetched.
+- [x] **The County roll for roofs the lidar cannot see.** `fetch.py storeys island` reads the County parcel layer once for the island: parcel shape, storey count, year built and count of buildings, nothing else, and the shapes are not kept. The roll's storey count turned out to be a total for the parcel, not for a building, so `build.py` divides it by the roll's count of buildings. Checked against the 1,457 measured buildings that stand alone on their parcel: storeys at 3.2 m come within one storey of the lidar for 95 % and within 2 m for 67 %, and run 0.7 m low at the median. In the end only four buildings needed it.
+- [x] **The island map draws these buildings for 2026 in place of the tagged blocks.** No OpenStreetMap block is raised to a tag any more, anywhere on the island. The pool keeps its own model. The island's data is fetched after the first view (305 KB compressed) and drawn in 400 m squares: from afar, level tops on outlines loosened by up to 2 m, 35,377 triangles against 33,435 for the old blocks; in a close view, the squares in sight get their roofs. A click opens the height, its method, the outline's source and date, the roof form and every caution.
 - [x] **Tests.** `tests/island.test.ts` (13 tests): the loader, City before OpenStreetMap, heights by method, estimates that say so, every mapped block accounted for, nothing drawn twice, the triangle budget, and nothing drawn, shown or clickable in any earlier year. `tests/scene.test.ts` now expects every mapped block but the pool's to give way.
-- [ ] **Fetch the remaining tiles and measure the southern half and the north tip.** Waits for the owner's answer. Then: `fetch.py lidar island`, `lidar.py crop island`, `lidar.py measure island`, `build.py island`, `build.py tagged`, `npm run catalog`, and the checks.
 
-### What the island file holds (2026-12-17)
+### What the island file holds
 
-1,934 buildings outside the Village blocks, which keep their own file of 247.
+1,885 buildings outside the Village blocks, which keep their own file of 247.
 
 | Outline | Height | Buildings |
 |---|---|---|
-| City of Tampa | lidar median | 646 (15 of them from last returns, flagged) |
-| City of Tampa | County storeys at 3.2 m, marked estimate | 1,035 |
-| City of Tampa | one storey assumed, marked interpreted | 143 |
-| OpenStreetMap, where the City has none (flagged) | lidar median | 24 (3 from last returns) |
-| OpenStreetMap, where the City has none (flagged) | County storeys at 3.2 m, marked estimate | 30 |
-| OpenStreetMap, where the City has none (flagged) | one storey assumed, marked interpreted | 56 |
+| City of Tampa | lidar median | 1,797 (31 of them from last returns, flagged) |
+| City of Tampa | County storeys at 3.2 m, marked estimate | 4 |
+| OpenStreetMap, where the City has none (flagged) | lidar median | 84 (13 from last returns) |
 
-So 1,824 outlines are the City's and 110 are OpenStreetMap's; 670 heights are measured, 1,065 are storey estimates and 199 are one assumed storey. All but 5 of the estimates, and every assumed storey, are there only because their lidar tile has not been fetched (1,259 buildings, listed as `waiting` in the file). The other 5 have no roof returns in the lidar and are on the County roll.
+So 1,801 outlines are the City's and 84 are OpenStreetMap's; 1,881 heights are measured and 4 are storey estimates. No building waits for a lidar tile. Measured heights run from 2.0 m to 31.9 m (a hospital building), with a median of 5.2 m.
 
-Of the 670 measured buildings, 593 are marked measured overall and 77 estimated (an OpenStreetMap outline, last returns, or an outline more than 1 m off its roof). Roof forms read: 469 hip, 121 flat, 54 gable, 17 parapet, 5 shed, 4 unknown.
+The four estimates are City outlines with no roof in the lidar on a parcel where the roll lists one building. Three are dated 2025 or 2026 by the roll, after the lidar was flown in January 2025 (`city-178700`, `city-386166`, `city-695311`). The fourth is dated 1970 and may have been cleared (`city-440625`).
 
-Flagged, among the measured: 93 with roof beyond the outline in the lidar (rebuilt or extended since the City drew it), 44 with an unclear roof form, 40 whose outline lies more than 1 m from the roof edges, 29 under tree cover, 24 on an OpenStreetMap outline, 18 measured from last returns. 199 of the 670 carry at least one of these. Left out and listed in the file: 13 outlines with no roof in the lidar and no building on the roll, and 14 roofs of 30 square metres or more that no layer outlines. Outlines under 4 square metres are not buildings and are skipped.
+Overall, 1,634 buildings are marked measured and 251 estimated (an OpenStreetMap outline, last returns, an outline more than 1 m off its roof, or a storey estimate). Roof forms read: 1,377 hip, 255 flat, 190 gable, 31 parapet, 16 shed, 12 unknown.
 
-`docs/island-tagged-heights.md` lists the mapped blocks whose drawn height was more than 2 m from the measured one: 572 of the 607 that can be compared so far, 562 too tall and 10 too short. The median was drawn at 13.2 m and measures 6.24 m. 1,225 more blocks stand on an estimate and cannot be judged until their tile is fetched; 16 have nothing in their place, with the reason.
+Flagged, among the 1,881 measured: 250 with roof beyond the outline in the lidar (rebuilt or extended since the outline was drawn), 135 whose outline lies more than 1 m from the roof edges (of 1,503 that could be checked; the median is 0.54 m), 104 with an unclear roof form, 84 on an OpenStreetMap outline, 58 under tree cover, 44 measured from last returns. 546 carry at least one of these.
 
-**Checks at the last commit (2026-12-17).** `npm run typecheck` clean, `npm test` 100 of 100, `npm run build` (47 static pages), and the 24 browser tests twice: with a graphics card (48 s) and with software rendering as on GitHub's machine (2.4 min).
+Left out and listed in the file with the reason (62):
+
+- 35 OpenStreetMap outlines with no roof in the lidar and no City outline. For 8 of them the roll lists a building on the parcel, 7 of those dated 2024 to 2026: a new house stands there and no layer has its outline yet.
+- 27 City outlines with no roof in the lidar: 22 with no building on the roll, 3 that are not among the buildings the roll counts, and 2 on parcels with several buildings, where the roll cannot say which stand.
+
+Also listed, not drawn: 24 roofs of 30 square metres or more that no layer outlines (18 of them 60 square metres or more, the largest 418). 78 outlines under 4 square metres are not buildings and are skipped.
+
+`docs/island-tagged-heights.md` lists the mapped blocks whose drawn height was more than 2 m from the measured one: 1,632 of the 1,782 that can be compared, 1,593 too tall and 39 too short. The median was drawn at 12.3 m and measures 4.65 m. The largest miss runs the other way: a hospital building (way 522962384) was drawn at 10 m and measures 31.9 m. 4 blocks stand on an estimate and 62 have nothing in their place, with the reason.
+
+**Checks at the last commit (2026-12-17).** `npm run typecheck` clean, `npm test` 100 of 100, `npm run build` (47 static pages), and the 24 browser tests twice: with a graphics card and with software rendering as on GitHub's machine.
 
 ### Not done, and why
 
-- **The southern half and the hospital end are estimates, not measurements**, until the five tiles are fetched. Nothing there is passed off as measured: the file, the panel and the tests all say so.
-- **No outline is traced from the lidar on the island.** The Village pass traced ten; here the 14 roofs with no outline are listed as gaps instead, so every drawn building stands on the City's or OpenStreetMap's outline as the brief asks.
-- **89 island buildings cannot be clicked.** A click finds a building through the mapped OpenStreetMap way it replaced, and these stand where no way is mapped. They are drawn and carry their sources in the data.
+- **No outline is traced from the lidar on the island.** The Village pass traced ten; here the 24 roofs with no outline are listed as gaps instead, so every drawn building stands on the City's or OpenStreetMap's outline as the brief asks. This leaves out some standing buildings, among them the new houses on lots that were cleared and rebuilt.
+- **86 island buildings cannot be clicked.** A click finds a building through the mapped OpenStreetMap way it replaced, and these stand where no way is mapped. They are drawn and carry their sources in the data.
+- **The main hospital building is one City outline of 30,669 square metres** (`city-392785`), drawn as a single mass at its median roof height, 20.9 m, though its highest returns are at 42 m. Its towers are not told apart, and it is flagged: the lidar shows about 2,485 square metres of roof beyond the outline.
 - **Tree crowns from the lidar are not extended beyond the Village blocks.** The stand-in street trees remain there, and the help text says they are illustrative.
 - **The pool** still keeps its illustrative model, as before.
