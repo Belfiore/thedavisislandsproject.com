@@ -93,3 +93,13 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - Directory counts are secondary (Kite-Powell). Directories themselves not read.
 - Sanborn after 1931 (any 1951 paste-over edition) not located.
 - Postcards, newspaper ads, church and school histories, FAA and Corps files: identified only.
+
+## Added 2026-12-16 (lot build-out, ADR-5201)
+
+- Shadow heights on the 1938 frame (not done). Sun geometry was computed (clm-5215), but on the 5,600 px UF scan the hospital's shadow edge cannot be separated from trees and lawns. Needs a sharper scan (A5202) or a stereo method with the 1957 frames 63, 64 and 65 (all now georeferenced).
+- 1938 build-out is weak (estimate only). Leave-one-out agreement 69%. A check of 21 parcels with HCPA years 1924-1936 that the first model called vacant found 14 that show a building. Treat 1938 vacant calls as low confidence.
+- FDOT 1973, 1975, 1976, 1980, 1984, 1987, 1991, 1995 (held, not counted). The frames are on the box and their coverage is listed, but they are not yet georeferenced or counted.
+- FDOT reuse terms (known but not confirmed). A5201.
+- Footprint shapes by year (not researched). The build-out is per parcel. Footprints for 1957 and 1965 could be traced from the georeferenced images.
+- Condo unit records (140) have no footprint of their own and are not counted.
+- Shadow and stereo heights for named landmarks (not done).

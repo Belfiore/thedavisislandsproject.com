@@ -6,6 +6,102 @@
   "updated_on": "2026-12-16",
   "objects": [
     {
+      "key": "timeline/buildout/hc-1938-39-mosaic-georef-utm17n-0p5m.jgw",
+      "size_bytes": 34,
+      "sha256": "dfd5232156ec8132b5019f4fd2362329f1f9208569dd6651e52fd1babd6d011e",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-3206"
+      ],
+      "derived_from": "ast-3240 world file for the JPEG (pixel size 0.5 m, EPSG:32617)",
+      "asset_ref": "ast-3240",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file",
+      "object_last_modified": "2026-12-17T05:04:18+00:00"
+    },
+    {
+      "key": "timeline/buildout/hc-1938-39-mosaic-georef-utm17n-0p5m.jpg",
+      "size_bytes": 2791294,
+      "sha256": "840135b08fae0018fd0ccce286c26a669969d09e39e51d394015b190fa057371",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-3206"
+      ],
+      "derived_from": "ast-3240 georeferenced to UTM 17N at 0.5 m (timeline/georef/)",
+      "asset_ref": "ast-3240",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file",
+      "object_last_modified": "2026-12-17T05:04:17+00:00"
+    },
+    {
+      "key": "timeline/buildout/uf-1982-01-12-flight182-52-georef-utm17n-0p5m.jgw",
+      "size_bytes": 34,
+      "sha256": "dfd5232156ec8132b5019f4fd2362329f1f9208569dd6651e52fd1babd6d011e",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4205"
+      ],
+      "derived_from": "ast-4206 world file for the JPEG (pixel size 0.5 m, EPSG:32617)",
+      "asset_ref": "ast-4206",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file",
+      "object_last_modified": "2026-12-17T05:04:21+00:00"
+    },
+    {
+      "key": "timeline/buildout/uf-1982-01-12-flight182-52-georef-utm17n-0p5m.jpg",
+      "size_bytes": 2336716,
+      "sha256": "90c71eb818e0d694ba2a446503d8aa46c3cb9e0df37e5a20cacfaf7281d301b1",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4205"
+      ],
+      "derived_from": "ast-4206 georeferenced to UTM 17N at 0.5 m (timeline/georef/)",
+      "asset_ref": "ast-4206",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file",
+      "object_last_modified": "2026-12-17T05:04:20+00:00"
+    },
+    {
+      "key": "timeline/buildout/usda-1957-03-23-BQF-4T-64-georef-utm17n-0p5m.jgw",
+      "size_bytes": 34,
+      "sha256": "dfd5232156ec8132b5019f4fd2362329f1f9208569dd6651e52fd1babd6d011e",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4201"
+      ],
+      "derived_from": "ast-4204 world file for the JPEG (pixel size 0.5 m, EPSG:32617)",
+      "asset_ref": "ast-4204",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file",
+      "object_last_modified": "2026-12-17T05:04:19+00:00"
+    },
+    {
+      "key": "timeline/buildout/usda-1957-03-23-BQF-4T-64-georef-utm17n-0p5m.jpg",
+      "size_bytes": 3672819,
+      "sha256": "26c38880b351637471cd85e01072911c1111a0d4e73585c923005ed2e2788d7b",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4201"
+      ],
+      "derived_from": "ast-4204 georeferenced to UTM 17N at 0.5 m (timeline/georef/)",
+      "asset_ref": "ast-4204",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file",
+      "object_last_modified": "2026-12-17T05:04:18+00:00"
+    },
+    {
       "key": "timeline/derived/ufdc-1938-11-21-BQF-1-20-north-end-crop.jpg",
       "size_bytes": 1451525,
       "sha256": "64f26642411ae788897c820cefeda0249d2306963ad8fbe89a430282f6329d6c",

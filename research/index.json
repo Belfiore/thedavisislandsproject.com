@@ -19,7 +19,11 @@
     "timeline_assets": "timeline/catalog/assets.json",
     "timeline_claims": "timeline/catalog/claims.json",
     "timeline_events": "timeline/catalog/events.json",
-    "timeline_buildings": "timeline/catalog/buildings.json"
+    "timeline_buildings": "timeline/catalog/buildings.json",
+    "buildout_sources": "buildout/catalog/sources.json",
+    "buildout_assets": "buildout/catalog/assets.json",
+    "buildout_claims": "buildout/catalog/claims.json",
+    "buildout_events": "buildout/catalog/events.json"
   },
   "schemas": "schemas/",
   "geography": [
@@ -49,7 +53,8 @@
     "tools/storms/README.md",
     "tools/auction_lot_match.py",
     "tools/build_auction_package.py",
-    "tools/architecture/build_architecture.py"
+    "tools/architecture/build_architecture.py",
+    "tools/buildout/"
   ],
   "archive": [
     "archive/README.md",
@@ -91,7 +96,13 @@
     "datasets/timeline/sanborn-1931-davis-islands-sheets.csv",
     "datasets/timeline/snapshot-features.csv",
     "datasets/timeline/snapshots.csv",
-    "datasets/timeline/ufdc-hillsborough-volumes.csv"
+    "datasets/timeline/ufdc-hillsborough-volumes.csv",
+    "datasets/timeline/lot-buildout.csv",
+    "datasets/timeline/lot-buildout-summary.csv",
+    "datasets/timeline/lot-buildout-validation.csv",
+    "datasets/timeline/lot-buildout-hcpa-mismatches.csv",
+    "datasets/timeline/georeference-control.csv",
+    "datasets/timeline/fdot-aplus-frames.csv"
   ],
   "storage": "storage/r2-manifest.json",
   "packages": {

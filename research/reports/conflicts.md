@@ -532,3 +532,26 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Status: Resolved: use the imprint year as the snapshot year.
 - Claims: clm-4212.
 - To resolve: Done.
+
+## cfl-5201 Built lots in 1938-39 versus Kite-Powell's 1941 count
+
+- Sides: The aerial reading of the 1938-39 county mosaic gives 276 parcels built, plus 567 unclear (clm-5201). Kite-Powell counts 203 structures in 1941 and 115 in 1931 from city directories (directory-structure-counts.csv).
+- Possible reason: The model is weak in 1938 (leave-one-out 69%) and calls some tree clumps buildings, and it also misses houses. Some historic estates now sit on two or more parcels. Directories count listed addresses, not garages or outbuildings.
+- Status: Open. Both kept.
+- Claims: clm-5201
+- To resolve: Read the 1938 BQF-1 frames 21-47 at full resolution (A4201) parcel by parcel for the north half, and the 1931 Sanborn sheets after 1 Jan 2027.
+
+## cfl-5202 Built lots in March 1957 versus 861 homes in 1956
+
+- Sides: The aerial reading of frame BQF-4T-64 gives 1311 parcels built, plus 393 unclear (clm-5202). Kite-Powell gives 861 homes in 1956.
+- Possible reason: "Homes" may leave out apartments, the hospital, commercial lots and garage apartments. Building continued from 1956 into March 1957. A check of 24 model "built" parcels whose HCPA year is after 1960 found 16 clearly built, 4 wrong and 4 unclear, so the model over-counts a little. Some 1950s lots were later split.
+- Status: Open. Both kept. The true 1957 figure is likely between about 1,100 and 1,300 parcels with a building, but that is an estimate.
+- Claims: clm-5202
+- To resolve: Polk 1957 or 1958 directory counts by street (A4206); stereo check with frames 63 and 65.
+
+## cfl-5203 HCPA year built earlier than a vacant aerial reading
+
+- Sides: 12 parcel-year rows where the aerial reading is vacant but HCPA's actual year built is earlier (datasets/timeline/lot-buildout-hcpa-mismatches.csv).
+- Possible reason: HCPA year built errors (cfl-3202), a building on a lot that was later replatted, or a misreading under trees.
+- Status: Open. Both values kept per parcel.
+- To resolve: Read each by eye on the next-sharpest image; check HCPA permit history.
