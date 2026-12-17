@@ -1,13 +1,14 @@
 import * as T from 'three'
-import type { AtlasData } from '../geo'
+import { local, type AtlasData } from '../geo'
 import { buildings, type Drawn } from './fronts'
 import { record } from './record'
 import { appearance, furnished, signed } from './looks'
 import { walls } from './outline'
-import { depthAt } from '../../content/village'
+import { depthAt, present } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
+import type { SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
-import { surroundings, type Detail } from './surround'
+import { island, selection, surroundings, type Detail } from './surround'
 import { scaleFigures } from './ground'
 import { Tools, finishOf, type Finish, type Model, type Letters, type Part } from './parts'
 import { length } from './route'
@@ -190,6 +191,87 @@ export function surroundMesh() {
       if (plain) plain.visible = !close
     },
   }
+}
+/** The side of the squares the island is drawn in, in metres. */
+export const square = 400
+/**
+ * The island beyond the Village blocks, today: every building a plain mass at its measured
+ * height. The island is cut into squares, one mesh a square, so a square out of view costs
+ * nothing. `detail` draws the squares in a close view again with their roofs, each built when
+ * first wanted; the rest keep level tops on loosened outlines. `pick` is what a click may land
+ * on: a triangle's id is the mapped way its building takes the place of.
+ */
+export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
+  const group = new T.Group()
+  // Nothing is known of these buildings' finishes, so one matt material serves every square.
+  const matt = solid()
+  type Square = { list: typeof buildings; at: T.Vector3; plain: T.Mesh; full?: T.Mesh; used: number }
+  const lists = new Map<string, typeof buildings>()
+  for (const b of buildings) {
+    const [x, z] = local(b.ring[0])
+    const key = Math.floor(x / square) + ':' + Math.floor(z / square)
+    lists.set(key, [...(lists.get(key) ?? []), b])
+  }
+  const draw = (list: typeof buildings, far: boolean) => {
+    const parts: Model = []
+    island(parts, list, present, far)
+    const { geo, ids } = triangles(parts)
+    geo.clearGroups()
+    geo.deleteAttribute('uv')
+    const mesh = new T.Mesh(geo, matt)
+    mesh.userData.ids = ids
+    mesh.castShadow = mesh.receiveShadow = true
+    group.add(mesh)
+    return mesh
+  }
+  const squares = [...lists].map(([key, list]): Square => {
+    const [i, j] = key.split(':').map(Number)
+    return { list, at: new T.Vector3((i + 0.5) * square, 0, (j + 0.5) * square), plain: draw(list, true), used: 0 }
+  })
+  let turn = 0
+  return {
+    group,
+    squares: squares.length,
+    /** Shows the island's buildings for the year they were measured, and hides them for any other. */
+    show(year: number) {
+      group.visible = surveyed(year)
+      return group.visible
+    },
+    get pick() {
+      return group.visible ? squares.map((s) => (s.full?.visible ? s.full : s.plain)) : []
+    },
+    /** `close` draws roofs on the squares within `reach` metres of `target`. */
+    detail(close: boolean, target: T.Vector3, reach: number) {
+      turn++
+      for (const s of squares) {
+        const near = close && Math.hypot(s.at.x - target.x, s.at.z - target.z) < reach + square * 0.71
+        if (near) {
+          s.full ??= draw(s.list, false)
+          s.used = turn
+        }
+        if (s.full) s.full.visible = near
+        s.plain.visible = !near
+      }
+      // A long tour of the island would otherwise keep every square twice. The roofs longest
+      // out of view are let go, and built again if the view returns.
+      const kept = squares.filter((s) => s.full).sort((a, b) => b.used - a.used)
+      for (const s of kept.slice(16)) {
+        if (s.full!.visible) continue
+        group.remove(s.full!)
+        s.full!.geometry.dispose()
+        s.full = undefined
+      }
+    },
+  }
+}
+/** The selected building on the island map: its measured mass in the selection's tones. */
+export function selectedMesh(list: SceneBuilding[]) {
+  const parts: Model = []
+  for (const b of list) selection(parts, b)
+  const { geo } = triangles(parts)
+  geo.clearGroups()
+  const mesh = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))
+  return mesh
 }
 /** What decides how the buildings are drawn: two years with the same key share one mesh. */
 export function streetKey(year: number) {

@@ -9,7 +9,7 @@ export function MapNote({ year }: { year: number }) {
     return (
       <div className="mapNote">
         {year === 2026
-          ? 'Modern map · Illustrative details'
+          ? 'Modern map · Surveyed building outlines'
           : 'Modern coast · ' + year + ' records'}
       </div>
     )

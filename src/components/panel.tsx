@@ -9,8 +9,42 @@ import type { View } from '@/atlas/scene'
 import { centre, heightOf } from '@/atlas/geo'
 import { facing } from '@/atlas/street/outline'
 import { building as villageBuilding } from '@/content/village'
+import type { IslandBuilding } from '@/content/island'
 import { BuildingRecord } from './village'
-export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; close: () => void }) {
+// The outline layers of the island's measured buildings, in plain words.
+const layers: Record<string, string> = { 'city-footprints': 'City of Tampa building footprints', osm: 'OpenStreetMap, where the City has no outline' }
+/** How a measured building on the island map is drawn, and from what: height, outline, roof and what is weak. */
+function Measured({ b }: { b: IslandBuilding }) {
+  const lidar = b.height.method === 'lidar-median'
+  const roll = b.height.method === 'storeys-estimate'
+  return (
+    <>
+      <p className="summary" data-measured={b.id}>
+        {lidar ? 'Roof height' : roll ? 'Estimated height' : 'Assumed height'} · {b.height.value.toFixed(1)} m
+        <br />
+        {lidar
+          ? 'Median roof return in the 2025 lidar survey, above the ground beside the building.'
+          : roll
+            ? `${b.storeys} ${b.storeys === 1 ? 'storey' : 'storeys'} at 3.2 m, from the County roll. Not measured.`
+            : 'One storey assumed. No height is on record for this building yet.'}
+      </p>
+      <p className="summary">
+        Outline · {layers[b.outline.source] ?? b.outline.source}
+        {b.outline.date ? ', ' + b.outline.date : ''}
+        <br />
+        Roof · {b.roof.type === 'unknown' ? 'form not read' : `${b.roof.type}, ${b.roof.confidence} confidence`}
+        <br />
+        Overall · {b.confidence}
+      </p>
+      {b.flags.map((flag) => (
+        <p className="caution" key={flag}>
+          {flag}
+        </p>
+      ))}
+    </>
+  )
+}
+export function Panel({ view, photo, close, measured }: { view: View; photo?: PhotoId; close: () => void; measured?: IslandBuilding }) {
   const { place: p, building: b, year } = view
   const record = p && recordAt(p, year)
   const elevation = b && facing(b.id)
@@ -32,7 +66,7 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
   return (
     <section className="panel" aria-label="Selected place" aria-live="polite">
       <div className="bar">
-        <p className="eyebrow">{p?.kind ?? (site ? 'Village building' : 'Mapped footprint')}</p>
+        <p className="eyebrow">{p?.kind ?? (site ? 'Village building' : measured ? (measured.height.method === 'lidar-median' ? 'Measured building' : 'Surveyed outline') : 'Mapped footprint')}</p>
         <button aria-label="Close details" onClick={close}>
           <X />
         </button>
@@ -109,13 +143,16 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
                 Approximate roof height · {elevation.height.toFixed(1)} m<br />
                 Street model estimate
               </>
+            ) : measured ? (
+              `Drawn on its surveyed outline at its ${measured.height.method === 'lidar-median' ? 'measured' : measured.height.method === 'storeys-estimate' ? 'estimated' : 'assumed'} height. Nothing is known of its walls or colours, so they are left plain.`
             ) : (
               <>
-                Model height · {heightOf(b).toFixed(1)} m<br />
-                {b.height ? 'From the map, unverified' : 'Illustrative estimate'}
+                Mapped height · {heightOf(b).toFixed(1)} m<br />
+                {b.height ? 'From the map, unverified. Not drawn.' : 'Illustrative estimate. Not drawn.'}
               </>
             )}
           </p>
+          {measured && !elevation && <Measured b={measured} />}
           <a className="citation" href={'https://www.openstreetmap.org/way/' + b.id}>
             OpenStreetMap · Way {b.id} <ArrowUpRight size={14} />
           </a>

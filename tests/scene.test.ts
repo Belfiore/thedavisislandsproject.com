@@ -231,19 +231,16 @@ test('no tree crown from the lidar stands on the boulevard, where the street sur
   }
 })
 
-test('mapped blocks give way to the scene data inside the covered area, and only there', () => {
+test('mapped blocks give way to the scene data: inside the covered area to this file, beyond it to the island file', () => {
   const gone = atlas.buildings.filter((b) => replaced(b))
-  assert.ok(gone.length > 150, `${gone.length} mapped blocks replaced`)
-  for (const b of gone) {
+  // Every mapped block but the pool's three forms. The island beyond the covered area is in tests/island.test.ts.
+  assert.equal(gone.length, atlas.buildings.length - 3)
+  const here = gone.filter((b) => inScope(...(local(centre(b)) as [number, number])))
+  assert.ok(here.length > 150, `${here.length} mapped blocks replaced inside the covered area`)
+  for (const b of here) {
     const [s, d] = street(...(local(centre(b)) as [number, number]))
     assert.ok(s > -300 && s < 570 && Math.abs(d) < 230, `way ${b.id} at ${s.toFixed(0)}, ${d.toFixed(0)}`)
   }
-  // Far from the Village the island keeps its mapped blocks.
-  const far = atlas.buildings.filter((b) => {
-    const [s, d] = street(...(local(centre(b)) as [number, number]))
-    return Math.abs(d) > 400 || s > 800 || s < -500
-  })
-  assert.ok(far.length > 500 && far.every((b) => !replaced(b)))
   assert.ok(inScope(...(local([-82.45369, 27.92647]) as [number, number])))
 })
 

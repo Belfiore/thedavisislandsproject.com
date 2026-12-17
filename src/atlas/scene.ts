@@ -3,8 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { baySurface } from './water'
 import { occlusion } from './occlusion'
 import { pacer } from './pace'
-import { figureMesh, streetMesh, surroundMesh } from './street/mesh'
-import { replaced } from './street/surround'
+import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
 import { isFront, facing, walls } from './street/outline'
@@ -12,13 +11,14 @@ import { frontOfWay } from './street/record'
 import { appearance } from './street/looks'
 import { nominal } from './street/fronts'
 import type { Walk } from './street/stops'
-import { geometry, dispose, highlight, details, poolModel } from './geometry'
+import { geometry, dispose, details, poolModel } from './geometry'
 import { historicalLayers } from './history'
 import { atPool } from './pool'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
 import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
 import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
+import type { IslandBuilding } from '@/content/island'
 export interface View {
   year: number
   place?: Place
@@ -47,10 +47,13 @@ export function start(
     if (unshaded && (pace.mayShade() || pace.unsure())) request()
   })
   const scene = new T.Scene()
-  const { terrain, town, blocks, ground, poolOverview, streetOverview } = geometry(data)
+  const { terrain, town, ground, poolOverview, streetOverview } = geometry(data)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
   const around = surroundMesh()
   town.add(around.group)
+  // The rest of the island, today only, drawn the same way. Its data arrives after the first view.
+  let isle: ReturnType<typeof islandMesh> | undefined
+  let measured: ((way: number) => IslandBuilding[]) | undefined
   let figures: ReturnType<typeof figureMesh> | undefined
   let shade: ReturnType<typeof occlusion> | undefined
   let street: ReturnType<typeof streetMesh> | undefined
@@ -164,6 +167,11 @@ export function start(
     const walk = view.walk
     // A block from the boulevard, roofs are drawn only when the map is close enough to show them.
     if (around.group.visible) around.detail(!walk && camera.zoom >= 3)
+    if (isle?.group.visible) {
+      // The ground in view: the frame's half-width, and its half-height stretched by the tilt.
+      const tilt = Math.max(0.3, Math.cos(controls.getPolarAngle()))
+      isle.detail(!walk && camera.zoom >= 3, controls.target, Math.hypot(1200 * (width / height), 1200 / tilt) / camera.zoom)
+    }
     const target = walk ? walker.pose(width, height) : controls.target
     const close = view.village
       ? view.year >= first
@@ -356,6 +364,8 @@ export function start(
     walker.update(view.walk)
     town.visible = today
     around.group.visible = surveyed(view.year)
+    // Measured today, so shown today and in no earlier year.
+    isle?.show(view.year)
     if (view.scale && !figures) scene.add((figures = figureMesh()))
     if (figures) figures.visible = !!view.scale && view.village
     terrain.visible = true
@@ -408,11 +418,26 @@ export function start(
       request()
       return
     }
-    if (b && today && view.place !== pool && !isFront(b.id) && !replaced(b)) {
-      selected = highlight(b)
-      scene.add(selected)
-    }
+    mark()
     focus(initial)
+  }
+  /** Picks out the selected building on the island map, in its measured form. */
+  function mark() {
+    const b = view.building ?? byId.get(view.place?.building ?? -1)
+    if (selected || !b || view.walk || !surveyed(view.year) || view.place === pool || isFront(b.id)) return
+    const list = measured?.(b.id) ?? []
+    if (list.length) scene.add((selected = selectedMesh(list)))
+  }
+  /** The island's measured buildings, once fetched. */
+  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[]) {
+    if (isle) return
+    isle = islandMesh(buildings)
+    measured = find
+    town.add(isle.group)
+    if (!view) return
+    isle.show(view.year)
+    mark()
+    request()
   }
   let down: PointerEvent | undefined
   function onDown(e: PointerEvent) {
@@ -438,7 +463,7 @@ export function start(
     // On the street only the street model can be picked. A drag to look around never selects.
     const hit = ray.intersectObjects<T.Mesh>(
       [
-        ...(town.visible && !view.walk ? [blocks, ground, landmark?.visible ? landmark : poolOverview] : []),
+        ...(town.visible && !view.walk ? [...(isle?.pick ?? []), ground, landmark?.visible ? landmark : poolOverview] : []),
         ...(street?.group.visible ? street.pick : town.visible ? [streetOverview] : []),
       ],
       false,
@@ -460,6 +485,7 @@ export function start(
   canvas.addEventListener('webglcontextlost', fail)
   return {
     update,
+    island,
     zoom: (factor: number) =>
       view.walk ? walker.adjust(factor) : fly(controls.target.clone(), camera.zoom * factor),
     reset: () => (view.walk ? walker.reset() : focus()),
