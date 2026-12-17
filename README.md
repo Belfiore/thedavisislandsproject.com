@@ -30,7 +30,7 @@ Read [the intake review](INTAKE_REVIEW.md) before changing the selection. Keep `
 3. Open [Editorial review](http://127.0.0.1:3030/admin) in a private browser window. Sign in, review consent and attribution, then publish or decline the memory. Check the [place record](http://127.0.0.1:3030/places/roy-jenkins-pool#memories). A later edit returns a memory to review. Withdrawal deletes its stored versions.
 4. Corrections are always private. Under **Key dates**, an editor can save a private proposal with a citation and reason. Historical changes require a reviewed catalog claim. The public response omits revisions and corrections.
 
-This preview stores a SQLite database and private key under the ignored `.local/community/` folder. Only the local development server enables it automatically. Production builds leave the API disabled by default. Do not expose the development server, local storage or editor key to the public.
+This preview stores a SQLite database and private key under the ignored `.local/community/` folder. It runs only on this computer: in the development server, or in a build started here with `DIP_LOCAL_REVIEW=1`, which is how the browser tests run it. A hosted site has none of it. There `/community`, `/admin` and `/api/community` answer 404, the store is never opened, and no page links to them, even if the switch is set on the host by mistake (`src/community/edition.ts`). Do not expose the development server, local storage or editor key to the public.
 
 ## Verify
 
@@ -43,7 +43,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser suite starts a temporary production server on 3131 with an isolated review database and a random editor key. Use `CHROME_CHANNEL=chrome npm run test:e2e` with installed Chrome or supply `TEST_URL` for an existing local test instance. The latter skips review writes. Run `npm run start` to serve a production build manually. For disposable PostGIS setup and SQL tests see [DATA_MODEL.md](DATA_MODEL.md). CI uses an isolated service.
+The browser suite starts a temporary production server on 3131 with an isolated review database and a random editor key, and a second on 3132 started as a host starts it, which `tests/browser/production.spec.ts` checks is closed. `TEST_PORT` moves both, so two checkouts can run the suite at once. Use `CHROME_CHANNEL=chrome npm run test:e2e` with installed Chrome or supply `TEST_URL` for an existing local test instance. The latter skips review writes. Run `npm run start` to serve a production build manually. For disposable PostGIS setup and SQL tests see [DATA_MODEL.md](DATA_MODEL.md). CI uses an isolated service.
 
 ## Find your way around
 
