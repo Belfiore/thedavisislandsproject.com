@@ -12,6 +12,7 @@ export const claim = (id: string) => required(claims, id)
 export const source = (id: string) => required(sources, id)
 export const building = (id: string) => required(buildings, id)
 export const disputes = {
+  'cfl-8271': { heading: 'Second payments or profits?', include: [] },
   'cfl-8241': { heading: 'When did the bowling lanes go in?', include: [] },
   'cfl-8211': { heading: 'October 12 or October 13?', include: [] },
   'cfl-8212': { heading: 'Who was there, and what did they see?', include: [] },

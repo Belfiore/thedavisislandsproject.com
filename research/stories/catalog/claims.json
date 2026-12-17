@@ -953,5 +953,111 @@
     "citation": "ISHOF closing paragraph and Olympedia biography.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8271",
+    "subject": "org-0001",
+    "predicate": "collection estimate",
+    "value": "James Covington says buyers failed to make second payments. He puts the expectation at $4 million and receipts below $30,000.",
+    "start": "1926",
+    "end": "1927",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0001"
+    ],
+    "citation": "Spring 1926 paragraph before note 57. Replaces the combined attribution in clm-2265 for publication.",
+    "conflict_refs": [
+      "cfl-8271"
+    ],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8272",
+    "subject": "org-0001",
+    "predicate": "profit estimate",
+    "value": "The National Register history describes the same figures as Davis’s expected share of profits and the amount he received.",
+    "start": "1926",
+    "end": "1927",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0011"
+    ],
+    "citation": "Section E, page 13. A profit share differs from installment collections.",
+    "conflict_refs": [
+      "cfl-8271"
+    ],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8273",
+    "subject": "plc-0004",
+    "predicate": "Columbia Drive ownership",
+    "value": "According to the nomination, the Tampa Investment Company built La Torreta for broker Herbert C. Draper for $20,000 in 1926. Draper surrendered title to Davis Islands, Inc. after the crash. Robert Washington bought it in 1930.",
+    "start": "1926",
+    "end": "1931",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8271"
+    ],
+    "citation": "36 Columbia Drive, section 8. The instrument and consideration for the surrender remain unconfirmed.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8274",
+    "subject": "plc-0004",
+    "predicate": "paired houses",
+    "value": "The nomination reports September 1925 permits for two houses at 129 and 131 West Davis Boulevard, valued at $8,000 each. Both remained unsold through the bust.",
+    "start": "1925",
+    "end": "1929",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8272"
+    ],
+    "citation": "Section 8, second paragraph. Permit values are not sale prices.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8275",
+    "subject": "plc-0004",
+    "predicate": "West Davis ownership",
+    "value": "The nomination identifies Stone & Webster’s Thomas J. Hanlon as buyer of both houses in November 1928. Franklin O. Adams combined them in a design built by Frost Construction by May 1929. Hanlon sold to Dr. Revel Ely in 1931.",
+    "start": "1928",
+    "end": "1932",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8272"
+    ],
+    "citation": "Section 8, final paragraphs. Sale prices unknown.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8276",
+    "subject": "per-0001",
+    "predicate": "press account",
+    "value": "The Milwaukee Sentinel depicted a rush of checks and a transfer to Boston bankers. Its discussion of receivership names Davis Shores in St. Augustine.",
+    "start": "1927-04-10",
+    "end": "1927-04-11",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-8215"
+    ],
+    "citation": "April 10, 1927, page 9, second column. Reported narrative only. No independent verification of its dollar claims.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
   }
 ]

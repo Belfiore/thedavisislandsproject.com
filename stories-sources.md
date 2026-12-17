@@ -21,7 +21,7 @@ Reviewed December 17, 2026. Local editorial review only. Numbers below are sourc
 | David Paul Davis, October 1926 North Atlantic crossing, first class, George aged ten asleep in D44, father and companion in adjoining D42, rain and wind, feet on sofa in porthole recess | 8211 opening, plan caption and witness narrative. 8212 pp. 104–105 for identity. Plan dates to 1933. Original room arrangement unconfirmed independently. |
 | Davis watching Wainwright sign a promotion contract | 2212 below. October 7 dates the copy negative. |
 | First section sold in about three hours two years earlier, profitable resales to people in line, submerged lots | 0009 first sale passage, 0001 sale discussion and note 26. Exact printed page of 0001 unconfirmed. Fish is figurative. |
-| Expected $4 million in second payments in 1926, received under $30,000 | 0003 discussion of defaults and 0011 historical context, search “30,000”. Printed page unconfirmed. No accounting records examined. Financial motive unconfirmed. |
+| Expected $4 million, received under $30,000 | See cfl-8271 in the bust review below. Covington describes second payments and 0011 describes a profit share. No accounting records examined. Financial motive unconfirmed. |
 | New York to Europe, White Star, George and Delaney aboard | 8212 pp. 104–105, 8217 paragraph following Milwaukee group image, 8219 route and line. 8211 opening. Outbound date removed. Evening Star, Oct. 9, 1926, p. 7 listed a schedule only. No pier confirmed. |
 | Tuesday night business talk, Wednesday at ten, lawyer’s view of intent | 8214 cols. 2–3 above. |
 | Gehring spelling, company since dinner, champagne and rye, three attempts to leave, Tyrell’s familiarity and inaction, threat, money, belief he was bluffing, reported words, arm caught briefly and belief he slipped | 8211 three paragraphs following the plan. Entire scene follows this reconstruction. No original inquiry transcript examined. |
@@ -127,3 +127,27 @@ Local story S011, reviewed December 17, 2026. The opening house hunt, pencil and
 **Newspaper search.** The project’s [auction research](research/reports/auction-summary.md) traces note 36 to the Tampa Morning Tribune, August 10, 11 and 12, 1954. Article titles and pages unconfirmed. Date, amount and location searches did not yield readable originals. Newspapers.com blocked automated access. [HCPLC’s newspaper guide](https://tbl.hcplc.org/research/news) lists a separate Tribune archive beginning in 1990 and the Newspapers.com collection. No scans reproduced.
 
 **Parcel search.** Filtering the [county sales extract](research/datasets/property/hcpa-sales-history-davis-islands-2026-09-18.csv) for sale_date beginning 1954- returns only five rows, all January 1 with zero book and page numbers. None identifies a winning bid. The [parcel extract](research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv) describes current property. No marked sale plat found. [Tampa City Archives](https://www.tampa.gov/city-clerk/info/archives/records) lists council minutes covering 1954 and resolutions. Look for authorizations, acceptances and deed schedules after August 11. A sale notice can identify offerings. Match accepted bids or city conveyances to a contemporary plat by subdivision, block and lot before drawing sold parcels.
+
+## The year Davis Islands ran out of buyers • S012
+
+Reviewed December 17, 2026. The title describes a market collapse. Some transactions continued.
+
+### The numbers
+
+- [James W. Covington, The Story of Davis Islands 1924–1926](https://digitalcommons.usf.edu/sunlandtribune/vol4/iss1/5), The Sunland Tribune, vol. 4, 1978, spring 1926 passage immediately before note 57 ([volume scan, PDF p. 45](https://files.core.ac.uk/download/pdf/154480048.pdf#page=45)). Covington identifies the expected $4 million and receipts under $30,000 with second payments. The scan host has been intermittent. Use the USF record as the stable reference.
+- [Mediterranean Revival Style Buildings of Davis Islands](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/64500118_text#page=14), 1989, National Register context, section E, printed p. 13. The same amounts refer here to Davis’s profit share. These accounts cannot independently establish a collection rate. One percent of $4 million equals $40,000. Less than $30,000 is under 0.75% of $4 million. No original ledger located. See cfl-8271 and clm-8271–8272. This correction also applies to the first sale and disappearance essays.
+- [Hurst v. D. P. Davis Properties](https://app.midpage.ai/document/hurst-v-d-p-davis-6858209), 69 F.2d 333, Fifth Circuit, 1934, opening statement of facts on contracts, defaults and completion. Twenty percent cash with notes for the balance, nonpayment by summer 1926, roughly $9 million to finish improvements and about a third realized from sales contracts. The $5,000 purchase and $6,000 resale are hypothetical, before costs. For first-day resales see Covington note 26 and clm-2235.
+
+### Newspaper coverage and owners
+
+- [Milwaukee Sentinel, April 10, 1927, p. 9, scan via TampaPix](https://www.tampapix.com/1927-April-10-Milwaukee-sto.jpg), second column, Davis Islands sales and Boston bankers. Headline cropped. Original illustrated coverage viewed. Its receivership discussion concerns Davis Shores in St. Augustine. Its check totals are unverified. Linked only.
+- Tampa Tribune, September 1926, M. A. Glott of Chicago, Lots 5 and 6, Block 66. Covington above, between notes 60 and 61, reports a proposed $3,000 loss and terms left to the buyer. Original ad, exact day, page, closing and realized loss unconfirmed. No claim Glott was a first buyer.
+- [36 Columbia Drive, National Register nomination](https://npgallery.nps.gov/GetAsset/22f1bc62-a1fd-4949-b6d1-b0f968bb939d#page=8), 1989, section 8, PDF p. 8. La Torreta, Tampa Investment Company, $20,000 construction cost in 1926, broker Herbert C. Draper’s surrender of title and sale by Davis Islands, Inc. to Robert Washington in 1930. Narrative says Avenue, cover says Drive. No foreclosure inferred.
+- [131 West Davis Boulevard, National Register nomination](https://npgallery.nps.gov/GetAsset/0646715f-f2cf-4907-8db5-7dd803f78ec3#page=7), 1989, section 8, PDF p. 7. Permits at 129 and 131 in September 1925, $8,000 each, unsold inventory, Stone & Webster management, Thomas J. Hanlon’s November 1928 purchase, Franklin O. Adams redesign, Frost Construction completion by May 1929 and sale to Dr. Revel Ely in 1931. Permit figures are separate from prices. Both house histories are retrospective. Independent deed checks remain open.
+
+### Photographs
+
+Burgert Brothers, courtesy Tampa–Hillsborough County Public Library System. Public domain in the US per the library records. Library-hosted previews. Neither identifies a specific buyer’s lot.
+
+- [Davis Islands aerial view looking north of dredging in progress](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2390), June 12, 1927, PA 1115, negative 23976, ast-0019. Cover.
+- [Aerial view of Davis Islands under development, looking north](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4262), February 13, 1926, PA 3045, negative 17603, ast-0030. Compare the southern perimeter and open water.

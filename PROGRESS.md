@@ -1,3 +1,7 @@
+# Land bust • December 17, 2026
+
+[The year Davis Islands ran out of buyers](http://127.0.0.1:3182/stories/1926-real-estate-bust) adds three property histories and two aerials. [Source review](stories-sources.md) records the competing interpretations of the $4 million figure and missing original classified. Corrected the two related essays. Catalog validation, checksums, typecheck, build, 24 application tests, 10 Python tests and 17 browser tests passed. Checked live image loading at 1440 and 390 pixels. Local only.
+
 Merged the timeline, build-out and streetscape research. Story records moved from the overlapping 42xx range to 82xx. Public story IDs and paths are unchanged.
 
 # City auction • December 17, 2026

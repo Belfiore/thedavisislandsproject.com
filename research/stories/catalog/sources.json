@@ -389,5 +389,35 @@
     "retrieved_on": "2026-12-17",
     "examined_scope": "August 6, 1926 crossing and prior attempt. Elapsed time not used.",
     "rights": "Link and factual summary only."
+  },
+  {
+    "id": "src-8271",
+    "title": "36 Columbia Drive, National Register nomination",
+    "creator": "Florida historic preservation office",
+    "repository": "National Park Service",
+    "date_published": "1989",
+    "url": "https://npgallery.nps.gov/GetAsset/22f1bc62-a1fd-4949-b6d1-b0f968bb939d#page=8",
+    "source_type": "historical account",
+    "kind": "secondary",
+    "tier": "B",
+    "access_status": "examined",
+    "retrieved_on": "2026-12-17",
+    "examined_scope": "Section 8. The cover uses Drive, the narrative Avenue. Use the cover address. The account is retrospective.",
+    "rights": "Link and factual summary only."
+  },
+  {
+    "id": "src-8272",
+    "title": "131 West Davis Boulevard, National Register nomination",
+    "creator": "Florida historic preservation office",
+    "repository": "National Park Service",
+    "date_published": "1989",
+    "url": "https://npgallery.nps.gov/GetAsset/0646715f-f2cf-4907-8db5-7dd803f78ec3#page=7",
+    "source_type": "historical account",
+    "kind": "secondary",
+    "tier": "B",
+    "access_status": "examined",
+    "retrieved_on": "2026-12-17",
+    "examined_scope": "Section 8 and photo list. Use stated purchase and completion dates. No deeds inspected.",
+    "rights": "Link and factual summary only."
   }
 ]

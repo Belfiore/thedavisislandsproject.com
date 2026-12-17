@@ -28,10 +28,10 @@ export const essays: Record<StoryId, Passage[]> = {
       paragraphs: [
         'That’s Davis on the right, watching Helen Wainwright sign a contract to promote Davis Islands. For a man who made his living selling real estate, he’d done unusually well with a piece of Tampa Bay.',
         'Two years before the crossing, people had lined up to buy lots in his new neighborhood. In about three hours, the first section sold out. Some customers made a profit selling to the people behind them in line. A fish could still have swum across every lot.',
-        'Then came the part of the deal that took a little longer. When the second payments came due in 1926, Davis expected about $4 million. He collected less than $30,000.',
+        'Then came the part of the deal that took a little longer. James Covington puts the second payments Davis expected in 1926 at $4 million and the money received below $30,000. A National Register history calls those figures Davis’s share of profits. The distinction is unresolved.',
         'After the Majestic sailed, some people back in Florida would try to solve the mystery of the porthole by doing that subtraction.',
       ],
-      references: ['clm-8214', 'cfl-2201', 'clm-2235', 'clm-2237', 'clm-2265', 'clm-8222'],
+      references: ['clm-8214', 'cfl-2201', 'clm-2235', 'clm-2237', 'cfl-8271', 'clm-8222'],
     },
     {
       heading: 'Out of New York',
@@ -108,6 +108,75 @@ export const essays: Record<StoryId, Passage[]> = {
       furtherReading: {
         id: 'src-8217',
         label: 'Explore the passenger records and newspaper clippings at TampaPix',
+      },
+    },
+  ],
+  S012: [
+    {
+      paragraphs: [
+        'In September 1926, M. A. Glott of Chicago had two lots to sell on Davis Islands. Lots 5 and 6, Block 66. Glott was prepared to lose $3,000 on the deal.',
+        'That was only the opening offer. According to historian James Covington’s account of the ad in the Tampa Tribune, the buyer could name the terms.',
+        'There’s a little suspense left in that classified ad. Did anybody answer? We haven’t found a sale. But a few streets’ worth of island history survives in the paperwork for three houses, and it gives us a pretty good idea of what it meant to own real estate in Tampa when the line of people waiting to buy it disappeared.',
+      ],
+      references: ['clm-2266', 'clm-8273', 'clm-8274', 'clm-0108'],
+    },
+    {
+      heading: 'Twenty cents down',
+      photo: print('ast-0030'),
+      paragraphs: [
+        'Look at the southern end of the islands in this February 1926 photograph. You can see the outline of a neighborhood. You can also see water where a good deal of the neighborhood ought to be.',
+        'The financing worked a little like the dredging. You could get the outline down on paper and fill in the middle later.',
+        'Take a $5,000 lot. Under the arrangement described in a later federal court case, you could put down $1,000 in cash and sign notes for the other $4,000. Now suppose somebody offered you $6,000 for it the next morning. Before costs, you’d have doubled the cash you put in.',
+        'There was a reason to think somebody might. At the first sale, buyers had turned around and sold to people still in line. Then came the morning when your next payment was due and the only person interested in your lot was the fellow who held your note.',
+      ],
+      references: ['clm-0107', 'clm-2254', 'clm-2235', 'clm-2268'],
+      relatedStory: 'S006',
+    },
+    {
+      heading: 'A penny on the dollar would have been an improvement',
+      paragraphs: [
+        'Covington says Davis expected $4 million in second payments in 1926 and took in less than $30,000. At a penny on the dollar he’d have collected $40,000.',
+        'There’s a catch in those famous numbers. The National Register history of Davis Islands gives the same two amounts but calls the money Davis’s share of the profits. A dollar a customer owes the company and a dollar the owner gets to keep are two very different dollars. Without the books, we can’t settle which calculation survived.',
+        'What the court record does give us is a summer full of people who’d stopped paying or were trying to get out of paying. And on Columbia Drive, we can put a name to one man who eventually gave up his house.',
+      ],
+      references: ['cfl-8271', 'clm-2268', 'clm-8273'],
+    },
+    {
+      heading: 'The broker who lost his tower',
+      paragraphs: [
+        'Herbert C. Draper sold real estate for a living. In 1926 the Tampa Investment Company built him a $20,000 house at 36 Columbia Drive. It had a name fit for a little castle. La Torreta.',
+        'The history filed with the National Register says the bust ruined Draper. By the end of the decade he’d handed the title back to Davis Islands, Inc. In 1930 the company sold the house to Robert Washington.',
+        'We don’t know what Washington paid. We do know why you’d have trouble finding the next two houses by looking for two front doors.',
+      ],
+      references: ['clm-8273', 'clm-8275'],
+      furtherReading: { id: 'src-8271', label: 'Read the history of La Torreta on PDF page 8' },
+    },
+    {
+      heading: 'One buyer, two houses',
+      paragraphs: [
+        'In September 1925, architect Franklin O. Adams and the Wishart Construction Company got permits for a pair of houses at 129 and 131 West Davis Boulevard. The permits valued each at $8,000.',
+        'The boom ended. Both houses were still available. Another two years went by.',
+        'Then, in November 1928, along came Thomas J. Hanlon. He had a professional interest in the neighborhood. He was a senior man at Stone & Webster, the firm that had taken over management of the unsold property.',
+        'Hanlon bought both houses. Then he hired Adams, the same architect named on the permits, to turn them into one.',
+        'By May 1929, Frost Construction had finished the job. In 1931 Hanlon sold the combined house to Dr. Revel Ely.',
+      ],
+      references: ['clm-8274', 'clm-8275'],
+      furtherReading: {
+        id: 'src-8272',
+        label: 'See the two addresses in the property history on PDF page 7',
+      },
+    },
+    {
+      heading: 'The house missing from the count',
+      paragraphs: [
+        'In April 1927, the Milwaukee Sentinel gave its readers a wonderfully tidy version of the boom. The checks poured in, Boston bankers took charge and the story hurried on to the mystery of Davis’s death. Turn back to the aerial photograph at the top of this page, taken two months after that article appeared. The dredging was still going on.',
+        'The company that finished the improvements spent about $9 million on the job, according to the federal court account. Sales contracts covered roughly a third.',
+        'But for a measure of the bust you can carry around the neighborhood, try the address on the National Register form. It says 131 West Davis Boulevard. The remarkable thing about that house is how much of 129 came with it.',
+      ],
+      references: ['clm-8276', 'clm-0108', 'clm-2267', 'clm-8275'],
+      furtherReading: {
+        id: 'src-8215',
+        label: 'Read the original Milwaukee Sentinel feature, page 9',
       },
     },
   ],
@@ -344,14 +413,14 @@ export const essays: Record<StoryId, Passage[]> = {
       paragraphs: [
         'In about three hours the Hyde Park section was gone. Most accounts put the count at 300 lots. Historian Thomas Meyer gives 306. Either way, the word to watch is “sold.”',
         'A later court case spells out the arrangement. Buyers put down 20 percent in cash and signed notes for the rest. For every dollar of land sold, eighty cents still had to come through the door.',
-        'In 1926 Davis expected about $4 million in second payments. Less than $30,000 came in. By summer, many buyers had stopped paying. The company that finished the improvements spent about $9 million doing it. Sales contracts covered roughly a third.',
+        'By summer, many buyers had stopped paying. The company that finished the improvements spent about $9 million doing it. Sales contracts covered roughly a third.',
         'Look back at the bright sign on Franklin Street. The photograph dates to January 1925, a few months after the rush. Penn Dawson managed to get his money before he left the building. The man whose name was up in lights never had it that easy.',
       ],
       references: [
         'cfl-2201',
         'cfl-2207',
         'clm-2254',
-        'clm-2265',
+        'cfl-8271',
         'clm-2268',
         'clm-2267',
         'clm-2211',
