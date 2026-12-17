@@ -241,6 +241,23 @@ export function VillageYear({
           <ul className="tenantRows">{maybe.map(row)}</ul>
         </details>
       )}
+      {/* Every building, for readers who do not use the 3D view. */}
+      <details className="allBuildings">
+        <summary>All East Davis buildings · {drawn.length}</summary>
+        <ul className="tenantRows">
+          {drawn.map((a) => {
+            const way = front(a.building)?.ways[0]
+            return (
+              <li key={a.building}>
+                <button onClick={() => way && open(way)}>
+                  <strong>{building(a.building)!.address.replace(' E Davis Blvd', ' East Davis')}</strong>
+                  <span>{a.label}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </details>
       <p>
         {here.length + photographed.length
           ? 'Unknown · Other occupants. A sighting does not establish continuous operation.'
@@ -505,7 +522,7 @@ export function Surge({ hour, onHour }: { hour?: number; onHour: (hour?: number)
       </p>
       <div className="surgeButtons">
         <button
-          className="secondary"
+          className="secondary surgePlay"
           onClick={() => {
             if (!playing && hour >= last) onHour(0)
             setPlaying(!playing)

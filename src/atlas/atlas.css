@@ -707,7 +707,7 @@ canvas,
 }
 .ticks .sale,
 .timelineKey .sale {
-  background: #c79a2e;
+  background: var(--gold);
 }
 .timelineScale {
   height: 16px;
@@ -791,7 +791,7 @@ canvas,
   border-color: var(--accent);
 }
 .moment.sale {
-  border-color: #c79a2e;
+  border-color: var(--gold);
 }
 .momentKind,
 .stayDates {
@@ -967,7 +967,7 @@ canvas,
 }
 .surge > svg polyline {
   fill: none;
-  stroke: #3f7fae;
+  stroke: var(--water);
   stroke-width: 2;
 }
 .surge > svg line {
@@ -1009,4 +1009,11 @@ canvas,
   gap: 6px;
   min-height: 44px;
   font-size: 14px;
+}
+
+/* The storm plays hour by hour only when motion is welcome. The slider always works. */
+@media (prefers-reduced-motion: reduce) {
+  .surgePlay {
+    display: none;
+  }
 }

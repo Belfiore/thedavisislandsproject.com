@@ -53,7 +53,7 @@ export const places: Place[] = [
     photo: 7769,
     label: 'below',
     district: true,
-    gap: 'Unknown · Individual shop boundaries and current occupants have yet to be established.',
+    gap: 'Unknown · Individual shop boundaries. Businesses seen at this address are listed in the Village record.',
     sections: ['cfl-0012', 'clm-0101', 'clm-0073', 'clm-0102'],
   },
   {
@@ -77,7 +77,7 @@ export const places: Place[] = [
     building: 522963681,
     district: true,
     label: 'right',
-    gap: 'Unknown · This modern map reference has no cataloged occupancy or construction date.',
+    gap: 'Unknown · Unit boundaries and a verified construction date. Businesses seen at this address are listed in the Village record.',
     sections: [],
   },
   {
@@ -90,7 +90,7 @@ export const places: Place[] = [
     building: 522963684,
     district: true,
     label: 'high',
-    gap: 'Unknown · This modern map reference has no cataloged occupancy or construction date.',
+    gap: 'Unknown · Unit boundaries and a verified construction date. Businesses seen at this address are listed in the Village record.',
     sections: [],
   },
 ]

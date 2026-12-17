@@ -1,13 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
-import {
-  assets,
-  building,
-  dateText,
-  observationYears,
-  observationsIn,
-  units,
-} from '@/content/evidence'
+import { assets, building, dateText, observationsIn, units } from '@/content/evidence'
 import { AddressConflict, Evidence, Observation, SourceLinks } from './evidence'
 import { Photo } from './archive'
 
@@ -94,51 +87,6 @@ export function UnitRegister() {
           <SourceLinks ids={unit.source_refs} />
         </div>
       ))}
-    </section>
-  )
-}
-export function VillageSnapshot({
-  year,
-  future,
-  onYear,
-}: {
-  year: number
-  future: boolean
-  onYear: (y: number) => void
-}) {
-  const years = observationYears
-  const historical = years.includes(year) && !future
-  const rows = historical ? observationsIn(year) : []
-  return (
-    <section className="villageSnapshot">
-      {historical ? (
-        <>
-          <label>
-            Observation year
-            <select value={year} onChange={(e) => onYear(Number(e.target.value))}>
-              {years.map((y) => (
-                <option key={y}>{y}</option>
-              ))}
-            </select>
-          </label>
-          {rows.map((o) => (
-            <BusinessRecord key={o.id} item={o} compact />
-          ))}
-          <p>
-            Unknown · Other dates and occupants. A sighting does not establish continuous operation.
-          </p>
-        </>
-      ) : (
-        <p>
-          <strong>Unknown</strong> ·{' '}
-          {future
-            ? 'No upcoming openings or projects have catalog evidence.'
-            : 'Current occupancy is unknown. A missing record does not mean a shop is vacant.'}
-        </p>
-      )}
-      <Link className="more" href="/village/records">
-        Business &amp; unit records <ArrowUpRight size={16} />
-      </Link>
     </section>
   )
 }

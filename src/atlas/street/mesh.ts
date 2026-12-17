@@ -157,7 +157,7 @@ export function streetMesh(data: AtlasData) {
       const unknown = triangles(parts.filter((p) => p.ghost))
       const ghost = new T.Mesh(
         unknown.geo,
-        new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.78, depthWrite: false }),
+        new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false }),
       )
       ghost.userData.ids = unknown.ids
       ghost.renderOrder = 2
