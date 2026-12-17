@@ -497,3 +497,10 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Status: Unresolved. Retain the spellings, distinguish eyewitness accounts from retellings and avoid inferring the absence of anyone simply omitted.
 - Claims: clm-4218, clm-4219, clm-4220.
 - To resolve: original testimony and eastbound passenger list.
+
+## cfl-4241 When did bowling replace skating at the Coliseum?
+
+- Sides: Weiner places a sale and bowling renovations in 1959. Kite-Powell places the transition after a sale in 1963.
+- Status: Open. The sales could be separate transactions. Neither Gandy photograph establishes an opening date.
+- Claims: clm-4249, clm-4250.
+- To resolve: Check deeds, city directories and dated opening advertisements. The fire and demolition are a separate question, resolved in cfl-0040.

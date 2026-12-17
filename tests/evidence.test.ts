@@ -122,6 +122,7 @@ test('missing claim, missing source and missing interpretation label each fail t
 })
 test('disputed evidence retains both accounts, even when a side lives in the register', () => {
   for (const [key, terms] of Object.entries({
+    'cfl-4241': ['1959', '1963', 'Weiner', 'Kite-Powell'],
     'cfl-4211': ['October 12', 'October 13', 'Chirnside', 'Kite-Powell'],
     'cfl-4212': ['Gehring', 'Zehring', 'Smith', 'Recollection', 'Unverified'],
     'cfl-2207': ['Cloughton', 'Claughton', 'McNeel', 'McNeill', 'Penn Dawson', '$1,000'],
@@ -278,7 +279,11 @@ test('every story has its own URL, a complete essay and reviewed photographs', (
       assert.equal(entry.title, record.title)
       assert.equal(entry.credit, record.credit)
       assert.equal(entry.image, '/' + record.local_copy.path.slice('public/'.length))
-      assert.equal(record.rights_status, 'public_domain')
+      if (entry.license) {
+        assert.equal(record.rights_status, 'CC BY 3.0')
+        assert.equal(entry.license.href, 'https://creativecommons.org/licenses/by/3.0/')
+        assert.equal(entry.license.title, source(entry.sourceId).title)
+      } else assert.equal(record.rights_status, 'public_domain')
     }
     for (const id of images)
       assert.ok(assets.some((a) => a.id === id && a.rights === 'public_domain'))

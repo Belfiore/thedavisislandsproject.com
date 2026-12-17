@@ -148,5 +148,109 @@
       "in_repo": true,
       "sha256": "76645f69f51438dc0c93495b1d89ff01ec92fc119e2aa3336acc7f5b325cf238"
     }
+  },
+  {
+    "id": "ast-4241",
+    "asset_type": "photograph",
+    "title": "The Coliseum on Chesapeake Avenue, October 5, 1927. Keep an eye on the open windows at the tops of the towers.",
+    "date_as_cataloged": "1927-10-05",
+    "date_assessment": "B29-00024804. Dated photograph, facade and side.",
+    "source_refs": [
+      "src-4241"
+    ],
+    "url": "https://digitalcommons.usf.edu/burgert/55/",
+    "rights_status": "public_domain",
+    "rights_statement": "USF designates this photograph No Copyright – United States. http://rightsstatements.org/vocab/NoC-US/1.0/",
+    "credit": "Burgert Brothers · USF Libraries",
+    "description": "Two square towers with shallow peaked roofs flank the entrance. A second Coliseum sign rises above the roof to the right.",
+    "preview_url": "https://digitalcommons.usf.edu/burgert/1054/preview.jpg",
+    "image_dimensions_px": [
+      400,
+      316
+    ],
+    "local_copy": {
+      "path": "public/stories/coliseum/chesapeake.jpg",
+      "in_repo": true,
+      "sha256": "16b6c00d5414de4eb589aac2954bf75e2f94879a3e10ff88d6ccd8aadfb0b068"
+    }
+  },
+  {
+    "id": "ast-4242",
+    "asset_type": "photograph",
+    "title": "March 23, 1926. The chairs have the best view in the house.",
+    "date_as_cataloged": "1926-03-23",
+    "date_assessment": "B29-00018252. Dated photograph, stage and floor.",
+    "source_refs": [
+      "src-4242"
+    ],
+    "url": "https://digitalcommons.usf.edu/burgert/33/",
+    "rights_status": "public_domain",
+    "rights_statement": "USF designates this photograph No Copyright – United States. http://rightsstatements.org/vocab/NoC-US/1.0/",
+    "credit": "Burgert Brothers · USF Libraries",
+    "description": "Rows of lights curve over a broad, empty wooden floor. Chairs line the sides and a painted scene fills the stage.",
+    "preview_url": "https://digitalcommons.usf.edu/burgert/1032/preview.jpg",
+    "image_dimensions_px": [
+      400,
+      314
+    ],
+    "local_copy": {
+      "path": "public/stories/coliseum/dance-floor.jpg",
+      "in_repo": true,
+      "sha256": "d63cc8d190b097dbf2fad58fb7e27f52ef73dd2fe3b653dfbbb20d6d0a6b8424"
+    }
+  },
+  {
+    "id": "ast-4243",
+    "asset_type": "photograph",
+    "title": "Davis Island Super Foods in the 1960s. USF identifies the building at far left as Coliseum Bowling.",
+    "date_as_cataloged": null,
+    "date_assessment": "USF dates this view to the 1960s. Preview of ast-0058. Use the article page for attribution, not the numerical image directory.",
+    "source_refs": [
+      "src-4243"
+    ],
+    "url": "https://digitalcommons.usf.edu/gandy_street/1983/",
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per USF. Unmodified medium preview. https://creativecommons.org/licenses/by/3.0/",
+    "credit": "George Skip Gandy IV · USF Libraries",
+    "description": "A supermarket with sale signs in its windows. A small part of a second building appears at the left edge.",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2982/preview.jpg",
+    "image_dimensions_px": [
+      400,
+      316
+    ],
+    "local_copy": {
+      "path": "public/stories/coliseum/groceries.jpg",
+      "in_repo": true,
+      "sha256": "7eb7e0b1053ab153dccfcf6dfdddc8ef244b89ab19614b2a768189d3f7f36b23"
+    },
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "original_title": "Davis Island Super Foods with Coliseum Bowling in Background, Tampa"
+  },
+  {
+    "id": "ast-4244",
+    "asset_type": "photograph",
+    "title": "The demolition, circa 1967. A line runs from the tipping tower to the right edge of the frame.",
+    "date_as_cataloged": "1967",
+    "date_assessment": "Gandy 08_0972. Approximate year only. Preview of ast-0057. This photograph records demolition, not the fire.",
+    "source_refs": [
+      "src-4244"
+    ],
+    "url": "https://digitalcommons.usf.edu/gandy_street/1054/",
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per USF. Unmodified medium preview. https://creativecommons.org/licenses/by/3.0/",
+    "credit": "George Skip Gandy IV · USF Libraries",
+    "description": "One of the open-sided towers, roof still attached, leans out over the street. Debris lies at the foot of the wall.",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2053/preview.jpg",
+    "image_dimensions_px": [
+      316,
+      400
+    ],
+    "local_copy": {
+      "path": "public/stories/coliseum/tower.jpg",
+      "in_repo": true,
+      "sha256": "c265b1fe8f732d8abe29f0d38f1f9cb4214e214dc26a86d07dacc8d8902e2d4c"
+    },
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "original_title": "Davis Islands Coliseum Bowling Demolition, Tampa"
   }
 ]

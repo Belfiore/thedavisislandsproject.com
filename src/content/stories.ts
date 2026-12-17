@@ -1,7 +1,7 @@
 import { airport, bay, pool, type Place } from './records'
 import { assets } from './evidence'
 
-export type StoryId = 'S001' | 'S002' | 'S003' | 'S004' | 'S005' | 'S006' | 'S007' | 'S008'
+export type StoryId = 'S001' | 'S002' | 'S003' | 'S004' | 'S005' | 'S006' | 'S007' | 'S008' | 'S009'
 export type Story = {
   id: StoryId
   slug: string
@@ -23,6 +23,14 @@ export const stories: Story[] = [
     topic: 'Lost at sea',
     cover: 'ast-4218',
     deck: 'Aboard the Majestic, the man who built Davis Islands made an appointment for ten in the morning. At five, the ship turned around to look for him.',
+  },
+  {
+    id: 'S009',
+    slug: 'davis-islands-coliseum',
+    title: 'The last crowd at the Davis Islands Coliseum',
+    topic: 'Dance halls',
+    cover: 'ast-4241',
+    deck: 'First came the dancers, then the roller skaters, then the bowlers. By the time nearly a thousand people came to watch the place go up in flames, the doors had been shut for eighteen months.',
   },
   {
     id: 'S002',

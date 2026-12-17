@@ -16,6 +16,13 @@ import {
 } from '@/content/evidence'
 
 const bylines: Record<string, string> = {
+  'src-0194': 'Kite-Powell · Coliseum history',
+  'src-0195': 'Weiner · Old Tampa Photos',
+  'src-4241': 'Burgert Brothers · Chesapeake Avenue',
+  'src-4242': 'Burgert Brothers · dance floor',
+  'src-4243': 'Gandy · Super Foods',
+  'src-4244': 'Gandy · demolition',
+  'src-4245': 'Gandy · Coliseum Lanes',
   'src-0002': 'Meyer',
   'src-0043': 'Old Tampa Photos',
   'src-0051': 'That’s So Tampa',

@@ -7,14 +7,19 @@ for (const width of [1440, 390, 320]) {
     await page.route('https://digitalcollections.hcplc.org/iiif/**', (route) => route.abort())
     await page.goto('/stories')
     const links = page.locator('.stories h2 a')
-    await expect(links).toHaveCount(8)
+    await expect(links).toHaveCount(9)
     await expect(links.first()).toContainText('disappearance of D. P. Davis')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     const paths = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')))
-    expect(new Set(paths).size).toBe(8)
+    expect(new Set(paths).size).toBe(9)
     await links.first().click()
     for (const path of paths) {
       await expect(page).toHaveURL(new URL(path!, page.url()).href)
+      if (path?.endsWith('/davis-islands-coliseum')) {
+        await expect(page.locator('figure')).toHaveCount(4)
+        await expect(page.locator('a[rel~=license]')).toHaveCount(2)
+        await expect(page.locator('.passage').last()).toContainText('little roof')
+      }
       const passages = page.locator('.passage')
       expect(await passages.count()).toBeGreaterThanOrEqual(3)
       for (const passage of await passages.all()) {

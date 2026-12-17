@@ -102,8 +102,18 @@ export function StoryFigure({
           target="_blank"
           rel="noreferrer"
         >
+          {item.license && <>{item.license.title} · </>}
           {item.credit} <ArrowUpRight size={12} />
         </a>
+        {item.license && (
+          <>
+            {' '}
+            ·{' '}
+            <a rel="license noreferrer" target="_blank" href={item.license.href}>
+              {item.license.name}
+            </a>
+          </>
+        )}
       </figcaption>
     </figure>
   )

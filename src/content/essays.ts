@@ -118,6 +118,69 @@ export const essays: Record<StoryId, Passage[]> = {
       },
     },
   ],
+  S009: [
+    {
+      paragraphs: [
+        'If you were standing at Chesapeake and Danube on the evening of January 26, 1967, you could have watched a remarkable number of people arrive for an event at a building that had been sitting empty for a year and a half.',
+        'Close to a thousand people came, by historian Rodney Kite-Powell’s count. So many cars poured onto Davis Islands that the Tampa Tribune found room in its coverage to report how well the new bridge had held up.',
+        'The neighbors had a better view than anybody. They were outside with their garden hoses.',
+      ],
+      references: ['clm-4252', 'clm-4253', 'clm-4251', 'clm-4241'],
+    },
+    {
+      heading: 'Three orchestras and a very good floor',
+      figure: 'ast-4242',
+      paragraphs: [
+        'Forty-one years earlier, on opening night, the people who ran the Coliseum had supplied their own fireworks. In Chip Weiner’s account of December 15, 1925, they also laid on three orchestras. One wonders how late you had to stay to hear the third.',
+        'The Burgert Brothers got inside three months later and took what may be the best picture of the place. Every light seems to be on. You can pick out the painted trees on the stage. Along the walls, two long rows of chairs sit just far enough apart to give a shy person a terrible walk across the floor to ask somebody to dance.',
+        'The Gasparilla krewe held its Coronation Ball here. On other occasions the management let people bring cars into the ballroom. A motor show needed much the same thing a grand ball did. Acres of elbow room.',
+        'When the time came to find a steadier use for the hall, the most valuable thing in the picture was right under the photographer’s feet.',
+      ],
+      references: ['clm-4242', 'clm-4245', 'clm-4246', 'clm-4247'],
+    },
+    {
+      heading: 'Eight wheels apiece',
+      paragraphs: [
+        'Give each dancer a pair of roller skates and you can keep the music, the polished wood and all those seats for people who’d prefer to watch.',
+        'The rink lasted more than twenty years. A beginner could come in for a weekend lesson. A considerably more confident skater could come for roller derby.',
+        'Bowling came next. The plans called for 36 lanes, a nursery and a playground. Somebody had even thought about the problem of leaving a small child in one part of a building that big while you bowled in another. The proposed solution was closed-circuit television. You could check up on the kids between frames.',
+        'Whether the cameras ever went in is a harder question. Even the year of the changeover depends on whom you ask. Weiner puts renovations in 1959. Kite-Powell puts the switch after a sale in 1963.',
+      ],
+      references: ['clm-4248', 'cfl-4241', 'clm-4254'],
+      furtherReading: { id: 'src-4245', label: 'Look down the row of seats at Coliseum Lanes' },
+    },
+    {
+      heading: 'A second supermarket?',
+      figure: 'ast-4243',
+      paragraphs: [
+        'Look past the supermarket, all the way to the left. That sliver of a building is the bowling alley, according to the archivists at USF.',
+        'The twist is that the Coliseum might have gone into groceries itself. When Harry Warner got the property back from the buyers, he wanted to turn it into a supermarket. The city wouldn’t change the zoning.',
+        'Warner tried again. Would Tampa like to buy the place for $100,000 and run it as a recreation center? After all, that was more or less what Tampa had been using it for all along.',
+        'The city passed. For a year and a half, the big room stood empty.',
+      ],
+      references: ['clm-4243', 'clm-4251'],
+    },
+    {
+      heading: 'The last crowd on Chesapeake',
+      paragraphs: [
+        'Kite-Powell puts the start of the fire at about 9:30 that Thursday night. For more than an hour, nobody noticed. Firefighters went to work at 10:40. The blaze could be seen as far away as St. Petersburg.',
+        'Twenty-three fire trucks came. More than a hundred firefighters worked past midnight. The trouble for the neighbors was what kept coming down out of the sky. Burning embers were landing all over the neighborhood.',
+        'That’s where the garden hoses came in. By the next night, what was left of the Coliseum was still smoldering. Every other building had made it through.',
+      ],
+      references: ['clm-4252', 'clm-4253'],
+      furtherReading: { id: 'src-0194', label: 'Read Rodney Kite-Powell’s account of the fire' },
+    },
+    {
+      heading: 'One more look at the windows',
+      figure: 'ast-4244',
+      paragraphs: [
+        'So did the Coliseum burn down, or did somebody tear it down?',
+        'George Gandy caught the answer in a fraction of a second. The long roof over the dance floor is gone. A wall still stands. Follow the thin line up from the right and there, hanging out over the street, is one of the towers from the first photograph.',
+        'It still has its little roof.',
+      ],
+      references: ['clm-4244', 'clm-4252', 'clm-4241'],
+    },
+  ],
   S002: [
     {
       paragraphs: [

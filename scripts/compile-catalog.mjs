@@ -46,7 +46,8 @@ clm-2201 clm-2211 clm-2228 clm-2230 clm-2231 clm-2235 clm-2236 clm-2237 clm-2243
 clm-2254 clm-2265 clm-2267 clm-2268
 clm-4201 clm-4202 clm-4203 clm-4204 clm-4205 clm-4206 clm-4207 clm-4208 clm-4209 clm-4210
 clm-4211 clm-4212 clm-4213 clm-4214 clm-4215 clm-4216 clm-4217 clm-4218 clm-4219 clm-4220
-clm-4221 clm-4222 clm-4223 clm-4224 clm-4225 clm-4226 clm-4227 clm-4228 clm-4229 clm-4230 clm-4231`.split(
+clm-4221 clm-4222 clm-4223 clm-4224 clm-4225 clm-4226 clm-4227 clm-4228 clm-4229 clm-4230 clm-4231
+clm-4241 clm-4242 clm-4243 clm-4244 clm-4245 clm-4246 clm-4247 clm-4248 clm-4249 clm-4250 clm-4251 clm-4252 clm-4253 clm-4254`.split(
     /\s+/,
   )
 const claims = ids.map((id) => {
@@ -159,8 +160,12 @@ const sources = [...sourceIds].map((id) => {
     date: date_published ?? '',
   }
 })
-// Story documents and photographs outside the Burgert collection have their own credits.
+// Local story previews have separate credits from the library’s IIIF collection.
 const storyMedia = [
+  ['ast-4241', 'clm-4241'],
+  ['ast-4242', 'clm-4242'],
+  ['ast-4243', 'clm-4243'],
+  ['ast-4244', 'clm-4244'],
   ['ast-4218', 'clm-4228'],
   ['ast-4220', 'clm-4229'],
   ['ast-4221', 'clm-4230'],
@@ -170,18 +175,25 @@ const storyMedia = [
 ].map(([id, claimId]) => {
   const a = lookup('assets', id)
   const [sourceId] = a.source_refs
-  assert.equal(a.rights_status, 'public_domain', id)
+  const attributed = a.rights_status === 'CC BY 3.0'
+  if (attributed) {
+    assert.equal(a.license_url, 'https://creativecommons.org/licenses/by/3.0/', id)
+    assert.equal(a.original_title, lookup('sources', sourceId).title, id)
+  } else assert.equal(a.rights_status, 'public_domain', id)
   assert.ok(a.rights_statement && a.title && a.description && a.credit, id)
   assert.ok(claims.find((c) => c.id === claimId)?.source_refs.includes(sourceId), id)
   assert.equal(sources.find((s) => s.id === sourceId)?.href, a.url, id)
   const { path, sha256 } = a.local_copy
-  assert.match(path, /^public\/stories\/majestic\/[a-z-]+\.jpg$/)
+  assert.match(path, /^public\/stories\/(?:majestic|coliseum)\/[a-z-]+\.jpg$/)
   assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), sha256, id)
   const [width, height] = a.image_dimensions_px
   return {
     id,
     claimId,
     sourceId,
+    license: attributed
+      ? { title: a.original_title, href: a.license_url, name: a.rights_status }
+      : null,
     image: path.slice('public'.length),
     width,
     height,

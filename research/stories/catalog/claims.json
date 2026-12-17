@@ -547,5 +547,251 @@
     "citation": "April 10, 1927 edition. Publication date only.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4241",
+    "subject": "bld-0006",
+    "predicate": "facade",
+    "value": "The October 1927 street view shows the paired towers and a rooftop sign on the Chesapeake Avenue building.",
+    "start": "1927-10-05",
+    "end": "1927-10-06",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4241"
+    ],
+    "citation": "Burgert Brothers, ast-4241.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4242",
+    "subject": "bld-0006",
+    "predicate": "interior",
+    "value": "The March 1926 photograph shows an arched roof, perimeter seating, hardwood floor and stage.",
+    "start": "1926-03-23",
+    "end": "1926-03-24",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4242"
+    ],
+    "citation": "Burgert Brothers, ast-4242.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4243",
+    "subject": "bld-0006",
+    "predicate": "context",
+    "value": "USF identifies Coliseum Bowling in the left background of a 1960s photograph of Davis Island Super Foods.",
+    "start": "1960",
+    "end": "1970",
+    "precision": "decade",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4243"
+    ],
+    "citation": "Gandy, ast-4243. The sign cannot be read at this size.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4244",
+    "subject": "bld-0006",
+    "predicate": "demolition",
+    "value": "The remaining structure was demolished after the fire. Gandy photographed a tower partway down. USF dates the view to about 1967.",
+    "start": "1967",
+    "end": "1968",
+    "precision": "approximate",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4244",
+      "src-0195"
+    ],
+    "citation": "Photograph ast-4244, compared with the closing paragraphs of Weiner. See clm-0268 and resolved cfl-0040.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4245",
+    "subject": "bld-0006",
+    "predicate": "opening",
+    "value": "The stock-financed Coliseum opened in 1925. Both histories describe dances, conventions and car shows.",
+    "start": "1925",
+    "end": "1926",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0194",
+      "src-0195"
+    ],
+    "citation": "Kite-Powell, early programs. Weiner, construction and opening.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4246",
+    "subject": "bld-0006",
+    "predicate": "opening night",
+    "value": "Chip Weiner dates opening night to December 15 and describes three orchestras and fireworks.",
+    "start": "1925-12-15",
+    "end": "1925-12-16",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0195"
+    ],
+    "citation": "Old Tampa Photos, opening paragraph on the festivities.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4247",
+    "subject": "bld-0006",
+    "predicate": "program",
+    "value": "Rodney Kite-Powell lists the Gasparilla Coronation Ball among the formal events held here.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0194"
+    ],
+    "citation": "Civic Association, paragraph on the original building.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4248",
+    "subject": "bld-0006",
+    "predicate": "skating",
+    "value": "The ballroom became a roller rink for more than two decades. Weiner describes weekend lessons and roller derby.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0194",
+      "src-0195"
+    ],
+    "citation": "Both histories describe skating. Lessons and derby per Weiner.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4249",
+    "subject": "bld-0006",
+    "predicate": "bowling proposal",
+    "value": "Weiner describes plans for 36 lanes, a nursery, a playground and closed-circuit television for parents. His account places a sale and renovation in 1959.",
+    "start": "1959",
+    "end": "1960",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0195"
+    ],
+    "citation": "Weiner, bowling conversion. Camera installation is not established.",
+    "conflict_refs": [
+      "cfl-4241"
+    ],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4250",
+    "subject": "bld-0006",
+    "predicate": "bowling conversion",
+    "value": "Kite-Powell puts Harry Warner’s sale in 1963 and places the transition to bowling after that sale.",
+    "start": "1963",
+    "end": "1964",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0194"
+    ],
+    "citation": "Kite-Powell, paragraph on Warner and the rink.",
+    "conflict_refs": [
+      "cfl-4241"
+    ],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4251",
+    "subject": "bld-0006",
+    "predicate": "proposed reuse",
+    "value": "According to Kite-Powell, Warner regained the property, failed to secure commercial zoning for a grocery and offered it to Tampa as a recreation building for $100,000. It remained vacant.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0194"
+    ],
+    "citation": "Civic Association, paragraphs on the proposed uses.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4252",
+    "subject": "bld-0006",
+    "predicate": "fire",
+    "value": "A fire gutted the vacant Coliseum at Chesapeake and Danube on January 26, 1967.",
+    "start": "1967-01-26",
+    "end": "1967-01-27",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0194",
+      "src-0195"
+    ],
+    "citation": "Opening paragraph of Kite-Powell and closing account of Weiner. See clm-0267 and resolved cfl-0040.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4253",
+    "subject": "bld-0006",
+    "predicate": "response",
+    "value": "Kite-Powell places ignition around 9:30 p.m. and firefighting from 10:40 until past midnight. He reports more than 100 firefighters, 23 trucks and nearly a thousand spectators. Residents used garden hoses against embers. No other building was lost.",
+    "start": "1967-01-26",
+    "end": "1967-01-28",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0194"
+    ],
+    "citation": "Kite-Powell, opening and closing paragraphs. Counts are reported estimates.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4254",
+    "subject": "bld-0006",
+    "predicate": "bowling",
+    "value": "The Gandy collection includes a view of the lanes. USF supplies a broad date range, insufficient to date the conversion.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4245"
+    ],
+    "citation": "Gandy 08_0961, catalog description.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
   }
 ]
