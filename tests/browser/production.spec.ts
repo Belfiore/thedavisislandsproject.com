@@ -96,7 +96,8 @@ test('no page of a hosted site links into the preview', async ({ page, request }
   // Nor do the business timeline and the list of buildings.
   await open('/village?building=bld-0005')
   await expect(page.locator('.stayEntry')).toHaveCount(15)
-  await expect(page.locator('span.photoWanted').first()).toBeVisible()
+  await expect(page.getByText('Have an old photo of a business here?')).toBeVisible()
+  await expect(page.locator('.photoNote a')).toHaveCount(0)
   await expect(page.locator(into)).toHaveCount(0)
   const sitemap = await (await request.get(site + '/sitemap.xml')).text()
   expect(sitemap).toContain('/places/roy-jenkins-pool')

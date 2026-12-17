@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import {
-  building,
+  alongStreet,
   occupantLine,
   photographDate,
   photographsOf,
@@ -10,6 +10,7 @@ import {
   type Building,
   type Photograph,
 } from '@/content/village'
+import { Carousel } from './carousel'
 import { Print } from './print'
 
 /** The credit and rights statement a photograph must carry, with links to the record and licence. */
@@ -67,9 +68,7 @@ export function BuildingPicture({
   )
 }
 
-// Three buildings with a photograph that may be reused, as many as the stories above them.
-const featured = ['bld-0005', 'bld-0028', 'bld-0031']
-/** The Village on the home page, set as a pair with Island stories. */
+/** The Village on the home page: every building, in the order of a walk down the street. */
 export function VillageStrip() {
   return (
     <section className="wrap featured villageStrip" aria-labelledby="village-strip">
@@ -79,25 +78,19 @@ export function VillageStrip() {
           View all buildings <ArrowRight size={18} />
         </Link>
       </div>
-      <div className="stories">
-        {featured.map((id) => {
-          const site = building(id)!
-          const photo = photographsOf(id)[0]
-          const { label, names } = occupantLine(id)
+      <Carousel label="Village buildings, in street order" count={alongStreet.length}>
+        {alongStreet.map((site) => {
+          const photo = photographsOf(site.id)[0]
+          const { label, names } = occupantLine(site.id)
           return (
-            <article key={id} data-building={id}>
-              <figure className="compact">
-                <BuildingPicture site={site} photo={photo} />
-                {photo && (
-                  <figcaption>
-                    <PhotoCredit photo={photo} />
-                  </figcaption>
-                )}
-              </figure>
-              <div>
+            <li key={site.id}>
+              <article data-building={site.id}>
+                <div className="compact">
+                  <BuildingPicture site={site} photo={photo} />
+                </div>
                 <p className="eyebrow">{site.address}</p>
                 <h3>
-                  <Link href={'/village?building=' + id}>
+                  <Link href={'/village?building=' + site.id}>
                     {titleOf(site)}
                     <ArrowUpRight size={22} />
                   </Link>
@@ -105,12 +98,17 @@ export function VillageStrip() {
                 <p className="cardNow">
                   {label} {names.join(', ')}
                 </p>
-                <p className="cardCount">{tally(id).text}</p>
-              </div>
-            </article>
+                <p className="cardCount">{tally(site.id).text}</p>
+                {photo && (
+                  <p className="cardCredit">
+                    <PhotoCredit photo={photo} />
+                  </p>
+                )}
+              </article>
+            </li>
           )
         })}
-      </div>
+      </Carousel>
     </section>
   )
 }
