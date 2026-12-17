@@ -114,3 +114,14 @@ From showing every row of `archive/village-occupancy-timeline.csv` in its buildi
 | Titles in `catalog/sources.json` | src-0163, src-0185 and src-0189 name people, and 46 titles are X handles, most of them personal. The app rewords them. | A public title beside the working one. |
 | bld-0005 | The National Register form gives August 1925 to April 1926, and the county gives 1925. The app shows the first and mentions the second. | Nothing needed. |
 | ast-0053, 0055, 0058, 0060, 0062, 0063 | Each `url` opens an unrelated USF record: it holds the number of the picture's file. The titles match pages 1940, 1973, 1983, 1979, 1981 and 1980 (checked 2026-12-17). The app links to those. | The corrected `url` values. |
+
+## Photographs by business (added 2026-12-17)
+
+From placing every photograph on the card of its business. Nothing under `research/` was changed.
+
+| Record | What was seen | What would help |
+|---|---|---|
+| ast-0054, ast-0059, ast-0061 (Chevron station, about 1970) and ast-0056 (Wee-Wash-It Launderette, about 1960) | All are CC BY 3.0 and could be shown, but neither business is placed at a building, so the Village cannot show them. | A building for biz-0024 and biz-0021, with evidence. |
+| occ-0006 and ast-0094 to ast-0100 | Seven pharmacy pictures are in `village-photo-coverage.csv` and not in the timeline's `photo_assets`. The app links to them. | The same list in both files. |
+| occ-0028 and ast-0092 | The Thai Island picture is only in the coverage file and has no date. The app links to it as undated. | A date. |
+| ast-0087 (Duckweed, November 2022) | The picture is earlier than the reported opening in February 2023. The app shows both. | Nothing needed. |
