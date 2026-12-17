@@ -5,7 +5,7 @@ import type { AtlasData } from '../src/atlas/geo'
 import { length, street } from '../src/atlas/street/route'
 import type { Face, Model, Part } from '../src/atlas/street/parts'
 import { promenade, crossings } from '../src/atlas/street/promenade'
-import { figures, kerbRuns, onStreet, paintLines, scaleFigures, step } from '../src/atlas/street/ground'
+import { figures, kerbRuns, markings, onStreet, paintLimit, paintLines, paved, scaleFigures, step, widths } from '../src/atlas/street/ground'
 import { furniture, stationShift, walkEdge } from '../src/atlas/street/furniture'
 import { buildings } from '../src/atlas/street/fronts'
 import { exchange } from '../src/atlas/street/exchange'
@@ -100,7 +100,11 @@ test('today’s street surface is the measured one, and earlier years keep the l
   promenade(now, present)
   const paving = now.find((p) => p.name === 'Kerb, apron and walk')!
   assert.ok(paving && paving.from?.confidence === 'estimated')
-  assert.equal(now.find((p) => p.name === 'Lane paint and parking')!.from?.confidence, 'measured')
+  // The paint is fitted to the lidar's lines, not drawn from them one for one: an estimate, and it says so.
+  const paint = now.find((p) => p.name === 'Lane paint and parking')!
+  assert.equal(paint.from?.confidence, 'estimated')
+  assert.match(paint.from!.basis!, /fitted/)
+  assert.match(paint.from!.source, /lidar/i)
   assert.ok(Math.abs(span(paving).top - (step + 0.016)) < 0.001)
   assert.ok(!now.some((p) => p.name === 'Curb, sidewalk and driveways'))
   // Where the paving rises without a kerb, the ramp faces up on both sides of the street.
@@ -125,6 +129,128 @@ test('today’s street surface is the measured one, and earlier years keep the l
     assert.ok(then.every((p) => !p.from || !/lidar/i.test(p.from.source)), String(year))
   }
   assert.deepEqual(crossings.map(Math.round), [0, 174, 346])
+})
+
+test('the markings drawn are fitted to the lidar paint: straight, at one width, and never crossing', () => {
+  const { marks, left, bays } = markings()
+  // Far fewer strokes than the lidar's fragments, and every fragment is either drawn from or set aside.
+  assert.ok(marks.length > 60 && marks.length < paintLines.length / 2, `${marks.length} strokes from ${paintLines.length} lines`)
+  assert.ok(left.length > 0 && left.length < paintLines.length)
+  assert.equal(markings(), markings(), 'fitted once')
+  const distance = (p: number[], a: number[], b: number[]) => {
+    const l = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+    const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l)) : 0
+    return Math.hypot(p[0] - a[0] - t * (b[0] - a[0]), p[1] - a[1] - t * (b[1] - a[1]))
+  }
+  for (const m of marks) {
+    assert.equal(m.width, widths[m.kind])
+    assert.ok(m.width <= 0.4, 'no fat bars')
+    const run = Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1])
+    assert.ok(run >= 1.5, `a ${m.kind} stroke ${run.toFixed(1)} m long`)
+    for (const [s, d] of [m.a, m.b]) {
+      assert.ok(blocks.some(([a, b]) => s >= a - 0.5 && s <= b + 0.5), `a ${m.kind} stroke at station ${s.toFixed(0)} lies in a crossing`)
+      // Paint stops short of the kerb.
+      assert.ok(Math.abs(d) <= paintLimit(s, d < 0 ? -1 : 1) + 0.01, `a ${m.kind} stroke at ${s.toFixed(1)} runs ${Math.abs(d).toFixed(2)} m out, over the kerb`)
+    }
+    // No stroke stands where the lidar saw no paint: some part of it lies within a metre of a measured line.
+    const along = [0, 0.25, 0.5, 0.75, 1].map((t) => [m.a[0] + (m.b[0] - m.a[0]) * t, m.a[1] + (m.b[1] - m.a[1]) * t])
+    assert.ok(paintLines.some((l) => along.some((p) => distance(p, l.a, l.b) <= 1)), `a ${m.kind} stroke from ${m.a.map((v) => v.toFixed(1))} stands on no measured paint`)
+  }
+  // No two strokes cross.
+  const side = (p: number[], a: number[], b: number[]) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+  for (let i = 0; i < marks.length; i++)
+    for (let j = i + 1; j < marks.length; j++) {
+      const [m, n] = [marks[i], marks[j]]
+      const crossed = side(m.a, n.a, n.b) * side(m.b, n.a, n.b) < -1e-9 && side(n.a, m.a, m.b) * side(n.b, m.a, m.b) < -1e-9
+      assert.ok(!crossed, `a ${m.kind} stroke crosses a ${n.kind} stroke near station ${m.a[0].toFixed(0)}`)
+    }
+  // The centre line: a double yellow, two strokes 20 cm apart, in each block.
+  const centre = marks.filter((m) => m.kind === 'centre')
+  assert.ok(centre.every((m) => m.paint === '#edb633' && Math.abs(m.a[1]) < 1.6))
+  for (const [a, b] of blocks) {
+    const mine = centre.filter((m) => m.a[0] <= a + 20 && m.b[0] >= a + 20)
+    assert.equal(mine.length, 2, `the centre line of the block from ${a}`)
+    assert.ok(Math.abs(Math.abs(mine[0].a[1] - mine[1].a[1]) - 0.2) < 1e-9 && b > a)
+  }
+  assert.ok(marks.filter((m) => m.kind !== 'centre').every((m) => m.paint === '#faf7e9'))
+  // Lane lines run with the street on both sides of both blocks.
+  const lanes = marks.filter((m) => m.kind === 'lane')
+  for (const k of [-1, 1]) for (const [a, b] of blocks) assert.ok(lanes.some((m) => Math.sign(m.a[1]) === k && Math.min(m.a[0], m.b[0]) >= a && Math.max(m.a[0], m.b[0]) <= b && Math.abs(m.b[0] - m.a[0]) > 20), `a lane line on side ${k} of the block from ${a}`)
+  for (const m of lanes) assert.ok(Math.abs(m.b[1] - m.a[1]) < 0.7 && Math.abs(m.b[0] - m.a[0]) >= 3)
+  // Stop bars: square across one half of the street, on the approach to the Biscayne crossing.
+  const stops = marks.filter((m) => m.kind === 'stop')
+  assert.equal(stops.length, 2)
+  for (const m of stops) {
+    assert.equal(m.a[0], m.b[0])
+    const k = Math.sign(m.b[1])
+    assert.ok((m.a[0] - crossings[1]) * k > 5 && (m.a[0] - crossings[1]) * k < 20, `a stop bar at ${m.a[0].toFixed(1)} on side ${k}`)
+    assert.ok(Math.abs(m.a[1]) < 1 && Math.abs(m.b[1]) > 3 && Math.abs(m.b[1]) < 5)
+  }
+  // Parking bays: the stripes of a bay share one angle and one spacing, and run between the same offsets.
+  assert.ok(bays.length >= 6, `${bays.length} bays`)
+  const stalls = marks.filter((m) => m.kind === 'stall')
+  assert.equal(stalls.length, bays.reduce((n, b) => n + b.stripes, 0))
+  for (const b of bays) {
+    assert.ok(b.stripes >= 3 && b.angle > 38 && b.angle < 54 && b.pitch >= 2.6 && b.pitch <= 4.8, JSON.stringify(b))
+    // Within the range the lidar's own estimate of the stall angle allows.
+    assert.ok(Math.abs(b.angle - streetPaint!.stallAngle!) < 8)
+    const tan = Math.tan((b.angle * Math.PI) / 180)
+    const mine = stalls.filter((m) => {
+      const at = m.a[0] + (b.slant * (8 - Math.abs(m.a[1]))) / tan
+      return Math.sign(m.a[1]) === b.side && Math.sign(m.b[0] - m.a[0] || 1) === b.slant && at > b.from - 0.1 && at < b.to + 0.1
+    })
+    assert.ok(mine.length >= b.stripes, `${mine.length} of ${b.stripes} stripes found for the bay at ${b.from.toFixed(0)}`)
+    for (const m of mine) {
+      const angle = (Math.atan2(Math.abs(m.b[1] - m.a[1]), Math.abs(m.b[0] - m.a[0])) * 180) / Math.PI
+      assert.ok(Math.abs(angle - b.angle) < 0.01, `a stripe at ${angle.toFixed(2)} degrees in a bay at ${b.angle.toFixed(2)}`)
+      assert.ok(Math.abs(Math.abs(m.a[1]) - b.inner) < 0.3, 'stripes start on one line')
+      // Each stripe stands a whole number of spaces from the bay's first.
+      const at = m.a[0] + (b.slant * (8 - Math.abs(m.a[1]))) / tan
+      const spaces = (at - b.from) / b.pitch
+      assert.ok(Math.abs(spaces - Math.round(spaces)) < 0.02, `a stripe ${spaces.toFixed(2)} spaces along its bay`)
+    }
+  }
+  // The long bays of the 200 block, east and west, are found.
+  assert.ok(bays.some((b) => b.side === 1 && b.from < 100 && b.to > 130 && b.stripes >= 10) && bays.some((b) => b.side === -1 && b.from < 105 && b.to > 120))
+})
+
+test('paint lies on the paving as a film, and the web scene draws it over the surface below', () => {
+  const now: Model = []
+  promenade(now, present)
+  const films = now.filter((p) => p.lay === 'paint')
+  let flat = 0,
+    total = 0
+  assert.deepEqual(films.map((p) => p.name.replace(/ • .*/, '')).sort(), ['Crossing lines', 'Crossing lines', 'Crossing lines', 'Disabled parking spaces', 'Lane paint and parking', 'Paving joints'])
+  for (const p of films) {
+    assert.ok(p.from, p.name)
+    for (const [, ...cornersOf] of p.faces)
+      for (const c of cornersOf as number[][]) {
+        const [s, d] = street(c[0], c[2])
+        // Never under whatever it lies on (asphalt, apron, rise, walk or brick), and never above the walk.
+        const up = c[1] - 0.76
+        const ground = p.name.startsWith('Crossing lines') ? (Math.abs(up - 0.005) < 1e-6 ? 0 : 0.02) : p.name === 'Paving joints' ? step : paved(s, d)
+        assert.ok(up - ground > 0.004 && up <= step + 0.02, `${p.name}: ${(up - ground).toFixed(3)} m above the paving at ${s.toFixed(1)}, ${d.toFixed(1)}`)
+        total++
+        if (up - ground < 0.02) flat++
+      }
+  }
+  // It rides higher only for a hand's width where the paving steps, at a gutter or between kerb runs.
+  assert.ok(flat / total > 0.9, `${flat} of ${total} corners lie flat on the paving`)
+  // The paving rises from the carriageway to the walk and never above it.
+  for (const k of [-1, 1]) for (let s = 12; s < 160; s += 7) for (let d = 0; d < 20; d += 0.5) assert.ok(paved(s, k * d) >= 0 && paved(s, k * d) <= step)
+  assert.equal(paved(100, 2), 0)
+  assert.equal(paved(100, 20), step)
+  // Brick crossings are pavers, each with its lines and corners; no paint is a paver.
+  const pavers = now.filter((p) => p.lay === 'pavers')
+  assert.deepEqual(pavers.map((p) => p.name), crossings.map((s) => 'Brick crossing • ' + Math.round(s) + ' m'))
+  // The lidar's stop bars stand in for the two read by eye at Biscayne; the ends keep theirs.
+  const bars = now.filter((p) => p.name.startsWith('Crossing lines')).map((p) => p.faces.filter(([, a, b, c]) => [a, b, c].every((q) => Math.abs(q[1] - 0.765) < 1e-6)).length)
+  assert.deepEqual(bars, [1, 0, 1])
+  // A year read from views alone keeps both of its own.
+  const then: Model = []
+  promenade(then, 2024)
+  assert.deepEqual(then.filter((p) => p.name.startsWith('Crossing lines')).map((p) => p.faces.filter(([, a, b, c]) => [a, b, c].every((q) => Math.abs(q[1] - 0.765) < 1e-6)).length), [1, 2, 1])
+  assert.ok(then.every((p) => !p.from && !p.instances))
 })
 
 test('every furniture row of the survey is drawn, or left out for a stated reason', () => {

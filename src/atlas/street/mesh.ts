@@ -6,12 +6,13 @@ import { appearance, furnished, signed } from './looks'
 import { walls } from './outline'
 import { depthAt, present } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
-import type { SceneBuilding } from '../../content/scene'
+import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
-import { island, selection, surroundings, type Detail } from './surround'
+import { island, outline, selection, surroundings, type Detail } from './surround'
+import { crown, flora } from '../flora'
 import { scaleFigures } from './ground'
 import { Tools, finishOf, type Finish, type Model, type Letters, type Part } from './parts'
-import { length } from './route'
+import { length, street, world } from './route'
 
 // One shared text atlas. Source photographs never become web textures.
 function lettering(signs: Letters[]) {
@@ -48,9 +49,12 @@ function lettering(signs: Letters[]) {
   )
 }
 
-// The finishes the web scene tells apart. Stucco is matt, as is everything unnamed.
-const kinds = ['matt', 'brick', 'glass', 'metal'] as const
+// The finishes the web scene tells apart. Stucco is matt, as is everything unnamed. Paint is a
+// film on the ground, drawn in front of the surface it lies on.
+const kinds = ['matt', 'brick', 'glass', 'metal', 'paint'] as const
 const kindOf = (f?: Finish) => (f === 'brick' ? 1 : f === 'glass' ? 2 : f === 'metal' ? 3 : 0)
+/** A paver on the ground, laid across the street: 200 mm by 100 mm. */
+export const paver = { long: 0.2, wide: 0.1 }
 /** Brick courses, 75 mm high and 225 mm long, as a tone laid over the wall colour. */
 export const course = { long: 0.225, high: 0.075 }
 // Triangles for one set of parts, grouped by finish, with the picking id of each triangle.
@@ -67,9 +71,21 @@ function triangles(parts: Model) {
     for (const [color, a, b, c, d] of part.faces) {
       let tint = palette.get(color)
       if (!tint) palette.set(color, (tint = new T.Color(color)))
-      const kind = kindOf(finishOf(part, color))
+      const kind = part.lay === 'paint' ? 4 : part.lay === 'pavers' ? 1 : kindOf(finishOf(part, color))
       const set = sets[kind]
       const corners = d ? [a, b, c, a, c, d] : [a, b, c]
+      if (part.lay === 'pavers') {
+        // Courses run across the street, whatever way the street lies on the map.
+        for (const corner of corners) {
+          const [along, across] = street(corner[0], corner[2])
+          set.positions.push(...corner)
+          set.shades.push(tint.r, tint.g, tint.b)
+          set.uvs.push(across / (paver.long * 2), along / (paver.wide * 4))
+        }
+        set.ids.push(part.id)
+        if (d) set.ids.push(part.id)
+        continue
+      }
       if (kind === 1) {
         // Courses run level along the wall, whichever way it faces.
         n.crossVectors(p.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]), q.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])).normalize()
@@ -132,6 +148,8 @@ const finished = () => [
   // Glass and metal catch the sun; walls do not.
   new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, shininess: 140, specular: '#93a7b2' }),
   new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, shininess: 38, specular: '#4d4c48' }),
+  // Road paint and paving joints: pulled toward the eye, so they never fight the paving for one depth.
+  new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }),
 ]
 const solid = () => new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
 /** One draw call for every copy of a repeated prop, such as a street tree. */
@@ -166,30 +184,87 @@ export function figureMesh() {
   scaleFigures(parts)
   return layer(parts)
 }
+/** How far a building's contact shadow reaches over the ground beside it, in metres. */
+export const skirtReach = 1.9
 /**
- * The blocks around the Village today, with the lidar's tree crowns as instances. The buildings
- * a block away come at two levels of detail, built when first wanted: `detail(true)` shows their
- * roofs, `detail(false)` level-topped masses.
+ * Soft shade on the ground against the foot of each building, so that it sits on its lot: a
+ * band around the outline, darkest at the wall and fading to nothing. It stands in for the light
+ * a wall keeps off the ground beside it, which the sun's own shadow does not show.
+ */
+export function skirts(buildings: SceneBuilding[]) {
+  const positions: number[] = [],
+    shades: number[] = []
+  for (const b of buildings) {
+    const ring = outline(b.ring)
+    const n = ring.length
+    if (n < 3) continue
+    // Each corner pushed out along the line between its two walls.
+    const outer = ring.map((p, i) => {
+      const a = ring[(i + n - 1) % n],
+        c = ring[(i + 1) % n]
+      const l1 = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1,
+        l2 = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1
+      const mx = (p[1] - a[1]) / l1 + (c[1] - p[1]) / l2,
+        my = -(p[0] - a[0]) / l1 - (c[0] - p[0]) / l2
+      const k = Math.max(mx * mx + my * my, 0.8)
+      return [p[0] + ((mx * 2) / k) * skirtReach, p[1] + ((my * 2) / k) * skirtReach] as [number, number]
+    })
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n
+      const quad: [[number, number], number][] = [
+        [ring[i], 0.34],
+        [ring[j], 0.34],
+        [outer[i], 0],
+        [outer[j], 0],
+      ]
+      for (const k of [0, 1, 2, 2, 1, 3]) {
+        positions.push(...world(quad[k][0][0], quad[k][0][1], 0.012))
+        shades.push(0.1, 0.13, 0.12, quad[k][1])
+      }
+    }
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  geo.setAttribute('color', new T.Float32BufferAttribute(shades, 4))
+  const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide }))
+  mesh.renderOrder = 1
+  mesh.raycast = () => {}
+  mesh.name = 'Contact shade'
+  return mesh
+}
+/**
+ * The blocks around the Village today, dressed, with the lidar's tree crowns drawn as trees. The
+ * buildings a block away come at two levels of detail, built when first wanted: `detail(true)`
+ * shows their roofs, `detail(false)` level-topped masses. The trees within `reach` metres of
+ * `centre` are drawn in detail when `trees` is set.
  */
 export function surroundMesh() {
   const group = new T.Group()
   const tier = (detail: Detail) => {
     const parts: Model = []
-    surroundings(parts, detail)
+    const drawn = surroundings(parts, detail, true)
     const mesh = layer(parts)
+    if (detail !== 'far, plain') mesh.add(skirts(drawn.map((d) => d.building)))
     group.add(mesh)
     return mesh
   }
   tier('near')
+  // Each crown stands where the lidar found it, as tall and as wide. Its kind is chosen from its shape.
+  const trees = flora((canopy?.trees ?? []).map(([lon, lat, height, radius], i) => crown(...(local([lon, lat]) as [number, number]), height, radius, i)))
+  group.add(trees.group)
   let full: T.Mesh | undefined, plain: T.Mesh | undefined
   return {
     group,
-    detail(close: boolean) {
+    /** How many buildings stand around the Village. */
+    count: around.length,
+    detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity) {
       if (close) full ??= tier('far, full')
       else plain ??= tier('far, plain')
       if (full) full.visible = close
       if (plain) plain.visible = !close
+      return trees.detail(fine, centre, reach)
     },
+    dispose: () => trees.dispose(),
   }
 }
 /** The side of the squares the island is drawn in, in metres. */
@@ -214,13 +289,15 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
   }
   const draw = (list: typeof buildings, far: boolean) => {
     const parts: Model = []
-    island(parts, list, present, far)
+    island(parts, list, present, far, true)
     const { geo, ids } = triangles(parts)
     geo.clearGroups()
     geo.deleteAttribute('uv')
     const mesh = new T.Mesh(geo, matt)
     mesh.userData.ids = ids
     mesh.castShadow = mesh.receiveShadow = true
+    // From across the island a contact shadow is less than a pixel wide, so only the close view has one.
+    if (!far) mesh.add(skirts(list))
     group.add(mesh)
     return mesh
   }
@@ -258,7 +335,11 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
       for (const s of kept.slice(16)) {
         if (s.full!.visible) continue
         group.remove(s.full!)
-        s.full!.geometry.dispose()
+        s.full!.traverse((o) => {
+          if (!(o instanceof T.Mesh)) return
+          o.geometry.dispose()
+          if (o.material !== matt) (o.material as T.Material).dispose()
+        })
         s.full = undefined
       }
     },
