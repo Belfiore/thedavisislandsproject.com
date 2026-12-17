@@ -1,0 +1,216 @@
+[
+  {
+    "id": "evt-9401",
+    "title": "D. P. Davis hires Miami architect Martin L. Hampton as supervising architect",
+    "start": "1924-11",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-0011"
+    ],
+    "claim_refs": [
+      "clm-9401"
+    ]
+  },
+  {
+    "id": "evt-9402",
+    "title": "First building contracts awarded; Tampa architect Franklin O. Adams, Jr. appointed to represent Hampton",
+    "start": "1924-12",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-0011"
+    ],
+    "claim_refs": [
+      "clm-9402"
+    ]
+  },
+  {
+    "id": "evt-9403",
+    "title": "Lauriston G. Moore model home at 36 Aegean Ave photographed nearly complete for Tampa Tribune",
+    "start": "1925-06-09",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-9402"
+    ],
+    "claim_refs": [
+      "clm-9403",
+      "clm-9413"
+    ]
+  },
+  {
+    "id": "evt-9404",
+    "title": "Building permit #26986 issued to D. P. Davis for his $40,000 villa at 116 W Davis Blvd while he lives at 32 Aegean Ave",
+    "start": "1925-08",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-9401"
+    ],
+    "claim_refs": [
+      "clm-9409",
+      "clm-9411"
+    ]
+  },
+  {
+    "id": "evt-9405",
+    "title": "Building permits issued for Franklin O. Adams twin $8,000 speculative houses at 98-100 and 129-131 W Davis Blvd",
+    "start": "1925-09",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-9404",
+      "src-9405"
+    ],
+    "claim_refs": [
+      "clm-9417",
+      "clm-9419"
+    ]
+  },
+  {
+    "id": "evt-9406",
+    "title": "64 building permits issued on Davis Islands by year-end 1925",
+    "start": "1925-12",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-0011"
+    ],
+    "claim_refs": [
+      "clm-9404"
+    ]
+  },
+  {
+    "id": "evt-9407",
+    "title": "Tampa Tribune reports D. P. Davis's residence at 116 W Davis Blvd ready; Davis moves from 32 Aegean Ave",
+    "start": "1926-05-23",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-9401"
+    ],
+    "claim_refs": [
+      "clm-9411"
+    ]
+  },
+  {
+    "id": "evt-9408",
+    "title": "Stone & Webster assumes control of Davis Islands and forms Davis Islands, Inc.; D. P. Davis vacates 116 W Davis Blvd",
+    "start": "1926-08",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-0011",
+      "src-9401"
+    ],
+    "claim_refs": [
+      "clm-9406",
+      "clm-9411"
+    ]
+  },
+  {
+    "id": "evt-9409",
+    "title": "D. P. Davis lost overboard at sea; by year-end 1926, 60 houses are ready for occupancy on Davis Islands",
+    "start": "1926-10-12",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-0011"
+    ],
+    "claim_refs": [
+      "clm-9404"
+    ]
+  },
+  {
+    "id": "evt-9410",
+    "title": "Davis Islands, Inc. and Stone & Webster executive Thomas J. Hanlon combine unsold twin houses at 100 and 131 W Davis Blvd",
+    "start": "1927",
+    "end": "1930",
+    "precision": "range",
+    "source_refs": [
+      "src-9404",
+      "src-9405"
+    ],
+    "claim_refs": [
+      "clm-9406"
+    ]
+  },
+  {
+    "id": "evt-9411",
+    "title": "Mediterranean Revival Style Buildings of Davis Islands MPS listed on National Register of Historic Places (19 houses total including Nov 1989 additions)",
+    "start": "1989-08-03",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-0011",
+      "src-9401",
+      "src-9402"
+    ],
+    "claim_refs": [
+      "clm-9407"
+    ]
+  },
+  {
+    "id": "evt-9412",
+    "title": "Pre-Helene demolition wave removes NRHP houses at 84 Adalia Ave (2015), 124 Baltic Cir (2017), and 202 Blanca Ave (2021)",
+    "start": "2015-09-02",
+    "end": "2022",
+    "precision": "range",
+    "source_refs": [
+      "src-1213",
+      "src-9410",
+      "src-9414",
+      "src-9415"
+    ],
+    "claim_refs": [
+      "clm-9438",
+      "clm-9440",
+      "clm-9430"
+    ]
+  },
+  {
+    "id": "evt-9413",
+    "title": "D. P. Davis's first Islands home at 32 Aegean Ave permitted for full demolition (BDE-25-0443915) after Hurricane Helene",
+    "start": "2024-11-21",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-1213",
+      "src-0095",
+      "src-9421"
+    ],
+    "claim_refs": [
+      "clm-9410"
+    ]
+  },
+  {
+    "id": "evt-9414",
+    "title": "D. P. Davis's $40,000 villa at 116 W Davis Blvd permitted for full demolition (BDE-25-0444493) after July 15, 2025 HPC economic-hardship vote",
+    "start": "2025-08-15",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-9420",
+      "src-1213",
+      "src-0095"
+    ],
+    "claim_refs": [
+      "clm-9412"
+    ]
+  },
+  {
+    "id": "evt-9415",
+    "title": "Franklin O. Adams Jr.'s 1928 house at 418 Blanca Ave permitted for full demolition (BDE-25-0444126) after 2024 storm damage",
+    "start": "2025-12-01",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-1213",
+      "src-0095"
+    ],
+    "claim_refs": [
+      "clm-9446"
+    ]
+  }
+]

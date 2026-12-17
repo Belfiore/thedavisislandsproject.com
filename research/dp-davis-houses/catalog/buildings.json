@@ -1,0 +1,749 @@
+[
+  {
+    "id": "bld-9401",
+    "name": "D. P. Davis First Islands Residence, 32 Aegean Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": "2024-11-21",
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier1_documented_davis. Address: 32 Aegean Ave (HCPA folio 1948140000). D.P. Davis's first residence on Davis Islands, across from the Administration Building. Davis lived here by August 1925 before moving to 116 West Davis Boulevard by May 1926. Demolished after Hurricane Helene under permit BDE-25-0443915 (Nov 21, 2024)."
+  },
+  {
+    "id": "bld-9402",
+    "name": "D. P. Davis Residence, 116 West Davis Boulevard",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": "2025-08-15",
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0010"
+    ],
+    "notes": "Tier: tier1_documented_davis. Address: 116 W Davis Blvd (HCPA folio 1951440000). D.P. Davis's own $40,000 personal villa on Lots 22-23, Block 17 (Bay Circle Section), designed by Franklin O. Adams, Jr. Occupied by Davis in summer 1926 and then by Davis Islands, Inc. president Howard Philbrook. Cleared for demolition on economic hardship July 15, 2025 and demolished under permit BDE-25-0444493 (Aug 15, 2025)."
+  },
+  {
+    "id": "bld-9403",
+    "name": "Lauriston G. Moore Model Residence, 36 Aegean Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier1_documented_davis. Address: 36 Aegean Ave (HCPA folio 1948130000). Documented D.P. Davis Properties 'model home' and executive residence on Aegean Avenue, designed by chief architect Martin L. Hampton and built by Logan Brothers for company officer Lauriston G. Moore for $15,000. Photographed June 9, 1925; still standing today."
+  },
+  {
+    "id": "bld-9404",
+    "name": "Arthur Y. Milam Residence, 301 Caspian Street",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0010"
+    ],
+    "notes": "Tier: tier1_documented_davis. Address: 301 Caspian St (HCPA folio 1952920000). Built in 1925-1926 for $40,000 by Franklin O. Adams, Jr. for Arthur Y. Milam, vice president of D.P. Davis Properties, reflecting Davis's policy that company executives live on the islands. Still standing today."
+  },
+  {
+    "id": "bld-9405",
+    "name": "Davis Islands Inc. Combined Twin House, 100 West Davis Boulevard",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0010"
+    ],
+    "notes": "Tier: tier1_documented_davis. Address: 100 W Davis Blvd (HCPA folio 1949950000). Originally two $8,000 speculative houses (98 and 100 W Davis Blvd) permitted Sept 1925 by Franklin O. Adams Jr. and Ballinger Engineering. After the 1926 bust, successor Davis Islands, Inc. commissioned Adams to merge them into one home in 1927 ($3,000). Voted Tampa Tribune 'House of the Year' in 1935; still standing."
+  },
+  {
+    "id": "bld-9406",
+    "name": "Hanlon / Stone & Webster Combined Twin House, 131 West Davis Boulevard",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0010"
+    ],
+    "notes": "Tier: tier1_documented_davis. Address: 131 W Davis Blvd (HCPA folio 1951160000). Originally two $8,000 houses (129 and 131 W Davis Blvd) permitted Sept 1925 by Franklin O. Adams and Wishart Construction. Taken over unsold by Stone & Webster, bought Nov 1928 by Stone & Webster executive Thomas J. Hanlon, and merged by Adams and Frost Construction by May 1929. Standing with later alterations."
+  },
+  {
+    "id": "bld-9407",
+    "name": "La Torreta (Herbert C. Draper House), 36 Columbia Drive",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 36 Columbia Dr (HCPA folio 1947520000). Called 'La Torreta' in 1926 newspapers, designed by Davis's supervising architect Martin L. Hampton and built for $20,000 by Tampa Investment Co. for broker Herbert C. Draper. Surrendered to Davis Islands, Inc. after the bust and resold in 1930. Still standing."
+  },
+  {
+    "id": "bld-9408",
+    "name": "House at 53 Aegean Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": "1998",
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 53 Aegean Ave (merged into 55 Aegean Ave) (HCPA folio 1947910100). Small $7,000 Spanish Colonial Revival vacation cottage initiated June 1925 by Ballinger Engineering Co., one of the 55 first-year Davis Islands houses. Lot 4 was later merged into 55 Aegean Ave with 1997 construction (see open conflict cfl-9401)."
+  },
+  {
+    "id": "bld-9409",
+    "name": "House at 59 Aegean Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 59 Aegean Ave (HCPA folio 1947900000). One of the 55 first-year Mediterranean Revival houses on Davis Islands, built on speculation for $8,000 by realtor Tracy Goble (permit Dec 29, 1925, ready May 1926). Still standing today."
+  },
+  {
+    "id": "bld-9410",
+    "name": "House at 190 Bosphorous Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0010"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 190 Bosphorous Ave (HCPA folio 1951320000). Built in 1926 for $9,800 by Schumacher & Winkler and contractor Fred Mayes while D.P. Davis was still active on the islands. Later home of Tampa Daily Times editor David E. Smiley. Still standing."
+  },
+  {
+    "id": "bld-9411",
+    "name": "William C. Zickgraff House, 202 Blanca Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1926",
+      "end": "2021-12-30",
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 202 Blanca Ave (HCPA folio 1949360000). Grand 1926 Mediterranean Revival house designed by W.H. Schumacher for lumber dealer William C. Zickgraff ($40,000-$50,000, cfl-9403). Demolished under permit BDE-21-0441076 (Dec 30, 2021) and replaced in 2025."
+  },
+  {
+    "id": "bld-9412",
+    "name": "Robert Glenn House, 97 Adriatic Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1927",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 97 Adriatic Ave (HCPA folio 1948000000). Rustic Spanish Colonial Revival house built in 1927 for $15,000 by architect G. Wollenweber and contractor G.T. Cohan for merchant Robert Glenn. Documented in Burgert Brothers Negative #695 (June 1927). Still standing today."
+  },
+  {
+    "id": "bld-9413",
+    "name": "House at 132 Baltic Circle",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1927",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 132 Baltic Cir (HCPA folio 1948920000). Speculative $9,800 'Gothic' Spanish farmhouse permitted June 16, 1927 by Schumacher & Winkler and contractor Fred Mayes; unsold until 1931. Still standing today."
+  },
+  {
+    "id": "bld-9414",
+    "name": "John F. Weissinger House, 220 Blanca Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1927",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 220 Blanca Ave (HCPA folio 1949410000). Built in 1927 for $18,650 by Schumacher & Winkler for sawmill manager John F. Weissinger. Confirmed standing in HCPA 2026 and City of Tampa BuildingFootprint (see open conflict cfl-9402 regarding a 2007 demolition permit)."
+  },
+  {
+    "id": "bld-9415",
+    "name": "Harry G. Warner / Cody Fowler House, 84 Adalia Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1928",
+      "end": "2015-09-02",
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 84 Adalia Ave (HCPA folio 1948630000). Waterfront $29,000 Mediterranean Revival house permitted April 9, 1928 by Schumacher & Winkler and E.M. Scott for attorney Harry G. Warner, later home of Cody Fowler (1941-1969). Demolished under permit BDE-15-0437621 (Sept 2, 2015)."
+  },
+  {
+    "id": "bld-9416",
+    "name": "Pelican House, 124 Baltic Circle",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1928",
+      "end": "2017-03-01",
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 124 Baltic Cir (HCPA folio 1948900000). Known as the 'Pelican House,' built on speculation in 1928 (>$9,000) by Schumacher & Winkler and Fred Mayes; foreclosed in 1930 for $6,000 and vacant until 1935. Demolished under permit BDE-17-0438476 (Mar 1, 2017) and replaced in 2019."
+  },
+  {
+    "id": "bld-9417",
+    "name": "Cody Fowler House, 125 Baltic Circle",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1928",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0009"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 125 Baltic Cir (HCPA folio 1949800000). Italian Renaissance-inspired $10,500 speculative house built in 1928 by W.C. Zickgraff to Schumacher & Winkler's design, sold in 1929 to prominent attorney Cody Fowler. Still standing today."
+  },
+  {
+    "id": "bld-9418",
+    "name": "House at 200 Corsica Street",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1928",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0010"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 200 Corsica St (HCPA folio 1951950000). Large $30,000 speculative 'medieval' Spanish farmhouse begun March 1928 by Schumacher & Winkler and Fred Mayes on three lots; vacant until 1933, later executive residence of Tennessee Corp. Still standing today."
+  },
+  {
+    "id": "bld-9419",
+    "name": "John T. Bize House, 418 Blanca Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1928",
+      "end": "2025-12-01",
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 418 Blanca Ave (HCPA folio 1953260000). Spanish farmhouse designed by Davis Islands supervising architect Franklin O. Adams Jr. and built in 1928 ($9,500) by Gustavus Hanson for John T. Bize. Demolished after 2024 storm damage under permit BDE-25-0444126 (Dec 1, 2025)."
+  },
+  {
+    "id": "bld-9420",
+    "name": "Mamie McManus House, 161 Bosphorous Avenue",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1931",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0010"
+    ],
+    "notes": "Tier: tier2_davis_era_nrhp. Address: 161 Bosphorous Ave (HCPA folio 1950850000). Mission Revival residence designed in 1931 by Tampa architect Frank Winn and built by E.M. Scott for Mrs. Mamie McManus ($25,000 permit). Still standing today."
+  },
+  {
+    "id": "bld-9421",
+    "name": "Davis-Era Residence, 174 Baltic Cir",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1924",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 174 Baltic Cir (HCPA folio 1949250000). Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1924 (5684.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9422",
+    "name": "Davis-Era Residence, 26 Aegean Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1924",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 26 Aegean Ave (HCPA folio 1948160000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1924 (2540.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9423",
+    "name": "Davis-Era Residence, 31 Adalia Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1924",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 31 Adalia Ave (HCPA folio 1948240000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1924 (2043.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9424",
+    "name": "Davis-Era Residence, 103 Adriatic Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 103 Adriatic Ave (HCPA folio 1948020000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2286.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9425",
+    "name": "Davis-Era Residence, 105 Adriatic Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 105 Adriatic Ave (HCPA folio 1948030000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2370.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9426",
+    "name": "Davis-Era Residence, 112 Adriatic Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 112 Adriatic Ave (HCPA folio 1949690000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1499.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9427",
+    "name": "Davis-Era Residence, 116 Adriatic Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 116 Adriatic Ave (HCPA folio 1949670100). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2423.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9428",
+    "name": "Davis-Era Residence, 125 Adalia Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 125 Adalia Ave (HCPA folio 1949560000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2045.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9429",
+    "name": "Davis-Era Residence, 126 Adriatic Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 126 Adriatic Ave (HCPA folio 1949640000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1574.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9430",
+    "name": "Davis-Era Residence, 132 W Davis Blvd",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 132 W Davis Blvd (HCPA folio 1951490000). Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1925 (4182.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9431",
+    "name": "Davis-Era Residence, 152 Bosphorous Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 152 Bosphorous Ave (HCPA folio 1951280000). Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1925 (1923.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9432",
+    "name": "Davis-Era Residence, 155 Baltic Cir",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 155 Baltic Cir (HCPA folio 1951400000). Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1925 (4430.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9433",
+    "name": "Davis-Era Residence, 29 Adalia Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 29 Adalia Ave (HCPA folio 1948230000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1923.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9434",
+    "name": "Davis-Era Residence, 306 Bosphorous Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 306 Bosphorous Ave (HCPA folio 1952850000). Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1925 (2322.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9435",
+    "name": "Davis-Era Residence, 31 Aegean Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 31 Aegean Ave (HCPA folio 1947790000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2962.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9436",
+    "name": "Davis-Era Residence, 35 Adalia Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 35 Adalia Ave (HCPA folio 1948250000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (3272.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9437",
+    "name": "Davis-Era Residence, 38 Aegean Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 38 Aegean Ave (HCPA folio 1948120000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1966.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9438",
+    "name": "Davis-Era Residence, 38 Columbia Dr",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 38 Columbia Dr (HCPA folio 1947530000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1962.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9439",
+    "name": "Davis-Era Residence, 40 Columbia Dr",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 40 Columbia Dr (HCPA folio 1947540000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1980.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9440",
+    "name": "Davis-Era Residence, 44 Adalia Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 44 Adalia Ave (HCPA folio 1948500000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (6090.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9441",
+    "name": "Davis-Era Residence, 45 Albemarle Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 45 Albemarle Ave (HCPA folio 1947750000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2139.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9442",
+    "name": "Davis-Era Residence, 46 Columbia Dr",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 46 Columbia Dr (HCPA folio 1947550000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2153.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9443",
+    "name": "Davis-Era Residence, 47 Albemarle Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 47 Albemarle Ave (HCPA folio 1947740000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1655.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9444",
+    "name": "Davis-Era Residence, 51 Aegean Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 51 Aegean Ave (HCPA folio 1947920000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1203.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9445",
+    "name": "Davis-Era Residence, 51 Albemarle Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 51 Albemarle Ave (HCPA folio 1947720000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1966.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9446",
+    "name": "Davis-Era Residence, 53 Albemarle Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 53 Albemarle Ave (HCPA folio 1947710000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2386.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9447",
+    "name": "Davis-Era Residence, 54 Aegean Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 54 Aegean Ave (HCPA folio 1948040000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (5876.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9448",
+    "name": "Davis-Era Residence, 58 Columbia Dr",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 58 Columbia Dr (HCPA folio 1947580000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1488.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9449",
+    "name": "Davis-Era Residence, 82 Columbia Dr",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 82 Columbia Dr (HCPA folio 1947650000). Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2714.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9450",
+    "name": "Davis-Era Residence, 134 Bosphorous Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 134 Bosphorous Ave (HCPA folio 1951220000). Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1926 (6664.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9451",
+    "name": "Davis-Era Residence, 175 Baltic Cir",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 175 Baltic Cir (HCPA folio 1951340000). Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1926 (3744.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  },
+  {
+    "id": "bld-9452",
+    "name": "Davis-Era Residence, 190 Blanca Ave",
+    "structure_type": "single_family_house",
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004"
+    ],
+    "notes": "Tier: tier3_davis_era_hcpa_unverified_builder. Address: 190 Blanca Ave (HCPA folio 1949300000). Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1926 (3901.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+  }
+]

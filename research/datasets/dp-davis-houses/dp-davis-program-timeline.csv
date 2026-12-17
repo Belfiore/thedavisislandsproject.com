@@ -1,0 +1,16 @@
+event_id,start,end,precision,title,source_refs
+evt-9401,1924-11,,month,D. P. Davis hires Miami architect Martin L. Hampton as supervising architect,src-0011
+evt-9402,1924-12,,month,"First building contracts awarded; Tampa architect Franklin O. Adams, Jr. appointed to represent Hampton",src-0011
+evt-9403,1925-06-09,,day,Lauriston G. Moore model home at 36 Aegean Ave photographed nearly complete for Tampa Tribune,src-9402
+evt-9404,1925-08,,month,"Building permit #26986 issued to D. P. Davis for his $40,000 villa at 116 W Davis Blvd while he lives at 32 Aegean Ave",src-9401
+evt-9405,1925-09,,month,"Building permits issued for Franklin O. Adams twin $8,000 speculative houses at 98-100 and 129-131 W Davis Blvd",src-9404;src-9405
+evt-9406,1925-12,,month,64 building permits issued on Davis Islands by year-end 1925,src-0011
+evt-9407,1926-05-23,,day,Tampa Tribune reports D. P. Davis's residence at 116 W Davis Blvd ready; Davis moves from 32 Aegean Ave,src-9401
+evt-9408,1926-08,,month,"Stone & Webster assumes control of Davis Islands and forms Davis Islands, Inc.; D. P. Davis vacates 116 W Davis Blvd",src-0011;src-9401
+evt-9409,1926-10-12,,day,"D. P. Davis lost overboard at sea; by year-end 1926, 60 houses are ready for occupancy on Davis Islands",src-0011
+evt-9410,1927,1930,range,"Davis Islands, Inc. and Stone & Webster executive Thomas J. Hanlon combine unsold twin houses at 100 and 131 W Davis Blvd",src-9404;src-9405
+evt-9411,1989-08-03,,day,Mediterranean Revival Style Buildings of Davis Islands MPS listed on National Register of Historic Places (19 houses total including Nov 1989 additions),src-0011;src-9401;src-9402
+evt-9412,2015-09-02,2022,range,"Pre-Helene demolition wave removes NRHP houses at 84 Adalia Ave (2015), 124 Baltic Cir (2017), and 202 Blanca Ave (2021)",src-1213;src-9410;src-9414;src-9415
+evt-9413,2024-11-21,,day,D. P. Davis's first Islands home at 32 Aegean Ave permitted for full demolition (BDE-25-0443915) after Hurricane Helene,src-1213;src-0095;src-9421
+evt-9414,2025-08-15,,day,"D. P. Davis's $40,000 villa at 116 W Davis Blvd permitted for full demolition (BDE-25-0444493) after July 15, 2025 HPC economic-hardship vote",src-9420;src-1213;src-0095
+evt-9415,2025-12-01,,day,Franklin O. Adams Jr.'s 1928 house at 418 Blanca Ave permitted for full demolition (BDE-25-0444126) after 2024 storm damage,src-1213;src-0095
