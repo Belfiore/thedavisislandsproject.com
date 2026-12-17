@@ -10,10 +10,16 @@ root = Path(__file__).resolve().parents[1] / '.local' / 'east-davis'
 data = json.loads((root / 'geometry.json').read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.name = 'East Davis Boulevard • illustrative present'
+year = data.get('year')
+scene.name = f'East Davis Boulevard • {year}' if year else 'East Davis Boulevard'
 scene.unit_settings.system = 'METRIC'
-scene['reference'] = 'WGS84 -82.458, 27.922. X east, Y north, Z up. Approximate. See EAST_DAVIS.md.'
-scene['geometry'] = 'Footprints © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright'
+scene['year'] = year or 0
+scene['reference'] = 'WGS84 -82.458, 27.922. X east, Y north, Z up. See EAST_DAVIS.md.'
+scene['geometry'] = ('Building outlines: City of Tampa, 2026. Heights: 2025 lidar survey. '
+                     'Each building collection records the dated views it was matched to and a confidence level. '
+                     'Street context © OpenStreetMap contributors, ODbL.')
+# What each building is drawn from, written by scripts/prepare-street.ts.
+records = {b['id']: b for b in data.get('buildings', [])}
 materials = {}
 collections = {}
 
@@ -59,13 +65,22 @@ def material(hexcolor):
     materials[hexcolor] = m
     return m
 
-special = {522963518:'205–209 • Little Palm', 522963693:'202 • Bank OZK',
-           522963677:'238 • Bay Isle', 522962286:'340 • KIKI', 522963681:'232 • Pharmacy',
-           522963672:'219–241 • Village shops', 522962334:'304 • South shops'}
 labels = []
 for part in data['parts']:
     owner, name = part['id'], part['name']
-    group = collection(special.get(owner, f'OSM {owner}' if owner else '00 • Streetscape'))
+    record = records.get(part.get('ref'))
+    if record:
+        group = collection((record['address'].replace(' E Davis Blvd', '') + ' • ' + record['label'])[:60])
+        if 'building' not in group:
+            # Provenance travels with the scene: research id, matched views and confidence.
+            group['building'] = record['id']
+            group['shown'] = record['shown']
+            group['label'] = record['label']
+            group['views'] = json.dumps(record['views'])
+            group['confidence'] = json.dumps(record['confidence'])
+            group['height'] = json.dumps(record.get('height'))
+    else:
+        group = collection(f'OSM {owner}' if owner else '00 • Streetscape')
     if part['faces']:
         vertices, faces, colors = [], [], []
         # Maintain separate solids for editing, without welding nearby unrelated parts.
@@ -95,6 +110,8 @@ for part in data['parts']:
         obj = bpy.data.objects.new(name, mesh)
         obj.location = center
         group.objects.link(obj)
+        if part.get('ghost'):
+            obj['form'] = 'unknown for this year'
         if owner:
             obj['osm_way'] = owner
             bevel = obj.modifiers.new('Architectural edge', 'BEVEL')

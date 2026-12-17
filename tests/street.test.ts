@@ -10,6 +10,7 @@ import { appearance, bays, signed, viewDates, firstYear, lastYear, furnished, st
 import { buildings, nominal } from '../src/atlas/street/fronts'
 import { promenade, crossings, parking } from '../src/atlas/street/promenade'
 import type { Model } from '../src/atlas/street/parts'
+import { exchange } from '../src/atlas/street/exchange'
 import { village, building, business, startOf, yearOf, first, present } from '../src/content/village'
 
 const data = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
@@ -255,4 +256,26 @@ test('the present model has finite surfaces and stays inside the triangle budget
   assert.ok(triangles < 260000)
   // Every building part carries its research id and a mapped way for picking.
   for (const part of model.filter((p) => p.ref)) assert.ok(front(part.ref!)!.ways.includes(part.id))
+})
+
+test('the Blender exchange carries every part, camera and each building’s provenance', () => {
+  const scene = exchange(present, data.buildings)
+  // scripts/east_davis.py reads these keys.
+  assert.deepEqual(Object.keys(scene), ['year', 'buildings', 'parts', 'cameras'])
+  assert.equal(scene.year, present)
+  assert.equal(scene.buildings.length, 18)
+  for (const b of scene.buildings) {
+    assert.match(b.id, /^bld-\d{4}$/)
+    assert.ok(b.address && b.label && b.shown)
+    assert.ok(b.views.length, b.id + ' names no view')
+    assert.deepEqual(Object.keys(b.confidence).sort(), ['colour', 'facade', 'height', 'outline', 'position', 'signage'])
+    assert.ok(scene.parts.some((p) => p.ref === b.id), b.id + ' has no parts')
+  }
+  for (const p of scene.parts) assert.ok(typeof p.name === 'string' && Number.isInteger(p.id) && Array.isArray(p.faces) && Array.isArray(p.signs))
+  assert.equal(scene.cameras.length, 7)
+  for (const [name, position, target, lens] of scene.cameras) assert.ok(name && position.length === 3 && target.length === 3 && lens > 20)
+  // A past year exports its own state: plain blocks, no modern fronts.
+  const past = exchange(1975, data.buildings)
+  assert.ok(past.parts.filter((p) => p.ref).every((p) => p.ghost))
+  assert.ok(past.buildings.every((b) => !b.views.length && b.height === null))
 })
