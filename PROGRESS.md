@@ -1,3 +1,17 @@
+# Storms · December 17, 2026
+
+Branch `claude/storms-page`, from main at `5f26027`. Not merged and not deployed. `research/` and `src/atlas/` were read and not changed.
+
+- **/storms**, linked from the main nav and from a new "Storms and surge" band on the home page. Four headline figures, each tagged measured, modeled or recorded as ANIMATION_SPEC asks.
+- **A century of storms.** All 23 storms in the research history. A map of the 22 best tracks on a Natural Earth coastline, with 50 and 100 nm rings, the six-hourly fixes and the interpolated closest approach; a strip of every storm by year and distance; the research's water levels, island effects, evidence class and sources for the one selected; and a table view.
+- **Helene and Milton at the gauges.** Hourly readings at five CO-OPS gauges in NAVD88, with the predicted tide, the band of the island's ground, the six-minute peak (8.05 ft) or low (−4.78 ft), a keyboard crosshair and a table.
+- **Which parts go under.** The 4 m flood raster drawn on a canvas at any level from 1 to 10 ft, with each storm's East Bay peak as a preset and Helene's night played from the hourly East Bay record. The research's own 2 m area and depth figures are in a table, and quoted in the text. The spec's modeled-water label is on screen. Beside it, peak water against NFIP claims for five storms, and Helene's claims per 100 policies in each block group.
+- **After the water.** Full-demolition permits by year, 2005 to 2026, against the 2006 to 2023 average (22.2), and running totals since Helene of lots with a demolition permit (185) and with a new-house permit after it (100). The permit data has no floor heights, so the page says the federal elevation rule and counts permits, not heights.
+- **Data.** `scripts/compile-storms.mjs` (in `npm run catalog`) writes `src/content/storms-compiled.json` and `public/storms/flood-threshold.png`, both ignored like the other projections. It reads parcel centroids only to pick the island out of the raster, and refuses any folio, address, permit number, permit wording or owner field. The island mask comes to 852.5 acres against research's 858.3; the 4 m map runs a point or two wetter than the 2 m figures, and the page says so.
+- **Basemap.** `data/basemap/gulf-coast.json`, prepared by `scripts/prepare-coast.mjs` from Natural Earth (public domain). Registered as G02 in DATA_SOURCES.md.
+
+Not built from the spec: the wind field, the county outage curve (quoted in the limits only), the parcel-by-parcel flooding and the demolition fade-out, which would need parcel geometry on a public page. Typecheck, 132 application tests (11 new), the production build and 40 of 41 Chrome journeys passed (6 new for /storms). The one failure, the Village business-card gallery, waits for a photograph from thatssotampa.com, which this sandbox's network refuses; it does not touch this change. Checked at 1440, 1100, 905 and 390 pixels.
+
 # The Village by building · December 17, 2026
 
 Branch `claude/village-buildings`, up to date with main at `bc70b17`. Not merged and not deployed. `research/` was read and not changed.
