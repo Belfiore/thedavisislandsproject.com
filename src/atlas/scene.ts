@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { baySurface } from './water'
-import { streetMesh } from './street/mesh'
+import { streetMesh, surroundMesh } from './street/mesh'
+import { replaced } from './street/surround'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
 import { isFront, facing, walls } from './street/outline'
@@ -15,6 +16,7 @@ import { atPool } from './pool'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
 import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
 import { first } from '@/content/village'
+import { surveyed } from '@/content/streetscape'
 export interface View {
   year: number
   place?: Place
@@ -33,6 +35,9 @@ export function start(
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   const scene = new T.Scene()
   const { terrain, town, blocks, ground, poolOverview, streetOverview } = geometry(data)
+  // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
+  const around = surroundMesh()
+  town.add(around)
   let street: ReturnType<typeof streetMesh> | undefined
   // The Village street follows the year shown. Elsewhere it appears only at close range.
   function lay(year: number) {
@@ -310,6 +315,7 @@ export function start(
     controls.enabled = !view.walk
     walker.update(view.walk)
     town.visible = today
+    around.visible = surveyed(view.year)
     terrain.visible = true
     for (const layer of historical) {
       layer.mesh.visible = inPeriod(layer, view.year)
@@ -360,7 +366,7 @@ export function start(
       request()
       return
     }
-    if (b && today && view.place !== pool && !isFront(b.id)) {
+    if (b && today && view.place !== pool && !isFront(b.id) && !replaced(b)) {
       selected = highlight(b)
       scene.add(selected)
     }

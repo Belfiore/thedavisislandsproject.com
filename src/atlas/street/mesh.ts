@@ -7,6 +7,7 @@ import { walls } from './outline'
 import { depthAt } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
 import { promenade } from './promenade'
+import { surroundings } from './surround'
 import { Tools, type Model, type Letters, type Part } from './parts'
 import { length } from './route'
 
@@ -96,6 +97,12 @@ function layer(parts: Model) {
   if (signs.length) mesh.add(lettering(signs))
   for (const p of parts) if (p.instances?.length) mesh.add(copies(p))
   return mesh
+}
+/** The blocks around the Village today, as one mesh, with the lidar's tree crowns as instances. */
+export function surroundMesh() {
+  const parts: Model = []
+  surroundings(parts)
+  return layer(parts)
 }
 /** What decides how the buildings are drawn: two years with the same key share one mesh. */
 export function streetKey(year: number) {

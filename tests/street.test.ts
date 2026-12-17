@@ -277,7 +277,7 @@ test('the present model has finite surfaces and stays inside the triangle budget
 test('the Blender exchange carries every part, camera and each building’s provenance', () => {
   const scene = exchange(present, data.buildings)
   // scripts/east_davis.py reads these keys.
-  assert.deepEqual(Object.keys(scene), ['year', 'buildings', 'parts', 'cameras'])
+  assert.deepEqual(Object.keys(scene), ['year', 'around', 'buildings', 'parts', 'cameras'])
   assert.equal(scene.year, present)
   assert.equal(scene.buildings.length, 18)
   for (const b of scene.buildings) {

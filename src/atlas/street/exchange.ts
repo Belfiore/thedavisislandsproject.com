@@ -3,6 +3,8 @@ import type { Building } from '../geo'
 import { building, present } from '../../content/village'
 import { buildings } from './fronts'
 import { promenade } from './promenade'
+import { surroundings } from './surround'
+import { surveyed } from '../../content/streetscape'
 import { world, type V } from './route'
 import type { Model } from './parts'
 
@@ -22,8 +24,21 @@ export function exchange(year = present, osm: Building[] = []) {
   const parts: Model = []
   const drawn = buildings(parts, year, osm)
   promenade(parts, year)
+  // The blocks around the Village belong to the present day alone.
+  const around = surveyed(year) ? surroundings(parts) : []
   return {
     year,
+    around: around.map(({ building: b, massing }) => ({
+      id: b.id,
+      outline: b.outline,
+      height: b.height,
+      roof: b.roof.type,
+      roofConfidence: b.roof.confidence,
+      storeys: b.storeys,
+      confidence: b.confidence,
+      drawn: massing,
+      flags: b.flags,
+    })),
     buildings: drawn.map(({ building: id, way, appearance: a }) => ({
       id,
       way,

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { isFront, facing } from './street/outline'
 import { inside } from './street/promenade'
+import { inScope, replaced } from './street/surround'
 import { appendPool, atPool } from './pool'
 import { local, heightOf, centre, type AtlasData, type Building } from './geo'
 
@@ -156,11 +157,14 @@ export function geometry(data: AtlasData) {
           x + (dx * dist - dz * side) / length,
           z + (dz * dist + dx * side) / length,
         ]
-        if (!inside(...tree)) green.push(tree)
+        // Around the Village the tree crowns come from the lidar, so no stand-in trees are placed.
+        if (!inside(...tree) && !inScope(...tree)) green.push(tree)
       }
     }
   }
   for (const b of data.buildings) {
+    // Around the Village the mapped blocks give way to the City outlines and lidar heights.
+    if (!isFront(b.id) && replaced(b)) continue
     building(atPool(b.id) ? coarse : isFront(b.id) ? streetBlocks : buildings, b)
   }
   const trees = new T.InstancedMesh(
@@ -219,7 +223,7 @@ export function poolModel(data: AtlasData) {
 export function details(data: AtlasData, target: T.Vector3, customPool = false) {
   const batch = new Surface()
   for (const b of data.buildings) {
-    if (isFront(b.id) || (customPool && atPool(b.id))) continue
+    if (isFront(b.id) || replaced(b) || (customPool && atPool(b.id))) continue
     const [x, z] = local(centre(b))
     if (Math.hypot(x - target.x, z - target.z) > 360) continue
     const p = b.p.map(local)
