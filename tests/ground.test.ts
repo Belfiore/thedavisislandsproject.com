@@ -103,6 +103,19 @@ test('today’s street surface is the measured one, and earlier years keep the l
   assert.equal(now.find((p) => p.name === 'Lane paint and parking')!.from?.confidence, 'measured')
   assert.ok(Math.abs(span(paving).top - (step + 0.016)) < 0.001)
   assert.ok(!now.some((p) => p.name === 'Curb, sidewalk and driveways'))
+  // Where the paving rises without a kerb, the ramp faces up on both sides of the street.
+  const ramps = { '-1': 0, '1': 0 }
+  for (const [, a, b, c] of paving.faces) {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+      v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    const level = Math.abs(u[1]) < 0.05 && Math.abs(v[1]) < 0.05
+    // Level faces and upright ones are the tops, bottoms and sides of boxes.
+    if (level || Math.abs(n[1]) < Math.hypot(...n) * 0.9) continue
+    assert.ok(n[1] > 0, 'a paving ramp faces down')
+    ramps[String(Math.sign(street(a[0], a[2])[1])) as '-1' | '1']++
+  }
+  assert.ok(ramps['-1'] >= 5 && ramps['1'] >= 5, JSON.stringify(ramps))
   for (const year of [2025, 2022]) {
     assert.ok(!surveyed(year))
     const then: Model = []

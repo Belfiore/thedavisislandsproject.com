@@ -103,6 +103,7 @@ function triangles(parts: Model) {
 let bricks: T.Texture | undefined
 /** Two bricks by four courses in running bond: a tone over the wall colour, with darker joints. */
 function brickwork() {
+  // Shared by every brick wall and every visit: a disposed texture is uploaded again when next drawn.
   if (bricks) return bricks
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 128

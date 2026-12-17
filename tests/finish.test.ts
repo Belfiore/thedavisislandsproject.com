@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import * as T from 'three'
+import { dispose } from '../src/atlas/geometry'
 import type { AtlasData } from '../src/atlas/geo'
 import { finishOf, glass, type Model } from '../src/atlas/street/parts'
 import { buildings, surveyFinishes } from '../src/atlas/street/fronts'
@@ -99,4 +101,14 @@ test('the blocks a block away come at two levels of detail, with the same footin
   const t = new Tools([], 'test')
   mass(t, c[0].building, true)
   assert.ok(t.part.faces.length > 4)
+})
+
+test('leaving the map disposes every material of a mesh that carries one for each finish', () => {
+  const mesh = new T.Mesh(new T.BufferGeometry(), [new T.MeshLambertMaterial(), new T.MeshPhongMaterial()])
+  const single = new T.Mesh(new T.BufferGeometry(), new T.MeshLambertMaterial())
+  let gone = 0
+  for (const m of [...mesh.material, single.material]) m.addEventListener('dispose', () => gone++)
+  const group = new T.Group().add(mesh, single)
+  dispose(group)
+  assert.equal(gone, 3)
 })

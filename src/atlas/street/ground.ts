@@ -95,7 +95,9 @@ export function surface(road: Tools) {
       // No kerb: the paving rises evenly from the gutter to the walk.
       const top = r.gutter + 3.2
       const at = (s: number, d: number, z: number): V => [s, k * d, z]
-      paving.quad(apron, at(r.from, r.gutter, 0.012), at(r.to, r.gutter, 0.012), at(r.to, top, step), at(r.from, top, step))
+      // Wound to face up on both sides of the street, so a renderer that shades one face lights it.
+      const ramp = [at(r.from, r.gutter, 0.012), at(r.to, r.gutter, 0.012), at(r.to, top, step), at(r.from, top, step)] as [V, V, V, V]
+      paving.quad(apron, ...(k > 0 ? ramp : (ramp.reverse() as [V, V, V, V])))
       paving.box(walk, mid, (k * (top + reach)) / 2, 0, long, reach - top, step)
     }
   }
