@@ -1,7 +1,7 @@
 import { airport, bay, pool, type Place } from './records'
 import { assets } from './evidence'
 
-export type StoryId = 'S001' | 'S002' | 'S003' | 'S004' | 'S005' | 'S006' | 'S007'
+export type StoryId = 'S001' | 'S002' | 'S003' | 'S004' | 'S005' | 'S006' | 'S007' | 'S008'
 export type Story = {
   id: StoryId
   slug: string
@@ -10,12 +10,20 @@ export type Story = {
   deck: string
   place?: Place
   year?: number
-} & ({ photo: number } | { illustration: 'pool' | 'runway' | 'storm' })
+} & ({ cover: string } | { photo: number } | { illustration: 'pool' | 'runway' | 'storm' })
 
 export const print = (assetId: string) => assets.find((a) => a.assetId === assetId)!.id
 
 // Shared with search and saved items. The full essays stay on the server.
 export const stories: Story[] = [
+  {
+    id: 'S008',
+    slug: 'disappearance-of-d-p-davis',
+    title: 'The disappearance of D. P. Davis',
+    topic: 'Lost at sea',
+    cover: 'ast-4218',
+    deck: 'Aboard the Majestic, the man who built Davis Islands made an appointment for ten in the morning. At five, the ship turned around to look for him.',
+  },
   {
     id: 'S002',
     slug: 'upstairs-for-a-swim',

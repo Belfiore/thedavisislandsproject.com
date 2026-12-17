@@ -41,7 +41,10 @@ export function Header() {
       )
     : []
   const reads = stories.filter((s) =>
-    (s.title + ' ' + s.topic + ' ' + s.deck).toLowerCase().includes(term.toLowerCase().trim()),
+    (s.title + ' ' + s.topic + ' ' + s.deck)
+      .toLowerCase()
+      .replace(/[.\s]/g, '')
+      .includes(term.toLowerCase().replace(/[.\s]/g, '')),
   )
   const prints = term.trim()
     ? collection.filter((p) =>

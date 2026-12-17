@@ -1,8 +1,9 @@
 import { Save } from '@/components/bookmark'
 import { stories } from '@/content/stories'
 import { mapUrl } from '@/content/records'
+import { source } from '@/content/evidence'
 import { essays } from '@/content/essays'
-import { Photo, StoryCover } from '@/components/archive'
+import { Photo, StoryCover, StoryFigure } from '@/components/archive'
 import { Evidence } from '@/components/evidence'
 import { Share } from '@/components/share'
 import { Compass, ArrowLeft } from 'lucide-react'
@@ -33,24 +34,38 @@ export default async function Read(props: Props) {
       <p className="deck">{s.deck}</p>
       <StoryCover story={s} />
       <div className="storyEvidence">
-        {passages.map(({ heading, photo, paragraphs, references }, index) => (
-          <div className="passage" key={index}>
-            {photo && <Photo id={photo} />}
-            {heading && <h2>{heading}</h2>}
-            {paragraphs.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-            <details>
-              <summary>
-                Sources &amp; notes{' '}
-                <span aria-hidden="true">· {String(index + 1).padStart(2, '0')}</span>
-              </summary>
-              {references.map((id) => (
-                <Evidence key={id} id={id} />
+        {passages.map(
+          ({ heading, photo, figure, paragraphs, references, furtherReading }, index) => (
+            <div className="passage" key={index}>
+              {figure && <StoryFigure id={figure} />}
+              {photo && <Photo id={photo} />}
+              {heading && <h2>{heading}</h2>}
+              {paragraphs.map((text) => (
+                <p key={text}>{text}</p>
               ))}
-            </details>
-          </div>
-        ))}
+              {furtherReading && (
+                <a
+                  className="textlink readingLink"
+                  data-source-id={furtherReading.id}
+                  href={source(furtherReading.id).href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {furtherReading.label} ↗
+                </a>
+              )}
+              <details>
+                <summary>
+                  Sources &amp; notes{' '}
+                  <span aria-hidden="true">· {String(index + 1).padStart(2, '0')}</span>
+                </summary>
+                {references.map((id) => (
+                  <Evidence key={id} id={id} />
+                ))}
+              </details>
+            </div>
+          ),
+        )}
         {s.place && (
           <Link className="textlink" href={'/places/' + s.place.slug}>
             Visit the place record for {s.place.name}

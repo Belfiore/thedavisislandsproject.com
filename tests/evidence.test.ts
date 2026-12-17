@@ -17,6 +17,7 @@ import {
   assets,
 } from '../src/content/evidence'
 import { places, yearStops } from '../src/content/records'
+import media from '../src/content/storyMedia.generated.json'
 import { essays } from '../src/content/essays'
 import { stories } from '../src/content/stories'
 import spatial from '../src/content/spatial.generated.json'
@@ -33,7 +34,7 @@ const labels: Record<string, string> = {
 }
 function records(name: string) {
   const paths = ['research/catalog/', 'research/auction/catalog/']
-  if (name !== 'assets') paths.push('research/stories/catalog/')
+  paths.push('research/stories/catalog/')
   return paths.flatMap((path) => JSON.parse(readFileSync(path + name + '.json', 'utf8')))
 }
 const allClaims = records('claims') as typeof claims
@@ -121,6 +122,8 @@ test('missing claim, missing source and missing interpretation label each fail t
 })
 test('disputed evidence retains both accounts, even when a side lives in the register', () => {
   for (const [key, terms] of Object.entries({
+    'cfl-4211': ['October 12', 'October 13', 'Chirnside', 'Kite-Powell'],
+    'cfl-4212': ['Gehring', 'Zehring', 'Smith', 'Recollection', 'Unverified'],
     'cfl-2207': ['Cloughton', 'Claughton', 'McNeel', 'McNeill', 'Penn Dawson', '$1,000'],
     'cfl-2201': ['300 lots', '306 lots', 'Meyer', 'Unverified'],
     'cfl-0001': ['Depot Key', 'Grassy Island', 'Big Grassy Key', 'Little Grassy Island'],
@@ -256,11 +259,26 @@ test('every story has its own URL, a complete essay and reviewed photographs', (
   for (const story of stories) {
     const passages = essays[story.id]
     assert.ok(passages.length > 0)
+    const figures = 'cover' in story ? [story.cover] : []
     const images = 'photo' in story ? [story.photo] : []
     for (const passage of passages) {
       assert.ok(passage.paragraphs.every((p) => p.trim()))
       assert.ok(passage.references.length)
+      if (passage.figure) figures.push(passage.figure)
+      if (passage.furtherReading)
+        assert.ok(source(passage.furtherReading.id).href.startsWith('https://'))
       if (passage.photo) images.push(passage.photo)
+    }
+    for (const id of figures) {
+      const entry = media.find((a) => a.id === id)
+      assert.ok(entry && entry.alt && entry.credit, id)
+      assert.ok(claim(entry.claimId).source_refs.includes(entry.sourceId))
+      const record = records('assets').find((a) => a.id === id)
+      assert.equal(source(entry.sourceId).href, record.url)
+      assert.equal(entry.title, record.title)
+      assert.equal(entry.credit, record.credit)
+      assert.equal(entry.image, '/' + record.local_copy.path.slice('public/'.length))
+      assert.equal(record.rights_status, 'public_domain')
     }
     for (const id of images)
       assert.ok(assets.some((a) => a.id === id && a.rights === 'public_domain'))

@@ -436,6 +436,7 @@ footer .brand {
   transition: transform 0.6s ease;
 }
 .compact img {
+  height: auto;
   aspect-ratio: 1.65;
   transform: scale(1.065);
 }
@@ -1423,4 +1424,32 @@ dialog::backdrop {
 }
 .nextEssay span {
   margin-bottom: 12px;
+}
+
+.essay .storyFigure {
+  margin-inline: auto;
+}
+.storyFigure .photo a {
+  cursor: zoom-in;
+}
+.storyFigure figcaption a {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.passage .readingLink {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 15px;
+}
+@media (min-width: 741px) {
+  .collection .stories article:last-child:nth-child(8) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.08fr;
+    align-items: center;
+    gap: 2.1vw;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
 }

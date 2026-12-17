@@ -1,5 +1,6 @@
 // Read-only publication boundary. Emit only reviewed fields and IDs, never raw intake data.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { strict as assert } from 'node:assert'
 
 const text = (path) => readFileSync('research/' + path, 'utf8')
@@ -43,7 +44,11 @@ clm-0017 clm-0023 clm-0131 clm-0137
 clm-1228 clm-1233 clm-1246 clm-1256 clm-1257 clm-1258 clm-1261 clm-1262 clm-1285
 clm-2201 clm-2211 clm-2228 clm-2230 clm-2231 clm-2235 clm-2236 clm-2237 clm-2243
 clm-2254 clm-2265 clm-2267 clm-2268
-clm-4201 clm-4202 clm-4203 clm-4204 clm-4205 clm-4206 clm-4207 clm-4208 clm-4209 clm-4210`.split(/\s+/)
+clm-4201 clm-4202 clm-4203 clm-4204 clm-4205 clm-4206 clm-4207 clm-4208 clm-4209 clm-4210
+clm-4211 clm-4212 clm-4213 clm-4214 clm-4215 clm-4216 clm-4217 clm-4218 clm-4219 clm-4220
+clm-4221 clm-4222 clm-4223 clm-4224 clm-4225 clm-4226 clm-4227 clm-4228 clm-4229 clm-4230 clm-4231`.split(
+    /\s+/,
+  )
 const claims = ids.map((id) => {
   const {
     subject,
@@ -154,7 +159,39 @@ const sources = [...sourceIds].map((id) => {
     date: date_published ?? '',
   }
 })
+// Story documents and photographs outside the Burgert collection have their own credits.
+const storyMedia = [
+  ['ast-4218', 'clm-4228'],
+  ['ast-4220', 'clm-4229'],
+  ['ast-4221', 'clm-4230'],
+  ['ast-4215', 'clm-4231'],
+  ['ast-4214', 'clm-4211'],
+  ['ast-4216', 'clm-4226'],
+].map(([id, claimId]) => {
+  const a = lookup('assets', id)
+  const [sourceId] = a.source_refs
+  assert.equal(a.rights_status, 'public_domain', id)
+  assert.ok(a.rights_statement && a.title && a.description && a.credit, id)
+  assert.ok(claims.find((c) => c.id === claimId)?.source_refs.includes(sourceId), id)
+  assert.equal(sources.find((s) => s.id === sourceId)?.href, a.url, id)
+  const { path, sha256 } = a.local_copy
+  assert.match(path, /^public\/stories\/majestic\/[a-z-]+\.jpg$/)
+  assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), sha256, id)
+  const [width, height] = a.image_dimensions_px
+  return {
+    id,
+    claimId,
+    sourceId,
+    image: path.slice('public'.length),
+    width,
+    height,
+    title: a.title,
+    alt: a.description,
+    credit: a.credit,
+  }
+})
 const assetSelection = [
+  ['ast-2212', 'D. P. Davis', 'clm-4214'],
   ['ast-2204', 'Land sales', 'clm-2211'],
   ['ast-0019', 'From the air', 'clm-0108'],
   ['ast-0030', 'From the air', 'clm-0107'],
@@ -296,6 +333,7 @@ const spatial = {
   pixels: fit.source_image_px,
 }
 const output = {
+  storyMedia,
   catalog: { claims, conflicts, sources, assets, buildings, units, occupancies, addressCaption },
   spatial,
 }

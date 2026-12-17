@@ -3,7 +3,7 @@ import { StoryList } from '@/components/archive'
 export const metadata = {
   title: 'Island stories',
   description:
-    'Read the histories of Roy Jenkins Pool, the first land sale, Tampa General and the storefronts of East Davis Boulevard.',
+    'Read about the disappearance of D. P. Davis, Roy Jenkins Pool, the first land sale and the people behind Tampa’s island neighborhood.',
   alternates: { canonical: '/stories' },
 }
 export default function Stories() {

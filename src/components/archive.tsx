@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { photos, photograph } from '@/content/photographs'
 import type { Story } from '@/content/stories'
+import media from '@/content/storyMedia.generated.json'
+import { required, source } from '@/content/evidence'
 import { StoryArt } from './story-art'
 import { ArchiveImage } from './archive-image'
 export function Photo({
@@ -47,7 +49,68 @@ export function Photo({
     </figure>
   )
 }
+export function StoryFigure({
+  id,
+  compact = false,
+  lead = false,
+}: {
+  id: string
+  compact?: boolean
+  lead?: boolean
+}) {
+  const item = required(media, id)
+  const picture = (
+    <img
+      src={item.image}
+      alt={item.alt}
+      width={item.width}
+      height={item.height}
+      loading={lead ? 'eager' : 'lazy'}
+    />
+  )
+  return (
+    <figure
+      className={compact ? 'compact' : 'storyFigure'}
+      data-asset-id={id}
+      data-claim-id={item.claimId}
+      style={compact ? undefined : { maxWidth: item.width }}
+    >
+      <div className="photo">
+        {compact ? (
+          picture
+        ) : (
+          <a
+            href={item.image}
+            aria-label={'Enlarge image · ' + item.alt}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {picture}
+          </a>
+        )}
+      </div>
+      <figcaption>
+        {!compact && (
+          <>
+            {item.title}
+            <br />
+          </>
+        )}
+        <a
+          data-source-id={item.sourceId}
+          href={source(item.sourceId).href}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {item.credit} <ArrowUpRight size={12} />
+        </a>
+      </figcaption>
+    </figure>
+  )
+}
+
 export function StoryCover({ story, compact = false }: { story: Story; compact?: boolean }) {
+  if ('cover' in story) return <StoryFigure id={story.cover} compact={compact} lead />
   return 'photo' in story ? (
     <Photo id={story.photo} compact={compact} />
   ) : (

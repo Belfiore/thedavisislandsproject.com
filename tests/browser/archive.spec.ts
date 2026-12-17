@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 })
 test('filter the collection, inspect a print and return to its evidence year', async ({ page }) => {
   await page.goto('/archive')
-  await expect(page.locator('.printGrid article')).toHaveCount(13)
+  await expect(page.locator('.printGrid article')).toHaveCount(14)
   await page.locator('.subjects').getByRole('link', { name: 'The Village', exact: true }).click()
   await expect(page.locator('.printGrid article')).toHaveCount(5)
   await page.getByRole('link', { name: 'Oldest first' }).click()

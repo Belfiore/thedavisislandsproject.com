@@ -2,6 +2,8 @@ import { print, type StoryId } from './stories'
 
 type Passage = {
   heading?: string
+  figure?: string
+  furtherReading?: { id: string; label: string }
   photo?: number
   paragraphs: [string, ...string[]]
   references: [string, ...string[]]
@@ -9,6 +11,113 @@ type Passage = {
 
 // Each passage has a numbered note. Disputed claims travel together under their conflict ID.
 export const essays: Record<StoryId, Passage[]> = {
+  S008: [
+    {
+      paragraphs: [
+        'The two rooms were numbered D42 and D44. In one, David Paul Davis was still up, drinking and talking with a woman he’d been with since dinner. In the other, his ten-year-old son George was asleep.',
+        'It was October 1926, somewhere on the North Atlantic. Outside, the wind was up and the rain was coming down hard. Inside the sitting room, a sofa stood close enough to a porthole for a man sitting in the opening to rest his feet on the cushions.',
+        'In all the stories that came back to Tampa about that night, the furniture might be the easiest thing to agree on.',
+      ],
+      references: ['clm-4217', 'clm-4221', 'clm-4213'],
+    },
+    {
+      heading: 'A man who could sell water',
+      photo: print('ast-2212'),
+      paragraphs: [
+        'That’s Davis on the right, watching Helen Wainwright sign a contract to promote Davis Islands. For a man who made his living selling real estate, he’d done unusually well with a piece of Tampa Bay.',
+        'Two years before the crossing, people had lined up to buy lots in his new neighborhood. In about three hours, the first section sold out. Some customers made a profit selling to the people behind them in line. A fish could still have swum across every lot.',
+        'Then came the part of the deal that took a little longer. Buyers had put down twenty cents on the dollar. When the second payments came due in 1926, Davis expected about $4 million. He collected less than $30,000.',
+        'After the Majestic sailed, some people back in Florida would try to solve the mystery of the porthole by doing that subtraction.',
+      ],
+      references: [
+        'clm-4214',
+        'cfl-2201',
+        'clm-2235',
+        'clm-2237',
+        'clm-2254',
+        'clm-2265',
+        'clm-4222',
+      ],
+    },
+    {
+      heading: 'Saturday, out of New York',
+      figure: 'ast-4220',
+      paragraphs: [
+        'On Saturday, October 9, the first name under “Sailing Today” in the Washington Evening Star’s New York shipping column was Majestic. Ten in the morning. Cherbourg, on the coast of France, then Southampton, England.',
+        'Davis was traveling first class on the White Star liner. He had brought George and his lawyer, Le Roy Delaney. For the next few days, if Delaney wanted to talk business with his client, he had a considerable advantage over the people in Florida. He knew where to find him.',
+        'Just before midnight on Tuesday, Delaney would later tell the Associated Press, he and Davis broke off a discussion about business. They agreed to pick it up at ten the next morning.',
+      ],
+      references: ['clm-4229', 'clm-4212', 'clm-4213', 'clm-4211'],
+      furtherReading: { id: 'src-4213', label: 'Read the sailing notice on page 7' },
+    },
+    {
+      figure: 'ast-4221',
+      heading: 'The sitting room',
+      paragraphs: [
+        'The woman with Davis that night was Lucille Zehring. That’s how her name appeared in the Sarasota Herald. Maritime historian Mark Chirnside calls her Lucile Gehring. His reconstruction takes us through the hours between dinner and the alarm.',
+        'In his telling, the two shared champagne. Davis also drank rye. Three times she tried to leave. Three times he pulled her back. In the passage outside, night watchman R. W. Tyrell knew the pair by sight. They often stayed up late together. He didn’t intervene.',
+        'Davis pointed to the porthole and told her he’d go through it if she left. She took it for bluster. He put money on the table and told her to keep it.',
+        'Then he was sitting in the recess of the porthole, his feet on the sofa.',
+        'What she remembered next, in Chirnside’s account, was Davis calling out, “catch me honey, I’m slipping.” She had hold of his arm for a moment. Then she didn’t.',
+      ],
+      references: ['clm-4230', 'clm-4217', 'cfl-4212'],
+      furtherReading: { id: 'src-4211', label: 'See the sofa and portholes on a later deck plan' },
+    },
+    {
+      heading: 'Two lights in the water',
+      paragraphs: [
+        'Tyrell heard her scream. At about five in the morning, word reached the bridge. The Majestic turned. The crew threw out two lighted lifebuoys, readied the emergency boats and posted lookouts.',
+        'For about an hour the ship circled in rough water. No one found Davis.',
+        'In Tampa, his business associate Arthur Y. Milam received a wireless message. The Daily Times printed it in an extra. It began “Dave lost overboard early this morning.” It ended “No hope. Advise family.”',
+        'For a little while, according to historian James Covington, work on Davis Islands stopped.',
+      ],
+      references: ['clm-4221', 'clm-4224', 'clm-4225'],
+      furtherReading: {
+        id: 'src-4212',
+        label: 'See the Tampa Daily Times extra on printed page 106',
+      },
+    },
+    {
+      figure: 'ast-4215',
+      heading: 'How many people were in D42?',
+      paragraphs: [
+        'Look at the two women on the left. The Milwaukee Sentinel identified them as Zehring and her mother, Alice Smith. Months later, the paper would run this picture alongside an artist’s idea of what going over the side of the Majestic might look like.',
+        'The drawing is the easy part to dismiss. The woman second from the left raises a question.',
+        'Delaney told the Associated Press that both women had been in the room and both had seen Davis fall. In his version, Davis was showing off his balance on a window ledge. Chirnside’s account follows Zehring and Davis, with no mention of her mother in the room. The picture puts the women together aboard ship. It can’t put either of them in D42 at five in the morning.',
+        'Even the calendar has caused trouble. Tampa historian Rodney Kite-Powell gives October 12. Chirnside gives October 13. There’s a useful clue in the clipping below. Delaney said he left Davis on Tuesday night and the fall came Wednesday morning. That Wednesday was October 13.',
+      ],
+      references: ['clm-4231', 'cfl-4212', 'cfl-4211', 'clm-4211'],
+      furtherReading: { id: 'src-4215', label: 'Open the illustrated Milwaukee Sentinel feature' },
+    },
+    {
+      figure: 'ast-4214',
+      heading: 'What the insurance money settled',
+      paragraphs: [
+        'Zehring believed Davis had slipped. His brother Milton, who went to speak to her afterward, also believed it was an accident. In the version Milton passed on, she’d tried to catch Davis by the leg.',
+        'The captain suspected suicide, according to Kite-Powell. That warning at the porthole and the money left on the table read differently if you take the threat seriously. Delaney, for his part, remembered a man who had every intention of keeping a ten o’clock appointment.',
+        'There was talk of a push. The accounts we found offer no witness who saw one. And because no one ever recovered a body, another possibility had a long life in Florida. Could Davis have arranged to disappear?',
+        'For Sumter Lowry, that was a $300,000 question. His company, Victory National Life, had insured Davis for that amount. Lowry sent an investigator to England.',
+        'The detail that mattered in Lowry’s telling was the door. A steward had seen Davis go in. He’d stayed outside until someone raised the alarm. He hadn’t seen Davis come out. When he went in to look for him, Davis was gone.',
+        'The investigator concluded Davis was dead. Lowry paid the claim. The man in the passage could account for the door. He couldn’t see the porthole.',
+      ],
+      references: ['cfl-4212', 'clm-4222', 'clm-4211', 'clm-4223'],
+    },
+    {
+      heading: 'Line 24',
+      figure: 'ast-4216',
+      paragraphs: [
+        'Of all the people on the Majestic, the one who had slept a few feet away could tell the least about what happened. Years later, he remembered being woken and told the captain couldn’t find his father.',
+        'On October 23, a different liner, the Berengaria, left Cherbourg for New York. She arrived on the 29th. A little piece of the passenger list survives in the collection at TampaPix.',
+        'On line 23 is Elizabeth Davis, George’s stepmother. On line 25 is Le Roy Delaney, the lawyer who had expected to see Davis at ten.',
+        'Between them, on line 24, is George R. Davis. Age ten. Home address, Tampa, Florida.',
+      ],
+      references: ['clm-4227', 'clm-4226', 'clm-4211'],
+      furtherReading: {
+        id: 'src-4217',
+        label: 'Explore the passenger records and newspaper clippings at TampaPix',
+      },
+    },
+  ],
   S002: [
     {
       paragraphs: [
