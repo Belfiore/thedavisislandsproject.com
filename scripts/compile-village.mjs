@@ -323,11 +323,13 @@ const safe = (url) => {
   return url
 }
 // The credit line a public-domain item must carry, taken from its own rights statement.
+// A federal work or an item with no stated line is credited to its creator and repository.
 const creditOf = (a) =>
-  /Credit: ([^.]+)\./.exec(a.rights_statement ?? '')?.[1] ??
-  (/U\.S\. Government work/.test(a.rights_statement ?? '') ? String(a.creator ?? '') : '')
+  /Credit(?: line)?: "?([^."]+)[."]/.exec(a.rights_statement ?? '')?.[1] ??
+  [a.creator, a.repository].filter(Boolean).join(', ')
+// Every photograph tied to a Village record, and every one catalogued for the Village as a place.
 const assets = assetRows
-  .filter((a) => wanted.has(a.id))
+  .filter((a) => wanted.has(a.id) || (a.place_refs ?? []).includes('plc-0004'))
   .map((a) => ({
     id: a.id,
     title: a.title ?? '',
