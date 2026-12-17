@@ -241,6 +241,34 @@ const photo = new Map(
           : 'other',
   ]),
 )
+// The occupancy timeline is the feed for a building's story. Its start and end types decide how a
+// date may be worded: a first sighting is never an opening, a last sighting never a closing.
+const timeline = table('archive/village-occupancy-timeline.csv')
+const startTypes = ['first_observed', 'reported_opening']
+const endTypes = { last_observed: 'last_observed', reported_closing: 'reported_closing' }
+const stays = new Map(
+  timeline
+    .filter((r) => scope(r.building_id))
+    .map((r) => {
+      assert.ok(startTypes.includes(r.start_type), r.occ_id + ' has an unknown start type ' + r.start_type)
+      const open = /^open_as_of_\d{4}-\d{2} \(observed (\d{4}-\d{2}-\d{2})\)$/.exec(r.end_type)
+      const endType = endTypes[r.end_type] ?? (open ? 'open' : /^assessor DBA only/.test(r.end_type) ? 'assessor' : null)
+      assert.ok(endType, r.occ_id + ' has an unknown end type ' + r.end_type)
+      return [
+        r.occ_id,
+        {
+          start: r.start || null,
+          startType: r.start_type,
+          // A business still open has no end: the date is the day it was last recorded.
+          end: (open ? open[1] : r.end) || null,
+          endType,
+          unit: r.unit,
+          address: r.address,
+          assets: refs(r.photo_assets, 'ast-'),
+        },
+      ]
+    }),
+)
 const occupancies = catalog('occupancies')
   .filter((o) => scope(o.building_ref))
   .map((o) => ({
@@ -267,15 +295,48 @@ const occupancies = catalog('occupancies')
       asset: obs.asset_ref ?? null,
     })),
     sources: refs(o.source_refs, 'src-'),
+    // Two Bay Isle records from 1926 and 1952 are in the catalog and not in the timeline file.
+    stay: stays.get(o.id) ?? {
+      start: o.first_observed ?? null,
+      startType: 'first_observed',
+      end: o.last_observed ?? null,
+      endType: 'last_observed',
+      unit: '',
+      address: '',
+      assets: refs((o.observations ?? []).map((obs) => obs.asset_ref), 'ast-'),
+    },
   }))
+// A record placed on a lot by its neighbour carries the neighbour's number. It takes the lot's own.
+for (const o of occupancies)
+  if (!o.stay.address || /^next door/.test(o.address))
+    o.stay.address = buildings.find((b) => b.id === o.building).address
+for (const r of timeline)
+  if (scope(r.building_id))
+    assert.equal(occupancies.find((o) => o.id === r.occ_id)?.building, r.building_id, r.occ_id + ' is not in the catalog')
 const placed = new Set(occupancies.map((o) => o.business))
+// Names published without a person's name or a working remark that research keeps inside them.
+const published = {
+  'biz-0074': 'Private pickleball courts and gym (name unknown)',
+  'biz-0077': 'Davis Island Hardware',
+  'biz-0099': 'Phillips 66 service station',
+}
+// A category can hold a remark on how it is known. The remark is published apart, in plain words.
+const categoryOf = (value) =>
+  value
+    .replace(/,? ?\bas recalled\b/g, '')
+    .replace(/^unknown \(.*\)$/, 'unknown')
+    .replace(/ \((?:per |recollected|attorney or |pickleball)[^)]*\)/, '')
+    .replace(/ \(\)/, '')
+const categoryBasis = (value) =>
+  /per name/.test(value) ? 'name' : /per listings/.test(value) ? 'listing' : /recall|recollect/.test(value) ? 'recollection' : null
 const businesses = catalog('businesses')
   .filter((b) => placed.has(b.id))
   .map((b) => ({
     id: b.id,
-    name: b.name,
+    name: published[b.id] ?? b.name,
     alternates: b.alternate_names ?? [],
-    category: b.category ?? '',
+    category: categoryOf(b.category ?? ''),
+    categoryBasis: categoryBasis(b.category ?? ''),
     photo: photo.get(b.id) ?? 'unlisted',
   }))
 for (const o of occupancies) assert.ok(businesses.some((b) => b.id === o.business), o.id)
@@ -346,6 +407,17 @@ const creditOf = (a) =>
   /Credit(?: line)?: "?([^."]+)[."]/.exec(a.rights_statement ?? '')?.[1] ??
   [a.creator, a.repository].filter(Boolean).join(', ')
 // Every photograph tied to a Village record, and every one catalogued for the Village as a place.
+// USF numbers a picture's record page and its file apart, and research stored the file's number as
+// the page. Each pair here was opened and its title matched on 2026-12-17: page, then file.
+const usfItems = { 1940: 2939, 1973: 2972, 1979: 2978, 1980: 2979, 1981: 2980, 1983: 2982 }
+/** The page number of a USF street photograph, whether the link holds the page or the file. */
+function usfItem(url) {
+  const n = Number(/^https:\/\/digitalcommons\.usf\.edu\/gandy_street\/(\d+)\/?$/.exec(url ?? '')?.[1])
+  return usfItems[n] ? n : Number(Object.keys(usfItems).find((page) => usfItems[page] === n)) || undefined
+}
+/** The library's own page for a picture. */
+const recordOf = (url) =>
+  usfItem(url) ? `https://digitalcommons.usf.edu/gandy_street/${usfItem(url)}` : safe(url)
 const assets = assetRows
   .filter((a) => wanted.has(a.id) || (a.place_refs ?? []).includes('plc-0004'))
   .map((a) => ({
@@ -356,8 +428,57 @@ const assets = assetRows
     // Only an exact public_domain status may ever be shown; everything else is a link.
     rights: a.rights_status === 'public_domain' ? 'public_domain' : 'link',
     credit: a.rights_status === 'public_domain' ? creditOf(a) : '',
-    href: safe(a.url),
+    href: recordOf(a.url),
   }))
+// Photographs that may be shown: public domain, or CC BY with its attribution. Each is tied to the
+// buildings that research matched it to. Everything else stays a link.
+const licences = {
+  public_domain: { name: 'Public domain', href: '' },
+  'CC BY 3.0': { name: 'CC BY 3.0', href: 'https://creativecommons.org/licenses/by/3.0/' },
+}
+/** The repository's own web preview. Only these two collections publish one at a stable address. */
+function preview(url) {
+  const library = /^https:\/\/digitalcollections\.hcplc\.org\/digital\/collection\/(p15391coll1)\/id\/(\d+)$/.exec(url)
+  if (library) return `https://digitalcollections.hcplc.org/iiif/2/${library[1]}:${library[2]}/full/full/0/default.jpg`
+  const item = usfItem(url)
+  return item ? `https://digitalcommons.usf.edu/gandy_street/${usfItems[item]}/preview.jpg` : ''
+}
+const pictured = new Map()
+const picture = (asset, building) => pictured.set(asset, (pictured.get(asset) ?? new Set()).add(building))
+for (const o of occupancies) for (const id of o.stay.assets) picture(id, o.building)
+for (const s of states) for (const a of Object.values(s.attributes)) for (const id of a.assets) picture(id, s.building)
+for (const c of changes) if (c.record.startsWith('ast-') && scope(c.building)) picture(c.record, c.building)
+const photographs = assetRows
+  .filter((a) => pictured.has(a.id) && licences[a.rights_status] && preview(a.url ?? ''))
+  .map((a) => {
+    const date = a.date_as_cataloged
+    assert.match(date, /^\d{4}(-\d{2}){0,2}$/, a.id + ' has no usable date')
+    return {
+      id: a.id,
+      title: a.title,
+      date,
+      // USF stores an approximate year. It is shown as one.
+      circa: /circa|approximate/i.test(a.date_assessment ?? ''),
+      image: preview(a.url),
+      href: recordOf(a.url),
+      credit: a.rights_status === 'public_domain' ? creditOf(a) : [a.creator, a.repository].join(', '),
+      licence: licences[a.rights_status],
+      buildings: [...pictured.get(a.id)].sort(),
+      sources: refs(a.source_refs, 'src-'),
+    }
+  })
+  .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+for (const p of photographs) assert.ok(p.title && p.credit && p.href, 'No credit for ' + p.id)
+
+// Decades in which research found no business at all, and the county's own year built.
+const gaps = table('archive/village-building-use-gaps.csv')
+  .filter((g) => scope(g.building_id))
+  .map((g) => ({ building: g.building_id, decades: (g.decades_with_no_recorded_use.match(/\d{4}/g) ?? []).map(Number) }))
+assert.equal(gaps.length, buildings.length, 'Every Village building needs a row in the gap file')
+for (const r of table('archive/village-by-building.csv')) {
+  const b = buildings.find((b) => b.id === r.building_id)
+  if (b) b.countyYear = number(r.hcpa_year_built_act)
+}
 const panos = table(architecture + 'streetview-architecture-metadata-2026-12-16.csv')
   .filter((p) => scope(p.building_ref) && /^[\w-]{10,}$/.test(p.pano_id))
   .map((p) => ({ building: p.building_ref, id: p.pano_id, month: p.capture_month, angle: p.angle }))
@@ -482,8 +603,17 @@ const cited = new Set([
   ...sales.flatMap((s) => s.sources),
   ...partyWalls.flatMap((w) => w.sources),
   ...openWalls.flatMap((w) => w.sources),
+  ...photographs.flatMap((p) => p.sources),
 ])
 cited.delete(null)
+// A source title is shown beside the fact it supports. Titles that name a private person are reworded:
+// the handle of a personal post, a message from the owner, and the people named in a group's threads.
+const sourceTitles = {
+  'src-0163': 'Recollection of the site owner, December 16, 2026',
+  'src-0185': 'Raised on Davis Island (public Facebook group): the Phillips 66 station on E Davis, mid-1950s',
+  'src-0189': 'Raised on Davis Island (public Facebook group): earlier East Davis businesses',
+}
+const sourceTitle = (id, title) => sourceTitles[id] ?? (/^X post by @/.test(title) ? 'Public post on X' : title)
 const sources = [...cited].sort().map((id) => {
   const found = sourceRows.filter((s) => s.id === id)
   assert.equal(found.length >= 1, true, 'Missing source ' + id)
@@ -491,10 +621,10 @@ const sources = [...cited].sort().map((id) => {
   assert.ok(title, id)
   return {
     id,
-    title,
+    title: sourceTitle(id, title),
     href: safe(url),
-    creator: creator ?? '',
-    repository: repository ?? '',
+    creator: sourceTitle(id, title) === title ? (creator ?? '') : '',
+    repository: id === 'src-0163' ? 'Site owner' : (repository ?? ''),
     date: date_published ?? '',
   }
 })
@@ -520,6 +650,8 @@ const village = {
   openWalls,
   sales,
   assets,
+  photographs,
+  gaps,
   panos,
   sources,
 }
@@ -534,6 +666,7 @@ assert.ok(
   !/AWSAccessKeyId|x-amz-signature|\.r2\.dev|cloudflarestorage/i.test(serial),
   'A storage credential or private host reached the Village record',
 )
+assert.ok(!/Al Crandon|Jerry Cheatam|\bSeb\b/.test(serial), 'A personal name reached the Village record')
 for (const a of assets) if (a.rights === 'public_domain') assert.ok(a.credit, 'No credit line for ' + a.id)
 for (const c of changes) if (permit.test(c.type)) assert.equal(c.text, '', 'Permit text leaked')
 
