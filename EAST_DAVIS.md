@@ -1,12 +1,14 @@
 # East Davis Boulevard street study
 
-This is a local, illustrative present-day model. Open The Village, choose Present and then Walk East Davis. Select a stop, move the distance slider or drag the view. The URL retains the stop and distance. Map view returns to the atlas. No vehicles, seasonal displays or original photos are included.
+The Village street is drawn from one record per building in `src/atlas/street/record.ts`. Open The Village, pick a year on the timeline and choose Walk East Davis. Select a stop, move the distance slider or drag the view. Select a storefront to see how it is drawn and who was there. The URL keeps the year, stop and distance. No vehicles, seasonal displays or original photographs are included.
+
+Each building has its City of Tampa outline (2026), its lidar wall height (2025) and one look per dated view, with the view's id and date and a confidence level for facade, colour and signage. A look is drawn only inside its dates. Other years show a plain block, or nothing before the building is recorded. See [DECISIONS.md](DECISIONS.md) for the rule and [RESEARCH_FEEDBACK.md](RESEARCH_FEEDBACK.md) for what research could add.
 
 ## Registration
 
 The user supplied the approximate endpoints. The centerline starts at [-82.45390082429645, 27.927589028218136] and ends at [-82.45237269881456, 27.92477859285446]. The scene uses the project's WGS84 tangent plane in metres. Station increases south and offset increases toward the odd-numbered shops. The middle crossing is near station 174.2. Intersections are simplified. The orthographic atlas substitutes detailed geometry at close range. Earlier years keep the modern model hidden.
 
-The footprint source is the project's [OpenStreetMap extract](DATA_SOURCES.md), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Compare the outlines with the [research parcel index](https://github.com/Belfiore/thedavisislandsproject.com/blob/ca47b432cc910d1cd2893af0466637fa720eab66/research/archive/village-by-building.csv) and [signage observations](https://github.com/Belfiore/thedavisislandsproject.com/blob/ca47b432cc910d1cd2893af0466637fa720eab66/research/datasets/streetview/streetview-pano-index-2026-12-15.csv). These candidate matches are for visual review. A parcel center cannot establish a unit boundary. No research PR is merged or required to render the study.
+Building outlines in the street model come from the City of Tampa outlines held in research. The surrounding map and the way ids below come from the project's [OpenStreetMap extract](DATA_SOURCES.md), © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Compare the outlines with the [research parcel index](https://github.com/Belfiore/thedavisislandsproject.com/blob/ca47b432cc910d1cd2893af0466637fa720eab66/research/archive/village-by-building.csv) and [signage observations](https://github.com/Belfiore/thedavisislandsproject.com/blob/ca47b432cc910d1cd2893af0466637fa720eab66/research/datasets/streetview/streetview-pano-index-2026-12-15.csv). These candidate matches are for visual review. A parcel center cannot establish a unit boundary. No research PR is merged or required to render the study.
 
 | Approximate reference | Research building | OSM way |
 | --- | --- | --- |
@@ -41,13 +43,13 @@ Dimensions above ground, materials, service areas, roof details, actual stall co
 
 ## Editable scene
 
-The TypeScript geometry under `src/atlas/street` feeds both the web renderer and Blender. Blender uses native editable type, material nodes, bevels, camera bookmarks and Cycles lighting. Direct Blender edits stay in the saved file. Save edits under a new name before regenerating.
+The TypeScript geometry under `src/atlas/street` feeds both the web renderer and Blender through `src/atlas/street/exchange.ts`. The exchange file lists every part, seven cameras and, for each building, the dated views it was matched to and its confidence levels. The Blender script stores these on each building's collection. Blender uses native editable type, material nodes, bevels, camera bookmarks and Cycles lighting. Direct Blender edits stay in the saved file. Save edits under a new name before regenerating.
 
-With the repository dependencies installed and Blender's `bpy` 5.2.6 Python module available in a local Python 3.13 environment, run these from the project root.
+With the repository dependencies installed and Blender's `bpy` 5.2.6 Python module available in a local Python 3.13 environment, run these from the project root. Add a year to the first command to export that year's state instead of the present.
 
 ```sh
 node_modules/.bin/tsx scripts/prepare-street.ts
 python scripts/east_davis.py --render-street 0 1 2 3 4 5 6
 ```
 
-The mesh exchange file, editable scene and previews go to `.local/east-davis/`. Neither the website nor the test suite needs Blender. In Blender, web coordinates [east, up, south] become [east, north, up]. The saved file opens on Little Palm. The other cameras cover Bay Isle, Bank OZK, the approach to Biscayne, KIKI and two overviews.
+The exchange file, editable scene and previews go to `.local/east-davis/`. Neither the website nor the test suite needs Blender. In Blender, web coordinates [east, up, south] become [east, north, up]. The saved file opens on Little Palm. The other cameras cover Bay Isle, Bank OZK, the approach to Biscayne, KIKI and two overviews.

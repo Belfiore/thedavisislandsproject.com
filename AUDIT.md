@@ -236,3 +236,10 @@ Status: notes only. Reference viewing of Google Street View in the browser; noth
 
 - The Nov 2007 view at 311 did not load a usable image.
 - 201's south wing, the Biscayne side of Bay Isle and the south crossing still need a straight-on look.
+
+## Follow-up · after Phase 2
+
+Addressed on `claude/platform-pass`: the modern front is no longer shown for past years; every building is drawn on its measured outline at its surveyed height; the street model covers and labels all 18 research buildings; a storefront opens its business history with dates, evidence classes and sources; storms and land sales are on the Village timeline; the Safari slider crash is fixed and the year slider uses the same safeguard. The research issues in section 11 are in [RESEARCH_FEEDBACK.md](RESEARCH_FEEDBACK.md).
+
+Still open from this audit: the island atlas outside the Village keeps its dated stops and its 2026 map; the directory and search still read the older catalog file as well as the new Village record; no accessibility scan or CI run exists; the public statements listed in section 5 are unchanged unless noted below. The street, interface and journeys reader reports of the audit workflow did not return, so those sections rest on direct inspection alone.
+

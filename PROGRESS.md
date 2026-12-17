@@ -77,3 +77,20 @@ The distance slider now saves its position to the address after a 200 ms pause. 
 ## Research baseline
 
 The shared repository is now [Belfiore/thedavisislandsproject.com](https://github.com/Belfiore/thedavisislandsproject.com). The previous repository is preserved. Research agents can branch from main using the [handoff format](RESEARCH.md) and [gap register](DATA_SOURCES.md). Website feature development continues on separate branches.
+
+## Platform pass · 2026-12-16
+
+Branch `claude/platform-pass`, built on `codex/east-davis` with `main` and the Village architecture research merged in. Not pushed, not deployed. `research/` was read only; open questions are in [RESEARCH_FEEDBACK.md](RESEARCH_FEEDBACK.md). The audit that preceded the work is [AUDIT.md](AUDIT.md) and the choices made are in [DECISIONS.md](DECISIONS.md).
+
+**Street accuracy.** All 18 research buildings, both sides from 201 and Bank OZK to Kiki's, are drawn from one record (`src/atlas/street/record.ts`): the City outline, the lidar wall height, and one look per dated view with the view's id, its date and a confidence level for facade, colour and signage. The per-building `switch` and the hand-entered elevation table are gone. Lettering appears only for a business research saw there that year.
+
+**Time.** The Village takes any year from 1925. A look is never carried back before its first dated view. Years without one show a plain block, and years before a building is recorded show nothing. The timeline marks storms, land sales and building events, including the Coliseum fire of January 1967.
+
+**Connections.** Selecting a storefront, on the map or at street level, shows how it is drawn and from which views, each business recorded at the address with dates, evidence class and sources, recorded changes, and a "Photo wanted" marker where no dated photograph exists. For 2024 the Village shows Hurricane Helene's measured gauge curve and the modelled depth at each building, labelled apart.
+
+**Quality.** The present-day street fell from about 181,000 to 119,000 triangles. Building meshes are cached by state, and the roadway is built once, so dragging the year does not rebuild the scene. Every building is reachable from a keyboard list. Timeline and storm buttons are 44 px. The storm animation is hidden when reduced motion is requested.
+
+**Checks.** `npm run typecheck`, `npm test` (45 tests), `npm run build` and `npm run test:e2e` (21 browser tests with Chrome, at 390 and 1240 px) pass.
+
+**Not done.** The editable Blender scene was not rebuilt: the `bpy` module is not installed on this machine, so `.local/east-davis/East Davis.blend` and its seven renders still show the previous model. The exchange file `.local/east-davis/geometry.json` is regenerated and tested, and the scene script now writes each building's provenance into its collection. No Street View key was set, so views were checked by eye in a browser and never stored. Bay Isle's court and the less visible fronts remain approximate. Milton, storm tracks, outages and demolitions are not built. Three audit reader reports (street, interface and journeys) did not return and were covered by direct inspection instead. Physical phone performance and a screen-reader pass are still open.
+

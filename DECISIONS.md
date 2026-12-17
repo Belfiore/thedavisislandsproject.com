@@ -21,3 +21,40 @@ Next.js App Router, strict TypeScript and plain CSS provide server-generated HTM
 Use standard-library Python for small deterministic imports. Move complex reprojection, geometry repair and raster alignment to pinned GDAL, PyProj and Shapely tooling when those inputs arrive. Inspect control points and topology in QGIS. GeoPackage is a useful handoff container. GeoJSON is the normalized spatial interchange. Keep large originals and generated models in controlled object storage with hashes and rights metadata when provisioned. Git holds reviewed web derivatives and recipes.
 
 PostgreSQL/PostGIS supports spatial joins, range queries and durable constraints. Supabase is a candidate for a hosted database, email accounts, private assets and policy enforcement. First build and test limited roles, moderation, retention and a one-way approved export locally. Authentication, notification delivery and administration need explicit application design. The initial site has no database credentials or public mutation path. Vercel is a candidate for future Next.js hosting. No cloud project, production domain or deployment has been configured.
+
+# Decisions · 2026-12-16
+
+## One compiled Village record
+
+`scripts/compile-village.mjs` projects the research files for the 18 East Davis buildings into one generated file that the app reads: buildings, dated states, changes, units, businesses, occupancies, storms, land sales, photographs and sources. The compiler fails if a cited source is missing, and it publishes no permit wording, owner names or storage links. The app never reads `research/` at run time and never edits it.
+
+## A building's look belongs to its dates
+
+Each building has a list of looks. A look is drawn only for years inside the range of the dated views it was matched to. After the newest look's last view it is still drawn, labelled "Last seen" with the month. A year before the first look, or between two different looks, shows a plain see-through block of nominal height with no facade. A year before the building is recorded shows nothing, and a lot that held an earlier building shows only the site. The rule lives in `src/atlas/street/looks.ts` and is tested for every year from 1925.
+
+Considered and rejected: fading the modern front back in time, or drawing a "typical" mid-century storefront. Both would invent appearance.
+
+## Measured where there is a measurement
+
+Footprints come from the City of Tampa outlines (2026) and wall heights from the 2025 lidar survey. Both are marked measured only for the years they describe. Used for an earlier year they are marked approximate: the outline then only marks where the building stood. Storefronts, colours and signs come from dated street views and photographs and carry their own confidence level. The levels are data on each look, and the interface shows them beside the building.
+
+## Lettering needs a sighting
+
+A sign is lettered only when research has a dated sighting of that business in that building in the year shown. The wording comes from the research business name. Street views inform position and colour only. No street-view imagery is used as a texture.
+
+## Street furniture from its first dated view
+
+Lane paint, parking, crossings, lamps and trees are drawn from April 2022, the first dated view the layout was matched to. Earlier years show the carriageway and pavements alone. Surrounding blocks come from the 2026 map and are hidden in earlier years.
+
+## Storms: measured and modelled stay apart
+
+Hurricane Helene shows the hourly water level at the East Bay tide gauge as measured, and the depth at each building as modelled (gauge level minus lidar ground height), with the research wording on screen. Water is drawn at buildings only, to each building's own depth. Street depth is not modelled, so it is not drawn. Hurricane Milton, the track, outages and demolitions from the research animation notes are not built yet.
+
+## Community hooks without a backend
+
+A business with no dated photograph, and a building in a year with no dated view, show a "Photo wanted" marker that links to the existing community page. No submission is stored or sent. ADR-0009 stays proposed.
+
+## Repository state on this machine
+
+The Codex worktree's Git pointer could not be reached from this session's sandbox. The pointer file was renamed to `.git-codex-worktree-pointer` (ignored locally) and a standalone repository was created in the same folder on branch `claude/platform-pass`, with the GitHub repository as `origin`. Nothing was pushed. To return to the Codex worktree, delete `.git` and rename the pointer back to `.git`.
+
