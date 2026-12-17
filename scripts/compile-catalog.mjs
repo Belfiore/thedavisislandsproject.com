@@ -47,9 +47,8 @@ clm-2254 clm-2265 clm-2267 clm-2268
 clm-4201 clm-4202 clm-4203 clm-4204 clm-4205 clm-4206 clm-4207 clm-4208 clm-4209 clm-4210
 clm-4211 clm-4212 clm-4213 clm-4214 clm-4215 clm-4216 clm-4217 clm-4218 clm-4219 clm-4220
 clm-4221 clm-4222 clm-4223 clm-4224 clm-4225 clm-4226 clm-4227 clm-4228 clm-4229 clm-4230 clm-4231
-clm-4241 clm-4242 clm-4243 clm-4244 clm-4245 clm-4246 clm-4247 clm-4248 clm-4249 clm-4250 clm-4251 clm-4252 clm-4253 clm-4254`.split(
-    /\s+/,
-  )
+clm-4241 clm-4242 clm-4243 clm-4244 clm-4245 clm-4246 clm-4247 clm-4248 clm-4249 clm-4250 clm-4251 clm-4252 clm-4253 clm-4254
+clm-4261 clm-4262 clm-4263 clm-4264 clm-4265 clm-4266 clm-4267 clm-4268 clm-4269`.split(/\s+/)
 const claims = ids.map((id) => {
   const {
     subject,
@@ -162,6 +161,8 @@ const sources = [...sourceIds].map((id) => {
 })
 // Local story previews have separate credits from the library’s IIIF collection.
 const storyMedia = [
+  ['ast-4261', 'clm-4261'],
+  ['ast-4262', 'clm-4262'],
   ['ast-4241', 'clm-4241'],
   ['ast-4242', 'clm-4242'],
   ['ast-4243', 'clm-4243'],
@@ -184,7 +185,7 @@ const storyMedia = [
   assert.ok(claims.find((c) => c.id === claimId)?.source_refs.includes(sourceId), id)
   assert.equal(sources.find((s) => s.id === sourceId)?.href, a.url, id)
   const { path, sha256 } = a.local_copy
-  assert.match(path, /^public\/stories\/(?:majestic|coliseum)\/[a-z-]+\.jpg$/)
+  assert.match(path, /^public\/stories\/(?:majestic|coliseum|swim)\/[a-z-]+\.jpg$/)
   assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), sha256, id)
   const [width, height] = a.image_dimensions_px
   return {

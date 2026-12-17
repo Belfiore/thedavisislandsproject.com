@@ -793,5 +793,166 @@
     "citation": "Gandy 08_0961, catalog description.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4261",
+    "subject": "per-2219",
+    "predicate": "photograph",
+    "value": "The Bain photograph identifies Riggin, Ederle and Wainwright in that order. The image does not establish their destination.",
+    "start": "1925-06-17",
+    "end": "1925-06-18",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4261"
+    ],
+    "citation": "Bain negative, ast-4261.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4262",
+    "subject": "per-2219",
+    "predicate": "photograph",
+    "value": "The photograph of Wainwright poised above the water appeared in August 1922.",
+    "start": "1922-08",
+    "end": "1922-09",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4262"
+    ],
+    "citation": "Keystone Photo, page 15, ast-4262.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4263",
+    "subject": "per-2219",
+    "predicate": "promotion",
+    "value": "Davis hired Wainwright to swim around the islands. Kite-Powell also lists boat races, stunt flights, tennis and golf as attractions.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0001",
+      "src-0009",
+      "src-4263"
+    ],
+    "citation": "Covington on publicity, Kite-Powell on the sale, Herald on the swim. See per-2219 and ast-2212.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4264",
+    "subject": "per-2219",
+    "predicate": "reported swim",
+    "value": "On April 26, 1926, the Manchester Evening Herald described a ten-mile swim in wind, rain and adverse tides, taking four hours and fifty minutes. These are the newspaper’s figures. The report does not supply a surveyed course.",
+    "start": "1926-04-26",
+    "end": "1926-04-27",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4263"
+    ],
+    "citation": "Helen Wainwright Seeks Laurels, p. 10. Date is publication, not the day of the swim.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4265",
+    "subject": "per-2219",
+    "predicate": "teaching",
+    "value": "The same sports report described Wainwright teaching on Davis Islands over the winter, coaching Tampa high school girls and chairing the regatta’s water sports committee.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4263"
+    ],
+    "citation": "Manchester Evening Herald, April 26, 1926, p. 10, final paragraph on Tampa.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4266",
+    "subject": "per-2219",
+    "predicate": "Olympic results",
+    "value": "Wainwright, born in March 1906, took silver in the springboard in Antwerp in 1920 and the 400-meter freestyle in Paris in 1924. Riggin recalled losing the diving trials to her and reversing the result at the Games.",
+    "start": "1920",
+    "end": "1925",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4264",
+      "src-4265",
+      "src-4266"
+    ],
+    "citation": "Olympedia results and ISHOF induction account. Use the competition records for the host city.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4267",
+    "subject": "per-2219",
+    "predicate": "Channel plans",
+    "value": "Wainwright was the first choice for the 1925 Channel attempt. A leg injury kept her out. Ederle tried and fell short. A 1926 newspaper still listed Wainwright as a prospective competitor.",
+    "start": "1925",
+    "end": "1927",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4264",
+      "src-4266",
+      "src-4263"
+    ],
+    "citation": "ISHOF selection account, Dover chronology and April 26 sports report.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4268",
+    "subject": "per-2219",
+    "predicate": "Channel crossing",
+    "value": "Wainwright withdrew again in 1926. On August 6 Gertrude Ederle became the first woman to swim the English Channel.",
+    "start": "1926-08-06",
+    "end": "1926-08-07",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4266",
+      "src-4267"
+    ],
+    "citation": "Dover, final paragraphs. Smithsonian, Ederle profile. Date refers to the crossing.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-4269",
+    "subject": "per-2219",
+    "predicate": "stage career",
+    "value": "Wainwright toured American theaters with a portable tank. The Hall of Fame names Riggin and Ederle as her companions after the crossing.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4264",
+      "src-4265"
+    ],
+    "citation": "ISHOF closing paragraph and Olympedia biography.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17"
   }
 ]

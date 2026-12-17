@@ -3,7 +3,7 @@ import { StoryList } from '@/components/archive'
 export const metadata = {
   title: 'Island stories',
   description:
-    'Read about the disappearance of D. P. Davis, Roy Jenkins Pool, the first land sale and the people behind Tampa’s island neighborhood.',
+    'Read about the disappearance of D. P. Davis, the Coliseum, Helen Wainwright, Roy Jenkins Pool and the people behind Tampa’s island neighborhood.',
   alternates: { canonical: '/stories' },
 }
 export default function Stories() {

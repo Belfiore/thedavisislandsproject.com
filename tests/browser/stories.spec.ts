@@ -7,11 +7,11 @@ for (const width of [1440, 390, 320]) {
     await page.route('https://digitalcollections.hcplc.org/iiif/**', (route) => route.abort())
     await page.goto('/stories')
     const links = page.locator('.stories h2 a')
-    await expect(links).toHaveCount(9)
+    await expect(links).toHaveCount(10)
     await expect(links.first()).toContainText('disappearance of D. P. Davis')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     const paths = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')))
-    expect(new Set(paths).size).toBe(9)
+    expect(new Set(paths).size).toBe(10)
     await links.first().click()
     for (const path of paths) {
       await expect(page).toHaveURL(new URL(path!, page.url()).href)
@@ -19,6 +19,12 @@ for (const width of [1440, 390, 320]) {
         await expect(page.locator('figure')).toHaveCount(4)
         await expect(page.locator('a[rel~=license]')).toHaveCount(2)
         await expect(page.locator('.passage').last()).toContainText('little roof')
+      }
+      if (path?.endsWith('/helen-wainwright')) {
+        await expect(page.locator('figure')).toHaveCount(3)
+        await expect(
+          page.locator('h2').filter({ hasText: 'Four hours and fifty minutes' }),
+        ).toBeVisible()
       }
       const passages = page.locator('.passage')
       expect(await passages.count()).toBeGreaterThanOrEqual(3)

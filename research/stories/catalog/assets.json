@@ -252,5 +252,55 @@
     },
     "license_url": "https://creativecommons.org/licenses/by/3.0/",
     "original_title": "Davis Islands Coliseum Bowling Demolition, Tampa"
+  },
+  {
+    "id": "ast-4261",
+    "asset_type": "photograph",
+    "title": "From left, Aileen Riggin, Gertrude Ederle and Helen Wainwright, June 17, 1925.",
+    "date_as_cataloged": "1925-06-17",
+    "date_assessment": "Date in Commons description of the Bain photograph.",
+    "source_refs": [
+      "src-4261"
+    ],
+    "url": "https://commons.wikimedia.org/wiki/File:Riggin-Ederle-Wainwright_LCCN2014718382.jpg",
+    "rights_status": "public_domain",
+    "rights_statement": "Public domain per Commons. Library of Congress, Bain Collection, no known restrictions.",
+    "credit": "Bain News Service · Library of Congress",
+    "description": "Three women stand at a ship’s rail. Ederle holds flowers and Wainwright wears a wide white hat.",
+    "preview_url": "https://tile.loc.gov/storage-services/service/pnp/ggbain/38200/38236v.jpg",
+    "image_dimensions_px": [
+      1024,
+      687
+    ],
+    "local_copy": {
+      "path": "public/stories/swim/trio.jpg",
+      "in_repo": true,
+      "sha256": "4c1fc44490d0e34afc23d46efba0e1ba4b52d6b3cc1fcf0c4fcafd452cd398be"
+    }
+  },
+  {
+    "id": "ast-4262",
+    "asset_type": "photograph",
+    "title": "Helen Wainwright, published in August 1922, between her two trips to the Olympics.",
+    "date_as_cataloged": "1922-08",
+    "date_assessment": "Publication month, location unknown.",
+    "source_refs": [
+      "src-4262"
+    ],
+    "url": "https://commons.wikimedia.org/wiki/File:Helen_Wainwright_-_Aug_1922_HD.jpg",
+    "rights_status": "public_domain",
+    "rights_statement": "US publication from 1922. Public domain per Commons.",
+    "credit": "Keystone Photo · Wikimedia Commons",
+    "description": "Wainwright leans forward with both arms stretched out, her toes just over the edge of a wooden platform.",
+    "preview_url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Helen_Wainwright_-_Aug_1922_HD.jpg",
+    "image_dimensions_px": [
+      507,
+      673
+    ],
+    "local_copy": {
+      "path": "public/stories/swim/helen.jpg",
+      "in_repo": true,
+      "sha256": "142967efb28c94d4662f64f2ef52849ef7f0364918a840fdb742c785c8697ae6"
+    }
   }
 ]

@@ -1,7 +1,8 @@
 import { airport, bay, pool, type Place } from './records'
 import { assets } from './evidence'
 
-export type StoryId = 'S001' | 'S002' | 'S003' | 'S004' | 'S005' | 'S006' | 'S007' | 'S008' | 'S009'
+export type StoryId =
+  'S001' | 'S002' | 'S003' | 'S004' | 'S005' | 'S006' | 'S007' | 'S008' | 'S009' | 'S010'
 export type Story = {
   id: StoryId
   slug: string
@@ -31,6 +32,14 @@ export const stories: Story[] = [
     topic: 'Dance halls',
     cover: 'ast-4241',
     deck: 'First came the dancers, then the roller skaters, then the bowlers. By the time nearly a thousand people came to watch the place go up in flames, the doors had been shut for eighteen months.',
+  },
+  {
+    id: 'S010',
+    slug: 'helen-wainwright',
+    title: 'The Olympian who swam around Davis Islands',
+    topic: 'Open water',
+    cover: 'ast-4261',
+    deck: 'D. P. Davis wanted to sell waterfront lots. Helen Wainwright wanted to swim to England. For nearly five hours in Tampa Bay, their plans lined up perfectly.',
   },
   {
     id: 'S002',

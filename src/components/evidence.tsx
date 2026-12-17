@@ -16,6 +16,13 @@ import {
 } from '@/content/evidence'
 
 const bylines: Record<string, string> = {
+  'src-4261': 'Bain · the three teammates',
+  'src-4262': 'Keystone · Wainwright',
+  'src-4263': 'Manchester Evening Herald · April 26, 1926, p. 10 · archive search',
+  'src-4264': 'International Swimming Hall of Fame',
+  'src-4265': 'Olympedia · competition results',
+  'src-4266': 'Channel Swimming Dover',
+  'src-4267': 'Smithsonian · Gertrude Ederle',
   'src-0194': 'Kite-Powell · Coliseum history',
   'src-0195': 'Weiner · Old Tampa Photos',
   'src-4241': 'Burgert Brothers · Chesapeake Avenue',

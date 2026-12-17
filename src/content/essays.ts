@@ -181,6 +181,63 @@ export const essays: Record<StoryId, Passage[]> = {
       references: ['clm-4244', 'clm-4252', 'clm-4241'],
     },
   ],
+  S010: [
+    {
+      paragraphs: [
+        'The woman in the middle of the picture, the one with the flowers, would become the first woman to swim the English Channel.',
+        'The first choice for the job was the woman in the white hat.',
+        'Her name was Helen Wainwright. If you’d been a high school girl in Tampa that winter and you wanted to get a little faster in the water, there was a chance you could have had her for a coach.',
+      ],
+      references: ['clm-4261', 'clm-4267', 'clm-4268', 'clm-4265'],
+    },
+    {
+      heading: 'Two silvers, a long way apart',
+      figure: 'ast-4262',
+      paragraphs: [
+        'The woman on the left in the group photograph is Aileen Riggin. She and Helen were fourteen when they went to the Olympics in Antwerp in 1920. At the American trials, Helen beat Aileen on the springboard. At the Olympics, Aileen beat Helen.',
+        'So Helen came home with a silver medal. Four years later, in Paris, she won another one. There was a small difference in what she had to do to earn it.',
+        'In Antwerp, hitting the water was the end of the performance. In Paris, it was the start. She had 400 meters of freestyle to go.',
+        'By 1925 the Women’s Swimming Association had picked her for a longer swim. France to England. A leg injury took her out of the running. Her teammate Gertrude Ederle tried that summer but didn’t make it.',
+      ],
+      references: ['clm-4262', 'clm-4266', 'clm-4267'],
+      furtherReading: { id: 'src-4265', label: 'See Wainwright’s two Olympic results' },
+    },
+    {
+      heading: 'A real estate man with a job for a swimmer',
+      photo: print('ast-2212'),
+      paragraphs: [
+        'Here’s Helen again, with a pen in her hand. The man watching her sign is D. P. Davis.',
+        'Davis had a gift for getting people to spend an afternoon looking at the real estate he had for sale. Put on a boat race and everybody on Bayshore had a reason to look across the water at his islands. Hire a stunt pilot and you could get them to look up, too.',
+        'For Helen he had a particularly neat piece of work. How do you show people how big your new neighborhood is? Hire an Olympic swimmer to go all the way around it.',
+        'The Burgert Brothers made a copy of this photograph in October 1925. Six months later the results of the swim turned up on the sports page of a newspaper in Manchester, Connecticut.',
+      ],
+      references: ['clm-4214', 'clm-4263', 'clm-4264'],
+    },
+    {
+      heading: 'Four hours and fifty minutes',
+      paragraphs: [
+        'The Manchester Evening Herald put the distance at ten miles. It rained steadily. The wind was up. Even the tide was working against her.',
+        'Try putting that swim into the hours of an ordinary Saturday. Say you saw Helen off at eight. You could go home, cook breakfast, wash up, do the shopping, come back for lunch and still have time to find a good spot to watch her finish at ten to one.',
+        'The paper’s verdict on her condition at the finish was “apparently untired.”',
+        'To see what Helen got out of the arrangement, turn back to the top of the story. The subject that day, April 26, 1926, was the field of swimmers preparing to try the English Channel. Helen was back on the list.',
+      ],
+      references: ['clm-4264', 'clm-4267'],
+    },
+    {
+      heading: 'The names on the bill',
+      paragraphs: [
+        'Helen withdrew again. On August 6, 1926, it was Gertrude Ederle who walked out of the water in England.',
+        'The three women in the photograph got back together. Helen, Gertrude and Aileen went on tour. They played theaters across America. For the convenience of the audience, they brought the water with them in a portable tank.',
+        'The part of Helen’s winter in Tampa that’s easiest to miss takes up just a few lines at the bottom of that sports story. She’d spent the season teaching on Davis Islands. She’d chaired the water sports committee for the Tampa Bay regatta. And she’d helped local high school girls get ready for their races.',
+        'Imagine being sixteen, coming up for air at the end of a hard swim and trying to explain to Helen Wainwright that you were tired.',
+      ],
+      references: ['clm-4268', 'clm-4269', 'clm-4265', 'clm-4263'],
+      furtherReading: {
+        id: 'src-4264',
+        label: 'Read the Swimming Hall of Fame’s account of the three teammates',
+      },
+    },
+  ],
   S002: [
     {
       paragraphs: [
