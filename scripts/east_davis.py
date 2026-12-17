@@ -74,6 +74,7 @@ for part in data['parts']:
         if 'building' not in group:
             # Provenance travels with the scene: research id, matched views and confidence.
             group['building'] = record['id']
+            group['research_name'] = record.get('name') or ''
             group['shown'] = record['shown']
             group['label'] = record['label']
             group['views'] = json.dumps(record['views'])
@@ -141,7 +142,9 @@ for obj,w,h in labels:
 
 rig = collection('01 • Views and light')
 cameras = []
-for name,pos,target,lens in data['cameras']:
+for i,(name,pos,target,lens) in enumerate(data['cameras']):
+    # Numbered so a view never takes the name of a sign with the same wording.
+    name = f'{i} • {name}'
     cam = bpy.data.objects.new(name,bpy.data.cameras.new(name))
     rig.objects.link(cam)
     cam.location = coord(pos)

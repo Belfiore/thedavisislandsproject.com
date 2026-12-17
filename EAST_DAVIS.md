@@ -45,11 +45,18 @@ Dimensions above ground, materials, service areas, roof details, actual stall co
 
 The TypeScript geometry under `src/atlas/street` feeds both the web renderer and Blender through `src/atlas/street/exchange.ts`. The exchange file lists every part, seven cameras and, for each building, the dated views it was matched to and its confidence levels. The Blender script stores these on each building's collection. Blender uses native editable type, material nodes, bevels, camera bookmarks and Cycles lighting. Direct Blender edits stay in the saved file. Save edits under a new name before regenerating.
 
-With the repository dependencies installed and Blender's `bpy` 5.2.6 Python module available in a local Python 3.13 environment, run these from the project root. Add a year to the first command to export that year's state instead of the present.
+Blender's `bpy` 5.2.6 Python module needs Python 3.13. It is a 245 MB download and installs to about 725 MB. With [uv](https://docs.astral.sh/uv/) available, set it up once from the project root. `.local/` is ignored by Git.
+
+```sh
+uv venv --python 3.13 .local/bpy
+uv pip install --python .local/bpy/bin/python bpy==5.2.6
+```
+
+Then, with the repository dependencies installed, run these from the project root. Add a year to the first command to export that year's state instead of the present.
 
 ```sh
 node_modules/.bin/tsx scripts/prepare-street.ts
-python scripts/east_davis.py --render-street 0 1 2 3 4 5 6
+.local/bpy/bin/python scripts/east_davis.py --render-street 0 1 2 3 4 5 6
 ```
 
-The exchange file, editable scene and previews go to `.local/east-davis/`. Neither the website nor the test suite needs Blender. In Blender, web coordinates [east, up, south] become [east, north, up]. The saved file opens on Little Palm. The other cameras cover Bay Isle, Bank OZK, the approach to Biscayne, KIKI and two overviews.
+The exchange file, editable scene and previews go to `.local/east-davis/`. Neither the website nor the test suite needs Blender. In Blender, web coordinates [east, up, south] become [east, north, up]. The saved file opens on Little Palm. The other cameras, numbered 1 to 6, cover Bay Isle, Bank OZK, the approach to Biscayne, KIKI and two overviews. Each building is a collection named by address and look. Its custom properties hold the research id and name, the dated views it was matched to and the confidence levels.
