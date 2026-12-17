@@ -17,6 +17,7 @@ Timeline imagery package (ADR-4201). Built by Hattie the Historian on 16 Dec 202
 | lot-buildout-hcpa-mismatches.csv | Parcels read as vacant although HCPA gives an earlier year built (cfl-5203). |
 | georeference-control.csv | Registration method, control points and error per image; homographies in timeline/georef/. |
 | fdot-aplus-frames.csv | The 98 pre-2000 FDOT frames (ast-5201 to ast-5298): flight date, coverage, local path, rights. |
+| geometry/ | 2026 HCPA parcel polygons (2,126) and street centerlines (410) in WGS 84, for drawing lot-buildout.csv on a map. 2026 boundaries only, a container for per-year status, never historical footprints. See geometry/README.md. |
 | previews/ | Small JPEG previews of public-domain federal images. Full crops: R2 timeline/derived/, listed in storage/r2-manifest.json. |
 
 Read reports/handoff-timeline.md before building anything from these files.
