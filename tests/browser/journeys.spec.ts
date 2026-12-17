@@ -42,6 +42,7 @@ test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
   await page.goto('/village')
   await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible()
   const box = (await stage.boundingBox())!
+  const chosen = page.getByText(/Mapped footprint|Measured building|Surveyed outline|Village building/)
   // Sample a short transect across the mapped Village blocks.
   for (const [x, y] of [
     [0.61, 0.62],
@@ -54,9 +55,15 @@ test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
     [0.38, 0.51],
   ]) {
     await stage.click({ position: { x: x * box.width, y: y * box.height } })
-    if (await page.getByText(/Mapped footprint|Measured building|Surveyed outline|Village building/).isVisible()) break
+    // The record opens a moment after the click, and its panel narrows the map, so the next
+    // point of the transect is tried only once this one is known to have chosen nothing.
+    const opened = await chosen.waitFor({ timeout: 1500 }).then(
+      () => true,
+      () => false,
+    )
+    if (opened) break
   }
-  await expect(page.getByText(/Mapped footprint|Measured building|Surveyed outline|Village building/)).toBeVisible()
+  await expect(chosen).toBeVisible()
   await expect(page).toHaveURL(/building=/)
 })
 test('Village distinguishes historical addresses and unknown future activity', async ({ page }) => {

@@ -1,6 +1,7 @@
 import * as T from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { baySurface } from './water'
+import { baySurface, type XY } from './water'
+import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
+import { marina } from './marina'
 import { occlusion } from './occlusion'
 import { pacer } from './pace'
 import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
@@ -31,7 +32,22 @@ export interface View {
   scale?: boolean
   /** False turns off the shading of corners and recesses on the street (`?shade=0`). */
   shade?: boolean
+  /** Debug: a camera pose to open on (`?cam=x,z,zoom,bearing,tilt`), in metres and degrees. */
+  camera?: number[]
 }
+/**
+ * The way to the sun, as a unit vector: a mid-morning sun in the east-north-east, 48 degrees up.
+ * It lights the east and north walls and the west side of East Davis, and leaves the faces turned
+ * from it in shade, so every block reads as a solid. One sun serves the map and the street.
+ */
+export const sunward = new T.Vector3(0.649, 0.743, -0.162).normalize()
+/** The colour the far water and the horizon fade to. */
+const haze = '#cfe2e6'
+/**
+ * The zoom from which trees are drawn in their detailed form. Below it a crown is under twenty
+ * pixels wide and the plain form reads the same, at a fraction of the triangles.
+ */
+const leafy = 7
 export function start(
   canvas: HTMLCanvasElement,
   data: AtlasData,
@@ -39,6 +55,10 @@ export function start(
   fail: () => void,
   /** Called with the Village building under the pointer, or nothing when there is none. */
   point: (building?: string) => void = () => {},
+  /** Called when the map turns or tilts: the bearing looked along in degrees from north, and the tilt in radians. */
+  turned: (bearing: number, tilt: number) => void = () => {},
+  /** Called on the street when a key asks to walk on, with the metres to move along it. */
+  stride: (metres: number) => void = () => {},
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   // Times each frame. A machine that draws slowly is sent one frame at a time, with a rest after it.
@@ -49,7 +69,12 @@ export function start(
     if (unshaded && (pace.mayShade() || pace.unsure())) request()
   })
   const scene = new T.Scene()
-  const { terrain, town, ground, poolOverview, streetOverview } = geometry(data)
+  const shoreline = data.land.map((ring) => ring.map(local) as XY[])
+  const water = baySurface(shoreline, sunward)
+  const { terrain, town, ground, poolOverview, streetOverview, greenery } = geometry(data, water.shore)
+  // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
+  const docks = water.shore ? marina(data, water.shore) : undefined
+  if (docks) town.add(docks.group)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
   const around = surroundMesh()
   town.add(around.group)
@@ -64,39 +89,35 @@ export function start(
     if (!street) scene.add((street = streetMesh(data)).group)
     street.show(year, inPeriod(release.geometry, year))
   }
-  const walker = streetCamera(canvas, request)
+  const walker = streetCamera(canvas, request, stride)
   const mid = new T.Vector3(...world(173, 0))
   const historical = historicalLayers()
   scene.add(...historical.map((l) => l.mesh))
-  const sun = new T.DirectionalLight('#fff1d8', 2.05)
-  const lightOffset = new T.Vector3(2350, 3900, -1300)
-  sun.position.copy(lightOffset)
+  const sun = new T.DirectionalLight('#ffeed3', 2.45)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
+  // Shadows are drawn again only when the view or the scene changes, not for each frame of moving water.
+  renderer.shadowMap.autoUpdate = false
   sun.castShadow = true
   sun.shadow.mapSize.setScalar(innerWidth < 750 ? 1024 : 2048)
   sun.shadow.normalBias = 0.45
   sun.shadow.bias = -0.00004
   sun.shadow.camera.near = 500
   sun.shadow.camera.far = 9000
-  scene.add(baySurface(), sun.target)
+  // The shadow map is moved a whole texel at a time, so shadow edges do not crawl as the map is dragged.
+  const across = new T.Vector3(0, 1, 0).cross(sunward).normalize(),
+    upward = sunward.clone().cross(across).normalize()
+  scene.add(water.mesh, sun.target)
   let neighborhood: T.Mesh | undefined
   let landmark: T.Mesh | undefined
   const [poolX, poolZ] = local(pool.point)
   const detailCenter = new T.Vector3(Infinity, 0, 0)
-  const daylight = new T.HemisphereLight('#fffdf8', '#eee6cd', 1.8)
+  const daylight = new T.HemisphereLight('#f3f7fb', '#e8dcc3', 1.5)
   scene.add(terrain, town, daylight, sun)
-  const backdrop = new T.Color('#66abae')
+  const backdrop = new T.Color(haze)
+  const mist = new T.Fog(haze, 1, 2)
   scene.background = backdrop
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 20000)
-  const controls = new OrbitControls(camera, canvas)
-  controls.screenSpacePanning = false
-  controls.minPolarAngle = 0.12
-  controls.maxPolarAngle = 1.32
-  controls.enableDamping = false
-  controls.zoomToCursor = true
-  controls.minZoom = 0.45
-  controls.maxZoom = 54
   const host = canvas.parentElement!
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let width = 0,
@@ -104,51 +125,118 @@ export function start(
     frame = 0,
     zoom = 1
   let view: View, selected: T.Object3D | undefined
-  let tween:
-    | {
-        start: number
-        duration: number
-        from: T.Vector3
-        to: T.Vector3
-        rot: T.Quaternion
-        offset: T.Vector3
-        initialZoom: number
-        targetZoom: number
-      }
-    | undefined
+  // The middle of the view may travel a little way past the shore, and no farther.
+  const xs = shoreline.flatMap((ring) => ring.map((p) => p[0])),
+    zs = shoreline.flatMap((ring) => ring.map((p) => p[1]))
+  const limits: Limits = {
+    zoom: [0.45, 64],
+    tilt: tiltRange,
+    bounds: [Math.min(...xs) - 700, Math.max(...xs) + 700, Math.min(...zs) - 700, Math.max(...zs) + 700],
+  }
+  /** The pose that looks at a point from a given side: `from` points from the point to the camera. */
+  const toward = (from: T.Vector3) => ({
+    tilt: Math.acos(T.MathUtils.clamp(from.y / from.length(), -1, 1)),
+    turn: Math.atan2(from.x, from.z),
+  })
+  // A flight carries the camera to a chosen view. Taking hold of the map ends it.
+  let flight: { from: Pose; to: Pose; start: number; duration: number } | undefined
+  const controls = mapControls(
+    canvas,
+    limits,
+    { x: 0, z: 0, y: 0, zoom: 1, ...toward(new T.Vector3(4900, 4100, 3200)) },
+    request,
+    () => (flight = undefined),
+  )
+  const target = new T.Vector3()
+  let heads = NaN,
+    leans = NaN
+  /** Stands the camera where a pose puts it. */
+  function stand(p: Pose) {
+    // The view is parallel, so the camera only has to stand far enough back that the ground at the
+    // foot of the screen is still in front of it, however low the tilt.
+    const up = (half / p.zoom) * Math.tan(p.tilt)
+    const back = Math.max(2500, up * 1.2 + 900)
+    const flat = Math.sin(p.tilt)
+    target.set(p.x, p.y, p.z)
+    camera.position.set(p.x + back * flat * Math.sin(p.turn), p.y + back * Math.cos(p.tilt), p.z + back * flat * Math.cos(p.turn))
+    camera.lookAt(target)
+    camera.zoom = p.zoom
+    camera.near = 1
+    camera.far = back + up + 1500
+    camera.updateProjectionMatrix()
+    // Haze gathers toward the horizon on a wide, low view. A close or steep view is clear.
+    const strength = 0.62 * T.MathUtils.smoothstep(p.tilt, 0.55, 1.36) * T.MathUtils.smoothstep(up, 250, 2600)
+    mist.near = back + up * 0.1
+    mist.far = back + up * (0.1 + 0.9 / Math.max(strength, 0.0005))
+    // The water takes its highlights from an eye a fixed way back, so they look alike at every zoom.
+    water.eye(camera.position.clone().sub(target).setLength((7 * half) / p.zoom).add(target))
+    const b = bearing(p)
+    if (b !== heads || p.tilt !== leans) turned((heads = b), (leans = p.tilt))
+  }
   const markers = places.map((p) => ({
     item: p,
     el: host.querySelector<HTMLElement>('[data-place="' + p.id + '"]')!,
     v: new T.Vector3(local(p.point)[0], 12, local(p.point)[1]),
   }))
+  // The water moves while the map is on screen and the machine keeps up. `tide` is its clock.
+  let fresh = true,
+    flow = 0,
+    tide = 0,
+    painted = 0,
+    seen = true,
+    thrifty = false,
+    lull = 2000
+  const watcher = new IntersectionObserver(([entry]) => {
+    seen = entry.isIntersecting
+    if (seen) drift()
+  })
+  watcher.observe(canvas)
+  /** True when there is water in the view that may move: on the map, in sight, without reduced motion. */
+  function afloat() {
+    if (!view || view.walk || reduced.matches || document.hidden || !seen) return false
+    // Close in over the middle of the island there is no water in the view to move.
+    const p = controls.pose
+    const span = Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(p.tilt))) / p.zoom
+    return !water.shore || water.shore.toWater(p.x, p.z) < span
+  }
+  /** True when the last two frames each took too long for the water to be worth moving. */
+  const labouring = () => {
+    const costs = pace.recent()
+    return costs.length >= 2 && Math.min(...costs) > 50
+  }
+  /** True when the water should be drawn moving: there is some to move, and the machine keeps up. */
+  const flowing = () => afloat() && !labouring()
+  function drift() {
+    flow = 0
+    if (!frame) frame = requestAnimationFrame(paint)
+  }
   function paint(time: number) {
     frame = 0
     if (!view) return
     // On a slow machine the newest state is drawn once the last frame is done and the page has had
     // its turn, so sliders and keys are not queued behind the drawing.
     if (pace.held()) return request()
-    if (tween) {
-      const t = tween,
-        ratio = T.MathUtils.clamp((time - t.start) / t.duration, 0, 1)
+    const walk = view.walk
+    if (flight) {
+      const ratio = T.MathUtils.clamp((time - flight.start) / flight.duration, 0, 1)
       const u = reduced.matches ? 1 : ratio * ratio * (3 - 2 * ratio)
-      controls.target.lerpVectors(t.from, t.to, u)
-      camera.position
-        .copy(t.offset)
-        .applyQuaternion(new T.Quaternion().slerp(t.rot, u))
-        .add(controls.target)
-      camera.zoom = t.initialZoom * Math.pow(t.targetZoom / t.initialZoom, u)
-      camera.updateProjectionMatrix()
-      controls.update()
-      if (u === 1) tween = undefined
+      controls.set(between(flight.from, flight.to, u))
+      if (u === 1) flight = undefined
       else request()
     }
+    if (!walk && controls.step(time, reduced.matches)) request()
+    const pose = controls.pose
+    stand(pose)
+    if (flowing()) tide += Math.min(0.1, Math.max(0, time - painted) / 1000)
+    painted = time
+    water.tick(tide)
     if (
       town.visible &&
       camera.zoom >= 6 &&
-      !tween &&
-      detailCenter.distanceTo(controls.target) > 100
+      !flight &&
+      detailCenter.distanceTo(target) > 100
     ) {
-      detailCenter.copy(controls.target)
+      detailCenter.copy(target).setY(0)
       if (neighborhood) {
         town.remove(neighborhood)
         dispose(neighborhood)
@@ -160,52 +248,71 @@ export function start(
       }
       neighborhood = details(data, detailCenter, !!landmark)
       town.add(neighborhood)
+      fresh = true
     }
     if (landmark) {
       landmark.visible = camera.zoom >= 6
       poolOverview.visible = !landmark.visible
     }
     if (neighborhood) neighborhood.visible = camera.zoom >= 6
-    const walk = view.walk
+    // The ground in view: the frame's half-width, and its half-height stretched by the tilt.
+    const span = Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(pose.tilt))) / camera.zoom
+    const aim = walk ? walker.pose(width, height, time, reduced.matches) : target
+    if (walk && walker.moving) request()
     // A block from the boulevard, roofs are drawn only when the map is close enough to show them.
-    if (around.group.visible) around.detail(!walk && camera.zoom >= 3)
-    if (isle?.group.visible) {
-      // The ground in view: the frame's half-width, and its half-height stretched by the tilt.
-      const tilt = Math.max(0.3, Math.cos(controls.getPolarAngle()))
-      isle.detail(!walk && camera.zoom >= 3, controls.target, Math.hypot(1200 * (width / height), 1200 / tilt) / camera.zoom)
-    }
-    const target = walk ? walker.pose(width, height) : controls.target
+    // Trees are drawn in full where they can be told apart: on a close map, and near the eye on the street.
+    // A machine that needs more than 70 ms for each of two frames of a close map keeps the plain trees.
+    const costs = pace.recent()
+    if (!walk && camera.zoom >= leafy && costs.length >= 2 && Math.min(...costs) > 70) thrifty = true
+    const fine = camera.zoom >= leafy && !thrifty
+    if (around.group.visible && around.detail(!walk && camera.zoom >= 3, !!walk || fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
+    if (isle?.group.visible) isle.detail(!walk && camera.zoom >= 3, target, span)
+    if (greenery.detail(walk ? true : fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
     const close = view.village
       ? view.year >= first
-      : town.visible && camera.zoom >= 4 && target.distanceTo(mid) < 800
+      : town.visible && camera.zoom >= 4 && aim.distanceTo(mid) < 800
     if (close) lay(view.year)
     if (street) street.group.visible = close
     streetOverview.visible = !close
     const shadow = sun.shadow.camera
-    const extent = walk ? 43 : Math.min(3300, (1700 * Math.max(1, width / height)) / camera.zoom)
-    shadow.left = shadow.bottom = -extent
-    shadow.top = shadow.right = extent
-    shadow.updateProjectionMatrix()
-    sun.target.position.copy(target)
-    sun.position.copy(target).add(lightOffset)
-    daylight.intensity = walk ? 2.2 : 1.8
+    // The shadow map covers the ground in view, in steps, so that zooming does not make its edges swim.
+    const wanted = walk ? 43 : Math.min(3300, span * 1.08)
+    const extent = walk ? wanted : Math.pow(2, Math.ceil(Math.log2(wanted) * 3) / 3)
+    const texel = (2 * extent) / sun.shadow.mapSize.x
+    const lit = aim.clone()
+    if (!walk) {
+      const a = lit.dot(across),
+        u = lit.dot(upward)
+      lit.addScaledVector(across, Math.round(a / texel) * texel - a).addScaledVector(upward, Math.round(u / texel) * texel - u)
+    }
+    if (shadow.right !== extent) {
+      shadow.left = shadow.bottom = -extent
+      shadow.top = shadow.right = extent
+      shadow.updateProjectionMatrix()
+    }
+    sun.target.position.copy(lit)
+    sun.position.copy(lit).addScaledVector(sunward, 4600)
+    daylight.intensity = walk ? 2.2 : 1.5
     // On the street: a warm low-angle sun, a cool sky and light bounced up from pale paving.
-    daylight.color.set(walk ? '#eef4ff' : '#fffdf8')
-    daylight.groundColor.set(walk ? '#f6ead4' : '#eee6cd')
-    sun.color.set(walk ? '#ffe6bf' : '#fff1d8')
-    sun.intensity = walk ? 2.3 : 2.05
+    daylight.color.set(walk ? '#eef4ff' : '#f3f7fb')
+    daylight.groundColor.set(walk ? '#f6ead4' : '#e8dcc3')
+    sun.color.set(walk ? '#ffe6bf' : '#ffeed3')
+    sun.intensity = walk ? 2.3 : 2.45
     // Shadow edges soften with distance from what casts them.
-    sun.shadow.radius = walk ? 2.6 : 1
-    sun.shadow.normalBias = walk ? 0.092 : 0.45
+    sun.shadow.radius = walk ? 2.6 : 1.5
+    sun.shadow.normalBias = walk ? 0.092 : Math.min(0.45, 0.06 + texel * 0.9)
     sun.shadow.bias = walk ? -0.000014 : -0.00004
     scene.background = walk ? walker.sky : backdrop
-    scene.fog = walk ? walker.fog : null
+    scene.fog = walk ? walker.fog : mist
+    if (walk) water.eye(walker.camera.position)
+    renderer.shadowMap.needsUpdate = fresh
+    fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded.
     // It waits until a plain frame has been timed and found quick, and a machine that then needs
     // more than a quarter of a second for each of two shaded frames goes without.
-    const wanted = !!walk && view.shade !== false && width >= 750
-    const shaded = wanted && pace.mayShade()
-    unshaded = wanted && !shaded
+    const shadeable = !!walk && view.shade !== false && width >= 750
+    const shaded = shadeable && pace.mayShade()
+    unshaded = shadeable && !shaded
     if (shaded) {
       if (!shade) {
         shade = occlusion(renderer, scene, walker.camera)
@@ -214,6 +321,15 @@ export function start(
       shade.render()
     } else renderer.render(scene, walk ? walker.camera : camera)
     pace.drawn(shaded)
+    if (!flow && afloat()) {
+      // Two slow frames in a row still the water. They may have been a hitch and not the machine,
+      // so one frame is tried again after a pause, and the pause doubles each time up to a minute.
+      if (labouring()) flow = window.setTimeout(drift, (lull = Math.min(60000, lull * 2)))
+      else {
+        lull = 2000
+        flow = window.setTimeout(drift, 30)
+      }
+    }
     if (walk) {
       for (const { el } of markers) el.hidden = true
       return
@@ -262,27 +378,28 @@ export function start(
       el.hidden = !placed
     }
   }
+  /** Asks for a frame, with its shadows drawn afresh. */
   function request() {
+    fresh = true
     if (!frame) frame = requestAnimationFrame(paint)
   }
-  function fly(to: T.Vector3, toZoom: number, direction?: T.Vector3, instant = false) {
-    const offset = camera.position.clone().sub(controls.target)
-    const rot = new T.Quaternion()
-    if (direction) rot.setFromUnitVectors(offset.clone().normalize(), direction.normalize())
-    tween = {
-      from: controls.target.clone(),
-      to,
-      offset,
-      rot,
-      initialZoom: camera.zoom,
-      targetZoom: Math.min(54, Math.max(controls.minZoom, toZoom)),
-      start: performance.now(),
-      duration: instant ? 1 : 850,
-    }
+  /** Carries the camera to a pose, or puts it there at once. */
+  function fly(to: Pose, instant = false, duration = 850) {
+    const goal = { ...to, zoom: T.MathUtils.clamp(to.zoom, limits.zoom[0], limits.zoom[1]), tilt: T.MathUtils.clamp(to.tilt, limits.tilt[0], limits.tilt[1]) }
+    if (instant) {
+      flight = undefined
+      controls.set(goal)
+    } else flight = { from: controls.pose, to: goal, start: performance.now(), duration }
     request()
   }
+  /** The view being flown to, or the one the camera is settling on. */
+  const heading = () => flight?.to ?? controls.goal
   function focus(instant = false) {
     const { place, building, village } = view
+    if (view.camera?.length === 5 && view.camera.every(Number.isFinite)) {
+      const [x, z, zoomed, degrees, tilt] = view.camera
+      return fly({ x, z, y: 0, zoom: zoomed, turn: (-degrees * Math.PI) / 180, tilt: (tilt * Math.PI) / 180 }, true)
+    }
     let point: Point = village ? [-82.45369, 27.92647] : [-82.4551, 27.9226]
     if (place) point = place.point
     if (building) point = centre(building)
@@ -295,9 +412,9 @@ export function start(
     const facade = close ? facing(building?.id ?? place?.building ?? -1) : undefined
     if (facade) {
       const { station: s, side, d, height: h } = facade
-      const target = new T.Vector3(...world(s, side * d, h * 0.35))
-      const offset = new T.Vector3(...world(s + 7, side * (d - 20), 12)).sub(target)
-      fly(target, Math.min(45, (2400 * width) / height / 48), offset, instant)
+      const at = new T.Vector3(...world(s, side * d, h * 0.35))
+      const offset = new T.Vector3(...world(s + 7, side * (d - 20), 12)).sub(at)
+      fly({ x: at.x, y: at.y, z: at.z, zoom: Math.min(45, (2400 * width) / height / 48), ...toward(offset) }, instant)
       return
     }
     const direction = poolView
@@ -321,32 +438,30 @@ export function start(
     // Leave room above the plan for the always-visible accuracy note on narrow screens.
     const overview = width < 650 && view.year === 1927 ? zoom * 0.83 : zoom
     const fit = span ? Math.min(2400 / span, (2400 * width) / height / span) : overview
-    fly(new T.Vector3(x, poolView ? 3.1 : 0, z), fit, direction, instant)
+    fly({ x, y: poolView ? 3.1 : 0, z, zoom: fit, ...toward(direction) }, instant)
   }
   function resize() {
     width = host.clientWidth
     height = host.clientHeight
     if (!width || !height) return
     const aspect = width / height
-    camera.top = 1200
-    camera.bottom = -1200
-    camera.left = -1200 * aspect
-    camera.right = 1200 * aspect
+    camera.top = half
+    camera.bottom = -half
+    camera.left = -half * aspect
+    camera.right = half * aspect
     zoom = width < 650 ? Math.min(0.53, aspect * 0.88) : Math.min(0.91, aspect * 0.584)
-    controls.minZoom = Math.min(0.45, zoom * 0.75)
+    limits.zoom[0] = Math.min(0.45, zoom * 0.75)
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65))
     renderer.setSize(width, height, false)
     shade?.resize(width, height, renderer.getPixelRatio())
     if (!view) return
     // Opening a building narrows the map while the camera is on its way there: let it carry on.
-    focus(!tween || tween.duration === 1)
+    focus(!flight)
     // Resizing clears the canvas, so it is drawn again before the browser shows it.
     cancelAnimationFrame(frame)
     paint(performance.now())
   }
-  camera.position.set(4900, 4100, 3200)
-  controls.update()
   const observer = new ResizeObserver(resize)
   observer.observe(host)
   resize()
@@ -452,7 +567,7 @@ export function start(
     point()
   }
   /** A ray from the eye through the pointer. */
-  function cast(e: PointerEvent) {
+  function cast(e: { clientX: number; clientY: number }) {
     const rect = canvas.getBoundingClientRect()
     const ray = new T.Raycaster()
     ray.setFromCamera(
@@ -470,6 +585,8 @@ export function start(
     street?.flood(view.village ? view.water : undefined)
     controls.enabled = !view.walk
     walker.update(view.walk)
+    // The depth of the water is read from today's shore, so an earlier shore is given open water.
+    water.coast(terrain.visible)
     town.visible = today
     around.group.visible = surveyed(view.year)
     // Measured today, so shown today and in no earlier year.
@@ -511,7 +628,7 @@ export function start(
     solids = undefined
     mark()
     if (view.walk) {
-      tween = undefined
+      flight = undefined
       request()
       return
     }
@@ -564,46 +681,82 @@ export function start(
       : (places.find((p) => p.building === id || p.areas?.includes(id)) ?? byId.get(id))
     if (target) select(target)
   }
-  const stop = () => {
-    tween = undefined
+  /** A double click flies to the point under it, and closer. */
+  function onDouble(e: MouseEvent) {
+    if (!view || view.walk) return
+    e.preventDefault()
+    const hit = cast(e).intersectObjects<T.Mesh>(
+      [...(town.visible ? [...(isle?.pick ?? []), ground, streetOverview] : []), terrain, water.mesh],
+      false,
+    )[0]
+    if (!hit) return
+    const to = heading()
+    // The ground point that stands where the clicked point does on the screen.
+    const lean = Math.max(0, hit.point.y) * Math.tan(to.tilt)
+    fly(
+      { ...to, x: hit.point.x - lean * Math.sin(to.turn), z: hit.point.z - lean * Math.cos(to.turn), y: 0, zoom: Math.max(to.zoom * 2.2, 2.2) },
+      false,
+      700,
+    )
   }
-  controls.addEventListener('change', request)
-  controls.addEventListener('start', stop)
+  /** 0 or Home goes back to the opening view. */
+  function onKey(e: KeyboardEvent) {
+    if (!view || view.walk || e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.key !== '0' && e.key !== 'Home') return
+    e.preventDefault()
+    focus()
+  }
+  const woken = () => {
+    if (!document.hidden) drift()
+  }
+  /** Eases the map to a changed view, from wherever it is bound. */
+  function ease(change: (p: Pose) => Pose) {
+    const from = heading()
+    flight = undefined
+    controls.aim(change(from))
+  }
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointerup', onUp)
   canvas.addEventListener('pointermove', onMove)
   canvas.addEventListener('pointerleave', onLeave)
+  canvas.addEventListener('dblclick', onDouble)
+  canvas.addEventListener('keydown', onKey)
   canvas.addEventListener('webglcontextlost', fail)
+  document.addEventListener('visibilitychange', woken)
+  reduced.addEventListener('change', request)
   return {
     update,
     island,
     hover,
-    zoom: (factor: number) =>
-      view.walk ? walker.adjust(factor) : fly(controls.target.clone(), camera.zoom * factor),
+    zoom: (factor: number) => (view.walk ? walker.adjust(factor) : ease((p) => ({ ...p, zoom: p.zoom * factor }))),
     reset: () => (view.walk ? walker.reset() : focus()),
-    rotate: (angle: number) =>
-      view.walk
-        ? walker.rotate(angle)
-        : fly(
-            controls.target.clone(),
-            camera.zoom,
-            camera.position
-              .clone()
-              .sub(controls.target)
-              .applyAxisAngle(new T.Vector3(0, 1, 0), angle),
-          ),
+    rotate: (angle: number) => (view.walk ? walker.rotate(angle) : ease((p) => ({ ...p, turn: p.turn + angle }))),
+    /** Turns the map to face north, keeping its place and tilt. */
+    north: () => {
+      if (!view.walk) ease((p) => ({ ...p, turn: Math.round(p.turn / (2 * Math.PI)) * 2 * Math.PI }))
+    },
     destroy() {
       walker.dispose()
-      observer.disconnect()
-      cancelAnimationFrame(frame)
       controls.dispose()
+      observer.disconnect()
+      watcher.disconnect()
+      cancelAnimationFrame(frame)
+      clearTimeout(flow)
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerleave', onLeave)
+      canvas.removeEventListener('dblclick', onDouble)
+      canvas.removeEventListener('keydown', onKey)
       cancelAnimationFrame(looking)
       canvas.removeEventListener('webglcontextlost', fail)
+      document.removeEventListener('visibilitychange', woken)
+      reduced.removeEventListener('change', request)
       dispose(scene)
+      water.dispose()
+      greenery.dispose()
+      around.dispose()
+      docks?.dispose()
       sun.shadow.dispose()
       shade?.dispose()
       pace.dispose()
