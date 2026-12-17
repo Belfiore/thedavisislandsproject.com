@@ -3,6 +3,7 @@ import { ArrowRight, Compass, Store, Plane, Waves, BookOpen } from 'lucide-react
 import { stories } from '@/content/stories'
 import { pool, airport, mapUrl } from '@/content/records'
 import { Photo, StoryList } from '@/components/archive'
+import { VillageStrip } from '@/components/building-card'
 export const metadata = { alternates: { canonical: '/' } }
 export default function Home() {
   return (
@@ -64,6 +65,7 @@ export default function Home() {
         </div>
         <StoryList items={stories.slice(0, 3)} />
       </section>
+      <VillageStrip />
       <section className="memoryInvitation">
         <Photo id={7768} compact />
         <div>

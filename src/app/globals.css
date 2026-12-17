@@ -1445,3 +1445,85 @@ dialog::backdrop {
   margin-top: 18px;
   font-size: 15px;
 }
+
+/* A building's picture: a dated photograph, or a plain plate with its address. */
+.buildingPicture {
+  position: relative;
+}
+.buildingPicture img,
+.entryPhoto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.addressPlate {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 100%;
+  aspect-ratio: 1.65;
+  color: var(--ink);
+  background: #e7ede3;
+}
+.addressPlate b {
+  font: 400 clamp(34px, 5cqw, 60px)/1 var(--serif);
+}
+.addressPlate span {
+  margin-top: 6px;
+  font: 550 12px var(--sans);
+  color: var(--muted);
+}
+.photoDate {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  font: 600 11px/1.6 var(--sans);
+  color: var(--ink);
+  background: #faf8f0eb;
+  border-radius: 9px;
+}
+.entryPhoto .photo {
+  position: relative;
+}
+.buildingRow .buildingPicture img,
+.buildingRow .addressPlate,
+.buildingRow .offlinePrint {
+  aspect-ratio: 1.2;
+}
+.buildingRow .addressPlate b {
+  font-size: 27px;
+}
+.buildingRow .addressPlate span {
+  display: none;
+}
+.buildingRow .offlinePrint {
+  padding: 4px;
+  font-size: 0;
+}
+.buildingRow .photoDate {
+  left: 4px;
+  bottom: 4px;
+  padding: 0 5px;
+  font-size: 9px;
+}
+/* The Village strip sits under Island stories as its pair. */
+.featured:has(+ .villageStrip) {
+  padding-bottom: 0;
+}
+.villageStrip .cardNow,
+.villageStrip .cardCount {
+  margin-top: 7px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.villageStrip .cardCount {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.photoCredit {
+  font-size: 11px;
+}
