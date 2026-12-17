@@ -1,3 +1,16 @@
+# The Village by building · December 17, 2026
+
+Branch `claude/village-buildings`, cut from main at `d15c53c`. Not merged and not deployed. `research/` was read and not changed.
+
+- **Home page.** "The Village" sits under "Island stories" as its pair: three buildings with a dated photograph, who is there now and how many businesses are on record.
+- **/village.** The panel lists all 18 buildings in street order, with a filter over every business past and present. The list and the map highlight each other.
+- **A building.** Selecting one widens the panel to 47 percent and recentres the map on it. It shows who is there now, every business before, the building's own changes, the gaps and the sources. `/village?building=bld-0005` opens it directly, and older links by map footprint or place still work. On a phone the story is a sheet below the map.
+- **Data.** `scripts/compile-village.mjs` now reads the occupancy timeline, the gaps and the photographs that may be reused. All 88 Village rows of the timeline appear, with two catalog records it leaves out. Two rows belong to buildings outside the Village (occ-0091 at bld-0015 and occ-0056 at bld-0035) and are not shown.
+
+Fourteen of the 18 buildings have no photograph that may be shown, and have a plain plate with the address. The project has no lint command. With software rendering (`SOFTWARE_GL=1`) the two "Walk East Davis" tests fail now and then, on main as well as here: a key press on the walk slider is sometimes not saved to the address.
+
+Typecheck, 95 application tests, the production build and 30 Chrome journeys passed. Checked at 1440 and 390 pixels. See [DECISIONS.md](DECISIONS.md) for the wording rules and [RESEARCH_FEEDBACK.md](RESEARCH_FEEDBACK.md) for what research could settle.
+
 # Airport story • December 17, 2026
 
 Expanded [Peter O. Knight Airport](http://127.0.0.1:3182/stories/an-airport-on-the-bay) with three USF previews, coverage of the 2012 C-17 diversion and the earlier commercial terminal. [Source notes](stories-sources.md) preserve three opening dates and the missing newspaper original. Typecheck, 24 application tests, 10 Python tests, research validation and checksums, build and 17 browser journeys passed. All three images loaded at 1440 and 390 pixels. Local airport revision only.

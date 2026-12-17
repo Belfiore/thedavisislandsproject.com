@@ -100,3 +100,17 @@ The app now draws each touching pair from the year of its earliest dated evidenc
 | village-adjacency.csv, adj-6209 and adj-6210 | No `image_date`. The rows rest on the lidar and the parcel lines. The app draws 205/211 and 211/215 touching from 2025. | A dated view of each joint. |
 | village-adjacency.csv, lidar columns | The rows do not say which lidar survey the roof shares come from. The app takes it to be the newest in `village-lidar-heights.csv` (`valid_as_of` 2025-01), because the rows cite src-3205. | A `lidar_epoch` column on the rows. |
 
+
+## Occupancy timeline (added 2026-12-17)
+
+From showing every row of `archive/village-occupancy-timeline.csv` in its building. Nothing under `research/` was changed.
+
+| Record | What was seen | What would help |
+|---|---|---|
+| Rows with `end_type` "open" | For occ-0077 (Rogut's), occ-0086 (Miyako South) and the pickleball courts at 337, the only 2026 record is a resident's recollection. The app reads these "recalled in 2026" and does not call them open. | `end_type` "last_observed" with the last dated sighting. |
+| occ-0056 and occ-0091 | These belong to bld-0035 (124 Danube) and bld-0015 (115 E Davis), which are not among the 18 Village buildings. The app does not show them. | Whether the Village should include them. |
+| occ-0001 and occ-0002 | Both are in the catalog for Bay Isle and missing from the timeline file. The app adds them. | Two rows in the file. |
+| occ-0020, occ-0025, occ-0034, occ-0042 and occ-0045 | A dated record falls before the reported opening or after the reported closing (for example Islands Pizza, reported 2012 and listed in December 2010; Pink Flamingo, reported closed in May 2012 and recorded in June 2013). The app shows both. | Which to prefer, or a conflict record. |
+| Titles in `catalog/sources.json` | src-0163, src-0185 and src-0189 name people, and 46 titles are X handles, most of them personal. The app rewords them. | A public title beside the working one. |
+| bld-0005 | The National Register form gives August 1925 to April 1926, and the county gives 1925. The app shows the first and mentions the second. | Nothing needed. |
+| ast-0053, 0055, 0058, 0060, 0062, 0063 | Each `url` opens an unrelated USF record: it holds the number of the picture's file. The titles match pages 1940, 1973, 1983, 1979, 1981 and 1980 (checked 2026-12-17). The app links to those. | The corrected `url` values. |
