@@ -8,7 +8,7 @@ import { replaced } from './street/surround'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
 import { isFront, facing, walls } from './street/outline'
-import { frontOfWay } from './street/record'
+import { front, frontOfWay, record, type Front } from './street/record'
 import { appearance } from './street/looks'
 import { nominal } from './street/fronts'
 import type { Walk } from './street/stops'
@@ -37,6 +37,8 @@ export function start(
   data: AtlasData,
   select: (b: Building | Place) => void,
   fail: () => void,
+  /** Called with the Village building under the pointer, or nothing when there is none. */
+  point: (building?: string) => void = () => {},
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   // Times each frame. A machine that draws slowly is sent one frame at a time, with a rest after it.
@@ -98,7 +100,7 @@ export function start(
     height = 0,
     frame = 0,
     zoom = 1
-  let view: View, selected: T.Mesh | T.LineSegments | undefined
+  let view: View, selected: T.Object3D | undefined
   let tween:
     | {
         start: number
@@ -328,7 +330,12 @@ export function start(
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65))
     renderer.setSize(width, height, false)
     shade?.resize(width, height, renderer.getPixelRatio())
-    if (view) focus(true)
+    if (!view) return
+    // Opening a building narrows the map while the camera is on its way there: let it carry on.
+    focus(!tween || tween.duration === 1)
+    // Resizing clears the canvas, so it is drawn again before the browser shows it.
+    cancelAnimationFrame(frame)
+    paint(performance.now())
   }
   camera.position.set(4900, 4100, 3200)
   controls.update()
@@ -345,6 +352,107 @@ export function start(
     scene.add(post)
     return { p, post }
   })
+  /** The height a Village building is drawn at in the year shown, if it is drawn at all. */
+  function drawnTop(f: Front) {
+    const a = appearance(f.building, view.year)
+    if (a.shown === 'absent' || a.shown === 'unrecorded') return
+    return a.height?.value ?? (a.shown === 'earlier' ? 0.3 : nominal)
+  }
+  /** Lines round a Village building at the ground and at the height it is drawn. */
+  function outline(f: Front) {
+    const top = drawnTop(f)
+    if (top === undefined) return
+    const ring = walls(f, view.year)
+    const edges = ring.flatMap(([s, d], i) => {
+      const [S, D] = ring[(i + 1) % ring.length]
+      return [world(s, d, 0.2), world(S, D, 0.2), world(s, d, top + 0.3), world(S, D, top + 0.3), world(s, d, 0.2), world(s, d, top + 0.3)]
+    })
+    const lines = new T.LineSegments(
+      new T.BufferGeometry().setFromPoints(edges.map((v) => new T.Vector3(...v))),
+      new T.LineBasicMaterial({ color: '#a65032', depthTest: false }),
+    )
+    lines.renderOrder = 5
+    return lines
+  }
+  // A plain solid per Village building, for finding the one under the pointer and for tinting it.
+  // They are never drawn together, and are far cheaper to test than the street itself.
+  let solids: T.Mesh[] | undefined
+  function solid(f: Front, opacity = 0.42) {
+    const top = drawnTop(f)
+    if (top === undefined) return
+    const ring = walls(f, view.year)
+    const n = ring.length
+    const points = [0.1, Math.max(top, 2) + 0.3].flatMap((h) => ring.map(([s, d]) => new T.Vector3(...world(s, d, h))))
+    const faces = [
+      ...ring.flatMap((_, i) => {
+        const j = (i + 1) % n
+        return [i, j, n + j, i, n + j, n + i]
+      }),
+      ...T.ShapeUtils.triangulateShape(ring.map(([s, d]) => new T.Vector2(s, d)), []).flatMap((t) => t.map((i) => n + i)),
+    ]
+    const mesh = new T.Mesh(
+      new T.BufferGeometry().setFromPoints(points).setIndex(faces),
+      new T.MeshBasicMaterial({ color: '#b3593b', transparent: true, opacity, side: T.DoubleSide, depthWrite: false,
+        // Drawn just in front of the walls it covers, and behind anything standing before them.
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }),
+    )
+    mesh.userData.building = f.building
+    mesh.renderOrder = 4
+    return mesh
+  }
+  let pointed: string | undefined
+  let tint: T.Group | undefined
+  /** Tint the building pointed at, on the map or in the list. */
+  function mark() {
+    if (tint) {
+      scene.remove(tint)
+      dispose(tint)
+      tint = undefined
+    }
+    const f = pointed && view.village ? front(pointed) : undefined
+    const parts = f ? [solid(f), outline(f)].filter((part) => !!part) : []
+    if (parts.length) scene.add((tint = new T.Group().add(...parts)))
+    request()
+  }
+  function hover(id?: string) {
+    if (id === pointed) return
+    pointed = id
+    if (view) mark()
+  }
+  let moved: PointerEvent | undefined
+  let looking = 0
+  function look() {
+    looking = 0
+    if (!moved || !view?.village) return
+    solids ??= record.flatMap((f) => solid(f) ?? [])
+    const id = cast(moved).intersectObjects<T.Mesh>(solids, false)[0]?.object.userData.building as string | undefined
+    canvas.style.cursor = id ? 'pointer' : ''
+    if (id === pointed) return
+    hover(id)
+    point(id)
+  }
+  function onMove(e: PointerEvent) {
+    // A finger has no hover, and a drag is for looking around.
+    if (e.pointerType === 'touch' || e.buttons || !view?.village) return
+    moved = e
+    if (!looking) looking = requestAnimationFrame(look)
+  }
+  function onLeave() {
+    moved = undefined
+    if (!pointed) return
+    hover()
+    point()
+  }
+  /** A ray from the eye through the pointer. */
+  function cast(e: PointerEvent) {
+    const rect = canvas.getBoundingClientRect()
+    const ray = new T.Raycaster()
+    ray.setFromCamera(
+      new T.Vector2(((e.clientX - rect.left) * 2) / width - 1, 1 - ((e.clientY - rect.top) * 2) / height),
+      view.walk ? walker.camera : camera,
+    )
+    return ray
+  }
   const byId = new Map(data.buildings.map((b) => [b.id, b]))
   function update(next: View) {
     const initial = !view
@@ -386,23 +494,12 @@ export function start(
     const b = view.building ?? byId.get(view.place?.building ?? -1)
     const f = b && view.village ? frontOfWay(b.id) : undefined
     if (f) {
-      // Outline the selected Village building at the ground and at the height it is drawn.
-      const a = appearance(f.building, view.year)
-      if (a.shown !== 'absent' && a.shown !== 'unrecorded') {
-        const top = a.height?.value ?? (a.shown === 'earlier' ? 0.3 : nominal)
-        const ring = walls(f, view.year)
-        const edges = ring.flatMap(([s, d], i) => {
-          const [S, D] = ring[(i + 1) % ring.length]
-          return [world(s, d, 0.2), world(S, D, 0.2), world(s, d, top + 0.3), world(S, D, top + 0.3), world(s, d, 0.2), world(s, d, top + 0.3)]
-        })
-        const outline = new T.LineSegments(
-          new T.BufferGeometry().setFromPoints(edges.map((v) => new T.Vector3(...v))),
-          new T.LineBasicMaterial({ color: '#a65032', depthTest: false }),
-        )
-        outline.renderOrder = 5
-        scene.add((selected = outline))
-      }
+      // On the street the walls keep their own colours, since the reader stands in front of them.
+      const parts = [outline(f), view.walk ? undefined : solid(f, 0.2)].filter((part) => !!part)
+      if (parts.length) scene.add((selected = new T.Group().add(...parts)))
     }
+    solids = undefined
+    mark()
     if (view.walk) {
       tween = undefined
       request()
@@ -426,15 +523,7 @@ export function start(
     )
       return
     down = undefined
-    const rect = canvas.getBoundingClientRect()
-    const ray = new T.Raycaster()
-    ray.setFromCamera(
-      new T.Vector2(
-        ((e.clientX - rect.left) * 2) / width - 1,
-        1 - ((e.clientY - rect.top) * 2) / height,
-      ),
-      view.walk ? walker.camera : camera,
-    )
+    const ray = cast(e)
     // On the street only the street model can be picked. A drag to look around never selects.
     const hit = ray.intersectObjects<T.Mesh>(
       [
@@ -457,9 +546,12 @@ export function start(
   controls.addEventListener('start', stop)
   canvas.addEventListener('pointerdown', onDown)
   canvas.addEventListener('pointerup', onUp)
+  canvas.addEventListener('pointermove', onMove)
+  canvas.addEventListener('pointerleave', onLeave)
   canvas.addEventListener('webglcontextlost', fail)
   return {
     update,
+    hover,
     zoom: (factor: number) =>
       view.walk ? walker.adjust(factor) : fly(controls.target.clone(), camera.zoom * factor),
     reset: () => (view.walk ? walker.reset() : focus()),
@@ -481,6 +573,9 @@ export function start(
       controls.dispose()
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)
+      canvas.removeEventListener('pointermove', onMove)
+      canvas.removeEventListener('pointerleave', onLeave)
+      cancelAnimationFrame(looking)
       canvas.removeEventListener('webglcontextlost', fail)
       dispose(scene)
       sun.shadow.dispose()

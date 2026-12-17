@@ -26,7 +26,7 @@ for (const width of [390, 1240])
     await expect(stop).toHaveCount(0)
     // The street can be walked in any year. A past year stays on the walk bar and in the legend.
     await page.getByRole('button', { name: 'Past' }).click()
-    await expect(page.getByText('Davis Island Super Market')).toBeVisible()
+    await expect(page.getByText('Davis Island Super Market').first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Walk East Davis' })).toBeVisible()
     await page.goto('/village?year=1952&walk=little-palm')
     await expect(stop).toHaveValue('2')

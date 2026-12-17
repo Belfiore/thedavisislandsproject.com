@@ -93,6 +93,11 @@ test('no page of a hosted site links into the preview', async ({ page, request }
   await open('/village?year=2018&building=522963672')
   await expect(page.locator('span.photoWanted', { hasText: 'Photo wanted for 2018' })).toBeVisible()
   await expect(page.locator(into)).toHaveCount(0)
+  // Nor do the business timeline and the list of buildings.
+  await open('/village?building=bld-0005')
+  await expect(page.locator('.stayEntry')).toHaveCount(15)
+  await expect(page.locator('span.photoWanted').first()).toBeVisible()
+  await expect(page.locator(into)).toHaveCount(0)
   const sitemap = await (await request.get(site + '/sitemap.xml')).text()
   expect(sitemap).toContain('/places/roy-jenkins-pool')
   expect(sitemap).not.toContain('/community')

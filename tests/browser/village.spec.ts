@@ -88,7 +88,7 @@ test('a storefront shows how it is drawn, who was there and what is missing', as
   // 1952: Bay Isle is drawn from its dated public-domain photographs, with the credit line.
   await page.goto('/village?year=1952&building=522963677')
   await expect(panel.locator('.drawnAs')).toHaveText('As seen 1926 to February 1952')
-  await expect(panel.getByText('Courtesy, Tampa-Hillsborough County Public Library System')).toBeVisible()
+  await expect(panel.getByText('Courtesy, Tampa-Hillsborough County Public Library System').first()).toBeVisible()
   await expect(panel.locator('.levels')).toContainText('Colourunknown')
   // 1930: a building first recorded later is not shown at all.
   await page.goto('/village?year=1930&building=522963672')

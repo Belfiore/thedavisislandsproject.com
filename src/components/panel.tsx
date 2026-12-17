@@ -8,16 +8,11 @@ import { atPlace } from '@/content/photographs'
 import type { View } from '@/atlas/scene'
 import { centre, heightOf } from '@/atlas/geo'
 import { facing } from '@/atlas/street/outline'
-import { building as villageBuilding } from '@/content/village'
-import { BuildingRecord } from './village'
 import { Invite } from '@/community/invite'
 export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; close: () => void }) {
   const { place: p, building: b, year } = view
   const record = p && recordAt(p, year)
   const elevation = b && facing(b.id)
-  // An East Davis building with a research record, selected directly or through its place.
-  const research = view.village ? facing(b?.id ?? p?.building ?? -1)?.building : undefined
-  const site = research ? villageBuilding(research) : undefined
   const prints = p && record ? atPlace(p.id).filter((item) => item.year <= year) : []
   const suggested = photo ?? (year === present ? p?.photo : record?.photo)
   const index = Math.max(
@@ -33,12 +28,12 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
   return (
     <section className="panel" aria-label="Selected place" aria-live="polite">
       <div className="bar">
-        <p className="eyebrow">{p?.kind ?? (site ? 'Village building' : 'Mapped footprint')}</p>
+        <p className="eyebrow">{p?.kind ?? 'Mapped footprint'}</p>
         <button aria-label="Close details" onClick={close}>
           <X />
         </button>
       </div>
-      <h2>{record?.name ?? p?.name ?? (site ? site.name || site.address : 'Building')}</h2>
+      <h2>{record?.name ?? p?.name ?? 'Building'}</h2>
       {p && (
         <>
           <p className="address">
@@ -81,7 +76,7 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
               The pool outlines are mapped. Architecture and deck details are illustrative.
             </p>
           )}
-          {p.district && !site && <p className="caution">Building match approximate · Units unverified</p>}
+          {p.district && <p className="caution">Building match approximate · Units unverified</p>}
           <Link className="primary" href={'/places/' + p.slug}>
             Full place record <ArrowUpRight size={18} />
           </Link>
@@ -90,8 +85,7 @@ export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; clo
           </Invite>
         </>
       )}
-      {site && <BuildingRecord id={site.id} year={year} />}
-      {b && !site && (
+      {b && (
         <>
           <p className="address">
             {centre(b)

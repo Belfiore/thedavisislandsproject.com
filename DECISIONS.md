@@ -173,3 +173,16 @@ Considered and rejected: putting the two pages behind a password, which would pu
 
 Before real contributions are taken in public, the identity and storage design in ARCHITECTURE.md has to be replaced. That is a separate piece of work and needs the owner's go-ahead.
 
+## A building's story says only what its dates support (2026-12-17)
+
+The Village is now browsed by building. The rules for what a panel may say are in `src/content/village.ts` and are tested in `tests/buildings.test.ts`.
+
+- **Wording of dates.** A first sighting reads "by", a last sighting "seen until". Only the research types `reported_opening` and `reported_closing` read "reported opening" and "reported closing". Where a dated record disagrees with a reported date, the entry says so.
+- **"Now".** A business is named as current only when it was seen in the present year. Otherwise the line reads "Last recorded December 2025:", with that date. So Bay Isle, on the home page too, does not say "Now".
+- **Memories.** A memory is not a sighting, and the day it was posted is not the date of a shop. The timeline marks three businesses as open whose only 2026 record is a memory. They read "recalled in 2026".
+- **Photographs.** Only public domain and CC BY 3.0 photographs are shown, from the library's own host, each with its date, credit and licence. The list and the header never use one later than the year on the timeline. An entry in the timeline may show the photograph of that business, with its own date.
+- **Gaps.** A gap is a run of years outside the first and last record of every business. The panel also says that the years between two records of one business are not verified.
+- **Notes.** Research notes stay in `research/`, as before. `src/content/village-notes.json` holds 25 short remarks written for readers from them.
+- **Names.** Titles of sources that name a private person, or carry a personal account's handle, are reworded ("Public post on X"). The link to the source is kept.
+
+Considered and rejected: "Now" for anything the timeline calls open, which would present a December 2025 sighting as today; and leaving out businesses with no dates, which would hide what residents remember.

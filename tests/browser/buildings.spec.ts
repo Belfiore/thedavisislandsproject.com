@@ -1,0 +1,129 @@
+import { test, expect } from '@playwright/test'
+
+test('the home page strip opens a building in the Village', async ({ page }) => {
+  await page.goto('/')
+  const strip = page.locator('.villageStrip')
+  await expect(strip.getByRole('link', { name: 'View all buildings' })).toHaveAttribute(
+    'href',
+    '/village',
+  )
+  await expect(strip.locator('article')).toHaveCount(3)
+  await expect(strip).toContainText('Now: Davis Islands Pharmacy')
+  await strip.getByRole('link', { name: /Bay Isle Commercial Building/ }).click()
+  await expect(page).toHaveURL(/\/village\?building=bld-0005$/)
+  await expect(page.locator('.panel h2')).toHaveText('Bay Isle Commercial Building')
+})
+
+test('the list leads to a building’s story and back', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/village')
+  const rows = page.locator('.buildingRow')
+  const map = page.locator('.mapWrap')
+  await expect(rows).toHaveCount(18)
+  await expect(rows.first()).toContainText('201 E Davis Blvd')
+  await expect(rows.last()).toContainText('340 E Davis Blvd')
+  const wide = (await map.boundingBox())!.width
+  // The filter covers past businesses and says which one matched.
+  const filter = page.getByRole('searchbox', { name: /Filter buildings/ })
+  await filter.fill("yeoman's")
+  await expect(rows).toHaveCount(1)
+  await expect(rows).toContainText('Matches Yeoman')
+  await rows.click()
+  await expect(page).toHaveURL(/building=bld-0029$/)
+  const panel = page.locator('.panel')
+  await expect(panel.locator('.stayEntry')).toHaveCount(4)
+  const share = (await page.locator('.legend').boundingBox())!.width / 1440
+  expect(share).toBeGreaterThan(0.45)
+  expect(share).toBeLessThan(0.5)
+  expect((await map.boundingBox())!.width).toBeLessThan(wide)
+  // Opening an entry shows its note and every record of it.
+  const pub = panel.locator('[data-occupancy="occ-0060"]')
+  await expect(pub.getByText(/registered at 236/)).toBeHidden()
+  await pub.locator('summary').click()
+  await expect(pub.getByText(/registered at 236/)).toBeVisible()
+  await expect(pub.locator('.records li')).not.toHaveCount(0)
+  // The neighbours are one step away, and the last building has nothing after it.
+  await panel
+    .getByRole('button', { name: /Next building/ })
+    .first()
+    .click()
+  await expect(page).toHaveURL(/building=bld-0005$/)
+  await expect(panel.locator('.stayEntry')).toHaveCount(15)
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/\/village$/)
+  // The filter is as it was, and the map has its width back.
+  await expect(filter).toHaveValue("yeoman's")
+  expect((await map.boundingBox())!.width).toBe(wide)
+  await page.goBack()
+  await expect(page).toHaveURL(/building=bld-0005$/)
+  await panel.getByRole('button', { name: 'All buildings' }).first().click()
+  await expect(panel).toHaveCount(0)
+  await page.goto('/village?building=bld-0034')
+  await expect(panel.getByRole('button', { name: /Next building/ }).first()).toBeDisabled()
+  expect(errors).toEqual([])
+})
+
+test('a past year never borrows from today', async ({ page }) => {
+  await page.goto('/village?year=1930&building=bld-0005')
+  const panel = page.locator('.panel')
+  await expect(panel.getByRole('heading', { name: 'In the building in 1930' })).toBeVisible()
+  await expect(panel.locator('.leadPhoto .photoDate')).toHaveText('June 16, 1926')
+  // 304 was photographed about 1960, so 1957 shows the plain address plate.
+  await page.goto('/village?year=1957&building=bld-0031')
+  await expect(panel.locator('.leadPhoto .addressPlate')).toBeVisible()
+  await expect(panel.locator('.leadPhoto')).toContainText('later than 1957')
+  // Changing the period keeps the building open.
+  await page.getByRole('button', { name: 'Present', exact: true }).click()
+  await expect(page).toHaveURL(/\/village\?building=bld-0031$/)
+  await expect(panel.getByRole('heading', { name: 'In the building now' })).toBeVisible()
+})
+
+test('the map and the list point at the same building', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/village')
+  await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible()
+  const box = (await page.locator('canvas').boundingBox())!
+  const pointed = page.locator('.buildingRow.pointed')
+  // Cross the Village on the map until a building is under the pointer.
+  await expect(async () => {
+    for (let y = 0.3; y < 0.8; y += 0.05)
+      for (let x = 0.3; x < 0.75; x += 0.05) {
+        await page.mouse.move(box.x + box.width * x, box.y + box.height * y)
+        await page.waitForTimeout(50)
+        if (await pointed.count()) return
+      }
+    throw Error('no building under the pointer')
+  }).toPass()
+  await expect(pointed).toBeInViewport()
+  const id = await pointed.getAttribute('data-building')
+  await page.mouse.down()
+  await page.mouse.up()
+  await expect(page).toHaveURL(new RegExp('building=' + id + '$'))
+})
+
+test('a building’s story reads without the map', async ({ page }) => {
+  await page.route('**/atlas.json', (r) => r.abort())
+  await page.goto('/village?building=bld-0026')
+  await expect(page.locator('.stayEntry')).toHaveCount(22)
+  await page.getByRole('button', { name: 'All buildings' }).first().click()
+  await expect(page.locator('.buildingRow')).toHaveCount(18)
+})
+
+test('on a phone the map sits above a full-height sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/village')
+  await page.locator('.buildingRow[data-building="bld-0028"]').click()
+  await expect(page.locator('.panel h2')).toHaveText('Davis Islands Pharmacy building')
+  const map = (await page.locator('.mapWrap').boundingBox())!
+  const sheet = (await page.locator('.legend').boundingBox())!
+  expect(map.y).toBeLessThan(sheet.y)
+  expect(map.height).toBeGreaterThan(270)
+  expect(sheet.height).toBeGreaterThanOrEqual(844)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  // Entries with a photograph must not widen the page either.
+  await page.goto('/village?building=bld-0005')
+  await expect(page.locator('.stayEntry')).toHaveCount(15)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
