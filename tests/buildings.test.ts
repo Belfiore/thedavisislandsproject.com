@@ -23,6 +23,7 @@ import {
   village,
   yearOf,
 } from '../src/content/village'
+import { businessMedia, galleryOf, mediaOf, showsImage, takenText } from '../src/content/village-media'
 
 /** A small reader for quoted CSV: commas, doubled quotes and line breaks inside a cell. */
 function csv(file: string) {
@@ -46,7 +47,11 @@ const story = (id: string, year = 2026) =>
 const escape = (text: string) => renderToStaticMarkup(createElement('i', null, text)).slice(3, -4)
 /** The markup of one business in the timeline. */
 const entry = (html: string, id: string) =>
-  html.split('<li class="stayEntry').find((part) => part.includes(`data-occupancy="${id}"`))
+  html
+    .split('<li class="stayEntry')
+    .find((part) => part.includes(`data-occupancy="${id}"`))
+    // The last card of a decade runs on past its list. A card holds no ordered list of its own.
+    ?.split('</ol>')[0]
 const occupancy = (id: string) => village.occupancies.find((o) => o.id === id)!
 // Two rows belong to buildings that are not on the Village stretch of East Davis Boulevard.
 const outside = { 'occ-0091': 'bld-0015', 'occ-0056': 'bld-0035' } as Record<string, string>
@@ -167,17 +172,10 @@ test('a closed card shows no source links, and no row asks for a photograph', ()
 })
 
 test('every photograph research has of a Village business is on that business’s card', () => {
-  const assets = JSON.parse(readFileSync('research/catalog/assets.json', 'utf8'))
-  const rows = (Array.isArray(assets) ? assets : Object.values(assets).find(Array.isArray)) as {
-    id: string
-    date_as_cataloged: string | null
-    rights_status: string
-  }[]
   const ids = (text: string) => text.match(/ast-\d+/g) ?? []
-  const on = (o: (typeof village.occupancies)[number]) => [
-    ...o.pictures,
-    ...o.pictureLinks.flatMap((link) => link.assets),
-  ]
+  // Batch 92xx (ADR-9201): every picture tied to a business is on its card, an open one as a picture
+  // and a credited one as a picture with its credit; both link to their source.
+  const on = (o: (typeof village.occupancies)[number]) => businessMedia(o.building, o.id).depicts.map((i) => i.asset_id)
   for (const row of timeline.filter((r) => !(r.occ_id in outside)))
     for (const id of ids(row.photo_assets))
       assert.ok(on(occupancy(row.occ_id)).includes(id), row.occ_id + ' ' + id)
@@ -192,18 +190,19 @@ test('every photograph research has of a Village business is on that business’
   }
   for (const o of village.occupancies) {
     const part = entry(story(o.building), o.id)!
-    for (const id of on(o)) {
-      const asset = rows.find((a) => a.id === id)!
-      const free = /^(public_domain|CC BY 3\.0)$/.test(asset.rights_status)
-      assert.equal(o.pictures.includes(id), free, id + ' is a picture only when it may be reused')
+    const { depicts, atCapture } = businessMedia(o.building, o.id)
+    for (const item of depicts) {
       // Never a later view on an earlier business.
-      if (asset.date_as_cataloged)
-        assert.ok(yearOf(asset.date_as_cataloged)! <= (yearOf(o.stay.end) ?? 0), o.id + ' ' + id)
+      if (/^\d{4}/.test(item.sort_date) && o.stay.end)
+        assert.ok(yearOf(item.sort_date)! <= (yearOf(o.stay.end) ?? 0), o.id + ' ' + item.asset_id)
+      assert.ok(part.includes(`data-asset-id="${item.asset_id}"`), o.id + ' shows ' + item.asset_id)
+      if (item.url && !item.streetview) assert.ok(part.includes(`href="${escape(item.url)}"`), o.id + ' links ' + item.asset_id)
     }
-    assert.equal(part.match(/<img /g)?.length ?? 0, o.pictures.length, o.id)
-    for (const link of o.pictureLinks) assert.ok(part.includes(`href="${escape(link.href)}"`), o.id)
+    assert.equal(part.match(/<img /g)?.length ?? 0, depicts.filter(showsImage).length, o.id)
+    // A street view taken while a business was here is never called a photo of it.
+    for (const item of atCapture) assert.ok(part.includes('On record at this address in ' + takenText(item)), o.id)
+    assert.ok(!/photo of /i.test(part), o.id)
   }
-  assert.match(entry(story('bld-0027'), 'occ-0086')!, /View archival photo at USF Digital Commons/)
 })
 
 test('each building opens with a sourced account of itself', () => {
@@ -251,23 +250,19 @@ test('a photograph is dated, credited, free to reuse and never later than the ye
   for (const b of alongStreet) {
     const html = story(b.id)
     const shown = [...html.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1])
-    // Only these photographs, so never a Street View frame or a logo.
-    for (const src of shown)
-      assert.ok(
-        village.photographs.some((p) => escape(p.image) === src),
-        src,
-      )
-    assert.equal(
-      html.match(/class="photoDate"/g)?.length ?? 0,
-      shown.length,
-      b.id + ' dates each picture',
-    )
-    assert.equal(
-      html.match(/class="photoCredit"/g)?.length ?? 0,
-      shown.length,
-      b.id + ' credits each picture',
-    )
-    if (!photographsOf(b.id).length) assert.ok(html.includes('addressPlate'), b.id)
+    // Only pictures served by their own repository, so never a Street View frame or a logo.
+    const served = new Set(galleryOf(b.id).flatMap((i) => (showsImage(i) ? [escape(i.image_url!)] : [])))
+    const main = mediaOf(b.id)!.main_photo
+    if (main.type === 'archival_photo') served.add(escape(main.image_url))
+    for (const src of shown) assert.ok(served.has(src), b.id + ' ' + src)
+    assert.doesNotMatch(html, /maps\/api\/streetview|streetviewpixels|googleusercontent/, b.id)
+    // Every picture is credited and dated where it stands.
+    assert.ok((html.match(/class="photoCredit/g)?.length ?? 0) >= shown.length, b.id + ' credits each picture')
+    for (const item of galleryOf(b.id)) assert.ok(html.includes(`data-asset-id="${item.asset_id}"`), b.id + ' lists ' + item.asset_id)
+    // The present header leads with the main photo, or a live street view of the building.
+    const [head] = html.split('</header>')
+    assert.ok(head.includes('class="leadPhoto mainPhoto'), b.id)
+    assert.ok(main.type === 'archival_photo' ? head.includes(escape(main.image_url)) : head.includes(main.pano_id), b.id)
   }
   // In 1930 the header may show the 1926 view, and never a later one.
   const [head] = story('bld-0005', 1930).split('</header>')

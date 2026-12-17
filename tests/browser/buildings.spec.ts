@@ -9,9 +9,10 @@ test('the home page strip opens a building in the Village', async ({ page }) => 
   )
   await expect(strip.locator('article')).toHaveCount(18)
   await expect(strip).toContainText('Now: Davis Islands Pharmacy')
-  await strip.getByRole('link', { name: /Bay Isle Commercial Building/ }).click()
+  await strip.getByRole('link', { name: /238 E Davis Blvd · Bay Isle Building/ }).click()
   await expect(page).toHaveURL(/\/village\?building=bld-0005$/)
-  await expect(page.locator('.panel h2')).toHaveText('Bay Isle Commercial Building')
+  await expect(page.locator('.panel h2')).toHaveText('238 E Davis Blvd · Bay Isle Building')
+  await expect(page.locator('.panel .otherNames')).toContainText('Bay Isle Commercial Building')
 })
 
 test('the list leads to a building’s story and back', async ({ page }) => {
@@ -115,7 +116,7 @@ test('on a phone the map sits above a full-height sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/village')
   await page.locator('.buildingRow[data-building="bld-0028"]').click()
-  await expect(page.locator('.panel h2')).toHaveText('Davis Islands Pharmacy building')
+  await expect(page.locator('.panel h2')).toHaveText('232 E Davis Blvd · Davis Islands Pharmacy')
   const map = (await page.locator('.mapWrap').boundingBox())!
   const sheet = (await page.locator('.legend').boundingBox())!
   expect(map.y).toBeLessThan(sheet.y)
@@ -164,18 +165,35 @@ test('the home page strip turns through every building', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
 
-test('a photograph in the timeline opens large, and Escape closes only that', async ({ page }) => {
+test('a photograph on a business card opens the gallery, and Escape closes only that', async ({ page }) => {
   await page.goto('/village?building=bld-0005')
   const card = page.locator('[data-occupancy="occ-0018"]')
-  await expect(card.locator('.photoDate')).toHaveText('About 1973')
-  await card.getByRole('button', { name: /Enlarge photograph/ }).click()
-  const view = page.getByRole('dialog', { name: /Davis Island Cleaners/ })
+  await expect(card.locator('.photoDate').first()).toHaveText('About 1973')
+  await card.getByRole('button', { name: /Open in the gallery/ }).first().click()
+  const view = page.getByRole('dialog', { name: /All photos and media · 238 E Davis Blvd/ })
   await expect(view).toBeVisible()
   await expect(view).toContainText('CC BY 3.0')
   // The whole picture is shown, not the crop used on the card.
   const shape = (el: Element) => getComputedStyle(el).aspectRatio
-  expect(await view.locator('img').evaluate(shape)).toBe('auto')
+  expect(await view.locator('.slideMedia img').evaluate(shape)).toBe('auto')
+  // Arrows move through every item, with its credit on each.
+  const at = view.locator('output')
+  const before = await at.textContent()
+  await page.keyboard.press('ArrowRight')
+  await expect(at).not.toHaveText(before!)
+  await expect(view.locator('.slideMeta .photoCredit')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(view).toHaveCount(0)
   await expect(page).toHaveURL(/building=bld-0005$/)
+})
+
+test('a building page shows its photographs over time, and never an FDOT frame', async ({ page }) => {
+  await page.goto('/village?building=bld-0005')
+  const timeline = page.locator('.photoTimeline')
+  await expect(timeline.getByRole('heading', { name: '1920s' })).toBeVisible()
+  await expect(timeline.locator('[data-display="restricted_reference"]').first()).toContainText('1965 aerial')
+  await expect(page.locator('[data-display="restricted_reference"] img')).toHaveCount(0)
+  await expect(page.locator('[data-display="aerial_crop_pending"] img')).toHaveCount(0)
+  // A street view from a business's years is worded as the address, never as a photo of the business.
+  await expect(page.locator('.atCapture').first()).toContainText('On record at this address in')
 })

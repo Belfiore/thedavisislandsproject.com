@@ -3,6 +3,7 @@
 // Two rules hold throughout: nothing is carried back from a later date, and unknown stays unknown.
 import data from './village.generated.json'
 import notes from './village-notes.json'
+import { displayTitle, mediaOf, otherNames } from './village-media'
 
 export type EvidenceClass =
   | 'verified_primary_fact'
@@ -650,8 +651,14 @@ export function beside(id: string) {
   const i = street.findIndex((b) => b.id === id)
   return { previous: street[i - 1], next: street[i + 1] }
 }
-/** "202 E Davis Blvd bank building" is titled "Bank building", since its address is shown beside it. */
+/** The curated title: "238 E Davis Blvd · Bay Isle Building". Never a bare number. */
 export function titleOf(b: Building) {
+  return displayTitle(b.id) ?? `${b.address} · ${nameOf(b)}`
+}
+/** The building's name alone: "Bay Isle Building". */
+export const titleName = (b: Building) => mediaOf(b.id)?.title_name ?? nameOf(b)
+/** The research catalog's name, shortened: "202 E Davis Blvd bank building" reads "Bank building". */
+function nameOf(b: Building) {
   const known = /'(.+)'/.exec(b.name) ?? /\((former .+)\)/.exec(b.name)
   const title = known ? known[1] : b.name.replace(/^[\d-]+ E Davis Blvd,? /, '').replace(/, \d+ East Davis Boulevard$/, '')
   return title[0].toUpperCase() + title.slice(1)
@@ -942,7 +949,7 @@ export function findBuildings(query: string) {
   const q = plain(query)
   return street.flatMap((b) => {
     if (!q) return [{ building: b, matches: [] as string[] }]
-    const addresses = [b.address, b.name, ...unitsOf(b.id).map((u) => u.address), ...occupanciesOf(b.id).map((o) => o.address)]
+    const addresses = [b.address, b.name, titleOf(b), ...otherNames(b.id), ...unitsOf(b.id).map((u) => u.address), ...occupanciesOf(b.id).map((o) => o.address)]
     const matches = [
       ...new Set(
         occupanciesOf(b.id)
