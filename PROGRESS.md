@@ -1,3 +1,11 @@
+# Island stories · December 16, 2026
+
+The local branch `codex/island-stories` starts from GitHub main at `e30146c`. [Island stories](http://127.0.0.1:3182/stories) now leads with [Roy Jenkins Pool](http://127.0.0.1:3182/stories/upstairs-for-a-swim). The five original URLs and saved IDs remain intact. New stories cover the [first land sale](http://127.0.0.1:3182/stories/first-land-sale) and [Tampa General during three hurricanes](http://127.0.0.1:3182/stories/tampa-general-in-a-hurricane). Each passage has expandable sources. The reader can continue to the next essay without a map or JavaScript.
+
+The [story catalog](research/stories/catalog) adds ten claims and three sources. City records support construction in 1929. The first public swim is still undated. The pool plans and deck entry details come from Kite-Powell’s account. The land sale retains the 300 and 306 counts and name variants. The connection between the market at Bay Isle and Pete’s remains open. The [essays](src/content/essays.ts) are editorial retellings. Automated checks verify references, labels, rights and links, while wording requires editorial review. The site now selects 72 claims and 13 public domain photographs, including the January 1925 Franklin Street view. The three chapter illustrations are decorative.
+
+Type checking, 24 application tests, 10 Python tests, schema validation, research checksums, the production build and 17 Chrome journeys passed. Used CHROME_CHANNEL=chrome because Playwright’s default Chromium build was absent. Checked every essay and expanded notes with scripts disabled at 1440, 390 and 320 pixels. Reviewed live library images and local screenshots at 1440 and 390 pixels. No deployment or production connection.
+
 # Shared website integration · December 16, 2026
 
 Combined the research site with the About redesign already merged on GitHub at `38e2079`. Kept its illustrated sections and six timeline scenes. The timeline now cites the catalog for the island names, first sale, garage, airport fill and market. The pool opening remains a question. The sale entry uses the supported lot count and duration from `clm-0055`. Its citation mentions a different sale total, so the amount is omitted.
