@@ -1,0 +1,25 @@
+{
+ "H": [
+  [
+   0.8327424325164573,
+   0.021437373746222715,
+   -2762.669419656237
+  ],
+  [
+   -0.039241153217368964,
+   0.8442286327502313,
+   -3551.060425445552
+  ],
+  [
+   -4.7582638752101855e-06,
+   -8.495957098412115e-07,
+   1.01492731669028
+  ]
+ ],
+ "method": "SIFT to county 1938 mosaic, chained with mosaic-to-centerline homography",
+ "sift_inliers": 199,
+ "rms_to_mosaic_m": 0.5327584147453308,
+ "asset_ref": "ast-4201",
+ "grid": "EPSG:32617; pixel (0,0) top-left at E 355950, N 3091520; 1 m cells; H maps source pixel to grid pixel",
+ "source_image": "UF JP2 master 12057_1938_1_20.jp2"
+}

@@ -1,0 +1,2650 @@
+[
+ {
+  "id": "ast-5201",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL0277-06-18, flight 0277 strip 06 frame 18 (1965), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1965-10-27",
+  "date_assessment": "Flight date read from frame margin \"10-27-65\" (frame 6-18). One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL0277-06-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL0277-06-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 24 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5202",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL0277-05-15, flight 0277 strip 05 frame 15 (1965), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1965-10-27",
+  "date_assessment": "Flight date read from frame margin \"10-27-65\" (frame 6-18). One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL0277-05-15",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL0277-05-15.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 0% (weak match, 18; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5203",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL0277-05-16, flight 0277 strip 05 frame 16 (1965), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1965-10-27",
+  "date_assessment": "Flight date read from frame margin \"10-27-65\" (frame 6-18). One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL0277-05-16",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL0277-05-16.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5204",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL0277-05-17, flight 0277 strip 05 frame 17 (1965), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1965-10-27",
+  "date_assessment": "Flight date read from frame margin \"10-27-65\" (frame 6-18). One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL0277-05-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL0277-05-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5205",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL0277-05-18, flight 0277 strip 05 frame 18 (1965), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1965-10-27",
+  "date_assessment": "Flight date read from frame margin \"10-27-65\" (frame 6-18). One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL0277-05-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL0277-05-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5206",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL0277-06-16, flight 0277 strip 06 frame 16 (1965), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1965-10-27",
+  "date_assessment": "Flight date read from frame margin \"10-27-65\" (frame 6-18). One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL0277-06-16",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL0277-06-16.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5207",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL0277-06-17, flight 0277 strip 06 frame 17 (1965), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1965-10-27",
+  "date_assessment": "Flight date read from frame margin \"10-27-65\" (frame 6-18). One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL0277-06-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL0277-06-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5208",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL0277-06-19, flight 0277 strip 06 frame 19 (1965), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1965-10-27",
+  "date_assessment": "Flight date read from frame margin \"10-27-65\" (frame 6-18). One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL0277-06-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL0277-06-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5209",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1222-05-16, flight 1222 strip 05 frame 16 (1973), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1973-09-13",
+  "date_assessment": "Flight date read from frame margin, first digit partly cut off (\"?-13-73\", read as 9-13-73); confirm. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1222-05-16",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1222-05-16.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5210",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1222-05-17, flight 1222 strip 05 frame 17 (1973), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1973-09-13",
+  "date_assessment": "Flight date read from frame margin, first digit partly cut off (\"?-13-73\", read as 9-13-73); confirm. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1222-05-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1222-05-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5211",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1222-05-18, flight 1222 strip 05 frame 18 (1973), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1973-09-13",
+  "date_assessment": "Flight date read from frame margin, first digit partly cut off (\"?-13-73\", read as 9-13-73); confirm. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1222-05-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1222-05-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 38% (weak match, 18; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5212",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1222-05-19, flight 1222 strip 05 frame 19 (1973), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1973-09-13",
+  "date_assessment": "Flight date read from frame margin, first digit partly cut off (\"?-13-73\", read as 9-13-73); confirm. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1222-05-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1222-05-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5213",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1222-06-16, flight 1222 strip 06 frame 16 (1973), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1973-09-13",
+  "date_assessment": "Flight date read from frame margin, first digit partly cut off (\"?-13-73\", read as 9-13-73); confirm. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1222-06-16",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1222-06-16.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "84% of island parcels (registration check, 63 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.33 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5214",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1222-06-17, flight 1222 strip 06 frame 17 (1973), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1973-09-13",
+  "date_assessment": "Flight date read from frame margin, first digit partly cut off (\"?-13-73\", read as 9-13-73); confirm. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1222-06-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1222-06-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 117 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.33 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5215",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1222-06-18, flight 1222 strip 06 frame 18 (1973), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1973-09-13",
+  "date_assessment": "Flight date read from frame margin, first digit partly cut off (\"?-13-73\", read as 9-13-73); confirm. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1222-06-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1222-06-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "64% of island parcels (registration check, 46 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.32 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5216",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1222-06-19, flight 1222 strip 06 frame 19 (1973), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1973-09-13",
+  "date_assessment": "Flight date read from frame margin, first digit partly cut off (\"?-13-73\", read as 9-13-73); confirm. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1222-06-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1222-06-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5217",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-05-15, flight 1668 strip 05 frame 15 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-05-15",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-05-15.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5218",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-05-16, flight 1668 strip 05 frame 16 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-05-16",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-05-16.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5219",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-05-17, flight 1668 strip 05 frame 17 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-05-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-05-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5220",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-05-18, flight 1668 strip 05 frame 18 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-05-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-05-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5221",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-06-17, flight 1668 strip 06 frame 17 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-06-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-06-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "85% of island parcels (registration check, 141 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5222",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-06-18, flight 1668 strip 06 frame 18 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-06-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-06-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 204 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.33 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5223",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-06-19, flight 1668 strip 06 frame 19 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-06-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-06-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "62% of island parcels (registration check, 62 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.35 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5224",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-06-20, flight 1668 strip 06 frame 20 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-06-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-06-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5225",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-07-17, flight 1668 strip 07 frame 17 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-07-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-07-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 127 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5226",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-07-18, flight 1668 strip 07 frame 18 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-07-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-07-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 53% (weak match, 30; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5227",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1668-07-19, flight 1668 strip 07 frame 19 (1975), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1975-03-04",
+  "date_assessment": "Flight date read from frame margin \"3-4-75\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1668-07-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1668-07-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5228",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-05-18, flight 1774 strip 05 frame 18 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-05-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1774-05-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5229",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-05-19, flight 1774 strip 05 frame 19 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-05-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-05-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5230",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-05-20, flight 1774 strip 05 frame 20 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-05-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-05-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5231",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-05-21, flight 1774 strip 05 frame 21 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-05-21",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-05-21.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5232",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-05-22, flight 1774 strip 05 frame 22 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-05-22",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-05-22.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5233",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-06-17, flight 1774 strip 06 frame 17 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-06-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1774-06-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "55% of island parcels (registration check, 49 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.35 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5234",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-06-18, flight 1774 strip 06 frame 18 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-06-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-06-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "97% of island parcels (registration check, 101 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.33 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5235",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-06-19, flight 1774 strip 06 frame 19 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-06-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-06-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 94 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5236",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-06-20, flight 1774 strip 06 frame 20 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-06-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1774-06-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 50% (weak match, 24; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5237",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-06-21, flight 1774 strip 06 frame 21 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-06-21",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-06-21.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5238",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-07-19, flight 1774 strip 07 frame 19 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-07-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-07-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "87% of island parcels (registration check, 147 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.33 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5239",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-07-20, flight 1774 strip 07 frame 20 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-07-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-07-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 211 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5240",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-07-21, flight 1774 strip 07 frame 21 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-07-21",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch3/HIL1774-07-21.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "94% of island parcels (registration check, 162 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.33 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5241",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-07-22, flight 1774 strip 07 frame 22 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-07-22",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-07-22.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 27% (weak match, 23; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5242",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL1774-07-23, flight 1774 strip 07 frame 23 (1976), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1976-01-09",
+  "date_assessment": "Flight date read from frame margin \"1-9-76\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL1774-07-23",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL1774-07-23.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5243",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL2687-06-19, flight 2687 strip 06 frame 19 (1980), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1980-10-13",
+  "date_assessment": "Flight date read from frame margin \"10-13-80\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL2687-06-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL2687-06-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "39% of island parcels (registration check, 132 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.36 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5244",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL2687-06-20, flight 2687 strip 06 frame 20 (1980), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1980-10-13",
+  "date_assessment": "Flight date read from frame margin \"10-13-80\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL2687-06-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL2687-06-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "96% of island parcels (registration check, 762 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.35 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5245",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL2687-06-21, flight 2687 strip 06 frame 21 (1980), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1980-10-13",
+  "date_assessment": "Flight date read from frame margin \"10-13-80\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL2687-06-21",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL2687-06-21.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 751 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.35 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5246",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL2687-06-22, flight 2687 strip 06 frame 22 (1980), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1980-10-13",
+  "date_assessment": "Flight date read from frame margin \"10-13-80\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL2687-06-22",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL2687-06-22.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "48% of island parcels (registration check, 224 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.35 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5247",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL2687-06-23, flight 2687 strip 06 frame 23 (1980), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1980-10-13",
+  "date_assessment": "Flight date read from frame margin \"10-13-80\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL2687-06-23",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL2687-06-23.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5248",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL2687-07-15, flight 2687 strip 07 frame 15 (1980), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1980-10-13",
+  "date_assessment": "Flight date read from frame margin \"10-13-80\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL2687-07-15",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL2687-07-15.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "81% of island parcels (registration check, 359 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.35 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5249",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL2687-07-16, flight 2687 strip 07 frame 16 (1980), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1980-10-13",
+  "date_assessment": "Flight date read from frame margin \"10-13-80\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL2687-07-16",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL2687-07-16.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 679 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5250",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL2687-07-17, flight 2687 strip 07 frame 17 (1980), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1980-10-13",
+  "date_assessment": "Flight date read from frame margin \"10-13-80\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL2687-07-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL2687-07-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "93% of island parcels (registration check, 520 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5251",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL2687-07-18, flight 2687 strip 07 frame 18 (1980), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1980-10-13",
+  "date_assessment": "Flight date read from frame margin \"10-13-80\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL2687-07-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL2687-07-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "14% of island parcels (registration check, 40 matches)",
+  "place_refs": [],
+  "ground_sample_distance": "about 0.33 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5252",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-05-18, flight 3112 strip 05 frame 18 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-05-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3112-05-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5253",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-05-19, flight 3112 strip 05 frame 19 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-05-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL3112-05-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5254",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-05-20, flight 3112 strip 05 frame 20 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-05-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL3112-05-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5255",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-05-21, flight 3112 strip 05 frame 21 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-05-21",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3112-05-21.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5256",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-06-16, flight 3112 strip 06 frame 16 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-06-16",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL3112-06-16.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 16% (weak match, 13; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5257",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-06-17, flight 3112 strip 06 frame 17 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-06-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3112-06-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "83% of island parcels (registration check, 106 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5258",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-06-18, flight 3112 strip 06 frame 18 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-06-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3112-06-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 151 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5259",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-06-19, flight 3112 strip 06 frame 19 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-06-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3112-06-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "93% of island parcels (registration check, 123 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.35 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5260",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-06-20, flight 3112 strip 06 frame 20 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-06-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3112-06-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5261",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-07-17, flight 3112 strip 07 frame 17 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-07-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL3112-07-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "87% of island parcels (registration check, 111 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5262",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-07-18, flight 3112 strip 07 frame 18 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-07-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3112-07-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "97% of island parcels (registration check, 104 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.33 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5263",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-07-19, flight 3112 strip 07 frame 19 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-07-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3112-07-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "66% of island parcels (registration check, 48 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.33 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5264",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3112-07-20, flight 3112 strip 07 frame 20 (1984), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1984-04-24",
+  "date_assessment": "Flight date read from frame margin \"4-24-84\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3112-07-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch4/HIL3112-07-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5265",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3620-06-19, flight 3620 strip 06 frame 19 (1987), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1987-10-22",
+  "date_assessment": "Flight date read from frame margin \"10-22-87\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3620-06-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3620-06-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "86% of island parcels (registration check, 126 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.35 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5266",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3620-06-20, flight 3620 strip 06 frame 20 (1987), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1987-10-22",
+  "date_assessment": "Flight date read from frame margin \"10-22-87\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3620-06-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3620-06-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 175 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.35 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5267",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3620-06-21, flight 3620 strip 06 frame 21 (1987), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1987-10-22",
+  "date_assessment": "Flight date read from frame margin \"10-22-87\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3620-06-21",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3620-06-21.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 118 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.33 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5268",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3620-06-22, flight 3620 strip 06 frame 22 (1987), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1987-10-22",
+  "date_assessment": "Flight date read from frame margin \"10-22-87\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3620-06-22",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3620-06-22.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 49% (weak match, 33; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5269",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3620-06-23, flight 3620 strip 06 frame 23 (1987), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1987-10-22",
+  "date_assessment": "Flight date read from frame margin \"10-22-87\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3620-06-23",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3620-06-23.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5270",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3620-07-19, flight 3620 strip 07 frame 19 (1987), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1987-10-22",
+  "date_assessment": "Flight date read from frame margin \"10-22-87\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3620-07-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3620-07-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "98% of island parcels (registration check, 146 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5271",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3620-07-20, flight 3620 strip 07 frame 20 (1987), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1987-10-22",
+  "date_assessment": "Flight date read from frame margin \"10-22-87\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3620-07-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3620-07-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "100% of island parcels (registration check, 150 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.35 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5272",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3620-07-21, flight 3620 strip 07 frame 21 (1987), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1987-10-22",
+  "date_assessment": "Flight date read from frame margin \"10-22-87\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3620-07-21",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3620-07-21.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "85% of island parcels (registration check, 83 matches)",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "ground_sample_distance": "about 0.34 m per pixel at full resolution (estimate from registration to the 1982 frame)"
+ },
+ {
+  "id": "ast-5273",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3620-07-22, flight 3620 strip 07 frame 22 (1987), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1987-10-22",
+  "date_assessment": "Flight date read from frame margin \"10-22-87\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3620-07-22",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3620-07-22.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5274",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3620-07-23, flight 3620 strip 07 frame 23 (1987), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1987-10-22",
+  "date_assessment": "Flight date read from frame margin \"10-22-87\". One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3620-07-23",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3620-07-23.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5275",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-05-16, flight 3951 strip 05 frame 16 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-05-16",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL3951-05-16.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5276",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-05-17, flight 3951 strip 05 frame 17 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-05-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3951-05-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5277",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-05-18, flight 3951 strip 05 frame 18 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-05-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3951-05-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5278",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-05-19, flight 3951 strip 05 frame 19 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-05-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL3951-05-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5279",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-05-20, flight 3951 strip 05 frame 20 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-05-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL3951-05-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5280",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-06-15, flight 3951 strip 06 frame 15 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-06-15",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3951-06-15.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5281",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-06-16, flight 3951 strip 06 frame 16 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-06-16",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL3951-06-16.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 100% (weak match, 23; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5282",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-06-17, flight 3951 strip 06 frame 17 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-06-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3951-06-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 64% (weak match, 15; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5283",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-06-18, flight 3951 strip 06 frame 18 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-06-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL3951-06-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5284",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-07-16, flight 3951 strip 07 frame 16 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-07-16",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3951-07-16.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 56% (weak match, 12; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5285",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-07-17, flight 3951 strip 07 frame 17 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-07-17",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3951-07-17.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 98% (weak match, 19; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5286",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-07-18, flight 3951 strip 07 frame 18 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-07-18",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL3951-07-18.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5287",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-07-19, flight 3951 strip 07 frame 19 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-07-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch2/HIL3951-07-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5288",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL3951-07-20, flight 3951 strip 07 frame 20 (1991), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1991-04-01",
+  "date_assessment": "Flight date read from frame margin \"4-1-91\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL3951-07-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL3951-07-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5289",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL4316-06-20, flight 4316 strip 06 frame 20 (1995), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1995-03-20",
+  "date_assessment": "Flight date read from frame margin \"3-20-95\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL4316-06-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL4316-06-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 89% (weak match, 13; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5290",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL4316-06-21, flight 4316 strip 06 frame 21 (1995), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1995-03-20",
+  "date_assessment": "Flight date read from frame margin \"3-20-95\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL4316-06-21",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL4316-06-21.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 100% (weak match, 20; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5291",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL4316-06-22, flight 4316 strip 06 frame 22 (1995), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1995-03-20",
+  "date_assessment": "Flight date read from frame margin \"3-20-95\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL4316-06-22",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL4316-06-22.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 100% (weak match, 13; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5292",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL4316-06-23, flight 4316 strip 06 frame 23 (1995), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1995-03-20",
+  "date_assessment": "Flight date read from frame margin \"3-20-95\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL4316-06-23",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL4316-06-23.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5293",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL4316-06-24, flight 4316 strip 06 frame 24 (1995), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1995-03-20",
+  "date_assessment": "Flight date read from frame margin \"3-20-95\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL4316-06-24",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL4316-06-24.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5294",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL4316-07-19, flight 4316 strip 07 frame 19 (1995), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1995-03-20",
+  "date_assessment": "Flight date read from frame margin \"3-20-95\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL4316-07-19",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL4316-07-19.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5295",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL4316-07-20, flight 4316 strip 07 frame 20 (1995), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1995-03-20",
+  "date_assessment": "Flight date read from frame margin \"3-20-95\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL4316-07-20",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL4316-07-20.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 0% (weak match, 23; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5296",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL4316-07-21, flight 4316 strip 07 frame 21 (1995), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1995-03-20",
+  "date_assessment": "Flight date read from frame margin \"3-20-95\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL4316-07-21",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL4316-07-21.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "possibly 1% (weak match, 12; verify by eye)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5297",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL4316-07-22, flight 4316 strip 07 frame 22 (1995), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1995-03-20",
+  "date_assessment": "Flight date read from frame margin \"3-20-95\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL4316-07-22",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL4316-07-22.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ },
+ {
+  "id": "ast-5298",
+  "asset_type": "photograph",
+  "title": "FDOT aerial HIL4316-07-23, flight 4316 strip 07 frame 23 (1995), Hillsborough County",
+  "creator": "Florida Department of Transportation (Surveying and Mapping)",
+  "date_as_cataloged": "1995-03-20",
+  "date_assessment": "Flight date read from frame margin \"3-20-95\"; scale 1\"=2083' printed. One frame per flight was read; other frames of the same flight assumed to share the date.",
+  "source_refs": [
+   "src-5201"
+  ],
+  "repository": "FDOT APLUS (Aerial Photography Look-Up System)",
+  "repository_identifier": "HIL4316-07-23",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "rights_status": "public record under Fla. Ch. 119, reuse terms to confirm",
+  "rights_statement": "Florida public record. Reuse and display terms not yet confirmed with FDOT. Do not publish until confirmed.",
+  "display_class": "catalog_only_until_rights_confirmed",
+  "view_type": "vertical",
+  "image_dimensions": "about 16,800 x 16,900 px MrSID (MG2) scan of a 9 x 9 in negative",
+  "local_copy": {
+   "path": "box:/workspace/davis-islands/work/timeline/aplus/batch1/HIL4316-07-23.sid",
+   "in_repo": false,
+   "storage_status": "On the research box only (large raster, rights to confirm). Not in Git, not in R2."
+  },
+  "relevance": "no match to the island (likely does not show it, or too changed to match automatically)",
+  "place_refs": []
+ }
+]

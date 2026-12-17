@@ -1,0 +1,17 @@
+[
+ {
+  "id": "src-5201",
+  "title": "FDOT APLUS aerial photography, Hillsborough County, pre-2000 black-and-white flights (1965-1995)",
+  "creator": "Florida Department of Transportation",
+  "publisher": "FDOT Surveying and Mapping",
+  "source_type": "aerial photograph archive",
+  "kind": "primary",
+  "tier": "A",
+  "url": "https://fdotewp1.dot.state.fl.us/AerialPhotoLookUpSystem/",
+  "access_status": "examined",
+  "rights": "Public record under Fla. Ch. 119; reuse terms to confirm with FDOT before display.",
+  "examined_scope": "181 photos listed for the Davis Islands search (aplus-inventory.csv); the 98 taken before 2000 were downloaded as MrSID files by a browser pass on 2026-12-16 and decoded with the free MrSID Decode SDK. Flights 0277 (1965), 1222 (1973), 1668 (1975), 1774 (1976), 2687 (1980), 3112 (1984), 3620 (1987), 3951 (1991), 4316 (1995). The 83 photos from 2000 on were not downloaded.",
+  "reliability_notes": "Vertical survey photographs. Flight dates read from the frame margins. Ground resolution not given by the site; about 0.33-0.36 m per pixel estimated from registration.",
+  "retrieved_on": "2026-12-16"
+ }
+]
