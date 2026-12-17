@@ -162,7 +162,7 @@ Scope: East Davis Blvd 200 and 300 blocks plus one block on every side (Bosphoro
 
 ### Where the overnight pass stands
 
-All five steps are committed on `claude/platform-pass`. The branch was pushed on 2026-12-17 on the owner's say-so and is open for review as pull request 14 (https://github.com/Belfiore/thedavisislandsproject.com/pull/14). It is not merged and nothing is deployed. Earlier notes in this file that say "not pushed" describe the state before that. See the commits with `git log --oneline origin/main..claude/platform-pass`.
+All five steps are committed on `claude/platform-pass`. The branch was pushed on 2026-12-17 on the owner's say-so and is open for review as pull request 14 (https://github.com/Belfiore/thedavisislandsproject.com/pull/14). It was merged into `main` on 2026-12-17 on the owner's instruction (merge commit `ae9a72b`), after GitHub's check passed on the branch together with `main`. Nothing is deployed. Earlier notes in this file that say "not pushed" or "not merged" describe the state before that. See the commits with `git log --oneline ae9a72b^1..ae9a72b^2`.
 
 Checked against `main` as it stood on 2026-12-17 (`ecfa46f`, 18 commits newer than this branch's last merge from it) by a trial merge that was not committed: no conflicts, and typecheck, 83 unit tests, 10 Python tests, the build (46 static pages) and 24 browser tests all pass on the combination.
 
