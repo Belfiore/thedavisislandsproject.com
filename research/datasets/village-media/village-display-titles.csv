@@ -1,0 +1,19 @@
+building_id,address_range,display_title,title_name,title_basis,evidence_class,other_names,main_asset_id
+bld-0018,201 E Davis Blvd,201 E Davis Blvd · Office building,Office building,No business or building name found. HCPA land use COMM./OFFICE.,estimate,,
+bld-0019,202 E Davis Blvd,202 E Davis Blvd · Bank OZK,Bank OZK,"Current occupant on record (occ-0055, open as of 2026-12).",corroborated_fact,The Palm Bank;C1 Bank,
+bld-0020,205-209 E Davis Blvd,205-209 E Davis Blvd · Margaritas Mexican Restaurant,Margaritas Mexican Restaurant,"Current anchor (occ-0047, open as of 2026-12) at 209.",corroborated_fact,Estela's Mexican Restaurant,
+bld-0021,210 E Davis Blvd,210 E Davis Blvd · Thai Island,Thai Island,"Current occupant (occ-0028, open as of 2026-12).",corroborated_fact,,
+bld-0022,211 E Davis Blvd,211 E Davis Blvd · Office building,Office building,Only name on record is a 1969 company (occ-0083); no current name found.,estimate,,
+bld-0023,212-216 E Davis Blvd,212-216 E Davis Blvd · DI Coffee Bar,DI Coffee Bar,"Current anchor at 214 (occ-0029, open as of 2026-12).",corroborated_fact,Rick's Italian Cafe;Zudar's (as recalled),
+bld-0024,215-217 E Davis Blvd,215-217 E Davis Blvd · Plum Tree,Plum Tree,"Current occupant (occ-0030, open as of 2026-12).",corroborated_fact,,
+bld-0025,218-220 E Davis Blvd,218-220 E Davis Blvd · 220 East,220 East,"Current anchor at 220 (occ-0037, open as of 2026-12).",corroborated_fact,Soobak;Oggi Pizzeria & Market,
+bld-0026,219-245 E Davis Blvd,219-245 E Davis Blvd · The Village Shops,The Village Shops at Davis Island,Catalog name of the row (bld-0026). USF Gandy abstract about 1973 calls it the Boulevard Shopping Center (clm-9202); Old Tampa Photos calls it Davis Islands Shopping Center (src-0145).,corroborated_fact,Boulevard Shopping Center (about 1973);Davis Islands Shopping Center,
+bld-0027,230 E Davis Blvd,230 E Davis Blvd · Miyako South,Miyako South,"Occupant since at least March 1972 (occ-0086, open as of 2026-12).",corroborated_fact,Leonard M. Anton office (1970-1973),ast-0063
+bld-0028,232 E Davis Blvd,232 E Davis Blvd · Davis Islands Pharmacy,Davis Islands Pharmacy,"Occupant since about 1949 (occ-0006, open as of 2026-12).",corroborated_fact,,ast-0060
+bld-0029,234-236 E Davis Blvd,234-236 E Davis Blvd · Oggi Italian,Oggi Italian,"Current occupant at 236 (occ-0050, open as of 2026-12).",corroborated_fact,Yeoman's Road Pub (1987-2015),
+bld-0005,238 E Davis Blvd,238 E Davis Blvd · Bay Isle Building,Bay Isle Building,"Historic name, NRHP listing 1989 and Burgert captions (ast-0040, ast-0041).",verified_primary_fact,Bay Isle Commercial Building;Fountain Square,ast-0041
+bld-0030,302 E Davis Blvd,302 E Davis Blvd · Gas station and corner store,Gas station and corner store,"HCPA use and occupants: Handy Neighborhood Store/Citgo 2014, Duckweed Urban Grocery 2023-2024. No single current name confirmed.",corroborated_fact,Duckweed Urban Grocery;Handy Neighborhood Store,
+bld-0031,304 E Davis Blvd,304 E Davis Blvd · Former Davis Island Supermarket (Pete's),Former Davis Island Supermarket (Pete's),Built as the supermarket per Old Tampa Photos (src-0043); grocery closed 2002 (occ-0019). Now The Anchor Bar and Molly Malone's.,corroborated_fact,The Anchor Bar;Molly Malone's Irish Pub,ast-0058
+bld-0032,311 E Davis Blvd,311 E Davis Blvd · 7-Eleven,7-Eleven,Name in the assessor record and in a November 2007 Street View (occ-0054).,corroborated_fact,"Shell service station (1972, earlier building)",
+bld-0033,337 E Davis Blvd,337 E Davis Blvd · Former bank building,Former bank building,Bank 1975-2021 under four names (occ-0063 to occ-0067); current private gym name not confirmed.,corroborated_fact,Ellis National Bank;NCNB;NationsBank;Bank of America,
+bld-0034,340 E Davis Blvd,340 E Davis Blvd · Kiki's Treats,Kiki's Treats,"Current occupant (occ-0053, from February 2026).",corroborated_fact,,

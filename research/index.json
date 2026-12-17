@@ -47,7 +47,8 @@
     "reports/handoff-architecture.md",
     "reports/handoff-timeline.md",
     "reports/handoff-village-frontage.md",
-    "reports/prompts/claude-village-frontage.md"
+    "reports/prompts/claude-village-frontage.md",
+    "reports/prompts/claude-village-media.md"
   ],
   "tools": [
     "tools/validate.py",
@@ -56,7 +57,8 @@
     "tools/auction_lot_match.py",
     "tools/build_auction_package.py",
     "tools/architecture/build_architecture.py",
-    "tools/buildout/"
+    "tools/buildout/",
+    "tools/media/build_village_media_index.py"
   ],
   "archive": [
     "archive/README.md",
@@ -112,7 +114,12 @@
     "datasets/streetscape/village-trees-2026.csv",
     "datasets/streetscape/village-streetlights-2026.csv",
     "datasets/streetscape/village-colours-materials-2026.csv",
-    "datasets/streetscape/village-street-furniture-2026.csv"
+    "datasets/streetscape/village-street-furniture-2026.csv",
+    "datasets/village-media/README.md",
+    "datasets/village-media/village-media-index.json",
+    "datasets/village-media/village-media-items.csv",
+    "datasets/village-media/village-display-titles.csv",
+    "datasets/village-media/village-main-photo-streetview-2026-12-17.csv"
   ],
   "storage": "storage/r2-manifest.json",
   "packages": {
@@ -142,6 +149,13 @@
     "stories": {
       "catalog": "stories/catalog/",
       "id_block": 8201
+    },
+    "media": {
+      "readme": "media/README.md",
+      "catalog": "media/catalog/",
+      "datasets": "datasets/village-media/",
+      "adr": "ADR-9201",
+      "id_block": "92xx"
     }
   }
 }

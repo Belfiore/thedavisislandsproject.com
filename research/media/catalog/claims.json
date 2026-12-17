@@ -1,0 +1,117 @@
+[
+  {
+    "id": "clm-9201",
+    "subject": "ast-9201",
+    "predicate": "depicts",
+    "value": "Bay Isle Building, 238 E Davis Blvd, photographed 24 June 1941",
+    "start": "1941-06-24",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0020",
+      "src-0042"
+    ],
+    "citation": "HCPLC Burgert p15391coll1/20395 (negative 47824), compared with Burgert 69242 (ast-0041, 1952); Old Tampa Photos captions a Burgert Bay Isle view '1941'.",
+    "notes": "Visual match plus a secondary caption. Fills the 1935-1952 gap in the Bay Isle photo record.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9202",
+    "subject": "bld-0026",
+    "predicate": "photographed",
+    "value": "Canopy along the 219-241 row collapsed and two cars collided in front of the 'Boulevard Shopping Center', about 1973 (Gandy series of 13 photographs)",
+    "start": "1973",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0099"
+    ],
+    "citation": "USF gandy_street 1942-1955 (pages), abstracts and alt text; USF geotag 27.926412, -82.4531142.",
+    "notes": "Placed at 219-241 because USF geotags the series at the east side of the 200 block, the Bay Isle arcade appears across the street (page 1944), a Shell sign appears to the south (page 1955), and the long continuous canopy matches the row's pre-2008 canopy. Not confirmed by a newspaper report. USF date is a circa year.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9203",
+    "subject": "bld-0026",
+    "predicate": "sign observed",
+    "value": "'Bicycle Shop' sign on the 219-241 row about 1973",
+    "start": "1973",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0099"
+    ],
+    "citation": "USF gandy_street 1953 alt text ('a sign reading \"Bicycle Shop\"').",
+    "notes": "Earlier than Rogut's Island Bicycle Shop, Inc. (occ-0077, incorporated 1976-08-20). Could be the same shop before incorporation, or another. Not linked to occ-0077.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9204",
+    "subject": "bld-0026",
+    "predicate": "sign observed",
+    "value": "Sea Swank Women's Apparel storefront on the 219-241 row about 1973",
+    "start": "1973",
+    "end": null,
+    "precision": "approximate",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-0099"
+    ],
+    "citation": "USF gandy_street 1948 title and abstract.",
+    "notes": "New business name for the Village. Placement on 219-241 rests on clm-9202. No biz- or occ- record yet; add one once a directory or newspaper confirms the unit.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9205",
+    "subject": "bld-0005",
+    "predicate": "photo coverage",
+    "value": "HCPA publishes no building photograph of its own for any of the 18 Village parcels; its street-level picture is Google Street View",
+    "start": "2026-12-17",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9202"
+    ],
+    "citation": "HCPA ParcelData for 18 parcels, buildings[].photo null, streetLevelURL = Google Street View Static API.",
+    "notes": "Recorded once on bld-0005 for the whole Village; applies to all 18 parcels listed in datasets/village-media/.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9206",
+    "subject": "bld-0029",
+    "predicate": "photographed",
+    "value": "234-236 E Davis Blvd seen between the Bay Isle corner and the 232 storefronts in a 1970s street flood",
+    "start": "1970",
+    "end": "1980",
+    "precision": "decade",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0099"
+    ],
+    "citation": "USF gandy/52 and gandy/241 (CC BY 3.0); USF places them near E. Davis Blvd and Biscayne Ave.",
+    "notes": "The two-storey arcaded corner with a tower at left matches the Bay Isle Building (ast-0041). The next building is read as 234-236 by order along the street. Earliest photo found of 234-236.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  }
+]

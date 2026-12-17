@@ -1,5 +1,15 @@
 # Next assignment (recommended)
 
+Updated 2026-12-17 after Village photo batch 92xx.
+
+1. Site build from datasets/village-media/ (prompt in reports/prompts/claude-village-media.md). Seb runs it.
+2. Finish the USF Gandy commercial and street OAI read for Davis Blvd items (A9201) and rebuild the index.
+3. Check every Street View main view by eye (A9202) and fix headings.
+4. Library-card newspaper photo pass for 1950-2005 storefronts (A9203); add Sea Swank and the 1973 bicycle shop as biz- and occ- records if confirmed.
+5. Settle cfl-9202 (Chevron station lot) and cfl-9201 (Oggi date).
+
+Earlier plan kept below.
+
 Updated 2026-12-17 after build-out batch 72xx.
 
 1. Resolve cfl-7201: read by eye the 74 parcels that are built in 1976 but unclear or vacant in 1982.

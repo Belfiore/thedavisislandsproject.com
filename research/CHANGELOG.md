@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 (Village photo batch 92xx, research/village-photos-92xx)
+
+- New topic package research/media/ (src-9201 to src-9205, ast-9201 to ast-9228, clm-9201 to clm-9206). ADR-9201.
+- New datasets/village-media/: media index, flat items CSV, display titles, Street View main-photo table, README.
+- New tools/media/build_village_media_index.py.
+- Reports: research log, gaps 26-29, conflicts cfl-9201 and cfl-9202, acquisition A9201 to A9204, next assignment, coverage report, Claude prompt for the UI.
+
 ## 2026-12-17 (Build-out batch 72xx, research/timeline-72xx)
 
 - lot-buildout.csv: new column groups for 1976, 1984 and 1995 (status, confidence, model_score, method, source_asset) appended after notes; 39 parcels in the 1938-39 north half changed from unclear (10 built, 29 vacant, method visual); notes extended for the new years.

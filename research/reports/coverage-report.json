@@ -197,5 +197,19 @@
       "streetview_static_requests": 158,
       "sources": 5
     }
+  },
+  "village_media_92xx": {
+    "as_of": "2026-12-17",
+    "buildings": 18,
+    "gallery_items": 278,
+    "open_photos": 31,
+    "credited_links": 27,
+    "street_view_items": 94,
+    "aerial_lot_items": 126,
+    "buildings_with_archival_main_photo": 4,
+    "buildings_with_streetview_main_photo": 14,
+    "buildings_with_no_bare_number": 18,
+    "occupancies_with_a_tied_photo": "33 of 90",
+    "index": "datasets/village-media/village-media-index.json"
   }
 }
