@@ -1,5 +1,29 @@
 # Research log
 
+## 2026-12-17 (America/New_York): Village photo batch 92xx, research/village-photos-92xx
+
+Seb's ask (17 Dec 2026, t111u): real photos through time for every Village building and business, in date order, a main photo on every building, photos inside each business card, address-plus-name titles. Update t112u: don't be too strict on reuse rights; credit everyone.
+
+### Done
+- Built research/datasets/village-media/: a media index for all 18 buildings (278 gallery entries: 31 open photos, 27 credited links, 94 Street View panoramas, 126 aerial-lot readings; a photo seen from more than one building counts once per building), display titles, and a Street View main-photo table. Builder: tools/media/build_village_media_index.py. All 27 open image URLs returned HTTP 200 (--check-urls).
+- New topic catalog research/media/catalog/: src-9201 to src-9205, ast-9201 to ast-9228, clm-9201 to clm-9206.
+- Found a 24 June 1941 Burgert photo of the Bay Isle Building (HCPLC 20395, catalogued only as "Office building on Davis Islands"). Identified by facade match with the 1952 views and corroborated by an Old Tampa Photos caption (clm-9201). Public domain.
+- Found 13 USF Gandy photos (about 1973, CC BY 3.0) of a canopy collapse and a car collision at the 219-241 row, which USF calls the "Boulevard Shopping Center" (clm-9202). They show the pre-2008 canopy, a "Bicycle Shop" sign before Rogut's 1976 record (clm-9203) and a new name, Sea Swank Women's Apparel (clm-9204).
+- Found two USF Gandy photos of a 1970s street flood at E Davis Blvd and Biscayne Ave (gandy/52 and gandy/241, CC BY 3.0, rights checked by OAI). They show the Bay Isle corner, 234-236 and the 232 row: the earliest photo found of 234-236 (clm-9206).
+- Added four more Bobby Smith interiors of Miyako South, 1974 (link only; diners not named), the Pharmacy after the 19 Jan 1977 snow and a 1970s street flood (Gandy via Old Tampa Photos), the late-1960s hardware interior, Chip Weiner's 2020 Fountain Square and 2023 304 views (link only), and three dated web photos: Oggi patio (2022), Estela's dining room (2010), Yeoman's bar room (2010).
+- Checked HCPA ParcelData for all 18 parcels: no county building photos; HCPA's street picture is Google Street View (clm-9205).
+- Queried the Street View metadata API at every building centroid and address (36 calls, metadata only, no images).
+
+### Searched without new Village photos
+- HCPLC CONTENTdm: 761 records across 7 photo collections for Davis Boulevard, Davis Blvd, Davis Island(s), Bay Isle, East Davis. Only HCPLC 20395 was new for the Village.
+- Wikimedia Commons: category Davis Islands (Tampa) and a 400 m geosearch around the Village. Nothing in the Village.
+- Library of Congress: 4 hits, none in the Village. Florida Memory: search pages returned 403/404 to fetches; web search found no Village items.
+- USF OAI: Bobby Smith and Hampton Dunn postcards sets read; the Gandy commercial set was read to about 11,000 records (15 Davis hits, not yet reviewed) and stopped; the gandy set was searched by web search only.
+
+### Method notes
+- Photos tied to a business only where research links them. Street views get era_occupancy_ids (on record on that date), kept apart from occupancy_ids (shown).
+- Street View headings are computed to footprint centroids, not checked by eye.
+
 ## 2026-12-17 (America/New_York): Build-out batch 72xx, research/timeline-72xx
 
 Seb's ask (17 Dec 2026): go ahead with the next research batch: 1976, 1984 and 1995 snapshots, the 1938-39 north half by eye, the ast-0058 link and the story sources. Ids in the 72xx block.

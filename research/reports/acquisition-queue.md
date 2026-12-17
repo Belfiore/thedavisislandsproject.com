@@ -135,3 +135,15 @@ Draft for A4210 (not sent): To: Hillsborough County Aviation Authority, public r
 | A5202 | Full-resolution scans of USDA 1938 BQF-1 frames (north end, for shadow heights and a better 1938 count) | UF Map & Imagery Library (higher-resolution TIFF masters, if any) or USDA APFO | The 5,600 px JP2 is too soft to measure shadows reliably | Not checked; may carry a scan fee | identified; ask Seb before any order |
 
 Draft for A5201 (not sent): To: FDOT Surveying and Mapping, Aerial Photography (contact address to confirm on the APLUS help page). Subject: Reuse of historic APLUS aerials, Hillsborough County. Body: Hello, I am researching the history of Davis Islands in Tampa for The Davis Islands Project (davisislandsproject.com). I downloaded black-and-white Hillsborough County frames from APLUS for 1965 to 1995. May these images, or crops of them, be shown on a public history website with a credit to FDOT? If so, what credit line would you like? Thank you, Sebastian Belfiore, The Davis Islands Project.
+
+
+## Village photos (added 2026-12-17, ids in the 9201 block)
+
+| id | item | holder | why | cost | status |
+| --- | --- | --- | --- | --- | --- |
+| A9201 | USF Gandy records for the Pharmacy snow photo (19 Jan 1977), the 1970s street flood and the hardware interior shown on Old Tampa Photos | USF Libraries Digital Commons | Would make three more photos displayable under CC BY | Free | Search in a browser; OAI read of gandy_commercial was in progress at handoff |
+| A9202 | Street View Static images, viewed once per building to confirm headings (not stored) | Google Maps Platform | Confirms each main-photo view shows the facade | About 18 to 40 requests; inside the monthly free allowance on most accounts, but billing is Seb's | Needs Seb's yes. The Embed API used for display is free |
+| A9203 | Tampa Bay Times and Tampa Tribune photo files for East Davis Blvd 1950-2005 (bank openings at 337 in 1975, Pete's closing 2002, Sentry Hardware closing 2004) | Tampa Bay Times archive; HCPLC newspaper databases | The main source for 1950-2005 storefronts | Library card (free) or paid archive | Needs Seb's library card session |
+| A9204 | Community photo call for the 13 buildings with no archival photo | Davis Islands residents (via Seb) | Family snapshots of storefronts 1950-2000 | Free | Draft for Seb; not sent |
+
+Draft for A9204 (not sent): "We're building a photo timeline for every shop on East Davis Blvd. Do you have old photos of 201, 202, 205-209, 210, 211, 212-216, 215, 218-220, 234-236, 302, 311, 337 or 340 E Davis Blvd, from any year? A storefront in the background counts. We credit every photo with your name or as you prefer. Share at davisislandsproject.com/community."

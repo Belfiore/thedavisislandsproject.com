@@ -649,3 +649,19 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Claims: clm-5204, clm-7201, clm-7202.
 - To resolve: Read the 74 parcels that go from built (1976) to unclear or vacant (1982) by eye on the 1982 frame.
 
+
+## cfl-9201 Oggi Italian at 236: 2016 opening against a 2022 opening article
+
+- Sides: Catalog: Oggi Italian reported open from 2016-03-28 (occ-0050). That's So Tampa "Oggi Italian opens on Davis Islands" carries a 2022-11-09 publication date (src-9203).
+- Possible reason: A reopening or refit, a re-dated post, or a different Oggi concept.
+- Status: Open.
+- Claims: occ-0050; ast-9224
+- To resolve: Read the article text in a browser; DBPR licence history for 236.
+
+## cfl-9202 Which lot held the 1970 Standard/Chevron station
+
+- Sides: USF Gandy "Chevron Service Station, Davis Islands" A-C (about 1970; ast-0054, ast-0059, ast-0061) show a three-bay Standard/Chevron station. The catalog places a Standard station photographed about 1965 at 302 (occ-0089, by inference). 340 E Davis Blvd is a 1953 "service building" (HCPA).
+- Possible reason: Two stations, or one station read at the wrong lot.
+- Status: Open. Not linked to a building in the media index.
+- Claims: biz-0024; occ-0089
+- To resolve: Compare the bay layout with Street View at 302 and 340 by eye; city directories 1965-1975.

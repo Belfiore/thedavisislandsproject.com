@@ -116,3 +116,10 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - Not recorded: crosswalks, median, curb ramps, hydrants, signals, street-name signs, utility boxes.
 - Present-day tenants seen but not in the catalog: Grecian Island Restaurant (221 A), DI Pilates (245), L'Atelier (243), T&L Nails (304 C), Duckweed Urban Grocery (302), Davis Islands Pharmacy (232), PROforma (211), [...]y Room (237), CR[...] (229), [...]rijouf Rust & Pyle PA (201).
 - Snapped footprint GeoJSON not written; the adjacency instructions are enough for the build.
+
+## Village photos (added 2026-12-17, batch 92xx)
+
+26. Archival photos for 13 of 18 buildings (researched, thin). Only Bay Isle, 219-241, 230, 232 and 304 have a dated archival photo. 201, 202, 205, 210, 211, 212, 215, 218, 234, 302, 311, 337 and 340 have none before Street View 2007. Fix: Tampa Bay Times and Tribune photo morgue (A9203), USF Gandy commercial set, community submissions.
+27. Street View facades not checked by eye (known, not done). Headings are computed. Needs a browser pass or Static API images viewed once (cost question, A9202).
+28. Business photos (improved). 33 of 90 Village occupancies now have at least one tied photo in the media index; 337's five banks and 202's three banks have none.
+29. Sea Swank Women's Apparel and the 1973 bicycle shop (new names, not placed to a unit). Directories needed.

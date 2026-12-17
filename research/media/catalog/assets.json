@@ -1,0 +1,859 @@
+[
+  {
+    "id": "ast-9201",
+    "asset_type": "photograph",
+    "title": "Office building on Davis Islands: Tampa, Fla. (identified here as the Bay Isle Building, 238 E Davis Blvd)",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1941-06-24",
+    "date_assessment": "Catalog day date, negative 47824.",
+    "source_refs": [
+      "src-0020",
+      "src-0042"
+    ],
+    "repository": "Tampa-Hillsborough County Public Library, Burgert Brothers Photographic Collection",
+    "repository_identifier": "p15391coll1/20395; PA 18005; negative 47824",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/20395",
+    "preview_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:20395/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US per HCPLC Burgert collection. Credit line: \"Courtesy, Tampa-Hillsborough County Public Library System\".",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0005"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "notes": "The library title does not name the building. Same facade as the 1952 Bay Isle views (ast-0040, ast-0041): three towers with tile roofs, ground-floor arcade, shuttered upper windows, roundel over the centre bay. Old Tampa Photos shows a Burgert Bay Isle view dated 1941 (src-0042). See clm-9201.",
+    "reviewed": "Image viewed 2026-12-17 beside ast-0041."
+  },
+  {
+    "id": "ast-9202",
+    "asset_type": "photograph",
+    "title": "Street View with Cars and Pedestrians on Davis Blvd, Tampa",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1942; file article 2941",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1942",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2941/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [],
+    "occupancy_refs": [],
+    "media_role": "streetscape",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A view of Davis Boulevard with cars parked and driving along the road. Two men walk near the curb, with various buildings and palm trees in the background. Alt Text Two men standing on a sidewalk near parked cars, with buildings and palm trees in the background under a clear sky. The scene appears t",
+    "notes": "Village streetscape about 1973. Buildings in frame not identified one by one.",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9203",
+    "asset_type": "photograph",
+    "title": "Damaged Awning with Onlookers on Davis Blvd, A",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1943; file article 2942",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1943",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2942/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A group of people stand near a damaged awning along the sidewalk of Davis Boulevard. Cars are parked nearby, and additional onlookers can be seen observing the scene. Alt Text A group of people standing outside a building with a distinctive roof structure, with several cars parked nearby. The scene ",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202).",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9204",
+    "asset_type": "photograph",
+    "title": "Damaged Awning and Pedestrian on Davis Blvd, Tampa",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1944; file article 2943",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1944",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2943/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A man walks past a damaged awning in front of a row of storefronts on Davis Boulevard. Other people gather under and near the collapsed structure, with parked cars and nearby businesses visible. Alt Text A person walks past a building with a sign that reads \"DRUG RESTAURANT\" and several parked cars ",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202). Bay Isle arcade visible across the street at far left.",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9205",
+    "asset_type": "photograph",
+    "title": "Damaged Awning with Onlookers on Davis Blvd, B",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1945; file article 2944",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1945",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2944/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A group of people walk near a damaged awning along the sidewalk of Davis Boulevard. Cars are parked nearby, and additional onlookers can be seen observing the scene. Alt Text A gas station with several cars parked under a large canopy. People are standing near the pumps, and buildings line the stree",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202).",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9206",
+    "asset_type": "photograph",
+    "title": "Collision of Two Cars at Shopping Center on Davis Blvd, A",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1947; file article 2946",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1947",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2946/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A close-up view of two cars involved in a collision at a shopping center on Davis Boulevard. Other vehicles and buildings are visible in the background. Alt Text Two cars are parked closely together, with visible damage to their fronts. The scene takes place in a parking lot near a building with a \"",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202).",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9207",
+    "asset_type": "photograph",
+    "title": "Collapsed Awning near Sea Swank Women's Apparel on Davis Blvd, Tampa",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1948; file article 2947",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1948",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2947/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "People are seen gathering around a collapsed awning in front of a building that houses Sea Swank Women's Apparel. The awning structure leans to the ground, with onlookers observing the scene and standing nearby. Alt Text A group of people standing under a covered walkway with a sign reading \"WOMEN'S",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202). Sign 'Sea Swank Women's Apparel' per USF abstract; long continuous canopy along the row.",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9208",
+    "asset_type": "photograph",
+    "title": "Damaged Awning and Vehicle Accident at Shopping Center on Davis Blvd, A",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1949; file article 2948",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1949",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2948/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A scene showing a damaged awning at a retail center with people gathered along the storefront. A man walks toward the awning, while another stands beside a parked car observing the damage. Alt Text A man walks towards a building with a damaged metal awning while another person stands near a parked c",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202).",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9209",
+    "asset_type": "photograph",
+    "title": "Vehicle Accident at a Davis Blvd Shopping Center, Tampa",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1950; file article 2949",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1950",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2949/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "Two vehicles, including an Oldsmobile, are involved in an accident in front of the Boulevard Shopping Center. A sheriff stands near one of the cars while people observe the scene. Alt Text A parking lot with several cars parked in front of a building. Two men are standing near one of the cars, looki",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202). USF abstract names the 'Boulevard Shopping Center'.",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9210",
+    "asset_type": "photograph",
+    "title": "Collision of Two Cars at Shopping Center on Davis Blvd, B",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1951; file article 2950",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1951",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2950/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A close-up view of two cars involved in a collision at a shopping center on Davis Boulevard. Other vehicles and buildings are visible in the background. Alt Text A row of parked cars in front of a building with people standing outside, under a partly cloudy sky. In the background, there are palm tre",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202).",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9211",
+    "asset_type": "photograph",
+    "title": "Damaged Awning and Vehicle Accident at Shopping Center on Davis Blvd, B",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1952; file article 2951",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1952",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2951/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A scene showing a damaged awning at a shopping center with people gathered along the storefront. A crowd is gathered near the damage. Alt Text A street corner with several parked cars and buildings. The sky is filled with large, fluffy clouds, and power lines run across the scene.",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202).",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9212",
+    "asset_type": "photograph",
+    "title": "Damaged Awning and Vehicle Accident at Shopping Center on Davis Blvd, C",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1953; file article 2952",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1953",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2952/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A scene showing a damaged awning at a shopping center with people gathered along the storefront. A crowd is gathered near the damage. Alt Text A row of parked cars in front of a building with a sign reading \"Bicycle Shop.\" The sky is clear with scattered clouds, and there are people visible near the",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202). USF alt text reads a 'Bicycle Shop' sign.",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9213",
+    "asset_type": "photograph",
+    "title": "Damaged Awning with Onlookers on Davis Blvd, C",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1954; file article 2953",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1954",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2953/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A group of people walk near a damaged awning along the sidewalk of Davis Boulevard. Alt Text A group of people standing outside a building with significant roof damage, surrounded by palm trees under a clear sky. The damaged roof appears to be partially collapsed and hanging off the structure.",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202).",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9214",
+    "asset_type": "photograph",
+    "title": "Damaged Awning with Onlookers on Davis Blvd, D",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "USF gives 1973 and stores circa years as 1 January; treat as about 1973.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Photograph Collection)",
+    "repository_identifier": "gandy_street/1955; file article 2954",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1955",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_street/2954/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked on gandy_street 1948, 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [],
+    "media_role": "building_history",
+    "usf_geotag": [
+      "27.926412",
+      "-82.4531142"
+    ],
+    "abstract": "A group of people walk near a damaged awning along the sidewalk of Davis Boulevard. Alt Text A group of people are gathered near a street with several parked cars and a Shell gas station sign visible in the background. The scene appears to be set on a sunny day with clear skies.",
+    "notes": "Canopy collapse and car collision at the 219-241 row, about 1973 (clm-9202). Shell sign visible to the south (Shell at 311 E Davis, occ-0090).",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9215",
+    "asset_type": "photograph",
+    "title": "Dinner at Miyako South (interior), 230 E Davis Blvd",
+    "creator": "Bobby Smith",
+    "date_as_cataloged": "1974",
+    "date_assessment": "Creation date 1974 per USF; exact date unknown.",
+    "source_refs": [
+      "src-0162"
+    ],
+    "repository": "USF Digital Commons, Bobby Smith Photograph Collection",
+    "repository_identifier": "bobbysmith/103",
+    "url": "https://digitalcommons.usf.edu/bobbysmith/103/",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "rights statement not shown; link only",
+    "rights_statement": "Not committed. Catalogued and linked only. Credit: Bobby Smith Photograph Collection, University of South Florida Libraries.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0027"
+    ],
+    "occupancy_refs": [
+      "occ-0086"
+    ],
+    "media_role": "interior",
+    "notes": "Diners are private individuals; do not repeat their names from the USF abstract. USF geotag 27.926687, -82.453688.",
+    "reviewed": "Catalog page title checked 2026-12-17; image not copied."
+  },
+  {
+    "id": "ast-9216",
+    "asset_type": "photograph",
+    "title": "Four Diners at Miyako South (interior), 230 E Davis Blvd",
+    "creator": "Bobby Smith",
+    "date_as_cataloged": "1974",
+    "date_assessment": "Creation date 1974 per USF; exact date unknown.",
+    "source_refs": [
+      "src-0162"
+    ],
+    "repository": "USF Digital Commons, Bobby Smith Photograph Collection",
+    "repository_identifier": "bobbysmith/117",
+    "url": "https://digitalcommons.usf.edu/bobbysmith/117/",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "rights statement not shown; link only",
+    "rights_statement": "Not committed. Catalogued and linked only. Credit: Bobby Smith Photograph Collection, University of South Florida Libraries.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0027"
+    ],
+    "occupancy_refs": [
+      "occ-0086"
+    ],
+    "media_role": "interior",
+    "notes": "Diners are private individuals; do not repeat their names from the USF abstract. USF geotag 27.926687, -82.453688.",
+    "reviewed": "Catalog page title checked 2026-12-17; image not copied."
+  },
+  {
+    "id": "ast-9217",
+    "asset_type": "photograph",
+    "title": "Three Diners at Miyako South (interior), 230 E Davis Blvd",
+    "creator": "Bobby Smith",
+    "date_as_cataloged": "1974",
+    "date_assessment": "Creation date 1974 per USF; exact date unknown.",
+    "source_refs": [
+      "src-0162"
+    ],
+    "repository": "USF Digital Commons, Bobby Smith Photograph Collection",
+    "repository_identifier": "bobbysmith/181",
+    "url": "https://digitalcommons.usf.edu/bobbysmith/181/",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "rights statement not shown; link only",
+    "rights_statement": "Not committed. Catalogued and linked only. Credit: Bobby Smith Photograph Collection, University of South Florida Libraries.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0027"
+    ],
+    "occupancy_refs": [
+      "occ-0086"
+    ],
+    "media_role": "interior",
+    "notes": "Diners are private individuals; do not repeat their names from the USF abstract. USF geotag 27.926687, -82.453688.",
+    "reviewed": "Catalog page title checked 2026-12-17; image not copied."
+  },
+  {
+    "id": "ast-9218",
+    "asset_type": "photograph",
+    "title": "Dinner Table at Miyako South (interior), 230 E Davis Blvd",
+    "creator": "Bobby Smith",
+    "date_as_cataloged": "1974",
+    "date_assessment": "Creation date 1974 per USF; exact date unknown.",
+    "source_refs": [
+      "src-0162"
+    ],
+    "repository": "USF Digital Commons, Bobby Smith Photograph Collection",
+    "repository_identifier": "bobbysmith/224",
+    "url": "https://digitalcommons.usf.edu/bobbysmith/224/",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "rights statement not shown; link only",
+    "rights_statement": "Not committed. Catalogued and linked only. Credit: Bobby Smith Photograph Collection, University of South Florida Libraries.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0027"
+    ],
+    "occupancy_refs": [
+      "occ-0086"
+    ],
+    "media_role": "interior",
+    "notes": "Diners are private individuals; do not repeat their names from the USF abstract. USF geotag 27.926687, -82.453688.",
+    "reviewed": "Catalog page title checked 2026-12-17; image not copied."
+  },
+  {
+    "id": "ast-9219",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy after snow in Tampa, January 19, 1977 (Gandy Collection, shown on Old Tampa Photos)",
+    "creator": "Gandy Photographs (USF), via Old Tampa Photos",
+    "date_as_cataloged": "1977-01-19",
+    "date_assessment": "Date from the Old Tampa Photos caption; the Tampa snowfall of 19 Jan 1977 is a known event. USF item not yet located.",
+    "source_refs": [
+      "src-0041"
+    ],
+    "repository": "Old Tampa Photos (image credited to USF Gandy Collection)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "USF Gandy Collection via OTP; link only",
+    "rights_statement": "Linked only. Credit: Gandy Collection, Courtesy of the University of South Florida Digital Collection (per Old Tampa Photos).",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0028"
+    ],
+    "occupancy_refs": [
+      "occ-0006"
+    ],
+    "media_role": "business_storefront",
+    "notes": "Find the USF record to make it displayable under CC BY.",
+    "reviewed": "Caption read 2026-12-17."
+  },
+  {
+    "id": "ast-9220",
+    "asset_type": "photograph",
+    "title": "East Davis Boulevard during street flood, circa 1970s (Gandy Collection, shown on Old Tampa Photos)",
+    "creator": "Gandy Photographs (USF), via Old Tampa Photos",
+    "date_as_cataloged": "1970s",
+    "date_assessment": "Decade per caption.",
+    "source_refs": [
+      "src-0041"
+    ],
+    "repository": "Old Tampa Photos (image credited to USF Gandy Collection)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "USF Gandy Collection via OTP; link only",
+    "rights_statement": "Linked only. Credit: Gandy Collection, Courtesy of the University of South Florida Digital Collection (per Old Tampa Photos).",
+    "in_repo": false,
+    "building_refs": [],
+    "occupancy_refs": [],
+    "media_role": "streetscape",
+    "notes": "Shown on the pharmacy page; which buildings are in frame not checked.",
+    "reviewed": "Caption read 2026-12-17."
+  },
+  {
+    "id": "ast-9221",
+    "asset_type": "photograph",
+    "title": "Interior of the Davis Islands Hardware Store, 221 E Davis Blvd, circa late 1960s (Gandy Collection, shown on Old Tampa Photos)",
+    "creator": "Gandy Photographs (USF), via Old Tampa Photos",
+    "date_as_cataloged": "1960s",
+    "date_assessment": "Circa late 1960s per caption. A candidate USF record is gandy_commercial/3875 'Retail Store Interior, A' (1960), not yet matched.",
+    "source_refs": [
+      "src-0145",
+      "src-0169"
+    ],
+    "repository": "Old Tampa Photos (image credited to USF Gandy Collection)",
+    "url": "https://www.oldtampaphotos.com/davis-islands-hardware-store",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "USF Gandy Collection via OTP; link only",
+    "rights_statement": "Linked only. Credit: Gandy Collection, Courtesy of the University of South Florida Digital Collection (per Old Tampa Photos).",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0026"
+    ],
+    "occupancy_refs": [
+      "occ-0071"
+    ],
+    "media_role": "interior",
+    "notes": "",
+    "reviewed": "Caption read 2026-12-17."
+  },
+  {
+    "id": "ast-9222",
+    "asset_type": "photograph",
+    "title": "Fountain Square, 238 E Davis Blvd, 2020 (Chip Weiner, Old Tampa Photos)",
+    "creator": "Chip Weiner",
+    "date_as_cataloged": "2020",
+    "date_assessment": "Year per caption.",
+    "source_refs": [
+      "src-0042"
+    ],
+    "repository": "Old Tampa Photos",
+    "url": "https://www.oldtampaphotos.com/bay-isle-building-238-east-davis-boulevard",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "all rights reserved (site notice) ; link only",
+    "rights_statement": "Linked only. Credit: (c) Chip Weiner, Old Tampa Photos.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0005"
+    ],
+    "occupancy_refs": [
+      "occ-0011"
+    ],
+    "media_role": "present_day",
+    "notes": "",
+    "reviewed": "Caption read 2026-12-17."
+  },
+  {
+    "id": "ast-9223",
+    "asset_type": "photograph",
+    "title": "304 East Davis Blvd, 2023 (Chip Weiner, Old Tampa Photos)",
+    "creator": "Chip Weiner",
+    "date_as_cataloged": "2023",
+    "date_assessment": "Year per caption.",
+    "source_refs": [
+      "src-0043"
+    ],
+    "repository": "Old Tampa Photos",
+    "url": "https://www.oldtampaphotos.com/davis-islands-supermarket",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "all rights reserved (site notice) ; link only",
+    "rights_statement": "Linked only. Credit: (c) Chip Weiner 2023, Old Tampa Photos.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0031"
+    ],
+    "occupancy_refs": [
+      "occ-0022",
+      "occ-0021"
+    ],
+    "media_role": "present_day",
+    "notes": "Caption lists Subway, a dog groomer, a nail salon and two bars in the building.",
+    "reviewed": "Caption read 2026-12-17."
+  },
+  {
+    "id": "ast-9224",
+    "asset_type": "photograph",
+    "title": "Oggi Italian: patio and storefront at night with the Oggi roundel sign, 236 E Davis Blvd",
+    "creator": "That's So Tampa",
+    "date_as_cataloged": "2022-11",
+    "date_assessment": "Article date 2022-11-09; photo date not stated.",
+    "source_refs": [
+      "src-9203"
+    ],
+    "repository": "That's So Tampa",
+    "url": "https://thatssotampa.com/oggi-italian-davis-islands/",
+    "preview_url": "https://thatssotampa.com/wp-content/uploads/2022/11/OGGHeader.png",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only. Credit: That's So Tampa.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0029"
+    ],
+    "occupancy_refs": [
+      "occ-0050"
+    ],
+    "media_role": "business_storefront",
+    "notes": "Diners are not identified.",
+    "reviewed": "Image viewed 2026-12-17; not copied."
+  },
+  {
+    "id": "ast-9225",
+    "asset_type": "photograph",
+    "title": "Estela's Mexican Restaurant: dining room with a spread of dishes",
+    "creator": "Dive In Tampa Bay",
+    "date_as_cataloged": "2010-06",
+    "date_assessment": "Image uploaded June 2010; photo date not stated.",
+    "source_refs": [
+      "src-9204"
+    ],
+    "repository": "Dive In Tampa Bay",
+    "url": "https://www.diveintampabay.com/2010/10/08/estelasmexicanrestaurant/",
+    "preview_url": "https://www.diveintampabay.com/wp-content/uploads/2010/06/Estellas.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only. Credit: Dive In Tampa Bay.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0020"
+    ],
+    "occupancy_refs": [
+      "occ-0049"
+    ],
+    "media_role": "interior",
+    "notes": "A woman poses with the food; she is not named here. Location at 209 assumed from the post.",
+    "reviewed": "Image viewed 2026-12-17; not copied."
+  },
+  {
+    "id": "ast-9226",
+    "asset_type": "photograph",
+    "title": "Yeoman's Road Pub: crowded bar room with dartboard and English flags",
+    "creator": "Dive In Tampa Bay",
+    "date_as_cataloged": "2010-06",
+    "date_assessment": "Post date 2010-06-16; photo date not stated.",
+    "source_refs": [
+      "src-9205"
+    ],
+    "repository": "Dive In Tampa Bay",
+    "url": "https://www.diveintampabay.com/2010/06/16/tampayeomans-road-pub/",
+    "preview_url": "https://www.diveintampabay.com/wp-content/uploads/2010/06/yeoa.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "copyright publisher or photographer; link only",
+    "rights_statement": "Not committed. Catalogued and linked only. Credit: Dive In Tampa Bay.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0029"
+    ],
+    "occupancy_refs": [
+      "occ-0060"
+    ],
+    "media_role": "interior",
+    "notes": "Patrons not identified.",
+    "reviewed": "Image viewed 2026-12-17; not copied."
+  },
+  {
+    "id": "ast-9227",
+    "asset_type": "photograph",
+    "title": "Flooded Street on Davis Islands, Tampa, A",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1970s",
+    "date_assessment": "USF: creation date 1970, time period circa 1970s.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Commercial and Aerial Photography Collection)",
+    "repository_identifier": "gandy/52; article 1051",
+    "url": "https://digitalcommons.usf.edu/gandy/52",
+    "preview_url": "https://digitalcommons.usf.edu/gandy/1051/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0005",
+      "bld-0029",
+      "bld-0028"
+    ],
+    "occupancy_refs": [],
+    "media_role": "streetscape",
+    "notes": "USF: near E. Davis Blvd and Biscayne Ave. Cars in flood water in front of the Bay Isle corner, 234-236 and the next storefronts; a sign over 234-236 may read 'Island Health Foods' (not confirmed). Building identification is clm-9206. Probably the photo Old Tampa Photos shows as 'East Davis Boulevard during street flood' (ast-9220).",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  },
+  {
+    "id": "ast-9228",
+    "asset_type": "photograph",
+    "title": "Flooded Street on Davis Islands, Tampa, B",
+    "creator": "George Skip Gandy IV (Gandy Photographs)",
+    "date_as_cataloged": "1970s",
+    "date_assessment": "USF: creation date 1970, time period circa 1970s.",
+    "source_refs": [
+      "src-0099"
+    ],
+    "repository": "University of South Florida Libraries, Digital Commons (Gandy Commercial and Aerial Photography Collection)",
+    "repository_identifier": "gandy/241; article 1240",
+    "url": "https://digitalcommons.usf.edu/gandy/241",
+    "preview_url": "https://digitalcommons.usf.edu/gandy/1240/preview.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 3.0",
+    "rights_statement": "CC BY 3.0 per OAI dc:rights (checked 2026-12-17). Credit: George Skip Gandy IV, Gandy Photographs, University of South Florida Libraries. Linked, not copied into the repo.",
+    "in_repo": false,
+    "building_refs": [
+      "bld-0005",
+      "bld-0029",
+      "bld-0028"
+    ],
+    "occupancy_refs": [],
+    "media_role": "streetscape",
+    "notes": "USF: near E. Davis Blvd and Biscayne Ave. A boy rides a bicycle through the flood in front of the same row. Building identification is clm-9206. Probably the photo Old Tampa Photos shows as 'East Davis Boulevard during street flood' (ast-9220).",
+    "reviewed": "Preview downloaded and viewed 2026-12-17."
+  }
+]
