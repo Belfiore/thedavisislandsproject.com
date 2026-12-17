@@ -9,6 +9,7 @@ and src-3205 (USGS 3DEP, FL_HillsboroughPinellas_B24). Nothing here needs a logi
 import json
 import sys
 import threading
+import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -55,8 +56,10 @@ def footprints():
     print(len(data['features']), 'City footprints saved')
 
 
-def tile(name, workers=24, part=4 << 20):
-    """The server limits each connection, so the tile is fetched as byte ranges side by side."""
+def tile(name, workers=8, part=4 << 20):
+    """The server limits each connection, so the tile is fetched as a few byte ranges side by side.
+    More than about ten connections are refused (HTTP 429), so this stays well under that and waits
+    before every retry."""
     target = OUT / 'lidar' / name
     target.parent.mkdir(parents=True, exist_ok=True)
     request = urllib.request.Request(LIDAR + name, method='HEAD', headers=AGENT)
@@ -70,7 +73,7 @@ def tile(name, workers=24, part=4 << 20):
 
     def fetch(start):
         end = min(start + part, size) - 1
-        for attempt in range(6):
+        for attempt in range(8):
             try:
                 body, _ = get(LIDAR + name, {'Range': f'bytes={start}-{end}'}, timeout=600)
                 if len(body) != end - start + 1:
@@ -85,6 +88,7 @@ def tile(name, workers=24, part=4 << 20):
                 return
             except Exception as error:  # noqa: BLE001
                 last = error
+                time.sleep(20 * (attempt + 1))
         raise SystemExit(f'{name}: range {start} failed: {last}')
 
     with ThreadPoolExecutor(workers) as pool:
