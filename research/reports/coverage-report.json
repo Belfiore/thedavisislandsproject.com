@@ -1,5 +1,5 @@
 {
-  "generated_on": "2026-12-16",
+  "generated_on": "2026-12-17",
   "readiness_scale": "R0 none, R1 sources identified, R2 sources examined, R3 claims cross-checked, R4 ready to publish",
   "topics": {
     "predevelopment islands: names": {
@@ -124,11 +124,11 @@
     },
     "build-out by year (lot level)": {
       "readiness": "R2",
-      "note": "Every parcel read for 1938-39, 1957, 1965 and 1982 (interpretation, model plus visual sample). 1938 weak. FDOT 1973-1995 held, not counted."
+      "note": "Every parcel read for 1938-39, 1957, 1965, 1976, 1982, 1984 and 1995 (interpretation, model plus visual readings; every 1976-1995 vacant call checked by eye). 1938 weak; 106 north-half parcels stay unclear after visual review. FDOT 1973, 1975, 1980, 1987 and 1991 held, not counted."
     },
     "georeferenced historic aerials": {
       "readiness": "R3",
-      "note": "1938 mosaic, 1938 frame 20, 1957 frames 63-65, 1965 FDOT, 1982 frame: leave-one-out about 1.8-2.1 m against City centerlines."
+      "note": "1938 mosaic, 1938 frame 20, 1957 frames 63-65, FDOT 1965, 1976, 1984 and 1995, 1982 frame: leave-one-out about 1.7-2.1 m against City centerlines."
     },
     "streetscape_present_day": {
       "readiness": "R3 for walls, signs and colours on the 200 block east side; R2 elsewhere",
@@ -141,10 +141,10 @@
     "assets": 156,
     "places": 23,
     "buildings": 35,
-    "events": 76,
+    "events": 78,
     "people": 45,
     "organizations": 34,
-    "conflicts": 75,
+    "conflicts": 76,
     "geojson_features": {
       "natural_islands": 4,
       "plss_reference": 9,
