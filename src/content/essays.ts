@@ -101,8 +101,8 @@ export const essays: Record<StoryId, Passage[]> = {
       paragraphs: [
         'Of all the people on the Majestic, the one who had slept a few feet away could tell the least about what happened. TampaPix recounts George’s memory of being woken and told the captain couldn’t find his father. After the ship docked in France, he remembered being taken sightseeing in Paris. The October 16 Sarasota Herald places him in Paris, too.',
         'On October 23, a different liner, the Berengaria, left Cherbourg for New York. She arrived on the 29th. A little piece of the passenger list survives in the collection at TampaPix.',
-        'On line 23 is Elizabeth Davis, George’s stepmother. On line 25 is Le Roy Delaney, the lawyer who had expected to see Davis at ten.',
-        'Between them, on line 24, is George R. Davis. Age ten. Home address, Tampa, Florida.',
+        'George did not travel home alone. On line 23 is Elizabeth Davis, 23, married, born in Ocala, of Tampa. The Sarasota Herald identified her as George’s stepmother and said Davis had married her the year before. That makes her D. P. Davis’s wife, and the Tampa historian Rodney Kite-Powell records his marriage to Elizabeth Nelson Davis on October 10, 1925. On line 25 is Le Roy Delaney, 45, Davis’s attorney, the lawyer who had expected to see Davis at ten.',
+        'Between them, on line 24, is George R. Davis, whose surname the clerk spelled “Davies”. Age ten, born in Jacksonville. Home address, Tampa, Florida.',
       ],
       references: ['clm-8227', 'clm-8226', 'clm-8211'],
       furtherReading: {
@@ -206,7 +206,7 @@ export const essays: Record<StoryId, Passage[]> = {
     {
       heading: 'This time you could bid',
       paragraphs: [
-        'The first people who bought lots on Davis Islands in 1924 had to be quick. D. P. Davis set the prices in advance. If somebody ahead of you picked the lot you wanted, offering Davis another hundred dollars wasn’t going to move you up the line.',
+        'The first people who bought lots on Davis Islands in 1924 had to be quick. D. P. Davis set the prices in advance. If somebody ahead of you picked the lot you wanted, offering Davis another hundred dollars wasn’t going to move you up the line. So far, this 1954 sale is the only documented auction of Davis Islands land.',
         'Thirty years later, the seller was City Hall. And this time, an extra hundred might actually do you some good.',
         'On August 10 and 11, 1954, Tampa offered 73 lots at auction. In Kite-Powell’s account, builders and real estate agents took some, but most buyers were people looking for a place to build a home. Every lot that sold met or beat its appraisal.',
       ],

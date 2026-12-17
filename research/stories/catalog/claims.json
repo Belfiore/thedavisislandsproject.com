@@ -448,7 +448,7 @@
     "id": "clm-8226",
     "subject": "ast-8216",
     "predicate": "return voyage",
-    "value": "The Berengaria passenger list shows a departure from Cherbourg on October 23 and arrival at New York on October 29, 1926. George R. Davis, ten, is listed between Elizabeth Davis and Le Roy Delaney.",
+    "value": "The Berengaria passenger list shows a departure from Cherbourg on October 23 and arrival at New York on October 29, 1926. Line 23: Elizabeth Davis, 23, married, born Ocala, of Tampa. Line 24: George R. Davis, 10, born Jacksonville, surname spelled “Davies”. Line 25: Le Roy Delaney, 45.",
     "start": "1926-10-29",
     "end": "1926-10-30",
     "precision": "day",
@@ -855,8 +855,8 @@
     "start": "1926-04-26",
     "end": "1926-04-27",
     "precision": "day",
-    "evidence_class": "verified_primary_fact",
-    "confidence": "verified",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
     "source_refs": [
       "src-8263"
     ],
@@ -872,8 +872,8 @@
     "start": null,
     "end": null,
     "precision": "unknown",
-    "evidence_class": "verified_primary_fact",
-    "confidence": "verified",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
     "source_refs": [
       "src-8263"
     ],

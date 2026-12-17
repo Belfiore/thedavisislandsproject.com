@@ -207,9 +207,9 @@ Open questions for the owner:
 - The ten lidar-traced outlines go one step beyond the brief's three footprint sources. Keep them, or leave those buildings out until a layer has them?
 - The pool keeps its illustrative model; its real buildings are in the data with lidar heights (for example a 6.8 m gabled hall). Rebuild the pool from the data next?
 
-## Before the first deployment from this repository · 2026-12-17
+## First deployment from this repository · 2026-12-17
 
-The owner connected the host to this repository on 2026-12-17. Nothing has been deployed from it yet; the live site still serves the build of 2026-12-15. The next push to `main` publishes everything, so the memory-sharing preview is closed first, on branch `claude/production-gate`.
+The owner connected the host to this repository on 2026-12-17. Until then the live site served the build of 2026-12-15 from an older repository. Every push to `main` now publishes, so the memory-sharing preview was closed first, on branch `claude/production-gate` (pull request 16).
 
 - [x] **The preview is closed on a hosted site.** `/community`, `/admin` and `/api/community` answer 404 anywhere but the local edition, the review store is never opened there, and no page links to them (`src/community/edition.ts`, `local.ts`, `invite.tsx`; DECISIONS.md, "The memory-sharing preview does not exist on a hosted site"). The local edition works as before in the development server and in the browser tests.
 - [x] **Tests.** `tests/edition.test.ts` covers the switch, the store and the endpoint in each closed configuration. `tests/browser/production.spec.ts` runs against a second test server started as a host starts it. Taking the host rule or the endpoint's check out makes them fail.
@@ -217,5 +217,5 @@ The owner connected the host to this repository on 2026-12-17. Nothing has been 
 
 Visible changes on a hosted site: the home page ends after the stories (the "What do you remember?" block belongs to the local edition), the footer has no "Share a memory" link, and place pages show the research record without the memories section. The place page's opening line no longer says "or contribute a memory".
 
-Not done here: the first deployment itself, and a look at the result on the host. Both wait for the owner.
+Published on 2026-12-17: on the owner's instruction pull request 16 was merged into `main` (merge commit `d4db4bd`), and the host published it within a minute. Checked on https://davisislandsproject.com afterwards: `/admin`, `/community` and every request to `/api/community` answer 404, eleven public pages and the sitemap carry no mention of the preview, and `TEST_URL=https://davisislandsproject.com npx playwright test tests/browser/production.spec.ts` passes (it only reads). Research pull requests 15 and 13 were merged the same day and published the same way: a merge to `main` is now a deployment.
 
