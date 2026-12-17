@@ -39,6 +39,15 @@ export const stories: Story[] = [
     deck: 'Aboard the Majestic, the man who built Davis Islands made an appointment for ten in the morning. At five, the ship turned around to look for him.',
   },
   {
+    id: 'S004',
+    slug: 'an-airport-on-the-bay',
+    title: 'The day a giant jet landed at Peter O. Knight by mistake',
+    topic: 'Aviation',
+    cover: 'ast-8281',
+    place: airport,
+    deck: 'Tampa’s airlines had decided the island was too small for their planes. Sixty-six years later, the Air Force dropped in with a C-17. Getting it out took the rest of the afternoon.',
+  },
+  {
     id: 'S012',
     slug: '1926-real-estate-bust',
     topic: 'The land bust',
@@ -121,14 +130,5 @@ export const stories: Story[] = [
     photo: print('ast-0030'),
     year: 1927,
     deck: 'From the air, you could trace the edge of the neighborhood long before you could walk across it. Look closely at what’s inside the line.',
-  },
-  {
-    id: 'S004',
-    slug: 'an-airport-on-the-bay',
-    title: 'The runway lights at the end of the island',
-    topic: 'Aviation',
-    illustration: 'runway',
-    place: airport,
-    deck: 'Building Peter O. Knight Airport closed one end of a channel. Decades later, the bay came back across the airfield. Getting the lights on again took two months.',
   },
 ]

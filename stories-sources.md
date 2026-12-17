@@ -151,3 +151,38 @@ Burgert Brothers, courtesy Tampa–Hillsborough County Public Library System. Pu
 
 - [Davis Islands aerial view looking north of dredging in progress](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2390), June 12, 1927, PA 1115, negative 23976, ast-0019. Cover.
 - [Aerial view of Davis Islands under development, looking north](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4262), February 13, 1926, PA 3045, negative 17603, ast-0030. Compare the southern perimeter and open water.
+
+## Peter O. Knight Airport • S004
+
+Reviewed December 17, 2026. Same story ID and URL as the earlier lighting essay. Web reports below are unpaginated. Dates in the photo list refer to the images.
+
+### What supports the narrative
+
+- July 20, 2012 landing. WUSF’s opening paragraphs and Rice’s same-day Patch community post report 23 passengers plus 19 crew, giving 42 aboard. AOPA’s C-17 caption and discussion confirm the date and approximately four miles to MacDill. Patch reports the temporary closure. WUSF and the later aviation accounts differ on runway lengths, so no dimensions are asserted.
+- Departure. Cenciotti’s first two paragraphs cover fuel burn, runway orientation and departure shortly before sunset. The story links to the original video page. Similar alignment is an observation, not an investigation finding. The cause of the error is unconfirmed.
+- Newspaper gap. Patch cites the Tampa Tribune’s July 20, 2012 article at www2.tbo.com, article 437276. The host did not resolve and the Wayback availability lookup returned no capture for the cited URL. Original headline and print page unconfirmed. Omitted the attributed stopping distance. No contemporary opening-day clipping verified. The original local reports listed here are online news and community coverage.
+- Geography and dates. National Register and City of Tampa, clm-0049, three islands and Currituck Channel. TampaPix gives 1935, Covington 1936, Kite-Powell early 1937 with the administration building completed in 1938. See cfl-0014. USF’s 1936 aerial establishes visible runways only.
+- Terminal and airline years. Weiner’s first three paragraphs identify the namesake, seaplane basin, dining and dancing, yacht club proposal in 1952 and replacement in 1965. Compare TampaPix’s account of Eastern and National moving to Drew Field in 1946. The walk from car to terminal is a visual impression.
+- Helene and Milton. Airport authority releases cover inundation and restoration. Bay News 9 reports fixture and sign counts, plus Milton damage. The December release distinguishes runway repairs around Thanksgiving from taxiway repairs on December 6. See clm-1256–1258, clm-1285 and clm-8210.
+
+### Photos and references
+
+All three local images are unmodified medium previews credited to Burgert Brothers, USF Libraries. Each item links to [No Copyright – United States](https://rightsstatements.org/vocab/NoC-US/1.0/). The 1940 cover depicts the commercial era. No image or video of the 2012 incident is hosted locally.
+
+- 8281 [Airplane on the Tarmac of Peter O. Knight Airport on Davis Islands, December 20, 1940](https://digitalcommons.usf.edu/burgert/226/) · Burgert Brothers · 1940-12-20
+- 8282 [Aerial View of Tampa, Davis Islands, and the Peter O. Knight Airport, October 8, 1936](https://digitalcommons.usf.edu/burgert/210/) · Burgert Brothers · 1936-10-08
+- 8283 [Peter O. Knight Airport on Davis Islands, July 9, 1938](https://digitalcommons.usf.edu/burgert/730/) · Burgert Brothers · 1938-07-09
+- 8286 [A Military Cargo Plane Mistakenly Lands on a Civilian Airfield](https://www.wusf.org/american-homefront/2012-07-20/a-military-cargo-plane-mistakenly-lands-on-a-civilian-airfield) · Bobbie O’Brien · 2012-07-20
+- 8288 [Military Plane Inadvertently Lands at Peter O. Knight](https://patch.com/florida/southtampa/military-plane-lands-at-peter-o-knight-can-t-take-off-again) · David Rice · 2012-07-20
+- 8287 [Video: The C-17 Globemaster that made an “unscheduled stop” at Tampa’s Peter O. Knight departs from the small regional airport](https://theaviationist.com/2012/07/21/video-c17-departs-tampa/) · David Cenciotti · 2012-07-21
+- 8289 [Destination confusion](https://www.aopa.org/news-and-media/all-news/2015/may/05/destination-confusion) · Aircraft Owners and Pilots Association · 2015-05-05
+- 8284 [Peter O. Knight Airport, Davis Islands](https://www.oldtampaphotos.com/peter-o-knight-airport-on-davis-islands) · Chip Weiner · undated in catalog
+- 8285 [Tampa’s Airport History – Drew Field and Tampa International](https://tampapix.com/drewfield.htm) · TampaPix · undated in catalog
+- 0001 [The Story of Davis Islands 1924-1926](https://digitalcommons.usf.edu/sunlandtribune/vol4/iss1/5) · Covington, James W. · 1978-11
+- 0004 [The Continued Evolution of Davis Islands, 1931-1961](https://digitalcommons.usf.edu/sunlandtribune/vol27/iss1/9) · Kite-Powell, Rodney, II · undated in catalog
+- 0011 [Mediterranean Revival Style Buildings of Davis Islands (National Register Multiple Property Documentation Form)](https://npgallery.nps.gov/NRHP/AssetDetail?assetID=64500118) · Florida Bureau of Historic Preservation (prepared for the National Park Service) · 1989
+- 0031 [Davis Islands (City of Tampa neighborhood page)](https://www.tampa.gov/neighborhoods/davis-islands) · tampa.gov · undated in catalog
+- 1225 [Peter O. Knight Airport remains closed after storm surge washes over Tampa's Davis Islands](https://news.tampaairport.com/peter-o-knight-airport-remains-closed-after-storm-surge-washes-over-tampas-davis-islands/) · Hillsborough County Aviation Authority · 2024-10-01
+- 1226 [Peter O. Knight Airport resumes nighttime operations](https://news.tampaairport.com/peter-o-knight-airport-resumes-nighttime-operations/) · Hillsborough County Aviation Authority · 2024-12-06
+- 1227 [Tampa's KTPF Now Fully Operational Two Months after Hurricane Damage](https://www.ainonline.com/aviation-news/business-aviation/2024-12-12/tampas-ga-airport-now-fully-operational-after-storms) · Aviation International News · 2024-12-12
+- 1228 [Tampa's smaller airports are back operating after hurricanes](https://baynews9.com/fl/tampa/news/2024/11/28/tampa-airports-hurricane-damage) · Bay News 9 (Spectrum News) · 2024-11-28

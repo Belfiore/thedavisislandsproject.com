@@ -1,3 +1,7 @@
+# Airport story • December 17, 2026
+
+Expanded [Peter O. Knight Airport](http://127.0.0.1:3182/stories/an-airport-on-the-bay) with three USF previews, coverage of the 2012 C-17 diversion and the earlier commercial terminal. [Source notes](stories-sources.md) preserve three opening dates and the missing newspaper original. Typecheck, 24 application tests, 10 Python tests, research validation and checksums, build and 17 browser journeys passed. All three images loaded at 1440 and 390 pixels. Local airport revision only.
+
 # Land bust • December 17, 2026
 
 [The year Davis Islands ran out of buyers](http://127.0.0.1:3182/stories/1926-real-estate-bust) adds three property histories and two aerials. [Source review](stories-sources.md) records the competing interpretations of the $4 million figure and missing original classified. Corrected the two related essays. Catalog validation, checksums, typecheck, build, 24 application tests, 10 Python tests and 17 browser tests passed. Checked live image loading at 1440 and 390 pixels. Local only.

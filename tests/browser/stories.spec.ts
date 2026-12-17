@@ -31,6 +31,11 @@ for (const width of [1440, 390, 320]) {
         await expect(page.locator('.storyArt circle[fill="none"]')).toHaveCount(17)
         await expect(page.locator('.passage').last()).toContainText('unconfirmed')
       }
+      if (path?.endsWith('/an-airport-on-the-bay')) {
+        await expect(page.locator('figure')).toHaveCount(3)
+        await expect(page.locator('.passage').first()).toContainText('MacDill')
+        await expect(page.locator('.passage').last()).toContainText('December 6')
+      }
       const passages = page.locator('.passage')
       expect(await passages.count()).toBeGreaterThanOrEqual(3)
       for (const passage of await passages.all()) {
