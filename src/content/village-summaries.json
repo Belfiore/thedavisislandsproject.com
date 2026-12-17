@@ -50,7 +50,7 @@
     { "text": "This row of shops dates from 1953 by the county assessor’s estimate, on a lot that was open ground in the aerial photograph of 1938 to 1939.", "records": ["clm-0119", "bst-3238"] },
     { "text": "Davis Island Hardware, reported at 221 from 1954 to 1969, is the earliest shop found, and a second hardware store, Davis Island Sentry Hardware, is reported at 241 from 1978 to 2004.", "records": ["occ-0071", "occ-0072"] },
     { "text": "In 2008 the canopy was taken down and replaced, with new storefronts.", "records": ["clm-0196"] },
-    { "text": "The businesses seen here in 2026 are all places to eat: Grecian Island Restaurant, Farrell’s on the Island, Islands Pizza and Spartaco’s Kitchen.", "records": ["occ-0040", "occ-0038", "occ-0042", "occ-0046"] }
+    { "text": "The businesses on record here in 2026 are all places to eat: Grecian Island Restaurant, Farrell’s on the Island, Islands Pizza and Spartaco’s Kitchen.", "records": ["occ-0040", "occ-0038", "occ-0042", "occ-0046"] }
   ],
   "bld-0027": [
     { "text": "The county assessor’s estimate dates this office building to 1960; in the aerial photograph of 1938 to 1939 the lot was open ground.", "records": ["clm-0120", "bst-3228"] },
@@ -60,7 +60,7 @@
   "bld-0028": [
     { "text": "This has been the Davis Islands Pharmacy for as long as the record runs: the store is reported to have opened in 1949, and the county assessor’s estimate dates the building to 1950.", "records": ["occ-0006", "clm-0121"] },
     { "text": "Its builder is not on record, and the lot was open ground in the aerial photograph of 1938 to 1939.", "records": ["bld-0028", "bst-3231"] },
-    { "text": "The pharmacy also held a post office counter, seen between September 2015 and April 2022, and was still here in December 2026.", "records": ["occ-0061", "occ-0006"] }
+    { "text": "The pharmacy was still here in December 2026; it also held a post office counter seen between September 2015 and April 2022.", "records": ["occ-0061", "occ-0006"] }
   ],
   "bld-0029": [
     { "text": "This storefront building dates from 1958 by the county assessor’s estimate; its builder and first use are not on record.", "records": ["clm-0122", "bld-0029"] },

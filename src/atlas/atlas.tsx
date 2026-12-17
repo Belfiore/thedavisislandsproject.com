@@ -23,6 +23,7 @@ import { appearances, streetscape, monthText } from './street/looks'
 import { MapNote, PeriodRecord } from './period'
 import { Panel } from '@/components/panel'
 import { BuildingList } from '@/components/building-list'
+import { StreetscapeStrip } from '@/components/village-media'
 import { BuildingStory } from '@/components/story'
 import { front, frontOfWay } from './street/record'
 import { atPlace } from '@/content/photographs'
@@ -380,6 +381,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                     open={open}
                   />
                 )}
+                {year === present && <StreetscapeStrip />}
                 <VillageYear year={year} future={future} onYear={(y) => go(undefined, y)} open={open}>
                   {year === 2024 && <Surge hour={storm} onHour={setHour} />}
                 </VillageYear>

@@ -1,6 +1,6 @@
 # The 3D map, dressed and navigable · December 17, 2026
 
-Branch `fable/3d-map-overhaul`, from main at `4a1119e`. Not merged and not deployed. `research/` and the Village pages were not touched.
+Branch `fable/3d-map-overhaul`, from main at `4a1119e` and merged up to main at `5f26027`. Not merged into main and not deployed. `research/` and the Village pages were not touched.
 
 - **Street.** The 338 lidar paint fragments on East Davis are fitted into about 100 clean strokes: double yellow centre line, lane lines, stop bars and parking bays at one pitch, cut at the kerb, none crossing another. Paint, crossing lines and paving joints lie as a film on the paving and draw without flicker. The three crossings are brick pavers inside concrete bands, with corner beds and shrubs. Lamps, stop signs, sign posts, bins and picnic tables were rebuilt. Street trees have limbs and leaf sprays; palms have bowed trunks and hanging fronds.
 - **Water.** A shader with four scales of drifting ripples, sun glint and flecks, and colour by distance from the shore: turquoise in the canals and basins, deep blue in the bay, a pale line at the seawall.
@@ -19,7 +19,7 @@ What is honest to say about it:
 - The work was checked in a browser with software rendering only (no graphics card here). On such a machine the water is held still and trees keep their plain form, by design, and the first load is one to two seconds heavier than main. Frame rates on a real graphics card and on a real phone were not measured.
 - The trees of the surveyed street and the rule-planted trees beside them are two different drawings and look it at the crossings.
 
-Typecheck, 137 application tests, 10 Python tests, the production build and 33 of 34 Chrome journeys passed. The one failure, the enlarged photograph on a Village card, needs an image from a library host this session's network blocks; nothing it touches was changed. One journey was corrected: the Village transect clicked its next point before the first record had opened. Checked at 1440 and 390 pixels: the whole island, Tampa General, house roofs, Marjorie Park, the yacht club, the East Davis crossings from above and on foot, and 1926.
+Typecheck, 141 application tests, 10 Python tests, the production build and 34 of 35 Chrome journeys passed on the merged code. The one failure, the photograph gallery on a Village business card, needs images from library hosts this session's network blocks; nothing it touches was changed here. One journey was corrected: the Village transect clicked its next point before the first record had opened. Checked at 1440 and 390 pixels: the whole island, Tampa General, house roofs, Marjorie Park, the yacht club, the East Davis crossings from above and on foot, and 1926.
 
 # The Village by building · December 17, 2026
 
@@ -303,3 +303,26 @@ Also listed, not drawn: 24 roofs of 30 square metres or more that no layer outli
 - **The main hospital building is one City outline of 30,669 square metres** (`city-392785`), drawn as a single mass at its median roof height, 20.9 m, though its highest returns are at 42 m. Its towers are not told apart, and it is flagged: the lidar shows about 2,485 square metres of roof beyond the outline.
 - **Tree crowns from the lidar are not extended beyond the Village blocks.** The stand-in street trees remain there, and the help text says they are illustrative.
 - **The pool** still keeps its illustrative model, as before.
+
+## Village photographs from research batch 92xx · 2026-12-17
+
+Built on `claude/village-photos` from `main` at `4a1119e` (pull request 21, the Village media index). Nothing under `research/` was changed.
+
+- **Compile step.** `scripts/compile-village-media.mjs` (now part of `npm run catalog`) projects `research/datasets/village-media/village-media-index.json` into `src/content/village-media.generated.json`: per building its display title, other names, main photo, Street View fallback, chronological gallery and business media map. Each item keeps `display_class`, `credit`, `rights_status`, `url`, `image_url`, `date_label`, `category`, `occupancy_ids`, `era_occupancy_ids` and `streetview`. Research working fields (`notes`, `link_basis`, `verification`, camera coordinates) stay behind. Only `open` and `credited_link` items may carry an image address; aerials and Street Views never do. Every address must be https with no key, signature or private storage host, and the Street View Static API is refused outright. Two presentational clean-ups: the research remark "Linked, not copied into the repo" is dropped from credit lines, and a credit that repeats one name ("That's So Tampa, That's So Tampa") names it once. Undated items, sorted by research as `9999`, are marked "Undated".
+- **Tests.** `tests/village-media.test.ts` fails if a building lacks a main photo or a display title, if an item has no credit, if any image file in the repository is named for an item that is not `open` or for a Street View panorama, or if a Google key appears in the code or the compiled record. `tests/buildings.test.ts` now checks business photos against the media map (every catalogued photo of a business is on its card, never dated after it) and that a building page shows only repository images.
+- **Titles.** `titleOf` returns the curated display title ("238 E Davis Blvd · Bay Isle Building") on the building page, the `/village` list and the home strip, with other names beneath. A building with no photograph shows a plate with its name, never a bare number.
+- **Main photo.** Today's building page leads with `recommended_main_photo`: the archival photograph with its credit, or a live Street View through the Maps Embed API (`GOOGLE_EMBED_KEY`, lazy-loaded, "Google Street View, <month>"). An earlier year still shows only a photograph taken by then. List rows and strip cards show the archival main photo or the first open photograph, else a plate with a "View street" button that opens the embed. Without a key every Street View is a link to the same view in Google Maps.
+- **Photographs over time.** Every building page lists its gallery oldest first, by decade, with date, kind, caption and credit; aerials are dated text rows and FDOT frames are never shown as pictures.
+- **Gallery.** "View all photos / media" opens a full-window gallery of every item: filter by kind and by business, arrow keys and swipe, credit and source on each slide. Credited items show their source's image with full credit and a link (Seb, 17 Dec 2026).
+- **Business cards.** Each card shows the pictures research ties to that business, and street views from its years under "Street views from its years here", worded "On record at this address in <month year>".
+- **Building history and the street.** The history section shows construction, building, pre-building and aerial items; `/village` shows the two streetscape photographs today.
+- **Summaries.** Two wording changes in `src/content/village-summaries.json` (bld-0026 "on record here in 2026"; bld-0028 pharmacy sentence turned round). Their cited records are unchanged.
+
+**Checks (2026-12-17).** `npm run catalog`, `npm run typecheck` clean, `npm test` 121 of 121, `npm run build`, and the 35 browser tests with `CHROME_CHANNEL=chrome` (Playwright's own Chromium is not installed here). Checked `/village`, the home strip and buildings 238, 219 and 202 in the browser at 1440 and 375 pixels, with no horizontal overflow; the embed address was checked with a dummy key and the Maps link without one.
+
+### Not done, and why
+
+- **No live embed was seen.** No Embed API key is set locally or in this repository; the iframe address is built and tested, but a real panorama loads only once `GOOGLE_EMBED_KEY` is set in the host's environment. Restrict that key to the site's addresses: an embed key is always visible in the page.
+- **Street View headings are geometric and not checked by eye** (research's own caveat). 17 gallery views have no heading and open at the panorama's default.
+- **Aerial crops are not served yet**, so every aerial is a dated line of text.
+- **A building's title can name a later business.** In a past year the list row still reads "232 E Davis Blvd · Davis Islands Pharmacy", as the title names the building; the businesses listed for that year are unchanged.
