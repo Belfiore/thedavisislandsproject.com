@@ -1,0 +1,189 @@
+[
+  {
+    "id": "evt-9301",
+    "title": "D. P. Davis deeds hospital site and Tampa approves $1M hospital bond",
+    "start": "1925-03-19",
+    "end": "1925-03-20",
+    "precision": "day",
+    "source_refs": [
+      "src-9301"
+    ],
+    "claim_refs": [
+      "clm-9301"
+    ]
+  },
+  {
+    "id": "evt-9302",
+    "title": "Tampa Municipal Hospital opens on Davis Islands with 186 beds",
+    "start": "1927",
+    "end": "1928",
+    "precision": "year",
+    "source_refs": [
+      "src-9301"
+    ],
+    "claim_refs": [
+      "clm-9302"
+    ]
+  },
+  {
+    "id": "evt-9303",
+    "title": "Tampa Sailing Squadron founded (later Davis Island Yacht Club)",
+    "start": "1933",
+    "end": "1934",
+    "precision": "year",
+    "source_refs": [
+      "src-9306",
+      "src-9307"
+    ],
+    "claim_refs": [
+      "clm-9315"
+    ]
+  },
+  {
+    "id": "evt-9304",
+    "title": "Tampa Sailing Squadron renamed Davis Island Yacht Club",
+    "start": "1941",
+    "end": "1942",
+    "precision": "year",
+    "source_refs": [
+      "src-9307"
+    ],
+    "claim_refs": [
+      "clm-9315"
+    ]
+  },
+  {
+    "id": "evt-9305",
+    "title": "Tampa Municipal Hospital renamed Tampa General Hospital",
+    "start": "1956",
+    "end": "1957",
+    "precision": "year",
+    "source_refs": [
+      "src-9301"
+    ],
+    "claim_refs": [
+      "clm-9303"
+    ]
+  },
+  {
+    "id": "evt-9306",
+    "title": "Davis Islands Garden Club builds clubhouse at 81 Columbia Drive",
+    "start": "1957",
+    "end": "1958",
+    "precision": "year",
+    "source_refs": [
+      "src-9311"
+    ],
+    "claim_refs": [
+      "clm-9331"
+    ]
+  },
+  {
+    "id": "evt-9307",
+    "title": "Original 1938 Peter O. Knight Airport administration building demolished and replaced",
+    "start": "1965",
+    "end": "1966",
+    "precision": "year",
+    "source_refs": [
+      "src-9307",
+      "src-9309"
+    ],
+    "claim_refs": [
+      "clm-9323"
+    ]
+  },
+  {
+    "id": "evt-9308",
+    "title": "TGH designated Level I Trauma Center and opens West Pavilion",
+    "start": "1986",
+    "end": "1987",
+    "precision": "year",
+    "source_refs": [
+      "src-9301"
+    ],
+    "claim_refs": [
+      "clm-9304"
+    ]
+  },
+  {
+    "id": "evt-9309",
+    "title": "TGH opens Children's Medical Center in East Pavilion",
+    "start": "1992",
+    "end": "1993",
+    "precision": "year",
+    "source_refs": [
+      "src-9301"
+    ],
+    "claim_refs": [
+      "clm-9304"
+    ]
+  },
+  {
+    "id": "evt-9310",
+    "title": "TGH Bayshore Pavilion opens in phases",
+    "start": "2007",
+    "end": "2008",
+    "precision": "year",
+    "source_refs": [
+      "src-9301"
+    ],
+    "claim_refs": [
+      "clm-9305"
+    ]
+  },
+  {
+    "id": "evt-9311",
+    "title": "Peter O. Knight Airport runways renumbered from 3/21 and 17/35 to 4/22 and 18/36",
+    "start": "2011-01-13",
+    "end": "2011-01-14",
+    "precision": "day",
+    "source_refs": [
+      "src-9312"
+    ],
+    "claim_refs": [
+      "clm-9324"
+    ]
+  },
+  {
+    "id": "evt-9312",
+    "title": "TGH breaks ground on 13-story Taneja Surgical, Neuroscience & Transplant Tower",
+    "start": "2024-04-15",
+    "end": "2024-04-16",
+    "precision": "day",
+    "source_refs": [
+      "src-9302",
+      "src-9303"
+    ],
+    "claim_refs": [
+      "clm-9307"
+    ]
+  },
+  {
+    "id": "evt-9313",
+    "title": "TGH adds two rooftop helipads atop Bayshore Pavilion and deploys AquaFence against Hurricane Helene",
+    "start": "2024-09",
+    "end": "2024-10",
+    "precision": "month",
+    "source_refs": [
+      "src-9303",
+      "src-9304",
+      "src-1229"
+    ],
+    "claim_refs": [
+      "clm-9306"
+    ]
+  },
+  {
+    "id": "evt-9314",
+    "title": "TGH Taneja Surgical, Neuroscience & Transplant Tower tops out",
+    "start": "2026-04",
+    "end": "2026-05",
+    "precision": "month",
+    "source_refs": [
+      "src-9303"
+    ],
+    "claim_refs": [
+      "clm-9307"
+    ]
+  }
+]

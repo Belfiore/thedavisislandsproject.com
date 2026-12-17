@@ -1,0 +1,97 @@
+[
+  {
+    "id": "plc-9301",
+    "name": "Marjorie Park Marina (Davis Islands Yacht Basin)",
+    "place_type": "marina",
+    "alternate_names": [
+      "Marjorie Park Yacht Basin",
+      "Davis Islands Yacht Basin",
+      "Municipal Yacht Basin"
+    ],
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9302",
+    "name": "Davis Island Yacht Club basin and grounds",
+    "place_type": "marina",
+    "alternate_names": [
+      "DIYC Basin",
+      "Davis Islands Yacht Club"
+    ],
+    "existence": {
+      "start": "1933",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9303",
+    "name": "Davis Islands Seaplane Basin",
+    "place_type": "basin",
+    "alternate_names": [
+      "Seaplane Basin",
+      "Davis Island Seaplane Basin Boat Ramp"
+    ],
+    "existence": {
+      "start": "1935",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9304",
+    "name": "Davis Islands Dog Beach and Davis Islands Beach",
+    "place_type": "beach",
+    "alternate_names": [
+      "Davis Islands Dog Park & Dog Beach"
+    ],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    }
+  },
+  {
+    "id": "plc-9305",
+    "name": "Davis Islands Seawall",
+    "place_type": "waterfront infrastructure",
+    "alternate_names": [
+      "Davis Islands Perimeter Seawall"
+    ],
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9306",
+    "name": "Sandra W. Freedman Tennis Complex",
+    "place_type": "recreation facility",
+    "alternate_names": [
+      "Davis Islands Tennis Complex"
+    ],
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9307",
+    "name": "Davis Islands Garden Club grounds",
+    "place_type": "civic grounds",
+    "alternate_names": [
+      "81 Columbia Drive"
+    ],
+    "existence": {
+      "start": "1957",
+      "end": null,
+      "precision": "year"
+    }
+  }
+]

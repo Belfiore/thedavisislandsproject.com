@@ -147,3 +147,10 @@ Draft for A5201 (not sent): To: FDOT Surveying and Mapping, Aerial Photography (
 | A9204 | Community photo call for the 13 buildings with no archival photo | Davis Islands residents (via Seb) | Family snapshots of storefronts 1950-2000 | Free | Draft for Seb; not sent |
 
 Draft for A9204 (not sent): "We're building a photo timeline for every shop on East Davis Blvd. Do you have old photos of 201, 202, 205-209, 210, 211, 212-216, 215, 218-220, 234-236, 302, 311, 337 or 340 E Davis Blvd, from any year? A storefront in the background counts. We credit every photo with your name or as you prefer. Share at davisislandsproject.com/community."
+
+## Waterfront landmarks, marinas, airport and TGH (added 2026-12-17, batch 93xx)
+
+- **A9301 (free, local compute):** Extract per-wing 2025 USGS 3DEP lidar height percentiles for the 6 OSM sub-buildings inside TGH city-392785 (plus post-2025 Taneja Tower height once flown) using laspy in a GIS venv on USGS tiles 471502_W / 471802_W.
+- **A9302 (free, no outreach without Seb):** Verify exact DIYC wet and dry slip counts from a published DIYC dock chart or annual report (resolves cfl-9303).
+- **A9303 (free, browser):** Open Florida Memory items 274248 (Peter O. Knight Airport) and 28205 (Seaplane landing in Tampa) in a browser (HEAD returned HTTP 403 to non-browser fetch) to confirm public-domain status and direct image URLs.
+- **A9304 (free, public record):** Locate HCAA Peter O. Knight Airport Master Plan PDF and 1965 replacement terminal architectural details to complement src-4222 and src-9307.
