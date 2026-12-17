@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { VillageSnapshot } from '@/components/commercial'
-import { observationYears } from '@/content/evidence'
+import { first } from '@/content/village'
 import { MapNote, PeriodRecord } from './period'
 import { Panel } from '@/components/panel'
 import { atPlace } from '@/content/photographs'
@@ -41,7 +41,11 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const saving = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const future = village && params.get('mode') === 'future'
   const value = Number(params.get('year'))
-  const year = !future && (village ? observationYears : yearStops).includes(value) ? value : present
+  // The Village has a state for every year from 1925. The island atlas has dated stops.
+  const year =
+    !future && (village ? Number.isInteger(value) && value >= first && value <= present : yearStops.includes(value))
+      ? value
+      : present
   const requested = future ? undefined : placeBySlug(params.get('place') ?? '')
   const place =
     requested && (!village || requested.district) ? recordAt(requested, year) : undefined
@@ -49,13 +53,10 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     place &&
     atPlace(place.id).find((item) => item.id === Number(params.get('photo')) && item.year <= year)
   const building =
-    !future && year === present && !place
+    !future && (village || year === present) && !place
       ? data?.buildings.find((b) => b.id === Number(params.get('building')))
       : undefined
-  const index =
-    village && year === present && !future
-      ? stops.findIndex((stop) => stop.key === params.get('walk'))
-      : -1
+  const index = village && !future ? stops.findIndex((stop) => stop.key === params.get('walk')) : -1
   const stop = stops[index]
   const distance = params.has('m') ? Number(params.get('m')) : NaN
   const saved =
@@ -110,6 +111,10 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     else window.history.pushState(null, '', url)
     setHelp(false)
   }
+  const select = useRef<(target: Place | Building) => void>(() => {})
+  useEffect(() => {
+    select.current = (target) => go(target, village ? year : present)
+  })
   useEffect(() => {
     // The address has caught up, unless the slider has moved again since.
     if (!saving.current) setSlide(undefined)
@@ -131,7 +136,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
       .then(([{ start }, geo]) => {
         if (!live || !canvas.current) return
         setData(geo)
-        engine.current = start(canvas.current, geo, (b) => go(b, present), fail)
+        // Selecting in the Village keeps the year on screen. Elsewhere buildings are present-day.
+        engine.current = start(canvas.current, geo, (b) => select.current(b), fail)
         setStatus('ready')
       })
       .catch(fail)
@@ -332,7 +338,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             )}
           </>
         )}
-        {village && year === present && !future && status === 'ready' ? (
+        {village && !future && status === 'ready' ? (
           <>
             <button
               className="streetEntry"

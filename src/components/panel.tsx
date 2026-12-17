@@ -7,7 +7,7 @@ import { recordAt, bay, present, photos, type PhotoId } from '@/content/records'
 import { atPlace } from '@/content/photographs'
 import type { View } from '@/atlas/scene'
 import { centre, heightOf } from '@/atlas/geo'
-import { facing } from '@/atlas/street/elevations'
+import { facing } from '@/atlas/street/outline'
 export function Panel({ view, photo, close }: { view: View; photo?: PhotoId; close: () => void }) {
   const { place: p, building: b, year } = view
   const record = p && recordAt(p, year)

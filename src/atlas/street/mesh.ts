@@ -39,10 +39,8 @@ function lettering(signs: Letters[]) {
   )
 }
 
-export function streetMesh(data: AtlasData) {
-  const parts: Model = []
-  buildings(parts, data.buildings)
-  promenade(parts)
+// Triangles for one set of parts, with the picking id of each triangle.
+function triangles(parts: Model) {
   const positions: number[] = [],
     shades: number[] = [],
     ids: number[] = [],
@@ -63,6 +61,18 @@ export function streetMesh(data: AtlasData) {
   geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   geo.setAttribute('color', new T.Float32BufferAttribute(shades, 3))
   geo.computeVertexNormals()
+  return { geo, ids }
+}
+
+/**
+ * The street for one year. `pick` lists the meshes a click may land on.
+ * Buildings of unknown form are a separate see-through mesh, so they never read as surveyed.
+ */
+export function streetMesh(data: AtlasData, year: number) {
+  const parts: Model = []
+  const drawn = buildings(parts, year, data.buildings)
+  promenade(parts, year)
+  const { geo, ids } = triangles(parts.filter((p) => !p.ghost))
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   // Use the scene position so grain stays anchored as the camera turns.
   // A narrow reflection band gives the glazing a horizon without borrowing imagery.
@@ -111,6 +121,16 @@ export function streetMesh(data: AtlasData) {
   const mesh = new T.Mesh(geo, material)
   mesh.userData.ids = ids
   mesh.castShadow = mesh.receiveShadow = true
-  mesh.add(lettering(parts.flatMap((p) => p.signs)))
-  return mesh
+  const signs = parts.flatMap((p) => p.signs)
+  if (signs.length) mesh.add(lettering(signs))
+  const unknown = triangles(parts.filter((p) => p.ghost))
+  const ghost = new T.Mesh(
+    unknown.geo,
+    new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false }),
+  )
+  ghost.userData.ids = unknown.ids
+  ghost.renderOrder = 2
+  const group = new T.Group()
+  group.add(mesh, ghost)
+  return { group, pick: [mesh, ghost], drawn, year }
 }

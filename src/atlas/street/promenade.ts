@@ -1,4 +1,6 @@
-import { Tools, type Model, circle, dark, chalk, curb, bronze } from './parts'
+import { Tools, type Model, circle, dark, curb } from './parts'
+import { present } from '../../content/village'
+import { furnished } from './looks'
 import { type V, street, length } from './route'
 
 export function inside(east: number, south: number) {
@@ -106,7 +108,8 @@ function stop(t: Tools, s: number, side: number) {
     t.quad(paint, pt(i, 0.48, 0.061), pt(i + 1, 0.48, 0.061), [x + side * 0.061, y, 2.56])
     t.quad('#b4392b', pt(i, 0.446, 0.065), pt(i + 1, 0.446, 0.065), [x + side * 0.065, y, 2.56])
   }
-  const corner = (u: number, h: number): V => [x + side * 0.081, y + side * u, h]
+  // Lettering corners go through the same street-to-scene mapping as every face.
+  const corner = (u: number, h: number): V => t.point(x + side * 0.081, y + side * u, h)
   t.part.signs.push({
     text: 'STOP',
     color: paint,
@@ -183,23 +186,18 @@ function oak(t: Tools, x: number, d: number, r: number) {
     }
   }
 }
-function table(t: Tools, s: number, d: number, cloth: string) {
-  t.rod(iron, [s, d, 0.16], [s, d, 2.6], 0.035)
-  t.rod(bronze, [s, d, 0.9], [s, d, 0.97], 0.54, 0.54, 16)
-  t.rod(cloth, [s, d, 2.31], [s, d, 2.84], 1.32, 0.048, 12)
-  for (const k of [-1, 1]) {
-    const x = s + 0.88 * k
-    for (const x0 of [-0.2, 0.2])
-      for (const v of [-0.21, 0.21])
-        t.rod(iron, [x + x0, d + v, 0.16], [x + x0, d + v, 0.63], 0.021, 0.02, 5)
-    t.box(iron, x, d, 0.63, 0.49, 0.54, 0.055)
-    t.box(iron, x + k * 0.224, d, 0.67, 0.045, 0.51, 0.43)
-  }
-}
-
-export function promenade(model: Model) {
+/**
+ * The roadway and, from the first dated view of the present layout, its markings and furniture.
+ * Earlier years show the carriageway and pavements alone: their layout then is not recorded.
+ */
+export function promenade(model: Model, year = present) {
   const road = new Tools(model, 'Boulevard • pavement')
   road.box('#716f6d', length / 2, 0, -0.09, length + 19, 21.2, 0.09)
+  if (!furnished(year)) {
+    const plain = road.group('Pavements • layout not recorded')
+    for (const k of [-1, 1]) plain.box('#c8c2b6', length / 2, k * 19.6, 0, length + 19, 18.2, 0.15)
+    return
+  }
   const strip = road.group('Lane paint and parking')
   for (const [a, b] of [
     [9.1, 164.4],
@@ -267,20 +265,6 @@ export function promenade(model: Model) {
   rack(furniture, 11, 9.3)
   for (const s of [18, 39, 65, 97, 124, 149, 193, 222, 258, 287, 326])
     for (const k of [-1, 1]) light(furniture, s + k * 2.7, 11.17 * k)
-  const tables = road.group('Outdoor seating')
-  for (const [s, d, c] of [
-    [50.5, 16, '#d2b464'],
-    [54, 16, '#d2b464'],
-    [58, 16, '#dcb853'],
-    [43, -14.7, '#bc6b39'],
-    [59, -15, dark],
-    [66, -20, '#6c9693'],
-    [122, -14, '#a64432'],
-    [126, -14, '#af4630'],
-    [133, -11.85, '#486481'],
-    [104, 12.35, chalk],
-  ] as const)
-    table(tables, s, d, c)
   const trees = road.group('Street planting')
   for (const [s, d, r] of [
     [11, 8, 5.6],

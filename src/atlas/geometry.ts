@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { isFront } from './street/elevations'
+import { isFront, facing } from './street/outline'
 import { inside } from './street/promenade'
 import { appendPool, atPool } from './pool'
 import { local, heightOf, centre, type AtlasData, type Building } from './geo'
@@ -95,7 +95,8 @@ const widths: Record<string, number> = {
   pier: 3,
 }
 function building(batch: Surface, b: Building, selected = false) {
-  const h = heightOf(b)
+  // East Davis blocks take the surveyed height. Raw map tags there run to 18 m for one storey.
+  const h = facing(b.id)?.height ?? heightOf(b)
   const p = b.p.map(local)
   const roof = b.levels && b.levels >= 5 ? '#cbc5ae' : palette[b.id % palette.length]
   batch.solid(p, 0.5, h + 0.5, selected ? '#ff8649' : roof, selected ? '#f6ac5c' : '#f8e9cb', b.id)

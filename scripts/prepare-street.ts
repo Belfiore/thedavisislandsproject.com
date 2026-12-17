@@ -3,10 +3,13 @@ import { buildings } from '../src/atlas/street/fronts'
 import { promenade } from '../src/atlas/street/promenade'
 import { world } from '../src/atlas/street/route'
 import type { Model } from '../src/atlas/street/parts'
+import { present, building } from '../src/content/village'
 
 const parts: Model = []
-buildings(parts, JSON.parse(readFileSync('public/atlas.json', 'utf8')).buildings)
-promenade(parts)
+// The editable scene shows the present year. Pass another year to export that state instead.
+const year = Number(process.argv[2]) || present
+const drawn = buildings(parts, year, JSON.parse(readFileSync('public/atlas.json', 'utf8')).buildings)
+promenade(parts, year)
 const cameras = [
   ['Little Palm Café', world(47.35, 7, 1.8), world(44.45, 19, 2.43), 39],
   ['Bay Isle', world(149, 5, 2.6), world(138, -14, 4.05), 36],
@@ -19,7 +22,24 @@ const cameras = [
 mkdirSync('.local/east-davis', { recursive: true })
 writeFileSync(
   '.local/east-davis/geometry.json',
-  JSON.stringify({ parts, cameras }, (_, v) =>
-    typeof v === 'number' ? Math.round(v * 100000) / 100000 : v,
+  JSON.stringify(
+    {
+      year,
+      // What each building is drawn from, so the Blender scene carries its own provenance.
+      buildings: drawn.map(({ building: id, way, appearance: a }) => ({
+        id,
+        way,
+        address: building(id)?.address,
+        shown: a.shown,
+        label: a.label,
+        views: a.look?.views ?? [],
+        confidence: a.confidence,
+        height: a.height,
+      })),
+      parts,
+      cameras,
+    },
+    (_, v) =>
+      typeof v === 'number' ? Math.round(v * 100000) / 100000 : v,
   ),
 )

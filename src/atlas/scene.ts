@@ -4,13 +4,14 @@ import { baySurface } from './water'
 import { streetMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
-import { isFront, facing } from './street/elevations'
+import { isFront, facing } from './street/outline'
 import type { Walk } from './street/stops'
 import { geometry, dispose, highlight, details, poolModel } from './geometry'
 import { historicalLayers } from './history'
 import { atPool } from './pool'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
 import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
+import { first } from '@/content/village'
 export interface View {
   year: number
   place?: Place
@@ -28,6 +29,16 @@ export function start(
   const scene = new T.Scene()
   const { terrain, town, blocks, ground, poolOverview, streetOverview } = geometry(data)
   let street: ReturnType<typeof streetMesh> | undefined
+  // The Village street is rebuilt for the year shown. Elsewhere it appears only at close range.
+  function lay(year: number) {
+    if (street?.year === year) return
+    if (street) {
+      scene.remove(street.group)
+      dispose(street.group)
+    }
+    street = streetMesh(data, year)
+    scene.add(street.group)
+  }
   const walker = streetCamera(canvas, request)
   const mid = new T.Vector3(...world(173, 0))
   const historical = historicalLayers()
@@ -129,12 +140,11 @@ export function start(
     if (neighborhood) neighborhood.visible = camera.zoom >= 6
     const walk = view.walk
     const target = walk ? walker.pose(width, height) : controls.target
-    const close = town.visible && (!!walk || (camera.zoom >= 4 && target.distanceTo(mid) < 800))
-    if (close && !street) {
-      street = streetMesh(data)
-      town.add(street)
-    }
-    if (street) street.visible = close
+    const close = view.village
+      ? view.year >= first
+      : town.visible && camera.zoom >= 4 && target.distanceTo(mid) < 800
+    if (close) lay(view.year)
+    if (street) street.group.visible = close
     streetOverview.visible = !close
     const shadow = sun.shadow.camera
     const extent = walk ? 43 : Math.min(3300, (1700 * Math.max(1, width / height)) / camera.zoom)
@@ -222,7 +232,8 @@ export function start(
     let point: Point = village ? [-82.45369, 27.92647] : [-82.4551, 27.9226]
     if (place) point = place.point
     if (building) point = centre(building)
-    const historical = !inPeriod(release.geometry, view.year)
+    // The Village has a street model for every year from 1925. Other past years show the island.
+    const historical = !inPeriod(release.geometry, view.year) && !(village && view.year >= first)
     if (historical) point = [-82.4551, 27.9226]
     const close = !historical && !!(place || building || village)
     const [x, z] = local(point)
@@ -293,7 +304,8 @@ export function start(
   function update(next: View) {
     const initial = !view
     const today = inPeriod(release.geometry, next.year)
-    view = today && next.village ? next : { ...next, walk: undefined }
+    view = next.village && next.year >= first ? next : { ...next, walk: undefined }
+    if (view.village && view.year >= first) lay(view.year)
     controls.enabled = !view.walk
     walker.update(view.walk)
     town.visible = today
@@ -305,8 +317,8 @@ export function start(
     for (const { p, post } of evidence) {
       post.visible =
         !today &&
+        !view.village &&
         !!recordAt(p, view.year) &&
-        (!view.village || p === bay || view.place === p) &&
         (!view.place || view.place === p)
     }
     markers.forEach(({ v, item }) => {
@@ -342,7 +354,7 @@ export function start(
     if (
       !!view.walk ||
       !down ||
-      !town.visible ||
+      !(town.visible || street?.group.visible) ||
       Math.hypot(down.clientX - e.clientX, down.clientY - e.clientY) > 5
     )
       return
@@ -358,10 +370,8 @@ export function start(
     )
     const hit = ray.intersectObjects<T.Mesh>(
       [
-        blocks,
-        ground,
-        landmark?.visible ? landmark : poolOverview,
-        street?.visible ? street : streetOverview,
+        ...(town.visible ? [blocks, ground, landmark?.visible ? landmark : poolOverview] : []),
+        ...(street?.group.visible ? street.pick : town.visible ? [streetOverview] : []),
       ],
       false,
     )[0]
