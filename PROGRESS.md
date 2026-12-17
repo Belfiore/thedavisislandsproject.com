@@ -110,3 +110,15 @@ Branch `claude/platform-pass`, built on `codex/east-davis` with `main` and the V
 
 **Waiting on the street survey.** `village-signage-2026.csv`, `village-trees-2026.csv`, `village-streetlights-2026.csv` and `village-adjacency.csv` are not in `research/datasets/architecture/` yet. Tree and lamp positions, table positions and colours are still read by eye from the dated views. The compiler prints a notice when the adjacency file arrives.
 
+## Overnight pass: match the real street · started 2026-12-17
+
+Scope: East Davis Blvd 200 and 300 blocks plus one block on every side (Bosphorous Ave to Chippewa Ave, Como St to Channel Dr). Present day only. Branch `claude/platform-pass`, not pushed. This list is updated after every commit, so the last ticked line is where work stopped.
+
+- [x] **Step 0 · Backup and merge.** `.local/east-davis/` copied to `.local/east-davis-backup-2026-12-17/`. The Codex comparison is in `docs/scene-merge-notes.md`. `codex/east-davis` was already merged on 2026-12-16 (`3d60da0`).
+- [x] **Hattie's survey merged.** `research/village-frontage-signage` appeared on GitHub at the first fetch and is merged (`780932d`). Its files are under `research/datasets/streetscape/`, not `datasets/architecture/`. `npm run catalog` now also compiles them to `src/content/streetscape.generated.json`.
+- [x] **Step 2 · Shared walls from the survey.** Nine pairs touch (survey rows adj-6201 to 6207, 6209, 6210). Four real gaps stay open. **215/219 is left open and flagged**: the brief lists it as touching, the survey found open ground in part of the gap and marks it unclear. The panel says "Not settled" on both buildings.
+- [ ] Step 1 · Real footprints and lidar heights for the surrounding blocks (lidar tiles downloading)
+- [ ] Step 3 · Signs, colours and facade detail from the survey
+- [ ] Step 4 · Trees, lights and street furniture from the survey
+- [ ] Step 5 · Lighting, aerial self-check, new renders
+

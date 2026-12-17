@@ -209,7 +209,7 @@ test('Helene: the gauge curve is measured and building depths stay modest', () =
 
 test('shared walls are compiled from the parcel file and marked as interpretation', () => {
   const { partyWalls, building } = villageModule
-  assert.equal(partyWalls.length, 10)
+  assert.equal(partyWalls.length, 9)
   const raw = readFileSync('src/content/village.generated.json', 'utf8')
   assert.ok(!/hcpa_folio|"folio"/.test(raw), 'no parcel number is published')
   const parcels = JSON.parse(readFileSync('research/datasets/architecture/village-parcels-hcpa-2026.geojson', 'utf8')).features
@@ -217,7 +217,8 @@ test('shared walls are compiled from the parcel file and marked as interpretatio
     assert.ok(building(w.a) && building(w.b) && w.a !== w.b)
     assert.equal(w.evidence, 'interpretation')
     assert.equal(w.dataset, 'village-parcels-hcpa-2026.geojson')
-    assert.deepEqual(w.sources, ['src-0095'])
+    assert.equal(w.sources[0], 'src-0095')
+    assert.ok(w.sources.every((id) => villageModule.villageSource(id)), 'every cited source is published')
     // Each end of the line lies within a metre of a corner of both parcels.
     for (const [lon, lat] of w.line)
       for (const id of [w.a, w.b]) {

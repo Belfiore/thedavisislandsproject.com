@@ -1,5 +1,5 @@
 import { local, type Point } from '../geo'
-import { building, latestHeight, partyWallsOf } from '../../content/village'
+import { building, latestHeight, partyWallsOf, type EvidenceClass } from '../../content/village'
 import { street } from './route'
 import { frontOfWay, type Front } from './record'
 
@@ -12,7 +12,15 @@ export function measured(f: Front): XY[] {
 /** How far a wall may be moved to stand on the parcel line it shares with a neighbour, in metres. */
 export const reach = 1.6
 /** One wall this building shares with a neighbour, and how far it was moved to meet it. */
-export type Shared = { with: string; moved: number; evidence: 'interpretation'; dataset: string; source: string }
+export type Shared = {
+  with: string
+  moved: number
+  evidence: 'interpretation'
+  dataset: string
+  source: string
+  survey: string | null
+  touching: EvidenceClass
+}
 
 function parcelLines(f: Front) {
   return partyWallsOf(f.building).map((w) => {
@@ -42,6 +50,9 @@ export function met(f: Front): { ring: XY[]; shared: Shared[] } {
       evidence: 'interpretation' as const,
       dataset: line.wall.dataset,
       source: line.wall.sources[0],
+      // The survey row that found the pair touching, and how well that is established.
+      survey: line.wall.survey,
+      touching: line.wall.touching,
     }
   })
   return { ring, shared }

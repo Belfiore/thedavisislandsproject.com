@@ -1,0 +1,104 @@
+"""Fetch the public layers the 2026 scene is measured from, into .local/scene (never committed).
+
+  python scripts/scene/fetch.py footprints   City of Tampa building footprints around the Village
+  python scripts/scene/fetch.py lidar        the two USGS 3DEP 2025 lidar tiles (about 1.7 GB)
+
+Sources are the ones the research catalog cites: src-3201 (City of Tampa GIS, BuildingFootprint)
+and src-3205 (USGS 3DEP, FL_HillsboroughPinellas_B24). Nothing here needs a login or a key.
+"""
+import json
+import sys
+import threading
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+OUT = Path('.local/scene')
+# A box in WGS84 that holds the Village blocks and one block beyond them on every side.
+BOX = (-82.4580, 27.9215, -82.4485, 27.9305)
+FOOTPRINTS = 'https://arcgis.tampagov.net/arcgis/rest/services/BaseMaps/BuildingFootprint/FeatureServer/0'
+LIDAR = (
+    'https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/'
+    'FL_HillsboroughPinellas_B24/FL_HillsboroughPinellas_1_B24/LAZ/'
+)
+TILES = ['USGS_LPC_FL_HillsboroughPinellas_B24_LID2025_471502_W.laz', 'USGS_LPC_FL_HillsboroughPinellas_B24_LID2025_471503_W.laz']
+AGENT = {'User-Agent': 'village-scene-data/1.0'}
+
+
+def get(url, headers=None, timeout=120):
+    request = urllib.request.Request(url, headers={**AGENT, **(headers or {})})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read(), response.headers
+
+
+def footprints():
+    query = {
+        'where': '1=1',
+        'geometry': ','.join(map(str, BOX)),
+        'geometryType': 'esriGeometryEnvelope',
+        'inSR': 4326,
+        'spatialRel': 'esriSpatialRelIntersects',
+        # No owner, folio or address fields are requested: the scene needs the outline and its date.
+        'outFields': 'OBJECTID,FEATURECODE,LASTUPDATE,ROOFFORM,FLOORCOUNT',
+        'outSR': 4326,
+        'f': 'geojson',
+    }
+    body, _ = get(FOOTPRINTS + '/query?' + urllib.parse.urlencode(query))
+    data = json.loads(body)
+    if data.get('exceededTransferLimit') or data.get('properties', {}).get('exceededTransferLimit'):
+        raise SystemExit('The footprint query was truncated. Narrow the box.')
+    layer = json.loads(get(FOOTPRINTS + '?f=json')[0])
+    data['fetched'] = {'layer': FOOTPRINTS, 'copyright': layer.get('copyrightText', '').strip(), 'box': BOX}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / 'city-footprints.geojson').write_text(json.dumps(data))
+    print(len(data['features']), 'City footprints saved')
+
+
+def tile(name, workers=24, part=4 << 20):
+    """The server limits each connection, so the tile is fetched as byte ranges side by side."""
+    target = OUT / 'lidar' / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    request = urllib.request.Request(LIDAR + name, method='HEAD', headers=AGENT)
+    size = int(urllib.request.urlopen(request, timeout=60).headers['Content-Length'])
+    done = target.with_suffix('.parts')
+    have = set(json.loads(done.read_text())) if done.exists() and target.exists() else set()
+    if not target.exists():
+        with open(target, 'wb') as f:
+            f.truncate(size)
+    lock = threading.Lock()
+
+    def fetch(start):
+        end = min(start + part, size) - 1
+        for attempt in range(6):
+            try:
+                body, _ = get(LIDAR + name, {'Range': f'bytes={start}-{end}'}, timeout=600)
+                if len(body) != end - start + 1:
+                    raise IOError('short read')
+                with lock:
+                    with open(target, 'r+b') as f:
+                        f.seek(start)
+                        f.write(body)
+                    have.add(start)
+                    done.write_text(json.dumps(sorted(have)))
+                    print(f'\r{name[-20:]} {len(have) * part * 100 // size:3d}%', end='', flush=True)
+                return
+            except Exception as error:  # noqa: BLE001
+                last = error
+        raise SystemExit(f'{name}: range {start} failed: {last}')
+
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(fetch, [s for s in range(0, size, part) if s not in have]))
+    done.unlink(missing_ok=True)
+    print(f'\n{name} complete, {size / 1e6:.0f} MB')
+
+
+if __name__ == '__main__':
+    what = sys.argv[1] if len(sys.argv) > 1 else ''
+    if what == 'footprints':
+        footprints()
+    elif what == 'lidar':
+        for name in TILES:
+            tile(name)
+    else:
+        raise SystemExit(__doc__)

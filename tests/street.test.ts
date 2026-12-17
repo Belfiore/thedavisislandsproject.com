@@ -11,7 +11,7 @@ import { buildings, nominal } from '../src/atlas/street/fronts'
 import { promenade, crossings, parking } from '../src/atlas/street/promenade'
 import type { Model } from '../src/atlas/street/parts'
 import { exchange } from '../src/atlas/street/exchange'
-import { village, building, business, partyWalls, startOf, yearOf, first, present } from '../src/content/village'
+import { village, building, business, partyWalls, openWalls, startOf, yearOf, first, present } from '../src/content/village'
 
 const data = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const build = (year: number) => {
@@ -282,16 +282,33 @@ test('the Blender exchange carries every part, camera and each building’s prov
   assert.ok(past.parts.filter((p) => p.ref).every((p) => p.ghost))
   assert.ok(past.buildings.every((b) => !b.views.length && b.height === null))
   assert.ok(past.buildings.every((b) => b.shared.length === 0))
-  assert.equal(scene.buildings.filter((b) => b.shared.length).length, 12)
+  assert.equal(scene.buildings.filter((b) => b.shared.length).length, 11)
 })
 
 test('shared walls: neighbours meet on the parcel line in the present street, and only there', () => {
-  // The ten pairs the owner listed on 16 December 2026, by address.
+  // The nine pairs the street survey found touching, by address. Each is tied to its survey row.
   const address = (id: string) => building(id)!.address.replace(' E Davis Blvd', '')
   assert.deepEqual(
     partyWalls.map((w) => address(w.a) + '/' + address(w.b)).sort(),
-    ['202/210', '205/211', '210/212', '211/215', '212/218', '215/219', '218/230', '230/232', '232/234', '234/238'],
+    ['202/210', '205/211', '210/212', '211/215', '212/218', '218/230', '230/232', '232/234', '234/238'],
   )
+  for (const w of partyWalls) assert.match(w.survey ?? '', /^adj-62\d\d$/)
+  // Real gaps stay open. So does 215/219: the owner's note says it touches, the survey could not
+  // confirm it, and the disagreement is kept instead of being settled by the model.
+  assert.deepEqual(
+    openWalls.map((w) => [address(w.a) + '/' + address(w.b), w.status, w.disputed]),
+    [
+      ['201/205', 'gap', false],
+      ['215/219', 'unclear', true],
+      ['302/304', 'gap', false],
+      ['311/337', 'gap', false],
+      ['304/340', 'gap', false],
+    ],
+  )
+  for (const w of openWalls)
+    for (const id of [w.a, w.b]) {
+      assert.ok(!met(front(id)!).shared.some((x) => x.with === (id === w.a ? w.b : w.a)), `${w.a}/${w.b} must stay apart`)
+    }
   const span = (ring: number[][]) => [Math.min(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[0]))]
   for (const w of partyWalls) {
     assert.equal(w.evidence, 'interpretation')

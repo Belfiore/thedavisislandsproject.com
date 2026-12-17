@@ -173,6 +173,24 @@ export type PartyWall = {
   evidence: 'interpretation'
   dataset: string
   asOf: string
+  /** The street survey row that found the pair touching, when there is one. */
+  survey: string | null
+  /** How well it is established that the two walls touch at all. */
+  touching: EvidenceClass
+  /** What the owner's field note of 16 December 2026 says about the pair. */
+  noted: 'touching' | null
+  sources: string[]
+}
+/** Neighbours that are left apart: a real gap, or a joint the survey could not settle. */
+export type OpenWall = {
+  a: string
+  b: string
+  status: 'gap' | 'unclear'
+  cityGap: number | null
+  survey: string | null
+  evidence: EvidenceClass | null
+  /** The owner's note says these touch and the survey does not confirm it. */
+  disputed: boolean
   sources: string[]
 }
 export type Village = {
@@ -188,6 +206,7 @@ export type Village = {
   /** Measured hourly water level at the nearest tide gauge during Hurricane Helene. */
   surge: { storm: string; station: string; source: string; hours: { at: string; ft: number }[] }
   partyWalls: PartyWall[]
+  openWalls: OpenWall[]
   sales: Sale[]
   assets: Asset[]
   panos: { building: string; id: string; month: string; angle: string }[]
@@ -536,3 +555,5 @@ export function depthAt(id: string, levelFt: number) {
 // ── Shared walls on the present street ──
 export const partyWalls = village.partyWalls
 export const partyWallsOf = (id: string) => partyWalls.filter((w) => w.a === id || w.b === id)
+export const openWalls = village.openWalls
+export const openWallsOf = (id: string) => openWalls.filter((w) => w.a === id || w.b === id)

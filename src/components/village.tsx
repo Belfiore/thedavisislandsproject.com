@@ -10,6 +10,7 @@ import {
   history,
   moments,
   momentsIn,
+  openWallsOf,
   present,
   surge,
   surgePeak,
@@ -378,9 +379,21 @@ export function BuildingRecord({ id, year }: { id: string; year: number }) {
                 {Math.max(...a.shared.map((w) => w.moved)).toFixed(1)} m beside{' '}
                 {a.shared.map((w) => building(w.with)?.address.replace(' E Davis Blvd', '')).join(' and ')}. The shared{' '}
                 {a.shared.length > 1 ? 'walls are' : 'wall is'} drawn on the assessor’s parcel line so the buildings touch.{' '}
+                {a.shared.some((w) => w.survey) && 'The 2025 lidar survey shows roof across the gap. '}
                 <Refs ids={[...new Set(a.shared.map((w) => w.source))]} />
               </p>
             )}
+            {year === present &&
+              openWallsOf(b.id)
+                .filter((w) => w.disputed)
+                .map((w) => (
+                  <p className="sharedWalls" key={w.a + w.b}>
+                    <span className="classTag unknown">Not settled</span> The gap of {w.cityGap?.toFixed(1)} m beside{' '}
+                    {building(w.a === b.id ? w.b : w.a)?.address.replace(' E Davis Blvd', '')} is drawn as the city outline gives
+                    it. A field note says the walls touch. The street survey found open ground in part of the gap and could not
+                    confirm it. <Refs ids={w.sources.slice(0, 2)} />
+                  </p>
+                ))}
             <p className="sourceLinks matched">
               {a.look.views.map((v, i) => (
                 <ViewLink key={i} view={v} />

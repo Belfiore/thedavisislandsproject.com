@@ -52,10 +52,12 @@ test('a storefront shows how it is drawn, who was there and what is missing', as
   )
   // A wall moved to meet a neighbour is said to be an interpretation, and only for the present street.
   await expect(panel.locator('.sharedWalls')).toHaveCount(0)
-  await page.goto('/village?year=2026&building=522963672')
-  await expect(panel.locator('.sharedWalls')).toContainText('Interpretation')
-  await expect(panel.locator('.sharedWalls')).toContainText(/beside 215\. The shared wall is drawn on the assessor’s parcel line/)
-  await expect(panel.locator('.sharedWalls').getByRole('link').first()).toHaveAttribute('href', /^https:/)
+  await page.goto('/village?year=2026&building=522963675')
+  await expect(panel.locator('.sharedWalls').first()).toContainText('Interpretation')
+  await expect(panel.locator('.sharedWalls').first()).toContainText(/beside 211\. The shared wall is drawn on the assessor’s parcel line/)
+  await expect(panel.locator('.sharedWalls').first().getByRole('link').first()).toHaveAttribute('href', /^https:/)
+  // The joint with 219 is disputed between the field note and the survey, and says so.
+  await expect(panel.locator('.sharedWalls').nth(1)).toContainText(/Not settled.*beside 219/)
   await page.goto('/village?year=2025&building=522963672')
   // Businesses seen in the year shown come first, each with its dates and sources.
   const first = panel.locator('.stay').first()

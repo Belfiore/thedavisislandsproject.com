@@ -364,11 +364,40 @@ const panos = table(architecture + 'streetview-architecture-metadata-2026-12-16.
 
 // ── Shared walls ─────────────────────────────────────────────────────────
 // Neighbours whose walls meet. The city outlines leave a slot between them, so for the present
-// street the model sets both walls on the assessor's parcel line. That is an interpretation of two
-// datasets, not a measurement, and it is recorded as one. The city outline itself is kept unchanged.
-const adjacency = JSON.parse(
+// street the model sets both walls on the assessor's parcel line. Where the walls stand is an
+// interpretation of two datasets, not a measurement, and it is recorded as one. The city outline
+// itself is kept unchanged. Which pairs touch comes from the street survey (lidar roof cover and
+// dated views). The owner's field note is kept beside it, so a disagreement stays visible.
+const ownerNote = JSON.parse(
   readFileSync(new URL('../src/content/village-adjacency.json', import.meta.url), 'utf8'),
 )
+const surveyFile = 'datasets/streetscape/village-adjacency.csv'
+const surveyed = existsSync(root + surveyFile) ? table(surveyFile) : []
+const pairKey = (a, b) => [a, b].sort().join('|')
+const ownerPairs = new Set(ownerNote.pairs.map(([a, b]) => pairKey(a, b)))
+const wallStatus = { touching: 'touching', 'real gap': 'gap', unclear: 'unclear' }
+// Every pair either source names, with what each one says about it.
+const wallRows = [
+  ...surveyed.map((r) => {
+    const [a, b] = r.pair.split('|')
+    assert.ok(wallStatus[r.status], 'Unknown wall status ' + r.status)
+    return {
+      a,
+      b,
+      survey: r.adj_id,
+      status: wallStatus[r.status],
+      cityGap: number(r.city_footprint_gap_m),
+      surveyEvidence: cls(r.evidence_class.split(' ')[0], r.adj_id),
+      month: /^\d{4}-\d{2}$/.test(r.image_date) ? r.image_date : null,
+      owner: ownerPairs.has(pairKey(a, b)) ? 'touching' : null,
+      sources: refs(r.source_refs, 'src-'),
+    }
+  }),
+  // Until the survey covers a pair, the owner's note stands alone.
+  ...ownerNote.pairs
+    .filter(([a, b]) => !surveyed.some((r) => pairKey(...r.pair.split('|')) === pairKey(a, b)))
+    .map(([a, b]) => ({ a, b, survey: null, status: 'touching', cityGap: null, surveyEvidence: null, month: null, owner: 'touching', sources: [] })),
+]
 const parcels = new Map(
   read(architecture + 'village-parcels-hcpa-2026.geojson').features.map((f) => [f.properties.building_ref, f]),
 )
@@ -381,37 +410,57 @@ const sides = (id) => {
   const ring = parcel.geometry.coordinates[0]
   return ring.slice(0, -1).map((q, i) => [q, ring[i + 1]])
 }
-const partyWalls = adjacency.pairs.map(([a, b]) => {
-  assert.ok(scope(a) && scope(b) && a !== b, `Adjacency ${a} ${b} is outside the Village`)
-  // The two parcel sides that lie on each other. The wall line is taken midway between them.
-  let best
-  for (const [p, q] of sides(a))
-    for (const [u, v] of sides(b)) {
-      const same = Math.max(apart(p, u), apart(q, v)),
-        turned = Math.max(apart(p, v), apart(q, u))
-      const off = Math.min(same, turned)
-      if (!best || off < best.off)
-        best = { off, line: same <= turned ? [between(p, u), between(q, v)] : [between(p, v), between(q, u)] }
+const partyWalls = wallRows
+  .filter((w) => w.status === 'touching')
+  .map(({ a, b, survey, surveyEvidence, month, owner, sources }) => {
+    assert.ok(scope(a) && scope(b) && a !== b, `Adjacency ${a} ${b} is outside the Village`)
+    // The two parcel sides that lie on each other. The wall line is taken midway between them.
+    let best
+    for (const [p, q] of sides(a))
+      for (const [u, v] of sides(b)) {
+        const same = Math.max(apart(p, u), apart(q, v)),
+          turned = Math.max(apart(p, v), apart(q, u))
+        const off = Math.min(same, turned)
+        if (!best || off < best.off)
+          best = { off, line: same <= turned ? [between(p, u), between(q, v)] : [between(p, v), between(q, u)] }
+      }
+    assert.ok(best.off < 1.5, `The parcels of ${a} and ${b} do not share a side (${best.off.toFixed(2)} m apart)`)
+    return {
+      a,
+      b,
+      line: best.line,
+      // Where the wall is drawn is an interpretation. That the walls touch has its own evidence.
+      evidence: 'interpretation',
+      dataset: 'village-parcels-hcpa-2026.geojson',
+      asOf: month ?? ownerNote.asOf,
+      survey,
+      touching: surveyEvidence ?? 'unverified_assertion',
+      // What the field note of 16 December 2026 says about the pair, if it names it.
+      noted: owner,
+      sources: [...new Set([...refs(parcels.get(a).properties.source_refs, 'src-'), ...sources])],
     }
-  assert.ok(best.off < 1.5, `The parcels of ${a} and ${b} do not share a side (${best.off.toFixed(2)} m apart)`)
-  return {
+  })
+// Pairs left apart: a real gap, or a joint the survey could not settle.
+const openWalls = wallRows
+  .filter((w) => w.status !== 'touching')
+  .map(({ a, b, survey, status, cityGap, surveyEvidence, owner, sources }) => ({
     a,
     b,
-    line: best.line,
-    evidence: 'interpretation',
-    dataset: 'village-parcels-hcpa-2026.geojson',
-    asOf: adjacency.asOf,
-    sources: refs(parcels.get(a).properties.source_refs, 'src-'),
-  }
-})
-if (existsSync(root + architecture + 'village-adjacency.csv'))
-  console.warn('research has delivered village-adjacency.csv: replace src/content/village-adjacency.json with it')
+    status,
+    cityGap,
+    survey,
+    evidence: surveyEvidence,
+    // True where the owner's note says these two touch and the survey does not confirm it.
+    disputed: owner === 'touching',
+    sources,
+  }))
 
 // ── Sources ──────────────────────────────────────────────────────────────────
 const sourceRows = [
   ...catalog('sources'),
   ...read('architecture/catalog/sources.json'),
   ...read('auction/catalog/sources.json'),
+  ...(existsSync(root + 'streetscape/catalog/sources.json') ? read('streetscape/catalog/sources.json') : []),
 ]
 const cited = new Set([
   ...states.flatMap((s) => [...s.sources, ...Object.values(s.attributes).flatMap((a) => a.sources)]),
@@ -421,6 +470,7 @@ const cited = new Set([
   ...storms.flatMap((s) => s.sources),
   ...sales.flatMap((s) => s.sources),
   ...partyWalls.flatMap((w) => w.sources),
+  ...openWalls.flatMap((w) => w.sources),
 ])
 cited.delete(null)
 const sources = [...cited].sort().map((id) => {
@@ -456,6 +506,7 @@ const village = {
   storms,
   surge,
   partyWalls,
+  openWalls,
   sales,
   assets,
   panos,
