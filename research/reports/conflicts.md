@@ -458,3 +458,28 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Status: Resolved in favour of a remodel of the existing building (interpretation from a dated photograph). The boyhood story stays open.
 - Claims: clm-2206, clm-2208.
 - To resolve: Not needed for the remodel. For the boyhood story, the Tribune of 13 and 29 Jun 1924.
+
+
+## cfl-3201 Which building holds 236 E Davis Blvd
+
+- Sides: The City address point for 236 E Davis Blvd lies inside the Bay Isle Building footprint on folio 196126 (City AddressPointsInfo and BuildingFootprint, read 2026-12-16). The research catalog places the 236 occupancies (occ-0060, occ-0076, occ-0087 and Oggi, occ-0050) in bld-0029, the 234 parcel.
+- Possible reason: The point may mark a mailing or upper-floor address in the Bay Isle Building, or the City point may be placed loosely. Business sources may use 236 for a space that sits in 234 (interpretation).
+- Status: Open.
+- Claims: clm-3346.
+- To resolve: Accela permit records for 236, HCPA sketch, a site visit photo of the door numbers, Sanborn 1931 and 1951 sheets.
+
+## cfl-3202 Year built in the City footprint layer versus the assessor
+
+- Sides: City BuildingFootprint YEAR_BUILT gives 1976 for 211 E Davis Blvd and 1989 for 215. HCPA gives actual year built 1959 for 211 and 1953 for 215. HCPA's effective year for 215 is 1989.
+- Possible reason: The City field may hold an effective or remodel year copied from the assessor (interpretation).
+- Status: Open. Leaning to HCPA actual year for construction, not verified by permits or photos.
+- Claims: clm-3347, clm-3348.
+- To resolve: City permit cards or ledgers (A3202), dated aerials 1957 to 1990 (A3205).
+
+## cfl-3203 2007 and 2025 lidar roof heights disagree
+
+- Sides: Median roof height above local ground, 2007 versus 2025 lidar: 238 (Bay Isle) 6.36 m versus 7.30 m; 234 3.52 m versus 6.39 m; 218 3.29 m versus 3.98 m; 304 6.40 m versus 4.65 m; 211 3.23 m versus 4.06 m; 215 4.08 m versus 3.34 m.
+- Possible reason: The 2007 cloud is sparse (about 1.5 to 8 returns per square metre on these roofs against 30 to 66 in 2025), its elevated class mixes roofs with trees, and a small horizontal offset would mix roof and ground on small buildings. Differences run in both directions, which points to data quality more than to construction. A real change is possible at 234, where HCPA lists two storeys and the 2025 roof is a single level at about 6.4 m (interpretation).
+- Status: Leaning to 2025 for present-day heights. 2007 values stay published as low-confidence estimates for 2007 only.
+- Claims: clm-3291, clm-3292, clm-3293, clm-3294, clm-3299, clm-3300, clm-3309, clm-3310, clm-3321, clm-3322, clm-3323, clm-3324.
+- To resolve: 2007 and 2012 Street View panoramas for 234 and 304; permits before 2005 (Accela, City Archives).

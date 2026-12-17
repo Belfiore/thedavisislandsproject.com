@@ -1,0 +1,467 @@
+[
+ {
+  "id": "evt-3201",
+  "title": "238 E Davis Blvd: permit for addition or site work: Constr Walkway (Bridge) Over Staircase Open Hsc3",
+  "start": "2011-09-12",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0005"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (002, est. value 6000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3202",
+  "title": "238 E Davis Blvd: permit for facade or exterior: Install Awning For Restaurant Hsc3",
+  "start": "2011-12-20",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0005"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (002, est. value 14000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3203",
+  "title": "202 E Davis Blvd: permit for facade or exterior: Interior/Exterior Remodel Of Ex Bank Hs7B",
+  "start": "2010-08-26",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0019"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (002, est. value 28000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3204",
+  "title": "202 E Davis Blvd: permit for facade or exterior: Remove/Replace 2 Awnings For Ex Bank Hs7B",
+  "start": "2012-09-12",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0019"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (002, est. value 3878). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3205",
+  "title": "202 E Davis Blvd: permit for facade or exterior: Remove And Replace With New Awning Fabric Using Ex",
+  "start": "2016-10-21",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0019"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-16-0447991, est. value 0). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3206",
+  "title": "202 E Davis Blvd: permit for sign: Install (1) Illuminated Sign On East Elevation. In",
+  "start": "2016-10-27",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0019"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-17-0448065, est. value 0). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3207",
+  "title": "202 E Davis Blvd: permit for sign: New Led Wall Sign On East Elevation. Bank Ozk",
+  "start": "2018-10-03",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0019"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-18-0461491, est. value 0). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3208",
+  "title": "202 E Davis Blvd: permit for storm repair: ** Storm Damage ** Repair Of Existing Bank Due To",
+  "start": "2025-02-06",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0019"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-25-0513523, est. value 60000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3209",
+  "title": "210 E Davis Blvd: permit for roof: Reroof Building With A Tpo Membrane Roof System./1",
+  "start": "2020-05-27",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0021"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BTR-20-0515778, est. value not given). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3210",
+  "title": "212 E Davis Blvd: permit for addition or site work: Construct Storage Room Addn To Ex Restrnt Hs30",
+  "start": "2007-06-19",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0023"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (002, est. value 36825). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3211",
+  "title": "212 E Davis Blvd: permit for roof: Sup#1:S/B:C#60823:New Roof Structure On Exst Bldg",
+  "start": "2008-02-01",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0023"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (006, est. value 80000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3212",
+  "title": "212 E Davis Blvd: permit for addition or site work: Sup#1(99156) Construct Accessible Ramp",
+  "start": "2014-09-05",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0023"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (010, est. value 24307). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3213",
+  "title": "212 E Davis Blvd: permit for facade or exterior: Replace Window And Door With Larger Door",
+  "start": "2026-08-06",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0023"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-26-0524989, est. value 15000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3214",
+  "title": "218 E Davis Blvd: permit for facade or exterior: Add Aluminum Frame & Fabric Awning",
+  "start": "2010-08-18",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0025"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (003, est. value 25250). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3215",
+  "title": "218 E Davis Blvd: permit for facade or exterior: Spc#220:Install Awning For \"220 East Resturant\"",
+  "start": "2011-05-24",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0025"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (002, est. value 4500). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3216",
+  "title": "218 E Davis Blvd: permit for storm repair: *Fema Sfha: Limited Private Provider - Plan Revi",
+  "start": "2025-09-17",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0025"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-25-0516928, est. value 431671). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3217",
+  "title": "219 E Davis Blvd: permit for demolition (partial): Partial Demo Of Canopy @ Ex Retail Strip Cntr 7B",
+  "start": "2008-05-08",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0026"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (003, est. value 5000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3218",
+  "title": "219 E Davis Blvd: permit for facade or exterior: Remv/Repl Canopy Ex Strip Cntr,New Storefronts 2X",
+  "start": "2008-06-19",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0026"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (001, est. value 250000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3219",
+  "title": "219 E Davis Blvd: permit for roof: Change Out The 5 Ton Rooftop Package Unit",
+  "start": "2016-07-27",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0026"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BTR-16-0458145, est. value 0). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3220",
+  "title": "232 E Davis Blvd: permit for storm repair: ** Storm Damage ** Repair After Flooding",
+  "start": "2025-05-06",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0028"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-25-0514042, est. value 89000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3221",
+  "title": "234 E Davis Blvd: permit for roof: Upper 2Nd Story Only Tear Off And Roof With Sbs Ro",
+  "start": "2017-02-20",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0029"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BTR-17-0465042, est. value 0). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3222",
+  "title": "234 E Davis Blvd: permit for roof: 234 E Davis -Re-Roof Upper 2Nd Story Section Only",
+  "start": "2017-03-14",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0029"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BTR-17-0465871, est. value 0). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3223",
+  "title": "302 E Davis Blvd: permit for roof: Flat Roof - 1/4 Securock With #15 Fasteners And Rh",
+  "start": "2019-05-21",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0030"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BTR-19-0499398, est. value 0). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3224",
+  "title": "302 E Davis Blvd: permit for sign: New Building Sign",
+  "start": "2023-05-18",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0030"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-23-0499708, est. value 9500). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3225",
+  "title": "304 E Davis Blvd: permit for addition or site work: Spc#5:Cnstr Wood Deck W/Open Air Roof Hs7B",
+  "start": "2012-12-20",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0031"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (002, est. value 12000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3226",
+  "title": "304 E Davis Blvd: permit for facade or exterior: Const Wood Patio W/Canvas Awning Hsc3",
+  "start": "2013-02-05",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0031"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (002, est. value 6700). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3227",
+  "title": "311 E Davis Blvd: permit for sign: Install 4 Signs On Gas Canopy- 9 Sq Ft Each- Total",
+  "start": "2019-11-01",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0032"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-20-0470596, est. value 0). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3228",
+  "title": "311 E Davis Blvd: permit for sign: Wall Sign To Building Front",
+  "start": "2020-11-25",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0032"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-21-0478742, est. value 1500). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3229",
+  "title": "311 E Davis Blvd: permit for addition or site work: Installation Of Parking Bollards To Ensure Buildin",
+  "start": "2023-10-23",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0032"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BLD-24-0504005, est. value 30000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3230",
+  "title": "337 E Davis Blvd: permit for facade or exterior: Int/Ext Rmdl,Ada Upgrades,For \"Bank Of America\"",
+  "start": "2014-09-16",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0033"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (002, est. value 100000). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ },
+ {
+  "id": "evt-3231",
+  "title": "337 E Davis Blvd: permit for roof: Flat Roof: Remove Loose Gravel Surfacing. Provide",
+  "start": "2020-04-27",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-3216"
+  ],
+  "building_refs": [
+   "bld-0033"
+  ],
+  "event_type": "building_change_permit",
+  "notes": "Permit issue date (BTR-20-0514475, est. value 0). Completion and inspection dates are not in this source; Accela holds them (browser)."
+ }
+]

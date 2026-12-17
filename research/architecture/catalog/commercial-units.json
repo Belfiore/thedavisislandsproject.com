@@ -1,0 +1,803 @@
+[
+ {
+  "id": "unt-3201",
+  "building_ref": "bld-0018",
+  "label": "201 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "201 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 12.8 m (42.0 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3202",
+  "building_ref": "bld-0019",
+  "label": "202 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "202 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 18.4 m (60.4 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3203",
+  "building_ref": "bld-0020",
+  "label": "205 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "205 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 22.0 m (72.2 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3204",
+  "building_ref": "bld-0020",
+  "label": "209 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "209 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-0046",
+    "city_status": "Retired in City points; still used by businesses (DBPR to 2026)"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202",
+   "src-0046"
+  ],
+  "notes": "No frontage estimate. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3205",
+  "building_ref": "bld-0021",
+  "label": "210 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "210 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 7.2 m (23.6 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3206",
+  "building_ref": "bld-0022",
+  "label": "211 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "211 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 15.0 m (49.2 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3207",
+  "building_ref": "bld-0022",
+  "label": "211 E Davis Blvd 1/2 storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "211 E Davis Blvd 1/2",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "No frontage estimate. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3208",
+  "building_ref": "bld-0023",
+  "label": "212 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "212 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 8.0 m (26.2 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3209",
+  "building_ref": "bld-0023",
+  "label": "214 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "214 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 6.7 m (22.0 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3210",
+  "building_ref": "bld-0023",
+  "label": "216 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "216 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-0098",
+    "city_status": "not in City address points"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-0098"
+  ],
+  "notes": "No frontage estimate. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3211",
+  "building_ref": "bld-0024",
+  "label": "215 E Davis Blvd C storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "215 E Davis Blvd C",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 5.6 m (18.4 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3212",
+  "building_ref": "bld-0024",
+  "label": "215 E Davis Blvd B storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "215 E Davis Blvd B",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.9 m (16.1 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3213",
+  "building_ref": "bld-0024",
+  "label": "215 E Davis Blvd A storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "215 E Davis Blvd A",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.5 m (14.8 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3214",
+  "building_ref": "bld-0025",
+  "label": "218 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "218 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 16.7 m (54.8 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3215",
+  "building_ref": "bld-0025",
+  "label": "220 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "220 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 13.3 m (43.6 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3216",
+  "building_ref": "bld-0026",
+  "label": "221 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "221 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 3.7 m (12.1 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3217",
+  "building_ref": "bld-0026",
+  "label": "221 E Davis Blvd A storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "221 E Davis Blvd A",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.2 m (13.8 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3218",
+  "building_ref": "bld-0026",
+  "label": "223 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "223 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.8 m (15.7 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3219",
+  "building_ref": "bld-0026",
+  "label": "225 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "225 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.7 m (15.4 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3220",
+  "building_ref": "bld-0026",
+  "label": "227 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "227 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.8 m (15.7 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3221",
+  "building_ref": "bld-0026",
+  "label": "229 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "229 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.9 m (16.1 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3222",
+  "building_ref": "bld-0026",
+  "label": "231 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "231 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.1 m (13.5 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3223",
+  "building_ref": "bld-0026",
+  "label": "233 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "233 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 3.4 m (11.2 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3224",
+  "building_ref": "bld-0026",
+  "label": "233 E Davis Blvd A storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "233 E Davis Blvd A",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.2 m (13.8 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3225",
+  "building_ref": "bld-0026",
+  "label": "235 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "235 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.8 m (15.7 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3226",
+  "building_ref": "bld-0026",
+  "label": "237 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "237 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 4.8 m (15.7 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3227",
+  "building_ref": "bld-0026",
+  "label": "241 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "241 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 5.3 m (17.4 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3228",
+  "building_ref": "bld-0026",
+  "label": "243 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "243 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 5.1 m (16.7 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3229",
+  "building_ref": "bld-0026",
+  "label": "245 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "245 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 9.3 m (30.5 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3230",
+  "building_ref": "bld-0027",
+  "label": "230 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "230 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 7.4 m (24.3 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3231",
+  "building_ref": "bld-0028",
+  "label": "232 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "232 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 15.2 m (49.9 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3232",
+  "building_ref": "bld-0029",
+  "label": "234 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "234 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 13.3 m (43.6 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3233",
+  "building_ref": "bld-0030",
+  "label": "302 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "302 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 20.8 m (68.2 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3234",
+  "building_ref": "bld-0031",
+  "label": "304 E Davis Blvd C storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "304 E Davis Blvd C",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 5.9 m (19.4 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3235",
+  "building_ref": "bld-0031",
+  "label": "304 E Davis Blvd D storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "304 E Davis Blvd D",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 6.1 m (20.0 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3236",
+  "building_ref": "bld-0032",
+  "label": "311 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "311 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 17.2 m (56.4 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3237",
+  "building_ref": "bld-0033",
+  "label": "337 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "337 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 35.5 m (116.5 ft); Single address: whole facade span along the street. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3238",
+  "building_ref": "bld-0034",
+  "label": "330 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "330 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 2.0 m (6.6 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3239",
+  "building_ref": "bld-0034",
+  "label": "340 E Davis Blvd storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "340 E Davis Blvd",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 9.9 m (32.5 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ },
+ {
+  "id": "unt-3240",
+  "building_ref": "bld-0034",
+  "label": "334 E Davis Blvd Unit 105 storefront or suite",
+  "floor": null,
+  "addresses": [
+   {
+    "address": "334 E Davis Blvd Unit 105",
+    "as_of": "2026-12-16",
+    "source_ref": "src-3202",
+    "city_status": "Current"
+   }
+  ],
+  "unit_count": 1,
+  "boundaries_known": false,
+  "source_refs": [
+   "src-3202"
+  ],
+  "notes": "Frontage estimate 13.5 m (44.3 ft); Facade span split at midpoints between consecutive City address points projected on the street line. Door position unknown. Address from the current City address layer; older numbering may differ (retired points 207, 209, 213, 301, 312, 315, 329 exist)."
+ }
+]

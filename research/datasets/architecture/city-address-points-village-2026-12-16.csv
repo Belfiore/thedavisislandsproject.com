@@ -1,0 +1,70 @@
+full_address,number,unit,point_type,placement,status,folio,lon,lat,source_ref
+199 E Davis Blvd OPP,199,OPP,Utility,Unknown,Current,1950470000,-82.4540521,27.9279252,src-3202
+201 E Davis Blvd,201,,Location,Unknown,Current,1962020000,-82.4535456,27.9275623,src-3202
+202 E Davis Blvd,202,,Location,Unknown,Current,1961340000,-82.454103,27.9271954,src-3202
+205 E Davis Blvd,205,,Location,Unknown,Current,1962030000,-82.4533774,27.9272829,src-3202
+207 E Davis Blvd,207,,Location,,Retired,,-82.4536658,27.9273517,src-3202
+209 E Davis Blvd,209,,Location,,Retired,,-82.4535611,27.9271457,src-3202
+209 E Davis Blvd Unit SWF,209,SWF,Utility,Unknown,Retired,,-82.453511,27.927122,src-3202
+210 E Davis Blvd,210,,Location,Unknown,Current,1961330000,-82.4539654,27.9271154,src-3202
+211 E Davis Blvd,211,,Location,Unknown,Current,1962040000,-82.4533265,27.9271234,src-3202
+211 E Davis Blvd 1/2,211,1/2,Location,Unknown,Current,1962040000,-82.4533053,27.9270891,src-3202
+212 E Davis Blvd,212,,Location,Unknown,Current,1961320000,-82.4539415,27.9270564,src-3202
+213 E Davis Blvd,213,,Location,,Retired,,-82.4536329,27.9272914,src-3202
+214 E Davis Blvd,214,,Location,Unknown,Current,1961320000,-82.4539061,27.9269898,src-3202
+215 E Davis Blvd A,215,A,Location,Structure,Current,1962050000,-82.4532564,27.9269479,src-3202
+215 E Davis Blvd A-C,215,A-C,Master,Unknown,Current,1962050000,-82.4532449,27.9270084,src-3202
+215 E Davis Blvd B,215,B,Location,Structure,Current,1962050000,-82.4532793,27.9269896,src-3202
+215 E Davis Blvd C,215,C,Location,Structure,Current,1962050000,-82.4532997,27.9270267,src-3202
+218 E Davis Blvd,218,,Location,Unknown,Current,1961310000,-82.4538611,27.9268788,src-3202
+218 E Davis Blvd -220,218,-220,Master,Unknown,Current,1961310000,-82.4538624,27.9268034,src-3202
+219 E Davis Blvd -245,219,-245,Master,Unknown,Current,1962060000,-82.4530813,27.9266608,src-3202
+220 E Davis Blvd,220,,Location,Unknown,Current,1961310000,-82.4537964,27.9267591,src-3202
+221 E Davis Blvd,221,,Location,Unknown,Current,1962060000,-82.4532874,27.9268843,src-3202
+221 E Davis Blvd A,221,A,Location,Unknown,Current,1962060000,-82.4532701,27.9268546,src-3202
+223 E Davis Blvd,223,,Location,Unknown,Current,1962060000,-82.4532514,27.9268139,src-3202
+225 E Davis Blvd,225,,Location,Unknown,Current,1962060000,-82.4532337,27.9267743,src-3202
+227 E Davis Blvd,227,,Location,Unknown,Current,1962060000,-82.4532098,27.9267393,src-3202
+229 E Davis Blvd,229,,Location,Unknown,Current,1962060000,-82.4531884,27.9266986,src-3202
+230 E Davis Blvd,230,,Location,Unknown,Current,1961300000,-82.4537453,27.9266672,src-3202
+231 E Davis Blvd,231,,Location,Unknown,Current,1962060000,-82.453167,27.9266591,src-3202
+232 E Davis Blvd,232,,Location,Unknown,Current,1961290000,-82.4536779,27.926577,src-3202
+233 E Davis Blvd,233,,Location,Unknown,Current,1962060000,-82.4531564,27.9266318,src-3202
+233 E Davis Blvd A,233,A,Location,Unknown,Current,1962060000,-82.4531439,27.9266012,src-3202
+234 E Davis Blvd,234,,Location,Unknown,Current,1961280000,-82.4535999,27.9264577,src-3202
+235 E Davis Blvd,235,,Location,Unknown,Current,1962060000,-82.4531225,27.9265605,src-3202
+236 E Davis Blvd,236,,Location,Unknown,Current,1961260000,-82.4535274,27.9263251,src-3202
+237 E Davis Blvd,237,,Location,Unknown,Current,1962060000,-82.4531012,27.9265233,src-3202
+238 E Davis Blvd,238,,Location,Unknown,Current,1961260000,-82.453473,27.9262275,src-3202
+241 E Davis Blvd,241,,Location,Unknown,Current,1962060000,-82.4530805,27.9264831,src-3202
+243 E Davis Blvd,243,,Location,Unknown,Current,1962060000,-82.4530526,27.9264378,src-3202
+245 E Davis Blvd,245,,Location,Unknown,Current,1962060000,-82.4530334,27.9264015,src-3202
+299 E Davis Blvd OPP,299,OPP,Utility,Unknown,Current,1961940050,-82.4531607,27.9264275,src-3202
+301 E Davis Blvd,301,,Location,,Retired,,-82.4529697,27.9260412,src-3202
+302 E Davis Blvd,302,,Location,Unknown,Current,1961530000,-82.4532976,27.9257272,src-3202
+304 E Davis Blvd A,304,A,Location,Structure,Current,1961520000,-82.4530797,27.9256437,src-3202
+304 E Davis Blvd A-E,304,A-E,Master,Unknown,Current,1961520000,-82.4531238,27.9254962,src-3202
+304 E Davis Blvd B,304,B,Location,Structure,Current,1961520000,-82.4530547,27.9255893,src-3202
+304 E Davis Blvd C,304,C,Location,Structure,Current,1961520000,-82.4530319,27.9255397,src-3202
+304 E Davis Blvd D,304,D,Location,Structure,Current,1961520000,-82.4530102,27.9254911,src-3202
+304 E Davis Blvd E,304,E,Location,Structure,Current,1961520000,-82.452982,27.9254396,src-3202
+311 E Davis Blvd,311,,Location,Unknown,Current,1961890000,-82.4525346,27.9258006,src-3202
+312 E Davis Blvd,312,,Location,,Retired,,-82.4530323,27.9258117,src-3202
+315 E Davis Blvd,315,,Location,,Retired,,-82.4528441,27.92579,src-3202
+318 E Davis Blvd,318,,Location,Unknown,Current,1961480000,-82.4528882,27.9251329,src-3202
+322 E Davis Blvd Unit SWF,322,SWF,Utility,Unknown,Retired,,-82.452712,27.925154,src-3202
+329 E Davis Blvd,329,,Location,,Retired,,-82.4526765,27.9255257,src-3202
+330 E Davis Blvd,330,,Location,Unknown,Current,1961470000,-82.452793,27.9250236,src-3202
+334 E Davis Blvd Unit 101,334,101,Location,Unknown,Current,1961460000,-82.4527255,27.9249842,src-3202
+334 E Davis Blvd 101-209,334,101-209,Master,Unknown,Current,1961460000,-82.4527669,27.9248877,src-3202
+334 E Davis Blvd Unit 103,334,103,Location,Unknown,Current,1961460000,-82.4526943,27.9249266,src-3202
+334 E Davis Blvd Unit 105,334,105,Location,Unknown,Current,1961460000,-82.4526681,27.9248785,src-3202
+334 E Davis Blvd Unit 107,334,107,Location,Unknown,Current,1961460000,-82.4526403,27.9248274,src-3202
+334 E Davis Blvd Unit 109,334,109,Location,Unknown,Current,1961460000,-82.4526122,27.9247756,src-3202
+334 E Davis Blvd Unit 201,334,201,Location,Unknown,Current,1961460000,-82.4528798,27.9249231,src-3202
+334 E Davis Blvd Unit 203,334,203,Location,Unknown,Current,1961460000,-82.4528485,27.9248656,src-3202
+334 E Davis Blvd Unit 205,334,205,Location,Unknown,Current,1961460000,-82.4528223,27.9248174,src-3202
+334 E Davis Blvd Unit 207,334,207,Location,Unknown,Current,1961460000,-82.4527946,27.9247664,src-3202
+334 E Davis Blvd Unit 209,334,209,Location,Unknown,Current,1961460000,-82.4527664,27.9247145,src-3202
+337 E Davis Blvd,337,,Location,Unknown,Current,1961920000,-82.4523791,27.9253903,src-3202
+340 E Davis Blvd,340,,Location,,Current,1961460000,-82.4527278,27.9250493,src-3202

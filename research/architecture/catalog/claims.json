@@ -1,0 +1,2905 @@
+[
+ {
+  "id": "clm-3201",
+  "subject": "bld-0005",
+  "predicate": "site_1938_39_aerial",
+  "value": "Building present: a large dark-roofed building occupies the Bay Isle parcel, the only building in the Village blocks",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240).",
+  "notes": "Outline not traced; the mosaic is not for measurement. Its shadow falls on the 234 parcel to the north.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3202",
+  "subject": "bld-0029",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 234 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3203",
+  "subject": "bld-0028",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 232 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3204",
+  "subject": "bld-0027",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 230 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3205",
+  "subject": "bld-0025",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 218 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3206",
+  "subject": "bld-0023",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 212 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3207",
+  "subject": "bld-0021",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 210 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3208",
+  "subject": "bld-0019",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 202 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3209",
+  "subject": "bld-0034",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 340 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3210",
+  "subject": "bld-0031",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 304 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3211",
+  "subject": "bld-0030",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 302 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3212",
+  "subject": "bld-0032",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 311 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3213",
+  "subject": "bld-0033",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 337 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3214",
+  "subject": "bld-0018",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 201 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3215",
+  "subject": "bld-0020",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 205 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3216",
+  "subject": "bld-0022",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 211 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3217",
+  "subject": "bld-0024",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 215 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3218",
+  "subject": "bld-0026",
+  "predicate": "site_1938_39_aerial",
+  "value": "Open ground: no building on this parcel in the USDA aerial mosaic flown November 1938 to January 1939",
+  "start": "1938-11",
+  "end": "1939-02",
+  "precision": "range",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3206"
+  ],
+  "citation": "Hillsborough County HC_Aerials1938_WGS, Village crop (ast-3240) compared with the City footprint for 219 E Davis Blvd.",
+  "notes": "Read at about 0.76 m mosaic resolution. The present building therefore post-dates January 1939, consistent with the assessor year built.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3219",
+  "subject": "bld-0005",
+  "predicate": "footprint_area",
+  "value": "591.5 m2 (6366 ft2), City GIS outline edited 2026-02-25",
+  "start": "2026-02-25",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 180690; area computed in UTM 17N.",
+  "notes": "Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3220",
+  "subject": "bld-0005",
+  "predicate": "frontage_along_davis",
+  "value": "28.6 m (93.8 ft) along E Davis Blvd; facade edges facing the street total 11.5 m",
+  "start": "2026-02-25",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3221",
+  "subject": "bld-0005",
+  "predicate": "depth_from_street",
+  "value": "31.4 m (103.0 ft)",
+  "start": "2026-02-25",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3222",
+  "subject": "bld-0005",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: RETAIL STRIP CENTER; 2 stories; 25 units; gross 14377 ft2, heated 11767 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco; roof structure Truss (Wood/Metal); roof cover Rubber Or Plastic, Tile",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961260000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3223",
+  "subject": "bld-0029",
+  "predicate": "footprint_area",
+  "value": "227.5 m2 (2449 ft2), City GIS outline edited 2026-05-29",
+  "start": "2026-05-29",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 406935; area computed in UTM 17N.",
+  "notes": "Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3224",
+  "subject": "bld-0029",
+  "predicate": "frontage_along_davis",
+  "value": "13.3 m (43.6 ft) along E Davis Blvd; facade edges facing the street total 11.2 m",
+  "start": "2026-05-29",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3225",
+  "subject": "bld-0029",
+  "predicate": "depth_from_street",
+  "value": "19.4 m (63.6 ft)",
+  "start": "2026-05-29",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3226",
+  "subject": "bld-0029",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: RETAIL STRIP CENTER; 2 stories; 4 units; gross 7276 ft2, heated 6900 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco; roof structure Truss (Wood/Metal); roof cover Blt.Up Tar & Gravel",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961280000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3227",
+  "subject": "bld-0028",
+  "predicate": "footprint_area",
+  "value": "359.7 m2 (3872 ft2), City GIS outline edited 2026-07-23",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 325287; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3228",
+  "subject": "bld-0028",
+  "predicate": "frontage_along_davis",
+  "value": "15.2 m (49.9 ft) along E Davis Blvd; facade edges facing the street total 14.9 m",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3229",
+  "subject": "bld-0028",
+  "predicate": "depth_from_street",
+  "value": "24.3 m (79.7 ft)",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3230",
+  "subject": "bld-0028",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: STORE RETAIL; 1 story; 3 units; gross 3871 ft2, heated 3675 ft2; class Concrete Block; exterior wall Concrete Block, Brick; roof structure Truss (Wood/Metal); roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961290000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3231",
+  "subject": "bld-0027",
+  "predicate": "footprint_area",
+  "value": "187.4 m2 (2017 ft2), City GIS outline edited 2026-11-24",
+  "start": "2026-11-24",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 147003; area computed in UTM 17N.",
+  "notes": "Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3232",
+  "subject": "bld-0027",
+  "predicate": "frontage_along_davis",
+  "value": "7.4 m (24.3 ft) along E Davis Blvd; facade edges facing the street total 7.3 m",
+  "start": "2026-11-24",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3233",
+  "subject": "bld-0027",
+  "predicate": "depth_from_street",
+  "value": "28.4 m (93.2 ft)",
+  "start": "2026-11-24",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3234",
+  "subject": "bld-0027",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: OFFICE <3 STORY; 2 stories; 3 units; gross 4336 ft2, heated 4188 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco, Concrete Block; roof structure Truss (Wood/Metal); roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961300000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3235",
+  "subject": "bld-0025",
+  "predicate": "footprint_area",
+  "value": "526.9 m2 (5672 ft2), City GIS outline edited 2026-02-13",
+  "start": "2026-02-13",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 45636; area computed in UTM 17N.",
+  "notes": "Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3236",
+  "subject": "bld-0025",
+  "predicate": "frontage_along_davis",
+  "value": "30.0 m (98.4 ft) along E Davis Blvd; facade edges facing the street total 3.7 m",
+  "start": "2026-02-13",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3237",
+  "subject": "bld-0025",
+  "predicate": "depth_from_street",
+  "value": "29.9 m (98.1 ft)",
+  "start": "2026-02-13",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3238",
+  "subject": "bld-0025",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: RETAIL STRIP CENTER; 1 story; 3 units; gross 5692 ft2, heated 5236 ft2; class Concrete Block; exterior wall Concrete Block, Masonry Frm: Stucco; roof structure Truss (Wood/Metal); roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961310000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3239",
+  "subject": "bld-0023",
+  "predicate": "footprint_area",
+  "value": "301.7 m2 (3247 ft2), City GIS outline edited 2026-10-20",
+  "start": "2026-10-20",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 440648; area computed in UTM 17N.",
+  "notes": "Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3240",
+  "subject": "bld-0023",
+  "predicate": "frontage_along_davis",
+  "value": "14.7 m (48.2 ft) along E Davis Blvd; facade edges facing the street total 14.6 m",
+  "start": "2026-10-20",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3241",
+  "subject": "bld-0023",
+  "predicate": "depth_from_street",
+  "value": "22.0 m (72.2 ft)",
+  "start": "2026-10-20",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3242",
+  "subject": "bld-0023",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: RETAIL STRIP CENTER; 1 story; 1 units; gross 3200 ft2, heated 2750 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco, Wood/Masonry Siding, Concrete Block; roof structure Truss (Wood/Metal); roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961320000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3243",
+  "subject": "bld-0021",
+  "predicate": "footprint_area",
+  "value": "169.0 m2 (1820 ft2), City GIS outline edited 2025-10-27",
+  "start": "2025-10-27",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 742458; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3244",
+  "subject": "bld-0021",
+  "predicate": "frontage_along_davis",
+  "value": "7.3 m (24.0 ft) along E Davis Blvd; facade edges facing the street total 7.0 m",
+  "start": "2025-10-27",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3245",
+  "subject": "bld-0021",
+  "predicate": "depth_from_street",
+  "value": "28.1 m (92.2 ft)",
+  "start": "2025-10-27",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3246",
+  "subject": "bld-0021",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: RESTAURANT; 1 story; 3 units; gross 1820 ft2, heated 1552 ft2; class Concrete Block; exterior wall Concrete Block; roof structure Truss (Wood/Metal); roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961330000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3247",
+  "subject": "bld-0019",
+  "predicate": "footprint_area",
+  "value": "254.4 m2 (2738 ft2), City GIS outline edited 2026-07-23",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 208502; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3248",
+  "subject": "bld-0019",
+  "predicate": "frontage_along_davis",
+  "value": "18.4 m (60.4 ft) along E Davis Blvd; facade edges facing the street total 18.3 m",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3249",
+  "subject": "bld-0019",
+  "predicate": "depth_from_street",
+  "value": "16.4 m (53.8 ft)",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3250",
+  "subject": "bld-0019",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: BRANCH BANK; 1 story; 1 units; gross 2740 ft2, heated 2389 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco, Concrete Block; roof structure Rigid Frame/Barjoist; roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961340000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3251",
+  "subject": "bld-0034",
+  "predicate": "footprint_area",
+  "value": "266.3 m2 (2866 ft2), City GIS outline edited 2025-02-04",
+  "start": "2025-02-04",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 772017; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3252",
+  "subject": "bld-0034",
+  "predicate": "frontage_along_davis",
+  "value": "25.4 m (83.3 ft) along E Davis Blvd; facade edges facing the street total 6.4 m",
+  "start": "2025-02-04",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3253",
+  "subject": "bld-0034",
+  "predicate": "depth_from_street",
+  "value": "17.5 m (57.4 ft)",
+  "start": "2025-02-04",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3254",
+  "subject": "bld-0034",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: AUTO SERVICE/REPAIR GARAGE; 1 story; 1 units; gross 2867 ft2, heated 1708 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco, Concrete Block; roof structure Truss (Wood/Metal); roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961460000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3255",
+  "subject": "bld-0031",
+  "predicate": "footprint_area",
+  "value": "918.6 m2 (9888 ft2), City GIS outline edited 2026-05-05",
+  "start": "2026-05-05",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 695507; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3256",
+  "subject": "bld-0031",
+  "predicate": "frontage_along_davis",
+  "value": "38.1 m (125.0 ft) along E Davis Blvd; facade edges facing the street total 32.0 m",
+  "start": "2026-05-05",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3257",
+  "subject": "bld-0031",
+  "predicate": "depth_from_street",
+  "value": "29.6 m (97.1 ft)",
+  "start": "2026-05-05",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3258",
+  "subject": "bld-0031",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: RETAIL STRIP CENTER; 1 story; 5 units; gross 9890 ft2, heated 7875 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco, Concrete Block; roof structure Rigid Frame/Barjoist; roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961520000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3259",
+  "subject": "bld-0030",
+  "predicate": "footprint_area",
+  "value": "280.2 m2 (3016 ft2), City GIS outline edited 2026-01-12",
+  "start": "2026-01-12",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 23340; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3260",
+  "subject": "bld-0030",
+  "predicate": "frontage_along_davis",
+  "value": "20.8 m (68.2 ft) along E Davis Blvd; facade edges facing the street total 21.9 m",
+  "start": "2026-01-12",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3261",
+  "subject": "bld-0030",
+  "predicate": "depth_from_street",
+  "value": "14.8 m (48.6 ft)",
+  "start": "2026-01-12",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3262",
+  "subject": "bld-0030",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: CONVENIENCE STORE; 1 story; 1 units; gross 3016 ft2, heated 2536 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco, Concrete Block; roof structure Rigid Frame/Barjoist; roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961530000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3263",
+  "subject": "bld-0032",
+  "predicate": "footprint_area",
+  "value": "283.5 m2 (3051 ft2), City GIS outline edited 2026-01-12",
+  "start": "2026-01-12",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 403112; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3264",
+  "subject": "bld-0032",
+  "predicate": "frontage_along_davis",
+  "value": "17.2 m (56.4 ft) along E Davis Blvd; facade edges facing the street total 13.1 m",
+  "start": "2026-01-12",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3265",
+  "subject": "bld-0032",
+  "predicate": "depth_from_street",
+  "value": "17.2 m (56.4 ft)",
+  "start": "2026-01-12",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3266",
+  "subject": "bld-0032",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: CONVENIENCE STORE; 1 story; 1 units; gross 3052 ft2, heated 2990 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco; roof structure Rigid Frame/Barjoist; roof cover Blt.Up Tar & Gravel",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961890000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3267",
+  "subject": "bld-0033",
+  "predicate": "footprint_area",
+  "value": "466.3 m2 (5020 ft2), City GIS outline edited 2026-07-23",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 366738; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3268",
+  "subject": "bld-0033",
+  "predicate": "frontage_along_davis",
+  "value": "35.5 m (116.5 ft) along E Davis Blvd; facade edges facing the street total 35.3 m",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3269",
+  "subject": "bld-0033",
+  "predicate": "depth_from_street",
+  "value": "17.2 m (56.4 ft)",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3270",
+  "subject": "bld-0033",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: BRANCH BANK; 1 story; 1 units; gross 5020 ft2, heated 3837 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco; roof structure Rigid Frame/Barjoist; roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1961920000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3271",
+  "subject": "bld-0018",
+  "predicate": "footprint_area",
+  "value": "256.5 m2 (2761 ft2), City GIS outline edited 2026-07-23",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 328371; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3272",
+  "subject": "bld-0018",
+  "predicate": "frontage_along_davis",
+  "value": "12.8 m (42.0 ft) along E Davis Blvd; facade edges facing the street total 14.3 m",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3273",
+  "subject": "bld-0018",
+  "predicate": "depth_from_street",
+  "value": "24.4 m (80.1 ft)",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3274",
+  "subject": "bld-0018",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: OFFICE <3 STORY; 1 story; 2 units; gross 2761 ft2, heated 2560 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco, Concrete Block; roof structure Truss (Wood/Metal); roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1962020000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3275",
+  "subject": "bld-0020",
+  "predicate": "footprint_area",
+  "value": "556.6 m2 (5991 ft2), City GIS outline edited 2026-07-23",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 323911; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3276",
+  "subject": "bld-0020",
+  "predicate": "frontage_along_davis",
+  "value": "22.0 m (72.2 ft) along E Davis Blvd; facade edges facing the street total 19.8 m",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3277",
+  "subject": "bld-0020",
+  "predicate": "depth_from_street",
+  "value": "28.3 m (92.8 ft)",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3278",
+  "subject": "bld-0020",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: RETAIL STRIP CENTER; 1 story; 18 units; gross 5992 ft2, heated 5056 ft2; class Concrete Block; exterior wall Concrete Block, Brick; roof structure Truss (Wood/Metal); roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1962030000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3279",
+  "subject": "bld-0022",
+  "predicate": "footprint_area",
+  "value": "338.5 m2 (3643 ft2), City GIS outline edited 2026-07-16",
+  "start": "2026-07-16",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 174065; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3280",
+  "subject": "bld-0022",
+  "predicate": "frontage_along_davis",
+  "value": "15.0 m (49.2 ft) along E Davis Blvd; facade edges facing the street total 14.9 m",
+  "start": "2026-07-16",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3281",
+  "subject": "bld-0022",
+  "predicate": "depth_from_street",
+  "value": "23.2 m (76.1 ft)",
+  "start": "2026-07-16",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3282",
+  "subject": "bld-0022",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: OFFICE <3 STORY; 1 story; 1 units; gross 3640 ft2, heated 2940 ft2; class Concrete Block; exterior wall Concrete Block, Brick; roof structure Truss (Wood/Metal); roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1962040000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3283",
+  "subject": "bld-0024",
+  "predicate": "footprint_area",
+  "value": "343.1 m2 (3693 ft2), City GIS outline edited 2026-07-23",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 324150; area computed in UTM 17N.",
+  "notes": "Equals the assessor gross area (including canopies) to within 0.2 percent, so the outline was probably drawn from the assessor sketch rather than measured from imagery. Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3284",
+  "subject": "bld-0024",
+  "predicate": "frontage_along_davis",
+  "value": "15.1 m (49.5 ft) along E Davis Blvd; facade edges facing the street total 14.9 m",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3285",
+  "subject": "bld-0024",
+  "predicate": "depth_from_street",
+  "value": "24.8 m (81.4 ft)",
+  "start": "2026-07-23",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3286",
+  "subject": "bld-0024",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: RETAIL STRIP CENTER; 1 story; 3 units; gross 3694 ft2, heated 3400 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco; roof structure Rigid Frame/Barjoist; roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1962050000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3287",
+  "subject": "bld-0026",
+  "predicate": "footprint_area",
+  "value": "1637.4 m2 (17625 ft2), City GIS outline edited 2026-07-16",
+  "start": "2026-07-16",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201"
+  ],
+  "citation": "City of Tampa BuildingFootprint OBJECTID 83149; area computed in UTM 17N.",
+  "notes": "Valid as of the edit date only (ADR-3202).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3288",
+  "subject": "bld-0026",
+  "predicate": "frontage_along_davis",
+  "value": "67.9 m (222.8 ft) along E Davis Blvd; facade edges facing the street total 67.1 m",
+  "start": "2026-07-16",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Footprint vertices projected on the merged E Davis Blvd centerline.",
+  "notes": "Corner buildings and set-back canopies make the facing-edge length differ from the span.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3289",
+  "subject": "bld-0026",
+  "predicate": "depth_from_street",
+  "value": "28.1 m (92.2 ft)",
+  "start": "2026-07-16",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3201",
+   "src-3203"
+  ],
+  "citation": "Distance range of footprint vertices from the centerline.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3290",
+  "subject": "bld-0026",
+  "predicate": "assessor_building_record",
+  "value": "HCPA: RETAIL STRIP CENTER; 1 story; 12 units; gross 17728 ft2, heated 14668 ft2; class Concrete Block; exterior wall Masonry Frm: Stucco; roof structure Rigid Frame/Barjoist; roof cover Rubber Or Plastic",
+  "start": "2026-12",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3216"
+  ],
+  "citation": "HCPA ParcelData folio 1962060000, retrieved 2026-12-16.",
+  "notes": "Current assessor description. It says nothing about earlier periods.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3291",
+  "subject": "bld-0005",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Edge band (parapet or eave) 5.69 m; roof median 6.36 m; 98th percentile (ridge, tower or rooftop equipment) 7.55 m above local ground (20.9 ft median)",
+  "start": "2007",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "2007 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: multi-level or pitched elements (height range over 2.5 m or poor single-plane fit). Storey estimate from median height: 2. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3292",
+  "subject": "bld-0005",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 7.23 m; roof median 7.3 m; 98th percentile (ridge, tower or rooftop equipment) 8.96 m above local ground (24.0 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: low-slope or single plane with modest height range. Storey estimate from median height: 2. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3293",
+  "subject": "bld-0029",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Edge band (parapet or eave) 3.52 m; roof median 3.52 m; 98th percentile (ridge, tower or rooftop equipment) 6.81 m above local ground (11.5 ft median)",
+  "start": "2007",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "2007 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: multi-level or pitched elements (height range over 2.5 m or poor single-plane fit). Storey estimate from median height: 1. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3294",
+  "subject": "bld-0029",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 6.38 m; roof median 6.39 m; 98th percentile (ridge, tower or rooftop equipment) 6.6 m above local ground (21.0 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 2. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3295",
+  "subject": "bld-0028",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.43. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3296",
+  "subject": "bld-0028",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 3.41 m; roof median 3.36 m; 98th percentile (ridge, tower or rooftop equipment) 3.53 m above local ground (11.0 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3297",
+  "subject": "bld-0027",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.44. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3298",
+  "subject": "bld-0027",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 6.25 m; roof median 6.25 m; 98th percentile (ridge, tower or rooftop equipment) 7.09 m above local ground (20.5 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 2. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3299",
+  "subject": "bld-0025",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Edge band (parapet or eave) 3.28 m; roof median 3.29 m; 98th percentile (ridge, tower or rooftop equipment) 5.19 m above local ground (10.8 ft median)",
+  "start": "2007",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "2007 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: multi-level or pitched elements (height range over 2.5 m or poor single-plane fit). Storey estimate from median height: 1. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3300",
+  "subject": "bld-0025",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 3.98 m; roof median 3.98 m; 98th percentile (ridge, tower or rooftop equipment) 4.13 m above local ground (13.1 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3301",
+  "subject": "bld-0023",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.13. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3302",
+  "subject": "bld-0023",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 3.83 m; roof median 3.89 m; 98th percentile (ridge, tower or rooftop equipment) 4.53 m above local ground (12.8 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3303",
+  "subject": "bld-0021",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.2. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3304",
+  "subject": "bld-0021",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 3.29 m; roof median 3.3 m; 98th percentile (ridge, tower or rooftop equipment) 3.65 m above local ground (10.8 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3305",
+  "subject": "bld-0019",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.29. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3306",
+  "subject": "bld-0019",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 4.7 m; roof median 4.75 m; 98th percentile (ridge, tower or rooftop equipment) 6.46 m above local ground (15.6 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: low-slope or single plane with modest height range. Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3307",
+  "subject": "bld-0034",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.02. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3308",
+  "subject": "bld-0034",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 4.53 m; roof median 4.53 m; 98th percentile (ridge, tower or rooftop equipment) 4.59 m above local ground (14.9 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: low-slope or single plane with modest height range. Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3309",
+  "subject": "bld-0031",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Edge band (parapet or eave) 6.39 m; roof median 6.4 m; 98th percentile (ridge, tower or rooftop equipment) 8.39 m above local ground (21.0 ft median)",
+  "start": "2007",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "2007 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: multi-level or pitched elements (height range over 2.5 m or poor single-plane fit). Storey estimate from median height: 2. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3310",
+  "subject": "bld-0031",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 4.5 m; roof median 4.65 m; 98th percentile (ridge, tower or rooftop equipment) 6.96 m above local ground (15.3 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3311",
+  "subject": "bld-0030",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.23. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3312",
+  "subject": "bld-0030",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 6.17 m; roof median 6.25 m; 98th percentile (ridge, tower or rooftop equipment) 8.86 m above local ground (20.5 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: low-slope or single plane with modest height range. Storey estimate from median height: 2. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3313",
+  "subject": "bld-0032",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.22. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3314",
+  "subject": "bld-0032",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 5.38 m; roof median 5.39 m; 98th percentile (ridge, tower or rooftop equipment) 5.55 m above local ground (17.7 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3315",
+  "subject": "bld-0033",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.37. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3316",
+  "subject": "bld-0033",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 3.7 m; roof median 3.67 m; 98th percentile (ridge, tower or rooftop equipment) 6.47 m above local ground (12.0 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: low-slope or single plane with modest height range. Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3317",
+  "subject": "bld-0018",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.52. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3318",
+  "subject": "bld-0018",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 3.52 m; roof median 3.52 m; 98th percentile (ridge, tower or rooftop equipment) 3.57 m above local ground (11.5 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3319",
+  "subject": "bld-0020",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Not resolved: too few elevated returns inside the current outline in the 2007 point cloud",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "Inside elevated share below 0.7.",
+  "notes": "inside_elevated_share=0.21. Could be a data gap, a low or dark roof, or an outline that differs from 2007.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3320",
+  "subject": "bld-0020",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 3.26 m; roof median 3.25 m; 98th percentile (ridge, tower or rooftop equipment) 4.49 m above local ground (10.7 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: multi-level or pitched elements (height range over 2.5 m or poor single-plane fit). Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3321",
+  "subject": "bld-0022",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Edge band (parapet or eave) 3.24 m; roof median 3.23 m; 98th percentile (ridge, tower or rooftop equipment) 4.2 m above local ground (10.6 ft median)",
+  "start": "2007",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "2007 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3322",
+  "subject": "bld-0022",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 4.04 m; roof median 4.06 m; 98th percentile (ridge, tower or rooftop equipment) 5.07 m above local ground (13.3 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3323",
+  "subject": "bld-0024",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Edge band (parapet or eave) 4.05 m; roof median 4.08 m; 98th percentile (ridge, tower or rooftop equipment) 5.35 m above local ground (13.4 ft median)",
+  "start": "2007",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "2007 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3324",
+  "subject": "bld-0024",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 3.34 m; roof median 3.34 m; 98th percentile (ridge, tower or rooftop equipment) 3.39 m above local ground (11.0 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: flat or low-slope, single level. Storey estimate from median height: 1. About 0.3-0.5 m expected error. The 2007 and 2025 medians differ by more than 0.5 m; see cfl-3203.",
+  "conflict_refs": [
+   "cfl-3203"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3325",
+  "subject": "bld-0026",
+  "predicate": "roof_height_lidar_2007",
+  "value": "Edge band (parapet or eave) 4.09 m; roof median 3.63 m; 98th percentile (ridge, tower or rooftop equipment) 5.31 m above local ground (11.9 ft median)",
+  "start": "2007",
+  "end": null,
+  "precision": "year",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3204"
+  ],
+  "citation": "2007 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: multi-level or pitched elements (height range over 2.5 m or poor single-plane fit). Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3326",
+  "subject": "bld-0026",
+  "predicate": "roof_height_lidar_2025",
+  "value": "Edge band (parapet or eave) 3.79 m; roof median 3.87 m; 98th percentile (ridge, tower or rooftop equipment) 4.76 m above local ground (12.7 ft median)",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "estimate",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-3205"
+  ],
+  "citation": "2025 lidar returns inside the City outline; method in datasets/architecture/village-lidar-heights.csv.",
+  "notes": "Roof form heuristic: low-slope or single plane with modest height range. Storey estimate from median height: 1. About 0.3-0.5 m expected error.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3327",
+  "subject": "bld-0005",
+  "predicate": "storeys_current",
+  "value": "2",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3328",
+  "subject": "bld-0029",
+  "predicate": "storeys_current",
+  "value": "2",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3329",
+  "subject": "bld-0028",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3330",
+  "subject": "bld-0027",
+  "predicate": "storeys_current",
+  "value": "2",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3331",
+  "subject": "bld-0025",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3332",
+  "subject": "bld-0023",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3333",
+  "subject": "bld-0021",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3334",
+  "subject": "bld-0019",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3335",
+  "subject": "bld-0034",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3336",
+  "subject": "bld-0031",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3337",
+  "subject": "bld-0032",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3338",
+  "subject": "bld-0033",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3339",
+  "subject": "bld-0018",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3340",
+  "subject": "bld-0020",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3341",
+  "subject": "bld-0022",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3342",
+  "subject": "bld-0024",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3343",
+  "subject": "bld-0026",
+  "predicate": "storeys_current",
+  "value": "1",
+  "start": "2025-01",
+  "end": null,
+  "precision": "month",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-3216",
+   "src-3205"
+  ],
+  "citation": "HCPA stories and the 2025 lidar median roof height agree.",
+  "notes": null,
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3344",
+  "subject": "bld-0030",
+  "predicate": "earlier_building_on_lot",
+  "value": "A service station stood on the 302 lot before the present 1995 convenience store: a Phillips 66 recalled for the mid-1950s and a Standard station photographed about 1965. That earlier station building was removed before the present building; its form and removal date are unknown.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-0043",
+   "src-0185",
+   "src-3216"
+  ],
+  "citation": "Occupancies occ-0093, occ-0089 with the HCPA year built for the present building.",
+  "notes": "The present building record (assessor year built) is a replacement structure. Model the earlier station as a separate building once evidence for its form exists.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3345",
+  "subject": "bld-0032",
+  "predicate": "earlier_building_on_lot",
+  "value": "A Shell service station is recalled on the 311 lot about 1972, before the present 1996 7-Eleven. The earlier building, its form and its removal date are unknown.",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-0167",
+   "src-0185",
+   "src-0186",
+   "src-3216"
+  ],
+  "citation": "Occupancies occ-0090 with the HCPA year built for the present building.",
+  "notes": "The present building record (assessor year built) is a replacement structure. Model the earlier station as a separate building once evidence for its form exists.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3346",
+  "subject": "bld-0005",
+  "predicate": "address_point_236",
+  "value": "The City address point for 236 E Davis Blvd (folio 196126, the Bay Isle parcel) lies inside the Bay Isle Building footprint",
+  "start": "2026-12-16",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-3202",
+   "src-3201"
+  ],
+  "citation": "City AddressPointsInfo 236 E Davis Blvd at 27.9263251,-82.4535274, tested against BuildingFootprint OBJECTID 180690.",
+  "notes": "The catalog places the 236 occupancies (Crafts Galore 1973, Yeoman's Road, Iron Mike's, Oggi) in bld-0029, the 234 parcel. See cfl-3201.",
+  "conflict_refs": [
+   "cfl-3201"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3347",
+  "subject": "bld-0022",
+  "predicate": "year_built_city_footprint_field",
+  "value": "City footprint YEAR_BUILT 1976; HCPA actual year built 1959",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3201",
+   "src-3216"
+  ],
+  "citation": "City OBJECTID 174065 attribute YEAR_BUILT versus HCPA ParcelData.",
+  "notes": "Neither value is verified against permits or photos.",
+  "conflict_refs": [
+   "cfl-3202"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-3348",
+  "subject": "bld-0024",
+  "predicate": "year_built_city_footprint_field",
+  "value": "City footprint YEAR_BUILT 1989; HCPA actual year built 1953",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-3201",
+   "src-3216"
+  ],
+  "citation": "City OBJECTID 324150 attribute YEAR_BUILT versus HCPA ParcelData.",
+  "notes": "Neither value is verified against permits or photos.",
+  "conflict_refs": [
+   "cfl-3202"
+  ],
+  "recorded_on": "2026-12-16",
+  "recorded_by": "Hattie the Historian (research bot)"
+ }
+]

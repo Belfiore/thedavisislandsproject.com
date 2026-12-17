@@ -13,7 +13,8 @@
     "organizations": "catalog/organizations.json",
     "commercial_units": "catalog/commercial-units.json",
     "businesses": "catalog/businesses.json",
-    "occupancies": "catalog/occupancies.json"
+    "occupancies": "catalog/occupancies.json",
+    "building_states": "architecture/catalog/building-states.json"
   },
   "schemas": "schemas/",
   "geography": [
@@ -32,21 +33,26 @@
     "reports/acquisition-queue.md",
     "reports/next-assignment.md",
     "reports/storms-summary.md",
-    "reports/auction-summary.md"
+    "reports/auction-summary.md",
+    "reports/architecture-summary.md",
+    "reports/handoff-architecture.md"
   ],
   "tools": [
     "tools/validate.py",
     "tools/export_deliveries.py",
     "tools/storms/README.md",
     "tools/auction_lot_match.py",
-    "tools/build_auction_package.py"
+    "tools/build_auction_package.py",
+    "tools/architecture/build_architecture.py"
   ],
   "archive": [
     "archive/README.md",
     "archive/burgert-fill-sequence.csv",
     "archive/village-by-building.csv",
     "archive/village-occupancy-timeline.csv",
-    "archive/village-photo-coverage.csv"
+    "archive/village-photo-coverage.csv",
+    "archive/village-reconstruction-readiness.csv",
+    "archive/village-architecture-photo-gaps.csv"
   ],
   "datasets": [
     "datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv",
@@ -70,9 +76,9 @@
     "datasets/storms/demolitions/demolitions-by-year.csv",
     "datasets/storms/demolitions/post-helene-demolitions-by-parcel.csv",
     "datasets/storms/nfip/nfip-claims-by-event.csv",
-    "datasets/storms/nfip/nfip-policies-in-force-2024-09-26.csv"
+    "datasets/storms/nfip/nfip-policies-in-force-2024-09-26.csv",
+    "datasets/architecture/README.md"
   ],
-  "storage": "storage/r2-manifest.json",
   "storage": "storage/r2-manifest.json",
   "packages": {
     "auction": {
@@ -85,6 +91,13 @@
       "lots": "auction/lots-referenced.csv",
       "parcel_matches": "auction/lot-parcel-matches.csv",
       "images": "auction/images/"
+    },
+    "architecture": {
+      "readme": "architecture/README.md",
+      "catalog": "architecture/catalog/",
+      "datasets": "datasets/architecture/",
+      "handoff": "reports/handoff-architecture.md",
+      "id_block": 3201
     }
   }
 }
