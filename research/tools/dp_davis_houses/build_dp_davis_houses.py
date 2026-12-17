@@ -515,10 +515,10 @@ for idx, p in enumerate(tier3_parcels, start=21):
     bid = f"bld-94{idx:02d}"
     addr = p["site_addr"]
     yb = int(p["year_built_act"])
-    early_note = "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402)." if any(st in addr.upper() for st in ("AEGEAN", "ADALIA", "ADRIATIC", "ALBEMARLE", "COLUMBIA")) else "Standing 1924-1926 single-family house from the D.P. Davis development era."
+    early_note = "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house." + (" It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder." if any(st in addr.upper() for st in ("AEGEAN", "ADALIA", "ADRIATIC", "ALBEMARLE", "COLUMBIA")) else "")
     ALL_HOUSES.append({
         "building_id": bid, "nris_id": "", "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": f"Davis-Era Residence, {addr}",
+        "name": f"Davis-era house (builder not yet verified), {addr}",
         "address_current": addr, "address_historic": addr,
         "folio": p["folio"], "section_ref": "plc-0004",
         "year_built": yb, "year_built_basis": f"HCPA 2026 year_built_act={yb} (src-0095); City of Tampa 1925-1926 building permit ledger not yet examined",
@@ -529,7 +529,7 @@ for idx, p in enumerate(tier3_parcels, start=21):
         "status_basis": f"HCPA 2026 standing single-family home (year_built_act={yb}, {p['heated_area_sqft']} heated sqft, {p['stories']} stories)",
         "local_landmark": "no", "nrhp_listed": "no", "src_id": "src-0095",
         "wiki_title": "",
-        "summary": f"{early_note} Recorded by HCPA as built {yb} ({p['heated_area_sqft']} heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": f"{early_note} HCPA year_built_act={yb}, {p['heated_area_sqft']} heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
     })
 
 # Find building_id for 103 Adriatic Ave for HCPLC photo ast-9405
@@ -566,8 +566,7 @@ for ast_id, bld_id, addr, yr, date_cat, title, hid in HCPLC_ITEMS:
         "url": page_u,
         "place_refs": ["plc-0004"],
         "rights_status": "public_domain_candidate",
-        "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System. Linked and credited; not copied into Git.",
-        "local_copy": None
+        "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System. Linked and credited; not copied into Git."
     })
     media_rows.append({
         "asset_id": ast_id, "building_id": bld_id, "address": addr, "year": yr,
@@ -607,8 +606,7 @@ for h in CORE_HOUSES:
         "url": cm["page_url"],
         "place_refs": ["plc-0004"],
         "rights_status": "public_domain_candidate" if "Public" in lic else "in_copyright_until_2099-12-31",
-        "rights_statement": f"Licensed under {lic} by {artist} via Wikimedia Commons. Linked with attribution; not copied into Git.",
-        "local_copy": None
+        "rights_statement": f"Licensed under {lic} by {artist} via Wikimedia Commons. Linked with attribution; not copied into Git."
     })
     media_rows.append({
         "asset_id": ast_id, "building_id": h["building_id"], "address": h["address_current"], "year": yr,
@@ -726,8 +724,13 @@ write_json(CAT_DIR / "events.json", events)
 write_json(CAT_DIR / "claims.json", claims)
 write_json(CAT_DIR / "assets.json", assets)
 
+TIER_LABEL = {
+    "tier1_documented_davis": "Documented D. P. Davis / company house",
+    "tier2_davis_era_nrhp": "Davis-era house documented in the 1989 National Register forms (built by others)",
+    "tier3_davis_era_hcpa_unverified_builder": "Davis-era house (builder not yet verified)",
+}
 csv_fields = [
-    "building_id", "nris_id", "evidence_tier", "name", "address_current", "address_historic",
+    "building_id", "nris_id", "evidence_tier", "tier_label", "dp_davis_documented", "name", "address_current", "address_historic",
     "hcpa_folio", "lat", "lon", "coordinate_basis", "year_built", "year_built_basis",
     "architect", "builder", "style", "original_cost_usd", "original_cost_source",
     "first_owner_or_occupant", "status_today", "demolition_date", "demolition_permit",
@@ -751,7 +754,7 @@ with open(DS_DIR / "dp-davis-houses.csv", "w", newline="", encoding="utf-8") as 
             coord_basis = "City of Tampa GIS AddressPointsInfo (former Lot 4, merged into folio 1947910100)"
         pc = photo_counts.get(h["building_id"], 0)
         row = {
-            "building_id": h["building_id"], "nris_id": h["nris_id"], "evidence_tier": h["evidence_tier"],
+            "building_id": h["building_id"], "nris_id": h["nris_id"], "evidence_tier": h["evidence_tier"], "tier_label": TIER_LABEL[h["evidence_tier"]], "dp_davis_documented": "yes" if h["evidence_tier"] == "tier1_documented_davis" else "no",
             "name": h["name"], "address_current": h["address_current"], "address_historic": h["address_historic"],
             "hcpa_folio": h["folio"], "lat": f"{lat:.6f}" if lat is not None else "", "lon": f"{lon:.6f}" if lon is not None else "",
             "coordinate_basis": coord_basis, "year_built": h["year_built"], "year_built_basis": h["year_built_basis"],
@@ -771,7 +774,7 @@ with open(DS_DIR / "dp-davis-houses.csv", "w", newline="", encoding="utf-8") as 
                     "feature_id": f"geo-{h['building_id']}",
                     "building_id": h["building_id"],
                     "place_ref": h["section_ref"],
-                    "source_refs": [h["src_id"], "src-0095"],
+                    "source_refs": list(dict.fromkeys([h["src_id"], "src-0095"])),
                     "depicted_start": str(h["year_built"]),
                     "depicted_end_exclusive": h["demolition_date"] or None,
                     "positional_uncertainty_m": 15,
@@ -779,6 +782,8 @@ with open(DS_DIR / "dp-davis-houses.csv", "w", newline="", encoding="utf-8") as 
                     "confidence": "supported" if h["evidence_tier"] != "tier3_davis_era_hcpa_unverified_builder" else "verified",
                     "method": coord_basis,
                     "evidence_tier": h["evidence_tier"],
+                    "tier_label": TIER_LABEL[h["evidence_tier"]],
+                    "dp_davis_documented": h["evidence_tier"] == "tier1_documented_davis",
                     "name": h["name"],
                     "address": h["address_current"],
                     "hcpa_folio": h["folio"],

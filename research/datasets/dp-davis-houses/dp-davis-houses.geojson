@@ -25,6 +25,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier1_documented_davis",
+        "tier_label": "Documented D. P. Davis / company house",
+        "dp_davis_documented": true,
         "name": "D. P. Davis First Islands Residence, 32 Aegean Avenue",
         "address": "32 Aegean Ave",
         "hcpa_folio": "1948140000",
@@ -66,6 +68,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier1_documented_davis",
+        "tier_label": "Documented D. P. Davis / company house",
+        "dp_davis_documented": true,
         "name": "D. P. Davis Residence, 116 West Davis Boulevard",
         "address": "116 W Davis Blvd",
         "hcpa_folio": "1951440000",
@@ -107,6 +111,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier1_documented_davis",
+        "tier_label": "Documented D. P. Davis / company house",
+        "dp_davis_documented": true,
         "name": "Lauriston G. Moore Model Residence, 36 Aegean Avenue",
         "address": "36 Aegean Ave",
         "hcpa_folio": "1948130000",
@@ -148,6 +154,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier1_documented_davis",
+        "tier_label": "Documented D. P. Davis / company house",
+        "dp_davis_documented": true,
         "name": "Arthur Y. Milam Residence, 301 Caspian Street",
         "address": "301 Caspian St",
         "hcpa_folio": "1952920000",
@@ -189,6 +197,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier1_documented_davis",
+        "tier_label": "Documented D. P. Davis / company house",
+        "dp_davis_documented": true,
         "name": "Davis Islands Inc. Combined Twin House, 100 West Davis Boulevard",
         "address": "100 W Davis Blvd",
         "hcpa_folio": "1949950000",
@@ -230,6 +240,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier1_documented_davis",
+        "tier_label": "Documented D. P. Davis / company house",
+        "dp_davis_documented": true,
         "name": "Hanlon / Stone & Webster Combined Twin House, 131 West Davis Boulevard",
         "address": "131 W Davis Blvd",
         "hcpa_folio": "1951160000",
@@ -271,6 +283,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "La Torreta (Herbert C. Draper House), 36 Columbia Drive",
         "address": "36 Columbia Dr",
         "hcpa_folio": "1947520000",
@@ -312,6 +326,8 @@
         "confidence": "supported",
         "method": "City of Tampa GIS AddressPointsInfo (former Lot 4, merged into folio 1947910100)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "House at 53 Aegean Avenue",
         "address": "53 Aegean Ave (merged into 55 Aegean Ave)",
         "hcpa_folio": "1947910100",
@@ -353,6 +369,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "House at 59 Aegean Avenue",
         "address": "59 Aegean Ave",
         "hcpa_folio": "1947900000",
@@ -394,6 +412,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "House at 190 Bosphorous Avenue",
         "address": "190 Bosphorous Ave",
         "hcpa_folio": "1951320000",
@@ -435,6 +455,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "William C. Zickgraff House, 202 Blanca Avenue",
         "address": "202 Blanca Ave",
         "hcpa_folio": "1949360000",
@@ -476,6 +498,8 @@
         "confidence": "supported",
         "method": "City of Tampa GIS AddressPointsInfo & HCPA folio 1948000000 centroid",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "Robert Glenn House, 97 Adriatic Avenue",
         "address": "97 Adriatic Ave",
         "hcpa_folio": "1948000000",
@@ -517,6 +541,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "House at 132 Baltic Circle",
         "address": "132 Baltic Cir",
         "hcpa_folio": "1948920000",
@@ -558,6 +584,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "John F. Weissinger House, 220 Blanca Avenue",
         "address": "220 Blanca Ave",
         "hcpa_folio": "1949410000",
@@ -599,6 +627,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "Harry G. Warner / Cody Fowler House, 84 Adalia Avenue",
         "address": "84 Adalia Ave",
         "hcpa_folio": "1948630000",
@@ -640,6 +670,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "Pelican House, 124 Baltic Circle",
         "address": "124 Baltic Cir",
         "hcpa_folio": "1948900000",
@@ -681,6 +713,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "Cody Fowler House, 125 Baltic Circle",
         "address": "125 Baltic Cir",
         "hcpa_folio": "1949800000",
@@ -722,6 +756,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "House at 200 Corsica Street",
         "address": "200 Corsica St",
         "hcpa_folio": "1951950000",
@@ -763,6 +799,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "John T. Bize House, 418 Blanca Avenue",
         "address": "418 Blanca Ave",
         "hcpa_folio": "1953260000",
@@ -804,6 +842,8 @@
         "confidence": "supported",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier2_davis_era_nrhp",
+        "tier_label": "Davis-era house documented in the 1989 National Register forms (built by others)",
+        "dp_davis_documented": false,
         "name": "Mamie McManus House, 161 Bosphorous Avenue",
         "address": "161 Bosphorous Ave",
         "hcpa_folio": "1950850000",
@@ -835,7 +875,6 @@
         "building_id": "bld-9421",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1924",
@@ -845,7 +884,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 174 Baltic Cir",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 174 Baltic Cir",
         "address": "174 Baltic Cir",
         "hcpa_folio": "1949250000",
         "year_built": 1924,
@@ -859,7 +900,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1924 (5684.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. HCPA year_built_act=1924, 5684.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -876,7 +917,6 @@
         "building_id": "bld-9422",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1924",
@@ -886,7 +926,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 26 Aegean Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 26 Aegean Ave",
         "address": "26 Aegean Ave",
         "hcpa_folio": "1948160000",
         "year_built": 1924,
@@ -900,7 +942,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1924 (2540.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1924, 2540.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -917,7 +959,6 @@
         "building_id": "bld-9423",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1924",
@@ -927,7 +968,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 31 Adalia Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 31 Adalia Ave",
         "address": "31 Adalia Ave",
         "hcpa_folio": "1948240000",
         "year_built": 1924,
@@ -941,7 +984,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1924 (2043.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1924, 2043.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -958,7 +1001,6 @@
         "building_id": "bld-9424",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -968,7 +1010,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 103 Adriatic Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 103 Adriatic Ave",
         "address": "103 Adriatic Ave",
         "hcpa_folio": "1948020000",
         "year_built": 1925,
@@ -982,7 +1026,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 1,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2286.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 2286.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -999,7 +1043,6 @@
         "building_id": "bld-9425",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1009,7 +1052,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 105 Adriatic Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 105 Adriatic Ave",
         "address": "105 Adriatic Ave",
         "hcpa_folio": "1948030000",
         "year_built": 1925,
@@ -1023,7 +1068,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2370.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 2370.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1040,7 +1085,6 @@
         "building_id": "bld-9426",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1050,7 +1094,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 112 Adriatic Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 112 Adriatic Ave",
         "address": "112 Adriatic Ave",
         "hcpa_folio": "1949690000",
         "year_built": 1925,
@@ -1064,7 +1110,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1499.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 1499.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1081,7 +1127,6 @@
         "building_id": "bld-9427",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1091,7 +1136,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 116 Adriatic Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 116 Adriatic Ave",
         "address": "116 Adriatic Ave",
         "hcpa_folio": "1949670100",
         "year_built": 1925,
@@ -1105,7 +1152,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2423.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 2423.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1122,7 +1169,6 @@
         "building_id": "bld-9428",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1132,7 +1178,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 125 Adalia Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 125 Adalia Ave",
         "address": "125 Adalia Ave",
         "hcpa_folio": "1949560000",
         "year_built": 1925,
@@ -1146,7 +1194,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2045.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 2045.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1163,7 +1211,6 @@
         "building_id": "bld-9429",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1173,7 +1220,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 126 Adriatic Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 126 Adriatic Ave",
         "address": "126 Adriatic Ave",
         "hcpa_folio": "1949640000",
         "year_built": 1925,
@@ -1187,7 +1236,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1574.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 1574.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1204,7 +1253,6 @@
         "building_id": "bld-9430",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1214,7 +1262,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 132 W Davis Blvd",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 132 W Davis Blvd",
         "address": "132 W Davis Blvd",
         "hcpa_folio": "1951490000",
         "year_built": 1925,
@@ -1228,7 +1278,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1925 (4182.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. HCPA year_built_act=1925, 4182.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1245,7 +1295,6 @@
         "building_id": "bld-9431",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1255,7 +1304,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 152 Bosphorous Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 152 Bosphorous Ave",
         "address": "152 Bosphorous Ave",
         "hcpa_folio": "1951280000",
         "year_built": 1925,
@@ -1269,7 +1320,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1925 (1923.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. HCPA year_built_act=1925, 1923.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1286,7 +1337,6 @@
         "building_id": "bld-9432",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1296,7 +1346,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 155 Baltic Cir",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 155 Baltic Cir",
         "address": "155 Baltic Cir",
         "hcpa_folio": "1951400000",
         "year_built": 1925,
@@ -1310,7 +1362,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1925 (4430.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. HCPA year_built_act=1925, 4430.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1327,7 +1379,6 @@
         "building_id": "bld-9433",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1337,7 +1388,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 29 Adalia Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 29 Adalia Ave",
         "address": "29 Adalia Ave",
         "hcpa_folio": "1948230000",
         "year_built": 1925,
@@ -1351,7 +1404,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1923.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 1923.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1368,7 +1421,6 @@
         "building_id": "bld-9434",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1378,7 +1430,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 306 Bosphorous Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 306 Bosphorous Ave",
         "address": "306 Bosphorous Ave",
         "hcpa_folio": "1952850000",
         "year_built": 1925,
@@ -1392,7 +1446,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1925 (2322.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. HCPA year_built_act=1925, 2322.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1409,7 +1463,6 @@
         "building_id": "bld-9435",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1419,7 +1472,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 31 Aegean Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 31 Aegean Ave",
         "address": "31 Aegean Ave",
         "hcpa_folio": "1947790000",
         "year_built": 1925,
@@ -1433,7 +1488,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2962.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 2962.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1450,7 +1505,6 @@
         "building_id": "bld-9436",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1460,7 +1514,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 35 Adalia Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 35 Adalia Ave",
         "address": "35 Adalia Ave",
         "hcpa_folio": "1948250000",
         "year_built": 1925,
@@ -1474,7 +1530,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (3272.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 3272.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1491,7 +1547,6 @@
         "building_id": "bld-9437",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1501,7 +1556,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 38 Aegean Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 38 Aegean Ave",
         "address": "38 Aegean Ave",
         "hcpa_folio": "1948120000",
         "year_built": 1925,
@@ -1515,7 +1572,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1966.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 1966.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1532,7 +1589,6 @@
         "building_id": "bld-9438",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1542,7 +1598,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 38 Columbia Dr",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 38 Columbia Dr",
         "address": "38 Columbia Dr",
         "hcpa_folio": "1947530000",
         "year_built": 1925,
@@ -1556,7 +1614,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1962.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 1962.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1573,7 +1631,6 @@
         "building_id": "bld-9439",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1583,7 +1640,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 40 Columbia Dr",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 40 Columbia Dr",
         "address": "40 Columbia Dr",
         "hcpa_folio": "1947540000",
         "year_built": 1925,
@@ -1597,7 +1656,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1980.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 1980.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1614,7 +1673,6 @@
         "building_id": "bld-9440",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1624,7 +1682,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 44 Adalia Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 44 Adalia Ave",
         "address": "44 Adalia Ave",
         "hcpa_folio": "1948500000",
         "year_built": 1925,
@@ -1638,7 +1698,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (6090.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 6090.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1655,7 +1715,6 @@
         "building_id": "bld-9441",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1665,7 +1724,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 45 Albemarle Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 45 Albemarle Ave",
         "address": "45 Albemarle Ave",
         "hcpa_folio": "1947750000",
         "year_built": 1925,
@@ -1679,7 +1740,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2139.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 2139.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1696,7 +1757,6 @@
         "building_id": "bld-9442",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1706,7 +1766,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 46 Columbia Dr",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 46 Columbia Dr",
         "address": "46 Columbia Dr",
         "hcpa_folio": "1947550000",
         "year_built": 1925,
@@ -1720,7 +1782,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2153.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 2153.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1737,7 +1799,6 @@
         "building_id": "bld-9443",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1747,7 +1808,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 47 Albemarle Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 47 Albemarle Ave",
         "address": "47 Albemarle Ave",
         "hcpa_folio": "1947740000",
         "year_built": 1925,
@@ -1761,7 +1824,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1655.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 1655.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1778,7 +1841,6 @@
         "building_id": "bld-9444",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1788,7 +1850,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 51 Aegean Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 51 Aegean Ave",
         "address": "51 Aegean Ave",
         "hcpa_folio": "1947920000",
         "year_built": 1925,
@@ -1802,7 +1866,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1203.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 1203.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1819,7 +1883,6 @@
         "building_id": "bld-9445",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1829,7 +1892,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 51 Albemarle Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 51 Albemarle Ave",
         "address": "51 Albemarle Ave",
         "hcpa_folio": "1947720000",
         "year_built": 1925,
@@ -1843,7 +1908,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1966.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 1966.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1860,7 +1925,6 @@
         "building_id": "bld-9446",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1870,7 +1934,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 53 Albemarle Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 53 Albemarle Ave",
         "address": "53 Albemarle Ave",
         "hcpa_folio": "1947710000",
         "year_built": 1925,
@@ -1884,7 +1950,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2386.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 2386.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1901,7 +1967,6 @@
         "building_id": "bld-9447",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1911,7 +1976,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 54 Aegean Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 54 Aegean Ave",
         "address": "54 Aegean Ave",
         "hcpa_folio": "1948040000",
         "year_built": 1925,
@@ -1925,7 +1992,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (5876.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 5876.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1942,7 +2009,6 @@
         "building_id": "bld-9448",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1952,7 +2018,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 58 Columbia Dr",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 58 Columbia Dr",
         "address": "58 Columbia Dr",
         "hcpa_folio": "1947580000",
         "year_built": 1925,
@@ -1966,7 +2034,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (1488.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 1488.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -1983,7 +2051,6 @@
         "building_id": "bld-9449",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1925",
@@ -1993,7 +2060,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 82 Columbia Dr",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 82 Columbia Dr",
         "address": "82 Columbia Dr",
         "hcpa_folio": "1947650000",
         "year_built": 1925,
@@ -2007,7 +2076,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Located in the early Aegean/Adalia/Adriatic/Albemarle/Columbia corridor where D.P. Davis Properties promoted its 1925 model homes (src-9402). Recorded by HCPA as built 1925 (2714.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. It stands on a street where D. P. Davis Properties promoted early model homes (src-9402), which is context only, not evidence of its builder. HCPA year_built_act=1925, 2714.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -2024,7 +2093,6 @@
         "building_id": "bld-9450",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1926",
@@ -2034,7 +2102,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 134 Bosphorous Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 134 Bosphorous Ave",
         "address": "134 Bosphorous Ave",
         "hcpa_folio": "1951220000",
         "year_built": 1926,
@@ -2048,7 +2118,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1926 (6664.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. HCPA year_built_act=1926, 6664.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -2065,7 +2135,6 @@
         "building_id": "bld-9451",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1926",
@@ -2075,7 +2144,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 175 Baltic Cir",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 175 Baltic Cir",
         "address": "175 Baltic Cir",
         "hcpa_folio": "1951340000",
         "year_built": 1926,
@@ -2089,7 +2160,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1926 (3744.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. HCPA year_built_act=1926, 3744.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     },
     {
@@ -2106,7 +2177,6 @@
         "building_id": "bld-9452",
         "place_ref": "plc-0004",
         "source_refs": [
-          "src-0095",
           "src-0095"
         ],
         "depicted_start": "1926",
@@ -2116,7 +2186,9 @@
         "confidence": "verified",
         "method": "HCPA 2026 parcel centroid (not a building survey point)",
         "evidence_tier": "tier3_davis_era_hcpa_unverified_builder",
-        "name": "Davis-Era Residence, 190 Blanca Ave",
+        "tier_label": "Davis-era house (builder not yet verified)",
+        "dp_davis_documented": false,
+        "name": "Davis-era house (builder not yet verified), 190 Blanca Ave",
         "address": "190 Blanca Ave",
         "hcpa_folio": "1949300000",
         "year_built": 1926,
@@ -2130,7 +2202,7 @@
         "nris_id": null,
         "local_landmark": "no",
         "photo_count": 0,
-        "summary": "Standing 1924-1926 single-family house from the D.P. Davis development era. Recorded by HCPA as built 1926 (3901.0 heated sqft). Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
+        "summary": "Davis-era house (builder not yet verified). Included only because HCPA 2026 records this standing single-family house as built 1924-1926; it is NOT documented as a D. P. Davis house. HCPA year_built_act=1926, 3901.0 heated sqft. Builder, architect, and original cost require City of Tampa 1925-1926 permit ledger verification (acquisition A9401)."
       }
     }
   ]

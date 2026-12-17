@@ -139,3 +139,7 @@
 - Added map-ready dataset `research/datasets/dp-davis-houses/` (`dp-davis-houses.csv`, `dp-davis-houses.geojson`, `dp-davis-houses-media.csv`, `dp-davis-program-timeline.csv`, `README.md`).
 - Added narrative research note `research/stories/dp-davis-house-building-program.md` and ready-to-paste Claude Code prompt `research/reports/prompts/claude-dp-davis-houses.md`.
 - Logged open conflicts `cfl-9401` through `cfl-9404` and acquisitions `A9401` through `A9405`.
+
+## 2026-12-17 (Batch 94xx CI fix and Tier 3 labeling)
+- Fixed 28 JSON-schema errors in `research/dp-davis-houses/catalog/assets.json` (`local_copy` was `null`; the field is now omitted, matching existing assets). Caught by CI `tests/test_auction_package.py::test_catalog_validates`, which local validate.py missed earlier only because jsonschema was not installed.
+- Tier 3 (32 houses known only from HCPA 1924-1926 year built) relabeled "Davis-era house (builder not yet verified)" in names, summaries, CSV and GeoJSON; added `tier_label` and `dp_davis_documented` columns. README and Claude prompt now require Tier 3 to be shown visually distinct and labeled unverified.
