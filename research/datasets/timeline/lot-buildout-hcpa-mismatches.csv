@@ -11,3 +11,5 @@ parcel_id,site_address,snapshot_id,aerial_status,aerial_confidence,aerial_method
 1950030000,109 W Davis Blvd,snap-1965,vacant,medium,model,1940,cfl-5203,"Both kept. Either HCPA year is wrong, the building stood elsewhere on a replatted lot, or the aerial reading is wrong."
 1962500000,701 W Chippewa St,snap-1965,vacant,medium,model,1960,cfl-5203,"Both kept. Either HCPA year is wrong, the building stood elsewhere on a replatted lot, or the aerial reading is wrong."
 1962500000,701 W Chippewa St,snap-1981-82,vacant,low,model,1960,cfl-5203,"Both kept. Either HCPA year is wrong, the building stood elsewhere on a replatted lot, or the aerial reading is wrong."
+1962500000,701 W Chippewa St,snap-1976,vacant,medium,visual,1960,cfl-5203,"Both kept. Either HCPA year is wrong, the building stood elsewhere on a replatted lot, or the aerial reading is wrong."
+1962500000,701 W Chippewa St,snap-1984,vacant,medium,visual,1960,cfl-5203,"Both kept. Either HCPA year is wrong, the building stood elsewhere on a replatted lot, or the aerial reading is wrong."

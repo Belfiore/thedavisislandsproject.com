@@ -8,7 +8,7 @@
   ],
   "subject": "plc-0004",
   "predicate": "lot_buildout_count",
-  "value": "snap-1938-39: 276 parcels read as built, 1143 vacant, 567 unclear (of 1986 parcels with their own footprint; 140 condo unit records excluded). Built parcels therefore lie between 276 and 843.",
+  "value": "snap-1938-39: 286 parcels read as built, 1172 vacant, 528 unclear (of 1986 parcels with their own footprint; 140 condo unit records excluded). Built parcels therefore lie between 286 and 814.",
   "start": "1938-11",
   "end": null,
   "precision": "range",
@@ -19,7 +19,7 @@
    "src-3206"
   ],
   "citation": "research/datasets/timeline/lot-buildout.csv; method in decisions/ADR-5201-lot-buildout-method.md",
-  "notes": "Model trained on 88 visually read parcels (leave-one-out agreement 69%; 87% on the 59% of parcels with a confident score). Today's parcel lines, not historic lots. Model reliability for 1938 is low."
+  "notes": "Model trained on 88 visually read parcels (leave-one-out agreement 69%; 87% on the 59% of parcels with a confident score). Today's parcel lines, not historic lots. Model reliability for 1938 is low. Updated 2026-12-17 (72xx): a visual review of all 145 unclear parcels in bands A and B moved 10 to built and 29 to vacant; 106 stay unclear. Earlier figures were 276 built, 1143 vacant, 567 unclear."
  },
  {
   "id": "clm-5202",
@@ -291,5 +291,69 @@
   ],
   "citation": "Computed with the standard low-precision solar position formula for 27.937 N, 82.458 W.",
   "notes": "Which time standard the data strip uses is not known. Shadow measurement was not completed (see gaps)."
+ },
+ {
+  "id": "clm-7201",
+  "recorded_on": "2026-12-17",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-7201"
+  ],
+  "subject": "plc-0004",
+  "predicate": "lot_buildout_count",
+  "value": "snap-1976: 1870 parcels read as built, 58 vacant, 58 unclear (of 1986 parcels with their own footprint; 140 condo unit records excluded). Built parcels therefore lie between 1870 and 1928.",
+  "start": "1976-01-09",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-0095",
+   "src-5201"
+  ],
+  "citation": "research/datasets/timeline/lot-buildout.csv (status_1976); FDOT frame HIL1774-07-20 (ast-5239); method in decisions/ADR-5201-lot-buildout-method.md",
+  "notes": "Model trained on 132 visually read parcels (leave-one-out agreement 88%; 94% on the 87% of parcels with a confident score). Every vacant call was checked by eye. Today's parcel lines, not historic lots. 28 parcels over 3,000 m2 are left unclear."
+ },
+ {
+  "id": "clm-7202",
+  "recorded_on": "2026-12-17",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-7201"
+  ],
+  "subject": "plc-0004",
+  "predicate": "lot_buildout_count",
+  "value": "snap-1984: 1887 parcels read as built, 24 vacant, 75 unclear (of 1986 parcels with their own footprint; 140 condo unit records excluded). Built parcels therefore lie between 1887 and 1962.",
+  "start": "1984-04-24",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-0095",
+   "src-5201"
+  ],
+  "citation": "research/datasets/timeline/lot-buildout.csv (status_1984); FDOT frame HIL3112-06-18 (ast-5258); method in decisions/ADR-5201-lot-buildout-method.md",
+  "notes": "Model trained on 114 visually read parcels (leave-one-out agreement 86%; 96% on the 82% of parcels with a confident score). Every vacant call was checked by eye. Today's parcel lines, not historic lots. 28 parcels over 3,000 m2 are left unclear."
+ },
+ {
+  "id": "clm-7203",
+  "recorded_on": "2026-12-17",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [],
+  "subject": "plc-0004",
+  "predicate": "lot_buildout_count",
+  "value": "snap-1995: 1910 parcels read as built, 19 vacant, 57 unclear (of 1986 parcels with their own footprint; 140 condo unit records excluded). Built parcels therefore lie between 1910 and 1967.",
+  "start": "1995-03-20",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-0095",
+   "src-5201"
+  ],
+  "citation": "research/datasets/timeline/lot-buildout.csv (status_1995); FDOT frame HIL4316-06-21 (ast-5290); method in decisions/ADR-5201-lot-buildout-method.md",
+  "notes": "Model trained on 108 visually read parcels (leave-one-out agreement 93%; 95% on the 94% of parcels with a confident score). Every vacant call was checked by eye. Today's parcel lines, not historic lots. 28 parcels over 3,000 m2 are left unclear."
  }
 ]
