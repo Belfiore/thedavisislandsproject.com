@@ -222,6 +222,8 @@ Flagged, among the measured: 93 with roof beyond the outline in the lidar (rebui
 
 `docs/island-tagged-heights.md` lists the mapped blocks whose drawn height was more than 2 m from the measured one: 572 of the 607 that can be compared so far, 562 too tall and 10 too short. The median was drawn at 13.2 m and measures 6.24 m. 1,225 more blocks stand on an estimate and cannot be judged until their tile is fetched; 16 have nothing in their place, with the reason.
 
+**Checks at the last commit (2026-12-17).** `npm run typecheck` clean, `npm test` 100 of 100, `npm run build` (47 static pages), and the 24 browser tests twice: with a graphics card (48 s) and with software rendering as on GitHub's machine (2.4 min).
+
 ### Not done, and why
 
 - **The southern half and the hospital end are estimates, not measurements**, until the five tiles are fetched. Nothing there is passed off as measured: the file, the panel and the tests all say so.
