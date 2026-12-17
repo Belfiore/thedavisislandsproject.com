@@ -50,14 +50,27 @@ test('a storefront shows how it is drawn, who was there and what is missing', as
     'href',
     /map_action=pano&pano=/,
   )
-  // A wall moved to meet a neighbour is said to be an interpretation, and only for the present street.
+  // 219 has no wall that research found touching, so nothing is said about one.
   await expect(panel.locator('.sharedWalls')).toHaveCount(0)
+  // A wall moved to meet a neighbour is said to be an interpretation, with the dated evidence for it.
   await page.goto('/village?year=2026&building=522963675')
   await expect(panel.locator('.sharedWalls').first()).toContainText('Interpretation')
   await expect(panel.locator('.sharedWalls').first()).toContainText(/beside 211\. The shared wall is drawn on the assessor’s parcel line/)
+  await expect(panel.locator('.sharedWalls').first()).toContainText('Beside 211 the lidar survey of January 2025 shows roof across the gap.')
   await expect(panel.locator('.sharedWalls').first().getByRole('link').first()).toHaveAttribute('href', /^https:/)
   // The joint with 219 is disputed between the field note and the survey, and says so.
   await expect(panel.locator('.sharedWalls').nth(1)).toContainText(/Not settled.*beside 219/)
+  // Each wall is closed from the year of its own evidence, and in no earlier year.
+  await page.goto('/village?year=2025&building=522963675')
+  await expect(panel.locator('.sharedWalls')).toHaveCount(1)
+  await page.goto('/village?year=2024&building=522963675')
+  await expect(panel.getByRole('heading', { level: 2 })).toBeVisible()
+  await expect(panel.locator('.sharedWalls')).toHaveCount(0)
+  await page.goto('/village?year=2022&building=522963692')
+  await expect(panel.locator('.sharedWalls')).toContainText('Beside 202 the two were seen touching in a street view of April 2022.')
+  await page.goto('/village?year=2021&building=522963692')
+  await expect(panel.getByRole('heading', { level: 2 })).toBeVisible()
+  await expect(panel.locator('.sharedWalls')).toHaveCount(0)
   await page.goto('/village?year=2025&building=522963672')
   // Businesses seen in the year shown come first, each with its dates and sources.
   const first = panel.locator('.stay').first()

@@ -5,7 +5,7 @@ import { local, type AtlasData } from '../src/atlas/geo'
 import { street, world, north, south, length } from '../src/atlas/street/route'
 import { stops } from '../src/atlas/street/stops'
 import { record, front } from '../src/atlas/street/record'
-import { facing, isFront, measured, met, meetAt, reach, walls } from '../src/atlas/street/outline'
+import { closedFrom, facing, isFront, measured, met, meetAt, reach, walls } from '../src/atlas/street/outline'
 import { appearance, bays, signed, viewDates, firstYear, lastYear, furnished, streetscape } from '../src/atlas/street/looks'
 import { buildings, nominal } from '../src/atlas/street/fronts'
 import { promenade, crossings, parking } from '../src/atlas/street/promenade'
@@ -314,7 +314,7 @@ test('the Blender exchange carries every part, camera and each building’s prov
   assert.equal(scene.buildings.filter((b) => b.shared.length).length, 11)
 })
 
-test('shared walls: neighbours meet on the parcel line in the present street, and only there', () => {
+test('shared walls: neighbours meet on the parcel line, and the city outline is kept', () => {
   // The nine pairs the street survey found touching, by address. Each is tied to its survey row.
   const address = (id: string) => building(id)!.address.replace(' E Davis Blvd', '')
   assert.deepEqual(
@@ -377,24 +377,100 @@ test('shared walls: neighbours meet on the parcel line in the present street, an
   const oggi = front('bld-0029')!, bayIsle = front('bld-0005')!
   assert.equal(meetAt(oggi, 129.8, 19.6), 129.8)
   assert.equal(meetAt(bayIsle, 136.8, 17), 136.8)
-  // The city outline in the record is untouched, and no earlier year is drawn with moved walls.
+  // The city outline in the record is untouched. Asked for without a year, the walls are the city's.
   for (const f of record) {
     assert.deepEqual(measured(f), building(f.building)!.outline.ring.slice(0, -1).map((c) => street(...local(c as [number, number]))))
-    assert.deepEqual(walls(f), walls(f, false))
-    for (const year of [1960, 2015, 2024, present - 1]) assert.deepEqual(appearance(f.building, year).shared, [], `${f.building} in ${year}`)
+    if (!f.solid && !f.clip) assert.deepEqual(walls(f), measured(f))
   }
-  const corners = (year: number) => {
-    const parts: Model = []
-    buildings(parts, year, data.buildings)
-    return parts.filter((p) => p.ref === 'bld-0028' && / walls$/.test(p.name)).flatMap((p) => p.faces.flatMap((f) => f.slice(1) as number[][]))
-  }
-  const south = (year: number) => Math.max(...corners(year).map((c) => street(c[0], c[2])[0]))
-  assert.ok(south(present) - south(present - 1) > 0.3, 'the pharmacy wall reaches its neighbour only in the present year')
   // Buildings with no listed neighbour keep the city outline exactly.
   for (const id of ['bld-0018', 'bld-0030', 'bld-0031', 'bld-0032', 'bld-0033', 'bld-0034']) {
     assert.deepEqual(met(front(id)!).shared, [])
-    assert.deepEqual(walls(front(id)!, true), walls(front(id)!))
+    assert.deepEqual(walls(front(id)!, present), walls(front(id)!))
   }
+})
+
+test('shared walls: each closes from the year of its earliest dated evidence, and in no earlier year', () => {
+  const address = (id: string) => building(id)!.address.replace(' E Davis Blvd', '')
+  // What dates each pair: the month of a street view, or the lidar survey flown in January 2025.
+  assert.deepEqual(
+    partyWalls.map((w) => [address(w.a) + '/' + address(w.b), w.since, w.seenBy]),
+    [
+      ['202/210', '2022-04', 'street view'],
+      ['210/212', '2022-04', 'street view'],
+      ['212/218', '2022-04', 'street view'],
+      ['218/230', '2022-04', 'street view'],
+      ['230/232', '2022-04', 'street view'],
+      ['232/234', '2025-01', 'lidar'],
+      ['234/238', '2025-01', 'lidar'],
+      ['205/211', '2025-01', 'lidar'],
+      ['211/215', '2025-01', 'lidar'],
+    ],
+  )
+  // The lidar date is the survey's own, and a street view is never dated later than research gives it.
+  const flown = [...new Set(village.buildings.flatMap((b) => b.lidar.filter((l) => l.epoch === 2025).map((l) => l.asOf)))]
+  assert.deepEqual(flown, ['2025-01'])
+  for (const w of partyWalls) {
+    assert.ok(w.since <= w.asOf, `${w.a}/${w.b} is dated after its own survey row`)
+    if (w.seenBy === 'street view') assert.equal(w.since, w.asOf)
+    else assert.equal(w.since, flown[0])
+  }
+  const years = [1960, 2015, 2021, 2022, 2023, 2024, 2025, present]
+  for (const w of partyWalls) {
+    const from = closedFrom(w)
+    assert.equal(from, yearOf(w.since))
+    const [[s1, d1], [s2, d2]] = w.line.map((c) => street(...local(c)))
+    const line = (d: number) => s1 + ((s2 - s1) * (d - d1)) / (d2 - d1)
+    for (const year of years) {
+      const closed = year >= from
+      for (const [id, other] of [[w.a, w.b], [w.b, w.a]]) {
+        const f = front(id)!
+        const label = `${id} beside ${other} in ${year}`
+        // The rule, the appearance the interface reads and the drawn outline all agree.
+        assert.equal(met(f, year).shared.some((x) => x.with === other), closed, label)
+        assert.equal(appearance(id, year).shared.some((x) => x.with === other), closed, label)
+        const onLine = met(f, year).ring.filter(([s, d]) => Math.abs(s - line(d)) < 1e-6).length
+        assert.ok(closed ? onLine >= 2 : onLine === 0, label + ': ' + onLine + ' corners on the parcel line')
+        for (const x of appearance(id, year).shared) {
+          assert.equal(x.evidence, 'interpretation')
+          assert.ok(yearOf(x.since)! <= year, label + ' uses evidence dated after the year shown')
+        }
+      }
+    }
+  }
+  // Before the first dated evidence every building keeps the city outline, whatever is known today.
+  for (const f of record)
+    for (const year of [1960, 2015, 2021]) {
+      assert.deepEqual(appearance(f.building, year).shared, [], `${f.building} in ${year}`)
+      assert.deepEqual(walls(f, year), walls(f), `${f.building} in ${year}`)
+    }
+  // Six buildings have a closed wall from 2022, and eleven from 2025.
+  const closedIn = (year: number) => record.filter((f) => appearance(f.building, year).shared.length).length
+  assert.deepEqual(years.map(closedIn), [0, 0, 0, 6, 6, 6, 11, 11])
+
+  // The drawn walls follow: 232 meets 230 from 2022 and 234 only from 2025.
+  const ends = (id: string, year: number) => {
+    const parts: Model = []
+    buildings(parts, year, data.buildings)
+    const stations = parts
+      .filter((p) => p.ref === id && / (walls|form unknown)$/.test(p.name))
+      .flatMap((p) => p.faces.flatMap((f) => (f.slice(1) as number[][]).map((c) => street(c[0], c[2])[0])))
+    return [Math.min(...stations), Math.max(...stations)]
+  }
+  const pharmacy = (year: number) => ends('bld-0028', year)
+  assert.ok(pharmacy(2021)[0] - pharmacy(2022)[0] > 0.3, 'the north wall of 232 reaches 230 from 2022')
+  assert.ok(Math.abs(pharmacy(2022)[1] - pharmacy(2021)[1]) < 1e-6 && Math.abs(pharmacy(2024)[1] - pharmacy(2021)[1]) < 1e-6, 'its south wall stays put until 2025')
+  assert.ok(pharmacy(2025)[1] - pharmacy(2024)[1] > 0.3, 'the south wall of 232 reaches 234 from 2025')
+  assert.deepEqual(pharmacy(2025), pharmacy(present))
+  // 205 has no dated view of its own in 2025, so it is a plain block; its block still meets 211.
+  assert.equal(appearance('bld-0020', 2025).shown, 'unknown')
+  assert.deepEqual(appearance('bld-0020', 2025).shared.map((x) => x.with), ['bld-0022'])
+  assert.ok(ends('bld-0020', 2025)[1] - ends('bld-0020', 2024)[1] > 0.3)
+  // Both are drawn with ruled edges about 0.08 m proud of the wall, so the two meet within twice that.
+  assert.ok(ends('bld-0022', 2024)[0] - ends('bld-0020', 2024)[1] > 0.7, 'the city outlines of 205 and 211 stand apart in 2024')
+  assert.ok(Math.abs(ends('bld-0022', 2025)[0] - ends('bld-0020', 2025)[1]) < 0.2, '205 and 211 meet in 2025')
+  // An exported earlier year carries its own dated walls, not the present ones.
+  assert.equal(exchange(2023, data.buildings).buildings.filter((b) => b.shared.length).length, 6)
+  assert.equal(exchange(2021, data.buildings).buildings.filter((b) => b.shared.length).length, 0)
 })
 
 test('the present street keeps the detail of the first street study', () => {
@@ -441,7 +517,7 @@ test('today\'s trees and street lights stand where the street survey puts them',
   assert.equal(copies.length, trees.filter((t) => t.drawn).length)
   assert.equal(new Set(copies.map((c) => c.from.source)).size, copies.length)
   for (const t of trees) if (!t.drawn) assert.ok(t.note, t.tree.id + ' is left out without a reason')
-  const outlines = record.map((f) => walls(f, true))
+  const outlines = record.map((f) => walls(f, present))
   const inside = (p: number[], ring: number[][]) => ring.reduce((hit, [a, b], i) => {
     const [e, f] = ring[(i + ring.length - 1) % ring.length]
     return b > p[1] !== f > p[1] && p[0] < ((e - a) * (p[1] - b)) / (f - b) + a ? !hit : hit

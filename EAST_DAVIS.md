@@ -6,7 +6,7 @@ Each building has its City of Tampa outline (2026), its lidar wall height (2025)
 
 ## Shared walls
 
-Ten pairs of neighbours touch on the street but stand 0.4 to 2.6 m apart in the City outlines. For the present year their facing walls are drawn on the assessor's parcel line. The outline in the data is not changed. Each building's panel, and its collection in the Blender scene (`shared_walls`), names the neighbour, the distance moved and the word "interpretation". The pairs are listed in `src/content/village-adjacency.json`.
+Nine pairs of neighbours touch on the street but stand 0.4 to 2.6 m apart in the City outlines. Their facing walls are drawn on the assessor's parcel line from the year each pair was first seen touching: 2022 for five pairs (street view, April 2022) and 2025 for four (lidar, January 2025). No wall is closed in an earlier year. The outline in the data is not changed. Each building's panel, and its collection in the Blender scene (`shared_walls`), names the neighbour, the distance moved, the dated evidence and the word "interpretation". The pairs come from the survey's `research/datasets/streetscape/village-adjacency.csv`; 215/219 is not settled there and stays open.
 
 ## Registration
 

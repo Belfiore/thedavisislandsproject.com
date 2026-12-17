@@ -89,3 +89,14 @@ Found while building `data/scene/buildings-2026.json` and `data/scene/street-202
 | village-colours-2026.csv, facade wording | The app reads brick and stucco from the words beside each colour ("buff brick (#C8A97E)"). Siding, ribbed panels and stone veneer are left plain. 205 to 209 names two finishes; only the chimney's brick could be matched to a drawn surface. | A material column for each surface, if the survey can give one. |
 | City parking spaces (not in research) | The app reads the City's public parking-space points directly for the disabled-space markers and to check the stall count: 86 points lie on the boulevard between Barbados and Chippewa. | Whether research wants this layer in the catalog as a source. |
 
+## Shared walls by date (added 2026-12-17)
+
+The app now draws each touching pair from the year of its earliest dated evidence instead of 2026 only. Nothing under `research/` was changed.
+
+| Record | What was seen | What would help |
+|---|---|---|
+| village-adjacency.csv, adj-6201 to adj-6205 | `image_date` is 2022-04 and `period` is "P5 present day" (October 2024 on). The app draws these five pairs touching from 2022, on the April 2022 view. For 2022 to September 2024 that is earlier than the row's stated period. | Confirmation that the April 2022 view dates the pair as touching, or an `observed_first` (and a `valid_from` where known) on each row. |
+| village-adjacency.csv, adj-6206 and adj-6207 | `image_date` is 2025-12, and the lidar columns show roof across the gap (1.00 and 0.94). The app dates these from the lidar, flown January 2025 (src-3205), so they are drawn touching in 2025 and 2026. | Whether an earlier dated view shows 232/234 and 234/238, which would let them close before 2025. |
+| village-adjacency.csv, adj-6209 and adj-6210 | No `image_date`. The rows rest on the lidar and the parcel lines. The app draws 205/211 and 211/215 touching from 2025. | A dated view of each joint. |
+| village-adjacency.csv, lidar columns | The rows do not say which lidar survey the roof shares come from. The app takes it to be the newest in `village-lidar-heights.csv` (`valid_as_of` 2025-01), because the rows cite src-3205. | A `lidar_epoch` column on the rows. |
+

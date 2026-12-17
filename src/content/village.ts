@@ -173,6 +173,13 @@ export type PartyWall = {
   evidence: 'interpretation'
   dataset: string
   asOf: string
+  /**
+   * The earliest dated evidence that the two walls touch. The pair is drawn touching from that
+   * year on, and in no earlier year.
+   */
+  since: string
+  /** What that evidence is: a dated street view, the lidar survey, or the owner's field note. */
+  seenBy: 'street view' | 'lidar' | 'field note'
   /** The street survey row that found the pair touching, when there is one. */
   survey: string | null
   /** How well it is established that the two walls touch at all. */

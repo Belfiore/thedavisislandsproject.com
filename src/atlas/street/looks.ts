@@ -42,7 +42,7 @@ export type Appearance = {
   since: Change[]
   /**
    * Walls set on the parcel line so that neighbours touch. An interpretation of the city outline,
-   * applied to the present street only.
+   * applied to each wall from the year its own evidence starts.
    */
   shared: Shared[]
   /** The present-day street survey laid over the look: what it changed and the survey rows used. */
@@ -73,6 +73,8 @@ export function appearance(id: string, year: number): Appearance {
   const f = front(id)
   const looks = f?.looks ?? []
   const b = building(id)!
+  // Each shared wall is closed from the year the pair was first seen touching, and not before.
+  const shared = f ? met(f, year).shared : []
   // The city outline is dated 2026. Used for an earlier year it only marks the position.
   const outlined: Level = year >= yearOf(b.outline.asOf)! ? 'measured' : 'approximate'
   let i = -1
@@ -87,6 +89,7 @@ export function appearance(id: string, year: number): Appearance {
   if (!look || (year > lastYear(look) && next)) {
     return {
       ...base,
+      shared,
       shown: 'unknown',
       label: 'Appearance unknown',
       detail:
@@ -138,7 +141,7 @@ export function appearance(id: string, year: number): Appearance {
       signage: look.confidence.signage,
     },
     since,
-    shared: f && year === present ? met(f).shared : [],
+    shared,
     survey: now && { note: now.note, rows: now.rows },
   }
 }

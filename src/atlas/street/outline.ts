@@ -1,5 +1,5 @@
 import { local, type Point } from '../geo'
-import { building, latestHeight, partyWallsOf, type EvidenceClass } from '../../content/village'
+import { building, existence, latestHeight, partyWallsOf, present, yearOf, type EvidenceClass, type PartyWall } from '../../content/village'
 import { street } from './route'
 import { frontOfWay, type Front } from './record'
 
@@ -20,10 +20,21 @@ export type Shared = {
   source: string
   survey: string | null
   touching: EvidenceClass
+  /** The earliest dated evidence that the pair touches, and what it is. */
+  since: string
+  seenBy: PartyWall['seenBy']
 }
 
-function parcelLines(f: Front) {
-  return partyWallsOf(f.building).map((w) => {
+/** The first year a shared wall may be drawn closed: the year of its earliest dated evidence. */
+export const closedFrom = (w: PartyWall) => yearOf(w.since)!
+/**
+ * The parcel lines this building shares with a neighbour in a given year. A line counts from the
+ * year the pair was first seen touching, and only while both buildings stand.
+ */
+function parcelLines(f: Front, year: number) {
+  const standing = (id: string) => existence(id, year).status === 'standing'
+  const dated = partyWallsOf(f.building).filter((w) => closedFrom(w) <= year && standing(w.a) && standing(w.b))
+  return dated.map((w) => {
     const [[s1, d1], [s2, d2]] = w.line.map((p) => street(...local(p as Point)) as XY)
     // The station of the parcel line at a given offset from the centreline.
     const at = (d: number) => (Math.abs(d2 - d1) < 0.01 ? (s1 + s2) / 2 : s1 + ((s2 - s1) * (d - d1)) / (d2 - d1))
@@ -32,11 +43,12 @@ function parcelLines(f: Front) {
 }
 /**
  * The city outline with each shared wall set on the parcel line, so that neighbours touch.
- * The outline is measured; the moved edges are an interpretation. Present street only.
+ * The outline is measured; the moved edges are an interpretation. A wall is moved only from the
+ * year its own evidence starts: no wall is closed in a year before the pair was seen touching.
  */
-export function met(f: Front): { ring: XY[]; shared: Shared[] } {
+export function met(f: Front, year = present): { ring: XY[]; shared: Shared[] } {
   const ring = measured(f).map(([s, d]): XY => [s, d])
-  const shared = parcelLines(f).map((line) => {
+  const shared = parcelLines(f, year).map((line) => {
     let moved = 0
     for (const p of ring) {
       const by = line.at(p[1]) - p[0]
@@ -53,13 +65,15 @@ export function met(f: Front): { ring: XY[]; shared: Shared[] } {
       // The survey row that found the pair touching, and how well that is established.
       survey: line.wall.survey,
       touching: line.wall.touching,
+      since: line.wall.since,
+      seenBy: line.wall.seenBy,
     }
   })
   return { ring, shared }
 }
 /** The end of a street face, set on the parcel line when the building shares a wall there. */
-export function meetAt(f: Front, station: number, wall: number) {
-  for (const line of parcelLines(f)) {
+export function meetAt(f: Front, station: number, wall: number, year = present) {
+  for (const line of parcelLines(f, year)) {
     const at = line.at(f.side * wall)
     if (Math.abs(at - station) <= reach) return at
   }
@@ -67,11 +81,12 @@ export function meetAt(f: Front, station: number, wall: number) {
 }
 /**
  * The solid walls to extrude: the outline, less any canopy the city traced with it.
- * With `meet`, shared walls stand on the parcel line.
+ * Given a year, the shared walls that are dated to it stand on the parcel line. With none, the
+ * outline is the city's, as recorded.
  */
-export function walls(f: Front, meet = false): XY[] {
+export function walls(f: Front, year?: number): XY[] {
   if (f.solid) return f.solid.map(([s, offset]) => [s, f.side * offset])
-  const ring = (meet ? met(f).ring : measured(f)).map(([s, d]): XY => (f.clip && f.side * d < f.clip ? [s, f.side * f.clip] : [s, d]))
+  const ring = (year === undefined ? measured(f) : met(f, year).ring).map(([s, d]): XY => (f.clip && f.side * d < f.clip ? [s, f.side * f.clip] : [s, d]))
   return ring.filter(([s, d], i) => {
     const [u, v] = ring[(i + ring.length - 1) % ring.length]
     return Math.hypot(s - u, d - v) > 0.05

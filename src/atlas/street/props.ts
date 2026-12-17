@@ -1,7 +1,7 @@
 // Trees and street lights for the present street, placed from the street survey.
 // Every one carries the survey row it comes from. Nothing here is drawn for an earlier year.
 import { survey, type SurveyLight, type SurveyTree } from '../../content/streetscape'
-import type { EvidenceClass } from '../../content/village'
+import { present, type EvidenceClass } from '../../content/village'
 import { local } from '../geo'
 import { record } from './record'
 import { walls } from './outline'
@@ -110,7 +110,7 @@ export type Planted = { tree: SurveyTree; station: number; offset: number; heigh
  * A crown peak over a Village roof is a tree behind the building or a rooftop return: it is left out.
  */
 export function planted(): Planted[] {
-  const rings = record.map((f) => walls(f, true))
+  const rings = record.map((f) => walls(f, present))
   return survey.trees.map((tree) => {
     const [station, at] = placeOf(tree.at)
     let offset = at,

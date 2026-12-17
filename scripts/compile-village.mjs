@@ -389,6 +389,8 @@ const wallRows = [
       cityGap: number(r.city_footprint_gap_m),
       surveyEvidence: cls(r.evidence_class.split(' ')[0], r.adj_id),
       month: /^\d{4}-\d{2}$/.test(r.image_date) ? r.image_date : null,
+      // The share of the City gap that the newest lidar survey covers with roof, when the row reads it.
+      roof: number(r.lidar_roof_share),
       owner: ownerPairs.has(pairKey(a, b)) ? 'touching' : null,
       sources: refs(r.source_refs, 'src-'),
     }
@@ -396,8 +398,11 @@ const wallRows = [
   // Until the survey covers a pair, the owner's note stands alone.
   ...ownerNote.pairs
     .filter(([a, b]) => !surveyed.some((r) => pairKey(...r.pair.split('|')) === pairKey(a, b)))
-    .map(([a, b]) => ({ a, b, survey: null, status: 'touching', cityGap: null, surveyEvidence: null, month: null, owner: 'touching', sources: [] })),
+    .map(([a, b]) => ({ a, b, survey: null, status: 'touching', cityGap: null, surveyEvidence: null, month: null, roof: null, owner: 'touching', sources: [] })),
 ]
+// The newest lidar survey of the Village: the one the adjacency rows read for roof over each gap.
+const lidarAsOf = table(architecture + 'village-lidar-heights.csv').sort((x, y) => +y.lidar_epoch - +x.lidar_epoch)[0].valid_as_of
+assert.match(lidarAsOf, /^\d{4}-\d{2}$/, 'The newest lidar survey has no month')
 const parcels = new Map(
   read(architecture + 'village-parcels-hcpa-2026.geojson').features.map((f) => [f.properties.building_ref, f]),
 )
@@ -412,8 +417,13 @@ const sides = (id) => {
 }
 const partyWalls = wallRows
   .filter((w) => w.status === 'touching')
-  .map(({ a, b, survey, surveyEvidence, month, owner, sources }) => {
+  .map(({ a, b, survey, surveyEvidence, month, roof, owner, sources }) => {
     assert.ok(scope(a) && scope(b) && a !== b, `Adjacency ${a} ${b} is outside the Village`)
+    // The earliest dated evidence that the two walls touch: a street view, or the lidar survey where
+    // the row reads roof across the gap. A pair with neither is dated by the owner's note.
+    const seen = [month && { since: month, seenBy: 'street view' }, roof !== null && { since: lidarAsOf, seenBy: 'lidar' }]
+      .filter(Boolean)
+      .sort((x, y) => x.since.localeCompare(y.since))[0] ?? { since: ownerNote.asOf, seenBy: 'field note' }
     // The two parcel sides that lie on each other. The wall line is taken midway between them.
     let best
     for (const [p, q] of sides(a))
@@ -433,6 +443,7 @@ const partyWalls = wallRows
       evidence: 'interpretation',
       dataset: 'village-parcels-hcpa-2026.geojson',
       asOf: month ?? ownerNote.asOf,
+      ...seen,
       survey,
       touching: surveyEvidence ?? 'unverified_assertion',
       // What the field note of 16 December 2026 says about the pair, if it names it.

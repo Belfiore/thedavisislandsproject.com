@@ -379,7 +379,17 @@ export function BuildingRecord({ id, year }: { id: string; year: number }) {
                 {Math.max(...a.shared.map((w) => w.moved)).toFixed(1)} m beside{' '}
                 {a.shared.map((w) => building(w.with)?.address.replace(' E Davis Blvd', '')).join(' and ')}. The shared{' '}
                 {a.shared.length > 1 ? 'walls are' : 'wall is'} drawn on the assessor’s parcel line so the buildings touch.{' '}
-                {a.shared.some((w) => w.survey) && 'The 2025 lidar survey shows roof across the gap. '}
+                {a.shared
+                  .map((w) => {
+                    const beside = building(w.with)?.address.replace(' E Davis Blvd', '')
+                    // Each wall is closed from the year of its own evidence, so the evidence is named with its date.
+                    return w.seenBy === 'street view'
+                      ? `Beside ${beside} the two were seen touching in a street view of ${monthText(w.since)}.`
+                      : w.seenBy === 'lidar'
+                        ? `Beside ${beside} the lidar survey of ${monthText(w.since)} shows roof across the gap.`
+                        : `Beside ${beside} the owner noted them touching in ${monthText(w.since)}.`
+                  })
+                  .join(' ')}{' '}
                 <Refs ids={[...new Set(a.shared.map((w) => w.source))]} />
               </p>
             )}

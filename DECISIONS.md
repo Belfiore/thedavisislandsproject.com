@@ -60,6 +60,8 @@ The Codex worktree's Git pointer could not be reached from this session's sandbo
 
 ## Shared walls stand on the parcel line, for the present street only
 
+*Changed in part on 2026-12-17: the walls now follow their own dates. See "Each shared wall closes from the year of its own evidence" below. The rest of this section stands.*
+
 The City outlines leave slots of 0.4 to 2.6 m between ten pairs of neighbours that the owner reports as touching (16 December 2026). For the present year the model sets both facing walls on the assessor's parcel line between them, moving no corner more than 1.6 m. The City outline stays in the compiled record unchanged. Each moved wall is recorded on the building as an interpretation, with the parcel dataset and its source, and is shown that way in the panel and in the Blender scene. Earlier years keep the City outline as it is: a 2026 parcel line and a 2026 field note say nothing about 1960.
 
 Considered and rejected: closing the slots by stretching one building over the other, which would need a guess at whose wall it is; and editing the outline in the data, which would hide the difference between what was measured and what was inferred.
@@ -102,7 +104,25 @@ Survey colours are estimates from street views, so they are drawn slightly muted
 - **Roof form** is read from the slope of the returns, with a confidence. A pitched roof is drawn whole only on a near-rectangular plan; otherwise as schematic slopes or a level top at the median height, and the data says which.
 - **Shared walls** are closed on the parcel line only where the research adjacency file says "touching". The City geometry stays in the data and each closed wall is marked interpreted. 215/219 is "not settled" in research and stays open.
 - **The pool** keeps its own illustrative model. Its buildings are in the data with their lidar heights, marked `landmark`, and are not drawn twice.
-- **Earlier years** see none of this: `surveyed(year)` is true for the present year alone, and the tests assert it for buildings, paint, furniture, finishes and the exchange file.
+- **Earlier years** see none of this: `surveyed(year)` is true for the present year alone, and the tests assert it for buildings, paint, furniture, finishes and the exchange file. The one exception is the shared walls, which follow their own dates (next section).
+
+## Each shared wall closes from the year of its own evidence (2026-12-17)
+
+The walls were first closed for 2026 only. That left 2022 to 2025 drawing slots of 0.4 to 2.6 m that come from the City's outline file, between buildings that a street view of April 2022 shows touching. The owner left the choice to the engineer on 2026-12-17.
+
+The rule now: a shared wall stands on the parcel line from the year of the earliest dated evidence that the pair touches, and in no earlier year. The date is compiled, not typed in. It is the survey row's street view month where there is one, or the month the lidar was flown (January 2025, from the research lidar file) where the row reads roof across the gap, whichever is earlier. A pair with neither would be dated by the owner's note of December 2026.
+
+| Pairs | Earliest evidence | Closed from |
+|---|---|---|
+| 202/210, 210/212, 212/218, 218/230, 230/232 | Street view, April 2022 | 2022 |
+| 232/234, 234/238 | Lidar, January 2025 (street view December 2025) | 2025 |
+| 205/211, 211/215 | Lidar, January 2025 (no dated view) | 2025 |
+
+Why this does not break the rule against carrying today's look back: no year uses evidence dated after it, and the tests assert that for every pair and year. From 2022 to 2024 the five pairs rest on the April 2022 view, with the 2025 lidar agreeing at the far end. A wall is closed only while both buildings stand, and a building drawn as a plain block for lack of a dated view still meets its neighbour, so no pair is left half closed.
+
+What is still inferred: where the wall stands. The line is the assessor's 2026 parcel line, as before, and every closed wall stays marked as an interpretation. The outlines in those years were already the City's 2026 outlines, shown as approximate before 2026.
+
+Considered and rejected: closing all nine walls for all of 2022 to 2025, which would put four walls in years with no evidence for them; and keeping 2026 only, which leaves 2022 contradicting its own dated view. Research labels every adjacency row "P5 present day" (October 2024 on), so the use of the April 2022 view for 2022 to September 2024 is put to the research director in `RESEARCH_FEEDBACK.md`. If research disagrees, the dates change in the data and the code follows.
 
 Considered and rejected: correcting the OpenStreetMap heights in place. The scene would then mix two outline sources for the same building, and the island outside the covered area would still carry the old tags. Outside the covered area the island map still uses those tags; that is out of this pass's scope and is listed in PROGRESS.md.
 

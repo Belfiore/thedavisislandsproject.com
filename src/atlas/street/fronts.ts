@@ -324,9 +324,9 @@ function draw(t: Tools, item: Item, c: Context) {
 
 const parapet = 0.28
 /** A face stretched to the parcel line at a shared wall, with the items that ran to its end. */
-function fitted(f: Front, face: Face): Face {
-  const from = meetAt(f, face.from, face.wall),
-    to = meetAt(f, face.to, face.wall)
+function fitted(f: Front, face: Face, year: number): Face {
+  const from = meetAt(f, face.from, face.wall, year),
+    to = meetAt(f, face.to, face.wall, year)
   if (from === face.from && to === face.to) return face
   const fit = (s: number) => (s === face.from ? from : s === face.to ? to : s)
   const items = face.items.map((item) => ('from' in item && 'to' in item ? ({ ...item, from: fit(item.from), to: fit(item.to) } as Item) : item))
@@ -343,9 +343,9 @@ export function buildings(model: Model, year = present, osm: Building[] = []): D
     const b = building(f.building)!
     const shell = new Tools(model, b.address.replace(' E Davis Blvd', '') + ' • ' + (a.look ? 'walls' : 'form unknown'), f.ways[0])
     shell.part.ref = f.building
-    // Shared walls are set on the parcel line for the present street only, never for an earlier year.
-    const meet = year === present
-    const ring: XY[] = walls(f, meet)
+    // A shared wall stands on the parcel line from the year the pair was first seen touching, and in
+    // no earlier year. A site where a different building stood keeps the outline as recorded.
+    const ring: XY[] = walls(f, year)
     if (a.shown === 'earlier') {
       // A different building stood here. Only the site is marked.
       shell.part.ghost = true
@@ -377,7 +377,7 @@ export function buildings(model: Model, year = present, osm: Building[] = []): D
     }
     const mark = model.length
     for (const recorded of look.faces) {
-      const face = meet ? fitted(f, recorded) : recorded
+      const face = fitted(f, recorded, year)
       const t = along(model, f, face.wall, 'Street elevation')
       for (const item of face.items) draw(t, item, { model, f, look, face, h: face.height ?? h, year, osm })
     }

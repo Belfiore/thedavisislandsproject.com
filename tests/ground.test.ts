@@ -92,7 +92,7 @@ test('the kerb lines cover both sides of both blocks and keep their order', () =
   assert.ok(lengthOf(east.filter((r) => Math.abs(r.kerb! - 11.9) < 0.4)) / lengthOf(east) > 0.8)
   // No building front stands in front of the walk's edge.
   for (const f of record)
-    for (const [s, d] of walls(f, true)) if (blocks.some(([a, b]) => s > a && s < b)) assert.ok(f.side * d > walkEdge(s, f.side) - 0.6, `${f.building} at ${s.toFixed(0)}`)
+    for (const [s, d] of walls(f, present)) if (blocks.some(([a, b]) => s > a && s < b)) assert.ok(f.side * d > walkEdge(s, f.side) - 0.6, `${f.building} at ${s.toFixed(0)}`)
 })
 
 test('today’s street surface is the measured one, and earlier years keep the layout read from views', () => {
