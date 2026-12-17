@@ -127,7 +127,9 @@ Scope: East Davis Blvd 200 and 300 blocks plus one block on every side (Bosphoro
 
 ### Where the overnight pass stands
 
-All five steps are committed on `claude/platform-pass`. Nothing is pushed. See the commits with `git log --oneline origin/main..claude/platform-pass`.
+All five steps are committed on `claude/platform-pass`. The branch was pushed on 2026-12-17 on the owner's say-so and is open for review as pull request 14 (https://github.com/Belfiore/thedavisislandsproject.com/pull/14). It is not merged and nothing is deployed. Earlier notes in this file that say "not pushed" describe the state before that. See the commits with `git log --oneline origin/main..claude/platform-pass`.
+
+Checked against `main` as it stood on 2026-12-17 (`ecfa46f`, 18 commits newer than this branch's last merge from it) by a trial merge that was not committed: no conflicts, and typecheck, 83 unit tests, 10 Python tests, the build (46 static pages) and 24 browser tests all pass on the combination.
 
 - Scene data: `scripts/scene/fetch.py` (City layers, lidar tiles, County storey counts), `scripts/scene/lidar.py` (crop, measure, `street` for paint and kerbs), `scripts/scene/build.py` (writes `data/scene/*.json`), `scripts/scene/check.py` (check pictures in `.local/scene/check/`). Run them with `.local/lidar/bin/python`; the lidar tiles (about 1.7 GB) and every raster stay in `.local/`.
 - `npm run catalog` compiles `data/scene/*.json` to `src/content/scene.generated.json`; `src/content/scene.ts` is the loader. Tests: `tests/scene.test.ts` (loader, joins, closed walls, present-only), `tests/ground.test.ts` (paint, kerbs, furniture, rooftop plant, provenance, scale figures), `tests/finish.test.ts` (finishes, levels of detail).
