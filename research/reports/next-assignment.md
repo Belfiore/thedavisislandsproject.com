@@ -1,5 +1,13 @@
 # Next assignment (recommended)
 
+Updated 2026-12-16 after the streetscape batch.
+
+1. Lot-by-lot build-out (id block 52xx, research/lot-buildout): mark each lot built, empty or unclear on the 1938-39, 1957 and 1982 frames; shadow heights on 1938. Seb asked for this to continue.
+2. FDOT APLUS inventory of the 84 Davis Islands frames and free pre-2000 downloads to work/timeline/aplus/ (no orders).
+3. Streetscape follow-ups: a site photo walk or new Street View captures for the west 200 block, 337 and 330-340; add the new tenants as biz- and occ- records; resolve cfl-6201 to cfl-6208.
+
+## Earlier recommendations
+
 Updated 2026-12-16 after batch 5.
 
 Batch 5: fill the building gaps in archive/village-building-use-gaps.csv, worst first, then return to the atlas.

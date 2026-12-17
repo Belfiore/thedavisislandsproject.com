@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-16 (East Davis streetscape as built today, research/village-frontage-signage)
+
+- New datasets in research/datasets/streetscape/: village-adjacency.csv (14), village-units-frontage-survey-2026.csv (45), village-signage-2026.csv (42), village-trees-2026.csv (87), village-streetlights-2026.csv (13), village-colours-materials-2026.csv (18), village-street-furniture-2026.csv (31). All present day only.
+- New topic package research/streetscape/ with sources src-6201, src-6202, src-6204 to src-6206. ADR-6201 (id block and row ids adj-, sgn-, tre-, lgt-, clr-, fur-).
+- Conflicts cfl-6201 to cfl-6208. Handoff reports/handoff-village-frontage.md and prompt reports/prompts/claude-village-frontage.md.
+
 ## 2026-12-16 (Village architecture, research/village-architecture)
 
 - New topic package research/architecture/ with a new record type building-state (bst-), schema schemas/building-state.schema.json. ADR-3201 (id block), ADR-3202 (building states by period, proposed), ADR-3203 (method).
