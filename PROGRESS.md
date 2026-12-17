@@ -123,3 +123,10 @@ Scope: East Davis Blvd 200 and 300 blocks plus one block on every side (Bosphoro
 - [ ] Step 4b · Street furniture, parking runs, scale figures
 - [ ] Step 5 · Lighting, aerial self-check, new renders
 
+### Where the overnight pass stopped (2026-12-17, usage limit reached)
+
+- Done and committed: Step 0, the street survey merge, Step 2 (shared walls), Step 3 (signs and colours), Step 4a (trees and street lights).
+- Step 4b, started: `scripts/scene/fetch.py street` and `scripts/scene/build.py street` write `data/scene/street-2026.json` (145 City on-street parking spaces, 184 City sidewalk lines, and a street cross-section measured from the 2025 lidar every 5 m). **The scene does not read this file yet.** Parking stalls, furniture and the scale figures (1.8 m person, car) are not drawn.
+- Step 1, started: `scripts/scene/lidar.py crop` and `measure` give ground, roof heights, a roof form with a confidence, rooftop units and an outline check per City footprint, cached in `.local/scene/` only. Checked against `village-lidar-heights.csv`: the 16 Village buildings inside the first tile agree to 0.02 m. **Not done:** the second lidar tile was still downloading (bld-0032, bld-0033 and the east side need it); the roof classifier still calls some multi-level flat roofs gables; the outline check over-reports and is not yet trustworthy; `data/scene/buildings-2026.json`, its loader and tests do not exist; the invented OSM blocks are still in the scene.
+- Step 5: not started. Blender renders were not regenerated after the survey work.
+- First lidar findings, for the street: asphalt ends about 9 m from the centreline on both sides; the east kerb of the 200 block stands 12.1 m out, behind the parking bays. The scene still draws both kerbs at 10.5 m.

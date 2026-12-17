@@ -16,6 +16,12 @@
    "fetched": "2026-12-17",
    "rights": "Public record.",
    "research": "src-6204"
+  },
+  "usgs-lidar-2025": {
+   "title": "USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)",
+   "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_HillsboroughPinellas_B24/FL_HillsboroughPinellas_1_B24/LAZ/",
+   "rights": "Public domain (U.S. Geological Survey).",
+   "research": "src-3205"
   }
  },
  "parking": [
@@ -350,5 +356,797 @@
   {"id": "swk-12635202", "line": [[-82.4489485, 27.9292982], [-82.4489847, 27.9295241], [-82.4489853, 27.9295299], [-82.4489944, 27.9297573]], "width": 1.22, "surface": "Concrete", "source": "city-sidewalks", "date": "2024-03-25", "confidence": "estimated"},
   {"id": "swk-12635275", "line": [[-82.4488724, 27.9298073], [-82.4488616, 27.9295367], [-82.4488198, 27.9292762]], "width": 1.22, "surface": "Concrete", "source": "city-sidewalks", "date": "2024-03-25", "confidence": "estimated"},
   {"id": "swk-12635333", "line": [[-82.4525788, 27.9230585], [-82.4524935, 27.9227749]], "width": 1.22, "surface": "Concrete", "source": "city-sidewalks", "date": "2024-03-25", "confidence": "estimated"}
- ]
+ ],
+ "section": {
+  "method": "Median ground-return height in 0.25 m strips across the street, in 5 m lengths. The gutter is the lowest strip 6 to 11 m from the centreline. The kerb is the largest rise of more than 5.5 cm over half a metre within 8 m behind the gutter; where there is none, the parking apron is flush with the walk.",
+  "date": "2025",
+  "confidence": "estimated",
+  "summary": {
+   "west_200_gutter": 9.12,
+   "west_200_kerb": 12.38,
+   "west_300_gutter": 8.88,
+   "west_300_kerb": 12.12,
+   "east_200_gutter": 8.88,
+   "east_200_kerb": 12.12,
+   "east_300_gutter": 8.88,
+   "east_300_kerb": 10.12
+  },
+  "stations": [
+   {
+    "s": 10.0,
+    "west": {
+     "gutter": 8.12,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 10.88,
+     "kerb": 15.88,
+     "rise": 0.16
+    }
+   },
+   {
+    "s": 15.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 6.38,
+     "kerb": 8.12,
+     "rise": 0.06
+    }
+   },
+   {
+    "s": 20.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": 10.38,
+     "rise": 0.11
+    },
+    "east": {
+     "gutter": 6.12,
+     "kerb": 9.12,
+     "rise": 0.1
+    }
+   },
+   {
+    "s": 25.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": 11.62,
+     "rise": 0.09
+    },
+    "east": {
+     "gutter": 8.62,
+     "kerb": 9.12,
+     "rise": 0.14
+    }
+   },
+   {
+    "s": 30.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.62,
+     "kerb": 10.88,
+     "rise": 0.12
+    }
+   },
+   {
+    "s": 35.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.38,
+     "kerb": 11.12,
+     "rise": 0.12
+    }
+   },
+   {
+    "s": 40.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.38,
+     "kerb": 9.12,
+     "rise": 0.18
+    }
+   },
+   {
+    "s": 45.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": 14.62,
+     "rise": 0.06
+    },
+    "east": {
+     "gutter": 8.62,
+     "kerb": 11.88,
+     "rise": 0.11
+    }
+   },
+   {
+    "s": 50.0,
+    "west": {
+     "gutter": 9.62,
+     "kerb": 9.88,
+     "rise": 0.06
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 11.88,
+     "rise": 0.11
+    }
+   },
+   {
+    "s": 55.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.62,
+     "kerb": 11.88,
+     "rise": 0.1
+    }
+   },
+   {
+    "s": 60.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.62,
+     "kerb": 11.88,
+     "rise": 0.1
+    }
+   },
+   {
+    "s": 65.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 11.88,
+     "rise": 0.1
+    }
+   },
+   {
+    "s": 70.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 12.12,
+     "rise": 0.11
+    }
+   },
+   {
+    "s": 75.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 12.12,
+     "rise": 0.12
+    }
+   },
+   {
+    "s": 80.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": 9.62,
+     "rise": 0.08
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 12.12,
+     "rise": 0.1
+    }
+   },
+   {
+    "s": 85.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.62,
+     "kerb": 12.12,
+     "rise": 0.06
+    }
+   },
+   {
+    "s": 90.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 12.12,
+     "rise": 0.09
+    }
+   },
+   {
+    "s": 95.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 11.88,
+     "rise": 0.09
+    }
+   },
+   {
+    "s": 100.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": 12.38,
+     "rise": 0.06
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 12.12,
+     "rise": 0.11
+    }
+   },
+   {
+    "s": 105.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": 12.38,
+     "rise": 0.07
+    },
+    "east": {
+     "gutter": 8.62,
+     "kerb": 12.12,
+     "rise": 0.12
+    }
+   },
+   {
+    "s": 110.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": 12.38,
+     "rise": 0.06
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 12.12,
+     "rise": 0.12
+    }
+   },
+   {
+    "s": 115.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": 12.38,
+     "rise": 0.07
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 12.12,
+     "rise": 0.11
+    }
+   },
+   {
+    "s": 120.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.38,
+     "kerb": 12.12,
+     "rise": 0.11
+    }
+   },
+   {
+    "s": 125.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 15.62,
+     "rise": 0.13
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 12.12,
+     "rise": 0.12
+    }
+   },
+   {
+    "s": 130.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": 16.12,
+     "rise": 0.12
+    },
+    "east": {
+     "gutter": 9.38,
+     "kerb": 12.12,
+     "rise": 0.09
+    }
+   },
+   {
+    "s": 135.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.11
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 12.12,
+     "rise": 0.1
+    }
+   },
+   {
+    "s": 140.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 12.12,
+     "rise": 0.13
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 12.12,
+     "rise": 0.11
+    }
+   },
+   {
+    "s": 145.0,
+    "west": {
+     "gutter": 8.62,
+     "kerb": 9.38,
+     "rise": 0.08
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 12.12,
+     "rise": 0.09
+    }
+   },
+   {
+    "s": 150.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.14
+    },
+    "east": {
+     "gutter": 8.38,
+     "kerb": 9.12,
+     "rise": 0.11
+    }
+   },
+   {
+    "s": 155.0,
+    "west": {
+     "gutter": 8.12,
+     "kerb": 9.38,
+     "rise": 0.17
+    },
+    "east": {
+     "gutter": 8.62,
+     "kerb": 9.12,
+     "rise": 0.12
+    }
+   },
+   {
+    "s": 160.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 9.12,
+     "rise": 0.36
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.12,
+     "rise": 0.34
+    }
+   },
+   {
+    "s": 165.0,
+    "west": {
+     "gutter": 6.12,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 6.38,
+     "kerb": null,
+     "rise": null
+    }
+   },
+   {
+    "s": 170.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 10.62,
+     "kerb": null,
+     "rise": null
+    }
+   },
+   {
+    "s": 175.0,
+    "west": {
+     "gutter": 10.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 10.38,
+     "kerb": null,
+     "rise": null
+    }
+   },
+   {
+    "s": 180.0,
+    "west": {
+     "gutter": 9.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 10.88,
+     "kerb": null,
+     "rise": null
+    }
+   },
+   {
+    "s": 185.0,
+    "west": {
+     "gutter": 9.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 6.12,
+     "kerb": null,
+     "rise": null
+    }
+   },
+   {
+    "s": 190.0,
+    "west": {
+     "gutter": 8.62,
+     "kerb": 9.38,
+     "rise": 0.22
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.26
+    }
+   },
+   {
+    "s": 195.0,
+    "west": {
+     "gutter": 8.38,
+     "kerb": 16.12,
+     "rise": 0.19
+    },
+    "east": {
+     "gutter": 8.62,
+     "kerb": 14.88,
+     "rise": 0.2
+    }
+   },
+   {
+    "s": 200.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.23
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 14.88,
+     "rise": 0.16
+    }
+   },
+   {
+    "s": 205.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.2
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.12,
+     "rise": 0.16
+    }
+   },
+   {
+    "s": 210.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 12.62,
+     "rise": 0.2
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.88,
+     "rise": 0.16
+    }
+   },
+   {
+    "s": 215.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": 13.62,
+     "rise": 0.09
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 9.88,
+     "rise": 0.07
+    }
+   },
+   {
+    "s": 220.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": 13.12,
+     "rise": 0.09
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 11.38,
+     "rise": 0.07
+    }
+   },
+   {
+    "s": 225.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 15.88,
+     "rise": 0.2
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 14.12,
+     "rise": 0.17
+    }
+   },
+   {
+    "s": 230.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": 12.38,
+     "rise": 0.09
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 14.12,
+     "rise": 0.19
+    }
+   },
+   {
+    "s": 235.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": 12.12,
+     "rise": 0.09
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 14.12,
+     "rise": 0.19
+    }
+   },
+   {
+    "s": 240.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": 12.38,
+     "rise": 0.08
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 14.38,
+     "rise": 0.14
+    }
+   },
+   {
+    "s": 245.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 12.12,
+     "rise": 0.11
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 10.12,
+     "rise": 0.09
+    }
+   },
+   {
+    "s": 250.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": 12.12,
+     "rise": 0.12
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.17
+    }
+   },
+   {
+    "s": 255.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 12.12,
+     "rise": 0.1
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.62,
+     "rise": 0.16
+    }
+   },
+   {
+    "s": 260.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": 12.12,
+     "rise": 0.08
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.23
+    }
+   },
+   {
+    "s": 265.0,
+    "west": {
+     "gutter": 9.12,
+     "kerb": 12.12,
+     "rise": 0.09
+    },
+    "east": null
+   },
+   {
+    "s": 270.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": null
+   },
+   {
+    "s": 275.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": null
+   },
+   {
+    "s": 280.0,
+    "west": {
+     "gutter": 8.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": null
+   },
+   {
+    "s": 285.0,
+    "west": {
+     "gutter": 8.62,
+     "kerb": 9.12,
+     "rise": 0.26
+    },
+    "east": null
+   },
+   {
+    "s": 290.0,
+    "west": {
+     "gutter": 8.62,
+     "kerb": 9.12,
+     "rise": 0.25
+    },
+    "east": null
+   },
+   {
+    "s": 295.0,
+    "west": {
+     "gutter": 8.62,
+     "kerb": 10.38,
+     "rise": 0.09
+    },
+    "east": null
+   },
+   {
+    "s": 300.0,
+    "west": {
+     "gutter": 8.62,
+     "kerb": 9.12,
+     "rise": 0.26
+    },
+    "east": null
+   },
+   {
+    "s": 305.0,
+    "west": null,
+    "east": null
+   },
+   {
+    "s": 310.0,
+    "west": null,
+    "east": null
+   },
+   {
+    "s": 315.0,
+    "west": null,
+    "east": null
+   },
+   {
+    "s": 320.0,
+    "west": null,
+    "east": null
+   },
+   {
+    "s": 325.0,
+    "west": null,
+    "east": null
+   },
+   {
+    "s": 330.0,
+    "west": null,
+    "east": null
+   },
+   {
+    "s": 335.0,
+    "west": null,
+    "east": null
+   },
+   {
+    "s": 340.0,
+    "west": null,
+    "east": null
+   }
+  ]
+ }
 }
