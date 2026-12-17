@@ -8,7 +8,7 @@ import { atPool } from '../src/atlas/pool'
 import { isFront } from '../src/atlas/street/outline'
 import { street } from '../src/atlas/street/route'
 import type { Face, Model } from '../src/atlas/street/parts'
-import { chosen, inScope, island, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
+import { chosen, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
 import { islandMesh, selectedMesh, square } from '../src/atlas/street/mesh'
 import { surveyed } from '../src/content/streetscape'
 import { present } from '../src/content/village'
@@ -269,7 +269,9 @@ test('island buildings are plain masses at their measured heights, each with its
       assert.ok(top <= b.height.top + 0.05, `${b.id} drawn to ${top.toFixed(2)} of ${b.height.top}`)
       assert.ok(top >= b.height.eave - 0.05, `${b.id} drawn to ${top.toFixed(2)}, eave ${b.height.eave}`)
       if (massing === 'hip' || massing === 'gable') assert.equal(b.roof.type, massing)
-      if (far) assert.ok(massing === 'flat' || massing === 'flat at the median height', b.id + ' has a level top from afar')
+      // From afar a top is level, but for a tall or large block whose roof the lidar shows rising in steps.
+      if (far) assert.ok(massing === 'flat' || massing === 'flat at the median height' || (massing === 'stepped, schematic' && steps(b).length > 0), b.id + ' has a level top from afar')
+      if (massing === 'stepped, schematic') assert.ok(b.roof.type !== 'hip' && b.roof.type !== 'gable' && steps(b).length > 0, b.id + ' steps without a measured level to step to')
       // Only neutral tones: nothing is known of these buildings' colours.
       for (const [paint] of part.faces) assert.ok(['#e4ddcd', '#cdc8bc', '#a9a297', '#d6cfbf'].includes(paint), `${b.id} ${paint}`)
     })
