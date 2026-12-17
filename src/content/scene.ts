@@ -21,8 +21,8 @@ export interface SceneBuilding {
   /** A research building (bld-), a City outline (city-), an OpenStreetMap way (osm-) or a roof traced from lidar (lid-). */
   id: string
   village: boolean
-  /** 0: a Village building, drawn in full from the street record. 1: the blocks next to it. 2: farther out. */
-  lod: 0 | 1 | 2
+  /** 0: a Village building, drawn in full from the street record. 1: the blocks next to it. 2: a block away. 3: the rest of the island (src/content/island.ts). */
+  lod: 0 | 1 | 2 | 3
   research?: { building: string; units: string[] }
   /** The landmark whose own model draws this building, when there is one. */
   landmark?: string
@@ -32,7 +32,7 @@ export interface SceneBuilding {
   area: number
   outline: { source: SourceId; date: string | null; confidence: Level }
   /** Metres above the ground beside the building. `value` is the median roof return. */
-  height: { value: number; eave: number; top: number; method: 'lidar-median' | 'storeys-estimate'; source: SourceId; date: string | null; confidence: Level }
+  height: { value: number; eave: number; top: number; method: 'lidar-median' | 'storeys-estimate' | 'assumed'; source: SourceId; date: string | null; confidence: Level }
   /** How clearly the lidar shows the form: high, medium or low. */
   roof: { type: RoofForm; confidence: 'high' | 'medium' | 'low'; deck?: number; lip?: number; slope?: number; units?: RoofUnit[] }
   storeys: number

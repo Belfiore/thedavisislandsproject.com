@@ -3,11 +3,15 @@
 // the tree crowns around the Village. Present day only: nothing compiled here may be shown for an
 // earlier year (research ADR-3202). The compiled file keeps what the scene draws and the
 // provenance of each thing, and leaves out the working figures.
+//
+// The buildings of the island outside the Village blocks (island-2026.json) are compiled to a
+// file of their own, which the atlas fetches apart from its first page.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 
 const folder = process.env.SCENE_ROOT ?? 'data/scene/'
 const out = process.env.SCENE_OUT ?? 'src/content/scene.generated.json'
+const islandOut = process.env.ISLAND_OUT ?? 'src/content/island.generated.json'
 const read = (name) => (existsSync(folder + name) ? JSON.parse(readFileSync(folder + name, 'utf8')) : null)
 const levels = ['measured', 'estimated', 'interpreted']
 const forms = ['flat', 'parapet', 'hip', 'gable', 'shed', 'unknown']
@@ -19,9 +23,11 @@ const lonLat = (p, at) => {
 const built = read('buildings-2026.json')
 const street = read('street-2026.json')
 const crowns = read('canopy-2026.json')
+const isle = read('island-2026.json')
 const sources = { ...(built?.sources ?? {}), ...(street?.sources ?? {}), ...(crowns?.sources ?? {}) }
 
-const buildings = (built?.buildings ?? []).map((b) => {
+/** One building as the app reads it: what is drawn, and where each part of it comes from. */
+const compiled = (sources) => (b) => {
   assert.ok(b.id, 'A building has no id')
   assert.ok(b.footprint.ring.length >= 4, `${b.id}: an outline needs three corners`)
   b.footprint.ring.forEach((p) => lonLat(p, b.id))
@@ -37,6 +43,7 @@ const buildings = (built?.buildings ?? []).map((b) => {
     lod: b.lod,
     ...(b.research ? { research: b.research } : {}),
     ...(b.landmark ? { landmark: b.landmark } : {}),
+    ...(b.mapped ? { mapped: b.mapped } : {}),
     ring: b.footprint.ring,
     ...(b.footprint.holes ? { holes: b.footprint.holes } : {}),
     area: b.footprint.area,
@@ -64,7 +71,8 @@ const buildings = (built?.buildings ?? []).map((b) => {
     ...(b.walls ? { walls: b.walls } : {}),
     flags: b.flags ?? [],
   }
-})
+}
+const buildings = (built?.buildings ?? []).map(compiled(sources))
 assert.equal(new Set(buildings.map((b) => b.id)).size, buildings.length, 'Building ids repeat')
 
 const parking = (street?.parking ?? []).map((p) => {
@@ -113,3 +121,30 @@ writeFileSync(
   }),
 )
 console.log(`Scene 2026 · ${buildings.length} buildings · ${parking.length} parking spaces · ${paint?.lines.length ?? 0} paint lines · ${canopy?.trees.length ?? 0} tree crowns`)
+
+// The island outside the Village blocks. A building held by both files would be drawn twice.
+const island = (isle?.buildings ?? []).map(compiled(isle?.sources ?? {}))
+assert.equal(new Set(island.map((b) => b.id)).size, island.length, 'Island building ids repeat')
+const held = new Set(buildings.map((b) => b.id))
+for (const b of island) {
+  assert.ok(!held.has(b.id), `${b.id} is in the Village file and the island file`)
+  assert.equal(b.lod, 3, `${b.id}: an island building is level 3`)
+  assert.ok(!b.village && !b.landmark && !b.research, `${b.id}: Village records belong in buildings-2026.json`)
+}
+for (const b of buildings) assert.ok(b.lod <= 2, `${b.id}: a Village-file building is level 0 to 2`)
+writeFileSync(
+  islandOut,
+  JSON.stringify({
+    period: 'present',
+    built: isle?.built ?? null,
+    scope: isle?.scope ?? null,
+    sources: isle?.sources ?? {},
+    counts: isle?.counts ?? {},
+    // Level and Village membership are the same for every row, so the loader supplies them.
+    buildings: island.map(({ village, lod, ...b }) => b),
+    removed: isle?.removed ?? [],
+    gaps: isle?.gaps ?? [],
+    waiting: isle?.waiting ?? [],
+  }),
+)
+console.log(`Island 2026 · ${island.length} buildings outside the Village blocks · ${isle?.gaps?.length ?? 0} roofs with no outline`)
