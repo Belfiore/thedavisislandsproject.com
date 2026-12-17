@@ -665,3 +665,19 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Status: Open. Not linked to a building in the media index.
 - Claims: biz-0024; occ-0089
 - To resolve: Compare the bay layout with Street View at 302 and 340 by eye; city directories 1965-1975.
+
+## cfl-9401 53 Aegean Avenue (NRIS 89000955): standing in 2007 vs. 1997 replacement on merged Lot 4
+- **What conflicts:** NPS NRIS (`src-9407`) still lists 53 Aegean Ave as an active National Register house, and a Wikimedia Commons contributor uploaded `File:House at 53 Aegean Avenue.jpg` dated 2007-01-15 (`src-9423`). However, City of Tampa GIS `AddressPointsInfo` and `BuildingFootprint` (`src-9421`) show Lot 4 merged into `55 Aegean Ave` (`folio 1947910100`) with standing structures built in `1997` (and `1988` accessory).
+- **Working status:** Marked `demolished_unconfirmed_date` (`1997`) in `dp-davis-houses.csv`. Needs visual comparison of the 1989 NRHP photo, the 2007 Commons photo, and historical aerials/Street View to verify whether the 1925 cottage was demolished in 1997 (with the 2007 photo showing an adjacent house) or moved/incorporated.
+
+## cfl-9402 220 Blanca Avenue (NRIS 89000961): 2007 full demolition permit vs. standing 1927 house
+- **What conflicts:** `demolition-permits-davis-islands-2005-2026.csv` (`src-1213`) lists permit `001` (issued `2007-05-04`) as `full_explicit` on `220 Blanca Ave` (`folio 1949410000`). However, HCPA 2026 (`src-0095`, `year_built_act=1927`, `3,879 sqft`) and City of Tampa GIS `BuildingFootprint` (`src-9421`, `YEAR_BUILT=1927`, `HISTORIC_BLDG=1`, `HEAT_AREA=3594`) both confirm the 1927 house still stands.
+- **Working status:** Marked `standing` in `dp-davis-houses.csv`. Likely an unexecuted/cancelled demolition permit or an accessory-structure permit misclassified in the 2007 export; Accela permit description inspection queued (`A9403`).
+
+## cfl-9403 202 Blanca Avenue (NRIS 89000960): $50,000 vs. $40,000 original cost
+- **What conflicts:** Both figures come from the *Tampa Tribune* as cited in NRIS `89000960` (`src-9410`): the March 25, 1926 article reported William C. Zickgraff was erecting a "$50,000 home," whereas the November 1926 completion report described it as a "$40,000 house."
+- **Working status:** Recorded as `40000` (completion figure) in `dp-davis-houses.csv` with both figures noted in `original_cost_source`. Resolvable by inspecting the June 1926 City of Tampa Building Permit Ledger (`A9401`).
+
+## cfl-9404 First-year Davis Islands house count: 55 vs. 60 houses vs. 64 permits
+- **What conflicts:** NRHP MPS `64500118` (`src-0011`, Sec. E pp. 11, 13) reports 64 building permits issued by the end of 1925, 14 permits in all of 1926, and 60 houses ready for occupancy by the end of 1926. Individual NRHP nominations for 53 and 59 Aegean Ave (`src-9407`, `src-9408`) each state the house was "one of the fifty-five houses built during the first year."
+- **Working status:** Likely reflects distinct scopes: 64 total 1925 permits (including commercial, apartments, and public buildings), 55 first-year single-family houses, and 60 cumulative houses ready for occupancy by end of 1926. Verifiable directly from the 1925-1926 City of Tampa Building Permit Ledgers (`A9401`).

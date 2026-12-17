@@ -133,3 +133,9 @@
 ## 2026-12-16 (batch 3 review, research/village-index)
 
 - Restored occupancy ids occ-0019 to occ-0056 to the ids they had at b3a0b64. Ids are never renumbered. The new Davis Island Cleaners row at bld-0023 is occ-0057 and the new Wag row is occ-0058. CSV exports and cfl-0032 updated to match.
+
+## 2026-12-17 (Batch 94xx — D. P. Davis Houses)
+- Added topic package `research/dp-davis-houses/catalog/` (`94xx` ID block): 24 sources, 52 buildings (6 Tier 1 documented Davis/company/executive houses, 14 Tier 2 NRHP-documented Davis-era houses, 32 Tier 3 standing 1924-1926 HCPA houses), 20 people, 9 organizations, 15 events, 48 claims, and 28 verified photo assets (9 HCPLC Burgert Brothers + 19 Wikimedia Commons).
+- Added map-ready dataset `research/datasets/dp-davis-houses/` (`dp-davis-houses.csv`, `dp-davis-houses.geojson`, `dp-davis-houses-media.csv`, `dp-davis-program-timeline.csv`, `README.md`).
+- Added narrative research note `research/stories/dp-davis-house-building-program.md` and ready-to-paste Claude Code prompt `research/reports/prompts/claude-dp-davis-houses.md`.
+- Logged open conflicts `cfl-9401` through `cfl-9404` and acquisitions `A9401` through `A9405`.
