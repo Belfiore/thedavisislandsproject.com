@@ -1,5 +1,30 @@
 # Next assignment (recommended)
 
+Updated 2026-12-16 after the lot build-out batch (ADR-5201).
+
+Build-out batch 2:
+
+1. Count 1976, 1984 and 1995 from the FDOT frames already on the box (fdot-aplus-frames.csv lists the frames that cover the island). Same scripts (tools/buildout). Then 1973, 1975, 1980, 1987 and 1991 if time allows.
+2. Improve 1938: read the north half parcel by parcel by eye on the georeferenced mosaic and frame BQF-1-20, and retrain. Resolve cfl-5201 as far as the images allow.
+3. Trace building footprints for 1957 and 1965 on the georeferenced images for the Village and the landmarks first (period footprints for the 3D scenes, ADR-3202).
+4. Stereo heights from 1957 frames 63, 64 and 65, now georeferenced, for the hospital, the Mirasol and the Palace of Florence.
+5. When Seb sends A5201, record FDOT's answer and decide what can be shown.
+6. Watch for the NARA Atlanta reply (A4209, sent 16 Dec 2026).
+
+Earlier plan kept below.
+
+Updated 2026-12-16 after the timeline imagery batch.
+
+Timeline batch 2: turn the images into counts, in this order.
+
+1. Georeference USDA 23 Mar 1957 frame 64 to the City parcel layer (15+ intersections, record RMS). Mark every parcel built, empty or unclear. Repeat on the 1938-39 county mosaic and the 1982 frame. Output: lot-status-by-year.csv per parcel and block (A4210 method in handoff-timeline.md).
+2. Shadow heights on the 1938 frame (date and time known) for the north end landmarks.
+3. Read the LoC 1950-51 Tampa telephone directory yellow pages for island businesses (A4207) and the Hampton Dunn postcards (A4204).
+4. If Seb approves sign-ins: FDOT APLUS 1965-1995 and EarthExplorer frames, then repeat step 1 for each.
+5. On 1 Jan 2027: georeference Sanborn 1931 sheets 808-810 and trace footprints; commit images.
+
+Earlier plan kept below.
+
 Updated 2026-12-16 after the streetscape batch.
 
 1. Lot-by-lot build-out (id block 52xx, research/lot-buildout): mark each lot built, empty or unclear on the 1938-39, 1957 and 1982 frames; shadow heights on 1938. Seb asked for this to continue.

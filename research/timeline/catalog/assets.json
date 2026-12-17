@@ -1,0 +1,1801 @@
+[
+ {
+  "id": "ast-4201",
+  "asset_type": "photograph",
+  "title": "USDA aerial BQF-1-20, 21 Nov 1938, 9:50 AM: downtown Tampa, Hillsborough River mouth, north end of Davis Islands",
+  "creator": "U.S. Department of Agriculture",
+  "date_as_cataloged": "1938-11-21",
+  "date_assessment": "Date, time and scale read from the data strip on the frame.",
+  "source_refs": [
+   "src-4203"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "UF00071755_00001, Tile 20",
+  "url": "https://ufdc.ufl.edu/UF00071755/00001",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/UF/00/07/17/55/00001/12057_1938_1_20.jp2",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Department of Agriculture photograph; digital copy: Map & Imagery Library, George A. Smathers Libraries, University of Florida (UF Digital Collections).",
+  "display_class": "display_with_credit",
+  "view_type": "vertical",
+  "image_dimensions": "5566 x 5525 px master",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1938-11-21-BQF-1-20-north-end-crop.jpg",
+   "sha256": "64f26642411ae788897c820cefeda0249d2306963ad8fbe89a430282f6329d6c",
+   "in_repo": false,
+   "size_bytes": 1451525,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "repo_preview": {
+   "path": "datasets/timeline/previews/ufdc-1938-11-21-BQF-1-20-north-end-crop-preview.jpg",
+   "sha256": "547b09890bf780fece43123f895a4bb932952020181708c3a0909745da5d192d",
+   "bytes": 212581
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4202",
+  "asset_type": "photograph",
+  "title": "USDA 1948 photo index, Hillsborough County sheet 3 (BQF): Davis Islands on frames 1D-22, 1D-23, 1D-112, 1D-113",
+  "creator": "U.S. Department of Agriculture",
+  "date_as_cataloged": "1948-05-06",
+  "date_assessment": "Index copied 5-6-48; flying completed 2-2-48. Davis Islands frames probably flown 28 Dec 1947 (estimate, clm-4208).",
+  "source_refs": [
+   "src-4202"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "UF00071755_00023, Sheet 3",
+  "url": "https://ufdc.ufl.edu/UF00071755/00023",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/UF/00/07/17/55/00023/12057_1948_INDEX_3.jp2",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Department of Agriculture photograph; digital copy: Map & Imagery Library, George A. Smathers Libraries, University of Florida (UF Digital Collections).",
+  "display_class": "display_with_credit",
+  "view_type": "vertical",
+  "image_dimensions": "7008 x 5888 px master",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1947-48-BQF-index-sheet3-davis-islands-crop.jpg",
+   "sha256": "62bb0764669076016dac65fa9d7e5cae126dfe631cad9bd01f036be757fe5bf4",
+   "in_repo": false,
+   "size_bytes": 859496,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "repo_preview": {
+   "path": "datasets/timeline/previews/ufdc-1947-48-BQF-index-sheet3-davis-islands-crop-preview.jpg",
+   "sha256": "6a57390ddf7732c1175936b4739c4855b4f5eabb417870ac6b998cd125994e19",
+   "bytes": 161324
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4203",
+  "asset_type": "photograph",
+  "title": "USDA aerial BQF-4T-63, 23 Mar 1957: south half of Davis Islands, Peter O. Knight Airport, Hillsborough Bay",
+  "creator": "U.S. Department of Agriculture",
+  "date_as_cataloged": "1957-03-23",
+  "date_assessment": "Date printed on frame (3-23-57).",
+  "source_refs": [
+   "src-4201"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "UF00071755_00014, Tile 63",
+  "url": "https://ufdc.ufl.edu/UF00071755/00014",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/UF/00/07/17/55/00014/12057_1957_4T_63.jp2",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Department of Agriculture photograph; digital copy: Map & Imagery Library, George A. Smathers Libraries, University of Florida (UF Digital Collections).",
+  "display_class": "display_with_credit",
+  "view_type": "vertical",
+  "image_dimensions": "5673 x 5691 px master",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1957-03-23-BQF-4T-63-full.jpg",
+   "sha256": "7d5ec58c129ad05f99b040434ba0e8887b5a47bde752ee57bab02932e81e1ea2",
+   "in_repo": false,
+   "size_bytes": 4846822,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4204",
+  "asset_type": "photograph",
+  "title": "USDA aerial BQF-4T-64, 23 Mar 1957: all of Davis Islands, Seddon Island, Hookers Point",
+  "creator": "U.S. Department of Agriculture",
+  "date_as_cataloged": "1957-03-23",
+  "date_assessment": "Date printed on frame (3-23-57).",
+  "source_refs": [
+   "src-4201"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "UF00071755_00014, Tile 64",
+  "url": "https://ufdc.ufl.edu/UF00071755/00014",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/UF/00/07/17/55/00014/12057_1957_4T_64.jp2",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Department of Agriculture photograph; digital copy: Map & Imagery Library, George A. Smathers Libraries, University of Florida (UF Digital Collections).",
+  "display_class": "display_with_credit",
+  "view_type": "vertical",
+  "image_dimensions": "5677 x 5677 px master",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1957-03-23-BQF-4T-64-island-crop.jpg",
+   "sha256": "793107db5c5bd58e92b077093a26e955e8b8b63ff2bf0a789e3d93a2f5c5628b",
+   "in_repo": false,
+   "size_bytes": 2342612,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "repo_preview": {
+   "path": "datasets/timeline/previews/ufdc-1957-03-23-BQF-4T-64-island-crop-preview.jpg",
+   "sha256": "6064f8371be928db4b37e36bb3256833da44baf80f8e08b882deb2840fd2402f",
+   "bytes": 175854
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4205",
+  "asset_type": "photograph",
+  "title": "USDA aerial BQF-4T-65, 23 Mar 1957: north end of Davis Islands, Davis Islands bridge, downtown Tampa",
+  "creator": "U.S. Department of Agriculture",
+  "date_as_cataloged": "1957-03-23",
+  "date_assessment": "Date printed on frame (3-23-57).",
+  "source_refs": [
+   "src-4201"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "UF00071755_00014, Tile 65",
+  "url": "https://ufdc.ufl.edu/UF00071755/00014",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/UF/00/07/17/55/00014/12057_1957_4T_65.jp2",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Department of Agriculture photograph; digital copy: Map & Imagery Library, George A. Smathers Libraries, University of Florida (UF Digital Collections).",
+  "display_class": "display_with_credit",
+  "view_type": "vertical",
+  "image_dimensions": "5608 x 5608 px master",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1957-03-23-BQF-4T-65-full.jpg",
+   "sha256": "441b78e2ee55ad3ba2c0d295eee41d8f7f933dd9f562fdd710e40722da7d4fd5",
+   "in_repo": false,
+   "size_bytes": 5683338,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4206",
+  "asset_type": "photograph",
+  "title": "Aerial, Hillsborough County flight 182, frame 52 (1982): all of Davis Islands, Seddon (Harbour) Island, Hookers Point",
+  "creator": "U.S. Department of Agriculture",
+  "date_as_cataloged": "1982",
+  "date_assessment": "Year from the UF record; day not read.",
+  "source_refs": [
+   "src-4205"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "UF00071755_00028, Tile 52",
+  "url": "https://ufdc.ufl.edu/UF00071755/00028",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/UF/00/07/17/55/00028/12057_1982_182_52.jp2",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Department of Agriculture photograph; digital copy: Map & Imagery Library, George A. Smathers Libraries, University of Florida (UF Digital Collections).",
+  "display_class": "display_with_credit",
+  "view_type": "vertical",
+  "image_dimensions": "6197 x 6127 px master",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/ufdc-1982-flight182-52-island-crop.jpg",
+   "sha256": "d2a261246aff59a51f802c8dcdde68f1b853aa18b9844be92de8c3d4b5e5d7da",
+   "in_repo": false,
+   "size_bytes": 1902320,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "repo_preview": {
+   "path": "datasets/timeline/previews/ufdc-1982-flight182-52-island-crop-preview.jpg",
+   "sha256": "bb7e78c6b64b3bab1c8e0fea9dfd50b9310f8d0a032c25bc7c2b08b53bc5bd9b",
+   "bytes": 138069
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4207",
+  "asset_type": "photograph",
+  "title": "USDA ASCS 1968 photo index, Hillsborough County sheet 2 (BQF): South Tampa block left blank, Davis Islands not shown",
+  "creator": "U.S. Department of Agriculture",
+  "date_as_cataloged": "1968",
+  "date_assessment": "Frames on the index dated 1-20-68 and 1-21-68.",
+  "source_refs": [
+   "src-4204"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "UF00071755_00031, HIL_1968_2",
+  "url": "https://ufdc.ufl.edu/UF00071755/00031",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/UF/00/07/17/55/00031/12057_68_02_index.jp2",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Department of Agriculture photograph; digital copy: Map & Imagery Library, George A. Smathers Libraries, University of Florida (UF Digital Collections).",
+  "display_class": "reference_negative_evidence",
+  "view_type": "vertical",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4208",
+  "asset_type": "map",
+  "title": "USGS Tampa, Fla. quadrangle, 1:31,680, 1944",
+  "creator": "U.S. Geological Survey",
+  "date_as_cataloged": "1944",
+  "date_assessment": "Year from the TNM record.",
+  "source_refs": [
+   "src-4208"
+  ],
+  "repository": "USGS Historical Topographic Map Collection",
+  "repository_identifier": "HTMC 348787",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348787_1944_31680_geo.tif",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Geological Survey, historical topographic map (public domain).",
+  "display_class": "display_with_credit",
+  "view_type": "map",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1944-davis-islands-crop.jpg",
+   "sha256": "655fa42542e4183d08021fc3ac0bac1362bcbcca25c230355f2ee367588a9c9b",
+   "in_repo": false,
+   "size_bytes": 711670,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4209",
+  "asset_type": "map",
+  "title": "USGS Tampa, Fla. quadrangle, 1:25,000, 1947",
+  "creator": "U.S. Geological Survey",
+  "date_as_cataloged": "1947",
+  "date_assessment": "Year from the TNM record.",
+  "source_refs": [
+   "src-4208"
+  ],
+  "repository": "USGS Historical Topographic Map Collection",
+  "repository_identifier": "HTMC 348786",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348786_1947_25000_geo.tif",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Geological Survey, historical topographic map (public domain).",
+  "display_class": "display_with_credit",
+  "view_type": "map",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1947a-davis-islands-crop.jpg",
+   "sha256": "39882aee1ec85db4b3e97f618ea56eb0b1ac8af618e09a22d7fd158147b8ed65",
+   "in_repo": false,
+   "size_bytes": 1874061,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4210",
+  "asset_type": "map",
+  "title": "USGS Tampa, Fla. quadrangle, 1:25,000, 1947",
+  "creator": "U.S. Geological Survey",
+  "date_as_cataloged": "1947",
+  "date_assessment": "Year from the TNM record.",
+  "source_refs": [
+   "src-4208"
+  ],
+  "repository": "USGS Historical Topographic Map Collection",
+  "repository_identifier": "HTMC 467559",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_467559_1947_25000_geo.tif",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Geological Survey, historical topographic map (public domain).",
+  "display_class": "display_with_credit",
+  "view_type": "map",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1947b-davis-islands-crop.jpg",
+   "sha256": "205055d7dc880e497a7a41040b61a1ad95605ed168e3964b04ce963c072b1297",
+   "in_repo": false,
+   "size_bytes": 1820044,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4211",
+  "asset_type": "map",
+  "title": "USGS Tampa, Fla. quadrangle, 1:24,000, 1956",
+  "creator": "U.S. Geological Survey",
+  "date_as_cataloged": "1956",
+  "date_assessment": "Edition read from the map imprint on the GeoTIFF.",
+  "source_refs": [
+   "src-4207"
+  ],
+  "repository": "USGS Historical Topographic Map Collection",
+  "repository_identifier": "HTMC 348783",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348783_1956_24000_geo.tif",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Geological Survey, historical topographic map (public domain).",
+  "display_class": "display_with_credit",
+  "view_type": "map",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1956-davis-islands-crop.jpg",
+   "sha256": "686febff60e887e972c4f2ed2d2dbddf0376d9c6b6876395350f4f5d7f446e0c",
+   "in_repo": false,
+   "size_bytes": 929686,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4212",
+  "asset_type": "map",
+  "title": "USGS Tampa, Fla. quadrangle, 1:24,000 (1956, photorevised 1969), 1969",
+  "creator": "U.S. Geological Survey",
+  "date_as_cataloged": "1969",
+  "date_assessment": "Edition read from the map imprint on the GeoTIFF.",
+  "source_refs": [
+   "src-4207"
+  ],
+  "repository": "USGS Historical Topographic Map Collection",
+  "repository_identifier": "HTMC 348784",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348784_1956_24000_geo.tif",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Geological Survey, historical topographic map (public domain).",
+  "display_class": "display_with_credit",
+  "view_type": "map",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1956pr1969-davis-islands-crop.jpg",
+   "sha256": "e5780be24fd4aaf2d68227c292f035e981b7ce61ebe54382ad61efcd4e8f8d75",
+   "in_repo": false,
+   "size_bytes": 1523921,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4213",
+  "asset_type": "map",
+  "title": "USGS Tampa, Fla. quadrangle, 1:24,000 (1956, photorevised 1981), 1981",
+  "creator": "U.S. Geological Survey",
+  "date_as_cataloged": "1981",
+  "date_assessment": "Edition read from the map imprint on the GeoTIFF.",
+  "source_refs": [
+   "src-4207"
+  ],
+  "repository": "USGS Historical Topographic Map Collection",
+  "repository_identifier": "HTMC 348785",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348785_1956_24000_geo.tif",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Geological Survey, historical topographic map (public domain).",
+  "display_class": "display_with_credit",
+  "view_type": "map",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1956pr1981-davis-islands-crop.jpg",
+   "sha256": "609456f6a27621c0f455669440dd93e2dc87ae1cbba67fdfe96a72ea415b843e",
+   "in_repo": false,
+   "size_bytes": 1258740,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4214",
+  "asset_type": "map",
+  "title": "USGS Tampa, Fla. quadrangle, 1:24,000 (1956, photorevised 1981; second scan), 1981",
+  "creator": "U.S. Geological Survey",
+  "date_as_cataloged": "1981",
+  "date_assessment": "Edition read from the map imprint on the GeoTIFF.",
+  "source_refs": [
+   "src-4207"
+  ],
+  "repository": "USGS Historical Topographic Map Collection",
+  "repository_identifier": "HTMC 348780",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348780_1956_24000_geo.tif",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Geological Survey, historical topographic map (public domain).",
+  "display_class": "display_with_credit",
+  "view_type": "map",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4215",
+  "asset_type": "map",
+  "title": "USGS Tampa, Fla. quadrangle, 1:24,000 (1995 edition), 1995",
+  "creator": "U.S. Geological Survey",
+  "date_as_cataloged": "1995",
+  "date_assessment": "Edition read from the map imprint on the GeoTIFF.",
+  "source_refs": [
+   "src-4207"
+  ],
+  "repository": "USGS Historical Topographic Map Collection",
+  "repository_identifier": "HTMC 348782",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348782_1995_24000_geo.tif",
+  "rights_status": "public_domain",
+  "rights_statement": "U.S. Geological Survey, historical topographic map (public domain).",
+  "display_class": "display_with_credit",
+  "view_type": "map",
+  "local_copy": {
+   "path": "r2://davis-islands-research/timeline/derived/usgs-tampa-quad-1995-davis-islands-crop.jpg",
+   "sha256": "f1d8d87f5a0c7934dca7c2b3c3a4b0549ccae898ced7651da58b7a1361999c00",
+   "in_repo": false,
+   "size_bytes": 1090564,
+   "storage_status": "in R2 (private bucket). Verified 2026-12-16 by HEAD, size and sha256 of the downloaded object against the local file."
+  },
+  "place_refs": [
+   "plc-0004"
+  ],
+  "repo_preview_note": "Comparison strip of all quads: datasets/timeline/previews/usgs-tampa-quads-1944-1995-davis-islands-comparison-preview.jpg (sha256 67db28b76ba1bc550c2f9756e17f9b96289b1bb5c7f8c52a0098e4c8c29a0cf8)."
+ },
+ {
+  "id": "ast-4216",
+  "asset_type": "photograph",
+  "title": "Graber image 1958-0537: oblique of Davis Islands from the north, downtown and Davis Islands bridge in foreground",
+  "creator": "Airflite Aerial Photographers (Graber Collection)",
+  "date_as_cataloged": "1958",
+  "date_assessment": "Title says 1958; description says 1956-1959 (cfl-4203).",
+  "source_refs": [
+   "src-4210"
+  ],
+  "repository": "USF Libraries Digital Commons",
+  "repository_identifier": "graber/3086",
+  "url": "https://digitalcommons.usf.edu/graber/3086/",
+  "rights_status": "NoC-US",
+  "rights_statement": "No Copyright - United States (rightsstatements.org) per item page. Credit: Graber Collection of Florida Aerial Photographs, USF Libraries.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4217",
+  "asset_type": "photograph",
+  "title": "Graber image 1958-0538: oblique of Davis Islands from the southeast, airport and seaplane basin in foreground",
+  "creator": "Airflite Aerial Photographers (Graber Collection)",
+  "date_as_cataloged": "1958",
+  "date_assessment": "As ast-4216.",
+  "source_refs": [
+   "src-4210"
+  ],
+  "repository": "USF Libraries Digital Commons",
+  "repository_identifier": "graber/3087",
+  "url": "https://digitalcommons.usf.edu/graber/3087/",
+  "rights_status": "NoC-US",
+  "rights_statement": "As ast-4216.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4218",
+  "asset_type": "photograph",
+  "title": "Aerial View of Davis Island and Tampa General Hospital, A (color)",
+  "creator": "George Skip Gandy IV",
+  "date_as_cataloged": "1960",
+  "date_assessment": "Catalog date; some Gandy dates are placeholders (src-0022).",
+  "source_refs": [
+   "src-4211"
+  ],
+  "repository": "USF Libraries Digital Commons",
+  "repository_identifier": "gandy_aerials/252",
+  "url": "https://digitalcommons.usf.edu/gandy_aerials/252/",
+  "rights_status": "unsettled (CC BY 3.0 link on some pages; CC BY-NC reported for the collection)",
+  "rights_statement": "Reference only until the licence is confirmed per item (cfl-4204).",
+  "display_class": "reference_only",
+  "view_type": "oblique",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4219",
+  "asset_type": "photograph",
+  "title": "Aerial View of Davis Island and Tampa General Hospital, B (color)",
+  "creator": "George Skip Gandy IV",
+  "date_as_cataloged": "1960",
+  "date_assessment": "Catalog date; some Gandy dates are placeholders (src-0022).",
+  "source_refs": [
+   "src-4211"
+  ],
+  "repository": "USF Libraries Digital Commons",
+  "repository_identifier": "gandy_aerials/253",
+  "url": "https://digitalcommons.usf.edu/gandy_aerials/253/",
+  "rights_status": "unsettled (CC BY 3.0 link on some pages; CC BY-NC reported for the collection)",
+  "rights_statement": "Reference only until the licence is confirmed per item (cfl-4204).",
+  "display_class": "reference_only",
+  "view_type": "oblique",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4220",
+  "asset_type": "photograph",
+  "title": "Aerial View of Bayshore Boulevard and Davis Islands",
+  "creator": "George Skip Gandy IV",
+  "date_as_cataloged": "1970",
+  "date_assessment": "Catalog date; some Gandy dates are placeholders (src-0022).",
+  "source_refs": [
+   "src-4211"
+  ],
+  "repository": "USF Libraries Digital Commons",
+  "repository_identifier": "gandy/167",
+  "url": "https://digitalcommons.usf.edu/gandy/167/",
+  "rights_status": "unsettled (CC BY 3.0 link on some pages; CC BY-NC reported for the collection)",
+  "rights_statement": "Reference only until the licence is confirmed per item (cfl-4204).",
+  "display_class": "reference_only",
+  "view_type": "oblique",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4221",
+  "asset_type": "map",
+  "title": "Sanborn, Insurance Maps of Tampa, 1931: Key Map 3 (800 series page numbers), Volume 4",
+  "creator": "Sanborn Map Company",
+  "date_as_cataloged": "1931",
+  "date_assessment": "Edition 1931; sheet 1 stamped \"March 19, 1931\" (UF note).",
+  "source_refs": [
+   "src-4212"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "AA00041226_00001 page 00310",
+  "url": "https://ufdc.ufl.edu/AA00041226/00001",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/AA/00/04/12/26/00001/00310.jp2",
+  "rights_status": "in copyright until 2026-12-31; public domain from 2027-01-01",
+  "rights_statement": "Read for facts only. Do not commit, upload or display before 2027-01-01.",
+  "display_class": "catalog_only_until_2027-01-01",
+  "view_type": "map",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4222",
+  "asset_type": "map",
+  "title": "Sanborn, Insurance Maps of Tampa, 1931: Sheet 805 (Seddon Island phosphate terminal strips)",
+  "creator": "Sanborn Map Company",
+  "date_as_cataloged": "1931",
+  "date_assessment": "Edition 1931; sheet 1 stamped \"March 19, 1931\" (UF note).",
+  "source_refs": [
+   "src-4212"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "AA00041226_00001 page 00386",
+  "url": "https://ufdc.ufl.edu/AA00041226/00001",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/AA/00/04/12/26/00001/00386.jp2",
+  "rights_status": "in copyright until 2026-12-31; public domain from 2027-01-01",
+  "rights_statement": "Read for facts only. Do not commit, upload or display before 2027-01-01.",
+  "display_class": "catalog_only_until_2027-01-01",
+  "view_type": "map",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4223",
+  "asset_type": "map",
+  "title": "Sanborn, Insurance Maps of Tampa, 1931: Sheet 808 (north end: hospital, Mirasol, Palazzo Firenze, Sea Born Academy, garage)",
+  "creator": "Sanborn Map Company",
+  "date_as_cataloged": "1931",
+  "date_assessment": "Edition 1931; sheet 1 stamped \"March 19, 1931\" (UF note).",
+  "source_refs": [
+   "src-4212"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "AA00041226_00001 page 00389",
+  "url": "https://ufdc.ufl.edu/AA00041226/00001",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/AA/00/04/12/26/00001/00389.jp2",
+  "rights_status": "in copyright until 2026-12-31; public domain from 2027-01-01",
+  "rights_statement": "Read for facts only. Do not commit, upload or display before 2027-01-01.",
+  "display_class": "catalog_only_until_2027-01-01",
+  "view_type": "map",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4224",
+  "asset_type": "map",
+  "title": "Sanborn, Insurance Maps of Tampa, 1931: Sheet 809 (west lobes: Bahama, Baltic, Blanca circles)",
+  "creator": "Sanborn Map Company",
+  "date_as_cataloged": "1931",
+  "date_assessment": "Edition 1931; sheet 1 stamped \"March 19, 1931\" (UF note).",
+  "source_refs": [
+   "src-4212"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "AA00041226_00001 page 00390",
+  "url": "https://ufdc.ufl.edu/AA00041226/00001",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/AA/00/04/12/26/00001/00390.jp2",
+  "rights_status": "in copyright until 2026-12-31; public domain from 2027-01-01",
+  "rights_statement": "Read for facts only. Do not commit, upload or display before 2027-01-01.",
+  "display_class": "catalog_only_until_2027-01-01",
+  "view_type": "map",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4225",
+  "asset_type": "map",
+  "title": "Sanborn, Insurance Maps of Tampa, 1931: Sheet 810 (Village blocks, Palmerin Hotel, swimming pool, Coliseum inset, Biscayne Hotel, Bay Isle)",
+  "creator": "Sanborn Map Company",
+  "date_as_cataloged": "1931",
+  "date_assessment": "Edition 1931; sheet 1 stamped \"March 19, 1931\" (UF note).",
+  "source_refs": [
+   "src-4212"
+  ],
+  "repository": "UF Digital Collections",
+  "repository_identifier": "AA00041226_00001 page 00391",
+  "url": "https://ufdc.ufl.edu/AA00041226/00001",
+  "direct_url": "https://ufdcimages.uflib.ufl.edu/AA/00/04/12/26/00001/00391.jp2",
+  "rights_status": "in copyright until 2026-12-31; public domain from 2027-01-01",
+  "rights_statement": "Read for facts only. Do not commit, upload or display before 2027-01-01.",
+  "display_class": "catalog_only_until_2027-01-01",
+  "view_type": "map",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4226",
+  "asset_type": "photograph",
+  "title": "Tampa and Hillsborough Bay as seen by airplane : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1929",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 6912; PA 5810; negative V1568",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/6912",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4227",
+  "asset_type": "photograph",
+  "title": "City from air over Davis Islands : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1929-04-12",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 19367; PA 17112; negative V1530",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/19367",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4228",
+  "asset_type": "photograph",
+  "title": "Aerial of Old Tampa Bay and surrounding vicinity (clockwise: Hyde Park, Downtown, Davis Islands, Ballast Point Pier, Palma Ceia): Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1929-09-08",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 6909; PA 5807; negative V1569",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/6909",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4229",
+  "asset_type": "photograph",
+  "title": "Airplane view of city, hospital in foreground : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1936-10",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 19411; PA 17148; negative V1749",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/19411",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4230",
+  "asset_type": "photograph",
+  "title": "Copy of aerial view of Davis Islands, Seddon Island and Hookers Point area: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1937-10-03",
+  "date_assessment": "Library catalog date. Title begins \"Copy of\": a copy negative, so the date may be the copy date.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 2000; PA 713; negative V1836",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2000",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4231",
+  "asset_type": "photograph",
+  "title": "Air view of the airport : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1938-02-03",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 19567; PA 17204; negative V1882",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/19567",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4232",
+  "asset_type": "photograph",
+  "title": "[Peter O. Knight] airport aerial view : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1939-03",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 19543; PA 17214; negative V2011",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/19543",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4233",
+  "asset_type": "photograph",
+  "title": "Downtown Tampa, Hyde Park, Davis Islands, and Garrison Channel, aerial view looking northeast: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1939-03-19",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 1999; PA 712A; negative V2012-A",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/1999",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4234",
+  "asset_type": "photograph",
+  "title": "Downtown Tampa, Hyde Park, Davis Islands, and Garrison Channel, aerial view looking northeast : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1939-03-19",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 17115; PA 712; negative V2012",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/17115",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4235",
+  "asset_type": "photograph",
+  "title": "Aerial of downtown Tampa from the tip of Davis Islands : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1939-07-10",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 17510; PA 14938; negative V2102",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/17510",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4236",
+  "asset_type": "photograph",
+  "title": "Peter O. Knight Airport, as seen from the air, with view of downtown and Seddon Channel in background: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1939-07-19",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 4205; PA 2989; negative V2103",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4205",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4237",
+  "asset_type": "photograph",
+  "title": "Hillsborough Bay, Bayshore Boulevard, Hyde Park and north end of Davis Islands as seen from above Platt Street Bridge : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1939-09-03",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 3673; PA 2441; negative V2113",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3673",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4238",
+  "asset_type": "photograph",
+  "title": "An aerial of Davis Islands : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1941-07-02",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 21237; PA 18856; negative 47855",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/21237",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4239",
+  "asset_type": "photograph",
+  "title": "Aerial of Davis Islands : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1941-07-02",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 21260; PA 18857; negative 47855",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/21260",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4240",
+  "asset_type": "photograph",
+  "title": "Tampa skyline and Platt Street bridge at mouth of Hillsborough River, viewed from Davis Islands: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1946-04-23",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 10502; PA 10118; negative 59480",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/10502",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Skyline viewed from Davis Islands; island not the subject.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4241",
+  "asset_type": "photograph",
+  "title": "Mirasol Hotel and surrounding area on Davis Islands looking east , aerial view: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1946-05-23",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 4618; PA 3408; negative 59360-B",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4618",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4242",
+  "asset_type": "photograph",
+  "title": "Mirasol Hotel and surrounding area on Davis Islands looking west, aerial view: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1946-05-23",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 4620; PA 3406; negative 59360",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4620",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4243",
+  "asset_type": "photograph",
+  "title": "Mirasol Hotel and surrounding area on Davis Islands looking west, aerial view: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1946-05-23",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 4621; PA 3407; negative 59360-A",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4621",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4244",
+  "asset_type": "photograph",
+  "title": "Downtown Tampa, aerial view from north end of Davis Islands: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1946-05-25",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 4698; PA 3485; negative V2313A",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4698",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4245",
+  "asset_type": "photograph",
+  "title": "Downtown area north from Davis Islands, aerial view : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1947-03-21",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 2643; PA 1390; negative V2356",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2643",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4246",
+  "asset_type": "photograph",
+  "title": "Downtown Tampa, aerial from north end Davis Islands, centering on Platt Street bridge and mouth of Hillsborough River: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1947-03-21",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 4691; PA 3486; negative V2353",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4691",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4247",
+  "asset_type": "photograph",
+  "title": "Downtown and Hyde Park at mouth of Hillsborough River, aerial view looking north from Davis Islands : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1947-03-21",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 4700; PA 3487; negative V2354",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4700",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4248",
+  "asset_type": "photograph",
+  "title": "Aerial view of Davis Islands : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1947-03-21",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 17725; PA 15045; negative V2355",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/17725",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4249",
+  "asset_type": "photograph",
+  "title": "Aerial view of Davis Island and Seddon Island looking south : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1947-09-26",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 3678; PA 2446; negative V2495A",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3678",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4250",
+  "asset_type": "photograph",
+  "title": "Aerial view of Davis Islands looking northeast : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1947-09-26",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 18260; PA 15091; negative V2488",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/18260",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4251",
+  "asset_type": "photograph",
+  "title": "Aerial view of Davis Islands looking northeast : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1947-09-26",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 18261; PA 15092; negative V2488B",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/18261",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4252",
+  "asset_type": "photograph",
+  "title": "Aerial of power boats off Pinellas Point : Tampa Bay, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1951-11-09",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 19832; PA 17563; negative 68863-4",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/19832",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Power boats off Pinellas Point; Davis Islands not shown. Not relevant.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4253",
+  "asset_type": "photograph",
+  "title": "Aerials of south tip of Davis Island : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1953-07-14",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 22364; PA 20141; negative 71027-3",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/22364",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4254",
+  "asset_type": "photograph",
+  "title": "Aerials of south tip of Davis Island : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1953-07-14",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 22408; PA 20139; negative 71027-1",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/22408",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4255",
+  "asset_type": "photograph",
+  "title": "Aerials of south tip of Davis Island : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1953-07-14",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 22428; PA 20140; negative 71027-2",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/22428",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4256",
+  "asset_type": "photograph",
+  "title": "Aerial view of Seddon Island looking south, with Davis Islands in the background : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1954-01-15",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 11863; PA 11583; negative 71731-2",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/11863",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4257",
+  "asset_type": "photograph",
+  "title": "Downtown area, aerial view looking southwest : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1955",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 3727; PA 2496; negative V3154-1",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3727",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Downtown looking southwest; island at the edge.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4258",
+  "asset_type": "photograph",
+  "title": "Aerial view closeup around Davis Islands Yacht Basin and surrounding area: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1956",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 5414; ; negative ",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/5414",
+  "rights_status": "not confirmed (record did not load)",
+  "rights_statement": "Check the item record before display.",
+  "display_class": "check_before_display",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4259",
+  "asset_type": "photograph",
+  "title": "Downtown, Seddon and Davis Islands, and interbay peninsula looking southwest to Pinellas County, aerial view : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1956-12",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 3729; PA 2498; negative V3193",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3729",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4260",
+  "asset_type": "photograph",
+  "title": "Tampa General Hospital, looking south toward Davis Islands : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1956-12-21",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 8076; PA 7235; negative 74568-2",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8076",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4261",
+  "asset_type": "photograph",
+  "title": "Downtown, Hyde Park and Davis Islands Bridge, aerial view to northeast : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1957-11-04",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 3730; PA 2499; negative V3200",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3730",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4262",
+  "asset_type": "photograph",
+  "title": "Aerial view of a ship docked at American Oil Company facility on Hookers Point, looking southwest, with Davis Island and Harbour Island in the background : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1958-02-21",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 12678; PA 12453; negative 75963-2",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/12678",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Ship at Hookers Point; Davis Islands and Harbour Island in background.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4263",
+  "asset_type": "photograph",
+  "title": "Hookers Point, Sparkman Channel, and Seddon Island and channel, aerial view west : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1959-03-04",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 3726; PA 2502; negative V3241-1",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3726",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4264",
+  "asset_type": "photograph",
+  "title": "McKay Bay, Hookers Point and Seddon Island, aerial view north : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1959-03-04",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 3734; PA 2503; negative V3241-4",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3734",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "McKay Bay, Hookers Point and Seddon Island; island at the edge.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4265",
+  "asset_type": "photograph",
+  "title": "Davis Islands, Seddon Island, Hookers Point, McKay Bay, Twenty-second Street Causeway, and adjacent, navigable channels, aerial view: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1959-03-04",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 7117; PA 6024; negative V3241-2",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7117",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4266",
+  "asset_type": "photograph",
+  "title": "Davis Islands, Seddon Island, Hookers Point and McKay Bay, aerial view: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1959-03-04",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 7118; PA 6025; negative V3241-3",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7118",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4267",
+  "asset_type": "photograph",
+  "title": "Tampa General Hospital, Davis Islands Bridge, yacht basin and Bayshore Boulevard, aerial view: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1959-06-23",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 7134; PA 6041; negative V3262",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7134",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4268",
+  "asset_type": "photograph",
+  "title": "Peter O. Knight Airport and Seddon Channel, aerial view: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1959-06-23",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 7135; PA 6042; negative V3263",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7135",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4269",
+  "asset_type": "photograph",
+  "title": "Downtown Davis Islands, Hillsborough Bay and Hyde Park, aerial view : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1959-07-20",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 3738; PA 2507; negative V3283",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3738",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4270",
+  "asset_type": "photograph",
+  "title": "Tampa Municipal Hospital and surrounding area, aerial view : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1959-07-20",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 3739; PA 2508; negative V3284",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3739",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4271",
+  "asset_type": "photograph",
+  "title": "Aerial view of north end of Davis Islands: Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1959-12-22",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 13293; PA 13088; negative 77252",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/13293",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4272",
+  "asset_type": "photograph",
+  "title": "Aerial of American Oil Company plant : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1960-06-24",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 13391; PA 13191; negative 77460-4",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/13391",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "American Oil plant, Hookers Point; Davis Islands at most in background.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4273",
+  "asset_type": "photograph",
+  "title": "Aerial of American Oil Company plant : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1960-06-24",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 13392; PA 13192; negative 77460-5",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/13392",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "American Oil plant, Hookers Point; Davis Islands at most in background.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4274",
+  "asset_type": "photograph",
+  "title": "Aerial of American Oil Company plant : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1960-06-24",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 18404; PA 16310; negative 77460-2",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/18404",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "American Oil plant, Hookers Point; Davis Islands at most in background.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4275",
+  "asset_type": "photograph",
+  "title": "Aerial of American Oil Company plant : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": "1960-06-24",
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 23116; PA 16310A; negative 77460-2",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/23116",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "American Oil plant; record did not load.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4276",
+  "asset_type": "photograph",
+  "title": "[Aerial of the Peter O. Knight airport] : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": null,
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 20561; PA 18224; negative {}",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/20561",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Whole or most of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ },
+ {
+  "id": "ast-4277",
+  "asset_type": "photograph",
+  "title": "[Aerial of Tampa Municipal Hospital] : Tampa, Fla.",
+  "creator": "Burgert Brothers",
+  "date_as_cataloged": null,
+  "date_assessment": "Library catalog date from the Burgert negative record; not independently checked.",
+  "source_refs": [
+   "src-4209"
+  ],
+  "repository": "Tampa-Hillsborough County Public Library System",
+  "repository_identifier": "CONTENTdm p15391coll1 20765; PA 18392; negative {}",
+  "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/20765",
+  "rights_status": "public_domain (NoC-US)",
+  "rights_statement": "Credit: Courtesy, Tampa-Hillsborough County Public Library System.",
+  "display_class": "display_with_credit",
+  "view_type": "oblique",
+  "relevance": "Part of the island visible.",
+  "place_refs": [
+   "plc-0004"
+  ]
+ }
+]

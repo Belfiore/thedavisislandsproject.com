@@ -1,5 +1,90 @@
 # Research log
 
+## 2026-12-16 and 17 (America/New_York): Lot-by-lot build-out, research/lot-buildout
+
+Seb's ask: count the island lot by lot from the aerials, and use the FDOT downloads for the 1960s-1990s gap. Ids in the 52xx block (ADR-5201). Stacks on PR #10 (timeline imagery).
+
+### Done
+- Georeferenced seven images to the City centerlines by automatic intersection matching:
+
+| Image | Control points | RMS (m) | Leave-one-out RMS (m) | Note |
+| --- | --- | --- | --- | --- |
+| BQF-4T-64 (1957-03-23) | 33 | 1.79 | 2.11 | Second-order polynomial gave LOO 2.12 m, no better, so the homography is kept. |
+| BQF-4T-63 (1957-03-23) | 29 | 1.59 | 1.89 | Second-order polynomial gave LOO 1.74 m, no better, so the homography is kept. |
+| BQF-4T-65 (1957-03-23) | 15 | 1.19 | 1.78 | Second-order polynomial gave LOO 1.70 m, no better, so the homography is kept. |
+| County 1938-39 mosaic (ImageServer export, 0.75 m) | 29 | 1.77 | 2.08 | Second-order polynomial gave LOO 2.15 m, no better, so the homography is kept. |
+| BQF-1-20 (1938-11-21) | 199 | 0.53 | n/a | Error relative to the mosaic; add the mosaic error (LOO 2.1 m). North end only. |
+| Flight 182 frame 52 (1982-01-12) | 53 | 1.93 | 2.11 | Second-order polynomial gave LOO 2.03 m, no better, so the homography is kept. |
+| FDOT PD-277-6-18 (1965-10-27) | 38 | 1.73 | 1.9 | Second-order polynomial gave LOO 1.98 m, no better, so the homography is kept. |
+
+- Read every parcel as built, vacant or unclear in 1938-39, 1957, 1965 and 1982. 327 parcel-year readings were made by eye from chip sheets and used to train and check one small model per year.
+- 1938: 88 parcels read by eye (35 built). Leave-one-out agreement 69%; 87% on the 59% of parcels with a confident score.
+- 1957: 77 parcels read by eye (60 built). Leave-one-out agreement 82%; 90% on the 81% of parcels with a confident score.
+- 1965: 45 parcels read by eye (39 built). Leave-one-out agreement 87%; 93% on the 91% of parcels with a confident score.
+- 1982: 46 parcels read by eye (42 built). Leave-one-out agreement 93%; 95% on the 96% of parcels with a confident score.
+- Decoded the 98 pre-2000 FDOT frames with the free MrSID Decode SDK, read the flight dates from the frame margins, tested island coverage automatically, and catalogued all 98 (ast-5201 to ast-5298). Counted 1965 from frame PD-277-6-18.
+- Read the 1982 frame margin: 12 January 1982 (clm-5205).
+- Computed sun geometry for the 1938 frame (clm-5215). Shadow heights not measured (see gaps).
+- Uploaded three georeferenced public-domain images to R2 (timeline/buildout/), verified by size and sha256.
+
+### Results
+| Snapshot | Band | Parcels | Built | Vacant | Unclear | Built share (min to max) |
+| --- | --- | --- | --- | --- | --- | --- |
+| snap-1938-39 | A North end | 176 | 46 | 68 | 62 | 26.1% to 61.4% |
+| snap-1938-39 | B North-central | 396 | 58 | 255 | 83 | 14.6% to 35.6% |
+| snap-1938-39 | C Central incl. Village | 655 | 82 | 408 | 165 | 12.5% to 37.7% |
+| snap-1938-39 | D South-central | 494 | 54 | 292 | 148 | 10.9% to 40.9% |
+| snap-1938-39 | E South | 264 | 36 | 120 | 108 | 13.6% to 54.5% |
+| snap-1938-39 | all Whole island | 1986 | 276 | 1143 | 567 | 13.9% to 42.4% |
+| snap-1957 | A North end | 176 | 139 | 5 | 32 | 79.0% to 97.2% |
+| snap-1957 | B North-central | 396 | 261 | 54 | 81 | 65.9% to 86.4% |
+| snap-1957 | C Central incl. Village | 655 | 362 | 133 | 160 | 55.3% to 79.7% |
+| snap-1957 | D South-central | 494 | 360 | 65 | 69 | 72.9% to 86.8% |
+| snap-1957 | E South | 264 | 189 | 25 | 50 | 71.6% to 90.5% |
+| snap-1957 | all Whole island | 1986 | 1311 | 282 | 393 | 66.0% to 85.8% |
+| snap-1965 | A North end | 176 | 145 | 5 | 26 | 82.4% to 97.2% |
+| snap-1965 | B North-central | 396 | 306 | 39 | 51 | 77.3% to 90.2% |
+| snap-1965 | C Central incl. Village | 655 | 528 | 53 | 74 | 80.6% to 91.9% |
+| snap-1965 | D South-central | 494 | 460 | 13 | 21 | 93.1% to 97.4% |
+| snap-1965 | E South | 264 | 239 | 13 | 12 | 90.5% to 95.1% |
+| snap-1965 | all Whole island | 1986 | 1678 | 123 | 185 | 84.5% to 93.8% |
+| snap-1981-82 | A North end | 176 | 146 | 3 | 27 | 83.0% to 98.3% |
+| snap-1981-82 | B North-central | 396 | 331 | 20 | 45 | 83.6% to 94.9% |
+| snap-1981-82 | C Central incl. Village | 655 | 616 | 4 | 35 | 94.0% to 99.4% |
+| snap-1981-82 | D South-central | 494 | 482 | 1 | 11 | 97.6% to 99.8% |
+| snap-1981-82 | E South | 264 | 255 | 1 | 8 | 96.6% to 99.6% |
+| snap-1981-82 | all Whole island | 1986 | 1830 | 29 | 127 | 92.1% to 98.5% |
+
+### Not done
+- Shadow heights; FDOT 1973-1995 counts; footprint shapes. See gaps and next-assignment.
+
+## 2026-12-16 (America/New_York): Timeline imagery, research/timeline-imagery
+
+Seb's question: are there enough images for an AI builder to show the island year by year, building by building, from the Grassy Islands to today? Then: be creative about the 1940s-1990s gap. Ids in the 42xx block (ADR-4201).
+
+### Examined
+
+- UF Digital Collections: METS for all 30 Hillsborough aerial volumes (2,066 frames). JP2 masters viewed for 1938 BQF-1-20, 1948 index sheet 3, 1957 BQF-4T-63/64/65, 1968 index sheets 1-5, 1982 flight 182 frame 52, 1990 frames.
+- USGS Historical Topographic Map Collection: Tampa quads 1944, 1947 (two), 1956, 1956 PR 1969, 1956 PR 1981 (two), 1995. Imprints read.
+- HCPLC Burgert: 67 hits for aerial searches, 52 new records catalogued with rights.
+- USF Graber and Gandy aerials; Sanborn 1931 Vol. 4 key map and sheets 805, 808-810 (UF METS route); NOAA FL1952A and FL1945B records and 12 T-sheet report covers; FDOT county aerial list; NETR prices; USGS EROS collection pages.
+- Rodney Kite-Powell II, "The Continued Evolution of Davis Islands, 1931-1961" (Sunland Tribune vol. 27), read in full.
+- Web searches for postcards, newsreels, FAA, Corps permits, directories, Florida Memory.
+
+### Main findings
+
+1. Kite-Powell counted structures in the Tampa city directories: 115 in 1931, 203 in 1941, housing inventory 861 in 1956, 1,375 homes and 61 apartment buildings in 1961. Only 789 buildings standing today were built by 1961 (HCPA), so many early buildings are gone or misdated.
+2. The 1931 Sanborn covers only the north third of the island. The Village blocks were nearly empty; a fireproof arcade on the SE corner of Davis Blvd and Biscayne was drawn "From Plans" and was probably never built.
+3. The best mid-century vertical is USDA BQF-4T, 23 March 1957 (three overlapping frames, whole island, public domain).
+4. The 1968 USDA county flight skipped South Tampa. UF digitized almost no urban Tampa frames. The 1960s-1990s gap can only be closed with FDOT APLUS or USGS EarthExplorer frames, both needing a sign-in.
+5. The 1938 airport terminal was replaced in the 1960s (two secondary sources).
+
+### Blocked or not done
+
+- R2 upload: first recorded as blocked because the bot did not know the endpoint. The endpoint was already set up; on 2026-12-16 all 13 crops were confirmed in R2 under timeline/derived/ and verified by HEAD, size and sha256 (storage/r2-manifest.json).
+- EarthExplorer, FDOT APLUS: sign-ins not approved.
+- No lot counts, shadow heights or directory pages yet.
+
 ## 2026-12-16 late evening (America/New_York): East Davis streetscape as built today, research/village-frontage-signage
 
 Why: Seb found the 3D Village model too far from the real street (buildings standing apart, no signs, no real trees, lights or colours).
