@@ -3,7 +3,7 @@ import Link from 'next/link'
 import {
   ArrowLeft,
   ArrowUpRight,
-  Camera,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   CloudLightning,
@@ -15,37 +15,41 @@ import {
   building,
   buildingHistory,
   built,
+  byDecade,
   dateConflicts,
   evidenceLabel,
   gapsOf,
   latest,
-  newestFirst,
   noteOf,
   photographDate,
   photographsOf,
+  pictureLinkText,
+  picturesOf,
   present,
   sourcesOf,
+  spanText,
   stayText,
+  summaryOf,
   tally,
   tenantsAt,
   titleOf,
   village,
   villageAsset,
   villageSource,
-  wantsPhoto,
   when,
   yearOf,
   type Business,
   type EvidenceClass,
   type Observation,
   type Occupancy,
+  type Source,
   type Tenant,
 } from '@/content/village'
 import { front } from '@/atlas/street/record'
 import { places } from '@/content/records'
 import { BuildingPicture, PhotoCredit } from './building-card'
 import { HowDrawn, Refs } from './village'
-import { Print } from './print'
+import { Enlarge } from './enlarge'
 import { Share } from './share'
 import { Invite } from '@/community/invite'
 
@@ -111,9 +115,16 @@ function Records({ o }: { o: Occupancy }) {
     </ul>
   )
 }
-const placeOf = (o: Occupancy) => [o.stay.address, o.stay.unit].filter(Boolean).join(', ')
+/** Where in the building a business was. The building's own address is not repeated. */
+const placeOf = (o: Occupancy) =>
+  [o.stay.address !== building(o.building)!.address && o.stay.address, o.stay.unit]
+    .filter(Boolean)
+    .join(', ')
 
-/** One business in the building's timeline. Opening it shows its note and every dated record. */
+/**
+ * One business in the building's timeline, as a card: its years, its name, what it was. Opening it
+ * shows its notes, every dated record and the sources. Its photographs stand on the card itself.
+ */
 function Entry({
   o,
   name,
@@ -125,17 +136,18 @@ function Entry({
   now?: Tenant
   year: number
 }) {
-  const note = noteOf(o.id)
   const remarks = [
-    note,
+    noteOf(o.id),
     ...dateConflicts(o),
     beforeBuilding(o),
     name.categoryBasis && basis[name.categoryBasis],
     name.alternates.length > 0 && `Also recorded as ${name.alternates.join(', ')}.`,
   ].filter((text): text is string => !!text)
-  // A photograph belongs to the dates of the business it shows.
-  const photo = photographsOf(o.building).find((p) => o.stay.assets.includes(p.id))
-  const sources = [...new Set([...o.sources, ...o.observations.flatMap((obs) => obs.source ?? [])])]
+  // These belong to the dates of this business. None is ever lent to an earlier or a later one.
+  const pictures = picturesOf(o)
+  const sources = [
+    ...new Set([...o.sources, ...o.observations.flatMap((obs) => obs.source ?? [])]),
+  ].filter((id) => villageSource(id))
   return (
     <li
       className={'stayEntry' + (now && year !== present ? ' here' : '')}
@@ -144,19 +156,25 @@ function Entry({
     >
       <details>
         <summary>
-          <span className="entryDates">{stayText(o)}</span>
+          <span className="entryTop">
+            <span className="entrySpan">{spanText(o)}</span>
+            <Label of={o.evidence_class} />
+            <ChevronDown className="entryChevron" size={18} aria-hidden />
+          </span>
           <strong className="entryName">{name.name}</strong>
           <span className="entryKind">
             {name.category === 'unknown' ? 'Type of business unknown' : name.category}
             {placeOf(o) && ' · ' + placeOf(o)}
           </span>
-          <span className="entryTags">
-            <Label of={o.evidence_class} />
-            {now && year !== present && (
-              <em>
-                {now.presence === 'definite' ? `here in ${year}` : `possibly here in ${year}`}
-              </em>
-            )}
+          <span className="entryBasis">{stayText(o)}</span>
+          {now && year !== present && (
+            <em className="entryHere">
+              {now.presence === 'definite' ? `Here in ${year}` : `Possibly here in ${year}`}
+            </em>
+          )}
+          <span className="entryMeta">
+            {sources.length} {sources.length === 1 ? 'source' : 'sources'}
+            {remarks.length > 0 && ' · Notes'}
           </span>
         </summary>
         <div className="entryMore">
@@ -169,27 +187,35 @@ function Entry({
           <Refs ids={sources} max={99} />
         </div>
       </details>
-      {photo && (
-        <figure className="entryPhoto">
-          <div className="photo">
-            <Print src={photo.image} alt={photo.title} />
-            <span className="photoDate">{photographDate(photo)}</span>
-          </div>
-          <figcaption>
-            <PhotoCredit photo={photo} />
-          </figcaption>
-        </figure>
+      {pictures.length > 0 && (
+        <div className={'entryPhotos' + (pictures.length > 1 ? ' several' : '')}>
+          {pictures.map((photo) => (
+            <figure key={photo.id}>
+              <Enlarge photo={photo}>
+                <span className="photoDate">{photographDate(photo)}</span>
+              </Enlarge>
+              <figcaption>
+                {!photo.licence.href && photo.title + ' · '}
+                <PhotoCredit photo={photo} />
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       )}
-      <Refs ids={sources} max={2} />
-      {wantsPhoto(o.business) && (
-        <Invite
-          plain
-          className="photoWanted"
-          href={'/community?business=' + o.business}
-          title="No dated photograph of this business is in the archive yet"
-        >
-          <Camera size={13} /> Photo wanted
-        </Invite>
+      {o.pictureLinks.length > 0 && (
+        <div className="entryLinks">
+          {o.pictureLinks.map((link) => {
+            const { text, date } = pictureLinkText(link)
+            return (
+              <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
+                {text}{' '}
+                <span>
+                  <small>{date}</small> <ArrowUpRight size={13} />
+                </span>
+              </a>
+            )
+          })}
+        </div>
       )}
     </li>
   )
@@ -298,6 +324,25 @@ function Beside({
   )
 }
 
+function SourceList({ of }: { of: Source[] }) {
+  return (
+    <ul>
+      {of.map((s) => (
+        <li key={s.id}>
+          {s.href ? (
+            <a href={s.href} data-source-id={s.id} target="_blank" rel="noreferrer">
+              {s.title} <ArrowUpRight size={12} />
+            </a>
+          ) : (
+            s.title
+          )}
+          {s.repository && <small>{s.repository}</small>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /**
  * One Village building from its first record to the present: who is there, everyone before them,
  * what happened to the building itself, and what is not known.
@@ -319,7 +364,11 @@ export function BuildingStory({
   const start = built(id)
   const lead = photographsOf(id, year)[0]
   const tenants = tenantsAt(id, year)
-  const stays = newestFirst(id)
+  const decades = byDecade(id)
+  const summary = summaryOf(id)
+  const unpictured = decades.some(({ stays }) =>
+    stays.some(({ occupancy: o }) => !o.pictures.length && !o.pictureLinks.length),
+  )
   const changes = buildingHistory(id)
   const gaps = gapsOf(id)
   const sources = sourcesOf(id)
@@ -371,26 +420,40 @@ export function BuildingStory({
           </figcaption>
         </figure>
       </header>
+      <p className="storySummary">{summary.text}</p>
       <Occupants id={id} year={year} />
       {children}
       <section aria-label="Businesses over time">
         <h3>What came before</h3>
-        {stays.length ? (
+        {decades.length ? (
           <>
             <p className="summary">
-              Every business on record here, newest first. Open one for its notes and sources.
+              Every business on record here, by the decade it was last recorded, newest first. Open
+              a card for its notes and sources.
             </p>
-            <ol className="entries">
-              {stays.map(({ occupancy, business }) => (
-                <Entry
-                  key={occupancy.id}
-                  o={occupancy}
-                  name={business}
-                  year={year}
-                  now={tenants.find((t) => t.occupancy.id === occupancy.id)}
-                />
+            <div className="entries">
+              {decades.map(({ decade, stays }) => (
+                <div className="decade" key={decade}>
+                  <h4>{decade}</h4>
+                  <ol>
+                    {stays.map(({ occupancy, business }) => (
+                      <Entry
+                        key={occupancy.id}
+                        o={occupancy}
+                        name={business}
+                        year={year}
+                        now={tenants.find((t) => t.occupancy.id === occupancy.id)}
+                      />
+                    ))}
+                  </ol>
+                </div>
               ))}
-            </ol>
+            </div>
+            {unpictured && (
+              <p className="photoNote">
+                Have an old photo of a business here? Archival photos are added as we verify them.
+              </p>
+            )}
           </>
         ) : (
           <p className="summary">Unknown · Research has found no business at this address.</p>
@@ -453,21 +516,14 @@ export function BuildingStory({
       <section aria-label="Sources">
         <h3>Sources</h3>
         <details className="allSources">
+          <summary>
+            {summary.sources.length} sources behind the summary at the top of this page
+          </summary>
+          <SourceList of={sources.filter((s) => summary.sources.includes(s.id))} />
+        </details>
+        <details className="allSources">
           <summary>All {sources.length} sources for this building</summary>
-          <ul>
-            {sources.map((s) => (
-              <li key={s.id}>
-                {s.href ? (
-                  <a href={s.href} data-source-id={s.id} target="_blank" rel="noreferrer">
-                    {s.title} <ArrowUpRight size={12} />
-                  </a>
-                ) : (
-                  s.title
-                )}
-                {s.repository && <small>{s.repository}</small>}
-              </li>
-            ))}
-          </ul>
+          <SourceList of={sources} />
         </details>
         {place && (
           <Link className="primary" href={'/places/' + place.slug}>

@@ -177,7 +177,7 @@ Before real contributions are taken in public, the identity and storage design i
 
 The Village is now browsed by building. The rules for what a panel may say are in `src/content/village.ts` and are tested in `tests/buildings.test.ts`.
 
-- **Wording of dates.** A first sighting reads "by", a last sighting "seen until". Only the research types `reported_opening` and `reported_closing` read "reported opening" and "reported closing". Where a dated record disagrees with a reported date, the entry says so.
+- **Wording of dates.** A first sighting reads "first observed", a paper record "first recorded", a last sighting "seen until". The card leads with the years alone ("1999 – 2021", "By 2022 – 2025"), where "by" marks a start that is only a first record. Only the research types `reported_opening` and `reported_closing` read "reported opening" and "reported closing". Where a dated record disagrees with a reported date, the entry says so.
 - **"Now".** A business is named as current only when it was seen in the present year. Otherwise the line reads "Last recorded December 2025:", with that date. So Bay Isle, on the home page too, does not say "Now".
 - **Memories.** A memory is not a sighting, and the day it was posted is not the date of a shop. The timeline marks three businesses as open whose only 2026 record is a memory. They read "recalled in 2026".
 - **Photographs.** Only public domain and CC BY 3.0 photographs are shown, from the library's own host, each with its date, credit and licence. The list and the header never use one later than the year on the timeline. An entry in the timeline may show the photograph of that business, with its own date.
@@ -186,3 +186,13 @@ The Village is now browsed by building. The rules for what a panel may say are i
 - **Names.** Titles of sources that name a private person, or carry a personal account's handle, are reworded ("Public post on X"). The link to the source is kept.
 
 Considered and rejected: "Now" for anything the timeline calls open, which would present a December 2025 sighting as today; and leaving out businesses with no dates, which would hide what residents remember.
+
+## Summaries and pictures on a building's timeline (2026-12-17)
+
+- **Summaries.** `src/content/village-summaries.json` holds two to four sentences for each of the 18 buildings. Every sentence names the research records it rests on (a claim, a building state, a dated change, a business, or the building's own catalog entry). `scripts/compile-village.mjs` stops if a record is not about that building, or if a sentence holds a year that its records do not. The panel lists those sources apart. The machine checks years and records only: the wording is a reading of them and is reviewed by a person.
+- **What is not known is said.** Only Bay Isle has a documented architect and builder. Every other summary gives the county assessor's year as an estimate and says what is missing.
+- **Pictures on cards.** A card carries every picture that research ties to that business, from the timeline and the coverage file. Public domain and CC BY 3.0 pictures are shown. All others are links, street views included, with the repository and the date. A picture must fall within the dates of the business, or be a dated sighting of it.
+- **"Archival".** A link says "archival photo" only for pictures taken before 2000. A street view or a news picture says "photo".
+- **The home page strip** runs in street order, as the owner asked. It is a plain scrolling list with arrows added, so it works by touch, trackpad and keyboard.
+
+Considered and rejected: generating the summaries from the data at build time, which reads like a log; and showing street views or news pictures on the cards, which their rights do not allow.

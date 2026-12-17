@@ -7,7 +7,7 @@ test('the home page strip opens a building in the Village', async ({ page }) => 
     'href',
     '/village',
   )
-  await expect(strip.locator('article')).toHaveCount(3)
+  await expect(strip.locator('article')).toHaveCount(18)
   await expect(strip).toContainText('Now: Davis Islands Pharmacy')
   await strip.getByRole('link', { name: /Bay Isle Commercial Building/ }).click()
   await expect(page).toHaveURL(/\/village\?building=bld-0005$/)
@@ -126,4 +126,50 @@ test('on a phone the map sits above a full-height sheet', async ({ page }) => {
   await page.goto('/village?building=bld-0005')
   await expect(page.locator('.stayEntry')).toHaveCount(15)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
+
+test('the home page strip turns through every building', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const strip = page.locator('.villageStrip')
+  const back = strip.getByRole('button', { name: 'Previous buildings' })
+  const next = strip.getByRole('button', { name: 'Next buildings' })
+  const at = strip.locator('.position')
+  await expect(at).toHaveText('1–3 of 18')
+  await expect(back).toBeDisabled()
+  for (const text of ['4–6', '7–9', '10–12', '13–15', '16–18']) {
+    await next.click()
+    await expect(at).toHaveText(text + ' of 18')
+  }
+  await expect(next).toBeDisabled()
+  await back.click()
+  await expect(at).toHaveText('13–15 of 18')
+  await strip.getByRole('list').focus()
+  await page.keyboard.press('Home')
+  await expect(at).toHaveText('1–3 of 18')
+  await page.keyboard.press('ArrowRight')
+  await expect(at).toHaveText('2–4 of 18')
+  // On a phone one card and part of the next are in view, and the page does not widen.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(at).toHaveText('1 of 18')
+  await next.click()
+  await expect(at).toHaveText('2 of 18')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
+
+test('a photograph in the timeline opens large, and Escape closes only that', async ({ page }) => {
+  await page.goto('/village?building=bld-0005')
+  const card = page.locator('[data-occupancy="occ-0018"]')
+  await expect(card.locator('.photoDate')).toHaveText('About 1973')
+  await card.getByRole('button', { name: /Enlarge photograph/ }).click()
+  const view = page.getByRole('dialog', { name: /Davis Island Cleaners/ })
+  await expect(view).toBeVisible()
+  await expect(view).toContainText('CC BY 3.0')
+  // The whole picture is shown, not the crop used on the card.
+  const shape = (el: Element) => getComputedStyle(el).aspectRatio
+  expect(await view.locator('img').evaluate(shape)).toBe('auto')
+  await page.keyboard.press('Escape')
+  await expect(view).toHaveCount(0)
+  await expect(page).toHaveURL(/building=bld-0005$/)
 })

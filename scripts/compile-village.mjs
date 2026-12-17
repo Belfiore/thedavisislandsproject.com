@@ -470,6 +470,56 @@ const photographs = assetRows
   .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
 for (const p of photographs) assert.ok(p.title && p.credit && p.href, 'No credit for ' + p.id)
 
+// ── What each business looked like ────────────────────────────────────────────
+// Every picture research tied to a business goes on that business's own entry: the ones that may be
+// shown as pictures, every other one as a link. A dated picture must fall within the dates of the
+// business, so a later view can never stand for an earlier shop.
+const pictureRows = new Map(assetRows.map((a) => [a.id, a]))
+const covered = new Map(coverage.map((r) => [r.business_id, refs(r.photo_assets, 'ast-')]))
+const placesOf = (business) => occupancies.filter((o) => o.business === business).length
+const within = (o, date) => {
+  // A dated sighting of the business itself counts, even just before its reported opening.
+  const dates = [o.stay.start, o.stay.end, ...o.observations.filter((obs) => obs.type === 'photo').map((obs) => obs.date)]
+  const years = dates.filter(Boolean).map((d) => d.slice(0, 4)).sort()
+  const [from, to] = [years[0] ?? '9999', years.at(-1) ?? '0']
+  return from <= date.slice(0, 4) && date.slice(0, 4) <= to
+}
+for (const o of occupancies) {
+  for (const id of o.stay.assets) {
+    const date = pictureRows.get(id)?.date_as_cataloged
+    assert.ok(date && within(o, date), `${id} is outside the dates of ${o.id}`)
+  }
+  // The coverage file lists more pictures by business. One with no date is used only where the
+  // business has a single entry, and is marked undated.
+  const more = (covered.get(o.business) ?? []).filter((id) => {
+    const a = pictureRows.get(id)
+    assert.ok(a, 'No catalog entry for ' + id)
+    return a.date_as_cataloged ? within(o, a.date_as_cataloged) : placesOf(o.business) === 1
+  })
+  const all = [...new Set([...o.stay.assets, ...more])]
+  o.pictures = all.filter((id) => photographs.some((p) => p.id === id))
+  // Pictures on one page of a repository share one link.
+  const links = new Map()
+  for (const id of all.filter((id) => !o.pictures.includes(id))) {
+    const a = pictureRows.get(id)
+    const href = recordOf(a.url)
+    assert.ok(href, 'No public link for ' + id)
+    const link = links.get(href) ?? {
+      href,
+      repository: a.repository.replace(/ \(.*\)$/, '').split(',')[0],
+      assets: [],
+      dates: [],
+      undated: false,
+    }
+    link.assets.push(id)
+    if (a.date_as_cataloged) link.dates.push(a.date_as_cataloged)
+    else link.undated = true
+    link.dates.sort()
+    links.set(href, link)
+  }
+  o.pictureLinks = [...links.values()]
+}
+
 // Decades in which research found no business at all, and the county's own year built.
 const gaps = table('archive/village-building-use-gaps.csv')
   .filter((g) => scope(g.building_id))
@@ -587,6 +637,41 @@ const openWalls = wallRows
     sources,
   }))
 
+// ── Summaries ────────────────────────────────────────────────────────────────
+// A short account of each building, written for readers. Every sentence names the research records it
+// rests on. Each must be about that building, and no sentence may hold a year its records do not.
+const summaryText = JSON.parse(
+  readFileSync(new URL('../src/content/village-summaries.json', import.meta.url), 'utf8'),
+)
+const grounds = new Map()
+const ground = (key, building, row, sources) =>
+  grounds.set(building + ' ' + key, [...(grounds.get(building + ' ' + key) ?? []), { text: JSON.stringify(row), sources: refs(sources, 'src-') }])
+for (const b of catalog('buildings')) ground(b.id, b.id, b, b.source_refs)
+// A claim about a business names the building in its text.
+for (const c of catalog('claims'))
+  for (const id of refs([c.subject, c.value], 'bld-')) ground(c.id, id, c, c.source_refs)
+for (const s of catalog('building_states')) ground(s.id, s.building_ref, s, s.existence.source_refs)
+for (const c of table(architecture + 'village-building-change-timeline.csv')) ground('change:' + c.date, c.building_ref, c, c.source_refs)
+for (const r of table('archive/village-by-building.csv')) ground(r.occ_id, r.building_id, r, r.source_ids)
+const summaries = buildings.map((b) => {
+  const sentences = summaryText[b.id]
+  assert.ok(sentences?.length >= 2 && sentences.length <= 4, 'A summary has two to four sentences: ' + b.id)
+  const cited = sentences.flatMap(({ text, records }) => {
+    const rows = records.flatMap((key) => {
+      const found = grounds.get(b.id + ' ' + key)
+      assert.ok(found, `${key} is not a record of ${b.id}`)
+      return found
+    })
+    for (const [year, , decade] of text.matchAll(/\b((?:18|19|20)\d\d)(s)?/g)) {
+      const known = rows.some((r) => new RegExp('\\b' + (decade ? year.slice(0, 3) + '\\d' : year)).test(r.text))
+      assert.ok(known, `${year} is not in the records cited for ${b.id}: ${text}`)
+    }
+    return rows.flatMap((r) => r.sources)
+  })
+  return { building: b.id, text: sentences.map((s) => s.text).join(' '), sources: [...new Set(cited)].sort() }
+})
+assert.equal(Object.keys(summaryText).length, buildings.length, 'A summary for every building, and no other')
+
 // ── Sources ──────────────────────────────────────────────────────────────────
 const sourceRows = [
   ...catalog('sources'),
@@ -604,6 +689,7 @@ const cited = new Set([
   ...partyWalls.flatMap((w) => w.sources),
   ...openWalls.flatMap((w) => w.sources),
   ...photographs.flatMap((p) => p.sources),
+  ...summaries.flatMap((s) => s.sources),
 ])
 cited.delete(null)
 // A source title is shown beside the fact it supports. Titles that name a private person are reworded:
@@ -652,6 +738,7 @@ const village = {
   assets,
   photographs,
   gaps,
+  summaries,
   panos,
   sources,
 }
