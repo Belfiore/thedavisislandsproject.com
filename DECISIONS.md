@@ -140,3 +140,16 @@ Considered and rejected: drawing stalls from the City's parking points at an ass
 
 Soft shadows, ambient occlusion, the warmer sun on the street, and the two levels of detail for distant blocks change how the scene looks, not what it claims. They carry no provenance and apply to every year alike. The scale figures (`?scale=1`) and the ground plane and mapped streets in the Blender file are labelled as not surveyed and are left out of the public record.
 
+## A slow machine is sent one frame at a time (2026-12-17)
+
+The first run of the checks on GitHub failed on two browser tests: the long drag of the walk slider and sixty-six year steps in a row. GitHub's machine has no graphics card. Each frame took it seconds, every slider move waited for a frame, and both tests ran out of time. With the same software rendering on this computer the 241 moves of the drag took 142 seconds.
+
+The scene now times its frames (`src/atlas/pace.ts`). The graphics card is asked to signal when it has finished a frame, and the time that takes is the frame's cost.
+
+- **Pacing.** When two frames in a row cost more than a tenth of a second, the next frame waits until the last one is done, and then for a rest of twice the time the frame ran over, up to a second and a half. The page and its controls get the card in between, so a slider follows the pointer while the view catches up behind it. One slow frame changes nothing: the first frame of any view is slow on every machine.
+- **Shading.** The ambient occlusion on the street is tried only after a plain frame has been timed and found quick, and it is dropped for the rest of the visit after two shaded frames in a row that each took over a quarter of a second. A machine with no graphics card never draws a shaded frame.
+
+A machine that draws quickly is never held and looks as it did. With software rendering the same drag now takes about 6 seconds here. The two long-drag tests are also allowed three times the usual time, and `SOFTWARE_GL=1` runs the browser tests with software rendering to reproduce GitHub's timing.
+
+Considered and rejected: turning the effects off by the name of the renderer, which guesses at speed instead of measuring it; and shortening the two tests, which would have hidden the same wait from anyone on a weak machine.
+

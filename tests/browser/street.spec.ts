@@ -37,6 +37,8 @@ for (const width of [390, 1240])
   })
 
 test('A long slider drag stays within Safari’s limit on address updates', async ({ page }) => {
+  // 241 pointer moves, each waiting for a frame: allow three times as long on a machine with no graphics card.
+  test.slow()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   // WebKit throws after 100 history updates in ten seconds. Chromium only ignores the excess.

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { baySurface } from './water'
 import { occlusion } from './occlusion'
+import { pacer } from './pace'
 import { figureMesh, streetMesh, surroundMesh } from './street/mesh'
 import { replaced } from './street/surround'
 import { streetCamera } from './street/camera'
@@ -38,6 +39,13 @@ export function start(
   fail: () => void,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
+  // Times each frame. A machine that draws slowly is sent one frame at a time, with a rest after it.
+  // The street's shading waits for the first plain frame to be timed, then is drawn if it was quick.
+  let unshaded = false
+  const pace = pacer(renderer.getContext() as WebGL2RenderingContext, () => {
+    // The first frame of a view is slow on any machine, so a second plain frame is timed before deciding.
+    if (unshaded && (pace.mayShade() || pace.unsure())) request()
+  })
   const scene = new T.Scene()
   const { terrain, town, blocks, ground, poolOverview, streetOverview } = geometry(data)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
@@ -111,6 +119,9 @@ export function start(
   function paint(time: number) {
     frame = 0
     if (!view) return
+    // On a slow machine the newest state is drawn once the last frame is done and the page has had
+    // its turn, so sliders and keys are not queued behind the drawing.
+    if (pace.held()) return request()
     if (tween) {
       const t = tween,
         ratio = T.MathUtils.clamp((time - t.start) / t.duration, 0, 1)
@@ -180,13 +191,19 @@ export function start(
     scene.background = walk ? walker.sky : backdrop
     scene.fog = walk ? walker.fog : null
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded.
-    if (walk && view.shade !== false && width >= 750) {
+    // It waits until a plain frame has been timed and found quick, and a machine that then needs
+    // more than a quarter of a second for each of two shaded frames goes without.
+    const wanted = !!walk && view.shade !== false && width >= 750
+    const shaded = wanted && pace.mayShade()
+    unshaded = wanted && !shaded
+    if (shaded) {
       if (!shade) {
         shade = occlusion(renderer, scene, walker.camera)
         shade.resize(width, height, renderer.getPixelRatio())
       }
       shade.render()
     } else renderer.render(scene, walk ? walker.camera : camera)
+    pace.drawn(shaded)
     if (walk) {
       for (const { el } of markers) el.hidden = true
       return
@@ -468,6 +485,7 @@ export function start(
       dispose(scene)
       sun.shadow.dispose()
       shade?.dispose()
+      pace.dispose()
       renderer.dispose()
     },
   }

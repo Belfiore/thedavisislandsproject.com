@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
 
 test('the Village timeline shows each year as the record holds it', async ({ page }) => {
+  // Sixty-six years in a row: allow three times as long on a machine with no graphics card.
+  test.slow()
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   // WebKit throws after 100 history updates in ten seconds. Chromium only ignores the excess.
