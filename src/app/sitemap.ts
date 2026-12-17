@@ -12,7 +12,6 @@ export default function sitemap() {
     '/sources',
     '/village/records',
     '/archive',
-    '/community',
     ...collection.map((p) => '/archive/' + p.id),
     ...places.map((p) => '/places/' + p.slug),
     ...stories.map((s) => '/stories/' + s.slug),

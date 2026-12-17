@@ -1,6 +1,6 @@
 # The Village by building · December 17, 2026
 
-Branch `claude/village-buildings`, cut from main at `d15c53c`. Not merged and not deployed. `research/` was read and not changed.
+Branch `claude/village-buildings`, up to date with main at `bc70b17`. Not merged and not deployed. `research/` was read and not changed.
 
 - **Home page.** "The Village" sits under "Island stories" as its pair: three buildings with a dated photograph, who is there now and how many businesses are on record.
 - **/village.** The panel lists all 18 buildings in street order, with a filter over every business past and present. The list and the map highlight each other.
@@ -9,7 +9,7 @@ Branch `claude/village-buildings`, cut from main at `d15c53c`. Not merged and no
 
 Fourteen of the 18 buildings have no photograph that may be shown, and have a plain plate with the address. The project has no lint command. With software rendering (`SOFTWARE_GL=1`) the two "Walk East Davis" tests fail now and then, on main as well as here: a key press on the walk slider is sometimes not saved to the address.
 
-Typecheck, 95 application tests, the production build and 30 Chrome journeys passed. Checked at 1440 and 390 pixels. See [DECISIONS.md](DECISIONS.md) for the wording rules and [RESEARCH_FEEDBACK.md](RESEARCH_FEEDBACK.md) for what research could settle.
+The panel's links into the memory-sharing preview use `Invite`, so a hosted site draws none of them. Typecheck, 100 application tests, the production build and 32 Chrome journeys passed on the merged code. Checked at 1440 and 390 pixels. See [DECISIONS.md](DECISIONS.md) for the wording rules and [RESEARCH_FEEDBACK.md](RESEARCH_FEEDBACK.md) for what research could settle.
 
 # Airport story • December 17, 2026
 
@@ -206,3 +206,16 @@ Open questions for the owner:
 - At 304 the catalog has "The Anchor Bar" and both signs read "Anchor Tavern". The scene letters what the signs say; the name on record is the research director's call (in `RESEARCH_FEEDBACK.md`).
 - The ten lidar-traced outlines go one step beyond the brief's three footprint sources. Keep them, or leave those buildings out until a layer has them?
 - The pool keeps its illustrative model; its real buildings are in the data with lidar heights (for example a 6.8 m gabled hall). Rebuild the pool from the data next?
+
+## Before the first deployment from this repository · 2026-12-17
+
+The owner connected the host to this repository on 2026-12-17. Nothing has been deployed from it yet; the live site still serves the build of 2026-12-15. The next push to `main` publishes everything, so the memory-sharing preview is closed first, on branch `claude/production-gate`.
+
+- [x] **The preview is closed on a hosted site.** `/community`, `/admin` and `/api/community` answer 404 anywhere but the local edition, the review store is never opened there, and no page links to them (`src/community/edition.ts`, `local.ts`, `invite.tsx`; DECISIONS.md, "The memory-sharing preview does not exist on a hosted site"). The local edition works as before in the development server and in the browser tests.
+- [x] **Tests.** `tests/edition.test.ts` covers the switch, the store and the endpoint in each closed configuration. `tests/browser/production.spec.ts` runs against a second test server started as a host starts it. Taking the host rule or the endpoint's check out makes them fail.
+- [x] **Checked by hand on the production build**, started three ways: plain, with a host's setting and the local switch both set, and as the local edition for comparison. In the first two every page and request above answered 404, also when the request posed as this computer, and no file was written.
+
+Visible changes on a hosted site: the home page ends after the stories (the "What do you remember?" block belongs to the local edition), the footer has no "Share a memory" link, and place pages show the research record without the memories section. The place page's opening line no longer says "or contribute a memory".
+
+Not done here: the first deployment itself, and a look at the result on the host. Both wait for the owner.
+

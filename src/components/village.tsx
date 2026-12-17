@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
+import { Invite } from '@/community/invite'
 import { ArrowUpRight, Camera, ChevronLeft, ChevronRight, CloudLightning, Pause, Play } from 'lucide-react'
 import {
   building,
@@ -343,9 +344,9 @@ export function HowDrawn({ id, year }: { id: string; year: number }) {
           </>
         )}
         {a.shown === 'unknown' && (
-          <Link className="photoWanted" href="/community" title="A dated photograph would let this year be drawn">
+          <Invite plain className="photoWanted" href="/community" title="A dated photograph would let this year be drawn">
             <Camera size={13} /> Photo wanted for {year}
-          </Link>
+          </Invite>
         )}
       </section>
   )

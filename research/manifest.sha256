@@ -1,4 +1,4 @@
-c8e699c576159e451694d075230ba0f5ba1198bd7dbd1c47137809c811b4c1aa  ./CHANGELOG.md
+14f298ceb4c2e11e1b2439624f48b3f5093bb13c52d512b6df114775c50d458f  ./CHANGELOG.md
 d11e3b09bbe20c17dbd1439d7893d79fd7b5f9301ca246eb931bfc3a641ef0c4  ./DATA_DICTIONARY.md
 9f6eb50e5517f425ec481405eb38e36e1fd1b03405b4b5dfe34d0e9796437a60  ./GEOGRAPHIC_STANDARDS.md
 f104d6fceb00d0876c370897250688d1d43fe3a6fcb52b19a19e534454c4bb0a  ./PROJECT_CHARTER.md
@@ -105,10 +105,13 @@ ec2f6ebe4690d043259d51d0c551c023293064ab0b74378aed607d241ba1d7f2  ./datasets/str
 6e52f20ca17a5490f08bb8b124d561bfa3ebc3556e6f8b6cbbca20fc69f7269b  ./datasets/streetscape/village-trees-2026.csv
 ea1200a4c01109fc631e0df7fd1eeadbe49816449cc19dd0bb6555d307a11448  ./datasets/streetscape/village-units-frontage-survey-2026.csv
 2b6be6b58ea6783795815ad49bfc260805133f27893d8a6a986f452b0f53e04c  ./datasets/streetview/streetview-pano-index-2026-12-15.csv
-d55b410064e0b5ae62d33beb693e56e8de166375692536c5bce85279840cd7ca  ./datasets/timeline/README.md
+2ed07957407421a8d74f16fe140428e82d006be4d2b5606cca24ce4b185acfea  ./datasets/timeline/README.md
 e6dfb08f1a647ef7b32de8d4ecb9d00c95cff2591303f9cea34ee2ce27730f62  ./datasets/timeline/area-buildout-hcpa-yearbuilt.csv
 71f3cc72d92a6fbcc70a1e8c85be0445ae3f7ce46565a82722885967ce8fafdc  ./datasets/timeline/directory-structure-counts.csv
 ee74f618b1cda7ef8e8c5092b8ba341e931c8fe7a052f196f28f81e0e8a1243c  ./datasets/timeline/fdot-aplus-frames.csv
+337ac3203d257400f46e3af9e35b61f6bc283766f21cbf64c836238549bf2cd7  ./datasets/timeline/geometry/README.md
+65d8d0772048fcb63653d52336052c82afe3e9a1897cceb69ffdd0e71c469aab  ./datasets/timeline/geometry/parcels-2026-wgs84.geojson
+8a9d74b03df387497b913c3a45cd2a4911701f5e733f7e04a2d81eb5eb6cd9ea  ./datasets/timeline/geometry/roads-2026-wgs84.geojson
 2e431e64d44cf46c2dfd722975cf1b05b98ff0c38c7a870419e827df874230de  ./datasets/timeline/georeference-control.csv
 8405e9ac405a0e944694fe724046493cefc67ed0a7031b3fd1af8a5fab72ceb4  ./datasets/timeline/imagery-by-period.csv
 63df1470b0189704d50ac737fca260b8960478bd65a60dbec801b80da56757f2  ./datasets/timeline/lot-buildout-hcpa-mismatches.csv

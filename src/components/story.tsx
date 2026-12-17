@@ -47,6 +47,7 @@ import { BuildingPicture, PhotoCredit } from './building-card'
 import { HowDrawn, Refs } from './village'
 import { Print } from './print'
 import { Share } from './share'
+import { Invite } from '@/community/invite'
 
 /** The evidence label of a statement. In a building's story every statement carries one. */
 export function Label({ of }: { of: EvidenceClass }) {
@@ -181,13 +182,14 @@ function Entry({
       )}
       <Refs ids={sources} max={2} />
       {wantsPhoto(o.business) && (
-        <Link
+        <Invite
+          plain
           className="photoWanted"
           href={'/community?business=' + o.business}
           title="No dated photograph of this business is in the archive yet"
         >
           <Camera size={13} /> Photo wanted
-        </Link>
+        </Invite>
       )}
     </li>
   )
@@ -472,12 +474,12 @@ export function BuildingStory({
             Full place record <ArrowUpRight size={18} />
           </Link>
         )}
-        <Link
+        <Invite
           className="secondary panelMemory"
           href={'/community' + (place ? '?place=' + place.slug : '')}
         >
           <Feather size={16} /> Share a memory
-        </Link>
+        </Invite>
       </section>
       <Beside id={id} open={open} names />
       <div className="bar">

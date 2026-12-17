@@ -44,7 +44,7 @@ export default async function PlacePage(props: Props) {
           <p className="deck">
             {p === bay
               ? 'What do photographs and architectural records tell us about the arcade?'
-              : 'Explore this location on the modern map or contribute a memory.'}
+              : 'Explore this location on the modern map.'}
           </p>
           {p.researchId && <small>{p.researchId}</small>}
           <div className="actions">

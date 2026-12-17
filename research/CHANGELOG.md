@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17 (Island parcel and road geometry, research/buildout-geometry)
+
+- New research/datasets/timeline/geometry/: parcels-2026-wgs84.geojson (2,126 HCPA parcels, src-0095, public record) and roads-2026-wgs84.geojson (410 street centerline segments, likely City of Tampa RoadsCenterlineInfo, origin to confirm), reprojected from EPSG:32617 to EPSG:4326 and rounded to 7 decimals. README states the rule: 2026 boundaries only, a container for per-year status, never historical footprints.
+- Join check: all 2,126 parcel_id values in lot-buildout.csv have exactly one polygon; none missing, duplicated or extra.
+- Row for geometry/ added to datasets/timeline/README.md.
+
 ## 2026-12-16 (East Davis streetscape as built today, research/village-frontage-signage)
 
 - New datasets in research/datasets/streetscape/: village-adjacency.csv (14), village-units-frontage-survey-2026.csv (45), village-signage-2026.csv (42), village-trees-2026.csv (87), village-streetlights-2026.csv (13), village-colours-materials-2026.csv (18), village-street-furniture-2026.csv (31). All present day only.
