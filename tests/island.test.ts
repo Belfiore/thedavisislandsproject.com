@@ -120,6 +120,8 @@ test('outlines are the City’s; an OpenStreetMap outline only fills a gap, and 
     assert.equal(b.id.startsWith('osm-'), b.outline.source === 'osm', b.id)
     if (b.outline.source !== 'osm') continue
     assert.ok(b.flags.some((f) => f.startsWith('Outline from OpenStreetMap')), b.id + ' is flagged as a gap filler')
+    // With no City outline, only a roof in the lidar shows that the mapped building still stands.
+    assert.ok(b.height.method === 'lidar-median' || islandWaiting.includes(b.id), b.id + ' stands in the lidar')
     assert.notEqual(b.confidence, 'measured', b.id)
     assert.equal(b.mapped, Number(b.id.slice(4)), b.id + ' takes the place of its own mapped block')
     // The City has no building here: fewer than a quarter of the points across it lie on a City outline.
@@ -272,7 +274,8 @@ test('island buildings are plain masses at their measured heights, each with its
       for (const [paint] of part.faces) assert.ok(['#e4ddcd', '#cdc8bc', '#a9a297', '#d6cfbf'].includes(paint), `${b.id} ${paint}`)
     })
     // The whole island from afar costs about what the mapped blocks did: some 33,000 triangles.
-    assert.ok(triangles(model) < (far ? 40000 : 120000), `${triangles(model)} triangles, ${far ? 'plain' : 'with roofs'}`)
+    // Roofs are only ever built for the squares in a close view; a building with its roof stays light.
+    assert.ok(triangles(model) < (far ? 40000 : islandBuildings.length * 80), `${triangles(model)} triangles, ${far ? 'plain' : 'with roofs'}`)
   }
 })
 

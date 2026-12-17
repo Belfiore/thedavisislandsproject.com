@@ -4,14 +4,29 @@ Built by `scripts/scene/build.py tagged` from `data/scene/island-2026.json` (202
 
 Until this pass the island map drew every building outside the Village blocks from OpenStreetMap: the mapped outline, raised to its `height` tag, to its level count at 3.3 m a storey, or to 5 m when it had neither. None of those heights was measured. The map now draws the buildings in `data/scene/island-2026.json` instead: City of Tampa outlines, or OpenStreetMap outlines where the City has none, at the median roof return of the 2025 USGS lidar above the ground beside the building. The same list for the Village blocks is `docs/scene-removed-blocks.md`.
 
-1848 mapped blocks gave way. 607 have a measured building standing in their place, and 572 of those were drawn more than 2 m from its measured height: 562 too tall and 10 too short. Among those 572, the median drawn height was 13.2 m and the median measured height is 6.24 m. The largest difference is way 522962899: drawn at 34.1 m, measured at 13.08 m. 1225 more stand on a building whose height is an estimate, so their tags cannot be judged yet: 1221 of them wait for a lidar tile that has not been fetched. 16 blocks have nothing in their place; they are listed at the end with the reason.
+1848 mapped blocks gave way. 1782 have a measured building standing in their place, and 1632 of those were drawn more than 2 m from its measured height: 1593 too tall and 39 too short. Among those 1632, the median drawn height was 12.3 m and the median measured height is 4.65 m. The largest difference is way 522962384: drawn at 10.0 m, measured at 31.92 m. 4 more stand on a building whose height is an estimate, so their tags cannot be judged. 62 blocks have nothing in their place; they are listed at the end with the reason.
 
 Station is metres south along the East Davis line from Bosphorous Avenue (negative is north of it); offset is metres from that line, east positive. Only heights measured from the lidar are compared.
 
 | OSM way | Station | Offset | Was drawn at | From | Now | Measured height | Difference |
 |---|---|---|---|---|---|---|---|
+| 948831498 | -1351 | 75 | 5 m | default 5 m | `osm-948831498` | 8.88 m | -3.9 m |
+| 948831494 | -1311 | 84 | 5 m | default 5 m | `city-392785` | 20.88 m | -15.9 m |
+| 948831496 | -1291 | 27 | 5 m | default 5 m | `city-392785` | 20.88 m | -15.9 m |
+| 948831490 | -1272 | 130 | 5 m | default 5 m | `city-392785` | 20.88 m | -15.9 m |
+| 522963657 | -1232 | 164 | 29.4 m | height tag | `city-224428` | 19.98 m | +9.4 m |
+| 948831491 | -1220 | 104 | 5 m | default 5 m | `city-392785` | 20.88 m | -15.9 m |
+| 522962384 | -1196 | -55 | 10.0 m | height tag | `city-322748` | 31.92 m | -21.9 m |
+| 948831487 | -1185 | 60 | 5 m | default 5 m | `city-392785` | 20.88 m | -15.9 m |
+| 948831493 | -1179 | 107 | 5 m | default 5 m | `osm-948831493` | 10.12 m | -5.1 m |
+| 522962168 | -1166 | -5 | 39.0 m | height tag | `city-322748` | 31.92 m | +7.1 m |
+| 948831489 | -1156 | 133 | 5 m | default 5 m | `city-392785` | 20.88 m | -15.9 m |
+| 522962165 | -1140 | -59 | 33.2 m | height tag | `city-311124` | 25.01 m | +8.2 m |
+| 522963662 | -1132 | -145 | 36.9 m | height tag | `city-695574` | 27.79 m | +9.1 m |
+| 522962383 | -1104 | -45 | 13.1 m | height tag | `city-259452` | 9.36 m | +3.7 m |
 | 522963613 | -1089 | -180 | 15.6 m | height tag | `city-440715` | 7.47 m | +8.1 m |
 | 522962905 | -1088 | -72 | 19.8 m | height tag | `city-112817` | 16.69 m | +3.1 m |
+| 28922626 | -1087 | 83 | 5 m | default 5 m | `city-352625` | 20.26 m | -15.3 m |
 | 522963614 | -1082 | -184 | 15.1 m | height tag | `city-440716` | 7.79 m | +7.3 m |
 | 522963615 | -1076 | -188 | 11.3 m | height tag | `city-33614` | 7.64 m | +3.7 m |
 | 522963616 | -1069 | -191 | 15.8 m | height tag | `city-152971` | 7.45 m | +8.4 m |
@@ -23,6 +38,7 @@ Station is metres south along the East Davis line from Bosphorous Avenue (negati
 | 522963484 | -1006 | -12 | 12.9 m | height tag | `city-408492` | 3.57 m | +9.3 m |
 | 522962898 | -1003 | -56 | 16.0 m | height tag | `city-312464` | 9.0 m | +7.0 m |
 | 522962882 | -998 | -234 | 12.1 m | height tag | `city-28574` | 3.62 m | +8.5 m |
+| 467512570 | -994 | 87 | 33.9 m | height tag | `city-44302` | 20.53 m | +13.4 m |
 | 522962897 | -989 | -48 | 18.2 m | height tag | `city-226311` | 3.16 m | +15.0 m |
 | 522962884 | -987 | -166 | 10.4 m | height tag | `city-61576` | 4.03 m | +6.4 m |
 | 522963574 | -980 | -132 | 9.8 m | height tag | `city-324223` | 6.99 m | +2.8 m |
@@ -463,6 +479,7 @@ Station is metres south along the East Davis line from Bosphorous Avenue (negati
 | 522962351 | 89 | -246 | 13.1 m | height tag | `city-419389` | 6.68 m | +6.4 m |
 | 522962211 | 91 | -708 | 14.3 m | height tag | `city-323079` | 7.93 m | +6.4 m |
 | 522962276 | 92 | -515 | 10.1 m | height tag | `city-97692` | 3.96 m | +6.1 m |
+| 522962559 | 93 | -926 | 14.4 m | height tag | `city-1710` | 6.87 m | +7.5 m |
 | 522962332 | 93 | -326 | 10.2 m | height tag | `city-56371` | 3.7 m | +6.5 m |
 | 522963698 | 99 | -402 | 11.1 m | height tag | `city-282835` | 4.12 m | +7.0 m |
 | 522962284 | 100 | -466 | 8.7 m | height tag | `osm-522962284` | 3.58 m | +5.1 m |
@@ -472,6 +489,7 @@ Station is metres south along the East Davis line from Bosphorous Avenue (negati
 | 522962320 | 103 | -361 | 12.6 m | height tag | `city-65064` | 4.08 m | +8.5 m |
 | 522962243 | 105 | -650 | 15.0 m | height tag | `city-742454` | 7.21 m | +7.8 m |
 | 522962270 | 110 | -525 | 14.4 m | height tag | `city-440622` | 6.49 m | +7.9 m |
+| 522962566 | 111 | -870 | 18.9 m | height tag | `city-173758` | 9.46 m | +9.4 m |
 | 522963696 | 112 | -255 | 12.6 m | height tag | `city-232969` | 3.6 m | +9.0 m |
 | 522962216 | 116 | -640 | 12.1 m | height tag | `city-34953` | 6.21 m | +5.9 m |
 | 522962315 | 118 | -333 | 8.2 m | height tag | `osm-522962315` | 3.94 m | +4.3 m |
@@ -480,9 +498,11 @@ Station is metres south along the East Davis line from Bosphorous Avenue (negati
 | 522962238 | 120 | -617 | 12.0 m | height tag | `city-695499` | 3.49 m | +8.5 m |
 | 522962582 | 122 | -774 | 15.8 m | height tag | `city-294609` | 8.37 m | +7.4 m |
 | 522962271 | 122 | -488 | 10.8 m | height tag | `city-172545` | 4.16 m | +6.6 m |
+| 522962533 | 123 | -930 | 19.6 m | height tag | `city-695492` | 9.95 m | +9.7 m |
 | 522962277 | 125 | -465 | 10.5 m | height tag | `city-386528` | 3.94 m | +6.6 m |
 | 522962188 | 128 | -672 | 13.6 m | height tag | `city-38579` | 6.8 m | +6.8 m |
 | 522962289 | 129 | -417 | 9.6 m | height tag | `city-772015` | 3.76 m | +5.8 m |
+| 522962556 | 137 | -844 | 17.9 m | height tag | `city-410434` | 9.4 m | +8.5 m |
 | 522962300 | 139 | -362 | 14.9 m | height tag | `city-440623` | 8.71 m | +6.2 m |
 | 522962293 | 140 | -398 | 15.9 m | height tag | `city-124146` | 7.95 m | +8.0 m |
 | 522962297 | 140 | -379 | 15.0 m | height tag | `city-695503` | 7.76 m | +7.2 m |
@@ -496,14 +516,23 @@ Station is metres south along the East Davis line from Bosphorous Avenue (negati
 | 522962298 | 146 | -349 | 9.7 m | height tag | `city-358410` | 3.31 m | +6.4 m |
 | 522962196 | 147 | -628 | 11.1 m | height tag | `city-136757` | 5.84 m | +5.3 m |
 | 522962331 | 147 | -207 | 10.6 m | height tag | `city-277463` | 3.42 m | +7.2 m |
+| 522962551 | 148 | -815 | 16.1 m | height tag | `city-42805` | 7.36 m | +8.7 m |
 | 522962172 | 148 | -675 | 11.3 m | height tag | `city-771997` | 8.32 m | +3.0 m |
+| 522962574 | 150 | -752 | 16.8 m | height tag | `city-208138` | 7.7 m | +9.1 m |
+| 522962510 | 152 | -934 | 14.4 m | height tag | `city-260575` | 6.21 m | +8.2 m |
 | 522962217 | 155 | -558 | 14.0 m | height tag | `city-205552` | 7.15 m | +6.8 m |
 | 522962219 | 156 | -545 | 8.9 m | height tag | `city-119420` | 3.79 m | +5.1 m |
+| 522962543 | 159 | -791 | 17.4 m | height tag | `osm-522962543` | 3.04 m | +14.4 m |
+| 522962538 | 163 | -808 | 15.3 m | height tag | `city-333954` | 8.11 m | +7.2 m |
+| 522962567 | 170 | -743 | 12.2 m | height tag | `city-695493` | 3.97 m | +8.2 m |
 | 522962194 | 175 | -565 | 15.4 m | height tag | `city-345498` | 7.81 m | +7.6 m |
 | 522962214 | 176 | -533 | 11.1 m | height tag | `city-193533` | 3.93 m | +7.2 m |
 | 522962593 | 177 | -639 | 13.5 m | height tag | `city-112883` | 5.27 m | +8.2 m |
 | 522963759 | 180 | -676 | 19.4 m | height tag | `city-234798` | 7.95 m | +11.4 m |
+| 522962504 | 181 | -901 | 15.6 m | height tag | `city-168640` | 5.91 m | +9.7 m |
+| 1086925571 | 181 | -785 | 5 m | default 5 m | `city-146995` | 8.96 m | -4.0 m |
 | 522962233 | 184 | -484 | 10.0 m | height tag | `city-38811` | 3.96 m | +6.0 m |
+| 522962507 | 191 | -864 | 18.8 m | height tag | `city-243191` | 9.33 m | +9.5 m |
 | 522963706 | 193 | -581 | 17.9 m | height tag | `city-108815` | 3.72 m | +14.2 m |
 | 522963719 | 199 | -266 | 15.8 m | height tag | `city-373881` | 7.0 m | +8.8 m |
 | 522963720 | 199 | -259 | 15.7 m | height tag | `city-440643` | 6.98 m | +8.7 m |
@@ -516,20 +545,30 @@ Station is metres south along the East Davis line from Bosphorous Avenue (negati
 | 522963716 | 199 | -207 | 10.5 m | height tag | `city-231428` | 6.93 m | +3.6 m |
 | 522963717 | 199 | -200 | 10.7 m | height tag | `city-440639` | 7.03 m | +3.7 m |
 | 522963718 | 199 | -193 | 16.3 m | height tag | `city-83291` | 7.18 m | +9.1 m |
+| 522962529 | 200 | -759 | 11.6 m | height tag | `city-695491` | 4.02 m | +7.6 m |
 | 522962257 | 201 | -386 | 15.8 m | height tag | `city-329344` | 7.57 m | +8.2 m |
 | 522962275 | 201 | -303 | 10.1 m | height tag | `city-356347` | 3.69 m | +6.4 m |
 | 522962263 | 203 | -364 | 14.0 m | height tag | `city-47927` | 7.85 m | +6.2 m |
 | 522962255 | 204 | -411 | 17.7 m | height tag | `city-237063` | 7.59 m | +10.1 m |
 | 522962273 | 204 | -326 | 10.5 m | height tag | `city-150269` | 3.68 m | +6.8 m |
 | 522962268 | 205 | -346 | 16.3 m | height tag | `city-135602` | 8.49 m | +7.8 m |
+| 522962536 | 206 | -718 | 11.6 m | height tag | `city-229274` | 5.28 m | +6.3 m |
+| 522962487 | 212 | -870 | 13.3 m | height tag | `city-771980` | 5.77 m | +7.5 m |
+| 522962558 | 215 | -668 | 17.9 m | height tag | `city-440727` | 9.05 m | +8.8 m |
+| 522962525 | 216 | -748 | 14.5 m | height tag | `city-364599` | 8.1 m | +6.4 m |
 | 522962597 | 216 | -540 | 9.8 m | height tag | `city-192833` | 3.7 m | +6.1 m |
+| 522962500 | 217 | -839 | 14.1 m | height tag | `city-416311` | 3.62 m | +10.5 m |
 | 522962178 | 218 | -517 | 11.6 m | height tag | `city-771999` | 9.53 m | +2.1 m |
 | 522962267 | 218 | -308 | 13.1 m | height tag | `city-772009` | 6.53 m | +6.6 m |
 | 522962577 | 220 | -590 | 11.4 m | height tag | `city-695494` | 4.16 m | +7.2 m |
 | 522962586 | 220 | -557 | 10.4 m | height tag | `city-695495` | 5.86 m | +4.5 m |
 | 522962258 | 224 | -331 | 10.3 m | height tag | `osm-522962258` | 4.0 m | +6.3 m |
 | 522962186 | 226 | -482 | 13.0 m | height tag | `city-236282` | 6.68 m | +6.3 m |
+| 1086925574 | 227 | -744 | 5 m | default 5 m | `osm-1086925574` | 2.56 m | +2.4 m |
 | 522962204 | 228 | -437 | 11.1 m | height tag | `osm-522962204` | 8.53 m | +2.6 m |
+| 522962527 | 233 | -712 | 15.8 m | height tag | `city-370416` | 8.24 m | +7.6 m |
+| 522962495 | 234 | -810 | 13.7 m | height tag | `city-15323` | 4.4 m | +9.3 m |
+| 522962512 | 236 | -735 | 14.3 m | height tag | `city-414313` | 7.42 m | +6.9 m |
 | 522963708 | 240 | -218 | 16.4 m | height tag | `city-440637` | 6.84 m | +9.6 m |
 | 522962260 | 241 | -305 | 16.8 m | height tag | `city-414655` | 8.67 m | +8.1 m |
 | 522963727 | 241 | -262 | 16.8 m | height tag | `city-62099` | 7.17 m | +9.6 m |
@@ -542,64 +581,1131 @@ Station is metres south along the East Davis line from Bosphorous Avenue (negati
 | 522963711 | 241 | -194 | 15.6 m | height tag | `city-401357` | 7.12 m | +8.5 m |
 | 522963707 | 246 | -408 | 14.8 m | height tag | `city-695496` | 8.65 m | +6.2 m |
 | 522962215 | 248 | -381 | 11.2 m | height tag | `city-128486` | 3.48 m | +7.7 m |
+| 522962491 | 250 | -791 | 18.5 m | height tag | `city-737730` | 8.69 m | +9.8 m |
+| 1087550275 | 257 | -1008 | 5 m | default 5 m | `city-771971` | 11.67 m | -6.7 m |
+| 522955874 | 260 | -949 | 15.5 m | height tag | `city-221406` | 6.66 m | +8.8 m |
 | 522962213 | 260 | -357 | 20.9 m | height tag | `city-35351` | 3.39 m | +17.5 m |
+| 522962483 | 262 | -774 | 16.8 m | height tag | `city-440730` | 8.52 m | +8.3 m |
+| 522962554 | 266 | -563 | 10.2 m | height tag | `city-259432` | 3.61 m | +6.6 m |
 | 522962242 | 269 | -300 | 15.2 m | height tag | `city-30736` | 7.77 m | +7.4 m |
 | 522962212 | 270 | -339 | 10.1 m | height tag | `city-772003` | 3.67 m | +6.4 m |
 | 522962253 | 271 | -250 | 10.3 m | height tag | `city-772006` | 3.51 m | +6.8 m |
+| 522962570 | 272 | -508 | 16.6 m | height tag | `city-281619` | 9.13 m | +7.5 m |
 | 522962573 | 275 | -488 | 15.1 m | height tag | `city-157190` | 8.96 m | +6.1 m |
 | 522962579 | 282 | -445 | 11.5 m | height tag | `city-52120` | 5.47 m | +6.0 m |
+| 522962535 | 283 | -576 | 12.1 m | height tag | `city-385119` | 3.29 m | +8.8 m |
 | 522962247 | 286 | -246 | 9.9 m | height tag | `city-421527` | 3.33 m | +6.6 m |
 | 522962261 | 286 | -202 | 10.0 m | height tag | `city-415703` | 3.31 m | +6.7 m |
+| 522962505 | 288 | -690 | 15.5 m | height tag | `city-440607` | 4.14 m | +11.4 m |
+| 522955876 | 290 | -1038 | 14.4 m | height tag | `city-172439` | 10.57 m | +3.8 m |
+| 522962515 | 292 | -615 | 11.9 m | height tag | `city-81104` | 4.66 m | +7.2 m |
+| 522962544 | 294 | -516 | 11.6 m | height tag | `city-353960` | 3.33 m | +8.3 m |
 | 522962206 | 296 | -293 | 11.6 m | height tag | `city-772000` | 4.44 m | +7.2 m |
 | 522962580 | 299 | -413 | 12.3 m | height tag | `city-58037` | 5.19 m | +7.1 m |
 | 1099440164 | 300 | -438 | 5 m | default 5 m | `city-64630` | 2.63 m | +2.4 m |
 | 522962249 | 301 | -202 | 9.8 m | height tag | `city-32969` | 3.19 m | +6.6 m |
 | 522962224 | 304 | -244 | 15.7 m | height tag | `city-47201` | 8.78 m | +6.9 m |
+| 522962471 | 306 | -745 | 14.3 m | height tag | `city-737729` | 4.62 m | +9.7 m |
+| 522962503 | 307 | -617 | 11.1 m | height tag | `city-30116` | 4.5 m | +6.6 m |
+| 522963755 | 307 | -583 | 13.0 m | height tag | `city-97293` | 4.11 m | +8.9 m |
+| 522962541 | 307 | -492 | 13.0 m | height tag | `city-58436` | 5.38 m | +7.6 m |
 | 522962592 | 308 | -363 | 10.0 m | height tag | `city-192746` | 3.5 m | +6.5 m |
 | 522962589 | 309 | -379 | 10.2 m | height tag | `city-771996` | 3.55 m | +6.6 m |
+| 522962531 | 310 | -527 | 12.9 m | height tag | `city-771987` | 8.95 m | +4.0 m |
+| 522955410 | 317 | -896 | 18.1 m | height tag | `city-771969` | 9.29 m | +8.8 m |
 | 522962201 | 318 | -241 | 15.1 m | height tag | `city-328251` | 8.5 m | +6.6 m |
+| 522962476 | 320 | -694 | 11.2 m | height tag | `city-118929` | 3.6 m | +7.6 m |
+| 522962562 | 323 | -449 | 11.6 m | height tag | `city-695482` | 9.41 m | +2.2 m |
 | 522962222 | 323 | -212 | 10.4 m | height tag | `city-352200` | 3.18 m | +7.2 m |
 | 522962235 | 323 | -196 | 9.2 m | height tag | `city-742453` | 3.31 m | +5.9 m |
+| 522955400 | 325 | -1058 | 13.3 m | height tag | `city-771958` | 3.71 m | +9.6 m |
+| 522962493 | 325 | -626 | 14.4 m | height tag | `city-336922` | 7.46 m | +6.9 m |
+| 522962518 | 325 | -532 | 10.5 m | height tag | `city-254428` | 3.53 m | +7.0 m |
+| 522955406 | 326 | -986 | 14.9 m | height tag | `city-91730` | 7.29 m | +7.6 m |
 | 522962199 | 326 | -229 | 13.9 m | height tag | `city-14657` | 7.92 m | +6.0 m |
+| 522962498 | 329 | -591 | 13.7 m | height tag | `city-359445` | 6.75 m | +6.9 m |
+| 1099440166 | 329 | -428 | 5 m | default 5 m | `city-695483` | 9.24 m | -4.2 m |
+| 522955865 | 330 | -961 | 13.7 m | height tag | `city-116831` | 3.63 m | +10.1 m |
+| 522962528 | 330 | -495 | 15.0 m | height tag | `city-151845` | 8.65 m | +6.3 m |
+| 522962561 | 333 | -408 | 10.1 m | height tag | `city-147845` | 3.58 m | +6.5 m |
 | 522962585 | 333 | -330 | 14.2 m | height tag | `city-390333` | 7.57 m | +6.6 m |
 | 522962590 | 336 | -313 | 11.4 m | height tag | `city-132248` | 3.41 m | +8.0 m |
+| 522955409 | 338 | -895 | 14.7 m | height tag | `city-771966` | 7.24 m | +7.5 m |
+| 522962506 | 340 | -536 | 10.8 m | height tag | `city-440589` | 3.79 m | +7.0 m |
+| 522962489 | 342 | -597 | 14.6 m | height tag | `city-695471` | 8.14 m | +6.5 m |
+| 522962563 | 344 | -382 | 12.4 m | height tag | `city-152775` | 5.76 m | +6.6 m |
 | 522962587 | 347 | -296 | 9.8 m | height tag | `city-108286` | 3.52 m | +6.3 m |
+| 522955561 | 348 | -1068 | 12.0 m | height tag | `city-140570` | 3.44 m | +8.6 m |
+| 522962452 | 348 | -741 | 13.0 m | height tag | `city-114982` | 6.02 m | +7.0 m |
+| 522962513 | 350 | -499 | 12.1 m | height tag | `city-344331` | 3.33 m | +8.8 m |
+| 522962496 | 355 | -544 | 10.4 m | height tag | `city-52198` | 3.31 m | +7.1 m |
+| 522955403 | 357 | -951 | 17.6 m | height tag | `city-764259` | 9.24 m | +8.4 m |
+| 522962557 | 357 | -365 | 17.7 m | height tag | `city-279407` | 3.24 m | +14.5 m |
+| 522955565 | 360 | -999 | 12.9 m | height tag | `city-93344` | 3.61 m | +9.3 m |
+| 522955408 | 362 | -880 | 15.1 m | height tag | `city-695401` | 7.69 m | +7.4 m |
+| 522962468 | 362 | -638 | 12.3 m | height tag | `city-243132` | 6.03 m | +6.3 m |
+| 522963756 | 363 | -603 | 17.5 m | height tag | `city-771978` | 3.44 m | +14.1 m |
+| 522962470 | 364 | -625 | 9.3 m | height tag | `city-695467` | 4.65 m | +4.7 m |
+| 522955555 | 369 | -1077 | 15.9 m | height tag | `osm-522955555` | 11.15 m | +4.8 m |
+| 522962549 | 369 | -355 | 10.0 m | height tag | `city-102103` | 3.29 m | +6.7 m |
+| 522962516 | 370 | -439 | 13.7 m | height tag | `city-83629` | 7.0 m | +6.7 m |
 | 522962578 | 370 | -276 | 9.8 m | height tag | `city-50431` | 3.3 m | +6.5 m |
 | 522963737 | 371 | -183 | 15.8 m | height tag | `city-22312` | 6.32 m | +9.5 m |
 | 522963738 | 371 | -177 | 10.8 m | height tag | `city-440614` | 6.19 m | +4.6 m |
 | 522962596 | 372 | -216 | 10.3 m | height tag | `city-355871` | 3.53 m | +6.8 m |
+| 522962499 | 376 | -510 | 13.6 m | height tag | `city-755124` | 8.57 m | +5.0 m |
+| 522955407 | 378 | -864 | 13.5 m | height tag | `city-290428` | 3.44 m | +10.1 m |
+| 522962519 | 378 | -418 | 12.9 m | height tag | `city-325131` | 6.58 m | +6.3 m |
+| 522955401 | 380 | -940 | 14.8 m | height tag | `city-414714` | 6.82 m | +8.0 m |
+| 522962540 | 381 | -344 | 10.3 m | height tag | `city-440593` | 3.49 m | +6.8 m |
+| 522955558 | 382 | -1011 | 10.1 m | height tag | `city-241808` | 4.32 m | +5.8 m |
+| 522962475 | 384 | -556 | 10.0 m | height tag | `city-114152` | 3.48 m | +6.5 m |
+| 522962460 | 385 | -642 | 10.2 m | height tag | `city-41186` | 4.22 m | +6.0 m |
+| 522962572 | 386 | -271 | 10.5 m | height tag | `city-108455` | 3.76 m | +6.7 m |
+| 522962542 | 391 | -329 | 10.3 m | height tag | `city-324538` | 3.97 m | +6.3 m |
 | 522962584 | 391 | -211 | 11.0 m | height tag | `city-742452` | 3.42 m | +7.6 m |
+| 522962433 | 392 | -723 | 15.2 m | height tag | `city-380766` | 7.74 m | +7.5 m |
+| 522962517 | 393 | -403 | 10.9 m | height tag | `city-303972` | 3.35 m | +7.6 m |
+| 522955404 | 395 | -851 | 10.7 m | height tag | `city-124542` | 4.0 m | +6.7 m |
+| 522955560 | 398 | -974 | 11.9 m | height tag | `city-58458` | 3.88 m | +8.0 m |
+| 522962459 | 398 | -612 | 15.5 m | height tag | `city-186421` | 8.59 m | +6.9 m |
+| 522955563 | 400 | -929 | 11.4 m | height tag | `city-330069` | 3.69 m | +7.7 m |
+| 522963748 | 401 | -424 | 13.3 m | height tag | `city-234881` | 5.46 m | +7.8 m |
+| 522962565 | 401 | -264 | 10.2 m | height tag | `city-695484` | 8.12 m | +2.1 m |
+| 522962466 | 404 | -558 | 12.6 m | height tag | `city-302068` | 6.31 m | +6.3 m |
+| 522962539 | 404 | -320 | 10.9 m | height tag | `city-218410` | 3.19 m | +7.7 m |
 | 522963742 | 404 | -201 | 14.8 m | height tag | `city-183006` | 6.48 m | +8.3 m |
 | 522963743 | 409 | -196 | 14.9 m | height tag | `city-440613` | 6.47 m | +8.4 m |
+| 522962509 | 411 | -380 | 8.9 m | height tag | `city-62260` | 5.89 m | +3.0 m |
+| 522962560 | 412 | -254 | 9.6 m | height tag | `city-153432` | 3.57 m | +6.0 m |
 | 522963744 | 414 | -192 | 10.4 m | height tag | `city-203080` | 6.53 m | +3.9 m |
+| 522962472 | 416 | -518 | 13.1 m | height tag | `city-284306` | 5.28 m | +7.8 m |
 | 522963745 | 419 | -188 | 10.6 m | height tag | `city-440612` | 6.32 m | +4.3 m |
+| 522963749 | 420 | -418 | 12.6 m | height tag | `city-236774` | 2.72 m | +9.9 m |
+| 522955557 | 422 | -946 | 14.7 m | height tag | `city-440459` | 7.0 m | +7.7 m |
+| 522955562 | 423 | -910 | 15.6 m | height tag | `city-160106` | 8.19 m | +7.4 m |
+| 522962444 | 424 | -621 | 14.9 m | height tag | `city-56746` | 6.52 m | +8.4 m |
 | 522963746 | 424 | -184 | 14.6 m | height tag | `city-190632` | 6.37 m | +8.2 m |
+| 522955402 | 427 | -830 | 10.5 m | height tag | `city-36110` | 3.85 m | +6.7 m |
+| 522963751 | 430 | -366 | 17.8 m | height tag | `city-335135` | 3.33 m | +14.5 m |
+| 522962432 | 432 | -642 | 15.9 m | height tag | `city-64916` | 8.42 m | +7.5 m |
+| 522962446 | 435 | -569 | 13.8 m | height tag | `city-695459` | 5.51 m | +8.3 m |
+| 522962522 | 435 | -305 | 10.6 m | height tag | `city-440596` | 3.83 m | +6.8 m |
+| 522955537 | 436 | -1023 | 15.4 m | height tag | `city-417053` | 7.72 m | +7.7 m |
+| 522955522 | 437 | -1105 | 16.8 m | height tag | `city-168746` | 9.39 m | +7.4 m |
+| 522962486 | 439 | -408 | 10.7 m | height tag | `city-440591` | 8.56 m | +2.1 m |
+| 522962537 | 440 | -235 | 9.7 m | height tag | `city-136253` | 3.13 m | +6.6 m |
+| 522962462 | 441 | -520 | 11.7 m | height tag | `city-120208` | 3.61 m | +8.1 m |
+| 522955559 | 445 | -889 | 19.1 m | height tag | `city-81169` | 9.03 m | +10.1 m |
+| 522955554 | 448 | -930 | 12.3 m | height tag | `city-43582` | 4.29 m | +8.0 m |
+| 522962425 | 448 | -630 | 14.9 m | height tag | `city-349899` | 8.77 m | +6.1 m |
+| 522962473 | 449 | -458 | 11.8 m | height tag | `city-771976` | 3.72 m | +8.1 m |
+| 522962494 | 450 | -356 | 10.1 m | height tag | `city-69700` | 3.54 m | +6.6 m |
+| 522962511 | 454 | -290 | 10.9 m | height tag | `city-695476` | 4.07 m | +6.8 m |
+| 522962534 | 454 | -226 | 10.4 m | height tag | `city-260306` | 3.76 m | +6.6 m |
+| 522962395 | 455 | -732 | 9.0 m | height tag | `osm-522962395` | 3.26 m | +5.7 m |
+| 522955535 | 456 | -998 | 17.8 m | height tag | `city-96657` | 3.13 m | +14.7 m |
+| 522962423 | 457 | -619 | 14.6 m | height tag | `city-234590` | 8.62 m | +6.0 m |
+| 522962478 | 458 | -396 | 17.7 m | height tag | `city-200849` | 5.91 m | +11.8 m |
+| 522955525 | 462 | -1048 | 11.7 m | height tag | `city-294156` | 3.98 m | +7.7 m |
+| 522962530 | 462 | -213 | 17.9 m | height tag | `city-695479` | 2.99 m | +14.9 m |
+| 522955556 | 466 | -878 | 18.0 m | height tag | `city-319369` | 9.38 m | +8.6 m |
+| 522962439 | 467 | -526 | 10.0 m | height tag | `city-232468` | 3.17 m | +6.8 m |
+| 522962455 | 468 | -474 | 16.3 m | height tag | `city-240607` | 8.46 m | +7.8 m |
+| 522962392 | 470 | -749 | 13.4 m | height tag | `city-362917` | 4.22 m | +9.2 m |
+| 522962508 | 472 | -263 | 9.8 m | height tag | `city-771985` | 3.22 m | +6.6 m |
+| 522955527 | 473 | -979 | 11.7 m | height tag | `city-227702` | 3.76 m | +7.9 m |
+| 522962479 | 474 | -381 | 11.1 m | height tag | `city-764260` | 3.24 m | +7.9 m |
+| 522962404 | 476 | -668 | 10.2 m | height tag | `city-260134` | 4.25 m | +5.9 m |
+| 522962457 | 477 | -446 | 12.6 m | height tag | `city-79748` | 6.43 m | +6.2 m |
+| 522962484 | 479 | -332 | 12.6 m | height tag | `city-143845` | 5.96 m | +6.6 m |
+| 522955544 | 480 | -919 | 15.4 m | height tag | `city-42975` | 7.65 m | +7.8 m |
+| 522962524 | 482 | -188 | 9.6 m | height tag | `city-74705` | 3.59 m | +6.0 m |
+| 522955513 | 484 | -1129 | 20.2 m | height tag | `city-197567` | 9.84 m | +10.4 m |
+| 522962393 | 486 | -677 | 13.8 m | height tag | `city-111587` | 7.21 m | +6.6 m |
+| 522955550 | 487 | -870 | 17.2 m | height tag | `city-371657` | 9.56 m | +7.6 m |
+| 522962501 | 487 | -251 | 10.1 m | height tag | `city-251919` | 3.58 m | +6.5 m |
+| 522962430 | 488 | -532 | 14.0 m | height tag | `city-771968` | 6.5 m | +7.5 m |
+| 522962443 | 490 | -479 | 11.9 m | height tag | `city-178087` | 4.37 m | +7.5 m |
+| 522962418 | 494 | -574 | 11.6 m | height tag | `city-198902` | 3.54 m | +8.1 m |
+| 522963757 | 496 | -656 | 16.3 m | height tag | `city-114276` | 6.81 m | +9.5 m |
+| 522962445 | 496 | -446 | 17.7 m | height tag | `city-196239` | 4.11 m | +13.6 m |
+| 522962465 | 497 | -369 | 10.0 m | height tag | `city-771975` | 3.36 m | +6.6 m |
+| 522955866 | 500 | -1001 | 10.7 m | height tag | `city-232113` | 3.55 m | +7.1 m |
+| 522962399 | 501 | -633 | 9.4 m | height tag | `city-256286` | 3.16 m | +6.2 m |
+| 522962477 | 501 | -318 | 11.1 m | height tag | `city-146489` | 3.35 m | +7.8 m |
+| 522962741 | 502 | -691 | 13.0 m | height tag | `city-251666` | 5.37 m | +7.6 m |
+| 522955532 | 504 | -901 | 13.6 m | height tag | `city-24974` | 3.84 m | +9.8 m |
+| 522962497 | 506 | -236 | 11.6 m | height tag | `city-771981` | 3.9 m | +7.7 m |
+| 522955547 | 510 | -866 | 15.1 m | height tag | `city-771951` | 8.47 m | +6.6 m |
+| 522955553 | 510 | -812 | 12.4 m | height tag | `city-63114` | 4.38 m | +8.0 m |
+| 522962474 | 510 | -301 | 10.0 m | height tag | `city-289432` | 3.4 m | +6.6 m |
+| 522962429 | 511 | -484 | 10.8 m | height tag | `city-440584` | 3.15 m | +7.7 m |
+| 522962437 | 511 | -444 | 12.8 m | height tag | `city-695456` | 5.91 m | +6.9 m |
+| 522962389 | 516 | -635 | 11.8 m | height tag | `city-695439` | 8.36 m | +3.4 m |
+| 522962406 | 516 | -576 | 9.9 m | height tag | `city-303876` | 3.53 m | +6.4 m |
+| 522963747 | 518 | -216 | 17.7 m | height tag | `city-695472` | 3.94 m | +13.8 m |
+| 522955509 | 522 | -1070 | 14.1 m | height tag | `city-695391` | 6.15 m | +7.9 m |
+| 522962520 | 522 | -132 | 17.0 m | height tag | `city-34344` | 8.61 m | +8.4 m |
+| 522962431 | 526 | -446 | 10.3 m | height tag | `city-314737` | 3.66 m | +6.6 m |
+| 522962469 | 526 | -291 | 11.1 m | height tag | `city-251882` | 4.12 m | +7.0 m |
+| 522955515 | 529 | -1012 | 11.2 m | height tag | `city-222682` | 4.86 m | +6.3 m |
+| 522955521 | 529 | -946 | 15.5 m | height tag | `city-49295` | 8.63 m | +6.9 m |
+| 522955529 | 529 | -861 | 10.1 m | height tag | `city-58430` | 3.33 m | +6.8 m |
+| 522955524 | 530 | -902 | 10.9 m | height tag | `city-771946` | 3.88 m | +7.0 m |
+| 522962419 | 530 | -485 | 14.7 m | height tag | `city-356724` | 8.51 m | +6.2 m |
+| 522962407 | 532 | -543 | 17.1 m | height tag | `city-389856` | 9.02 m | +8.1 m |
+| 522962739 | 533 | -636 | 11.1 m | height tag | `city-66331` | 3.58 m | +7.5 m |
+| 522962394 | 533 | -582 | 9.3 m | height tag | `city-29252` | 3.04 m | +6.3 m |
+| 522962456 | 534 | -333 | 9.6 m | height tag | `city-228707` | 3.62 m | +6.0 m |
+| 522962947 | 535 | 32 | 10.6 m | height tag | `city-60530` | 3.73 m | +6.9 m |
 | 522962960 | 535 | 66 | 10.3 m | height tag | `city-16471` | 3.77 m | +6.5 m |
 | 522962970 | 535 | 119 | 11.1 m | height tag | `city-440597` | 4.33 m | +6.8 m |
+| 522963051 | 536 | -81 | 10.8 m | height tag | `city-12484` | 3.22 m | +7.6 m |
+| 522962467 | 538 | -276 | 16.5 m | height tag | `city-695466` | 8.48 m | +8.0 m |
+| 522962490 | 539 | -192 | 16.8 m | height tag | `city-235497` | 9.13 m | +7.7 m |
+| 522962434 | 540 | -399 | 12.4 m | height tag | `city-198650` | 3.61 m | +8.8 m |
+| 522955518 | 541 | -959 | 16.1 m | height tag | `city-318549` | 8.75 m | +7.4 m |
+| 522962422 | 542 | -446 | 13.9 m | height tag | `city-771965` | 6.92 m | +7.0 m |
+| 522962409 | 545 | -488 | 9.7 m | height tag | `city-120695` | 3.12 m | +6.6 m |
+| 522955466 | 547 | -1141 | 18.0 m | height tag | `city-755131` | 6.82 m | +11.2 m |
+| 522955868 | 547 | -1074 | 12.2 m | height tag | `city-412919` | 3.4 m | +8.8 m |
+| 522962492 | 547 | -174 | 9.9 m | height tag | `city-152408` | 2.99 m | +6.9 m |
+| 522962454 | 548 | -319 | 10.7 m | height tag | `city-695463` | 2.93 m | +7.8 m |
+| 522962717 | 549 | -739 | 12.7 m | height tag | `city-695427` | 4.04 m | +8.7 m |
 | 522962962 | 549 | 114 | 14.0 m | height tag | `city-147182` | 7.85 m | +6.2 m |
 | 522962951 | 550 | 66 | 10.2 m | height tag | `city-177016` | 3.6 m | +6.6 m |
 | 522962972 | 550 | 152 | 13.9 m | height tag | `city-212169` | 7.72 m | +6.2 m |
+| 522955523 | 551 | -886 | 13.4 m | height tag | `city-771945` | 3.21 m | +10.2 m |
+| 522962734 | 551 | -639 | 15.3 m | height tag | `city-285548` | 8.58 m | +6.7 m |
+| 522962397 | 551 | -539 | 12.8 m | height tag | `city-111330` | 5.99 m | +6.8 m |
+| 522962943 | 551 | 33 | 10.2 m | height tag | `city-213849` | 3.51 m | +6.7 m |
+| 522963787 | 552 | -33 | 13.5 m | height tag | `city-317591` | 3.61 m | +9.9 m |
+| 522955883 | 555 | -1158 | 16.7 m | height tag | `city-755131` | 6.82 m | +9.9 m |
+| 522962730 | 556 | -673 | 16.9 m | height tag | `city-4643` | 8.22 m | +8.7 m |
+| 522962385 | 556 | -583 | 10.2 m | height tag | `city-61947` | 3.61 m | +6.6 m |
+| 522962413 | 558 | -450 | 10.1 m | height tag | `city-695446` | 3.53 m | +6.6 m |
+| 522955517 | 559 | -936 | 17.1 m | height tag | `city-147807` | 9.15 m | +8.0 m |
+| 522962481 | 561 | -165 | 10.6 m | height tag | `city-385051` | 3.6 m | +7.0 m |
+| 522955510 | 562 | -967 | 9.8 m | height tag | `city-314250` | 3.66 m | +6.1 m |
+| 522955493 | 564 | -1018 | 9.9 m | height tag | `city-440463` | 3.46 m | +6.4 m |
+| 522962714 | 564 | -730 | 16.1 m | height tag | `city-99349` | 7.58 m | +8.5 m |
+| 522962449 | 565 | -303 | 10.2 m | height tag | `city-91319` | 3.57 m | +6.6 m |
+| 522963752 | 565 | -245 | 12.7 m | height tag | `city-266365` | 3.13 m | +9.6 m |
+| 522963463 | 566 | 32 | 9.9 m | height tag | `city-341174` | 3.43 m | +6.5 m |
+| 522963465 | 566 | 67 | 9.5 m | height tag | `city-178423` | 3.51 m | +6.0 m |
 | 522962956 | 566 | 116 | 13.0 m | height tag | `city-20492` | 6.35 m | +6.7 m |
 | 522962964 | 566 | 150 | 10.0 m | height tag | `city-440598` | 7.67 m | +2.3 m |
+| 522963788 | 567 | -30 | 10.1 m | height tag | `city-771986` | 3.23 m | +6.9 m |
+| 522962482 | 569 | -150 | 10.1 m | height tag | `city-220483` | 3.91 m | +6.2 m |
+| 522962424 | 570 | -374 | 10.2 m | height tag | `city-104569` | 3.61 m | +6.6 m |
+| 522962703 | 571 | -796 | 14.1 m | height tag | `city-695400` | 3.9 m | +10.2 m |
+| 522963444 | 571 | -88 | 9.5 m | height tag | `city-77505` | 3.35 m | +6.2 m |
+| 522962724 | 572 | -647 | 13.1 m | height tag | `city-259689` | 6.47 m | +6.6 m |
+| 522962403 | 573 | -486 | 11.2 m | height tag | `city-695442` | 3.33 m | +7.9 m |
+| 522962405 | 576 | -453 | 11.4 m | height tag | `city-695444` | 5.73 m | +5.7 m |
+| 522962448 | 576 | -286 | 9.6 m | height tag | `city-189488` | 3.27 m | +6.3 m |
+| 522962733 | 577 | -592 | 9.7 m | height tag | `city-695432` | 3.65 m | +6.0 m |
+| 522962463 | 578 | -228 | 10.3 m | height tag | `city-39559` | 3.07 m | +7.2 m |
+| 522955512 | 580 | -924 | 12.2 m | height tag | `city-224003` | 3.55 m | +8.6 m |
+| 522963458 | 580 | 30 | 10.3 m | height tag | `city-249639` | 3.78 m | +6.5 m |
+| 522963462 | 581 | 64 | 9.9 m | height tag | `city-414039` | 3.53 m | +6.4 m |
+| 522962945 | 581 | 121 | 14.4 m | height tag | `city-170246` | 8.28 m | +6.1 m |
 | 522962958 | 581 | 152 | 10.1 m | height tag | `city-167624` | 3.26 m | +6.8 m |
+| 522955451 | 582 | -1137 | 20.9 m | height tag | `city-440464` | 9.63 m | +11.3 m |
+| 522962711 | 582 | -718 | 19.3 m | height tag | `city-695425` | 8.67 m | +10.6 m |
+| 522963449 | 582 | -37 | 9.8 m | height tag | `city-129906` | 2.91 m | +6.9 m |
+| 522955471 | 584 | -1070 | 11.8 m | height tag | `city-294336` | 4.1 m | +7.7 m |
+| 522962411 | 584 | -404 | 11.0 m | height tag | `city-62008` | 4.22 m | +6.8 m |
+| 522963439 | 586 | -89 | 9.4 m | height tag | `city-246086` | 3.59 m | +5.8 m |
+| 522955496 | 587 | -968 | 18.9 m | height tag | `city-175925` | 9.12 m | +9.8 m |
+| 522962421 | 587 | -361 | 10.3 m | height tag | `city-695450` | 3.69 m | +6.6 m |
+| 522962461 | 588 | -214 | 9.7 m | height tag | `city-695462` | 2.94 m | +6.8 m |
+| 522962442 | 591 | -267 | 9.3 m | height tag | `city-354117` | 3.32 m | +6.0 m |
+| 522962391 | 594 | -472 | 10.0 m | height tag | `city-82143` | 3.97 m | +6.0 m |
+| 522962708 | 596 | -704 | 17.8 m | height tag | `city-267571` | 8.83 m | +9.0 m |
+| 522962420 | 596 | -344 | 12.6 m | height tag | `city-440580` | 4.05 m | +8.6 m |
+| 522963455 | 596 | 32 | 10.0 m | height tag | `city-275446` | 3.58 m | +6.4 m |
+| 522963459 | 596 | 69 | 15.9 m | height tag | `city-247142` | 8.72 m | +7.2 m |
+| 522955474 | 597 | -1028 | 17.4 m | height tag | `city-402007` | 8.43 m | +9.0 m |
+| 522963445 | 597 | -36 | 9.9 m | height tag | `city-48474` | 3.25 m | +6.7 m |
+| 522962698 | 600 | -788 | 16.5 m | height tag | `city-78095` | 7.79 m | +8.7 m |
+| 522962453 | 600 | -195 | 12.8 m | height tag | `city-695460` | 5.74 m | +7.1 m |
+| 522963435 | 600 | -90 | 13.3 m | height tag | `city-695469` | 7.14 m | +6.2 m |
+| 522962441 | 603 | -247 | 9.8 m | height tag | `city-119179` | 3.61 m | +6.2 m |
+| 522955499 | 606 | -921 | 11.3 m | height tag | `city-245208` | 3.92 m | +7.4 m |
+| 522955869 | 608 | -974 | 17.7 m | height tag | `city-771931` | 8.75 m | +8.9 m |
+| 522955445 | 609 | -1131 | 14.1 m | height tag | `city-141963` | 4.12 m | +10.0 m |
+| 522955516 | 609 | -846 | 13.9 m | height tag | `city-376202` | 5.02 m | +8.9 m |
+| 522962416 | 609 | -325 | 10.8 m | height tag | `city-66546` | 3.38 m | +7.4 m |
+| 522963451 | 611 | 32 | 9.8 m | height tag | `city-89380` | 3.29 m | +6.5 m |
+| 522963460 | 611 | 112 | 18.1 m | height tag | `city-440599` | 11.16 m | +6.9 m |
+| 522962438 | 612 | -221 | 8.8 m | height tag | `city-31346` | 3.85 m | +5.0 m |
+| 522955456 | 613 | -1056 | 12.3 m | height tag | `city-343081` | 3.97 m | +8.3 m |
+| 522963440 | 613 | -36 | 10.5 m | height tag | `city-118549` | 3.72 m | +6.8 m |
+| 522962705 | 614 | -683 | 19.4 m | height tag | `city-215052` | 9.63 m | +9.8 m |
+| 522962451 | 614 | -180 | 9.3 m | height tag | `city-108196` | 3.26 m | +6.0 m |
+| 522963785 | 614 | 68 | 19.9 m | height tag | `city-282231` | 3.42 m | +16.5 m |
+| 522955514 | 615 | -829 | 9.1 m | height tag | `city-180727` | 3.72 m | +5.4 m |
+| 522963430 | 615 | -98 | 9.4 m | height tag | `city-405555` | 3.32 m | +6.1 m |
+| 522962435 | 619 | -232 | 10.9 m | height tag | `city-31346` | 3.85 m | +7.1 m |
+| 522962398 | 623 | -387 | 10.1 m | height tag | `city-113162` | 3.4 m | +6.7 m |
+| 522962693 | 624 | -770 | 15.1 m | height tag | `city-771939` | 7.52 m | +7.6 m |
+| 522963776 | 624 | 146 | 10.2 m | height tag | `city-137996` | 3.54 m | +6.7 m |
+| 522963763 | 625 | -612 | 16.4 m | height tag | `city-82153` | 8.45 m | +7.9 m |
+| 522963762 | 626 | -657 | 12.3 m | height tag | `city-25873` | 4.87 m | +7.4 m |
+| 522962436 | 627 | -207 | 11.4 m | height tag | `city-695454` | 3.71 m | +7.7 m |
+| 522963446 | 627 | 33 | 10.0 m | height tag | `city-726621` | 7.54 m | +2.5 m |
+| 522963456 | 627 | 114 | 18.1 m | height tag | `city-440600` | 11.18 m | +6.9 m |
+| 522955454 | 628 | -1032 | 14.8 m | height tag | `city-199478` | 6.24 m | +8.6 m |
+| 522955469 | 629 | -971 | 12.6 m | height tag | `city-190219` | 4.23 m | +8.4 m |
+| 522955508 | 629 | -858 | 10.6 m | height tag | `city-383004` | 3.46 m | +7.1 m |
+| 522962401 | 631 | -374 | 8.4 m | height tag | `city-105508` | 3.32 m | +5.1 m |
+| 522962414 | 631 | -307 | 11.8 m | height tag | `city-78802` | 3.92 m | +7.9 m |
+| 522963434 | 632 | -38 | 13.3 m | height tag | `city-695468` | 9.36 m | +3.9 m |
+| 522963426 | 634 | -93 | 12.8 m | height tag | `city-16069` | 3.37 m | +9.4 m |
+| 522955476 | 636 | -934 | 11.9 m | height tag | `city-97836` | 4.11 m | +7.8 m |
+| 522955511 | 636 | -830 | 11.9 m | height tag | `city-771935` | 3.95 m | +8.0 m |
+| 522962450 | 637 | -152 | 10.3 m | height tag | `city-338646` | 3.79 m | +6.5 m |
+| 522962412 | 639 | -286 | 10.0 m | height tag | `city-45615` | 4.32 m | +5.7 m |
+| 522955440 | 641 | -1116 | 11.8 m | height tag | `city-203645` | 4.18 m | +7.6 m |
+| 522963786 | 641 | 65 | 19.2 m | height tag | `city-319476` | 4.19 m | +15.0 m |
+| 522963457 | 641 | 150 | 9.6 m | height tag | `city-122236` | 3.65 m | +5.9 m |
+| 522962716 | 642 | -561 | 11.3 m | height tag | `city-417430` | 3.14 m | +8.2 m |
+| 522962723 | 642 | -508 | 15.6 m | height tag | `city-317920` | 8.24 m | +7.4 m |
+| 522963453 | 642 | 112 | 16.7 m | height tag | `city-695477` | 9.8 m | +6.9 m |
+| 522962719 | 643 | -533 | 12.8 m | height tag | `city-70670` | 3.22 m | +9.6 m |
+| 522962689 | 644 | -754 | 13.7 m | height tag | `city-126904` | 4.69 m | +9.0 m |
+| 522962390 | 648 | -356 | 10.7 m | height tag | `city-373087` | 4.29 m | +6.4 m |
+| 522962722 | 651 | -486 | 14.0 m | height tag | `city-100180` | 4.37 m | +9.6 m |
+| 522962400 | 651 | -318 | 8.9 m | height tag | `osm-522962400` | 3.61 m | +5.3 m |
+| 522962410 | 651 | -268 | 9.4 m | height tag | `city-401167` | 3.53 m | +5.9 m |
+| 522963438 | 652 | 30 | 9.7 m | height tag | `city-440576` | 3.6 m | +6.1 m |
+| 522955435 | 655 | -1098 | 13.6 m | height tag | `city-771925` | 10.48 m | +3.1 m |
+| 522963429 | 655 | -36 | 12.7 m | height tag | `city-132726` | 3.81 m | +8.9 m |
+| 522955447 | 656 | -1026 | 9.8 m | height tag | `city-216503` | 3.55 m | +6.3 m |
+| 522955462 | 656 | -972 | 13.7 m | height tag | `city-440455` | 5.32 m | +8.4 m |
+| 522955485 | 656 | -866 | 9.8 m | height tag | `city-337289` | 3.62 m | +6.2 m |
+| 522963447 | 657 | 113 | 16.8 m | height tag | `city-303967` | 9.75 m | +7.1 m |
+| 522963454 | 657 | 154 | 14.0 m | height tag | `city-335049` | 6.94 m | +7.1 m |
+| 522963422 | 658 | -93 | 11.9 m | height tag | `city-29541` | 3.02 m | +8.9 m |
+| 522963442 | 658 | 64 | 9.1 m | height tag | `city-422594` | 3.08 m | +6.0 m |
+| 522962727 | 660 | -451 | 12.9 m | height tag | `city-227639` | 3.68 m | +9.2 m |
+| 522963450 | 660 | 139 | 9.5 m | height tag | `city-123346` | 3.87 m | +5.6 m |
+| 522962387 | 663 | -334 | 13.1 m | height tag | `city-247796` | 6.92 m | +6.2 m |
+| 522955464 | 666 | -941 | 11.0 m | height tag | `city-695381` | 3.2 m | +7.8 m |
+| 522962428 | 666 | -178 | 13.5 m | height tag | `city-695452` | 5.47 m | +8.0 m |
+| 522963764 | 667 | -430 | 14.9 m | height tag | `city-236636` | 4.41 m | +10.5 m |
+| 522962408 | 667 | -255 | 10.5 m | height tag | `city-79594` | 3.69 m | +6.8 m |
+| 522956710 | 670 | -1225 | 18.5 m | height tag | `city-771918` | 9.67 m | +8.8 m |
+| 522962687 | 670 | -728 | 16.5 m | height tag | `city-261528` | 8.3 m | +8.2 m |
+| 522963436 | 672 | 66 | 9.8 m | height tag | `city-188043` | 3.34 m | +6.5 m |
+| 522963443 | 672 | 119 | 14.0 m | height tag | `city-771982` | 6.99 m | +7.0 m |
+| 522955490 | 673 | -825 | 11.1 m | height tag | `city-118760` | 4.09 m | +7.0 m |
+| 522963765 | 675 | -410 | 15.0 m | height tag | `city-119831` | 6.77 m | +8.2 m |
+| 522963423 | 675 | -40 | 11.3 m | height tag | `city-695461` | 3.67 m | +7.6 m |
+| 522955432 | 676 | -1075 | 20.3 m | height tag | `city-17283` | 9.77 m | +10.5 m |
+| 522962388 | 676 | -311 | 10.6 m | height tag | `city-121832` | 3.14 m | +7.5 m |
+| 522963431 | 676 | 31 | 10.3 m | height tag | `city-378138` | 3.71 m | +6.6 m |
+| 522955467 | 678 | -868 | 10.1 m | height tag | `city-328350` | 3.42 m | +6.7 m |
+| 522963412 | 678 | -143 | 18.3 m | height tag | `city-227735` | 10.14 m | +8.2 m |
+| 522962683 | 681 | -707 | 18.2 m | height tag | `city-348384` | 9.35 m | +8.8 m |
+| 522963419 | 681 | -94 | 11.5 m | height tag | `city-771972` | 9.05 m | +2.4 m |
+| 1099431555 | 684 | 130 | 5 m | default 5 m | `osm-1099431555` | 2.99 m | +2.0 m |
+| 522955448 | 685 | -974 | 12.1 m | height tag | `city-374535` | 3.84 m | +8.3 m |
+| 522963448 | 685 | 149 | 12.3 m | height tag | `city-771984` | 9.25 m | +3.1 m |
+| 522963437 | 687 | 113 | 12.9 m | height tag | `city-147994` | 6.34 m | +6.6 m |
+| 522962415 | 688 | -176 | 10.6 m | height tag | `city-336416` | 2.98 m | +7.6 m |
+| 522963421 | 688 | -32 | 8.6 m | height tag | `city-137435` | 2.98 m | +5.6 m |
+| 522963432 | 688 | 62 | 9.9 m | height tag | `city-315622` | 3.3 m | +6.6 m |
+| 522962728 | 690 | -377 | 17.0 m | height tag | `city-695430` | 8.75 m | +8.2 m |
+| 522956797 | 693 | -1240 | 16.0 m | height tag | `city-695370` | 9.71 m | +6.3 m |
+| 522962682 | 694 | -688 | 19.5 m | height tag | `city-252146` | 9.03 m | +10.5 m |
+| 522962742 | 695 | -294 | 9.7 m | height tag | `city-408791` | 3.81 m | +5.9 m |
+| 522955422 | 696 | -1057 | 20.2 m | height tag | `city-420756` | 9.6 m | +10.6 m |
+| 522963425 | 696 | 35 | 9.6 m | height tag | `city-116070` | 3.1 m | +6.5 m |
+| 522955461 | 697 | -869 | 11.9 m | height tag | `city-35190` | 3.94 m | +8.0 m |
+| 522955450 | 699 | -936 | 13.4 m | height tag | `city-771927` | 4.1 m | +9.3 m |
+| 522956673 | 700 | -1163 | 13.1 m | height tag | `city-146151` | 5.25 m | +7.8 m |
+| 522955465 | 701 | -835 | 10.3 m | height tag | `city-414363` | 3.36 m | +6.9 m |
+| 522963411 | 702 | -93 | 11.8 m | height tag | `city-278396` | 3.87 m | +7.9 m |
+| 522963441 | 702 | 150 | 10.4 m | height tag | `city-339940` | 3.68 m | +6.7 m |
+| 522963428 | 703 | 63 | 9.9 m | height tag | `city-440601` | 3.43 m | +6.5 m |
+| 522963433 | 703 | 118 | 10.3 m | height tag | `city-213504` | 3.5 m | +6.8 m |
+| 522963404 | 704 | -141 | 9.8 m | height tag | `city-695447` | 3.2 m | +6.6 m |
+| 522955487 | 706 | -768 | 13.3 m | height tag | `city-41290` | 4.4 m | +8.9 m |
+| 522955443 | 707 | -974 | 11.6 m | height tag | `city-682280` | 8.96 m | +2.6 m |
+| 522962725 | 707 | -360 | 13.5 m | height tag | `city-218970` | 4.09 m | +9.4 m |
+| 522963418 | 708 | -37 | 9.9 m | height tag | `city-440573` | 3.62 m | +6.3 m |
+| 522962681 | 711 | -671 | 13.0 m | height tag | `city-742448` | 3.4 m | +9.6 m |
+| 522963050 | 717 | -174 | 11.6 m | height tag | `city-27258` | 3.47 m | +8.1 m |
+| 522962694 | 718 | -584 | 14.2 m | height tag | `city-695395` | 9.18 m | +5.0 m |
+| 522962696 | 718 | -561 | 12.8 m | height tag | `city-695397` | 3.36 m | +9.4 m |
+| 522962386 | 718 | -228 | 9.9 m | height tag | `city-4901` | 3.4 m | +6.5 m |
+| 522955419 | 719 | -1041 | 17.6 m | height tag | `city-737728` | 8.43 m | +9.2 m |
+| 522955479 | 720 | -750 | 10.2 m | height tag | `city-134584` | 3.73 m | +6.5 m |
+| 522956732 | 721 | -1134 | 17.6 m | height tag | `city-281287` | 7.79 m | +9.8 m |
+| 522962702 | 722 | -513 | 15.7 m | height tag | `city-103639` | 5.69 m | +10.0 m |
+| 522962704 | 722 | -492 | 12.7 m | height tag | `city-327600` | 3.74 m | +9.0 m |
+| 522955429 | 724 | -968 | 17.6 m | height tag | `city-771923` | 9.09 m | +8.5 m |
+| 522962707 | 724 | -472 | 16.5 m | height tag | `city-298918` | 7.5 m | +9.0 m |
+| 522962737 | 726 | -271 | 16.0 m | height tag | `city-18022` | 9.35 m | +6.7 m |
+| 522963381 | 726 | -150 | 17.7 m | height tag | `osm-522963381` | 8.07 m | +9.6 m |
+| 522955870 | 727 | -932 | 17.5 m | height tag | `city-8355` | 3.79 m | +13.7 m |
+| 522955482 | 728 | -731 | 12.6 m | height tag | `city-695386` | 8.79 m | +3.8 m |
+| 522963773 | 728 | -444 | 13.1 m | height tag | `city-771949` | 3.79 m | +9.3 m |
+| 522962721 | 731 | -335 | 13.5 m | height tag | `city-407632` | 4.36 m | +9.1 m |
+| 522955449 | 732 | -867 | 11.9 m | height tag | `city-21043` | 4.09 m | +7.8 m |
+| 522962738 | 734 | -229 | 9.9 m | height tag | `city-372810` | 3.23 m | +6.7 m |
+| 522955864 | 736 | -830 | 15.2 m | height tag | `city-178856` | 9.56 m | +5.6 m |
+| 522962679 | 739 | -624 | 11.3 m | height tag | `city-695390` | 3.49 m | +7.8 m |
+| 522955460 | 740 | -774 | 14.5 m | height tag | `city-163257` | 7.61 m | +6.9 m |
+| 522955413 | 741 | -1027 | 12.4 m | height tag | `city-347441` | 3.33 m | +9.1 m |
+| 1099434816 | 742 | -722 | 5 m | default 5 m | `city-695382` | 8.88 m | -3.9 m |
+| 522962731 | 742 | -264 | 10.2 m | height tag | `city-45780` | 3.63 m | +6.6 m |
+| 522962706 | 745 | -417 | 14.1 m | height tag | `city-401146` | 4.17 m | +9.9 m |
+| 522963424 | 745 | 118 | 13.0 m | height tag | `city-358466` | 4.4 m | +8.6 m |
+| 522962654 | 746 | -671 | 15.4 m | height tag | `city-35426` | 8.05 m | +7.3 m |
+| 522963406 | 747 | -32 | 11.0 m | height tag | `city-695449` | 8.96 m | +2.0 m |
+| 522963360 | 748 | -171 | 11.1 m | height tag | `city-695438` | 3.66 m | +7.4 m |
+| 522956679 | 749 | -1253 | 16.6 m | height tag | `city-336093` | 7.3 m | +9.3 m |
+| 522956778 | 750 | -1110 | 9.8 m | height tag | `city-164037` | 3.78 m | +6.0 m |
+| 522955416 | 751 | -968 | 11.4 m | height tag | `city-230275` | 3.91 m | +7.5 m |
+| 522963369 | 752 | -138 | 9.7 m | height tag | `city-161233` | 3.09 m | +6.6 m |
+| 522955420 | 753 | -932 | 15.7 m | height tag | `city-45278` | 8.85 m | +6.8 m |
+| 522956699 | 754 | -1183 | 10.0 m | height tag | `city-695367` | 3.7 m | +6.3 m |
+| 522963392 | 754 | -77 | 15.3 m | height tag | `city-771960` | 6.49 m | +8.8 m |
+| 522955444 | 756 | -867 | 11.8 m | height tag | `city-440467` | 5.19 m | +6.6 m |
+| 522955453 | 758 | -777 | 18.1 m | height tag | `city-378334` | 7.78 m | +10.3 m |
+| 522955582 | 759 | -1023 | 15.3 m | height tag | `city-142683` | 6.95 m | +8.4 m |
+| 522962656 | 759 | -636 | 11.3 m | height tag | `city-17991` | 3.11 m | +8.2 m |
+| 522963415 | 759 | 44 | 18.0 m | height tag | `city-440603` | 3.9 m | +14.1 m |
+| 522962726 | 761 | -258 | 11.3 m | height tag | `city-695428` | 3.65 m | +7.7 m |
+| 522955463 | 763 | -728 | 9.7 m | height tag | `city-306691` | 3.87 m | +5.8 m |
+| 522962729 | 764 | -224 | 9.8 m | height tag | `city-112366` | 3.47 m | +6.3 m |
+| 522963398 | 767 | -29 | 10.3 m | height tag | `city-31428` | 3.47 m | +6.8 m |
+| 522962685 | 769 | -521 | 11.2 m | height tag | `city-278529` | 3.47 m | +7.7 m |
+| 522963388 | 769 | -45 | 7.9 m | height tag | `osm-522963388` | 2.55 m | +5.4 m |
+| 522963420 | 769 | 120 | 10.2 m | height tag | `city-695458` | 3.48 m | +6.7 m |
+| 522956684 | 771 | -1265 | 17.0 m | height tag | `city-322240` | 4.45 m | +12.6 m |
+| 522962680 | 771 | -538 | 14.1 m | height tag | `city-223856` | 8.27 m | +5.8 m |
+| 522956693 | 772 | -1090 | 13.9 m | height tag | `city-374097` | 4.06 m | +9.8 m |
+| 522962673 | 772 | -572 | 11.4 m | height tag | `city-46270` | 3.41 m | +8.0 m |
+| 522962677 | 772 | -555 | 10.6 m | height tag | `city-35372` | 3.59 m | +7.0 m |
+| 522963351 | 772 | -136 | 11.0 m | height tag | `city-695435` | 3.17 m | +7.8 m |
+| 522955418 | 773 | -931 | 15.7 m | height tag | `city-126452` | 8.3 m | +7.4 m |
+| 522962688 | 773 | -491 | 14.8 m | height tag | `city-183951` | 5.89 m | +8.9 m |
+| 522962700 | 773 | -398 | 11.5 m | height tag | `city-771947` | 9.01 m | +2.5 m |
+| 522955437 | 774 | -844 | 11.8 m | height tag | `city-413159` | 6.37 m | +5.4 m |
+| 522963372 | 774 | -78 | 10.0 m | height tag | `city-77004` | 4.07 m | +5.9 m |
+| 522962631 | 775 | -678 | 11.5 m | height tag | `city-771928` | 8.91 m | +2.6 m |
+| 522955442 | 776 | -828 | 14.2 m | height tag | `city-771926` | 7.4 m | +6.8 m |
+| 522956806 | 777 | -1199 | 12.7 m | height tag | `city-385332` | 3.39 m | +9.3 m |
+| 522955411 | 777 | -964 | 9.5 m | height tag | `city-224354` | 3.31 m | +6.2 m |
+| 1099432607 | 777 | -56 | 5 m | default 5 m | `osm-1099432607` | 2.7 m | +2.3 m |
+| 522963775 | 778 | 155 | 11.2 m | height tag | `city-341586` | 4.11 m | +7.1 m |
+| 1099432606 | 779 | -37 | 5 m | default 5 m | `osm-1099432606` | 2.85 m | +2.1 m |
+| 522962660 | 780 | -587 | 11.7 m | height tag | `city-695388` | 3.71 m | +8.0 m |
+| 522962916 | 780 | -221 | 12.6 m | height tag | `city-43398` | 5.63 m | +7.0 m |
+| 522955446 | 781 | -773 | 12.4 m | height tag | `city-370671` | 4.14 m | +8.3 m |
+| 522962638 | 783 | -644 | 12.2 m | height tag | `city-771930` | 9.1 m | +3.1 m |
+| 522963390 | 783 | -25 | 10.2 m | height tag | `city-294380` | 3.76 m | +6.4 m |
+| 522955578 | 784 | -1020 | 18.7 m | height tag | `city-440449` | 9.52 m | +9.2 m |
+| 522956804 | 786 | -1162 | 13.2 m | height tag | `city-243664` | 5.06 m | +8.1 m |
+| 522962692 | 786 | -451 | 11.1 m | height tag | `city-771938` | 4.45 m | +6.6 m |
+| 522962718 | 788 | -251 | 16.8 m | height tag | `city-359230` | 9.34 m | +7.5 m |
+| 522962710 | 792 | -308 | 12.8 m | height tag | `city-132688` | 3.46 m | +9.3 m |
+| 522963364 | 792 | -74 | 11.3 m | height tag | `city-695440` | 3.41 m | +7.9 m |
+| 522956746 | 795 | -1076 | 13.7 m | height tag | `city-28495` | 5.64 m | +8.1 m |
+| 522963068 | 796 | -217 | 11.3 m | height tag | `city-764258` | 8.82 m | +2.5 m |
+| 522963414 | 798 | 125 | 13.9 m | height tag | `city-322689` | 7.32 m | +6.6 m |
+| 522963416 | 799 | 154 | 10.5 m | height tag | `city-75443` | 3.8 m | +6.7 m |
+| 522963321 | 800 | -158 | 10.2 m | height tag | `city-695429` | 3.4 m | +6.8 m |
+| 522963374 | 801 | -25 | 11.4 m | height tag | `city-440571` | 4.06 m | +7.3 m |
+| 522962642 | 802 | -596 | 9.8 m | height tag | `city-695385` | 3.22 m | +6.6 m |
+| 522962625 | 803 | -687 | 11.1 m | height tag | `city-695380` | 4.2 m | +6.9 m |
+| 522962712 | 803 | -245 | 12.3 m | height tag | `city-130501` | 4.99 m | +7.3 m |
+| 522956775 | 806 | -1274 | 16.6 m | height tag | `city-85788` | 4.52 m | +12.1 m |
+| 522962627 | 807 | -656 | 10.9 m | height tag | `city-202311` | 3.41 m | +7.5 m |
+| 522956707 | 808 | -1203 | 13.6 m | height tag | `city-172159` | 3.74 m | +9.9 m |
+| 522963349 | 812 | -39 | 9.5 m | height tag | `osm-522963349` | 3.65 m | +5.8 m |
+| 522963410 | 812 | 127 | 14.2 m | height tag | `city-358761` | 7.78 m | +6.4 m |
+| 522963325 | 813 | -124 | 10.0 m | height tag | `city-142834` | 3.29 m | +6.7 m |
+| 522955414 | 814 | -862 | 10.2 m | height tag | `city-90031` | 3.63 m | +6.6 m |
+| 522962701 | 814 | -303 | 11.7 m | height tag | `city-318600` | 3.51 m | +8.2 m |
+| 522955417 | 816 | -829 | 10.5 m | height tag | `city-771920` | 3.77 m | +6.7 m |
+| 522962646 | 816 | -554 | 9.5 m | height tag | `city-27870` | 3.33 m | +6.2 m |
+| 1099432608 | 816 | -56 | 5 m | default 5 m | `osm-1099432608` | 2.97 m | +2.0 m |
+| 522955579 | 817 | -932 | 10.4 m | height tag | `city-161720` | 3.34 m | +7.1 m |
+| 522962640 | 817 | -574 | 16.6 m | height tag | `city-47205` | 9.19 m | +7.4 m |
+| 522962658 | 817 | -521 | 10.3 m | height tag | `city-98112` | 3.36 m | +6.9 m |
+| 522962669 | 818 | -489 | 10.6 m | height tag | `city-234153` | 3.72 m | +6.9 m |
+| 522962629 | 819 | -604 | 15.9 m | height tag | `city-327512` | 8.81 m | +7.1 m |
+| 522962675 | 820 | -458 | 9.0 m | height tag | `city-337465` | 3.22 m | +5.8 m |
+| 522962709 | 820 | -248 | 16.3 m | height tag | `city-391721` | 9.4 m | +6.9 m |
+| 522963400 | 820 | 78 | 11.5 m | height tag | `city-83615` | 3.15 m | +8.3 m |
+| 1099433859 | 821 | -473 | 5 m | default 5 m | `city-215636` | 9.47 m | -4.5 m |
+| 522963413 | 821 | 153 | 12.2 m | height tag | `city-401` | 4.34 m | +7.9 m |
+| 522963307 | 822 | -209 | 10.6 m | height tag | `city-364423` | 3.99 m | +6.6 m |
+| 522956703 | 823 | -1119 | 15.5 m | height tag | `city-742446` | 8.12 m | +7.4 m |
+| 522963315 | 823 | -154 | 11.8 m | height tag | `city-222788` | 4.2 m | +7.6 m |
+| 522963332 | 824 | -69 | 10.8 m | height tag | `city-181934` | 4.24 m | +6.6 m |
+| 522963358 | 825 | -20 | 11.0 m | height tag | `city-695437` | 8.08 m | +2.9 m |
+| 522963384 | 826 | 48 | 9.7 m | height tag | `city-155170` | 3.21 m | +6.5 m |
+| 522955575 | 827 | -964 | 10.6 m | height tag | `city-440450` | 4.36 m | +6.2 m |
+| 522963408 | 828 | 132 | 10.8 m | height tag | `city-312644` | 3.54 m | +7.3 m |
+| 522955421 | 831 | -775 | 11.9 m | height tag | `city-440477` | 4.78 m | +7.1 m |
+| 522956662 | 833 | -1216 | 17.4 m | height tag | `city-192831` | 8.67 m | +8.7 m |
+| 522962915 | 834 | -247 | 9.7 m | height tag | `city-695424` | 3.07 m | +6.6 m |
+| 522955567 | 835 | -1018 | 11.9 m | height tag | `city-241836` | 3.52 m | +8.4 m |
+| 522955423 | 835 | -743 | 16.9 m | height tag | `city-202016` | 8.67 m | +8.2 m |
+| 522956756 | 836 | -1281 | 14.3 m | height tag | `city-348924` | 4.69 m | +9.6 m |
+| 522955580 | 837 | -868 | 12.9 m | height tag | `city-252693` | 4.38 m | +8.5 m |
+| 522963792 | 837 | -201 | 17.9 m | height tag | `city-771950` | 9.45 m | +8.4 m |
+| 522956669 | 838 | -1137 | 15.3 m | height tag | `city-695362` | 8.17 m | +7.1 m |
+| 522962695 | 840 | -300 | 10.6 m | height tag | `city-159858` | 3.68 m | +6.9 m |
+| 522963379 | 842 | 78 | 11.1 m | height tag | `city-695441` | 3.14 m | +8.0 m |
+| 522956721 | 843 | -1162 | 18.0 m | height tag | `city-440447` | 7.96 m | +10.0 m |
+| 522963339 | 844 | -14 | 16.2 m | height tag | `city-184340` | 8.97 m | +7.2 m |
+| 522963367 | 844 | 52 | 10.1 m | height tag | `city-414696` | 3.38 m | +6.7 m |
+| 522963394 | 846 | 130 | 12.0 m | height tag | `city-771961` | 5.78 m | +6.2 m |
+| 522955574 | 848 | -934 | 15.4 m | height tag | `city-19291` | 8.21 m | +7.2 m |
+| 522963402 | 849 | 155 | 12.0 m | height tag | `city-300871` | 5.78 m | +6.2 m |
+| 522955415 | 852 | -780 | 11.3 m | height tag | `city-329588` | 4.36 m | +6.9 m |
+| 522963064 | 852 | -245 | 11.0 m | height tag | `city-771943` | 4.34 m | +6.7 m |
+| 522962665 | 853 | -420 | 15.7 m | height tag | `city-259766` | 7.1 m | +8.6 m |
+| 522963355 | 857 | 55 | 10.1 m | height tag | `city-408941` | 3.53 m | +6.6 m |
+| 522956663 | 858 | -1078 | 15.4 m | height tag | `city-95885` | 7.04 m | +8.4 m |
+| 522963301 | 858 | -196 | 10.0 m | height tag | `city-403091` | 3.58 m | +6.4 m |
+| 522955569 | 859 | -967 | 15.8 m | height tag | `city-9766` | 7.42 m | +8.4 m |
+| 522963310 | 859 | -110 | 10.3 m | height tag | `city-197126` | 3.15 m | +7.2 m |
+| 522963789 | 861 | -11 | 16.0 m | height tag | `city-440570` | 3.02 m | +13.0 m |
+| 522956760 | 862 | -1229 | 16.8 m | height tag | `city-108157` | 8.75 m | +8.1 m |
+| 1099428322 | 862 | 76 | 5 m | default 5 m | `osm-1099428322` | 2.76 m | +2.2 m |
+| 522956712 | 864 | -1176 | 16.6 m | height tag | `city-394851` | 8.9 m | +7.7 m |
+| 522963362 | 864 | 90 | 8.5 m | height tag | `city-82018` | 3.43 m | +5.1 m |
+| 522962686 | 866 | -314 | 12.8 m | height tag | `city-373575` | 5.58 m | +7.2 m |
+| 522956728 | 867 | -1292 | 12.1 m | height tag | `city-315134` | 3.82 m | +8.3 m |
+| 522955597 | 867 | -1025 | 15.2 m | height tag | `city-26390` | 4.69 m | +10.5 m |
+| 1099434336 | 867 | -833 | 5 m | default 5 m | `city-88484` | 8.8 m | -3.8 m |
+| 522962617 | 867 | -613 | 13.3 m | height tag | `city-84330` | 4.17 m | +9.1 m |
+| 522955871 | 868 | -743 | 19.6 m | height tag | `city-230503` | 3.65 m | +16.0 m |
+| 522962620 | 868 | -582 | 10.4 m | height tag | `city-695377` | 6.21 m | +4.2 m |
+| 522963303 | 868 | -141 | 9.7 m | height tag | `city-104575` | 3.34 m | +6.4 m |
+| 522963317 | 869 | -47 | 11.5 m | height tag | `city-299096` | 4.38 m | +7.1 m |
+| 522962636 | 870 | -471 | 11.4 m | height tag | `city-695383` | 3.66 m | +7.7 m |
+| 522963772 | 872 | -666 | 17.5 m | height tag | `city-309089` | 8.69 m | +8.8 m |
+| 522962615 | 872 | -635 | 9.1 m | height tag | `city-390216` | 2.98 m | +6.1 m |
+| 522962621 | 872 | -556 | 13.2 m | height tag | `city-695379` | 10.04 m | +3.2 m |
+| 522963344 | 872 | 59 | 10.0 m | height tag | `city-34324` | 3.6 m | +6.4 m |
+| 522962650 | 873 | -442 | 19.6 m | height tag | `city-237115` | 8.76 m | +10.8 m |
+| 522962624 | 874 | -541 | 18.1 m | height tag | `city-54528` | 9.38 m | +8.7 m |
+| 522963288 | 874 | -243 | 12.2 m | height tag | `city-81497` | 3.93 m | +8.3 m |
+| 522955581 | 875 | -785 | 14.9 m | height tag | `city-440478` | 8.03 m | +6.9 m |
+| 522962616 | 875 | -600 | 10.4 m | height tag | `osm-522962616` | 3.49 m | +6.9 m |
+| 522963377 | 875 | 141 | 9.7 m | height tag | `city-367263` | 3.11 m | +6.6 m |
+| 522962630 | 876 | -499 | 13.3 m | height tag | `city-440489` | 3.58 m | +9.7 m |
+| 522956667 | 877 | -1220 | 8.6 m | height tag | `city-265551` | 4.32 m | +4.3 m |
+| 522956771 | 878 | -1102 | 14.2 m | height tag | `city-141029` | 3.52 m | +10.7 m |
+| 1377913932 | 878 | -941 | 5 m | default 5 m | `city-695366` | 8.2 m | -3.2 m |
+| 522963293 | 878 | -188 | 10.7 m | height tag | `city-771944` | 6.78 m | +3.9 m |
+| 522963353 | 878 | 89 | 10.1 m | height tag | `city-257180` | 3.42 m | +6.7 m |
+| 522956705 | 881 | -1191 | 19.1 m | height tag | `city-376590` | 9.08 m | +10.0 m |
+| 522962626 | 881 | -522 | 19.0 m | height tag | `city-90084` | 8.92 m | +10.1 m |
+| 522963319 | 882 | -1 | 10.1 m | height tag | `city-28406` | 3.22 m | +6.9 m |
+| 522963313 | 883 | -48 | 15.8 m | height tag | `city-440569` | 9.24 m | +6.6 m |
+| 522963334 | 886 | 65 | 9.9 m | height tag | `city-94005` | 3.29 m | +6.6 m |
+| 522956671 | 889 | -1237 | 11.3 m | height tag | `city-174909` | 3.79 m | +7.5 m |
+| 522955594 | 889 | -973 | 13.9 m | height tag | `city-771913` | 4.08 m | +9.8 m |
+| 522955872 | 890 | -749 | 17.8 m | height tag | `city-40780` | 3.13 m | +14.7 m |
+| 522962671 | 890 | -330 | 14.1 m | height tag | `city-695419` | 9.37 m | +4.7 m |
+| 522956784 | 891 | -1311 | 14.7 m | height tag | `city-46443` | 4.77 m | +9.9 m |
+| 522963342 | 892 | 96 | 9.9 m | height tag | `city-440605` | 3.42 m | +6.5 m |
+| 522963298 | 894 | -128 | 10.9 m | height tag | `city-18392` | 3.2 m | +7.7 m |
+| 522955587 | 895 | -1027 | 12.6 m | height tag | `city-440452` | 3.69 m | +8.9 m |
+| 522955570 | 895 | -880 | 10.7 m | height tag | `city-138985` | 8.47 m | +2.2 m |
+| 522956767 | 896 | -1212 | 10.4 m | height tag | `city-111128` | 3.44 m | +7.0 m |
+| 522962606 | 896 | -678 | 12.4 m | height tag | `city-315642` | 3.94 m | +8.5 m |
+| 522955572 | 897 | -841 | 10.7 m | height tag | `city-335526` | 3.44 m | +7.3 m |
+| 522956751 | 899 | -1132 | 12.7 m | height tag | `city-392352` | 3.86 m | +8.8 m |
+| 522963290 | 901 | -187 | 18.6 m | height tag | `city-211161` | 9.5 m | +9.1 m |
+| 522955592 | 905 | -949 | 11.5 m | height tag | `city-365144` | 3.61 m | +7.9 m |
+| 522962601 | 905 | -691 | 11.5 m | height tag | `city-695374` | 3.27 m | +8.2 m |
+| 522963328 | 905 | 68 | 10.9 m | height tag | `city-279498` | 4.31 m | +6.6 m |
+| 522962652 | 906 | -344 | 12.8 m | height tag | `city-237212` | 3.98 m | +8.8 m |
+| 522963300 | 906 | -95 | 10.3 m | height tag | `city-340723` | 3.25 m | +7.1 m |
+| 522963283 | 908 | -235 | 12.6 m | height tag | `city-169079` | 6.76 m | +5.8 m |
+| 522963330 | 908 | 99 | 9.2 m | height tag | `city-695433` | 3.26 m | +5.9 m |
+| 522963312 | 912 | -1 | 11.7 m | height tag | `city-310192` | 3.25 m | +8.4 m |
+| 522962667 | 917 | -288 | 9.0 m | height tag | `city-440542` | 3.22 m | +5.8 m |
+| 522956706 | 918 | -1326 | 18.8 m | height tag | `city-695348` | 10.27 m | +8.5 m |
+| 890998197 | 918 | -1252 | 5 m | default 5 m | `city-771908` | 8.05 m | -3.1 m |
+| 522955566 | 920 | -843 | 17.9 m | height tag | `city-298124` | 4.19 m | +13.7 m |
+| 522963791 | 920 | -124 | 15.2 m | height tag | `city-771941` | 9.53 m | +5.7 m |
+| 522955807 | 921 | -983 | 11.6 m | height tag | `city-695361` | 3.97 m | +7.6 m |
+| 522963281 | 921 | -226 | 12.0 m | height tag | `city-771936` | 5.88 m | +6.1 m |
+| 522955810 | 922 | -884 | 17.7 m | height tag | `city-695364` | 9.49 m | +8.2 m |
+| 522963294 | 925 | -92 | 10.2 m | height tag | `city-120084` | 3.04 m | +7.2 m |
+| 522963316 | 925 | 73 | 11.0 m | height tag | `city-86909` | 3.71 m | +7.3 m |
+| 522962938 | 926 | -699 | 17.5 m | height tag | `city-440480` | 8.37 m | +9.1 m |
+| 522962614 | 926 | -542 | 18.7 m | height tag | `city-12157` | 8.84 m | +9.9 m |
+| 522963766 | 926 | -369 | 12.1 m | height tag | `city-695417` | 3.16 m | +8.9 m |
+| 522963323 | 926 | 104 | 9.9 m | height tag | `city-179182` | 3.31 m | +6.6 m |
+| 522955787 | 927 | -1047 | 19.8 m | height tag | `city-294528` | 9.53 m | +10.3 m |
+| 522963771 | 927 | -504 | 16.0 m | height tag | `city-375974` | 3.52 m | +12.5 m |
+| 522956716 | 928 | -1146 | 14.6 m | height tag | `city-289650` | 9.01 m | +5.6 m |
+| 522962648 | 928 | -299 | 7.8 m | height tag | `osm-522962648` | 2.51 m | +5.3 m |
+| 522963049 | 930 | -281 | 9.3 m | height tag | `city-117830` | 3.16 m | +6.1 m |
+| 522962611 | 931 | -566 | 12.3 m | height tag | `city-271681` | 4.19 m | +8.1 m |
+| 522963769 | 931 | -442 | 12.4 m | height tag | `city-419988` | 3.9 m | +8.5 m |
+| 522962623 | 932 | -424 | 12.2 m | height tag | `city-377446` | 3.51 m | +8.7 m |
+| 522955586 | 933 | -954 | 10.7 m | height tag | `city-127733` | 4.11 m | +6.6 m |
+| 522963305 | 933 | 4 | 10.2 m | height tag | `city-336363` | 3.52 m | +6.7 m |
+| 522963770 | 934 | -458 | 14.9 m | height tag | `city-111763` | 3.97 m | +10.9 m |
+| 522963279 | 934 | -220 | 12.1 m | height tag | `city-123119` | 5.92 m | +6.2 m |
+| 522956737 | 935 | -1221 | 10.2 m | height tag | `city-190575` | 3.8 m | +6.4 m |
+| 522955573 | 936 | -755 | 9.7 m | height tag | `city-771917` | 2.84 m | +6.9 m |
+| 522962936 | 936 | -676 | 10.6 m | height tag | `osm-522962936` | 3.06 m | +7.5 m |
+| 522962619 | 936 | -479 | 18.7 m | height tag | `city-276504` | 7.46 m | +11.2 m |
+| 522963768 | 936 | -407 | 11.6 m | height tag | `city-162051` | 3.55 m | +8.1 m |
+| 522963793 | 937 | -172 | 18.0 m | height tag | `city-771937` | 8.73 m | +9.3 m |
+| 522963314 | 940 | 88 | 8.8 m | height tag | `city-285203` | 4.4 m | +4.4 m |
+| 522962931 | 944 | -702 | 12.2 m | height tag | `city-695369` | 9.38 m | +2.8 m |
+| 522963273 | 944 | -274 | 11.2 m | height tag | `city-68716` | 3.45 m | +7.7 m |
+| 522963295 | 944 | -33 | 10.6 m | height tag | `city-283974` | 3.01 m | +7.6 m |
+| 522956700 | 945 | -1264 | 12.3 m | height tag | `city-695350` | 9.28 m | +3.0 m |
+| 522955789 | 946 | -995 | 15.0 m | height tag | `city-27041` | 7.8 m | +7.2 m |
+| 522955591 | 946 | -854 | 10.9 m | height tag | `city-695363` | 8.75 m | +2.2 m |
+| 522962599 | 947 | -622 | 13.0 m | height tag | `city-742447` | 6.12 m | +6.9 m |
+| 522962633 | 948 | -304 | 9.2 m | height tag | `city-188238` | 3.11 m | +6.1 m |
+| 522963286 | 948 | -116 | 12.9 m | height tag | `city-78222` | 3.1 m | +9.8 m |
+| 522963289 | 949 | -82 | 10.0 m | height tag | `city-695423` | 3.29 m | +6.7 m |
+| 522963309 | 950 | 79 | 13.1 m | height tag | `city-32508` | 5.79 m | +7.3 m |
+| 522956763 | 952 | -1230 | 13.3 m | height tag | `city-771905` | 3.48 m | +9.8 m |
+| 522956691 | 952 | -1166 | 16.2 m | height tag | `city-371668` | 7.98 m | +8.2 m |
+| 522955588 | 952 | -894 | 9.6 m | height tag | `city-350666` | 3.06 m | +6.5 m |
+| 522956719 | 953 | -1326 | 11.2 m | height tag | `city-107172` | 3.09 m | +8.1 m |
+| 522962628 | 957 | -323 | 15.9 m | height tag | `city-128793` | 8.32 m | +7.6 m |
+| 522963271 | 957 | -266 | 10.5 m | height tag | `city-37409` | 3.5 m | +7.0 m |
+| 522963276 | 958 | -189 | 11.4 m | height tag | `city-39433` | 3.65 m | +7.8 m |
+| 522963278 | 958 | -168 | 14.1 m | height tag | `city-771934` | 8.08 m | +6.0 m |
+| 522955568 | 959 | -758 | 10.5 m | height tag | `city-418692` | 3.15 m | +7.3 m |
+| 522955589 | 960 | -864 | 9.2 m | height tag | `city-256829` | 3.23 m | +6.0 m |
+| 522955788 | 961 | -965 | 11.3 m | height tag | `city-771909` | 7.92 m | +3.4 m |
+| 522962934 | 961 | -641 | 11.8 m | height tag | `osm-522962934` | 2.9 m | +8.9 m |
+| 522963297 | 962 | 10 | 9.8 m | height tag | `city-771948` | 3.41 m | +6.4 m |
+| 522963291 | 963 | -29 | 9.1 m | height tag | `city-120821` | 3.16 m | +5.9 m |
+| 522962921 | 969 | -711 | 12.1 m | height tag | `osm-522962921` | 9.07 m | +3.0 m |
+| 522962622 | 969 | -345 | 10.3 m | height tag | `city-254622` | 3.52 m | +6.8 m |
+| 1087541626 | 970 | -1280 | 5 m | default 5 m | `city-440444` | 8.92 m | -3.9 m |
+| 522963269 | 972 | -259 | 14.3 m | height tag | `city-771929` | 7.6 m | +6.7 m |
+| 522955811 | 973 | -868 | 14.6 m | height tag | `city-361574` | 9.38 m | +5.2 m |
+| 522955809 | 974 | -812 | 10.2 m | height tag | `city-16091` | 3.21 m | +7.0 m |
+| 522956668 | 976 | -1237 | 17.7 m | height tag | `city-191046` | 9.05 m | +8.6 m |
+| 522963275 | 977 | -163 | 14.1 m | height tag | `city-771933` | 4.88 m | +9.2 m |
+| 522955764 | 978 | -1074 | 18.4 m | height tag | `city-316591` | 9.19 m | +9.2 m |
+| 522955776 | 978 | -1010 | 11.5 m | height tag | `city-74234` | 3.31 m | +8.2 m |
+| 522962920 | 978 | -698 | 14.9 m | height tag | `osm-522962920` | 5.22 m | +9.7 m |
+| 522956801 | 979 | -1342 | 13.4 m | height tag | `city-695343` | 4.42 m | +9.0 m |
+| 522963282 | 979 | -85 | 9.8 m | height tag | `city-10849` | 3.42 m | +6.4 m |
+| 522963292 | 979 | 9 | 10.0 m | height tag | `city-101312` | 3.94 m | +6.1 m |
+| 522955792 | 980 | -898 | 10.2 m | height tag | `city-695359` | 2.88 m | +7.3 m |
+| 522963280 | 980 | -114 | 10.9 m | height tag | `city-221332` | 3.35 m | +7.6 m |
+| 522962618 | 982 | -368 | 11.8 m | height tag | `city-262113` | 3.74 m | +8.1 m |
+| 522962608 | 983 | -467 | 9.3 m | height tag | `city-311516` | 3.25 m | +6.1 m |
+| 522963794 | 984 | -285 | 11.3 m | height tag | `city-54724` | 3.16 m | +8.1 m |
+| 522963287 | 984 | -31 | 17.5 m | height tag | `city-440568` | 9.13 m | +8.4 m |
+| 522956787 | 985 | -1179 | 12.3 m | height tag | `city-340159` | 3.94 m | +8.4 m |
+| 522955595 | 986 | -767 | 15.8 m | height tag | `city-440475` | 8.24 m | +7.6 m |
+| 522962598 | 986 | -545 | 11.3 m | height tag | `city-695410` | 3.84 m | +7.5 m |
+| 522955779 | 987 | -975 | 10.9 m | height tag | `city-270886` | 3.94 m | +7.0 m |
+| 522962937 | 987 | -573 | 9.5 m | height tag | `city-695409` | 3.85 m | +5.7 m |
+| 522962610 | 988 | -447 | 11.6 m | height tag | `city-440545` | 4.13 m | +7.5 m |
+| 522955583 | 990 | -869 | 12.4 m | height tag | `city-771910` | 3.52 m | +8.9 m |
+| 522963267 | 993 | -239 | 13.9 m | height tag | `city-105658` | 7.54 m | +6.4 m |
+| 522963236 | 996 | -712 | 14.9 m | height tag | `city-771914` | 9.23 m | +5.7 m |
+| 522962933 | 996 | -591 | 15.8 m | height tag | `city-695407` | 8.65 m | +7.2 m |
+| 522956678 | 997 | -1288 | 13.3 m | height tag | `city-62758` | 3.83 m | +9.5 m |
+| 522956672 | 998 | -1245 | 17.4 m | height tag | `city-276393` | 8.5 m | +8.9 m |
+| 522962612 | 1000 | -396 | 9.8 m | height tag | `city-695414` | 3.61 m | +6.2 m |
+| 522955761 | 1001 | -1024 | 10.5 m | height tag | `city-286484` | 3.67 m | +6.8 m |
+| 522963061 | 1001 | -310 | 12.3 m | height tag | `city-695415` | 3.95 m | +8.4 m |
+| 522955814 | 1003 | -914 | 10.5 m | height tag | `city-44125` | 3.14 m | +7.4 m |
+| 522955746 | 1005 | -1086 | 16.6 m | height tag | `city-742444` | 7.88 m | +8.7 m |
+| 522962919 | 1005 | -657 | 17.7 m | height tag | `city-440550` | 8.81 m | +8.9 m |
+| 522955585 | 1006 | -819 | 9.5 m | height tag | `city-275939` | 3.45 m | +6.0 m |
+| 522955590 | 1007 | -777 | 10.6 m | height tag | `city-300872` | 3.22 m | +7.4 m |
+| 522955813 | 1009 | -879 | 13.9 m | height tag | `city-358351` | 6.25 m | +7.7 m |
+| 522956674 | 1010 | -1353 | 14.2 m | height tag | `city-256919` | 4.61 m | +9.6 m |
+| 522962914 | 1011 | -332 | 10.3 m | height tag | `city-205148` | 3.28 m | +7.0 m |
+| 522955767 | 1012 | -989 | 12.3 m | height tag | `city-126961` | 4.4 m | +7.9 m |
+| 522962923 | 1013 | -606 | 15.9 m | height tag | `city-391698` | 8.67 m | +7.2 m |
+| 522962935 | 1016 | -522 | 17.8 m | height tag | `city-440548` | 3.01 m | +14.8 m |
+| 522962613 | 1016 | -355 | 17.5 m | height tag | `city-71087` | 9.46 m | +8.0 m |
+| 522956683 | 1017 | -1302 | 13.1 m | height tag | `city-266280` | 3.83 m | +9.3 m |
+| 522956675 | 1017 | -1194 | 17.5 m | height tag | `city-50568` | 8.05 m | +9.4 m |
+| 522962932 | 1018 | -535 | 9.9 m | height tag | `city-246512` | 7.86 m | +2.0 m |
+| 522962939 | 1020 | -502 | 15.7 m | height tag | `city-260570` | 8.92 m | +6.8 m |
+| 522962940 | 1020 | -481 | 9.2 m | height tag | `city-390382` | 3.64 m | +5.6 m |
+| 522956730 | 1021 | -1248 | 17.1 m | height tag | `city-331889` | 8.78 m | +8.3 m |
+| 522962941 | 1022 | -468 | 11.4 m | height tag | `city-251870` | 5.6 m | +5.8 m |
+| 522963268 | 1022 | -155 | 12.2 m | height tag | `city-376206` | 6.25 m | +5.9 m |
+| 522963274 | 1022 | -98 | 11.3 m | height tag | `city-771932` | 3.86 m | +7.4 m |
+| 522962930 | 1023 | -554 | 16.1 m | height tag | `city-338930` | 8.43 m | +7.7 m |
+| 522963235 | 1024 | -660 | 18.7 m | height tag | `city-2048` | 5.96 m | +12.7 m |
+| 522962924 | 1024 | -579 | 15.3 m | height tag | `city-413990` | 8.46 m | +6.8 m |
+| 522963272 | 1024 | -130 | 11.8 m | height tag | `city-389009` | 4.13 m | +7.7 m |
+| 522962609 | 1026 | -380 | 10.3 m | height tag | `city-294427` | 3.25 m | +7.1 m |
+| 522963265 | 1028 | -176 | 10.0 m | height tag | `city-55115` | 3.58 m | +6.4 m |
+| 522955769 | 1030 | -928 | 17.7 m | height tag | `osm-522955769` | 11.1 m | +6.6 m |
+| 522956701 | 1031 | -1369 | 19.4 m | height tag | `city-132115` | 9.69 m | +9.7 m |
+| 522955786 | 1031 | -826 | 14.2 m | height tag | `city-209803` | 5.19 m | +9.0 m |
+| 522962605 | 1031 | -404 | 10.1 m | height tag | `city-695412` | 6.67 m | +3.4 m |
+| 522963263 | 1031 | -207 | 10.7 m | height tag | `city-252414` | 3.68 m | +7.0 m |
+| 522955741 | 1032 | -1043 | 10.8 m | height tag | `city-159257` | 3.84 m | +7.0 m |
+| 522955584 | 1032 | -782 | 17.1 m | height tag | `city-339989` | 9.6 m | +7.5 m |
+| 522962912 | 1032 | -601 | 14.1 m | height tag | `city-418726` | 7.59 m | +6.5 m |
+| 522955730 | 1034 | -1107 | 13.3 m | height tag | `city-59173` | 4.33 m | +9.0 m |
+| 522963261 | 1035 | -227 | 10.5 m | height tag | `city-74570` | 3.62 m | +6.9 m |
+| 522955748 | 1038 | -1006 | 10.5 m | height tag | `city-220820` | 3.84 m | +6.7 m |
+| 522963259 | 1038 | -247 | 11.2 m | height tag | `city-136270` | 4.68 m | +6.5 m |
+| 522963227 | 1041 | -732 | 12.4 m | height tag | `city-167537` | 5.64 m | +6.8 m |
+| 522956711 | 1042 | -1257 | 17.8 m | height tag | `city-382474` | 8.54 m | +9.3 m |
+| 522963270 | 1042 | -109 | 9.3 m | height tag | `city-234957` | 3.64 m | +5.7 m |
+| 522956686 | 1043 | -1305 | 12.0 m | height tag | `city-771900` | 9.89 m | +2.1 m |
+| 522956794 | 1044 | -1201 | 14.9 m | height tag | `city-89720` | 3.66 m | +11.2 m |
+| 522963257 | 1047 | -263 | 12.4 m | height tag | `city-183677` | 5.52 m | +6.9 m |
+| 522955757 | 1048 | -938 | 10.9 m | height tag | `city-695355` | 3.16 m | +7.7 m |
+| 522963233 | 1048 | -651 | 18.6 m | height tag | `city-771912` | 9.96 m | +8.6 m |
+| 522963255 | 1048 | -284 | 10.9 m | height tag | `city-771924` | 8.68 m | +2.2 m |
+| 522955780 | 1054 | -841 | 12.4 m | height tag | `city-199654` | 4.08 m | +8.3 m |
+| 1099433346 | 1054 | -247 | 5 m | default 5 m | `osm-1099433346` | 2.72 m | +2.3 m |
+| 522963264 | 1056 | -147 | 9.7 m | height tag | `city-103810` | 4.08 m | +5.6 m |
+| 522963254 | 1058 | -307 | 11.0 m | height tag | `city-376211` | 3.13 m | +7.9 m |
+| 522955721 | 1060 | -1114 | 15.1 m | height tag | `city-253794` | 4.11 m | +11.0 m |
+| 522956665 | 1061 | -1399 | 13.1 m | height tag | `city-193435` | 5.28 m | +7.8 m |
+| 522955783 | 1061 | -784 | 11.6 m | height tag | `city-244511` | 3.28 m | +8.3 m |
+| 522963260 | 1062 | -192 | 11.6 m | height tag | `city-726620` | 8.99 m | +2.6 m |
+| 1087541043 | 1063 | -1326 | 5 m | default 5 m | `city-771897` | 7.7 m | -2.7 m |
+| 522963262 | 1063 | -169 | 11.2 m | height tag | `city-358467` | 3.58 m | +7.6 m |
+| 522955737 | 1064 | -1018 | 12.4 m | height tag | `city-358617` | 3.74 m | +8.7 m |
+| 522956696 | 1065 | -1261 | 17.4 m | height tag | `city-174973` | 8.43 m | +9.0 m |
+| 522963251 | 1065 | -328 | 8.4 m | height tag | `city-755126` | 3.51 m | +4.9 m |
+| 522963472 | 1072 | -724 | 12.1 m | height tag | `city-417974` | 4.12 m | +8.0 m |
+| 522963256 | 1072 | -232 | 10.4 m | height tag | `city-328568` | 3.44 m | +7.0 m |
+| 522963258 | 1072 | -210 | 10.7 m | height tag | `city-400064` | 3.54 m | +7.2 m |
+| 522963664 | 1073 | -639 | 15.5 m | height tag | `city-755123` | 3.3 m | +12.2 m |
+| 522962922 | 1073 | -486 | 12.1 m | height tag | `city-113652` | 4.29 m | +7.8 m |
+| 522962925 | 1074 | -463 | 11.3 m | height tag | `city-303663` | 3.26 m | +8.0 m |
+| 1077518578 | 1075 | -560 | 5 m | default 5 m | `city-695404` | 10.12 m | -5.1 m |
+| 522962911 | 1075 | -527 | 9.5 m | height tag | `city-170999` | 3.3 m | +6.2 m |
+| 522955722 | 1076 | -1058 | 9.8 m | height tag | `city-97089` | 3.65 m | +6.2 m |
+| 522956739 | 1077 | -1204 | 17.9 m | height tag | `city-323335` | 8.92 m | +9.0 m |
+| 522963048 | 1078 | -350 | 9.6 m | height tag | `city-178725` | 3.44 m | +6.2 m |
+| 522963253 | 1078 | -255 | 10.8 m | height tag | `city-695413` | 3.75 m | +7.1 m |
+| 522955817 | 1079 | -952 | 17.7 m | height tag | `city-695352` | 8.97 m | +8.7 m |
+| 522955768 | 1079 | -852 | 13.5 m | height tag | `city-85239` | 7.59 m | +5.9 m |
+| 522963231 | 1079 | -601 | 12.9 m | height tag | `city-755122` | 9.02 m | +3.9 m |
+| 522956780 | 1081 | -1405 | 22.7 m | height tag | `city-771890` | 11.66 m | +11.0 m |
+| 522956660 | 1083 | -1276 | 17.2 m | height tag | `city-440439` | 9.53 m | +7.7 m |
+| 522962928 | 1083 | -443 | 17.8 m | height tag | `city-129716` | 9.09 m | +8.7 m |
+| 522963247 | 1084 | -303 | 8.8 m | height tag | `city-366963` | 3.43 m | +5.4 m |
+| 522955775 | 1086 | -784 | 10.4 m | height tag | `city-440474` | 3.54 m | +6.9 m |
+| 522962929 | 1086 | -428 | 10.9 m | height tag | `city-299650` | 3.75 m | +7.2 m |
+| 522963252 | 1086 | -275 | 12.6 m | height tag | `city-287834` | 4.02 m | +8.6 m |
+| 522955711 | 1087 | -1125 | 18.0 m | height tag | `city-377189` | 8.54 m | +9.5 m |
+| 522962913 | 1087 | -374 | 9.8 m | height tag | `city-440537` | 3.74 m | +6.1 m |
+| 522955743 | 1089 | -912 | 16.4 m | height tag | `city-290521` | 8.58 m | +7.8 m |
+| 522963249 | 1089 | -295 | 12.6 m | height tag | `city-40136` | 6.18 m | +6.4 m |
+| 522955812 | 1091 | -809 | 15.5 m | height tag | `city-440473` | 4.89 m | +10.6 m |
+| 522963471 | 1091 | -723 | 11.4 m | height tag | `city-204061` | 3.3 m | +8.1 m |
+| 522955816 | 1095 | -962 | 17.8 m | height tag | `city-440468` | 3.33 m | +14.5 m |
+| 522955712 | 1097 | -1075 | 9.8 m | height tag | `city-97080` | 3.89 m | +5.9 m |
+| 522955760 | 1098 | -834 | 12.0 m | height tag | `city-371950` | 4.36 m | +7.6 m |
+| 522963795 | 1098 | -312 | 11.7 m | height tag | `city-764257` | 5.94 m | +5.8 m |
+| 522955718 | 1102 | -1032 | 11.2 m | height tag | `city-120704` | 7.63 m | +3.6 m |
+| 522955754 | 1102 | -860 | 9.9 m | height tag | `city-37805` | 4.28 m | +5.6 m |
+| 522962927 | 1102 | -399 | 12.3 m | height tag | `city-5714` | 3.89 m | +8.4 m |
+| 522956749 | 1103 | -1217 | 17.3 m | height tag | `city-367416` | 8.38 m | +8.9 m |
+| 522963245 | 1104 | -328 | 10.6 m | height tag | `city-764256` | 6.56 m | +4.0 m |
+| 522956725 | 1106 | -1422 | 14.9 m | height tag | `city-188567` | 4.24 m | +10.7 m |
+| 522956765 | 1107 | -1350 | 10.8 m | height tag | `city-315833` | 3.56 m | +7.2 m |
+| 522955735 | 1110 | -921 | 10.3 m | height tag | `city-216188` | 4.26 m | +6.0 m |
+| 522963666 | 1112 | -516 | 12.3 m | height tag | `city-210041` | 5.61 m | +6.7 m |
+| 522955685 | 1113 | -1130 | 17.6 m | height tag | `city-356349` | 8.91 m | +8.7 m |
+| 522963470 | 1113 | -716 | 11.9 m | height tag | `city-695357` | 4.96 m | +6.9 m |
+| 522955725 | 1115 | -965 | 16.8 m | height tag | `city-226874` | 8.7 m | +8.1 m |
+| 522963796 | 1115 | -350 | 17.3 m | height tag | `city-295196` | 3.91 m | +13.4 m |
+| 522956735 | 1123 | -1424 | 18.6 m | height tag | `city-764254` | 10.4 m | +8.2 m |
+| 522963668 | 1123 | -541 | 12.3 m | height tag | `city-76975` | 3.04 m | +9.3 m |
+| 522955708 | 1124 | -1036 | 15.4 m | height tag | `city-421407` | 8.64 m | +6.8 m |
+| 522955688 | 1125 | -1074 | 10.3 m | height tag | `city-251815` | 4.09 m | +6.2 m |
+| 522963665 | 1126 | -482 | 14.6 m | height tag | `city-250128` | 9.98 m | +4.6 m |
+| 522963228 | 1128 | -560 | 11.8 m | height tag | `city-335793` | 3.37 m | +8.4 m |
+| 522963243 | 1128 | -368 | 12.6 m | height tag | `osm-522963243` | 10.52 m | +2.1 m |
+| 522956680 | 1129 | -1288 | 10.2 m | height tag | `city-348365` | 3.34 m | +6.9 m |
+| 522956773 | 1130 | -1364 | 11.8 m | height tag | `city-695325` | 3.83 m | +8.0 m |
+| 522955759 | 1131 | -769 | 10.5 m | height tag | `city-56628` | 4.42 m | +6.1 m |
+| 522963474 | 1134 | -575 | 11.6 m | height tag | `city-25622` | 3.55 m | +8.1 m |
+| 522963466 | 1136 | -701 | 15.6 m | height tag | `city-182858` | 5.31 m | +10.3 m |
+| 522956758 | 1138 | -1230 | 12.0 m | height tag | `city-120254` | 3.18 m | +8.8 m |
+| 522955674 | 1138 | -1134 | 16.8 m | height tag | `city-247873` | 8.59 m | +8.2 m |
+| 522955830 | 1138 | -798 | 15.6 m | height tag | `city-117711` | 4.23 m | +11.4 m |
+| 522956694 | 1143 | -1426 | 19.2 m | height tag | `city-764253` | 10.27 m | +8.9 m |
+| 522963468 | 1145 | -682 | 17.0 m | height tag | `city-361451` | 8.02 m | +9.0 m |
+| 522955694 | 1146 | -1045 | 10.2 m | height tag | `city-771901` | 3.76 m | +6.4 m |
+| 522955734 | 1148 | -851 | 11.4 m | height tag | `city-726617` | 3.61 m | +7.8 m |
+| 522955755 | 1151 | -754 | 14.6 m | height tag | `city-225419` | 7.92 m | +6.7 m |
+| 522963670 | 1152 | -606 | 20.4 m | height tag | `city-228907` | 9.24 m | +11.2 m |
+| 522955728 | 1154 | -878 | 9.7 m | height tag | `city-440526` | 3.27 m | +6.4 m |
+| 522963467 | 1154 | -655 | 10.1 m | height tag | `city-302402` | 3.07 m | +7.0 m |
+| 522955675 | 1155 | -1078 | 10.4 m | height tag | `city-74183` | 4.15 m | +6.2 m |
+| 522955829 | 1155 | -798 | 17.8 m | height tag | `city-246954` | 6.11 m | +11.7 m |
+| 522955715 | 1156 | -934 | 12.3 m | height tag | `city-349685` | 3.72 m | +8.6 m |
+| 522956723 | 1157 | -1300 | 17.8 m | height tag | `city-771886` | 3.29 m | +14.5 m |
+| 522955661 | 1159 | -1136 | 14.4 m | height tag | `city-79777` | 7.67 m | +6.7 m |
+| 522963469 | 1159 | -638 | 10.3 m | height tag | `city-90616` | 3.48 m | +6.8 m |
+| 522956744 | 1162 | -1430 | 13.0 m | height tag | `city-771880` | 10.61 m | +2.4 m |
+| 522955702 | 1162 | -970 | 10.8 m | height tag | `city-36747` | 3.01 m | +7.8 m |
+| 522963232 | 1162 | -421 | 16.8 m | height tag | `city-146870` | 8.09 m | +8.7 m |
+| 522956685 | 1163 | -1370 | 11.7 m | height tag | `city-193675` | 3.9 m | +7.8 m |
+| 522956690 | 1168 | -1321 | 10.9 m | height tag | `city-771883` | 8.29 m | +2.6 m |
+| 522955701 | 1169 | -946 | 10.8 m | height tag | `osm-522955701` | 3.9 m | +6.9 m |
+| 522955723 | 1172 | -850 | 16.5 m | height tag | `city-133553` | 8.11 m | +8.4 m |
+| 522955747 | 1172 | -733 | 14.6 m | height tag | `city-52450` | 8.14 m | +6.5 m |
+| 522955790 | 1172 | -512 | 9.7 m | height tag | `city-309093` | 6.28 m | +3.4 m |
+| 522955731 | 1174 | -800 | 10.8 m | height tag | `city-388982` | 3.48 m | +7.3 m |
+| 522955785 | 1177 | -530 | 12.1 m | height tag | `city-282850` | 6.44 m | +5.7 m |
+| 522956670 | 1179 | -1256 | 20.2 m | height tag | `city-47327` | 9.6 m | +10.6 m |
+| 522955652 | 1181 | -1138 | 12.3 m | height tag | `city-312510` | 3.78 m | +8.5 m |
+| 522955697 | 1186 | -931 | 11.8 m | height tag | `city-281356` | 3.13 m | +8.7 m |
+| 522955745 | 1186 | -716 | 18.1 m | height tag | `city-726619` | 8.73 m | +9.4 m |
+| 522963473 | 1187 | -468 | 15.3 m | height tag | `city-695360` | 7.38 m | +7.9 m |
+| 522955672 | 1189 | -1046 | 11.0 m | height tag | `city-764255` | 3.44 m | +7.6 m |
+| 522956698 | 1195 | -1344 | 10.4 m | height tag | `city-726614` | 3.62 m | +6.8 m |
+| 522955740 | 1195 | -698 | 9.8 m | height tag | `city-272047` | 3.14 m | +6.7 m |
+| 522955717 | 1196 | -851 | 11.1 m | height tag | `city-92864` | 3.3 m | +7.8 m |
+| 522955771 | 1196 | -572 | 10.0 m | height tag | `city-326303` | 3.19 m | +6.8 m |
+| 522955828 | 1197 | -768 | 18.4 m | height tag | `city-228225` | 8.52 m | +9.9 m |
+| 522955750 | 1197 | -663 | 12.4 m | height tag | `city-33356` | 6.0 m | +6.4 m |
+| 522956688 | 1198 | -1270 | 15.0 m | height tag | `city-113799` | 4.01 m | +11.0 m |
+| 522955643 | 1198 | -1156 | 19.2 m | height tag | `city-365871` | 9.32 m | +9.9 m |
+| 1087546577 | 1198 | -798 | 5 m | default 5 m | `city-695345` | 9.38 m | -4.4 m |
+| 522956702 | 1200 | -1434 | 12.2 m | height tag | `city-170802` | 3.21 m | +9.0 m |
+| 522955681 | 1200 | -975 | 12.7 m | height tag | `city-205850` | 4.98 m | +7.7 m |
+| 522955781 | 1203 | -520 | 11.8 m | height tag | `city-270364` | 4.02 m | +7.8 m |
+| 522955766 | 1204 | -588 | 10.6 m | height tag | `city-148015` | 3.08 m | +7.5 m |
+| 522955826 | 1208 | -745 | 16.8 m | height tag | `city-695346` | 8.93 m | +7.9 m |
+| 522955739 | 1213 | -673 | 9.0 m | height tag | `city-695351` | 3.17 m | +5.8 m |
+| 522956708 | 1216 | -1286 | 19.1 m | height tag | `city-310501` | 9.02 m | +10.1 m |
+| 522955770 | 1216 | -537 | 13.0 m | height tag | `city-222803` | 6.43 m | +6.6 m |
+| 522955647 | 1217 | -1083 | 16.2 m | height tag | `city-367712` | 7.95 m | +8.2 m |
+| 522955631 | 1218 | -1178 | 20.1 m | height tag | `city-297317` | 9.1 m | +11.0 m |
+| 522955670 | 1220 | -971 | 10.0 m | height tag | `city-27981` | 3.24 m | +6.8 m |
+| 522955756 | 1220 | -598 | 10.8 m | height tag | `city-70165` | 4.3 m | +6.5 m |
+| 522955825 | 1221 | -718 | 20.7 m | height tag | `city-69046` | 3.36 m | +17.3 m |
+| 522955823 | 1221 | -684 | 17.9 m | height tag | `city-771904` | 9.21 m | +8.7 m |
+| 522956661 | 1226 | -1430 | 12.7 m | height tag | `city-322164` | 3.17 m | +9.5 m |
+| 522955654 | 1228 | -1037 | 12.6 m | height tag | `city-63895` | 5.67 m | +6.9 m |
+| 522955763 | 1229 | -551 | 10.6 m | height tag | `city-102817` | 3.43 m | +7.2 m |
+| 522955752 | 1230 | -580 | 9.2 m | height tag | `osm-522955752` | 4.75 m | +4.4 m |
+| 522956695 | 1234 | -1299 | 17.8 m | height tag | `city-55864` | 8.87 m | +8.9 m |
+| 522955664 | 1235 | -970 | 10.0 m | height tag | `city-84974` | 6.14 m | +3.9 m |
+| 522955682 | 1235 | -886 | 9.8 m | height tag | `city-27601` | 3.29 m | +6.5 m |
+| 522955627 | 1237 | -1195 | 15.3 m | height tag | `city-29753` | 8.73 m | +6.6 m |
+| 522955727 | 1238 | -698 | 18.1 m | height tag | `city-755130` | 9.63 m | +8.5 m |
+| 522955751 | 1238 | -569 | 12.1 m | height tag | `city-742445` | 8.42 m | +3.7 m |
+| 522955691 | 1242 | -850 | 17.5 m | height tag | `city-187937` | 8.72 m | +8.8 m |
+| 522956704 | 1245 | -1415 | 15.2 m | height tag | `city-764252` | 10.25 m | +4.9 m |
+| 522956664 | 1246 | -1316 | 15.7 m | height tag | `city-111633` | 5.8 m | +9.9 m |
+| 522955832 | 1247 | -932 | 17.7 m | height tag | `city-695334` | 8.92 m | +8.8 m |
+| 522955646 | 1248 | -1036 | 11.1 m | height tag | `city-355288` | 8.57 m | +2.5 m |
+| 522955843 | 1251 | -1132 | 9.9 m | height tag | `city-771885` | 3.54 m | +6.4 m |
+| 522955744 | 1251 | -580 | 12.2 m | height tag | `city-771906` | 6.11 m | +6.1 m |
+| 522955620 | 1254 | -1212 | 11.7 m | height tag | `city-398372` | 3.98 m | +7.7 m |
+| 522956791 | 1255 | -1392 | 17.1 m | height tag | `city-771877` | 8.18 m | +8.9 m |
+| 522955638 | 1255 | -1083 | 12.0 m | height tag | `city-440496` | 3.96 m | +8.0 m |
+| 522955655 | 1255 | -971 | 9.5 m | height tag | `city-9125` | 3.37 m | +6.1 m |
+| 522955705 | 1255 | -762 | 9.8 m | height tag | `city-695342` | 5.91 m | +3.9 m |
+| 522956682 | 1261 | -1365 | 19.5 m | height tag | `city-181766` | 8.81 m | +10.7 m |
+| 522956687 | 1261 | -1335 | 19.5 m | height tag | `city-196348` | 8.56 m | +10.9 m |
+| 522955842 | 1265 | -1155 | 10.0 m | height tag | `city-319502` | 3.44 m | +6.6 m |
+| 1087545374 | 1265 | -880 | 5 m | default 5 m | `city-771898` | 9.42 m | -4.4 m |
+| 522955687 | 1265 | -792 | 9.2 m | height tag | `city-181895` | 3.22 m | +6.0 m |
+| 522955733 | 1266 | -599 | 13.2 m | height tag | `city-317776` | 6.94 m | +6.3 m |
+| 522955863 | 1267 | -1233 | 12.1 m | height tag | `city-182541` | 3.86 m | +8.2 m |
+| 522955700 | 1268 | -744 | 9.6 m | height tag | `city-392114` | 3.46 m | +6.1 m |
+| 522955724 | 1268 | -646 | 10.8 m | height tag | `city-66272` | 4.25 m | +6.6 m |
+| 522955679 | 1270 | -839 | 9.2 m | height tag | `city-175047` | 2.88 m | +6.3 m |
+| 522955644 | 1279 | -966 | 10.0 m | height tag | `city-14324` | 3.08 m | +6.9 m |
+| 522955636 | 1281 | -1034 | 11.4 m | height tag | `city-771887` | 3.83 m | +7.6 m |
+| 522955709 | 1282 | -710 | 10.5 m | height tag | `city-118522` | 1.96 m | +8.5 m |
+| 522955844 | 1284 | -1133 | 13.8 m | height tag | `city-285908` | 6.58 m | +7.2 m |
+| 522955716 | 1284 | -658 | 10.5 m | height tag | `city-695344` | 3.46 m | +7.0 m |
+| 522955614 | 1287 | -1169 | 17.1 m | height tag | `city-440493` | 8.41 m | +8.7 m |
+| 522955796 | 1289 | -1252 | 13.8 m | height tag | `city-1307` | 3.78 m | +10.0 m |
+| 522955648 | 1290 | -935 | 11.2 m | height tag | `city-218990` | 3.48 m | +7.7 m |
+| 522955690 | 1295 | -720 | 9.9 m | height tag | `city-17402` | 2.97 m | +6.9 m |
+| 522955720 | 1297 | -623 | 15.2 m | height tag | `city-277485` | 6.77 m | +8.4 m |
+| 522955706 | 1303 | -668 | 11.8 m | height tag | `city-334397` | 5.95 m | +5.9 m |
+| 522955395 | 1308 | -1185 | 10.2 m | height tag | `city-771879` | 3.63 m | +6.6 m |
+| 522955797 | 1309 | -1270 | 13.6 m | height tag | `city-695320` | 8.56 m | +5.0 m |
+| 522955634 | 1309 | -969 | 9.2 m | height tag | `city-26721` | 3.12 m | +6.1 m |
+| 522955838 | 1310 | -1033 | 17.7 m | height tag | `city-155107` | 3.98 m | +13.7 m |
+| 522955671 | 1310 | -780 | 10.2 m | height tag | `city-273724` | 4.09 m | +6.1 m |
+| 522955846 | 1311 | -1140 | 17.9 m | height tag | `city-440494` | 3.62 m | +14.3 m |
+| 522955831 | 1314 | -879 | 19.1 m | height tag | `city-179520` | 3.68 m | +15.4 m |
+| 522955656 | 1318 | -836 | 12.9 m | height tag | `city-385803` | 3.39 m | +9.5 m |
+| 522955371 | 1321 | -1391 | 9.9 m | height tag | `osm-522955371` | 3.61 m | +6.3 m |
+| 522955692 | 1321 | -668 | 11.4 m | height tag | `city-6403` | 3.57 m | +7.8 m |
+| 522955359 | 1323 | -1470 | 17.5 m | height tag | `city-771870` | 7.5 m | +10.0 m |
+| 522955383 | 1323 | -1294 | 19.9 m | height tag | `city-360945` | 9.63 m | +10.3 m |
+| 522955678 | 1324 | -734 | 18.8 m | height tag | `city-51739` | 8.43 m | +10.4 m |
+| 522955849 | 1325 | -1205 | 18.7 m | height tag | `city-179188` | 9.21 m | +9.5 m |
+| 522955369 | 1327 | -1419 | 20.6 m | height tag | `city-320472` | 9.28 m | +11.3 m |
+| 522955663 | 1328 | -782 | 9.9 m | height tag | `city-771895` | 3.02 m | +6.9 m |
+| 522955606 | 1332 | -1089 | 11.0 m | height tag | `city-695323` | 8.88 m | +2.1 m |
+| 522955798 | 1335 | -1314 | 17.2 m | height tag | `city-283992` | 8.58 m | +8.6 m |
+| 522955800 | 1336 | -1441 | 11.9 m | height tag | `city-385892` | 3.09 m | +8.8 m |
+| 522955632 | 1336 | -934 | 16.9 m | height tag | `city-101721` | 8.02 m | +8.9 m |
+| 522955680 | 1338 | -678 | 9.8 m | height tag | `city-695338` | 3.48 m | +6.3 m |
+| 522955375 | 1339 | -1334 | 18.8 m | height tag | `city-771873` | 9.53 m | +9.3 m |
+| 522955840 | 1339 | -1032 | 11.9 m | height tag | `city-771881` | 9.37 m | +2.5 m |
+| 522955364 | 1342 | -1395 | 16.2 m | height tag | `city-198881` | 7.91 m | +8.3 m |
+| 522955373 | 1343 | -1366 | 18.6 m | height tag | `city-771872` | 8.85 m | +9.8 m |
+| 522955384 | 1343 | -1226 | 11.9 m | height tag | `city-695317` | 9.11 m | +2.8 m |
+| 522955683 | 1344 | -643 | 14.6 m | height tag | `city-406658` | 7.15 m | +7.4 m |
+| 522955645 | 1346 | -836 | 14.5 m | height tag | `city-265204` | 5.77 m | +8.7 m |
+| 522955665 | 1347 | -738 | 9.7 m | height tag | `osm-522955665` | 11.88 m | -2.2 m |
+| 522955640 | 1349 | -877 | 16.6 m | height tag | `city-771888` | 8.79 m | +7.8 m |
+| 522955653 | 1354 | -785 | 13.9 m | height tag | `city-771894` | 6.78 m | +7.1 m |
+| 522955835 | 1355 | -968 | 17.6 m | height tag | `city-29817` | 3.24 m | +14.4 m |
+| 522955668 | 1355 | -688 | 10.2 m | height tag | `city-357583` | 3.15 m | +7.0 m |
+| 522955848 | 1358 | -1160 | 20.4 m | height tag | `city-327529` | 3.83 m | +16.6 m |
+| 522955379 | 1359 | -1250 | 15.2 m | height tag | `city-771876` | 10.91 m | +4.3 m |
+| 522955393 | 1361 | -1089 | 10.6 m | height tag | `city-9853` | 3.92 m | +6.7 m |
+| 522955836 | 1361 | -931 | 22.1 m | height tag | `city-771882` | 9.22 m | +12.9 m |
+| 522955676 | 1363 | -648 | 13.1 m | height tag | `city-98106` | 5.49 m | +7.6 m |
+| 522955604 | 1365 | -1043 | 11.1 m | height tag | `city-232483` | 3.4 m | +7.7 m |
+| 522955651 | 1368 | -754 | 8.9 m | height tag | `city-771893` | 10.96 m | -2.1 m |
+| 522955637 | 1370 | -841 | 11.2 m | height tag | `city-168` | 8.84 m | +2.4 m |
+| 522955338 | 1372 | -1529 | 21.4 m | height tag | `city-155064` | 10.69 m | +10.7 m |
+| 522955852 | 1375 | -1272 | 12.5 m | height tag | `city-265508` | 2.97 m | +9.5 m |
+| 522955666 | 1376 | -662 | 12.6 m | height tag | `city-150852` | 6.17 m | +6.4 m |
+| 522955850 | 1378 | -1216 | 17.3 m | height tag | `city-695316` | 9.02 m | +8.3 m |
+| 522955639 | 1381 | -791 | 18.0 m | height tag | `city-243178` | 3.15 m | +14.8 m |
+| 522955615 | 1384 | -975 | 11.2 m | height tag | `city-391490` | 3.43 m | +7.8 m |
+| 522955623 | 1385 | -927 | 17.9 m | height tag | `city-140919` | 2.91 m | +15.0 m |
+| 522955822 | 1387 | -769 | 11.9 m | height tag | `city-283720` | 3.37 m | +8.5 m |
+| 522955392 | 1388 | -1048 | 10.9 m | height tag | `city-146608` | 3.44 m | +7.5 m |
+| 522955629 | 1390 | -845 | 10.3 m | height tag | `city-286033` | 3.03 m | +7.3 m |
+| 522955365 | 1391 | -1288 | 16.8 m | height tag | `city-241764` | 9.12 m | +7.7 m |
+| 522955385 | 1391 | -1098 | 11.4 m | height tag | `city-695318` | 8.8 m | +2.6 m |
+| 522955346 | 1393 | -1425 | 11.4 m | height tag | `city-66008` | 3.34 m | +8.1 m |
+| 522955325 | 1394 | -1542 | 20.5 m | height tag | `city-20317` | 10.9 m | +9.6 m |
+| 522955349 | 1397 | -1403 | 17.8 m | height tag | `city-339346` | 9.07 m | +8.7 m |
+| 522955372 | 1397 | -1235 | 14.9 m | height tag | `city-170012` | 7.79 m | +7.1 m |
+| 522955657 | 1397 | -663 | 13.5 m | height tag | `city-124880` | 6.0 m | +7.5 m |
+| 522955340 | 1402 | -1457 | 11.8 m | height tag | `city-272539` | 3.97 m | +7.8 m |
+| 522955386 | 1405 | -1056 | 10.4 m | height tag | `city-303227` | 4.02 m | +6.4 m |
+| 522955622 | 1405 | -887 | 9.7 m | height tag | `city-18261` | 3.4 m | +6.3 m |
+| 522955394 | 1406 | -979 | 13.8 m | height tag | `city-106865` | 3.38 m | +10.4 m |
+| 522955821 | 1406 | -794 | 12.3 m | height tag | `city-90420` | 3.03 m | +9.3 m |
+| 522955351 | 1408 | -1384 | 10.3 m | height tag | `city-100592` | 3.38 m | +6.9 m |
+| 522955363 | 1409 | -1256 | 11.4 m | height tag | `city-356350` | 4.03 m | +7.4 m |
+| 522955642 | 1409 | -719 | 11.5 m | height tag | `city-695330` | 8.93 m | +2.6 m |
+| 522955378 | 1411 | -1150 | 15.5 m | height tag | `city-67561` | 9.8 m | +5.7 m |
+| 522955649 | 1411 | -674 | 10.4 m | height tag | `city-695331` | 3.28 m | +7.1 m |
+| 522955625 | 1413 | -848 | 10.0 m | height tag | `city-742443` | 3.32 m | +6.7 m |
+| 522955352 | 1414 | -1355 | 10.5 m | height tag | `city-382235` | 4.17 m | +6.3 m |
+| 522955621 | 1415 | -874 | 8.8 m | height tag | `osm-522955621` | 2.98 m | +5.8 m |
+| 522955397 | 1419 | -938 | 10.8 m | height tag | `city-12444` | 3.53 m | +7.3 m |
+| 522955381 | 1420 | -1102 | 17.1 m | height tag | `city-290270` | 9.03 m | +8.1 m |
+| 522955354 | 1424 | -1330 | 17.9 m | height tag | `city-695313` | 9.14 m | +8.8 m |
+| 522955382 | 1426 | -1069 | 10.5 m | height tag | `city-440497` | 3.66 m | +6.8 m |
+| 522955641 | 1429 | -681 | 10.5 m | height tag | `city-277288` | 3.41 m | +7.1 m |
+| 522955374 | 1435 | -1153 | 15.1 m | height tag | `city-315526` | 8.31 m | +6.8 m |
+| 522955390 | 1436 | -952 | 9.8 m | height tag | `city-325887` | 3.91 m | +5.9 m |
+| 522955628 | 1439 | -754 | 11.1 m | height tag | `city-771884` | 8.78 m | +2.3 m |
+| 522955331 | 1440 | -1422 | 13.0 m | height tag | `city-353749` | 5.79 m | +7.2 m |
+| 522955387 | 1440 | -979 | 12.0 m | height tag | `city-695319` | 3.78 m | +8.2 m |
+| 522955635 | 1443 | -691 | 16.7 m | height tag | `city-73596` | 9.1 m | +7.6 m |
+| 522955624 | 1447 | -775 | 9.7 m | height tag | `city-382063` | 3.36 m | +6.3 m |
+| 522955309 | 1450 | -1551 | 13.4 m | height tag | `city-54446` | 3.54 m | +9.9 m |
+| 522955357 | 1453 | -1221 | 15.5 m | height tag | `city-8753` | 8.18 m | +7.3 m |
+| 522955367 | 1453 | -1146 | 10.7 m | height tag | `city-205463` | 3.86 m | +6.8 m |
+| 522955345 | 1454 | -1290 | 12.0 m | height tag | `city-315918` | 4.31 m | +7.7 m |
+| 522955362 | 1457 | -1159 | 9.8 m | height tag | `city-205463` | 3.86 m | +5.9 m |
+| 522955398 | 1458 | -858 | 14.6 m | height tag | `city-695321` | 8.46 m | +6.1 m |
+| 522955612 | 1460 | -805 | 11.2 m | height tag | `city-60131` | 3.64 m | +7.6 m |
+| 522955329 | 1462 | -1380 | 9.8 m | height tag | `city-179084` | 3.53 m | +6.3 m |
+| 522955602 | 1463 | -834 | 12.5 m | height tag | `city-108854` | 3.72 m | +8.8 m |
+| 522955335 | 1465 | -1354 | 14.0 m | height tag | `city-327923` | 3.9 m | +10.1 m |
+| 522955837 | 1471 | -969 | 18.2 m | height tag | `city-130781` | 9.19 m | +9.0 m |
+| 522955862 | 1473 | -1479 | 14.4 m | height tag | `city-417450` | 4.44 m | +10.0 m |
+| 522955820 | 1473 | -738 | 10.5 m | height tag | `city-359344` | 8.27 m | +2.2 m |
+| 522955298 | 1475 | -1553 | 13.3 m | height tag | `city-440511` | 9.53 m | +3.8 m |
+| 522955348 | 1475 | -1242 | 11.2 m | height tag | `city-230329` | 3.18 m | +8.0 m |
+| 477368727 | 1475 | 126 | 15.2 m | height tag | `city-354037` | 5.62 m | +9.6 m |
+| 522955388 | 1476 | -882 | 9.8 m | height tag | `city-12567` | 3.41 m | +6.4 m |
+| 522955332 | 1478 | -1334 | 10.7 m | height tag | `city-771864` | 3.36 m | +7.3 m |
+| 522955361 | 1480 | -1142 | 11.8 m | height tag | `city-293789` | 3.8 m | +8.0 m |
+| 522955610 | 1487 | -758 | 16.7 m | height tag | `city-29748` | 8.65 m | +8.0 m |
+| 522955334 | 1488 | -1305 | 11.9 m | height tag | `city-771865` | 3.19 m | +8.7 m |
+| 522955356 | 1490 | -1170 | 11.1 m | height tag | `city-771869` | 8.79 m | +2.3 m |
+| 522955389 | 1490 | -849 | 10.8 m | height tag | `city-267557` | 3.34 m | +7.5 m |
+| 522955303 | 1494 | -1448 | 8.5 m | height tag | `city-771859` | 3.37 m | +5.1 m |
+| 522955396 | 1494 | -799 | 12.6 m | height tag | `city-440519` | 6.36 m | +6.2 m |
+| 522955399 | 1494 | -775 | 12.5 m | height tag | `city-422883` | 5.37 m | +7.1 m |
+| 522955292 | 1498 | -1555 | 15.9 m | height tag | `city-440512` | 4.71 m | +11.2 m |
+| 522955350 | 1498 | -1189 | 11.0 m | height tag | `city-771868` | 8.41 m | +2.6 m |
+| 477379788 | 1499 | -1054 | 9.8 m | height tag | `city-350402` | 3.75 m | +6.1 m |
+| 477368731 | 1499 | -146 | 11.6 m | height tag | `city-273281` | 8.31 m | +3.3 m |
+| 522955860 | 1502 | -1481 | 17.4 m | height tag | `city-282164` | 8.9 m | +8.5 m |
+| 522955339 | 1502 | -1257 | 11.8 m | height tag | `city-228543` | 3.69 m | +8.1 m |
+| 522955343 | 1505 | -1215 | 11.8 m | height tag | `city-169518` | 3.93 m | +7.9 m |
+| 522955341 | 1506 | -1236 | 10.9 m | height tag | `city-308094` | 3.15 m | +7.8 m |
+| 477379787 | 1507 | -1026 | 10.7 m | height tag | `city-764251` | 3.53 m | +7.2 m |
+| 477379786 | 1516 | -1037 | 5 m | default 5 m | `osm-477379786` | 2.83 m | +2.2 m |
+| 522955302 | 1518 | -1408 | 11.2 m | height tag | `city-293271` | 3.4 m | +7.8 m |
+| 477368726 | 1519 | 113 | 10.5 m | height tag | `city-330361` | 7.43 m | +3.1 m |
+| 522955280 | 1524 | -1551 | 18.8 m | height tag | `city-222288` | 9.1 m | +9.7 m |
+| 522955294 | 1525 | -1472 | 14.5 m | height tag | `city-440506` | 6.82 m | +7.7 m |
+| 477379785 | 1528 | -1025 | 10.2 m | height tag | `city-771871` | 3.26 m | +6.9 m |
+| 522955301 | 1532 | -1384 | 11.2 m | height tag | `city-695305` | 8.59 m | +2.6 m |
+| 522955267 | 1536 | -165 | 11.5 m | height tag | `city-270861` | 4.59 m | +6.9 m |
+| 522955286 | 1545 | -1456 | 18.3 m | height tag | `city-440508` | 9.09 m | +9.2 m |
+| 522955344 | 1546 | -1123 | 14.5 m | height tag | `city-440499` | 4.55 m | +9.9 m |
+| 522955279 | 1547 | -1535 | 21.3 m | height tag | `city-771855` | 9.79 m | +11.5 m |
+| 522955308 | 1547 | -1358 | 12.1 m | height tag | `city-316367` | 3.39 m | +8.7 m |
+| 522955311 | 1550 | -1330 | 11.6 m | height tag | `city-362791` | 3.4 m | +8.2 m |
+| 522955313 | 1554 | -1310 | 14.9 m | height tag | `city-31566` | 7.56 m | +7.3 m |
+| 522955287 | 1558 | -1438 | 11.8 m | height tag | `city-695303` | 3.76 m | +8.0 m |
+| 477379782 | 1558 | -1027 | 11.6 m | height tag | `city-120441` | 3.63 m | +8.0 m |
+| 522955271 | 1566 | -1556 | 12.7 m | height tag | `city-695300` | 5.49 m | +7.2 m |
+| 522955859 | 1566 | -1272 | 10.1 m | height tag | `city-695308` | 5.8 m | +4.3 m |
+| 522955330 | 1568 | -1166 | 16.2 m | height tag | `city-329365` | 7.92 m | +8.3 m |
+| 477368733 | 1568 | -180 | 13.9 m | height tag | `city-76403` | 4.62 m | +9.3 m |
+| 522955318 | 1569 | -1243 | 12.1 m | height tag | `city-26202` | 4.1 m | +8.0 m |
+| 522955281 | 1572 | -1418 | 11.0 m | height tag | `city-771856` | 3.71 m | +7.3 m |
+| 522955285 | 1576 | -1393 | 12.3 m | height tag | `city-295801` | 3.84 m | +8.5 m |
+| 522955333 | 1576 | -1123 | 17.0 m | height tag | `city-217002` | 8.61 m | +8.4 m |
+| 477379781 | 1577 | -1033 | 12.1 m | height tag | `city-20648` | 4.06 m | +8.0 m |
+| 522955289 | 1583 | -1367 | 12.3 m | height tag | `city-440510` | 5.58 m | +6.7 m |
+| 522955291 | 1596 | -1347 | 14.9 m | height tag | `city-742442` | 7.23 m | +7.7 m |
+| 522955319 | 1600 | -1161 | 11.5 m | height tag | `city-695310` | 3.73 m | +7.8 m |
+| 88317493 | 1600 | -201 | 7.7 m | height tag | `city-336607` | 4.59 m | +3.1 m |
+| 522955295 | 1601 | -1320 | 11.8 m | height tag | `city-771858` | 4.02 m | +7.8 m |
+| 522955300 | 1601 | -1269 | 11.2 m | height tag | `city-140199` | 3.37 m | +7.8 m |
+| 522955324 | 1604 | -1124 | 10.9 m | height tag | `city-296566` | 3.42 m | +7.5 m |
+| 477379778 | 1606 | -1036 | 12.3 m | height tag | `city-57565` | 3.85 m | +8.5 m |
+| 477379792 | 1612 | -1077 | 11.3 m | height tag | `city-319983` | 3.61 m | +7.7 m |
+| 522955299 | 1620 | -1226 | 10.2 m | height tag | `city-232581` | 4.01 m | +6.2 m |
+| 522955317 | 1626 | -1128 | 15.2 m | height tag | `city-210332` | 5.83 m | +9.4 m |
+| 477379777 | 1630 | -1041 | 11.3 m | height tag | `city-416887` | 3.51 m | +7.8 m |
+| 1377913933 | 1631 | -1470 | 5 m | default 5 m | `city-771853` | 11.31 m | -6.3 m |
+| 522955284 | 1632 | -1280 | 11.2 m | height tag | `city-136360` | 3.54 m | +7.7 m |
+| 522955270 | 1634 | -1438 | 13.1 m | height tag | `city-206208` | 4.44 m | +8.7 m |
+| 477379774 | 1635 | -1080 | 17.6 m | height tag | `city-771863` | 8.91 m | +8.7 m |
+| 522955268 | 1635 | -220 | 7.8 m | height tag | `city-244640` | 4.6 m | +3.2 m |
+| 522955307 | 1641 | -1167 | 13.6 m | height tag | `city-114124` | 3.86 m | +9.7 m |
+| 522955274 | 1646 | -1404 | 21.7 m | height tag | `city-227662` | 10.15 m | +11.5 m |
+| 522955858 | 1650 | -1224 | 14.3 m | height tag | `city-771857` | 5.91 m | +8.4 m |
+| 522955310 | 1650 | -1133 | 12.2 m | height tag | `city-695307` | 3.35 m | +8.8 m |
+| 522955795 | 1652 | -411 | 10.9 m | height tag | `city-350201` | 5.19 m | +5.7 m |
+| 522955293 | 1654 | -1188 | 9.1 m | height tag | `city-239566` | 3.58 m | +5.5 m |
+| 624437023 | 1660 | -388 | 5 m | default 5 m | `osm-624437023` | 2.98 m | +2.0 m |
+| 477379773 | 1661 | -1079 | 13.0 m | height tag | `city-27309` | 3.96 m | +9.0 m |
+| 477379772 | 1661 | -1056 | 5 m | default 5 m | `osm-477379772` | 2.99 m | +2.0 m |
+| 522955804 | 1662 | -1380 | 12.2 m | height tag | `city-33060` | 3.65 m | +8.5 m |
+| 1087540231 | 1672 | -1349 | 5 m | default 5 m | `city-284827` | 9.95 m | -4.9 m |
+| 522955288 | 1672 | -1184 | 15.8 m | height tag | `city-137698` | 8.4 m | +7.4 m |
+| 477379769 | 1673 | -1081 | 5 m | default 5 m | `city-116762` | 8.29 m | -3.3 m |
+| 522955296 | 1676 | -1160 | 12.4 m | height tag | `city-34108` | 4.05 m | +8.4 m |
+| 522955794 | 1677 | -372 | 10.9 m | height tag | `city-318208` | 4.21 m | +6.7 m |
+| 477368734 | 1681 | -218 | 9.1 m | height tag | `city-192496` | 6.0 m | +3.1 m |
+| 522955805 | 1684 | -1322 | 15.4 m | height tag | `city-230443` | 3.95 m | +11.4 m |
+| 477379768 | 1686 | -1079 | 5 m | default 5 m | `city-116762` | 8.29 m | -3.3 m |
+| 477379767 | 1689 | -1092 | 14.7 m | height tag | `city-116762` | 8.29 m | +6.4 m |
+| 477379771 | 1689 | -1034 | 16.4 m | height tag | `city-771861` | 8.61 m | +7.8 m |
+| 477379770 | 1693 | -1059 | 18.4 m | height tag | `city-771860` | 7.27 m | +11.1 m |
+| 522955273 | 1698 | -1298 | 21.4 m | height tag | `city-396802` | 10.18 m | +11.2 m |
+| 522955275 | 1710 | -1276 | 13.6 m | height tag | `osm-522955275` | 10.13 m | +3.5 m |
+| 522955276 | 1715 | -1248 | 19.1 m | height tag | `city-755127` | 9.63 m | +9.5 m |
+| 522955266 | 1726 | -302 | 17.6 m | height tag | `city-159443` | 6.21 m | +11.4 m |
+| 522955272 | 1732 | -1220 | 12.2 m | height tag | `city-771854` | 3.59 m | +8.6 m |
+| 522955269 | 1742 | -1245 | 10.2 m | height tag | `city-177609` | 4.32 m | +5.9 m |
+| 522955806 | 1747 | -1188 | 13.4 m | height tag | `city-362019` | 4.52 m | +8.9 m |
+| 522955264 | 1752 | -298 | 8.8 m | height tag | `osm-522955264` | 3.3 m | +5.5 m |
+| 522955278 | 1753 | -1158 | 12.6 m | height tag | `city-695301` | 4.25 m | +8.3 m |
+| 477368735 | 1759 | -246 | 11.6 m | height tag | `city-176190` | 8.41 m | +3.2 m |
+| 522955263 | 2073 | -700 | 8.5 m | height tag | `city-114962` | 3.27 m | +5.2 m |
+| 477368745 | 2101 | -686 | 21.4 m | height tag | `city-272510` | 9.24 m | +12.2 m |
+| 477368821 | 2155 | -624 | 14.4 m | height tag | `osm-477368821` | 5.74 m | +8.7 m |
 
 ## Mapped blocks with nothing in their place
 
 | OSM way | Station | Offset | Was drawn at | From | Why nothing is drawn |
 |---|---|---|---|---|---|
-| 522962893 | -1015 | -149 | 11.0 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
-| 522962880 | -944 | -147 | 13.2 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
-| 522962766 | -670 | -442 | 17.9 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522962893 | -1015 | -149 | 11.0 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522963617 | -977 | -242 | 12.0 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. The County roll lists a building of 2024 on the parcel, but no layer has its outline yet. |
+| 522962880 | -944 | -147 | 13.2 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522962766 | -670 | -442 | 17.9 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
 | 522962804 | -653 | -131 | 8.6 m | height tag | No City outline stands here, and the block is too small to be taken as a building from OpenStreetMap alone. |
-| 522962745 | -528 | -468 | 19.2 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522962745 | -528 | -468 | 19.2 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
 | 276281611 | -488 | 167 | 3.3 m | levels at 3.3 m | No City outline stands here, and the block is too small to be taken as a building from OpenStreetMap alone. |
-| 522963205 | -327 | -207 | 14.5 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522963208 | -448 | -467 | 11.1 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. The County roll lists a building of 1928 on the parcel, but no layer has its outline yet. |
+| 522963205 | -327 | -207 | 14.5 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
 | 522963120 | -278 | -642 | 18.4 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
-| 522962900 | -229 | -741 | 17.8 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522962900 | -229 | -741 | 17.8 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
 | 522962373 | -205 | -752 | 13.4 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
-| 522962350 | -129 | -735 | 12.7 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
-| 522962248 | 60 | -697 | 11.0 m | height tag | No roof stands inside this outline in the 2025 lidar, and it is not among the buildings the County roll counts on the parcel. |
-| 522962191 | 105 | -721 | 12.3 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522962350 | -129 | -735 | 12.7 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522962248 | 60 | -697 | 11.0 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522962244 | 76 | -693 | 11.3 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. The County roll lists a building of 2024 on the parcel, but no layer has its outline yet. |
+| 522962191 | 105 | -721 | 12.3 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
 | 522963700 | 109 | -306 | 10.1 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522962480 | 289 | -766 | 20.1 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522955541 | 408 | -1080 | 18.1 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522955526 | 409 | -1112 | 17.9 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522963761 | 434 | -731 | 13.3 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522955564 | 450 | -815 | 13.0 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. The County roll lists a building of 2025 on the parcel, but no layer has its outline yet. |
+| 522955519 | 492 | -1060 | 10.3 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522962735 | 513 | -709 | 9.9 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522962743 | 612 | -454 | 9.6 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522962402 | 615 | -413 | 9.7 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. The County roll lists a building of 2026 on the parcel, but no layer has its outline yet. |
+| 522962720 | 632 | -580 | 16.1 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. The County roll lists a building of 2025 on the parcel, but no layer has its outline yet. |
+| 522956742 | 720 | -1252 | 12.6 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522963427 | 749 | 156 | 9.9 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. The County roll lists a building of 2024 on the parcel, but no layer has its outline yet. |
+| 522962697 | 798 | -392 | 13.5 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522956754 | 802 | -1148 | 8.7 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522962662 | 820 | -505 | 10.3 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522962684 | 830 | -404 | 15.8 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522955412 | 836 | -830 | 11.3 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522963306 | 912 | -40 | 9.2 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522963767 | 929 | -390 | 13.5 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522963299 | 929 | -36 | 8.6 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522955777 | 952 | -1057 | 15.4 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522962604 | 984 | -508 | 9.7 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522956681 | 1087 | -1330 | 12.3 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522963237 | 1140 | -394 | 11.7 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522963230 | 1150 | -466 | 10.6 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522955669 | 1162 | -1088 | 9.9 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522955684 | 1207 | -931 | 10.5 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522955710 | 1241 | -790 | 9.8 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 1342474300 | 1308 | -1067 | 5 m | default 5 m | No roof stands inside this outline in the 2025 lidar, and it is not among the buildings the County roll counts on the parcel. |
+| 522955834 | 1312 | -933 | 17.9 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522955847 | 1334 | -1148 | 17.7 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. The County roll lists a building of 2025 on the parcel, but no layer has its outline yet. |
+| 522955793 | 1356 | -1506 | 16.2 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522955380 | 1371 | -1187 | 10.4 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522955633 | 1426 | -736 | 11.0 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 522955370 | 1436 | -1190 | 10.9 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522955353 | 1438 | -1311 | 11.6 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 477379784 | 1527 | -1066 | 12.6 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 522955337 | 1552 | -1146 | 11.4 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 477379783 | 1556 | -1076 | 16.1 m | height tag | No roof stands inside this outline in the 2025 lidar, and the County roll lists no building on the parcel. |
+| 477379779 | 1597 | -1051 | 5 m | default 5 m | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
 | 477368741 | 1599 | -467 | 5 m | default 5 m | No City outline stands here, and the block is too small to be taken as a building from OpenStreetMap alone. |
+| 522955801 | 1600 | -1508 | 17.3 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
 | 477368742 | 1601 | -461 | 5 m | default 5 m | No City outline stands here, and the block is too small to be taken as a building from OpenStreetMap alone. |
+| 522955297 | 1678 | -1136 | 11.3 m | height tag | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |
+| 477368820 | 2131 | -687 | 5 m | default 5 m | No roof stands inside this outline in the 2025 lidar, and the City layer has no building here. |

@@ -198,18 +198,28 @@ def measured_into(record, m, outline, flags, parcels, removed, h=None):
                 record['height'] = {'value': STOREY, 'eave': STOREY, 'top': STOREY, 'ground': None, 'method': 'assumed', 'source': outline['source'], 'date': outline['date'], 'confidence': 'interpreted'}
                 record['storeys'] = {'value': 1, 'source': None, 'confidence': 'interpreted', 'basis': 'One storey assumed.'}
                 flags.append('Not yet measured: the 2025 lidar survey of this part of the island has not been read yet, and the County roll gives no storey count for this building. Plain massing, one storey assumed.')
-        elif not floors:
+        elif not floors or ('rank' in roll and roll['buildings'] > 1):
+            # With no roof in the lidar, only a roll that lists one building on the parcel says
+            # that this one stands. A count of several cannot say which of them is left.
             reason = 'No roof stands inside this outline in the 2025 lidar'
             if 'rank' not in roll:
                 reason += ', and the County roll lists no building on the parcel.' if key in parcels['buildings'] else '.'
             elif not roll.get('buildings'):
                 reason += ', and the County roll lists no building on the parcel.'
+            elif floors:
+                reason += f", and the County roll counts {roll['buildings']:g} buildings on the parcel without saying which stand."
             else:
                 reason += ', and it is not among the buildings the County roll counts on the parcel.'
             removed.append({'id': key, 'source': outline['source'], 'ref': outline['ref'], 'area': m['area'], 'reason': reason})
             return False
         else:
-            flags.append('No roof returns in the 2025 lidar. The County roll lists a building here, so it is drawn at its storey count; it may have been cleared.' if 'rank' in roll else 'No roof returns in the 2025 lidar. The County roll lists one building here, so it is drawn at its storey count; it may have been cleared.')
+            if 'rank' not in roll:
+                flags.append('No roof returns in the 2025 lidar. The County roll lists one building here, so it is drawn at its storey count; it may have been cleared.')
+            elif (roll.get('built') or 0) >= 2024:
+                # The lidar was flown in January 2025: a building the roll dates to 2024 or later was unfinished or not begun.
+                flags.append(f"No roof returns in the 2025 lidar. The County roll dates the building here to {roll['built']}, about when the lidar was flown or later, so it is drawn at the roll's storey count.")
+            else:
+                flags.append('No roof returns in the 2025 lidar. The County roll lists a building here, so it is drawn at its storey count; it may have been cleared.')
         if floors:
             record['height'] = {'value': round(floors * STOREY, 1), 'eave': round(floors * STOREY, 1), 'top': round(floors * STOREY, 1), 'ground': m.get('ground'), 'method': 'storeys-estimate', 'source': 'hcpa-parcels', 'date': parcels['on'], 'confidence': 'estimated'}
             record['storeys'] = {'value': floors, 'source': 'hcpa-parcels', 'confidence': 'estimated'}
@@ -424,6 +434,15 @@ def island():
             # The lidar could not be read here at all, which is not the same as showing bare ground.
             removed.append({'id': key, 'source': outline['source'], 'ref': outline['ref'], 'area': m['area'], 'reason': f"Not measured: {m.get('status')}. Nothing is drawn until it can be."})
             continue
+        if m.get('status') == 'no roof in the lidar' and outline['source'] == 'osm':
+            # Neither the City nor the lidar has a building here. Where the roll lists one, it is
+            # a new one, and this outline is of the building that stood before it.
+            roll = parcels['buildings'].get(key) or {}
+            reason = 'No roof stands inside this outline in the 2025 lidar, and the City layer has no building here.'
+            if storeys_of(roll):
+                reason += f" The County roll lists a building{' of ' + str(roll['built']) if roll.get('built') else ''} on the parcel, but no layer has its outline yet."
+            removed.append({'id': key, 'source': outline['source'], 'ref': outline['ref'], 'area': m['area'], 'reason': reason})
+            continue
         if not measured_into(record, m, outline, flags, parcels, removed):
             continue
         if m.get('status') == 'lidar tile not fetched':
@@ -533,8 +552,8 @@ def tagged():
     waits = sum(1 for block, _ in unmeasured if block['now'] in data['waiting'])
     summary = f"{len(data['blocks'])} mapped blocks gave way. {matched} have a measured building standing in their place, and {len(rows)} of those were drawn more than 2 m from its measured height: {len(tall)} too tall and {len(rows) - len(tall)} too short. Among those {len(rows)}, the median drawn height was {was[len(was) // 2]} m and the median measured height is {now[len(now) // 2]} m. The largest difference is way {worst[0]['way']}: drawn at {worst[0]['was']} m, measured at {worst[1]['value']} m."
     if unmeasured:
-        summary += f" {len(unmeasured)} more stand on a building whose height is an estimate, so their tags cannot be judged yet"
-        summary += f": {waits} of them wait for a lidar tile that has not been fetched." if waits else '.'
+        summary += f" {len(unmeasured)} more stand on a building whose height is an estimate, so their tags cannot be judged"
+        summary += f" yet: {waits} of them wait for a lidar tile that has not been fetched." if waits else '.'
     summary += f" {len(empty)} blocks have nothing in their place; they are listed at the end with the reason."
     lines = [
         '# Mapped heights that were more than 2 m off',
