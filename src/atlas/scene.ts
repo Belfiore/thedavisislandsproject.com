@@ -342,7 +342,7 @@ export function start(
       const a = appearance(f.building, view.year)
       if (a.shown !== 'absent' && a.shown !== 'unrecorded') {
         const top = a.height?.value ?? (a.shown === 'earlier' ? 0.3 : nominal)
-        const ring = walls(f)
+        const ring = walls(f, a.shared.length > 0)
         const edges = ring.flatMap(([s, d], i) => {
           const [S, D] = ring[(i + 1) % ring.length]
           return [world(s, d, 0.2), world(S, D, 0.2), world(s, d, top + 0.3), world(S, D, top + 0.3), world(s, d, 0.2), world(s, d, top + 0.3)]

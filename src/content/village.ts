@@ -162,6 +162,19 @@ export type Source = {
   repository: string
   date: string
 }
+/**
+ * Two neighbours whose walls meet, and the assessor's parcel line between them [longitude, latitude].
+ * Setting both walls on that line is an interpretation, not a measurement.
+ */
+export type PartyWall = {
+  a: string
+  b: string
+  line: [[number, number], [number, number]]
+  evidence: 'interpretation'
+  dataset: string
+  asOf: string
+  sources: string[]
+}
 export type Village = {
   asOf: string
   periods: { code: string; from: number; until: number; label: string }[]
@@ -174,6 +187,7 @@ export type Village = {
   storms: Storm[]
   /** Measured hourly water level at the nearest tide gauge during Hurricane Helene. */
   surge: { storm: string; station: string; source: string; hours: { at: string; ft: number }[] }
+  partyWalls: PartyWall[]
   sales: Sale[]
   assets: Asset[]
   panos: { building: string; id: string; month: string; angle: string }[]
@@ -518,3 +532,7 @@ export function depthAt(id: string, levelFt: number) {
   return ground == null ? undefined : Math.max(0, Math.round((levelFt - ground) * 100) / 100)
 }
 
+
+// ── Shared walls on the present street ──
+export const partyWalls = village.partyWalls
+export const partyWallsOf = (id: string) => partyWalls.filter((w) => w.a === id || w.b === id)

@@ -183,7 +183,8 @@ export function table(t: Tools, s: number, d: number, cloth: string) {
   }
 }
 /** A round sign plate on a wall. */
-export function roundel(t: Tools, x: number, z: number, r: number, paint: string, y = 0.24) {
-  t.rod(paint, [x, y - 0.19, z], [x, y, z], r, r, 32)
+export function roundel(t: Tools, x: number, z: number, r: number, paint: string, y = 0.41) {
+  // Stands clear of the shop wall, which is 0.27 m proud of the wall line.
+  t.rod(paint, [x, y - 0.14, z], [x, y, z], r, r, 32)
 }
 export { circle }

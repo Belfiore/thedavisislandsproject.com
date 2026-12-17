@@ -5,13 +5,13 @@ import { local, type AtlasData } from '../src/atlas/geo'
 import { street, world, north, south, length } from '../src/atlas/street/route'
 import { stops } from '../src/atlas/street/stops'
 import { record, front } from '../src/atlas/street/record'
-import { facing, isFront, measured, walls } from '../src/atlas/street/outline'
+import { facing, isFront, measured, met, meetAt, reach, walls } from '../src/atlas/street/outline'
 import { appearance, bays, signed, viewDates, firstYear, lastYear, furnished, streetscape } from '../src/atlas/street/looks'
 import { buildings, nominal } from '../src/atlas/street/fronts'
 import { promenade, crossings, parking } from '../src/atlas/street/promenade'
 import type { Model } from '../src/atlas/street/parts'
 import { exchange } from '../src/atlas/street/exchange'
-import { village, building, business, startOf, yearOf, first, present } from '../src/content/village'
+import { village, building, business, partyWalls, startOf, yearOf, first, present } from '../src/content/village'
 
 const data = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const build = (year: number) => {
@@ -270,6 +270,9 @@ test('the Blender exchange carries every part, camera and each building’s prov
     assert.ok(b.views.length, b.id + ' names no view')
     assert.deepEqual(Object.keys(b.confidence).sort(), ['colour', 'facade', 'height', 'outline', 'position', 'signage'])
     assert.ok(scene.parts.some((p) => p.ref === b.id), b.id + ' has no parts')
+    // A wall moved to the parcel line travels with the building, marked as an interpretation.
+    assert.deepEqual(b.shared, appearance(b.id, present).shared)
+    for (const w of b.shared) assert.equal(w.evidence, 'interpretation')
   }
   for (const p of scene.parts) assert.ok(typeof p.name === 'string' && Number.isInteger(p.id) && Array.isArray(p.faces) && Array.isArray(p.signs))
   assert.equal(scene.cameras.length, 7)
@@ -278,4 +281,103 @@ test('the Blender exchange carries every part, camera and each building’s prov
   const past = exchange(1975, data.buildings)
   assert.ok(past.parts.filter((p) => p.ref).every((p) => p.ghost))
   assert.ok(past.buildings.every((b) => !b.views.length && b.height === null))
+  assert.ok(past.buildings.every((b) => b.shared.length === 0))
+  assert.equal(scene.buildings.filter((b) => b.shared.length).length, 12)
 })
+
+test('shared walls: neighbours meet on the parcel line in the present street, and only there', () => {
+  // The ten pairs the owner listed on 16 December 2026, by address.
+  const address = (id: string) => building(id)!.address.replace(' E Davis Blvd', '')
+  assert.deepEqual(
+    partyWalls.map((w) => address(w.a) + '/' + address(w.b)).sort(),
+    ['202/210', '205/211', '210/212', '211/215', '212/218', '215/219', '218/230', '230/232', '232/234', '234/238'],
+  )
+  const span = (ring: number[][]) => [Math.min(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[0]))]
+  for (const w of partyWalls) {
+    assert.equal(w.evidence, 'interpretation')
+    assert.ok(village.sources.some((s) => s.id === w.sources[0]), 'parcel source is cited')
+    const [a, b] = [front(w.a)!, front(w.b)!]
+    // The city outlines leave a slot between the pair. Research measured it; the model must not hide it.
+    const slot = span(measured(b))[0] - span(measured(a))[1]
+    assert.ok(slot > 0.3 && slot < 2.7, `${w.a}/${w.b} city outlines are ${slot.toFixed(2)} m apart`)
+    // Set on the parcel line, the facing corners of both buildings lie on that one line: no slot, no overlap.
+    const [[s1, d1], [s2, d2]] = w.line.map((c) => street(...local(c)))
+    const line = (d: number) => s1 + ((s2 - s1) * (d - d1)) / (d2 - d1)
+    const [ma, mb] = [met(a), met(b)]
+    const on = (ring: number[][]) => ring.filter(([s, d]) => Math.abs(s - line(d)) < 1e-6)
+    assert.ok(on(ma.ring).length >= 2 && on(mb.ring).length >= 2, `${w.a}/${w.b} both walls stand on the line`)
+    assert.equal(on(measured(a)).length + on(measured(b)).length, 0, 'the city outlines were not already on it')
+    // No corner of either building is left across the line from its own side.
+    for (const [s, d] of ma.ring) assert.ok(s <= line(d) + 1e-6, `${w.a} crosses the line it shares with ${w.b}`)
+    for (const [s, d] of mb.ring) assert.ok(s >= line(d) - 1e-6, `${w.b} crosses the line it shares with ${w.a}`)
+    // Nothing moves farther than the stated reach, and each building records what was done to it.
+    for (const [f, m, other] of [[a, ma, w.b], [b, mb, w.a]] as const) {
+      const note = m.shared.find((x) => x.with === other)!
+      assert.ok(note.moved > 0 && note.moved <= reach, `${f.building} moved ${note.moved} m`)
+      assert.equal(note.evidence, 'interpretation')
+      assert.equal(note.dataset, 'village-parcels-hcpa-2026.geojson')
+      measured(f).forEach((c, i) => assert.ok(Math.abs(m.ring[i][0] - c[0]) <= reach && m.ring[i][1] === c[1]))
+      assert.ok(appearance(f.building, present).shared.some((x) => x.with === other))
+    }
+  }
+  // Street fronts that end at a shared wall end on the same line.
+  for (const [north, south] of [['bld-0028', 'bld-0029'], ['bld-0020', 'bld-0022'], ['bld-0021', 'bld-0023']]) {
+    const [a, b] = [front(north)!, front(south)!]
+    const end = Math.max(...a.looks.at(-1)!.faces.map((f) => meetAt(a, f.to, f.wall)))
+    const start = Math.min(...b.looks.at(-1)!.faces.map((f) => meetAt(b, f.from, f.wall)))
+    assert.ok(Math.abs(end - start) < 0.06, `${north}/${south} fronts ${end.toFixed(2)} and ${start.toFixed(2)}`)
+  }
+  // 234 and 238 meet at the rear only. The open patio between their street fronts stays open.
+  const oggi = front('bld-0029')!, bayIsle = front('bld-0005')!
+  assert.equal(meetAt(oggi, 129.8, 19.6), 129.8)
+  assert.equal(meetAt(bayIsle, 136.8, 17), 136.8)
+  // The city outline in the record is untouched, and no earlier year is drawn with moved walls.
+  for (const f of record) {
+    assert.deepEqual(measured(f), building(f.building)!.outline.ring.slice(0, -1).map((c) => street(...local(c as [number, number]))))
+    assert.deepEqual(walls(f), walls(f, false))
+    for (const year of [1960, 2015, 2024, present - 1]) assert.deepEqual(appearance(f.building, year).shared, [], `${f.building} in ${year}`)
+  }
+  const corners = (year: number) => {
+    const parts: Model = []
+    buildings(parts, year, data.buildings)
+    return parts.filter((p) => p.ref === 'bld-0028' && / walls$/.test(p.name)).flatMap((p) => p.faces.flatMap((f) => f.slice(1) as number[][]))
+  }
+  const south = (year: number) => Math.max(...corners(year).map((c) => street(c[0], c[2])[0]))
+  assert.ok(south(present) - south(present - 1) > 0.3, 'the pharmacy wall reaches its neighbour only in the present year')
+  // Buildings with no listed neighbour keep the city outline exactly.
+  for (const id of ['bld-0018', 'bld-0030', 'bld-0031', 'bld-0032', 'bld-0033', 'bld-0034']) {
+    assert.deepEqual(met(front(id)!).shared, [])
+    assert.deepEqual(walls(front(id)!, true), walls(front(id)!))
+  }
+})
+
+test('the present street keeps the detail of the first street study', () => {
+  const parts: Model = []
+  buildings(parts, present, data.buildings)
+  promenade(parts, present)
+  const named = (name: RegExp) => parts.filter((p) => name.test(p.name))
+  const triangles = (list: typeof parts) => list.reduce((n, p) => n + p.faces.reduce((k, f) => k + f.length - 3, 0), 0)
+  // Every building has a parapet: wall faces rise above its roof deck.
+  for (const f of record) {
+    const shell = parts.find((p) => p.ref === f.building && / walls$/.test(p.name))!
+    const heights = shell.faces.flatMap((face) => (face.slice(1) as number[][]).map((c) => +c[1].toFixed(2)))
+    const top = Math.max(...heights)
+    assert.ok(heights.some((h) => top - h > 0.2 && top - h < 0.35), f.building + ' has no parapet')
+  }
+  // Outdoor tables stand where the first study had them: 205–209, 210, 212, 218, the Village Shops, Oggi and Bay Isle.
+  const seated = new Set(named(/^Outdoor seating$/).map((p) => p.ref))
+  for (const id of ['bld-0020', 'bld-0021', 'bld-0023', 'bld-0025', 'bld-0026', 'bld-0029', 'bld-0005']) assert.ok(seated.has(id), id + ' has no tables')
+  // The Oggi name stands in front of the shop wall, and 340 carries its number.
+  const lettering = parts.flatMap((p) => p.signs.map((s) => ({ text: s.text, ref: p.ref, out: Math.abs(street(s.corners[0][0], s.corners[0][2])[1]) })))
+  const sign = lettering.find((s) => s.text === 'OGGI')!
+  assert.ok(19.6 - sign.out > 0.3, 'the Oggi sign is hidden behind the shop wall')
+  assert.ok(lettering.some((s) => s.text === '340' && s.ref === 'bld-0034'))
+  // Street trees are as full as before the quality pass thinned them.
+  assert.ok(triangles(named(/planting|tree|oak/i)) > 100000, 'street trees are thin')
+  // None of this reaches a year before the looks were seen.
+  const past: Model = []
+  buildings(past, 2010, data.buildings)
+  assert.equal(past.filter((p) => p.name === 'Outdoor seating').length, 0)
+  assert.equal(past.flatMap((p) => p.signs).length, 0)
+})
+

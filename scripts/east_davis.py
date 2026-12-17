@@ -80,6 +80,8 @@ for part in data['parts']:
             group['views'] = json.dumps(record['views'])
             group['confidence'] = json.dumps(record['confidence'])
             group['height'] = json.dumps(record.get('height'))
+            # Walls set on the parcel line so neighbours touch. Each is marked as an interpretation.
+            group['shared_walls'] = json.dumps(record.get('shared', []))
     else:
         group = collection(f'OSM {owner}' if owner else '00 • Streetscape')
     if part['faces']:

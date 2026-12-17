@@ -87,7 +87,7 @@ export function streetKey(year: number) {
       const signs = a.look
         ? a.look.faces.flatMap((face) => face.items.flatMap((i) => (i.kind === 'sign' && signed(i.business, f.building, year) ? i.business : [])))
         : []
-      return [a.shown, a.look?.from ?? '', a.height?.value ?? '', ...signs].join(':')
+      return [a.shown, a.look?.from ?? '', a.height?.value ?? '', a.shared.length ? 'met' : '', ...signs].join(':')
     })
     .join('|')
 }

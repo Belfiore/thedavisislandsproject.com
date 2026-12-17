@@ -7,7 +7,7 @@ import { street, world, type V } from './route'
 import { Tools, type Model, dark, chalk, bronze } from './parts'
 import { record, type Face, type Front, type Item, type Look } from './record'
 import { appearance, bays, signed, type Appearance } from './looks'
-import { walls, type XY } from './outline'
+import { meetAt, walls, type XY } from './outline'
 import {
   arcade,
   barrel,
@@ -279,6 +279,17 @@ function draw(t: Tools, item: Item, c: Context) {
   }
 }
 
+const parapet = 0.28
+/** A face stretched to the parcel line at a shared wall, with the items that ran to its end. */
+function fitted(f: Front, face: Face): Face {
+  const from = meetAt(f, face.from, face.wall),
+    to = meetAt(f, face.to, face.wall)
+  if (from === face.from && to === face.to) return face
+  const fit = (s: number) => (s === face.from ? from : s === face.to ? to : s)
+  const items = face.items.map((item) => ('from' in item && 'to' in item ? ({ ...item, from: fit(item.from), to: fit(item.to) } as Item) : item))
+  return { ...face, from, to, items }
+}
+
 export type Drawn = { building: string; way: number; appearance: Appearance }
 /** Adds every East Davis building to the model as it may be shown for the year. */
 export function buildings(model: Model, year = present, osm: Building[] = []): Drawn[] {
@@ -289,7 +300,9 @@ export function buildings(model: Model, year = present, osm: Building[] = []): D
     const b = building(f.building)!
     const shell = new Tools(model, b.address.replace(' E Davis Blvd', '') + ' • ' + (a.look ? 'walls' : 'form unknown'), f.ways[0])
     shell.part.ref = f.building
-    const ring: XY[] = walls(f)
+    // Shared walls are set on the parcel line for the present street only, never for an earlier year.
+    const meet = year === present
+    const ring: XY[] = walls(f, meet)
     if (a.shown === 'earlier') {
       // A different building stood here. Only the site is marked.
       shell.part.ghost = true
@@ -310,13 +323,17 @@ export function buildings(model: Model, year = present, osm: Building[] = []): D
     }
     const look = a.look,
       h = a.height!.value
-    shell.slab(look.paint, ring, 0, h + 0.16, '#bcbab0')
+    // The roof deck sits below a parapet with a coping, inside the surveyed wall height.
+    const deck = h + 0.16 - parapet
+    shell.slab(look.paint, ring, 0, deck, '#bcbab0')
     for (let i = 0; i < ring.length; i++) {
       const [u, v] = ring[i],
         [U, V] = ring[(i + 1) % ring.length]
+      shell.quad(look.paint, [u, v, deck], [U, V, deck], [U, V, h + 0.16], [u, v, h + 0.16])
       shell.line(stone, u, v, U, V, 0.17, h + 0.165)
     }
-    for (const face of look.faces) {
+    for (const recorded of look.faces) {
+      const face = meet ? fitted(f, recorded) : recorded
       const t = along(model, f, face.wall, 'Street elevation')
       for (const item of face.items) draw(t, item, { model, f, look, face, h: face.height ?? h, year, osm })
     }

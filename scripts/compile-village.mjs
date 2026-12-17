@@ -2,7 +2,7 @@
 // Rule-based: every Village building, state, unit, occupancy and dated observation is projected,
 // each with its evidence class. Free-text intake fields that can hold permit wording or personal
 // names (basis, notes, permit descriptions, validity_basis) never leave research/.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 
 const root = process.env.RESEARCH_ROOT ?? 'research/'
@@ -362,6 +362,51 @@ const panos = table(architecture + 'streetview-architecture-metadata-2026-12-16.
   .filter((p) => scope(p.building_ref) && /^[\w-]{10,}$/.test(p.pano_id))
   .map((p) => ({ building: p.building_ref, id: p.pano_id, month: p.capture_month, angle: p.angle }))
 
+// ── Shared walls ─────────────────────────────────────────────────────────
+// Neighbours whose walls meet. The city outlines leave a slot between them, so for the present
+// street the model sets both walls on the assessor's parcel line. That is an interpretation of two
+// datasets, not a measurement, and it is recorded as one. The city outline itself is kept unchanged.
+const adjacency = JSON.parse(
+  readFileSync(new URL('../src/content/village-adjacency.json', import.meta.url), 'utf8'),
+)
+const parcels = new Map(
+  read(architecture + 'village-parcels-hcpa-2026.geojson').features.map((f) => [f.properties.building_ref, f]),
+)
+const metres = ([lon, lat]) => [(lon + 82.458) * 111320 * Math.cos((27.922 * Math.PI) / 180), (lat - 27.922) * 110574]
+const apart = (m, n) => Math.hypot(metres(m)[0] - metres(n)[0], metres(m)[1] - metres(n)[1])
+const between = (m, n) => [+((m[0] + n[0]) / 2).toFixed(7), +((m[1] + n[1]) / 2).toFixed(7)]
+const sides = (id) => {
+  const parcel = parcels.get(id)
+  assert.ok(parcel && parcel.geometry.type === 'Polygon', 'No parcel for ' + id)
+  const ring = parcel.geometry.coordinates[0]
+  return ring.slice(0, -1).map((q, i) => [q, ring[i + 1]])
+}
+const partyWalls = adjacency.pairs.map(([a, b]) => {
+  assert.ok(scope(a) && scope(b) && a !== b, `Adjacency ${a} ${b} is outside the Village`)
+  // The two parcel sides that lie on each other. The wall line is taken midway between them.
+  let best
+  for (const [p, q] of sides(a))
+    for (const [u, v] of sides(b)) {
+      const same = Math.max(apart(p, u), apart(q, v)),
+        turned = Math.max(apart(p, v), apart(q, u))
+      const off = Math.min(same, turned)
+      if (!best || off < best.off)
+        best = { off, line: same <= turned ? [between(p, u), between(q, v)] : [between(p, v), between(q, u)] }
+    }
+  assert.ok(best.off < 1.5, `The parcels of ${a} and ${b} do not share a side (${best.off.toFixed(2)} m apart)`)
+  return {
+    a,
+    b,
+    line: best.line,
+    evidence: 'interpretation',
+    dataset: 'village-parcels-hcpa-2026.geojson',
+    asOf: adjacency.asOf,
+    sources: refs(parcels.get(a).properties.source_refs, 'src-'),
+  }
+})
+if (existsSync(root + architecture + 'village-adjacency.csv'))
+  console.warn('research has delivered village-adjacency.csv: replace src/content/village-adjacency.json with it')
+
 // ── Sources ──────────────────────────────────────────────────────────────────
 const sourceRows = [
   ...catalog('sources'),
@@ -375,6 +420,7 @@ const cited = new Set([
   ...occupancies.flatMap((o) => [...o.sources, ...o.observations.map((obs) => obs.source)]),
   ...storms.flatMap((s) => s.sources),
   ...sales.flatMap((s) => s.sources),
+  ...partyWalls.flatMap((w) => w.sources),
 ])
 cited.delete(null)
 const sources = [...cited].sort().map((id) => {
@@ -409,6 +455,7 @@ const village = {
   occupancies,
   storms,
   surge,
+  partyWalls,
   sales,
   assets,
   panos,

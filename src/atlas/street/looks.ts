@@ -9,12 +9,14 @@ import {
   latestHeight,
   occupanciesOf,
   presenceIn,
+  present,
   unitsOf,
   yearOf,
   type Change,
   type Standing,
 } from '../../content/village'
 import { front, record, type Front, type Level, type Look, type View } from './record'
+import { met, type Shared } from './outline'
 
 export type Shown =
   /** Not drawn: open ground on dated evidence, or nothing recorded yet. */
@@ -37,6 +39,11 @@ export type Appearance = {
   confidence: Record<'position' | 'outline' | 'height' | 'facade' | 'colour' | 'signage', Level>
   /** Recorded physical changes after the last dated view, up to the year shown. */
   since: Change[]
+  /**
+   * Walls set on the parcel line so that neighbours touch. An interpretation of the city outline,
+   * applied to the present street only.
+   */
+  shared: Shared[]
 }
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 /** "2022-04" reads as "April 2022". */
@@ -52,7 +59,7 @@ const none: Appearance['confidence'] = { position: 'unknown', outline: 'unknown'
 
 export function appearance(id: string, year: number): Appearance {
   const e = existence(id, year)
-  const base = { building: id, since: [], confidence: none }
+  const base = { building: id, since: [], shared: [], confidence: none }
   if (e.status !== 'standing')
     return {
       ...base,
@@ -123,6 +130,7 @@ export function appearance(id: string, year: number): Appearance {
       signage: look.confidence.signage,
     },
     since,
+    shared: f && year === present ? met(f).shared : [],
   }
 }
 

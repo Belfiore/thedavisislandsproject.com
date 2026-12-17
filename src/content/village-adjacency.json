@@ -1,0 +1,16 @@
+{
+  "asOf": "2026-12-16",
+  "origin": "Owner's field note, 16 December 2026: these neighbours share a wall on East Davis Boulevard. Replace this list with research/datasets/architecture/village-adjacency.csv when the street survey delivers it.",
+  "pairs": [
+    ["bld-0019", "bld-0021"],
+    ["bld-0021", "bld-0023"],
+    ["bld-0023", "bld-0025"],
+    ["bld-0025", "bld-0027"],
+    ["bld-0027", "bld-0028"],
+    ["bld-0028", "bld-0029"],
+    ["bld-0029", "bld-0005"],
+    ["bld-0020", "bld-0022"],
+    ["bld-0022", "bld-0024"],
+    ["bld-0024", "bld-0026"]
+  ]
+}

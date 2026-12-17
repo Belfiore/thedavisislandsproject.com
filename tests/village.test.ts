@@ -206,3 +206,35 @@ test('Helene: the gauge curve is measured and building depths stay modest', () =
   }
   assert.equal(depthAt('bld-9999', peak), undefined)
 })
+
+test('shared walls are compiled from the parcel file and marked as interpretation', () => {
+  const { partyWalls, building } = villageModule
+  assert.equal(partyWalls.length, 10)
+  const raw = readFileSync('src/content/village.generated.json', 'utf8')
+  assert.ok(!/hcpa_folio|"folio"/.test(raw), 'no parcel number is published')
+  const parcels = JSON.parse(readFileSync('research/datasets/architecture/village-parcels-hcpa-2026.geojson', 'utf8')).features
+  for (const w of partyWalls) {
+    assert.ok(building(w.a) && building(w.b) && w.a !== w.b)
+    assert.equal(w.evidence, 'interpretation')
+    assert.equal(w.dataset, 'village-parcels-hcpa-2026.geojson')
+    assert.deepEqual(w.sources, ['src-0095'])
+    // Each end of the line lies within a metre of a corner of both parcels.
+    for (const [lon, lat] of w.line)
+      for (const id of [w.a, w.b]) {
+        const ring = parcels.find((f: { properties: { building_ref: string } }) => f.properties.building_ref === id).geometry.coordinates[0]
+        const near = Math.min(...ring.map(([x, y]: number[]) => Math.hypot((x - lon) * 98400, (y - lat) * 110574)))
+        assert.ok(near < 1, `${w.a}/${w.b} line is ${near.toFixed(2)} m from the parcel of ${id}`)
+      }
+  }
+  // The city outline is still published as research gives it.
+  const city = JSON.parse(readFileSync('research/datasets/architecture/village-footprints-city-2026.geojson', 'utf8')).features
+  for (const f of city) {
+    const b = building(f.properties.building_ref)
+    if (!b) continue
+    assert.equal(b.outline.ring.length, f.geometry.coordinates[0].length)
+    b.outline.ring.forEach(([lon, lat], i) => {
+      assert.ok(Math.abs(lon - f.geometry.coordinates[0][i][0]) < 1e-6 && Math.abs(lat - f.geometry.coordinates[0][i][1]) < 1e-6)
+    })
+  }
+})
+

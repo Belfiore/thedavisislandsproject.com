@@ -50,6 +50,13 @@ test('a storefront shows how it is drawn, who was there and what is missing', as
     'href',
     /map_action=pano&pano=/,
   )
+  // A wall moved to meet a neighbour is said to be an interpretation, and only for the present street.
+  await expect(panel.locator('.sharedWalls')).toHaveCount(0)
+  await page.goto('/village?year=2026&building=522963672')
+  await expect(panel.locator('.sharedWalls')).toContainText('Interpretation')
+  await expect(panel.locator('.sharedWalls')).toContainText(/beside 215\. The shared wall is drawn on the assessor’s parcel line/)
+  await expect(panel.locator('.sharedWalls').getByRole('link').first()).toHaveAttribute('href', /^https:/)
+  await page.goto('/village?year=2025&building=522963672')
   // Businesses seen in the year shown come first, each with its dates and sources.
   const first = panel.locator('.stay').first()
   await expect(first).toContainText('seen this year')

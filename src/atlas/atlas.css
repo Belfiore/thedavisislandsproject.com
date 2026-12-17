@@ -1017,3 +1017,14 @@ canvas,
     display: none;
   }
 }
+
+/* Shared walls: an interpretation, said beside the confidence list. */
+.sharedWalls {
+  margin: 0.35rem 0 0.55rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.sharedWalls .classTag {
+  margin-right: 0.3rem;
+}

@@ -372,6 +372,15 @@ export function BuildingRecord({ id, year }: { id: string; year: number }) {
                 </li>
               ))}
             </ul>
+            {a.shared.length > 0 && (
+              <p className="sharedWalls">
+                <span className="classTag estimate">Interpretation</span> The city outline leaves a gap of up to{' '}
+                {Math.max(...a.shared.map((w) => w.moved)).toFixed(1)} m beside{' '}
+                {a.shared.map((w) => building(w.with)?.address.replace(' E Davis Blvd', '')).join(' and ')}. The shared{' '}
+                {a.shared.length > 1 ? 'walls are' : 'wall is'} drawn on the assessor’s parcel line so the buildings touch.{' '}
+                <Refs ids={[...new Set(a.shared.map((w) => w.source))]} />
+              </p>
+            )}
             <p className="sourceLinks matched">
               {a.look.views.map((v, i) => (
                 <ViewLink key={i} view={v} />

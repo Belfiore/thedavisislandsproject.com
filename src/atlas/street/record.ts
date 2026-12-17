@@ -108,7 +108,7 @@ const rough = { facade: 'approximate', colour: 'approximate', signage: 'unknown'
 
 // 207–209: the same front in May 2018 and April 2022.
 const patio209: Item[] = [
-  { kind: 'panel', from: 48.4, to: 61.6, base: 0, height: 3.26, paint: '#3b3a37', out: 0.03 },
+  { kind: 'panel', from: 47.3, to: 61.6, base: 0, height: 3.26, paint: '#3b3a37', out: 0.03 },
   { kind: 'shop', from: 48.7, to: 61.3, door: 'centre', wall: '#3b3a37', trim: dark },
   { kind: 'panel', from: 51.5, to: 58.5, base: 2.56, height: 0.6, paint: '#b9cdb0', out: 0.32 },
   { kind: 'sign', business: 'biz-0054', text: 'MARGARITAS', ink: '#3b3a37', at: 55, z: 2.86, width: 5.2, out: 0.39 },
@@ -174,6 +174,17 @@ const court = (trim?: string): Face[] =>
       }),
     ],
   }))
+/** A timber screen: battens about 0.22 m apart, standing just proud of the panel behind them. */
+const slats = (from: number, to: number, base: number, height: number, paint: string): Item[] =>
+  Array.from({ length: Math.floor((to - from) / 0.22) + 1 }, (_, i) => ({
+    kind: 'panel' as const,
+    from: from + i * 0.22,
+    to: from + i * 0.22 + 0.12,
+    base,
+    height,
+    paint,
+    out: 0.36,
+  }))
 const oggi = (ground: string, round: boolean): Item[] => [
   { kind: 'shop', from: 118.9, to: 124, door: 'south', wall: ground, trim: '#a8322a' },
   { kind: 'shop', from: 124.4, to: 129.5, door: 'north', wall: ground },
@@ -182,9 +193,12 @@ const oggi = (ground: string, round: boolean): Item[] => [
   { kind: 'windows', from: 125.9, to: 128.7, base: 4.05, height: 1.45, panes: 2, trim: chalk },
   ...(round
     ? ([
+        { kind: 'slope', from: 119.4, to: 122.8, paint: dark, base: 5.42, rise: 0.5, depth: 0.78, seams: 0, out: 0.33 },
+        { kind: 'slope', from: 125.6, to: 129, paint: dark, base: 5.42, rise: 0.5, depth: 0.78, seams: 0, out: 0.33 },
+        // A plain round plate with the name in plain letters. The real sign's artwork is not copied.
         { kind: 'roundel', at: 124.2, z: 4.85, r: 0.92, paint: dark },
-        { kind: 'sign', business: 'biz-0057', text: 'OGGI', ink: chalk, at: 124.2, z: 4.85, width: 1.6, out: 0.19 },
-        { kind: 'tables', at: [[132.4, -22.4], [134.6, -20.2]], cloth: '#a64432' },
+        { kind: 'sign', business: 'biz-0057', text: 'OGGI', ink: chalk, at: 124.2, z: 4.85, width: 1.6, out: 0.36 },
+        { kind: 'tables', at: [[132.4, -22.4], [134.6, -20.2], [121.6, -14.4], [126.4, -14.4]], cloth: '#a64432' },
       ] satisfies Item[])
     : []),
 ]
@@ -281,7 +295,7 @@ export const record: Front[] = [
               { kind: 'door', at: 46.3 },
             ],
           },
-          { from: 48.4, to: 61.6, wall: 20.6, items: patio209 },
+          { from: 47.3, to: 61.6, wall: 20.6, items: patio209 },
         ],
       },
       {
@@ -292,7 +306,7 @@ export const record: Front[] = [
         confidence: { facade: 'approximate', colour: 'approximate', signage: 'approximate' },
         faces: [
           { from: 40.6, to: 47.3, wall: 20.6, items: [{ kind: 'special', name: 'littlePalm' }] },
-          { from: 48.4, to: 61.6, wall: 20.6, items: patio209 },
+          { from: 47.3, to: 61.6, wall: 20.6, items: patio209 },
         ],
       },
     ],
@@ -375,6 +389,7 @@ export const record: Front[] = [
               { kind: 'units', wall: '#33363a', trim: dark, door: 'south' },
               { kind: 'canopy', from: 47.5, to: 62.2, depth: 2.6, height: 3.15, paint: '#1f2224', posts: { shape: 'round', spacing: 3.7, paint: chalk }, thick: 0.5 },
               { kind: 'sign', business: 'biz-0036', text: 'DI COFFEE BAR', ink: chalk, units: ['unt-3209'], z: 2.9, width: 4.4, out: 2.76, letter: 0.3 },
+              { kind: 'tables', at: [[59, -14.6]], cloth: '#4a4d50' },
             ],
           },
         ],
@@ -461,7 +476,7 @@ export const record: Front[] = [
         note: 'The row has a dark navy standing-seam roof band and square white columns, about 3 m apart. Four shop signs were matched to their bays.',
         paint: chalk,
         confidence: seen,
-        faces: [{ from: 94.8, to: 161.8, wall: 17.2, items: [...shopsBand('#27344a', 'square'), ...shopSigns] }],
+        faces: [{ from: 94.8, to: 161.8, wall: 17.2, items: [...shopsBand('#27344a', 'square'), ...shopSigns, { kind: 'tables', at: [[104, 12.35]], cloth: chalk }] }],
       },
     ],
   },
@@ -484,7 +499,9 @@ export const record: Front[] = [
             wall: 18,
             items: [
               { kind: 'shop', from: 94.4, to: 101.1, door: 'centre', wall: '#f2efe6' },
-              { kind: 'panel', from: 94.1, to: 101.4, base: 3.05, height: 3, paint: '#7a5a3e', out: 0.3 },
+              { kind: 'panel', from: 94.1, to: 101.4, base: 3.05, height: 3, paint: '#4f3a28', out: 0.3 },
+              // Vertical battens with shadow gaps, so the screen reads as slats and not as a flat board.
+              ...slats(94.25, 101.25, 3.12, 2.86, '#8a6846'),
               { kind: 'barrel', at: 97.9, width: 1.9, depth: 2.1, base: 2.5, paint: '#2f5f9e' },
             ],
           },
@@ -551,7 +568,10 @@ export const record: Front[] = [
         note: 'Two storeys of warm yellow stucco with ground-floor arches. A black barrel awning marks the entry, with a wrought-iron balcony above. The north arch is painted red and green. A garden and fountain fill the south corner, and the arches continue along Biscayne Avenue.',
         paint: '#f0d6a1',
         confidence: seen,
-        faces: [{ from: 136.8, to: 148.4, wall: 17, items: [{ kind: 'special', name: 'bayIsle' }] }, ...court(chalk)],
+        faces: [
+          { from: 136.8, to: 148.4, wall: 17, items: [{ kind: 'special', name: 'bayIsle' }, { kind: 'tables', at: [[133.6, -12.4]], cloth: '#486481' }] },
+          ...court(chalk),
+        ],
       },
     ],
   },
@@ -697,6 +717,7 @@ export const record: Front[] = [
             wall: 25.7,
             items: [
               { kind: 'special', name: 'kiki' },
+              { kind: 'number', at: 321.3, z: 2.78, text: '340', ink: dark, out: 0.48 },
               { kind: 'sign', business: 'biz-0060', text: 'K I K I', ink: chalk, at: 324.2, z: 1.57, width: 2.4, out: 0.5, letter: 0.38 },
             ],
           },

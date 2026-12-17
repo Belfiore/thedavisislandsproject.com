@@ -164,15 +164,15 @@ function oak(t: Tools, x: number, d: number, r: number) {
       const bough: V = [X, Y, H]
       t.rod('#695b46', fork, bough, 0.087, 0.022, 5)
       const spread = r * (0.24 + 0.13 * rand())
-      // Fewer, larger leaf cards keep the canopy full at about 40% of the triangles.
-      for (let i = 0; i < 23; i++) {
+      // Dense leaf sprays, as in the first street study. The whole street stays under the triangle budget.
+      for (let i = 0; i < 57; i++) {
         const az = rand() * 6.283,
           dip = rand() * 2 - 1,
           rad = spread * Math.sqrt(1 - dip * dip) * Math.sqrt(rand())
         const l = X + rad * Math.cos(az),
           m = Y + rad * Math.sin(az),
           n = H + dip * spread * 0.82
-        const size = spread * (0.2 + 0.26 * rand()),
+        const size = spread * (0.12 + 0.17 * rand()),
           tilt = rand() * 6.283
         const c = ['#334830', '#3d5932', '#4c6935', '#607b3c', '#6f8b43', '#80954b'][
           Math.floor((dip + 1) * 1.65 + rand() * 2.6)
