@@ -37,8 +37,8 @@ export const places: Place[] = [
     point: [-82.45471, 27.92929],
     building: 775139314,
     areas: [775139318, 775139319],
-    gap: 'Unknown · The catalog has a building record but no supported timeline for this pool. We’re looking for dated plans and opening records.',
-    sections: [],
+    gap: 'When was the first public swim? We’re looking for an opening notice or a dated program.',
+    sections: ['clm-4201', 'clm-4204', 'clm-4205', 'clm-4208'],
   },
   {
     id: 'P002',

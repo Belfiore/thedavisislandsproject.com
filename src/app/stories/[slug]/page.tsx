@@ -1,7 +1,8 @@
 import { Save } from '@/components/bookmark'
 import { stories } from '@/content/stories'
 import { mapUrl } from '@/content/records'
-import { Photo } from '@/components/archive'
+import { essays } from '@/content/essays'
+import { Photo, StoryCover } from '@/components/archive'
 import { Evidence } from '@/components/evidence'
 import { Share } from '@/components/share'
 import { Compass, ArrowLeft } from 'lucide-react'
@@ -19,8 +20,10 @@ export async function generateMetadata(props: Props) {
 }
 export default async function Read(props: Props) {
   const s = await get(props)
+  const passages = essays[s.id]
+  const next = stories[(stories.indexOf(s) + 1) % stories.length]
   return (
-    <article className="reading wrap">
+    <article className="reading wrap essay">
       <Link href="/stories" className="back">
         <ArrowLeft size={17} />
         Island stories
@@ -28,15 +31,26 @@ export default async function Read(props: Props) {
       <p className="eyebrow">{s.topic}</p>
       <h1>{s.title}</h1>
       <p className="deck">{s.deck}</p>
-      {s.photo && <Photo id={s.photo} />}
+      <StoryCover story={s} />
       <div className="storyEvidence">
-        {s.sections.map((id, i) => (
-          <div key={id}>
-            {i === 1 && s.second && <Photo id={s.second} />}
-            <Evidence id={id} />
+        {passages.map(({ heading, photo, paragraphs, references }, index) => (
+          <div className="passage" key={index}>
+            {photo && <Photo id={photo} />}
+            {heading && <h2>{heading}</h2>}
+            {paragraphs.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+            <details>
+              <summary>
+                Sources &amp; notes{' '}
+                <span aria-hidden="true">· {String(index + 1).padStart(2, '0')}</span>
+              </summary>
+              {references.map((id) => (
+                <Evidence key={id} id={id} />
+              ))}
+            </details>
           </div>
         ))}
-        {!s.sections.length && <p>{s.place?.gap}</p>}
         {s.place && (
           <Link className="textlink" href={'/places/' + s.place.slug}>
             Visit the place record for {s.place.name}
@@ -60,6 +74,10 @@ export default async function Read(props: Props) {
           <Save id={s.id} />
           <Share />
         </div>
+        <Link className="nextEssay" href={'/stories/' + next.slug}>
+          <span className="eyebrow">Read next →</span>
+          {next.title}
+        </Link>
       </div>
     </article>
   )

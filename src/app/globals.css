@@ -409,12 +409,12 @@ footer .brand {
 .stories article {
   position: relative;
 }
-.stories article h3 a:after {
+.stories article :is(h2, h3) a:after {
   content: '';
   position: absolute;
   inset: 0;
 }
-.stories h3 a {
+.stories :is(h2, h3) a {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -456,7 +456,8 @@ figcaption a {
   margin-top: 5px;
   line-height: 1.25;
 }
-.compact figcaption a {
+.compact figcaption a,
+.compact .storyArt + figcaption {
   font-size: 10px;
 }
 dialog {
@@ -1183,19 +1184,12 @@ dialog::backdrop {
   display: block;
   margin-top: 14px;
 }
-.storyQuestion,
 .offlinePrint {
   display: grid;
   place-items: center;
   background: #e7ede3;
   color: var(--ink);
-  font: 400 76px var(--serif);
   aspect-ratio: 1.65;
-}
-.stories .storyQuestion {
-  border-radius: 6px;
-}
-.offlinePrint {
   font: 500 15px var(--sans);
   text-align: center;
   padding: 14px;
@@ -1342,4 +1336,91 @@ dialog::backdrop {
 }
 .businessRecord .catalogNote .statement {
   padding-top: 10px;
+}
+
+.storyArt {
+  width: 100%;
+  display: block;
+  border-radius: 5px;
+}
+.compact .storyArt + figcaption {
+  line-height: 1.625;
+}
+.collection .stories h2 {
+  font-size: clamp(29px, 2.4vw, 42px);
+}
+.storyDescription {
+  margin-top: 12px;
+  max-width: 48ch;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.collection .stories article:first-child {
+  grid-column: 1 / -1;
+  padding-bottom: clamp(32px, 4vw, 64px);
+  border-bottom: 1px solid var(--line);
+}
+.collection .stories article:first-child h2 {
+  font-size: clamp(40px, 4vw, 76px);
+}
+@media (min-width: 850px) {
+  .collection .stories article:first-child {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+    gap: 5vw;
+    align-items: center;
+  }
+  .collection .stories article:first-child .eyebrow {
+    margin: 0 0 18px;
+  }
+  .collection .stories article:first-child .storyDescription {
+    font-size: clamp(17px, 1.3vw, 23px);
+    margin-top: 20px;
+  }
+}
+.essay h1 {
+  font-size: clamp(40px, 5.2vw, 78px);
+}
+.essay .photo img {
+  aspect-ratio: auto;
+  height: auto;
+}
+.passage {
+  margin-bottom: 38px;
+}
+.passage h2 {
+  font-size: clamp(31px, 3vw, 46px);
+  margin: 36px 0 20px;
+}
+.passage > p {
+  font: 400 clamp(21px, 1.65vw, 26px)/1.55 var(--serif);
+  margin-top: 20px;
+  text-wrap: pretty;
+}
+.passage details {
+  margin-top: 8px;
+}
+.passage summary {
+  cursor: pointer;
+  color: var(--accent);
+  font: 650 14px/1.5 var(--sans);
+  padding: 12px 0;
+  width: fit-content;
+}
+.passage summary:hover {
+  text-decoration: underline;
+}
+.passage .statement .factText {
+  font: 400 16px/1.5 var(--sans);
+}
+.nextEssay {
+  display: block;
+  margin-top: 46px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  font: 450 clamp(30px, 3vw, 44px)/1.12 var(--serif);
+  text-wrap: balance;
+}
+.nextEssay span {
+  margin-bottom: 12px;
 }

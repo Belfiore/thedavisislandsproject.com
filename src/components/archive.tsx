@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { photos, photograph } from '@/content/photographs'
 import type { Story } from '@/content/stories'
+import { StoryArt } from './story-art'
 import { ArchiveImage } from './archive-image'
 export function Photo({
   id,
@@ -46,25 +47,34 @@ export function Photo({
     </figure>
   )
 }
-export function StoryList({ items }: { items: Story[] }) {
+export function StoryCover({ story, compact = false }: { story: Story; compact?: boolean }) {
+  return 'photo' in story ? (
+    <Photo id={story.photo} compact={compact} />
+  ) : (
+    <figure className={compact ? 'compact' : ''}>
+      <StoryArt scene={story.illustration} />
+      <figcaption>Illustration · The Davis Islands Project</figcaption>
+    </figure>
+  )
+}
+
+export function StoryList({ items, collection = false }: { items: Story[]; collection?: boolean }) {
+  const Heading = collection ? 'h2' : 'h3'
   return (
     <div className="stories">
       {items.map((s) => (
         <article key={s.id}>
-          {s.photo ? (
-            <Photo id={s.photo} compact />
-          ) : (
-            <div className="storyQuestion" aria-hidden="true">
-              ?
-            </div>
-          )}
-          <p className="eyebrow">{s.topic}</p>
-          <h3>
-            <Link href={'/stories/' + s.slug}>
-              {s.title}
-              <ArrowUpRight size={22} />
-            </Link>
-          </h3>
+          <StoryCover story={s} compact />
+          <div>
+            <p className="eyebrow">{s.topic}</p>
+            <Heading>
+              <Link href={'/stories/' + s.slug}>
+                {s.title}
+                <ArrowUpRight size={22} />
+              </Link>
+            </Heading>
+            {collection && <p className="storyDescription">{s.deck}</p>}
+          </div>
         </article>
       ))}
     </div>

@@ -120,7 +120,10 @@ test('hotel accounts, the conflicting caption and dates stay readable without a 
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/stories/two-hotel-sites')
-  const comparison = page.locator('[data-conflict-id="cfl-0011"]')
+  const note = page.locator('.passage').nth(1)
+  await note.locator('summary').click()
+  const comparison = note.locator('[data-conflict-id="cfl-0011"]')
+  await expect(comparison).toBeVisible()
   await expect(comparison).toContainText('bld-0007')
   await expect(comparison).toContainText('bld-0014')
   await expect(comparison).toContainText('National Register · 1989')

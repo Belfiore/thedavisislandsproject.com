@@ -7,7 +7,14 @@ const read = (path) => JSON.parse(text(path))
 const index = read('index.json')
 const catalog = new Map()
 const rows = (name) => {
-  if (!catalog.has(name)) catalog.set(name, read(index.catalogs[name]))
+  if (!catalog.has(name)) {
+    const records = read(index.catalogs[name])
+    for (const topic of ['auction', 'stories']) {
+      const path = index.packages[topic].catalog + name + '.json'
+      if (existsSync('research/' + path)) records.push(...read(path))
+    }
+    catalog.set(name, records)
+  }
   return catalog.get(name)
 }
 const lookup = (name, id) => {
@@ -31,7 +38,12 @@ const ids =
 clm-0013 clm-0014 clm-0019 clm-0020 clm-0049 clm-0055
 clm-0069 clm-0070 clm-0071 clm-0072 clm-0073 clm-0074 clm-0075 clm-0088
 clm-0098 clm-0099 clm-0100 clm-0101 clm-0102 clm-0103 clm-0104 clm-0105
-clm-0106 clm-0107 clm-0108 clm-0109`.split(/\s+/)
+clm-0106 clm-0107 clm-0108 clm-0109
+clm-0017 clm-0023 clm-0131 clm-0137
+clm-1228 clm-1233 clm-1246 clm-1256 clm-1257 clm-1258 clm-1261 clm-1262 clm-1285
+clm-2201 clm-2211 clm-2228 clm-2230 clm-2231 clm-2235 clm-2236 clm-2237 clm-2243
+clm-2254 clm-2265 clm-2267 clm-2268
+clm-4201 clm-4202 clm-4203 clm-4204 clm-4205 clm-4206 clm-4207 clm-4208 clm-4209 clm-4210`.split(/\s+/)
 const claims = ids.map((id) => {
   const {
     subject,
@@ -143,6 +155,7 @@ const sources = [...sourceIds].map((id) => {
   }
 })
 const assetSelection = [
+  ['ast-2204', 'Land sales', 'clm-2211'],
   ['ast-0019', 'From the air', 'clm-0108'],
   ['ast-0030', 'From the air', 'clm-0107'],
   ['ast-0033', 'From the air', 'clm-0108'],

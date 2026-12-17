@@ -17,6 +17,7 @@ import {
   assets,
 } from '../src/content/evidence'
 import { places, yearStops } from '../src/content/records'
+import { essays } from '../src/content/essays'
 import { stories } from '../src/content/stories'
 import spatial from '../src/content/spatial.generated.json'
 
@@ -30,8 +31,13 @@ const labels: Record<string, string> = {
   unknown: 'Unknown',
   speculation: 'Unverified · Speculation',
 }
-const allClaims = JSON.parse(readFileSync('research/catalog/claims.json', 'utf8')) as typeof claims
-const allSources = JSON.parse(readFileSync('research/catalog/sources.json', 'utf8')) as {
+function records(name: string) {
+  const paths = ['research/catalog/', 'research/auction/catalog/']
+  if (name !== 'assets') paths.push('research/stories/catalog/')
+  return paths.flatMap((path) => JSON.parse(readFileSync(path + name + '.json', 'utf8')))
+}
+const allClaims = records('claims') as typeof claims
+const allSources = records('sources') as {
   id: string
   url?: string
 }[]
@@ -85,7 +91,7 @@ function audit(html: string) {
 const render = (id: string) => renderToStaticMarkup(createElement(Evidence, { id }))
 test('publication gate verifies rendered claim IDs, catalog citations and visible confidence labels', () => {
   const sections = [
-    ...stories.flatMap((s) => s.sections),
+    ...stories.flatMap((s) => essays[s.id].flatMap((p) => p.references)),
     ...places.flatMap((p) => p.sections),
     ...Object.keys(disputes),
   ]
@@ -115,6 +121,8 @@ test('missing claim, missing source and missing interpretation label each fail t
 })
 test('disputed evidence retains both accounts, even when a side lives in the register', () => {
   for (const [key, terms] of Object.entries({
+    'cfl-2207': ['Cloughton', 'Claughton', 'McNeel', 'McNeill', 'Penn Dawson', '$1,000'],
+    'cfl-2201': ['300 lots', '306 lots', 'Meyer', 'Unverified'],
     'cfl-0001': ['Depot Key', 'Grassy Island', 'Big Grassy Key', 'Little Grassy Island'],
     'clm-0104': ['cfl-0020', '86 Davis Boulevard', '115 Davis Boulevard', 'ast-0046', 'Unverified'],
     'cfl-0011': [
@@ -157,7 +165,7 @@ test('occupancy searches use observations, never hard limits, undated placeholde
   assert.equal(observationsIn().find((o) => o.id === 'occ-0002')?.observations[0].date, null)
 })
 test('only cataloged public domain assets use the library image service', () => {
-  const records = JSON.parse(readFileSync('research/catalog/assets.json', 'utf8')) as {
+  const catalogAssets = records('assets') as {
     id: string
     rights_status: string
     title: string
@@ -166,7 +174,7 @@ test('only cataloged public domain assets use the library image service', () => 
     source_refs: string[]
   }[]
   for (const a of assets) {
-    const r = records.find((r) => r.id === a.assetId)!
+    const r = catalogAssets.find((r) => r.id === a.assetId)!
     assert.equal(r.rights_status, 'public_domain')
     assert.equal(a.title, r.title)
     assert.equal(a.date, r.date_as_cataloged)
@@ -219,8 +227,9 @@ test('historical layer notes and commercial cards retain their linked evidence',
 })
 
 test('story and place history sections accept only catalog references', () => {
-  for (const record of [...stories, ...places]) {
-    for (const ref of record.sections) {
+  const sections = stories.flatMap((story) => essays[story.id].map((p) => p.references))
+  for (const refs of [...sections, ...places.map((p) => p.sections)]) {
+    for (const ref of refs) {
       assert.match(ref, /^(?:clm|cfl)-[0-9]{4}$/)
       const html = render(ref)
       for (const c of group(ref)) {
@@ -238,6 +247,23 @@ test('story and place history sections accept only catalog references', () => {
       !/\b(?:18|19|20)\d\d\b/.test(story.deck),
       'Put dated history in a claim, not the introduction',
     )
+  }
+})
+
+test('every story has its own URL, a complete essay and reviewed photographs', () => {
+  assert.equal(new Set(stories.map((s) => s.slug)).size, stories.length)
+  assert.deepEqual(stories.map((s) => s.id).sort(), Object.keys(essays).sort())
+  for (const story of stories) {
+    const passages = essays[story.id]
+    assert.ok(passages.length > 0)
+    const images = 'photo' in story ? [story.photo] : []
+    for (const passage of passages) {
+      assert.ok(passage.paragraphs.every((p) => p.trim()))
+      assert.ok(passage.references.length)
+      if (passage.photo) images.push(passage.photo)
+    }
+    for (const id of images)
+      assert.ok(assets.some((a) => a.id === id && a.rights === 'public_domain'))
   }
 })
 

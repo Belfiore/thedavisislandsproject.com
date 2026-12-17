@@ -272,7 +272,10 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
   [
     dateText(sale.start!),
     'The first lots',
-    <Observation id={sale.id}>{sale.value.split(' for $')[0].replace(': ', ' · ')}</Observation>,
+    <>
+      <Observation id={sale.id}>Hyde Park Section · About 300 lots sold in three hours</Observation>
+      <Link href="/stories/first-land-sale">Why the count varies</Link>
+    </>,
     <>
       <path d="M14 56H84L76 70H22Z" fill={c.clay} />
       <path d="M26 36H52V56H26Z" fill={c.wall} />

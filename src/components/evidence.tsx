@@ -16,6 +16,27 @@ import {
 } from '@/content/evidence'
 
 const bylines: Record<string, string> = {
+  'src-0002': 'Meyer',
+  'src-0043': 'Old Tampa Photos',
+  'src-0051': 'That’s So Tampa',
+  'src-1201': 'National Hurricane Center',
+  'src-1207': 'NOAA',
+  'src-1219': 'City of Tampa',
+  'src-1223': 'WTSP',
+  'src-1225': 'Airport authority · October',
+  'src-1226': 'Airport authority · December',
+  'src-1227': 'Aviation International News',
+  'src-1228': 'Bay News 9',
+  'src-1229': 'FEMA',
+  'src-1230': 'Florida Politics',
+  'src-1238': 'Los Angeles Times',
+  'src-1239': 'The Weather Channel',
+  'src-2201': 'Kite-Powell · thesis',
+  'src-2207': 'Burgert collection',
+  'src-2209': 'Hurst v. D. P. Davis Properties',
+  'src-4201': 'Kite-Powell · pool history',
+  'src-4202': 'Tampa Art Programs',
+  'src-4203': 'City of Tampa · reopening',
   'src-0001': 'Covington',
   'src-0003': 'Kite-Powell',
   'src-0004': 'Kite-Powell',
@@ -144,6 +165,13 @@ export function Evidence({ id }: { id: string }) {
     <section className="dispute" data-conflict-id={id}>
       <p className="eyebrow">Sources disagree · {id}</p>
       <h3>{disputes[id as Dispute].heading}</h3>
+      {id === 'cfl-2207' && (
+        <p>
+          Meyer and Covington spell the Atlanta buyer’s surname Cloughton. The similar firm name
+          Wynne-Claughton may be unrelated. For the later Bay Circle sale, Meyer gives McNeel and
+          Covington gives McNeill.
+        </p>
+      )}
       {rows.map((row) => (
         <Statement key={row.id} row={row} />
       ))}

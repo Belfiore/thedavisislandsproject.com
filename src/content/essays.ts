@@ -1,0 +1,232 @@
+import { print, type StoryId } from './stories'
+
+type Passage = {
+  heading?: string
+  photo?: number
+  paragraphs: [string, ...string[]]
+  references: [string, ...string[]]
+}
+
+// Each passage has a numbered note. Disputed claims travel together under their conflict ID.
+export const essays: Record<StoryId, Passage[]> = {
+  S002: [
+    {
+      paragraphs: [
+        'There’s a swimmer at Roy Jenkins Pool who never gets out. She’s up on the second floor, just where the elevator arrives, swimming across a wall of ceramic tile.',
+        'You can tell a good part of the pool’s history by asking how she got up there. Start with the elevator. It came along in 2014. The upstairs pool deck? That goes all the way back to 1929.',
+      ],
+      references: ['clm-4206', 'clm-4205', 'clm-4201'],
+    },
+    {
+      heading: 'Room for 400 bathing suits',
+      paragraphs: [
+        'The Davis Islands pool cost $75,000 to build. For a sense of what the people behind it had in mind, take a look at the dressing rooms.',
+        'Historian Rodney Kite-Powell describes a plan with space for 400 people to change. Only 200 of them were headed for this pool. The other 200 would have gone south to a second pool, sunk into the ground. You could have made a day of trying the high one and the low one. Much of that grand plan stayed on paper.',
+        'One idea that did make it through, according to Kite-Powell, was a rather clever way to keep street shoes off the deck. Along with the showers came a basin of circulating water. A pleasure for bare feet. A powerful argument against wearing your good shoes.',
+      ],
+      references: ['clm-4201', 'clm-4202', 'clm-4203'],
+    },
+    {
+      heading: 'The man beside the water',
+      paragraphs: [
+        'So where does Roy Jenkins come in? For more than three decades, the place was simply the Davis Islands pool.',
+        'Jenkins spent eleven years as an official at the Tampa Invitational Swim Meet. Think of a race from his side of the pool. A swimmer gets a few lengths in the spotlight. An official stays for heat after heat. In 1965, Tampa put his name on the building.',
+      ],
+      references: ['clm-4201', 'clm-4204'],
+    },
+    {
+      heading: 'Nine months out of the water',
+      paragraphs: [
+        'In 2023 the city counted 28,880 visits here. The following September, Hurricane Helene flooded the building. A pool can be a whole story off the ground and still depend on a building full of equipment that has to stay dry.',
+        'The pumps went. So did the filters and the elevator. By the time Tampa announced in July 2025 that swimmers were back, the repairs had cost more than $600,000. Nine months had gone by.',
+        'Next time you go, start counting swimmers before you even get wet. Ray Nager put his in stainless steel on the two gates downstairs. Upstairs, Celso Gonzalez and Roberto Biaggi gave theirs a sunrise and a whole wall to herself. They called her Swimming with the Wind.',
+      ],
+      references: ['clm-4207', 'clm-1246', 'clm-4208', 'clm-4206'],
+    },
+  ],
+  S006: [
+    {
+      paragraphs: [
+        'Penn Dawson went into the Davis Islands sales office on October 4, 1924, and bought two lots. By the time he walked out, he owned neither. A man from Atlanta had paid him a $1,000 premium for the pair.',
+        'Dawson had company. Other buyers were selling to people still waiting their turn in line. Out in the bay, the dredging hadn’t even begun. Every one of those lots was underwater.',
+      ],
+      references: ['cfl-2207', 'clm-2235', 'clm-2237'],
+    },
+    {
+      heading: 'What a good spot in line was worth',
+      paragraphs: [
+        'It’s tempting to picture an auctioneer. But D. P. Davis had already set the prices. Buyers could study a map and the terms ahead of time. When the doors opened, the rule was first come, first served, with a limit of two lots apiece.',
+        'Pearl Culbreath Brewer later recalled the wonderfully short question facing a buyer at the door. Which number did you want?',
+        'That explains the brisk little business at the back of the line. Davis could set the price of a lot exactly once. After that, the person who got there first could name a new one.',
+      ],
+      references: ['clm-2201', 'clm-2228', 'clm-2235'],
+    },
+    {
+      heading: 'The money due later',
+      paragraphs: [
+        'In about three hours the Hyde Park section was gone. Most accounts put the count at 300 lots. Historian Thomas Meyer gives 306. Either way, the word to watch is “sold.”',
+        'A later court case spells out the arrangement. Buyers put down 20 percent in cash and signed notes for the rest. For every dollar of land sold, eighty cents still had to come through the door.',
+        'In 1926 Davis expected about $4 million in second payments. Less than $30,000 came in. By summer, many buyers had stopped paying. The company that finished the improvements spent about $9 million doing it. Sales contracts covered roughly a third.',
+        'Look back at the bright sign on Franklin Street. The photograph dates to January 1925, a few months after the rush. Penn Dawson managed to get his money before he left the building. The man whose name was up in lights never had it that easy.',
+      ],
+      references: [
+        'cfl-2201',
+        'cfl-2207',
+        'clm-2254',
+        'clm-2265',
+        'clm-2268',
+        'clm-2267',
+        'clm-2211',
+      ],
+    },
+  ],
+  S003: [
+    {
+      paragraphs: [
+        'Here’s a small trap for anyone labeling family photographs. You find a picture of a shop on East Davis Boulevard. You can make out the words Davis Island Super Market. You think, “Oh, Pete’s.” Out comes the pen.',
+        'Hold off for a minute. The Burgert Brothers photograph above is dated February 28, 1952. That sign is on the Bay Isle Building, at 238 East Davis Boulevard.',
+      ],
+      references: ['clm-0101'],
+    },
+    {
+      heading: 'Follow the numbers',
+      paragraphs: [
+        'Pete’s is the name attached to another address, 304 East Davis. Chip Weiner’s history puts its opening in 1955. That date still needs a second source, but it leaves us with a lovely puzzle. A supermarket with almost the same name already had a sign up three years earlier, down the street.',
+        'Did the business move? Did two grocers simply go for the most obvious name in the neighborhood? The sign alone can’t tell us. A receipt with the proprietor’s name and the street number could do more here than a beautiful photograph of the entire block.',
+      ],
+      references: ['clm-0131', 'clm-0101'],
+    },
+    {
+      heading: 'Look above the shops',
+      photo: print('ast-0037'),
+      paragraphs: [
+        'To find the corner again in the twenties, forget the lettering. Follow the roofline. In this January 1926 picture, scaffolding gets in the way. The outlines of the towers are what give the place away.',
+        'That’s our reading of the photograph. It matters because accounts of Bay Isle disagree even about who drew the plans. One credits M. Leo Elliott and dates the finished building to 1925. The National Register credits Martin L. Hampton and puts it ready for tenants in April 1926.',
+      ],
+      references: ['cfl-0012'],
+    },
+    {
+      photo: print('ast-0038'),
+      paragraphs: [
+        'Here’s the June view. The arcade is clear. If we’ve matched those towers correctly, the scaffolding came down sometime between the two pictures. That makes the spring date plausible. It still leaves the architect a mystery.',
+        'One last number for the grocery list. In February 2023, Duckweed Urban Grocery opened at 302 East Davis. That puts 302 right beside Pete’s old number, 304. If someone gives you directions by the old grocery store, ask which decade they mean.',
+      ],
+      references: ['cfl-0012', 'clm-0137', 'clm-0131'],
+    },
+  ],
+  S007: [
+    {
+      paragraphs: [
+        'When the evacuation order came for Davis Islands in September 2017, some parents packed up their children and took them to work. Their workplace was Tampa General Hospital, right in the evacuation zone.',
+        'To understand how a hospital in the path of a hurricane became the place to bring the kids, start with a very different trip off the island.',
+      ],
+      references: ['clm-1228', 'clm-1233', 'clm-4209'],
+    },
+    {
+      heading: 'The ride inland',
+      paragraphs: [
+        'As Hurricane Elena threatened Tampa Bay in 1985, patients left the 611-bed hospital on Davis Islands by ambulance, police car and city bus. Picture the work hidden in that last word. Someone had to decide who could travel together, who needed an ambulance and who would be waiting at the other end.',
+        'Thirty-two years later, with Irma approaching, the hospital faced the same question for each person in its care. Which would put this patient in greater danger, the storm or the ride out? About 800 patients stayed, along with hundreds of staff and family members.',
+      ],
+      references: ['clm-1228', 'clm-1233'],
+    },
+    {
+      heading: 'Who looks after the children?',
+      paragraphs: [
+        'Hospital spokesperson Ellen Fiss told The Weather Channel that at least 100 patients were on ventilators. The hospital judged that moving such fragile patients would put them in greater danger.',
+        'Keeping a patient in a familiar bed also meant keeping someone at the bedside. Fiss described another problem that followed staff to work. Some had nowhere else to take their children. So the children came to the hospital, too.',
+      ],
+      references: ['clm-4209', 'clm-1233'],
+    },
+    {
+      heading: 'Thirty-three feet up',
+      paragraphs: [
+        'By the time Helene arrived in September 2024, Tampa General had found a way to put some distance between the hospital and the bay without leaving the island. Its new central energy plant, finished two years earlier, sat 33 feet above sea level.',
+        'Around the campus, crews put up a temporary flood barrier. The hospital reported that it kept the water out and care continued. In October, for Milton, crews put the barrier up again.',
+        'It’s easy to see the achievement in a photograph of water piled up against a wall. The harder part to picture is what happened on the dry side. A patient who needed help breathing could stay in the same bed.',
+      ],
+      references: ['clm-1262', 'clm-1261', 'clm-1246'],
+    },
+  ],
+  S005: [
+    {
+      paragraphs: [
+        'On August 17, 1925, a photographer caught the Mirasol Hotel in the act of going up. You might reasonably expect the next picture in this story to show the finished hotel. Instead, take a look at this piece of empty ground.',
+      ],
+      references: ['cfl-0011'],
+    },
+    {
+      photo: print('ast-0036'),
+      heading: 'Two hotels, one very good excuse for getting lost',
+      paragraphs: [
+        'The inscription on this negative places us at Biscayne Avenue and Blanca Street. It says work on the Davis Arms Hotel began here in 1925. By the time the photographer came by in July 1928, there was an open lot.',
+        'Even the day of the photograph has two versions. The inscription says July 7. The library catalog says July 10. For once, three days make very little difference. The question is where the hotel went.',
+        'One National Register account says the Davis Arms was built as the Mirasol. Historian Rodney Kite-Powell says the Davis Arms was never built. Look at the two sites separately and there’s room for a distinction between starting a hotel and finishing one.',
+      ],
+      references: ['cfl-0011'],
+    },
+    {
+      photo: print('ast-0045'),
+      heading: 'Try 86 Davis Boulevard',
+      paragraphs: [
+        'Here’s the Mirasol in 1934. The photographic trail puts it at 86 Davis Boulevard as early as April 1926. By the time someone photographed the empty lot at Biscayne and Blanca, guests could already have spent two winters at the Mirasol.',
+        'There’s one last wrong turn available. A 1939 photograph of a highway patrol car puts the Mirasol at number 115 in its caption. That’s an address where earlier photographs place yet another hotel, the Palmerin.',
+        'Perhaps the name traveled from one project to the other. We haven’t found the paperwork that would settle that. What the photographers gave us is a place for each story, one with a hotel you could check into and one where the best evidence is the empty space.',
+      ],
+      references: ['clm-0104', 'clm-0103', 'cfl-0011'],
+    },
+  ],
+  S001: [
+    {
+      paragraphs: [
+        'Start at the bottom of the photograph and work your way up. Trace the thin edge of the island with a finger. Now try to find a dry route across the middle.',
+        'As we read this aerial view from February 13, 1926, the north end has filled in. At the south end you can already see the outline of the place. Inside it is a considerable amount of bay.',
+      ],
+      references: ['clm-0107'],
+    },
+    {
+      heading: 'What was here before the dredges?',
+      paragraphs: [
+        'An 1879 chart gives you a different sort of tour. The little marks on Depot Key show marsh, stippled here and there with sand. Just offshore, the surveyors wrote down what you’d hit if you dropped a weight over the side. M. for mud. S. for sand. And the rather satisfying hrd. S. for hard sand.',
+        'Even the names take a little translating. The Florida Supreme Court in 1924 called the larger island Depot Key and the smaller one Grassy Island. If you grew up hearing Big Grassy and Little Grassy, you’ve got company in the photograph captions and the history books.',
+      ],
+      references: ['clm-0017', 'clm-0023', 'cfl-0001'],
+    },
+    {
+      heading: 'The view a year later',
+      photo: print('ast-0019'),
+      paragraphs: [
+        'On June 12, 1927, dredging was still going on at the south end. A map drawn by G. F. Young that same year already had a remarkably familiar outline.',
+        'When we fit a preview of that plan to today’s shoreline, much of the edge comes within about 25 meters. That’s a rough comparison. The tempting mistake is to take the familiar shape as proof the land was finished.',
+        'Go back to the first picture and try the walk again. There’s the trick of building an island. You can draw its edge twice, once on paper and once out in the bay, and still need a boat to cross it.',
+      ],
+      references: ['clm-0108', 'clm-0109', 'clm-0107'],
+    },
+  ],
+  S004: [
+    {
+      paragraphs: [
+        'You can land a plane on a piece of Davis Islands where a boat once had a way through. To see how that happened, count the islands on the original plan. There were three.',
+        'In the 1930s, fill for Peter O. Knight Airport closed the southeast entrance to Currituck Channel. Two of the islands became one. An airport had changed the route through the neighborhood for anyone traveling by water.',
+      ],
+      references: ['clm-0049'],
+    },
+    {
+      heading: 'Two ways to open an airport',
+      paragraphs: [
+        'The historians give us two dates to circle. James Covington says the airport opened in 1936. Rodney Kite-Powell puts it in operation in early 1937. It would help to know exactly what each man meant by “open.”',
+        'Nearly ninety years later, the airport gave us a pretty good demonstration of just how many things that word can mean.',
+      ],
+      references: ['cfl-0014'],
+    },
+    {
+      heading: 'Flying after dark',
+      paragraphs: [
+        'On September 26, 2024, Hurricane Helene pushed salt water over the entire airfield, three to four feet deep by the airport authority’s account. The flood reached more than 350 light fixtures and 45 taxiway signs. In October, Milton added wind damage.',
+        'Imagine flying in at dusk. The lights that show you where to land are only the beginning. Once your wheels are on the ground, you still have to find your way to the hangar.',
+        'The runway lights were back the week of Thanksgiving. The taxiway lights took until Friday, December 6. That day, two months after the bay had rolled across the field, the airport had a very precise answer to the question of whether it was open. You could fly in after sunset again.',
+      ],
+      references: ['clm-1256', 'clm-1257', 'clm-1285', 'clm-4210', 'clm-1258'],
+    },
+  ],
+}

@@ -6,7 +6,14 @@ export const collection = assets.map((a) => ({
   placeId: ['ast-0037', 'ast-0038', 'ast-0040', 'ast-0041'].includes(a.assetId)
     ? 'P002'
     : undefined,
-  storyId: a.collection === 'Hotels' ? 'S005' : a.collection === 'From the air' ? 'S001' : 'S003',
+  storyId:
+    a.collection === 'Land sales'
+      ? 'S006'
+      : a.collection === 'Hotels'
+        ? 'S005'
+        : a.collection === 'From the air'
+          ? 'S001'
+          : 'S003',
 }))
 export function photograph(id: number) {
   const item = collection.find((p) => p.id === id)
