@@ -39,7 +39,7 @@ c7e8de2627eba9a953ef52db66716478ba26b4051c9121b892a9ce3c17ae772b  ./auction/lots
 38cd4cc36d3b29964eda0c61a886c52569c21cea197b0a9f3475cf7a95517c06  ./auction/records.json
 e5d0560b128142ba34a77c9e4e8b397a6d17cd22853095b44ca33b1ea34586a1  ./auction/timeline.csv
 470da482f4cddb142ead6c8f2be8cd16291942a27ba67706b3d2b575b9d9536e  ./buildout/catalog/assets.json
-1be0567a0ef887fadd5062c3c47f519582b54c65b38368d9dbd660d251c2ae7e  ./buildout/catalog/claims.json
+b5ac81add9bdcb47eef7ff572f600f91315ed45f44b23b4c3db5bc5b41eed182  ./buildout/catalog/claims.json
 403d071f6b82e565f12cfc4e0e018d93ce98c53620611448c21f91ea77224de5  ./buildout/catalog/events.json
 99153618fcbf449f6a0d49b9c0cfac262fd60c59d6d62f3099bd31d81ff9842d  ./buildout/catalog/sources.json
 007d7f95f8a2e33413a63e8ab88fd1f2ae9af190b957b9bd9930287d8b59b834  ./catalog/assets.json
@@ -211,7 +211,7 @@ e47ffe2876240d1502072ea54d381af27c129cf0ab7157d35218160414a5081e  ./tools/buildo
 625fed50bb841c92147f6d544b5c8fdc682d94e9fb6dc5de511ce3be94a9eb3d  ./tools/buildout/refine2.py
 a15ce86b37e0ddee5a7cd9999cb1dde278eb5f52c60b8393e08eb4204e77ee46  ./tools/buildout/sift_init.py
 a6b944ddcd3408d58bd88b432e014bfddbe369ead99d4d5c4892db06acf80205  ./tools/buildout/warp05.py
-12e004331e0702b71a588fbb123ca4fcdd94469cd3f33862db43a61fae7153c1  ./tools/buildout/write_repo.py
+dca17776f20a04357109fe2feb4ea9824d98fad2d5323f3083c76993f02c930b  ./tools/buildout/write_repo.py
 f340c659c6075147622ac2bb0fdb6296bcd8739595191835cce3b6de3965555a  ./tools/export_deliveries.py
 eff981d108da067794292d7a46d70f7d189133e78487122d5968fd51912e4d21  ./tools/storms/README.md
 2f6c9f92acd348fb3654dabcf14002e333724e0327b8c3302d3bfc0ca0577316  ./tools/storms/build1.py

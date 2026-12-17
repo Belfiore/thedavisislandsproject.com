@@ -13,13 +13,13 @@
   "end": null,
   "precision": "range",
   "evidence_class": "interpretation",
-  "confidence": "low",
+  "confidence": "inferred",
   "source_refs": [
    "src-0095",
    "src-3206"
   ],
   "citation": "research/datasets/timeline/lot-buildout.csv; method in decisions/ADR-5201-lot-buildout-method.md",
-  "notes": "Model trained on 88 visually read parcels (leave-one-out agreement 69%; 87% on the 59% of parcels with a confident score). Today's parcel lines, not historic lots."
+  "notes": "Model trained on 88 visually read parcels (leave-one-out agreement 69%; 87% on the 59% of parcels with a confident score). Today's parcel lines, not historic lots. Model reliability for 1938 is low."
  },
  {
   "id": "clm-5202",
@@ -35,7 +35,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "interpretation",
-  "confidence": "medium",
+  "confidence": "inferred",
   "source_refs": [
    "src-0095",
    "src-4201"
@@ -55,7 +55,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "interpretation",
-  "confidence": "medium",
+  "confidence": "inferred",
   "source_refs": [
    "src-0095",
    "src-5201"
@@ -75,7 +75,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "interpretation",
-  "confidence": "medium",
+  "confidence": "inferred",
   "source_refs": [
    "src-0095",
    "src-4205"
@@ -95,7 +95,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "verified_primary_fact",
-  "confidence": "high",
+  "confidence": "verified",
   "source_refs": [
    "src-4205"
   ],
@@ -114,7 +114,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "verified_primary_fact",
-  "confidence": "high",
+  "confidence": "verified",
   "source_refs": [
    "src-5201"
   ],
@@ -133,7 +133,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "interpretation",
-  "confidence": "medium",
+  "confidence": "inferred",
   "source_refs": [
    "src-5201"
   ],
@@ -152,7 +152,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "verified_primary_fact",
-  "confidence": "high",
+  "confidence": "verified",
   "source_refs": [
    "src-5201"
   ],
@@ -171,7 +171,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "verified_primary_fact",
-  "confidence": "high",
+  "confidence": "verified",
   "source_refs": [
    "src-5201"
   ],
@@ -190,7 +190,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "verified_primary_fact",
-  "confidence": "high",
+  "confidence": "verified",
   "source_refs": [
    "src-5201"
   ],
@@ -209,7 +209,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "verified_primary_fact",
-  "confidence": "high",
+  "confidence": "verified",
   "source_refs": [
    "src-5201"
   ],
@@ -228,7 +228,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "verified_primary_fact",
-  "confidence": "high",
+  "confidence": "verified",
   "source_refs": [
    "src-5201"
   ],
@@ -247,7 +247,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "verified_primary_fact",
-  "confidence": "high",
+  "confidence": "verified",
   "source_refs": [
    "src-5201"
   ],
@@ -266,7 +266,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "verified_primary_fact",
-  "confidence": "high",
+  "confidence": "verified",
   "source_refs": [
    "src-5201"
   ],
@@ -285,7 +285,7 @@
   "end": null,
   "precision": "day",
   "evidence_class": "estimate",
-  "confidence": "medium",
+  "confidence": "approximate",
   "source_refs": [
    "src-4203"
   ],
