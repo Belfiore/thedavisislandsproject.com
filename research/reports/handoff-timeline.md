@@ -87,7 +87,7 @@ Each method says what it can prove, how to do it, and how to label the result.
 
 ## Lot-by-lot build-out (added 16 Dec 2026, ADR-5201)
 
-What exists now: a status for every parcel (built, vacant or unclear) in four dated snapshots: the 1938-39 county mosaic, 23 March 1957, 27 October 1965 and 12 January 1982. This is not a footprint layer. It says whether a lot had a building, not its shape.
+What exists now: a status for every parcel (built, vacant or unclear) in seven dated snapshots: the 1938-39 county mosaic, 23 March 1957, 27 October 1965, 9 January 1976, 12 January 1982, 24 April 1984 and 20 March 1995 (1976, 1984 and 1995 added 17 Dec 2026, batch 72xx). This is not a footprint layer. It says whether a lot had a building, not its shape.
 
 ### Files and how to use them
 
@@ -99,10 +99,10 @@ What exists now: a status for every parcel (built, vacant or unclear) in four da
 
 ### Year slider of built lots
 
-1. Steps: snap-1938-39, snap-1957, snap-1965, snap-1981-82, then modern footprints (City layer) for today. Do not invent steps between them. If you animate between two steps, label it as interpolation.
+1. Steps: snap-1938-39, snap-1957, snap-1965, snap-1976, snap-1981-82, snap-1984, snap-1995, then modern footprints (City layer) for today. Do not invent steps between them. If you animate between two steps, label it as interpolation.
 2. Draw each parcel by status: built = solid fill; vacant = outline only; unclear = hatched; condo_unit_no_geometry = skip (read the parent parcel); not_observed = no fill. Never fill unclear or not_observed parcels as built or vacant.
 3. Show confidence: full opacity for high, lighter for medium, lightest for low. Show "Interpretation from aerial photograph" on hover with the source asset and image date.
-4. Keep periods separate (ADR-3202). A parcel that is built in 1957 shows no 1957 footprint shape, because there is none yet. Never place today's building footprint in 1938, 1957, 1965 or 1982, even when HCPA says it is old. HCPA year built is a separate layer and an estimate.
+4. Keep periods separate (ADR-3202). A parcel that is built in 1957 shows no 1957 footprint shape, because there is none yet. Never place today's building footprint in 1938, 1957, 1965, 1976, 1982, 1984 or 1995, even when HCPA says it is old. HCPA year built is a separate layer and an estimate.
 5. Counter: use lot-buildout-summary.csv and show ranges (built to built plus unclear), not single numbers, beside Kite-Powell's directory counts from directory-structure-counts.csv. They count different things.
 6. Today's parcel lines are used for all years. Say so in the legend.
 
@@ -111,5 +111,33 @@ What exists now: a status for every parcel (built, vacant or unclear) in four da
 - A parcel built in 1957 whose HCPA year is later held an earlier building that has since been replaced (or was misread). The notes column says which.
 
 ### What not to do
-- Do not use FDOT 1965-1995 images on the site until A5201 is answered.
+- Do not use FDOT 1965-1995 images on the site until A5201 is answered. The parcel statuses read from them may be shown.
 - Do not treat 1938 vacant calls as fact; the model misses many 1920s houses there (see gaps).
+
+## Build-out batch 72xx (added 17 Dec 2026)
+
+### What changed
+- Three new snapshots counted from FDOT frames already on the box: snap-1976 (HIL1774-07-20, ast-5239, 9 Jan 1976), snap-1984 (HIL3112-06-18, ast-5258, 24 Apr 1984) and snap-1995 (HIL4316-06-21, ast-5290, 20 Mar 1995). Each frame covers the whole island.
+- Registration (georeference-control.csv, timeline/georef/h1976/h1984/h1995-homography.json): 44, 35 and 46 street-intersection control points; leave-one-out RMS 1.74 m, 2.03 m and 1.68 m.
+- Counts of the 1,986 parcels with their own footprint (condo units excluded):
+
+| Snapshot | Built | Vacant | Unclear | Built range |
+| --- | --- | --- | --- | --- |
+| snap-1938-39 | 286 | 1,172 | 528 | 286 to 814 |
+| snap-1957 | 1,311 | 282 | 393 | 1,311 to 1,704 |
+| snap-1965 | 1,678 | 123 | 185 | 1,678 to 1,863 |
+| snap-1976 | 1,870 | 58 | 58 | 1,870 to 1,928 |
+| snap-1981-82 | 1,830 | 29 | 127 | 1,830 to 1,957 |
+| snap-1984 | 1,887 | 24 | 75 | 1,887 to 1,962 |
+| snap-1995 | 1,910 | 19 | 57 | 1,910 to 1,967 |
+
+- 1938-39: every unclear parcel in bands A and B (145) was read by eye on the mosaic and frame BQF-1-20. 10 moved to built and 29 to vacant; 106 stay unclear because the mosaic is too soft to tell a pale roof from open sand or a tree from a house.
+
+### How /explore/island-rise should use the new columns
+1. Read lot-buildout.csv by column name. New groups: status_1976, confidence_1976, model_score_1976, method_1976, source_asset_1976, and the same for 1984 and 1995. They are appended after notes, so the old column order is untouched.
+2. Snapshot order for the scrubber: 1938-39, 1957, 1965, 1976, 1982, 1984, 1995, then today. Counts come from lot-buildout-summary.csv (snapshot_id snap-1976, snap-1984, snap-1995). Show ranges, never interpolated counts.
+3. Styling is the same as the older years: built solid, vacant outline, unclear hatched, condo_unit_no_geometry skipped, not_observed no fill. Every status is evidence class interpretation.
+4. The built count dips from 1976 to 1982 (cfl-7201). It is mostly more unclear parcels on the softer 1982 frame, not demolition. If the counter shows single numbers, it will look like the island lost buildings. Show the range, or footnote cfl-7201.
+5. FDOT images for 1965, 1976, 1984 and 1995 stay off the site until A5201 is answered. The status layer itself can be shown; label it "Read from FDOT aerial, flight 1774 (9 Jan 1976)" and so on, without the photo.
+6. Many parcels read built in 1976 to 1995 have an HCPA year built after the snapshot (716 in 1976, 666 in 1984, 585 in 1995). That is the teardown and rebuild record: an older house stood there. The notes column says so per parcel.
+

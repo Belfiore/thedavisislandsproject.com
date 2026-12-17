@@ -1,5 +1,16 @@
 # Next assignment (recommended)
 
+Updated 2026-12-17 after build-out batch 72xx.
+
+1. Resolve cfl-7201: read by eye the 74 parcels that are built in 1976 but unclear or vacant in 1982.
+2. Count 1973, 1975, 1980, 1987 and 1991 from the FDOT frames on the box with the same scripts (tools/buildout, 72xx versions).
+3. Trace 1957 and 1965 building footprints for the Village and landmarks first (ADR-3202).
+4. Stereo heights from 1957 frames 63 to 65 for the hospital, the Mirasol and the Palace of Florence.
+5. Check the other USF links flagged with ast-0057 (ast-0056 still open; ast-0058 fixed in 72xx).
+6. When Seb sends A5201, record FDOT's answer and decide what can be shown.
+
+Earlier plan kept below.
+
 Updated 2026-12-16 after the lot build-out batch (ADR-5201).
 
 Build-out batch 2:

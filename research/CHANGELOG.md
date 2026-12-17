@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-17 (Build-out batch 72xx, research/timeline-72xx)
+
+- lot-buildout.csv: new column groups for 1976, 1984 and 1995 (status, confidence, model_score, method, source_asset) appended after notes; 39 parcels in the 1938-39 north half changed from unclear (10 built, 29 vacant, method visual); notes extended for the new years.
+- lot-buildout-summary.csv: rows for snap-1976, snap-1984, snap-1995; 1938-39 rows recomputed. Other years unchanged (checked in code).
+- lot-buildout-validation.csv: 671 new visual readings. georeference-control.csv: three FDOT frames; homographies in timeline/georef/h1976, h1984, h1995. lot-buildout-hcpa-mismatches.csv: 2 rows. snapshots.csv and imagery-by-period.csv updated.
+- buildout/catalog/claims.json: clm-7201 to clm-7203 (counts); clm-5201 updated for 1938-39.
+- catalog: ast-0058 URL fixed; evt-7201 and evt-7202 added; evt-0024, clm-0083 and per-0001 cross-reference the story sources (src-8211 to src-8216, src-8263) and cfl-8211.
+- reports: conflict cfl-7201; handoff-timeline.md section for 72xx; gaps, next-assignment and research log.
+- tools/buildout/: 72xx scripts (warp72, sample72, fit72c, apply72b, n38, w72, w72b).
+
 ## 2026-12-17 (Island parcel and road geometry, research/buildout-geometry)
 
 - New research/datasets/timeline/geometry/: parcels-2026-wgs84.geojson (2,126 HCPA parcels, src-0095, public record) and roads-2026-wgs84.geojson (410 street centerline segments, likely City of Tampa RoadsCenterlineInfo, origin to confirm), reprojected from EPSG:32617 to EPSG:4326 and rounded to 7 decimals. README states the rule: 2026 boundaries only, a container for per-year status, never historical footprints.
