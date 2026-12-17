@@ -153,3 +153,21 @@ A machine that draws quickly is never held and looks as it did. With software re
 
 Considered and rejected: turning the effects off by the name of the renderer, which guesses at speed instead of measuring it; and shortening the two tests, which would have hidden the same wait from anyone on a weak machine.
 
+
+## The rest of the island has its own data file, measured by the Village's rule (2026-12-17)
+
+`data/scene/island-2026.json` holds every building on Davis Islands outside the Village blocks, and `data/scene/buildings-2026.json` keeps the Village and the block around it. Two files because they are built and reviewed apart, the Village file joins research records and the island file joins none, and the island's is fetched by the browser only after the first view. A building is in one file or the other, never both; the compiler and the tests check it. The rules are the Village's, with these differences:
+
+- **Outlines** are the City of Tampa's. An OpenStreetMap outline is taken only where less than a quarter of it lies on a City or Village outline and it covers 12 square metres or more, and it is flagged. Nothing is traced from the lidar here: a roof of 30 square metres or more with no outline is listed under `gaps` and not drawn. The Village pass traced ten such roofs and asked the owner whether to keep them; the island does not add to that open question.
+- **A roof that runs past its outline** is a flag on the building ("about N square metres of roof beyond this outline"), not a second building. Most are houses rebuilt or extended since the City drew them.
+- **Heights** are the lidar median above the ground beside the building, as in the Village. Where the lidar shows no roof, the County roll's storeys at 3.2 m stand in, marked estimated; with no building on the roll the outline is left out and listed.
+- **The County roll's storey count is a total for the parcel.** A lot listed with two buildings and seven storeys measures 6.4 m and 16.7 m in the lidar. So the storeys are divided by the roll's count of buildings and given to that many of the largest outlines on the parcel; a smaller outline (a garage, a shed) gets none. Only parcel shape, storeys, year built and the count of buildings are read from the County layer, never an owner field, and the shapes are used in memory and not kept.
+- **A building whose lidar tile has not been fetched** is drawn all the same, because its outline is evidence that it stands: at the roll's storeys where the roll supports them (marked estimated), otherwise as one plain storey (marked interpreted). Each says "Not yet measured", is listed under `waiting`, and becomes a measurement when the tile is read. The alternative was to leave half the island bare, or to keep the tagged blocks there, which run about twice too tall.
+- **Tagged heights are judged only against measurements.** `docs/island-tagged-heights.md` compares a mapped block with the building in its place only where that building's height is a lidar median.
+
+On the map:
+
+- **No mapped block is drawn at a tag anywhere.** `replaced()` is true for every OpenStreetMap way except the pool's three, which keep their own model. `blocks` in the island file accounts for each way that gave way: what it was drawn at, why, and the building that now stands there or the reason none does.
+- **Levels of detail.** The island is a fourth level (`lod` 3) under the Village's three. It is cut into 400 m squares, one mesh a square with one shared matt material. Each square is built once as plain masses: level tops on outlines loosened by up to 2 m, which brings the whole island to about the triangle count of the blocks it replaces. In a close view the squares in sight are built again with their roofs, and the sixteen most recently used are kept. A square out of view is culled as one object.
+- **Picking.** A triangle carries the id of the mapped way its building replaced, so links such as `?building=522963180` keep working and the panel opens the measured building for that way. A building with no mapped way under it is drawn but cannot be clicked yet.
+- **The present day alone.** `island()` returns nothing and the meshes are hidden and unclickable for any year but the survey's. The panel shows measurements only when the year is the present.

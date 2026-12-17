@@ -100,3 +100,14 @@ The app now draws each touching pair from the year of its earliest dated evidenc
 | village-adjacency.csv, adj-6209 and adj-6210 | No `image_date`. The rows rest on the lidar and the parcel lines. The app draws 205/211 and 211/215 touching from 2025. | A dated view of each joint. |
 | village-adjacency.csv, lidar columns | The rows do not say which lidar survey the roof shares come from. The app takes it to be the newest in `village-lidar-heights.csv` (`valid_as_of` 2025-01), because the rows cite src-3205. | A `lidar_epoch` column on the rows. |
 
+
+## Island scene data for 2026 (added 2026-12-17)
+
+Found while measuring the buildings outside the Village blocks for `data/scene/island-2026.json`. Nothing under `research/` was changed.
+
+| Record | What was seen | What would help |
+|---|---|---|
+| src-3216, County parcel layer (`HC_Parcels`), field `tSTORIES` | The field is a total for the parcel, not a building's storey count. A parcel listed with 2 buildings and 7 storeys measures 6.4 m and 16.7 m in the 2025 lidar (`city-27588`, `city-112817`); one with 2 buildings and 9 storeys measures 26.1 m and 4.5 m (`city-755139`, `city-368629`); the hospital parcel lists 14 buildings and 75 storeys. The per-building file `hcpa-building-characteristics-2026-12-16.csv` comes from the building records and is not affected. | A line in the source notes that the parcel layer's `tSTORIES` and `tBLDGS` are parcel totals. |
+| src-3216, storey counts against the lidar | On the 457 measured buildings that stand alone on their parcel, storeys at 3.2 m come within 3.2 m of the lidar median for 96 % and within 2 m for 69 %, and run 0.8 m low at the median. | Nothing needed. Noted for anyone estimating a height from the roll. |
+| src-3201, City building footprints, island-wide | In the northern half 93 of 670 measured buildings show roof beyond their outline in the 2025 lidar (the largest are rebuilt houses), 40 outlines lie more than 1 m from their roof edges, and 13 outlines have no roof at all and no building on the County roll. Each is flagged or listed by id in `data/scene/island-2026.json` (`flags`, `removed`). | Nothing for the Village. Useful if the lot build-out work dates rebuilt houses: an outline older than its roof marks a rebuild. |
+| OpenStreetMap heights on Davis Islands (not a research source) | Of 607 mapped buildings compared with a lidar height, 572 were more than 2 m off, 562 of them too tall: the median was mapped at 13.2 m and measures 6.2 m. The list is `docs/island-tagged-heights.md`. | A caution wherever a height or level count is taken from OpenStreetMap. |
