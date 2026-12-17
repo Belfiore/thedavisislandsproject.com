@@ -153,3 +153,23 @@ A machine that draws quickly is never held and looks as it did. With software re
 
 Considered and rejected: turning the effects off by the name of the renderer, which guesses at speed instead of measuring it; and shortening the two tests, which would have hidden the same wait from anyone on a weak machine.
 
+## The memory-sharing preview does not exist on a hosted site (2026-12-17)
+
+The site is about to be published from `main` for the first time since the memory-sharing preview and its review desk were added. That preview was built for one trusted computer: it has no accounts, no abuse controls and a single local key (see ARCHITECTURE.md). Its endpoint already refused anything but this computer, but `/community` and `/admin` still drew their forms on any build, and the footer, the home page, the place pages, the map panel and the Village panel all linked to them.
+
+One switch now decides whether the preview exists: `localEdition()` in `src/community/edition.ts`.
+
+- **On** in the development server, and in a build started on this computer with `DIP_LOCAL_REVIEW=1`. The browser tests use the second.
+- **Off** everywhere else, and always off where a host's own settings are present (`VERCEL` and its kin), even if the local switch is set there by mistake.
+
+When it is off:
+
+- `/community` and `/admin` answer 404 with the ordinary "Page not found", without their titles or forms. Both are decided when the page is asked for, not when the site is built, so one build serves a host and this computer.
+- `/api/community` answers 404 to every request before it reads anything. The store module is loaded only after that check, and `storagePath()` refuses to create a folder, so nothing can be written.
+- No page links to the preview. The links are drawn in the browser, only on this computer, after the endpoint has said it is on. A page at a public address never asks. The home page's invitation and the footer link are not in the page a host sends, and `/community` is out of the sitemap.
+- The Village still says "Photo wanted" where a dated photograph is missing, as plain words.
+
+Considered and rejected: putting the two pages behind a password, which would publish a sign-in for a store that cannot run on a host; and deciding at build time, which would need two builds to test the preview and the closed site.
+
+Before real contributions are taken in public, the identity and storage design in ARCHITECTURE.md has to be replaced. That is a separate piece of work and needs the owner's go-ahead.
+

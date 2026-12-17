@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
+import { Invite } from '@/community/invite'
 import { ArrowUpRight, Camera, ChevronLeft, ChevronRight, CloudLightning, Pause, Play } from 'lucide-react'
 import {
   building,
@@ -327,9 +328,9 @@ function Stay({ o, name, range, now }: { o: Occupancy; name: string; range?: { f
       )}
       <Refs ids={sources} max={2} />
       {wantsPhoto(o.business) && (
-        <Link className="photoWanted" href={'/community?business=' + o.business} title="No dated photograph of this business is in the archive yet">
+        <Invite plain className="photoWanted" href={'/community?business=' + o.business} title="No dated photograph of this business is in the archive yet">
           <Camera size={13} /> Photo wanted
-        </Link>
+        </Invite>
       )}
     </li>
   )
@@ -412,9 +413,9 @@ export function BuildingRecord({ id, year }: { id: string; year: number }) {
           </>
         )}
         {a.shown === 'unknown' && (
-          <Link className="photoWanted" href="/community" title="A dated photograph would let this year be drawn">
+          <Invite plain className="photoWanted" href="/community" title="A dated photograph would let this year be drawn">
             <Camera size={13} /> Photo wanted for {year}
-          </Link>
+          </Invite>
         )}
       </section>
       <section aria-label="Businesses">
