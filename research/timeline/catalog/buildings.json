@@ -1,0 +1,47 @@
+[
+ {
+  "id": "bld-4201",
+  "name": "Planned fireproof arcade building, southeast corner of East Davis Boulevard and Biscayne Avenue (1931 Sanborn, \"From Plans\")",
+  "structure_type": "commercial building (planned)",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "Drawn from plans on the 1931 Sanborn sheet 810, so not observed complete in 1931. Not seen as a building in the 1938-39 aerial (clm-3201 finds Bay Isle the only building in the Village blocks). Probably never completed; unverified."
+  },
+  "place_refs": [
+   "plc-0004"
+  ],
+  "notes": "Sanborn note: fire proof construction, concrete piers, tile curtain walls, an arcade, concrete floors and suspended roof; stores (S) along the front. Block 104 per the sheet block numbers. Modern address not established; the corner opens the 300 block on the east side today. Timeline batch, clm-4223."
+ },
+ {
+  "id": "bld-4202",
+  "name": "Biscayne Hotel, 102-106 Biscayne Avenue (1931 Sanborn)",
+  "structure_type": "hotel or apartment building",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "Present on the 1931 Sanborn sheet 810. Construction date and fate not researched."
+  },
+  "place_refs": [
+   "plc-0004"
+  ],
+  "notes": "Three blocks of three storeys, marked TILE, with fire escapes; heat hot water, lights electric (Sanborn). Address numbers 102, 104 and 106 are written on the sheet; the street is read from the sheet as Biscayne Avenue. Timeline batch, clm-4229."
+ },
+ {
+  "id": "bld-4203",
+  "name": "Catholic Women's Club, Davis Boulevard north end (1931 Sanborn)",
+  "structure_type": "club building",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "Present on the 1931 Sanborn sheet 808."
+  },
+  "place_refs": [
+   "plc-0004"
+  ],
+  "notes": "Two storeys, marked TILE (Sanborn). Address not read. Timeline batch, clm-4232."
+ }
+]

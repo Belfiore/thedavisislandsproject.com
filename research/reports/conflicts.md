@@ -483,3 +483,52 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Status: Leaning to 2025 for present-day heights. 2007 values stay published as low-confidence estimates for 2007 only.
 - Claims: clm-3291, clm-3292, clm-3293, clm-3294, clm-3299, clm-3300, clm-3309, clm-3310, clm-3321, clm-3322, clm-3323, clm-3324.
 - To resolve: 2007 and 2012 Street View panoramas for 234 and 304; permits before 2005 (Accela, City Archives).
+
+
+## cfl-4201 Mirasol construction year: Sanborn "Built 1925" or 1926
+
+- Sides: Sanborn 1931 sheet 808 writes "Built 1925" on the Mirasol Apartment Hotel (clm-4221). Burgert photographs show it under construction in August 1925 and January 1926 (ast-0043, ast-0044).
+- Possible reason: Sanborn construction notes often give the start year or the owner's stated year (interpretation).
+- Status: Open. For the timeline, show it under construction through early 1926 and complete by March 1931.
+- Claims: clm-4221.
+- To resolve: Tampa Tribune opening notice; City permit (A3202).
+
+## cfl-4202 Hospital: Sanborn "Built 1926" versus opening in 1927
+
+- Sides: Sanborn 1931 sheet 808: "Built 1926" (clm-4219). Catalog and Kite-Powell: opened 1927.
+- Possible reason: Both can be true: built in 1926, opened in 1927 (interpretation).
+- Status: Leaning to "construction 1926, opening 1927". Not a true contradiction unless a source gives a different opening.
+- Claims: clm-4219.
+- To resolve: Opening day newspaper report.
+
+## cfl-4203 Graber images: 1958 or 1956-1959
+
+- Sides: Item titles "1958-0537" and "1958-0538". Item description: taken between 1956 and 1959.
+- Possible reason: The number prefix may be a filing year rather than a flight date (interpretation).
+- Status: Open. Use 1956-1959 as the range.
+- Claims: clm-4237.
+- To resolve: Compare buildings on the images with the dated 23 Mar 1957 USDA frame and with Fire Station 17 (opened 1958, clm-4250).
+
+## cfl-4204 Gandy collection licence
+
+- Sides: gandy/167 links CC BY 3.0. gandy_aerials/252 shows no licence. A search summary called the collection CC BY-NC 3.0.
+- Possible reason: Different sub-collections with different terms.
+- Status: Open. Reference only.
+- Claims: none (asset rights fields ast-4218 to ast-4220).
+- To resolve: Read each item page in a browser, or ask USF (draft in acquisition queue, not sent).
+
+## cfl-4205 UF00071755_00029 is not a 1969 Hillsborough flight
+
+- Sides: research/datasets/architecture/aerial-index.csv lists UF00071755_00029 as a 1969 Hillsborough aerial. Its METS title and images show a 1969 citrus grove index for Central Florida.
+- Possible reason: Catalog volume sits inside the Hillsborough series on UFDC.
+- Status: Resolved: not a Davis Islands source. The architecture aerial index row should be corrected in a later batch (left unchanged here to keep this PR inside its package).
+- Claims: clm-4239.
+- To resolve: Done.
+
+## cfl-4206 USGS quad years: TNM "1956" versus imprint editions
+
+- Sides: The National Map lists items 348780, 348782, 348783, 348784 and 348785 all as 1956. Their imprints read 1956, 1956 photorevised 1969, 1956 photorevised 1981 (two) and 1995.
+- Possible reason: TNM indexes the base survey year.
+- Status: Resolved: use the imprint year as the snapshot year.
+- Claims: clm-4212.
+- To resolve: Done.

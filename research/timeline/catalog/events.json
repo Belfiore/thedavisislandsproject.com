@@ -1,0 +1,116 @@
+[
+ {
+  "id": "evt-4201",
+  "title": "USDA aerial photograph BQF-1-20 taken over downtown Tampa and the north end of Davis Islands",
+  "start": "1938-11-21",
+  "end": "1938-11-22",
+  "precision": "day",
+  "source_refs": [
+   "src-4203"
+  ],
+  "claim_refs": [
+   "clm-4204"
+  ],
+  "event_type": "aerial_photograph"
+ },
+ {
+  "id": "evt-4202",
+  "title": "USDA PMA county flight (BQF) over Hillsborough County completed; Davis Islands frames probably flown 28 Dec 1947",
+  "start": "1947-12",
+  "end": "1948-02-03",
+  "precision": "range",
+  "source_refs": [
+   "src-4202"
+  ],
+  "claim_refs": [
+   "clm-4206",
+   "clm-4208"
+  ],
+  "event_type": "aerial_photograph"
+ },
+ {
+  "id": "evt-4203",
+  "title": "USDA flight BQF-4T photographs all of Davis Islands",
+  "start": "1957-03-23",
+  "end": "1957-03-24",
+  "precision": "day",
+  "source_refs": [
+   "src-4201"
+  ],
+  "claim_refs": [
+   "clm-4201"
+  ],
+  "event_type": "aerial_photograph"
+ },
+ {
+  "id": "evt-4204",
+  "title": "USDA ASCS Hillsborough County flight by Park Aerial Surveys; South Tampa and Davis Islands not on the index",
+  "start": "1968-01-20",
+  "end": "1968-01-22",
+  "precision": "range",
+  "source_refs": [
+   "src-4204"
+  ],
+  "claim_refs": [
+   "clm-4210"
+  ],
+  "event_type": "aerial_photograph"
+ },
+ {
+  "id": "evt-4205",
+  "title": "Sanborn Map Company Tampa atlas, 1931 edition (sheet 1 stamped 19 March 1931); Davis Islands on Volume 4 sheets 808-810",
+  "start": "1931-03-19",
+  "end": null,
+  "precision": "day",
+  "source_refs": [
+   "src-4212"
+  ],
+  "claim_refs": [
+   "clm-4231",
+   "clm-4214"
+  ],
+  "event_type": "map_survey"
+ },
+ {
+  "id": "evt-4206",
+  "title": "Hillsborough County flight 182 photographs Davis Islands (frame 52)",
+  "start": "1982",
+  "end": "1983",
+  "precision": "year",
+  "source_refs": [
+   "src-4205"
+  ],
+  "claim_refs": [
+   "clm-4211"
+  ],
+  "event_type": "aerial_photograph"
+ },
+ {
+  "id": "evt-4207",
+  "title": "USGS Tampa 1:24,000 quadrangle photorevised from aerial photographs (1969 edition)",
+  "start": "1969",
+  "end": "1970",
+  "precision": "year",
+  "source_refs": [
+   "src-4207"
+  ],
+  "claim_refs": [
+   "clm-4212"
+  ],
+  "event_type": "map_survey"
+ },
+ {
+  "id": "evt-4208",
+  "title": "USGS Tampa 1:24,000 quadrangle photorevised (1981 edition)",
+  "start": "1981",
+  "end": "1982",
+  "precision": "year",
+  "source_refs": [
+   "src-4207"
+  ],
+  "claim_refs": [
+   "clm-4212"
+  ],
+  "event_type": "map_survey"
+ }
+]

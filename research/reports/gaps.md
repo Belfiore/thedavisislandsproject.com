@@ -83,3 +83,13 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - Historic aerial frames 1947-1990: identified, frames not located (A3205 to A3207).
 - 2007 lidar: too sparse for 11 of 18 roofs and unreliable where it resolves (cfl-3203).
 - No vertical imagery after Helene found; the 2025 lidar is the only post-storm geometry.
+
+## Timeline (added 2026-12-16, research/timeline-imagery)
+
+- No vertical aerial of the island between 23 Mar 1957 and 1982 in hand. FDOT 1965-1995 and USGS NHAP/NAPP frames identified, not read (sign-ins).
+- Davis Islands frames of the 1938 and 1947-48 USDA flights exist on paper but are not digitized (A4201).
+- No building-level source for the southern two thirds before 1957.
+- No lot counts per aerial; no shadow heights.
+- Directory counts are secondary (Kite-Powell). Directories themselves not read.
+- Sanborn after 1931 (any 1951 paste-over edition) not located.
+- Postcards, newspaper ads, church and school histories, FAA and Corps files: identified only.

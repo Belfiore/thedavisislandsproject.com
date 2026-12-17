@@ -1,5 +1,17 @@
 # Next assignment (recommended)
 
+Updated 2026-12-16 after the timeline imagery batch.
+
+Timeline batch 2: turn the images into counts, in this order.
+
+1. Georeference USDA 23 Mar 1957 frame 64 to the City parcel layer (15+ intersections, record RMS). Mark every parcel built, empty or unclear. Repeat on the 1938-39 county mosaic and the 1982 frame. Output: lot-status-by-year.csv per parcel and block (A4210 method in handoff-timeline.md).
+2. Shadow heights on the 1938 frame (date and time known) for the north end landmarks.
+3. Read the LoC 1950-51 Tampa telephone directory yellow pages for island businesses (A4207) and the Hampton Dunn postcards (A4204).
+4. If Seb approves sign-ins: FDOT APLUS 1965-1995 and EarthExplorer frames, then repeat step 1 for each.
+5. On 1 Jan 2027: georeference Sanborn 1931 sheets 808-810 and trace footprints; commit images.
+
+Earlier plan kept below.
+
 Updated 2026-12-16 after batch 5.
 
 Batch 5: fill the building gaps in archive/village-building-use-gaps.csv, worst first, then return to the atlas.

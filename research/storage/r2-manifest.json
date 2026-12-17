@@ -3,6 +3,215 @@
   "provider": "Cloudflare R2",
   "visibility": "private",
   "decision": "decisions/ADR-0006-storage-r2.md",
-  "updated_on": "2026-12-15",
-  "objects": []
+  "updated_on": "2026-12-16",
+  "objects": [
+    {
+      "key": "timeline/derived/ufdc-1938-11-21-BQF-1-20-north-end-crop.jpg",
+      "size_bytes": 1451525,
+      "sha256": "64f26642411ae788897c820cefeda0249d2306963ad8fbe89a430282f6329d6c",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4203"
+      ],
+      "derived_from": "ast-4201 (UF00071755_00001, Tile 20)",
+      "asset_ref": "ast-4201",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:10+00:00"
+    },
+    {
+      "key": "timeline/derived/ufdc-1947-48-BQF-index-sheet3-davis-islands-crop.jpg",
+      "size_bytes": 859496,
+      "sha256": "62bb0764669076016dac65fa9d7e5cae126dfe631cad9bd01f036be757fe5bf4",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4202"
+      ],
+      "derived_from": "ast-4202 (UF00071755_00023, Sheet 3)",
+      "asset_ref": "ast-4202",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:10+00:00"
+    },
+    {
+      "key": "timeline/derived/ufdc-1957-03-23-BQF-4T-63-full.jpg",
+      "size_bytes": 4846822,
+      "sha256": "7d5ec58c129ad05f99b040434ba0e8887b5a47bde752ee57bab02932e81e1ea2",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4201"
+      ],
+      "derived_from": "ast-4203 (UF00071755_00014, Tile 63)",
+      "asset_ref": "ast-4203",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:11+00:00"
+    },
+    {
+      "key": "timeline/derived/ufdc-1957-03-23-BQF-4T-64-island-crop.jpg",
+      "size_bytes": 2342612,
+      "sha256": "793107db5c5bd58e92b077093a26e955e8b8b63ff2bf0a789e3d93a2f5c5628b",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4201"
+      ],
+      "derived_from": "ast-4204 (UF00071755_00014, Tile 64)",
+      "asset_ref": "ast-4204",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:11+00:00"
+    },
+    {
+      "key": "timeline/derived/ufdc-1957-03-23-BQF-4T-65-full.jpg",
+      "size_bytes": 5683338,
+      "sha256": "441b78e2ee55ad3ba2c0d295eee41d8f7f933dd9f562fdd710e40722da7d4fd5",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4201"
+      ],
+      "derived_from": "ast-4205 (UF00071755_00014, Tile 65)",
+      "asset_ref": "ast-4205",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:12+00:00"
+    },
+    {
+      "key": "timeline/derived/ufdc-1982-flight182-52-island-crop.jpg",
+      "size_bytes": 1902320,
+      "sha256": "d2a261246aff59a51f802c8dcdde68f1b853aa18b9844be92de8c3d4b5e5d7da",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4205"
+      ],
+      "derived_from": "ast-4206 (UF00071755_00028, Tile 52)",
+      "asset_ref": "ast-4206",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:12+00:00"
+    },
+    {
+      "key": "timeline/derived/usgs-tampa-quad-1944-davis-islands-crop.jpg",
+      "size_bytes": 711670,
+      "sha256": "655fa42542e4183d08021fc3ac0bac1362bcbcca25c230355f2ee367588a9c9b",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4208"
+      ],
+      "derived_from": "ast-4208 (HTMC 348787)",
+      "asset_ref": "ast-4208",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:12+00:00"
+    },
+    {
+      "key": "timeline/derived/usgs-tampa-quad-1947a-davis-islands-crop.jpg",
+      "size_bytes": 1874061,
+      "sha256": "39882aee1ec85db4b3e97f618ea56eb0b1ac8af618e09a22d7fd158147b8ed65",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4208"
+      ],
+      "derived_from": "ast-4209 (HTMC 348786)",
+      "asset_ref": "ast-4209",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:13+00:00"
+    },
+    {
+      "key": "timeline/derived/usgs-tampa-quad-1947b-davis-islands-crop.jpg",
+      "size_bytes": 1820044,
+      "sha256": "205055d7dc880e497a7a41040b61a1ad95605ed168e3964b04ce963c072b1297",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4208"
+      ],
+      "derived_from": "ast-4210 (HTMC 467559)",
+      "asset_ref": "ast-4210",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:13+00:00"
+    },
+    {
+      "key": "timeline/derived/usgs-tampa-quad-1956-davis-islands-crop.jpg",
+      "size_bytes": 929686,
+      "sha256": "686febff60e887e972c4f2ed2d2dbddf0376d9c6b6876395350f4f5d7f446e0c",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4207"
+      ],
+      "derived_from": "ast-4211 (HTMC 348783)",
+      "asset_ref": "ast-4211",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:13+00:00"
+    },
+    {
+      "key": "timeline/derived/usgs-tampa-quad-1956pr1969-davis-islands-crop.jpg",
+      "size_bytes": 1523921,
+      "sha256": "e5780be24fd4aaf2d68227c292f035e981b7ce61ebe54382ad61efcd4e8f8d75",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4207"
+      ],
+      "derived_from": "ast-4212 (HTMC 348784)",
+      "asset_ref": "ast-4212",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:14+00:00"
+    },
+    {
+      "key": "timeline/derived/usgs-tampa-quad-1956pr1981-davis-islands-crop.jpg",
+      "size_bytes": 1258740,
+      "sha256": "609456f6a27621c0f455669440dd93e2dc87ae1cbba67fdfe96a72ea415b843e",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4207"
+      ],
+      "derived_from": "ast-4213 (HTMC 348785)",
+      "asset_ref": "ast-4213",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:14+00:00"
+    },
+    {
+      "key": "timeline/derived/usgs-tampa-quad-1995-davis-islands-crop.jpg",
+      "size_bytes": 1090564,
+      "sha256": "f1d8d87f5a0c7934dca7c2b3c3a4b0549ccae898ced7651da58b7a1361999c00",
+      "rights_status": "public_domain",
+      "source_refs": [
+        "src-4207"
+      ],
+      "derived_from": "ast-4215 (HTMC 348782)",
+      "asset_ref": "ast-4215",
+      "created_on": "2026-12-16",
+      "uploaded_on": "2026-12-16",
+      "verified_on": "2026-12-16",
+      "verification": "HEAD size matches local file; sha256 of downloaded object matches local file and catalog sha256",
+      "object_last_modified": "2026-12-17T00:42:15+00:00"
+    }
+  ]
 }

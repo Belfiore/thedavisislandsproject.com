@@ -113,6 +113,14 @@
     "Village: building states by period": {
       "readiness": "R1",
       "note": "65 states, 90 readiness rows. Only P5 reaches R2 for all buildings."
+    },
+    "Timeline: dated imagery 1879-today": {
+      "readiness": "R2",
+      "note": "40 imagery rows, 23 snapshots. 1936-1959 well covered; 1960-1999 thin (one vertical, three quads). Sign-ins needed for FDOT and EarthExplorer."
+    },
+    "Timeline: island build-out counts": {
+      "readiness": "R1",
+      "note": "Directory counts 1931-1961 (secondary) and HCPA survivors. No lot counts per aerial yet."
     }
   },
   "counts": {
