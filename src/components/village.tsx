@@ -141,7 +141,7 @@ export function VillageYear({
   year: number
   future: boolean
   onYear: (y: number) => void
-  open: (way: number) => void
+  open: (building: string) => void
   children?: ReactNode
 }) {
   if (future)
@@ -168,10 +168,9 @@ export function VillageYear({
   const here = tenants.filter((t) => t.presence === 'definite' && !listed.has(t.occupancy.id))
   const maybe = tenants.filter((t) => t.presence === 'possible')
   const row = (t: (typeof tenants)[number]) => {
-    const way = front(t.site.id)?.ways[0]
     return (
       <li key={t.occupancy.id}>
-        <button onClick={() => way && open(way)}>
+        <button onClick={() => open(t.site.id)}>
           <strong>{t.business.name}</strong>
           <span>{t.site.address.replace(' E Davis Blvd', ' East Davis')}</span>
         </button>
@@ -242,23 +241,6 @@ export function VillageYear({
           <ul className="tenantRows">{maybe.map(row)}</ul>
         </details>
       )}
-      {/* Every building, for readers who do not use the 3D view. */}
-      <details className="allBuildings">
-        <summary>All East Davis buildings · {drawn.length}</summary>
-        <ul className="tenantRows">
-          {drawn.map((a) => {
-            const way = front(a.building)?.ways[0]
-            return (
-              <li key={a.building}>
-                <button onClick={() => way && open(way)}>
-                  <strong>{building(a.building)!.address.replace(' E Davis Blvd', ' East Davis')}</strong>
-                  <span>{a.label}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      </details>
       <p>
         {here.length + photographed.length
           ? 'Unknown · Other occupants. A sighting does not establish continuous operation.'
@@ -301,62 +283,11 @@ function ViewLink({ view }: { view: View }) {
     </a>
   ) : null
 }
-const span = (o: Occupancy, range?: { first: number; last: number }) =>
-  range ? (range.first === range.last ? String(range.first) : `${range.first} to ${range.last}`) : o.opened || o.closed ? 'reported only' : 'undated'
-
-function Stay({ o, name, range, now }: { o: Occupancy; name: string; range?: { first: number; last: number }; now?: Tenant }) {
-  const unit = village.units.find((u) => u.id === o.unit)
-  const sources = [...o.sources, ...o.observations.flatMap((obs) => obs.source ?? [])]
-  return (
-    <li className={now ? 'stay ' + now.presence : 'stay'} data-occupancy={o.id}>
-      <span className="stayName">
-        <Link href={'/village/records#' + o.id}>{name}</Link>
-        {now && <em>{now.presence === 'definite' ? 'seen this year' : 'possibly here'}</em>}
-      </span>
-      <span className="stayDates">
-        {range ? 'Seen ' : ''}
-        {span(o, range)}
-        {unit ? ' · ' + unit.label : ''} <Class of={o.evidence_class} />
-      </span>
-      {(yearOf(o.opened) || yearOf(o.closed)) && (
-        <span className="stayDates">
-          {yearOf(o.opened) ? `Reported opening ${yearOf(o.opened)}` : ''}
-          {yearOf(o.opened) && yearOf(o.closed) ? ' · ' : ''}
-          {yearOf(o.closed) ? `Reported closing ${yearOf(o.closed)}` : ''} <Class of={yearOf(o.opened) ? o.startClass : o.endClass} />
-        </span>
-      )}
-      <Refs ids={sources} max={2} />
-      {wantsPhoto(o.business) && (
-        <Link className="photoWanted" href={'/community?business=' + o.business} title="No dated photograph of this business is in the archive yet">
-          <Camera size={13} /> Photo wanted
-        </Link>
-      )}
-    </li>
-  )
-}
-
-const rank = (t?: Tenant) => (t?.presence === 'definite' ? 0 : t ? 1 : 2)
-/** One East Davis building in one year: how it is drawn, who was there, what happened to it. */
-export function BuildingRecord({ id, year }: { id: string; year: number }) {
+/** How the map draws one East Davis building in one year, and on what evidence. */
+export function HowDrawn({ id, year }: { id: string; year: number }) {
   const b = building(id)!
   const a = appearance(id, year)
-  const tenants = tenantsAt(id, year)
-  const stays = history(id)
-  const changes = changesOf(id).filter((c) => (yearOf(c.date) ?? 0) <= year)
-  const units = unitsOf(id)
-  const prints = [...new Set((a.look?.views ?? []).flatMap((v) => (v.kind === 'asset' ? v.id : [])))]
-    .flatMap((ref) => archive.find((p) => p.assetId === ref) ?? [])
-    .slice(0, 1)
   return (
-    <div className="buildingRecord" data-building={id}>
-      <p className="address">
-        {b.address} · {year === present ? 'today' : year}
-      </p>
-      {prints.map((p) => (
-        <div className="mapPhotos" key={p.id}>
-          <Photo id={p.id} compact linked />
-        </div>
-      ))}
       <section aria-label="How this building is drawn">
         <p className={'drawnAs ' + a.shown}>{a.label}</p>
         <p className="summary">{a.detail}</p>
@@ -417,61 +348,6 @@ export function BuildingRecord({ id, year }: { id: string; year: number }) {
           </Link>
         )}
       </section>
-      <section aria-label="Businesses">
-        <h3>Businesses at this address</h3>
-        {stays.length ? (
-          <>
-            <p className="summary">
-              {tenants.some((t) => t.presence === 'definite')
-                ? `Seen here in ${year}:`
-                : `Unknown · No business has a dated sighting here in ${year}.`}
-            </p>
-            {/* Whoever the record places here in the year shown comes first. The rest follow in date order. */}
-            <ul className="stays">
-              {[...stays]
-                .map((stay) => ({ ...stay, now: tenants.find((t) => t.occupancy.id === stay.occupancy.id) }))
-                .sort((x, y) => rank(x.now) - rank(y.now))
-                .map(({ occupancy, business, span: range, now }) => (
-                  <Stay key={occupancy.id} o={occupancy} name={business.name} range={range} now={now} />
-                ))}
-            </ul>
-          </>
-        ) : (
-          <p className="summary">Unknown · No business is recorded at this address yet.</p>
-        )}
-        <p className="caution">
-          Dates are sightings, not openings or closings. A gap is not a vacancy.
-          {units.length > 0 && !units.every((u) => u.boundariesKnown) && ' Unit boundaries are unverified.'}
-        </p>
-      </section>
-      {(changes.length > 0 || b.helene?.depthFt != null) && (
-        <section aria-label="Building events">
-          <h3>Recorded changes{year === present ? '' : ' to ' + year}</h3>
-          <ul className="moments">
-            {changes.map((c, i) => (
-              <li key={i} className="moment building">
-                <span className="momentKind">{/^\d{4}-\d{2}-\d{2}$/.test(c.date) ? dateText(c.date) : c.date}</span>
-                <span>
-                  {c.text || c.type.replace(/^permit: /, 'Permit issued · ')} <Class of={c.evidence_class} />
-                </span>
-                <Refs ids={c.sources} max={2} />
-              </li>
-            ))}
-            {b.helene?.depthFt != null && year >= 2024 && (
-              <li className="moment storm">
-                <span className="momentKind">
-                  <CloudLightning size={13} /> Hurricane Helene · September 2024
-                </span>
-                <span>
-                  About {b.helene.depthFt.toFixed(1)} ft of water at this building <span className="classTag estimate">Modelled</span>
-                </span>
-                <span className="stayDates">Estimated from the peak tide gauge and ground height. Not a measurement at this address.</span>
-              </li>
-            )}
-          </ul>
-        </section>
-      )}
-    </div>
   )
 }
 
