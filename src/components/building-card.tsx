@@ -68,6 +68,9 @@ export function BuildingPicture({
   )
 }
 
+/** The strip opens here: the Bay Isle building, since the first three on the street have no photograph we can show. */
+const openAt = alongStreet.findIndex((b) => b.id === 'bld-0005') + 1
+
 /** The Village on the home page: every building, in the order of a walk down the street. */
 export function VillageStrip() {
   return (
@@ -78,7 +81,7 @@ export function VillageStrip() {
           View all buildings <ArrowRight size={18} />
         </Link>
       </div>
-      <Carousel label="Village buildings, in street order" count={alongStreet.length}>
+      <Carousel label="Village buildings, in street order" count={alongStreet.length} first={openAt}>
         {alongStreet.map((site) => {
           const photo = photographsOf(site.id)[0]
           const { label, names } = occupantLine(site.id)

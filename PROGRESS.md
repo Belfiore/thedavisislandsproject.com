@@ -221,11 +221,11 @@ Published on 2026-12-17: on the owner's instruction pull request 16 was merged i
 
 ## The Village, second pass · 2026-12-17
 
-On branch `claude/village-polish`, from `main` at `1456294` (pull request 17 is merged and live). Not merged.
+On branch `claude/village-polish`, from `main` at `1456294` (pull request 17 is merged and live). Merged as pull request 18 (`e0c1a34`) and live the same day.
 
 - [x] **Home page strip** is a carousel of all 18 buildings in street order: three cards at a time, about one and a third on a phone, with arrows, arrow keys, Home and End, and a position ("1–3 of 18"). `src/components/carousel.tsx`.
 - [x] **A sourced summary** at the top of every building's panel (`src/content/village-summaries.json`, checked when the catalog is compiled).
 - [x] **The timeline** is a line of cards under decade marks. A card leads with its years, then the name, the trade and how the dates are known. Source links and notes are inside the card. The "Photo wanted" pill on each row is gone, with one quiet line at the end instead.
 - [x] **Photographs on cards**: 29 businesses in 12 buildings. 7 photographs are shown on 5 cards (one photograph belongs to two businesses), and the rest are links. A shown photograph opens to the whole window (`src/components/enlarge.tsx`).
 
-Open: 201, 202 and 205 come first on the street and have no photograph that can be shown, so the home page strip opens on three address plates.
+201, 202 and 205 come first on the street and have no photograph that can be shown, so the owner chose to open the home page strip at the Bay Isle building (card 13). The street order is unchanged and the left arrow leads back to 201. On branch `claude/carousel-bay-isle`.

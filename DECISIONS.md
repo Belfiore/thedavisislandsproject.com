@@ -193,6 +193,6 @@ Considered and rejected: "Now" for anything the timeline calls open, which would
 - **What is not known is said.** Only Bay Isle has a documented architect and builder. Every other summary gives the county assessor's year as an estimate and says what is missing.
 - **Pictures on cards.** A card carries every picture that research ties to that business, from the timeline and the coverage file. Public domain and CC BY 3.0 pictures are shown. All others are links, street views included, with the repository and the date. A picture must fall within the dates of the business, or be a dated sighting of it.
 - **"Archival".** A link says "archival photo" only for pictures taken before 2000. A street view or a news picture says "photo".
-- **The home page strip** runs in street order, as the owner asked. It is a plain scrolling list with arrows added, so it works by touch, trackpad and keyboard.
+- **The home page strip** runs in street order, as the owner asked. It is a plain scrolling list with arrows added, so it works by touch, trackpad and keyboard. It opens at the Bay Isle building, because the first three buildings have no photograph that can be shown (owner's choice, 2026-12-17).
 
 Considered and rejected: generating the summaries from the data at build time, which reads like a log; and showing street views or news pictures on the cards, which their rights do not allow.

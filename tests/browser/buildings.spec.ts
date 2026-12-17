@@ -135,7 +135,13 @@ test('the home page strip turns through every building', async ({ page }) => {
   const back = strip.getByRole('button', { name: 'Previous buildings' })
   const next = strip.getByRole('button', { name: 'Next buildings' })
   const at = strip.locator('.position')
-  await expect(at).toHaveText('1–3 of 18')
+  // It opens at the Bay Isle building, with the start of the street to its left.
+  await expect(at).toHaveText('13–15 of 18')
+  await expect(strip.locator('article').nth(12)).toHaveAttribute('data-building', 'bld-0005')
+  for (const text of ['10–12', '7–9', '4–6', '1–3']) {
+    await back.click()
+    await expect(at).toHaveText(text + ' of 18')
+  }
   await expect(back).toBeDisabled()
   for (const text of ['4–6', '7–9', '10–12', '13–15', '16–18']) {
     await next.click()
@@ -152,9 +158,9 @@ test('the home page strip turns through every building', async ({ page }) => {
   // On a phone one card and part of the next are in view, and the page does not widen.
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await expect(at).toHaveText('1 of 18')
+  await expect(at).toHaveText('13 of 18')
   await next.click()
-  await expect(at).toHaveText('2 of 18')
+  await expect(at).toHaveText('14 of 18')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
 

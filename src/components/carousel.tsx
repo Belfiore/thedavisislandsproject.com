@@ -1,22 +1,39 @@
 'use client'
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 /**
  * A row of cards that scrolls sideways. It is an ordinary scrolling list, so touch, a trackpad and
- * the Tab key work without this code. The arrows move it by as many cards as are in view.
+ * the Tab key work without this code. The arrows move it by as many cards as are in view. It opens
+ * at the card named by `first`, counted from 1, with the earlier cards still to its left.
  */
 export function Carousel({
   label,
   count,
+  first = 1,
   children,
 }: {
   label: string
   count: number
+  first?: number
   children: ReactNode
 }) {
   const track = useRef<HTMLUListElement>(null)
   const [view, setView] = useState({ from: 1, to: Math.min(3, count), start: true, end: false })
+  /** Bring one card, counted from 1, to the left edge. */
+  function show(card: number, behavior: ScrollBehavior = 'smooth') {
+    const box = track.current!
+    const cards = box.children
+    const left = (i: number) => cards[i].getBoundingClientRect().left
+    box.scrollTo({
+      left: left(Math.max(0, Math.min(count, card) - 1)) - left(0),
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : behavior,
+    })
+  }
+  // Before the first paint, and only if the reader has not already moved the row.
+  useLayoutEffect(() => {
+    if (!track.current!.scrollLeft) show(first, 'instant')
+  }, [first])
   useEffect(() => {
     const box = track.current!
     const look = () => {
@@ -51,16 +68,6 @@ export function Carousel({
       size.disconnect()
     }
   }, [])
-  /** Bring one card, counted from 1, to the left edge. */
-  function show(card: number) {
-    const box = track.current!
-    const cards = box.children
-    const left = (i: number) => cards[i].getBoundingClientRect().left
-    box.scrollTo({
-      left: left(Math.max(0, Math.min(count, card) - 1)) - left(0),
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    })
-  }
   const page = view.to - view.from + 1
   function key(e: KeyboardEvent) {
     const card = { ArrowLeft: view.from - 1, ArrowRight: view.from + 1, Home: 1, End: count }[e.key]
