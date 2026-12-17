@@ -8,7 +8,7 @@ Reviewed December 17, 2026. Local editorial review only. Numbers below are sourc
 
 ![AP clipping naming Smith and Zehring](public/stories/majestic/sarasota-herald.jpg)
 
-[Berengaria, List of United States Citizens, October 1926, sheet marked 9](https://www.tampapix.com/Davis,-George-Oct-29,-1926-.jpg). The header distinguishes departure from Cherbourg on October 23 from arrival in New York on October 29. Rows 23–25 list Elizabeth Davis, George R. Davis, 10, and Le Roy Delaney. This excerpt alone does not establish guardianship or a relationship.
+[Berengaria, List of United States Citizens, October 1926, sheet marked 9](https://www.tampapix.com/Davis,-George-Oct-29,-1926-.jpg). The header distinguishes departure from Cherbourg on October 23 from arrival in New York on October 29. Rows 23–25 list Elizabeth Davis, 23, married, born Ocala, Fla., September 23, 1903, of Tampa; George R. Davis, 10, born Jacksonville, Fla., August 21, 1916 (surname spelled “Davies” on the sheet); and Le Roy Delaney, 45, born Harrisburg, Pa. This excerpt alone does not establish guardianship or a relationship. The Sarasota Herald of October 16, 1926 (src-8214, column two) says of George: “In Paris, is George’s stepmother. The real estate operator married her last year.” Our record lists Davis’s wife as Elizabeth Nelson Davis, married October 10, 1925 (per-2224, src-2202). Both documents are public domain: the clipping is a US newspaper published in 1926, and the passenger list is a US federal immigration record.
 
 ![Return manifest excerpt, lines 23 through 25](public/stories/majestic/berengaria.jpg)
 
