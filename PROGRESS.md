@@ -1,3 +1,15 @@
+# Island stories · December 17, 2026
+
+[Island stories](http://127.0.0.1:3182/stories) now has ten essays. The newest three lead the collection and homepage on the local `codex/island-stories` branch. No public deployment or production connection.
+
+- [The disappearance of D. P. Davis](http://127.0.0.1:3182/stories/disappearance-of-d-p-davis) follows the October crossing from the New York sailing notice to George’s trip home. The ship and harbor views are period illustrations. The pier remains unconfirmed. The later deck plan is dated in the notes. Keep the disputed date, witness accounts and theories distinct pending the ship log and inquiry.
+- [The last crowd at the Davis Islands Coliseum](http://127.0.0.1:3182/stories/davis-islands-coliseum) pairs the towers on Chesapeake with Gandy’s demolition photograph. The fire and subsequent demolition fit the existing resolution of cfl-0040. The date of conversion to bowling remains open in cfl-4241. Look for contemporary advertisements and deeds.
+- [The Olympian who swam around Davis Islands](http://127.0.0.1:3182/stories/helen-wainwright) links back to the Davis story at the signing photograph. The Manchester Evening Herald of April 26, 1926, p. 10 supplies the reported distance, time, conditions and local teaching. Indexed newspaper text was available. The direct PDF returned 403, so the public citation points to the archive search with issue and page. The exact route and swim date remain unverified.
+
+The [story catalog](research/stories/catalog) adds 44 claims, 23 sources and 12 credited web previews in this batch. Ten are public domain in the US. The two Gandy photographs carry creator, original title, source and CC BY 3.0 links. The catalog compiler checks approved filenames, credits, licensing, source links and file hashes. The site also uses the library’s dated copy of the contract signing.
+
+TypeScript, 24 application tests, 10 Python tests, schema validation, research checksums, the production build and all 17 browser journeys passed with CHROME_CHANNEL=chrome. Checked all essays with scripts disabled at 1440, 390 and 320 pixels. Reviewed the index and new articles in Chrome at 1440 and 390 pixels with images enabled, including the related links and demolition caption. Local captures and working sources stay outside Git.
+
 # Island stories · December 16, 2026
 
 The local branch `codex/island-stories` starts from GitHub main at `e30146c`. [Island stories](http://127.0.0.1:3182/stories) now leads with [Roy Jenkins Pool](http://127.0.0.1:3182/stories/upstairs-for-a-swim). The five original URLs and saved IDs remain intact. New stories cover the [first land sale](http://127.0.0.1:3182/stories/first-land-sale) and [Tampa General during three hurricanes](http://127.0.0.1:3182/stories/tampa-general-in-a-hurricane). Each passage has expandable sources. The reader can continue to the next essay without a map or JavaScript.
