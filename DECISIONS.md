@@ -58,3 +58,15 @@ A business with no dated photograph, and a building in a year with no dated view
 
 The Codex worktree's Git pointer could not be reached from this session's sandbox. The pointer file was renamed to `.git-codex-worktree-pointer` (ignored locally) and a standalone repository was created in the same folder on branch `claude/platform-pass`, with the GitHub repository as `origin`. Nothing was pushed. To return to the Codex worktree, delete `.git` and rename the pointer back to `.git`.
 
+## Shared walls stand on the parcel line, for the present street only
+
+The City outlines leave slots of 0.4 to 2.6 m between ten pairs of neighbours that the owner reports as touching (16 December 2026). For the present year the model sets both facing walls on the assessor's parcel line between them, moving no corner more than 1.6 m. The City outline stays in the compiled record unchanged. Each moved wall is recorded on the building as an interpretation, with the parcel dataset and its source, and is shown that way in the panel and in the Blender scene. Earlier years keep the City outline as it is: a 2026 parcel line and a 2026 field note say nothing about 1960.
+
+Considered and rejected: closing the slots by stretching one building over the other, which would need a guess at whose wall it is; and editing the outline in the data, which would hide the difference between what was measured and what was inferred.
+
+The pair list lives in `src/content/village-adjacency.json` until research delivers `village-adjacency.csv`. At 234 and 238 the walls meet at the rear only. The patio between their street fronts is open in the December 2025 view and stays open.
+
+## One street model, with the first study's detail
+
+`codex/east-davis` is merged. Its 19 files were already on this branch unchanged, so the merge keeps this branch's tree. Four buildings are Codex's hand-built models, refitted to the measured widths and heights: Bank OZK, Little Palm, Bay Isle and Kiki's. For the other fourteen Codex drew a generic shop row, and this branch's building-specific fronts are kept. Detail that the quality pass had removed is restored from Codex: full oak canopies, parapets with copings, café tables, the awnings and sign at 234, and the number at 340. Heights stay at the lidar survey values, which are 0.5 to 1.4 m lower than Codex's estimates.
+

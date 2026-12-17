@@ -96,3 +96,17 @@ Branch `claude/platform-pass`, built on `codex/east-davis` with `main` and the V
 
 **Not done.** No Street View key was set, so views were checked by eye in a browser and never stored. Bay Isle's court and the less visible fronts remain approximate. Milton, storm tracks, outages and demolitions are not built. Three audit reader reports (street, interface and journeys) did not return and were covered by direct inspection instead. Physical phone performance and a screen-reader pass are still open.
 
+## Merge with the first street study · 2026-12-16
+
+`codex/east-davis` (0916514) is merged into `claude/platform-pass`. Not pushed. Both models were rendered from the same 23 cameras, one or more per building, and compared. The sheets are in `.local/east-davis/compare/`.
+
+**Shared walls.** Ten pairs of neighbours now touch in the present street. Their facing walls stand on the parcel line from `research/datasets/architecture/village-parcels-hcpa-2026.geojson`. The City outline is unchanged in the data, and every moved wall is marked as an interpretation on the building, in the panel and in the Blender collection. Years before 2026 are not affected.
+
+**Detail restored from Codex.** Oak canopies are back to full density. Every building has a parapet and coping inside its surveyed height. Café tables are back at 212, the Village Shops, Oggi and the Bay Isle corner. 234–236 has its upper awnings and a sign that is no longer hidden behind the shop wall. 340 carries its number. The slot between 205 and 207 is closed. The Bay Isle view uses Codex's framing.
+
+**Kept from this branch.** Measured outlines and lidar heights, dated looks, the sign rule, provenance on every building, and the building-specific fronts for the fourteen buildings Codex drew as generic shop rows.
+
+**Checks.** `npm run typecheck`, `npm test` (48 tests), `npm run build` and `npm run test:e2e` pass. The Blender scene and its seven renders were regenerated.
+
+**Waiting on the street survey.** `village-signage-2026.csv`, `village-trees-2026.csv`, `village-streetlights-2026.csv` and `village-adjacency.csv` are not in `research/datasets/architecture/` yet. Tree and lamp positions, table positions and colours are still read by eye from the dated views. The compiler prints a notice when the adjacency file arrives.
+

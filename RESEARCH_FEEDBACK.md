@@ -39,3 +39,14 @@ The research lists dated panoramas per building, and every look in the app cites
 ## Street layout
 
 The lane paint, parking, crossings, lamps and trees are matched to the April 2022, July 2024 and December 2025 views and are drawn from April 2022 on. The September 2015 and April 2014 panoramas were not checked for the layout. If research confirms the same layout in those views, the app can draw it from the earlier date by changing one value (`streetscape.from`).
+
+## Shared walls and the street survey (added 2026-12-16)
+
+| Record | What was seen | What would help |
+| --- | --- | --- |
+| village-footprints-city-2026.geojson | Ten pairs of neighbours are 0.4 to 2.6 m apart in the City outlines: bld-0019/0021, 0021/0023, 0023/0025, 0025/0027, 0027/0028, 0028/0029, 0029/0005, 0020/0022, 0022/0024, 0024/0026. The owner reports that they touch. The app keeps the outline and, for 2026 only, draws both walls on the parcel line, marked as an interpretation. | `village-adjacency.csv`, with one row per pair, the date observed and whether the walls meet along their full depth. |
+| bld-0029 and bld-0005 | The outlines are 2.6 m apart only at the rear (about 31 to 39 m from the centreline). At the street the fronts are 7 m apart, with a patio between them in the December 2025 view. The app closes the rear and leaves the patio open. | Confirm where these two buildings touch. |
+| village-parcels-hcpa-2026.geojson | Adjacent parcel sides are up to 0.4 m apart or overlapping. The app takes the wall line midway. The file says it is an assessor parcel layer, not a survey. | A surveyed party-wall line, if one exists. |
+| bld-0020 | The City outline has a notch 1.2 m wide and 0.5 m deep between the 205 front and the 207–209 front. The app draws the fronts as continuous. | Whether the notch is a real recess. |
+| Street survey | Tree positions, lamp positions, table positions, awning colours and sign positions are read by eye from the dated views. | `village-signage-2026.csv`, `village-trees-2026.csv`, `village-streetlights-2026.csv`: the app will replace its estimates with them. |
+

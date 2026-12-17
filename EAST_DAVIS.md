@@ -4,6 +4,10 @@ The Village street is drawn from one record per building in `src/atlas/street/re
 
 Each building has its City of Tampa outline (2026), its lidar wall height (2025) and one look per dated view, with the view's id and date and a confidence level for facade, colour and signage. A look is drawn only inside its dates. Other years show a plain block, or nothing before the building is recorded. See [DECISIONS.md](DECISIONS.md) for the rule and [RESEARCH_FEEDBACK.md](RESEARCH_FEEDBACK.md) for what research could add.
 
+## Shared walls
+
+Ten pairs of neighbours touch on the street but stand 0.4 to 2.6 m apart in the City outlines. For the present year their facing walls are drawn on the assessor's parcel line. The outline in the data is not changed. Each building's panel, and its collection in the Blender scene (`shared_walls`), names the neighbour, the distance moved and the word "interpretation". The pairs are listed in `src/content/village-adjacency.json`.
+
 ## Registration
 
 The user supplied the approximate endpoints. The centerline starts at [-82.45390082429645, 27.927589028218136] and ends at [-82.45237269881456, 27.92477859285446]. The scene uses the project's WGS84 tangent plane in metres. Station increases south and offset increases toward the odd-numbered shops. The middle crossing is near station 174.2. Intersections are simplified. The orthographic atlas substitutes detailed geometry at close range. Earlier years keep the modern model hidden.
