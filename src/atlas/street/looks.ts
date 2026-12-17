@@ -17,6 +17,7 @@ import {
 } from '../../content/village'
 import { front, record, type Front, type Level, type Look, type View } from './record'
 import { met, type Shared } from './outline'
+import { today } from './today'
 
 export type Shown =
   /** Not drawn: open ground on dated evidence, or nothing recorded yet. */
@@ -44,6 +45,8 @@ export type Appearance = {
    * applied to the present street only.
    */
   shared: Shared[]
+  /** The present-day street survey laid over the look: what it changed and the survey rows used. */
+  survey?: { note: string; rows: string[] }
 }
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 /** "2022-04" reads as "April 2022". */
@@ -76,8 +79,11 @@ export function appearance(id: string, year: number): Appearance {
   looks.forEach((look, k) => {
     if (firstYear(look) <= year) i = k
   })
-  const look = looks[i]
+  const dated = looks[i]
   const next = looks[i + 1]
+  // The street survey is laid over the newest look for the present year, and for no other.
+  const now = dated && year === present ? today(id, dated) : undefined
+  const look = now?.look ?? dated
   if (!look || (year > lastYear(look) && next)) {
     return {
       ...base,
@@ -111,8 +117,10 @@ export function appearance(id: string, year: number): Appearance {
         ? `Last seen ${monthText(last)}`
         : `As seen ${seenIn.length > 1 ? seenIn[0] + ' to ' + seenIn.at(-1) : seenIn[0]}`,
     detail:
-      look.note +
-      (carried
+      (now ? now.note + ' Colours and signs follow the street survey of 2022 to 2025; colours are estimates.' : look.note) +
+      (now
+        ? ''
+        : carried
         ? ` Drawn from the ${monthText(last)} view. It has not been checked against a later one.`
         : '') +
       (since.length ? ` ${since.length === 1 ? 'A change was' : since.length + ' changes were'} recorded after that view (${since.map((c) => c.date.slice(0, 7)).join(', ')}), so details may differ.` : ''),
@@ -131,6 +139,7 @@ export function appearance(id: string, year: number): Appearance {
     },
     since,
     shared: f && year === present ? met(f).shared : [],
+    survey: now && { note: now.note, rows: now.rows },
   }
 }
 

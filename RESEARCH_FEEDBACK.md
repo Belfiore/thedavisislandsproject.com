@@ -50,3 +50,25 @@ The lane paint, parking, crossings, lamps and trees are matched to the April 202
 | bld-0020 | The City outline has a notch 1.2 m wide and 0.5 m deep between the 205 front and the 207–209 front. The app draws the fronts as continuous. | Whether the notch is a real recess. |
 | Street survey | Tree positions, lamp positions, table positions, awning colours and sign positions are read by eye from the dated views. | `village-signage-2026.csv`, `village-trees-2026.csv`, `village-streetlights-2026.csv`: the app will replace its estimates with them. |
 
+
+## Street survey of December 2026 (added 2026-12-17)
+
+The survey is merged and in use for the present street. These are the points where it could not be used as delivered, or where the app had to choose.
+
+| Record | What was seen | What would help |
+| --- | --- | --- |
+| Dataset location | The brief names `research/datasets/architecture/` for the survey files. They are in `research/datasets/streetscape/`. The app reads them from there. | Nothing, unless the path in the brief is the intended one. |
+| adj-6211 (bld-0024 / bld-0026, 215 and 219) | The owner's note lists this pair as touching. The survey marks it unclear and says to keep the City gap of about 1.2 m. The app leaves it open and marks it “not settled”. A December 2025 street view (pano bqm5643n5oC3E-0PfZeung, looked at for shape only) shows a white return wall at the north end of 219 and no daylight between the two, but it does not settle it. | A site photo of the gap from the pavement, or a decision from the owner. |
+| adj-6207 (bld-0029 / bld-0005, 234 and 238) | The survey says to close the gap at the street face. In the City outlines the two are 2.6 m apart only at the rear; at the street the fronts are about 7 m apart with a patio between. The app closes the rear and leaves the patio open. | Whether the 234 storefront really runs to 238 at the pavement. |
+| sgn-6222 and sgn-6223 (bld-0026) | sgn-6223 is “[...]S”, white on orange-red, over 221 in December 2025, offered as possibly Lupe's. Its colours and place match the Farrell's panel of sgn-6222, and the catalog has Farrell's here today (occ-0038). The app draws one Farrell's panel and does not draw a second. | A clear view of the panel over 219–221. |
+| sgn-6204 (bld-0025, 218) | “OGGI / WOOD FIRED” on the awning valance in April 2022. Oggi's sign is on 234 in December 2025 (sgn-6211) and no occupancy covers 218 after 2022. The awning is drawn with a plain valance. | Who is at 218 now. |
+| sgn-6216, sgn-6219, sgn-6220, sgn-6206 | Words read only in April 2022, with no occupancy on record: the 201 law office fascia, PROforma at 211, the salon panel at 215 C and the lawyer's post sign at 230. Drawn as plain panels (the 211 window lettering is left off). | An occupancy row or a later view for each. |
+| sgn-6213 (bld-0005) | “Island B[...]” is noted as likely Island Bistro but not matched. The app does not complete the name. | A view in which the awning script can be read. |
+| sgn-6238 and occ-0022 (bld-0031) | The catalog has “The Anchor Bar”; both signs read “Anchor Tavern” (cfl-6207). The app letters what the signs say. | The business name on record. |
+| sgn-6205 (bld-0025) | The position says “right end of 218-220”, which is the north end seen from the street, but the row is for 220, the south unit. The app keeps the sign over the 220 patio. | Which end the raised parapet is at. |
+| sgn-6210 (bld-0028) | “South end wall of 232.” 232 and 234 share that wall, so the panel is drawn at the south end of the street front. | Whether the panel faces the street or the side. |
+| clr-6211 (bld-0028) | The survey has light blue-grey siding in December 2025. The app's earlier reading of the 2015 and 2025 views was cream. The survey is used for 2026. | Nothing, unless the survey colour is of a different surface. |
+| village-streetlights-2026.csv | Nine of thirteen rows are lidar candidates with no view. They are drawn as plain poles marked interpreted. Only four lamps are confirmed, so the street reads darker than it is. | Views for lgt-6201, 6203 and 6206 to 6212. |
+| village-trees-2026.csv | The five City inventory rows (tre-6283 to 6287) have a height range and no crown size. They are drawn at 3.6 m, marked estimated. One lidar crown peak (tre-6212) lies in a travel lane and its trunk is moved 0.5 m to the lane edge. | Measured sizes for the inventory trees. |
+| village-street-furniture-2026.csv | In the 300 block the `side` column reads opposite to the addresses (7-Eleven at 311 is listed W; items at 304 are listed E). Rows other than parking carry a nominal position on a line 9 m from the centreline, so only their station is used. Crosswalks, the median, kerb ramps, hydrants and signals are not recorded. | Corrected sides, and real positions where they matter. |
+| Units without a sign row | 233 A (unt-3224), 337 (unt-3237), 330 to 340 (unt-3238 to 3240) have no sign row. 340 keeps the front from the owner's own reference. The others are drawn without a sign. | Sign rows where a sign exists. |

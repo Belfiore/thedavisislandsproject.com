@@ -117,13 +117,15 @@ export class Tools {
       this.quad(color, b, hi[i], hi[j])
     }
   }
-  label(text: string, color: string, x: number, y: number, z: number, w: number, h: number) {
+  /** `lean` tips the lettering back, as on a sloped awning: its top stands that far behind its foot. */
+  label(text: string, color: string, x: number, y: number, z: number, w: number, h: number, lean = 0) {
     const p = this.point,
-      k = this.mirror ? -w / 2 : w / 2
+      k = this.mirror ? -w / 2 : w / 2,
+      l = lean / 2
     this.part.signs.push({
       text,
       color,
-      corners: [p(x - k, y, z - h / 2), p(x + k, y, z - h / 2), p(x + k, y, z + h / 2), p(x - k, y, z + h / 2)],
+      corners: [p(x - k, y + l, z - h / 2), p(x + k, y + l, z - h / 2), p(x + k, y - l, z + h / 2), p(x - k, y - l, z + h / 2)],
     })
   }
 }

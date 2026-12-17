@@ -70,3 +70,24 @@ The pair list lives in `src/content/village-adjacency.json` until research deliv
 
 `codex/east-davis` is merged. Its 19 files were already on this branch unchanged, so the merge keeps this branch's tree. Four buildings are Codex's hand-built models, refitted to the measured widths and heights: Bank OZK, Little Palm, Bay Isle and Kiki's. For the other fourteen Codex drew a generic shop row, and this branch's building-specific fronts are kept. Detail that the quality pass had removed is restored from Codex: full oak canopies, parapets with copings, café tables, the awnings and sign at 234, and the number at 340. Heights stay at the lidar survey values, which are 0.5 to 1.4 m lower than Codex's estimates.
 
+
+## The street survey is the present street, and only that
+
+Research delivered a street survey on 17 December 2026 (`research/datasets/streetscape/`, branch `research/village-frontage-signage`, merged at `780932d`). `npm run catalog` compiles it to `src/content/streetscape.generated.json` and the scene reads it from there. It is used for the year 2026 and for no other year: `surveyed(year)` is true only for the present. The years 2022 to 2025 keep the looks, planting and lamps read by eye from the dated views.
+
+Shared walls now come from the survey's `village-adjacency.csv`: nine pairs touch, four gaps are real. One pair is not settled. The owner's note lists 215 and 219 as touching. The survey found open ground in part of the gap and says not to close it. The scene leaves it open and both the panel and `openWalls` mark it as disputed, so closing it later is a one-line change to the pair list.
+
+Trees and street lights are placed from the survey rows, each as a copy of a shared prototype with its `tre-` or `lgt-` id, date and confidence. A light that the survey has only as a lidar candidate is a plain pale pole marked interpreted, never a lamp.
+
+## Signs letter what was read, and say when it was read
+
+For 2026 every row of `village-signage-2026.csv` is either drawn or listed in `undrawn` with the reason (`src/atlas/street/today.ts`). The rules:
+
+- A line is lettered only if the survey read it in full, or it is the name of the catalog business the survey matched the sign to. A partly read name is never completed: the 238 awning keeps its street number and not “Island B…”.
+- No logo is copied. A brand panel is a plain panel in its colours with the name in plain type.
+- The survey's views run from April 2022 to December 2025. Words read in a view from the last two years are lettered, the same allowance (`grace`) the occupancy record uses. Words seen only in the April 2022 view are lettered when the catalog still has that business in the building today (Bank OZK, Thai Island, 220 East, Plum Tree, Farrell's). Otherwise the panel is drawn in its colours without words: the 201 fascia, the 218 awning valance, the 215 C panel, the 230 post sign, and the 211 window lettering is left off.
+- Each sign is its own part with source, date and confidence, in the web scene and in the Blender file.
+
+Considered and rejected: lettering every legible row whatever its date. The 218 awning read “OGGI / WOOD FIRED” in April 2022, and by December 2025 Oggi's sign is on 234. Lettering both would show a business in two places on the strength of a four-year-old view.
+
+Survey colours are estimates from street views, so they are drawn slightly muted (`soft()`), and the confidence for colour stays “approximate”. Where the survey and the earlier reading of the same view disagree (232 is blue-grey siding in the survey, cream in the first reading; 210's sign is on the parapet band, not the roof edge) the survey wins for 2026.

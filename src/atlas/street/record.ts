@@ -65,10 +65,48 @@ export type Item =
       letter?: number
     }
   | { kind: 'number'; at: number; z: number; text: string; ink: string; out?: number }
+  /** A sign from the present-day street survey. Drawn for the present year only. */
+  | SurveySignItem
   | { kind: 'roundel'; at: number; z: number; r: number; paint: string }
   /** Tables with umbrellas, in street coordinates [station, offset]. */
   | { kind: 'tables'; at: [number, number][]; cloth: string }
   | { kind: 'special'; name: 'bank' | 'bayIsle' | 'bayIsleEarly' | 'kiki' | 'littlePalm' | 'fuel' | 'drive' }
+
+export type SurveySignItem = {
+  kind: 'survey'
+  /** The survey row, `sgn-`. */
+  sign: string
+  /** Words the survey read in full, or the name of the business it matched. Empty for a plain panel. */
+  lines: string[]
+  /** Why the panel carries no words, when it does not. */
+  plain?: string
+  /** A catalog business with the same name, when the survey row names none. */
+  business?: string
+  /** A later month in which the survey says the sign was still up. */
+  confirmed?: string
+  /** A street or door number: part of the building, lettered whatever the date of the view. */
+  numeral?: boolean
+  at?: number
+  units?: string[]
+  /** Height of the centre above the pavement. */
+  z: number
+  out?: number
+  width?: number
+  height?: number
+  board?: string
+  frame?: string
+  /** Thin bands of colour along the foot of the panel. */
+  stripes?: string[]
+  ink: string
+  /** One ink per line, where the lines differ. */
+  inks?: string[]
+  /** Letter height of the first line, in metres. */
+  letter?: number
+  /** Lettering on a sloped awning: how far its top stands behind its foot. */
+  lean?: number
+  /** A panel on two posts at the kerb, in this paint. */
+  posts?: string
+}
 
 /** One street-facing wall: stations north to south, and its distance from the centreline. */
 export type Face = Span & { wall: number; height?: number; items: Item[] }

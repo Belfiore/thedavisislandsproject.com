@@ -8,6 +8,9 @@ import { Tools, type Model, dark, chalk, bronze } from './parts'
 import { record, type Face, type Front, type Item, type Look } from './record'
 import { appearance, bays, signed, type Appearance } from './looks'
 import { meetAt, walls, type XY } from './outline'
+import { surveySign } from '../../content/streetscape'
+import { confidenceOf } from './props'
+import { wording } from './today'
 import {
   arcade,
   barrel,
@@ -255,6 +258,45 @@ function draw(t: Tools, item: Item, c: Context) {
       const spans = item.units ? bays(f, look).filter((b) => item.units!.includes(b.unit.id)) : []
       const at = item.at ?? (spans.length ? (spans[0].from + spans.at(-1)!.to) / 2 : (c.face.from + c.face.to) / 2)
       return sign(t, at, item.width, item.z, item.text, item.ink, item.board, item.height, item.out, item.letter)
+    }
+    case 'survey': {
+      // A sign from the street survey. It belongs to the present street and to no earlier year.
+      if (year !== present) return
+      const row = surveySign(item.sign)!
+      const spans = item.units ? bays(f, look).filter((b) => item.units!.includes(b.unit.id)) : []
+      const at = item.at ?? (spans.length ? (spans[0].from + spans.at(-1)!.to) / 2 : (c.face.from + c.face.to) / 2)
+      const state = wording(item)
+      const s = along(c.model, f, c.face.wall, 'Sign • ' + item.sign)
+      s.part.from = {
+        source: item.sign,
+        date: state.seen,
+        confidence: state.lettered ? confidenceOf(row.evidence) : 'interpreted',
+        basis: state.why,
+        refs: row.sources,
+      }
+      const w = item.width ?? row.width ?? 2,
+        h = item.height ?? 0,
+        y = item.out ?? 0.3
+      if (item.posts) for (const k of [-1, 1]) s.rod(item.posts, [at + (k * w) / 2, y, 0], [at + (k * w) / 2, y, item.z + h / 2 + 0.08], 0.045, 0.045, 6)
+      if (item.board && h) {
+        if (item.frame) s.box(item.frame, at, y - 0.02, item.z - h / 2 - 0.06, w + 0.12, 0.1, h + 0.12)
+        s.box(item.board, at, y, item.z - h / 2, w, 0.12, h)
+        item.stripes?.forEach((paint, i) => s.box(paint, at, y + 0.065, item.z - h / 2 + 0.05 + i * 0.07, w - 0.1, 0.012, 0.05))
+      }
+      if (!state.lettered) return
+      // Lines are stacked about the centre. The first is the name and stands tallest.
+      const room = h ? h - (item.stripes ? 0.3 : 0.1) : Infinity
+      const first = Math.min(item.letter ?? 0.3, room / (1 + 0.9 * (item.lines.length - 1)), ((w - 0.2) / item.lines[0].length) * 1.7)
+      // A long second line shrinks to the panel width on its own.
+      const sizes = item.lines.map((line, i) => Math.min(i ? first * 0.8 : first, ((w - 0.2) / line.length) * 1.7))
+      const total = sizes.reduce((sum, size) => sum + size * 1.12, 0)
+      let top = item.z + total / 2 + (item.stripes ? 0.1 : 0)
+      item.lines.forEach((line, i) => {
+        const size = sizes[i]
+        s.label(line, item.inks?.[i] ?? item.ink, at, y + 0.075, top - (size * 1.12) / 2, Math.min(w - 0.2, line.length * size * 0.6), size, item.lean)
+        top -= size * 1.12
+      })
+      return
     }
     case 'number':
       return t.label(item.text, item.ink, item.at, item.out ?? 0.4, item.z, item.text.length * 0.2, 0.24)

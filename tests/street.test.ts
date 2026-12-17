@@ -11,9 +11,10 @@ import { buildings, nominal } from '../src/atlas/street/fronts'
 import { promenade, crossings, parking } from '../src/atlas/street/promenade'
 import type { Model, Part } from '../src/atlas/street/parts'
 import { planted, lane, young, lanternHeight, confidenceOf } from '../src/atlas/street/props'
-import { survey, surveyed } from '../src/content/streetscape'
+import { survey, surveyed, surveySign } from '../src/content/streetscape'
+import { inSurvey, placed, readable, soft, surveyedBuildings, undrawn, wording } from '../src/atlas/street/today'
 import { exchange } from '../src/atlas/street/exchange'
-import { village, building, business, partyWalls, openWalls, startOf, yearOf, first, present } from '../src/content/village'
+import { village, building, business, partyWalls, openWalls, presenceIn, startOf, yearOf, first, present } from '../src/content/village'
 
 const data = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const build = (year: number) => {
@@ -147,8 +148,13 @@ test('a year never shows a building before it is recorded, or a look before its 
       if (a.look) {
         assert.ok(firstYear(a.look) <= year, `${id} wears a ${a.look.from} look in ${year}`)
         assert.ok(parts.some((p) => !p.ghost))
-        const next = front(id)!.looks[front(id)!.looks.indexOf(a.look) + 1]
+        // The present look may carry the street survey, so looks are matched by their first view.
+        const looks = front(id)!.looks
+        const next = looks[looks.findIndex((l) => l.from === a.look!.from) + 1]
         if (next) assert.ok(year <= lastYear(a.look), `${id} carries a superseded look into ${year}`)
+        // The survey is laid over the present look only.
+        assert.equal(!!a.survey, year === present && surveyedBuildings.includes(id), `${id} ${year}`)
+        if (year < present) assert.ok(looks.includes(a.look), `${id} wears an altered look in ${year}`)
       } else if (parts.length) {
         // Form unknown: one see-through block of nominal height, with no facade and no lettering.
         assert.ok(parts.every((p) => p.ghost && !p.signs.length), `${id} ${year}`)
@@ -207,7 +213,10 @@ test('lettering always names a research business seen here that year', () => {
   const allowed = new Set(record.flatMap((f) => f.looks.flatMap((l) => l.faces.flatMap((face) => face.items.flatMap((i) => (i.kind === 'sign' ? [squash(i.text)] : []))))))
   for (let year = first; year <= present; year++) {
     const { model } = build(year)
-    for (const { ref, text } of letters(model)) {
+    // Survey signs are their own parts and are checked in the survey test. They exist only today.
+    const surveySigns = model.filter((p) => p.name.startsWith('Sign • '))
+    assert.equal(surveySigns.length > 0, year === present, 'survey signs in ' + year)
+    for (const { ref, text } of letters(model.filter((p) => !surveySigns.includes(p)))) {
       // Street numbers come from the research address. Little Palm is the one name outside the catalog.
       if (/^\d+$/.test(text) || (text === 'LITTLEPALMCAFÉ' && year === present)) continue
       assert.ok(allowed.has(squash(text)), `${text} in ${year}`)
@@ -215,10 +224,12 @@ test('lettering always names a research business seen here that year', () => {
       assert.ok(item && item.kind === 'sign' && signed(item.business, ref!, year), `${text} lettered in ${year} without a sighting`)
     }
   }
-  const now = letters(build(present).model).map((l) => l.text)
-  for (const text of ['BankOZK', 'DAVISISLANDSPHARMACY', 'KIKI', 'FARRELL’S', 'MOLLYMALONE’S']) assert.ok(now.includes(text), text)
-  // Duckweed was last seen in July 2024. Its sign is not lettered for 2026.
-  assert.ok(!now.includes('DUCKWEEDURBANGROCERY'))
+  const now = letters(build(present).model).map((l) => squash(l.text))
+  for (const text of ['bankozk', 'davisislands', 'pharmacy', 'kiki', 'farrells', 'mollymalones']) assert.ok(now.includes(text), text)
+  // Duckweed is on the gable in the July 2024 survey view, inside the two years the survey is taken as the present.
+  assert.ok(now.includes('duckweed'))
+  // The record's own Duckweed sign is still held back: for 2025 it has no dated sighting.
+  assert.ok(!letters(build(2025).model).some((l) => l.text === 'DUCKWEEDURBANGROCERY'))
   assert.ok(letters(build(2024).model).some((l) => l.text === 'DUCKWEEDURBANGROCERY'))
   assert.ok(letters(build(2014).model).some((l) => l.text === 'HANDY'))
 })
@@ -473,3 +484,75 @@ test('the street survey never reaches an earlier year', () => {
   promenade(today, present)
   assert.ok(!today.some((p) => p.name === 'Street planting'), 'by-eye planting mixed with the survey')
 })
+
+test('every surveyed sign is drawn, or left out for a stated reason, and letters only what was read', () => {
+  const { model } = build(present)
+  const parts = model.filter((p) => p.name.startsWith('Sign • '))
+  const drawn = new Set<string>()
+  for (const f of record) {
+    const dated = f.looks.filter((l) => firstYear(l) <= present).at(-1)!
+    for (const { item, wording: state } of placed(f.building, dated)) {
+      const row = surveySign(item.sign)
+      assert.ok(row, item.sign + ' is not a survey row')
+      assert.equal(row.building, f.building, item.sign + ' is placed on the wrong building')
+      drawn.add(item.sign)
+      // Words come from the survey text, read in full, or are the name of the business it matched.
+      for (const line of item.lines) assert.ok(inSurvey(line, item), `“${line}” was not read on ${item.sign}`)
+      // A part exists for the sign and carries its source, date and confidence.
+      const mine = parts.filter((p) => p.from!.source === item.sign && p.ref === f.building)
+      assert.ok(mine.length, item.sign + ' has no part')
+      for (const p of mine) {
+        assert.match(p.from!.date, /^20\d\d-\d\d$/)
+        assert.match(p.from!.confidence, /^(measured|estimated|interpreted)$/)
+        assert.ok(p.from!.basis && p.from!.refs!.length)
+      }
+      const words = mine.flatMap((p) => p.signs.map((s) => s.text))
+      // A panel left plain carries no words at all.
+      if (!state.lettered) assert.ok(!item.lines.some((l) => words.includes(l)), item.sign + ' is lettered against the rule')
+      else for (const line of item.lines) assert.ok(words.includes(line), `${item.sign} is missing “${line}”`)
+    }
+  }
+  // Nothing is lettered that is not a placed line.
+  for (const p of parts) for (const s of p.signs) assert.ok(inSurvey(s.text, { kind: 'survey', sign: p.from!.source, lines: [], z: 0, ink: '', business: businessFor(p.from!.source) }), s.text)
+  // All 42 survey rows are accounted for.
+  for (const row of survey.signs) assert.ok(drawn.has(row.id) !== !!undrawn[row.id], row.id + ' is neither drawn nor explained')
+  assert.equal(drawn.size + Object.keys(undrawn).length, survey.signs.length)
+  // The part of a name that was not read is never completed.
+  assert.equal(readable('[...]RIJOUF RUST & PYLE PA').trim(), 'RUST & PYLE PA')
+  assert.equal(readable('Island B[...] (script)').replace(/\s+/g, ' ').trim(), 'Island (script)')
+  assert.ok(!inSurvey('Island Bistro', { kind: 'survey', sign: 'sgn-6213', lines: [], z: 0, ink: '' }))
+  assert.ok(!inSurvey('Thai Island', { kind: 'survey', sign: 'sgn-6204', lines: [], z: 0, ink: '' }))
+  // Words last seen in April 2022 with no later record stay off: the 218 awning and the 201 fascia.
+  const state = (sign: string) => wording(placedAll().find((x) => x.item.sign === sign && x.item.lines.length)!.item)
+  assert.equal(state('sgn-6204').lettered, false)
+  assert.equal(state('sgn-6216').lettered, false)
+  // A 2022 reading is lettered when the catalog still has the business here: the bank.
+  assert.equal(state('sgn-6201').lettered, true)
+  // Survey colours are muted, never brightened.
+  assert.equal(soft('#808080'), '#808080')
+  assert.notEqual(soft('#ff0000'), '#ff0000')
+})
+function placedAll() {
+  return record.flatMap((f) => placed(f.building, f.looks.filter((l) => firstYear(l) <= present).at(-1)!))
+}
+function businessFor(sign: string) {
+  return placedAll().find((x) => x.item.sign === sign && x.item.business)?.item.business
+}
+
+test('every Village business recorded for today has a sign or a stated gap', () => {
+  const { model } = build(present)
+  const words = model.flatMap((p) => p.signs.map((s) => ({ ref: p.ref, text: squash(s.text) })))
+  const missing: string[] = []
+  for (const o of village.occupancies) {
+    const b = business(o.business)!
+    const p = presenceIn(o, present)
+    if (!p || p.presence !== 'definite' || !front(o.building)) continue
+    const names = [b.name, ...b.alternates].map(squash)
+    const here = words.filter((w) => w.ref === o.building)
+    if (!here.some((w) => w.text.length > 3 && names.some((n) => n.includes(w.text) || w.text.includes(n)))) missing.push(`${o.building} ${b.name}`)
+  }
+  // Known gaps: a business the catalog has today whose sign no dated view or survey row shows.
+  assert.deepEqual(missing.sort(), signGaps.slice().sort())
+})
+// The catalog calls 304 A “The Anchor Bar”. Both signs read “Anchor Tavern” (research conflict cfl-6207), and are drawn as read.
+const signGaps: string[] = ['bld-0031 The Anchor Bar']
