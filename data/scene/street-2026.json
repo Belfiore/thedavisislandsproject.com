@@ -366,10 +366,10 @@
    "west_200_kerb": 12.38,
    "west_300_gutter": 8.88,
    "west_300_kerb": 12.12,
-   "east_200_gutter": 8.88,
-   "east_200_kerb": 12.12,
+   "east_200_gutter": 8.62,
+   "east_200_kerb": 11.88,
    "east_300_gutter": 8.88,
-   "east_300_kerb": 10.12
+   "east_300_kerb": 9.5
   },
   "stations": [
    {
@@ -381,20 +381,20 @@
     },
     "east": {
      "gutter": 10.88,
-     "kerb": 15.88,
-     "rise": 0.16
+     "kerb": 16.88,
+     "rise": 0.21
     }
    },
    {
     "s": 15.0,
     "west": {
-     "gutter": 9.38,
-     "kerb": null,
-     "rise": null
+     "gutter": 8.38,
+     "kerb": 10.62,
+     "rise": 0.07
     },
     "east": {
      "gutter": 6.38,
-     "kerb": 8.12,
+     "kerb": 6.88,
      "rise": 0.06
     }
    },
@@ -402,26 +402,26 @@
     "s": 20.0,
     "west": {
      "gutter": 9.38,
-     "kerb": 10.38,
-     "rise": 0.11
+     "kerb": 9.62,
+     "rise": 0.12
     },
     "east": {
-     "gutter": 6.12,
-     "kerb": 9.12,
-     "rise": 0.1
+     "gutter": 8.62,
+     "kerb": 8.88,
+     "rise": 0.37
     }
    },
    {
     "s": 25.0,
     "west": {
      "gutter": 9.12,
-     "kerb": 11.62,
-     "rise": 0.09
+     "kerb": 9.62,
+     "rise": 0.08
     },
     "east": {
      "gutter": 8.62,
      "kerb": 9.12,
-     "rise": 0.14
+     "rise": 0.16
     }
    },
    {
@@ -432,9 +432,9 @@
      "rise": null
     },
     "east": {
-     "gutter": 8.62,
-     "kerb": 10.88,
-     "rise": 0.12
+     "gutter": 8.38,
+     "kerb": 10.62,
+     "rise": 0.08
     }
    },
    {
@@ -446,8 +446,8 @@
     },
     "east": {
      "gutter": 8.38,
-     "kerb": 11.12,
-     "rise": 0.12
+     "kerb": 8.88,
+     "rise": 0.15
     }
    },
    {
@@ -459,29 +459,29 @@
     },
     "east": {
      "gutter": 8.38,
-     "kerb": 9.12,
-     "rise": 0.18
+     "kerb": 9.88,
+     "rise": 0.11
     }
    },
    {
     "s": 45.0,
     "west": {
      "gutter": 9.38,
-     "kerb": 14.62,
-     "rise": 0.06
+     "kerb": 15.62,
+     "rise": 0.11
     },
     "east": {
      "gutter": 8.62,
-     "kerb": 11.88,
-     "rise": 0.11
+     "kerb": 12.12,
+     "rise": 0.09
     }
    },
    {
     "s": 50.0,
     "west": {
-     "gutter": 9.62,
-     "kerb": 9.88,
-     "rise": 0.06
+     "gutter": 9.12,
+     "kerb": null,
+     "rise": null
     },
     "east": {
      "gutter": 8.88,
@@ -492,7 +492,7 @@
    {
     "s": 55.0,
     "west": {
-     "gutter": 8.88,
+     "gutter": 9.12,
      "kerb": null,
      "rise": null
     },
@@ -512,7 +512,7 @@
     "east": {
      "gutter": 8.62,
      "kerb": 11.88,
-     "rise": 0.1
+     "rise": 0.11
     }
    },
    {
@@ -523,9 +523,9 @@
      "rise": null
     },
     "east": {
-     "gutter": 8.88,
+     "gutter": 8.62,
      "kerb": 11.88,
-     "rise": 0.1
+     "rise": 0.11
     }
    },
    {
@@ -538,50 +538,24 @@
     "east": {
      "gutter": 8.88,
      "kerb": 12.12,
-     "rise": 0.11
+     "rise": 0.1
     }
    },
    {
     "s": 75.0,
     "west": {
-     "gutter": 9.38,
-     "kerb": null,
-     "rise": null
+     "gutter": 9.12,
+     "kerb": 10.12,
+     "rise": 0.08
     },
     "east": {
-     "gutter": 8.88,
-     "kerb": 12.12,
-     "rise": 0.12
+     "gutter": 8.62,
+     "kerb": 11.88,
+     "rise": 0.11
     }
    },
    {
     "s": 80.0,
-    "west": {
-     "gutter": 9.12,
-     "kerb": 9.62,
-     "rise": 0.08
-    },
-    "east": {
-     "gutter": 8.88,
-     "kerb": 12.12,
-     "rise": 0.1
-    }
-   },
-   {
-    "s": 85.0,
-    "west": {
-     "gutter": 9.12,
-     "kerb": null,
-     "rise": null
-    },
-    "east": {
-     "gutter": 8.62,
-     "kerb": 12.12,
-     "rise": 0.06
-    }
-   },
-   {
-    "s": 90.0,
     "west": {
      "gutter": 9.12,
      "kerb": null,
@@ -594,6 +568,32 @@
     }
    },
    {
+    "s": 85.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.62,
+     "kerb": null,
+     "rise": null
+    }
+   },
+   {
+    "s": 90.0,
+    "west": {
+     "gutter": 9.38,
+     "kerb": 15.88,
+     "rise": 0.06
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 12.12,
+     "rise": 0.08
+    }
+   },
+   {
     "s": 95.0,
     "west": {
      "gutter": 9.38,
@@ -601,7 +601,7 @@
      "rise": null
     },
     "east": {
-     "gutter": 8.88,
+     "gutter": 8.62,
      "kerb": 11.88,
      "rise": 0.09
     }
@@ -614,22 +614,22 @@
      "rise": 0.06
     },
     "east": {
-     "gutter": 9.12,
-     "kerb": 12.12,
+     "gutter": 8.88,
+     "kerb": 11.88,
      "rise": 0.11
     }
    },
    {
     "s": 105.0,
     "west": {
-     "gutter": 9.12,
+     "gutter": 9.38,
      "kerb": 12.38,
      "rise": 0.07
     },
     "east": {
      "gutter": 8.62,
-     "kerb": 12.12,
-     "rise": 0.12
+     "kerb": 11.88,
+     "rise": 0.13
     }
    },
    {
@@ -641,7 +641,7 @@
     },
     "east": {
      "gutter": 9.12,
-     "kerb": 12.12,
+     "kerb": 11.88,
      "rise": 0.12
     }
    },
@@ -653,9 +653,9 @@
      "rise": 0.07
     },
     "east": {
-     "gutter": 9.12,
-     "kerb": 12.12,
-     "rise": 0.11
+     "gutter": 8.88,
+     "kerb": 11.88,
+     "rise": 0.1
     }
    },
    {
@@ -666,9 +666,9 @@
      "rise": null
     },
     "east": {
-     "gutter": 8.38,
-     "kerb": 12.12,
-     "rise": 0.11
+     "gutter": 8.88,
+     "kerb": 11.88,
+     "rise": 0.12
     }
    },
    {
@@ -676,11 +676,11 @@
     "west": {
      "gutter": 8.88,
      "kerb": 15.62,
-     "rise": 0.13
+     "rise": 0.14
     },
     "east": {
      "gutter": 9.12,
-     "kerb": 12.12,
+     "kerb": 11.88,
      "rise": 0.12
     }
    },
@@ -688,11 +688,11 @@
     "s": 130.0,
     "west": {
      "gutter": 9.12,
-     "kerb": 16.12,
-     "rise": 0.12
+     "kerb": 12.12,
+     "rise": 0.06
     },
     "east": {
-     "gutter": 9.38,
+     "gutter": 9.12,
      "kerb": 12.12,
      "rise": 0.09
     }
@@ -705,9 +705,9 @@
      "rise": 0.11
     },
     "east": {
-     "gutter": 9.12,
+     "gutter": 8.38,
      "kerb": 12.12,
-     "rise": 0.1
+     "rise": 0.09
     }
    },
    {
@@ -715,11 +715,11 @@
     "west": {
      "gutter": 8.88,
      "kerb": 12.12,
-     "rise": 0.13
+     "rise": 0.18
     },
     "east": {
-     "gutter": 8.88,
-     "kerb": 12.12,
+     "gutter": 8.62,
+     "kerb": 11.88,
      "rise": 0.11
     }
    },
@@ -728,20 +728,20 @@
     "west": {
      "gutter": 8.62,
      "kerb": 9.38,
-     "rise": 0.08
+     "rise": 0.1
     },
     "east": {
-     "gutter": 9.12,
-     "kerb": 12.12,
+     "gutter": 8.62,
+     "kerb": 9.12,
      "rise": 0.09
     }
    },
    {
     "s": 150.0,
     "west": {
-     "gutter": 8.88,
+     "gutter": 8.12,
      "kerb": 9.38,
-     "rise": 0.14
+     "rise": 0.15
     },
     "east": {
      "gutter": 8.38,
@@ -752,9 +752,9 @@
    {
     "s": 155.0,
     "west": {
-     "gutter": 8.12,
+     "gutter": 8.88,
      "kerb": 9.38,
-     "rise": 0.17
+     "rise": 0.15
     },
     "east": {
      "gutter": 8.62,
@@ -765,20 +765,20 @@
    {
     "s": 160.0,
     "west": {
-     "gutter": 8.88,
+     "gutter": 7.12,
      "kerb": 9.12,
-     "rise": 0.36
+     "rise": 0.09
     },
     "east": {
-     "gutter": 8.88,
-     "kerb": 9.12,
-     "rise": 0.34
+     "gutter": 7.38,
+     "kerb": 8.88,
+     "rise": 0.12
     }
    },
    {
     "s": 165.0,
     "west": {
-     "gutter": 6.12,
+     "gutter": 7.12,
      "kerb": null,
      "rise": null
     },
@@ -809,7 +809,7 @@
      "rise": null
     },
     "east": {
-     "gutter": 10.38,
+     "gutter": 10.88,
      "kerb": null,
      "rise": null
     }
@@ -818,24 +818,24 @@
     "s": 180.0,
     "west": {
      "gutter": 9.88,
-     "kerb": null,
-     "rise": null
+     "kerb": 14.12,
+     "rise": 0.06
     },
     "east": {
      "gutter": 10.88,
-     "kerb": null,
-     "rise": null
+     "kerb": 15.62,
+     "rise": 0.08
     }
    },
    {
     "s": 185.0,
     "west": {
-     "gutter": 9.88,
+     "gutter": 7.38,
      "kerb": null,
      "rise": null
     },
     "east": {
-     "gutter": 6.12,
+     "gutter": 6.38,
      "kerb": null,
      "rise": null
     }
@@ -843,27 +843,27 @@
    {
     "s": 190.0,
     "west": {
-     "gutter": 8.62,
+     "gutter": 8.88,
      "kerb": 9.38,
      "rise": 0.22
     },
     "east": {
      "gutter": 8.88,
      "kerb": 9.38,
-     "rise": 0.26
+     "rise": 0.23
     }
    },
    {
     "s": 195.0,
     "west": {
-     "gutter": 8.38,
-     "kerb": 16.12,
-     "rise": 0.19
+     "gutter": 8.62,
+     "kerb": 16.62,
+     "rise": 0.35
     },
     "east": {
      "gutter": 8.62,
      "kerb": 14.88,
-     "rise": 0.2
+     "rise": 0.25
     }
    },
    {
@@ -874,8 +874,8 @@
      "rise": 0.23
     },
     "east": {
-     "gutter": 8.88,
-     "kerb": 14.88,
+     "gutter": 8.62,
+     "kerb": 14.62,
      "rise": 0.16
     }
    },
@@ -884,7 +884,7 @@
     "west": {
      "gutter": 8.88,
      "kerb": 9.38,
-     "rise": 0.2
+     "rise": 0.23
     },
     "east": {
      "gutter": 8.88,
@@ -895,31 +895,18 @@
    {
     "s": 210.0,
     "west": {
-     "gutter": 8.88,
-     "kerb": 12.62,
-     "rise": 0.2
+     "gutter": 9.38,
+     "kerb": 12.88,
+     "rise": 0.16
     },
     "east": {
-     "gutter": 8.88,
+     "gutter": 9.12,
      "kerb": 9.88,
-     "rise": 0.16
+     "rise": 0.14
     }
    },
    {
     "s": 215.0,
-    "west": {
-     "gutter": 9.12,
-     "kerb": 13.62,
-     "rise": 0.09
-    },
-    "east": {
-     "gutter": 9.12,
-     "kerb": 9.88,
-     "rise": 0.07
-    }
-   },
-   {
-    "s": 220.0,
     "west": {
      "gutter": 9.38,
      "kerb": 13.12,
@@ -927,21 +914,34 @@
     },
     "east": {
      "gutter": 9.12,
-     "kerb": 11.38,
+     "kerb": 9.62,
      "rise": 0.07
+    }
+   },
+   {
+    "s": 220.0,
+    "west": {
+     "gutter": 9.62,
+     "kerb": 13.12,
+     "rise": 0.18
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 11.12,
+     "rise": 0.08
     }
    },
    {
     "s": 225.0,
     "west": {
      "gutter": 8.88,
-     "kerb": 15.88,
-     "rise": 0.2
+     "kerb": 14.38,
+     "rise": 0.14
     },
     "east": {
      "gutter": 8.88,
-     "kerb": 14.12,
-     "rise": 0.17
+     "kerb": 13.88,
+     "rise": 0.18
     }
    },
    {
@@ -949,12 +949,12 @@
     "west": {
      "gutter": 9.12,
      "kerb": 12.38,
-     "rise": 0.09
+     "rise": 0.1
     },
     "east": {
-     "gutter": 8.88,
+     "gutter": 8.62,
      "kerb": 14.12,
-     "rise": 0.19
+     "rise": 0.18
     }
    },
    {
@@ -966,7 +966,7 @@
     },
     "east": {
      "gutter": 8.88,
-     "kerb": 14.12,
+     "kerb": 13.88,
      "rise": 0.19
     }
    },
@@ -975,25 +975,25 @@
     "west": {
      "gutter": 9.38,
      "kerb": 12.38,
-     "rise": 0.08
+     "rise": 0.09
     },
     "east": {
      "gutter": 9.12,
-     "kerb": 14.38,
-     "rise": 0.14
+     "kerb": 15.12,
+     "rise": 0.15
     }
    },
    {
     "s": 245.0,
     "west": {
-     "gutter": 8.88,
+     "gutter": 9.38,
      "kerb": 12.12,
-     "rise": 0.11
+     "rise": 0.12
     },
     "east": {
-     "gutter": 9.12,
-     "kerb": 10.12,
-     "rise": 0.09
+     "gutter": 9.88,
+     "kerb": 9.88,
+     "rise": 0.16
     }
    },
    {
@@ -1001,12 +1001,12 @@
     "west": {
      "gutter": 9.12,
      "kerb": 12.12,
-     "rise": 0.12
+     "rise": 0.11
     },
     "east": {
      "gutter": 8.88,
      "kerb": 9.38,
-     "rise": 0.17
+     "rise": 0.18
     }
    },
    {
@@ -1014,11 +1014,11 @@
     "west": {
      "gutter": 8.88,
      "kerb": 12.12,
-     "rise": 0.1
+     "rise": 0.11
     },
     "east": {
-     "gutter": 8.88,
-     "kerb": 9.62,
+     "gutter": 8.62,
+     "kerb": 9.38,
      "rise": 0.16
     }
    },
@@ -1040,9 +1040,13 @@
     "west": {
      "gutter": 9.12,
      "kerb": 12.12,
-     "rise": 0.09
+     "rise": 0.06
     },
-    "east": null
+    "east": {
+     "gutter": 9.12,
+     "kerb": 17.12,
+     "rise": 0.07
+    }
    },
    {
     "s": 270.0,
@@ -1051,7 +1055,11 @@
      "kerb": null,
      "rise": null
     },
-    "east": null
+    "east": {
+     "gutter": 9.12,
+     "kerb": 15.88,
+     "rise": 0.07
+    }
    },
    {
     "s": 275.0,
@@ -1060,92 +1068,180 @@
      "kerb": null,
      "rise": null
     },
-    "east": null
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.21
+    }
    },
    {
     "s": 280.0,
     "west": {
      "gutter": 8.88,
-     "kerb": null,
-     "rise": null
+     "kerb": 9.12,
+     "rise": 0.21
     },
-    "east": null
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.22
+    }
    },
    {
     "s": 285.0,
     "west": {
-     "gutter": 8.62,
-     "kerb": 9.12,
-     "rise": 0.26
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.28
     },
-    "east": null
+    "east": {
+     "gutter": 8.62,
+     "kerb": 9.38,
+     "rise": 0.16
+    }
    },
    {
     "s": 290.0,
     "west": {
      "gutter": 8.62,
      "kerb": 9.12,
-     "rise": 0.25
+     "rise": 0.22
     },
-    "east": null
+    "east": {
+     "gutter": 8.38,
+     "kerb": 9.38,
+     "rise": 0.17
+    }
    },
    {
     "s": 295.0,
     "west": {
      "gutter": 8.62,
-     "kerb": 10.38,
-     "rise": 0.09
+     "kerb": null,
+     "rise": null
     },
-    "east": null
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.15
+    }
    },
    {
     "s": 300.0,
     "west": {
-     "gutter": 8.62,
+     "gutter": 8.88,
      "kerb": 9.12,
      "rise": 0.26
     },
-    "east": null
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.19
+    }
    },
    {
     "s": 305.0,
-    "west": null,
-    "east": null
+    "west": {
+     "gutter": 8.88,
+     "kerb": 9.12,
+     "rise": 0.25
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.13
+    }
    },
    {
     "s": 310.0,
-    "west": null,
-    "east": null
+    "west": {
+     "gutter": 8.88,
+     "kerb": 9.12,
+     "rise": 0.06
+    },
+    "east": {
+     "gutter": 9.38,
+     "kerb": 16.62,
+     "rise": 0.08
+    }
    },
    {
     "s": 315.0,
-    "west": null,
-    "east": null
+    "west": {
+     "gutter": 8.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 9.38,
+     "kerb": 9.88,
+     "rise": 0.14
+    }
    },
    {
     "s": 320.0,
-    "west": null,
-    "east": null
+    "west": {
+     "gutter": 8.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.16
+    }
    },
    {
     "s": 325.0,
-    "west": null,
-    "east": null
+    "west": {
+     "gutter": 8.62,
+     "kerb": 9.38,
+     "rise": 0.16
+    },
+    "east": {
+     "gutter": 8.88,
+     "kerb": 9.38,
+     "rise": 0.19
+    }
    },
    {
     "s": 330.0,
-    "west": null,
-    "east": null
+    "west": {
+     "gutter": 8.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 9.12,
+     "kerb": 9.38,
+     "rise": 0.17
+    }
    },
    {
     "s": 335.0,
-    "west": null,
-    "east": null
+    "west": {
+     "gutter": 10.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 7.88,
+     "kerb": 9.62,
+     "rise": 0.1
+    }
    },
    {
     "s": 340.0,
-    "west": null,
-    "east": null
+    "west": {
+     "gutter": 10.88,
+     "kerb": null,
+     "rise": null
+    },
+    "east": {
+     "gutter": 9.62,
+     "kerb": null,
+     "rise": null
+    }
    }
   ]
  }
