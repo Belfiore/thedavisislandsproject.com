@@ -412,7 +412,7 @@
     "id": "clm-4224",
     "subject": "per-0001",
     "predicate": "notification",
-    "value": "The Tampa Daily Times extra reported a wireless message to Arthur Y. Milam signed “Raymond and Monty.” It asked him to notify the family.",
+    "value": "The Tampa Daily Times extra reported a wireless message to Arthur Y. Milam signed “Raymond and Monty.” It asked him to notify the family. News reached Tampa on October 13. This is a reporting date.",
     "start": "1926-10-13",
     "end": "1926-10-14",
     "precision": "day",
@@ -465,7 +465,7 @@
     "id": "clm-4227",
     "subject": "per-0001",
     "predicate": "family",
-    "value": "In an interview recounted by TampaPix, George remembered being awakened and told the captain could not find his father. The Associated Press identified Elizabeth as George’s stepmother.",
+    "value": "In an interview recounted by TampaPix, George remembered being awakened and told the captain could not find his father. The Associated Press identified Elizabeth as George’s stepmother. TampaPix also recounts sightseeing in Paris after docking. The AP places George in Paris on October 15.",
     "start": "1926-10-12",
     "end": "1926-10-14",
     "precision": "range",
@@ -851,7 +851,7 @@
     "id": "clm-4264",
     "subject": "per-2219",
     "predicate": "reported swim",
-    "value": "On April 26, 1926, the Manchester Evening Herald described a ten-mile swim in wind, rain and adverse tides, taking four hours and fifty minutes. These are the newspaper’s figures. The report does not supply a surveyed course.",
+    "value": "Unconfirmed beyond indexed newspaper text. On April 26, 1926, the Manchester Evening Herald described a ten-mile swim in wind, rain and adverse tides, taking four hours and fifty minutes. These are the newspaper’s figures. The report does not supply a surveyed course.",
     "start": "1926-04-26",
     "end": "1926-04-27",
     "precision": "day",
@@ -868,7 +868,7 @@
     "id": "clm-4265",
     "subject": "per-2219",
     "predicate": "teaching",
-    "value": "The same sports report described Wainwright teaching on Davis Islands over the winter, coaching Tampa high school girls and chairing the regatta’s water sports committee.",
+    "value": "Unconfirmed beyond indexed newspaper text. The same sports report described Wainwright teaching on Davis Islands over the winter, coaching Tampa high school girls and chairing the regatta’s water sports committee.",
     "start": null,
     "end": null,
     "precision": "unknown",
@@ -893,8 +893,7 @@
     "confidence": "supported",
     "source_refs": [
       "src-4264",
-      "src-4265",
-      "src-4266"
+      "src-4265"
     ],
     "citation": "Olympedia results and ISHOF induction account. Use the competition records for the host city.",
     "conflict_refs": [],
@@ -904,7 +903,7 @@
     "id": "clm-4267",
     "subject": "per-2219",
     "predicate": "Channel plans",
-    "value": "Wainwright was the first choice for the 1925 Channel attempt. A leg injury kept her out. Ederle tried and fell short. A 1926 newspaper still listed Wainwright as a prospective competitor.",
+    "value": "Wainwright was the first choice for the 1925 Channel attempt. A pulled muscle kept her out. Ederle tried and fell short. A 1926 newspaper still listed Wainwright as a prospective competitor.",
     "start": "1925",
     "end": "1927",
     "precision": "range",
@@ -912,10 +911,10 @@
     "confidence": "supported",
     "source_refs": [
       "src-4264",
-      "src-4266",
-      "src-4263"
+      "src-4263",
+      "src-4267"
     ],
-    "citation": "ISHOF selection account, Dover chronology and April 26 sports report.",
+    "citation": "ISHOF selection account, Smithsonian on the earlier attempt and April 26 sports report.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
@@ -923,17 +922,17 @@
     "id": "clm-4268",
     "subject": "per-2219",
     "predicate": "Channel crossing",
-    "value": "Wainwright withdrew again in 1926. On August 6 Gertrude Ederle became the first woman to swim the English Channel.",
+    "value": "On August 6 Gertrude Ederle became the first woman to swim the English Channel.",
     "start": "1926-08-06",
     "end": "1926-08-07",
     "precision": "day",
     "evidence_class": "corroborated_fact",
     "confidence": "supported",
     "source_refs": [
-      "src-4266",
-      "src-4267"
+      "src-4267",
+      "src-4264"
     ],
-    "citation": "Dover, final paragraphs. Smithsonian, Ederle profile. Date refers to the crossing.",
+    "citation": "Smithsonian, Ederle profile. Date refers to the crossing.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },

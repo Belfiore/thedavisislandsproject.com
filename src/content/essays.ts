@@ -28,29 +28,20 @@ export const essays: Record<StoryId, Passage[]> = {
       paragraphs: [
         'That’s Davis on the right, watching Helen Wainwright sign a contract to promote Davis Islands. For a man who made his living selling real estate, he’d done unusually well with a piece of Tampa Bay.',
         'Two years before the crossing, people had lined up to buy lots in his new neighborhood. In about three hours, the first section sold out. Some customers made a profit selling to the people behind them in line. A fish could still have swum across every lot.',
-        'Then came the part of the deal that took a little longer. Buyers had put down twenty cents on the dollar. When the second payments came due in 1926, Davis expected about $4 million. He collected less than $30,000.',
+        'Then came the part of the deal that took a little longer. When the second payments came due in 1926, Davis expected about $4 million. He collected less than $30,000.',
         'After the Majestic sailed, some people back in Florida would try to solve the mystery of the porthole by doing that subtraction.',
       ],
-      references: [
-        'clm-4214',
-        'cfl-2201',
-        'clm-2235',
-        'clm-2237',
-        'clm-2254',
-        'clm-2265',
-        'clm-4222',
-      ],
+      references: ['clm-4214', 'cfl-2201', 'clm-2235', 'clm-2237', 'clm-2265', 'clm-4222'],
     },
     {
-      heading: 'Saturday, out of New York',
+      heading: 'Out of New York',
       figure: 'ast-4220',
       paragraphs: [
-        'On Saturday, October 9, the first name under “Sailing Today” in the Washington Evening Star’s New York shipping column was Majestic. Ten in the morning. Cherbourg, on the coast of France, then Southampton, England.',
+        'The Majestic sailed from New York for Europe.',
         'Davis was traveling first class on the White Star liner. He had brought George and his lawyer, Le Roy Delaney. For a lawyer hoping to get a few uninterrupted hours with a busy client, an Atlantic crossing had its advantages.',
         'Just before midnight on Tuesday, Delaney would later tell the Associated Press, he and Davis broke off a discussion about business. They agreed to pick it up at ten the next morning.',
       ],
-      references: ['clm-4229', 'clm-4212', 'clm-4213', 'clm-4211'],
-      furtherReading: { id: 'src-4213', label: 'Read the sailing notice on page 7' },
+      references: ['clm-4229', 'clm-4213', 'clm-4211'],
     },
     {
       figure: 'ast-4221',
@@ -86,7 +77,7 @@ export const essays: Record<StoryId, Passage[]> = {
         'Look at the two women on the left. The Milwaukee Sentinel identified them as Zehring and her mother, Alice Smith. Months later, the paper would run this picture alongside an artist’s idea of what going over the side of the Majestic might look like.',
         'It’s the woman second from the left who complicates the story.',
         'Delaney told the Associated Press that both women had been in the room and both had seen Davis fall. In his version, Davis was showing off his balance on a window ledge. Chirnside’s account follows Zehring and Davis, with no mention of her mother in the room. The picture puts the women together aboard ship. It can’t put either of them in D42 at five in the morning.',
-        'Even the calendar has caused trouble. Tampa historian Rodney Kite-Powell gives October 12. Chirnside gives October 13. There’s a useful clue in the clipping below. Delaney said he left Davis on Tuesday night and the fall came Wednesday morning. That Wednesday was October 13.',
+        'Even the calendar has caused trouble. Tampa historian Rodney Kite-Powell gives October 12. Chirnside gives October 13. Delaney’s account in the clipping below puts the fall on Wednesday morning, the 13th. October 13 is also the day the Tampa papers reported the news. The date on a newspaper can tell us when Tampa knew. It can’t settle the date at sea.',
       ],
       references: ['clm-4231', 'cfl-4212', 'cfl-4211', 'clm-4211'],
       furtherReading: { id: 'src-4215', label: 'Open the illustrated Milwaukee Sentinel feature' },
@@ -100,7 +91,7 @@ export const essays: Record<StoryId, Passage[]> = {
         'There was talk of a push. The accounts we found offer no witness who saw one. And because no one ever recovered a body, another possibility had a long life in Florida. Could Davis have arranged to disappear?',
         'For Sumter Lowry, that was a $300,000 question. His company, Victory National Life, had insured Davis for that amount. Lowry sent an investigator to England.',
         'The detail that mattered in Lowry’s telling was the door. A steward had seen Davis go in. He’d stayed outside until someone raised the alarm. He hadn’t seen Davis come out. When he went in to look for him, Davis was gone.',
-        'The investigator concluded Davis was dead. Lowry paid the claim. The man in the passage could account for the door. He couldn’t see the porthole.',
+        'The investigator concluded Davis was dead. Lowry paid the claim. That answered the question of whether Davis had walked out. It left the question of the porthole wide open.',
       ],
       references: ['cfl-4212', 'clm-4222', 'clm-4211', 'clm-4223'],
     },
@@ -108,7 +99,7 @@ export const essays: Record<StoryId, Passage[]> = {
       heading: 'Line 24',
       figure: 'ast-4216',
       paragraphs: [
-        'Of all the people on the Majestic, the one who had slept a few feet away could tell the least about what happened. Years later, he remembered being woken and told the captain couldn’t find his father.',
+        'Of all the people on the Majestic, the one who had slept a few feet away could tell the least about what happened. TampaPix recounts George’s memory of being woken and told the captain couldn’t find his father. After the ship docked in France, he remembered being taken sightseeing in Paris. The October 16 Sarasota Herald places him in Paris, too.',
         'On October 23, a different liner, the Berengaria, left Cherbourg for New York. She arrived on the 29th. A little piece of the passenger list survives in the collection at TampaPix.',
         'On line 23 is Elizabeth Davis, George’s stepmother. On line 25 is Le Roy Delaney, the lawyer who had expected to see Davis at ten.',
         'Between them, on line 24, is George R. Davis. Age ten. Home address, Tampa, Florida.',
@@ -133,7 +124,7 @@ export const essays: Record<StoryId, Passage[]> = {
       heading: 'Three orchestras and a very good floor',
       figure: 'ast-4242',
       paragraphs: [
-        'Forty-one years earlier, on opening night, the people who ran the Coliseum had supplied their own fireworks. In Chip Weiner’s account of December 15, 1925, they also laid on three orchestras. Imagine trying to find a good excuse to sit out the next dance.',
+        'The Coliseum opened on December 15, 1925. Chip Weiner describes fireworks and three orchestras. Imagine trying to find a good excuse to sit out the next dance.',
         'The Burgert Brothers got inside three months later and took what may be the best picture of the place. Every light seems to be on. You can pick out the painted trees on the stage. Along the walls, two long rows of chairs sit just far enough apart to give a shy person a terrible walk across the floor to ask somebody to dance.',
         'The Gasparilla krewe held its Coronation Ball here. On other occasions the management let people bring cars into the ballroom. A motor show and a grand ball both required a good deal of elbow room.',
         'When the time came to find a steadier use for the hall, the most valuable thing in the picture was right under the photographer’s feet.',
@@ -145,7 +136,7 @@ export const essays: Record<StoryId, Passage[]> = {
       paragraphs: [
         'Give each dancer a pair of roller skates and you can keep the music, the polished wood and all those seats for people who’d prefer to watch.',
         'The rink lasted more than twenty years. A beginner could come in for a weekend lesson. A considerably more confident skater could come for roller derby.',
-        'Bowling came next. The plans called for 36 lanes, a nursery and a playground. Somebody had even thought about the problem of leaving a small child in one part of a building that big while you bowled in another. The proposed solution was closed-circuit television. You could check up on the kids between frames.',
+        'Bowling came next. According to Weiner, the plans called for 36 lanes, a nursery and a playground. Somebody had even thought about the problem of leaving a small child in one part of a building that big while you bowled in another. The proposed solution was closed-circuit television. You could check up on the kids between frames.',
         'Whether the cameras ever went in is a harder question. Even the year of the changeover depends on whom you ask. Weiner puts renovations in 1959. Kite-Powell puts the switch after a sale in 1963.',
       ],
       references: ['clm-4248', 'cfl-4241', 'clm-4254'],
@@ -187,7 +178,7 @@ export const essays: Record<StoryId, Passage[]> = {
     {
       paragraphs: [
         'The woman in the middle of the picture, the one with the flowers, would become the first woman to swim the English Channel.',
-        'The first choice for the job was the woman in the white hat.',
+        'According to the International Swimming Hall of Fame, the first choice for the job was the woman in the white hat.',
         'Her name was Helen Wainwright. If you’d been a high school girl in Tampa that winter and you wanted to get a little faster in the water, there was a chance you could have had her for a coach.',
       ],
       references: ['clm-4261', 'clm-4267', 'clm-4268', 'clm-4265'],
@@ -199,7 +190,7 @@ export const essays: Record<StoryId, Passage[]> = {
         'The woman on the left in the group photograph is Aileen Riggin. She and Helen were fourteen when they went to the Olympics in Antwerp in 1920. At the American trials, Helen beat Aileen on the springboard. At the Olympics, Aileen beat Helen.',
         'So Helen came home with a silver medal. Four years later, in Paris, she won another one. There was a small difference in what she had to do to earn it.',
         'In Antwerp, hitting the water was the end of the performance. In Paris, it was the start. She had 400 meters of freestyle to go.',
-        'By 1925 the Women’s Swimming Association had picked her for a longer swim. France to England. A leg injury took her out of the running. Her teammate Gertrude Ederle tried that summer but didn’t make it.',
+        'She was picked for a longer swim. France to England. A pulled muscle took her out of the running. Her teammate Gertrude Ederle tried that summer but didn’t make it.',
       ],
       references: ['clm-4262', 'clm-4266', 'clm-4267'],
       furtherReading: { id: 'src-4265', label: 'See Wainwright’s two Olympic results' },
@@ -219,7 +210,7 @@ export const essays: Record<StoryId, Passage[]> = {
     {
       heading: 'Four hours and fifty minutes',
       paragraphs: [
-        'The Manchester Evening Herald put the distance at ten miles. It rained steadily. The wind was up. Even the tide was working against her.',
+        'The Manchester Evening Herald put the distance at ten miles and the time at four hours and fifty minutes. Both figures remain unconfirmed. It rained steadily. The wind was up. Even the tide was working against her.',
         'Try putting that swim into the hours of an ordinary Saturday. Say you saw Helen off at eight. You could go home, cook breakfast, wash up, do the shopping, come back for lunch and still have time to find a good spot to watch her finish at ten to one.',
         'The paper’s verdict on her condition at the finish was “apparently untired.”',
         'To see what Helen got out of the arrangement, turn back to the top of the story. The subject that day, April 26, 1926, was the field of swimmers preparing to try the English Channel. Helen was back on the list.',
@@ -229,9 +220,9 @@ export const essays: Record<StoryId, Passage[]> = {
     {
       heading: 'The names on the bill',
       paragraphs: [
-        'Helen withdrew again. On August 6, 1926, it was Gertrude Ederle who walked out of the water in England.',
+        'On August 6, 1926, it was Gertrude Ederle who walked out of the water in England.',
         'The three women in the photograph got back together. Helen, Gertrude and Aileen went on tour. They played theaters across America. For the convenience of the audience, they brought the water with them in a portable tank.',
-        'The part of Helen’s winter in Tampa that’s easiest to miss takes up just a few lines at the bottom of that sports story. She’d spent the season teaching on Davis Islands. She’d chaired the water sports committee for the Tampa Bay regatta. And she’d helped local high school girls get ready for their races.',
+        'The part of Helen’s winter in Tampa that’s easiest to miss takes up just a few lines at the bottom of that sports story. According to the Herald, she’d spent the season teaching on Davis Islands. She’d chaired the water sports committee for the Tampa Bay regatta. And she’d helped local high school girls get ready for their races. Those details remain unconfirmed outside the newspaper account.',
         'Imagine being sixteen, coming up for air at the end of a hard swim and trying to explain to Helen Wainwright that you were tired.',
       ],
       references: ['clm-4268', 'clm-4269', 'clm-4265', 'clm-4263'],
