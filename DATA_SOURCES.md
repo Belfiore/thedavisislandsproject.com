@@ -10,6 +10,8 @@ The extract joins reviewed coastline way IDs, filters by bounding-box center or 
 
 Pool site way [1053697726](https://www.openstreetmap.org/way/1053697726) locates the complex. Basin ways 775139318 and 775139319 and nearby structures 775139314, 775139316 and 775139317 drive selection. The [pool model notes](POOL_MODEL.md) distinguish the mapped geometry from the illustrative architecture and landscaping. Airport outlines and runway polygons are available in the same source. Commercial matches 522963677, 522963681 and 522963684 use proximity, building tags and pharmacy node 430980776. Treat these associations as approximate until floor plans or parcel evidence confirm them. No previous footprint is inferred.
 
+**G02 · [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:10m land and lakes**, public domain. Clipped to the Gulf and Florida and simplified for the storm-track map on `/storms` only. See [data/basemap/README.md](data/basemap/README.md). It gives orientation, not evidence about the island.
+
 ### Rebuild and review
 
 From the repository root, use Python 3.9+ with no extra packages. Reuse cached responses when possible. To request a fresh snapshot, run one small query at a time with an identifying agent. Check Overpass availability before retrying. A refresh will have new timestamps and may change way IDs.
