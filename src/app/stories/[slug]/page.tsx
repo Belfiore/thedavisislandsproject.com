@@ -1,5 +1,5 @@
 import { Save } from '@/components/bookmark'
-import { stories } from '@/content/stories'
+import { stories, type StoryId } from '@/content/stories'
 import { mapUrl } from '@/content/records'
 import { source } from '@/content/evidence'
 import { essays } from '@/content/essays'
@@ -35,7 +35,10 @@ export default async function Read(props: Props) {
       <StoryCover story={s} />
       <div className="storyEvidence">
         {passages.map(
-          ({ heading, photo, figure, paragraphs, references, furtherReading }, index) => (
+          (
+            { heading, photo, figure, paragraphs, references, furtherReading, relatedStory },
+            index,
+          ) => (
             <div className="passage" key={index}>
               {figure && <StoryFigure id={figure} />}
               {photo && <Photo id={photo} />}
@@ -43,6 +46,7 @@ export default async function Read(props: Props) {
               {paragraphs.map((text) => (
                 <p key={text}>{text}</p>
               ))}
+              {relatedStory && <RelatedStory id={relatedStory} />}
               {furtherReading && (
                 <a
                   className="textlink readingLink"
@@ -95,5 +99,15 @@ export default async function Read(props: Props) {
         </Link>
       </div>
     </article>
+  )
+}
+
+function RelatedStory({ id }: { id: StoryId }) {
+  const story = stories.find((story) => story.id === id)
+  if (!story) return null
+  return (
+    <Link className="textlink readingLink" href={'/stories/' + story.slug}>
+      {story.title} →
+    </Link>
   )
 }

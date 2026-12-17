@@ -265,6 +265,10 @@ test('every story has its own URL, a complete essay and reviewed photographs', (
     for (const passage of passages) {
       assert.ok(passage.paragraphs.every((p) => p.trim()))
       assert.ok(passage.references.length)
+      if (passage.relatedStory) {
+        assert.notEqual(passage.relatedStory, story.id)
+        assert.ok(stories.some((s) => s.id === passage.relatedStory))
+      }
       if (passage.figure) figures.push(passage.figure)
       if (passage.furtherReading)
         assert.ok(source(passage.furtherReading.id).href.startsWith('https://'))

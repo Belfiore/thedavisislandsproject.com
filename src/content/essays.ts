@@ -3,6 +3,7 @@ import { print, type StoryId } from './stories'
 type Passage = {
   heading?: string
   figure?: string
+  relatedStory?: StoryId
   furtherReading?: { id: string; label: string }
   photo?: number
   paragraphs: [string, ...string[]]
@@ -14,15 +15,16 @@ export const essays: Record<StoryId, Passage[]> = {
   S008: [
     {
       paragraphs: [
-        'The two rooms were numbered D42 and D44. In one, David Paul Davis was still up, drinking and talking with a woman he’d been with since dinner. In the other, his ten-year-old son George was asleep.',
-        'It was October 1926, somewhere on the North Atlantic. Outside, the wind was up and the rain was coming down hard. Inside the sitting room, a sofa stood close enough to a porthole for a man sitting in the opening to rest his feet on the cushions.',
-        'In all the stories that came back to Tampa about that night, the furniture might be the easiest thing to agree on.',
+        'In room D44, ten-year-old George Davis was asleep. Next door in D42, his father was trying to persuade a woman to stay.',
+        'It was October 1926, somewhere on the North Atlantic. Wind and rain swept the decks of the Majestic. In the sitting room, David Paul Davis had found a peculiar place to sit. He’d settled into the opening of a porthole and put his feet up on the sofa.',
+        'Back in Tampa, people would spend years trying to account for the next few seconds.',
       ],
-      references: ['clm-4217', 'clm-4221', 'clm-4213'],
+      references: ['clm-4217', 'clm-4221', 'clm-4213', 'clm-4223', 'cfl-4212'],
     },
     {
       heading: 'A man who could sell water',
       photo: print('ast-2212'),
+      relatedStory: 'S010',
       paragraphs: [
         'That’s Davis on the right, watching Helen Wainwright sign a contract to promote Davis Islands. For a man who made his living selling real estate, he’d done unusually well with a piece of Tampa Bay.',
         'Two years before the crossing, people had lined up to buy lots in his new neighborhood. In about three hours, the first section sold out. Some customers made a profit selling to the people behind them in line. A fish could still have swum across every lot.',
@@ -44,7 +46,7 @@ export const essays: Record<StoryId, Passage[]> = {
       figure: 'ast-4220',
       paragraphs: [
         'On Saturday, October 9, the first name under “Sailing Today” in the Washington Evening Star’s New York shipping column was Majestic. Ten in the morning. Cherbourg, on the coast of France, then Southampton, England.',
-        'Davis was traveling first class on the White Star liner. He had brought George and his lawyer, Le Roy Delaney. For the next few days, if Delaney wanted to talk business with his client, he had a considerable advantage over the people in Florida. He knew where to find him.',
+        'Davis was traveling first class on the White Star liner. He had brought George and his lawyer, Le Roy Delaney. For a lawyer hoping to get a few uninterrupted hours with a busy client, an Atlantic crossing had its advantages.',
         'Just before midnight on Tuesday, Delaney would later tell the Associated Press, he and Davis broke off a discussion about business. They agreed to pick it up at ten the next morning.',
       ],
       references: ['clm-4229', 'clm-4212', 'clm-4213', 'clm-4211'],
@@ -57,8 +59,8 @@ export const essays: Record<StoryId, Passage[]> = {
         'The woman with Davis that night was Lucille Zehring. That’s how her name appeared in the Sarasota Herald. Maritime historian Mark Chirnside calls her Lucile Gehring. His reconstruction takes us through the hours between dinner and the alarm.',
         'In his telling, the two shared champagne. Davis also drank rye. Three times she tried to leave. Three times he pulled her back. In the passage outside, night watchman R. W. Tyrell knew the pair by sight. They often stayed up late together. He didn’t intervene.',
         'Davis pointed to the porthole and told her he’d go through it if she left. She took it for bluster. He put money on the table and told her to keep it.',
-        'Then he was sitting in the recess of the porthole, his feet on the sofa.',
-        'What she remembered next, in Chirnside’s account, was Davis calling out, “catch me honey, I’m slipping.” She had hold of his arm for a moment. Then she didn’t.',
+        'Then he took his seat in the porthole.',
+        'She remembered him calling out, “catch me honey, I’m slipping.” She had hold of his arm for a moment. Then she didn’t.',
       ],
       references: ['clm-4230', 'clm-4217', 'cfl-4212'],
       furtherReading: { id: 'src-4211', label: 'See the sofa and portholes on a later deck plan' },
@@ -82,7 +84,7 @@ export const essays: Record<StoryId, Passage[]> = {
       heading: 'How many people were in D42?',
       paragraphs: [
         'Look at the two women on the left. The Milwaukee Sentinel identified them as Zehring and her mother, Alice Smith. Months later, the paper would run this picture alongside an artist’s idea of what going over the side of the Majestic might look like.',
-        'The drawing is the easy part to dismiss. The woman second from the left raises a question.',
+        'It’s the woman second from the left who complicates the story.',
         'Delaney told the Associated Press that both women had been in the room and both had seen Davis fall. In his version, Davis was showing off his balance on a window ledge. Chirnside’s account follows Zehring and Davis, with no mention of her mother in the room. The picture puts the women together aboard ship. It can’t put either of them in D42 at five in the morning.',
         'Even the calendar has caused trouble. Tampa historian Rodney Kite-Powell gives October 12. Chirnside gives October 13. There’s a useful clue in the clipping below. Delaney said he left Davis on Tuesday night and the fall came Wednesday morning. That Wednesday was October 13.',
       ],
@@ -121,9 +123,9 @@ export const essays: Record<StoryId, Passage[]> = {
   S009: [
     {
       paragraphs: [
-        'If you were standing at Chesapeake and Danube on the evening of January 26, 1967, you could have watched a remarkable number of people arrive for an event at a building that had been sitting empty for a year and a half.',
-        'Close to a thousand people came, by historian Rodney Kite-Powell’s count. So many cars poured onto Davis Islands that the Tampa Tribune found room in its coverage to report how well the new bridge had held up.',
-        'The neighbors had a better view than anybody. They were outside with their garden hoses.',
+        'The last big night at the Davis Islands Coliseum caught the neighbors in their yards with the garden hoses out.',
+        'It was January 26, 1967. Close to a thousand people came to the corner of Chesapeake and Danube, by historian Rodney Kite-Powell’s count. The Tampa Tribune even reported on how well the new bridge had handled the traffic.',
+        'From St. Petersburg, all the way across the bay, you could see why they’d come.',
       ],
       references: ['clm-4252', 'clm-4253', 'clm-4251', 'clm-4241'],
     },
@@ -131,9 +133,9 @@ export const essays: Record<StoryId, Passage[]> = {
       heading: 'Three orchestras and a very good floor',
       figure: 'ast-4242',
       paragraphs: [
-        'Forty-one years earlier, on opening night, the people who ran the Coliseum had supplied their own fireworks. In Chip Weiner’s account of December 15, 1925, they also laid on three orchestras. One wonders how late you had to stay to hear the third.',
+        'Forty-one years earlier, on opening night, the people who ran the Coliseum had supplied their own fireworks. In Chip Weiner’s account of December 15, 1925, they also laid on three orchestras. Imagine trying to find a good excuse to sit out the next dance.',
         'The Burgert Brothers got inside three months later and took what may be the best picture of the place. Every light seems to be on. You can pick out the painted trees on the stage. Along the walls, two long rows of chairs sit just far enough apart to give a shy person a terrible walk across the floor to ask somebody to dance.',
-        'The Gasparilla krewe held its Coronation Ball here. On other occasions the management let people bring cars into the ballroom. A motor show needed much the same thing a grand ball did. Acres of elbow room.',
+        'The Gasparilla krewe held its Coronation Ball here. On other occasions the management let people bring cars into the ballroom. A motor show and a grand ball both required a good deal of elbow room.',
         'When the time came to find a steadier use for the hall, the most valuable thing in the picture was right under the photographer’s feet.',
       ],
       references: ['clm-4242', 'clm-4245', 'clm-4246', 'clm-4247'],
@@ -154,7 +156,7 @@ export const essays: Record<StoryId, Passage[]> = {
       figure: 'ast-4243',
       paragraphs: [
         'Look past the supermarket, all the way to the left. That sliver of a building is the bowling alley, according to the archivists at USF.',
-        'The twist is that the Coliseum might have gone into groceries itself. When Harry Warner got the property back from the buyers, he wanted to turn it into a supermarket. The city wouldn’t change the zoning.',
+        'When former owner Harry Warner got the Coliseum back, he wanted to turn it into the very thing in the foreground. The city wouldn’t change the zoning.',
         'Warner tried again. Would Tampa like to buy the place for $100,000 and run it as a recreation center? After all, that was more or less what Tampa had been using it for all along.',
         'The city passed. For a year and a half, the big room stood empty.',
       ],
@@ -163,7 +165,7 @@ export const essays: Record<StoryId, Passage[]> = {
     {
       heading: 'The last crowd on Chesapeake',
       paragraphs: [
-        'Kite-Powell puts the start of the fire at about 9:30 that Thursday night. For more than an hour, nobody noticed. Firefighters went to work at 10:40. The blaze could be seen as far away as St. Petersburg.',
+        'Kite-Powell puts the start of the fire at about 9:30 that Thursday night. For more than an hour, nobody noticed. Firefighters went to work at 10:40. According to Kite-Powell, Tampa fire marshal Joe Gomez later blamed vandals.',
         'Twenty-three fire trucks came. More than a hundred firefighters worked past midnight. The trouble for the neighbors was what kept coming down out of the sky. Burning embers were landing all over the neighborhood.',
         'That’s where the garden hoses came in. By the next night, what was left of the Coliseum was still smoldering. Every other building had made it through.',
       ],
@@ -175,7 +177,7 @@ export const essays: Record<StoryId, Passage[]> = {
       figure: 'ast-4244',
       paragraphs: [
         'So did the Coliseum burn down, or did somebody tear it down?',
-        'George Gandy caught the answer in a fraction of a second. The long roof over the dance floor is gone. A wall still stands. Follow the thin line up from the right and there, hanging out over the street, is one of the towers from the first photograph.',
+        'George “Skip” Gandy IV caught the answer in a fraction of a second. Where the roof once met the wall, all you can see is a row of stubs. Follow the thin line up from the right and there, hanging out over the street, is one of the towers from the first photograph.',
         'It still has its little roof.',
       ],
       references: ['clm-4244', 'clm-4252', 'clm-4241'],
@@ -205,6 +207,7 @@ export const essays: Record<StoryId, Passage[]> = {
     {
       heading: 'A real estate man with a job for a swimmer',
       photo: print('ast-2212'),
+      relatedStory: 'S008',
       paragraphs: [
         'Here’s Helen again, with a pen in her hand. The man watching her sign is D. P. Davis.',
         'Davis had a gift for getting people to spend an afternoon looking at the real estate he had for sale. Put on a boat race and everybody on Bayshore had a reason to look across the water at his islands. Hire a stunt pilot and you could get them to look up, too.',

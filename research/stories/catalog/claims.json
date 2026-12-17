@@ -396,15 +396,15 @@
     "subject": "per-0001",
     "predicate": "insurance",
     "value": "According to Kite-Powell, Victory National Life insured Davis for $300,000. Sumter Lowry sent an investigator to England and paid the claim after the investigator concluded Davis had died.",
-    "start": "1926-10-12",
-    "end": "1926-10-14",
-    "precision": "range",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
     "evidence_class": "unverified_assertion",
     "confidence": "unverified",
     "source_refs": [
       "src-4212"
     ],
-    "citation": "Kite-Powell, pp. 104–105, quoting Lowry. The policy and case file have not been inspected.",
+    "citation": "Kite-Powell, pp. 104–105, quoting Lowry. The policy and case file have not been inspected. Date of settlement unknown.",
     "conflict_refs": [],
     "recorded_on": "2026-12-16"
   },
@@ -764,7 +764,7 @@
     "id": "clm-4253",
     "subject": "bld-0006",
     "predicate": "response",
-    "value": "Kite-Powell places ignition around 9:30 p.m. and firefighting from 10:40 until past midnight. He reports more than 100 firefighters, 23 trucks and nearly a thousand spectators. Residents used garden hoses against embers. No other building was lost.",
+    "value": "Kite-Powell places ignition around 9:30 p.m. and firefighting from 10:40 until past midnight. He reports more than 100 firefighters, 23 trucks and nearly a thousand spectators. Residents used garden hoses against embers. No other building was lost. Kite-Powell reports the blaze was visible from St. Petersburg and says fire marshal Joe Gomez attributed it to vandals.",
     "start": "1967-01-26",
     "end": "1967-01-28",
     "precision": "range",
@@ -773,7 +773,7 @@
     "source_refs": [
       "src-0194"
     ],
-    "citation": "Kite-Powell, opening and closing paragraphs. Counts are reported estimates.",
+    "citation": "Kite-Powell, opening and closing paragraphs. Counts are reported estimates. The original fire report has not been examined.",
     "conflict_refs": [],
     "recorded_on": "2026-12-17"
   },
