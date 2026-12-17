@@ -1,5 +1,32 @@
 # Research log
 
+## 2026-12-16 (America/New_York): Timeline imagery, research/timeline-imagery
+
+Seb's question: are there enough images for an AI builder to show the island year by year, building by building, from the Grassy Islands to today? Then: be creative about the 1940s-1990s gap. Ids in the 42xx block (ADR-4201).
+
+### Examined
+
+- UF Digital Collections: METS for all 30 Hillsborough aerial volumes (2,066 frames). JP2 masters viewed for 1938 BQF-1-20, 1948 index sheet 3, 1957 BQF-4T-63/64/65, 1968 index sheets 1-5, 1982 flight 182 frame 52, 1990 frames.
+- USGS Historical Topographic Map Collection: Tampa quads 1944, 1947 (two), 1956, 1956 PR 1969, 1956 PR 1981 (two), 1995. Imprints read.
+- HCPLC Burgert: 67 hits for aerial searches, 52 new records catalogued with rights.
+- USF Graber and Gandy aerials; Sanborn 1931 Vol. 4 key map and sheets 805, 808-810 (UF METS route); NOAA FL1952A and FL1945B records and 12 T-sheet report covers; FDOT county aerial list; NETR prices; USGS EROS collection pages.
+- Rodney Kite-Powell II, "The Continued Evolution of Davis Islands, 1931-1961" (Sunland Tribune vol. 27), read in full.
+- Web searches for postcards, newsreels, FAA, Corps permits, directories, Florida Memory.
+
+### Main findings
+
+1. Kite-Powell counted structures in the Tampa city directories: 115 in 1931, 203 in 1941, housing inventory 861 in 1956, 1,375 homes and 61 apartment buildings in 1961. Only 789 buildings standing today were built by 1961 (HCPA), so many early buildings are gone or misdated.
+2. The 1931 Sanborn covers only the north third of the island. The Village blocks were nearly empty; a fireproof arcade on the SE corner of Davis Blvd and Biscayne was drawn "From Plans" and was probably never built.
+3. The best mid-century vertical is USDA BQF-4T, 23 March 1957 (three overlapping frames, whole island, public domain).
+4. The 1968 USDA county flight skipped South Tampa. UF digitized almost no urban Tampa frames. The 1960s-1990s gap can only be closed with FDOT APLUS or USGS EarthExplorer frames, both needing a sign-in.
+5. The 1938 airport terminal was replaced in the 1960s (two secondary sources).
+
+### Blocked or not done
+
+- R2 upload: no bucket endpoint (Cloudflare account id) available. Crops kept on the box.
+- EarthExplorer, FDOT APLUS: sign-ins not approved.
+- No lot counts, shadow heights or directory pages yet.
+
 ## 2026-12-16 (America/New_York): Village architecture, research/village-architecture
 
 Seb's redirect (16 Dec 2026): reconstruction evidence for every Village building, and today's look never carried back. Ids in the 3201 block (ADR-3201).

@@ -104,3 +104,25 @@ Draft for A3201 (not sent): To: USF Tampa Special Collections reference desk. Su
 Draft for A3204 (not sent): To: Florida Master Site File. Subject: Site file forms for Davis Islands commercial buildings, Tampa. Body: Could you tell me which historic structure forms exist for 201 to 340 E Davis Blvd, Tampa (Hillsborough County), including the Bay Isle Building at 238, and how to obtain copies and at what cost? Thank you, Sebastian Belfiore.
 
 Draft for A3208 (not sent): To: Hillsborough County GIS. Subject: Reuse terms for county aerial imagery. Body: May the county orthoimagery for 2013 to 2023 be shown on a non-commercial local-history website (The Davis Islands Project) as map overlays or 3D textures, and what credit line do you want? Thank you, Sebastian Belfiore.
+
+## Timeline imagery (added 2026-12-16)
+
+| id | item | holder | why | cost | status |
+| --- | --- | --- | --- | --- | --- |
+| A4201 | USDA frames BQF-1D-22 and 1D-23 (Dec 1947) and BQF-1 frames 21-47 (Nov 1938) | USDA FPAC Aerial Photography Field Office or NARA (holder of these film rolls not confirmed) | Whole-island verticals for 1938 and 1947 at full resolution | Not checked | identified |
+| A4202 | USGS Single Frames, NHAP and NAPP frames over Davis Islands, 1940s-1990s | USGS EarthExplorer | Fills 1960-1999 | Free; needs a free login (Seb's choice; same as A3206) | waiting on Seb |
+| A4203 | FDOT B&W flights 1965, 1973, 1975, 1976, 1980, 1984, 1987, 1991, 1995 | FDOT APLUS | Fills 1965-1995 at five-year steps | Free; needs FDOT ISA sign-in (same as A3207) | waiting on Seb |
+| A4204 | Hampton Dunn postcards of Davis Islands and the airport | USF Digital Commons | Colour and look 1930s-1960s | Free | identified; browse next batch |
+| A4205 | NOS T-sheet or chart of Hillsborough Bay 1940s-1950s (FL1945B source list) | NOAA NGS / Historical Map and Chart Collection | Surveyed shoreline and piers | Free | open |
+| A4206 | Full-text search of Polk Tampa directories 1951, 1958, 1962, 1963 for island streets | HathiTrust (search-only) | First-listing years per address | Free; fetch hit a Cloudflare check before, needs a browser | identified |
+| A4207 | Tampa telephone directory Feb 1950-Feb 1951 (white and yellow pages) | Library of Congress, usteledirec07667 | 1950 business snapshot of the Village | Free online | identified; read next batch |
+| A4208 | Tampa Tribune issues cited by Kite-Powell: 23 Oct 1945, 12 Apr 1950, 31 Dec 1950, 28 Dec 1952, 10-12 Aug 1954, 10 Oct 1955 | HCPLC newspaper databases (card, A15) | Primary check of the directory-era story | Free with card | waiting on A15 |
+| A4209 | Corps of Engineers permit files for Davis Islands docks, seawalls, basins | NARA Atlanta RG 77 (to 1952); USACE Jacksonville District (later) | Shoreline change dates | Free to view; copy fees not checked | draft below, not sent |
+| A4210 | Peter O. Knight Airport files: runway and terminal changes 1935-1970 | NARA RG 237 (FAA); Hillsborough County Aviation Authority | Airport layers | Not checked | draft below, not sent |
+| A4211 | Newsreel and film footage of Davis Islands (Pathé, Getty, Florida Moving Image Archive) | Various | Moving images of the island | Licensing fees for use; viewing free on some sites | catalog only |
+| A4212 | R2 bucket endpoint (Cloudflare account id) for derived crops, about 26 MB | Seb | Store crops per ADR-0006 | Inside free tier | needs Seb |
+
+Draft for A4209 (not sent): To: National Archives at Atlanta, reference (atlanta.archives@nara.gov). Subject: RG 77 Jacksonville District permit files, Davis Islands, Tampa. Body: I am researching the shoreline history of Davis Islands in Hillsborough Bay, Tampa, for The Davis Islands Project, a non-commercial local history site. Could you tell me whether the RG 77 standard permit files for the Jacksonville District include permits for Davis Islands (applicants such as D. P. Davis Properties, Davis Islands, Inc., the City of Tampa, or the Davis Islands Yacht Club) between 1924 and 1952, and how to obtain copies? Thank you. Sebastian Belfiore.
+
+Draft for A4210 (not sent): To: Hillsborough County Aviation Authority, public records. Subject: Historical records, Peter O. Knight Airport. Body: Under Chapter 119, Florida Statutes, I would like to know what historical records you hold for Peter O. Knight Airport from 1935 to 1975: airport layout plans, runway changes, and the replacement of the 1938 administration building in the 1960s. Copies of any layout plans and the date the old terminal was demolished would help most. Sebastian Belfiore, The Davis Islands Project.
+

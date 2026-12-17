@@ -1,0 +1,44 @@
+snapshot_id,feature_kind,ref,name,state,appearance,evidence_class,source_refs,asset_refs,claim_refs,notes
+snap-1879,shoreline,plc-0001; plc-0002,Depot Key and Grassy Island,present,,verified_primary_fact,src-0016,geography/predevelopment/natural-islands.geojson,clm-0001; clm-0013,
+snap-1921,shoreline,plc-0001; plc-0002,Depot Key and north island,present,,verified_primary_fact,src-0018,geography/predevelopment/natural-islands.geojson,clm-0002; clm-0014,
+snap-1924,structure,bld-0001,Temporary wooden bridge,present from 1924-11-08,,corroborated_fact,src-0001,,,evt-0019
+snap-1926,land,plc-0004,Created land,north filled; south open water inside perimeter,,verified_primary_fact,src-0020,ast-0030,,evt-0031
+snap-1926,building,bld-0005,"Bay Isle Commercial Building, 238 E Davis Blvd",present (ready April 1926),Stores; masonry (Sanborn 1931),corroborated_fact,src-0012; src-4212,,clm-4218,
+snap-1926,building,bld-0009,Tampa Municipal Hospital,present (Sanborn: built 1926; opening 1927 per catalog),"Steel frame, concrete floors and roof, brick curtain walls; six-storey wings",verified_primary_fact,src-4212,,clm-4219,Appearance from the 1931 Sanborn applies to 1926 only if unchanged; treat as interpretation for 1926.
+snap-1926,building,bld-0016,"Davis Islands Garage, 6-10",present (Sanborn: built 1926),"Three storeys, concrete frame, brick curtain walls, 100 cars",verified_primary_fact,src-4212,,clm-4220,Appearance from the 1931 Sanborn applies to 1926 only if unchanged; treat as interpretation for 1926.
+snap-1926,building,bld-0007,"Mirasol Apartment Hotel, 84-88",present or nearly complete (Sanborn: built 1925; photos: under construction Jan 1926),"Seven-storey centre, three-storey wings, tile curtain walls",verified_primary_fact,src-4212; src-0020,,clm-4221,Appearance from the 1931 Sanborn applies to 1926 only if unchanged; treat as interpretation for 1926.
+snap-1931,building,bld-0005,"Bay Isle Commercial Building, 238 E Davis Blvd",present,"Stores, masonry, NW corner of Biscayne, Block 100",corroborated_fact,src-4212,ast-4223; ast-4225,clm-4218,
+snap-1931,building,bld-0009,Tampa Municipal Hospital,present,Fireproof steel frame; six-storey wings; boiler room and laundry,verified_primary_fact,src-4212,ast-4223; ast-4225,clm-4219,
+snap-1931,building,bld-0016,"Garage, 6-10",present,"Three storeys, 100 cars, ramps, battery repair",verified_primary_fact,src-4212,ast-4223; ast-4225,clm-4220,
+snap-1931,building,bld-0007,Mirasol Apartment Hotel,present,"Seven storeys centre, three-storey wings",verified_primary_fact,src-4212,ast-4223; ast-4225,clm-4221,
+snap-1931,building,bld-0008,Palazzo Firenze (Palace of Florence),present,"Two storeys, tile",verified_primary_fact,src-4212,ast-4223; ast-4225,clm-4222,
+snap-1931,building,bld-0015,"Palmerin Hotel, 115",present,"Three storeys, tile, courtyard",verified_primary_fact,src-4212,ast-4223; ast-4225,clm-4225,
+snap-1931,building,bld-0010,Davis Island Swimming Pool,present (built 1929),"Fireproof, lockers on two sides",corroborated_fact,src-4212,ast-4223; ast-4225,clm-4224,
+snap-1931,building,bld-0006,"Coliseum, 410",present,Frame; stage at west end,verified_primary_fact,src-4212,ast-4223; ast-4225,clm-4226,
+snap-1931,building,bld-0035,"Merry Makers Club, 124",present,Frame with two-storey tile part; open dance floor,corroborated_fact,src-4212,ast-4223; ast-4225,clm-4227,
+snap-1931,building,bld-0004,Tennis Club,present,Narrow tile building,verified_primary_fact,src-4212,ast-4223; ast-4225,clm-4228,
+snap-1931,building,bld-0003,Building at 32: Sea Born Academy,present (use: school),Two storeys; colored as frame,interpretation,src-4212,ast-4223; ast-4225,clm-4230,
+snap-1931,building,bld-4202,"Biscayne Hotel, 102-106",present,Three three-storey tile blocks,verified_primary_fact,src-4212,ast-4223; ast-4225,clm-4229,
+snap-1931,building,bld-4203,Catholic Women's Club,present,"Two storeys, tile",verified_primary_fact,src-4212,ast-4223; ast-4225,clm-4232,
+snap-1931,building,bld-4201,"Planned arcade building, SE corner E Davis Blvd and Biscayne",planned (drawn From Plans),"Fireproof, arcade, stores (per plans)",verified_primary_fact,src-4212,ast-4223; ast-4225,clm-4223,
+snap-1931,building,bld-0014,Davis Arms Hotel site,not shown as a building,,unknown,src-4212,ast-4223; ast-4225,,
+snap-1931,area,sanborn-808,North end (sheet 808),about 65 structures,,estimate,src-4212,,clm-4215,
+snap-1931,area,sanborn-809,West lobes (sheet 809),about 30 structures,,estimate,src-4212,,clm-4216,
+snap-1931,area,sanborn-810,Village blocks (sheet 810),about 13 structures; most lots empty,,estimate,src-4212,,clm-4217,
+snap-1931,area,south-two-thirds,South two thirds of the island,not sheeted by Sanborn; probably few or no buildings,,interpretation,src-4212,,clm-4214,Agrees with HCPA: bands D-F have about 2 surviving pre-1940 buildings (area-buildout-hcpa-yearbuilt.csv).
+snap-1938-39,building,bld-0005,Bay Isle,present; only building in the Village blocks,,verified_primary_fact,src-3206,ast-3240,clm-3201,
+snap-1938-39,land,plc-0004,North end and bridge,filled and built,,interpretation,src-4203,ast-4201,clm-4205,
+snap-1938-39,landmark,plc-1201,Peter O. Knight Airport,present,,corroborated_fact,src-3206; src-0004,,,
+snap-1944,landmark,plc-1201,Peter O. Knight Municipal Airport and Seaplane Basin,present (labeled),,verified_primary_fact,src-4208,ast-4208,clm-4213,
+snap-1944,streets,plc-0004,Street network,mapped,,verified_primary_fact,src-4208,ast-4208,clm-4213,
+snap-1947-48,land,plc-0004,"Island outline, runways, south arm",visible on index,,verified_primary_fact,src-4202,ast-4202,clm-4206; clm-4207,
+snap-1957,land,plc-0004,Island outline,matches modern except south end,,interpretation,src-4201,ast-4204,clm-4202,
+snap-1957,area,west-lobes,West lobes,densely built with houses,,interpretation,src-4201,ast-4204,clm-4202,No count yet.
+snap-1957,area,east-side,East of Davis Blvd to Seddon Channel,more open; many vacant lots,,interpretation,src-4201,ast-4204,clm-4202,
+snap-1957,landmark,plc-1201,Airport,three paved runways in a triangle,,interpretation,src-4201,ast-4203; ast-4204,clm-4203,
+snap-1957,building,bld-0006,Coliseum,present until 1967-01-26 fire,,corroborated_fact,src-0193,,,Catalog bld-0006; check its roof on ast-4204 before modeling.
+snap-1960s,building,bld-0006,Coliseum,burned 1967-01-26; demolished 1967,,corroborated_fact,src-0193,,,
+snap-1960s,landmark,bld-0012,Airport terminal (1938),possibly demolished and replaced by 1965,,estimate,src-4222,,clm-4241,Unverified assertion; confirm before modeling.
+snap-1981-82,area,plc-0004,Residential areas,near full build-out,,interpretation,src-4205,ast-4206,clm-4211,
+snap-1981-82,landmark,plc-0005,Seddon (Harbour) Island,largely undeveloped,,interpretation,src-4205,ast-4206,clm-4211,
+snap-modern,buildings,datasets/architecture/,Village buildings,see building-states (bst-) and village-building-change-timeline.csv,,verified_primary_fact,src-3201; src-3205,,,
