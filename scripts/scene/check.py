@@ -142,15 +142,20 @@ def aerial_base(px=4):
     corners = [L.lonlat_of(*L.unstreet(s, d)) for s in (S0, S0 + ROWS / PX) for d in (D0, D0 + COLS / PX)]
     west, east = min(c[0] for c in corners), max(c[0] for c in corners)
     south, north = min(c[1] for c in corners), max(c[1] for c in corners)
-    size = 0.3  # metres to the source pixel
-    width = int((east - west) * L.KX / size)
-    height = int((north - south) * L.KZ / size)
+    # The server keeps pixels square in degrees and widens the box to fit, so the picture is
+    # asked for with exactly that shape: 0.3 m to the pixel north-south, a little finer east-west.
     bands = 3
+    degree = 0.3 / L.KZ
+    high = int(round((north - south) / bands / degree))
+    north = south + high * bands * degree
+    width = int(round((east - west) / degree))
+    east = west + width * degree
+    height = high * bands
     tiles = []
     OUT.mkdir(parents=True, exist_ok=True)
     for n in range(bands):
         top, bottom = north - (north - south) * n / bands, north - (north - south) * (n + 1) / bands
-        jpg, out = OUT / f'aerial-naip-{n}.jpg', OUT / f'aerial-naip-{n}.bmp'
+        jpg, out = OUT / f'aerial-naip-square-{n}.jpg', OUT / f'aerial-naip-square-{n}.bmp'
         if not out.exists():
             query = {'bbox': f'{west},{bottom},{east},{top}', 'bboxSR': 4326, 'imageSR': 4326, 'size': f'{width},{height // bands}', 'format': 'jpg', 'f': 'image'}
             # curl uses the system's certificates, which the County's server needs.

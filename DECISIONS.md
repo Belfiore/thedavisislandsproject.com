@@ -91,3 +91,32 @@ For 2026 every row of `village-signage-2026.csv` is either drawn or listed in `u
 Considered and rejected: lettering every legible row whatever its date. The 218 awning read “OGGI / WOOD FIRED” in April 2022, and by December 2025 Oggi's sign is on 234. Lettering both would show a business in two places on the strength of a four-year-old view.
 
 Survey colours are estimates from street views, so they are drawn slightly muted (`soft()`), and the confidence for colour stays “approximate”. Where the survey and the earlier reading of the same view disagree (232 is blue-grey siding in the survey, cream in the first reading; 210's sign is on the parapet band, not the roof edge) the survey wins for 2026.
+
+## The present-day scene is built from one data file, and the mapped blocks give way to it
+
+`data/scene/buildings-2026.json` holds every building drawn for 2026 in the Village and one block around it: outline, height, storeys, roof form, source and confidence. `scripts/scene/` builds it; `scripts/compile-scene.mjs` checks it and the app reads it through `src/content/scene.ts`. Inside the covered area the OpenStreetMap blocks are no longer drawn for the present day: their heights were tags or defaults, and 173 of 185 stood more than 2 m too tall (`docs/scene-removed-blocks.md`). The rules:
+
+- **Outlines** come from the research file for the 18 Village buildings, then the City's public layer, then OpenStreetMap where the City has none (flagged). Ten roofs the lidar shows clearly, over 60 square metres and in neither source, are traced from the lidar and marked interpreted. This goes one step beyond the three sources the brief lists; the alternative was to leave standing buildings out.
+- **Heights** are the median lidar return on the roof minus the ground beside it; the Village buildings take theirs from the research lidar file. One outline (city-3299) has no roof returns and falls back to the County roll's storey count times 3.2 m, marked estimated and flagged as possibly cleared. Only the storey count and year built are read from the County parcel layer, never an owner field. Elsewhere storeys are the wall height at 3.2 m a storey, marked estimated.
+- **The lidar is shifted 0.66 m** (0.335 m west, 0.572 m north) before any join: the tiles are in NAD83(2011) and the City layers in WGS84. The figure is read from the City server's own reprojection of three outlines, which agree to the millimetre. Without it the outlines fit the lidar roofs best when slid 0.5 to 0.75 m along the street.
+- **Roof form** is read from the slope of the returns, with a confidence. A pitched roof is drawn whole only on a near-rectangular plan; otherwise as schematic slopes or a level top at the median height, and the data says which.
+- **Shared walls** are closed on the parcel line only where the research adjacency file says "touching". The City geometry stays in the data and each closed wall is marked interpreted. 215/219 is "not settled" in research and stays open.
+- **The pool** keeps its own illustrative model. Its buildings are in the data with their lidar heights, marked `landmark`, and are not drawn twice.
+- **Earlier years** see none of this: `surveyed(year)` is true for the present year alone, and the tests assert it for buildings, paint, furniture, finishes and the exchange file.
+
+Considered and rejected: correcting the OpenStreetMap heights in place. The scene would then mix two outline sources for the same building, and the island outside the covered area would still carry the old tags. Outside the covered area the island map still uses those tags; that is out of this pass's scope and is listed in PROGRESS.md.
+
+## Today's paint, kerbs and furniture are measured or placed against measurements
+
+The 2025 lidar records how bright each ground return is, and road paint is far brighter than asphalt. `scripts/scene/lidar.py street` reads straight paint lines from that (a line must be at least 1.5 m long, three quarters painted, and brighter than the ground on both sides) and the gutter and kerb every 2 m from the heights. The present street is drawn from these. Curved lines, arrows and symbols are not read and not drawn. The centre line is yellow because the dated views show it so; the lidar gives position, not colour.
+
+Street furniture comes from the survey's rows. A row gives a station and no distance from the centreline, so each item is set against the frontage its note names and marked estimated, or interpreted where the last view is older than 2024. A row that cannot be placed is listed with the reason (`furniture()` returns every row).
+
+Finishes follow the same rule as signs: brick and stucco only where the survey's own words name them beside a colour that is drawn. The courses on a brick wall are a texture of the finish, not a count of bricks.
+
+Considered and rejected: drawing stalls from the City's parking points at an assumed angle. The points give a count and a place but no angle or line, and the lidar gives the lines themselves.
+
+## Screen effects are not records
+
+Soft shadows, ambient occlusion, the warmer sun on the street, and the two levels of detail for distant blocks change how the scene looks, not what it claims. They carry no provenance and apply to every year alike. The scale figures (`?scale=1`) and the ground plane and mapped streets in the Blender file are labelled as not surveyed and are left out of the public record.
+

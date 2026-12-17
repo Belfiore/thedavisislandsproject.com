@@ -267,14 +267,14 @@ sky = world.node_tree
 look = sky.nodes.new('ShaderNodeTexCoord')
 split = sky.nodes.new('ShaderNodeSeparateXYZ')
 ramp = sky.nodes.new('ShaderNodeValToRGB')
-ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0, (.95, .86, .74, 1)
-ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = .5, (.20, .43, .95, 1)
-middle = ramp.color_ramp.elements.new(.09)
-middle.color = (.48, .70, 1.0, 1)
+ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[0].color = 0, (.95, .87, .76, 1)
+ramp.color_ramp.elements[1].position, ramp.color_ramp.elements[1].color = .55, (.34, .54, .94, 1)
+middle = ramp.color_ramp.elements.new(.1)
+middle.color = (.60, .76, .98, 1)
 sky.links.new(look.outputs['Generated'], split.inputs[0])
 sky.links.new(split.outputs['Z'], ramp.inputs[0])
 sky.links.new(ramp.outputs['Color'], sky.nodes['Background'].inputs[0])
-sky.nodes['Background'].inputs[1].default_value = .92
+sky.nodes['Background'].inputs[1].default_value = 1.0
 scene.world = world
 scene.render.engine = 'CYCLES'
 scene.cycles.samples = 24
@@ -285,7 +285,7 @@ scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = 'PNG'
 scene.view_settings.view_transform = 'AgX'
 scene.view_settings.look = 'AgX - Medium High Contrast'
-scene.view_settings.exposure = .18
+scene.view_settings.exposure = .36
 for screen in bpy.data.screens:
     for area in screen.areas:
         if area.type == 'VIEW_3D':

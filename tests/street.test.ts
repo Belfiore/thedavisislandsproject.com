@@ -300,8 +300,9 @@ test('the Blender exchange carries every part, camera and each building’s prov
   }
   const [north, toSouth, northEye] = along('From the north end')
   const [south, toNorth, southEye] = along('From the south end')
-  assert.ok(north[0] < 0 && toSouth[0] > 100 && Math.abs(north[1]) < 3 && northEye < 2)
-  assert.ok(south[0] > 346 && toNorth[0] < 246 && Math.abs(south[1]) < 3 && southEye < 2)
+  // Each stands on the brick crossing at its end of the Village blocks.
+  assert.ok(north[0] < 9.5 && toSouth[0] > 100 && Math.abs(north[1]) < 3 && northEye < 2)
+  assert.ok(south[0] > 337.1 && toNorth[0] < 246 && Math.abs(south[1]) < 3 && southEye < 2)
   const [above, down, high] = along('Over the Village')
   assert.ok(high > 100 && down[0] > 100 && down[0] < 250 && Math.abs(down[1]) < 10 && Math.hypot(above[0] - down[0], above[1] - down[1]) < 300)
   for (const [name, position, target, lens] of scene.cameras) assert.ok(name && position.length === 3 && target.length === 3 && lens > 20)

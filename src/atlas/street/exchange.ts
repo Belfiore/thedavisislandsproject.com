@@ -11,16 +11,16 @@ import { Tools, finishOf, type Model } from './parts'
 export type Camera = [name: string, position: V, target: V, lens: number]
 export const cameras: Camera[] = [
   ['Little Palm Café', world(47.35, 7, 1.8), world(44.45, 19, 2.43), 39],
-  // Codex's view of the Davis front, moved 4.8 m south to the measured front (stations 136.8 to 148.4).
-  ['Bay Isle', world(153.8, 5, 2.6), world(142.8, -14, 4.05), 36],
+  // The Davis front (stations 136.8 to 148.4), seen from the lane between two of the surveyed kerb palms.
+  ['Bay Isle', world(145.2, -2.5, 2), world(142.9, -14.5, 4.3), 24],
   ['Bank OZK', world(31, 2, 2.15), world(30, -28, 3), 44],
   ['South to Biscayne', world(74, -1, 3.05), world(124, -2, 2.55), 33],
   ['KIKI', world(314, 2, 2.7), world(318, -22, 2.6), 34],
   ['Bird’s eye', world(-50, -64, 103), world(149, 0, 0), 35],
   ['Crosswalk to crosswalk', world(173, -1, 393), world(173, 0, 0), 34],
-  // From each end of the boulevard, at eye height on the centre line, and one from the air.
-  ['From the north end', world(-2, -1.6, 1.75), world(120, -0.6, 4.4), 27],
-  ['From the south end', world(349, 1.6, 1.75), world(226, 0.6, 4.4), 27],
+  // From each end of the boulevard, at eye height at the inner edge of the brick crossing, and one from the air.
+  ['From the north end', world(6.5, -1.6, 1.75), world(120, -0.6, 4.4), 27],
+  ['From the south end', world(340.5, 1.6, 1.75), world(226, 0.6, 4.4), 27],
   ['Over the Village', world(352, 128, 142), world(160, -4, 0), 33],
 ]
 type Way = { p: [number, number][]; kind: string }
