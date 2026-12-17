@@ -1,0 +1,174 @@
+[
+  {
+    "id": "clm-4201",
+    "subject": "bld-0010",
+    "predicate": "construction",
+    "value": "The Davis Islands pool was built in 1929 at a cost of $75,000.",
+    "start": "1929",
+    "end": "1930",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4201",
+      "src-4203"
+    ],
+    "citation": "Kite-Powell, opening and cost paragraphs. City reopening notice, historical note.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4202",
+    "subject": "bld-0010",
+    "predicate": "proposed facilities",
+    "value": "Kite-Powell describes plans for 400 bathers to change, half for the main pool and half for a proposed sunken pool to the south. Much of the plan went unbuilt.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-4201"
+    ],
+    "citation": "Kite-Powell, paragraph on the layout of the block. Original plans still needed.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4203",
+    "subject": "bld-0010",
+    "predicate": "deck entry",
+    "value": "Kite-Powell describes showers and a basin with circulating water meant to clean feet and discourage street shoes on deck.",
+    "start": "1929",
+    "end": "1930",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-4201"
+    ],
+    "citation": "Kite-Powell, account of water treatment and deck access citing the September 15, 1929 Tampa Morning Tribune.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4204",
+    "subject": "bld-0010",
+    "predicate": "namesake",
+    "value": "Tampa named the pool for Roy E. Jenkins in 1965. He spent eleven years officiating at the Tampa Invitational Swim Meet.",
+    "start": "1965",
+    "end": "1966",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-4201",
+      "src-4203"
+    ],
+    "citation": "Kite-Powell and city reopening notice, sections on Roy E. Jenkins. The date refers to the naming.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4205",
+    "subject": "bld-0010",
+    "predicate": "renovation",
+    "value": "Tampa kept the original second-floor deck and added an elevator during the 2014 renovation.",
+    "start": "2014",
+    "end": "2015",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4202"
+    ],
+    "citation": "City art program, site description.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4206",
+    "subject": "bld-0010",
+    "predicate": "artwork",
+    "value": "The elevator shaft at deck level features Swimming with the Wind, a tile swimmer by Celso Gonzalez and Roberto Biaggi. Ray Nager made the stainless steel swimmers for the two gates below.",
+    "start": "2014",
+    "end": "2015",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4202"
+    ],
+    "citation": "City art program, Swimming with the Wind and Swimmers.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4207",
+    "subject": "bld-0010",
+    "predicate": "annual attendance",
+    "value": "Tampa counted 28,880 visits to Roy Jenkins Pool in 2023.",
+    "start": "2023",
+    "end": "2024",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4203"
+    ],
+    "citation": "City reopening notice, attendance paragraph.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4208",
+    "subject": "bld-0010",
+    "predicate": "reopening report",
+    "value": "On July 9, 2025, Tampa reported the pool open again after nine months. Repairs after Hurricane Helene cost over $600,000 and included the pumps, filters and elevator.",
+    "start": "2025-07-09",
+    "end": "2025-07-10",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-4203"
+    ],
+    "citation": "City reopening notice, first two paragraphs. Date of announcement.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4209",
+    "subject": "bld-0009",
+    "predicate": "hospital staffing",
+    "value": "During Irma, Tampa General said it had at least 100 patients on ventilators. Some staff brought their children to the hospital.",
+    "start": "2017-09-10",
+    "end": "2017-09-11",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-1239"
+    ],
+    "citation": "Pam Wright, interview with hospital spokesperson Ellen Fiss, on transport risks and child care.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  },
+  {
+    "id": "clm-4210",
+    "subject": "plc-1201",
+    "predicate": "lighting repairs",
+    "value": "The airport authority reported that runway lighting was restored the week of Thanksgiving. Taxiway lighting repairs finished on December 6, 2024.",
+    "start": "2024-12-06",
+    "end": "2024-12-07",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-1226"
+    ],
+    "citation": "Airport authority reopening release, paragraph on lighting. Date of report.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-16"
+  }
+]

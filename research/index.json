@@ -98,6 +98,10 @@
       "datasets": "datasets/architecture/",
       "handoff": "reports/handoff-architecture.md",
       "id_block": 3201
+    },
+    "stories": {
+      "catalog": "stories/catalog/",
+      "id_block": 4201
     }
   }
 }

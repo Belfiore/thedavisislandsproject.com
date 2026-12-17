@@ -1,0 +1,47 @@
+[
+  {
+    "id": "src-4201",
+    "title": "The Davis Islands Swimming Pool",
+    "creator": "Rodney Kite-Powell",
+    "repository": "Davis Islands Civic Association",
+    "date_published": null,
+    "url": "https://dicivic.org/davis-islands-swimming-pool",
+    "source_type": "local history",
+    "kind": "secondary",
+    "tier": "B",
+    "access_status": "examined",
+    "retrieved_on": "2026-12-16",
+    "examined_scope": "Pool plans, September 1929 Tribune account and biography of Jenkins. The newspaper was not examined separately.",
+    "rights": "Link and factual summary only. No images or source text reproduced."
+  },
+  {
+    "id": "src-4202",
+    "title": "Roy Jenkins Pool public art",
+    "creator": "City of Tampa Art Programs",
+    "repository": "City of Tampa",
+    "date_published": null,
+    "url": "https://www.tampa.gov/sites/default/files/content/files/migrated/roy_jenkins-cero_plus_nager.pdf",
+    "source_type": "municipal publication",
+    "kind": "primary",
+    "tier": "A",
+    "access_status": "examined",
+    "retrieved_on": "2026-12-16",
+    "examined_scope": "Site description and both artworks. The year 2014 dates the work.",
+    "rights": "Link and factual summary only. No images or source text reproduced."
+  },
+  {
+    "id": "src-4203",
+    "title": "Roy Jenkins Pool Reopens; Hurricane Repairs Update",
+    "creator": "City of Tampa",
+    "repository": "City of Tampa",
+    "date_published": "2025-07-09",
+    "url": "https://www.tampa.gov/news/2025-07/roy-jenkins-pool-reopens-hurricane-repairs-update-170466",
+    "source_type": "municipal publication",
+    "kind": "primary",
+    "tier": "A",
+    "access_status": "examined",
+    "retrieved_on": "2026-12-16",
+    "examined_scope": "Reopening report, attendance and historical note. The release does not specify the first day back.",
+    "rights": "Link and factual summary only. No images or source text reproduced."
+  }
+]
