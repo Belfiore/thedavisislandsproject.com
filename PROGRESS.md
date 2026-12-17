@@ -126,7 +126,7 @@ Scope: East Davis Blvd 200 and 300 blocks plus one block on every side (Bosphoro
 
 ### Where the overnight pass stands
 
-All five steps are committed on `claude/platform-pass`. Nothing is pushed. See the commits with `git log --oneline main..claude/platform-pass`.
+All five steps are committed on `claude/platform-pass`. Nothing is pushed. See the commits with `git log --oneline origin/main..claude/platform-pass`.
 
 - Scene data: `scripts/scene/fetch.py` (City layers, lidar tiles, County storey counts), `scripts/scene/lidar.py` (crop, measure, `street` for paint and kerbs), `scripts/scene/build.py` (writes `data/scene/*.json`), `scripts/scene/check.py` (check pictures in `.local/scene/check/`). Run them with `.local/lidar/bin/python`; the lidar tiles (about 1.7 GB) and every raster stay in `.local/`.
 - `npm run catalog` compiles `data/scene/*.json` to `src/content/scene.generated.json`; `src/content/scene.ts` is the loader. Tests: `tests/scene.test.ts` (loader, joins, closed walls, present-only), `tests/ground.test.ts` (paint, kerbs, furniture, rooftop plant, provenance, scale figures), `tests/finish.test.ts` (finishes, levels of detail).
