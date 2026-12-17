@@ -5,7 +5,15 @@ import { world, type V } from './route'
 // A face is a planar triangle or quad, in the web scene's metre coordinate system.
 export type Face = [paint: string, a: V, b: V, c: V, d?: V]
 export type Letters = { text: string; color: string; corners: V[] }
-export type Part = { name: string; id: number; faces: Face[]; signs: Letters[] }
+// `ref` is the research building. `ghost` marks a mass whose form is unknown for the year drawn.
+export type Part = {
+  name: string
+  id: number
+  faces: Face[]
+  signs: Letters[]
+  ref?: string
+  ghost?: boolean
+}
 export type Model = Part[]
 export const dark = '#262c30',
   chalk = '#faf6e9',
@@ -25,8 +33,13 @@ export class Tools {
     this.part = { name, id, faces: [], signs: [] }
     model.push(this.part)
   }
+  // Lettering reads left to right for a viewer in the street. On the even side that runs north.
+  mirror = false
   group(name: string) {
-    return new Tools(this.model, name, this.id, this.point)
+    const t = new Tools(this.model, name, this.id, this.point)
+    t.mirror = this.mirror
+    t.part.ref = this.part.ref
+    return t
   }
   quad(color: string, a: V, b: V, c: V, d?: V) {
     const p = this.point
@@ -89,16 +102,12 @@ export class Tools {
     }
   }
   label(text: string, color: string, x: number, y: number, z: number, w: number, h: number) {
-    const p = this.point
+    const p = this.point,
+      k = this.mirror ? -w / 2 : w / 2
     this.part.signs.push({
       text,
       color,
-      corners: [
-        p(x - w / 2, y, z - h / 2),
-        p(x + w / 2, y, z - h / 2),
-        p(x + w / 2, y, z + h / 2),
-        p(x - w / 2, y, z + h / 2),
-      ],
+      corners: [p(x - k, y, z - h / 2), p(x + k, y, z - h / 2), p(x + k, y, z + h / 2), p(x - k, y, z + h / 2)],
     })
   }
 }
