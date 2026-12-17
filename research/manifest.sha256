@@ -189,8 +189,8 @@ e2c9bfaf3b454e8bedf2d3e3f36c1d1c878ec3d29c6ff0b9e6f7a2fd1a079717  ./schemas/orga
 b8bdd3bd7afc69c612e68d5f8bcbef7d52f8173edc62d97ecc1d1cd803ad0c4e  ./schemas/place.schema.json
 70c0c44d74b2a11434ad41279d6ab914cd05fedcebaf7053463c4b2391b99ad9  ./schemas/source.schema.json
 b61d5bd110b23023eafc5690a399ea4886f73a4768ceac02db4a91a03525e97c  ./storage/r2-manifest.json
-b5d68d80b5e19635adcf9e9341701c73cae48d1778f1f2dd2ab853bad3a1c1d9  ./stories/catalog/assets.json
-28a5a1642afbe0070da23ecbd84f914acdab09d7aba52a47eb8e746b64ccab08  ./stories/catalog/claims.json
+95e21371620fc1a271a7a491fce617a4ac84d575087145994ed1f3614ba19842  ./stories/catalog/assets.json
+c5ebccbc5f1b6558c7ee56bd37069ad70fe7c79524e2d6ffaeb12a72d2d2c7fe  ./stories/catalog/claims.json
 15eb7bb29f165eb13e4a495517f4c0a2baf2ff8647b93745dd39a9c8c845b3f1  ./stories/catalog/sources.json
 50327fbba7b91ca933000a2667312c179af2c45e7fcd656caea2b307758a8f9d  ./streetscape/README.md
 64d57cc82e57a6601cf43cb1cfb0e1e5afc6ad4ebd0fd43011d9062dc85ebe17  ./streetscape/catalog/sources.json
