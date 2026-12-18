@@ -75,7 +75,7 @@ test('the lightbox opens in place, steps with the arrow keys and closes with Esc
     'https://archive.org/details/suniland_1924-10_1_1',
   )
   // ← and → stay within the run the item was opened from: the five Suniland pages.
-  await expect(viewer.locator('.viewerCount')).toContainText('1 of 5')
+  await expect(viewer.locator('.lightboxCount')).toContainText('1 of 5')
   await page.keyboard.press('ArrowRight')
   await expect(page).toHaveURL(/item=ast-9747$/)
   await expect(viewer.getByRole('heading', { level: 2 })).toContainText('November 1924')
