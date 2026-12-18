@@ -23,6 +23,7 @@ const pages = [
   ['Explore', '/explore'],
   ['The Village', '/village'],
   ['Houses', '/houses'],
+  ['Branding', '/branding'],
   ['Stories', '/stories'],
   ['Storms', '/storms'],
   ['Places', '/places'],
