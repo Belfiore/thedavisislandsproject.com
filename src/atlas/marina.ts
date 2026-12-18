@@ -121,6 +121,19 @@ export const clubLawn = { west: 596, east: 644, north: 1540, south: 1572 }
 /** The stretch of the club's seawall where its three hoists stand, beside the small-boat dock. */
 export const hoistQuay = { west: 728, east: 772, north: 1528, south: 1552, count: 3 }
 
+/** The run of a shore ring that lies inside a box, as one line, with the side of it the water is on. */
+export function shoreRun(land: [number, number][][], box: { west: number; east: number; north: number; south: number }) {
+  let best: [number, number][] = []
+  for (const ring of land) {
+    let run: [number, number][] = []
+    for (const p of ring) {
+      if (p[0] >= box.west && p[0] <= box.east && p[1] >= box.north && p[1] <= box.south) run.push(p)
+      else run = []
+      if (run.length > best.length) best = [...run]
+    }
+  }
+  return best
+}
 /**
  * The harbour laid out: every deck, pile and boat. `land` holds the shore rings and `shore` says
  * how far any point is from land and from water. `piers` are the mapped pier outlines and lines,
@@ -302,22 +315,30 @@ export function harbour(
     }
   // The dog beach: kayaks drawn up on the sand, and a few paddling off it.
   {
-    const strand = land.flatMap((ring) => ring.filter(([x, z]) => within(beach, x, z)))
-    strand.forEach(([x, z], i) => {
-      if (i === 0 || i % 2) return
-      const [px, pz] = strand[i - 1]
-      const long = Math.hypot(x - px, z - pz) || 1
+    // The same run of shore the sand is laid along (waterfront.ts), walked at an even pace.
+    const strand = shoreRun(land, beach)
+    let since = 6,
+      n = 0
+    for (let i = 1; i < strand.length; i++) {
+      const [px, pz] = strand[i - 1],
+        [qx, qz] = strand[i]
+      const long = Math.hypot(qx - px, qz - pz)
+      if (long < 0.5) continue
+      const [ux, uz] = [(qx - px) / long, (qz - pz) / long]
       // Toward the water from the shore line.
-      const side = wet(x + ((z - pz) / long) * 4, z - ((x - px) / long) * 4) ? 1 : -1
-      const nx = ((z - pz) / long) * side,
-        nz = (-(x - px) / long) * side
-      const along = Math.atan2(-(z - pz), x - px)
-      // The sand lies on the basin's side of the spit, which is its north shore.
-      if (nz > -0.3) return
-      if (open(x - nx * 5, z - nz * 5, 2, 2)) boat('kayak', x - nx * 5, z - nz * 5, along + 0.3, 8300 + i, Infinity, { ashore: 'sand' })
-      const [kx, kz] = [x + nx * (16 + 22 * chance(i, 84)), z + nz * (16 + 22 * chance(i, 84))]
-      if (i % 4 === 0 && wet(kx, kz) && shore.toLand(kx, kz) > 8 && clear(kx, kz, 6)) boat('kayak', kx, kz, along + chance(i, 85) * 2, 8400 + i)
-    })
+      const side = wet((px + qx) / 2 + uz * 4, (pz + qz) / 2 - ux * 4) ? 1 : -1
+      const [nx, nz] = [uz * side, -ux * side]
+      const along = Math.atan2(-uz, ux)
+      for (let d = since; d < long; d += 13, n++) {
+        const [x, z] = [px + ux * d, pz + uz * d]
+        if (chance(n, 86) < 0.72 && open(x - nx * 5, z - nz * 5, 2, 2)) boat('kayak', x - nx * 5, z - nz * 5, along + 0.3 + chance(n, 87) * 0.5, 8300 + n, Infinity, { ashore: 'sand' })
+        const off = 16 + 22 * chance(n, 84)
+        const [kx, kz] = [x + nx * off, z + nz * off]
+        if (n % 4 === 1 && wet(kx, kz) && shore.toLand(kx, kz) > 8 && clear(kx, kz, 6)) boat('kayak', kx, kz, along + chance(n, 85) * 2, 8400 + n)
+      }
+      since = (since - long) % 13
+      if (since < 0) since += 13
+    }
   }
   // The yacht club's hoists, on the seawall beside its small-boat dock, each with its jib over the water.
   for (let n = 0; n < hoistQuay.count; n++) {

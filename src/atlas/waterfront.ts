@@ -10,7 +10,7 @@
 import * as T from 'three'
 import { Surface } from './geometry'
 import { local, type AtlasData } from './geo'
-import { beach } from './marina'
+import { beach, shoreRun } from './marina'
 import { waterLevel } from './water'
 import { courts, runways, type Runway } from '../content/landmarks'
 
@@ -211,19 +211,6 @@ export function courtLines(ring: XY[]): { quad: [XY, XY, XY, XY]; net: boolean }
   ]
 }
 
-/** The run of a shore ring that lies inside a box, as one line, with the side of it the water is on. */
-function shoreRun(land: XY[][], box: { west: number; east: number; north: number; south: number }) {
-  let best: XY[] = []
-  for (const ring of land) {
-    let run: XY[] = []
-    for (const p of ring) {
-      if (p[0] >= box.west && p[0] <= box.east && p[1] >= box.north && p[1] <= box.south) run.push(p)
-      else run = []
-      if (run.length > best.length) best = [...run]
-    }
-  }
-  return best
-}
 /** The basin of Marjorie Park Marina: the shore the promenade walks. */
 export const promenade = { west: 240, east: 440, north: -1020, south: -862 }
 
