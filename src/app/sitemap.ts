@@ -1,6 +1,7 @@
 import { collection } from '@/content/photographs'
 import { places } from '@/content/records'
 import { stories } from '@/content/stories'
+import { houses } from '@/content/houses'
 export default function sitemap() {
   return [
     '/',
@@ -8,6 +9,7 @@ export default function sitemap() {
     '/village',
     '/stories',
     '/storms',
+    '/houses',
     '/places',
     '/about',
     '/sources',
@@ -16,6 +18,7 @@ export default function sitemap() {
     ...collection.map((p) => '/archive/' + p.id),
     ...places.map((p) => '/places/' + p.slug),
     ...stories.map((s) => '/stories/' + s.slug),
+    ...houses.map((h) => '/houses/' + h.slug),
   ].map((path) => ({
     url: new URL(path, process.env.NEXT_PUBLIC_SITE_URL ?? 'https://davisislandsproject.com').href,
   }))
