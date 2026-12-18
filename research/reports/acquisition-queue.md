@@ -179,3 +179,10 @@ Draft for A9204 (not sent): "We're building a photo timeline for every shop on E
 - **A9801: KartaView frames of East Davis Boulevard, sequences 20610 (2016), 1299527 (2018), 2070758, 2082462, 2082466 (2020):** Repository: KartaView. Goal: view the frames and see whether they show the 14 Village fronts. Licence CC BY-SA 4.0. Estimated cost: free. Needs a machine or browser that can load the KartaView image storage, or Seb viewing https://kartaview.org/map/ around 27.9263, -82.4533.
 - **A9802: Mapillary coverage of East Davis Boulevard:** Repository: Mapillary (CC BY-SA 4.0). Goal: check for free street-level frames of the Village fronts. Estimated cost: free, but the API needs a registered access token. Seb decides whether to create one.
 - **A9803: Seb's own photos of the 14 buildings:** see research/datasets/village-media/PHOTO_SHOT_LIST.md. Estimated cost: free.
+
+## Batch 100xx acquisition queue (2026-12-18)
+
+- **A10001: Sunbiz (Florida Division of Corporations) entity pages** for LIBRERO'S SCHOOL & DANCE CLUB, DANCING ON THE BOULEVARD LLC and SEABORN SCHOOL, INC. Blocked by HTTP 403 bot check; BisProfiles mirrors used. Estimated cost: free. Needs a normal browser.
+- **A10002: Polk's Tampa city directories 1925-1990** (street and business listings for Davis Islands). HathiTrust later years are search-only; Internet Archive has 1916-1921 only. Goal: historic business sweep and Seaborn continuity. Estimated cost: free via HCPLC library access or on site.
+- **A10003: Tampa Tribune / Tampa Times searches for "Seaborn" 1930-1990** via HCPLC newspaper databases. Goal: continuity of the school. Estimated cost: free with library access.
+- **A10004: Davis Islands Garden Club history page** (digclub.org) and Ronald McDonald House history page, both behind bot checks. Estimated cost: free in a browser.

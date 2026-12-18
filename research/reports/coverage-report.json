@@ -137,6 +137,10 @@
     "waterfront landmarks, marinas, airport and TGH": {
       "readiness": "R3",
       "note": "Batch 93xx: 2025 USGS lidar + City/OSM footprints, FAA/AirNav KTPF specs, City of Tampa marina/ramp/tennis/beach records, TGH history & Taneja Tower, DIYC & Garden Club histories, and 27 HTTP-200 verified photos (1925-2023). Per-wing lidar inside city-392785 queued as A9301."
+    },
+    "gazetteer: places and businesses, past and present (batch 100xx)": {
+      "readiness": "R2",
+      "note": "2026-12-18. 114 gazetteer rows in 11 categories (40 new in this batch). Current businesses covered from City tax receipts, OSM and business sites. Historic businesses outside the Village and before the 1970s are thin because historic city directories are not available in full view online. Churches: one congregation on the island found. Small named greens not individually listed."
     }
   },
   "counts": {

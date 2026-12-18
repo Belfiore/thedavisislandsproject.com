@@ -519,3 +519,13 @@ Topic package research/waterfront/ (16 sources, 3 orgs, 7 places, 10 buildings, 
 - **Limits:** Commons full-text search returned a busy error on every try; geosearch, categories and prefix listings were used instead. KartaView image hosts closed the connection from the research machine, so its frames were not viewed. Flickr served only 320 px thumbnails.
 - **Index change:** village-media-index.json and village-media-items.csv gained the new items; existing items are unchanged apart from order numbers. The builder's OPEN list does not include CC BY 2.5 (noted in the package README).
 - **Validation:** see PR.
+
+## 2026-12-18: Batch 100xx: Davis Islands Gazetteer, places and missing businesses (research/gazetteer-100xx)
+
+- **Scope:** Seb (Dec 18) said businesses are missing from the island ("the old dance studio, the dentist place, seaborn school") and that /places is far too short. Built a gazetteer of places and businesses, past and present.
+- **Records created:** research/gazetteer/catalog/: sources src-10001..src-10050 (50), claims clm-10001..clm-10069 (64), places plc-10001..plc-10012 (11), buildings bld-10001..bld-10006 (6), businesses biz-10001..biz-10030 (29), occupancies occ-10001..occ-10018 (18). Conflicts cfl-1001..cfl-1006 (conflict ids are limited to four digits by validate.py).
+- **Export:** research/datasets/gazetteer/places.json and places.geojson: 114 rows in 11 categories, 40 new in this batch, 97 with sourced coordinates, 17 without. Builder: research/tools/gazetteer/.
+- **Prompt:** research/reports/prompts/claude-gazetteer-wiring.md.
+- **Findings:** The old dance studio is Librero's School & Dance Club, 150 E Davis Blvd (founded 1979, at 150 from 1985, closed about 2025). The dentist is the practice at 33 Davis Blvd, founded 1965, now Obeck Comprehensive Dental; a second practice, Florida Special Care Dentistry, is at 1 Davis Blvd Suite 103. Seaborn is "Seaborn Day School Davis Island", 30 Davis Blvd, in the former Administration Building, where a Seaborn school is recorded from 1930; the present organization dates from 1981, and continuity is open (cfl-1005).
+- **Limits:** Sunbiz returned HTTP 403; BisProfiles mirrors used. HathiTrust Polk directories for the later years are search-only, and Internet Archive has only 1916-1921. Several sites returned captchas or bot checks (stfchurch.com, digclub.org). No images added.
+- **Validation:** see PR.
