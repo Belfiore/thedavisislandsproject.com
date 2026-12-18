@@ -1,0 +1,956 @@
+[
+  {
+    "id": "clm-9401",
+    "subject": "org-0001",
+    "predicate": "supervising_architect_hired",
+    "value": "Martin L. Hampton (per-0005) signed contract Nov 1924 to design initial Mediterranean Revival buildings; prepared designs for 20 Davis Islands structures (17 surviving in 1989)",
+    "start": "1924-11",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0011"
+    ],
+    "citation": "NRIS 64500118 Section E, pp. 9-10.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9402",
+    "subject": "org-0001",
+    "predicate": "local_supervising_architect",
+    "value": "Franklin O. Adams, Jr. (per-0006) represented Hampton in Tampa from Dec 1924 and personally designed 29 surviving 1925-1935 Davis Islands structures; D.P. Davis ultimately employed 19 architects",
+    "start": "1924-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0011"
+    ],
+    "citation": "NRIS 64500118 Section E, pp. 9-10.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9403",
+    "subject": "org-0001",
+    "predicate": "house_sales_strategy",
+    "value": "D.P. Davis Properties promoted early residences along Adalia and Aegean avenues as 'model homes' occupied by company officers (including Lauriston G. Moore at 36 Aegean Ave and A. Y. Milam at 301 Caspian St) to stimulate lot sales and construction",
+    "start": "1925",
+    "end": "1927",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0011",
+      "src-9402",
+      "src-9403"
+    ],
+    "citation": "NRIS 89001964 Sec. 8; NRIS 89000965 Sec. 8; NRIS 64500118 Sec. E p. 11.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9404",
+    "subject": "org-0001",
+    "predicate": "house_construction_volume_1925_1926",
+    "value": "64 building permits issued on Davis Islands by end of 1925; 14 permits issued in all of 1926; 60 houses ready for occupancy by end of 1926 (two individual NRHP forms cite 55 houses built in the first year)",
+    "start": "1925",
+    "end": "1927",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0011",
+      "src-9407",
+      "src-9408"
+    ],
+    "citation": "NRIS 64500118 Sec. E pp. 11, 13; NRIS 89000955 & 89000956 Sec. 8.",
+    "notes": "See cfl-9404 for reconciliation of 55 vs 60 vs 64 figures.",
+    "conflict_refs": [
+      "cfl-9404"
+    ],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9405",
+    "subject": "plc-0004",
+    "predicate": "construction_method_1925_1932",
+    "value": "Majority of 1925-1932 Davis Islands houses were built of hollow clay tile covered with smooth or textured stucco on poured concrete or brick foundations with barrel clay-tile roofs",
+    "start": "1925",
+    "end": "1933",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0011"
+    ],
+    "citation": "NRIS 64500118 Section F, pp. 1-2.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9406",
+    "subject": "org-0005",
+    "predicate": "post_bust_house_program",
+    "value": "After Stone & Webster took control in Aug 1926 and formed Davis Islands, Inc., the company held unsold speculative houses and commissioned Franklin O. Adams Jr. to combine twin $8,000 houses at 98-100 W Davis Blvd (1927) and sold twin houses at 129-131 W Davis Blvd to Stone & Webster executive Thomas J. Hanlon (1928-1929)",
+    "start": "1926-08",
+    "end": "1930",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0011",
+      "src-9404",
+      "src-9405"
+    ],
+    "citation": "NRIS 64500118 Sec. E p. 13; NRIS 89000972 Sec. 8; NRIS 89002161 Sec. 8.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9407",
+    "subject": "plc-0004",
+    "predicate": "boom_era_survival_1986_vs_2026",
+    "value": "The 1985-1986 Tampa Preservation Board survey identified 129 surviving 1926-1932 properties on Davis Islands; by Dec 2026 HCPA records show 86 parcels with year_built_act 1920-1931 (including 37 standing 1924-1926 single-family homes)",
+    "start": "1986",
+    "end": "2027",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0011",
+      "src-0095"
+    ],
+    "citation": "NRIS 64500118 Section G p. 1; HCPA 2026 parcel extract.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9408",
+    "subject": "plc-0004",
+    "predicate": "local_landmark_protection_status",
+    "value": "Davis Islands has no local historic district and no locally landmarked single-family houses; only three structures (Roy Jenkins Pool, Palace of Florence, Palmerin Hotel) hold City of Tampa local landmark protection",
+    "start": "2024",
+    "end": "2027",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9424"
+    ],
+    "citation": "City of Tampa Historic Preservation Designations Book (2024).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9409",
+    "subject": "bld-9401",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1925 (undocumented cost); architect: Unknown (possibly Martin L. Hampton; unverified); builder: D. P. Davis Properties, Inc. (presumed; occupied by D. P. Davis); first owner/occupant: David Paul Davis (and his two sons; lived here until May 1926)",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9401"
+    ],
+    "citation": "NRHP 89000973 (occupied by D.P. Davis by Aug 1925); Tampa historical accounts. Original cost source: Not stated in examined primary sources.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9410",
+    "subject": "bld-9401",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: demolished (demolished 2024-11-21, permit BDE-25-0443915)",
+    "start": "2024-11-21",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421",
+      "src-1213"
+    ],
+    "citation": "City of Tampa full_explicit demolition permit BDE-25-0443915 (2024-11-21, post-Helene storm wording); HCPA 2026 vacant residential lot (0 sqft); City of Tampa GIS BuildingFootprint shows 0 structures",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9411",
+    "subject": "bld-9402",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1925 ($40,000); architect: Franklin O. Adams, Jr.; builder: D. P. Davis (permittee); first owner/occupant: David Paul Davis (May-Aug 1926); Howard G. Philbrook, president of Davis Islands, Inc. (1926-1930); Augustus Van Eepoel, Jr. (1930-1947)",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9401"
+    ],
+    "citation": "City of Tampa Building Permit #26986 issued Aug 1925 to D.P. Davis; complete Apr 1926 Sanborn; ready May 23, 1926 (NRIS 89000973). Original cost source: City of Tampa Building Permit #26986 via NRIS 89000973.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9412",
+    "subject": "bld-9402",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: demolished (demolished 2025-08-15, permit BDE-25-0444493)",
+    "start": "2025-08-15",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421",
+      "src-1213",
+      "src-9420"
+    ],
+    "citation": "City of Tampa HPC voted 4-0 on 2025-07-15 to allow demolition on economic hardship after 2024 storm damage; full demolition permit BDE-25-0444493 issued 2025-08-15; HCPA 2026 vacant residential lot (0 sqft)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9413",
+    "subject": "bld-9403",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1925 ($15,000); architect: Martin L. Hampton; builder: Logan Brothers Construction Co.; first owner/occupant: Lauriston G. Moore (officer of D.P. Davis Properties, Inc., later VP of Davis Islands, Inc.; lived here 1925-1944)",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9402"
+    ],
+    "citation": "City of Tampa Building Permit #24199 (1925); photographed June 9, 1925 for Tampa Tribune; 1925 Sanborn map (NRIS 89001964). Original cost source: City of Tampa Building Permit #24199 via NRIS 89001964.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9414",
+    "subject": "bld-9403",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "HCPA 2026 standing single-family home (year_built_act=1925, 3,351 heated sqft; 2011 partial permit only)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9415",
+    "subject": "bld-9404",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1925 ($40,000); architect: Franklin O. Adams, Jr.; builder: Unknown (commissioned by A. Y. Milam, VP of D. P. Davis Properties); first owner/occupant: Arthur Y. Milam (VP of D.P. Davis Properties, Inc., 1926-1928); Henry C. Holmes (1928-1965)",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9403"
+    ],
+    "citation": "Built 1925, completed July 1926 per City of Tampa Building Permit Ledger (NRIS 89000965). Original cost source: City of Tampa Building Permit Ledger via NRIS 89000965.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9416",
+    "subject": "bld-9404",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "HCPA 2026 standing single-family home (year_built_act=1925, 8,358 heated sqft)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9417",
+    "subject": "bld-9405",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1925 ($19,000); architect: Franklin O. Adams, Jr.; builder: Ballinger Engineering Co. (commissioned by Davis Islands, Inc. for 1927 merger); first owner/occupant: Davis Islands, Inc. (Stone & Webster successor, sold 1928); Samuel & Estelle Zbar (1933-1986)",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9404"
+    ],
+    "citation": "Permits Sept 1925 for 98 & 100 W Davis Blvd ($8,000 each); combined 1927 ($3,000) by Davis Islands, Inc. (NRIS 89000972). Original cost source: $8,000 x 2 (Sept 1925) + $3,000 combination (1927) via NRIS 89000972.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9418",
+    "subject": "bld-9405",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "HCPA 2026 standing single-family home (year_built_act=1925, 4,358 heated sqft)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9419",
+    "subject": "bld-9406",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1925 ($16,000); architect: Franklin O. Adams, Jr.; builder: Wishart Construction Co. (1925); Frost Construction Co. (1928-1929); first owner/occupant: Stone & Webster / Davis Islands, Inc. (unsold 1926-1928); Thomas J. Hanlon, Stone & Webster executive (1928-1931); Dr. Revel Ely (1931); Ralph Polk (1946-1965)",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9405"
+    ],
+    "citation": "Permits Sept 1925 for 129 & 131 W Davis Blvd ($8,000 each); combined Nov 1928-May 1929 (NRIS 89002161). Original cost source: $8,000 x 2 original permits (Sept 1925) via NRIS 89002161 (1928-1929 merger cost not stated).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9420",
+    "subject": "bld-9406",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing_altered",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "City of Tampa GIS BuildingFootprint confirms 1928 main house (7,578 heated sqft); HCPA parcel shows year_built_act=1990 (major renovation) and 2010 partial permits",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9421",
+    "subject": "bld-9407",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1926 ($20,000); architect: Martin L. Hampton; builder: Tampa Investment Company; first owner/occupant: Herbert C. Draper (broker; surrendered title to Davis Islands, Inc. in late 1920s); Robert Washington (1930)",
+    "start": "1926",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9406"
+    ],
+    "citation": "Built 1926 per NRIS 89000966 (HCPA lists year_built_act=1925). Original cost source: NRIS 89000966.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9422",
+    "subject": "bld-9407",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "HCPA 2026 standing single-family home (year_built_act=1925, 3,392 heated sqft)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9423",
+    "subject": "bld-9408",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1925 ($7,000); architect: Ballinger Engineering Co.; builder: Ballinger Engineering Co.; first owner/occupant: Built on speculation; remained unsold until 1929",
+    "start": "1925",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9407"
+    ],
+    "citation": "Initiated June 1925; announced complete July 4, 1926 in Tampa Tribune (NRIS 89000955). Original cost source: NRIS 89000955.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9424",
+    "subject": "bld-9408",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: demolished_unconfirmed_date",
+    "start": "1997",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "City of Tampa GIS shows Lot 4 merged into 55 Aegean Ave (folio 1947910100) with standing structures built 1997; conflicts with active NRIS listing and 2007 Commons photo (cfl-9401)",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-9401"
+    ],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9425",
+    "subject": "bld-9409",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1926 ($8,000); architect: Richard Smallwood; builder: Tracy Goble (Goble-LeFevre Realty Co.); first owner/occupant: Tracy Goble (speculative builder); James H. & Maud Harmon (1927-1958)",
+    "start": "1926",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9408"
+    ],
+    "citation": "Permit Dec 29, 1925; ready for occupancy May 1926 (NRIS 89000956; HCPA lists 1925). Original cost source: City of Tampa Building Permit (Dec 29, 1925) via NRIS 89000956.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9426",
+    "subject": "bld-9409",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "HCPA 2026 standing single-family home (year_built_act=1925, 2,588 heated sqft)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9427",
+    "subject": "bld-9410",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1926 ($9,800); architect: Schumacher & Winkler; builder: Fred Mayes; first owner/occupant: Speculative build; Robert L. & Blanche Washington (1927-1935); David E. Smiley, Tampa Daily Times editor (1935-1940)",
+    "start": "1926",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9409"
+    ],
+    "citation": "Permit May 3, 1926; completed 1926 (NRIS 89000964; HCPA lists 1927). Original cost source: City of Tampa Building Permit (May 3, 1926) via NRIS 89000964.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9428",
+    "subject": "bld-9410",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "HCPA 2026 standing single-family home (year_built_act=1927, 5,157 heated sqft)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9429",
+    "subject": "bld-9411",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1926 ($40,000); architect: Schumacher & Winkler (W. H. Schumacher); builder: Unknown (for William C. Zickgraff); first owner/occupant: William C. Zickgraff (South Carolina lumber dealer, 1926-c.1930)",
+    "start": "1926",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9410"
+    ],
+    "citation": "Permit June 1926; completed Nov 1926 per Tampa Tribune (NRIS 89000960). Original cost source: Tampa Tribune Nov 1926 ($40,000) vs Mar 25, 1926 ($50,000) via NRIS 89000960 (cfl-9403).",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-9403"
+    ],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9430",
+    "subject": "bld-9411",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: demolished (demolished 2021-12-30, permit BDE-21-0441076)",
+    "start": "2021-12-30",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421",
+      "src-1213"
+    ],
+    "citation": "City of Tampa full demolition permit BDE-21-0441076 (2021-12-30); replaced by 10,283 sqft residence (HCPA year_built_act=2025)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9431",
+    "subject": "bld-9412",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1927 ($15,000); architect: G. Wollenweber; builder: G. T. Cohan; first owner/occupant: Robert Glenn (downtown Tampa clothing merchant, 1927-1934); Samuel Thatcher (1934)",
+    "start": "1927",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9411"
+    ],
+    "citation": "Permit #39934 issued March 1927; nearly complete June 1927 Burgert photo #695 (NRIS 89000954). Original cost source: City of Tampa Building Permit #39934 via NRIS 89000954.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9432",
+    "subject": "bld-9412",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "City of Tampa GIS AddressPointsInfo & BuildingFootprint confirm standing 1927 house (folio 1948000000; HCPA public site address redacted under Florida confidentiality)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9433",
+    "subject": "bld-9413",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1927 ($9,800); architect: Schumacher & Winkler; builder: Fred Mayes; first owner/occupant: Speculative build; Dr. Lester Efird (1931-1943)",
+    "start": "1927",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9412"
+    ],
+    "citation": "Building permit issued June 16, 1927; shown on 1929 Sanborn (NRIS 89000959). Original cost source: City of Tampa Building Permit (June 16, 1927) via NRIS 89000959.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9434",
+    "subject": "bld-9413",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "HCPA 2026 standing single-family home (year_built_act=1927, 6,733 heated sqft)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9435",
+    "subject": "bld-9414",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1927 ($18,650); architect: Schumacher & Winkler; builder: Unknown (for John F. Weissinger); first owner/occupant: John F. Weissinger (sawmill manager, 1927-1945); James A. Turner family (from 1945)",
+    "start": "1927",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9413"
+    ],
+    "citation": "Built 1927 per City of Tampa Building Permit Ledger (NRIS 89000961). Original cost source: City of Tampa Building Permit Ledger via NRIS 89000961.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9436",
+    "subject": "bld-9414",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "HCPA 2026 (year_built_act=1927, 3,879 sqft) and City of Tampa BuildingFootprint (YEAR_BUILT=1927, HISTORIC_BLDG=1) confirm standing house despite 2007 permit 001 (see cfl-9402)",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-9402"
+    ],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9437",
+    "subject": "bld-9415",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1928 ($29,000); architect: Schumacher & Winkler; builder: E. M. Scott; first owner/occupant: Harry G. Warner (attorney, 1928-1941); Cody Fowler (attorney & civil rights activist, 1941-1969)",
+    "start": "1928",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9414"
+    ],
+    "citation": "Permit April 9, 1928; shown complete on 1929 Sanborn (NRIS 89000953). Original cost source: City of Tampa Building Permit (April 9, 1928) via NRIS 89000953.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9438",
+    "subject": "bld-9415",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: demolished (demolished 2015-09-02, permit BDE-15-0437621)",
+    "start": "2015-09-02",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421",
+      "src-1213"
+    ],
+    "citation": "City of Tampa full demolition permits 003 (2014-01-03) and BDE-15-0437621 (2015-09-02); replaced by 9,165 sqft house (HCPA year_built_act=2025)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9439",
+    "subject": "bld-9416",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1928 ($9,000); architect: Schumacher & Winkler; builder: Fred Mayes; first owner/occupant: Speculative build (vacant 1928-1935, foreclosed 1930); William Taylor, Tampa Coca-Cola Bottling Co. cashier (1935-1949)",
+    "start": "1928",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9415"
+    ],
+    "citation": "Completed 1928 per City of Tampa Building Permit Ledger (NRIS 89000957). Original cost source: NRIS 89000957 (stated as >$9,000; foreclosed 1930 and auctioned for $6,000).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9440",
+    "subject": "bld-9416",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: demolished (demolished 2017-03-01, permit BDE-17-0438476)",
+    "start": "2017-03-01",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421",
+      "src-1213"
+    ],
+    "citation": "City of Tampa full demolition permit BDE-17-0438476 (2017-03-01); replaced by 7,828 sqft house (HCPA year_built_act=2019)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9441",
+    "subject": "bld-9417",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1928 ($10,500); architect: Schumacher & Winkler; builder: William C. Zickgraff (speculative developer); first owner/occupant: William C. Zickgraff (speculative builder); Cody Fowler (attorney, Sept 1929-1941); Frank & Stella Whealton (1941)",
+    "start": "1928",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9416"
+    ],
+    "citation": "Permits #35256 & #45606; built 1928 (NRIS 89000958). Original cost source: City of Tampa Building Permits #35256 / #45606 via NRIS 89000958.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9442",
+    "subject": "bld-9417",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "City of Tampa GIS BuildingFootprint confirms main 1928 house (3,028 heated sqft, HISTORIC_BLDG=1); HCPA parcel year_built_act=1994 reflects a 320 sqft 1994 accessory structure",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9443",
+    "subject": "bld-9418",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1928 ($30,000); architect: Schumacher & Winkler; builder: Fred Mayes; first owner/occupant: Speculative build (vacant 1928-1933); Fred Saussey (1933-1936); U.S. Phosphoric / Tennessee Corp. executive residence (1938-1964)",
+    "start": "1928",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9417"
+    ],
+    "citation": "Construction begun March 1928 (NRIS 89000967). Original cost source: NRIS 89000967.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9444",
+    "subject": "bld-9418",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "HCPA 2026 standing single-family home (year_built_act=1928, 5,998 heated sqft)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9445",
+    "subject": "bld-9419",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1928 ($9,500); architect: Franklin O. Adams, Jr.; builder: Gustavus Hanson; first owner/occupant: John T. Bize (Citizens Bank & Trust cashier, 1928-1929; vacant 1929-1937); Frank Mandell (1937-1974)",
+    "start": "1928",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9418"
+    ],
+    "citation": "Built 1928 per City of Tampa Building Permit Ledger (NRIS 89000962). Original cost source: NRIS 89000962.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9446",
+    "subject": "bld-9419",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: demolished (demolished 2025-12-01, permit BDE-25-0444126)",
+    "start": "2025-12-01",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421",
+      "src-1213"
+    ],
+    "citation": "City of Tampa full demolition permit BDE-25-0444126 (2025-12-01, post-Helene storm wording); HCPA 2026 vacant residential lot (0 sqft)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9447",
+    "subject": "bld-9420",
+    "predicate": "construction_and_provenance",
+    "value": "Built 1931 ($25,000); architect: Frank Winn; builder: E. M. Scott; first owner/occupant: Mrs. Mamie McManus (1931-early 1940s)",
+    "start": "1931",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9419"
+    ],
+    "citation": "Built 1931 per City of Tampa Building Permit Ledger (NRIS 89000963). Original cost source: City of Tampa Building Permit Ledger via NRIS 89000963 (NRHP notes scope may have been reduced).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9448",
+    "subject": "bld-9420",
+    "predicate": "present_status_2026",
+    "value": "Status as of Dec 2026: standing",
+    "start": "2026-12",
+    "end": null,
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-0095",
+      "src-9421"
+    ],
+    "citation": "HCPA 2026 standing single-family home (year_built_act=1931, 3,528 heated sqft)",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  }
+]

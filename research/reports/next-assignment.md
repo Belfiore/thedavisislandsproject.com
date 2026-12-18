@@ -110,3 +110,7 @@ Needs from Seb: a browser session for item 1; library card access; yes or no on 
 3. City Archives and Accela for permits before 2005, plans and final inspections (A3202, A3203), once Seb sends the request.
 4. Settle cfl-3201 (236) and the 234 storey question.
 5. 1931 Sanborn sheets from 1 Jan 2027 (public domain) for Bay Isle and any 1930s building.
+
+## Batch 94xx Follow-On (D. P. Davis Houses)
+1. **Promote Batch 94xx to the website:** Once `research/dp-davis-houses-94xx` is merged, hand `research/reports/prompts/claude-dp-davis-houses.md` to Claude Code to build the `/explore` "D.P. Davis Houses" map layer and `/houses/[slug]` profile pages.
+2. **Deepen Tier 3 houses (`bld-9421`-`bld-9452`) and resolve `cfl-9401`-`cfl-9404`:** Work through `A9401` (1925-1928 City of Tampa Building Permit Ledgers) and `A9405` (1985-1986 Florida Master Site File survey of 129 properties) to upgrade Tier 3 houses into Tier 1/Tier 2 where primary evidence supports it, and add Burgert Brothers / Florida Memory photos for Tier 3 Aegean/Adalia/Adriatic houses.

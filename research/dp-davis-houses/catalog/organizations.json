@@ -1,0 +1,56 @@
+[
+  {
+    "id": "org-9401",
+    "name": "Schumacher & Winkler",
+    "org_type": "architectural firm",
+    "notes": "Tampa architectural partnership of William H. Schumacher and George Winkler; designed seven NRHP-listed Mediterranean Revival houses on Davis Islands (1926-1928) (src-9409, src-9410)."
+  },
+  {
+    "id": "org-9402",
+    "name": "Ballinger Engineering Company",
+    "org_type": "construction company",
+    "notes": "Contractor/builder for 53 Aegean Ave (1925) and 98/100 W Davis Blvd (1925 and 1927 combination) (src-9404, src-9407)."
+  },
+  {
+    "id": "org-9403",
+    "name": "Logan Brothers Construction Company",
+    "org_type": "construction company",
+    "notes": "Contractor for the Martin L. Hampton model/executive residence at 36 Aegean Ave (1925) (src-9402)."
+  },
+  {
+    "id": "org-9404",
+    "name": "Wishart Construction Company",
+    "org_type": "construction company",
+    "notes": "Contractor for the original twin houses at 129 and 131 W Davis Blvd (Sept 1925) (src-9405)."
+  },
+  {
+    "id": "org-9405",
+    "name": "Frost Construction Company",
+    "org_type": "construction company",
+    "notes": "Contractor that combined 129 and 131 W Davis Blvd into a single residence for Thomas J. Hanlon (1928-1929) (src-9405)."
+  },
+  {
+    "id": "org-9406",
+    "name": "Tampa Investment Company",
+    "org_type": "real estate firm",
+    "notes": "Built Martin L. Hampton's 'La Torreta' at 36 Columbia Dr in 1926 for Herbert C. Draper (src-9406)."
+  },
+  {
+    "id": "org-9407",
+    "name": "Goble-LeFevre Realty Company",
+    "org_type": "real estate firm",
+    "notes": "Real estate firm headed by Tracy Goble; built 59 Aegean Ave on speculation (1925-1926) (src-9408)."
+  },
+  {
+    "id": "org-9408",
+    "name": "Historic Tampa/Hillsborough County Preservation Board",
+    "org_type": "government agency",
+    "notes": "Conducted the 1979 and 1985-1986 Davis Islands historic resource surveys (identifying 129 surviving 1926-1932 buildings) that led to the 1989 NRHP MPS (src-0011)."
+  },
+  {
+    "id": "org-9409",
+    "name": "City of Tampa Historic Preservation Commission",
+    "org_type": "government agency",
+    "notes": "Municipal preservation board; ruled 116 W Davis Blvd eligible for local landmark status on July 15, 2025 but cleared demolition 4-0 on economic hardship after 2024 storm damage (src-9420)."
+  }
+]
