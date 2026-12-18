@@ -34,5 +34,17 @@
     "name": "Davis Islands Baptist Church",
     "org_type": "religious_organization",
     "notes": "Congregation at 211 Como St (1973 building), later merged into South Tampa Fellowship."
+  },
+  {
+    "id": "org-9507",
+    "name": "Tampa Fire Rescue",
+    "org_type": "municipal_fire_department",
+    "notes": "Operates Station No. 17 on Davis Islands, which also houses Tampa's marine rescue unit."
+  },
+  {
+    "id": "org-9508",
+    "name": "Junior League of Tampa",
+    "org_type": "nonprofit_organization",
+    "notes": "Women's civic nonprofit headquartered at 87 Columbia Dr on Davis Islands since 1963-1964."
   }
 ]

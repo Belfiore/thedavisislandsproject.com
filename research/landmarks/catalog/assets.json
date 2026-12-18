@@ -589,5 +589,43 @@
     ],
     "rights_status": "credited_link",
     "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (credit and link per ADR-9201)."
+  },
+  {
+    "id": "ast-9532",
+    "asset_type": "photograph",
+    "title": "Fire Station No. 17, B: front view with fire trucks in the open bays and palm trees (1973)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9519"
+    ],
+    "repository": "USF Digital Commons, Gandy Photographs - Streets, Buildings, and Construction",
+    "repository_identifier": "gandy_street/1975",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1975/",
+    "image_url": "https://digitalcommons.usf.edu/gandy_street/2974/preview.jpg",
+    "place_refs": [
+      "plc-9512"
+    ],
+    "rights_status": "cc_by",
+    "rights_statement": "George Skip Gandy IV, Gandy Collection, University of South Florida Libraries. CC BY 3.0."
+  },
+  {
+    "id": "ast-9533",
+    "asset_type": "photograph",
+    "title": "Fire Station No. 17, C: front view with fire trucks in the open bays (1973)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9519"
+    ],
+    "repository": "USF Digital Commons, Gandy Photographs - Streets, Buildings, and Construction",
+    "repository_identifier": "gandy_street/1978",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1978/",
+    "image_url": "https://digitalcommons.usf.edu/gandy_street/2977/preview.jpg",
+    "place_refs": [
+      "plc-9512"
+    ],
+    "rights_status": "cc_by",
+    "rights_statement": "George Skip Gandy IV, Gandy Collection, University of South Florida Libraries. CC BY 3.0."
   }
 ]

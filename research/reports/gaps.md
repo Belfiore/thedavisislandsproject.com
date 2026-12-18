@@ -142,3 +142,9 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - **Davis Islands Coliseum architect of record:** Secondary accounts note the Coliseum was built by the same group behind the St. Petersburg Coliseum (where T.H. Eslick was architect), but a primary 1925 Tampa building permit or Tampa Tribune opening notice confirming the Davis Islands Coliseum architect has not yet been examined (`A9502`).
 - **Davis Islands Golf Course exact hole-by-hole fairway map:** A.W. Tillinghast's 9-hole, 3,060-yard routing and Grand Canal hazards on holes 1–3 are documented, but a high-resolution 1928–1940s course map or aerial overlay tracing all nine fairways onto modern street blocks is not yet acquired (`A9503`).
 - **211 Como St archival photo:** HCPA verifies the 1973 Davis Islands Baptist Church building, but no open-licensed historical photograph has been located yet.
+
+## PR #27 addition gaps (2026-12-17)
+- **Davis Islands Park opening date and photos:** no source found for when the playground and ball fields were built, and no credited open-licensed photo found.
+- **Junior League headquarters photo and architect:** no credited open photo found; architect attribution (Harry MacEwen) seen only in a search summary, not verified.
+- **Fire Station 17 rebuild status after September 2025:** later reports were not examined directly.
+

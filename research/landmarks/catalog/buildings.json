@@ -74,5 +74,49 @@
       "plc-9510"
     ],
     "notes": "21,638 sq ft, two-story institutional church building at 211 Como St built in 1973 per HCPA parcel record (folio 1961160000); later affiliated with South Tampa Fellowship."
+  },
+  {
+    "id": "bld-9506",
+    "name": "Tampa Fire Station No. 17 (Davis Islands Fire Station), 601 E Davis Blvd",
+    "structure_type": "fire station",
+    "existence": {
+      "start": "1958",
+      "end": null,
+      "precision": "year",
+      "note": "HCPA year_built_act 1958; FOX 13 says built in 1958; dedicated and opened April 1959 (Old Tampa Photos)."
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-9512"
+    ],
+    "address": "601 E Davis Blvd, Tampa FL 33606",
+    "hcpa_folio": "1959260000",
+    "centroid": [
+      -82.450059,
+      27.921617
+    ],
+    "notes": "3,250 sq ft, 1.0 acre, HCPA DBA FIRE STATION #17. Severely damaged by Hurricane Helene flooding in September 2024; crews working from modular trailers. Still standing."
+  },
+  {
+    "id": "bld-9507",
+    "name": "Junior League of Tampa Headquarters, 87 Columbia Dr",
+    "structure_type": "clubhouse / organization headquarters",
+    "existence": {
+      "start": "1963",
+      "end": null,
+      "precision": "year",
+      "note": "HCPA year_built_act 1962; dedication 8 March 1964 per Junior League publications."
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0008"
+    ],
+    "address": "87 Columbia Dr, Tampa FL 33606",
+    "hcpa_folio": "1962950000",
+    "centroid": [
+      -82.454215,
+      27.931473
+    ],
+    "notes": "6,692 sq ft, 0.48 acre, HCPA DBA JUNIOR LEAGUE OF TAMPA. On land that was part of Marjorie Park."
   }
 ]

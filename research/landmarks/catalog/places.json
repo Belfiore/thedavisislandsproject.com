@@ -98,5 +98,35 @@
       "end": null,
       "precision": "year"
     }
+  },
+  {
+    "id": "plc-9511",
+    "name": "Davis Islands Park (Davis Islands Playground), 155 Columbia Drive",
+    "place_type": "park_playground",
+    "alternate_names": [
+      {
+        "name": "Davis Islands Playground",
+        "attested_in": [
+          "src-9522"
+        ],
+        "note": "OSM way 28924569 name; City of Tampa directory uses Davis Islands Park."
+      }
+    ],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    },
+    "notes": "City of Tampa playground directory lists Davis Islands Park at 155 Columbia Dr. OSM way 28924569 names the sports centre 'Davis Islands Playground'. The OSM centroid falls inside HCPA folio 1962850000 (35 Columbia Dr, City of Tampa, DBA MARJORIE PARK.), so the playground lies on Marjorie Park land. Opening date not found."
+  },
+  {
+    "id": "plc-9512",
+    "name": "Tampa Fire Rescue Station No. 17 site, 601 E Davis Blvd",
+    "place_type": "civic_site",
+    "existence": {
+      "start": "1958",
+      "end": null,
+      "precision": "year"
+    }
   }
 ]

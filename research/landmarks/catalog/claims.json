@@ -275,5 +275,77 @@
       "src-9515"
     ],
     "citation": "HCPA folio 1962850000 (35 Columbia Dr, 17.07 acres, DBA MARJORIE PARK.)."
+  },
+  {
+    "id": "clm-9520",
+    "subject": "bld-9506",
+    "predicate": "location_and_construction",
+    "value": "Tampa Fire Station No. 17 stands at 601 E Davis Blvd (HCPA folio 1959260000, 3,250 sq ft, 1.0 acre, year built 1958). For decades the Platt and Magnolia station covered the islands; Mayor Nick Nuccio agreed in 1957 to build an island station; the 601 E Davis Blvd site was finalized in 1958; the station was dedicated and opened in April 1959.",
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9515",
+      "src-9517",
+      "src-9518",
+      "src-9522"
+    ],
+    "citation": "HCPA parcel CSV 2026-12-15; Old Tampa Photos fire station page; FOX 13 (9 Sep 2025); OSM node 367822235."
+  },
+  {
+    "id": "clm-9521",
+    "subject": "bld-9506",
+    "predicate": "helene_damage_and_status",
+    "value": "Hurricane Helene (26 Sep 2024) pushed about 3 feet of water into Station 17, damaging drywall, furniture, HVAC, electrical systems and bay doors. Crews have lived and worked from modular trailers since December 2024. The station also houses Tampa's marine rescue unit. As of September 2025 the city was seeking $23 million to demolish and rebuild an elevated station.",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9518"
+    ],
+    "citation": "FOX 13, 9 Sep 2025; WFTS Tampa Bay 28 interview with Adri Colina, Sep 2025."
+  },
+  {
+    "id": "clm-9522",
+    "subject": "plc-9511",
+    "predicate": "identity_and_location",
+    "value": "Davis Islands Park (also called Davis Islands Playground) is a City of Tampa park at 155 Columbia Dr with a playground, basketball court, ball fields, shelters and restrooms. Its OSM centroid lies inside the City-owned Marjorie Park parcel (folio 1962850000). Opening date not found.",
+    "precision": "unknown",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9520",
+      "src-9522"
+    ],
+    "citation": "City of Tampa playgrounds directory; OSM way 28924569; HCPA ArcGIS point-in-parcel query 2026-12-17."
+  },
+  {
+    "id": "clm-9523",
+    "subject": "plc-9511",
+    "predicate": "pickleball_conversion",
+    "value": "In May 2025 the City resurfaced and repainted the Davis Islands basketball court at 155 Columbia Dr for dual basketball and pickleball use.",
+    "precision": "month",
+    "evidence_class": "unverified_assertion",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9521"
+    ],
+    "citation": "City of Tampa news release, May 2025 (read via search summary).",
+    "notes": "Upgrade to corroborated after reading the release directly."
+  },
+  {
+    "id": "clm-9524",
+    "subject": "bld-9507",
+    "predicate": "site_and_dedication",
+    "value": "The Junior League of Tampa headquarters at 87 Columbia Dr (HCPA folio 1962950000, 6,692 sq ft, year built 1962) stands on land that was part of Marjorie Park, deeded by Mayor Nick Nuccio on 8 June 1959; the headquarters was dedicated 8 March 1964.",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9515",
+      "src-9523",
+      "src-9524"
+    ],
+    "citation": "HCPA parcel CSV; Tampa Bay 28; Junior League of Tampa publications (via summaries)."
   }
 ]

@@ -189,5 +189,45 @@
     "source_refs": [
       "src-9510"
     ]
+  },
+  {
+    "id": "evt-9519",
+    "title": "Tampa Fire Station No. 17 dedicated and opened on Davis Islands",
+    "start": "1959-04",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-9517"
+    ]
+  },
+  {
+    "id": "evt-9520",
+    "title": "Hurricane Helene floods Fire Station No. 17; crews later move into modular trailers",
+    "start": "2024-09-26",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-9518"
+    ]
+  },
+  {
+    "id": "evt-9521",
+    "title": "Junior League of Tampa headquarters on Davis Islands dedicated",
+    "start": "1964-03-08",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-9524"
+    ]
+  },
+  {
+    "id": "evt-9522",
+    "title": "Davis Islands Park basketball court resurfaced for dual basketball and pickleball use",
+    "start": "2025-05",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-9521"
+    ]
   }
 ]

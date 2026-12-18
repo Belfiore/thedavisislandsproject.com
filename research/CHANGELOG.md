@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 (PR #27 addition: fire station, neighborhood park and civic headquarters, research/iconic-landmarks-95xx)
+
+- Added to `research/landmarks/catalog/`: `src-9517`..`src-9524`, `plc-9511`, `plc-9512`, `bld-9506`, `bld-9507`, `org-9507`, `org-9508`, `evt-9519`..`evt-9522`, `clm-9520`..`clm-9524`, `ast-9532`, `ast-9533`.
+- Added to `research/datasets/landmarks/`: `lm-9517` Tampa Fire Rescue Station No. 17, `lm-9518` Davis Islands Park (Davis Islands Playground), `lm-9519` Junior League of Tampa Headquarters. Totals now 24 landmarks (17 standing, 4 transformed, 3 demolished; 10 hero-featured) and 45 HTTP-200 credited photos.
+- Fixed unquoted commas in 42 URL fields of `landmarks-media.csv`.
+- Updated `research/reports/prompts/claude-interactive-landmarks.md` to replace the hardcoded 5-item `/explore` list with the full catalog.
+
 ## 2026-12-17 (Iconic Davis Islands landmarks, lost treasures & unified map-pin dataset batch 95xx, research/iconic-landmarks-95xx)
 
 - New topic package `research/landmarks/` (`src-9501`..`src-9516`, `plc-9501`..`plc-9510`, `bld-9501`..`bld-9505`, `org-9501`..`org-9506`, `per-9501`..`per-9506`, `evt-9501`..`evt-9518`, `clm-9501`..`clm-9519`, `ast-9501`..`ast-9531`).

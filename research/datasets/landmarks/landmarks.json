@@ -1,15 +1,15 @@
 {
   "batch": "95xx",
   "generated_on": "2026-12-17",
-  "scope": "Unified canonical catalog of 21 iconic Davis Islands landmarks (standing, transformed, and lost) combining Batch 95xx civic/cultural/lost landmarks with cross-referenced Batch 93xx waterfront landmarks and The Village.",
+  "scope": "Unified canonical catalog of Davis Islands landmarks (standing, transformed, and lost) combining Batch 95xx civic/cultural/lost landmarks and neighborhood civic and park landmarks with cross-referenced Batch 93xx waterfront landmarks and The Village.",
   "coordinate_system": "WGS84 (EPSG:4326)",
   "counts": {
-    "total_landmarks": 21,
+    "total_landmarks": 24,
     "hero_featured": 10,
-    "standing": 14,
+    "standing": 17,
     "transformed": 4,
     "demolished": 3,
-    "verified_photos": 43
+    "verified_photos": 45
   },
   "landmarks": [
     {
@@ -910,6 +910,131 @@
         "bld-0012",
         "org-1205",
         "per-0009"
+      ]
+    },
+    {
+      "id": "lm-9517",
+      "slug": "tampa-fire-station-17",
+      "name": "Tampa Fire Rescue Station No. 17",
+      "short_label": "Fire Station 17",
+      "category": "civic_hospital",
+      "status": "standing",
+      "year_built": 1958,
+      "year_demolished": null,
+      "era_label": "1958–Present",
+      "lat": 27.921617,
+      "lon": -82.450059,
+      "address": "601 E Davis Blvd, Tampa, FL 33606",
+      "location_precision": "parcel_centroid",
+      "hero_featured": false,
+      "pin_summary": "Davis Islands' first fire station, opened April 1959 at 601 E Davis Blvd and home to Tampa's marine rescue unit; flooded by Hurricane Helene in 2024, with crews working from trailers while the city plans an elevated rebuild.",
+      "story_markdown": "For decades after Davis Islands was built, the island had no fire station of its own. The station at Platt and Magnolia on the mainland was considered close enough to cover fires on the islands. In 1957 Mayor Nick Nuccio agreed to build a station on the island. Some wanted it at Peter O. Knight Airport, but in 1958 the city settled on 601 E Davis Blvd. Fire Station No. 17 was dedicated and opened in April 1959.\n\nThe 3,250-square-foot station sits on a one-acre city parcel on the east side of East Davis Boulevard, and it also houses Tampa's marine rescue unit. When Hurricane Helene passed on September 26, 2024, storm surge pushed about three feet of water into the station, damaging drywall, furniture, HVAC, electrical systems and bay doors. Since December 2024 the firefighters have lived and worked from modular trailers on the site.\n\nAs of September 2025 the city was seeking about $23 million in state and federal funding to demolish the station and rebuild it elevated against future storms.",
+      "highlights": [
+        "Built 1958 at 601 E Davis Blvd; dedicated and opened April 1959",
+        "Before 1959 the Platt and Magnolia station on the mainland covered the islands",
+        "Also houses Tampa's marine rescue unit",
+        "Hurricane Helene (Sept 26, 2024) flooded the station with about 3 feet of water; crews have worked from modular trailers since December 2024",
+        "City seeking about $23 million to rebuild an elevated station (as of Sept 2025)"
+      ],
+      "primary_photo_id": "ast-9532",
+      "media_ids": [
+        "ast-9532",
+        "ast-9533"
+      ],
+      "source_ids": [
+        "src-9515",
+        "src-9517",
+        "src-9518",
+        "src-9519",
+        "src-9522"
+      ],
+      "claim_ids": [
+        "clm-9520",
+        "clm-9521"
+      ],
+      "cross_ref_ids": [
+        "bld-9506",
+        "plc-9512",
+        "org-9507"
+      ]
+    },
+    {
+      "id": "lm-9518",
+      "slug": "davis-islands-park-playground",
+      "name": "Davis Islands Park (Davis Islands Playground)",
+      "short_label": "Davis Islands Park",
+      "category": "park_recreation",
+      "status": "standing",
+      "year_built": null,
+      "year_demolished": null,
+      "era_label": "City park (opening date not yet found)",
+      "lat": 27.9289844,
+      "lon": -82.4533912,
+      "address": "155 Columbia Dr, Tampa, FL 33606",
+      "location_precision": "osm_feature_centroid",
+      "hero_featured": false,
+      "pin_summary": "City of Tampa neighborhood park at 155 Columbia Drive on Marjorie Park land, with a children's playground, ball fields, shelters and a basketball court resurfaced for pickleball in 2025.",
+      "story_markdown": "Davis Islands Park, also called the Davis Islands Playground, is the City of Tampa's neighborhood park at 155 Columbia Drive, just east of Roy Jenkins Pool and south of the Marjorie Park marina area. The city's playground directory lists it with shelters, ball fields, play courts, a playground and restrooms.\n\nThe park sits on city land recorded under the Marjorie Park parcel (35 Columbia Dr), so it is part of the larger Marjorie Park recreation area along the east side of the island. In May 2025 the city resurfaced and repainted its basketball court so it can be used for both basketball and pickleball.\n\nThe date the playground and ball fields were first built has not yet been found in the sources examined.",
+      "highlights": [
+        "Listed by City of Tampa Parks and Recreation as Davis Islands Park, 155 Columbia Drive",
+        "Playground, ball fields, play courts, shelters and restrooms",
+        "Lies on the city-owned Marjorie Park parcel (HCPA folio 1962850000)",
+        "Basketball court resurfaced for dual basketball and pickleball use in May 2025"
+      ],
+      "primary_photo_id": null,
+      "media_ids": [],
+      "source_ids": [
+        "src-9520",
+        "src-9521",
+        "src-9522",
+        "src-9515"
+      ],
+      "claim_ids": [
+        "clm-9522",
+        "clm-9523"
+      ],
+      "cross_ref_ids": [
+        "plc-9511",
+        "plc-0008"
+      ]
+    },
+    {
+      "id": "lm-9519",
+      "slug": "junior-league-of-tampa-headquarters",
+      "name": "Junior League of Tampa Headquarters",
+      "short_label": "Junior League",
+      "category": "civic_hospital",
+      "status": "standing",
+      "year_built": 1964,
+      "year_demolished": null,
+      "era_label": "1964–Present",
+      "lat": 27.931473,
+      "lon": -82.454215,
+      "address": "87 Columbia Dr, Tampa, FL 33606",
+      "location_precision": "parcel_centroid",
+      "hero_featured": false,
+      "pin_summary": "Headquarters of the Junior League of Tampa since 1963–1964, built on land that was part of Marjorie Park next to Seddon Channel.",
+      "story_markdown": "The Junior League of Tampa, a women's civic nonprofit, has been headquartered at 87 Columbia Drive on Davis Islands for about sixty years. The site was part of Marjorie Park; the League's own publications say Mayor Nick Nuccio deeded the land on June 8, 1959.\n\nThe headquarters was dedicated on March 8, 1964, and its meeting hall is named for Martha Ferman, a longtime League president. The building stands between the Davis Islands Garden Club and the Marjorie Park marina along the Seddon Channel waterfront.",
+      "highlights": [
+        "87 Columbia Dr, on land that was part of Marjorie Park",
+        "Land deeded by Mayor Nick Nuccio on June 8, 1959 (Junior League publications)",
+        "Headquarters dedicated March 8, 1964",
+        "Nearly 1,900 members from Hillsborough and Pasco counties"
+      ],
+      "primary_photo_id": null,
+      "media_ids": [],
+      "source_ids": [
+        "src-9515",
+        "src-9523",
+        "src-9524"
+      ],
+      "claim_ids": [
+        "clm-9524"
+      ],
+      "cross_ref_ids": [
+        "bld-9507",
+        "org-9508",
+        "plc-0008"
       ]
     }
   ]

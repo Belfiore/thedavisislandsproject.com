@@ -589,6 +589,90 @@
         "primary_photo_id": "ast-9318",
         "media_count": 3
       }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9517",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.450059,
+          27.921617
+        ]
+      },
+      "properties": {
+        "id": "lm-9517",
+        "slug": "tampa-fire-station-17",
+        "name": "Tampa Fire Rescue Station No. 17",
+        "short_label": "Fire Station 17",
+        "category": "civic_hospital",
+        "status": "standing",
+        "year_built": 1958,
+        "year_demolished": null,
+        "era_label": "1958–Present",
+        "address": "601 E Davis Blvd, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Davis Islands' first fire station, opened April 1959 at 601 E Davis Blvd and home to Tampa's marine rescue unit; flooded by Hurricane Helene in 2024, with crews working from trailers while the city plans an elevated rebuild.",
+        "primary_photo_id": "ast-9532",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9518",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.4533912,
+          27.9289844
+        ]
+      },
+      "properties": {
+        "id": "lm-9518",
+        "slug": "davis-islands-park-playground",
+        "name": "Davis Islands Park (Davis Islands Playground)",
+        "short_label": "Davis Islands Park",
+        "category": "park_recreation",
+        "status": "standing",
+        "year_built": null,
+        "year_demolished": null,
+        "era_label": "City park (opening date not yet found)",
+        "address": "155 Columbia Dr, Tampa, FL 33606",
+        "location_precision": "osm_feature_centroid",
+        "hero_featured": false,
+        "pin_summary": "City of Tampa neighborhood park at 155 Columbia Drive on Marjorie Park land, with a children's playground, ball fields, shelters and a basketball court resurfaced for pickleball in 2025.",
+        "primary_photo_id": null,
+        "media_count": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9519",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.454215,
+          27.931473
+        ]
+      },
+      "properties": {
+        "id": "lm-9519",
+        "slug": "junior-league-of-tampa-headquarters",
+        "name": "Junior League of Tampa Headquarters",
+        "short_label": "Junior League",
+        "category": "civic_hospital",
+        "status": "standing",
+        "year_built": 1964,
+        "year_demolished": null,
+        "era_label": "1964–Present",
+        "address": "87 Columbia Dr, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Headquarters of the Junior League of Tampa since 1963–1964, built on land that was part of Marjorie Park next to Seddon Channel.",
+        "primary_photo_id": null,
+        "media_count": 0
+      }
     }
   ]
 }

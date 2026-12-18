@@ -1,5 +1,16 @@
 # Research log
 
+## 2026-12-17 (America/New_York): PR #27 addition, fire station, parks and civic spots
+
+Seb's ask (t146u): the `/explore` map only shows a few places (Peter O. Knight, Bay Isle, Roy Jenkins). He wants all of them, including TGH, Merry Makers, the fire station, parks and tennis courts. Seb chose: add Fire Station #17 and remaining parks to PR #27 first.
+
+### Done
+- Tampa Fire Rescue Station No. 17: 601 E Davis Blvd (not 601 S Davis Blvd; that address is airport right-of-way). HCPA folio 1959260000, built 1958, opened April 1959, parcel centroid -82.450059, 27.921617. Flooded by Helene Sept 2024; crews in trailers; elevated rebuild sought.
+- Davis Islands Park / Playground: City directory address 155 Columbia Dr. OSM way 28924569 centroid -82.4533912, 27.9289844 falls inside the City-owned Marjorie Park parcel. Opening date not found. No credited open photo found.
+- Junior League of Tampa Headquarters: 87 Columbia Dr, HCPA 1962, dedicated 8 March 1964, on former Marjorie Park land. No credited open photo found.
+- Checked and not added: Dog Park (already in lm-9304), post office (contract unit inside 232 E Davis pharmacy), Park at Road Apex (unnamed), St. Andrew's rectory at 159 W Davis, library (none on the island), trail (no distinct named City facility verified).
+- Found and fixed a CSV quoting defect in `landmarks-media.csv` from the first 95xx commit.
+
 ## 2026-12-17 (America/New_York): Iconic Davis Islands landmarks & unified map-pin dataset batch 95xx, research/iconic-landmarks-95xx
 
 Seb's ask (17 Dec 2026, t144u): rich clickable markers over Davis Islands' iconic places (standing and lost)—such as the Coliseum, Merry Makers Club, Mirasol, Palace of Florence, Country Club & Golf Course, Yacht Club, and The Village—on both the homepage hero map and `/explore`.
