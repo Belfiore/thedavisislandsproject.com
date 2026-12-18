@@ -398,11 +398,11 @@ Built on `fable/storms-3d-animation` from `main` at `65862c3`. Nothing under `re
 
 **Checks (2026-12-18).** `npm run typecheck` clean. `npm test` 188 of 188 (14 new in `tests/storm-theatre.test.ts`). `npm run build` passes. `npm run test:e2e`, with software rendering: 53 of 54 on the final run and 54 of 54 on the run before it. All 6 new tests in `tests/browser/storm-theatre.spec.ts` and the 6 existing storms tests pass on every run. The one failure is `buildings.spec.ts` "a photograph on a business card opens the gallery": the gallery's picture loads from an outside host that this machine's network refuses, and the page shows its "Preview unavailable" fallback. The same test fails the same way on an untouched checkout of `main` (`65862c3`) on this machine, and that page is not changed on this branch. Playwright's pinned Chromium build is not installed on this machine, so the tests ran on the Chromium that is (build 1243). Looked at in Chromium at 1440 by 900 and 390 by 844: Helene's afternoon, the 00:42 peak, Milton's low and the aftermath. The picture draws in 33 to 72 draw calls.
 
+**Lot positions kept (2026-12-18, on the owner's say-so).** The aftermath chapter publishes a position and two day counts for each of the 185 lots, a change from counts only. The owner was asked and chose to keep them (G04 in `DATA_SOURCES.md`). GitHub's `verify` check passed on the pull request (31) at `395fbf9`. Not merged.
 ### Not done, and why
 
 - **Frame rate was not measured on a graphics card.** This machine has none, so every look and test ran on software rendering, where the scene starts at its lowest quality. The scene steps its own quality down if frames run slow, but 60 frames a second on a real card is unverified.
 - **The sound was not heard.** The machine has no audio output. The mix is unit-tested and the button is tested in the browser; the balance needs a listen.
-- **Publishing lot positions is a change of rule** and waits on the owner (G04).
 - **The mainland is not drawn.** The atlas holds only the island, so the replay shows it alone in the bay.
 - **No high-water marks, island outage record or surveyed barrier line** exist in the record to check the modeled water, the lamps or the ring against (R11). Bay depths are not in the record (R12).
 - **The hospital is lit throughout Helene's flood** because its ground stays dry in the model. Whether it kept grid power is not in the record; the caption does not claim it.
