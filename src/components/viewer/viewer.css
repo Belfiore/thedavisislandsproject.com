@@ -1,0 +1,239 @@
+/* The site's one full-window photo viewer (lightbox.tsx). A top bar, a stage that takes only the
+   space left over, and a footer with the caption and every control, so no control sits on the
+   picture. An optional detail panel goes beside the stage, or under it on a narrow window. */
+html:has(dialog.lightbox[open]) {
+  overflow: hidden;
+}
+dialog.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #10211f;
+  color: #f4efe0;
+}
+dialog.lightbox::backdrop {
+  background: #0c1a18e6;
+}
+.lightboxBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+}
+.withAside .lightboxBody {
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 470px);
+}
+.lightboxMain {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.lightboxTop {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  min-height: 62px;
+  padding: 10px 12px 8px 22px;
+}
+.lightboxCount {
+  font: 600 14px var(--sans);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.lightboxCount span {
+  font-weight: 400;
+  opacity: 0.66;
+}
+.lightboxClose {
+  flex: none;
+  margin-left: auto;
+}
+.lightbox button {
+  color: inherit;
+}
+.lightboxClose,
+.lightboxControls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 44px;
+  background: #f4efe01a;
+  font: 600 13.5px var(--sans);
+}
+.lightboxClose:hover,
+.lightboxControls button:hover:not(:disabled) {
+  background: #f4efe0;
+  color: var(--ink);
+}
+.lightboxControls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.lightboxControls button:focus-visible,
+.lightboxClose:focus-visible {
+  outline: 2px solid #f5ac7d;
+  outline-offset: 2px;
+}
+/* The stage: whatever is left after the bar, the caption and the controls. */
+.lightboxStage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 18px;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.lightboxFoot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 12px 18px 16px 22px;
+}
+.lightboxCaption {
+  flex: 1 1 320px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lightboxCaption a {
+  color: inherit;
+}
+.lightboxControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-left: auto;
+}
+.zoomControls,
+.stepControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zoomLevel {
+  min-width: 3.4em;
+  text-align: center;
+  font: 600 13px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+/* One width for "Enlarge" and "Fit to window", so zooming never moves the controls or the caption. */
+.zoomToggle {
+  min-width: 148px;
+  padding: 0 16px;
+}
+.lightboxAside {
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border-left: 1px solid var(--line);
+}
+
+/* The zoomable picture. At rest it is fitted whole; zoom is a transform from its top-left. */
+.zoomImage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.zoomImage img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: 0 0;
+  will-change: transform;
+  box-shadow: 0 24px 60px -24px #000c;
+}
+.zoomImage[data-ready='true'] img {
+  inset: auto;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+}
+.zoomImage[data-ready='true'] {
+  cursor: zoom-in;
+}
+.zoomImage[data-zoomed='true'] {
+  cursor: zoom-out;
+}
+.zoomImage[data-zoomed='true'] img {
+  box-shadow: none;
+}
+/* Anything on the stage that is not a picture: centred, never larger than the stage. */
+.stagePlain {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 8px;
+}
+.stagePlain > * {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+@media (max-width: 900px) {
+  /* With a detail panel, the viewer takes most of the window and the panel follows it. */
+  .withAside .lightboxBody {
+    display: block;
+    height: auto;
+  }
+  dialog.lightbox.withAside {
+    overflow-y: auto;
+  }
+  .withAside .lightboxMain {
+    height: 82dvh;
+  }
+  .lightboxAside {
+    border-left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .lightboxTop {
+    padding-left: 16px;
+    min-height: 56px;
+  }
+  .lightboxStage {
+    margin: 0 8px;
+  }
+  .lightboxFoot {
+    padding: 10px 12px 14px 16px;
+  }
+  .lightboxCaption {
+    flex-basis: 100%;
+  }
+  .lightboxControls {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .zoomToggle {
+    min-width: 132px;
+    padding: 0 12px;
+  }
+}
