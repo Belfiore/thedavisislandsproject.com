@@ -148,3 +148,10 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - **Junior League headquarters photo and architect:** no credited open photo found; architect attribution (Harry MacEwen) seen only in a search summary, not verified.
 - **Fire Station 17 rebuild status after September 2025:** later reports were not examined directly.
 
+
+## Batch 98xx gaps (2026-12-18)
+
+- **Modern photos of 14 Village buildings:** none free to reuse found on Commons, Flickr or Openverse (bld-0018 to bld-0026, bld-0029, bld-0030, bld-0032 to bld-0034). Fix: Seb's own photos (PHOTO_SHOT_LIST.md), or a check of KartaView frames (A9801).
+- **KartaView frames along East Davis Blvd (2016-2020):** metadata shows coverage, images not viewed. Could give free CC BY-SA 4.0 views if the frames show the fronts.
+- **Mapillary coverage:** unknown; the API needs an access token.
+- **"Island Laundry Center" at 216-218 (2007):** name not in the occupancy records; relation to "Davis Island Cleaners, 24 HR Coin Laundry" unknown (clm-9803).

@@ -172,3 +172,11 @@
 ## 2026-12-17 (Batch 94xx CI fix and Tier 3 labeling)
 - Fixed 28 JSON-schema errors in `research/dp-davis-houses/catalog/assets.json` (`local_copy` was `null`; the field is now omitted, matching existing assets). Caught by CI `tests/test_auction_package.py::test_catalog_validates`, which local validate.py missed earlier only because jsonschema was not installed.
 - Tier 3 (32 houses known only from HCPA 1924-1926 year built) relabeled "Davis-era house (builder not yet verified)" in names, summaries, CSV and GeoJSON; added `tier_label` and `dp_davis_documented` columns. README and Claude prompt now require Tier 3 to be shown visually distinct and labeled unverified.
+
+## 2026-12-18: Batch 98xx: free modern Village photos search and shot list
+
+- Searched for free modern photos of the 14 Village buildings without an archival photo. None found (clm-9801).
+- Added six CC BY 2.5 photos of the Bay Isle Building, 2006-2007, by Ebyabe (ast-9801 to ast-9806) and three NC-licensed Flickr near misses (ast-9807 to ast-9809) to the Village media index.
+- Added research/datasets/village-media/PHOTO_SHOT_LIST.md for Seb's own photos, with a proposed CC BY 4.0 licence credited to Sebastian Belfiore.
+- New package research/village-modern-photos/ (src-9801 to src-9806, ast-9801 to ast-9809, clm-9801 to clm-9804). Reports updated. No binaries committed.
+- The six Bay Isle photos are listed as credited links, not open items: scripts/compile-village-media.mjs accepts only public_domain and CC BY 3.0 as open. Recommended: add CC BY 2.5 and CC BY 4.0 there.
