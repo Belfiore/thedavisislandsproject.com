@@ -1,0 +1,671 @@
+[
+  {
+    "id": "clm-9301",
+    "subject": "plc-1202",
+    "predicate": "site_deed_and_bond",
+    "value": "D. P. Davis deeded the hospital site on Davis Islands to the City of Tampa and voters approved a $1 million bond issue on March 19, 1925",
+    "start": "1925-03-19",
+    "end": "1925-03-20",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9301"
+    ],
+    "citation": "TGH official history timeline (1925).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9302",
+    "subject": "bld-0009",
+    "predicate": "opening_capacity",
+    "value": "Tampa Municipal Hospital opened on Davis Islands in 1927 with 186 beds alongside the Gordon Keller School of Nursing",
+    "start": "1927",
+    "end": "1928",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9301"
+    ],
+    "citation": "TGH official history timeline (1927).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9303",
+    "subject": "org-1209",
+    "predicate": "name_change",
+    "value": "Tampa Municipal Hospital was officially renamed Tampa General Hospital in 1956",
+    "start": "1956",
+    "end": "1957",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9301"
+    ],
+    "citation": "TGH official history timeline (1956).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9304",
+    "subject": "bld-9301",
+    "predicate": "pavilions_1986_1992",
+    "value": "TGH opened the West Pavilion and received Florida Level I Trauma Center designation in 1986, began its aeromedical helicopter program in 1989, and opened the Children's Medical Center in the East Pavilion in 1992",
+    "start": "1986",
+    "end": "1993",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9301"
+    ],
+    "citation": "TGH official history timeline (1986, 1989, 1992).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9305",
+    "subject": "bld-9301",
+    "predicate": "bayshore_pavilion",
+    "value": "The Bayshore Pavilion opened in phases starting in 2007 with Emergency & Trauma, Neuroscience ICU, and Trauma ICU, followed by Cardiovascular, Women's, and Digestive Centers",
+    "start": "2007",
+    "end": "2008",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9301"
+    ],
+    "citation": "TGH official history timeline (2007).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9306",
+    "subject": "plc-1202",
+    "predicate": "helipads_and_aquafence",
+    "value": "TGH added two rooftop helipads atop the Bayshore Pavilion in 2024 and deployed a roughly 1,000-foot AquaFence flood barrier around the campus during Hurricanes Helene and Milton",
+    "start": "2024",
+    "end": "2025",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9303",
+      "src-9304",
+      "src-1229"
+    ],
+    "citation": "Groundbreak (Oct 2026), AquaFence case study, and src-1229.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9307",
+    "subject": "bld-9302",
+    "predicate": "taneja_tower_specs",
+    "value": "Taneja Surgical, Neuroscience & Transplant Tower is a 13-story (plaza + 12 floors), 565,000 sq ft building with 144 beds and 31 operating suites; broke ground April 15, 2024, topped out April 2026, opening scheduled 2028",
+    "start": "2024-04-15",
+    "end": "2028-12-31",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9302",
+      "src-9303"
+    ],
+    "citation": "TGH official Taneja Tower page and Groundbreak Oct 14, 2026 report.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9308",
+    "subject": "bld-9301",
+    "predicate": "lidar_massing_discrepancy",
+    "value": "City building outline city-392785 merges 6 OSM hospital wings (30,668.7 m2 total) into one polygon whose 2025 USGS lidar median is 20.88 m despite an eave of 5.28 m, a peak roof height of 42.31 m (3,836,262 lidar points), and 2,485 m2 of additional roof beyond the City outline",
+    "start": "2025",
+    "end": "2026",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9313",
+      "src-9314"
+    ],
+    "citation": "data/scene/island-2026.json (city-392785) and public/atlas.json OSM ways 948831487..948831496.",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-9301"
+    ],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9309",
+    "subject": "bld-9304",
+    "predicate": "south_tower_lidar_height",
+    "value": "TGH south campus tower city-322748 at (-82.45929, 27.93707) measures 2,420.2 m2 with 2025 lidar median 31.92 m, eave 27.61 m, and top 35.99 m (parapet roof)",
+    "start": "2025",
+    "end": "2026",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9313"
+    ],
+    "citation": "data/scene/island-2026.json (city-322748).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9310",
+    "subject": "bld-9303",
+    "predicate": "parking_garages_lidar",
+    "value": "Three TGH structured parking garages (city-352625, city-44302, city-778346) total 19,177.4 m2 of footprint and stand 20.26 to 20.53 m lidar median (tops 21.44 to 22.63 m)",
+    "start": "2025",
+    "end": "2026",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9313"
+    ],
+    "citation": "data/scene/island-2026.json (city-352625, city-44302, city-778346).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9311",
+    "subject": "plc-9301",
+    "predicate": "marjorie_park_slips",
+    "value": "Marjorie Park Yacht Basin (Marjorie Park Marina) is operated by City of Tampa Parks & Recreation with 32 monthly permanent slips, transient slips ($2/hr up to 4 hr, $2/ft/day), fuel dock (off-road diesel and mid-grade rec gas), and pumpout station",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9305"
+    ],
+    "citation": "City of Tampa Marina, Docks, and Boat Ramps page (updated 2026-09-09).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9312",
+    "subject": "bld-9305",
+    "predicate": "dockmaster_lidar",
+    "value": "Marjorie Park Marina Dock Master building at 97 Columbia Dr (city-33666, built 2005) measures 304.1 m2 with 2025 lidar median 5.16 m, top 7.03 m, hip roof, and houses restrooms, laundry, showers, weather station, and ship store",
+    "start": "2025",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9305",
+      "src-9313"
+    ],
+    "citation": "City of Tampa marina page and data/scene/island-2026.json (city-33666).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9313",
+    "subject": "plc-9301",
+    "predicate": "marjorie_park_piers_osm",
+    "value": "OSM maps two main pier spines in Marjorie Park Marina (ways 281708591 at -82.45443, 27.93057 and 281708601 at -82.45381, 27.93039) projecting into the dredged basin adjacent to Marjorie Park",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9314"
+    ],
+    "citation": "public/atlas.json line features 281708591 and 281708601.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9314",
+    "subject": "plc-9301",
+    "predicate": "marjorie_park_1926_origin",
+    "value": "Dredging and seawall construction at the Davis Islands Yacht Basin adjacent to Marjorie Park were underway by October-November 1926, with boats moored at the Municipal Yacht Basin docks by October 12, 1927",
+    "start": "1926-10-28",
+    "end": "1927-10-13",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9315"
+    ],
+    "citation": "Burgert Brothers photographs HCPLC id 17033 (1926-10-28), 4348 (1926-11-12), and 6396 (1927-10-12).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9315",
+    "subject": "org-9301",
+    "predicate": "diyc_founding",
+    "value": "Davis Island Yacht Club was founded in 1933 as the Tampa Sailing Squadron and renamed Davis Island Yacht Club in 1941; it is a private, member-owned club at 1315 Severn Ave (27\u00b054.47 N, 82\u00b027.09 W)",
+    "start": "1933",
+    "end": "1942",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9306",
+      "src-9307"
+    ],
+    "citation": "DIYC official Club History page and Old Tampa Photos.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9316",
+    "subject": "plc-9302",
+    "predicate": "diyc_facilities_and_hoists",
+    "value": "DIYC grounds form a natural harbor and breakwater opening onto the charted seaplane basin, equipped with wet and dry slips, a small-boat boathouse, marine railway, swimming pool, and three hoists (1-ton, 2-ton, and 5-ton)",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9306"
+    ],
+    "citation": "DIYC Club History and Star North American Championship / About pages.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9317",
+    "subject": "plc-9302",
+    "predicate": "diyc_slip_count_estimate",
+    "value": "Secondary local history reports approximately 150 wet slips and 50 dry-storage spaces (~200 boat spaces total) at DIYC; exact current member slip count is not published on DIYC's public history page",
+    "start": "2020",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-9307",
+      "src-9306"
+    ],
+    "citation": "Old Tampa Photos (2020) vs DIYC public pages.",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-9303"
+    ],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9318",
+    "subject": "bld-9306",
+    "predicate": "diyc_clubhouse_lidar",
+    "value": "DIYC's 2004 clubhouse at 1315 Severn Ave (city-272510) measures 854.0 m2 with 2025 lidar median 9.24 m, top 12.54 m, hip roof; dockhouse city-114962 measures 78.0 m2 (h=3.27 m, top=3.66 m)",
+    "start": "2025",
+    "end": "2026",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9313"
+    ],
+    "citation": "data/scene/island-2026.json (city-272510, city-114962) and HCPA parcel 1272650000.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9319",
+    "subject": "plc-9302",
+    "predicate": "diyc_piers_osm",
+    "value": "OSM maps 4 pier polygons inside the DIYC basin (ways 624248555, 624248557, 624248559, 624251566) totaling 989 m2 of pier deck around (-82.450, 27.9085)",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9314"
+    ],
+    "citation": "public/atlas.json area features 624248555, 624248557, 624248559, 624251566.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9320",
+    "subject": "plc-1201",
+    "predicate": "ktpf_runway_4_22",
+    "value": "Peter O. Knight Airport (KTPF) Runway 4/22 is 3,583 x 100 ft (1,092 x 30 m) asphalt, headings 042\u00b0/222\u00b0 magnetic (037\u00b0/217\u00b0 true), threshold elevations 6.9 ft (RWY 4) and 6.0 ft (RWY 22), displaced thresholds 179 ft and 180 ft",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9308"
+    ],
+    "citation": "AirNav / FAA NASR record for KTPF (examined 2026-12-17).",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-9302"
+    ],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9321",
+    "subject": "plc-1201",
+    "predicate": "ktpf_runway_18_36",
+    "value": "Peter O. Knight Airport (KTPF) Runway 18/36 is 2,687 x 75 ft (819 x 23 m) asphalt, headings 178\u00b0/358\u00b0 magnetic (173\u00b0/353\u00b0 true), threshold elevations 5.9 ft (RWY 18) and 6.3 ft (RWY 36), displaced thresholds 203 ft and 201 ft",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9308"
+    ],
+    "citation": "AirNav / FAA NASR record for KTPF (examined 2026-12-17).",
+    "notes": null,
+    "conflict_refs": [
+      "cfl-9302"
+    ],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9322",
+    "subject": "plc-1201",
+    "predicate": "ktpf_elevation_and_coords",
+    "value": "KTPF reference point is 27.9154444\u00b0N, -82.4493889\u00b0W at surveyed elevation 7.4 ft (2.3 m) MSL; CTAF/UNICOM 122.725, AWOS-3PT 118.925, 100LL and Jet-A fuel, open to the public without a control tower",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9308"
+    ],
+    "citation": "AirNav / FAA NASR record for KTPF.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9323",
+    "subject": "bld-0012",
+    "predicate": "ktpf_1938_terminal_fate",
+    "value": "The 1938 WPA-funded Peter O. Knight Airport administration building (used by Eastern and National Airlines until 1946) was abandoned by 1962 and demolished in 1965; its seven WPA murals were removed, restored, and displayed at Tampa International Airport",
+    "start": "1938",
+    "end": "1966",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9309",
+      "src-9307",
+      "src-9315"
+    ],
+    "citation": "USF Florida Photograph 79 (1938-03-03), Burgert 13594 (1962-12-21 abandoned), and Old Tampa Photos.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9324",
+    "subject": "plc-1201",
+    "predicate": "ktpf_runway_renumbering_2011",
+    "value": "On January 13, 2011, KTPF runways were renumbered due to magnetic variation shift from 3/21 to 4/22 and from 17/35 to 18/36",
+    "start": "2011-01-13",
+    "end": "2011-01-14",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9312",
+      "src-9308"
+    ],
+    "citation": "Wikipedia citing FAA 2011 magnetic shift notice, consistent with current AirNav headings.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9325",
+    "subject": "bld-9307",
+    "predicate": "ktpf_hangars_lidar",
+    "value": "11 lidar-measured hangars and FBO buildings on the KTPF airfield (parcel 1693200000, 825 Severn Ave) range from 425.9 to 2,324.6 m2 in footprint and 4.21 to 8.41 m in lidar median height (tops 4.77 to 9.30 m), predominantly flat-roofed metal hangars",
+    "start": "2025",
+    "end": "2026",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9313"
+    ],
+    "citation": "data/scene/island-2026.json (11 buildings on parcel 1693200000).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9326",
+    "subject": "plc-9303",
+    "predicate": "seaplane_basin_boat_ramp",
+    "value": "The City of Tampa Davis Island Seaplane Basin Boat Ramp at 846 Severn Ave has 1 ramp with 2 lanes, a dock, trailer and standard parking, ADA access, and 24/7 operation (no restrooms)",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9310"
+    ],
+    "citation": "City of Tampa Parks & Recreation Boat Ramps page.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9327",
+    "subject": "plc-9304",
+    "predicate": "dog_beach_and_beach",
+    "value": "Davis Islands Dog Park & Dog Beach is located at 1002 Severn St along the Seaplane Basin, adjacent to Davis Islands Beach (one of four City-managed Tampa Bay beaches open sunrise to sunset)",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9310"
+    ],
+    "citation": "City of Tampa Dog Parks and Beaches pages.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9328",
+    "subject": "plc-9303",
+    "predicate": "seaplane_basin_east_piers",
+    "value": "OSM maps two small pier polygons on the east shore of the Seaplane Basin (ways 624251703 and 624251704 at -82.44771, 27.91119), 37 m2 and 39 m2",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9314"
+    ],
+    "citation": "public/atlas.json area features 624251703 and 624251704.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9329",
+    "subject": "plc-9306",
+    "predicate": "freedman_tennis_specs",
+    "value": "Sandra W. Freedman Tennis Complex at 59 Columbia Drive is a staffed City of Tampa facility with 8 clay courts, a practice wall, and a 597.0 m2 hip-roof clubhouse (city-134427, lidar median 6.44 m, top 7.72 m)",
+    "start": "2025",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9310",
+      "src-9313"
+    ],
+    "citation": "City of Tampa Tennis page and data/scene/island-2026.json (city-134427).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9330",
+    "subject": "bld-0010",
+    "predicate": "roy_jenkins_pool_basins",
+    "value": "OSM maps the two swimming pool basins at Roy Jenkins Pool (ways 775139318 at 308 m2 and 775139319 at 123 m2, centered near -82.4547, 27.9293)",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9314"
+    ],
+    "citation": "public/atlas.json area features 775139318 and 775139319.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9331",
+    "subject": "bld-9309",
+    "predicate": "garden_club_history_lidar",
+    "value": "Davis Islands Garden Club (founded 1936, rechartered April 26, 1946) built its 542.6 m2 flat-roof clubhouse at 81 Columbia Drive in 1957 on Seddon Channel land deeded by the City under Mayor Nick Nuccio (city-43088, lidar median 4.49 m, top 4.72 m)",
+    "start": "1957",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9311",
+      "src-9313",
+      "src-9315"
+    ],
+    "citation": "Davis Islands Garden Club history, HCPA parcel 1962920000, Burgert 8352 (1958-04-07), and island-2026.json.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9332",
+    "subject": "plc-9305",
+    "predicate": "seawall_1925_origin",
+    "value": "Perimeter seawall construction around Davis Islands began by March 1925 and was substantially completed along the north and west shores by 1926-1928, serving as a public promenade and spectator edge for bay speedboat races",
+    "start": "1925-03-16",
+    "end": "1928-06-24",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9315"
+    ],
+    "citation": "Burgert Brothers photographs HCPLC id 6970 (1925-03-16), 4269 (1926-03-06), 16423 (1926-06-02), and 6417 (1928-06-23).",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9333",
+    "subject": "plc-9301",
+    "predicate": "accurate_boat_mix_marinas",
+    "value": "Present-day vessel mix by basin: Marjorie Park Marina hosts power cruisers, center-console motorboats, and mid-size sailing cruisers (32 monthly + transient slips); DIYC is sailboat-dominant (keelboats, J/70s, Lightnings, Optis, catamarans, plus tenders); Seaplane Basin hosts trailered runabouts/center consoles at the 846 Severn ramp, kayaks/paddleboards, and moored sailboats",
+    "start": "2026",
+    "end": "2027",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9305",
+      "src-9306",
+      "src-9310"
+    ],
+    "citation": "City of Tampa marina & boat ramp pages and DIYC fleet/regatta records.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-9334",
+    "subject": "plc-1202",
+    "predicate": "tgh_2025_campus_footprint_count",
+    "value": "data/scene/island-2026.json records 16 lidar-measured buildings >= 600 m2 on and immediately adjacent to the north-end TGH campus (lat > 27.9345), led by city-392785 (30,668.7 m2, top 42.31 m) and city-322748 (2,420.2 m2, top 35.99 m)",
+    "start": "2025",
+    "end": "2026",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9313"
+    ],
+    "citation": "data/scene/island-2026.json spatial query lat > 27.9345.",
+    "notes": null,
+    "conflict_refs": [],
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian (research bot)"
+  }
+]

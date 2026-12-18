@@ -1,6 +1,6 @@
 # The 3D map, dressed and navigable · December 17, 2026
 
-Branch `fable/3d-map-overhaul`, from main at `4a1119e` and merged up to main at `5f26027`. Not merged into main and not deployed. `research/` and the Village pages were not touched.
+Branch `fable/3d-map-overhaul`, pull request 26, from main at `4a1119e` and brought up to main at `e1552d0`. The owner asked for it to be merged once GitHub's checks pass. `research/` and the Village pages were not touched.
 
 - **Street.** The 338 lidar paint fragments on East Davis are fitted into about 100 clean strokes: double yellow centre line, lane lines, stop bars and parking bays at one pitch, cut at the kerb, none crossing another. Paint, crossing lines and paving joints lie as a film on the paving and draw without flicker. The three crossings are brick pavers inside concrete bands, with corner beds and shrubs. Lamps, stop signs, sign posts, bins and picnic tables were rebuilt. Street trees have limbs and leaf sprays; palms have bowed trunks and hanging fronds.
 - **Water.** A shader with four scales of drifting ripples, sun glint and flecks, and colour by distance from the shore: turquoise in the canals and basins, deep blue in the bay, a pale line at the seawall.
@@ -19,7 +19,21 @@ What is honest to say about it:
 - The work was checked in a browser with software rendering only (no graphics card here). On such a machine the water is held still and trees keep their plain form, by design, and the first load is one to two seconds heavier than main. Frame rates on a real graphics card and on a real phone were not measured.
 - The trees of the surveyed street and the rule-planted trees beside them are two different drawings and look it at the crossings.
 
-Typecheck, 141 application tests, 10 Python tests, the production build and 34 of 35 Chrome journeys passed on the merged code. The one failure, the photograph gallery on a Village business card, needs images from library hosts this session's network blocks; nothing it touches was changed here. One journey was corrected: the Village transect clicked its next point before the first record had opened. Checked at 1440 and 390 pixels: the whole island, Tampa General, house roofs, Marjorie Park, the yacht club, the East Davis crossings from above and on foot, and 1926.
+Typecheck, 152 application tests, 10 Python tests, the production build and 40 of 41 Chrome journeys passed on the merged code in this session. The one failure here, the photograph gallery on a Village business card, needs images from library hosts this session's network blocks; GitHub's own run of the checks passed in full. One journey was corrected: the Village transect clicked its next point before the first record had opened. Checked at 1440 and 390 pixels: the whole island, Tampa General, house roofs, Marjorie Park, the yacht club, the East Davis crossings from above and on foot, and 1926.
+
+# Storms · December 17, 2026
+
+Branch `claude/storms-page`, from main at `5f26027`. Not merged and not deployed. `research/` and `src/atlas/` were read and not changed.
+
+- **/storms**, linked from the main nav and from a new "Storms and surge" band on the home page. Four headline figures, each tagged measured, modeled or recorded as ANIMATION_SPEC asks.
+- **A century of storms.** All 23 storms in the research history. A map of the 22 best tracks on a Natural Earth coastline, with 50 and 100 nm rings, the six-hourly fixes and the interpolated closest approach; a strip of every storm by year and distance; the research's water levels, island effects, evidence class and sources for the one selected; and a table view.
+- **Helene and Milton at the gauges.** Hourly readings at five CO-OPS gauges in NAVD88, with the predicted tide, the band of the island's ground, the six-minute peak (8.05 ft) or low (−4.78 ft), a keyboard crosshair and a table.
+- **Which parts go under.** The 4 m flood raster drawn on a canvas at any level from 1 to 10 ft, with each storm's East Bay peak as a preset and Helene's night played from the hourly East Bay record. The research's own 2 m area and depth figures are in a table, and quoted in the text. The spec's modeled-water label is on screen. Beside it, peak water against NFIP claims for five storms, and Helene's claims per 100 policies in each block group.
+- **After the water.** Full-demolition permits by year, 2005 to 2026, against the 2006 to 2023 average (22.2), and running totals since Helene of lots with a demolition permit (185) and with a new-house permit after it (100). The permit data has no floor heights, so the page says the federal elevation rule and counts permits, not heights.
+- **Data.** `scripts/compile-storms.mjs` (in `npm run catalog`) writes `src/content/storms-compiled.json` and `public/storms/flood-threshold.png`, both ignored like the other projections. It reads parcel centroids only to pick the island out of the raster, and refuses any folio, address, permit number, permit wording or owner field. The island mask comes to 852.5 acres against research's 858.3; the 4 m map runs a point or two wetter than the 2 m figures, and the page says so.
+- **Basemap.** `data/basemap/gulf-coast.json`, prepared by `scripts/prepare-coast.mjs` from Natural Earth (public domain). Registered as G02 in DATA_SOURCES.md.
+
+Not built from the spec: the wind field, the county outage curve (quoted in the limits only), the parcel-by-parcel flooding and the demolition fade-out, which would need parcel geometry on a public page. Typecheck, 132 application tests (11 new), the production build and 40 of 41 Chrome journeys passed (6 new for /storms). The one failure, the Village business-card gallery, waits for a photograph from thatssotampa.com, which this sandbox's network refuses; it does not touch this change. Checked at 1440, 1100, 905 and 390 pixels.
 
 # The Village by building · December 17, 2026
 

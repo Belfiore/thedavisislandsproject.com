@@ -7,6 +7,7 @@ export default function sitemap() {
     '/explore',
     '/village',
     '/stories',
+    '/storms',
     '/places',
     '/about',
     '/sources',

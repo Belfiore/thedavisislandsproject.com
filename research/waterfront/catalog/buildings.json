@@ -1,0 +1,145 @@
+[
+  {
+    "id": "bld-9301",
+    "name": "Tampa General Hospital main inpatient complex (Bayshore, East, and West Pavilions)",
+    "structure_type": "hospital complex",
+    "existence": {
+      "start": "1986",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-1202"
+    ],
+    "notes": "Mapped as single City outline city-392785 (30,668.7 m2, 2025 lidar median 20.88 m, eave 5.28 m, top 42.31 m) merging 6 OSM sub-buildings (948831487, 948831489, 948831490, 948831491, 948831494, 948831496). Incorporates West Pavilion (1986), East Pavilion (1992), and Bayshore Pavilion (2007) with two rooftop helipads added in 2024."
+  },
+  {
+    "id": "bld-9302",
+    "name": "TGH Taneja Surgical, Neuroscience & Transplant Tower",
+    "structure_type": "hospital tower",
+    "existence": {
+      "start": "2024-04-15",
+      "end": null,
+      "precision": "day"
+    },
+    "place_refs": [
+      "plc-1202"
+    ],
+    "notes": "13-story (plaza + 12 floors), 565,000 sq ft tower at 1 Tampa General Circle. Groundbreaking April 15, 2024; topped out April 2026; opening scheduled 2028."
+  },
+  {
+    "id": "bld-9303",
+    "name": "Tampa General Hospital parking garages (1 Tampa General Cir, 25 Columbia Dr, 35 Columbia Dr)",
+    "structure_type": "parking garage",
+    "existence": {
+      "start": "1989",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-1202"
+    ],
+    "notes": "Three adjacent flat-roof structured garages: city-352625 (8,201.2 m2, h=20.26 m, top=21.81 m), city-44302 (7,207.8 m2, h=20.53 m, top=22.63 m, yb 1989), and city-778346 (3,768.4 m2, h=20.30 m, top=21.44 m, yb 2002)."
+  },
+  {
+    "id": "bld-9304",
+    "name": "Tampa General Hospital south campus tower (city-322748)",
+    "structure_type": "hospital building",
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    },
+    "place_refs": [
+      "plc-1202"
+    ],
+    "notes": "Distinct 10-storey-scale parapet tower at (-82.45929, 27.93707) on parcel 1962850050: 2,420.2 m2, 2025 lidar median 31.92 m, eave 27.61 m, top 35.99 m."
+  },
+  {
+    "id": "bld-9305",
+    "name": "Marjorie Park Marina Dock Master building",
+    "structure_type": "marina office",
+    "existence": {
+      "start": "2005",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-9301",
+      "plc-0008"
+    ],
+    "notes": "97 Columbia Dr (parcel 1962850100, city-33666): 304.1 m2, 2025 lidar median 5.16 m, top 7.03 m, hip roof, built 2005. Houses restrooms, laundry, showers, weather station, and ship store."
+  },
+  {
+    "id": "bld-9306",
+    "name": "Davis Island Yacht Club clubhouse (2004)",
+    "structure_type": "yacht club clubhouse",
+    "existence": {
+      "start": "2004",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-9302"
+    ],
+    "notes": "1315 Severn Ave (parcel 1272650000, city-272510): 854.0 m2, 2025 lidar median 9.24 m, top 12.54 m, hip roof, HCPA year built 2004. Accompanied by dockhouse/boathouse city-114962 (78.0 m2, h=3.27 m, top=3.66 m)."
+  },
+  {
+    "id": "bld-9307",
+    "name": "Peter O. Knight Airport hangar and FBO complex (825 Severn Ave)",
+    "structure_type": "airport hangars",
+    "existence": {
+      "start": "1965",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-1201"
+    ],
+    "notes": "11 lidar-measured airport buildings on parcel 1693200000 (city-244640, city-336607, city-192496, city-330361, city-76403, city-273281, city-176190, city-354037, city-270861, city-159443, city-318208), ranging 425.9 to 2,324.6 m2 and 4.21 to 8.41 m lidar median (tops up to 9.30 m)."
+  },
+  {
+    "id": "bld-9308",
+    "name": "Sandra W. Freedman Tennis Complex clubhouse",
+    "structure_type": "tennis clubhouse",
+    "existence": {
+      "start": "2002",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-9306",
+      "plc-0008"
+    ],
+    "notes": "59 Columbia Dr / parcel 1962850000 (city-134427): 597.0 m2, 2025 lidar median 6.44 m, top 7.72 m, hip roof, adjacent to 8 clay courts."
+  },
+  {
+    "id": "bld-9309",
+    "name": "Davis Islands Garden Club clubhouse",
+    "structure_type": "clubhouse",
+    "existence": {
+      "start": "1957",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-9307",
+      "plc-0008"
+    ],
+    "notes": "81 Columbia Dr (parcel 1962920000, city-43088): 542.6 m2, 2025 lidar median 4.49 m, top 4.72 m, flat roof, built 1957 on Seddon Channel."
+  },
+  {
+    "id": "bld-9310",
+    "name": "Davis Island Yacht Club dockhouse / outbuilding",
+    "structure_type": "boathouse",
+    "existence": {
+      "start": "2004",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-9302"
+    ],
+    "notes": "1315 Severn Ave (city-114962): 78.0 m2, 2025 lidar median 3.27 m, top 3.66 m, hip roof."
+  }
+]

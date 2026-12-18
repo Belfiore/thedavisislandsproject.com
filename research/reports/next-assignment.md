@@ -1,5 +1,14 @@
 # Next assignment (recommended)
 
+Updated 2026-12-17 after Waterfront Landmarks, Marinas, Airport & TGH batch 93xx.
+
+1. Hand research/reports/prompts/fable-waterfront-landmarks.md to Fable so /explore models TGH stepped massing, Marjorie Park Marina, DIYC, Peter O. Knight Airport/Seaplane Basin, and framing landmarks from research/datasets/waterfront-landmarks/.
+2. Run per-wing USGS 2025 lidar extraction for the 6 OSM sub-buildings inside TGH city-392785 (A9301) once laspy is installed in .venv-gis.
+3. Continue Village photo follow-ups: USF Gandy commercial set (A9201), Street View eye-check (A9202), and open Village conflicts cfl-9201 / cfl-9202.
+
+Earlier plan kept below.
+
+
 Updated 2026-12-17 after Village photo batch 92xx.
 
 1. Site build from datasets/village-media/ (prompt in reports/prompts/claude-village-media.md). Seb runs it.

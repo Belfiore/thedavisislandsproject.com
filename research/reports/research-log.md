@@ -428,3 +428,28 @@ Read the full charter again (47 sections) and every file in reports/ and decisio
 3. The 1927 Young plan outline fits today's island within about 25 m along most of the shore (index-grade fit, RMS 11.5 m). The final island outline was set by the 1925-27 plan, including the south end later used for the airport.
 4. Aerials show the fill sequence: north section filled with only a perimeter line to the south on 13 Feb 1926; dredging still under way at the south end on 12 Jun 1927.
 5. First occupants recorded: Davis Island Super Market (sign, 1952), Palmerin Hotel (1926-1936 sightings), Mirasol Hotel (1926-1948), Davis Islands Garage (1927), Stone & Webster offices in Bay Isle (NRHP, undated).
+
+## 2026-12-17 evening (America/New_York): batch 93xx, Waterfront Landmarks, Marinas, Airport & TGH
+
+Researcher: Hattie the Historian (research bot). Branch research/waterfront-landmarks-93xx from origin/main (5f26027).
+
+### Examined
+
+- Repo compiled 2025 USGS lidar / City footprint dataset data/scene/island-2026.json (src-9313) and OpenStreetMap snapshot public/atlas.json (src-9314), joined against HCPA parcels-2026-wgs84.geojson and hcpa-values-davis-islands-2026-12-16.csv.
+- Tampa General Hospital official history (src-9301), Taneja Tower official page & Dec 7, 2023 rezoning release (src-9302), Groundbreak Oct 14, 2026 topping-out report (src-9303), and AquaFence case study (src-9304).
+- City of Tampa Parks & Recreation official pages for Marjorie Park Marina (src-9305), Davis Island Seaplane Basin Boat Ramp, Dog Park & Dog Beach, Beaches, and Sandra W. Freedman Tennis Complex (src-9310).
+- Davis Island Yacht Club official Club History & Visiting pages (src-9306) and Old Tampa Photos (src-9307).
+- AirNav / FAA NASR record for KTPF (src-9308), USF Florida Photograph 79 (1938 WPA photo, src-9309), Wikipedia KTPF summary (src-9312), and Davis Islands Garden Club history (src-9311).
+- 22 HCPLC Burgert Brothers waterfront items (1925-1962, src-9315), 1 USF WPA photo (1938, src-9309), and 4 Wikimedia Commons CC-licensed modern photos (2009-2023, src-9316) — all 27 URLs verified HTTP 200.
+
+### Main findings
+
+1. **TGH massing discrepancy explained (cfl-9301):** City footprint city-392785 (30,668.7 m2) merges 6 distinct OSM hospital wings (948831487..948831496), pulling its single lidar median down to 20.88 m even though lidar reaches 42.31 m (3,836,262 points, eave 5.28 m) and flags 2,485 m2 of additional roof beyond the City outline. Adjacent towers (city-322748 at 31.92 m / top 35.99 m) and three ~20.3 m parking garages are separate footprints. The 13-story Taneja Tower broke ground April 15, 2024 and topped out April 2026 (opening 2028).
+2. **Marjorie Park Marina (plc-9301):** 32 monthly permanent slips + transient slips, fuel dock, pumpout, 2005 Dock Master building (city-33666, 5.16 m / top 7.03 m), and 2 OSM pier spines (281708591, 281708601). Dredging documented Oct-Nov 1926; boats moored by Oct 12, 1927.
+3. **Davis Island Yacht Club (plc-9302):** Founded 1933 as Tampa Sailing Squadron (renamed 1941), 1315 Severn Ave, 2004 clubhouse (city-272510, 9.24 m / top 12.54 m), 4 OSM pier polygons (989 m2 deck), 1-/2-/5-ton hoists, sailboat-dominant fleet (~150 wet / ~50 dry secondary estimate, cfl-9303).
+4. **Peter O. Knight Airport (KTPF) & Seaplane Basin (plc-1201, plc-9303):** FAA/AirNav Runways 4/22 (3,583 x 100 ft) and 18/36 (2,687 x 75 ft), surveyed elevation 7.4 ft MSL, 11 lidar-measured hangars/FBO buildings (4.21-8.41 m), 1938 WPA terminal demolished in 1965 (7 WPA murals saved to TPA), 2-lane 24/7 public boat ramp at 846 Severn Ave, Dog Beach at 1002 Severn St.
+5. **Framing landmarks:** Sandra W. Freedman Tennis Complex (59 Columbia Dr, 8 clay courts, clubhouse city-134427 6.44 m), Roy Jenkins Pool (OSM basins 775139318/775139319), Davis Islands Garden Club (81 Columbia Dr, 1957, city-43088 4.49 m), and 1925-1928 Davis Islands Seawall.
+
+### Produced
+
+Topic package research/waterfront/ (16 sources, 3 orgs, 7 places, 10 buildings, 14 events, 34 claims, 27 verified photo assets), Fable-ready dataset research/datasets/waterfront-landmarks/ (waterfront-landmarks.json, tgh-campus-massing.csv, marinas-and-basins.csv, waterfront-media.csv, README.md), Fable prompt research/reports/prompts/fable-waterfront-landmarks.md, 3 conflicts (cfl-9301..cfl-9303), 4 gaps (30-33), and 4 acquisition items (A9301..A9304).

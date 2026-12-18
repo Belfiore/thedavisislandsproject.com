@@ -133,6 +133,10 @@
     "streetscape_present_day": {
       "readiness": "R3 for walls, signs and colours on the 200 block east side; R2 elsewhere",
       "notes": "Present day only. See datasets/streetscape/README.md."
+    },
+    "waterfront landmarks, marinas, airport and TGH": {
+      "readiness": "R3",
+      "note": "Batch 93xx: 2025 USGS lidar + City/OSM footprints, FAA/AirNav KTPF specs, City of Tampa marina/ramp/tennis/beach records, TGH history & Taneja Tower, DIYC & Garden Club histories, and 27 HTTP-200 verified photos (1925-2023). Per-wing lidar inside city-392785 queued as A9301."
     }
   },
   "counts": {
@@ -211,5 +215,21 @@
     "buildings_with_no_bare_number": 18,
     "occupancies_with_a_tied_photo": "33 of 90",
     "index": "datasets/village-media/village-media-index.json"
+  },
+  "waterfront_landmarks_93xx": {
+    "as_of": "2026-12-17",
+    "sources": 16,
+    "organizations": 3,
+    "places": 7,
+    "buildings": 10,
+    "events": 14,
+    "claims": 34,
+    "assets": 27,
+    "conflicts": 3,
+    "tgh_massing_rows": 23,
+    "marinas_and_basins_rows": 4,
+    "verified_media_rows": 27,
+    "dataset_dir": "datasets/waterfront-landmarks/",
+    "fable_prompt": "reports/prompts/fable-waterfront-landmarks.md"
   }
 }

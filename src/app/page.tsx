@@ -5,6 +5,7 @@ import { pool, airport, mapUrl } from '@/content/records'
 import { StoryList } from '@/components/archive'
 import { VillageStrip } from '@/components/building-card'
 import { HomeInvitation } from '@/community/invite'
+import { HomeStorms } from '@/components/storms/home'
 export const metadata = { alternates: { canonical: '/' } }
 export default function Home() {
   return (
@@ -67,6 +68,7 @@ export default function Home() {
         <StoryList items={stories.slice(0, 3)} />
       </section>
       <VillageStrip />
+      <HomeStorms />
       <HomeInvitation />
     </>
   )
