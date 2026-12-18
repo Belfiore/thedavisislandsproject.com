@@ -11,10 +11,10 @@ import { pacer } from './pace'
 import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
-import { isFront, facing, walls } from './street/outline'
+import { isFront, facing, lotBlock, walls } from './street/outline'
 import { front, frontOfWay, record, type Front } from './street/record'
 import { appearance } from './street/looks'
-import { nominal } from './street/fronts'
+import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel } from './geometry'
 import { historicalLayers } from './history'
@@ -352,6 +352,7 @@ export function start(
     }
     if (walk) {
       for (const { el } of markers) el.hidden = true
+      for (const el of host.querySelectorAll<HTMLElement>('[data-tag]')) el.hidden = true
       placeLandmarks()
       return
     }
@@ -361,9 +362,10 @@ export function start(
       const x = ((projected.x + 1) * width) / 2,
         y = ((1 - projected.y) * height) / 2
       const active = view.place === item
-      // Once any record is open, the labels stand aside for the view.
+      // Once any record is open, the labels stand aside for the view. The Village keeps its map clean:
+      // only the building selected and the one pointed at are named.
       const eligible = view.village
-        ? item.district && (town.visible || active || item === bay)
+        ? item.district && active
         : (!item.district || item === bay || camera.zoom > 5) && (active || view.houses || !asLandmark.has(item))
       el.hidden =
         !recordAt(item, view.year) ||
@@ -401,6 +403,7 @@ export function start(
       el.hidden = !placed
     }
     placeHouses()
+    placeTags()
     placeLandmarks()
   }
   // The landmark pins are placed again only when the view, the frame or the pins themselves change.
@@ -459,6 +462,27 @@ export function start(
         } else labelled = false
       }
       el.dataset.labelled = labelled ? '1' : '0'
+    }
+  }
+  /** Stands the Village's two name tags, for the building selected and the one pointed at, over their roofs. */
+  function placeTags() {
+    for (const el of host.querySelectorAll<HTMLElement>('[data-tag]')) {
+      const f = el.dataset.building && view?.village ? front(el.dataset.building) : undefined
+      const top = f && drawnTop(f)
+      if (!f || top === undefined) {
+        el.hidden = true
+        continue
+      }
+      const ring = plan(f)
+      const s = ring.reduce((sum, [a]) => sum + a, 0) / ring.length,
+        d = ring.reduce((sum, [, b]) => sum + b, 0) / ring.length
+      const projected = new T.Vector3(...world(s, d, top + 0.5)).project(camera)
+      const x = ((projected.x + 1) * width) / 2,
+        y = ((1 - projected.y) * height) / 2
+      el.hidden = x < 6 || x > width - 6 || y < 20 || y > height - 10
+      el.style.left = T.MathUtils.clamp(x, 8 + el.offsetWidth / 2, width - el.offsetWidth / 2 - 8) + 'px'
+      el.style.top = y + 'px'
+      el.style.setProperty('--stem', '0px')
     }
   }
   /** Stands each house pin over its parcel centre, and hides those out of view. */
@@ -588,13 +612,18 @@ export function start(
   function drawnTop(f: Front) {
     const a = appearance(f.building, view.year)
     if (a.shown === 'absent' || a.shown === 'unrecorded') return
-    return a.height?.value ?? (a.shown === 'earlier' ? 0.3 : nominal)
+    return a.height?.value ?? (a.shown === 'earlier' ? earlierHeight : nominal)
+  }
+  /** The ground plan drawn for a Village building in the year shown: a plain lot block for an earlier one. */
+  function plan(f: Front) {
+    const ring = walls(f, view.year)
+    return appearance(f.building, view.year).shown === 'earlier' ? lotBlock(ring) : ring
   }
   /** Lines round a Village building at the ground and at the height it is drawn. */
   function outline(f: Front) {
     const top = drawnTop(f)
     if (top === undefined) return
-    const ring = walls(f, view.year)
+    const ring = plan(f)
     const edges = ring.flatMap(([s, d], i) => {
       const [S, D] = ring[(i + 1) % ring.length]
       return [world(s, d, 0.2), world(S, D, 0.2), world(s, d, top + 0.3), world(S, D, top + 0.3), world(s, d, 0.2), world(s, d, top + 0.3)]
@@ -612,7 +641,7 @@ export function start(
   function solid(f: Front, opacity = 0.42) {
     const top = drawnTop(f)
     if (top === undefined) return
-    const ring = walls(f, view.year)
+    const ring = plan(f)
     const n = ring.length
     const points = [0.1, Math.max(top, 2) + 0.3].flatMap((h) => ring.map(([s, d]) => new T.Vector3(...world(s, d, h))))
     const faces = [
@@ -743,9 +772,9 @@ export function start(
       return
     }
     pickOut()
-    // On the houses layer the year slider moves through time without moving the camera.
-    const aim = JSON.stringify([view.houses, view.house, view.place?.id, view.building?.id, view.houses ? 0 : view.year, view.camera, view.landmark?.id])
-    if (initial || !view.houses || aim !== aimed) focus(initial)
+    // On the houses layer and in the Village the year moves through time without moving the camera.
+    const aim = JSON.stringify([view.houses, view.house, view.place?.id, view.building?.id, view.houses || view.village ? 0 : view.year, view.camera, view.landmark?.id])
+    if (initial || (!view.houses && !view.village) || aim !== aimed) focus(initial)
     aimed = aim
   }
   let aimed = ''

@@ -2008,19 +2008,6 @@ dialog::backdrop {
 .streetscapeStrip h3 {
   margin-bottom: 8px;
 }
-/* On a list row the street view button sits over the row's picture. */
-.buildingList li.withStreet {
-  position: relative;
-}
-.buildingList li.withStreet .streetButton.onPicture {
-  left: 14px;
-  right: auto;
-  bottom: 14px;
-  min-height: 26px;
-  padding: 2px 7px;
-  gap: 4px;
-  font-size: 11px;
-}
 .buildingRow .titlePlate b {
   font-size: 13px;
   line-height: 1.15;
@@ -2033,26 +2020,9 @@ dialog::backdrop {
     max-width: 44vw;
   }
 }
-.buildingList li.withStreet .titlePlate {
-  place-content: start center;
-  padding-top: 8px;
-}
 .mediaRow.aerialRow {
   grid-template-columns: 1fr;
 }
-@media (max-width: 740px) {
-  .buildingList li.withStreet .streetButton.onPicture {
-    left: 18px;
-    bottom: 16px;
-    width: 32px;
-    min-height: 28px;
-    padding: 0;
-  }
-  .buildingList li.withStreet .streetLabel {
-    display: none;
-  }
-}
-
 /* Home: the pointer to /storms, under the Village strip. */
 .homeStorms {
   padding-top: clamp(38px, 3.9vw, 80px);
