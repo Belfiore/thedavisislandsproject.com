@@ -22,7 +22,7 @@ const pages = [
   ['Home', '/'],
   ['Explore', '/explore'],
   ['The Village', '/village'],
-  ['Houses', '/houses'],
+  ['DPD Houses', '/houses'],
   ['Values', '/values'],
   ['Branding', '/branding'],
   ['Stories', '/stories'],
