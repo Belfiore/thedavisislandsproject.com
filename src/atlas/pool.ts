@@ -16,7 +16,7 @@ const ivory = '#fff4d6'
 const stone = '#d1b18a'
 const clay = '#bb5934'
 const iron = '#305858'
-const water = '#3bb8c0'
+const water = '#2cc3cf'
 
 // The axes follow the line from the mapped rear pavilion to the midpoint of
 // the two entrance towers. All distances on that frame are illustrative.

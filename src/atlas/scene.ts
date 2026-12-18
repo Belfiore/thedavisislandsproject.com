@@ -2,6 +2,7 @@ import * as T from 'three'
 import { baySurface, type XY } from './water'
 import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
+import { waterfront } from './waterfront'
 import { occlusion } from './occlusion'
 import { pacer } from './pace'
 import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
@@ -75,6 +76,9 @@ export function start(
   // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
   const docks = water.shore ? marina(data, water.shore) : undefined
   if (docks) town.add(docks.group)
+  // And what is painted or laid on the ground there: runway markings, court lines, sand, the basin's walk.
+  const shoreside = waterfront(data)
+  town.add(shoreside.ground, shoreside.paint)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
   const around = surroundMesh()
   town.add(around.group)
