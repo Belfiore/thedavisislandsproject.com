@@ -330,15 +330,16 @@ const houses = rows.map((r) => {
   }
 })
 
-// The picture that leads: an archival view of the house itself, then any archival view, then the
-// earliest modern photograph. A house with none leads with its architectural record instead.
+// The picture that leads: an archival view of the house itself, then the earliest photograph of the
+// house, and only then an archival street scene, which is tagged as one. A house with none leads
+// with its architectural record instead.
 for (const h of houses) {
   const self = (m) => normalAddress(m.address_shown) === normalAddress(h.address)
   for (const m of h.media) m.depicts = self(m) ? 'house' : 'street'
   const hero =
     h.media.find((m) => m.archival && m.depicts === 'house') ??
-    h.media.find((m) => m.archival) ??
-    h.media.find((m) => m.depicts === 'house')
+    h.media.find((m) => m.depicts === 'house') ??
+    h.media.find((m) => m.archival)
   h.hero = hero?.asset_id ?? null
 }
 

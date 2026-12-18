@@ -128,8 +128,10 @@ export const houses = record.houses
 export const counts = record.counts
 export const timeline = record.timeline
 export const streetMedia = record.streetMedia
-/** The twenty houses with a documented history: Tier 1 and Tier 2. */
-export const documented = houses.filter((h) => h.tier <= 2)
+/** The twenty houses with a documented history: Tier 1, then Tier 2, each by the year built. */
+export const documented = houses
+  .filter((h) => h.tier <= 2)
+  .sort((a, b) => a.tier - b.tier || a.year_built - b.year_built || a.id.localeCompare(b.id))
 /** The research frontier: Tier 3. Never a D. P. Davis house. */
 export const unverified = houses.filter((h) => h.tier === 3)
 export const TIER3_LABEL = 'Davis-era house (builder not yet verified)'
@@ -247,4 +249,16 @@ export function readFilters(get: (key: string) => string | null): Filters {
     architect: pick('architect', architectOptions),
     decade: pick('decade', decadeOptions),
   }
+}
+
+/**
+ * A live Google Street View near the parcel centre, through the free Maps Embed API, with the key
+ * from the environment only (as /village does). No key, no embed: the page simply leaves it out.
+ * The view opens at the nearest panorama and may not face the house; the caption says so.
+ */
+export function streetEmbedUrl(h: Pick<House, 'point'>, key = process.env.GOOGLE_EMBED_KEY ?? '') {
+  if (!key) return null
+  const [lon, lat] = h.point
+  const q = new URLSearchParams({ key, location: `${lat},${lon}`, fov: '80', pitch: '5' })
+  return 'https://www.google.com/maps/embed/v1/streetview?' + q
 }
