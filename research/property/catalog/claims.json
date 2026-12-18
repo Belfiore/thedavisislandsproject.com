@@ -1,0 +1,193 @@
+[
+  {
+    "id": "clm-9601",
+    "subject": "plc-0004",
+    "predicate": "total_island_property_valuation_2026",
+    "value": "All 2,126 Davis Islands parcels carry $4,527,119,972 in total HCPA market/just value on the 2026 roll, of which $2,400,065,468 (53.0%) is land value and $2,060,142,306 (45.5%) is building value; assessed value totals $3,218,174,674 and county taxable value totals $2,262,790,407",
+    "start": "2026-01-01",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9601"
+    ],
+    "citation": "HCPA HC_Parcels FeatureServer Layer 0 extract (2026-12-16), research/datasets/property/property-market-insights.json."
+  },
+  {
+    "id": "clm-9602",
+    "subject": "plc-0004",
+    "predicate": "single_family_housing_valuation_2026",
+    "value": "The 1,629 single-family residential parcels on Davis Islands total $3,284,123,511 in HCPA market value, with a median market value of $1,196,949 and median $469 per heated square foot; 1,001 single-family parcels are valued at $1,000,000 or more and 126 at $5,000,000 or more",
+    "start": "2026-01-01",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9601"
+    ],
+    "citation": "HCPA HC_Parcels FeatureServer Layer 0 extract (2026-12-16), research/datasets/property/property-market-insights.json."
+  },
+  {
+    "id": "clm-9603",
+    "subject": "plc-0004",
+    "predicate": "recorded_sales_database_coverage",
+    "value": "The deduplicated Davis Islands sales ledger spans 1936-01-01 through 2026-11-23 with 10,053 recorded deeds (including 43 newly recorded Q4 2026 deeds retrieved 2026-12-17), of which 5,431 are qualified arm's-length market sales (qualified='Q' and sale_amount >= $1,000)",
+    "start": "1936-01-01",
+    "end": "2026-11-23",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9602",
+      "src-9603"
+    ],
+    "citation": "HCPA bulk sales extract (2026-09-18) merged with HCPA ParcelData API refresh (2026-12-17), research/datasets/property/property-sales-enriched.csv."
+  },
+  {
+    "id": "clm-9604",
+    "subject": "plc-0004",
+    "predicate": "1924_opening_day_sale_in_2026_dollars",
+    "value": "D.P. Davis's October 4, 1924 opening-day lot sale of $1,683,582 equals $32,744,324 in constant 2026 dollars using official BLS CPI-U (1924-to-2026 multiplier 19.4492x), roughly comparable to the 2026 HCPA market value of a single top bayfront estate (58 Bahama Cir at $30,043,045)",
+    "start": "1924-10-04",
+    "end": "2026-11-30",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9601",
+      "src-9604"
+    ],
+    "citation": "BLS CPI-U CPIAUCNS via FRED (2026 YTD average 333.067 vs 1924 average 17.125) applied to 1924 opening-day sale total; HCPA 2026 roll."
+  },
+  {
+    "id": "clm-9605",
+    "subject": "plc-0004",
+    "predicate": "waterfront_valuation_premium",
+    "value": "Geometrically classifying parcels within 12.0 meters of the Davis Islands shoreline identifies 302 bayfront/canal-front single-family homes with a median market value of $4,189,087 ($936/sq ft) versus 1,327 interior single-family homes at $1,060,303 ($443/sq ft), a 3.95x median value premium and 2.11x price-per-square-foot premium",
+    "start": "2026-01-01",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "estimate",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9601"
+    ],
+    "citation": "HCPA 2026 roll joined to parcels-2026-wgs84.geojson and public/atlas.json shoreline boundary (12.0 m natural-gap threshold), research/datasets/property/property-market-insights.json."
+  },
+  {
+    "id": "clm-9606",
+    "subject": "plc-0004",
+    "predicate": "same_house_repeat_sale_appreciation",
+    "value": "Across 1,627 consecutive qualified single-family repeat-sale pairs on the same house (year_built_act <= first_sale_year, both improved, >= 1 year held), Davis Islands homes recorded a median nominal CAGR of 6.19% and a median inflation-adjusted real CAGR of 3.18%, peaking in the 2000s (10.19% nominal / 7.60% real) and 2020s (7.32% nominal / 4.74% real)",
+    "start": "1936-01-01",
+    "end": "2026-11-23",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9601",
+      "src-9602",
+      "src-9603",
+      "src-9604"
+    ],
+    "citation": "Repeat-sale pair analysis on HCPA qualified sales adjusted by BLS CPI-U, research/datasets/property/property-market-insights.json."
+  },
+  {
+    "id": "clm-9607",
+    "subject": "plc-0004",
+    "predicate": "teardown_rebuild_value_jump",
+    "value": "Across 288 consecutive qualified single-family repeat-sale pairs where a new house was built between sales (first_sale_year < year_built_act <= second_sale_year), the median nominal sale price jumped 6.15x (12.16% median nominal CAGR)",
+    "start": "1936-01-01",
+    "end": "2026-11-23",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9601",
+      "src-9602",
+      "src-9603"
+    ],
+    "citation": "Teardown/rebuild repeat-sale pair analysis on HCPA qualified sales, research/datasets/property/property-market-insights.json."
+  },
+  {
+    "id": "clm-9608",
+    "subject": "plc-0004",
+    "predicate": "teardown_economics_and_midcentury_vulnerability",
+    "value": "On the 2026 roll, 475 single-family parcels meet the teardown-signal threshold (land value >= 70% of total market value and built before 1995), heavily concentrated in the 1950-1969 mid-century cohort (593 parcels, 72.0% median land share, 362 teardown-signal parcels, and 42 remaining single-family parcels with post-Helene demolition permits — 7.1% of the cohort)",
+    "start": "2024-09-27",
+    "end": "2026-12-16",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9601"
+    ],
+    "citation": "HCPA 2026 roll cross-linked with post-helene-demolitions-by-parcel.csv (121 of 185 demo-permitted parcels already reclassified as VACANT RESIDENT by 2026 roll), research/datasets/property/property-market-insights.json."
+  },
+  {
+    "id": "clm-9609",
+    "subject": "plc-0004",
+    "predicate": "top_valued_streets_2026",
+    "value": "Among streets with at least 5 single-family parcels, the highest median 2026 HCPA market values are Bahama Cir ($3,506,730; $839/sq ft), Ladoga Ave ($3,311,246; $858/sq ft), Martinique Ave ($3,249,180; $631/sq ft), Riviera Dr ($3,140,096; $746/sq ft), and Blanca Ave ($3,093,962; $610/sq ft); Caspian St ($2,592,646) and Cyprus Ave ($2,065,928) lead non-waterfront streets",
+    "start": "2026-01-01",
+    "end": null,
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9601"
+    ],
+    "citation": "Street-by-street aggregation of HCPA 2026 roll, research/datasets/property/property-market-insights.json."
+  },
+  {
+    "id": "clm-9610",
+    "subject": "plc-0004",
+    "predicate": "post_helene_sales_market_shift",
+    "value": "Comparing the 26 months after Hurricane Helene (Oct 2024 - Nov 2026) against the prior 24 months (Oct 2022 - Sep 2024), qualified Davis Islands sales pace rose from 6.67 to 8.09 sales/month (159 to 210 sales) while median single-family sale price declined 21.1% from $1,800,000 ($613/sq ft) to $1,420,000 ($576/sq ft), vacant/land sales rose from 11.3% to 13.8%, and flooded-zone single-family median prices fell from $1,800,000 to $1,325,000",
+    "start": "2022-10-01",
+    "end": "2026-11-30",
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9602",
+      "src-9603"
+    ],
+    "citation": "Pre- vs. post-Helene window comparison of HCPA qualified sales joined to modeled Helene flood depth (estimate), research/datasets/property/property-market-insights.json."
+  },
+  {
+    "id": "clm-9611",
+    "subject": "plc-0004",
+    "predicate": "highest_verified_qualified_sales",
+    "value": "The highest verified qualified sale on Davis Islands is $22,000,000 at 17 Davis Blvd (commercial/office, 2025-08-25), followed by $20,000,000 at 84 Davis Blvd (multi-family, 2021-09-16); the highest qualified single-family home sales are $15,000,000 at 78 Adalia Ave (2022-09-23; $17,071,305 in 2026$), $14,000,000 at 90 Martinique Ave (2026-05-13), and $12,800,000 at 72 Adalia Ave (2025-12-15)",
+    "start": "2021-09-16",
+    "end": "2026-05-13",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9602",
+      "src-9603",
+      "src-9604"
+    ],
+    "citation": "HCPA qualified sales ledger (1936-2026) with BLS CPI-U constant-2026-dollar conversion, research/datasets/property/property-market-insights.json."
+  },
+  {
+    "id": "clm-9612",
+    "subject": "plc-0004",
+    "predicate": "longest_tracked_single_family_price_ladders",
+    "value": "The longest continuously tracked single-family qualified sales ladders in HCPA records include 532 Severn Ave (7 qualified sales across 68 years: $16,800 in 1955 to $2,750,000 in 2023), 420 Riviera Dr (7 sales across 66 years: $22,000 in 1959 to $2,300,000 in 2025), and 1925-built 36 Columbia Dr (7 sales across 60 years: $21,000 in 1964 to $2,200,000 in 2024)",
+    "start": "1955-01-01",
+    "end": "2025-12-31",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9602",
+      "src-9603"
+    ],
+    "citation": "HCPA qualified sales history grouped by folio, research/datasets/property/property-market-insights.json."
+  }
+]

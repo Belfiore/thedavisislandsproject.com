@@ -7,6 +7,13 @@
 - Research log and acquisition queue (A9701..A9705) updated.
 - No binaries committed. Only `research/` changed.
 
+## 2026-12-17 (Property Values, 90-Year Sales Database & Market Insights, research/property-values-96xx)
+
+- Added `research/property/catalog/`: `src-9601`..`src-9605`, `clm-9601`..`clm-9612`, plus `research/property/README.md`.
+- Added `research/datasets/property/`: `cpi-u-annual-1924-2026.csv`, `property-parcels-enriched.json`/`.csv` (2,126 parcels, zero living owner names), `property-sales-enriched.csv` (10,053 sales through 2026-11-23, +43 Q4 2026 deeds), `property-market-insights.json`, `FEED_AND_REFRESH_SPEC.md`, and `README.md`.
+- Added reproducible scripts under `research/tools/property/`: `build_cpi_table.py`, `refresh_hcpa_sales.py`, and `analyze_property_market.py`.
+- Added Opus implementation prompt at `research/reports/prompts/claude-property-values.md` for `/values`.
+
 ## 2026-12-17 (PR #27 addition: fire station, neighborhood park and civic headquarters, research/iconic-landmarks-95xx)
 
 - Added to `research/landmarks/catalog/`: `src-9517`..`src-9524`, `plc-9511`, `plc-9512`, `bld-9506`, `bld-9507`, `org-9507`, `org-9508`, `evt-9519`..`evt-9522`, `clm-9520`..`clm-9524`, `ast-9532`, `ast-9533`.

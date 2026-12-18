@@ -1,5 +1,22 @@
 # Research log
 
+## 2026-12-17 (America/New_York): Property Values, 90-Year Sales Database & Market Insights (Batch 96xx)
+
+Seb's ask (t160u-t161u): build a deep, verified database of Davis Islands property values and sales over time, investigate live HCPA feeds/APIs, and uncover decision-grade insights for a `/values` explorer (half financial history story, half interactive market tool).
+
+### Done
+- **Q4 2026 Live HCPA Sales Refresh:** Queried `gis.hcpafl.org/CommonServices/property/search/ParcelData` for all 39 Davis Islands parcels showing post-2026-09-02 activity in `hcpa-values-davis-islands-2026-12-16.csv` (0 errors) and verified `HC_Parcels/FeatureServer/0` had 0 recordings newer than `2026-11-23` as of `2026-12-17`. Added **43 newly recorded deeds** (27 qualified arm's-length), bringing the deduplicated 1936-2026 ledger to **10,053 sales** (**5,431 qualified**).
+- **Official BLS CPI-U (1924-2026):** Pulled `CPIAUCNS` via FRED and generated `research/datasets/property/cpi-u-annual-1924-2026.csv` (1924 multiplier = `19.4492x`, 2026 YTD 11-month average = `333.067`). D.P. Davis's Oct 4, 1924 opening-day sale (`$1,683,582`) equals **`$32,744,324`** in constant 2026 dollars.
+- **Enriched 2,126-Parcel & 10,053-Sale Datasets:** Built reproducible Python pipeline (`research/tools/property/`) producing `property-parcels-enriched.json`/`.csv`, `property-sales-enriched.csv`, and `property-market-insights.json` with zero living owner/grantor/grantee names.
+- **Key Verified Findings:**
+  - Total island 2026 market value: **$4,527,119,972** (`$2.400B` land = **53.0%** vs. `$2.060B` buildings = 45.5%). Single-family (1,629 parcels): **$3,284,123,511**, median **$1,196,949** (`$469/sq ft`).
+  - **Waterfront premium (geometric `<= 12.0 m` shoreline threshold, estimate):** 302 bayfront/canal-front SF homes median **$4,189,087** (`$936/sq ft`) vs. 1,327 interior SF homes median **$1,060,303** (`$443/sq ft`) — a **3.95x** value multiple (**2.11x** $/sq ft).
+  - **Repeat-sale appreciation:** 1,627 same-house SF pairs show **6.19% median nominal CAGR** (**3.18% real CAGR**), peaking in the 2000s (10.19% / 7.60%) and 2020s (7.32% / 4.74%); 288 teardown/rebuild pairs jump **6.15x** (**12.16% nominal CAGR**).
+  - **Teardown economics:** 475 SF parcels trigger the teardown signal (`land >= 70%`, built `< 1995`), concentrated in 1950-1969 mid-century homes (593 parcels, 72.0% median land share, 362 teardown-signal lots, 42 remaining SF parcels with post-Helene demolition permits; 121 of 185 total demo-permitted parcels already transitioned to `VACANT RESIDENT` on the 2026 roll).
+  - **Post-Helene shift (Oct 2024 - Nov 2026 vs. Oct 2022 - Sep 2024):** Qualified sales pace rose from **6.67 to 8.09/month** (159 -> 210), while median SF sale price fell **-21.1%** (`$1,800,000` -> `$1,420,000`), vacant/land share rose (`11.3%` -> `13.8%`), flooded-zone SF median dropped (`$1.80M` -> `$1.325M`), and 31 demolition-permitted parcels traded post-storm at `$1,565,000` median.
+  - **Top streets:** Bahama Cir (`$3.51M`), Ladoga Ave (`$3.31M`), Martinique Ave (`$3.25M`), Riviera Dr (`$3.14M`), Blanca Ave (`$3.09M`); non-waterfront leaders: Caspian St (`$2.59M`), Cyprus Ave (`$2.07M`).
+- **Feed Architecture, Catalog & Prompt:** Documented live HCPA endpoints + automated refresh script (`refresh_hcpa_sales.py`, `FEED_AND_REFRESH_SPEC.md`), added `research/property/catalog/` (`src-9601`..`src-9605`, `clm-9601`..`clm-9612`), and wrote `research/reports/prompts/claude-property-values.md` for `/values`.
+
 ## 2026-12-17 (America/New_York): PR #27 addition, fire station, parks and civic spots
 
 Seb's ask (t146u): the `/explore` map only shows a few places (Peter O. Knight, Bay Isle, Roy Jenkins). He wants all of them, including TGH, Merry Makers, the fire station, parks and tennis courts. Seb chose: add Fire Station #17 and remaining parks to PR #27 first.
