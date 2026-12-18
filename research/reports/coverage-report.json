@@ -1,5 +1,5 @@
 {
-  "generated_on": "2026-12-17",
+  "generated_on": "2026-12-18",
   "readiness_scale": "R0 none, R1 sources identified, R2 sources examined, R3 claims cross-checked, R4 ready to publish",
   "topics": {
     "predevelopment islands: names": {
@@ -25,12 +25,12 @@
       "readiness": "R1"
     },
     "creation: contract and legal": {
-      "readiness": "R3",
-      "note": "Court opinion plus two histories."
+      "readiness": "R4",
+      "note": "Full-text Buford v. City of Tampa (88 Fla. 196, src-9901) examined: 1899-1921 statutory chain, Feb. 1924 contract ($200k or bridge/parks, 700-ft setback, 7-ft bulkhead), and hydrography."
     },
     "creation: dredging and fill": {
-      "readiness": "R2",
-      "note": "111 Burgert views in date order with sequence check; six aerials read at low resolution. No stage polygons yet."
+      "readiness": "R3",
+      "note": "Pre-Oct. 1924 NARA aerials (ast-9901, ast-9902) verified; GIS acreage computed (113.5-129.7 ac natural -> 851.8 ac 1927 Young plan -> 862.4 ac modern OSM vs 800/825/875 claimed); engineering ledgers queued (A9905)."
     },
     "creation: plats": {
       "readiness": "R1",
@@ -44,8 +44,8 @@
       "readiness": "R2"
     },
     "collapse and Stone & Webster": {
-      "readiness": "R3",
-      "note": "Federal appellate record plus histories."
+      "readiness": "R4",
+      "note": "Full-text Hurst v. D. P. Davis Properties (69 F.2d 333, src-9902) examined: 20% down contracts, one-third complete in summer 1926, $2.5M / 51% Stone & Webster deal, $9M completion, $200k pledged note, 1927 receivership."
     },
     "1930s airport and later": {
       "readiness": "R1"
@@ -137,6 +137,10 @@
     "waterfront landmarks, marinas, airport and TGH": {
       "readiness": "R3",
       "note": "Batch 93xx: 2025 USGS lidar + City/OSM footprints, FAA/AirNav KTPF specs, City of Tampa marina/ramp/tennis/beach records, TGH history & Taneja Tower, DIYC & Garden Club histories, and 27 HTTP-200 verified photos (1925-2023). Per-wing lidar inside city-392785 queued as A9301."
+    },
+    "creation: story pack (1924-1926)": {
+      "readiness": "R4",
+      "note": "Batch 99xx complete: six-chapter footnoted narrative, 30 claims, 10 sources, 8 verified open assets, 10 new events, and Claude Code prompt ready for /stories."
     }
   },
   "counts": {

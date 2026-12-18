@@ -155,3 +155,10 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - **KartaView frames along East Davis Blvd (2016-2020):** metadata shows coverage, images not viewed. Could give free CC BY-SA 4.0 views if the frames show the fronts.
 - **Mapillary coverage:** unknown; the API needs an access token.
 - **"Island Laundry Center" at 216-218 (2007):** name not in the occupancy records; relation to "Davis Island Cleaners, 24 HR Coin Laundry" unknown (clm-9803).
+
+## Batch 99xx gaps (2026-12-18)
+
+- **Primary 1924-1926 Tampa newspaper issues:** *Tampa Morning Tribune* and *Tampa Daily Times* issues for Oct. 3-15, 1924 (opening sale and dredging start) and Oct. 13-16, 1926 (D. P. Davis disappearance) were not readable directly due to LoC Chronicling America timeouts and HCPLC/newspapers.com access limits (queued in A9901, A9902).
+- **Full-text *Suniland* editorial articles (1924-1926):** USF Digital Commons index confirmed 14 issues, but direct PDF fetches hit bot challenges (queued in A9904).
+- **Contemporary dredging engineering reports:** *Engineering News-Record* and *Manufacturers Record* (1924-1926) articles on Northern Dredge & Dock's hydraulic plant and exact cubic-yard tallies remain unexamined (queued in A9905).
+- **Bay Isle architect (`cfl-0012`) and temporary bridge cost (`cfl-0006`):** Still open pending 1924-1926 *Tribune* issues and City of Tampa building permit ledgers.

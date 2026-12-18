@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-18 (Batch 99xx: Creation and Land Boom Story Pack, 1924-1926)
+
+- New topic package `research/stories/creation-1924-1926/` with six-chapter footnoted narrative draft, 1860-1934 master timeline, suggested `/stories` chapter outline (`README.md`), and catalog JSON: `sources.json` (10, `src-9901`..`9910`), `assets.json` (8, `ast-9901`..`9908`, all verified HTTP 200 and open-licensed), `claims.json` (30, `clm-9901`..`9930`), and `events.json` (10, `evt-9901`..`9910`).
+- Updated `research/tools/validate.py` to discover nested topic catalogs via `ROOT.rglob("catalog")`.
+- Added ready-to-paste Claude Code prompt at `research/reports/prompts/claude-creation-stories.md`.
+- Updated `research/reports/conflicts.md` (`cfl-9901`..`9903` plus updates to `cfl-0005` and `cfl-0007`), `research-log.md`, `coverage-report.json`, `gaps.md`, `acquisition-queue.md` (`A9901`..`A9905`), and `next-assignment.md`.
+- No binaries committed. Only `research/` changed.
+
 ## 2026-12-17 (Batch 97xx: Davis Islands marketing, advertising, postcards and branding ephemera)
 
 - New section `research/branding/` with `catalog/sources.json` (7), `catalog/assets.json` (61, `ast-9701`..`ast-9761`), `catalog/claims.json` (16) and a README.
