@@ -41,12 +41,12 @@ test('a hero pin opens the landmark story on the homepage, with its photograph c
   const drawer = page.getByRole('dialog', { name: /Roy Jenkins Pool/ })
   await expect(drawer).toBeVisible()
   await expect(drawer.getByRole('heading', { level: 2 })).toBeFocused()
-  await expect(drawer.locator('.lmStatus').first()).toHaveText('Standing')
+  await expect(drawer.locator('.lmState')).toContainText('Standing')
   // The photograph's own address, credit line and archive record, and the plate in its place.
-  await expect(drawer.locator('.lmCredit')).toContainText('Burgert Brothers Photographic Collection')
-  await expect(drawer.locator('.lmCredit a')).toHaveAttribute('href', /^https:\/\/digitalcollections\.hcplc\.org\//)
-  await expect(drawer.locator('.lmHero .lmPlate')).toContainText('Photograph unavailable here')
-  await expect(drawer.locator('.lmHero .lmPlate')).toContainText('Roy Jenkins Pool')
+  await expect(drawer.locator('.pcCredit')).toContainText('Burgert Brothers Photographic Collection')
+  await expect(drawer.locator('.pcCredit a')).toHaveAttribute('href', /^https:\/\/digitalcollections\.hcplc\.org\//)
+  await expect(drawer.locator('.pcLead .pcMissing')).toContainText('Photograph unavailable here')
+  await expect(drawer.locator('.pcLead .pcCaption')).not.toBeEmpty()
   await expect(drawer.getByRole('link', { name: 'Fly to on 3D map' })).toHaveAttribute('href', '/explore?landmark=roy-jenkins-pool')
   await expect(drawer.getByRole('link', { name: 'Read the place record' })).toHaveAttribute('href', /^\/places\//)
   // Escape closes it and returns to the pin.
@@ -65,7 +65,7 @@ test('every photograph is served from its archive, lazily, without a referrer', 
   await page.goto('/')
   await page.locator('[data-hero-pin="the-village-east-davis-blvd"]').click()
   const drawer = page.locator('[data-landmark-drawer="the-village-east-davis-blvd"]')
-  await expect(drawer.locator('.lmStrip li').first()).toBeAttached()
+  await expect(drawer.locator('[data-photo-open]').first()).toBeAttached()
   // Read at once: an image that fails is replaced by its plate.
   const images = await page
     .locator('[data-landmark-drawer] img, .lmCards img')
@@ -78,27 +78,35 @@ test('every photograph is served from its archive, lazily, without a referrer', 
   await expect.poll(() => seen).toBeGreaterThan(0)
 })
 
-test('the lightbox steps through a landmark’s photographs and closes with Escape', async ({ page }) => {
+test('the gallery steps through a landmark’s photographs and Escape closes only the gallery', async ({ page }) => {
   await offline(page)
   await page.goto('/explore?landmark=davis-islands-coliseum')
   const drawer = page.locator('[data-landmark-drawer="davis-islands-coliseum"]')
-  const strip = drawer.locator('.lmStrip li')
-  await expect(strip).toHaveCount(5)
-  const dates = await strip.locator('button').evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')!.match(/(\d{4})\)?$/)![1]))
-  expect(dates).toEqual([...dates].sort())
-  await strip.first().getByRole('button').click()
-  const box = page.getByRole('dialog', { name: /Photograph 1 of 5/ })
+  await expect(drawer.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '5')
+  const opener = drawer.getByRole('button', { name: 'View all 5 photographs' })
+  await opener.click()
+  const box = page.locator('dialog.pvView')
   await expect(box).toBeVisible()
-  await expect(box.getByRole('link', { name: /archive record/i })).toHaveAttribute('href', /^https:\/\//)
+  await expect(box.getByRole('button', { name: 'Close photographs' })).toBeFocused()
+  // Every photograph is listed, oldest first.
+  const thumbs = box.getByRole('list', { name: 'All photographs' }).getByRole('button')
+  await expect(thumbs).toHaveCount(5)
+  const years = await thumbs.evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')!.match(/\b(1[89]\d\d|20\d\d)\b/)![1]))
+  expect(years).toEqual([...years].sort())
+  await thumbs.first().click()
+  await expect(box).toContainText('Photograph 1 of 5')
+  await expect(box.getByRole('link', { name: /See the original/ })).toHaveAttribute('href', /^https:\/\//)
   await expect(box).toContainText(/Burgert Brothers|Public Library/)
   await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('dialog', { name: /Photograph 2 of 5/ })).toBeVisible()
+  await expect(box).toContainText('Photograph 2 of 5')
   await page.keyboard.press('ArrowLeft')
-  await expect(page.getByRole('dialog', { name: /Photograph 1 of 5/ })).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(box).toContainText('Photograph 5 of 5')
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog', { name: /Photograph/ })).toHaveCount(0)
-  // Escape closed only the photograph: the story stays open.
+  await expect(box).toHaveCount(0)
+  // Escape closed only the photographs: the story stays open, and focus is back where it was.
   await expect(drawer).toBeVisible()
+  await expect(opener).toBeFocused()
 })
 
 test('the editorial band filters the ten featured landmarks and opens their stories', async ({ page }) => {
@@ -127,8 +135,7 @@ test('the editorial band filters the ten featured landmarks and opens their stor
   await expect(page).toHaveURL(/\/$/)
   const drawer = page.locator('[data-landmark-drawer="davis-islands-coliseum"]')
   await expect(drawer.getByRole('heading', { name: 'Davis Islands Coliseum', level: 2 })).toBeVisible()
-  await expect(drawer.locator('.lmStatus').first()).toHaveText('Lost · Demolished 1967')
-  await expect(drawer.locator('.lmEra').first()).toHaveText('1925–1967 (Lost)')
+  await expect(drawer.locator('.lmState')).toHaveText('Lost · Demolished 1967 · 1925–1967')
   expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(2)
   // The nearest landmarks open in the same drawer.
   const nearby = drawer.locator('[data-nearby]')
@@ -191,7 +198,7 @@ test('pins follow the year: unbuilt landmarks stand aside and lost ones stand un
   await expect(pin('davis-islands-country-club')).toHaveAttribute('data-state', 'standing')
   await expect(pin('tampa-fire-station-17')).toHaveAttribute('data-state', 'unbuilt')
   await expect(pin('tampa-fire-station-17')).toBeHidden()
-  await page.getByRole('button', { name: 'Today' }).click()
+  await page.getByRole('button', { name: 'Today', exact: true }).click()
   for (const slug of ['davis-islands-coliseum', 'venetian-apartments', 'davis-islands-country-club'])
     await expect(pin(slug)).toHaveAttribute('data-state', 'lost')
   await expect(pin('tampa-fire-station-17')).toHaveAttribute('data-state', 'standing')
