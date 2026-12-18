@@ -257,7 +257,8 @@
     ],
     "citation": "Casualties of the Boom, pp. 104–105.",
     "conflict_refs": [
-      "cfl-8211"
+      "cfl-8211",
+      "cfl-9903"
     ],
     "recorded_on": "2026-12-16"
   },
@@ -277,7 +278,8 @@
     ],
     "citation": "Man Overboard and AP dispatch from Paris, October 15.",
     "conflict_refs": [
-      "cfl-8211"
+      "cfl-8211",
+      "cfl-9903"
     ],
     "recorded_on": "2026-12-16"
   },
@@ -313,7 +315,8 @@
     ],
     "citation": "Chirnside, following the deck plan. The spelling is retained as printed.",
     "conflict_refs": [
-      "cfl-8212"
+      "cfl-8212",
+      "cfl-9903"
     ],
     "recorded_on": "2026-12-16"
   },
@@ -333,7 +336,8 @@
     ],
     "citation": "AP via Sarasota Herald, left and middle columns. Names also in the Milwaukee Sentinel photograph caption.",
     "conflict_refs": [
-      "cfl-8212"
+      "cfl-8212",
+      "cfl-9903"
     ],
     "recorded_on": "2026-12-16"
   },
@@ -388,7 +392,9 @@
       "src-8212"
     ],
     "citation": "Kite-Powell, pp. 104–107. No conclusion about intent.",
-    "conflict_refs": [],
+    "conflict_refs": [
+      "cfl-9903"
+    ],
     "recorded_on": "2026-12-16"
   },
   {
