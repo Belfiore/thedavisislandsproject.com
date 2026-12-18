@@ -139,9 +139,13 @@ footer {
   background: currentColor;
   opacity: 0.58;
 }
+/* The links share whatever room the brand and search leave, up to 860 px:
+   ten sections cannot overflow the header at any width the row is shown. */
 nav {
   display: flex;
-  gap: clamp(14px, 1.9vw, 48px);
+  flex: 0 1 860px;
+  justify-content: space-between;
+  gap: 10px;
   margin: auto;
   padding-inline: clamp(16px, 2vw, 32px);
   align-items: center;
@@ -526,6 +530,41 @@ dialog::backdrop {
     --gutter: 4.5vw;
     --header: 78px;
   }
+  /* Ten sections do not fit beside the brand below 1081 px: use the menu. */
+  .menu {
+    display: flex;
+    margin-left: 22px;
+  }
+  .searchTrigger {
+    margin-left: auto;
+    border: 0;
+  }
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    width: 100%;
+    background: var(--paper);
+    left: 0;
+    padding: 12px var(--gutter) 28px;
+    box-shadow: 0 15px 20px #16383218;
+    gap: 0;
+    justify-content: normal;
+  }
+  nav a {
+    display: block;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  nav a[aria-current] {
+    color: var(--accent);
+  }
+  nav a[aria-current]:after {
+    display: none;
+  }
   .brand span {
     font-size: 21px;
   }
@@ -568,39 +607,6 @@ dialog::backdrop {
   }
 }
 @media (max-width: 900px) {
-  .menu {
-    display: flex;
-    margin-left: 22px;
-  }
-  .searchTrigger {
-    margin-left: auto;
-    border: 0;
-  }
-  nav {
-    display: none;
-  }
-  nav.open {
-    display: grid;
-    position: absolute;
-    top: 100%;
-    width: 100%;
-    background: var(--paper);
-    left: 0;
-    padding: 12px var(--gutter) 28px;
-    box-shadow: 0 15px 20px #16383218;
-    gap: 0;
-  }
-  nav a {
-    display: block;
-    padding: 14px 0;
-    border-top: 1px solid var(--line);
-  }
-  nav a[aria-current] {
-    color: var(--accent);
-  }
-  nav a[aria-current]:after {
-    display: none;
-  }
   .intro .secondary svg {
     display: none;
   }
@@ -1066,9 +1072,6 @@ dialog::backdrop {
   margin-bottom: 8px;
 }
 @media (min-width: 901px) and (max-width: 1230px) {
-  nav {
-    gap: 1.65vw;
-  }
   .searchTrigger span {
     display: none;
   }
@@ -2035,11 +2038,8 @@ dialog::backdrop {
     display: none;
   }
 }
-/* Eight sections fit beside the brand down to 901 px. */
-@media (min-width: 901px) and (max-width: 1000px) {
-  nav {
-    gap: 1.25vw;
-  }
+/* Ten sections fit beside the brand down to 1081 px at 14 px. */
+@media (min-width: 1081px) and (max-width: 1230px) {
   nav a {
     font-size: 14px;
   }
