@@ -1,0 +1,331 @@
+[
+ {
+  "id": "ast-9801",
+  "asset_type": "photograph",
+  "title": "Bay Isle Commercial Building, 238 E Davis Blvd, courtyard front with the 'Pay Islands Plaza' (sic, Davis Islands Plaza) monument sign, 29 October 2006",
+  "creator": "Ebyabe (Wikimedia Commons)",
+  "date_as_cataloged": "2006-10-29",
+  "date_assessment": "Commons EXIF DateTimeOriginal.",
+  "source_refs": [
+   "src-9801"
+  ],
+  "repository": "Wikimedia Commons",
+  "repository_identifier": "File:Bay isle comm bldg davis island.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island.jpg",
+  "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Bay_isle_comm_bldg_davis_island.jpg/1280px-Bay_isle_comm_bldg_davis_island.jpg",
+  "image_url_original": "https://upload.wikimedia.org/wikipedia/commons/d/da/Bay_isle_comm_bldg_davis_island.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "CC BY 2.5",
+  "rights_statement": "CC BY 2.5 per the Commons file page (also GFDL, migration redundant). Credit: Ebyabe, Wikimedia Commons, CC BY 2.5. Linked, not copied into the repo.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0005"
+  ],
+  "occupancy_refs": [],
+  "media_role": "present_day",
+  "http_status": {
+   "page": 200,
+   "thumbnail_1280": 200,
+   "original": 200
+  },
+  "identification": "verified",
+  "description_observed": "Front courtyard side of the Bay Isle Building: two-storey stucco wings around a courtyard with a fountain, red and white umbrellas, and the monument sign reading '238 Pay Islands Plaza' (the 'D' is hidden or missing).",
+  "notes": "Modern (2006-2007) free photo of the Bay Isle Building, which already has archival main photos. Not one of the 14 buildings without an archival photo.",
+  "reviewed": "Full-resolution image downloaded and viewed 2026-12-18."
+ },
+ {
+  "id": "ast-9802",
+  "asset_type": "photograph",
+  "title": "Bay Isle Commercial Building, 238 E Davis Blvd, from across the brick-paved street, 7 October 2007",
+  "creator": "Ebyabe (Wikimedia Commons)",
+  "date_as_cataloged": "2007-10-07",
+  "date_assessment": "Commons EXIF DateTimeOriginal.",
+  "source_refs": [
+   "src-9801"
+  ],
+  "repository": "Wikimedia Commons",
+  "repository_identifier": "File:Bay isle comm bldg davis island02.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island02.jpg",
+  "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Bay_isle_comm_bldg_davis_island02.jpg/1280px-Bay_isle_comm_bldg_davis_island02.jpg",
+  "image_url_original": "https://upload.wikimedia.org/wikipedia/commons/1/16/Bay_isle_comm_bldg_davis_island02.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "CC BY 2.5",
+  "rights_statement": "CC BY 2.5 per the Commons file page (also GFDL, migration redundant). Credit: Ebyabe, Wikimedia Commons, CC BY 2.5. Linked, not copied into the repo.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0005"
+  ],
+  "occupancy_refs": [],
+  "media_role": "present_day",
+  "http_status": {
+   "page": 200,
+   "thumbnail_1280": 200,
+   "original": 200
+  },
+  "identification": "verified",
+  "description_observed": "View across a brick-paved street and grass verge toward the courtyard front; 'Davis Islands Plaza' monument sign at right; speed limit 25 sign at left.",
+  "notes": "Modern (2006-2007) free photo of the Bay Isle Building, which already has archival main photos. Not one of the 14 buildings without an archival photo.",
+  "reviewed": "Full-resolution image downloaded and viewed 2026-12-18."
+ },
+ {
+  "id": "ast-9803",
+  "asset_type": "photograph",
+  "title": "Bay Isle Commercial Building, 238 E Davis Blvd, courtyard front with fountain, 7 October 2007",
+  "creator": "Ebyabe (Wikimedia Commons)",
+  "date_as_cataloged": "2007-10-07",
+  "date_assessment": "Commons EXIF DateTimeOriginal.",
+  "source_refs": [
+   "src-9801"
+  ],
+  "repository": "Wikimedia Commons",
+  "repository_identifier": "File:Bay isle comm bldg davis island03.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island03.jpg",
+  "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Bay_isle_comm_bldg_davis_island03.jpg/1280px-Bay_isle_comm_bldg_davis_island03.jpg",
+  "image_url_original": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Bay_isle_comm_bldg_davis_island03.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "CC BY 2.5",
+  "rights_statement": "CC BY 2.5 per the Commons file page (also GFDL, migration redundant). Credit: Ebyabe, Wikimedia Commons, CC BY 2.5. Linked, not copied into the repo.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0005"
+  ],
+  "occupancy_refs": [],
+  "media_role": "present_day",
+  "http_status": {
+   "page": 200,
+   "thumbnail_1280": 200,
+   "original": 200
+  },
+  "identification": "verified",
+  "description_observed": "Courtyard front with the fountain, palms and outdoor tables under umbrellas; speed limit 25 sign in front.",
+  "notes": "Modern (2006-2007) free photo of the Bay Isle Building, which already has archival main photos. Not one of the 14 buildings without an archival photo.",
+  "reviewed": "Full-resolution image downloaded and viewed 2026-12-18."
+ },
+ {
+  "id": "ast-9804",
+  "asset_type": "photograph",
+  "title": "Bay Isle Commercial Building, 238 E Davis Blvd, street elevation with ground-floor arcade, 7 October 2007",
+  "creator": "Ebyabe (Wikimedia Commons)",
+  "date_as_cataloged": "2007-10-07",
+  "date_assessment": "Commons EXIF DateTimeOriginal.",
+  "source_refs": [
+   "src-9801"
+  ],
+  "repository": "Wikimedia Commons",
+  "repository_identifier": "File:Bay isle comm bldg davis island04.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island04.jpg",
+  "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Bay_isle_comm_bldg_davis_island04.jpg/1280px-Bay_isle_comm_bldg_davis_island04.jpg",
+  "image_url_original": "https://upload.wikimedia.org/wikipedia/commons/3/34/Bay_isle_comm_bldg_davis_island04.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "CC BY 2.5",
+  "rights_statement": "CC BY 2.5 per the Commons file page (also GFDL, migration redundant). Credit: Ebyabe, Wikimedia Commons, CC BY 2.5. Linked, not copied into the repo.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0005"
+  ],
+  "occupancy_refs": [],
+  "media_role": "present_day",
+  "http_status": {
+   "page": 200,
+   "thumbnail_1280": 200,
+   "original": 200
+  },
+  "identification": "verified",
+  "description_observed": "Long street elevation with the ground-floor arcade of round arches, parked cars in front, tile roof on the corner tower.",
+  "notes": "Modern (2006-2007) free photo of the Bay Isle Building, which already has archival main photos. Not one of the 14 buildings without an archival photo.",
+  "reviewed": "Full-resolution image downloaded and viewed 2026-12-18."
+ },
+ {
+  "id": "ast-9805",
+  "asset_type": "photograph",
+  "title": "Bay Isle Commercial Building, 238 E Davis Blvd, courtyard front behind a large oak, 7 October 2007",
+  "creator": "Ebyabe (Wikimedia Commons)",
+  "date_as_cataloged": "2007-10-07",
+  "date_assessment": "Commons EXIF DateTimeOriginal.",
+  "source_refs": [
+   "src-9801"
+  ],
+  "repository": "Wikimedia Commons",
+  "repository_identifier": "File:Bay isle comm bldg davis island05.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island05.jpg",
+  "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Bay_isle_comm_bldg_davis_island05.jpg/1280px-Bay_isle_comm_bldg_davis_island05.jpg",
+  "image_url_original": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Bay_isle_comm_bldg_davis_island05.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "CC BY 2.5",
+  "rights_statement": "CC BY 2.5 per the Commons file page (also GFDL, migration redundant). Credit: Ebyabe, Wikimedia Commons, CC BY 2.5. Linked, not copied into the repo.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0005"
+  ],
+  "occupancy_refs": [],
+  "media_role": "present_day",
+  "http_status": {
+   "page": 200,
+   "thumbnail_1280": 200,
+   "original": 200
+  },
+  "identification": "verified",
+  "description_observed": "Courtyard front partly hidden by a large oak; a small part of an adjoining building shows at the right edge.",
+  "notes": "Modern (2006-2007) free photo of the Bay Isle Building, which already has archival main photos. Not one of the 14 buildings without an archival photo.",
+  "reviewed": "Full-resolution image downloaded and viewed 2026-12-18."
+ },
+ {
+  "id": "ast-9806",
+  "asset_type": "photograph",
+  "title": "Bay Isle Commercial Building, 238 E Davis Blvd, 'Caprice Davis Islands Bistro' awning and SunTrust ATM, 7 October 2007",
+  "creator": "Ebyabe (Wikimedia Commons)",
+  "date_as_cataloged": "2007-10-07",
+  "date_assessment": "Commons EXIF DateTimeOriginal.",
+  "source_refs": [
+   "src-9801"
+  ],
+  "repository": "Wikimedia Commons",
+  "repository_identifier": "File:Bay isle comm bldg davis island06.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island06.jpg",
+  "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Bay_isle_comm_bldg_davis_island06.jpg/1280px-Bay_isle_comm_bldg_davis_island06.jpg",
+  "image_url_original": "https://upload.wikimedia.org/wikipedia/commons/2/27/Bay_isle_comm_bldg_davis_island06.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "CC BY 2.5",
+  "rights_statement": "CC BY 2.5 per the Commons file page (also GFDL, migration redundant). Credit: Ebyabe, Wikimedia Commons, CC BY 2.5. Linked, not copied into the repo.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0005"
+  ],
+  "occupancy_refs": [],
+  "media_role": "present_day",
+  "http_status": {
+   "page": 200,
+   "thumbnail_1280": 200,
+   "original": 200
+  },
+  "identification": "verified",
+  "description_observed": "Close view of the ground floor: arched openings, a maroon awning reading 'Caprice Davis Islands Bistro', a SunTrust ATM, and a red telephone box at the right edge.",
+  "notes": "Modern (2006-2007) free photo of the Bay Isle Building, which already has archival main photos. Not one of the 14 buildings without an archival photo.",
+  "reviewed": "Full-resolution image downloaded and viewed 2026-12-18."
+ },
+ {
+  "id": "ast-9807",
+  "asset_type": "photograph",
+  "title": "Island Laundry Center storefront with window numbers 216 and 218, 19 August 2007",
+  "creator": "JudeanPeoplesFront (Flickr)",
+  "date_as_cataloged": "2007-08-19",
+  "date_assessment": "Flickr date taken.",
+  "source_refs": [
+   "src-9803"
+  ],
+  "repository": "Flickr",
+  "repository_identifier": "1177008937",
+  "url": "https://www.flickr.com/photos/judeanpeoplesfront/1177008937/",
+  "preview_url": "https://live.staticflickr.com/1205/1177008937_0f5512b380_n.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "CC BY-NC-ND 2.0 (not committable: non-commercial and no derivatives)",
+  "rights_statement": "CC BY-NC-ND 2.0 per the Flickr photo page. Not free for reuse as the project defines it; credited link only. Never copy into Git or R2.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0023",
+   "bld-0025"
+  ],
+  "occupancy_refs": [],
+  "media_role": "business_storefront",
+  "http_status": {
+   "page": 200,
+   "thumbnail_n": 200
+  },
+  "geotag": [
+   27.926943,
+   -82.453781
+  ],
+  "identification": "probable",
+  "notes": "The storefront sign reads 'CONTINENTAL ISLAND LAUNDRY CENTER'. The windows carry the numbers 216 (left of the door) and 218 (right). 216 falls in bld-0023 (212-216) and 218 in bld-0025 (218-220), so the frame covers the join of the two buildings. Geotag 27.926943,-82.453781 is on the west side of E Davis Blvd at that point. Identification is probable, not verified: the numbers were read from the 320 px image only.",
+  "reviewed": "320 px thumbnail viewed 2026-12-18."
+ },
+ {
+  "id": "ast-9808",
+  "asset_type": "photograph",
+  "title": "Estela's Restaurant sign and front windows, 19 August 2007",
+  "creator": "JudeanPeoplesFront (Flickr)",
+  "date_as_cataloged": "2007-08-19",
+  "date_assessment": "Flickr date taken.",
+  "source_refs": [
+   "src-9803"
+  ],
+  "repository": "Flickr",
+  "repository_identifier": "1176998395",
+  "url": "https://www.flickr.com/photos/judeanpeoplesfront/1176998395/",
+  "preview_url": "https://live.staticflickr.com/1393/1176998395_4efe0bba46_n.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "CC BY-NC-ND 2.0 (not committable: non-commercial and no derivatives)",
+  "rights_statement": "CC BY-NC-ND 2.0 per the Flickr photo page. Not free for reuse as the project defines it; credited link only. Never copy into Git or R2.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0020"
+  ],
+  "occupancy_refs": [],
+  "media_role": "business_storefront",
+  "http_status": {
+   "page": 200,
+   "thumbnail_n": 200
+  },
+  "geotag": [
+   27.927336,
+   -82.453417
+  ],
+  "identification": "probable",
+  "notes": "Sign 'Estela's Restaurant' with a sombrero and guitar over blue umbrellas. Estela's Mexican Restaurant is on record at 209 E Davis Blvd (bld-0020, 1996-2010). Geotag 27.927336,-82.453417 is on the east side of E Davis Blvd near 205-209. No street number is visible, so probable.",
+  "reviewed": "320 px thumbnail viewed 2026-12-18."
+ },
+ {
+  "id": "ast-9809",
+  "asset_type": "photograph",
+  "title": "Alley (pedestrian passage with overhead sculpture), 14 August 2019",
+  "creator": "apalapala (Flickr)",
+  "date_as_cataloged": "2019-08-14",
+  "date_assessment": "Flickr date taken.",
+  "source_refs": [
+   "src-9803"
+  ],
+  "repository": "Flickr",
+  "repository_identifier": "48541423157",
+  "url": "https://www.flickr.com/photos/apalapala/48541423157/",
+  "preview_url": "https://live.staticflickr.com/65535/48541423157_51b7a3647a_n.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "CC BY-NC-SA 2.0 (not committable: non-commercial)",
+  "rights_statement": "CC BY-NC-SA 2.0 per the Flickr photo page. Not free for reuse as the project defines it; credited link only. Never copy into Git or R2.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0029",
+   "bld-0005"
+  ],
+  "occupancy_refs": [],
+  "media_role": "streetscape",
+  "http_status": {
+   "page": 200,
+   "thumbnail_n": 200
+  },
+  "geotag": [
+   27.926427,
+   -82.453503
+  ],
+  "identification": "uncertain",
+  "notes": "Narrow pedestrian passage between two buildings, with cafe tables, planters and a metal sculpture of spheres overhead. Geotag 27.926427,-82.453503 falls at the rear corner between bld-0029 (234-236) and bld-0005 (Bay Isle, 238) on the OpenStreetMap footprints. No sign or number is visible. Which buildings flank the passage is uncertain.",
+  "reviewed": "320 px thumbnail viewed 2026-12-18."
+ }
+]

@@ -39,9 +39,9 @@
     "verification": "Metadata only. Pano chosen by the 2026-12-16 architecture batch as the nearest front view; heading computed to the footprint centroid. Facade not visually checked in this batch."
    },
    "counts": {
-    "items": 24,
-    "displayable_open": 9,
-    "credited_link": 3,
+    "items": 31,
+    "displayable_open": 15,
+    "credited_link": 4,
     "street_view": 5,
     "aerial": 7
    },
@@ -402,6 +402,140 @@
      "order": 16
     },
     {
+     "asset_id": "ast-9801",
+     "sort_date": "2006-10-29",
+     "date_label": "29 October 2006",
+     "caption": "Bay Isle Commercial Building, 238 E Davis Blvd, courtyard front with the 'Pay Islands Plaza' (sic, Davis Islands Plaza) monument sign, 29 October 2006",
+     "category": "present_day",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY 2.5",
+     "displayable": true,
+     "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
+     "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island.jpg",
+     "link_basis": [
+      "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
+     ],
+     "display_class": "open",
+     "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Bay_isle_comm_bldg_davis_island.jpg/1280px-Bay_isle_comm_bldg_davis_island.jpg",
+     "order": 17
+    },
+    {
+     "asset_id": "ast-9802",
+     "sort_date": "2007-10-07",
+     "date_label": "7 October 2007",
+     "caption": "Bay Isle Commercial Building, 238 E Davis Blvd, from across the brick-paved street, 7 October 2007",
+     "category": "present_day",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY 2.5",
+     "displayable": true,
+     "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
+     "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island02.jpg",
+     "link_basis": [
+      "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
+     ],
+     "display_class": "open",
+     "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Bay_isle_comm_bldg_davis_island02.jpg/1280px-Bay_isle_comm_bldg_davis_island02.jpg",
+     "order": 18
+    },
+    {
+     "asset_id": "ast-9803",
+     "sort_date": "2007-10-07",
+     "date_label": "7 October 2007",
+     "caption": "Bay Isle Commercial Building, 238 E Davis Blvd, courtyard front with fountain, 7 October 2007",
+     "category": "present_day",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY 2.5",
+     "displayable": true,
+     "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
+     "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island03.jpg",
+     "link_basis": [
+      "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
+     ],
+     "display_class": "open",
+     "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Bay_isle_comm_bldg_davis_island03.jpg/1280px-Bay_isle_comm_bldg_davis_island03.jpg",
+     "order": 19
+    },
+    {
+     "asset_id": "ast-9804",
+     "sort_date": "2007-10-07",
+     "date_label": "7 October 2007",
+     "caption": "Bay Isle Commercial Building, 238 E Davis Blvd, street elevation with ground-floor arcade, 7 October 2007",
+     "category": "present_day",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY 2.5",
+     "displayable": true,
+     "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
+     "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island04.jpg",
+     "link_basis": [
+      "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
+     ],
+     "display_class": "open",
+     "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Bay_isle_comm_bldg_davis_island04.jpg/1280px-Bay_isle_comm_bldg_davis_island04.jpg",
+     "order": 20
+    },
+    {
+     "asset_id": "ast-9805",
+     "sort_date": "2007-10-07",
+     "date_label": "7 October 2007",
+     "caption": "Bay Isle Commercial Building, 238 E Davis Blvd, courtyard front behind a large oak, 7 October 2007",
+     "category": "present_day",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY 2.5",
+     "displayable": true,
+     "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
+     "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island05.jpg",
+     "link_basis": [
+      "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
+     ],
+     "display_class": "open",
+     "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Bay_isle_comm_bldg_davis_island05.jpg/1280px-Bay_isle_comm_bldg_davis_island05.jpg",
+     "order": 21
+    },
+    {
+     "asset_id": "ast-9806",
+     "sort_date": "2007-10-07",
+     "date_label": "7 October 2007",
+     "caption": "Bay Isle Commercial Building, 238 E Davis Blvd, 'Caprice Davis Islands Bistro' awning and SunTrust ATM, 7 October 2007",
+     "category": "present_day",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY 2.5",
+     "displayable": true,
+     "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
+     "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island06.jpg",
+     "link_basis": [
+      "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
+     ],
+     "display_class": "open",
+     "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Bay_isle_comm_bldg_davis_island06.jpg/1280px-Bay_isle_comm_bldg_davis_island06.jpg",
+     "order": 22
+    },
+    {
+     "asset_id": "ast-9809",
+     "sort_date": "2019-08-14",
+     "date_label": "14 August 2019",
+     "caption": "Alley (pedestrian passage with overhead sculpture), 14 August 2019 (uncertain identification)",
+     "category": "streetscape",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY-NC-SA 2.0 (not committable: non-commercial)",
+     "displayable": false,
+     "credit": "apalapala (Flickr), CC BY-NC-SA 2.0",
+     "url": "https://www.flickr.com/photos/apalapala/48541423157/",
+     "link_basis": [
+      "batch 98xx review: geotag at rear corner; uncertain"
+     ],
+     "display_class": "credited_link",
+     "image_url": null,
+     "notes": "Near miss: NC licence, not committable. Link only. Narrow pedestrian passage between two buildings, with cafe tables, planters and a metal sculpture of spheres overhead. Geotag 27.926427,-82.453503 falls at the rear corner between bld-0029 (234-236) and bld-0005 (Bay Isle, 238) on the OpenStreetMap footprints. No sign or number is visible. Which buildings flank the passage is uncertain.",
+     "order": 23
+    },
+    {
      "asset_id": "ast-9222",
      "sort_date": "2020",
      "date_label": "2020",
@@ -422,7 +556,7 @@
      ],
      "display_class": "credited_link",
      "image_url": null,
-     "order": 17
+     "order": 24
     },
     {
      "asset_id": "ast-3203",
@@ -455,7 +589,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 18
+     "order": 25
     },
     {
      "asset_id": "ast-0085",
@@ -482,7 +616,7 @@
      ],
      "display_class": "credited_link",
      "image_url": "https://thatssotampa.com/wp-content/uploads/2024/05/Buchette.jpg",
-     "order": 19
+     "order": 26
     },
     {
      "asset_id": "ast-0086",
@@ -509,7 +643,7 @@
      ],
      "display_class": "credited_link",
      "image_url": "https://bucketeer-d57e4b8a-9958-49c4-a7a0-a1659858cb32.s3.amazonaws.com/brightspot-migration/bc/6c/390b297a41b893881a08ef3cce11/screenshot-2024-05-15-at-2-25-58-pm.png",
-     "order": 20
+     "order": 27
     },
     {
      "asset_id": "ast-0083",
@@ -544,7 +678,7 @@
       "capture_month": "2025-12",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 21
+     "order": 28
     },
     {
      "asset_id": "ast-0084",
@@ -581,7 +715,7 @@
       "capture_month": "2025-12",
       "heading_basis": "no heading computed for this building"
      },
-     "order": 22
+     "order": 29
     },
     {
      "asset_id": "ast-3201",
@@ -617,7 +751,7 @@
       "capture_month": "2025-12",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 23
+     "order": 30
     },
     {
      "asset_id": "ast-3202",
@@ -652,7 +786,7 @@
       "capture_month": "2025-12",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 24
+     "order": 31
     }
    ],
    "business_media_map": {
@@ -1520,9 +1654,9 @@
     "verification": "Metadata only. Pano chosen by the 2026-12-16 architecture batch as the nearest front view; heading computed to the footprint centroid. Facade not visually checked in this batch."
    },
    "counts": {
-    "items": 13,
+    "items": 14,
     "displayable_open": 0,
-    "credited_link": 1,
+    "credited_link": 2,
     "street_view": 5,
     "aerial": 7
    },
@@ -1668,6 +1802,26 @@
      "order": 7
     },
     {
+     "asset_id": "ast-9808",
+     "sort_date": "2007-08-19",
+     "date_label": "19 August 2007",
+     "caption": "Estela's Restaurant sign and front windows, 19 August 2007 (probable identification)",
+     "category": "business_storefront",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY-NC-ND 2.0 (not committable: non-commercial and no derivatives)",
+     "displayable": false,
+     "credit": "JudeanPeoplesFront (Flickr), CC BY-NC-ND 2.0",
+     "url": "https://www.flickr.com/photos/judeanpeoplesfront/1176998395/",
+     "link_basis": [
+      "batch 98xx review: Estela's sign and geotag; probable"
+     ],
+     "display_class": "credited_link",
+     "image_url": null,
+     "notes": "Near miss: NC licence, not committable. Link only. Sign 'Estela's Restaurant' with a sombrero and guitar over blue umbrellas. Estela's Mexican Restaurant is on record at 209 E Davis Blvd (bld-0020, 1996-2010). Geotag 27.927336,-82.453417 is on the east side of E Davis Blvd near 205-209. No street number is visible, so probable.",
+     "order": 8
+    },
+    {
      "asset_id": "ast-9225",
      "sort_date": "2010-06",
      "date_label": "June 2010",
@@ -1688,7 +1842,7 @@
      ],
      "display_class": "credited_link",
      "image_url": "https://www.diveintampabay.com/wp-content/uploads/2010/06/Estellas.jpg",
-     "order": 8
+     "order": 9
     },
     {
      "asset_id": "ast-0072",
@@ -1721,7 +1875,7 @@
       "capture_month": "2018-05",
       "heading_basis": "no heading computed for this building"
      },
-     "order": 9
+     "order": 10
     },
     {
      "asset_id": "ast-3236",
@@ -1754,7 +1908,7 @@
       "capture_month": "2021-02",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 10
+     "order": 11
     },
     {
      "asset_id": "ast-3209",
@@ -1787,7 +1941,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 11
+     "order": 12
     },
     {
      "asset_id": "ast-3211",
@@ -1821,7 +1975,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 12
+     "order": 13
     },
     {
      "asset_id": "ast-3235",
@@ -1854,7 +2008,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 13
+     "order": 14
     }
    ],
    "business_media_map": {
@@ -2636,9 +2790,9 @@
     "verification": "Metadata only. Pano chosen by the 2026-12-16 architecture batch as the nearest front view; heading computed to the footprint centroid. Facade not visually checked in this batch."
    },
    "counts": {
-    "items": 12,
+    "items": 13,
     "displayable_open": 0,
-    "credited_link": 0,
+    "credited_link": 1,
     "street_view": 5,
     "aerial": 7
    },
@@ -2784,6 +2938,26 @@
      "order": 7
     },
     {
+     "asset_id": "ast-9807",
+     "sort_date": "2007-08-19",
+     "date_label": "19 August 2007",
+     "caption": "Island Laundry Center storefront with window numbers 216 and 218, 19 August 2007 (probable identification)",
+     "category": "business_storefront",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY-NC-ND 2.0 (not committable: non-commercial and no derivatives)",
+     "displayable": false,
+     "credit": "JudeanPeoplesFront (Flickr), CC BY-NC-ND 2.0",
+     "url": "https://www.flickr.com/photos/judeanpeoplesfront/1177008937/",
+     "link_basis": [
+      "batch 98xx review: window numbers 216 and 218; probable"
+     ],
+     "display_class": "credited_link",
+     "image_url": null,
+     "notes": "Near miss: NC licence, not committable. Link only. The storefront sign reads 'CONTINENTAL ISLAND LAUNDRY CENTER'. The windows carry the numbers 216 (left of the door) and 218 (right). 216 falls in bld-0023 (212-216) and 218 in bld-0025 (218-220), so the frame covers the join of the two buildings. Geotag 27.926943,-82.453781 is on the west side of E Davis Blvd at that point. Identification is probable, not verified: the numbers were read from the 320 px image only.",
+     "order": 8
+    },
+    {
      "asset_id": "ast-0072",
      "sort_date": "2018-05",
      "date_label": "May 2018",
@@ -2816,7 +2990,7 @@
       "capture_month": "2018-05",
       "heading_basis": "no heading computed for this building"
      },
-     "order": 8
+     "order": 9
     },
     {
      "asset_id": "ast-0077",
@@ -2848,7 +3022,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 9
+     "order": 10
     },
     {
      "asset_id": "ast-3211",
@@ -2881,7 +3055,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 10
+     "order": 11
     },
     {
      "asset_id": "ast-3213",
@@ -2913,7 +3087,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 11
+     "order": 12
     },
     {
      "asset_id": "ast-3214",
@@ -2945,7 +3119,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 12
+     "order": 13
     }
    ],
    "business_media_map": {
@@ -3389,9 +3563,9 @@
     "verification": "Metadata only. Pano chosen by the 2026-12-16 architecture batch as the nearest front view; heading computed to the footprint centroid. Facade not visually checked in this batch."
    },
    "counts": {
-    "items": 15,
+    "items": 16,
     "displayable_open": 0,
-    "credited_link": 1,
+    "credited_link": 2,
     "street_view": 7,
     "aerial": 7
    },
@@ -3537,6 +3711,26 @@
      "order": 7
     },
     {
+     "asset_id": "ast-9807",
+     "sort_date": "2007-08-19",
+     "date_label": "19 August 2007",
+     "caption": "Island Laundry Center storefront with window numbers 216 and 218, 19 August 2007 (probable identification)",
+     "category": "business_storefront",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY-NC-ND 2.0 (not committable: non-commercial and no derivatives)",
+     "displayable": false,
+     "credit": "JudeanPeoplesFront (Flickr), CC BY-NC-ND 2.0",
+     "url": "https://www.flickr.com/photos/judeanpeoplesfront/1177008937/",
+     "link_basis": [
+      "batch 98xx review: window numbers 216 and 218; probable"
+     ],
+     "display_class": "credited_link",
+     "image_url": null,
+     "notes": "Near miss: NC licence, not committable. Link only. The storefront sign reads 'CONTINENTAL ISLAND LAUNDRY CENTER'. The windows carry the numbers 216 (left of the door) and 218 (right). 216 falls in bld-0023 (212-216) and 218 in bld-0025 (218-220), so the frame covers the join of the two buildings. Geotag 27.926943,-82.453781 is on the west side of E Davis Blvd at that point. Identification is probable, not verified: the numbers were read from the 320 px image only.",
+     "order": 8
+    },
+    {
      "asset_id": "ast-0091",
      "sort_date": "2012-02",
      "date_label": "February 2012",
@@ -3559,7 +3753,7 @@
      ],
      "display_class": "credited_link",
      "image_url": "https://carloseats.com/wp-content/uploads/2012/02/soobak005.jpg",
-     "order": 8
+     "order": 9
     },
     {
      "asset_id": "ast-0070",
@@ -3591,7 +3785,7 @@
       "capture_month": "2015-09",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 9
+     "order": 10
     },
     {
      "asset_id": "ast-0072",
@@ -3627,7 +3821,7 @@
       "capture_month": "2018-05",
       "heading_basis": "no heading computed for this building"
      },
-     "order": 10
+     "order": 11
     },
     {
      "asset_id": "ast-0077",
@@ -3660,7 +3854,7 @@
       "capture_month": "2022-04",
       "heading_basis": "no heading computed for this building"
      },
-     "order": 11
+     "order": 12
     },
     {
      "asset_id": "ast-0078",
@@ -3693,7 +3887,7 @@
       "capture_month": "2022-04",
       "heading_basis": "no heading computed for this building"
      },
-     "order": 12
+     "order": 13
     },
     {
      "asset_id": "ast-3209",
@@ -3726,7 +3920,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 13
+     "order": 14
     },
     {
      "asset_id": "ast-3211",
@@ -3758,7 +3952,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 14
+     "order": 15
     },
     {
      "asset_id": "ast-3212",
@@ -3790,7 +3984,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 15
+     "order": 16
     }
    ],
    "business_media_map": {
@@ -6225,9 +6419,9 @@
     "verification": "Metadata only. Pano chosen by the 2026-12-16 architecture batch as the nearest front view; heading computed to the footprint centroid. Facade not visually checked in this batch."
    },
    "counts": {
-    "items": 17,
+    "items": 18,
     "displayable_open": 2,
-    "credited_link": 2,
+    "credited_link": 3,
     "street_view": 6,
     "aerial": 7
    },
@@ -6500,6 +6694,26 @@
      "order": 12
     },
     {
+     "asset_id": "ast-9809",
+     "sort_date": "2019-08-14",
+     "date_label": "14 August 2019",
+     "caption": "Alley (pedestrian passage with overhead sculpture), 14 August 2019 (uncertain identification)",
+     "category": "streetscape",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "CC BY-NC-SA 2.0 (not committable: non-commercial)",
+     "displayable": false,
+     "credit": "apalapala (Flickr), CC BY-NC-SA 2.0",
+     "url": "https://www.flickr.com/photos/apalapala/48541423157/",
+     "link_basis": [
+      "batch 98xx review: geotag at rear corner; uncertain"
+     ],
+     "display_class": "credited_link",
+     "image_url": null,
+     "notes": "Near miss: NC licence, not committable. Link only. Narrow pedestrian passage between two buildings, with cafe tables, planters and a metal sculpture of spheres overhead. Geotag 27.926427,-82.453503 falls at the rear corner between bld-0029 (234-236) and bld-0005 (Bay Isle, 238) on the OpenStreetMap footprints. No sign or number is visible. Which buildings flank the passage is uncertain.",
+     "order": 13
+    },
+    {
      "asset_id": "ast-0078",
      "sort_date": "2022-04",
      "date_label": "April 2022",
@@ -6529,7 +6743,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 13
+     "order": 14
     },
     {
      "asset_id": "ast-3205",
@@ -6561,7 +6775,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 14
+     "order": 15
     },
     {
      "asset_id": "ast-9224",
@@ -6582,7 +6796,7 @@
      ],
      "display_class": "credited_link",
      "image_url": "https://thatssotampa.com/wp-content/uploads/2022/11/OGGHeader.png",
-     "order": 15
+     "order": 16
     },
     {
      "asset_id": "ast-0083",
@@ -6617,7 +6831,7 @@
       "capture_month": "2025-12",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 16
+     "order": 17
     },
     {
      "asset_id": "ast-3201",
@@ -6649,7 +6863,7 @@
       "capture_month": "2025-12",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 17
+     "order": 18
     }
    ],
    "business_media_map": {
