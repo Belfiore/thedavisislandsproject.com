@@ -56,7 +56,9 @@ export type Building = {
   /** The county property appraiser's year built, for every building. An estimate. */
   countyYear: number | null
   storeys: number | null
-  existence: { start: string | null; end: string | null; precision: string }
+  existence: { start: string | null; end: string | null; precision: string; note: string | null }
+  /** The earliest business start on this lot in the occupancy timeline. */
+  firstOccupancy: string | null
   outline: { ring: [number, number][]; asOf: string }
   measured: {
     area: number | null
@@ -341,18 +343,64 @@ const observedIn = (state: BuildingState, year: number) => {
   return a !== undefined && b !== undefined && a <= year && year <= b
 }
 
-/** The first year the present building is recorded, with whether that is only an assessor year. */
-export function startOf(id: string) {
+// ── When a lot first shows a building ───────────────────────────────────────
+/**
+ * The years that put a building on the map and in the list. In this order: the catalog's recorded
+ * start; otherwise the earlier of the county appraiser's "actual year built" and the first business
+ * on record here. When that business is earlier than the county's year, an earlier building stood on
+ * the lot from the business's year until the county's year, and its form is not recorded.
+ */
+export type Arrival = {
+  /** The first year anything stands on the lot. */
+  year: number
+  /** The first year the present building stands. */
+  built: number
+  /** How `built` is known: a recorded start, or the county appraiser's year built (an estimate). */
+  basis: 'catalog' | 'county'
+  /** An earlier building, from the first business on record until the county's year. */
+  earlier?: { from: number; until: number }
+}
+/** The county appraiser's "actual year built", as research notes it on the building's existence. */
+export const countyYearOf = (b: Building) => {
+  const match = /HCPA actual year built (\d{4})/.exec(b.existence.note ?? '')
+  return match ? Number(match[1]) : undefined
+}
+export function arrivalOf(id: string): Arrival | undefined {
   const b = building(id)
   if (!b) return undefined
   const recorded = yearOf(b.existence.start)
-  if (recorded !== undefined) return { year: recorded, assessor: false }
-  const starts = statesOf(id)
-    .filter((s) => s.exists === 'present' && yearOf(s.from) !== undefined)
-    .map((s) => ({ year: yearOf(s.from)!, assessor: s.startBasis === 'assessor' }))
-    .sort((x, y) => x.year - y.year)
-  if (starts[0]) return starts[0]
-  return b.assessorYear ? { year: b.assessorYear, assessor: true } : undefined
+  if (recorded !== undefined) return { year: recorded, built: recorded, basis: 'catalog' }
+  const county = countyYearOf(b)
+  const business = yearOf(b.firstOccupancy)
+  if (county === undefined) return business === undefined ? undefined : { year: business, built: business, basis: 'catalog' }
+  if (business !== undefined && business < county)
+    return { year: business, built: county, basis: 'county', earlier: { from: business, until: county } }
+  return { year: county, built: county, basis: 'county' }
+}
+/** What the lot holds in a year: nothing yet, an earlier building of unknown form, or the present one. */
+export function lotAt(id: string, year: number): 'none' | 'earlier' | 'standing' {
+  const a = arrivalOf(id)
+  if (!a || year < a.year) return 'none'
+  return year >= a.built ? 'standing' : 'earlier'
+}
+/** "Built about 1953 (county record)". Set only when the county's year is the only date. */
+export function builtText(id: string) {
+  const a = arrivalOf(id)
+  return a?.basis === 'county' ? `Built about ${a.built} (county record)` : undefined
+}
+/** The first building on the street, for the empty years before it. */
+export const firstOnStreet = () =>
+  village.buildings
+    .flatMap((b) => {
+      const a = arrivalOf(b.id)
+      return a ? [{ building: b, year: a.year }] : []
+    })
+    .sort((x, y) => x.year - y.year)[0]
+
+/** The first year the present building is recorded, with whether that is only an assessor year. */
+export function startOf(id: string) {
+  const a = arrivalOf(id)
+  return a && { year: a.built, assessor: a.basis === 'county' }
 }
 
 export function existence(id: string, year: number): Existence {
@@ -383,21 +431,15 @@ export function existence(id: string, year: number): Existence {
         : `Recorded from ${start.year}.`,
     }
   }
-  const earlier = states.find(
-    (s) => s.exists === 'earlier' && (yearOf(s.to) === undefined || year < yearOf(s.to)!),
-  )
-  const lastAbsent = Math.max(
-    ...states.filter((s) => s.exists === 'absent').map((s) => lastYearOf(s.observedLast) ?? 0),
-    0,
-  )
-  if (earlier && year > lastAbsent)
+  const earlier = arrivalOf(id)?.earlier
+  if (earlier && year >= earlier.from)
     return {
       status: 'earlier',
-      evidence_class: earlier.existsClass,
+      evidence_class: 'interpretation',
       since: start?.year,
       assessor: !!start?.assessor,
-      state: earlier,
-      note: `An earlier building stood on this lot before ${yearOf(earlier.to) ?? start?.year}. When it was built and what it looked like are not established.`,
+      state: states.find((s) => s.exists === 'earlier'),
+      note: `A business is on record here from ${earlier.from}, before ${earlier.until}, the county’s year built for the present building. An earlier building stood on this site. When it was built and what it looked like are not established.`,
     }
   return {
     status: 'unrecorded',
@@ -405,7 +447,7 @@ export function existence(id: string, year: number): Existence {
     since: start?.year,
     assessor: !!start?.assessor,
     note: start
-      ? `No building is recorded here before ${start.year}${start.assessor ? ' (assessor’s year, an estimate)' : ''}.`
+      ? `No building is recorded here before ${arrivalOf(id)!.year}${start.assessor && !earlier ? ' (assessor’s year, an estimate)' : ''}.`
       : 'No building is recorded here for this year.',
   }
 }
@@ -825,7 +867,7 @@ export function latest(id: string): Latest {
 export function occupantLine(id: string, year = present): { label: string; names: string[] } {
   if (year !== present) {
     const names = tenantsAt(id, year).filter((t) => t.presence === 'definite').map((t) => t.business.name)
-    return names.length ? { label: `Seen in ${year}:`, names } : { label: `No dated sighting in ${year}`, names: [] }
+    return names.length ? { label: `In ${year}:`, names } : { label: `No dated sighting in ${year}`, names: [] }
   }
   const { current, asOf, stays } = latest(id)
   if (!stays.length) return { label: 'Current business unknown', names: [] }

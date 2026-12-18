@@ -17,8 +17,15 @@ import {
   photoWanted,
   isSighting,
   grace,
+  arrivalOf,
+  builtText,
+  countyYearOf,
+  firstOnStreet,
+  lotAt,
+  present,
   type Occupancy,
 } from '../src/content/village'
+import { emptyText, listHeader, lotUse, rowBusiness } from '../src/components/building-list'
 
 const occupancy = (id: string) => village.occupancies.find((o) => o.id === id)!
 
@@ -94,8 +101,80 @@ test('an assessor year is labelled as an estimate, and earlier buildings stay se
   assert.equal(existence('bld-0030', 1995).status, 'standing')
   assert.equal(existence('bld-0032', 1990).status, 'earlier')
   assert.equal(existence('bld-0032', 1996).status, 'standing')
-  // The former bank at 337 has no earlier building on record.
+  // The former bank at 337 shows nothing before its first business, in 1975.
   assert.equal(existence('bld-0033', 1960).status, 'unrecorded')
+  assert.equal(existence('bld-0033', 1975).status, 'earlier')
+})
+
+test('a lot appears from its recorded start, else the earlier of the county year and its first business', () => {
+  // Bay Isle has a recorded start, April 1926: nothing stands on the street in 1925.
+  assert.deepEqual(arrivalOf('bld-0005'), { year: 1926, built: 1926, basis: 'catalog' })
+  assert.equal(village.buildings.filter((b) => lotAt(b.id, 1925) !== 'none').length, 0)
+  assert.deepEqual(
+    village.buildings.filter((b) => lotAt(b.id, 1926) !== 'none').map((b) => b.id),
+    ['bld-0005'],
+  )
+  assert.equal(firstOnStreet()?.building.id, 'bld-0005')
+  assert.equal(firstOnStreet()?.year, 1926)
+  // The county year is read from the catalog's note, and its first business from the timeline.
+  for (const b of village.buildings.filter((b) => b.id !== 'bld-0005')) {
+    assert.match(b.existence.note ?? '', /HCPA actual year built \d{4}/, b.id)
+    assert.equal(countyYearOf(b), b.assessorYear, b.id)
+  }
+  // 219: county 1953, first business 1954, so the lot appears in 1953 and nothing came before.
+  assert.deepEqual(arrivalOf('bld-0026'), { year: 1953, built: 1953, basis: 'county' })
+  assert.equal(builtText('bld-0026'), 'Built about 1953 (county record)')
+  assert.equal(builtText('bld-0005'), undefined)
+  // 201 has no business at all: the county year alone.
+  assert.deepEqual(arrivalOf('bld-0018'), { year: 1952, built: 1952, basis: 'county' })
+  assert.equal(lotAt('bld-0018', 1951), 'none')
+  assert.equal(lotAt('bld-0018', 1952), 'standing')
+})
+
+test('the five lots with a business before the county year show an earlier building until then', () => {
+  const early: Record<string, [number, number]> = {
+    'bld-0028': [1949, 1950],
+    'bld-0030': [1955, 1995],
+    'bld-0031': [1955, 1956],
+    'bld-0032': [1972, 1996],
+    'bld-0033': [1975, 1981],
+  }
+  assert.deepEqual(
+    village.buildings.filter((b) => arrivalOf(b.id)?.earlier).map((b) => b.id),
+    Object.keys(early),
+  )
+  for (const [id, [from, until]] of Object.entries(early)) {
+    assert.deepEqual(arrivalOf(id)?.earlier, { from, until }, id)
+    assert.equal(lotAt(id, from - 1), 'none', id)
+    assert.equal(existence(id, from - 1).status, 'unrecorded', id)
+    for (let year = from; year < until; year++) {
+      assert.equal(lotAt(id, year), 'earlier', `${id} in ${year}`)
+      // The map draws the earlier building, never today's.
+      assert.equal(existence(id, year).status, 'earlier', `${id} in ${year}`)
+      assert.equal(existence(id, year).evidence_class, 'interpretation')
+    }
+    assert.equal(lotAt(id, until), 'standing', id)
+    assert.equal(existence(id, until).status, 'standing', id)
+    // The present building's date is only the county's, so it is never given as exact.
+    assert.equal(builtText(id), `Built about ${until} (county record)`)
+  }
+})
+
+test('the list follows the year', () => {
+  const standing = (year: number) => village.buildings.filter((b) => lotAt(b.id, year) !== 'none').length
+  assert.equal(standing(1925), 0)
+  assert.equal(emptyText(), 'The Village had no buildings yet. The first, the Bay Isle Building, opened in 1926.')
+  assert.equal(listHeader(15, standing(1960), 1960, ''), '15 buildings in 1960, north to south')
+  assert.equal(listHeader(18, standing(2026), 2026, ''), '18 buildings today, north to south')
+  assert.equal(listHeader(1, standing(1960), 1960, 'pharmacy'), '1 of 15 buildings in 1960')
+  assert.equal(listHeader(1, 1, 1926, ''), '1 building in 1926, north to south')
+  // A row names who was there in the year shown, and says "In 1960:" in place of "Now:".
+  assert.deepEqual(rowBusiness('bld-0031', 1960), { label: 'In 1960:', names: ["Davis Island Supermarket (Pete's)"] })
+  assert.equal(rowBusiness('bld-0018', 1960).label, 'No business on record in 1960')
+  assert.match(rowBusiness('bld-0028', present).label, /^Now:|^Last recorded/)
+  // A plate's use is the trade on record, never a bare gap.
+  assert.equal(lotUse('bld-0018', 1960), 'Use not recorded')
+  assert.equal(lotUse('bld-0019', present), 'Bank')
 })
 
 test('a later state or measurement is never used for an earlier year', () => {
