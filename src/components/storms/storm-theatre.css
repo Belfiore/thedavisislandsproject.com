@@ -1,0 +1,614 @@
+/* The storm replay. The stage is the one dark surface on the page: a night scene needs it. */
+.theatre {
+  --stage: #0b1a1c;
+  --stageInk: #f3ecd9;
+  display: grid;
+  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  gap: 22px clamp(20px, 2.4vw, 36px);
+  align-items: start;
+  margin-top: 30px;
+}
+.theatreStage {
+  min-width: 0;
+  position: sticky;
+  top: 12px;
+}
+.theatreView {
+  position: relative;
+  height: clamp(440px, 72vh, 760px);
+  background: var(--stage);
+  border-radius: 6px 6px 0 0;
+  overflow: hidden;
+  color: var(--stageInk);
+  isolation: isolate;
+}
+.theatreView canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+  outline-offset: -3px;
+}
+.theatreView canvas[hidden] {
+  display: none;
+}
+.theatreView canvas:active {
+  cursor: grabbing;
+}
+.theatreView canvas:focus-visible {
+  outline: 2px solid #e9c9a2;
+}
+.theatreStill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 80px 28px 96px;
+  text-align: center;
+  background:
+    radial-gradient(120% 80% at 50% 108%, rgba(63, 127, 174, 0.34), transparent 62%),
+    linear-gradient(#0b1a1c, #12292b 58%, #173335);
+}
+.theatreStill p {
+  margin: 0;
+  max-width: 34em;
+  font: 15px/1.5 var(--sans);
+  color: rgba(243, 236, 217, 0.78);
+}
+.theatreStill .stillTitle {
+  font: 500 clamp(21px, 2.2vw, 27px) / 1.25 var(--serif);
+  color: var(--stageInk);
+}
+.stillStart {
+  margin-top: 8px;
+  border: 1px solid rgba(243, 236, 217, 0.6);
+  background: transparent;
+  color: var(--stageInk);
+  border-radius: 40px;
+  padding: 10px 20px;
+  font: 600 14.5px var(--sans);
+  min-height: 44px;
+}
+.stillStart:hover {
+  background: rgba(243, 236, 217, 0.12);
+}
+.theatreChip {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: grid;
+  gap: 2px;
+  padding: 9px 13px 8px;
+  background: rgba(8, 20, 22, 0.62);
+  border: 1px solid rgba(243, 236, 217, 0.16);
+  border-radius: 5px;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.theatreChip span {
+  font: 600 11px/1.2 var(--sans);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(243, 236, 217, 0.72);
+}
+.theatreChip strong {
+  font: 500 25px/1.05 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.theatreChip small {
+  font: 600 11px var(--sans);
+  letter-spacing: 0.1em;
+  color: rgba(243, 236, 217, 0.72);
+}
+.theatreZoom {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(243, 236, 217, 0.18);
+}
+.theatreZoom button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: rgba(8, 20, 22, 0.62);
+  color: var(--stageInk);
+}
+.theatreZoom button + button {
+  border-top: 1px solid rgba(243, 236, 217, 0.18);
+}
+.theatreZoom button:hover {
+  background: rgba(8, 20, 22, 0.86);
+}
+.theatreCaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 54px 18px 15px;
+  font: 14.5px/1.45 var(--sans);
+  color: rgba(243, 236, 217, 0.92);
+  background: linear-gradient(transparent, rgba(6, 16, 18, 0.78) 46%);
+  pointer-events: none;
+  text-wrap: pretty;
+}
+.theatreCaption strong {
+  display: block;
+  font: 500 19px/1.2 var(--serif);
+  color: var(--stageInk);
+  margin-bottom: 3px;
+}
+
+/* Play, the timeline and sound sit directly under the picture, on the same dark ground. */
+.theatreBar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'play scrub speed sound';
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  background: #10272a;
+  border-radius: 0 0 6px 6px;
+  color: var(--stageInk);
+}
+.theatreBar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 40px;
+  border: 1px solid rgba(243, 236, 217, 0.34);
+  background: transparent;
+  color: var(--stageInk);
+  font: 600 14.5px var(--sans);
+  white-space: nowrap;
+}
+.theatreBar button:hover:not(:disabled) {
+  background: rgba(243, 236, 217, 0.1);
+}
+.theatreBar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.theatreBar button:focus-visible,
+.theatreZoom button:focus-visible,
+.stillStart:focus-visible {
+  outline: 2px solid #e9c9a2;
+  outline-offset: 2px;
+}
+.theatreBar .theatrePlay {
+  grid-area: play;
+  background: var(--stageInk);
+  border-color: var(--stageInk);
+  color: #0e2325;
+  min-width: 96px;
+}
+.theatreBar .theatrePlay:hover:not(:disabled) {
+  background: #fffaf0;
+}
+.theatreSpeed {
+  grid-area: speed;
+  min-width: 50px;
+  padding: 0 10px !important;
+  font-variant-numeric: tabular-nums;
+}
+.theatreSound {
+  grid-area: sound;
+  min-width: 128px;
+}
+.theatreSound[aria-pressed='true'] {
+  background: #e9c9a2;
+  border-color: #e9c9a2;
+  color: #0e2325;
+}
+.theatreBar .theatreSound[aria-pressed='true']:hover {
+  background: #f1d8b8;
+}
+.theatreScrub {
+  grid-area: scrub;
+  position: relative;
+  height: 44px;
+  min-width: 0;
+}
+.scrubTrack {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 14px;
+  height: 8px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(243, 236, 217, 0.22);
+}
+.theatreScrub input {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.theatreScrub input::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 36px;
+}
+.theatreScrub input::-moz-range-track {
+  background: transparent;
+  height: 36px;
+}
+.theatreScrub input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 9px;
+  border-radius: 50%;
+  background: #fffaf0;
+  border: 2px solid #0e2325;
+  box-shadow: 0 0 0 1.5px #fffaf0;
+}
+.theatreScrub input::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fffaf0;
+  border: 2px solid #0e2325;
+  box-shadow: 0 0 0 1.5px #fffaf0;
+}
+.theatreScrub input:focus-visible {
+  outline: 2px solid #e9c9a2;
+  outline-offset: 0;
+  border-radius: 6px;
+}
+.scrubBeats {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 26px;
+  height: 18px;
+}
+.theatreBar .scrubBeats button {
+  position: absolute;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  margin-left: -9px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.scrubBeats button::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(243, 236, 217, 0.55);
+}
+.scrubBeats button:hover::after,
+.scrubBeats button[aria-current]::after {
+  background: #e9c9a2;
+  box-shadow: 0 0 0 2px rgba(233, 201, 162, 0.3);
+}
+
+/* The side panel: which storm, what time, what the instruments say, and where to look. */
+.theatrePanel {
+  min-width: 0;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.theatreSwitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.theatreSwitch button {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px 9px;
+  border: 0;
+  background: var(--surface);
+  text-align: left;
+  font: 500 21px/1.15 var(--serif);
+  color: var(--ink);
+  min-height: 56px;
+}
+.theatreSwitch button + button {
+  border-left: 1px solid var(--ink);
+}
+.theatreSwitch small {
+  font: 500 12.5px var(--sans);
+  color: var(--muted);
+}
+.theatreSwitch button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.theatreSwitch button[aria-pressed='true'] small {
+  color: rgba(250, 248, 240, 0.78);
+}
+.theatreClock {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.clockDay {
+  font: 600 12.5px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.clockTime {
+  font: 400 clamp(38px, 3.6vw, 52px) / 1 var(--serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.clockTime small {
+  font: 600 13px var(--sans);
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-left: 8px;
+}
+.telemetryToggle {
+  display: none;
+}
+.telemetry {
+  display: grid;
+  gap: 0;
+  margin: -8px 0 0;
+}
+.reading {
+  padding: 11px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.reading dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font: 600 13px/1.3 var(--sans);
+  color: var(--muted);
+}
+.reading dd {
+  margin: 3px 0 0;
+  display: grid;
+  gap: 2px;
+}
+.reading dd strong {
+  font: 500 23px/1.15 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.reading dd span {
+  font: 13.5px/1.4 var(--sans);
+  color: var(--secondary, var(--muted));
+}
+.outageLabel {
+  display: block;
+  margin-top: 3px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ink);
+}
+.theatreGroup h3 {
+  margin: 0 0 8px;
+  font: 700 11.5px var(--sans);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.theatreChapters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.theatreChapters button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 9px 10px 9px 12px;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  background: transparent;
+  text-align: left;
+  font: 600 15px/1.25 var(--sans);
+  color: var(--ink);
+}
+.theatreChapters b {
+  font-weight: 500;
+  color: var(--muted);
+}
+.theatreChapters small {
+  font: 12.5px var(--sans);
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.theatreChapters button:hover {
+  background: var(--surface);
+}
+.theatreChapters button[aria-current] {
+  border-left-color: var(--accent);
+  background: var(--surface);
+}
+.theatreViews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.theatreViews button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 40px;
+  padding: 7px 14px;
+  font: 600 14px var(--sans);
+  min-height: 38px;
+  color: var(--ink);
+}
+.theatreViews button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.theatreViews button:disabled {
+  opacity: 0.5;
+}
+.viewNote {
+  margin: 10px 0 0;
+  font: 13.5px/1.45 var(--sans);
+  color: var(--muted);
+}
+.viewNote .layerTag {
+  margin-left: 4px;
+}
+.theatreKey {
+  font: 13.5px/1.45 var(--sans);
+}
+.theatreKey summary {
+  cursor: pointer;
+  font-weight: 600;
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #7e9990;
+}
+.theatreKey ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+.theatreKey .layerTag {
+  margin-right: 5px;
+}
+.layerTag.drawn {
+  color: var(--muted);
+  border-style: dashed;
+}
+.theatreText {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.theatreText td:last-child {
+  min-width: 300px;
+}
+
+@media (max-width: 1080px) {
+  .theatre {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .theatreStage {
+    position: static;
+  }
+  .theatreView {
+    height: clamp(380px, 62vh, 640px);
+  }
+}
+@media (max-width: 740px) {
+  .theatre {
+    margin-top: 22px;
+    gap: 16px;
+  }
+  /* The picture runs to the edges of a phone; controls sit directly under it. */
+  .theatreStage {
+    margin: 0 calc(var(--gutter) * -1);
+  }
+  .theatreView {
+    height: clamp(340px, 54vh, 520px);
+    border-radius: 0;
+  }
+  .theatreBar {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'scrub scrub scrub'
+      'play speed sound';
+    gap: 6px 10px;
+    padding: 8px 14px 12px;
+    border-radius: 0;
+  }
+  .theatreSound {
+    justify-self: end;
+  }
+  .theatreChip {
+    top: 10px;
+    left: 10px;
+    padding: 7px 10px 6px;
+  }
+  .theatreChip strong {
+    font-size: 21px;
+  }
+  .theatreZoom {
+    top: 10px;
+    right: 10px;
+  }
+  .theatreCaption {
+    padding: 40px 14px 11px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .theatreCaption strong {
+    font-size: 16.5px;
+  }
+  .theatreClock {
+    display: none;
+  }
+  .theatrePanel {
+    gap: 16px;
+  }
+  .telemetryToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    font: 600 14.5px var(--sans);
+    color: var(--ink);
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .telemetryToggle svg {
+    flex: none;
+    transition: transform 0.2s;
+  }
+  .telemetryToggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  .telemetry {
+    margin-top: -10px;
+  }
+  .telemetry[data-open='false'] {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .telemetryToggle svg {
+    transition: none;
+  }
+}
