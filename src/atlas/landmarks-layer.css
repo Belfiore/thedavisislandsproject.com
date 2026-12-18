@@ -1,0 +1,297 @@
+/* The 24 landmark pins over the 3D map, and the landmark directory. */
+/* A finger-sized target, centred on the point the scene moves it to, round a small dot. */
+.lmPin {
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  z-index: 2;
+  will-change: transform;
+}
+.lmPin i {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid #faf8f0;
+  box-shadow: 0 1px 4px #0c2a2766;
+  transition:
+    transform 0.18s,
+    background 0.18s;
+}
+.lmPin[data-rank='1'] i {
+  left: 9px;
+  top: 9px;
+  width: 14px;
+  height: 14px;
+}
+.lmPin.lost i {
+  background: #f6ede3cc;
+  border: 2px dashed #9b5a3a;
+  box-shadow: 0 0 0 2px #faf8f066;
+}
+.lmPinLabel {
+  position: absolute;
+  left: 27px;
+  top: 4px;
+  /* Hidden, not removed, so the scene can measure a label before it chooses to show it. */
+  visibility: hidden;
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 13px;
+  background: #faf8f0f2;
+  box-shadow: 0 1px 6px #10302b33;
+  font: 600 12px/1.2 var(--sans);
+  color: var(--ink);
+  pointer-events: none;
+}
+.lmPin[data-labelled='1'] .lmPinLabel {
+  visibility: inherit;
+}
+.lmPin[data-flip='1'] .lmPinLabel {
+  left: auto;
+  right: 27px;
+}
+.lmPin.lost .lmPinLabel {
+  font: italic 500 13px/1.15 var(--serif);
+  color: #7b4630;
+  background: #f8f1e7f0;
+  box-shadow:
+    0 1px 5px #10302b26,
+    inset 0 0 0 1px #a6503255;
+}
+.lmPin:hover i,
+.lmPin.hovered i,
+.lmPin:focus-visible i {
+  transform: scale(1.3);
+}
+.lmPin:focus-visible {
+  outline: none;
+}
+.lmPin:focus-visible .lmPinLabel {
+  outline: 2px solid #cb6239;
+}
+.lmPin.active {
+  z-index: 3;
+}
+.lmPin.active i {
+  left: 7px;
+  top: 7px;
+  width: 18px;
+  height: 18px;
+  background: var(--accent);
+  border-width: 3px;
+  box-shadow:
+    0 0 0 5px #a6503240,
+    0 2px 6px #0c2a2780;
+}
+.lmPin.lost.active i {
+  background: #f6ede3;
+  border: 3px dashed var(--accent);
+}
+.lmPin.active .lmPinLabel {
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  padding: 5px 11px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lmPin i {
+    transition: none;
+  }
+}
+
+/* The directory. */
+.lmDirectory {
+  margin: 6px 0 10px;
+}
+.lmDirectoryTitle {
+  font: 700 11px/1.3 var(--sans) !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 10px !important;
+}
+.lmSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fffef9;
+}
+.lmSearch:focus-within {
+  border-color: var(--ink);
+}
+.lmSearch input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  outline: none;
+}
+.lmSearch input::-webkit-search-cancel-button {
+  display: none;
+}
+.lmGroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0 8px;
+}
+.lmGroups button {
+  padding: 6px 11px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  font: 600 12px/1.2 var(--sans);
+  white-space: nowrap;
+}
+.lmGroups button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.lmDirectory .lmCount {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 4px 0 6px;
+}
+.lmRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.lmRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 11px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.lmRow:hover {
+  background: #f1efe3;
+}
+.lmRow[aria-current='true'] {
+  background: #ebe9db;
+}
+.lmRow.unbuilt {
+  opacity: 0.52;
+}
+.lmThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e7e3d3;
+}
+.lmThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lmThumb .lmPlate {
+  min-height: 0;
+  padding: 4px;
+  align-content: center;
+}
+.lmThumb .lmPlate > * {
+  display: none;
+}
+.lmRow.lost .lmThumb,
+.lmRow .lmThumb:has(.lmPlate.demolished) {
+  outline: 1.5px dashed #a6503299;
+  outline-offset: 1px;
+}
+.lmRowText {
+  display: grid;
+  gap: 1px;
+}
+.lmRowText b {
+  font: 500 16px/1.2 var(--serif);
+}
+.lmRowText small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.lmNone {
+  padding: 16px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lmDirectory.floating {
+  display: none;
+}
+@media (max-width: 900px) {
+  .lmRow {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .lmRow .lmStatus {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .lmThumb {
+    width: 40px;
+    height: 40px;
+    grid-row: span 2;
+  }
+}
+/* On a phone the directory folds to a pill over the map. */
+@media (max-width: 740px) {
+  .lmDirectory.panel-variant {
+    display: none;
+  }
+  .lmDirectory.floating {
+    display: block;
+    position: absolute;
+    z-index: 4;
+    left: 10px;
+    top: 42px;
+    max-width: calc(100% - 66px);
+    margin: 0;
+    background: var(--paper);
+    border-radius: 18px;
+    box-shadow: 0 3px 15px #20464038;
+  }
+  .lmFold {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    min-height: 36px;
+    font: 650 12px/1.2 var(--sans);
+  }
+  .lmFold svg:last-child {
+    transition: transform 0.2s;
+  }
+  .lmDirectory.open .lmFold svg:last-child {
+    transform: rotate(180deg);
+  }
+  .lmDirectory.open {
+    width: calc(100% - 66px);
+  }
+  .lmFloatingBody {
+    max-height: min(60dvh, calc(100% - 20px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 12px 10px;
+    border-top: 1px solid var(--line);
+  }
+  .atlas:has(.lmDirectory.open) .lmFloatingBody {
+    max-height: 52dvh;
+  }
+  .lmRowText b {
+    font-size: 15px;
+  }
+}

@@ -9,7 +9,6 @@ import {
   Maximize,
   RotateCw,
   RotateCcw,
-  MapPin,
   Map,
   History,
   HelpCircle,
@@ -35,14 +34,14 @@ import { length } from './street/route'
 import { stops } from './street/stops'
 import type { start, View } from './scene'
 import type { IslandBuilding } from '@/content/island'
-import { LandmarkStrip } from '@/components/landmarks'
-import { preset, presets, type LandmarkId } from './landmarks'
+import { catalog, landmarkBySlug, placeOf, viewOf } from '@/content/landmark-catalog'
+import { allLandmarks, LandmarkDirectory, LandmarkPins, type Filter } from './landmark-layer'
 import { houseBySlug, firstYear as houseFirst, type House } from '@/content/houses'
 import { HouseDrawer, HouseLayerPanel, HouseLayerSwitch, HousePins, HouseYearBar, marksOf, shownHouses } from './houses-layer'
 import './atlas.css'
 
-// A landmark's facts and photographs arrive with its card, the first time one is opened.
-const LandmarkCard = dynamic(() => import('@/components/landmark-card'), {
+// A landmark's story and photographs arrive with its drawer, the first time one is opened.
+const StoryDrawer = dynamic(() => import('@/components/landmarks/drawer'), {
   loading: () => <p className="introMap">Opening the landmark…</p>,
 })
 
@@ -100,10 +99,12 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     !future && (village || year === present) && !place && !house
       ? data?.buildings.find((b) => b.id === (site ? front(site)!.ways[0] : Number(asked)))
       : undefined
-  // A waterfront landmark is a view of today's island: `?landmark=tgh`. A place or a building asked
-  // for by name comes first, an earlier year shows the island as it was, without the landmark, and
-  // the houses layer has the map to itself.
-  const mark = !village && !layer && !requested && !asked && year === present ? preset(params.get('landmark')) : undefined
+  // One of the 24 landmarks, in any year: `?landmark=davis-islands-coliseum&year=1926`. Older links
+  // by a waterfront landmark's short id (`?landmark=tgh`) still open it. A place or a building asked
+  // for by name comes first, and the houses layer has the map to itself.
+  // The landmark story told about the selected place, if research wrote one.
+  const story = !village && place ? catalog.find((l) => placeOf(l) === place) : undefined
+  const mark = !village && !layer && !requested && !asked ? landmarkBySlug(params.get('landmark')) : undefined
   const index = village && !future ? stops.findIndex((stop) => stop.key === params.get('walk')) : -1
   const stop = stops[index]
   const distance = params.has('m') ? Number(params.get('m')) : NaN
@@ -119,7 +120,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const shade = params.get('shade') !== '0'
   // `?cam=east,south,zoom,bearing,tilt` opens the map on one exact view, for checking the drawing.
   const camera = params.get('cam')?.split(',').map(Number)
-  const view: View = { place, building, landmark: mark?.id, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point }
+  const aim = mark ? { id: mark.slug, ...viewOf(mark) } : undefined
+  const view: View = { place, building, landmark: aim, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point }
   // The compass needle is turned by the scene itself, so turning the map redraws nothing else.
   const needle = useRef<SVGSVGElement>(null)
   const bearing = useRef(0)
@@ -186,7 +188,6 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     pointAt()
     go(id)
   }
-  const list = places.filter((p) => (!village || p.district) && recordAt(p, year))
   /** Changes the houses layer's part of the address: the layer, its Tier 3 switch, the house open. */
   function houseQuery(change: { layer?: boolean; tier3?: boolean; house?: string | null }, push = false) {
     settle()
@@ -245,16 +246,23 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     else window.history.pushState(null, '', url)
     setHelp(false)
   }
-  /** Flies to a waterfront landmark and opens its card, or closes the card. Always the present day. */
-  function visit(id?: LandmarkId) {
+  /** Flies to a landmark and opens its story, or closes it, keeping the year shown unless told another. */
+  function visit(slug?: string, date = year) {
     settle()
-    const url = location.pathname + (id ? '?landmark=' + id : '')
+    const query = new URLSearchParams()
+    if (slug) query.set('landmark', slug)
+    if (date !== present) query.set('year', String(date))
+    const search = query.toString()
+    const url = location.pathname + (search ? '?' + search : '')
     if (location.pathname + location.search === url) engine.current?.reset()
     else window.history.pushState(null, '', url)
     setHelp(false)
   }
+  // The directory's search and category, shared by the list and the pins, and the landmark pointed at.
+  const [filter, setFilter] = useState<Filter>(allLandmarks)
+  const [pointedAt, setPointedAt] = useState<string>()
   const select = useRef<(target: Place | Building) => void>(() => {})
-  const landmarked = useRef<(id: LandmarkId) => void>(() => {})
+  const landmarked = useRef<(slug: string) => void>(() => {})
   const leave = useRef<() => void>(() => {})
   const stride = useRef<(metres: number) => void>(() => {})
   useEffect(() => {
@@ -324,7 +332,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           (id) => setHovered(id ? { id, map: true } : undefined),
           point,
           (metres) => stride.current(metres),
-          (id) => landmarked.current(id),
+          (slug) => landmarked.current(slug),
         )
         setStatus('ready')
         return isle.then((m) => {
@@ -342,14 +350,27 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     }
   }, [])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: mark?.id, walk, water, scale, shade, camera, houses: layer, house: house?.point })
+    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: aim, walk, water, scale, shade, camera, houses: layer, house: house?.point })
+    // `aim` follows `mark`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [place, building, mark, year, status, village, future, index, station, water, scale, shade, layer, house])
+  useEffect(() => {
+    if (status === 'ready') engine.current?.pins()
+  }, [status, year, filter, pointedAt, mark, layer, village])
+  // A link by a waterfront landmark's old short id is rewritten to the landmark's slug.
+  useEffect(() => {
+    const asked = params.get('landmark')
+    if (!mark || asked === mark.slug) return
+    const query = new URLSearchParams(location.search)
+    query.set('landmark', mark.slug)
+    window.history.replaceState(null, '', location.pathname + '?' + query)
+  }, [mark, params])
   useEffect(() => {
     if (status === 'ready') engine.current?.houses(marksOf(pinned, house))
     // The marks follow the year, the switches and the house open; `pinned` is derived from them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, layer, tier3, year, house])
-  const selection = site ?? (asked || params.get('place') || house?.slug || (mark ? 'landmark-' + mark.id : ''))
+  const selection = site ?? (asked || params.get('place') || house?.slug || (mark ? 'landmark-' + mark.slug : ''))
   useEffect(() => {
     if (status === 'ready') engine.current?.hover(hovered?.id)
   }, [hovered, status])
@@ -397,17 +418,20 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             {year === 2024 && <Surge hour={storm} onHour={setHour} />}
           </BuildingStory>
         ) : mark ? (
-          <LandmarkCard id={mark.id} close={() => visit()} openPlace={(id) => go(places.find((p) => p.id === id))} />
+          <StoryDrawer
+            slug={mark.slug}
+            where="explore"
+            year={year}
+            close={() => visit()}
+            select={(slug) => visit(slug)}
+            seeYear={(y) => visit(mark.slug, y)}
+            openPlace={(slug) => go(placeBySlug(slug))}
+          />
         ) : place || building ? (
           <>
-            <Panel view={view} photo={selectedPrint?.id} close={() => go()} measured={building && year === present ? measured?.(building.id)[0] : undefined} />
-            {!village && year === present && place && presets.some((p) => p.place === place.id) && (
-              <button className="secondary landmarkLink" onClick={() => visit(presets.find((p) => p.place === place.id)!.id)}>
-                The airfield today: runways, hangars and photographs
-                <ArrowUpRight size={15} />
-              </button>
-            )}
-            {village && year === 2024 && <Surge hour={storm} onHour={setHour} />}
+            <Panel view={view} photo={selectedPrint?.id} close={() => go()} measured={building && year === present ? measured?.(building.id)[0] : undefined} story={story ? () => visit(story.slug) : undefined}>
+              {village && year === 2024 && <Surge hour={storm} onHour={setHour} />}
+            </Panel>
           </>
         ) : walk && status === 'ready' ? (
           <section className="streetLegend">
@@ -484,17 +508,15 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               </p>
               </>
             )}
-            {!village && (
-              <div className="placeRows">
-                {list.map((p) => (
-                  <button key={p.id} onClick={() => go(p)}>
-                    <MapPin size={18} />
-                    {year === 1926 ? 'Interpretation · ' : ''}
-                    {recordAt(p, year)?.name}
-                    <ChevronRight size={17} />
-                  </button>
-                ))}
-              </div>
+            {!village && !layer && (
+              <LandmarkDirectory
+                variant="panel"
+                year={year}
+                filter={filter}
+                onFilter={setFilter}
+                onSelect={(slug) => visit(slug)}
+                onHover={setPointedAt}
+              />
             )}
             {!village && <PeriodRecord year={year} />}
             <Link className="more" href={village ? '/stories/east-davis-boulevard' : '/places'}>
@@ -524,18 +546,14 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               {recordAt(p, year)?.name}
             </button>
           ))}
-          {!village &&
-            !layer &&
-            presets
-              .filter((p) => !p.place)
-              .map((p) => (
-                <button hidden key={p.id} className="pin marker landmarkPin" data-landmark={p.id} onClick={() => visit(p.id)}>
-                  {p.label}
-                </button>
-              ))}
+          {!village && !layer && status === 'ready' && (
+            <LandmarkPins year={year} filter={filter} active={mark?.slug} hovered={pointedAt} onSelect={(slug) => visit(slug)} onHover={setPointedAt} />
+          )}
           {layer && status === 'ready' && <HousePins list={pinned} selected={house} onSelect={openHouse} />}
         </div>
-        {!village && !layer && status === 'ready' && year === present && <LandmarkStrip active={mark?.id} visit={visit} />}
+        {!village && !layer && status === 'ready' && !mark && (
+          <LandmarkDirectory variant="floating" year={year} filter={filter} onFilter={setFilter} onSelect={(slug) => visit(slug)} onHover={setPointedAt} />
+        )}
         {status === 'loading' && (
           <div className="mapState">
             <Map size={30} />
@@ -775,7 +793,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               <button
                 key={y}
                 aria-pressed={year === y}
-                onClick={() => go(place && recordAt(place, y), y)}
+                onClick={() => (mark ? visit(mark.slug, y) : go(place && recordAt(place, y), y))}
               >
                 {y === present ? 'Today' : y}
               </button>

@@ -1,0 +1,198 @@
+import { test, expect, type Page } from '@playwright/test'
+
+// The photographs on the explorer's sheet and the full-viewport gallery they open. Archive images are
+// refused here, as the library refuses this browser, so every case also covers a failed load.
+const archives = /digitalcollections\.hcplc\.org|wikimedia\.org|digitalcommons\.usf\.edu/
+const offline = (page: Page) => page.route(archives, (route) => route.abort())
+
+test('browsing photographs keeps the place, year, address and sidebar scroll, and returns focus', async ({
+  page,
+}) => {
+  // Stand-in pictures, so the photographs load and can be zoomed.
+  await page.route(archives, (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"/>',
+    }),
+  )
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/explore?landmark=tampa-general-hospital&year=1952')
+  const drawer = page.locator('[data-landmark-drawer="tampa-general-hospital"]')
+  await expect(
+    drawer.getByRole('heading', { name: 'Tampa General Hospital', level: 2 }),
+  ).toBeVisible()
+  // The featured photograph is the first thing under the heading, visible without scrolling.
+  const lead = drawer.locator('.pcLead')
+  await expect(lead).toBeInViewport()
+  // A photograph taken in another year says so, so the map's year is never in doubt.
+  await expect(drawer.locator('.pcYearNote')).toContainText('The map is set to 1952')
+  const legend = page.locator('.legend')
+  const opener = drawer.getByRole('button', { name: /View all \d+ photographs/ })
+  await opener.scrollIntoViewIfNeeded()
+  const scroll = await legend.evaluate((l) => l.scrollTop)
+  const address = page.url()
+  await opener.focus()
+  await page.keyboard.press('Enter')
+  const gallery = page.locator('dialog.pvView')
+  await expect(gallery).toBeVisible()
+  // Zoom, then step on: the next photograph starts whole.
+  await page.keyboard.press('+')
+  await expect(gallery.locator('output')).toHaveText('150%')
+  await gallery.getByRole('button', { name: 'Reset zoom' }).click()
+  await expect(gallery.locator('output')).toHaveText('100%')
+  await gallery.getByRole('button', { name: 'Zoom in' }).click()
+  await page.keyboard.press('ArrowRight')
+  await expect(gallery.locator('output')).toHaveText('100%')
+  // The change is announced.
+  await expect(gallery.locator('[aria-live]')).toContainText(/Photograph \d+ of \d+/)
+  await page.keyboard.press('Escape')
+  await expect(gallery).toHaveCount(0)
+  await expect(drawer).toBeVisible()
+  await expect(opener).toBeFocused()
+  expect(page.url()).toBe(address)
+  await expect(page.getByRole('button', { name: '1952', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  expect(Math.abs((await legend.evaluate((l) => l.scrollTop)) - scroll)).toBeLessThan(2)
+})
+
+test('focus stays inside the gallery, and a photograph that fails keeps its caption', async ({
+  page,
+}) => {
+  await offline(page)
+  await page.goto('/explore?landmark=davis-islands-coliseum')
+  const opener = page.locator('.pcLead [data-photo-open]')
+  await opener.click()
+  const gallery = page.locator('dialog.pvView')
+  await expect(gallery).toBeVisible()
+  // A photograph that cannot load keeps its caption, credit and navigation, and is not zoomed.
+  await expect(gallery.locator('.pvMissing')).toBeVisible()
+  await expect(gallery.locator('.pvCaption')).not.toBeEmpty()
+  await expect(gallery.getByRole('button', { name: 'Next photograph' })).toBeEnabled()
+  await expect(gallery.getByRole('button', { name: 'Zoom in' })).toBeDisabled()
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press('Tab')
+    expect(await gallery.evaluate((g) => g.contains(document.activeElement))).toBe(true)
+  }
+  await gallery.getByRole('button', { name: 'Close photographs' }).click()
+  await expect(opener).toBeFocused()
+})
+
+test('a landmark with one photograph has no gallery count, and one with none has no empty frame', async ({
+  page,
+}) => {
+  await offline(page)
+  await page.goto('/explore?landmark=davis-island-yacht-club')
+  const club = page.locator('[data-landmark-drawer="davis-island-yacht-club"]')
+  await expect(club.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '1')
+  await expect(club.locator('[data-photo-all]')).toHaveCount(0)
+  await club.locator('.pcLead [data-photo-open]').click()
+  const gallery = page.locator('dialog.pvView')
+  await expect(gallery).toContainText('One photograph')
+  await expect(gallery.getByRole('button', { name: 'Next photograph' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.goto('/explore?landmark=davis-islands-baptist-church')
+  const church = page.locator('[data-landmark-drawer="davis-islands-baptist-church"]')
+  await expect(church.getByRole('heading', { level: 2 })).toBeVisible()
+  await expect(church.locator('.pcSet, .lmPhotoWait, .pcFrame')).toHaveCount(0)
+  await expect(church.locator('.lmIntro')).not.toBeEmpty()
+})
+
+test('history comes before measurements, which wait behind a labelled disclosure', async ({
+  page,
+}) => {
+  await offline(page)
+  await page.goto('/explore?landmark=tampa-general-hospital')
+  const drawer = page.locator('[data-landmark-drawer="tampa-general-hospital"]')
+  await expect(drawer.locator('.lmIntro')).toContainText('1927')
+  const technical = drawer.locator('[data-technical]')
+  await expect(technical.locator('summary')).toHaveText(/Measurements and map notes/)
+  await expect(technical).not.toHaveAttribute('open')
+  const order = await drawer.evaluate((d) =>
+    ['.lmIntro', '[data-technical]', '.lmSources'].map(
+      (s) => d.querySelector(s)!.getBoundingClientRect().top,
+    ),
+  )
+  expect(order).toEqual([...order].sort((a, b) => a - b))
+})
+
+test('a place keeps its photographs to its year, and the gallery never writes to the address', async ({
+  page,
+}) => {
+  await offline(page)
+  await page.goto('/explore?year=1926&place=bay-isle-building')
+  const sheet = page.locator('.placeSheet')
+  await expect(
+    sheet.getByRole('heading', { name: 'Bay Isle Commercial Building', level: 2 }),
+  ).toBeVisible()
+  // Two prints were taken by 1926; the 1952 ones wait for 1952.
+  await expect(sheet.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '2')
+  await page.getByRole('button', { name: '1952', exact: true }).click()
+  await expect(sheet.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '4')
+  const address = page.url()
+  await sheet.getByRole('button', { name: 'View all 4 photographs' }).click()
+  const gallery = page.locator('dialog.pvView')
+  await expect(gallery.getByRole('button', { name: 'Close photographs' })).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(
+    gallery.getByRole('link', { name: 'See the original at the library' }),
+  ).toHaveAttribute('href', /^https:\/\/digitalcollections\.hcplc\.org\//)
+  await page.keyboard.press('Escape')
+  expect(page.url()).toBe(address)
+  await expect(sheet).toBeVisible()
+})
+
+test('on a phone the sheet opens over the map, expands to read and the gallery fills the screen', async ({
+  page,
+}) => {
+  await offline(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/explore?landmark=davis-islands-coliseum')
+  const legend = page.locator('.legend')
+  const handle = page.getByRole('button', { name: 'Show more of the story' })
+  await expect(handle).toHaveAttribute('aria-expanded', 'false')
+  const low = (await legend.boundingBox())!.height
+  await handle.click()
+  await expect(page.getByRole('button', { name: 'Show less of the story' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+  await expect.poll(async () => (await legend.boundingBox())!.height).toBeGreaterThan(low * 1.5)
+  // The close control is a full-size target.
+  const close = (await page.getByRole('button', { name: 'Close landmark story' }).boundingBox())!
+  expect(close.width).toBeGreaterThanOrEqual(44)
+  expect(close.height).toBeGreaterThanOrEqual(44)
+  await page.locator('.pcLead [data-photo-open]').click()
+  const gallery = (await page.locator('dialog.pvView').boundingBox())!
+  expect(gallery.width).toBe(390)
+  expect(gallery.height).toBe(844)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Show less of the story' }).click()
+  await expect.poll(async () => (await legend.boundingBox())!.height).toBeLessThan(low * 1.2)
+})
+
+test('without WebGL the story and its photographs stay readable', async ({ page }) => {
+  await offline(page)
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...rest: unknown[]
+    ) {
+      return /webgl/.test(type)
+        ? null
+        : (get as (...a: unknown[]) => unknown).call(this, type, ...rest)
+    } as typeof get
+  })
+  await page.goto('/explore?landmark=davis-islands-coliseum')
+  const drawer = page.locator('[data-landmark-drawer="davis-islands-coliseum"]')
+  await expect(
+    drawer.getByRole('heading', { name: 'Davis Islands Coliseum', level: 2 }),
+  ).toBeVisible()
+  await expect(drawer.locator('.pcCaption')).not.toBeEmpty()
+  await drawer.getByRole('button', { name: 'View all 5 photographs' }).click()
+  await expect(page.locator('dialog.pvView')).toBeVisible()
+})

@@ -7,6 +7,18 @@ body:has(.atlas) footer {
   display: grid;
   grid-template-columns: clamp(330px, 27vw, 450px) 1fr;
 }
+/* A selected place needs room for its photographs, so the sidebar widens while one is open. The
+   map keeps the rest, and the camera frames the place in what is left. */
+@media (min-width: 901px) {
+  .atlas.selected:not(.village) {
+    grid-template-columns: clamp(380px, 32vw, 520px) 1fr;
+  }
+}
+@media (min-width: 741px) and (max-width: 900px) {
+  .atlas.selected:not(.village) {
+    grid-template-columns: 340px 1fr;
+  }
+}
 .legend {
   background: var(--paper);
   padding: clamp(26px, 2.5vw, 50px);
@@ -240,6 +252,12 @@ canvas:focus-visible {
 .hint dd {
   margin: 0;
   color: var(--muted);
+}
+/* With a place open the map narrows, and the year bar reaches the corner the keys sit in. */
+@media (min-width: 741px) and (max-width: 1180px) {
+  .atlas.selected .hint {
+    bottom: 100px;
+  }
 }
 @media (max-width: 740px) {
   .hint {
@@ -1618,60 +1636,7 @@ canvas:focus-visible {
   }
 }
 
-/* The waterfront landmarks: a strip of views to fly to, and the card of the one being shown. */
-.landmarkStrip {
-  position: absolute;
-  left: 20px;
-  top: 62px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  max-width: calc(100% - 110px);
-  background: var(--paper);
-  box-shadow: 0 3px 15px #20464030;
-  border-radius: 22px;
-  padding: 4px 5px 4px 12px;
-  font: 550 12px/1.2 var(--sans);
-}
-.landmarkStrip .fold {
-  display: none;
-}
-.landmarkStrip .lead {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted);
-  white-space: nowrap;
-  margin-right: 4px;
-}
-.landmarkStrip ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.landmarkStrip li button {
-  border-radius: 18px;
-  padding: 7px 11px;
-  font: inherit;
-  white-space: nowrap;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.landmarkStrip li button:hover {
-  background: #e7ebdf;
-}
-.landmarkStrip li button[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
-}
-.landmarkPin:after {
-  background: var(--ink);
-}
+/* The button from a place record to its landmark's story. */
 .landmarkLink {
   width: 100%;
   min-height: 44px;
@@ -1682,261 +1647,4 @@ canvas:focus-visible {
   font-size: 13px;
   text-align: left;
   justify-content: space-between;
-}
-.landmarkCard h2 {
-  font-size: clamp(29px, 2.2vw, 42px);
-  line-height: 1.08;
-}
-.landmarkCard h2:focus {
-  outline: none;
-}
-.landmarkCard .address {
-  margin-bottom: 0;
-  color: var(--muted);
-}
-.landmarkCard .summary {
-  margin: 14px 0 16px;
-  font-size: 15px;
-}
-.landmarkCard h3 {
-  font: 650 11px/1.3 var(--sans);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin: 22px 0 9px;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-.landmarkCard h3 small {
-  font-weight: 550;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-.landmarkFacts {
-  margin: 0;
-  border-top: 1px solid var(--line);
-}
-.landmarkFacts div {
-  display: grid;
-  grid-template-columns: minmax(88px, 31%) 1fr;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  line-height: 1.4;
-}
-.landmarkFacts dt {
-  font-weight: 650;
-}
-.landmarkFacts dd {
-  margin: 0;
-  color: var(--muted);
-}
-.landmarkPhotos {
-  display: flex;
-  gap: 10px;
-  list-style: none;
-  margin: 0 calc(-1 * clamp(26px, 2.5vw, 50px)) 0 0;
-  padding: 2px clamp(26px, 2.5vw, 50px) 10px 2px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  overscroll-behavior-x: contain;
-}
-.landmarkPhotos:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-.landmarkPhotos li {
-  flex: 0 0 min(210px, 72%);
-  scroll-snap-align: start;
-}
-.landmarkPhotos figure {
-  margin: 0;
-}
-.landmarkPhotos figure > a {
-  display: block;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #e7ede3;
-}
-.landmarkPhotos img,
-.landmarkPhotos .offlinePrint {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1.4;
-  object-fit: cover;
-}
-.landmarkPhotos .offlinePrint {
-  display: grid;
-  font-size: 12px;
-}
-.landmarkPhotos figcaption {
-  display: grid;
-  gap: 2px;
-  margin-top: 7px;
-  font-size: 12px;
-  line-height: 1.35;
-}
-.landmarkPhotos figcaption small {
-  color: var(--muted);
-  font-size: 10.5px;
-}
-.landmarkPhotos figcaption small a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.landmarkDates {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 14px;
-  border-left: 2px solid var(--line);
-}
-.landmarkDates li {
-  position: relative;
-  display: grid;
-  gap: 1px;
-  padding: 0 0 10px;
-  font-size: 13px;
-  line-height: 1.4;
-}
-.landmarkDates li:before {
-  content: '';
-  position: absolute;
-  left: -20px;
-  top: 5px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 2px solid var(--paper);
-}
-.landmarkDates time {
-  font-weight: 650;
-}
-.landmarkDates span {
-  color: var(--muted);
-}
-.landmarkCard .caution {
-  margin-bottom: 8px;
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-.landmarkCard .secondary {
-  min-height: 40px;
-  font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.landmarkCard details {
-  border-top: 1px solid var(--line);
-  margin-top: 14px;
-  font-size: 13px;
-}
-.landmarkCard details + details {
-  margin-top: 0;
-}
-.landmarkCard details:last-of-type {
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 18px;
-}
-.landmarkCard summary {
-  cursor: pointer;
-  padding: 12px 0;
-  font-weight: 650;
-}
-.landmarkAlso article {
-  padding-bottom: 14px;
-}
-.landmarkAlso h4 {
-  font: 600 17px/1.2 var(--serif);
-  margin: 4px 0 2px;
-}
-.landmarkAlso .address {
-  font-size: 12px;
-}
-.landmarkAlso p {
-  color: var(--muted);
-  margin: 6px 0 10px;
-}
-.landmarkSources ul {
-  list-style: none;
-  margin: 0 0 10px;
-  padding: 0;
-  display: grid;
-  gap: 9px;
-}
-.landmarkSources li a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.landmarkSources small {
-  display: block;
-  color: var(--muted);
-}
-@media (max-width: 900px) {
-  .landmarkStrip {
-    top: 46px;
-    left: 10px;
-  }
-  .landmarkStrip .lead {
-    display: none;
-  }
-  .landmarkStrip {
-    padding-left: 5px;
-  }
-}
-@media (max-width: 740px) {
-  .landmarkStrip {
-    top: 42px;
-    display: block;
-    padding: 0;
-    border-radius: 16px;
-    max-width: calc(100% - 64px);
-  }
-  .landmarkStrip .fold {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 11px;
-    font: 600 11px/1.2 var(--sans);
-  }
-  .landmarkStrip .fold svg:last-child {
-    transition: transform 0.2s;
-  }
-  .landmarkStrip.unfolded .fold svg:last-child {
-    transform: rotate(180deg);
-  }
-  .landmarkStrip ul {
-    display: none;
-  }
-  .landmarkStrip.unfolded ul {
-    display: grid;
-    gap: 0;
-    padding: 0 4px 4px;
-    border-top: 1px solid var(--line);
-  }
-  .landmarkStrip.unfolded li button {
-    width: 100%;
-    text-align: left;
-    min-height: 40px;
-    padding: 9px 10px;
-    font-size: 13px;
-  }
-  .landmarkCard h2 {
-    font-size: 27px;
-  }
-  .landmarkPhotos {
-    margin-right: calc(-1 * var(--gutter));
-    padding-right: var(--gutter);
-  }
-  .landmarkPhotos li {
-    flex-basis: min(180px, 58%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .landmarkStrip li button,
-  .landmarkStrip .fold svg:last-child {
-    transition: none;
-  }
 }

@@ -3,8 +3,9 @@ import { baySurface, type XY } from './water'
 import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
 import { waterfront } from './waterfront'
-import { flightTime, poseOf, preset, presets, type LandmarkId } from './landmarks'
-import { landmarkOfWay } from '@/content/landmarks'
+import { flightTime, poseOf } from './landmarks'
+import { slugOfWay } from './landmark-ways'
+import { catalog, placeOf, type LandmarkView } from '@/content/landmark-catalog'
 import { occlusion } from './occlusion'
 import { pacer } from './pace'
 import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
@@ -28,8 +29,8 @@ export interface View {
   year: number
   place?: Place
   building?: Building
-  /** One of the waterfront landmarks, shown from its own view. Present day only. */
-  landmark?: LandmarkId
+  /** One of the 24 landmarks, flown to and shown from its view in any year. */
+  landmark?: LandmarkView & { id: string }
   village: boolean
   walk?: Walk
   /** A tide-gauge level in feet above NAVD88. Buildings show their modelled depth at that level. */
@@ -71,8 +72,8 @@ export function start(
   turned: (bearing: number, tilt: number) => void = () => {},
   /** Called on the street when a key asks to walk on, with the metres to move along it. */
   stride: (metres: number) => void = () => {},
-  /** Called when a click lands on a building, pier or runway of a waterfront landmark. */
-  landmarked: (id: LandmarkId) => void = () => {},
+  /** Called with a landmark's slug when a click lands on a building, pier, runway or court of one. */
+  landmarked: (slug: string) => void = () => {},
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   // Times each frame. A machine that draws slowly is sent one frame at a time, with a rest after it.
@@ -190,16 +191,13 @@ export function start(
     const b = bearing(p)
     if (b !== heads || p.tilt !== leans) turned((heads = b), (leans = p.tilt))
   }
-  const markers: { item?: Place; mark?: LandmarkId; el: HTMLElement; v: T.Vector3 }[] = places.map((p) => ({
+  const markers: { item: Place; el: HTMLElement; v: T.Vector3 }[] = places.map((p) => ({
     item: p,
     el: host.querySelector<HTMLElement>('[data-place="' + p.id + '"]')!,
     v: new T.Vector3(local(p.point)[0], 12, local(p.point)[1]),
   }))
-  // The waterfront landmarks that have no place record of their own take a label too.
-  for (const p of presets) {
-    const el = host.querySelector<HTMLElement>('[data-landmark="' + p.id + '"]')
-    if (el) markers.push({ mark: p.id, el, v: new T.Vector3(local(p.point)[0], 9, local(p.point)[1]) })
-  }
+  // A place that is one of the 24 landmarks is shown by the landmark's pin on the island map.
+  const asLandmark = new Set(catalog.flatMap((l) => placeOf(l) ?? []))
   // The water moves while the map is on screen and the machine keeps up. `tide` is its clock.
   let fresh = true,
     flow = 0,
@@ -354,22 +352,21 @@ export function start(
     }
     if (walk) {
       for (const { el } of markers) el.hidden = true
+      placeLandmarks()
       return
     }
     const shown: DOMRect[] = []
-    for (const { item, mark, el, v } of markers) {
+    for (const { item, el, v } of markers) {
       const projected = v.clone().project(camera)
       const x = ((projected.x + 1) * width) / 2,
         y = ((1 - projected.y) * height) / 2
-      const active = !!item && view.place === item
-      // A landmark's label is a way in. Once any record is open, the labels stand aside for the view.
-      const eligible = !item
-        ? !view.village && !view.houses && town.visible
-        : view.village
-          ? item.district && (town.visible || active || item === bay)
-          : !item.district || item === bay || camera.zoom > 5
+      const active = view.place === item
+      // Once any record is open, the labels stand aside for the view.
+      const eligible = view.village
+        ? item.district && (town.visible || active || item === bay)
+        : (!item.district || item === bay || camera.zoom > 5) && (active || view.houses || !asLandmark.has(item))
       el.hidden =
-        (!!item && !recordAt(item, view.year)) ||
+        !recordAt(item, view.year) ||
         !eligible ||
         !!view.building ||
         !!view.landmark ||
@@ -380,7 +377,7 @@ export function start(
         y > height - 10
       if (el.hidden) continue
       const w = el.offsetWidth
-      const stagger = view.place ? 0 : item?.label === 'right' ? 0.43 : item?.label || mark ? -0.34 : 0.34
+      const stagger = view.place ? 0 : item.label === 'right' ? 0.43 : item.label ? -0.34 : 0.34
       el.style.top = y + 'px'
       // Try both sides of a pin before hiding a crowded label during orbit.
       const placed = [stagger, -stagger, 0].some((shift) => {
@@ -404,6 +401,65 @@ export function start(
       el.hidden = !placed
     }
     placeHouses()
+    placeLandmarks()
+  }
+  // The landmark pins are placed again only when the view, the frame or the pins themselves change.
+  let pinned = ''
+  const labelWidths = new Map<string, number>()
+  /**
+   * Stands each landmark pin over its point and decides which carry a label. The island-wide view
+   * labels only the few anchors; closer in, the featured landmarks; close up, all of them. The open,
+   * hovered or searched-for landmarks are always labelled. A label that would overlap another is
+   * left off: the dot stays.
+   */
+  function placeLandmarks() {
+    const pins = [...host.querySelectorAll<HTMLElement>('[data-lm-pin]')]
+    const p = controls.pose
+    const key = [p.x, p.z, p.zoom, p.turn, p.tilt, width, height, !!view?.walk, !!view?.village, !!view?.houses, pins.map((el) => el.className + el.dataset.match).join()].join('|')
+    if (key === pinned) return
+    pinned = key
+    const level = camera.zoom < 1.7 ? 1 : camera.zoom < 3.4 ? 2 : 3
+    const taken: [number, number, number, number][] = []
+    const order = (el: HTMLElement) => (el.dataset.active === '1' ? 0 : el.dataset.hovered === '1' ? 1 : Number(el.dataset.rank) + 1)
+    const placed: { el: HTMLElement; left: number; top: number }[] = []
+    for (const el of pins.sort((a, b) => order(a) - order(b))) {
+      const [x, z] = local([Number(el.dataset.lon), Number(el.dataset.lat)])
+      const projected = new T.Vector3(x, 8, z).project(camera)
+      const left = ((projected.x + 1) * width) / 2,
+        top = ((1 - projected.y) * height) / 2
+      const out =
+        !view || !!view.walk || view.village || !!view.houses || el.dataset.state === 'unbuilt' || el.dataset.match === '0' || left < 6 || left > width - 6 || top < 6 || top > height - 6
+      el.style.visibility = out ? 'hidden' : 'visible'
+      if (out) continue
+      el.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
+      // Every dot keeps its little room first, so no label is drawn over one.
+      taken.push([left - 7, top - 7, left + 7, top + 7])
+      placed.push({ el, left, top })
+    }
+    for (const { el, left, top } of placed) {
+      const forced = el.dataset.active === '1' || el.dataset.hovered === '1'
+      let labelled = forced || el.dataset.filtered === '1' || Number(el.dataset.rank) <= level
+      if (labelled) {
+        // A lost or active pin sets its label in another face, so its width is kept by class.
+        const kind = el.dataset.lmPin! + el.className
+        let w = labelWidths.get(kind)
+        if (w === undefined) {
+          const measured = el.querySelector<HTMLElement>('.lmPinLabel')?.offsetWidth ?? 0
+          w = measured > 0 ? measured + 4 : 120
+          if (measured > 0) labelWidths.set(kind, w)
+        }
+        // The label stands to the right of its dot, or to the left where the right is taken or near the edge.
+        const right: [number, number, number, number] = [left + 8, top - 12, left + 14 + w, top + 12]
+        const leftSide: [number, number, number, number] = [left - 14 - w, top - 12, left - 8, top + 12]
+        const free = (box: number[]) => box[0] > 4 && box[2] < width - 64 && box[1] > 14 && box[3] < height - 8 && !taken.some((r) => r[0] < box[2] && r[2] > box[0] && r[1] < box[3] && r[3] > box[1])
+        const box = free(right) ? right : free(leftSide) ? leftSide : forced ? right : undefined
+        if (box) {
+          taken.push(box)
+          el.dataset.flip = box === leftSide ? '1' : '0'
+        } else labelled = false
+      }
+      el.dataset.labelled = labelled ? '1' : '0'
+    }
   }
   /** Stands each house pin over its parcel centre, and hides those out of view. */
   function placeHouses() {
@@ -449,9 +505,10 @@ export function start(
       fly({ x, y: 0, z, zoom: Math.min(2400 / span, (2400 * width) / height / span), ...toward(direction) }, instant)
       return
     }
-    // A landmark is shown from its own chosen view, and the camera takes its time getting there.
-    const mark = !village && !view.houses && !place && !building && inPeriod(release.geometry, view.year) ? preset(view.landmark) : undefined
-    if (mark) return fly(poseOf(mark, width, height), instant, flightTime)
+    // A landmark is shown from its own chosen view, in any year, and the camera takes its time getting there.
+    const mark = !village && !view.houses && !place && !building ? view.landmark : undefined
+    // In an earlier year there are no buildings to frame, so the view widens to show the island round it.
+    if (mark) return fly(poseOf(inPeriod(release.geometry, view.year) ? mark : { ...mark, span: Math.max(mark.span * 4, 1200), tilt: 45 }, width, height), instant, flightTime)
     let point: Point = village ? [-82.45369, 27.92647] : [-82.4551, 27.9226]
     if (place) point = place.point
     if (building) point = centre(building)
@@ -687,7 +744,7 @@ export function start(
     }
     pickOut()
     // On the houses layer the year slider moves through time without moving the camera.
-    const aim = JSON.stringify([view.houses, view.house, view.place?.id, view.building?.id, view.houses ? 0 : view.year, view.camera])
+    const aim = JSON.stringify([view.houses, view.house, view.place?.id, view.building?.id, view.houses ? 0 : view.year, view.camera, view.landmark?.id])
     if (initial || !view.houses || aim !== aimed) focus(initial)
     aimed = aim
   }
@@ -747,9 +804,9 @@ export function start(
     const target = atPool(id)
       ? pool
       : places.find((p) => p.building === id || p.areas?.includes(id))
-    // A wing, hangar, clubhouse, runway or court of a waterfront landmark opens the landmark.
-    const mark = !target && !view.village && !view.houses ? landmarkOfWay(id) : undefined
-    if (mark) landmarked(mark.id)
+    // A wing, hangar, clubhouse, runway or court of a landmark opens the landmark.
+    const mark = !target && !view.village && !view.houses ? slugOfWay(id) : undefined
+    if (mark) landmarked(mark)
     else if (target ?? byId.get(id)) select((target ?? byId.get(id))!)
   }
   /** A double click flies to the point under it, and closer. */
@@ -798,6 +855,11 @@ export function start(
   return {
     update,
     houses,
+    /** The landmark pins changed: their year, filter, hover or selection. */
+    pins: () => {
+      pinned = ''
+      if (!frame) frame = requestAnimationFrame(paint)
+    },
     island,
     hover,
     zoom: (factor: number) => (view.walk ? walker.adjust(factor) : ease((p) => ({ ...p, zoom: p.zoom * factor }))),
