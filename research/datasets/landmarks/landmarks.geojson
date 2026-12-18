@@ -1,0 +1,678 @@
+{
+  "type": "FeatureCollection",
+  "name": "davis_islands_iconic_landmarks",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "lm-9501",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.455912,
+          27.927944
+        ]
+      },
+      "properties": {
+        "id": "lm-9501",
+        "slug": "merry-makers-club",
+        "name": "The Merry Makers Club",
+        "short_label": "Merry Makers",
+        "category": "social_nightlife",
+        "status": "standing",
+        "year_built": 1926,
+        "year_demolished": null,
+        "era_label": "1926–Present",
+        "address": "124 Danube Ave, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": true,
+        "pin_summary": "Davis Islands' only original 1920s social club, built in 1925–1926 on land donated by D.P. Davis and still operating inside its Mediterranean Revival clubhouse at 124 Danube Ave.",
+        "primary_photo_id": "ast-9501",
+        "media_count": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9502",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.453685,
+          27.923681
+        ]
+      },
+      "properties": {
+        "id": "lm-9502",
+        "slug": "davis-islands-coliseum",
+        "name": "Davis Islands Coliseum",
+        "short_label": "Coliseum (1925–67)",
+        "category": "lost_landmark",
+        "status": "demolished",
+        "year_built": 1925,
+        "year_demolished": 1967,
+        "era_label": "1925–1967 (Lost)",
+        "address": "90 Chesapeake Ave (at Danube Ave), Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": true,
+        "pin_summary": "A 40,000-square-foot Moorish-style dance palace opened December 15, 1925—later a movie studio, roller rink, and 36-lane bowling alley—destroyed by a massive night fire on January 26, 1967.",
+        "primary_photo_id": "ast-9505",
+        "media_count": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9503",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.457162,
+          27.931514
+        ]
+      },
+      "properties": {
+        "id": "lm-9503",
+        "slug": "hotel-mirasol",
+        "name": "Hotel Mirasol (The Mirasol)",
+        "short_label": "The Mirasol",
+        "category": "historic_hotel_apartments",
+        "status": "standing",
+        "year_built": 1926,
+        "year_demolished": null,
+        "era_label": "1926–Present",
+        "address": "84 Davis Blvd (hist. 86 Davis Blvd), Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": true,
+        "pin_summary": "D.P. Davis's $750,000 seven-story Mediterranean Revival showpiece opened April 1926 with a rooftop Sky Garden and private yacht basin; still standing after a century on Davis Boulevard.",
+        "primary_photo_id": "ast-9512",
+        "media_count": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9504",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.457568,
+          27.934348
+        ]
+      },
+      "properties": {
+        "id": "lm-9504",
+        "slug": "palace-of-florence",
+        "name": "Palace of Florence Apartments",
+        "short_label": "Palace of Florence",
+        "category": "historic_hotel_apartments",
+        "status": "standing",
+        "year_built": 1925,
+        "year_demolished": null,
+        "era_label": "1925–Present (NRHP)",
+        "address": "45 Davis Blvd, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Florentine Revival 1925 apartment hotel loosely modeled on Florence's Palazzo Vecchio, designed by artist Athos Menaboni with M. Leo Elliott and listed on the National Register of Historic Places.",
+        "primary_photo_id": "ast-9513",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9505",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.455623,
+          27.929769
+        ]
+      },
+      "properties": {
+        "id": "lm-9505",
+        "slug": "palmerin-hotel",
+        "name": "Palmerin Hotel (Hudson Manor)",
+        "short_label": "Palmerin Hotel",
+        "category": "historic_hotel_apartments",
+        "status": "transformed",
+        "year_built": 1926,
+        "year_demolished": null,
+        "era_label": "1926–Present (NRHP)",
+        "address": "115 E Davis Blvd, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Martin L. Hampton's 1926 three-story Mediterranean Revival hotel with a Moorish arched entrance, listed on the NRHP (1989), designated a Tampa local landmark (1990), and now Hudson Manor.",
+        "primary_photo_id": "ast-9515",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9506",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.459688,
+          27.935541
+        ]
+      },
+      "properties": {
+        "id": "lm-9506",
+        "slug": "spanish-apartments",
+        "name": "Spanish Apartments (Villa de Leon)",
+        "short_label": "Spanish Apts",
+        "category": "historic_hotel_apartments",
+        "status": "standing",
+        "year_built": 1925,
+        "year_demolished": null,
+        "era_label": "1925–Present (NRHP)",
+        "address": "16 Davis Blvd, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Surviving 1925 Mediterranean Revival gateway apartment building at 16 Davis Blvd designed by Martin L. Hampton and Grayburn H. Cooper, listed on the NRHP in 1989.",
+        "primary_photo_id": "ast-9517",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9507",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.460352,
+          27.936352
+        ]
+      },
+      "properties": {
+        "id": "lm-9507",
+        "slug": "venetian-apartments",
+        "name": "Venetian Apartments",
+        "short_label": "Venetian Apts (1925–65)",
+        "category": "lost_landmark",
+        "status": "demolished",
+        "year_built": 1925,
+        "year_demolished": 1965,
+        "era_label": "1925–1965 (Lost)",
+        "address": "2 Davis Blvd (now 2 Adalia Ave / bridge approach), Tampa, FL 33606",
+        "location_precision": "block_approximate",
+        "hero_featured": false,
+        "pin_summary": "1925 waterfront gateway apartment building with steps down to Hillsborough Bay at the foot of the Davis Islands Bridge; demolished in 1965 for the new eastbound bridge span.",
+        "primary_photo_id": "ast-9518",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9508",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.45515,
+          27.92095
+        ]
+      },
+      "properties": {
+        "id": "lm-9508",
+        "slug": "davis-islands-country-club",
+        "name": "Davis Islands Country Club & Golf Course",
+        "short_label": "Country Club (1926–66)",
+        "category": "lost_landmark",
+        "status": "demolished",
+        "year_built": 1926,
+        "year_demolished": 1966,
+        "era_label": "1926–1966 (Lost)",
+        "address": "501 Bosphorous Ave (former site & southern fairways), Tampa, FL 33606",
+        "location_precision": "block_approximate",
+        "hero_featured": true,
+        "pin_summary": "Martin L. Hampton's 1926 clubhouse with a retractable dance-floor roof and A.W. Tillinghast's 1928 nine-hole golf course across the southern island; closed in the 1950s and demolished in 1966.",
+        "primary_photo_id": "ast-9520",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9509",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.458773,
+          27.934741
+        ]
+      },
+      "properties": {
+        "id": "lm-9509",
+        "slug": "dp-davis-administration-building",
+        "name": "D.P. Davis Properties Administration Building",
+        "short_label": "Admin Building (1925)",
+        "category": "historic_hotel_apartments",
+        "status": "transformed",
+        "year_built": 1925,
+        "year_demolished": null,
+        "era_label": "1925–Present",
+        "address": "30 Davis Blvd (hist. 32 Davis Blvd), Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "D.P. Davis's $50,000 island headquarters opened by March 1925—where promotional newsreels were filmed and lots were sold—still standing today as Seaborn Day School.",
+        "primary_photo_id": "ast-9522",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9510",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.46115,
+          27.93715
+        ]
+      },
+      "properties": {
+        "id": "lm-9510",
+        "slug": "davis-islands-bridges",
+        "name": "Davis Islands Bridges & Royal Palm Way Gateway",
+        "short_label": "Davis Islands Bridge",
+        "category": "gateway_bridge",
+        "status": "transformed",
+        "year_built": 1924,
+        "year_demolished": null,
+        "era_label": "1924 / 1928 / 1966",
+        "address": "Davis Blvd & Royal Palm Way / Bayshore Blvd, Tampa, FL 33606",
+        "location_precision": "bridge_midpoint",
+        "hero_featured": true,
+        "pin_summary": "The sole road link from Bayshore Boulevard to Davis Islands: first a 1924 wooden bridge, then the 1928 ornate permanent span, and since 1966 a pair of parallel twin bridges.",
+        "primary_photo_id": "ast-9525",
+        "media_count": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9511",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.453521,
+          27.926262
+        ]
+      },
+      "properties": {
+        "id": "lm-9511",
+        "slug": "the-village-east-davis-blvd",
+        "name": "The Village & Bay Isle Commercial Building",
+        "short_label": "The Village",
+        "category": "commercial_village",
+        "status": "standing",
+        "year_built": 1926,
+        "year_demolished": null,
+        "era_label": "1926–Present",
+        "address": "200–340 E Davis Blvd (Bay Isle at 238 E Davis Blvd), Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": true,
+        "pin_summary": "Davis Islands' walkable main street along East Davis Boulevard, anchored since April 1926 by the $75,000 Mediterranean Revival Bay Isle Commercial Building at 238 E Davis Blvd.",
+        "primary_photo_id": "ast-9527",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9512",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.455561,
+          27.933542
+        ]
+      },
+      "properties": {
+        "id": "lm-9512",
+        "slug": "marjorie-park",
+        "name": "Marjorie Park",
+        "short_label": "Marjorie Park",
+        "category": "park_recreation",
+        "status": "standing",
+        "year_built": 1925,
+        "year_demolished": null,
+        "era_label": "1925–Present",
+        "address": "35 Columbia Dr, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "17-acre waterfront civic park along Seddon Channel named for D.P. Davis's wife Marjorie, anchoring the island's marina, tennis courts, garden club, and bayfront promenade.",
+        "primary_photo_id": "ast-9323",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9513",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.454552,
+          27.929236
+        ]
+      },
+      "properties": {
+        "id": "lm-9513",
+        "slug": "roy-jenkins-pool",
+        "name": "Roy Jenkins Pool (1929 Roman Pool)",
+        "short_label": "Roy Jenkins Pool",
+        "category": "park_recreation",
+        "status": "standing",
+        "year_built": 1929,
+        "year_demolished": null,
+        "era_label": "1929–Present (Local Landmark)",
+        "address": "154 Columbia Dr, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Franklin O. Adams Jr.'s $75,000 Mediterranean Revival 'Roman Pool' opened in 1929, renamed for water-safety advocate Roy E. Jenkins in 1965, landmarked in 2010, and restored after Hurricane Helene in July 2025.",
+        "primary_photo_id": "ast-9530",
+        "media_count": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9514",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.45541,
+          27.933701
+        ]
+      },
+      "properties": {
+        "id": "lm-9514",
+        "slug": "sandra-freedman-tennis-complex",
+        "name": "Sandra W. Freedman Tennis Complex",
+        "short_label": "Tennis Complex",
+        "category": "park_recreation",
+        "status": "transformed",
+        "year_built": 1925,
+        "year_demolished": null,
+        "era_label": "1925 Origin / 1995 Renamed",
+        "address": "59 Columbia Dr, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Successor to the 1925 Davis Islands Tennis Club (home of the Dixie Cup tournament), now 8 clay courts in Marjorie Park named for Mayor Sandra Warshaw Freedman in 1995.",
+        "primary_photo_id": "ast-9529",
+        "media_count": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9515",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.454966,
+          27.932161
+        ]
+      },
+      "properties": {
+        "id": "lm-9515",
+        "slug": "davis-islands-garden-club",
+        "name": "Davis Islands Garden Club",
+        "short_label": "Garden Club",
+        "category": "park_recreation",
+        "status": "standing",
+        "year_built": 1957,
+        "year_demolished": null,
+        "era_label": "Club 1936 / Clubhouse 1957",
+        "address": "81 Columbia Dr, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Founded in 1936 and housed since 1957 in its mid-century waterfront clubhouse along Seddon Channel inside Marjorie Park.",
+        "primary_photo_id": "ast-9531",
+        "media_count": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9516",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.454735,
+          27.925976
+        ]
+      },
+      "properties": {
+        "id": "lm-9516",
+        "slug": "davis-islands-baptist-church",
+        "name": "Davis Islands Baptist Church (211 Como St)",
+        "short_label": "211 Como St Church",
+        "category": "civic_hospital",
+        "status": "standing",
+        "year_built": 1973,
+        "year_demolished": null,
+        "era_label": "1973–Present",
+        "address": "211 Como St, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Two-story, 21,638-square-foot neighborhood church built in 1973 just off East Davis Boulevard, long home to Davis Islands Baptist Church and later South Tampa Fellowship.",
+        "primary_photo_id": null,
+        "media_count": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9301",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.458738,
+          27.938062
+        ]
+      },
+      "properties": {
+        "id": "lm-9301",
+        "slug": "tampa-general-hospital",
+        "name": "Tampa General Hospital",
+        "short_label": "Tampa General",
+        "category": "civic_hospital",
+        "status": "standing",
+        "year_built": 1927,
+        "year_demolished": null,
+        "era_label": "1927–Present",
+        "address": "1 Tampa General Cir, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": true,
+        "pin_summary": "Opened in 1927 as Tampa Municipal Hospital on the northern tip of Davis Islands; now a 1,000+ bed Level I Trauma Center protected by an AquaFence floodwall and expanding with the 13-story Taneja Tower.",
+        "primary_photo_id": "ast-9310",
+        "media_count": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9302",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.4541,
+          27.9306
+        ]
+      },
+      "properties": {
+        "id": "lm-9302",
+        "slug": "marjorie-park-marina",
+        "name": "Marjorie Park Marina",
+        "short_label": "Marjorie Park Marina",
+        "category": "marina_waterfront",
+        "status": "standing",
+        "year_built": 1926,
+        "year_demolished": null,
+        "era_label": "1926–Present",
+        "address": "97 Columbia Dr, Tampa, FL 33606",
+        "location_precision": "basin_centroid",
+        "hero_featured": true,
+        "pin_summary": "City of Tampa's historic 1926 yacht basin tucked off Seddon Channel in Marjorie Park, offering 32 permanent slips, transient dockage, fuel, and the 2005 Dock Master station.",
+        "primary_photo_id": "ast-9313",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9303",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.4501,
+          27.9085
+        ]
+      },
+      "properties": {
+        "id": "lm-9303",
+        "slug": "davis-island-yacht-club",
+        "name": "Davis Island Yacht Club",
+        "short_label": "Yacht Club",
+        "category": "marina_waterfront",
+        "status": "standing",
+        "year_built": 1933,
+        "year_demolished": null,
+        "era_label": "1933–Present",
+        "address": "1315 Severn Ave, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": true,
+        "pin_summary": "Founded in 1933 as the Tampa Sailing Squadron and renamed Davis Island Yacht Club in 1941—anchoring the southern tip of the island with ~150 wet slips, hoists, and year-round sailboat racing.",
+        "primary_photo_id": "ast-9316",
+        "media_count": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9304",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.4488,
+          27.9102
+        ]
+      },
+      "properties": {
+        "id": "lm-9304",
+        "slug": "seaplane-basin-dog-beach",
+        "name": "Seaplane Basin & Davis Islands Dog Beach",
+        "short_label": "Seaplane Basin",
+        "category": "marina_waterfront",
+        "status": "standing",
+        "year_built": 1935,
+        "year_demolished": null,
+        "era_label": "1935–Present",
+        "address": "846–1002 Severn Ave, Tampa, FL 33606",
+        "location_precision": "basin_centroid",
+        "hero_featured": false,
+        "pin_summary": "Dredged in the 1930s for amphibious aircraft beside Peter O. Knight Airport; now home to a public 2-lane boat ramp, kayak launch, and Davis Islands' beloved sandy Dog Beach.",
+        "primary_photo_id": "ast-9319",
+        "media_count": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9305",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.4493889,
+          27.9154444
+        ]
+      },
+      "properties": {
+        "id": "lm-9305",
+        "slug": "peter-o-knight-airport",
+        "name": "Peter O. Knight Airport (KTPF)",
+        "short_label": "Peter O. Knight Airport",
+        "category": "aviation",
+        "status": "standing",
+        "year_built": 1935,
+        "year_demolished": null,
+        "era_label": "1935–Present",
+        "address": "825 Severn Ave, Tampa, FL 33606",
+        "location_precision": "faa_arp",
+        "hero_featured": true,
+        "pin_summary": "Tampa's original 1930s municipal airport on 110 waterfront acres at the south end of Davis Islands, with two active runways (4/22 and 18/36) and a storied 1938 WPA aviation heritage.",
+        "primary_photo_id": "ast-9318",
+        "media_count": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9517",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.450059,
+          27.921617
+        ]
+      },
+      "properties": {
+        "id": "lm-9517",
+        "slug": "tampa-fire-station-17",
+        "name": "Tampa Fire Rescue Station No. 17",
+        "short_label": "Fire Station 17",
+        "category": "civic_hospital",
+        "status": "standing",
+        "year_built": 1958,
+        "year_demolished": null,
+        "era_label": "1958–Present",
+        "address": "601 E Davis Blvd, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Davis Islands' first fire station, opened April 1959 at 601 E Davis Blvd and home to Tampa's marine rescue unit; flooded by Hurricane Helene in 2024, with crews working from trailers while the city plans an elevated rebuild.",
+        "primary_photo_id": "ast-9532",
+        "media_count": 2
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9518",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.4533912,
+          27.9289844
+        ]
+      },
+      "properties": {
+        "id": "lm-9518",
+        "slug": "davis-islands-park-playground",
+        "name": "Davis Islands Park (Davis Islands Playground)",
+        "short_label": "Davis Islands Park",
+        "category": "park_recreation",
+        "status": "standing",
+        "year_built": null,
+        "year_demolished": null,
+        "era_label": "City park (opening date not yet found)",
+        "address": "155 Columbia Dr, Tampa, FL 33606",
+        "location_precision": "osm_feature_centroid",
+        "hero_featured": false,
+        "pin_summary": "City of Tampa neighborhood park at 155 Columbia Drive on Marjorie Park land, with a children's playground, ball fields, shelters and a basketball court resurfaced for pickleball in 2025.",
+        "primary_photo_id": null,
+        "media_count": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lm-9519",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -82.454215,
+          27.931473
+        ]
+      },
+      "properties": {
+        "id": "lm-9519",
+        "slug": "junior-league-of-tampa-headquarters",
+        "name": "Junior League of Tampa Headquarters",
+        "short_label": "Junior League",
+        "category": "civic_hospital",
+        "status": "standing",
+        "year_built": 1964,
+        "year_demolished": null,
+        "era_label": "1964–Present",
+        "address": "87 Columbia Dr, Tampa, FL 33606",
+        "location_precision": "parcel_centroid",
+        "hero_featured": false,
+        "pin_summary": "Headquarters of the Junior League of Tampa since 1963–1964, built on land that was part of Marjorie Park next to Seddon Channel.",
+        "primary_photo_id": null,
+        "media_count": 0
+      }
+    }
+  ]
+}

@@ -1,5 +1,26 @@
 # Research log
 
+## 2026-12-17 (America/New_York): PR #27 addition, fire station, parks and civic spots
+
+Seb's ask (t146u): the `/explore` map only shows a few places (Peter O. Knight, Bay Isle, Roy Jenkins). He wants all of them, including TGH, Merry Makers, the fire station, parks and tennis courts. Seb chose: add Fire Station #17 and remaining parks to PR #27 first.
+
+### Done
+- Tampa Fire Rescue Station No. 17: 601 E Davis Blvd (not 601 S Davis Blvd; that address is airport right-of-way). HCPA folio 1959260000, built 1958, opened April 1959, parcel centroid -82.450059, 27.921617. Flooded by Helene Sept 2024; crews in trailers; elevated rebuild sought.
+- Davis Islands Park / Playground: City directory address 155 Columbia Dr. OSM way 28924569 centroid -82.4533912, 27.9289844 falls inside the City-owned Marjorie Park parcel. Opening date not found. No credited open photo found.
+- Junior League of Tampa Headquarters: 87 Columbia Dr, HCPA 1962, dedicated 8 March 1964, on former Marjorie Park land. No credited open photo found.
+- Checked and not added: Dog Park (already in lm-9304), post office (contract unit inside 232 E Davis pharmacy), Park at Road Apex (unnamed), St. Andrew's rectory at 159 W Davis, library (none on the island), trail (no distinct named City facility verified).
+- Found and fixed a CSV quoting defect in `landmarks-media.csv` from the first 95xx commit.
+
+## 2026-12-17 (America/New_York): Iconic Davis Islands landmarks & unified map-pin dataset batch 95xx, research/iconic-landmarks-95xx
+
+Seb's ask (17 Dec 2026, t144u): rich clickable markers over Davis Islands' iconic places (standing and lost)—such as the Coliseum, Merry Makers Club, Mirasol, Palace of Florence, Country Club & Golf Course, Yacht Club, and The Village—on both the homepage hero map and `/explore`.
+
+### Done
+- Created topic catalog `research/landmarks/catalog/` (16 sources, 10 places, 5 new buildings, 6 organizations, 6 new people, 18 events, 19 claims, 31 newly cataloged HTTP-200 IIIF/Wikimedia photo assets; reused existing `bld-0001..bld-0035`, `per-0001..per-2203`, and `plc-9301..plc-9307` IDs with zero duplication).
+- Built unified map-ready dataset `research/datasets/landmarks/`: `landmarks.json` and `landmarks.geojson` covering 21 iconic Davis Islands landmarks (14 standing, 4 transformed, 3 demolished lost landmarks; 10 `hero_featured` pins distributed north-to-south for the homepage hero map) and `landmarks-media.csv` with 43 HTTP-200 verified credited photos (HCPLC Burgert Brothers IIIF + Wikimedia Commons).
+- Key verified findings: confirmed Merry Makers Club stands at 124 Danube Ave (1925–1926, land donated by D.P. Davis, still operating); confirmed original D.P. Davis Properties Administration Building (1924–1925, hist. 32 Davis Blvd) still stands at 30 Davis Blvd as Seaborn Day School; consolidated Davis Islands Coliseum (opened Dec 15, 1925, 40,000 sq ft, $450,000 stock issue, 1932 Beecroft studio, 1936 roller rink, 36-lane bowling alley, burned Jan 26, 1967); documented Davis Islands Country Club (Dec 1926, Martin L. Hampton, retractable dance-floor roof, demolished 1966) and A.W. Tillinghast's 9-hole, 3,060-yard golf course (opened Dec 31, 1928, closed mid-1950s); documented NRHP listings for Palace of Florence (`#89000969`, Athos Menaboni / M. Leo Elliott), Palmerin Hotel (`#89000970`, local landmark 1990), and Spanish Apartments (`#89000968`), plus Hotel Mirasol ($750,000, 1926, never listed) and demolished Venetian Apartments (1925–1965); updated Roy Jenkins Pool through its July 9, 2025 post-Hurricane Helene reopening.
+- Authored principal-designer Opus prompt at `research/reports/prompts/claude-interactive-landmarks.md`.
+
 ## 2026-12-17 (America/New_York): Village photo batch 92xx, research/village-photos-92xx
 
 Seb's ask (17 Dec 2026, t111u): real photos through time for every Village building and business, in date order, a main photo on every building, photos inside each business card, address-plus-name titles. Update t112u: don't be too strict on reuse rights; credit everyone.

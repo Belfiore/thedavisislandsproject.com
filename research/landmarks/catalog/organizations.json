@@ -1,0 +1,50 @@
+[
+  {
+    "id": "org-9501",
+    "name": "Davis Islands Coliseum Corporation",
+    "org_type": "corporation",
+    "notes": "Stock corporation that raised $450,000 in 1925 to build the Davis Islands Coliseum."
+  },
+  {
+    "id": "org-9502",
+    "name": "Davis Islands Country Club",
+    "org_type": "social_and_golf_club",
+    "notes": "Private country club and golf club operating at 501 Bosphorous Ave from 1926."
+  },
+  {
+    "id": "org-9503",
+    "name": "Merry Makers Club of Tampa, Florida, Inc.",
+    "org_type": "social_club",
+    "notes": "Young adults social club granted land at 124 Danube Ave by D.P. Davis; still owns and operates the 1925-1926 clubhouse."
+  },
+  {
+    "id": "org-9504",
+    "name": "Davis Islands Civic Association (DICA)",
+    "org_type": "civic_association",
+    "notes": "Neighborhood civic association founded May 15, 1974 (dicivic.org)."
+  },
+  {
+    "id": "org-9505",
+    "name": "Tampa Investment Company",
+    "org_type": "development_company",
+    "notes": "Philip Licata's development company that commissioned the Palace of Florence Apartments (45 Davis Blvd) in 1925."
+  },
+  {
+    "id": "org-9506",
+    "name": "Davis Islands Baptist Church",
+    "org_type": "religious_organization",
+    "notes": "Congregation at 211 Como St (1973 building), later merged into South Tampa Fellowship."
+  },
+  {
+    "id": "org-9507",
+    "name": "Tampa Fire Rescue",
+    "org_type": "municipal_fire_department",
+    "notes": "Operates Station No. 17 on Davis Islands, which also houses Tampa's marine rescue unit."
+  },
+  {
+    "id": "org-9508",
+    "name": "Junior League of Tampa",
+    "org_type": "nonprofit_organization",
+    "notes": "Women's civic nonprofit headquartered at 87 Columbia Dr on Davis Islands since 1963-1964."
+  }
+]

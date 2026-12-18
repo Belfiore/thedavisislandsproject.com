@@ -136,3 +136,15 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - **Pre-1989 demolished Davis houses not yet enumerated:** The 1985-1986 survey counted 129 surviving 1926-1932 properties, and the 1925-1926 permits covered ~60 early houses, meaning some early Davis-era homes were demolished before 1989 (and before our 2005-2026 demolition permit table) and can only be recovered from the 1925/1929/1931 Sanborn maps and Polk City Directories (`A9404`).
 - **1988-1989 NRHP archival photo packets:** NPS NPGallery `_photos` endpoints returned HTTP 404 for the 1989 Davis Islands houses; the original 1988-1989 preservation board photos by Donna Hole and Alice Bustelo are held by the Florida Master Site File / Tampa Preservation Board (`A9405`).
 - **32 Aegean Avenue original permit/architect/cost:** Documented as D. P. Davis's first Islands home in `NRIS 89000973` (`src-9401`), but its exact 1925 building permit number, architect, and cost are not stated in examined sources (`A9401`).
+
+## Batch 95xx gaps (2026-12-17)
+- **Merry Makers Club founding charter & architect:** Land gift from D.P. Davis and 1925–1926 construction at 124 Danube Ave are verified (HCPA + June 10, 1926 Burgert photo), but the exact architect of record and formal 1920s founding date/charter require Florida corporate filings or 1926 Tampa Tribune society pages (`A9501`).
+- **Davis Islands Coliseum architect of record:** Secondary accounts note the Coliseum was built by the same group behind the St. Petersburg Coliseum (where T.H. Eslick was architect), but a primary 1925 Tampa building permit or Tampa Tribune opening notice confirming the Davis Islands Coliseum architect has not yet been examined (`A9502`).
+- **Davis Islands Golf Course exact hole-by-hole fairway map:** A.W. Tillinghast's 9-hole, 3,060-yard routing and Grand Canal hazards on holes 1–3 are documented, but a high-resolution 1928–1940s course map or aerial overlay tracing all nine fairways onto modern street blocks is not yet acquired (`A9503`).
+- **211 Como St archival photo:** HCPA verifies the 1973 Davis Islands Baptist Church building, but no open-licensed historical photograph has been located yet.
+
+## PR #27 addition gaps (2026-12-17)
+- **Davis Islands Park opening date and photos:** no source found for when the playground and ball fields were built, and no credited open-licensed photo found.
+- **Junior League headquarters photo and architect:** no credited open photo found; architect attribution (Harry MacEwen) seen only in a search summary, not verified.
+- **Fire Station 17 rebuild status after September 2025:** later reports were not examined directly.
+

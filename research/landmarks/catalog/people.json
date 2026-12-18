@@ -1,0 +1,38 @@
+[
+  {
+    "id": "per-9501",
+    "name": "A. W. Tillinghast",
+    "living": false,
+    "notes": "Internationally known golf course architect who designed the 9-hole, 3,060-yard Davis Islands Golf Course (begun Jan 1927, opened Dec 31, 1928)."
+  },
+  {
+    "id": "per-9502",
+    "name": "Harry J. Warner",
+    "living": false,
+    "notes": "Pre-WWII general manager and later owner of the Davis Islands Coliseum; converted it to a roller skating rink in 1936 and operated it for 20+ years before selling in 1963."
+  },
+  {
+    "id": "per-9503",
+    "name": "Roy E. Jenkins",
+    "living": false,
+    "notes": "Youth water-safety advocate and Greater Tampa Swimming Association honorary director for whom the 1929 Davis Islands Swimming Pool was renamed in 1965."
+  },
+  {
+    "id": "per-9504",
+    "name": "Sandra Warshaw Freedman",
+    "living": true,
+    "notes": "55th Mayor of Tampa (1986-1995), former city/state/intercollegiate tennis champion; Davis Islands tennis complex renamed in her honor in 1995."
+  },
+  {
+    "id": "per-9505",
+    "name": "Philip Licata",
+    "living": false,
+    "notes": "Head of Tampa Investment Company, developer of the Palace of Florence Apartments (1925)."
+  },
+  {
+    "id": "per-9506",
+    "name": "R. W. Wishart",
+    "living": false,
+    "notes": "Contractor (Island Construction Co.) who constructed the Palace of Florence Apartments in 1925."
+  }
+]

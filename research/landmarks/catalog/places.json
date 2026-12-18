@@ -1,0 +1,132 @@
+[
+  {
+    "id": "plc-9501",
+    "name": "Davis Islands Coliseum Former Site (90 Chesapeake Ave / Danube Ave)",
+    "place_type": "former_landmark_site",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9502",
+    "name": "Davis Islands Country Club & 9-Hole Golf Course (501 Bosphorous Ave & Southern Fairways)",
+    "place_type": "former_golf_course",
+    "existence": {
+      "start": "1926",
+      "end": "1966",
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9503",
+    "name": "Davis Islands Bridges & Royal Palm Way Gateway",
+    "place_type": "bridge_gateway",
+    "existence": {
+      "start": "1924-11-08",
+      "end": null,
+      "precision": "day"
+    }
+  },
+  {
+    "id": "plc-9504",
+    "name": "The Village (East Davis Boulevard Commercial District)",
+    "place_type": "commercial_district",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9505",
+    "name": "Hotel Mirasol Site (84 Davis Blvd)",
+    "place_type": "landmark_site",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9506",
+    "name": "Palace of Florence Apartments Site (45 Davis Blvd)",
+    "place_type": "landmark_site",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9507",
+    "name": "Spanish Apartments Site (16 Davis Blvd)",
+    "place_type": "landmark_site",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9508",
+    "name": "Venetian Apartments Former Site (2 Davis Blvd / Bridge Approach)",
+    "place_type": "former_landmark_site",
+    "existence": {
+      "start": "1925",
+      "end": "1965",
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9509",
+    "name": "Merry Makers Club Site (124 Danube Ave)",
+    "place_type": "landmark_site",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9510",
+    "name": "Davis Islands Baptist Church Site (211 Como St)",
+    "place_type": "civic_religious_site",
+    "existence": {
+      "start": "1973",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9511",
+    "name": "Davis Islands Park (Davis Islands Playground), 155 Columbia Drive",
+    "place_type": "park_playground",
+    "alternate_names": [
+      {
+        "name": "Davis Islands Playground",
+        "attested_in": [
+          "src-9522"
+        ],
+        "note": "OSM way 28924569 name; City of Tampa directory uses Davis Islands Park."
+      }
+    ],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    },
+    "notes": "City of Tampa playground directory lists Davis Islands Park at 155 Columbia Dr. OSM way 28924569 names the sports centre 'Davis Islands Playground'. The OSM centroid falls inside HCPA folio 1962850000 (35 Columbia Dr, City of Tampa, DBA MARJORIE PARK.), so the playground lies on Marjorie Park land. Opening date not found."
+  },
+  {
+    "id": "plc-9512",
+    "name": "Tampa Fire Rescue Station No. 17 site, 601 E Davis Blvd",
+    "place_type": "civic_site",
+    "existence": {
+      "start": "1958",
+      "end": null,
+      "precision": "year"
+    }
+  }
+]

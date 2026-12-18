@@ -1,0 +1,631 @@
+[
+  {
+    "id": "ast-9501",
+    "asset_type": "photograph",
+    "title": "Newly constructed Merrymaker's Club at 124 Danube Avenue (June 10, 1926)",
+    "date_as_cataloged": "1926-06-10",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4323",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4323/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4323/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9509"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9502",
+    "asset_type": "photograph",
+    "title": "Lounge with wicker furnishings and arched windows inside Merry Makers Club (June 29, 1926)",
+    "date_as_cataloged": "1926-06-29",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4328",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4328/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4328/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9509"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9503",
+    "asset_type": "photograph",
+    "title": "Reception hall with ornate furnishings and beamed ceiling inside Merry Makers Club (June 29, 1926)",
+    "date_as_cataloged": "1926-06-29",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4329",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4329/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4329/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9509"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9504",
+    "asset_type": "photograph",
+    "title": "Merry Makers Club members and guests posed inside the clubhouse (May 23, 1931)",
+    "date_as_cataloged": "1931-05-23",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:9072",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/9072/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:9072/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9509"
+    ],
+    "rights_status": "credited_link",
+    "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (credit and link per ADR-9201)."
+  },
+  {
+    "id": "ast-9505",
+    "asset_type": "photograph",
+    "title": "Isham Jones Orchestra seated behind the arcade at the Davis Islands Coliseum (1926)",
+    "date_as_cataloged": "1926",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4265",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4265/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4265/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9501"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9506",
+    "asset_type": "photograph",
+    "title": "Lounge inside the Davis Islands Coliseum furnished with wicker and oriental rug (1926)",
+    "date_as_cataloged": "1926",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4256",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4256/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4256/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9501"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9507",
+    "asset_type": "photograph",
+    "title": "Couples dancing at the American Legion 'Hell Harbor' Ball inside Davis Islands Coliseum (1929)",
+    "date_as_cataloged": "1929",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:6518",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/6518/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:6518/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9501"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9508",
+    "asset_type": "photograph",
+    "title": "Work crews constructing movie sets at Beecroft-Florida Studio inside Davis Islands Coliseum (1932)",
+    "date_as_cataloged": "1932",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4612",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4612/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4612/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9501"
+    ],
+    "rights_status": "credited_link",
+    "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (credit and link per ADR-9201)."
+  },
+  {
+    "id": "ast-9509",
+    "asset_type": "photograph",
+    "title": "Men standing outside Beecroft-Florida Studio at 412 Chesapeake Ave (Coliseum exterior, 1932)",
+    "date_as_cataloged": "1932",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4611",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4611/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4611/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9501"
+    ],
+    "rights_status": "credited_link",
+    "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (credit and link per ADR-9201)."
+  },
+  {
+    "id": "ast-9510",
+    "asset_type": "photograph",
+    "title": "Mirasol Hotel under construction on Davis Boulevard (August 17, 1925)",
+    "date_as_cataloged": "1925-08-17",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4233",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4233/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4233/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9505"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9511",
+    "asset_type": "photograph",
+    "title": "Mirasol Hotel front facade at 86 Davis Boulevard under construction (January 13, 1926)",
+    "date_as_cataloged": "1926-01-13",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4242",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4242/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4242/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9505"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9512",
+    "asset_type": "photograph",
+    "title": "Mirasol Plaza and Hotel at 86 Davis Boulevard, front and side facades (September 28, 1934)",
+    "date_as_cataloged": "1934-09-28",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:3758",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3758/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:3758/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9505"
+    ],
+    "rights_status": "credited_link",
+    "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (credit and link per ADR-9201)."
+  },
+  {
+    "id": "ast-9513",
+    "asset_type": "photograph",
+    "title": "Palace of Florence Apartments at 43-47 Davis Boulevard, Florentine Revival front facade (1926)",
+    "date_as_cataloged": "1926",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:8852",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8852/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:8852/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9506"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9514",
+    "asset_type": "photograph",
+    "title": "Palace of Florence Apartment Hotel on Davis Boulevard looking north (1926)",
+    "date_as_cataloged": "1926",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4195",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4195/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4195/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9506"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9515",
+    "asset_type": "photograph",
+    "title": "Palmerin Hotel at 115 East Davis Boulevard showing Moorish arched entrance (November 16, 1926)",
+    "date_as_cataloged": "1926-11-16",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:8844",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8844/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:8844/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9516",
+    "asset_type": "photograph",
+    "title": "Vista of Palmerin Hotel, Mirasol Hotel, and Palace of Florence on Davis Boulevard (July 7, 1926)",
+    "date_as_cataloged": "1926-07-07",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4330",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4330/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4330/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9505",
+      "plc-9506"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9517",
+    "asset_type": "photograph",
+    "title": "Spanish Apartments (Villa de Leon) courtyard at 16 Davis Boulevard",
+    "date_as_cataloged": "2007",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9503"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "Wikimedia:Spanish_apartments_davis_island.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Spanish_apartments_davis_island.jpg",
+    "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Spanish_apartments_davis_island.jpg/1280px-Spanish_apartments_davis_island.jpg",
+    "place_refs": [
+      "plc-9507"
+    ],
+    "rights_status": "cc_by_sa",
+    "rights_statement": "CC BY-SA 3.0 via Wikimedia Commons (credit and link)."
+  },
+  {
+    "id": "ast-9518",
+    "asset_type": "photograph",
+    "title": "Venetian Apartments looking south from the Davis Islands Bridge (1926)",
+    "date_as_cataloged": "1926",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4614",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4614/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4614/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9508"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9519",
+    "asset_type": "photograph",
+    "title": "Venetian Apartments and Spanish Apartments waterfront facades across Hillsborough Bay (1926)",
+    "date_as_cataloged": "1926",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4285",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4285/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4285/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9507",
+      "plc-9508"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9520",
+    "asset_type": "photograph",
+    "title": "Exterior view of the Mediterranean Revival Davis Islands Country Club at 501 Bosphorous Ave (1926)",
+    "date_as_cataloged": "1926",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4243",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4243/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4243/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9502"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9521",
+    "asset_type": "photograph",
+    "title": "Site of the Davis Islands Country Club cleared for construction (1925)",
+    "date_as_cataloged": "1925",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:5163",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/5163/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:5163/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9502"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9522",
+    "asset_type": "photograph",
+    "title": "Film crew shooting promotional newsreel in front of D.P. Davis Properties Administration Building (1925)",
+    "date_as_cataloged": "1925",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4286",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4286/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4286/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9523",
+    "asset_type": "photograph",
+    "title": "D.P. Davis Properties Administration Building at 32 Davis Boulevard (1925)",
+    "date_as_cataloged": "1925",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:18827",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/18827/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:18827/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9524",
+    "asset_type": "photograph",
+    "title": "Temporary wooden bridge connecting Davis Islands to Bayshore Boulevard (1925)",
+    "date_as_cataloged": "1925",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4356",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4356/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4356/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9503"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9525",
+    "asset_type": "photograph",
+    "title": "Mayor D.B. McKay and dignitaries at dedication of permanent Davis Islands Bridge (May 16, 1928)",
+    "date_as_cataloged": "1928-05-16",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:6412",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/6412/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:6412/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9503"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9526",
+    "asset_type": "photograph",
+    "title": "Automobile traffic at intersection of Bayshore Boulevard and Davis Islands Bridge (1930s)",
+    "date_as_cataloged": "1935",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:1625",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/1625/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:1625/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9503"
+    ],
+    "rights_status": "credited_link",
+    "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (credit and link per ADR-9201)."
+  },
+  {
+    "id": "ast-9527",
+    "asset_type": "photograph",
+    "title": "Bay Isle Commercial Building at 238 East Davis Boulevard in The Village (February 28, 1952)",
+    "date_as_cataloged": "1952-02-28",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:7768",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7768/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:7768/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9504"
+    ],
+    "rights_status": "credited_link",
+    "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (credit and link per ADR-9201)."
+  },
+  {
+    "id": "ast-9528",
+    "asset_type": "photograph",
+    "title": "Bay Isle Commercial Building at East Davis Blvd and Biscayne Ave (February 28, 1952)",
+    "date_as_cataloged": "1952-02-28",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:7769",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7769/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:7769/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9504"
+    ],
+    "rights_status": "credited_link",
+    "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (credit and link per ADR-9201)."
+  },
+  {
+    "id": "ast-9529",
+    "asset_type": "photograph",
+    "title": "Original Davis Islands Tennis Club at 15 Columbia Drive nearing completion (February 22, 1925)",
+    "date_as_cataloged": "1925-02-22",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:3969",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3969/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:3969/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9306"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9530",
+    "asset_type": "photograph",
+    "title": "Davis Islands Swimming Pool (Roy Jenkins Pool) entrance and adjoining garden (October 10, 1930)",
+    "date_as_cataloged": "1930-10-10",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:4606",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4606/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4606/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-0008"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "NoC-US / Public domain (pre-1931 Burgert Brothers via HCPLC Digital Collections)."
+  },
+  {
+    "id": "ast-9531",
+    "asset_type": "photograph",
+    "title": "Davis Islands Garden Club at 81 Columbia Drive along Seddon Channel (April 7, 1958)",
+    "date_as_cataloged": "1958-04-07",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9514"
+    ],
+    "repository": "HCPLC Digital Collections (Burgert Brothers)",
+    "repository_identifier": "p15391coll1:8352",
+    "url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8352/",
+    "image_url": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:8352/full/1200,/0/default.jpg",
+    "place_refs": [
+      "plc-9307"
+    ],
+    "rights_status": "credited_link",
+    "rights_statement": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (credit and link per ADR-9201)."
+  },
+  {
+    "id": "ast-9532",
+    "asset_type": "photograph",
+    "title": "Fire Station No. 17, B: front view with fire trucks in the open bays and palm trees (1973)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9519"
+    ],
+    "repository": "USF Digital Commons, Gandy Photographs - Streets, Buildings, and Construction",
+    "repository_identifier": "gandy_street/1975",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1975/",
+    "image_url": "https://digitalcommons.usf.edu/gandy_street/2974/preview.jpg",
+    "place_refs": [
+      "plc-9512"
+    ],
+    "rights_status": "cc_by",
+    "rights_statement": "George Skip Gandy IV, Gandy Collection, University of South Florida Libraries. CC BY 3.0."
+  },
+  {
+    "id": "ast-9533",
+    "asset_type": "photograph",
+    "title": "Fire Station No. 17, C: front view with fire trucks in the open bays (1973)",
+    "date_as_cataloged": "1973",
+    "date_assessment": "catalog_date_accepted",
+    "source_refs": [
+      "src-9519"
+    ],
+    "repository": "USF Digital Commons, Gandy Photographs - Streets, Buildings, and Construction",
+    "repository_identifier": "gandy_street/1978",
+    "url": "https://digitalcommons.usf.edu/gandy_street/1978/",
+    "image_url": "https://digitalcommons.usf.edu/gandy_street/2977/preview.jpg",
+    "place_refs": [
+      "plc-9512"
+    ],
+    "rights_status": "cc_by",
+    "rights_statement": "George Skip Gandy IV, Gandy Collection, University of South Florida Libraries. CC BY 3.0."
+  }
+]
