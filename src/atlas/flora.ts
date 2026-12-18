@@ -62,6 +62,28 @@ class Form {
       )
     }
   }
+  /**
+   * A spray of leaves: one small folded quad lying on a crown's surface at `c`, facing along `n`.
+   * `spin` turns it about `n`, and `fold` lifts two of its corners so it catches the light unevenly.
+   */
+  spray(c: V, n: V, size: number, spin: number, fold: number, colour: T.Color) {
+    const flat = Math.hypot(n[0], n[2])
+    const e1: V = flat > 0.05 ? [-n[2] / flat, 0, n[0] / flat] : [1, 0, 0]
+    const e2: V = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]]
+    const corner = (q: number, lift: number): V => {
+      const u = Math.cos(q + spin) * size,
+        v = Math.sin(q + spin) * size * 0.8
+      return [c[0] + e1[0] * u + e2[0] * v + n[0] * lift, c[1] + e1[1] * u + e2[1] * v + n[1] * lift, c[2] + e1[2] * u + e2[2] * v + n[2] * lift]
+    }
+    const q = [corner(0, fold), corner(1.57, -fold * 0.4), corner(3.14, fold), corner(4.71, -fold * 0.4)]
+    // Wound so that the face turned away from the crown is the front.
+    const out = (a: V, b: V, d: V) => {
+      const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+        [vx, vy, vz] = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]
+      return (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] > 0
+    }
+    for (const [i, j, k] of out(q[0], q[1], q[2]) ? [[0, 1, 2], [0, 2, 3]] : [[0, 2, 1], [0, 3, 2]]) for (const m of [i, j, k]) this.put(q[m], n, colour)
+  }
   /** A round stem through a run of points, as wide at each as `radii` says. */
   stem(points: V[], radii: number[], sides: number, colours: T.Color[]) {
     const ring = (i: number, k: number): [V, V] => {
@@ -162,25 +184,36 @@ function normal(x: number, y: number, z: number): V {
   return [x / l, y / l, z / l]
 }
 
-const bark = { oak: '#6d5a45', sabal: '#8a7a63', royal: '#b9b4a6' }
+const bark = { oak: '#685846', sabal: '#8a7a63', royal: '#b9b4a6' }
 const leaf = {
-  oak: ['#35562f', '#6f9450'],
+  // An oak's heart, dark so no sky shows through its crown.
+  oak: ['#27392a', '#3a5233'],
   sabal: ['#3f6238', '#86a45c'],
   royal: ['#35633a', '#7fae5e'],
   shrub: ['#3f6636', '#7ea258'],
   hedge: ['#34582f', '#6c9650'],
 }
+/**
+ * The leaves of a live oak, from the shaded underside to the top of the crown. These are the tones
+ * of the surveyed street trees of the Village (street/props.ts), so a tree planted by rule or
+ * raised from a lidar crown beside one of them is the same kind of tree, drawn the same way.
+ */
+export const oakLeaves = ['#334830', '#3d5932', '#4c6935', '#607b3c', '#6f8b43', '#80954b']
 const hex = (h: string) => new T.Color(h)
 
 /**
  * A live oak, drawn for a crown one metre in radius: a short thick trunk, limbs reaching out, and
- * a broad crown built up from overlapping masses of leaves. Wider than it is tall.
+ * a broad low crown of leaf clusters. Each cluster is a dark heart under a shell of small leaf
+ * sprays, lighter toward the sky: the street tree's own vocabulary. From afar the sprays are too
+ * small to see, and each cluster is one mass shaded through the same tones.
  */
 export function oak(near: boolean) {
   const form = new Form()
   const [dark, light] = leaf.oak.map(hex)
+  const tones = oakLeaves.map(hex)
   const wood = hex(bark.oak)
   const lobes = near ? 7 : 3
+  const sprays = 58
   const trunk = 0.46
   form.stem(
     [
@@ -192,16 +225,35 @@ export function oak(near: boolean) {
     near ? 6 : 3,
     [wood.clone().multiplyScalar(0.86), wood, wood],
   )
-  // The masses of the crown: one over the trunk, the rest in a ring about it at uneven heights.
+  // The clusters of the crown: one over the trunk, the rest in a ring about it at uneven heights.
   for (let i = 0; i < lobes; i++) {
     const middle = i === 0
     const angle = (i / Math.max(1, lobes - 1)) * Math.PI * 2 + 0.4
     const out = middle ? 0 : 0.5 + 0.12 * chance(i, 11)
     const at: V = [Math.cos(angle) * out, (middle ? 1.02 : 0.74 + 0.2 * chance(i, 12)) * 1, Math.sin(angle) * out]
     const r = middle ? 0.66 : 0.46 + 0.1 * chance(i, 13)
-    form.blob(at, [r, r * (middle ? 0.6 : 0.66), r], near ? 1 : 0, dark, light, i + 1, near ? 0.22 : 0.12)
-    // A limb from the head of the trunk into each outer mass.
-    if (near && !middle)
+    const radii: V = [r, r * (middle ? 0.58 : 0.62), r]
+    if (!near) {
+      // One mass, from the shade under the crown to the lit leaves on top of it.
+      form.blob(at, radii, 0, tones[0], tones[4], i + 1, 0.12)
+      continue
+    }
+    // The heart, a little inside the shell.
+    form.blob(at, [radii[0] * 0.86, radii[1] * 0.86, radii[2] * 0.86], 0, dark, light, i + 1, 0.1)
+    for (let k = 0; k < sprays; k++) {
+      // Over the top and sides of the cluster, thinning out underneath.
+      const ny = 1 - chance(i, k, 21) * 1.5,
+        az = chance(i, k, 22) * Math.PI * 2,
+        flat = Math.sqrt(1 - ny * ny)
+      const n: V = [flat * Math.cos(az), ny, flat * Math.sin(az)]
+      const reach = 0.96 + chance(i, k, 23) * 0.18
+      const c: V = [at[0] + n[0] * radii[0] * reach, at[1] + n[1] * radii[1] * (ny < 0 ? 0.62 : 1) * reach, at[2] + n[2] * radii[2] * reach]
+      const size = r * (0.25 + 0.15 * chance(i, k, 24))
+      const tone = tones[Math.max(0, Math.min(5, Math.floor((ny * 0.5 + 0.5) * 3.7 + chance(i, k, 25) * 2.3)))]
+      form.spray(c, n, size, chance(i, k, 26) * Math.PI * 2, (chance(i, k, 27) - 0.5) * 0.5 * size, tone)
+    }
+    // A limb from the head of the trunk into each outer cluster.
+    if (!middle)
       form.stem(
         [
           [0.02, trunk * 0.92, 0.01],
@@ -351,7 +403,9 @@ export function placing(p: Plant, ground = 0.5) {
 export function tint(p: Plant) {
   const t = p.tone
   const warm = chance(Math.round(p.x * 10), Math.round(p.z * 10), 5)
-  return new T.Color(0.84 + 0.24 * t + 0.06 * warm, 0.88 + 0.2 * t, 0.8 + 0.22 * (1 - warm) * t)
+  // An oak keeps close to its own leaf tones, which are the street trees' tones: half the swing of the rest.
+  const k = p.kind === 'oak' ? 0.5 : 1
+  return new T.Color(1 + k * (-0.16 + 0.24 * t + 0.06 * warm), 1 + k * (-0.12 + 0.2 * t), 1 + k * (-0.2 + 0.22 * (1 - warm) * t))
 }
 
 /**
