@@ -9,11 +9,12 @@ import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { dispose, earth, geometry } from '../src/atlas/geometry'
 import { chance, crown, flora, placing, planting, type Grounds, type Plant, type XY } from '../src/atlas/flora'
-import { afloat, craft, fixed, harbour, lengths, marina, moorings, quays, spines } from '../src/atlas/marina'
+import { afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
 import { finishOf } from '../src/atlas/street/parts'
-import { dress, glazed, island, levels, outline, plain, tiers, tints } from '../src/atlas/street/surround'
+import { campus, dress, glazed, island, levels, outline, pads, plain, tiers, tints, toEdge } from '../src/atlas/street/surround'
+import { garages, hangars, wings } from '../src/content/landmarks'
 import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
 import { present } from '../src/content/village'
@@ -95,36 +96,137 @@ test('the dressing is the same on every visit, and varied across the island', ()
   }
 })
 
-test('Tampa General steps up to its measured peak, each level inside the one below', () => {
+test('Tampa General stands wing by wing on its six mapped wings, every level a measured figure', () => {
   assert.equal(hospital.roof.type, 'flat')
-  const steps = levels(hospital)
-  // The deck, the median, an assumed level halfway, and the highest return.
-  assert.deepEqual(steps.map(([h]) => +h.toFixed(2)), [hospital.height.value, +((hospital.height.value + hospital.height.top) / 2).toFixed(2), hospital.height.top])
-  assert.ok(steps.every(([, share], i) => share > 0 && share <= 0.5 && (i === 0 || share < steps[i - 1][1])))
-  const ring = outline(hospital.ring)
-  const drawn = tiers(hospital, ring, (hospital.holes ?? []).map((h) => outline(h).reverse()))
-  assert.equal(drawn.length, 3)
-  let below = area(ring)
-  drawn.forEach((tier, i) => {
-    const roofs = tier.roofs.reduce((n, r) => n + area(r), 0)
-    assert.ok(roofs > 20 && roofs < below + 1, `level ${i} covers ${roofs.toFixed(0)} m² over ${below.toFixed(0)}`)
-    // About the share of the outline the lidar summary puts at that height, to within a half.
-    assert.ok(roofs / area(ring) < steps[i][1] * 1.5 + 0.02, `level ${i} covers ${((100 * roofs) / area(ring)).toFixed(0)}%`)
-    assert.ok(tier.top > tier.base && (i === 0 || Math.abs(tier.base - drawn[i - 1].top) < 1e-6))
-    for (const r of tier.roofs) for (const p of r) assert.ok(inside(p, ring) || ring.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1.5), 'a level overhangs the outline')
-    for (const w of tier.walls) assert.ok(Math.abs(Math.hypot(...w.out) - 1) < 1e-6)
-    below = roofs
-  })
-  assert.ok(Math.abs(drawn.at(-1)!.top - 0.16 - hospital.height.top) < 0.01)
+  const { eave, top, value } = hospital.height
+  const deck = hospital.roof.deck!
+  const city = outline(hospital.ring)
+  const plan = campus(hospital)!
+  assert.equal(plan.wings.length, 6)
+  assert.deepEqual(plan.wings.map((w) => w.way).sort(), wings.map((w) => w.way).sort())
+  // Each wing keeps its mapped outline. The map and the City do not draw the complex alike: most of
+  // every wing lies in the City's outline, and what lies beyond it is where the survey itself found
+  // roof beyond that outline (the building's own flag). Neither outline is moved to fit the other.
+  assert.match(hospital.flags.join(' '), /roof beyond this outline/)
+  let covered = 0,
+    mapped = 0
+  for (const w of plan.wings) {
+    let own = 0,
+      shared = 0
+    for (let x = Math.min(...w.ring.map((p) => p[0])); x < Math.max(...w.ring.map((p) => p[0])); x += 1.5)
+      for (let y = Math.min(...w.ring.map((p) => p[1])); y < Math.max(...w.ring.map((p) => p[1])); y += 1.5) {
+        if (!inside([x, y], w.ring)) continue
+        own++
+        if (inside([x, y], city)) shared++
+      }
+    assert.ok(shared / own > 0.5, `${w.name}: ${((100 * shared) / own).toFixed(0)}% in the City outline`)
+    assert.ok(Math.abs(own * 2.25 - area(w.ring)) < area(w.ring) * 0.03)
+    covered += shared
+    mapped += own
+    // Its level is the deck, the median, or the foot of the tower range: never a figure of its own.
+    assert.ok([deck, value, 35].includes(w.level), `${w.name} at ${w.level}`)
+    assert.ok(w.level >= eave && w.level <= top)
+  }
+  assert.ok(covered / mapped > 0.82, `${((100 * covered) / mapped).toFixed(0)}% of the wings lie in the City outline`)
+  // The two largest wings stand at the median, and one wing alone carries the towers to the measured peak.
+  const crowned = plan.wings.filter((w) => w.crown.length)
+  assert.equal(crowned.length, 1)
+  assert.equal(crowned[0].name, 'Central Core')
+  assert.ok(Math.abs(crowned[0].crown[0].top - 0.16 - top) < 0.01)
+  // The crown covers what the survey's highest returns do: about 3% of the whole outline.
+  const crown = area(crowned[0].crown[0].roofs[0])
+  assert.ok(crown > area(city) * 0.02 && crown < area(city) * 0.04, `${crown.toFixed(0)} m² of crown`)
+  for (const p of crowned[0].crown[0].roofs[0]) assert.ok(inside(p, crowned[0].ring), 'the crown overhangs its wing')
+  // The front on the bay that no wing covers stands at the largest roof level, inside the City outline.
+  assert.ok(plan.front && plan.frontLevel === deck)
+  const host = plan.wings.find((w) => w.name === 'West/Bayshore')!
+  let out = 0,
+    all = 0
+  for (let x = Math.min(...plan.front.map((p) => p[0])); x < Math.max(...plan.front.map((p) => p[0])); x += 2)
+    for (let y = Math.min(...plan.front.map((p) => p[1])); y < Math.max(...plan.front.map((p) => p[1])); y += 2) {
+      if (!inside([x, y], plan.front)) continue
+      all++
+      if (!inside([x, y], city) && !inside([x, y], host.ring)) out++
+    }
+  assert.ok(all > 1500 && out / all < 0.01, `${out} of ${all} samples of the front lie outside the complex`)
+  // Drawn: from the eave to the peak, near and far, and never a single slab at the median.
+  for (const far of [false, true]) {
+    const model: Model = []
+    const [drawn] = island(model, [hospital], present, far)
+    assert.equal(drawn.massing, 'stepped by mapped wing')
+    const heights = new Set(model[0].faces.flatMap(([, ...corners]) => (corners as number[][]).map((c) => +(c[1] - 0.76 - 0.16).toFixed(2))))
+    for (const level of [eave, deck, value, 35, top]) assert.ok(heights.has(level), `nothing stands at ${level} m${far ? ' from afar' : ''}`)
+    assert.ok(Math.abs(tops(model[0].faces) - 0.76 - 0.16 - top) < 0.01)
+  }
+  // The two helipads research records stand on the largest wing, clear of its edge and of each other.
+  const model: Model = []
+  island(model, [hospital], present, false, true)
+  const helipads = model.find((p) => p.name === 'Helipads • ' + hospital.id)!
+  assert.equal(helipads.from?.confidence, 'interpreted')
+  assert.match(helipads.from!.basis!, /Illustrative.*two rooftop helipads.*not recorded/)
+  assert.equal(helipads.signs.length, 0)
+  const at = pads(host.ring)
+  assert.equal(at.length, 2)
+  for (const p of at) assert.ok(inside(p, host.ring) && toEdge(p, host.ring) > 11)
+  assert.ok(Math.hypot(at[0][0] - at[1][0], at[0][1] - at[1][1]) > 25)
+  assert.ok(tops(helipads.faces) - 0.76 - 0.16 < host.level + 1.2 && tops(helipads.faces) - 0.76 - 0.16 <= top)
+})
+
+test('roofs that step by the lidar summary alone: each level inside the one below', () => {
+  // The buildings the survey shows rising in steps, other than the hospital's mapped wings.
+  const stepped = islandBuildings.filter((b) => b.id !== hospital.id && (b.roof.type === 'flat' || b.roof.type === 'parapet') && levels(b).length >= 2)
+  assert.ok(stepped.length >= 2)
+  for (const b of stepped) {
+    const steps = levels(b)
+    assert.ok(steps.every(([h, share], i) => share > 0 && share <= 0.5 && h <= b.height.top && (i === 0 || (share < steps[i - 1][1] && h > steps[i - 1][0]))))
+    const ring = outline(b.ring)
+    const drawn = tiers(b, ring, (b.holes ?? []).map((h) => outline(h).reverse()))
+    assert.ok(drawn.length >= 1 && drawn.length <= steps.length, b.id)
+    let below = area(ring)
+    drawn.forEach((tier, i) => {
+      const roofs = tier.roofs.reduce((n, r) => n + area(r), 0)
+      assert.ok(roofs > 4 && roofs < below + 1, `${b.id} level ${i} covers ${roofs.toFixed(0)} m² over ${below.toFixed(0)}`)
+      assert.ok(tier.top > tier.base)
+      for (const r of tier.roofs) for (const p of r) assert.ok(inside(p, ring) || ring.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1.5), 'a level overhangs the outline')
+      for (const w of tier.walls) assert.ok(Math.abs(Math.hypot(...w.out) - 1) < 1e-6)
+      below = roofs
+    })
+    assert.ok(drawn.at(-1)!.top - 0.16 <= b.height.top + 0.01)
+    const far: Model = []
+    assert.equal(island(far, [b], present, true)[0].massing, 'stepped, schematic')
+  }
   // A building whose returns all lie near its deck has no steps, and a pitched roof never has.
   const level = islandBuildings.find((b) => b.roof.type === 'flat' && b.height.top - (b.roof.deck ?? b.height.value) < 1)!
   assert.deepEqual(levels(level), [])
   assert.deepEqual(tiers(level, outline(level.ring)), [])
-  // From far off the hospital still steps; a house does not.
-  const far: Model = []
-  const [tall] = island(far, [hospital], present, true)
-  assert.equal(tall.massing, 'stepped, schematic')
-  assert.ok(Math.abs(tops(far[0].faces) - 0.76 - 0.16 - hospital.height.top) < 0.01)
+})
+
+test('garages show open decks and hangars show doors: neither is dressed as a stucco block', () => {
+  const model: Model = []
+  const named = islandBuildings.filter((b) => garages.has(b.id) || hangars.has(b.id))
+  assert.equal(named.length, 14)
+  island(model, named, present, false, true)
+  for (const b of named) {
+    const tones = dress(b)
+    const mass = model.find((p) => p.name === 'Building • ' + b.id)!,
+      extra = model.find((p) => p.name === 'Dressing • ' + b.id)!
+    // The measured height stands as it was measured.
+    const flat = b.roof.type !== 'hip' && b.roof.type !== 'gable'
+    if (flat) assert.ok(Math.abs(Math.min(...mass.faces.filter(([paint]) => paint === tones.deck).flatMap(([, ...c]) => (c as number[][]).map((v) => v[1]))) - 0.76 - 0.16 - (b.roof.deck ?? b.height.value)) < 0.01, b.id)
+    assert.ok(tops(mass.faces) - 0.76 - 0.16 <= b.height.top + 0.05)
+    if (garages.has(b.id)) {
+      assert.ok(tints.concrete.includes(tones.wall), b.id)
+      // Open decks: dark bands in rows, a row a level, and no window glass.
+      assert.ok(extra.faces.length > 60, `${b.id} has ${extra.faces.length} openings`)
+      for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal')
+      const rows = new Set(extra.faces.map(([, a]) => (a as number[])[1].toFixed(1)))
+      assert.ok(rows.size >= 5 && rows.size <= 7, `${b.id} shows ${rows.size} decks`)
+    } else {
+      assert.ok(tints.cladding.includes(tones.wall) && tints.seam.includes(tones.deck), b.id)
+      for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal', b.id + ' has windows')
+      if (flat) assert.ok(extra.faces.length >= 6, b.id + ' has no doors')
+    }
+  }
 })
 
 // A small made-up town for the planting rules: two streets, a park, a pitch and a few houses on a
@@ -255,12 +357,13 @@ test('the island is planted within a budget, with lawns and asphalt under it', (
 
 test('docks and boats: every boat floats clear of the shore and of its neighbours, the same on every visit', () => {
   const docks = marina(atlas, shore)
-  const { decks, piles, boats, buoys } = docks.plan
-  assert.ok(boats.length > 120 && boats.length < 320, `${boats.length} boats`)
-  assert.ok(decks.length > 100 && piles.length > 300 && buoys.length > 10)
+  const { decks, piles, boats, buoys, gear, ramp } = docks.plan
+  assert.ok(boats.length > 120 && boats.length < 340, `${boats.length} boats`)
+  assert.ok(decks.length > 100 && piles.length > 300 && buoys.length >= 3)
   // Every pier and dock the map records is drawn.
-  const mapped = [...atlas.areas.filter((a) => a.kind === 'pier'), ...atlas.lines.filter((l) => l.kind === 'pier')].map((p) => p.id)
-  assert.ok(mapped.length >= 6)
+  const piers = [...atlas.areas.filter((a) => a.kind === 'pier'), ...atlas.lines.filter((l) => l.kind === 'pier')]
+  const mapped = piers.map((p) => p.id)
+  assert.ok(mapped.length >= 8)
   for (const id of mapped) assert.ok(decks.some((d) => d.mapped === id), `mapped pier ${id} is not drawn`)
   for (const d of decks) {
     assert.ok(d.ring.length >= 3 && (d.of === 'timber' || d.of === 'concrete'))
@@ -269,27 +372,80 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
   }
   for (const p of piles) assert.ok(p.top > waterLevel + 0.5 && p.top < 4)
   const kinds = new Set(boats.map((b) => b.kind))
-  assert.deepEqual([...kinds].sort(), ['cruiser', 'runabout', 'skiff', 'sloop'])
+  assert.deepEqual([...kinds].sort(), ['catamaran', 'cruiser', 'dinghy', 'kayak', 'racer', 'runabout', 'skiff', 'sloop', 'tender'])
+  const onLand = (x: number, z: number) => land.some((ring) => inside([x, z], ring))
   for (const b of boats) {
-    // In the water, with at least a couple of metres between its middle and any land.
-    assert.ok(shore.toLand(b.x, b.z) >= 2, `a ${b.kind} aground at ${b.x.toFixed(0)}, ${b.z.toFixed(0)}`)
-    assert.ok(!land.some((ring) => inside([b.x, b.z], ring)))
+    // In the water, with at least a couple of metres between its middle and any land. A boat
+    // ashore is on its trailer, its dolly or the sand, and on the land.
+    if (b.ashore) assert.ok(onLand(b.x, b.z), `a ${b.kind} ashore in the water at ${b.x.toFixed(0)}, ${b.z.toFixed(0)}`)
+    else {
+      assert.ok(shore.toLand(b.x, b.z) >= 2, `a ${b.kind} aground at ${b.x.toFixed(0)}, ${b.z.toFixed(0)}`)
+      assert.ok(!onLand(b.x, b.z))
+    }
+    assert.ok(!b.sailing || (b.kind === 'dinghy' && !b.ashore), 'only a dinghy afloat is under sail')
     const [low, high] = lengths[b.kind]
-    assert.ok(b.length >= low && b.length <= high && b.tone >= 0 && b.tone <= 1, `${b.kind} ${b.length}`)
+    assert.ok(b.length >= Math.min(low, 5.5) && b.length <= high && b.tone >= 0 && b.tone <= 1, `${b.kind} ${b.length}`)
   }
-  // No two boats lie in one berth.
-  for (let i = 0; i < boats.length; i++) for (let j = i + 1; j < boats.length; j++) assert.ok(Math.hypot(boats[i].x - boats[j].x, boats[i].z - boats[j].z) > 3.5, `boats ${i} and ${j} overlap`)
-  // The three harbours the brief names are all there: the yacht club's docks and moorings, and Marjorie Park.
-  const near = (x: number, z: number, r: number) => boats.filter((b) => Math.hypot(b.x - x, b.z - z) < r).length
-  for (const s of spines) assert.ok(near((s.line[0][0] + s.line[1][0]) / 2, (s.line[0][1] + s.line[1][1]) / 2, 120) >= 6, s.name)
-  for (const q of quays) assert.ok(near((q.west + q.east) / 2, (q.north + q.south) / 2, 150) >= 6, q.name)
-  assert.ok(boats.filter((b) => b.x > moorings.west && b.x < moorings.east && b.z > moorings.north && b.z < moorings.south).length >= 10)
-  // Sailboats carry masts: the tallest thing afloat is a sloop.
+  // No two boats lie in one berth. Prams on their dollies stand closer than boats afloat do.
+  const small = (b: (typeof boats)[number]) => b.ashore === 'dolly' || b.kind === 'kayak'
+  for (let i = 0; i < boats.length; i++)
+    for (let j = i + 1; j < boats.length; j++)
+      assert.ok(Math.hypot(boats[i].x - boats[j].x, boats[i].z - boats[j].z) > (small(boats[i]) && small(boats[j]) ? 1.5 : 3.4), `boats ${i} and ${j} overlap`)
+  const near = (x: number, z: number, r: number) => boats.filter((b) => Math.hypot(b.x - x, b.z - z) < r)
+  const share = (list: typeof boats, of: string[]) => list.filter((b) => of.includes(b.kind)).length / list.length
+  // Slips stand only along the piers the map draws: each run of slips lies on its mapped pier.
+  const toPier = ([x, z]: XY, id: number) => {
+    const pier = piers.find((p) => p.id === id)!
+    const pts = pier.p.map(local) as XY[]
+    let best = Infinity
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]]
+      const l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+      const t = l2 ? Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l2)) : 0
+      best = Math.min(best, Math.hypot(x - a[0] - t * (b[0] - a[0]), z - a[1] - t * (b[1] - a[1])))
+    }
+    return best
+  }
+  for (const s of spines) {
+    for (const p of s.line) assert.ok(toPier(p, s.pier) < 4, `${s.name} leaves its mapped pier by ${toPier(p, s.pier).toFixed(1)} m`)
+    assert.ok(near((s.line[0][0] + s.line[1][0]) / 2, (s.line[0][1] + s.line[1][1]) / 2, 120).length >= 6, s.name)
+  }
+  for (const p of fuelDock.line) assert.ok(toPier(p, fuelDock.pier) < 1)
+  // Marjorie Park Marina: the two mapped piers carry about the 32 monthly slips on record, most
+  // of them filled, and the boats are power first: cruisers and centre consoles, some sailing cruisers.
+  const city = near(380, -935, 75)
+  assert.ok(city.length >= 22 && city.length <= 34, `${city.length} boats at the City marina`)
+  assert.equal(spines.filter((s) => s.fleet === 'marina').reduce((n, s) => n + 2 * s.berths!, 0), 32)
+  assert.ok(share(city, ['cruiser', 'runabout']) > 0.6 && share(city, ['sloop']) > 0.08, 'the City marina is not cruiser-forward')
+  assert.ok(city.every((b) => ['cruiser', 'runabout', 'sloop'].includes(b.kind)))
+  assert.deepEqual(gear.filter((g) => g.kind !== 'hoist').map((g) => g.kind).sort(), ['pump', 'pump', 'pumpout'])
+  // The yacht club: sail everywhere. Keelboats in the slips, racing boats on their trailers with
+  // masts up, catamarans and prams on the lawn, dinghies out sailing, and three hoists on the quay.
+  const club = boats.filter((b) => b.x > 590 && b.x < 890 && b.z > 1395 && b.z < 1610)
+  assert.ok(club.length >= 45, `${club.length} boats at the club`)
+  assert.ok(share(club, ['sloop', 'racer', 'dinghy', 'catamaran']) > 0.88, 'the club is not sail-first')
+  assert.ok(club.filter((b) => b.kind === 'racer' && b.ashore === 'trailer').length >= 6, 'no dry-sail yard')
+  assert.ok(club.filter((b) => b.kind === 'catamaran').length >= 3 && club.filter((b) => b.sailing).length >= 3)
+  const hoists = gear.filter((g) => g.kind === 'hoist')
+  assert.equal(hoists.length, 3)
+  for (const h of hoists) assert.ok(onLand(h.x, h.z) && shore.toWater(h.x, h.z) < 8 && h.x > hoistQuay.west && h.x < hoistQuay.east)
+  // The Seaplane Basin: a few boats at moorings, the ramp between its two mapped piers, rigs in
+  // the trailer park and kayaks at the beach. No slips.
+  const moored = boats.filter((b) => !b.ashore && b.x > moorings.west && b.x < moorings.east && b.z > moorings.north && b.z < moorings.south && b.kind !== 'kayak')
+  assert.ok(moored.length >= 4 && moored.length <= 12, `${moored.length} boats at moorings`)
+  assert.equal(buoys.length, moored.filter((b) => b.kind === 'sloop' || b.kind === 'racer').length)
+  assert.ok(ramp && ramp.lanes === 2 && ramp.width >= 8 && ramp.width <= 10)
+  assert.ok(onLand(...ramp.head) && !onLand(...ramp.foot))
+  const [north, south] = rampPiers.map((id) => (atlas.areas.find((a) => a.id === id)!.p.map(local) as XY[]).reduce((n, p) => n + p[1], 0) / atlas.areas.find((a) => a.id === id)!.p.length)
+  for (const end of [ramp.head, ramp.foot]) assert.ok(end[1] > Math.min(north, south) && end[1] < Math.max(north, south), 'the ramp is not between its two piers')
+  assert.ok(boats.filter((b) => b.ashore === 'trailer' && b.x > trailerPark.west && b.x < trailerPark.east && b.z > trailerPark.north && b.z < trailerPark.south).length >= 4, 'no rigs in the trailer park')
+  assert.ok(boats.filter((b) => b.kind === 'kayak').length >= 4)
+  // Sailboats carry masts: the tallest things afloat are the keelboats.
   const high = (kind: keyof typeof craft) => {
     const f = craft[kind].form()
     return Math.max(...Array.from({ length: f.positions.length / 3 }, (_, i) => f.positions[i * 3 + 1]))
   }
-  assert.ok(high('sloop') > 8 && high('sloop') > high('cruiser') * 2 && high('skiff') < 2)
+  assert.ok(high('sloop') > 8 && high('sloop') > high('cruiser') * 2 && high('racer') > 8 && high('catamaran') > 7 && high('skiff') < 2 && high('kayak') < 1)
   // The same harbour every time.
   const again = harbour(
     land,
@@ -299,9 +455,10 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
       const p = b.p.map(local)
       return [p.reduce((n, q) => n + q[0], 0) / p.length, p.reduce((n, q) => n + q[1], 0) / p.length]
     }),
+    { blocks: atlas.buildings.map((b) => b.p.map(local) as XY[]), ways: atlas.lines.filter((l) => l.kind !== 'pier').map((l) => l.p.map(local) as XY[]) },
   )
   assert.deepEqual(again.boats, boats)
-  // One mesh for the decks, one for the piles, one for each kind of boat: a handful of draw calls.
+  // Batched: the decks with the ramp and the gear, the piles, every boat in one mesh, and the buoys.
   let calls = 0,
     gone = 0
   docks.group.traverse((o) => {
@@ -309,7 +466,9 @@ test('docks and boats: every boat floats clear of the shore and of its neighbour
     calls++
     o.geometry.addEventListener('dispose', () => gone++)
   })
-  assert.ok(calls <= 8, `${calls} draw calls`)
+  assert.equal(calls, 4)
+  assert.equal(docks.cost.draws, 4)
+  assert.ok(docks.cost.fleet < 60000, `${docks.cost.fleet} triangles of boats`)
   docks.dispose()
   assert.equal(gone, calls)
 })

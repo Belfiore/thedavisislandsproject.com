@@ -270,7 +270,9 @@ test('island buildings are plain masses at their measured heights, each with its
       assert.ok(top >= b.height.eave - 0.05, `${b.id} drawn to ${top.toFixed(2)}, eave ${b.height.eave}`)
       if (massing === 'hip' || massing === 'gable') assert.equal(b.roof.type, massing)
       // From afar a top is level, but for a tall or large block whose roof the lidar shows rising in steps.
-      if (far) assert.ok(massing === 'flat' || massing === 'flat at the median height' || (massing === 'stepped, schematic' && steps(b).length > 0), b.id + ' has a level top from afar')
+      // The hospital's main complex alone stands wing by wing, on the wings the map records inside it.
+      if (massing === 'stepped by mapped wing') assert.equal(b.id, 'city-392785')
+      else if (far) assert.ok(massing === 'flat' || massing === 'flat at the median height' || (massing === 'stepped, schematic' && steps(b).length > 0), b.id + ' has a level top from afar')
       if (massing === 'stepped, schematic') assert.ok(b.roof.type !== 'hip' && b.roof.type !== 'gable' && steps(b).length > 0, b.id + ' steps without a measured level to step to')
       // Only neutral tones: nothing is known of these buildings' colours.
       for (const [paint] of part.faces) assert.ok(['#e4ddcd', '#cdc8bc', '#a9a297', '#d6cfbf'].includes(paint), `${b.id} ${paint}`)
