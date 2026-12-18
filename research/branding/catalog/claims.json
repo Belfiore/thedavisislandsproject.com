@@ -1,0 +1,249 @@
+[
+  {
+    "id": "clm-9701",
+    "subject": "ast-9747",
+    "predicate": "wordmark_form",
+    "value": "The November 1924 Suniland advertisement sets the name as \"DAVIS ISLANDS\" with \"TAMPA\" and \"IN THE BAY\" in small capitals beneath, under a circular emblem of a wading bird among reeds.",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9702"
+    ],
+    "citation": "Suniland vol. 1 no. 2 (November 1924), scan leaf n3, https://archive.org/details/suniland_1924-11_1_2",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx",
+    "notes": "Bird species is a visual interpretation."
+  },
+  {
+    "id": "clm-9702",
+    "subject": "ast-9749",
+    "predicate": "wordmark_form",
+    "value": "The February 1925 Suniland advertisement uses the same boxed \"DAVIS ISLANDS / TAMPA IN THE BAY\" wordmark and adds a round monogram seal at lower right.",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9702"
+    ],
+    "citation": "Suniland vol. 1 no. 5 (February 1925), scan leaf n3, https://archive.org/details/suniland_1925-02_1_5",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx"
+  },
+  {
+    "id": "clm-9703",
+    "subject": "ast-9750",
+    "predicate": "project_value_in_advertising",
+    "value": "The March 1925 Suniland advertisement says \"Shrewd investors are buying now as the $30,000,000 project unfolds\".",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9702"
+    ],
+    "citation": "Suniland vol. 1 no. 6 (March 1925), scan leaf n3, https://archive.org/details/suniland_1925-03_1_6",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx",
+    "notes": "Advertising figure, not an audited cost."
+  },
+  {
+    "id": "clm-9704",
+    "subject": "ast-9750",
+    "predicate": "tennis_club_cost_in_advertising",
+    "value": "The March 1925 advertisement captions the building \"Palatial $50,000 Tennis Club and championship Courts completed on Davis Islands\" and names M. Leo Elliott as architect.",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9702"
+    ],
+    "citation": "Suniland vol. 1 no. 6 (March 1925), scan leaf n3.",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx"
+  },
+  {
+    "id": "clm-9705",
+    "subject": "ast-9746",
+    "predicate": "advertising_tagline",
+    "value": "The October 1924 advertisement is headed \"Tampa Tomorrow!\" and \"Close Your Eyes and Visualize\", and is signed \"D. P. DAVIS PROPERTIES / TAMPA, FLORIDA'S YEAR-ROUND CITY\".",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9702"
+    ],
+    "citation": "Suniland vol. 1 no. 1 (October 1924), scan leaf n3, https://archive.org/details/suniland_1924-10_1_1",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx"
+  },
+  {
+    "id": "clm-9706",
+    "subject": "ast-9746",
+    "predicate": "advertising_copy",
+    "value": "The October 1924 copy calls the development \"the supreme home colony of this new progressive Tampa and a real Floridian paradise\" and promises \"Venetian canals overhung with rare foliage of the tropics\".",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9702"
+    ],
+    "citation": "Suniland vol. 1 no. 1 (October 1924), scan leaf n3.",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx"
+  },
+  {
+    "id": "clm-9707",
+    "subject": "ast-9748",
+    "predicate": "advertising_tagline",
+    "value": "The December 1924 advertisement is headed \"The Rich Beauty OF DAVIS ISLANDS\" and shows two photographs of a furnished office interior.",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9702"
+    ],
+    "citation": "Suniland vol. 1 no. 3 (December 1924), scan leaf n3, https://archive.org/details/suniland_1924-12_1_3",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx"
+  },
+  {
+    "id": "clm-9708",
+    "subject": "ast-9749",
+    "predicate": "advertising_tagline",
+    "value": "The February 1925 advertisement is headed \"And Now Comes the Finest of All Waterfront Offerings\" and promotes \"The Yacht Club Section\".",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9702"
+    ],
+    "citation": "Suniland vol. 1 no. 5 (February 1925), scan leaf n3.",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx"
+  },
+  {
+    "id": "clm-9709",
+    "subject": "ast-9717",
+    "predicate": "postcard_caption",
+    "value": "The Curteich postcard \"Davis Islands Development\" (USF catalog date 1924) captions the scene: \"THESE ISLANDS ARE MAN MADE, PUMPED UP FROM THE BOTTOM OF THE BAY BY LARGE HYDRAULIC DREDGES AND DEVELOPED INTO A TROPICAL BEAUTY SPOT WITH MANY FINE HOMES, HOTELS, CLUBS, ETC.\"",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9701"
+    ],
+    "citation": "USF dunn_postcards/3177, preview image, https://digitalcommons.usf.edu/dunn_postcards/3177/",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx"
+  },
+  {
+    "id": "clm-9710",
+    "subject": "ast-9743",
+    "predicate": "rendering_caption",
+    "value": "A postcard reproduces an architectural rendering captioned \"MAGNIFICENT BATHING POOL AND CASINO FOR DAVIS ISLANDS. TAMPA - IN THE BAY. FLORIDA.\"",
+    "precision": "unknown",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9701"
+    ],
+    "citation": "USF dunn_postcards/1297, https://digitalcommons.usf.edu/dunn_postcards/1297/",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx",
+    "notes": "Publisher and date not recorded. The rendering shows a design; it is not evidence the pool was built as drawn."
+  },
+  {
+    "id": "clm-9711",
+    "subject": "ast-9737",
+    "predicate": "postcard_caption",
+    "value": "A Florida News Co. postcard is captioned \"BIRD'S EYE VIEW OF DAVIS ISLANDS, TAMPA, FLORIDA. \"THE CIGAR CITY\"\".",
+    "precision": "approximate",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9701"
+    ],
+    "citation": "USF dunn_postcards/2926, https://digitalcommons.usf.edu/dunn_postcards/2926/",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx",
+    "notes": "USF catalog period circa 1920s."
+  },
+  {
+    "id": "clm-9712",
+    "subject": "ast-9758",
+    "predicate": "postcard_caption",
+    "value": "The Tichnor Brothers linen postcard at Boston Public Library is titled on its face \"Davis Boulevard, main thoroughfare of Davis Island, Tampa, Florida. Spanish Apartments on right. Palace of Florence in left background\".",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9704"
+    ],
+    "citation": "Digital Commonwealth commonwealth:41687p717, https://www.digitalcommonwealth.org/search/commonwealth:41687p717",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx",
+    "notes": "Catalog date [ca. 1930-1945]."
+  },
+  {
+    "id": "clm-9713",
+    "subject": "ast-2220",
+    "predicate": "brochure_copy_reported",
+    "value": "Old Tampa Photos says the circa 1924 sales brochure marketed the islands for those seeking \"Adventure, romance and island life\" and describes the setting as a \"romanceful paradise\".",
+    "precision": "approximate",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-9707"
+    ],
+    "citation": "https://www.oldtampaphotos.com/davis-islands-sales-brochure-1924",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx",
+    "notes": "Secondary transcription; brochure images not read directly."
+  },
+  {
+    "id": "clm-9714",
+    "subject": "src-9706",
+    "predicate": "catalog_date_problem",
+    "value": "Florida Memory dates RC11050 \"Advertisement for Davis Island - Tampa, Florida\" and RC01953 \"Magazine advertisement for property at Davis Islands\" as \"1920 (circa)\", which is before the Davis Islands name was adopted in September 1924.",
+    "precision": "approximate",
+    "evidence_class": "interpretation",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9706"
+    ],
+    "citation": "Florida Memory search results for \"Davis Islands\", RC11050 and RC01953.",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx"
+  },
+  {
+    "id": "clm-9715",
+    "subject": "src-9701",
+    "predicate": "collection_scope",
+    "value": "The Hampton Dunn Collection of Florida Postcards at USF holds at least 45 Davis Islands postcard records, published by Hillsboro News Co., Florida News Co., Tichnor Bros., Asheville Post Card Co., Curteich, Hartman, Plastichrome and others.",
+    "precision": "unknown",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9701"
+    ],
+    "citation": "OAI-PMH harvest of dunn_postcards, 2026-12-17; item pages.",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx"
+  },
+  {
+    "id": "clm-9716",
+    "subject": "ast-9733",
+    "predicate": "duplicate_design",
+    "value": "USF dunn_postcards/4005 (Tichnor Bros Inc., T32) and BPL commonwealth:41687p717 (T32) are the same Davis Boulevard postcard design held by two repositories.",
+    "precision": "unknown",
+    "evidence_class": "interpretation",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9701",
+      "src-9704"
+    ],
+    "citation": "USF dunn_postcards/4005; Digital Commonwealth commonwealth:41687p717.",
+    "recorded_on": "2026-12-17",
+    "recorded_by": "Hattie the Historian, Batch 97xx"
+  }
+]
