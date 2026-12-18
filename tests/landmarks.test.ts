@@ -5,6 +5,9 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { framing, framingOf, garages, hangars, landmark, landmarkOfBuilding, landmarkOfWay, landmarks, mainComplex, runways, wings } from '../src/content/landmarks'
 import { islandBuildings } from '../src/content/island'
+import { flightTime, poseOf, preset, presets } from '../src/atlas/landmarks'
+import { tiltRange } from '../src/atlas/controls'
+import { local } from '../src/atlas/geo'
 
 // Research's own register of what it checked: the only addresses the site may use.
 const cells = (line: string) => {
@@ -140,4 +143,38 @@ test('the facts on the cards are the measured and published figures, and nothing
     assert.equal(landmarkOfWay(w.way)?.id, 'tgh')
   }
   assert.equal(Math.max(...wings.map((w) => w.crown ?? w.level)), mainComplex.top)
+})
+
+test('every landmark has one view to fly to, named as its record is, that holds the place on a desktop and on a phone', () => {
+  assert.deepEqual(presets.map((p) => p.id), landmarks.map((l) => l.id))
+  for (const p of presets) {
+    const l = landmark(p.id)!
+    assert.equal(p.label, l.short)
+    assert.equal(p.place, l.place)
+    assert.equal(preset(p.id), p)
+    // The view is centred on the place: the record's own point lies well inside the ground it holds.
+    const [x, z] = local(l.point)
+    assert.ok(Math.hypot(x - p.at[0], z - p.at[1]) < p.span * 0.45, `${p.id} is ${Math.hypot(x - p.at[0], z - p.at[1]).toFixed(0)} m from the middle of its view`)
+    for (const [w, h] of [[1051, 815], [390, 500]]) {
+      const pose = poseOf(p, w, h)
+      assert.deepEqual([pose.x, pose.z, pose.y], [...p.at, 0])
+      // The span fits the shorter side, at a tilt the map allows.
+      assert.ok(Math.abs(Math.min(2400, (2400 * w) / h) / pose.zoom - p.span) < 1e-9)
+      assert.ok(pose.tilt > tiltRange[0] && pose.tilt < tiltRange[1])
+      assert.ok(pose.zoom > 0.45 && pose.zoom < 64)
+    }
+    assert.ok(poseOf(p, 390, 500).zoom < poseOf(p, 1051, 815).zoom)
+  }
+  assert.equal(preset('nowhere'), undefined)
+  assert.equal(preset(null), undefined)
+  assert.ok(flightTime >= 900 && flightTime <= 2500)
+})
+
+test('what frames a landmark opens it from the map, and the pool keeps its own record', () => {
+  const tennis = framing.find((f) => f.id === 'tennis')!
+  assert.equal(tennis.scene.areas!.length, 8)
+  for (const court of tennis.scene.areas!) assert.equal(landmarkOfWay(court)?.id, 'marjorie-park')
+  for (const b of [...tennis.scene.buildings!, ...framing.find((f) => f.id === 'garden-club')!.scene.buildings!]) assert.equal(landmarkOfWay(b.way)?.id, 'marjorie-park')
+  for (const basin of framing.find((f) => f.id === 'pool')!.scene.areas!) assert.equal(landmarkOfWay(basin), undefined)
+  for (const r of runways) assert.equal(landmarkOfWay(r.way)?.id, 'airport')
 })

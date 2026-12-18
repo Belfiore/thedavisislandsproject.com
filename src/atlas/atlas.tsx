@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { Surge, VillageTimeline, VillageYear } from '@/components/village'
 import { building as villageBuilding, first, surge } from '@/content/village'
 import { appearances, streetscape, monthText } from './street/looks'
@@ -34,7 +35,14 @@ import { length } from './street/route'
 import { stops } from './street/stops'
 import type { start, View } from './scene'
 import type { IslandBuilding } from '@/content/island'
+import { LandmarkStrip } from '@/components/landmarks'
+import { preset, presets, type LandmarkId } from './landmarks'
 import './atlas.css'
+
+// A landmark's facts and photographs arrive with its card, the first time one is opened.
+const LandmarkCard = dynamic(() => import('@/components/landmark-card'), {
+  loading: () => <p className="introMap">Opening the landmark…</p>,
+})
 
 /** The Village building a map footprint or a place stands for, if research has a record of it. */
 const siteAt = (target?: Place | Building) =>
@@ -81,6 +89,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     !future && (village || year === present) && !place
       ? data?.buildings.find((b) => b.id === (site ? front(site)!.ways[0] : Number(asked)))
       : undefined
+  // A waterfront landmark is a view of today's island: `?landmark=tgh`. A place or a building asked
+  // for by name comes first, and an earlier year shows the island as it was, without the landmark.
+  const mark = !village && !requested && !asked && year === present ? preset(params.get('landmark')) : undefined
   const index = village && !future ? stops.findIndex((stop) => stop.key === params.get('walk')) : -1
   const stop = stops[index]
   const distance = params.has('m') ? Number(params.get('m')) : NaN
@@ -96,7 +107,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const shade = params.get('shade') !== '0'
   // `?cam=east,south,zoom,bearing,tilt` opens the map on one exact view, for checking the drawing.
   const camera = params.get('cam')?.split(',').map(Number)
-  const view: View = { place, building, year, village, walk, water, scale, shade, camera }
+  const view: View = { place, building, landmark: mark?.id, year, village, walk, water, scale, shade, camera }
   // The compass needle is turned by the scene itself, so turning the map redraws nothing else.
   const needle = useRef<SVGSVGElement>(null)
   const bearing = useRef(0)
@@ -188,7 +199,16 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     else window.history.pushState(null, '', url)
     setHelp(false)
   }
+  /** Flies to a waterfront landmark and opens its card, or closes the card. Always the present day. */
+  function visit(id?: LandmarkId) {
+    settle()
+    const url = location.pathname + (id ? '?landmark=' + id : '')
+    if (location.pathname + location.search === url) engine.current?.reset()
+    else window.history.pushState(null, '', url)
+    setHelp(false)
+  }
   const select = useRef<(target: Place | Building) => void>(() => {})
+  const landmarked = useRef<(id: LandmarkId) => void>(() => {})
   const leave = useRef<() => void>(() => {})
   const stride = useRef<(metres: number) => void>(() => {})
   useEffect(() => {
@@ -203,6 +223,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
       if (id) open(id)
       else go(target, village ? year : present)
     }
+    landmarked.current = visit
     leave.current = () => (help ? setHelp(false) : selection && go())
   })
   useEffect(() => {
@@ -257,6 +278,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           (id) => setHovered(id ? { id, map: true } : undefined),
           point,
           (metres) => stride.current(metres),
+          (id) => landmarked.current(id),
         )
         setStatus('ready')
         return isle.then((m) => {
@@ -274,9 +296,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     }
   }, [])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building, walk, water, scale, shade, camera })
-  }, [place, building, year, status, village, future, index, station, water, scale, shade])
-  const selection = site ?? (asked || params.get('place') || '')
+    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: mark?.id, walk, water, scale, shade, camera })
+  }, [place, building, mark, year, status, village, future, index, station, water, scale, shade])
+  const selection = site ?? (asked || params.get('place') || (mark ? 'landmark-' + mark.id : ''))
   useEffect(() => {
     if (status === 'ready') engine.current?.hover(hovered?.id)
   }, [hovered, status])
@@ -301,7 +323,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
       ?.focus({ preventScroll: true })
   }, [selection, village])
   return (
-    <div className={'atlas ' + (village ? 'village' : '') + (site ? ' selected story' : place || building ? ' selected' : '')}>
+    <div className={'atlas ' + (village ? 'village' : '') + (site ? ' selected story' : place || building || mark ? ' selected' : '')}>
       <aside className="legend" ref={side}>
         {village && (
           <div className="modes">
@@ -321,9 +343,17 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           <BuildingStory id={site} year={year} open={open} close={() => go()}>
             {year === 2024 && <Surge hour={storm} onHour={setHour} />}
           </BuildingStory>
+        ) : mark ? (
+          <LandmarkCard id={mark.id} close={() => visit()} openPlace={(id) => go(places.find((p) => p.id === id))} />
         ) : place || building ? (
           <>
             <Panel view={view} photo={selectedPrint?.id} close={() => go()} measured={building && year === present ? measured?.(building.id)[0] : undefined} />
+            {!village && year === present && place && presets.some((p) => p.place === place.id) && (
+              <button className="secondary landmarkLink" onClick={() => visit(presets.find((p) => p.place === place.id)!.id)}>
+                The airfield today: runways, hangars and photographs
+                <ArrowUpRight size={15} />
+              </button>
+            )}
             {village && year === 2024 && <Surge hour={storm} onHour={setHour} />}
           </>
         ) : walk && status === 'ready' ? (
@@ -435,7 +465,16 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               {recordAt(p, year)?.name}
             </button>
           ))}
+          {!village &&
+            presets
+              .filter((p) => !p.place)
+              .map((p) => (
+                <button hidden key={p.id} className="pin marker landmarkPin" data-landmark={p.id} onClick={() => visit(p.id)}>
+                  {p.label}
+                </button>
+              ))}
         </div>
+        {!village && status === 'ready' && year === present && <LandmarkStrip active={mark?.id} visit={visit} />}
         {status === 'loading' && (
           <div className="mapState">
             <Map size={30} />
@@ -536,9 +575,10 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                 <p>
                   Today’s buildings stand on City of Tampa outlines. Their heights are measured
                   from the 2025 lidar survey, and a height not yet measured is an estimate that
-                  says so. Wall and roof colours, windows, rooftop equipment, trees, hedges, docks
-                  and boats are scene dressing, not records. The earliest views use historical
-                  shoreline traces. Later years use the modern coast for reference.
+                  says so. Wall and roof colours, windows, rooftop equipment, trees, hedges, finger
+                  docks, boats, runway and court paint and the stepping of Tampa General’s roof
+                  are scene dressing, not records. The earliest views use historical shoreline
+                  traces. Later years use the modern coast for reference.
                 </p>
               </section>
             )}

@@ -42,7 +42,7 @@ export type Runway = {
 }
 export type Milestone = { date: string; year: number; text: string }
 export type Source = { id: string; title: string; publisher: string; url: string | null }
-export type LandmarkId = 'tgh' | 'marjorie-park' | 'yacht-club' | 'seaplane-basin' | 'airport'
+export type LandmarkId = import('../atlas/landmarks').LandmarkId
 export type Landmark = {
   id: LandmarkId
   name: string
@@ -94,6 +94,10 @@ const ofWay = new Map<number, Landmark>(
     ...(l.scene.piers ?? []).map((w) => [w, l] as const),
     ...(l.scene.runways ?? []).map((r) => [r.way, l] as const),
     ...l.scene.buildings.map((b) => [b.way, l] as const),
+    // What frames a landmark opens it too: the courts and clubhouses along its shore. The pool keeps its own record.
+    ...framingOf(l)
+      .filter((f) => !f.place)
+      .flatMap((f) => [...(f.scene.areas ?? []), ...(f.scene.buildings ?? []).map((b) => b.way)].map((w) => [w, l] as const)),
   ]),
 )
 export const landmarkOfWay = (way: number) => ofWay.get(way)
