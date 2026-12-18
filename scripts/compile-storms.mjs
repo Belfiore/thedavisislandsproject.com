@@ -8,10 +8,12 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { inflateSync, deflateSync, crc32 } from 'node:zlib'
 import { strict as assert } from 'node:assert'
+import { theatre } from './compile-storm-theatre.mjs'
 
 const root = (process.env.RESEARCH_ROOT ?? 'research/') + 'datasets/storms/'
 const out = process.env.STORMS_OUT ?? 'src/content/storms-compiled.json'
 const rasterOut = process.env.STORMS_RASTER_OUT ?? 'public/storms/flood-threshold.png'
+const theatreOut = process.env.STORMS_THEATRE_OUT ?? 'src/content/storm-theatre.generated.json'
 const catalogPath = (process.env.RESEARCH_ROOT ?? 'research/') + 'catalog/sources.json'
 const coastPath = process.env.STORMS_COAST ?? 'data/basemap/gulf-coast.json'
 const text = (path) => readFileSync(root + path, 'utf8')
@@ -645,6 +647,8 @@ cite('src-1218')
 
 // ── Sources, as the page may show them ───────────────────────────────────────
 cite('src-1201 src-1202 src-1206 src-1221 src-1246')
+// The replay's recorded notes: the airfield under water, and the hospital's flood barrier.
+cite('src-1225 src-1227 src-1229 src-1230')
 const sources = [...cited].sort().map((id) => {
   const s = catalog.find((c) => c.id === id)
   assert.ok(s && s.title, 'Missing source ' + id)
@@ -696,9 +700,22 @@ assert.ok(
   'A private host or key reached the storms record',
 )
 
+// The record behind the 3D replay: tracks with wind radii, the outage curves, parcel counts and lots.
+export const replay = theatre({
+  table,
+  num,
+  utc,
+  fit,
+  crop: { x0, y0 },
+  asOf: compiled.asOf,
+})
+
 if (process.argv[1]?.endsWith('compile-storms.mjs')) {
   const json = serial + '\n'
   if (!existsSync(out) || readFileSync(out, 'utf8') !== json) writeFileSync(out, json)
+  const replayJson = JSON.stringify(replay) + '\n'
+  if (!existsSync(theatreOut) || readFileSync(theatreOut, 'utf8') !== replayJson)
+    writeFileSync(theatreOut, replayJson)
   mkdirSync(rasterOut.replace(/\/[^/]+$/, ''), { recursive: true })
   const image = encodePng(crop)
   if (!existsSync(rasterOut) || !readFileSync(rasterOut).equals(image))
