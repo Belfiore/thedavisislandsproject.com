@@ -359,7 +359,14 @@ export type Arrival = {
   basis: 'catalog' | 'county'
   /** An earlier building, from the first business on record until the county's year. */
   earlier?: { from: number; until: number }
+  /** The county's year built, when it is not the year the present building is shown from. */
+  county?: number
 }
+/**
+ * A business this many years or fewer before the county's year built says the county year is
+ * imprecise, not that another building stood there: the building is shown from the business year.
+ */
+export const countyTolerance = 2
 /** The county appraiser's "actual year built", as research notes it on the building's existence. */
 export const countyYearOf = (b: Building) => {
   const match = /HCPA actual year built (\d{4})/.exec(b.existence.note ?? '')
@@ -374,7 +381,9 @@ export function arrivalOf(id: string): Arrival | undefined {
   const business = yearOf(b.firstOccupancy)
   if (county === undefined) return business === undefined ? undefined : { year: business, built: business, basis: 'catalog' }
   if (business !== undefined && business < county)
-    return { year: business, built: county, basis: 'county', earlier: { from: business, until: county } }
+    return county - business <= countyTolerance
+      ? { year: business, built: business, basis: 'county', county }
+      : { year: business, built: county, basis: 'county', earlier: { from: business, until: county } }
   return { year: county, built: county, basis: 'county' }
 }
 /** What the lot holds in a year: nothing yet, an earlier building of unknown form, or the present one. */
@@ -383,10 +392,14 @@ export function lotAt(id: string, year: number): 'none' | 'earlier' | 'standing'
   if (!a || year < a.year) return 'none'
   return year >= a.built ? 'standing' : 'earlier'
 }
-/** "Built about 1953 (county record)". Set only when the county's year is the only date. */
+/**
+ * "Built about 1953 (county record)" when the county's year is the only date, or "Built by 1949
+ * (county record says 1950)" when a business on record is a year or two earlier. Never exact.
+ */
 export function builtText(id: string) {
   const a = arrivalOf(id)
-  return a?.basis === 'county' ? `Built about ${a.built} (county record)` : undefined
+  if (a?.basis !== 'county') return undefined
+  return a.county ? `Built by ${a.built} (county record says ${a.county})` : `Built about ${a.built} (county record)`
 }
 /** The first building on the street, for the empty years before it. */
 export const firstOnStreet = () =>
@@ -426,9 +439,11 @@ export function existence(id: string, year: number): Existence {
       since: start.year,
       assessor: start.assessor,
       state,
-      note: start.assessor
-        ? `Standing by the assessor’s year built, ${start.year}. That year is an estimate, not a construction date.`
-        : `Recorded from ${start.year}.`,
+      note: arrivalOf(id)?.county
+        ? `Standing from ${start.year}, when a business is first on record here. The assessor’s year built, ${arrivalOf(id)!.county}, is an estimate, not a construction date.`
+        : start.assessor
+          ? `Standing by the assessor’s year built, ${start.year}. That year is an estimate, not a construction date.`
+          : `Recorded from ${start.year}.`,
     }
   }
   const earlier = arrivalOf(id)?.earlier

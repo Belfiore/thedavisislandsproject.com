@@ -112,18 +112,22 @@ test('the list shows only the buildings that stood in the year', async ({ page }
 test('a business older than the county’s year built shows an earlier building, not today’s', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/village?year=1955')
-  for (const id of ['bld-0030', 'bld-0031']) {
-    const row = page.locator(`.buildingRow[data-building="${id}"]`)
-    await expect(row).toHaveAttribute('data-lot', 'earlier')
-    await expect(row.locator('.earlierTag')).toHaveText('Earlier building on this site')
-  }
-  await expect(page.locator('.buildingRow[data-building="bld-0030"]')).toContainText(
-    'Today: Gas station and corner store, built about 1995 (county record)',
-  )
-  // In 1956 the county's year for 304 has come, and the row is the present building.
-  await dock(page).getByRole('button', { name: 'Next year' }).click()
-  await expect(page.locator('.buildingRow[data-building="bld-0031"]')).toHaveAttribute('data-lot', 'standing')
-  await expect(page.locator('.buildingRow[data-building="bld-0031"] .earlierTag')).toHaveCount(0)
+  const gas = page.locator('.buildingRow[data-building="bld-0030"]')
+  await expect(gas).toHaveAttribute('data-lot', 'earlier')
+  await expect(gas.locator('.earlierTag')).toHaveText('Earlier building on this site')
+  await expect(gas).toContainText('Today: Gas station and corner store, built about 1995 (county record)')
+  // Within two years of the county's year, the building starts with its first business.
+  const pete = page.locator('.buildingRow[data-building="bld-0031"]')
+  await expect(pete).toHaveAttribute('data-lot', 'standing')
+  await expect(pete.locator('.earlierTag')).toHaveCount(0)
+  await expect(pete).toContainText('Built by 1955 (county record says 1956)')
+  await page.goto('/village?year=1948')
+  await expect(page.locator('.buildingRow[data-building="bld-0028"]')).toHaveCount(0)
+  await page.goto('/village?year=1949')
+  const pharmacy = page.locator('.buildingRow[data-building="bld-0028"]')
+  await expect(pharmacy).toHaveAttribute('data-lot', 'standing')
+  await expect(pharmacy).toContainText('Built by 1949 (county record says 1950)')
+  await expect(page.locator('.earlierTag')).toHaveCount(0)
   // 337: nothing before its first business in 1975, an earlier building until 1981.
   await page.goto('/village?year=1974')
   await expect(page.locator('.buildingRow[data-building="bld-0033"]')).toHaveCount(0)

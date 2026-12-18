@@ -19,6 +19,7 @@ import {
   grace,
   arrivalOf,
   builtText,
+  countyTolerance,
   countyYearOf,
   firstOnStreet,
   lotAt,
@@ -131,11 +132,9 @@ test('a lot appears from its recorded start, else the earlier of the county year
   assert.equal(lotAt('bld-0018', 1952), 'standing')
 })
 
-test('the five lots with a business before the county year show an earlier building until then', () => {
+test('a business well before the county year shows an earlier building until then', () => {
   const early: Record<string, [number, number]> = {
-    'bld-0028': [1949, 1950],
     'bld-0030': [1955, 1995],
-    'bld-0031': [1955, 1956],
     'bld-0032': [1972, 1996],
     'bld-0033': [1975, 1981],
   }
@@ -157,6 +156,25 @@ test('the five lots with a business before the county year show an earlier build
     assert.equal(existence(id, until).status, 'standing', id)
     // The present building's date is only the county's, so it is never given as exact.
     assert.equal(builtText(id), `Built about ${until} (county record)`)
+  }
+})
+
+test('a business within two years of the county year starts the building, never before it', () => {
+  const close: Record<string, [number, number]> = {
+    'bld-0028': [1949, 1950],
+    'bld-0031': [1955, 1956],
+  }
+  assert.equal(countyTolerance, 2)
+  for (const [id, [business, county]] of Object.entries(close)) {
+    assert.deepEqual(arrivalOf(id), { year: business, built: business, basis: 'county', county }, id)
+    assert.equal(lotAt(id, business - 1), 'none', id)
+    assert.equal(lotAt(id, business), 'standing', id)
+    assert.equal(existence(id, business).status, 'standing', id)
+    assert.match(existence(id, business).note, new RegExp(`year built, ${county}, is an estimate`))
+    assert.equal(builtText(id), `Built by ${business} (county record says ${county})`)
+    // No business shows before its building.
+    for (const o of village.occupancies.filter((o) => o.building === id))
+      if (yearOf(o.stay.start) !== undefined) assert.ok(yearOf(o.stay.start)! >= arrivalOf(id)!.year, o.id)
   }
 })
 
