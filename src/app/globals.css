@@ -141,8 +141,9 @@ footer {
 }
 nav {
   display: flex;
-  gap: clamp(24px, 2.7vw, 55px);
+  gap: clamp(14px, 1.9vw, 48px);
   margin: auto;
+  padding-inline: clamp(16px, 2vw, 32px);
   align-items: center;
 }
 nav a,
