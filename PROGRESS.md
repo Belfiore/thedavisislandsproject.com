@@ -1,3 +1,21 @@
+# D. P. Davis and Davis-era houses · December 18, 2026
+
+Branch `claude/dp-davis-houses`, from main at `f2bb605`. Not merged and not deployed. `research/` was read and not changed.
+
+- **Data.** `scripts/compile-dp-davis-houses.mjs` (in `npm run catalog`) writes `src/content/dp-davis-houses-compiled.json`: 52 houses with slugs, the three nearest tier 1 or 2 houses by great-circle distance, credited photographs oldest first, a lead photograph, first owners to 1935 only, costs with their source, conflicts in plain words, the program timeline and counts kept apart by tier. 9 tests hold the publication boundary: no folio, owner after 1935, status basis, notes or file name, no photograph outside the checked list, and no tier 2 or 3 house called a D. P. Davis house.
+- **/houses**, in the main nav after The Village. Above the fold: the headline, a survival strip (6 documented D. P. Davis houses, 14 National Register Davis-era houses, 6 of the 20 demolished since 2015 and 1 more probably lost, both of Davis's own homes gone in 2024 and 2025, 0 locally landmarked single-family houses) and "Explore on the 3D map". Then Davis's two homes side by side, the program in brief with the open 55, 60 or 64 house count, six street scenes, a 1924 to 2025 timeline with era filters, the 20 documented houses with pill filters kept in the address (`?tier=`, `status=`, `architect=`, `decade=`), and a closed "Research frontier" table of the 32 unverified houses.
+- **/houses/[slug]**, 52 static dossiers: tier badge, current and historic address, status with demolition permit, year, cost and source, architect, builder, first owners, "Fly to house on 3D map", photographs with full credits, an optional Street View embed for standing houses when `GOOGLE_EMBED_KEY` is set, the record, preservation, open questions, the three nearest documented houses and every source.
+- **/explore?layer=houses.** A switch in the atlas panel. Tier 1 pins in terracotta with a gold ring, tier 2 in teal, a demolished house hollow with its year and a dashed ghost ring on the ground. A year slider from 1924 to today: a house appears once built and turns to a ghost after its demolition permit, so 2014 to today shows the recent loss. Tier 3 is off by default behind its own checkbox, drawn as small dashed marks with its own legend entry. A pin opens a preview drawer (photograph or plate, tier, status, year, cost, architect, "Read house dossier") and `&house=<slug>` keeps it.
+
+What is honest to say about it:
+
+- Only the 6 tier 1 houses are called D. P. Davis houses, anywhere. Tier 3 is always "Davis-era house (builder not yet verified)".
+- Positions are 2026 parcel centroids, good to about 15 m. Before 2026 the map shows the coast of that year with today's pins on open ground, and the panel says so.
+- 53 Aegean Avenue's demolition is unconfirmed and shown that way. 32 Aegean Avenue has no recorded architect or cost.
+- This session's network blocks the library and Wikimedia image hosts, so every photograph was seen only as its "Preview unavailable" fallback with its credit. The Street View embed was not seen live (no key here).
+
+Typecheck, 161 application tests (9 new), the production build and 45 of 46 Chrome journeys passed (5 new in `tests/browser/houses.spec.ts`). The one failure is the Village business-card gallery, which needs a photograph from a host this network refuses, as on earlier branches. Checked at 1440 and 390 pixels: `/houses`, the dossiers for 36 Aegean Avenue (standing) and 116 W Davis Boulevard (demolished), and `/explore?layer=houses` today, in 2014 with tier 3 on, and with a house open.
+
 # The 3D map, dressed and navigable · December 17, 2026
 
 Branch `fable/3d-map-overhaul`, pull request 26, from main at `4a1119e` and brought up to main at `e1552d0`. The owner asked for it to be merged once GitHub's checks pass. `research/` and the Village pages were not touched.
