@@ -539,7 +539,7 @@ export function StormTheatre() {
                 layer="modeled"
               >
                 {hud.parcels > 0
-                  ? `${hud.parcels.toLocaleString('en-US')} of ${theatre.parcels.count.toLocaleString('en-US')} parcels, typically ${hud.depth.toFixed(1)} ft deep`
+                  ? `${hud.parcels.toLocaleString('en-US')} of ${theatre.parcels.count.toLocaleString('en-US')} parcels, a median of ${hud.depth.toFixed(1)} ft over each lot’s middle ground`
                   : 'No parcel’s ground is under the gauge level'}
               </Reading>
               <Reading

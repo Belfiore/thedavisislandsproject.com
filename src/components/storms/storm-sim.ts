@@ -493,7 +493,7 @@ function build(): Record<StormKey, Chapter[]> {
       Date.parse(topped.time),
       'seawall',
       (s) =>
-        `East Bay passes 5 ft above NAVD88. The model has the bay over the lowest ${percent(topped.share)} of the island’s land. Helene is ${where(s)} and comes no closer than ${record.storms.find((x) => x.id === record.focus.helene)!.closestNm} nautical miles.`,
+        `East Bay passes 5 ft above NAVD88. The model has the bay over the lowest ${percent(s.share)} of the island’s land. Helene is ${where(s)} and comes no closer than ${record.storms.find((x) => x.id === record.focus.helene)!.closestNm} nautical miles.`,
     ),
     chapter(
       'helene',
@@ -503,7 +503,7 @@ function build(): Record<StormKey, Chapter[]> {
       Date.parse(top.maxTime),
       'overview',
       (s) =>
-        `East Bay peaks at ${feet(top.max)}. The model has water over ${percent(peakLevel.share)} of the island’s land, typically ${peakLevel.depth.p25.toFixed(1)} to ${peakLevel.depth.p75.toFixed(1)} ft deep, not 8 ft. The county’s last report had ${s.outage.last?.pct.toFixed(1)}% of accounts out; the next came ${Math.round(s.outage.gap)} hours later. The island was likely dark.`,
+        `East Bay peaks at ${feet(top.max)}. The model has water over ${percent(s.share)} of the island’s land, typically ${peakLevel.depth.p25.toFixed(1)} to ${peakLevel.depth.p75.toFixed(1)} ft deep across the middle half of the flooded ground, not 8 ft. The county’s last report had ${s.outage.last?.pct.toFixed(1)}% of accounts out; the next came ${Math.round(s.outage.gap)} hours later. The island was likely dark.`,
     ),
     chapter(
       'helene',

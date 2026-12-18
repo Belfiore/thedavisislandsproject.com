@@ -90,7 +90,7 @@ test('Helene’s chapters carry the gauge, the model and the county’s outage r
   const model = theatre.locator('.reading', { hasText: 'Island land the bay reaches' })
   await expect(model.locator('.layerTag')).toHaveText('Modeled')
   // A foot or two over most lots, never five to eight.
-  await expect(model).toContainText(/typically 1\.\d ft deep/)
+  await expect(model).toContainText(/a median of 1\.\d ft over each lot/)
   const power = theatre.locator('.reading', { hasText: 'Power out, Hillsborough County' })
   await expect(power.locator('dd strong')).toHaveText('9.0%')
   await expect(power.locator('.layerTag')).toHaveText('Recorded')
