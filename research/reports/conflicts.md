@@ -701,3 +701,14 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 ## cfl-9404 First-year Davis Islands house count: 55 vs. 60 houses vs. 64 permits
 - **What conflicts:** NRHP MPS `64500118` (`src-0011`, Sec. E pp. 11, 13) reports 64 building permits issued by the end of 1925, 14 permits in all of 1926, and 60 houses ready for occupancy by the end of 1926. Individual NRHP nominations for 53 and 59 Aegean Ave (`src-9407`, `src-9408`) each state the house was "one of the fifty-five houses built during the first year."
 - **Working status:** Likely reflects distinct scopes: 64 total 1925 permits (including commercial, apartments, and public buildings), 55 first-year single-family houses, and 60 cumulative houses ready for occupancy by end of 1926. Verifiable directly from the 1925-1926 City of Tampa Building Permit Ledgers (`A9401`).
+
+## cfl-9501 Permanent Davis Islands Bridge dedication year (1928 vs. 1929)
+- Sides: Primary-sourced catalog record `bld-0002` (`src-0003`) and HCPLC Burgert Brothers dedication photo (`ast-9525`) date the permanent Davis Islands Bridge dedication by Mayor D.B. McKay to **16 May 1928**. Rodney Kite-Powell's secondary essay on `dicivic.org` (`src-9508`) states "dedicated in 1929."
+- Status: Leaning 16 May 1928 (primary photographic and contemporary evidence), kept open until the 17 May 1928 Tampa Tribune coverage is transcribed.
+- Claims: `clm-9514`.
+
+## cfl-9502 Davis Islands Coliseum sale year (1959 vs. 1963) and street address (90 vs. 412 Chesapeake Ave)
+- Sides: `dicivic.org` / TBHC (`src-9504`) gives Harry J. Warner's sale as 1963 for $100,000 and address as 90 Chesapeake Ave at Danube; Old Tampa Photos (`src-9513`) cites a 1959 sale; 1932 Burgert caption (`ast-9509`) gives 412 Chesapeake Ave for the Beecroft studio entrance.
+- Possible reason: The 40,000-sq-ft Coliseum occupied a large block spanning Chesapeake and Danube, so different entrances/renumberings produced 90 vs. 412 Chesapeake; sale dates may reflect lease vs. deed transfer.
+- Status: Open.
+- Claims: `clm-9502`, `clm-9503`, `clm-9504`.

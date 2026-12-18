@@ -1,0 +1,193 @@
+[
+  {
+    "id": "evt-9501",
+    "title": "Davis Islands Coliseum grand opening",
+    "start": "1925-12-15",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-9504",
+      "src-9513"
+    ]
+  },
+  {
+    "id": "evt-9502",
+    "title": "Hotel Mirasol opens on Davis Boulevard",
+    "start": "1926-04",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-9509"
+    ]
+  },
+  {
+    "id": "evt-9503",
+    "title": "Merry Makers Club clubhouse completed at 124 Danube Ave",
+    "start": "1926-06",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-9514",
+      "src-9515"
+    ]
+  },
+  {
+    "id": "evt-9504",
+    "title": "Davis Islands Country Club clubhouse opens at 501 Bosphorous Ave",
+    "start": "1926-12",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-9505",
+      "src-9511"
+    ]
+  },
+  {
+    "id": "evt-9505",
+    "title": "Construction begins on A.W. Tillinghast 9-hole Davis Islands Golf Course",
+    "start": "1927-01",
+    "end": null,
+    "precision": "month",
+    "source_refs": [
+      "src-9505"
+    ]
+  },
+  {
+    "id": "evt-9506",
+    "title": "Davis Islands Golf Course officially opens with New Year's Eve celebration",
+    "start": "1928-12-31",
+    "end": "1929-01-01",
+    "precision": "day",
+    "source_refs": [
+      "src-9505"
+    ]
+  },
+  {
+    "id": "evt-9507",
+    "title": "Davis Islands Swimming Pool ('Roman Pool') opens at 154 Columbia Dr",
+    "start": "1929",
+    "end": null,
+    "precision": "year",
+    "source_refs": [
+      "src-9506",
+      "src-9510"
+    ]
+  },
+  {
+    "id": "evt-9508",
+    "title": "Beecroft-Florida Motion Picture Studio leases Davis Islands Coliseum",
+    "start": "1932",
+    "end": null,
+    "precision": "year",
+    "source_refs": [
+      "src-9513",
+      "src-9514"
+    ]
+  },
+  {
+    "id": "evt-9509",
+    "title": "Harry J. Warner converts Davis Islands Coliseum into a roller skating rink",
+    "start": "1936",
+    "end": null,
+    "precision": "year",
+    "source_refs": [
+      "src-9504",
+      "src-9513"
+    ]
+  },
+  {
+    "id": "evt-9510",
+    "title": "Davis Islands Golf Course closed and subdivided into Byars-Thompson residential addition",
+    "start": "1950",
+    "end": "1959",
+    "precision": "decade",
+    "source_refs": [
+      "src-9505",
+      "src-9511"
+    ]
+  },
+  {
+    "id": "evt-9511",
+    "title": "Mirasol Hotel converted to apartment building",
+    "start": "1962",
+    "end": null,
+    "precision": "year",
+    "source_refs": [
+      "src-9509"
+    ]
+  },
+  {
+    "id": "evt-9512",
+    "title": "Venetian Apartments at 2 Davis Blvd demolished for new eastbound bridge span",
+    "start": "1965",
+    "end": null,
+    "precision": "year",
+    "source_refs": [
+      "src-9512"
+    ]
+  },
+  {
+    "id": "evt-9513",
+    "title": "Davis Islands Swimming Pool renamed Roy E. Jenkins Pool",
+    "start": "1965",
+    "end": null,
+    "precision": "year",
+    "source_refs": [
+      "src-9510"
+    ]
+  },
+  {
+    "id": "evt-9514",
+    "title": "Twin-span Davis Islands Bridges completed and Country Club clubhouse demolished",
+    "start": "1966",
+    "end": null,
+    "precision": "year",
+    "source_refs": [
+      "src-9508",
+      "src-9511"
+    ]
+  },
+  {
+    "id": "evt-9515",
+    "title": "Davis Islands Coliseum destroyed by night fire",
+    "start": "1967-01-26",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-9504",
+      "src-9513"
+    ]
+  },
+  {
+    "id": "evt-9516",
+    "title": "Davis Islands Civic Association (DICA) founded",
+    "start": "1974-05-15",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-9504"
+    ]
+  },
+  {
+    "id": "evt-9517",
+    "title": "Palace of Florence, Palmerin Hotel, and Spanish Apartments listed on the National Register of Historic Places",
+    "start": "1989-08-03",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-9501",
+      "src-9502",
+      "src-9503"
+    ]
+  },
+  {
+    "id": "evt-9518",
+    "title": "Roy Jenkins Pool reopens after $600,000+ Hurricane Helene repairs",
+    "start": "2025-07-09",
+    "end": null,
+    "precision": "day",
+    "source_refs": [
+      "src-9510"
+    ]
+  }
+]

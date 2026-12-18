@@ -1,5 +1,15 @@
 # Next assignment (recommended)
 
+Updated 2026-12-17 after Iconic Landmarks & Unified Map-Pin Dataset batch 95xx.
+
+1. Hand `research/reports/prompts/claude-interactive-landmarks.md` to Opus 5.5 High (Cloud) once this PR merges, to wire clickable landmark pins + story/photo drawers onto BOTH the homepage hero map (10 hero-featured pins) and `/explore` (all 21 pins synced with the historical year slider).
+2. Hand `research/reports/prompts/claude-dp-davis-houses.md` to Opus 5.5 High (Cloud) for the D.P. Davis houses map layer & `/houses` editorial profiles, and `research/reports/prompts/fable-waterfront-landmarks.md` to Fable 5.2 Extra (Cloud) for TGH stepped massing, marinas, airport, and framing landmarks.
+3. Optional archival follow-up: HCPLC newspaper pass for `A9501` (Merry Makers architect/founding), `A9502` (Coliseum architect & 1959 vs. 1963 sale), and `A9503` (1928 A.W. Tillinghast golf course routing map).
+
+---
+
+# Next assignment (recommended)
+
 Updated 2026-12-17 after Waterfront Landmarks, Marinas, Airport & TGH batch 93xx.
 
 1. Hand research/reports/prompts/fable-waterfront-landmarks.md to Fable so /explore models TGH stepped massing, Marjorie Park Marina, DIYC, Peter O. Knight Airport/Seaplane Basin, and framing landmarks from research/datasets/waterfront-landmarks/.

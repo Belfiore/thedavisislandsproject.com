@@ -1,0 +1,78 @@
+[
+  {
+    "id": "bld-9501",
+    "name": "Spanish Apartments (Villa de Leon), 16 Davis Boulevard",
+    "structure_type": "apartments",
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-9507"
+    ],
+    "notes": "Built 1925 in Mediterranean Revival style; designed by Martin L. Hampton (per-0005) and Grayburn H. Cooper (per-0018). Listed on the NRHP August 3, 1989 (NRIS 89000968). HCPA parcel 16 Davis Blvd: 12,622 sq ft, 4 stories."
+  },
+  {
+    "id": "bld-9502",
+    "name": "Venetian Apartments, 2 Davis Boulevard",
+    "structure_type": "apartments",
+    "existence": {
+      "start": "1925",
+      "end": "1965",
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-9508"
+    ],
+    "notes": "Built 1925 as a 3-story, 17-unit Mediterranean Revival gateway building at the foot of the Davis Islands Bridge, with waterfront steps. Designed by Martin L. Hampton with Franklin O. Adams Jr. supervising. Acquired by City of Tampa for $190,000 and demolished in 1965 to build the eastbound Davis Islands Bridge span."
+  },
+  {
+    "id": "bld-9503",
+    "name": "Davis Islands Country Club Clubhouse, 501 Bosphorous Avenue",
+    "structure_type": "clubhouse",
+    "existence": {
+      "start": "1926-12",
+      "end": "1966",
+      "precision": "month"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-0014",
+      "plc-9502"
+    ],
+    "notes": "Two-story Mediterranean Revival clubhouse designed by Martin L. Hampton with a retractable roof over the dance floor. Opened December 1926 between fairways 1 and 9. Later housed Florida Defense Force (1942), Club Copacabana (1947), Islands Terrace Restaurant (1948), Kerenoff School of Ballet (1952), and Davis Memorial Building (early 1960s). Demolished 1966."
+  },
+  {
+    "id": "bld-9504",
+    "name": "Davis Islands Twin-Span Bridges",
+    "structure_type": "bridge",
+    "existence": {
+      "start": "1966",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-9503"
+    ],
+    "notes": "Parallel twin-span bridges completed in 1966 replacing the 1928 permanent bridge (bld-0002) to handle growing traffic between Bayshore Boulevard / Royal Palm Way and Davis Islands."
+  },
+  {
+    "id": "bld-9505",
+    "name": "Davis Islands Baptist Church (211 Como Street)",
+    "structure_type": "church",
+    "existence": {
+      "start": "1973",
+      "end": null,
+      "precision": "year"
+    },
+    "place_refs": [
+      "plc-0004",
+      "plc-9510"
+    ],
+    "notes": "21,638 sq ft, two-story institutional church building at 211 Como St built in 1973 per HCPA parcel record (folio 1961160000); later affiliated with South Tampa Fellowship."
+  }
+]

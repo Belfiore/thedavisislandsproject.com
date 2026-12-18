@@ -1,0 +1,279 @@
+[
+  {
+    "id": "clm-9501",
+    "subject": "bld-0035",
+    "predicate": "land_gift_and_founding",
+    "value": "Two-story Mediterranean Revival clubhouse at 124 Danube Ave (corner of Danube & Barbados) built 1925-1926 on land given by D.P. Davis; only social club originally planned for Davis Islands; 6,386 sq ft, still owned and operated by Merry Makers Club of Tampa",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9514",
+      "src-9515"
+    ],
+    "citation": "HCPA folio 1950960000 (1925, 6,386 sq ft, DBA MERRY MAKERS CLUB); HCPLC Burgert Brothers p15391coll1/id/4323 (June 10, 1926)."
+  },
+  {
+    "id": "clm-9502",
+    "subject": "bld-0006",
+    "predicate": "scale_cost_and_opening",
+    "value": "40,000 sq ft Moorish/Mediterranean-style dance and event hall at 90 Chesapeake Ave & Danube Ave; financed by $450,000 stock issue of Davis Islands Coliseum Corporation; grand opening December 15, 1925 as 'World's Greatest Dance Coliseum'",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9504",
+      "src-9513"
+    ],
+    "citation": "Kite-Powell (TBHC via dicivic.org/davis-islands-coliseum); Old Tampa Photos Coliseum compilation."
+  },
+  {
+    "id": "clm-9503",
+    "subject": "bld-0006",
+    "predicate": "adaptive_uses",
+    "value": "Hosted Gasparilla Coronation Balls, concerts, auto shows, and conventions; leased in 1932 to Beecroft-Florida Motion Picture Studio (no feature completed); converted to a roller skating rink in 1936 by Harry J. Warner for 20+ years; later a 36-lane bowling center with Peacock Lounge",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9504",
+      "src-9513",
+      "src-9514"
+    ],
+    "citation": "Kite-Powell (TBHC); HCPLC Burgert Brothers id/4612 (Beecroft studio sets inside Coliseum)."
+  },
+  {
+    "id": "clm-9504",
+    "subject": "bld-0006",
+    "predicate": "fire_and_demolition",
+    "value": "Destroyed by fire the night of January 26, 1967 (started ~9:30 pm, burned undetected over an hour; 14 units, 23 fire trucks, 100+ firefighters; ruled caused by vandals; uninsured); remains demolished 1967; site later developed as townhouses/homes in late 1970s-1980s",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9504",
+      "src-9513",
+      "src-9515"
+    ],
+    "citation": "Kite-Powell (TBHC); HCPA parcel 90 Chesapeake Ave (1983 residential)."
+  },
+  {
+    "id": "clm-9505",
+    "subject": "bld-0007",
+    "predicate": "design_and_cost",
+    "value": "Seven-story Mediterranean Revival hotel with two three-story wings at 84 Davis Blvd (historically 86 Davis Blvd), designed by Martin L. Hampton with Franklin O. Adams Jr., cost $750,000, opened April 1926 with rooftop Sky Garden and small waterfront marina",
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9507",
+      "src-9509",
+      "src-9514",
+      "src-9515"
+    ],
+    "citation": "Kite-Powell, Tampa Magazine (Jan 5, 2026); HCPLC Burgert id/4233, 4242, 3758; HCPA folio 1948800000 (57,497 sq ft, 59 units)."
+  },
+  {
+    "id": "clm-9506",
+    "subject": "bld-0007",
+    "predicate": "designation_status",
+    "value": "Converted from hotel to apartments in 1962; despite being eligible for historic listing, Mirasol has never been listed on the NRHP or designated a City of Tampa local landmark",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9509",
+      "src-9516"
+    ],
+    "citation": "Tampa Magazine (2026); City of Tampa designations records."
+  },
+  {
+    "id": "clm-9507",
+    "subject": "bld-0008",
+    "predicate": "design_and_nrhp",
+    "value": "Palace of Florence Apartments at 45 Davis Blvd built 1925 in Florentine/Mediterranean Revival style loosely based on Florence's Palazzo Vecchio; designed by Italian-born artist Athos Menaboni with working drawings by M. Leo Elliott; built by R.W. Wishart (Island Construction Co.) for Philip Licata's Tampa Investment Company; 28 units; listed on NRHP August 3, 1989 (NRIS 89000969)",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9501",
+      "src-9514",
+      "src-9515"
+    ],
+    "citation": "NRHP Registration Form NRIS 89000969; HCPA 45 Davis Blvd (18,889 sq ft); HCPLC Burgert id/8852."
+  },
+  {
+    "id": "clm-9508",
+    "subject": "bld-0015",
+    "predicate": "design_nrhp_and_present_use",
+    "value": "Palmerin Hotel at 115 East Davis Blvd built 1925-1926, designed by Martin L. Hampton in Mediterranean Revival style with Moorish arched entrance; listed on NRHP August 3, 1989 (NRIS 89000970) and designated a City of Tampa local landmark in 1990; now operates as Hudson Manor Assisted Living Facility",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9502",
+      "src-9507",
+      "src-9515",
+      "src-9516"
+    ],
+    "citation": "NRHP NRIS 89000970; City of Tampa local landmark designation (1990); HCPA 115 E Davis Blvd (28,925 sq ft, 3 stories)."
+  },
+  {
+    "id": "clm-9509",
+    "subject": "bld-9501",
+    "predicate": "design_and_nrhp",
+    "value": "Spanish Apartments (now Villa de Leon) at 16 Davis Blvd built 1925, designed by Martin L. Hampton and Grayburn H. Cooper in Mediterranean Revival style; listed on NRHP August 3, 1989 (NRIS 89000968)",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9503",
+      "src-9515"
+    ],
+    "citation": "NRHP NRIS 89000968; HCPA 16 Davis Blvd (12,622 sq ft, 4 stories)."
+  },
+  {
+    "id": "clm-9510",
+    "subject": "bld-9502",
+    "predicate": "history_and_demolition",
+    "value": "Venetian Apartments at 2 Davis Blvd built 1925 as a 3-story, 17-unit Mediterranean Revival gateway building with waterfront steps at the foot of the Davis Islands Bridge; acquired by City of Tampa for $190,000 and demolished in 1965 for the new eastbound Davis Islands Bridge span",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9507",
+      "src-9512",
+      "src-9514"
+    ],
+    "citation": "Kite-Powell (TBHC); Old Tampa Photos Venetian Apartments; HCPLC Burgert id/4614, 4285."
+  },
+  {
+    "id": "clm-9511",
+    "subject": "bld-9503",
+    "predicate": "clubhouse_design_and_history",
+    "value": "Davis Islands Country Club clubhouse at 501 Bosphorous Ave opened December 1926; two-story Mediterranean Revival structure by Martin L. Hampton featuring a retractable roof over the dance floor for dancing under the stars; later housed Florida Defense Force (1942), Club Copacabana (1947), Islands Terrace Restaurant (1948), Kerenoff School of Ballet (1952), and Davis Memorial Building before demolition in 1966",
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9505",
+      "src-9511",
+      "src-9514"
+    ],
+    "citation": "Kite-Powell (TBHC); Old Tampa Photos Country Club; HCPLC Burgert id/4243."
+  },
+  {
+    "id": "clm-9512",
+    "subject": "plc-9502",
+    "predicate": "golf_course_design_and_closure",
+    "value": "Nine-hole, 3,060-yard Davis Islands Golf Course designed by A.W. Tillinghast; begun late January 1927 under Stone & Webster, opened December 31, 1928 with the 100-ft Grand Canal crossing hole 2; fell into disrepair under city ownership and closed in the mid-1950s when subdivided into the Byars-Thompson residential addition",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9505",
+      "src-9511"
+    ],
+    "citation": "Kite-Powell (TBHC via dicivic.org/davis-islands-golf-course)."
+  },
+  {
+    "id": "clm-9513",
+    "subject": "bld-0003",
+    "predicate": "present_standing_status",
+    "value": "Original 1924-1925 D.P. Davis Properties Administration Building ($50,000, historically 32 Davis Blvd) still stands at 30 Davis Blvd as Seaborn Day School",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9514",
+      "src-9515"
+    ],
+    "citation": "HCPA parcel 30 Davis Blvd (year_built_act=1924, DBA SEABORN DAY SCHOOL, lat 27.934741, lon -82.458773); HCPLC Burgert id/4286, 18827."
+  },
+  {
+    "id": "clm-9514",
+    "subject": "bld-9504",
+    "predicate": "bridge_evolution",
+    "value": "Temporary wooden bridge from De Leon St opened November 8, 1924; permanent bridge dedicated May 16, 1928 by Mayor D.B. McKay (note: secondary essay dicivic.org cites 1929, logged as cfl-9501); replaced in 1966 by parallel twin-span bridges connecting Bayshore Blvd / Royal Palm Way to Davis Islands",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9508",
+      "src-9514"
+    ],
+    "citation": "Catalog bld-0001, bld-0002; HCPLC Burgert id/4356, 6412, 1625; Kite-Powell (TBHC)."
+  },
+  {
+    "id": "clm-9515",
+    "subject": "bld-0010",
+    "predicate": "design_landmark_and_helene_reopening",
+    "value": "Davis Islands Swimming Pool ('Roman Pool') at 154 Columbia Dr built 1929 for $75,000 by architect Franklin O. Adams Jr.; renamed Roy E. Jenkins Pool in 1965; City of Tampa local landmark (2010); renovated 2014; inundated by Hurricane Helene in 2024 and reopened July 9, 2025 after $600,000+ in repairs (2023 peak attendance 28,880)",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9506",
+      "src-9510",
+      "src-9514",
+      "src-9516"
+    ],
+    "citation": "City of Tampa press release (2025-07-09); Kite-Powell (TBHC); HCPLC Burgert id/4606."
+  },
+  {
+    "id": "clm-9516",
+    "subject": "plc-9306",
+    "predicate": "tennis_history_and_renaming",
+    "value": "Original Davis Islands Tennis Club opened March 1925 at 15 Columbia Dr ($50,000, 150 initial members) hosting the annual Dixie Cup tournament; relocated to Marjorie Park (59 Columbia Dr, 8 clay courts) as TGH expanded; renamed Sandra W. Freedman Tennis Complex in 1995 for Tampa's first woman mayor and former tennis champion",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9508",
+      "src-9513",
+      "src-9514",
+      "src-9516"
+    ],
+    "citation": "City of Tampa Mayor Freedman biography; Old Tampa Photos Tennis Club; HCPLC Burgert id/3969."
+  },
+  {
+    "id": "clm-9517",
+    "subject": "plc-9307",
+    "predicate": "garden_club_history",
+    "value": "Davis Islands Garden Club organized 1936, rechartered April 26, 1946; permanent waterfront clubhouse at 81 Columbia Dr on Seddon Channel built 1957 (3,850 sq ft on 2.66-acre park parcel) on land provided during Mayor Nick Nuccio's administration",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9514",
+      "src-9515"
+    ],
+    "citation": "HCPA folio 1962920000 (1957, 3,850 sq ft); HCPLC Burgert id/8352 (April 7, 1958)."
+  },
+  {
+    "id": "clm-9518",
+    "subject": "bld-9505",
+    "predicate": "church_parcel_and_history",
+    "value": "Davis Islands Baptist Church building at 211 Como St constructed 1973 (21,638 sq ft, 2 stories on 0.81 acres); congregation later merged into South Tampa Fellowship",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9515"
+    ],
+    "citation": "HCPA folio 1961160000 (211 Como St, year_built_act=1973, DBA DAVIS ISLAND BAPTIST CHURCH)."
+  },
+  {
+    "id": "clm-9519",
+    "subject": "plc-0008",
+    "predicate": "marjorie_park_acreage",
+    "value": "Marjorie Park at 35 Columbia Dr spans 17.07 acres along Seddon Channel, anchoring the island's waterfront civic core (marina, tennis complex, garden club, and promenade)",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9515"
+    ],
+    "citation": "HCPA folio 1962850000 (35 Columbia Dr, 17.07 acres, DBA MARJORIE PARK.)."
+  }
+]
