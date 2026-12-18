@@ -51,4 +51,5 @@ service-account*.json
 # Reviewed projections regenerated from the read-only catalog
 src/content/*.generated.json
 src/content/storms-compiled.json
+src/content/dp-davis-houses-compiled.json
 public/storms/
