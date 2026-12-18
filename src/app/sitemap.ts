@@ -10,6 +10,7 @@ export default function sitemap() {
     '/stories',
     '/storms',
     '/houses',
+    '/branding',
     '/places',
     '/about',
     '/sources',

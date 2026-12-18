@@ -171,6 +171,25 @@ nav a[aria-current]:after {
   padding-left: 2.25vw;
   min-height: 27px;
 }
+/* Ten main links: keep clear of the brand and the search on every desktop width. */
+@media (min-width: 901px) {
+  .header > nav {
+    gap: clamp(14px, 1.6vw, 48px);
+    padding-inline: 28px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1240px) {
+  .header > nav a,
+  .searchTrigger {
+    font-size: 14px;
+  }
+  .searchTrigger span {
+    display: none;
+  }
+  .searchTrigger {
+    padding-left: 20px;
+  }
+}
 .menu {
   display: none;
 }
