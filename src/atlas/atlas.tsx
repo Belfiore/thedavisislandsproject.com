@@ -37,6 +37,8 @@ import type { start, View } from './scene'
 import type { IslandBuilding } from '@/content/island'
 import { LandmarkStrip } from '@/components/landmarks'
 import { preset, presets, type LandmarkId } from './landmarks'
+import { houseBySlug, firstYear as houseFirst, type House } from '@/content/houses'
+import { HouseDrawer, HouseLayerPanel, HouseLayerSwitch, HousePins, HouseYearBar, marksOf, shownHouses } from './houses-layer'
 import './atlas.css'
 
 // A landmark's facts and photographs arrive with its card, the first time one is opened.
@@ -67,13 +69,22 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const turning = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const future = village && params.get('mode') === 'future'
   const value = Number(params.get('year'))
-  // The Village has a state for every year from 1925. The island atlas has dated stops.
+  // The D. P. Davis and Davis-era houses layer (`?layer=houses`), the house opened on it
+  // (`&house=<slug>`), and its separate switch for the unverified Tier 3 houses (`&tier3=1`).
+  const layer = !village && params.get('layer') === 'houses'
+  const house: House | undefined = layer ? houseBySlug(params.get('house') ?? '') : undefined
+  const tier3 = layer && (params.get('tier3') === '1' || house?.tier === 3)
+  // The Village has a state for every year from 1925. The island atlas has dated stops, and the
+  // houses layer a year for every year from 1924.
   const year =
     dial ??
-    (!future && (village ? Number.isInteger(value) && value >= first && value <= present : yearStops.includes(value))
+    (!future &&
+    (village
+      ? Number.isInteger(value) && value >= first && value <= present
+      : yearStops.includes(value) || (layer && Number.isInteger(value) && value >= houseFirst && value <= present))
       ? value
       : present)
-  const requested = future ? undefined : placeBySlug(params.get('place') ?? '')
+  const requested = future || house ? undefined : placeBySlug(params.get('place') ?? '')
   // A Village building is addressed by its research ID. Links by map footprint or place still open it.
   const asked = params.get('building') ?? ''
   const site =
@@ -86,12 +97,13 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     place &&
     atPlace(place.id).find((item) => item.id === Number(params.get('photo')) && item.year <= year)
   const building =
-    !future && (village || year === present) && !place
+    !future && (village || year === present) && !place && !house
       ? data?.buildings.find((b) => b.id === (site ? front(site)!.ways[0] : Number(asked)))
       : undefined
   // A waterfront landmark is a view of today's island: `?landmark=tgh`. A place or a building asked
-  // for by name comes first, and an earlier year shows the island as it was, without the landmark.
-  const mark = !village && !requested && !asked && year === present ? preset(params.get('landmark')) : undefined
+  // for by name comes first, an earlier year shows the island as it was, without the landmark, and
+  // the houses layer has the map to itself.
+  const mark = !village && !layer && !requested && !asked && year === present ? preset(params.get('landmark')) : undefined
   const index = village && !future ? stops.findIndex((stop) => stop.key === params.get('walk')) : -1
   const stop = stops[index]
   const distance = params.has('m') ? Number(params.get('m')) : NaN
@@ -107,7 +119,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const shade = params.get('shade') !== '0'
   // `?cam=east,south,zoom,bearing,tilt` opens the map on one exact view, for checking the drawing.
   const camera = params.get('cam')?.split(',').map(Number)
-  const view: View = { place, building, landmark: mark?.id, year, village, walk, water, scale, shade, camera }
+  const view: View = { place, building, landmark: mark?.id, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point }
   // The compass needle is turned by the scene itself, so turning the map redraws nothing else.
   const needle = useRef<SVGSVGElement>(null)
   const bearing = useRef(0)
@@ -175,6 +187,37 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     go(id)
   }
   const list = places.filter((p) => (!village || p.district) && recordAt(p, year))
+  /** Changes the houses layer's part of the address: the layer, its Tier 3 switch, the house open. */
+  function houseQuery(change: { layer?: boolean; tier3?: boolean; house?: string | null }, push = false) {
+    settle()
+    const query = new URLSearchParams(location.search)
+    if (change.layer === false) ['layer', 'tier3', 'house'].forEach((k) => query.delete(k))
+    else if (change.layer) {
+      query.set('layer', 'houses')
+      // The layer has the map to itself: a landmark's view and card close.
+      query.delete('landmark')
+    }
+    if (change.tier3 !== undefined) {
+      if (change.tier3) query.set('tier3', '1')
+      else query.delete('tier3')
+      if (!change.tier3 && house?.tier === 3) query.delete('house')
+    }
+    if (change.house !== undefined) {
+      if (change.house) {
+        query.set('house', change.house)
+        query.delete('place')
+        query.delete('building')
+        query.delete('photo')
+      } else query.delete('house')
+    }
+    // Past the dated stops, a year belongs to the houses layer only.
+    if (change.layer === false && !yearStops.includes(year)) query.delete('year')
+    const search = query.toString()
+    window.history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + (search ? '?' + search : ''))
+    setHelp(false)
+  }
+  const openHouse = (h: House) => houseQuery({ house: h.slug }, true)
+  const pinned = layer ? shownHouses(year, tier3, house) : []
   function go(selection?: Place | Building | string, date = year, upcoming = false) {
     settle()
     const query = new URLSearchParams()
@@ -189,6 +232,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     if (place && selection === place && selectedPrint && selectedPrint.year <= date)
       query.set('photo', String(selectedPrint.id))
     if (upcoming) query.set('mode', 'future')
+    // Opening a place or a building keeps the houses layer on, and closes any house.
+    if (layer) query.set('layer', 'houses')
+    if (layer && params.get('tier3') === '1') query.set('tier3', '1')
     // Opening or closing a record on the street keeps the reader where they stand.
     else if (walk && village) {
       query.set('walk', stops[index].key)
@@ -296,9 +342,14 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     }
   }, [])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: mark?.id, walk, water, scale, shade, camera })
-  }, [place, building, mark, year, status, village, future, index, station, water, scale, shade])
-  const selection = site ?? (asked || params.get('place') || (mark ? 'landmark-' + mark.id : ''))
+    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: mark?.id, walk, water, scale, shade, camera, houses: layer, house: house?.point })
+  }, [place, building, mark, year, status, village, future, index, station, water, scale, shade, layer, house])
+  useEffect(() => {
+    if (status === 'ready') engine.current?.houses(marksOf(pinned, house))
+    // The marks follow the year, the switches and the house open; `pinned` is derived from them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, layer, tier3, year, house])
+  const selection = site ?? (asked || params.get('place') || house?.slug || (mark ? 'landmark-' + mark.id : ''))
   useEffect(() => {
     if (status === 'ready') engine.current?.hover(hovered?.id)
   }, [hovered, status])
@@ -323,7 +374,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
       ?.focus({ preventScroll: true })
   }, [selection, village])
   return (
-    <div className={'atlas ' + (village ? 'village' : '') + (site ? ' selected story' : place || building || mark ? ' selected' : '')}>
+    <div className={'atlas ' + (village ? 'village' : '') + (site ? ' selected story' : place || building || house || mark ? ' selected' : '')}>
       <aside className="legend" ref={side}>
         {village && (
           <div className="modes">
@@ -339,7 +390,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           </div>
         )}
         {village && !future && <VillageTimeline year={year} onYear={turn} />}
-        {site ? (
+        {house ? (
+          <HouseDrawer house={house} year={year} close={() => houseQuery({ house: null }, true)} />
+        ) : site ? (
           <BuildingStory id={site} year={year} open={open} close={() => go()}>
             {year === 2024 && <Surge hour={storm} onHour={setHour} />}
           </BuildingStory>
@@ -417,6 +470,11 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                 </VillageYear>
               </>
             ) : (
+              <>
+                <HouseLayerSwitch on={layer} onToggle={(on) => houseQuery({ layer: on })} />
+                {layer && (
+                  <HouseLayerPanel year={year} tier3={tier3} onTier3={(on) => houseQuery({ tier3: on })} onSelect={openHouse} />
+                )}
               <p className="introMap">
                 {year === present
                   ? 'Select a landmark or a building on the map. Choose a year to see the historical records.'
@@ -424,6 +482,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                     ? 'Approximate historical outlines. The modern map is hidden.'
                     : 'The modern coast provides orientation. Historical building footprints are unknown.'}
               </p>
+              </>
             )}
             {!village && (
               <div className="placeRows">
@@ -466,6 +525,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             </button>
           ))}
           {!village &&
+            !layer &&
             presets
               .filter((p) => !p.place)
               .map((p) => (
@@ -473,8 +533,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                   {p.label}
                 </button>
               ))}
+          {layer && status === 'ready' && <HousePins list={pinned} selected={house} onSelect={openHouse} />}
         </div>
-        {!village && status === 'ready' && year === present && <LandmarkStrip active={mark?.id} visit={visit} />}
+        {!village && !layer && status === 'ready' && year === present && <LandmarkStrip active={mark?.id} visit={visit} />}
         {status === 'loading' && (
           <div className="mapState">
             <Map size={30} />
@@ -706,7 +767,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
         ) : (
           <MapNote year={year} />
         )}
-        {!village && (
+        {layer && status === 'ready' && <HouseYearBar year={year} onYear={turn} />}
+        {!village && !layer && (
           <div className="years" role="group" aria-label="Historical records by year">
             <History size={20} />
             {yearStops.map((y) => (

@@ -10,7 +10,7 @@ function Photograph({ photo }: { photo: LandmarkPhoto }) {
     <li>
       <figure data-asset={photo.asset_id}>
         <a href={photo.href} target="_blank" rel="noreferrer" aria-label={`${photo.title}, ${photo.date}. Opens the repository’s record.`}>
-          <Print src={photo.image} alt={`${photo.title}, ${photo.date}`} />
+          <Print src={photo.image} alt={`${photo.title}, ${photo.date}`} missing="Preview unavailable · Open the record" />
         </a>
         <figcaption>
           <b>{photo.date}</b>

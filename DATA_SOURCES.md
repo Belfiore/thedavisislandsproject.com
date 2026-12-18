@@ -46,6 +46,17 @@ The [asset catalog](research/catalog/assets.json) supplies titles, dates, credit
 
 [Claims](research/catalog/claims.json), the [source catalog](research/catalog/sources.json) and the [conflict register](research/reports/conflicts.md) govern historical statements. Treat uncataloged material from earlier versions as research leads. Preserve both sides of a dispute. [Unit groups](research/catalog/commercial-units.json), [businesses](research/catalog/businesses.json) and [occupancies](research/catalog/occupancies.json) retain their distinct IDs. A sighting does not prove a continuous tenancy. Individual Bay Isle unit geometry and current occupants remain unknown.
 
+## D. P. Davis and Davis-era houses
+
+The [houses dataset](research/datasets/dp-davis-houses/README.md) (52 rows, 94xx IDs), its GeoJSON, its [photograph list](research/datasets/dp-davis-houses/dp-davis-houses-media.csv), its [program timeline](research/datasets/dp-davis-houses/dp-davis-program-timeline.csv), the house claims in its catalog and conflicts cfl-9401 to cfl-9404 feed `/houses`, the 52 house dossiers and the houses layer on `/explore`. [The compiler](scripts/compile-dp-davis-houses.mjs) runs in `npm run catalog` and writes `src/content/dp-davis-houses-compiled.json`, which is ignored like the other projections.
+
+- **Three tiers, never mixed.** Tier 1 (6 houses) is the only one called a D. P. Davis house: the record ties it to Davis, his company, its officers or its successor by permit, occupancy or promotion. Tier 2 (14) are National Register houses others built under his program. Tier 3 (32) are standing houses the county dates to 1924 to 1926 whose builder permits are not yet read; each is labelled "Davis-era house (builder not yet verified)", is off by default on the map and is counted in no Davis heading.
+- **What is left out.** Folios, the county's status basis, owners and occupants after 1935, mailing details and the dataset's working notes. Folio numbers are scrubbed from the position and date notes, and the conflict notes are reworded so no file name or field name reaches the page. The build fails if any of these appear ([tests](tests/houses.test.ts)).
+- **Positions.** Today's county parcel centroids, good to about 15 m, not surveyed building points. The map draws pins, never a footprint, so no past footprint is invented.
+- **Dates.** A demolition date is the date the demolition permit was issued. 53 Aegean Avenue is "probably demolished about 1997", unconfirmed. Status is as of December 2026.
+- **Photographs.** 25 photographs, each checked with HTTP 200 by research: Burgert Brothers images linked from the [Tampa-Hillsborough County Public Library](https://digitalcollections.hcplc.org/) with the library's credit, and 2007 Wikimedia Commons photographs under CC BY 2.5 or CC BY-SA 3.0 with author and licence. Browsers load them from their hosts. Nothing is copied into `public/`. A house with no photograph has a typographic plate, not a placeholder.
+- **Street View.** A dossier for a standing house can embed Google's Street View when `GOOGLE_EMBED_KEY` is set at build time. No key and no Street View image is in Git.
+
 ## Candidates for review
 
 | Dataset | Suitability and status |
@@ -63,5 +74,8 @@ The [asset catalog](research/catalog/assets.json) supplies titles, dates, credit
 | R03 | Village tenant histories | Match numbers 230, 232 and 238 to unit plans, dated directories and a current field check. Preserve gaps and relocations. |
 | R04 | Airport | Establish original terminal position and opening chronology with airport plans and dated references. |
 | R05 | Current geography | Reconcile parcel-free footprint counts, heights, boundaries and address points with city data after rights review. |
-| R06 | Tampa General roof levels | Extract per-wing roof heights from the 2025 lidar tiles (research task A9301), and the finished Taneja Tower from the next survey. Replace the assumed wing levels. |
-| R07 | Seaplane Basin ramp and beach | Settle which shore the public ramp is on, and survey the extent of the sand at the dog beach. |
+| R06 | Builders of the 32 tier-3 houses | Read the 1924 to 1926 City of Tampa building permit ledgers for each address. Promote a house only on a permit, occupancy or promotion record that names Davis or his company. |
+| R07 | First-year house count | Settle 55 against 60 houses and 64 permits (cfl-9404) from the 1925 and 1926 permit ledgers. |
+| R08 | 32 Aegean Avenue's architect and cost, and 53 Aegean Avenue's demolition | Find the 1925 permit for 32 Aegean; find the demolition permit or a dated aerial for 53 Aegean. |
+| R09 | Tampa General roof levels | Extract per-wing roof heights from the 2025 lidar tiles (research task A9301), and the finished Taneja Tower from the next survey. Replace the assumed wing levels. |
+| R10 | Seaplane Basin ramp and beach | Settle which shore the public ramp is on, and survey the extent of the sand at the dog beach. |

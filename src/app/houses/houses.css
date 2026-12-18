@@ -1,0 +1,858 @@
+/* /houses and /houses/[slug]: D. P. Davis and Davis-era houses.
+   Tier 1 (D. P. Davis) is warm gold and terracotta; Tier 2 (National Register, built by others) is a
+   quieter architectural teal; Tier 3 (builder not yet verified) is a muted dashed grey. */
+/* ── /houses header and survival strip ────────────────────────────────── */
+.housesHead {
+  padding-bottom: 46px;
+}
+.housesHead h1 {
+  margin: 18px 0 0;
+  max-width: 19ch;
+  font-size: clamp(46px, 4.9vw, 86px);
+}
+.housesHead .deck {
+  max-width: 820px;
+}
+.survival {
+  list-style: none;
+  padding: 0;
+  margin: 40px 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+.survival li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 22px 20px 6px 0;
+}
+.survival li + li {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.survivalValue {
+  font: 600 clamp(36px, 3.3vw, 54px) / 1.02 var(--sans);
+  letter-spacing: -0.03em;
+}
+.survivalValue small {
+  font-size: 0.42em;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.survival .loss .survivalValue {
+  color: var(--loss);
+}
+.survivalLabel {
+  font: 600 14.5px/1.3 var(--sans);
+}
+.survivalNote {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.survivalNote a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.housesHead .actions {
+  gap: 14px 28px;
+}
+.tierKey {
+  margin-top: 30px;
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 2.05;
+  max-width: 900px;
+}
+
+/* ── Sections ─────────────────────────────────────────────────────────── */
+.housesSection,
+.dossierSection {
+  padding: clamp(48px, 5vw, 86px) var(--gutter) 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 10px;
+}
+.housesPage > .housesSection:last-child,
+.houseDossier > .dossierSection:last-child {
+  padding-bottom: 92px;
+}
+.housesIntro {
+  max-width: 780px;
+  margin-bottom: 30px;
+}
+.housesIntro h2 {
+  margin: 14px 0 20px;
+}
+.housesIntro p:not(.eyebrow) {
+  font: 400 clamp(19px, 1.45vw, 23px) / 1.55 var(--serif);
+  color: #253f39;
+  margin-top: 16px;
+  text-wrap: pretty;
+}
+.houseCite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+.houseCite > span {
+  font: 700 11px var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  align-self: center;
+}
+.houseCite a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #9fb3ac;
+}
+.housesIntro .houseCite {
+  margin-bottom: 8px;
+}
+
+/* ── Davis's two homes ────────────────────────────────────────────────── */
+.davisHomeGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 44px 3vw;
+}
+.davisHome {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.davisHome .houseImage {
+  aspect-ratio: 3 / 2;
+}
+.davisHome .houseImage img {
+  filter: sepia(0.18) contrast(1.02);
+}
+.davisHomeText h3 {
+  font-size: clamp(32px, 2.6vw, 46px);
+  margin: 10px 0 14px;
+}
+.davisHomeText h3 a:hover {
+  color: var(--accent);
+}
+.davisHomeText > p:not(.eyebrow) {
+  font: 400 clamp(18px, 1.3vw, 21px) / 1.55 var(--serif);
+  color: #253f39;
+}
+.davisHomeEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 18px;
+  font-size: 14px !important;
+  font-family: var(--sans) !important;
+  color: var(--muted) !important;
+}
+.davisHomeLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 16px;
+  font: 600 15px var(--sans) !important;
+}
+
+/* ── Conflicts ────────────────────────────────────────────────────────── */
+.conflictNote {
+  border-left: 3px solid var(--gold);
+  background: #f7f1e1;
+  padding: 16px 20px;
+  margin: 22px 0;
+  border-radius: 0 6px 6px 0;
+}
+.housesIntro .conflictNote p,
+.conflictNote p {
+  font: 400 15px/1.55 var(--sans) !important;
+  color: var(--ink) !important;
+  margin: 8px 0 0 !important;
+}
+.conflictTag {
+  font: 700 11px var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a5a16;
+}
+
+/* ── Street photographs ───────────────────────────────────────────────── */
+.streetStrip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(230px, 1fr);
+  gap: 22px;
+  overflow-x: auto;
+  padding: 12px 0 8px;
+  scroll-snap-type: x mandatory;
+}
+.streetStrip .houseFigure {
+  scroll-snap-align: start;
+}
+.streetStrip .houseImage img {
+  filter: sepia(0.15);
+}
+
+/* ── Timeline ─────────────────────────────────────────────────────────── */
+.houseTimeline {
+  max-width: 1100px;
+}
+.ribbon {
+  position: relative;
+  height: 64px;
+  margin: 10px 8px 22px;
+}
+.ribbonTrack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 20px;
+  display: flex;
+  height: 2px;
+}
+.ribbonSpan {
+  background: var(--ink);
+  opacity: 0.55;
+}
+.ribbonGap {
+  background: repeating-linear-gradient(90deg, var(--muted) 0 3px, transparent 3px 7px);
+  opacity: 0.6;
+}
+.ribbonTick {
+  position: absolute;
+  top: 34px;
+  transform: translateX(-50%);
+  font: 600 12px var(--sans);
+  color: var(--muted);
+}
+.ribbonDot {
+  position: absolute;
+  top: 13px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2.5px solid var(--tier2);
+}
+.ribbonDot.build {
+  border-color: var(--tier1);
+  background: var(--tier1Fill);
+}
+.ribbonDot.loss {
+  border-color: var(--loss);
+  background: var(--loss);
+}
+.ribbonDot.picked,
+.ribbonDot:hover {
+  transform: scale(1.35);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pills button {
+  border: 1px solid var(--line);
+  background: var(--surfaceWarm);
+  border-radius: 40px;
+  padding: 7px 14px;
+  font: 600 14px var(--sans);
+  min-height: 38px;
+}
+.pills button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.eventList {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  border-top: 1px solid var(--line);
+}
+.eventList li {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 6px 26px;
+  padding: 18px 0 18px 16px;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid var(--tier2);
+  scroll-margin-top: 80px;
+}
+.eventList li.build {
+  border-left-color: var(--tier1Line);
+}
+.eventList li.loss {
+  border-left-color: var(--loss);
+}
+.eventList li.picked {
+  background: #f3efe1;
+}
+.eventList time {
+  font: 650 15px/1.4 var(--sans);
+}
+.eventList li.loss time {
+  color: var(--loss);
+}
+.eventList p {
+  font: 400 18px/1.45 var(--serif);
+}
+.eventHouses,
+.eventSources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+}
+.eventList .eventHouses a {
+  font: 650 14px var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.eventList .eventSources a {
+  font: 400 13px var(--sans);
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: #b4c3bd;
+  text-underline-offset: 3px;
+}
+
+/* ── Collection ───────────────────────────────────────────────────────── */
+.houseFilters {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.pillGroup {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.pillLabel {
+  font: 700 11px var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.collectionCount {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+  font: 600 15px var(--sans);
+  margin: 22px 0;
+  color: var(--muted);
+}
+.collectionCount button {
+  font-weight: 600;
+}
+.emptyCollection {
+  font: 400 20px var(--serif);
+  padding: 40px 0;
+}
+.houseGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 38px 2.2vw;
+}
+.houseCard {
+  display: flex;
+  flex-direction: column;
+}
+.houseCardLink {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.houseCardPicture {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e9e5d6;
+}
+.houseCardPicture img,
+.houseCardPicture .offlinePrint {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+.houseCardPicture .offlinePrint {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.houseCardLink:hover .houseCardPicture img {
+  transform: scale(1.025);
+}
+.houseCard.tier1 .houseCardPicture {
+  box-shadow: inset 0 0 0 2px var(--tier1Line);
+}
+.houseCard.gone .houseCardPicture img {
+  filter: grayscale(1) contrast(0.92) brightness(1.04);
+}
+.lossRibbon {
+  position: absolute;
+  left: 0;
+  bottom: 14px;
+  background: var(--loss);
+  color: #fff;
+  font: 700 12px/1 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 12px 7px;
+  border-radius: 0 3px 3px 0;
+}
+.houseCardText h3 {
+  font-size: clamp(27px, 2vw, 34px);
+  margin: 10px 0 4px;
+}
+.houseCardLink:hover h3 {
+  color: var(--accent);
+}
+.houseCardName {
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.houseCardFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin-top: 8px;
+  font: 600 13.5px var(--sans);
+}
+.houseCardFacts span + span:before {
+  content: '·';
+  margin: 0 7px;
+  color: var(--muted);
+}
+.houseCardCredit {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* ── Research frontier ────────────────────────────────────────────────── */
+.frontier summary {
+  list-style: none;
+  cursor: pointer;
+  max-width: 820px;
+  padding-bottom: 20px;
+}
+.frontier summary::-webkit-details-marker {
+  display: none;
+}
+.frontier summary h2 {
+  margin: 14px 0 14px;
+  font-size: clamp(30px, 2.7vw, 48px);
+}
+.frontier summary h2:after {
+  content: ' +';
+  color: var(--tier3);
+  font-family: var(--sans);
+  font-weight: 300;
+}
+.frontier[open] summary h2:after {
+  content: ' −';
+}
+.frontier summary p:not(.eyebrow) {
+  font: 400 19px/1.55 var(--serif);
+  color: #253f39;
+}
+.frontierTable {
+  overflow-x: auto;
+}
+.frontier table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  min-width: 620px;
+}
+.frontier caption {
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--muted);
+  padding-bottom: 10px;
+}
+.frontier th,
+.frontier td {
+  text-align: left;
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px dashed #b9bdb5;
+  vertical-align: top;
+}
+.frontier thead th {
+  font: 700 11px var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.frontier tbody th a,
+.frontier td a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.frontier tbody th {
+  font-weight: 600;
+}
+
+/* ── Sources ──────────────────────────────────────────────────────────── */
+.houseSources {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 0 40px;
+}
+.houseSources li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14.5px;
+  scroll-margin-top: 20px;
+}
+.houseSources li:target {
+  background: #f3efe1;
+}
+.houseSources a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #b4c3bd;
+}
+.houseSources small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.sourceId {
+  font: 700 10.5px var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.housesBack {
+  margin-top: 26px;
+  font-weight: 600;
+}
+
+/* ── Dossier ──────────────────────────────────────────────────────────── */
+.dossierHead {
+  padding-bottom: 50px;
+}
+.dossierTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 5vw;
+  align-items: start;
+}
+.dossierTitle h1 {
+  font-size: clamp(50px, 5.4vw, 92px);
+  margin: 16px 0 6px;
+}
+.dossierName {
+  font: 400 clamp(20px, 1.6vw, 26px) / 1.35 var(--serif);
+  color: var(--muted);
+}
+.dossierAddresses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font: 550 14px var(--sans);
+  margin-top: 12px;
+  color: var(--muted);
+}
+.dossierStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 22px;
+}
+.dossierDemolition {
+  font-size: 14px;
+  color: var(--loss);
+}
+.factStrip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 26px;
+  margin: 28px 0 0;
+  border-top: 1px solid var(--ink);
+}
+.factStrip > div {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.factStrip .owners {
+  grid-column: 1 / -1;
+}
+.factStrip dt {
+  font: 700 10.5px var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.factStrip dd {
+  margin: 0;
+  font: 600 17px/1.35 var(--sans);
+}
+.factStrip dd ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  font-weight: 500;
+  font-size: 15.5px;
+}
+.factStrip small {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.dossierHead .actions {
+  margin-top: 28px;
+  gap: 14px 26px;
+}
+.dossierLead .houseImage {
+  aspect-ratio: 4 / 3.3;
+}
+.houseDossier.gone .dossierLead .houseImage img {
+  filter: grayscale(0.85);
+}
+.dossierLead .specPlate {
+  aspect-ratio: 4 / 3.3;
+  padding: 30px 32px;
+}
+.dossierLead .specYear {
+  font-size: clamp(70px, 7vw, 120px);
+}
+.unverifiedNote {
+  margin-top: 34px;
+  padding: 16px 20px;
+  border: 1.5px dashed var(--tier3);
+  border-radius: 6px;
+  font-size: 15.5px;
+  max-width: 900px;
+}
+.mediaStrip {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(270px, 340px);
+  gap: 24px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  scroll-snap-type: x mandatory;
+}
+.mediaStrip li {
+  scroll-snap-align: start;
+}
+.streetEmbed {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  border-radius: 6px;
+  background: #e9e5d6;
+}
+.dossierBody {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4vw;
+}
+.dossierColumn h2 {
+  margin: 14px 0 20px;
+  font-size: clamp(32px, 2.6vw, 48px);
+}
+.dossierSummary {
+  font: 400 clamp(19px, 1.45vw, 23px) / 1.55 var(--serif);
+  color: #253f39;
+}
+.recordList {
+  margin: 22px 0 0;
+  display: grid;
+}
+.recordList > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.recordList dt {
+  font: 700 11px var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 3px;
+}
+.recordList dd {
+  margin: 0;
+}
+.nearbyList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.nearbyList a {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surfaceWarm);
+  height: 100%;
+}
+.nearbyList li.tier1 a {
+  border-color: var(--tier1Line);
+}
+.nearbyList a:hover {
+  box-shadow: 0 4px 16px #20464022;
+}
+.nearbyPicture {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #e9e5d6;
+}
+.nearbyPicture img,
+.nearbyPicture .offlinePrint {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  font-size: 11px;
+}
+.nearbyList li.gone .nearbyPicture img {
+  filter: grayscale(1);
+}
+.nearbyPicture.plate {
+  display: grid;
+  place-items: center;
+  font: 450 30px var(--serif);
+  border: 1.5px solid var(--ink);
+}
+.nearbyText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.nearbyText strong {
+  font: 450 24px/1.1 var(--serif);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.nearbyDistance {
+  font: 700 11px var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.walkNote {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 14px;
+}
+
+/* ── Phones and narrow screens ────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .survival {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .survival li:nth-child(4) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .nearbyList {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .dossierTop,
+  .dossierBody,
+  .davisHomeGrid {
+    grid-template-columns: 1fr;
+  }
+  .dossierLead {
+    order: -1;
+  }
+  .ribbon {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .survival {
+    grid-template-columns: 1fr 1fr;
+  }
+  .survival li,
+  .survival li + li {
+    padding: 16px 12px 6px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .survival li:nth-child(even) {
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+  }
+  .survival li:last-child {
+    grid-column: 1 / -1;
+  }
+  .pillGroup {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .pills button {
+    white-space: nowrap;
+  }
+  .eventList li {
+    grid-template-columns: 1fr;
+    padding-left: 12px;
+  }
+  .eventList p {
+    font-size: 17px;
+  }
+  .factStrip {
+    grid-template-columns: 1fr;
+  }
+  .recordList > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .nearbyList a {
+    grid-template-columns: 88px 1fr;
+  }
+  .mediaStrip {
+    grid-auto-columns: 82%;
+  }
+  .streetStrip {
+    grid-auto-columns: 78%;
+  }
+}

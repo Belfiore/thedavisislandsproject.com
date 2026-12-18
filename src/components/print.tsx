@@ -1,11 +1,22 @@
 'use client'
 import { useState } from 'react'
 /** A repository's own web preview. When it cannot load, the record beside it still links out. */
-export function Print({ src, alt, eager = false }: { src: string; alt: string; eager?: boolean }) {
+export function Print({
+  src,
+  alt,
+  eager = false,
+  missing = 'Preview unavailable · See the library record',
+}: {
+  src: string
+  alt: string
+  eager?: boolean
+  /** What the reader is told when the preview cannot load. */
+  missing?: string
+}) {
   const [failed, setFailed] = useState<string>()
   return failed === src ? (
     <span className="offlinePrint" role="img" aria-label={alt}>
-      Preview unavailable · See the library record
+      {missing}
     </span>
   ) : (
     <img
