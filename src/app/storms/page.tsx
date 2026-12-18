@@ -15,6 +15,7 @@ import {
 import { TrackViewer } from '@/components/storms/track-viewer'
 import { GaugeChart } from '@/components/storms/gauge-chart'
 import { FloodExplorer } from '@/components/storms/flood-explorer'
+import { StormTheatre } from '@/components/storms/storm-theatre'
 import { ClaimsLadder, BlockGroups } from '@/components/storms/claims'
 import { DemolitionsByYear, RebuildSinceHelene } from '@/components/storms/rebuild-chart'
 import { Cite, LayerTag } from '@/components/storms/common'
@@ -83,6 +84,7 @@ export default function StormsPage() {
         <nav className="stormsToc" aria-label="On this page">
           <a href="#tracks">A century of storms</a>
           <a href="#gauges">Helene and Milton at the gauges</a>
+          <a href="#replay">The two storms, hour by hour</a>
           <a href="#flood">Which parts go under</a>
           <a href="#rebuild">After the water</a>
           <a href="#sources">Sources and limits</a>
@@ -132,6 +134,41 @@ export default function StormsPage() {
         </div>
         <GaugeChart />
         <Cite ids={['src-1207', 'src-1208', 'src-1201', 'src-1202']} />
+      </section>
+
+      <section className="stormsSection" id="replay" aria-labelledby="replayTitle">
+        <div className="stormsIntro">
+          <p className="eyebrow">A replay in Eastern time</p>
+          <h2 id="replayTitle">The two storms, hour by hour</h2>
+          <p>
+            The same gauge readings, laid over the island. The bay rises and falls with the East Bay
+            gauge. Where it goes on land is a model: each patch of ground takes water once the gauge
+            passes the level at which the bay can reach it, drawn at that depth. At Helene’s peak
+            that is one to three feet over most lots, not a wall of water. The sun, the dark and the
+            dawn are where they were. Cloud, rain and sound follow the National Hurricane Center’s
+            track and wind radii, and are a drawing of the weather, not a recording of it.
+          </p>
+          <p>
+            Two things on the island are known from the record and shown as such: Peter O. Knight
+            Airport went under by as much as four feet, and the flood barrier around Tampa General
+            Hospital held. Milton, thirteen days later, is the opposite picture. The bay drains away
+            from the seawalls and the county goes dark.
+          </p>
+        </div>
+        <StormTheatre />
+        <Cite
+          ids={[
+            'src-1207',
+            'src-1212',
+            'src-1206',
+            'src-1218',
+            'src-1225',
+            'src-1227',
+            'src-1229',
+            'src-1230',
+            'src-1213',
+          ]}
+        />
       </section>
 
       <section className="stormsSection" id="flood" aria-labelledby="floodTitle">
@@ -243,8 +280,10 @@ export default function StormsPage() {
           <p>
             Every figure on this page comes from public records and public-domain federal data,
             compiled by the project’s research desk on{' '}
-            {record.asOf.replace(/^(\d{4})-12-(\d{2})$/, 'December $2, $1')}. Nothing here is drawn
-            from a single house: there are no addresses, owners or permit wording.
+            {record.asOf.replace(/^(\d{4})-12-(\d{2})$/, 'December $2, $1')}. Nothing here names a
+            single house: there are no addresses, owners or permit wording. The replay’s last
+            chapter marks where the {demolitions.postHelene.parcels} lots with a demolition permit
+            stand, with the permit’s issue date and nothing else.
           </p>
         </div>
         <ul className="limits">

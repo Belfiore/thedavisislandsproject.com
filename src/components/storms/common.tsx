@@ -30,6 +30,10 @@ const short: Record<string, string> = {
   'src-1218': 'Florida PSC outage reports',
   'src-1219': 'City of Tampa vulnerability assessment',
   'src-1221': 'Bay News 9 on damage letters',
+  'src-1225': 'Aviation Authority on the airfield',
+  'src-1227': 'AIN on the airfield',
+  'src-1229': 'FEMA on the hospital barrier',
+  'src-1230': 'Florida Politics on the hospital barrier',
   'src-1246': 'City of Tampa on damage letters',
 }
 export const shortSource = (id: string) => short[id] ?? sourceById(id)?.title ?? id
