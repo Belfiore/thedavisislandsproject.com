@@ -1,15 +1,15 @@
 import Link from 'next/link'
-import { ArrowRight, Compass, Store, Plane, Waves, BookOpen } from 'lucide-react'
+import { ArrowRight, Compass, BookOpen } from 'lucide-react'
 import { stories } from '@/content/stories'
-import { pool, airport, mapUrl } from '@/content/records'
 import { StoryList } from '@/components/archive'
 import { VillageStrip } from '@/components/building-card'
 import { HomeInvitation } from '@/community/invite'
 import { HomeStorms } from '@/components/storms/home'
+import { HeroPins, IconicPlaces, LandmarkHost } from '@/components/landmarks/home'
 export const metadata = { alternates: { canonical: '/' } }
 export default function Home() {
   return (
-    <>
+    <LandmarkHost>
       <section className="cover">
         <div className="art">
           <img
@@ -17,18 +17,7 @@ export default function Home() {
             alt="Illustrated view across Davis Islands toward Tampa, based on geography © OpenStreetMap contributors"
             fetchPriority="high"
           />
-          <Link href={mapUrl(pool)} className="pin swim">
-            <Waves size={17} />
-            {pool.name}
-          </Link>
-          <Link href="/village" className="pin shops">
-            <Store size={16} />
-            The Village
-          </Link>
-          <Link href={mapUrl(airport)} className="pin air">
-            <Plane size={16} />
-            {airport.name}
-          </Link>
+          <HeroPins />
         </div>
         <div className="intro">
           <p className="eyebrow">
@@ -67,9 +56,10 @@ export default function Home() {
         </div>
         <StoryList items={stories.slice(0, 3)} />
       </section>
+      <IconicPlaces />
       <VillageStrip />
       <HomeStorms />
       <HomeInvitation />
-    </>
+    </LandmarkHost>
   )
 }
