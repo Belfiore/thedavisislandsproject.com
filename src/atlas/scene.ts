@@ -15,6 +15,7 @@ import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel } from './geometry'
 import { historicalLayers } from './history'
 import { atPool } from './pool'
+import { houseMarks, disposeMarks, type HouseMark } from './house-marks'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
 import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
 import { first } from '@/content/village'
@@ -34,6 +35,10 @@ export interface View {
   shade?: boolean
   /** Debug: a camera pose to open on (`?cam=x,z,zoom,bearing,tilt`), in metres and degrees. */
   camera?: number[]
+  /** The D. P. Davis and Davis-era houses layer is on (`?layer=houses`). */
+  houses?: boolean
+  /** The house opened on that layer, to fly to. */
+  house?: Point
 }
 /**
  * The way to the sun, as a unit vector: a mid-morning sun in the east-north-east, 48 degrees up.
@@ -48,6 +53,8 @@ const haze = '#cfe2e6'
  * pixels wide and the plain form reads the same, at a fraction of the triangles.
  */
 const leafy = 7
+/** The middle of the houses layer: between the Aegean Avenue houses and 418 Blanca Avenue. */
+const housesCentre: Point = [-82.4593, 27.9283]
 export function start(
   canvas: HTMLCanvasElement,
   data: AtlasData,
@@ -377,6 +384,21 @@ export function start(
       })
       el.hidden = !placed
     }
+    placeHouses()
+  }
+  /** Stands each house pin over its parcel centre, and hides those out of view. */
+  function placeHouses() {
+    host.dataset.near = camera.zoom >= 2.4 ? 'true' : 'false'
+    for (const el of host.querySelectorAll<HTMLElement>('[data-house]')) {
+      const [x, z] = local([Number(el.dataset.lon), Number(el.dataset.lat)])
+      const projected = new T.Vector3(x, 1, z).project(camera)
+      const left = ((projected.x + 1) * width) / 2,
+        top = ((1 - projected.y) * height) / 2
+      const out = !view?.houses || !!view.walk || left < 4 || left > width - 4 || top < 4 || top > height - 4
+      el.style.visibility = out ? 'hidden' : 'visible'
+      el.style.left = left + 'px'
+      el.style.top = top + 'px'
+    }
   }
   /** Asks for a frame, with its shadows drawn afresh. */
   function request() {
@@ -399,6 +421,14 @@ export function start(
     if (view.camera?.length === 5 && view.camera.every(Number.isFinite)) {
       const [x, z, zoomed, degrees, tilt] = view.camera
       return fly({ x, z, y: 0, zoom: zoomed, turn: (-degrees * Math.PI) / 180, tilt: (tilt * Math.PI) / 180 }, true)
+    }
+    // The houses layer frames the houses in any year, or flies to the one opened.
+    if (view.houses && !place && !building) {
+      const [x, z] = local(view.house ?? housesCentre)
+      const span = view.house ? 170 : 1500
+      const direction = view.house ? new T.Vector3(0.76, 0.95, 0.77) : width < 650 ? new T.Vector3(0.26, 1.45, 1) : new T.Vector3(1.1, 1.5, 0.9)
+      fly({ x, y: 0, z, zoom: Math.min(2400 / span, (2400 * width) / height / span), ...toward(direction) }, instant)
+      return
     }
     let point: Point = village ? [-82.45369, 27.92647] : [-82.4551, 27.9226]
     if (place) point = place.point
@@ -633,7 +663,22 @@ export function start(
       return
     }
     pickOut()
-    focus(initial)
+    // On the houses layer the year slider moves through time without moving the camera.
+    const aim = JSON.stringify([view.houses, view.house, view.place?.id, view.building?.id, view.houses ? 0 : view.year, view.camera])
+    if (initial || !view.houses || aim !== aimed) focus(initial)
+    aimed = aim
+  }
+  let aimed = ''
+  let rings: T.Group | undefined
+  /** The houses layer's ground rings: one per house shown, a dashed ghost for one that is gone. */
+  function houses(list: HouseMark[]) {
+    if (rings) {
+      scene.remove(rings)
+      disposeMarks(rings)
+      rings = undefined
+    }
+    if (list.length) scene.add((rings = houseMarks(list)))
+    request()
   }
   /** Picks out the selected building on the island map, in its measured form. */
   function pickOut() {
@@ -726,6 +771,7 @@ export function start(
   reduced.addEventListener('change', request)
   return {
     update,
+    houses,
     island,
     hover,
     zoom: (factor: number) => (view.walk ? walker.adjust(factor) : ease((p) => ({ ...p, zoom: p.zoom * factor }))),
@@ -752,6 +798,7 @@ export function start(
       canvas.removeEventListener('webglcontextlost', fail)
       document.removeEventListener('visibilitychange', woken)
       reduced.removeEventListener('change', request)
+      if (rings) disposeMarks(rings)
       dispose(scene)
       water.dispose()
       greenery.dispose()
