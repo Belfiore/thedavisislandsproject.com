@@ -1,0 +1,927 @@
+/* The landmarks: the shared story drawer, its photographs and lightbox, status pills and plates. */
+.lmStatus,
+.lmEra {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font: 650 11px/1.25 var(--sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.lmStatus i,
+.lmDot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.lmStatus.standing {
+  background: #e3eee8;
+  color: #1d5b4c;
+}
+.lmStatus.transformed {
+  background: #eef0e1;
+  color: #5b5a24;
+}
+.lmStatus.demolished {
+  background: #f4e8df;
+  color: #8a4a2c;
+}
+.lmStatus.demolished i,
+.lmDot.demolished {
+  background: transparent;
+  border: 1.5px dashed currentColor;
+  width: 9px;
+  height: 9px;
+}
+.lmStatus.small {
+  padding: 3px 8px;
+  font-size: 10.5px;
+}
+.lmEra {
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 550;
+}
+.lmDot.standing {
+  color: #1d6b58;
+}
+.lmDot.transformed {
+  color: #7a7430;
+}
+.lmDot.demolished {
+  color: #9b5a3a;
+}
+
+/* A plate in place of a photograph: dignified, not a broken image. */
+.lmPlate {
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 140px;
+  padding: 18px 18px 16px;
+  background:
+    linear-gradient(160deg, #f3efe1 0%, #ebe6d3 100%),
+    #ece7d6;
+  color: var(--ink);
+  text-align: left;
+  border: 1px solid #e0dac6;
+}
+.lmPlate small {
+  font: 650 10.5px/1.3 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.lmPlate b {
+  font: 450 clamp(22px, 2vw, 28px) / 1.05 var(--serif);
+  letter-spacing: -0.03em;
+}
+.lmPlate em {
+  font: italic 400 13px/1.3 var(--serif);
+  color: var(--muted);
+}
+.lmPlate > span {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.lmPlate.compact {
+  min-height: 0;
+  padding: 12px;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+.lmPlate.compact > span {
+  max-width: 24ch;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.lmPlate.captioned em {
+  max-width: 34ch;
+  font: italic 400 clamp(17px, 1.5vw, 20px) / 1.25 var(--serif);
+  color: var(--ink);
+}
+.lmPlate.demolished {
+  background: repeating-linear-gradient(135deg, #f1e9dc 0 9px, #ede3d3 9px 18px);
+}
+
+/* The drawer. */
+/* The landmark story: the sidebar on /explore, a side sheet on the home page, and on a phone a
+   sheet from the bottom. Hierarchy comes from type and space, not boxes. */
+.lmDrawer {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+  --pad: clamp(22px, 2vw, 32px);
+}
+.lmBar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 8px calc(var(--pad) - 12px) 8px calc(var(--pad) - 12px);
+  background: var(--paper);
+}
+.lmBar.scrolled {
+  box-shadow: 0 1px 0 var(--line);
+}
+.lmBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 22px;
+  font: 600 15px/1 var(--sans);
+  color: var(--ink);
+}
+.lmBack:hover,
+.lmClose:hover,
+.lmHandle:hover {
+  background: var(--light);
+}
+.lmBarTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 500 17px/1.2 var(--serif);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.lmBar.scrolled .lmBarTitle {
+  opacity: 1;
+}
+.lmClose {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.lmHandle {
+  display: none;
+}
+.lmHead {
+  padding: 4px var(--pad) 0;
+}
+.lmKind {
+  margin: 6px 0 8px;
+  font: 600 14px/1.3 var(--sans);
+  color: var(--accent);
+}
+.lmDrawer h2 {
+  margin: 0;
+  border: 0;
+  font: 450 clamp(32px, 2.55vw, 41px) / 1.08 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.lmDrawer h2:focus {
+  /* Focus is moved here for screen readers when a place opens; the heading is not a control. */
+  outline: none;
+}
+.lmAddress,
+.lmState,
+.lmYearNote {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  font: 400 15px/1.5 var(--sans);
+  color: var(--muted);
+}
+.lmAddress {
+  margin-top: 10px;
+}
+.lmAddress svg,
+.lmYearNote svg {
+  flex: none;
+  margin-top: 3px;
+}
+.lmState {
+  align-items: center;
+  margin-top: 4px;
+  color: var(--ink);
+}
+.lmState .lmDot {
+  margin: 0 3px 0 4px;
+}
+.lmDrawer.lost .lmState {
+  color: #8a4229;
+}
+.lmYearNote {
+  margin-top: 4px;
+  color: var(--ink);
+}
+.lmBody {
+  padding: 20px var(--pad) 48px;
+}
+.lmPhotoWait {
+  aspect-ratio: 3 / 2;
+  border-radius: 4px;
+  background: #ebe8dc;
+}
+.lmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 0;
+}
+.lmActions .primary {
+  min-height: 46px;
+  padding: 10px 20px;
+  font-size: 15px;
+}
+.lmCopy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid #c9cbbb;
+  border-radius: 30px;
+  font: 600 15px/1.2 var(--sans);
+  color: var(--ink);
+}
+.lmCopy:hover {
+  border-color: var(--ink);
+}
+.lmIntro {
+  margin: 26px 0 0;
+  max-width: 62ch;
+  font: 400 18.5px/1.6 var(--serif);
+  color: #1d3d38;
+  text-wrap: pretty;
+}
+/* With no photograph above it, the story starts right under the heading. */
+.lmBody > .lmIntro:first-child {
+  margin-top: 4px;
+}
+.lmLoading {
+  color: var(--muted);
+}
+.lmLoading a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lmMore {
+  margin-top: 6px;
+}
+.lmMore summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font: 600 15px/1.2 var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-color: #a6503280;
+  text-underline-offset: 5px;
+}
+.lmMore summary::-webkit-details-marker {
+  display: none;
+}
+.lmMore summary:after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: -3px 0 0 4px;
+  border: solid currentColor;
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(45deg);
+}
+.lmMore[open] summary {
+  display: none;
+}
+.lmStory p {
+  margin: 14px 0 0;
+  max-width: 62ch;
+  font: 400 17px/1.65 var(--serif);
+  color: #24433d;
+  text-wrap: pretty;
+}
+.lmSection {
+  margin-top: 38px;
+}
+.lmDrawer h3 {
+  margin: 0 0 12px;
+  font: 450 24px/1.2 var(--serif);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-transform: none;
+}
+.lmFacts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lmFacts li {
+  position: relative;
+  padding-left: 20px;
+  font: 400 16px/1.55 var(--sans);
+  text-wrap: pretty;
+}
+.lmFacts li:before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--accent);
+}
+.landmarkDates {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.landmarkDates:before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  bottom: 10px;
+  width: 1.5px;
+  background: #d8d2bf;
+}
+.landmarkDates li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(84px, auto) 1fr;
+  gap: 2px 14px;
+  padding-left: 22px;
+  font: 400 15.5px/1.5 var(--sans);
+}
+.landmarkDates li:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.landmarkDates li[data-current='past']:before {
+  background: var(--accent);
+}
+.landmarkDates time {
+  font-weight: 650;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.lmNearby {
+  display: grid;
+  gap: 2px;
+  margin: 0 -10px;
+  padding: 0;
+  list-style: none;
+}
+.lmNearby button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  text-align: left;
+  color: var(--ink);
+}
+.lmNearby button:hover {
+  background: var(--light);
+}
+.lmNearby span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.lmNearby b {
+  font: 500 17px/1.3 var(--serif);
+}
+.lmNearby small {
+  font: 400 14px/1.4 var(--sans);
+  color: var(--muted);
+}
+.lmDisclosures {
+  margin-top: 38px;
+  border-top: 1px solid var(--line);
+}
+.lmDetails {
+  border-bottom: 1px solid var(--line);
+}
+.lmDetails summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  font: 600 16px/1.3 var(--sans);
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.lmDetails summary::-webkit-details-marker {
+  display: none;
+}
+.lmDetails summary:after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 6px 0 0;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+.lmDetails[open] summary:after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+.lmDetails[open] {
+  padding-bottom: 20px;
+}
+.lmDetailsLead {
+  margin: 0 0 10px;
+  font: 400 15px/1.5 var(--sans);
+  color: var(--muted);
+}
+.lmDetails h4 {
+  margin: 20px 0 6px;
+  font: 600 15px/1.4 var(--sans);
+}
+.lmDetails .caution {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.landmarkFacts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.landmarkFacts div {
+  display: grid;
+  gap: 2px;
+}
+.landmarkFacts dt {
+  font: 600 14px/1.4 var(--sans);
+  color: var(--muted);
+}
+.landmarkFacts dd {
+  margin: 0;
+  font: 400 15px/1.5 var(--sans);
+}
+.lmSources ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lmSources li {
+  display: grid;
+  gap: 2px;
+  font: 400 15px/1.45 var(--sans);
+}
+.lmSources a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #10302b66;
+  text-underline-offset: 3px;
+}
+.lmSources small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.lmCommunity p {
+  margin: 0 0 14px;
+  max-width: 60ch;
+  font: 400 15.5px/1.55 var(--sans);
+  color: var(--muted);
+}
+.lmRecords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lmRecords .secondary {
+  min-height: 46px;
+  font-size: 15px;
+}
+
+/* The place panel shares the landmark sheet's look; these undo the older panel rules it inherits. */
+.lmDrawer.placeSheet h2 {
+  margin: 0;
+  font: 450 clamp(32px, 2.55vw, 41px) / 1.08 var(--serif);
+}
+.lmDrawer.placeSheet .address {
+  display: block;
+  margin: 10px 0 0;
+  font: 400 15px/1.5 var(--sans);
+  color: var(--muted);
+}
+.lmDrawer.placeSheet .summary {
+  margin: 24px 0 0;
+  max-width: 62ch;
+  font: 400 17.5px/1.6 var(--serif);
+  color: #1d3d38;
+}
+.lmDrawer.placeSheet .caution {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.lmDrawer.placeSheet .lmActions .primary {
+  width: auto;
+  margin: 0;
+}
+.lmDrawer.placeSheet .lmRecords {
+  margin-top: 16px;
+}
+.lmDrawer.placeSheet .lmDisclosures {
+  margin-top: 28px;
+}
+
+/* On the home page, a side sheet over the page. */
+.lmDrawer.home {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(500px, 100vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: -8px 0 30px #10302b2e;
+  animation: lmIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* On /explore it fills the sidebar, which is what scrolls. */
+.atlas .legend:has(> .lmDrawer.explore) {
+  padding: 0;
+}
+@keyframes lmIn {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+@keyframes lmUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+/* On a phone: the map stays on top and the story is a sheet under it, first as a short preview,
+   then, with the handle or "More", at nearly full height. On the home page it floats over the page.
+   On /explore the panel under the map grows into the sheet, so nothing covers the 3D canvas. */
+@media (max-width: 740px) {
+  .lmDrawer {
+    --pad: 20px;
+  }
+  .lmDrawer.home {
+    left: 0;
+    top: auto;
+    width: auto;
+    max-height: 64dvh;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -6px 26px #10302b38;
+    animation: lmUp 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: max-height 0.25s;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .lmDrawer.home.expanded {
+    max-height: 94dvh;
+  }
+  .atlas .legend:has(> .lmDrawer.explore) {
+    height: 50%;
+    margin-top: -16px;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -6px 22px #10302b33;
+    overscroll-behavior: contain;
+    transition: height 0.25s;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .atlas .legend:has(> .lmDrawer.explore.expanded) {
+    height: 92%;
+  }
+  /* Expanded, the map is a strip above the sheet: it keeps the selected pin and lets its
+     controls, years and notes wait until the sheet comes back down. */
+  .atlas:has(.lmDrawer.explore.expanded) .mapWrap > :not(.stage, canvas, .active) {
+    visibility: hidden;
+  }
+  .lmBar {
+    min-height: 54px;
+    padding: 6px 8px 4px 12px;
+    border-radius: 18px 18px 0 0;
+  }
+  .lmBack {
+    display: none;
+  }
+  .lmBarTitle {
+    display: none;
+  }
+  .lmHandle {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    min-height: 44px;
+    margin-left: 44px;
+    border-radius: 22px;
+    color: var(--ink);
+  }
+  .lmGrip {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 40px;
+    height: 5px;
+    margin-left: -20px;
+    border-radius: 3px;
+    background: #c9c8b8;
+  }
+  .lmHandleText {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    font: 600 14px/1 var(--sans);
+  }
+  .lmClose {
+    margin-left: 0;
+    background: #efede2;
+  }
+  .lmHead {
+    padding-top: 0;
+  }
+  .lmDrawer h2 {
+    font-size: 30px;
+  }
+  .lmBody {
+    padding-top: 16px;
+  }
+  .lmIntro {
+    font-size: 17.5px;
+  }
+  .lmStory p {
+    font-size: 16.5px;
+  }
+  .lmDrawer h3 {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lmDrawer,
+  .atlas .legend {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Home: the two pins added to the illustration. Placed by eye over the artist's view. */
+.club {
+  left: 57%;
+  top: 32%;
+}
+.coliseum {
+  left: 55%;
+  top: 54%;
+}
+.pin.ghost {
+  background: #f7f1e6e6;
+  color: #7b4630;
+  box-shadow:
+    0 2px 8px #162a2526,
+    inset 0 0 0 1px #a6503266;
+  font-weight: 600;
+  font-style: italic;
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: -0.01em;
+}
+.pin.ghost:before {
+  background: repeating-linear-gradient(#a65032aa 0 3px, transparent 3px 6px);
+  box-shadow: none;
+}
+.pin.ghost:after {
+  background: transparent;
+  border: 1.5px dashed #a65032;
+  box-shadow: none;
+  width: 11px;
+  height: 11px;
+  top: calc(100% + 21px);
+}
+.pin.ghost:hover {
+  background: #7b4630;
+  color: #fff;
+}
+@media (max-width: 1080px) {
+  .club {
+    left: 56%;
+    top: 31%;
+  }
+  .coliseum {
+    left: 55%;
+    top: 55%;
+  }
+  .pin.ghost {
+    font-size: 13px;
+  }
+}
+@media (max-width: 740px) {
+  .pin.wide {
+    display: none;
+  }
+}
+
+/* Home: the band of featured landmarks. */
+.lmBandIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin: -6px 0 26px;
+}
+.lmBandIntro p {
+  max-width: 40em;
+  color: var(--muted);
+  font-size: 16px;
+}
+.lmPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 30px;
+  background: #ecede2;
+}
+.lmPills button {
+  border-radius: 24px;
+  padding: 8px 14px;
+  font: 600 13px/1.2 var(--sans);
+  white-space: nowrap;
+}
+.lmPills button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.lmCards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 38px 1.8vw;
+}
+.lmCards article {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+}
+.lmCardPicture {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.22;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #e7e3d3;
+  margin-bottom: 8px;
+}
+.lmCardPicture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.9) sepia(0.06);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lmCards article:hover .lmCardPicture img {
+  transform: scale(1.03);
+}
+.lmCardPicture .lmPlate {
+  min-height: 0;
+}
+.lmCardYear {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: #faf8f0e0;
+  font: 650 11px/1.4 var(--sans);
+}
+.lmCards .lost .lmCardPicture {
+  outline: 1.5px dashed #a6503280;
+  outline-offset: 3px;
+}
+.lmCards .lost .lmCardPicture img {
+  filter: grayscale(0.55) sepia(0.25);
+}
+.lmCards h3 {
+  font-size: clamp(21px, 1.55vw, 27px);
+  line-height: 1.1;
+  margin-top: 4px;
+}
+.lmCards h3 a:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.lmCardEra {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.lmCardSummary {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lmCardMap {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lmCardCredit {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: #6c7a74;
+}
+@media (max-width: 1100px) {
+  .lmCards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 740px) {
+  .lmBandIntro {
+    margin: -4px 0 18px;
+  }
+  .lmBandIntro p {
+    font-size: 15px;
+  }
+  /* A phone swipes along one row, so the band stays short. */
+  .lmCards {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    margin-right: calc(-1 * var(--gutter));
+    padding: 0 var(--gutter) 8px 0;
+    overscroll-behavior-x: contain;
+  }
+  .lmCards li {
+    flex: 0 0 76%;
+    scroll-snap-align: start;
+  }
+  .lmCards h3 {
+    font-size: 24px;
+  }
+}

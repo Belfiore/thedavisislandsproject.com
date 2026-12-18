@@ -1,0 +1,193 @@
+'use client'
+import { useRef, useState, useTransition } from 'react'
+import dynamic from 'next/dynamic'
+import { ArrowUpRight, Images, Maximize2 } from 'lucide-react'
+import type { GalleryItem } from './types'
+import './gallery.css'
+
+// The viewer is fetched the first time a photograph is opened, so the sidebar does not wait for it.
+const Gallery = dynamic(() => import('./gallery'))
+
+/** The archive credit without its rights tag, for the short line under the previews. */
+const shortCredit = (credit: string) =>
+  credit.replace(/\s*\((?:NoC-US|CC [^)]+)\)\.?$/, '').replace(/\.$/, '')
+
+/**
+ * A place's photographs in the sidebar: one large photograph with its date, description and
+ * credit, a row of previews, and a button to see them all. Any photograph opens the full-window
+ * gallery at that photograph, and closing it returns the reader to the very control they used.
+ * A place with no reviewed photograph draws nothing at all.
+ */
+export function PhotoCollection({
+  title,
+  items,
+  featured = 0,
+  note,
+  previews = 3,
+}: {
+  /** The place the photographs belong to, named in the gallery. */
+  title: string
+  /** Every photograph, in the order the gallery moves through them (oldest first). */
+  items: GalleryItem[]
+  /** Which photograph leads. */
+  featured?: number
+  /** A line under the lead photograph, such as how its date relates to the map's year. */
+  note?: string
+  /** How many other photographs are previewed. */
+  previews?: number
+}) {
+  const [open, setOpen] = useState<number>()
+  const [, startTransition] = useTransition()
+  const opener = useRef<HTMLElement | null>(null)
+  if (!items.length) return null
+  const lead = items[Math.min(Math.max(featured, 0), items.length - 1)]
+  const leadIndex = items.indexOf(lead)
+  const others = items.filter((p) => p !== lead)
+  const shown = others.slice(0, previews)
+  const more = others.length - shown.length
+  const credits = [...new Set(shown.map((p) => shortCredit(p.credit)))]
+
+  function show(i: number, from: HTMLElement) {
+    opener.current = from
+    startTransition(() => setOpen(i))
+  }
+  function shut() {
+    setOpen(undefined)
+    // Back to the control that opened it, without scrolling the sidebar.
+    requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }))
+  }
+
+  return (
+    <section
+      className="pcSet"
+      aria-label={`Photographs of ${title}`}
+      data-photo-count={items.length}
+    >
+      <figure className="pcLead" data-asset={lead.id}>
+        <button
+          className="pcLeadButton"
+          onClick={(e) => show(leadIndex, e.currentTarget)}
+          aria-label={`Open photograph ${leadIndex + 1} of ${items.length}: ${lead.title}, ${lead.date}`}
+          data-photo-open={lead.id}
+        >
+          <Frame item={lead} />
+          <span className="pcEnlarge" aria-hidden="true">
+            <Maximize2 size={18} />
+          </span>
+        </button>
+        <figcaption>
+          <span className="pcDate">
+            {lead.date}
+            {lead.note && <span className="pcQualifier"> · {lead.note}</span>}
+          </span>
+          <span className="pcCaption">{lead.title}</span>
+          {note && <span className="pcYearNote">{note}</span>}
+          <span className="pcCredit">
+            {lead.creator && !lead.credit.includes(lead.creator) ? `${lead.creator} · ` : ''}
+            {lead.credit}
+            {lead.rights && !lead.credit.includes(lead.rights) ? ` · ${lead.rights}` : ''}
+            {lead.source && (
+              <>
+                {' '}
+                <a href={lead.source} target="_blank" rel="noreferrer">
+                  Archive record <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              </>
+            )}
+          </span>
+        </figcaption>
+      </figure>
+      {shown.length > 0 && (
+        <>
+          <ul className="pcPreviews" data-count={shown.length}>
+            {shown.map((p, n) => {
+              const i = items.indexOf(p)
+              const last = n === shown.length - 1 && more > 0
+              return (
+                <li key={p.id} data-asset={p.id}>
+                  <button
+                    onClick={(e) => show(i, e.currentTarget)}
+                    aria-label={`Open photograph ${i + 1} of ${items.length}: ${p.title}, ${p.date}`}
+                    data-photo-open={p.id}
+                  >
+                    <Frame item={p} thumb />
+                    {last && (
+                      <span className="pcMore" aria-hidden="true">
+                        +{more}
+                      </span>
+                    )}
+                  </button>
+                  <span className="pcPreviewDate">{p.date}</span>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="pcPreviewCredit">Previews · {credits.join('; ')}</p>
+        </>
+      )}
+      {items.length > 1 && (
+        <button className="pcAll" onClick={(e) => show(leadIndex, e.currentTarget)} data-photo-all>
+          <Images size={18} aria-hidden="true" />
+          View all {items.length} photographs
+        </button>
+      )}
+      {open !== undefined && (
+        <Gallery title={title} items={items} index={open} onIndex={setOpen} onClose={shut} />
+      )}
+    </section>
+  )
+}
+
+/**
+ * The picture in its own proportions, once they are known. If it cannot load, a quiet panel with
+ * its year stands in, and the caption and record beside it stay.
+ */
+function Frame({ item, thumb = false }: { item: GalleryItem; thumb?: boolean }) {
+  const [failed, setFailed] = useState<string>()
+  const [ratio, setRatio] = useState<number>()
+  const src = thumb ? (item.thumb ?? item.src) : item.src
+  if (failed === src)
+    return (
+      <span className={'pcMissing' + (thumb ? ' thumb' : '')} role="img" aria-label={item.alt}>
+        {!thumb && <span>Photograph unavailable here</span>}
+        <small>
+          {thumb
+            ? (item.date.match(/\d{4}/)?.[0] ?? item.date)
+            : 'The description and archive record are below'}
+        </small>
+      </span>
+    )
+  return (
+    // Until its proportions are known, the frame holds a 3:2 space so the sidebar does not jump.
+    <span
+      className={
+        thumb ? 'pcThumb' : 'pcFrame' + (ratio ? (ratio < 1 ? ' portrait' : '') : ' pending')
+      }
+    >
+      <img
+        key={src}
+        src={src}
+        srcSet={
+          !thumb && item.thumb && item.thumb !== item.src
+            ? `${item.thumb} 480w, ${item.src} 1200w`
+            : undefined
+        }
+        sizes={thumb ? undefined : '(max-width: 740px) 100vw, 460px'}
+        alt={thumb ? '' : item.alt}
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        ref={(node) => {
+          if (!node?.complete) return
+          if (node.naturalWidth === 0 && node.currentSrc) setFailed(src)
+          else if (node.naturalWidth && !thumb && !ratio)
+            setRatio(node.naturalWidth / node.naturalHeight)
+        }}
+        onLoad={(e) =>
+          !thumb && setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)
+        }
+        onError={() => setFailed(src)}
+      />
+    </span>
+  )
+}
