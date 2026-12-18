@@ -1,3 +1,21 @@
+# Selling the Dream: /branding · December 18, 2026
+
+Branch `claude/branding-exhibit`, from main at `d4aae40`, with research batch 97xx merged in unchanged from `research/branding-marketing-ephemera-97xx` (pull request 33, still open), because the exhibit compiles from it. `research/`, the homepage, the atlas, `/storms` and `/values` were not touched.
+
+- **Data.** `scripts/compile-branding.mjs` (in `npm run catalog`) writes the ignored `src/content/branding.generated.json`: all 73 items with short titles, readable dates, the printed copy split from how it was read, design notes, credit, rights, the source record, the batch claims with their evidence class, and a reader caution where research left one. Pictures only for the 68 cleared items; the other 5 are link-only. The exhibit's curation (hero, chapters, four quotations, four panel captions) lives in the compiler and fails the build if a quotation is not in the dataset word for word. `src/content/branding.ts` types it and holds the archive filter. 11 tests in `tests/branding.test.ts`.
+- **/branding**, in the main nav after Houses. A hero diptych (the October 1924 *Suniland* page and the Tichnor linen Davis Boulevard card); chapter one, the five *Suniland* pages in a row with one line each, the wordmark drawn unboxed and boxed in the site's type, the bird emblem and DPD seal marked as interpretations, and four verified lines of copy; chapter two, the 1924 Curteich dredging card with its four panel captions, the sales office, prospect bus, fountain and Coliseum shoot, then the pool rendering and two linen cards; then the archive.
+- **Archive.** One control bar: category pills with counts, a search box, a quiet "Featured only" toggle. Cards carry the picture in a mat, a short title and a date, nothing else.
+- **Lightbox.** `/branding?item=<asset_id>`, opened in place from any piece. Picture fitted or enlarged, printed copy, design and print notes, the record's claims with evidence labels, caution, maker, holder, credit, rights pill, "View original record" and "Copy link". Esc and Back close it; ← and → step through the run it was opened from (the five ads, chapter two, or the archive as filtered). A failed preview becomes a typographic plate.
+- **Header.** Ten main links no longer fit the old spacing: from 901 to 1440 px the nav sat against the logo. The header nav now has its own tighter gap and keeps at least 14 px from the logo and the search, and below 1240 px its links drop to 14 px and the search loses its label.
+
+What is honest to say about it:
+
+- This container cannot reach the image hosts (USF, Internet Archive and Digital Commonwealth are refused by its network; the library refuses its browser), so every picture was seen only as its fallback plate. Layout, the lightbox, filters and keyboard were checked; the pictures themselves need a look on a preview deployment.
+- The hero's two items also appear in the chapters, as the brief asks: the October ad in the run of five, the Davis Boulevard card among the linen cards.
+- The wordmark diagrams are set in the site's type and say so. They are not facsimiles.
+
+Typecheck, 199 application tests (11 new), 10 Python tests and the production build passed. Of 59 Chrome journeys (5 new in `tests/browser/branding.spec.ts`), 58 passed: the Village business-card gallery waits for a photograph from thatssotampa.com, which this session's network refuses, as on earlier branches. The repository pins a newer Playwright than the container's browser, so the journeys ran against the installed Chromium. Checked at 1440 by 900 and 390 by 844: `/branding`, `/branding?item=ast-9746` and the link-only `/branding?item=ast-2220`.
+
 # Waterfront landmarks · December 18, 2026
 
 Branch `fable/waterfront-landmarks`, from main at `f2bb605` and brought up to main at `a0c77a9` (the houses layer), which it leaves as it was. Pull request open, not merged and not deployed. `research/` and `src/app/village/` were read and not changed.
