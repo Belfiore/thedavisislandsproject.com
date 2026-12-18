@@ -7,6 +7,18 @@ body:has(.atlas) footer {
   display: grid;
   grid-template-columns: clamp(330px, 27vw, 450px) 1fr;
 }
+/* A selected place needs room for its photographs, so the sidebar widens while one is open. The
+   map keeps the rest, and the camera frames the place in what is left. */
+@media (min-width: 901px) {
+  .atlas.selected:not(.village) {
+    grid-template-columns: clamp(380px, 32vw, 520px) 1fr;
+  }
+}
+@media (min-width: 741px) and (max-width: 900px) {
+  .atlas.selected:not(.village) {
+    grid-template-columns: 340px 1fr;
+  }
+}
 .legend {
   background: var(--paper);
   padding: clamp(26px, 2.5vw, 50px);
@@ -240,6 +252,12 @@ canvas:focus-visible {
 .hint dd {
   margin: 0;
   color: var(--muted);
+}
+/* With a place open the map narrows, and the year bar reaches the corner the keys sit in. */
+@media (min-width: 741px) and (max-width: 1180px) {
+  .atlas.selected .hint {
+    bottom: 100px;
+  }
 }
 @media (max-width: 740px) {
   .hint {

@@ -102,6 +102,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   // One of the 24 landmarks, in any year: `?landmark=davis-islands-coliseum&year=1926`. Older links
   // by a waterfront landmark's short id (`?landmark=tgh`) still open it. A place or a building asked
   // for by name comes first, and the houses layer has the map to itself.
+  // The landmark story told about the selected place, if research wrote one.
+  const story = !village && place ? catalog.find((l) => placeOf(l) === place) : undefined
   const mark = !village && !layer && !requested && !asked ? landmarkBySlug(params.get('landmark')) : undefined
   const index = village && !future ? stops.findIndex((stop) => stop.key === params.get('walk')) : -1
   const stop = stops[index]
@@ -427,14 +429,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           />
         ) : place || building ? (
           <>
-            <Panel view={view} photo={selectedPrint?.id} close={() => go()} measured={building && year === present ? measured?.(building.id)[0] : undefined} />
-            {!village && place && catalog.find((l) => placeOf(l) === place) && (
-              <button className="secondary landmarkLink" onClick={() => visit(catalog.find((l) => placeOf(l) === place)!.slug)}>
-                Read the landmark story
-                <ArrowUpRight size={15} />
-              </button>
-            )}
-            {village && year === 2024 && <Surge hour={storm} onHour={setHour} />}
+            <Panel view={view} photo={selectedPrint?.id} close={() => go()} measured={building && year === present ? measured?.(building.id)[0] : undefined} story={story ? () => visit(story.slug) : undefined}>
+              {village && year === 2024 && <Surge hour={storm} onHour={setHour} />}
+            </Panel>
           </>
         ) : walk && status === 'ready' ? (
           <section className="streetLegend">
