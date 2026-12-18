@@ -85,15 +85,17 @@ test('the gallery steps through a landmark’s photographs and Escape closes onl
   await expect(drawer.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '5')
   const opener = drawer.getByRole('button', { name: 'View all 5 photographs' })
   await opener.click()
-  const box = page.locator('dialog.pvView')
+  const box = page.locator('dialog.photoViewer')
   await expect(box).toBeVisible()
-  await expect(box.getByRole('button', { name: 'Close photographs' })).toBeFocused()
-  // Every photograph is listed, oldest first.
-  const thumbs = box.getByRole('list', { name: 'All photographs' }).getByRole('button')
-  await expect(thumbs).toHaveCount(5)
-  const years = await thumbs.evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')!.match(/\b(1[89]\d\d|20\d\d)\b/)![1]))
+  await expect(box.getByRole('button', { name: 'Close viewer (Esc)' })).toBeFocused()
+  // Every photograph is there, oldest first, and the arrows wrap round.
+  const years: string[] = []
+  for (let i = 0; i < 5; i++) {
+    await expect(box.locator('.lightboxCount')).toHaveText(`${i + 1} of 5`)
+    years.push((await box.locator('.pvDate').textContent())!.match(/\b(1[89]\d\d|20\d\d)\b/)![1])
+    await page.keyboard.press('ArrowRight')
+  }
   expect(years).toEqual([...years].sort())
-  await thumbs.first().click()
   await expect(box).toContainText('Photograph 1 of 5')
   await expect(box.getByRole('link', { name: /See the original/ })).toHaveAttribute('href', /^https:\/\//)
   await expect(box).toContainText(/Burgert Brothers|Public Library/)

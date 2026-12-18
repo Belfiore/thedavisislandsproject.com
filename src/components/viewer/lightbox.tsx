@@ -132,6 +132,19 @@ export function Lightbox({
       }}
       onClose={() => open && onClose()}
       onKeyDown={(e) => {
+        // Tab goes round the viewer's own controls; it never leaves for the page behind or the browser.
+        if (e.key === 'Tab' && dialog.current) {
+          const stops = [
+            ...dialog.current.querySelectorAll<HTMLElement>(
+              'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
+            ),
+          ].filter((el) => el.getClientRects().length > 0)
+          const first = stops[0]
+          const last = stops[stops.length - 1]
+          if (first && e.shiftKey && document.activeElement === first) (e.preventDefault(), last.focus())
+          else if (last && !e.shiftKey && document.activeElement === last) (e.preventDefault(), first.focus())
+          return
+        }
         const tag = (e.target as HTMLElement).tagName
         if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return
         if (e.key === 'ArrowRight' && onStep) (e.preventDefault(), onStep(1))

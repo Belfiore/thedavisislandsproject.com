@@ -36,10 +36,10 @@ test('filter the collection, inspect a print and return to its evidence year', a
   // Browsing in the gallery leaves the address, year and selection alone.
   const address = page.url()
   await page.locator('.pcLead [data-photo-open]').click()
-  const gallery = page.locator('dialog.pvView')
-  await expect(gallery.getByRole('button', { name: 'Close photographs' })).toBeFocused()
+  const gallery = page.locator('dialog.photoViewer')
+  await expect(gallery.getByRole('button', { name: 'Close viewer (Esc)' })).toBeFocused()
   await page.keyboard.press('ArrowLeft')
-  await expect(gallery.locator('.pvStage img')).toHaveAttribute('src', /p15391coll1:7768\/full/)
+  await expect(gallery.locator('.lightboxStage img')).toHaveAttribute('src', /p15391coll1:7768\/full/)
   await expect(gallery.getByRole('link', { name: 'Its page in the project archive' })).toHaveAttribute('href', '/archive/7768')
   await page.keyboard.press('Escape')
   expect(page.url()).toBe(address)
