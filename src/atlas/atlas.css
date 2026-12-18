@@ -251,8 +251,7 @@ canvas:focus-visible {
     display: none;
   }
 }
-.years,
-.modes {
+.years {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -267,24 +266,14 @@ canvas:focus-visible {
 .years svg {
   margin: 0 10px;
 }
-.years button,
-.modes button {
+.years button {
   border-radius: 24px;
   padding: 10px 14px;
   font: 550 15px var(--sans);
 }
-.years button[aria-pressed='true'],
-.modes button[aria-pressed='true'] {
+.years button[aria-pressed='true'] {
   background: var(--ink);
   color: #fff;
-}
-.modes {
-  background: #e7ebdf;
-  margin-bottom: 27px;
-}
-.modes button {
-  flex: 1;
-  padding: 9px;
 }
 .guide {
   right: 85px;
@@ -355,9 +344,6 @@ canvas:focus-visible {
   .panel .secondary {
     font-size: 13px;
   }
-  .modes button {
-    font-size: 13px;
-  }
 }
 @media (max-width: 740px) {
   .atlas {
@@ -411,13 +397,6 @@ canvas:focus-visible {
   }
   .panel .primary {
     clear: both;
-  }
-  .modes {
-    margin-bottom: 12px;
-    padding: 4px;
-  }
-  .modes button {
-    padding: 7px;
   }
   .village .legend > .eyebrow {
     display: none;
@@ -714,102 +693,6 @@ canvas:focus-visible {
 }
 
 /* The Village through time: the year control, the year's record and one building's record. */
-.modes:has(+ .timeline) {
-  margin-bottom: 12px;
-}
-.timeline {
-  margin-bottom: 22px;
-}
-.timelineHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.timelineHead output {
-  font: 500 30px/1 var(--serif);
-  color: var(--ink);
-}
-.timelineHead button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--ink);
-}
-.timelineHead button:disabled {
-  opacity: 0.3;
-}
-.timelineTrack {
-  position: relative;
-  padding-top: 9px;
-}
-.timelineTrack input {
-  display: block;
-  width: 100%;
-  height: 28px;
-  margin: 0;
-  accent-color: var(--ink);
-}
-.ticks,
-.timelineScale {
-  position: relative;
-  margin-inline: 8px;
-}
-.ticks {
-  position: absolute;
-  inset: 0 8px auto;
-  height: 9px;
-}
-.ticks i,
-.timelineKey i {
-  width: 2px;
-  height: 9px;
-  background: var(--muted);
-}
-.ticks i {
-  position: absolute;
-  top: 0;
-  transform: translateX(-1px);
-}
-.ticks .storm,
-.timelineKey .storm {
-  background: var(--accent);
-}
-.ticks .sale,
-.timelineKey .sale {
-  background: var(--gold);
-}
-.timelineScale {
-  height: 16px;
-  font-size: 11px;
-  color: var(--muted);
-}
-.timelineScale span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-.timelineScale span:first-child {
-  transform: none;
-}
-.timelineScale span:last-child {
-  transform: translateX(-100%);
-}
-.timelineKey {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 4px;
-  font-size: 11px;
-  color: var(--muted);
-}
-.timelineKey i {
-  display: inline-block;
-  margin-left: 8px;
-}
-.timelineKey i:first-child {
-  margin-left: 0;
-}
 .villageSnapshot h3,
 .buildingStory h3 {
   font: 600 12px var(--sans);
@@ -1001,15 +884,6 @@ canvas:focus-visible {
   margin-top: 10px;
 }
 @media (max-width: 740px) {
-  .timeline {
-    margin-bottom: 12px;
-  }
-  .timelineHead output {
-    font-size: 24px;
-  }
-  .timelineKey {
-    display: none;
-  }
   .village .legend {
     height: 46%;
   }
@@ -1139,12 +1013,22 @@ canvas:focus-visible {
 .buildingList {
   margin: 18px 0 24px;
 }
+.listCount.listEmpty {
+  margin: 4px 0 18px;
+  font: 400 19px/1.4 var(--serif);
+  color: var(--ink);
+}
 .buildingList ul {
   list-style: none;
   margin: 0 -10px;
   padding: 0;
 }
+/* A row is a card whose title button stretches over it, so the street button can sit in its meta line. */
 .buildingRow {
+  position: relative;
+  border-radius: 8px;
+}
+.buildingRowShape {
   position: relative;
   display: grid;
   grid-template-columns: 84px 1fr 17px;
@@ -1153,9 +1037,8 @@ canvas:focus-visible {
   width: 100%;
   padding: 10px;
   text-align: left;
-  border-radius: 8px;
 }
-.buildingList li + li .buildingRow:before {
+.buildingList li + li .buildingRowShape:before {
   content: '';
   position: absolute;
   inset: 0 10px auto;
@@ -1166,8 +1049,135 @@ canvas:focus-visible {
 .buildingRow:hover {
   background: #f2dfd3;
 }
-.buildingRow > svg {
+.buildingRow:has(.rowOpen:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.buildingRowShape > svg {
   color: var(--muted);
+}
+.rowOpen {
+  display: block;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.rowOpen:focus-visible {
+  outline: none;
+}
+.rowOpen:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 8px;
+}
+.rowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 12px;
+}
+.rowText .otherNames {
+  margin: 0;
+}
+.rowText .rowStreet {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  padding: 0;
+  gap: 4px;
+  border: none;
+  background: none;
+  box-shadow: none;
+  font: 600 12px var(--sans);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rowText .rowStreet svg {
+  width: 13px;
+  height: 13px;
+}
+.earlierTag {
+  justify-self: start;
+  border: 1px dashed var(--muted);
+  border-radius: 10px;
+  padding: 0 7px;
+  font-size: 11px !important;
+}
+/* No photograph yet: the street number large and the use small, quiet enough not to read as a broken image. */
+.buildingRow .addressPlate.quietPlate,
+.rowGone .addressPlate.quietPlate {
+  aspect-ratio: 1.2;
+  border: 1px solid var(--line);
+  background: #f2f1e6;
+  color: var(--muted);
+}
+.buildingRow .addressPlate.quietPlate b,
+.rowGone .addressPlate.quietPlate b {
+  font: 400 26px/1 var(--serif);
+  color: var(--ink);
+}
+.buildingRow .addressPlate.quietPlate span {
+  display: block;
+  margin-top: 4px;
+  padding: 0 4px;
+  font: 550 10px/1.15 var(--sans);
+  text-align: center;
+}
+.buildingRow[data-lot='earlier'] .quietPlate {
+  border-style: dashed;
+}
+/* Rows come and go with a short fade and fold, under 200 ms. */
+.buildingList li {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.rowFold {
+  min-height: 0;
+  overflow: hidden;
+}
+.buildingRow.rowCame {
+  animation: rowIn 180ms ease-out;
+}
+.rowGone {
+  animation: rowOut 180ms ease-in forwards;
+  pointer-events: none;
+}
+@keyframes rowIn {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+@keyframes rowOut {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buildingRow.rowCame,
+  .rowGone {
+    animation: none;
+  }
+}
+.proposedList {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px dashed var(--accent);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.proposedTag {
+  margin: 0 0 4px;
+  font: 650 11px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 .rowText {
   display: grid;
@@ -1613,7 +1623,7 @@ canvas:focus-visible {
   .atlas.story .osm {
     margin-bottom: 18px;
   }
-  .buildingRow {
+  .buildingRowShape {
     grid-template-columns: 72px 1fr 17px;
   }
 }
@@ -1938,5 +1948,250 @@ canvas:focus-visible {
   .landmarkStrip li button,
   .landmarkStrip .fold svg:last-child {
     transition: none;
+  }
+}
+
+/* The Village's time dock: one slim bar along the bottom of the map, the map's full width. */
+.atlas.village {
+  --dock: 56px;
+}
+.timeDock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--dock);
+  padding: 0 14px;
+  background: #faf8f0d6;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid #10403b1f;
+  box-shadow: 0 -3px 14px #20464018;
+}
+.dockModes {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 20px;
+  background: #e7ebdf;
+}
+.dockModes button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 17px;
+  font: 550 13px var(--sans);
+  color: var(--ink);
+}
+.dockModes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.dockYear {
+  flex: none;
+  min-width: 3.6ch;
+  font: 500 24px/1 var(--serif);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.timeDock[data-period='future'] .dockYear {
+  font-size: 18px;
+  color: var(--accent);
+}
+.dockTrack {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding-top: 7px;
+}
+.dockTrack input {
+  display: block;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: ew-resize;
+}
+.timeDock[data-period='future'] .dockTrack input {
+  opacity: 0.55;
+}
+.ticks {
+  position: absolute;
+  inset: 0 8px auto;
+  height: 8px;
+}
+.ticks i,
+.dockKey i {
+  width: 2px;
+  height: 8px;
+  background: var(--muted);
+}
+.ticks i {
+  position: absolute;
+  top: 0;
+  transform: translateX(-1px);
+}
+.ticks .storm,
+.dockKey .storm {
+  background: var(--accent);
+}
+.ticks .sale,
+.dockKey .sale {
+  background: var(--gold);
+}
+/* The scale and the key rise above the bar on hover or focus, so the bar stays one slim row. */
+.dockLegend {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  bottom: calc(100% + 8px);
+  display: grid;
+  gap: 5px;
+  padding: 7px 8px 6px;
+  border-radius: 9px;
+  background: #faf8f0f0;
+  box-shadow: 0 2px 10px #20464022;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 150ms, transform 150ms;
+  pointer-events: none;
+}
+.timeDock:hover .dockLegend,
+.timeDock:focus-within .dockLegend {
+  opacity: 1;
+  transform: none;
+}
+.dockScale {
+  position: relative;
+  height: 14px;
+  margin-inline: 8px;
+}
+.dockScale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.dockScale span:first-child {
+  transform: none;
+}
+.dockScale span:last-child {
+  transform: translateX(-100%);
+}
+.dockKey {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.dockKey i {
+  display: inline-block;
+  margin-left: 8px;
+}
+.dockKey i:first-child {
+  margin-left: 0;
+}
+.dockSteps {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.dockSteps button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.dockSteps button:hover:not(:disabled) {
+  background: #e7ebdf;
+}
+.dockSteps button:disabled {
+  opacity: 0.3;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* What used to sit on the bottom edge of the map now sits above the dock. */
+.village .hint {
+  bottom: calc(var(--dock) + 12px);
+}
+.village .osm {
+  bottom: var(--dock);
+}
+.village .walkBar {
+  bottom: calc(var(--dock) + 14px);
+}
+.village .streetNote {
+  top: 76px;
+  bottom: auto;
+  left: 21px;
+}
+.buildingTag {
+  pointer-events: none;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .dockModes button {
+    padding: 0 9px;
+  }
+  .timeDock {
+    gap: 10px;
+  }
+}
+/* On a phone the dock sits on the sheet's edge: the period, the year and the steps on one row, the
+   scrubber under them, all in reach of a thumb. */
+@media (max-width: 740px) {
+  .atlas.village {
+    --dock: 92px;
+  }
+  .timeDock {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'modes year steps' 'track track track';
+    align-content: center;
+    gap: 4px 10px;
+    padding: 6px 10px 4px;
+  }
+  .dockModes {
+    grid-area: modes;
+  }
+  .dockYear {
+    grid-area: year;
+    font-size: 22px;
+    text-align: center;
+  }
+  .dockSteps {
+    grid-area: steps;
+  }
+  .dockSteps button {
+    width: 44px;
+    height: 40px;
+  }
+  .dockTrack {
+    grid-area: track;
+  }
+  .dockTrack input {
+    height: 30px;
+  }
+  .dockLegend {
+    display: none;
+  }
+  .village .hint {
+    bottom: calc(var(--dock) + 10px);
+  }
+  .village .streetNote {
+    top: 58px;
+    left: 10px;
   }
 }

@@ -18,8 +18,9 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { Surge, VillageTimeline, VillageYear } from '@/components/village'
-import { building as villageBuilding, first, surge } from '@/content/village'
+import { Surge, VillageYear } from '@/components/village'
+import { TimeDock, type Period } from '@/components/time-dock'
+import { building as villageBuilding, first, lotAt, surge, titleOf, village as villageRecord } from '@/content/village'
 import { appearances, streetscape, monthText } from './street/looks'
 import { MapNote, PeriodRecord } from './period'
 import { Panel } from '@/components/panel'
@@ -67,7 +68,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const [hour, setHour] = useState<number>()
   const [dial, setDial] = useState<number>()
   const turning = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const future = village && params.get('mode') === 'future'
+  // A year being dragged on the time dock leaves the future at once, ahead of the address.
+  const future = village && dial === undefined && params.get('mode') === 'future'
   const value = Number(params.get('year'))
   // The D. P. Davis and Davis-era houses layer (`?layer=houses`), the house opened on it
   // (`&house=<slug>`), and its separate switch for the unverified Tier 3 houses (`&tier3=1`).
@@ -142,11 +144,34 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     turning.current = setTimeout(() => {
       turning.current = undefined
       const query = new URLSearchParams(location.search)
-      query.set('year', String(y))
+      // The Village's present needs no year in its address, so today's link stays today's.
+      if (village && y === present) query.delete('year')
+      else query.set('year', String(y))
       query.delete('mode')
       query.delete('photo')
-      window.history.replaceState(null, '', location.pathname + '?' + query)
+      const search = query.toString()
+      window.history.replaceState(null, '', location.pathname + (search ? '?' + search : ''))
     }, 200)
+  }
+  /**
+   * The Village's period, from the time dock. The building open, the walk and the camera are kept:
+   * only the future, which has no building records, closes them.
+   */
+  function timeTo(period: Period) {
+    settle()
+    const query = new URLSearchParams(location.search)
+    query.delete('photo')
+    query.delete('mode')
+    if (period === 'future') {
+      query.set('mode', 'future')
+      query.delete('year')
+      for (const k of ['building', 'place', 'walk', 'm']) query.delete(k)
+    } else if (period === 'present') query.delete('year')
+    else query.set('year', String(future || year === present ? 1952 : year))
+    const search = query.toString()
+    const url = location.pathname + (search ? '?' + search : '')
+    if (url !== location.pathname + location.search) window.history.pushState(null, '', url)
+    setHelp(false)
   }
   // Move at once but save the address after a pause. Safari throws when a page makes more than
   // 100 history updates in ten seconds, which one slider drag can exceed.
@@ -355,7 +380,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   }, [hovered, status])
   useEffect(() => {
     side.current?.scrollTo(0, 0)
-  }, [year, village, future])
+  }, [village, future])
   const shown = useRef<string>(undefined)
   useEffect(() => {
     const before = shown.current
@@ -370,26 +395,12 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     }
     side.current?.scrollTo(0, listed.current.top)
     side.current
-      ?.querySelector<HTMLElement>('.buildingRow[data-building="' + listed.current.id + '"]')
+      ?.querySelector<HTMLElement>('.buildingRow[data-building="' + listed.current.id + '"] .rowOpen')
       ?.focus({ preventScroll: true })
   }, [selection, village])
   return (
     <div className={'atlas ' + (village ? 'village' : '') + (site ? ' selected story' : place || building || house || mark ? ' selected' : '')}>
       <aside className="legend" ref={side}>
-        {village && (
-          <div className="modes">
-            {['Past', 'Present', 'Future'].map((title, i) => (
-              <button
-                key={title}
-                aria-pressed={future ? i === 2 : year === present ? i === 1 : i === 0}
-                onClick={() => go(i === 2 ? undefined : (site ?? building ?? place), i === 0 ? 1952 : present, i === 2)}
-              >
-                {title}
-              </button>
-            ))}
-          </div>
-        )}
-        {village && !future && <VillageTimeline year={year} onYear={turn} />}
         {house ? (
           <HouseDrawer house={house} year={year} close={() => houseQuery({ house: null }, true)} />
         ) : site ? (
@@ -454,16 +465,15 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             <h1>{village ? 'The Village' : 'Davis Islands'}</h1>
             {village ? (
               <>
-                {!future && (
-                  <BuildingList
-                    year={year}
-                    query={query}
-                    onQuery={setQuery}
-                    hovered={hovered}
-                    onHover={pointAt}
-                    open={open}
-                  />
-                )}
+                <BuildingList
+                  year={year}
+                  future={future}
+                  query={query}
+                  onQuery={setQuery}
+                  hovered={hovered}
+                  onHover={pointAt}
+                  open={open}
+                />
                 {year === present && <StreetscapeStrip />}
                 <VillageYear year={year} future={future} onYear={(y) => go(undefined, y)} open={open}>
                   {year === 2024 && <Surge hour={storm} onHour={setHour} />}
@@ -534,6 +544,18 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                 </button>
               ))}
           {layer && status === 'ready' && <HousePins list={pinned} selected={house} onSelect={openHouse} />}
+          {village &&
+            status === 'ready' &&
+            [site, hovered?.id !== site ? hovered?.id : undefined].map((id, i) => {
+              const b = id ? villageBuilding(id) : undefined
+              const earlier = b && lotAt(b.id, year) === 'earlier'
+              // Decorative: the list and the open record already name the building.
+              return (
+                <span key={i} hidden aria-hidden="true" className={'pin marker buildingTag' + (i === 0 ? ' active' : '')} data-tag={i ? 'hovered' : 'selected'} data-building={id ?? ''}>
+                  {b ? (earlier ? b.address + ' · earlier building' : year === present ? titleOf(b) : b.address) : ''}
+                </span>
+              )
+            })}
         </div>
         {!village && !layer && status === 'ready' && year === present && <LandmarkStrip active={mark?.id} visit={visit} />}
         {status === 'loading' && (
@@ -766,6 +788,15 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           </>
         ) : (
           <MapNote year={year} />
+        )}
+        {village && (
+          <TimeDock
+            year={year}
+            period={future ? 'future' : year === present ? 'present' : 'past'}
+            count={villageRecord.buildings.filter((b) => lotAt(b.id, future ? present : year) !== 'none').length}
+            onYear={turn}
+            onPeriod={timeTo}
+          />
         )}
         {layer && status === 'ready' && <HouseYearBar year={year} onYear={turn} />}
         {!village && !layer && (

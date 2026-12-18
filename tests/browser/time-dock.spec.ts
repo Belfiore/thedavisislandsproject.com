@@ -1,0 +1,214 @@
+import { test, expect, type Page } from '@playwright/test'
+
+const dock = (page: Page) => page.locator('.timeDock')
+const rows = (page: Page) => page.locator('.buildingList li.buildingRow')
+
+test('one slim time dock runs along the bottom of the map', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/village')
+  const bar = dock(page)
+  await expect(bar).toBeVisible()
+  // The toggle and the year live in the dock now, not in the panel.
+  await expect(page.locator('.legend').getByRole('button', { name: 'Past' })).toHaveCount(0)
+  await expect(page.locator('.legend').getByRole('slider', { name: 'Year' })).toHaveCount(0)
+  const map = (await page.locator('.mapWrap').boundingBox())!
+  const box = (await bar.boundingBox())!
+  expect(Math.abs(box.x - map.x)).toBeLessThan(1)
+  expect(Math.abs(box.width - map.width)).toBeLessThan(1)
+  expect(Math.abs(box.y + box.height - (map.y + map.height))).toBeLessThan(1)
+  expect(box.height).toBeLessThanOrEqual(60)
+  // Left to right: period, year, scrubber, steps.
+  const left = async (selector: string) => (await bar.locator(selector).boundingBox())!.x
+  expect(await left('.dockModes')).toBeLessThan(await left('.dockYear'))
+  expect(await left('.dockYear')).toBeLessThan(await left('.dockTrack'))
+  expect(await left('.dockTrack')).toBeLessThan(await left('.dockSteps'))
+  await expect(bar.locator('.ticks i')).not.toHaveCount(0)
+  // The tick legend rises only on hover or focus.
+  const legend = bar.locator('.dockLegend')
+  await expect(legend).toHaveCSS('opacity', '0')
+  await bar.locator('.dockYear').hover()
+  await expect(legend).toHaveCSS('opacity', '1')
+  await expect(legend).toContainText('Land sale')
+  await expect(bar.getByRole('button', { name: 'Present' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(bar.locator('.dockYear')).toHaveText('Today')
+})
+
+test('the dock steps by keyboard, keeps the year in the address and says it aloud', async ({ page }) => {
+  await page.goto('/village?year=1960')
+  const bar = dock(page)
+  const year = bar.getByRole('slider', { name: 'Year' })
+  await expect(year).toHaveValue('1960')
+  await expect(bar.locator('.dockYear')).toHaveText('1960')
+  await expect(bar.getByRole('button', { name: 'Past' })).toHaveAttribute('aria-pressed', 'true')
+  // The year read aloud, once it settles.
+  await expect(bar.locator('[aria-live]')).toHaveText('1960. 15 buildings.')
+  // On the slider: arrows step a year, Home and End go to 1925 and today.
+  await year.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(bar.locator('.dockYear')).toHaveText('1961')
+  await expect(page).toHaveURL(/year=1961/)
+  await page.keyboard.press('Home')
+  await expect(bar.locator('.dockYear')).toHaveText('1925')
+  await expect(page).toHaveURL(/year=1925/)
+  await page.keyboard.press('End')
+  await expect(bar.locator('.dockYear')).toHaveText('Today')
+  await expect(page).toHaveURL(/\/village$/)
+  // Elsewhere in the dock the same keys move the year.
+  await bar.getByRole('button', { name: 'Previous year' }).click()
+  await expect(bar.locator('.dockYear')).toHaveText('2025')
+  await page.keyboard.press('ArrowLeft')
+  await expect(bar.locator('.dockYear')).toHaveText('2024')
+  await page.keyboard.press('Home')
+  await expect(bar.locator('.dockYear')).toHaveText('1925')
+  await expect(bar.getByRole('button', { name: 'Previous year' })).toBeDisabled()
+  await expect(page).toHaveURL(/year=1925/)
+  await expect(bar.locator('[aria-live]')).toHaveText('1925. No buildings yet.')
+  // A shared address opens on its year.
+  await page.goto('/village?year=1975')
+  await expect(bar.locator('.dockYear')).toHaveText('1975')
+  await expect(year).toHaveValue('1975')
+  // The period buttons keep the building that is open.
+  await page.goto('/village?year=1975&building=bld-0029')
+  await bar.getByRole('button', { name: 'Present' }).click()
+  await expect(page).toHaveURL(/\/village\?building=bld-0029$/)
+  await bar.getByRole('button', { name: 'Past' }).click()
+  await expect(page).toHaveURL(/year=1952&building=bld-0029|building=bld-0029&year=1952/)
+})
+
+test('the list shows only the buildings that stood in the year', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/village?year=1925')
+  const count = page.locator('.listCount')
+  await expect(count).toHaveText(
+    'The Village had no buildings yet. The first, the Bay Isle Building, opened in 1926.',
+  )
+  await expect(rows(page)).toHaveCount(0)
+  await page.goto('/village?year=1926')
+  await expect(count).toHaveText('1 building in 1926, north to south')
+  await expect(rows(page)).toHaveCount(1)
+  await expect(rows(page)).toHaveAttribute('data-building', 'bld-0005')
+  await page.goto('/village?year=1960')
+  await expect(count).toHaveText('15 buildings in 1960, north to south')
+  await expect(rows(page)).toHaveCount(15)
+  // A row names the business of the year, never today's as if it were then.
+  const pete = page.locator('.buildingRow[data-building="bld-0031"]')
+  await expect(pete.locator('.rowNow')).toHaveText("In 1960: Davis Island Supermarket (Pete's)")
+  await expect(page.locator('.buildingList')).not.toContainText('Now:')
+  // A building dated only by the county is "built about", and says whose year it is.
+  await expect(page.locator('.buildingRow[data-building="bld-0026"]')).toContainText('Built about 1953 (county record)')
+  // Stepping a year brings a building in: 201 is dated 1952 by the county.
+  await page.goto('/village?year=1951')
+  await expect(rows(page)).toHaveCount(4)
+  await expect(page.locator('.buildingRow[data-building="bld-0018"]')).toHaveCount(0)
+  await dock(page).getByRole('button', { name: 'Next year' }).click()
+  await expect(page.locator('.buildingRow[data-building="bld-0018"]')).toBeVisible()
+  await expect(rows(page)).toHaveCount(5)
+  // The filter works within the year.
+  await page.getByRole('searchbox', { name: /Filter buildings/ }).fill('pharmacy')
+  await expect(count).toHaveText('1 of 5 buildings in 1952')
+  await expect(rows(page)).toHaveAttribute('data-building', 'bld-0028')
+})
+
+test('a business older than the county’s year built shows an earlier building, not today’s', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/village?year=1955')
+  for (const id of ['bld-0030', 'bld-0031']) {
+    const row = page.locator(`.buildingRow[data-building="${id}"]`)
+    await expect(row).toHaveAttribute('data-lot', 'earlier')
+    await expect(row.locator('.earlierTag')).toHaveText('Earlier building on this site')
+  }
+  await expect(page.locator('.buildingRow[data-building="bld-0030"]')).toContainText(
+    'Today: Gas station and corner store, built about 1995 (county record)',
+  )
+  // In 1956 the county's year for 304 has come, and the row is the present building.
+  await dock(page).getByRole('button', { name: 'Next year' }).click()
+  await expect(page.locator('.buildingRow[data-building="bld-0031"]')).toHaveAttribute('data-lot', 'standing')
+  await expect(page.locator('.buildingRow[data-building="bld-0031"] .earlierTag')).toHaveCount(0)
+  // 337: nothing before its first business in 1975, an earlier building until 1981.
+  await page.goto('/village?year=1974')
+  await expect(page.locator('.buildingRow[data-building="bld-0033"]')).toHaveCount(0)
+  await page.goto('/village?year=1975')
+  await expect(page.locator('.buildingRow[data-building="bld-0033"]')).toHaveAttribute('data-lot', 'earlier')
+  await page.goto('/village?year=1981')
+  await expect(page.locator('.buildingRow[data-building="bld-0033"]')).toHaveAttribute('data-lot', 'standing')
+})
+
+test('future shows today’s buildings and what is proposed, labelled as such', async ({ page }) => {
+  await page.goto('/village')
+  const bar = dock(page)
+  await bar.getByRole('button', { name: 'Future' }).click()
+  await expect(page).toHaveURL(/mode=future/)
+  await expect(bar.locator('.dockYear')).toHaveText('Proposed')
+  await expect(rows(page)).toHaveCount(18)
+  await expect(page.locator('.proposedList')).toContainText('Proposed')
+  await expect(page.locator('.proposedList')).toContainText('No planned development for the Village is on record')
+  // Moving the scrubber comes back from the future.
+  await bar.getByRole('slider', { name: 'Year' }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(bar.locator('.dockYear')).toHaveText('2025')
+  await expect(page).toHaveURL(/year=2025/)
+  await expect(page).not.toHaveURL(/mode=future/)
+  await expect(page.locator('.proposedList')).toHaveCount(0)
+})
+
+test('rows keep the thumbnail clear and a quiet plate where there is no photograph', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/village')
+  const row = page.locator('.buildingRow[data-building="bld-0018"]')
+  // No name repeated on the plate: the street number large and the use small.
+  await expect(row.locator('.quietPlate b')).toHaveText('201')
+  await expect(row.locator('.quietPlate')).not.toContainText('Office building')
+  // "View street" is a text button in the meta line, clear of the picture.
+  const street = row.getByRole('button', { name: /View street/ })
+  await expect(street).toBeVisible()
+  const button = (await street.boundingBox())!
+  const picture = (await row.locator('.buildingPicture').boundingBox())!
+  expect(button.x).toBeGreaterThanOrEqual(picture.x + picture.width)
+  await expect(row.locator('.rowMeta')).toContainText('View street')
+  // The row still opens the building.
+  await row.locator('.rowOpen').click()
+  await expect(page).toHaveURL(/building=bld-0018$/)
+})
+
+test('the map names only the building selected and the one pointed at', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/village?year=1975')
+  await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible()
+  await expect(page.locator('.marker[data-place]:visible')).toHaveCount(0)
+  await expect(page.locator('[data-tag]:visible')).toHaveCount(0)
+  await page.locator('.buildingRow[data-building="bld-0030"]').hover()
+  const tag = page.locator('[data-tag="hovered"]')
+  await expect(tag).toBeVisible()
+  await expect(tag).toHaveText('302 E Davis Blvd · earlier building')
+  await page.locator('.mapWrap').hover({ position: { x: 5, y: 5 } })
+  await expect(page.locator('[data-tag]:visible')).toHaveCount(0)
+  // Selecting keeps one name on the map, and the time dock leaves the view where it is.
+  await page.goto('/village?year=1975&building=bld-0029')
+  await expect(page.locator('[data-tag="selected"]')).toHaveText('234 E Davis Blvd')
+  await expect(page.locator('[data-tag="selected"]')).toBeVisible()
+  await page.waitForTimeout(1600)
+  const before = (await page.locator('[data-tag="selected"]').boundingBox())!
+  await dock(page).getByRole('button', { name: 'Next year' }).click()
+  await expect(dock(page).locator('.dockYear')).toHaveText('1976')
+  await page.waitForTimeout(600)
+  const after = (await page.locator('[data-tag="selected"]').boundingBox())!
+  expect(Math.abs(after.x - before.x)).toBeLessThan(2)
+  expect(Math.abs(after.y - before.y)).toBeLessThan(2)
+})
+
+test('on a phone the dock sits above the sheet, in reach of a thumb', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/village?year=1960')
+  const bar = dock(page)
+  await expect(bar).toBeVisible()
+  const box = (await bar.boundingBox())!
+  const sheet = (await page.locator('.legend').boundingBox())!
+  expect(Math.abs(box.y + box.height - sheet.y)).toBeLessThan(2)
+  expect(box.width).toBeCloseTo(390, 0)
+  for (const button of await bar.locator('.dockSteps button, .dockModes button').all())
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(34)
+  for (const button of await bar.locator('.dockSteps button').all())
+    expect((await button.boundingBox())!.width).toBeGreaterThanOrEqual(44)
+  await expect(bar.getByRole('slider', { name: 'Year' })).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
