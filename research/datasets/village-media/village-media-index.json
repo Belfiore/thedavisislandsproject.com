@@ -40,8 +40,8 @@
    },
    "counts": {
     "items": 31,
-    "displayable_open": 15,
-    "credited_link": 4,
+    "displayable_open": 9,
+    "credited_link": 10,
     "street_view": 5,
     "aerial": 7
    },
@@ -410,15 +410,16 @@
      "occupancy_ids": [],
      "era_occupancy_ids": [],
      "rights_status": "CC BY 2.5",
-     "displayable": true,
+     "displayable": false,
      "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
      "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island.jpg",
      "link_basis": [
       "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
      ],
-     "display_class": "open",
+     "display_class": "credited_link",
      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Bay_isle_comm_bldg_davis_island.jpg/1280px-Bay_isle_comm_bldg_davis_island.jpg",
-     "order": 17
+     "order": 17,
+     "notes": "Free licence (CC BY 2.5), but the site compiler (scripts/compile-village-media.mjs) accepts only public_domain and CC BY 3.0 as open, so this is listed as a credited link until CC BY 2.5 is added there."
     },
     {
      "asset_id": "ast-9802",
@@ -429,15 +430,16 @@
      "occupancy_ids": [],
      "era_occupancy_ids": [],
      "rights_status": "CC BY 2.5",
-     "displayable": true,
+     "displayable": false,
      "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
      "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island02.jpg",
      "link_basis": [
       "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
      ],
-     "display_class": "open",
+     "display_class": "credited_link",
      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Bay_isle_comm_bldg_davis_island02.jpg/1280px-Bay_isle_comm_bldg_davis_island02.jpg",
-     "order": 18
+     "order": 18,
+     "notes": "Free licence (CC BY 2.5), but the site compiler (scripts/compile-village-media.mjs) accepts only public_domain and CC BY 3.0 as open, so this is listed as a credited link until CC BY 2.5 is added there."
     },
     {
      "asset_id": "ast-9803",
@@ -448,15 +450,16 @@
      "occupancy_ids": [],
      "era_occupancy_ids": [],
      "rights_status": "CC BY 2.5",
-     "displayable": true,
+     "displayable": false,
      "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
      "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island03.jpg",
      "link_basis": [
       "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
      ],
-     "display_class": "open",
+     "display_class": "credited_link",
      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Bay_isle_comm_bldg_davis_island03.jpg/1280px-Bay_isle_comm_bldg_davis_island03.jpg",
-     "order": 19
+     "order": 19,
+     "notes": "Free licence (CC BY 2.5), but the site compiler (scripts/compile-village-media.mjs) accepts only public_domain and CC BY 3.0 as open, so this is listed as a credited link until CC BY 2.5 is added there."
     },
     {
      "asset_id": "ast-9804",
@@ -467,15 +470,16 @@
      "occupancy_ids": [],
      "era_occupancy_ids": [],
      "rights_status": "CC BY 2.5",
-     "displayable": true,
+     "displayable": false,
      "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
      "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island04.jpg",
      "link_basis": [
       "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
      ],
-     "display_class": "open",
+     "display_class": "credited_link",
      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Bay_isle_comm_bldg_davis_island04.jpg/1280px-Bay_isle_comm_bldg_davis_island04.jpg",
-     "order": 20
+     "order": 20,
+     "notes": "Free licence (CC BY 2.5), but the site compiler (scripts/compile-village-media.mjs) accepts only public_domain and CC BY 3.0 as open, so this is listed as a credited link until CC BY 2.5 is added there."
     },
     {
      "asset_id": "ast-9805",
@@ -486,15 +490,16 @@
      "occupancy_ids": [],
      "era_occupancy_ids": [],
      "rights_status": "CC BY 2.5",
-     "displayable": true,
+     "displayable": false,
      "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
      "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island05.jpg",
      "link_basis": [
       "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
      ],
-     "display_class": "open",
+     "display_class": "credited_link",
      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Bay_isle_comm_bldg_davis_island05.jpg/1280px-Bay_isle_comm_bldg_davis_island05.jpg",
-     "order": 21
+     "order": 21,
+     "notes": "Free licence (CC BY 2.5), but the site compiler (scripts/compile-village-media.mjs) accepts only public_domain and CC BY 3.0 as open, so this is listed as a credited link until CC BY 2.5 is added there."
     },
     {
      "asset_id": "ast-9806",
@@ -505,15 +510,16 @@
      "occupancy_ids": [],
      "era_occupancy_ids": [],
      "rights_status": "CC BY 2.5",
-     "displayable": true,
+     "displayable": false,
      "credit": "Ebyabe, Wikimedia Commons (CC BY 2.5)",
      "url": "https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island06.jpg",
      "link_basis": [
       "batch 98xx review: Commons category 'Bay Isle Commercial Building'"
      ],
-     "display_class": "open",
+     "display_class": "credited_link",
      "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Bay_isle_comm_bldg_davis_island06.jpg/1280px-Bay_isle_comm_bldg_davis_island06.jpg",
-     "order": 22
+     "order": 22,
+     "notes": "Free licence (CC BY 2.5), but the site compiler (scripts/compile-village-media.mjs) accepts only public_domain and CC BY 3.0 as open, so this is listed as a credited link until CC BY 2.5 is added there."
     },
     {
      "asset_id": "ast-9809",

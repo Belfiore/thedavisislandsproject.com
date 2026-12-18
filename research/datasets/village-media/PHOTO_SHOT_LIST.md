@@ -8,6 +8,7 @@ Free modern photos were searched on Wikimedia Commons, Flickr, Openverse, KartaV
 
 - Seb licenses his photos under **CC BY 4.0**, credit **"Sebastian Belfiore"**. Seb confirms this; nothing is licensed until he says so.
 - CC BY 4.0 lets the site show, crop and resize the photos, as long as the credit is shown. It also lets others reuse them with credit. If Seb prefers to keep all rights, say so and the photos will be catalogued as "owner's photo, used with permission".
+- Site note: the site's compiler (scripts/compile-village-media.mjs) currently accepts only public_domain and CC BY 3.0 for photos shown as open items. Until CC BY 4.0 is added there, Seb's photos would appear as credited links. This is an engineering change for Seb.
 
 ## How the photos will be ingested
 

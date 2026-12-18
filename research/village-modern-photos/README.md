@@ -5,7 +5,7 @@ Search for modern photographs of the 14 East Davis Boulevard Village buildings t
 ## Result
 
 - **Target buildings with a free modern photo: 0 of 14.** bld-0018, 0019, 0020, 0021, 0022, 0023, 0024, 0025, 0026, 0029, 0030, 0032, 0033, 0034 (clm-9801).
-- **Extras for bld-0005 (Bay Isle Building, 238):** six CC BY 2.5 photos by Ebyabe on Wikimedia Commons, 2006 and 2007 (ast-9801 to ast-9806). They are free and open, but Bay Isle already has archival main photos.
+- **Extras for bld-0005 (Bay Isle Building, 238):** six CC BY 2.5 photos by Ebyabe on Wikimedia Commons, 2006 and 2007 (ast-9801 to ast-9806). They are free to reuse, but the site compiler does not accept CC BY 2.5 as an open licence, so they are listed in the media index as credited links. Bay Isle already has archival main photos.
 - **Near misses (not free, credited link only):**
   - ast-9807 Flickr "Island Laundry Center", 19 August 2007, JudeanPeoplesFront, CC BY-NC-ND 2.0. Window numbers 216 and 218. Probable bld-0023 and bld-0025.
   - ast-9808 Flickr "Estela's Restaurant" sign, 19 August 2007, JudeanPeoplesFront, CC BY-NC-ND 2.0. Probable bld-0020.
@@ -34,6 +34,6 @@ Google Street View stills were not used.
 - `../datasets/village-media/village-modern-photos-98xx.csv`: candidates and near misses with licence, creator, date, URLs and HTTP status
 - `../datasets/village-media/PHOTO_SHOT_LIST.md`: shot list for Seb's own photos
 
-The media index (`datasets/village-media/village-media-index.json` and `village-media-items.csv`) now lists the six Bay Isle photos as open items on bld-0005 and the three near misses as credited links. No image binaries are committed.
+The media index (`datasets/village-media/village-media-index.json` and `village-media-items.csv`) now lists the six Bay Isle photos as credited links on bld-0005 and the three near misses as credited links. No image binaries are committed.
 
-Note for the site build: `research/tools/media/build_village_media_index.py` treats only public_domain, CC BY 2.0, 3.0 and 4.0, and CC0 as open. CC BY 2.5 is not in that list, so a rebuild would mark ast-9801 to ast-9806 as credited_link and drop the 98xx link notes. The builder was not changed in this batch. Add "CC BY 2.5" to its OPEN list before any rebuild.
+Note for the site build: `scripts/compile-village-media.mjs` accepts only `public_domain` and `CC BY 3.0` for open items. The first push listed ast-9801 to ast-9806 as open, and CI `verify` failed on that assertion. They are now credited links. Recommendation for Seb: add CC BY 2.5 and CC BY 4.0 to the licences map in that script, so CC BY photos, including Seb's own photos if he licenses them CC BY 4.0, can be shown as open items. `research/tools/media/build_village_media_index.py` also leaves CC BY 2.5 out of its OPEN list, and a rebuild would drop the 98xx link notes, so rebuild the index only after checking it. Neither script was changed in this batch.

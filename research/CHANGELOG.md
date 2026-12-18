@@ -179,3 +179,4 @@
 - Added six CC BY 2.5 photos of the Bay Isle Building, 2006-2007, by Ebyabe (ast-9801 to ast-9806) and three NC-licensed Flickr near misses (ast-9807 to ast-9809) to the Village media index.
 - Added research/datasets/village-media/PHOTO_SHOT_LIST.md for Seb's own photos, with a proposed CC BY 4.0 licence credited to Sebastian Belfiore.
 - New package research/village-modern-photos/ (src-9801 to src-9806, ast-9801 to ast-9809, clm-9801 to clm-9804). Reports updated. No binaries committed.
+- The six Bay Isle photos are listed as credited links, not open items: scripts/compile-village-media.mjs accepts only public_domain and CC BY 3.0 as open. Recommended: add CC BY 2.5 and CC BY 4.0 there.
