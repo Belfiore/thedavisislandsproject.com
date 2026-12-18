@@ -14,7 +14,9 @@ import {
   type RefObject,
 } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Link2, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowUpRight, Check, Link2 } from 'lucide-react'
+import { Lightbox, StagePlain, ZoomImage } from '@/components/viewer/lightbox'
+import { fullResolution } from '@/components/viewer/full-resolution'
 import { hostOf, itemById, itemHref, items, type BrandItem } from '@/content/branding'
 
 type Exhibit = {
@@ -150,66 +152,35 @@ function CopyLink({ id }: { id: string }) {
   )
 }
 
-/** The picture in the lightbox: fit to the window, or enlarged and scrollable. */
+/** The picture on the lightbox stage, whole and zoomable, or for a link-only item its source card. */
 function Stage({ item }: { item: BrandItem }) {
-  const [zoomed, setZoomed] = useState(false)
-  const [missing, setMissing] = useState(false)
-  const frame = useRef<HTMLDivElement>(null)
-  const zoomable = item.display === 'image' && !missing
-  function toggle(e?: MouseEvent<HTMLDivElement>) {
-    if (!zoomable) return
-    const box = frame.current
-    const next = !zoomed
-    setZoomed(next)
-    if (next && box && e) {
-      // Keep the point that was clicked under the pointer.
-      const r = box.getBoundingClientRect()
-      const fx = (e.clientX - r.left) / r.width
-      const fy = (e.clientY - r.top) / r.height
-      requestAnimationFrame(() => {
-        box.scrollLeft = fx * box.scrollWidth - (e.clientX - r.left)
-        box.scrollTop = fy * box.scrollHeight - (e.clientY - r.top)
-      })
-    }
-  }
+  if (item.display === 'image' && item.image_url)
+    return (
+      <ZoomImage
+        key={item.image_url}
+        src={item.image_url}
+        full={fullResolution(item.image_url)}
+        alt={item.title}
+        fallback={<Plate item={item} note="Preview unavailable · see the original record" />}
+      />
+    )
   return (
-    <div className="viewerStage">
-      <div
-        ref={frame}
-        className={'viewerFrame' + (zoomed ? ' zoomed' : '') + (zoomable ? '' : ' plain')}
-        onClick={toggle}
-      >
-        {item.display === 'link_only' ? (
-          <div className="sourceCard">
-            <span className="sourceCardKind">
-              {item.category_label} · {item.date_label}
-            </span>
-            <span className="sourceCardTitle">{item.short_title}</span>
-            <span className="sourceCardText">
-              This item is shown by link only. Its rights are{' '}
-              {item.rights_label.split(' · ')[0].toLowerCase()}, so the picture stays with{' '}
-              {hostOf(item.source_url)}.
-            </span>
-            <a className="sourceCardLink" href={item.source_url} target="_blank" rel="noreferrer">
-              Open at {hostOf(item.source_url)} <ArrowUpRight size={17} aria-hidden />
-            </a>
-          </div>
-        ) : (
-          <Artwork item={item} eager onMissing={() => (setMissing(true), setZoomed(false))} />
-        )}
+    <StagePlain>
+      <div className="sourceCard">
+        <span className="sourceCardKind">
+          {item.category_label} · {item.date_label}
+        </span>
+        <span className="sourceCardTitle">{item.short_title}</span>
+        <span className="sourceCardText">
+          This item is shown by link only. Its rights are{' '}
+          {item.rights_label.split(' · ')[0].toLowerCase()}, so the picture stays with{' '}
+          {hostOf(item.source_url)}.
+        </span>
+        <a className="sourceCardLink" href={item.source_url} target="_blank" rel="noreferrer">
+          Open at {hostOf(item.source_url)} <ArrowUpRight size={17} aria-hidden />
+        </a>
       </div>
-      {zoomable && (
-        <button
-          type="button"
-          className="viewerZoom"
-          aria-pressed={zoomed}
-          onClick={() => setZoomed(!zoomed)}
-        >
-          {zoomed ? <ZoomOut size={17} aria-hidden /> : <ZoomIn size={17} aria-hidden />}
-          {zoomed ? 'Fit to window' : 'Enlarge'}
-        </button>
-      )}
-    </div>
+    </StagePlain>
   )
 }
 
@@ -289,24 +260,21 @@ function Detail({ item }: { item: BrandItem }) {
   )
 }
 
-/** The museum lightbox. Esc closes it; ← and → step through the run it was opened from. */
+/**
+ * The museum lightbox, on the site's shared viewer. Esc zooms out, then closes; ← and → step
+ * through the run it was opened from.
+ */
 export function Viewer() {
   const params = useSearchParams()
   const current = itemById(params.get('item'))
   const { sequence, pushed } = useExhibit()
-  const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    const d = dialog.current
-    if (!d) return
-    if (current && !d.open) d.showModal()
-    if (!current) {
-      pushed.current = false
-      if (d.open) d.close()
-    }
+    if (!current) pushed.current = false
   }, [current, pushed])
 
   const close = useCallback(() => {
+    if (!new URLSearchParams(window.location.search).has('item')) return
     if (pushed.current) {
       pushed.current = false
       window.history.back()
@@ -333,51 +301,29 @@ export function Viewer() {
   )
 
   return (
-    <dialog
-      ref={dialog}
+    <Lightbox
+      open={!!current}
+      labelledBy="viewerTitle"
+      onClose={close}
+      onStep={run.length > 1 ? step : undefined}
       className="brandViewer"
-      aria-labelledby={current ? 'viewerTitle' : undefined}
-      onCancel={(e) => {
-        e.preventDefault()
-        close()
-      }}
-      onClose={() => {
-        if (new URLSearchParams(window.location.search).has('item')) close()
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft') (e.preventDefault(), step(-1))
-        if (e.key === 'ArrowRight') (e.preventDefault(), step(1))
-      }}
+      count={
+        current && (
+          <>
+            {at + 1} <span>of {run.length}</span>
+          </>
+        )
+      }
+      caption={
+        current && (
+          <p className="brandCaption">
+            <span>{current.short_title}</span> · {current.credit_line}
+          </p>
+        )
+      }
+      aside={current && <Detail item={current} />}
     >
-      {current && (
-        <div className="viewerBody">
-          <div className="viewerBar">
-            <span className="viewerCount">
-              {at + 1} <span>of {run.length}</span>
-            </span>
-            <button
-              type="button"
-              className="viewerClose"
-              onClick={close}
-              aria-label="Close viewer (Esc)"
-            >
-              <X size={22} aria-hidden />
-            </button>
-          </div>
-          <Stage key={current.id} item={current} />
-          {run.length > 1 && (
-            <div className="viewerNav">
-              <button type="button" onClick={() => step(-1)} aria-label="Previous item (←)">
-                <ArrowLeft size={20} aria-hidden />
-              </button>
-              <button type="button" onClick={() => step(1)} aria-label="Next item (→)">
-                <ArrowRight size={20} aria-hidden />
-              </button>
-            </div>
-          )}
-          <Detail item={current} />
-        </div>
-      )}
-    </dialog>
+      {current && <Stage key={current.id} item={current} />}
+    </Lightbox>
   )
 }

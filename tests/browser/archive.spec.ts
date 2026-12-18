@@ -22,9 +22,10 @@ test('filter the collection, inspect a print and return to its evidence year', a
   const viewer = page.getByRole('dialog')
   await viewer.getByRole('button', { name: 'Zoom in' }).click()
   await expect(viewer.getByText('150%')).toBeVisible()
-  expect(
-    await viewer.getByRole('region').evaluate((el) => el.scrollLeft > 0 && el.scrollTop > 0),
-  ).toBe(true)
+  await expect(viewer.locator('.zoomImage')).toHaveAttribute('data-zoomed', 'true')
+  // Esc zooms out first, then closes.
+  await page.keyboard.press('Escape')
+  await expect(viewer.getByText('100%')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(viewer).not.toBeVisible()
   await page.getByRole('link', { name: 'View in 1952' }).click()
