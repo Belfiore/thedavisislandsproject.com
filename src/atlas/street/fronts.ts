@@ -7,7 +7,7 @@ import { street, world, type V } from './route'
 import { Tools, type Finish, type Model, type Provenance, dark, chalk, bronze } from './parts'
 import { record, type Face, type Front, type Item, type Look } from './record'
 import { appearance, bays, signed, viewDates, type Appearance } from './looks'
-import { meetAt, walls, type XY } from './outline'
+import { lotBlock, meetAt, walls, type XY } from './outline'
 import { coloursOf, surveySign, surveyed } from '../../content/streetscape'
 import { sceneBuilding, sourceTitle } from '../../content/scene'
 import { confidenceOf } from './props'
@@ -36,6 +36,8 @@ export const unknownPaint = '#d9ddd6'
 const unknownEdge = '#7f8c86'
 /** A nominal storey, used only for blocks of unknown form. It is not a measurement. */
 export const nominal = 3.6
+/** The height of the plain block that marks an earlier building of unknown form. */
+export const earlierHeight = 3
 
 // A frame along one wall. x is the station, y runs out from the wall toward the street.
 function along(model: Model, f: Front, wall: number, part: string) {
@@ -347,9 +349,16 @@ export function buildings(model: Model, year = present, osm: Building[] = []): D
     // no earlier year. A site where a different building stood keeps the outline as recorded.
     const ring: XY[] = walls(f, year)
     if (a.shown === 'earlier') {
-      // A different building stood here. Only the site is marked.
+      // A different building stood here, of unknown form: a plain low block on the lot, never
+      // today's outline, with its top edges ruled so it reads as a placeholder.
       shell.part.ghost = true
-      shell.slab(unknownPaint, ring, 0.16, 0.2)
+      const lot = lotBlock(ring)
+      shell.slab(unknownPaint, lot, 0.16, 0.16 + earlierHeight)
+      for (let i = 0; i < lot.length; i++) {
+        const [u, v] = lot[i],
+          [U, V] = lot[(i + 1) % lot.length]
+        shell.line(unknownEdge, u, v, U, V, 0.12, earlierHeight + 0.165)
+      }
       return drawn
     }
     if (!a.look) {

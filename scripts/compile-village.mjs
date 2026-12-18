@@ -204,7 +204,11 @@ const buildings = catalog('buildings')
         start: b.existence?.start ?? null,
         end: b.existence?.end ?? null,
         precision: b.existence?.precision ?? 'unknown',
+        // Holds the county appraiser's "actual year built" where no start is recorded.
+        note: b.existence?.note ?? null,
       },
+      // The earliest business start in the occupancy timeline, set once the timeline is read.
+      firstOccupancy: null,
       outline: outlines.get(b.id),
       measured: {
         area: number(m.footprint_area_m2),
@@ -244,6 +248,13 @@ const photo = new Map(
 // The occupancy timeline is the feed for a building's story. Its start and end types decide how a
 // date may be worded: a first sighting is never an opening, a last sighting never a closing.
 const timeline = table('archive/village-occupancy-timeline.csv')
+// The earliest business start on each lot, one of the dates that decide when the lot appears.
+for (const b of buildings)
+  b.firstOccupancy =
+    timeline
+      .filter((r) => r.building_id === b.id && r.start)
+      .map((r) => r.start)
+      .sort()[0] ?? null
 const startTypes = ['first_observed', 'reported_opening']
 const endTypes = { last_observed: 'last_observed', reported_closing: 'reported_closing' }
 const stays = new Map(
