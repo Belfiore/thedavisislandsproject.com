@@ -2,10 +2,10 @@ import { Tools, type Model, type Provenance, circle, dark, curb } from './parts'
 import { present } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
 import { furnished } from './looks'
-import { lighting, planting } from './props'
-import { surface } from './ground'
+import { broadleaf, lantern, lighting, palmCrown, planting } from './props'
+import { markings, surface } from './ground'
 import { furniture as surveyedFurniture } from './furniture'
-import { type V, street, length } from './route'
+import { type V, street, length, crossings } from './route'
 
 export function inside(east: number, south: number) {
   const [s, d] = street(east, south)
@@ -14,7 +14,7 @@ export function inside(east: number, south: number) {
 const yellow = '#edb633',
   paint = '#faf7e9',
   iron = '#394344'
-export const crossings = [0, 174.2, length]
+export { crossings }
 // Side, north and south extents and estimated count. Runs break at curb cuts.
 export const parking = [
   [1, 18, 83, 18],
@@ -28,20 +28,63 @@ export const parking = [
   [-1, 279, 293, 3],
   [-1, 306, 328, 5],
 ]
-function junction(t: Tools, s: number) {
-  const terra = ['#ad6954', '#a86150', '#b1715b', '#ae715c']
-  t.box('#905e50', s, 0, -0.031, 17.55, 17.8, 0.05)
-  for (let i = -28; i < 28; i++)
-    t.line(terra[(i + 28) % 4], s + i * 0.311, -8.75, s + i * 0.311, 8.75, 0.304, 0.021)
+/** A ring moved inward by `by` metres, corner by corner. */
+function inset(ring: number[][], by: number) {
+  const n = ring.length
+  // Which way round the ring runs decides which side is inward.
+  const turn = Math.sign(ring.reduce((sum, p, i) => sum + p[0] * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * p[1], 0)) || 1
+  return ring.map((p, i) => {
+    const a = ring[(i + n - 1) % n],
+      c = ring[(i + 1) % n]
+    const l1 = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1,
+      l2 = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1
+    const mx = -(p[1] - a[1]) / l1 - (c[1] - p[1]) / l2,
+      my = (p[0] - a[0]) / l1 + (c[0] - p[0]) / l2
+    const k = Math.max(mx * mx + my * my, 0.8)
+    return [p[0] + ((mx * 2) / k) * by * turn, p[1] + ((my * 2) / k) * by * turn]
+  })
+}
+/** A low rounded shrub. */
+function mound(t: Tools, x: number, y: number, z: number, r: number, h: number, paint: string, top: string) {
+  t.rod(paint, [x, y, z], [x, y, z + h * 0.55], r * 0.92, r, 7)
+  t.rod(top, [x, y, z + h * 0.55], [x, y, z + h], r, r * 0.36, 7)
+}
+/**
+ * One brick crossing: the paver field with its concrete edging, the crosswalk lines, and at each
+ * corner the kerb, a raised planting bed and the warning pad of the ramp. `bars` says whether the
+ * stop bar read by eye is drawn on one approach; today the lidar's own bar takes its place.
+ */
+function junction(road: Tools, s: number, from: Provenance | undefined, bars: (side: number) => boolean) {
+  const name = Math.round(s) + ' m'
+  const field = road.group('Brick crossing • ' + name)
+  field.part.lay = 'pavers'
+  const edge = road.group('Crossing kerbs and beds • ' + name)
+  const lines = road.group('Crossing lines • ' + name)
+  lines.part.lay = 'paint'
+  if (from) {
+    field.part.from = from
+    lines.part.from = { ...from, basis: 'Crosswalk lines read by eye from the dated views.' }
+    edge.part.from = { ...from, basis: 'Corner kerbs, planting beds and ramps read by eye from the dated views. The shrubs in the beds are illustrative.' }
+  }
+  // Pavers inside a concrete band 28 cm wide. The two never overlap, so neither hides the other.
+  const long = 17.55,
+    wide = 17.8,
+    band = 0.28,
+    top = 0.02
+  field.box('#a9634f', s, 0, -0.031, long - band * 2, wide - band * 2, top + 0.031)
+  for (const k of [-1, 1]) {
+    edge.box('#cbc4b6', s + k * (long / 2 - band / 2), 0, -0.031, band, wide, top + 0.031)
+    edge.box('#cbc4b6', s, k * (wide / 2 - band / 2), -0.031, long - band * 2, band, top + 0.031)
+  }
   for (const side of [-1, 1]) {
     for (const p of [4.7, 8.34]) {
-      t.line(paint, s + side * p, -5.1, s + side * p, 5.1, 0.15, 0.036)
-      t.line(paint, s - 4.78, side * p, s + 4.78, side * p, 0.15, 0.035)
+      lines.line(paint, s + side * p, -5.1, s + side * p, 5.1, 0.2, top + 0.005)
+      lines.line(paint, s - 4.78, side * p, s + 4.78, side * p, 0.2, top + 0.006)
     }
-    t.line(paint, s + side * 10.6, 0, s + side * 10.6, side * 4.2, 0.36, 0.036)
+    if (bars(side)) lines.line(paint, s + side * 10.6, side * 0.3, s + side * 10.6, side * 4.2, 0.4, 0.005)
     for (const dir of [-1, 1]) {
       const xy = ([u, v]: number[]) => [s + dir * u, side * v]
-      t.slab(
+      edge.slab(
         curb,
         [
           [4.9, 9.7],
@@ -58,21 +101,40 @@ function junction(t: Tools, s: number) {
         ].map(xy),
         0.02,
         0.158,
+        '#c8c2b6',
       )
-      t.slab(
-        '#7a874e',
-        [
-          [9, 6],
-          [13.5, 6],
-          [15, 6.45],
-          [17.6, 10.3],
-          [17.6, 11.35],
-          [8.8, 11.35],
-        ].map(xy),
-        0.159,
-        0.202,
-      )
-      t.box('#ad5134', s + dir * 6.7, side * 5.86, 0.16, 1.6, 0.6, 0.017)
+      // The bed: a low wall round a floor of mulch, planted.
+      const bed = [
+        [9, 6],
+        [13.5, 6],
+        [15, 6.45],
+        [17.6, 10.3],
+        [17.6, 11.35],
+        [8.8, 11.35],
+      ].map(xy)
+      const within = inset(bed, 0.16)
+      const rim = 0.33,
+        soil = 0.27
+      for (let i = 0; i < bed.length; i++) {
+        const j = (i + 1) % bed.length
+        const at = (p: number[], z: number): V => [p[0], p[1], z]
+        edge.quad('#d6d0c2', at(bed[i], 0.158), at(bed[j], 0.158), at(bed[j], rim), at(bed[i], rim))
+        edge.quad('#e0dacc', at(bed[i], rim), at(bed[j], rim), at(within[j], rim), at(within[i], rim))
+        edge.quad('#cfc9bb', at(within[j], soil), at(within[i], soil), at(within[i], rim), at(within[j], rim))
+      }
+      edge.slab('#d6d0c2', within, soil - 0.04, soil, '#5e4c3a')
+      // Shrubs at fixed places along the bed, so every visit and the Blender scene show the same.
+      const greens = ['#4a6534', '#587540', '#3f5a31', '#6a8446']
+      for (let i = 0; i < 7; i++) {
+        const u = 9.9 + i * 1.08 + ((i * 7) % 3) * 0.12,
+          v = 7.1 + ((i * 5) % 4) * 0.62 + Math.max(0, u - 14.2) * 1.05
+        const size = 0.42 + ((i * 3) % 5) * 0.07
+        const [x, y] = xy([u, Math.min(v, 10.75)])
+        mound(edge, x, y, soil, size, size * 1.25, greens[i % 4], greens[(i + 1) % 4])
+      }
+      // The ramp's warning pad.
+      edge.box('#ad5134', s + dir * 6.7, side * 5.86, 0.16, 1.6, 0.6, 0.017)
+      edge.box('#9b472e', s + dir * 6.7, side * 5.86, 0.16, 1.68, 0.68, 0.012)
     }
   }
 }
@@ -90,30 +152,29 @@ function rack(t: Tools, s: number, d: number) {
   }
 }
 function light(t: Tools, s: number, d: number) {
-  t.rod(dark, [s, d, 0.13], [s, d, 5.44], 0.084, 0.052, 10)
-  t.rod(iron, [s, d, 0.16], [s, d, 0.75], 0.19, 0.1, 10)
-  const arm = (i: number): V => [s, d - Math.sign(d) * i * 0.18, 5.1 + 0.29 * Math.sin(i * 0.43)]
-  for (let j = 0; j < 7; j++) t.rod(dark, arm(j), arm(j + 1), 0.032)
-  const v = arm(7)[1]
-  t.rod(dark, [s, v, 4.7], [s, v, 5.13], 0.13, 0.043)
-  t.rod(dark, [s, v, 4.58], [s, v, 4.81], 0.34, 0.095, 16)
-  t.rod('#e7d6a6', [s, v, 4.54], [s, v, 4.59], 0.19, 0.285, 16)
+  lantern(t, s, d, 5.44, dark, -Math.sign(d))
 }
+/** A stop sign on a square post: a red octagon in a white border, plain metal behind. */
 function stop(t: Tools, s: number, side: number) {
   const x = s + side * 11.6,
-    y = side * 5.42
-  t.rod(iron, [x, y, 0.14], [x, y, 2.84], 0.049)
+    y = side * 5.42,
+    steel = '#8a8d8e'
+  t.box(steel, x, y, 0.14, 0.055, 0.055, 2.94)
+  t.box('#70747a', x, y, 0.14, 0.12, 0.12, 0.04)
   const pt = (i: number, r: number, p: number): V => [
     x + side * p,
     y + r * Math.cos(circle(i + 0.5, 8)),
     2.56 + r * Math.sin(circle(i + 0.5, 8)),
   ]
   for (let i = 0; i < 8; i++) {
-    t.quad(paint, pt(i, 0.48, 0.061), pt(i + 1, 0.48, 0.061), [x + side * 0.061, y, 2.56])
-    t.quad('#b4392b', pt(i, 0.446, 0.065), pt(i + 1, 0.446, 0.065), [x + side * 0.065, y, 2.56])
+    // The back, the edge, the white border and the red face. Border and face share one plane and never overlap.
+    t.quad('#b4b7b6', pt(i + 1, 0.48, 0.034), pt(i, 0.48, 0.034), [x + side * 0.034, y, 2.56])
+    t.quad('#b4b7b6', pt(i, 0.48, 0.034), pt(i + 1, 0.48, 0.034), pt(i + 1, 0.48, 0.046), pt(i, 0.48, 0.046))
+    t.quad(paint, pt(i, 0.48, 0.046), pt(i + 1, 0.48, 0.046), pt(i + 1, 0.44, 0.046), pt(i, 0.44, 0.046))
+    t.quad('#b4392b', pt(i, 0.44, 0.046), pt(i + 1, 0.44, 0.046), [x + side * 0.046, y, 2.56])
   }
   // Lettering corners go through the same street-to-scene mapping as every face.
-  const corner = (u: number, h: number): V => t.point(x + side * 0.081, y + side * u, h)
+  const corner = (u: number, h: number): V => t.point(x + side * 0.066, y + side * u, h)
   t.part.signs.push({
     text: 'STOP',
     color: paint,
@@ -121,76 +182,6 @@ function stop(t: Tools, s: number, side: number) {
   })
 }
 
-function palm(t: Tools, x: number, d: number, h: number) {
-  t.rod('#887358', [x, d, 0.15], [x, d, h], 0.23, 0.135, 11)
-  for (let i = 0; i < 19; i++) {
-    const a = i * 2.39996,
-      span = 2.2 + 0.9 * Math.cos(i * 2),
-      sway = 0.9 + (1.8 * i) / 19
-    const pt = (u: number, w = 0, b = 0): V => [
-      x + Math.cos(a) * u * span + w * Math.sin(a),
-      d + Math.sin(a) * span * u - w * Math.cos(a),
-      h + u * (sway - 3.4 * u) + b,
-    ]
-    for (let j = 0; j < 9; j++) {
-      const u = j / 9,
-        v = (j + 1) / 9,
-        c = ['#657530', '#536b37', '#718541', '#889744'][i % 4]
-      for (const k of [-1, 1])
-        t.quad(
-          c,
-          pt(u),
-          pt(v),
-          pt(v + 0.04, k * 0.31 * Math.sin(v * Math.PI), -0.17),
-          pt(u + 0.07, k * 0.31 * Math.sin(u * Math.PI), -0.13),
-        )
-    }
-  }
-}
-function oak(t: Tools, x: number, d: number, r: number) {
-  // Branch fans and dappled leaf sprays. Stable positions keep desktop and Blender aligned.
-  let seed = 1 + Math.round(x * 267)
-  const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-  t.rod('#665644', [x, d, 0], [x + 0.24, d, 3.53], r * 0.077, r * 0.045, 11)
-  for (let j = 0; j < 13; j++) {
-    const angle = j * 2.4 + x,
-      radius = r * (0.21 + 0.6 * rand())
-    const u = x + Math.cos(angle) * radius,
-      v = d + Math.sin(angle) * radius,
-      h = 5.6 + (1 - radius / r) * 2.8 + rand() * 1.3
-    const fork: V = [x + 0.24 + (u - x) * 0.53, d + (v - d) * 0.46, 3.45 + rand() * 0.92]
-    t.rod('#645441', [x + 0.21, d, 2.5 + rand() * 0.72], fork, r * 0.035, 0.084, 7)
-    for (let k = 0; k < 4; k++) {
-      const a = angle + k * 1.57
-      const X = u + r * 0.21 * Math.cos(a),
-        Y = v + r * 0.21 * Math.sin(a),
-        H = h + rand() * 1.7 - 0.98
-      const bough: V = [X, Y, H]
-      t.rod('#695b46', fork, bough, 0.087, 0.022, 5)
-      const spread = r * (0.24 + 0.13 * rand())
-      // Dense leaf sprays, as in the first street study. The whole street stays under the triangle budget.
-      for (let i = 0; i < 57; i++) {
-        const az = rand() * 6.283,
-          dip = rand() * 2 - 1,
-          rad = spread * Math.sqrt(1 - dip * dip) * Math.sqrt(rand())
-        const l = X + rad * Math.cos(az),
-          m = Y + rad * Math.sin(az),
-          n = H + dip * spread * 0.82
-        const size = spread * (0.12 + 0.17 * rand()),
-          tilt = rand() * 6.283
-        const c = ['#334830', '#3d5932', '#4c6935', '#607b3c', '#6f8b43', '#80954b'][
-          Math.floor((dip + 1) * 1.65 + rand() * 2.6)
-        ]
-        const pt = (q: number, z: number): V => [
-          l + size * Math.cos(q + tilt),
-          m + size * Math.sin(q + tilt),
-          n + size * z,
-        ]
-        t.quad(c, pt(0, -0.29), pt(1.57, 0.5), pt(3.14, 0.44), pt(4.71, -0.42))
-      }
-    }
-  }
-}
 /**
  * The roadway and, from the first dated view of the present layout, its markings and furniture.
  * Earlier years show the carriageway and pavements alone: their layout then is not recorded.
@@ -274,10 +265,15 @@ export function promenade(model: Model, year = present) {
   }
   const furniture = road.group('Racks, lamps and signs')
   if (today) furniture.part.from = first
+  // Today the lidar's own stop bars are drawn. One read by eye stands only where the lidar shows none.
+  const measured = today ? markings().marks.filter((m) => m.kind === 'stop') : []
   for (const s of crossings) {
-    const crossing = road.group('Brick crossing • ' + Math.round(s) + ' m')
-    if (today) crossing.part.from = { ...first, basis: 'Brick paving and corner kerbs read by eye from the dated views. The 2025 lidar shows a crossing at this station.' }
-    junction(crossing, s)
+    junction(
+      road,
+      s,
+      today ? { ...first, basis: 'Brick paving read by eye from the dated views. The 2025 lidar shows a crossing at this station.' } : undefined,
+      (side) => s + side * 10 > 0 && s + side * 10 < length && !measured.some((m) => Math.sign(m.b[1]) === side && Math.abs(m.a[0] - s - side * 10.6) < 8),
+    )
     for (const k of [-1, 1]) if (s + k * 10 > 0 && s + k * 10 < length) stop(furniture, s, k)
   }
   rack(furniture, 155, 8.25)
@@ -314,7 +310,7 @@ export function promenade(model: Model, year = present) {
     [300, 12, 4.45],
     [335, 8, 4],
   ])
-    oak(trees, s, d, r)
+    broadleaf(trees, r, 64, r > 4.3, s, d, 0.15, 1 + Math.round(s * 267))
   for (const [s, d, h] of [
     [12, -7, 6],
     [24, -26, 6.7],
@@ -331,5 +327,5 @@ export function promenade(model: Model, year = present) {
     [304, -16, 5.6],
     [331, -13.2, 6.2],
   ])
-    palm(trees, s, d, h)
+    palmCrown(trees, h, s, d, 0.15, 977 + Math.round(s * 31))
 }

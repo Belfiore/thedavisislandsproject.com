@@ -8,6 +8,8 @@ const [endX, endZ] = local(south)
 export const length = Math.hypot(endX - x, endZ - z)
 const sin = (endX - x) / length,
   cos = (endZ - z) / length
+/** The stations of the three brick crossings: the two ends of the Village blocks and Biscayne Avenue. */
+export const crossings = [0, 174.2, length]
 export type V = [number, number, number]
 export function world(s: number, d: number, h = 0): V {
   return [x + sin * s + cos * d, 0.76 + h, z + cos * s - sin * d]

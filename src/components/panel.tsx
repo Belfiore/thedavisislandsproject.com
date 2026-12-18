@@ -139,7 +139,7 @@ export function Panel({ view, photo, close, measured }: { view: View; photo?: Ph
                 Street model estimate
               </>
             ) : measured ? (
-              `Drawn on its surveyed outline at its ${measured.height.method === 'lidar-median' ? 'measured' : measured.height.method === 'storeys-estimate' ? 'estimated' : 'assumed'} height. Nothing is known of its walls or colours, so they are left plain.`
+              `Drawn on its surveyed outline at its ${measured.height.method === 'lidar-median' ? 'measured' : measured.height.method === 'storeys-estimate' ? 'estimated' : 'assumed'} height. Nothing is known of its walls or colours: the tones, windows and roof details drawn are scene dressing, not a record.`
             ) : (
               <>
                 Mapped height · {heightOf(b).toFixed(1)} m<br />

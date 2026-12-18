@@ -13,6 +13,7 @@ import {
   Map,
   History,
   HelpCircle,
+  Keyboard,
   X,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -93,7 +94,16 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const scale = village && params.get('scale') === '1'
   // `?shade=0` draws the street without ambient occlusion, for slow machines and for comparing.
   const shade = params.get('shade') !== '0'
-  const view: View = { place, building, year, village, walk, water, scale, shade }
+  // `?cam=east,south,zoom,bearing,tilt` opens the map on one exact view, for checking the drawing.
+  const camera = params.get('cam')?.split(',').map(Number)
+  const view: View = { place, building, year, village, walk, water, scale, shade, camera }
+  // The compass needle is turned by the scene itself, so turning the map redraws nothing else.
+  const needle = useRef<SVGSVGElement>(null)
+  const bearing = useRef(0)
+  const point = (degrees: number) => {
+    bearing.current = degrees
+    if (needle.current) needle.current.style.transform = 'rotate(' + -degrees + 'deg)'
+  }
   function settle() {
     clearTimeout(saving.current)
     clearTimeout(turning.current)
@@ -144,13 +154,13 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const [query, setQuery] = useState('')
   const listed = useRef({ top: 0, id: '' })
   const [hovered, setHovered] = useState<{ id: string; map: boolean }>()
-  function point(id?: string) {
+  function pointAt(id?: string) {
     setHovered(id ? { id, map: false } : undefined)
   }
   function open(id?: string) {
     if (id && !selection) listed.current = { top: side.current?.scrollTop ?? 0, id }
     if (id) listed.current.id = id
-    point()
+    pointAt()
     go(id)
   }
   const list = places.filter((p) => (!village || p.district) && recordAt(p, year))
@@ -180,7 +190,14 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   }
   const select = useRef<(target: Place | Building) => void>(() => {})
   const leave = useRef<() => void>(() => {})
+  const stride = useRef<(metres: number) => void>(() => {})
   useEffect(() => {
+    // A key held on the street walks on from wherever the slider stands.
+    stride.current = (metres) => {
+      if (station === undefined) return
+      const to = Math.min(length, Math.max(0, Math.round((station + metres) * 2) / 2))
+      if (to !== station) slideTo(to)
+    }
     select.current = (target) => {
       const id = village && siteAt(target)
       if (id) open(id)
@@ -232,8 +249,14 @@ export default function Atlas({ village = false }: { village?: boolean }) {
         if (!live || !canvas.current) return
         setData(geo)
         // Selecting in the Village keeps the year on screen. Elsewhere buildings are present-day.
-        engine.current = start(canvas.current, geo, (b) => select.current(b), fail, (id) =>
-          setHovered(id ? { id, map: true } : undefined),
+        engine.current = start(
+          canvas.current,
+          geo,
+          (b) => select.current(b),
+          fail,
+          (id) => setHovered(id ? { id, map: true } : undefined),
+          point,
+          (metres) => stride.current(metres),
         )
         setStatus('ready')
         return isle.then((m) => {
@@ -251,7 +274,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     }
   }, [])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building, walk, water, scale, shade })
+    if (status === 'ready') engine.current?.update({ place, year, village, building, walk, water, scale, shade, camera })
   }, [place, building, year, status, village, future, index, station, water, scale, shade])
   const selection = site ?? (asked || params.get('place') || '')
   useEffect(() => {
@@ -354,7 +377,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                     query={query}
                     onQuery={setQuery}
                     hovered={hovered}
-                    onHover={point}
+                    onHover={pointAt}
                     open={open}
                   />
                 )}
@@ -395,7 +418,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
       <div className="mapWrap">
         <div className="stage">
           <canvas
-            aria-label="Interactive 3D map of Davis Islands. Use the place list for keyboard access."
+            aria-label="Interactive 3D map of Davis Islands. Arrow keys move the map, plus and minus zoom. The place list gives every record without the map."
+            tabIndex={0}
             ref={canvas}
           />
           {places.map((p) => (
@@ -459,6 +483,27 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               >
                 <RotateCw />
               </button>
+              {!walk && (
+                <button
+                  className="compass"
+                  aria-label="Face north"
+                  title="Face north"
+                  onClick={() => engine.current?.north()}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    ref={(el) => {
+                      needle.current = el
+                      if (el) el.style.transform = 'rotate(' + -bearing.current + 'deg)'
+                    }}
+                  >
+                    <circle className="ring" cx="12" cy="12" r="10.4" />
+                    <path className="north" d="M12 3.4 15.6 12H8.4z" />
+                    <path className="south" d="M12 20.6 8.4 12h7.2z" />
+                  </svg>
+                </button>
+              )}
               <button
                 aria-label="Reset view"
                 title="Reset view"
@@ -478,24 +523,62 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                 <h3>Map controls</h3>
                 <p>
                   {walk ? (
-                    'Drag to look around, scroll to zoom, or use the arrows beside the stop list. The slider moves along East Davis.'
+                    'Drag to look around and scroll to zoom. The arrow keys turn and walk, and the slider moves along East Davis. The arrows beside the stop list go from crossing to crossing.'
                   ) : (
                     <>
-                      Drag to orbit. Shift-drag or use two fingers to pan. Scroll or pinch to zoom.
-                      Tap a label or a building to open its record.
+                      Drag to move the map. Right-drag or Shift-drag to turn and tilt it. Scroll or
+                      pinch to zoom toward the pointer, and double-click to fly to a spot. With two
+                      fingers, twist to turn and slide to tilt. Tap a label or a building to open
+                      its record.
                     </>
                   )}
                 </p>
                 <p>
                   Today’s buildings stand on City of Tampa outlines. Their heights are measured
                   from the 2025 lidar survey, and a height not yet measured is an estimate that
-                  says so. Their walls are left plain. Street trees outside the Village are
-                  illustrative. The earliest views use historical shoreline traces. Later years
-                  use the modern coast for reference.
+                  says so. Wall and roof colours, windows, rooftop equipment, trees, hedges, docks
+                  and boats are scene dressing, not records. The earliest views use historical
+                  shoreline traces. Later years use the modern coast for reference.
                 </p>
               </section>
             )}
           </>
+        )}
+        {status === 'ready' && (
+          <details className="hint">
+            <summary>
+              <Keyboard size={16} /> Controls
+            </summary>
+            {walk ? (
+              <dl>
+                <dt>Drag</dt>
+                <dd>Look around</dd>
+                <dt>Scroll</dt>
+                <dd>Zoom</dd>
+                <dt>← →</dt>
+                <dd>Turn</dd>
+                <dt>↑ ↓</dt>
+                <dd>Walk the boulevard</dd>
+              </dl>
+            ) : (
+              <dl>
+                <dt>Drag</dt>
+                <dd>Move the map (middle button too)</dd>
+                <dt>Right-drag</dt>
+                <dd>Turn and tilt (or Shift-drag)</dd>
+                <dt>Scroll</dt>
+                <dd>Zoom to the pointer</dd>
+                <dt>Double-click</dt>
+                <dd>Fly there</dd>
+                <dt>W A S D</dt>
+                <dd>Glide (arrows too)</dd>
+                <dt>Q E · R F</dt>
+                <dd>Turn · tilt</dd>
+                <dt>N · 0</dt>
+                <dd>North up · reset</dd>
+              </dl>
+            )}
+          </details>
         )}
         {village && !future && status === 'ready' ? (
           <>

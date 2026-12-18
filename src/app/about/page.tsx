@@ -551,8 +551,10 @@ export default function About() {
             boats and labels are artistic interpretations, and so are the drawings on this page. The{' '}
             <Link href="/explore">3D atlas</Link> draws today’s buildings on City of Tampa outlines,
             or OpenStreetMap’s where the City has none, at heights measured from the 2025 USGS
-            lidar survey. A height that could not be measured is an estimate and says so. Walls
-            are left plain, and landscaping outside the Village is illustrative.
+            lidar survey. A height that could not be measured is an estimate and says so. Wall and
+            roof colours, windows, rooftop equipment, trees and hedges outside the Village, the
+            colour of the water, finger docks, pilings and boats are atmospheric scene detail,
+            not records, and no boat is a dated historical vessel.
           </p>
           <p>
             The earliest views use approximate chart traces. The{' '}

@@ -31,6 +31,12 @@ export type Part = {
   instances?: Instance[]
   /** What surfaces of a given colour are made of, where a source says so. */
   finish?: Record<string, Finish>
+  /**
+   * How a flat part lies on the ground. `paint` is a film on the surface under it: the web scene
+   * draws it over that surface, so the two never fight for one depth. `pavers` are laid in courses
+   * along the street. Neither says what a thing is made of, and the exchange ignores both.
+   */
+  lay?: 'paint' | 'pavers'
 }
 /**
  * What a surface is made of, for the renderer: how it takes the light. Brick and stucco are set

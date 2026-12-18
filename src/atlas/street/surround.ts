@@ -3,6 +3,12 @@
 // trim are drawn: nothing is known about them. Each building is its own part and carries where
 // its outline and height come from. Tree crowns found in the lidar stand as instances.
 //
+// That plain mass is the record, and it is what the Blender exchange and the tests read. The
+// map lays a dressing over it (`dress`, `adorn`): wall and roof tones, a rim to a flat roof,
+// plant on the roof, rows of windows on the larger blocks. The dressing is chosen by rule from
+// the building's id, shape and size. It is never a statement about the building, it never moves
+// an outline, and it never stands above the highest return the lidar measured.
+//
 // Present day only (research ADR-3202): `surroundings` is called for the survey year alone.
 import { ShapeUtils, Vector2 } from 'three'
 import { canopy, sceneScope, sourceTitle, surroundings as around, type SceneBuilding } from '../../content/scene'
@@ -17,6 +23,10 @@ const wall = '#e4ddcd',
   deck = '#cdc8bc',
   slope = '#a9a297',
   rim = '#d6cfbf'
+/** The tones a building is drawn in: its walls, a flat roof, a pitched roof, and the rim of a parapet. */
+export type Tones = { wall: string; deck: string; slope: string; rim: string }
+/** The record's own tones: nothing is known of any building's colours, so all share these. */
+export const plain: Tones = { wall, deck, slope, rim }
 // The ground the masses stand on, and the floor line of the street's own buildings.
 const foot = -0.3,
   floor = 0.16
@@ -128,14 +138,173 @@ const sides = (t: Tools, color: string, ring: XY[], z: number, top: number) => {
   }
 }
 /** How one building was drawn, for the tests and the scene's notes. */
-export type Massing = 'flat' | 'parapet' | 'gable' | 'hip' | 'pitched, schematic' | 'flat at the median height'
+export type Massing = 'flat' | 'parapet' | 'gable' | 'hip' | 'pitched, schematic' | 'flat at the median height' | 'stepped, schematic'
+
+const within = (p: XY, ring: XY[]) => {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[i],
+      [bx, by] = ring[j]
+    if (ay > p[1] !== by > p[1] && p[0] < ax + ((p[1] - ay) / (by - ay)) * (bx - ax)) inside = !inside
+  }
+  return inside
+}
+/**
+ * The levels a flat roof steps up through above its largest one, lowest first: the height of
+ * each and the share of the outline that stands at least that high.
+ *
+ * The lidar summary gives a roof's largest level (the deck), its median return and its 98th
+ * percentile. Where the median stands clear of the deck, half the outline is at least that high.
+ * Where the 98th percentile stands clear of everything else, a small part of the roof (a tower,
+ * a plant room, a lift overrun) reaches it, drawn on 3% of the outline. Where that last step is
+ * taller than three storeys, a step is drawn halfway up it on an eighth of the outline: the
+ * summary records no level there, so that one is assumed, and the massing is called schematic.
+ */
+export function levels(b: SceneBuilding): [height: number, share: number][] {
+  const { value, top } = b.height
+  const deck = b.roof.deck ?? value
+  const out: [number, number][] = []
+  let last = deck
+  if (value - deck >= 1.5) out.push([(last = value), 0.5])
+  if (top - last >= 9) out.push([(last + top) / 2, 0.125])
+  if (top - last >= 2.5) out.push([top, 0.03])
+  return out
+}
+/** A block tall or large enough to be told apart from across the island. */
+const landmark = (b: SceneBuilding) => b.area >= 1500 || b.height.top - (b.roof.deck ?? b.height.value) >= 8
+type Wall = { a: XY; b: XY; out: XY }
+type Tier = { base: number; top: number; roofs: XY[][]; walls: Wall[] }
+/**
+ * Where the upper levels of a stepped roof stand. Nothing records that, so each level is given
+ * the part of the outline deepest inside it, squared to the building's own long direction: the
+ * innermost half, then the innermost eighth, and so on. `grain` is how many cells the outline is
+ * cut into along the side of a square of its area.
+ */
+export function tiers(b: SceneBuilding, ring: XY[], holes: XY[][] = [], grain = 44): Tier[] {
+  const steps = levels(b)
+  const r = steps.length ? box(ring) : undefined
+  if (!r) return []
+  const cell = Math.max(0.9, Math.sqrt(Math.abs(area(ring))) / grain)
+  const nx = Math.max(1, Math.round(r.l / cell)),
+    ny = Math.max(1, Math.round(r.w / cell))
+  const cx = r.l / nx,
+    cy = r.w / ny
+  const at = (k: number, m: number): XY => [r.c[0] + r.u[0] * k + r.v[0] * m, r.c[1] + r.u[1] * k + r.v[1] * m]
+  const corner = (i: number, j: number) => at(-r.l / 2 + i * cx, -r.w / 2 + j * cy)
+  // How deep inside the outline each cell lies, in cells.
+  const deep = new Float32Array(nx * ny)
+  let count = 0
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const p = at(-r.l / 2 + (i + 0.5) * cx, -r.w / 2 + (j + 0.5) * cy)
+      if (!within(p, ring) || holes.some((h) => within(p, h))) continue
+      deep[j * nx + i] = Math.min(i + 1, nx - i, j + 1, ny - j)
+      count++
+    }
+  const lower = (i: number, j: number, by: number, to: number) => (i < 0 || j < 0 || i >= nx || j >= ny ? to : Math.min(to, deep[j * nx + i] + by))
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const k = j * nx + i
+      if (deep[k]) deep[k] = lower(i - 1, j, 1, lower(i, j - 1, 1, lower(i - 1, j - 1, 1.414, lower(i + 1, j - 1, 1.414, deep[k]))))
+    }
+  for (let j = ny - 1; j >= 0; j--)
+    for (let i = nx - 1; i >= 0; i--) {
+      const k = j * nx + i
+      if (deep[k]) deep[k] = lower(i + 1, j, 1, lower(i, j + 1, 1, lower(i + 1, j + 1, 1.414, lower(i - 1, j + 1, 1.414, deep[k]))))
+    }
+  const ranked = Array.from(deep).filter((d) => d > 0).sort((p, q) => q - p)
+  let base = floor + (b.roof.deck ?? b.height.value)
+  const out: Tier[] = []
+  // A step stands only on the step below it.
+  let below: Uint8Array | undefined
+  for (const [height, share] of steps) {
+    // A step keeps off the roof's edge, and is never smaller than a stair head.
+    const want = Math.min(ranked.length, Math.max(Math.ceil(5 / (cx * cy)), Math.round(share * count)))
+    const least = Math.max(ranked[want - 1] ?? Infinity, 1.5)
+    const open = new Uint8Array(nx * ny)
+    let room = 0
+    for (let k = 0; k < nx * ny; k++) if (deep[k] >= least && (!below || below[k])) room += open[k] = 1
+    // The step is built from a few plain blocks: the largest rectangle that fits, then the next,
+    // until most of it is covered. What is left over would only be slivers.
+    const chosen = new Uint8Array(nx * ny)
+    const roofs: XY[][] = []
+    let covered = 0
+    const heights = new Int32Array(nx)
+    while (roofs.length < 7 && covered < room * 0.86) {
+      let best = { size: 0, i0: 0, i1: 0, j0: 0, j1: 0 }
+      heights.fill(0)
+      for (let j = 0; j < ny; j++) {
+        for (let i = 0; i < nx; i++) heights[i] = open[j * nx + i] ? heights[i] + 1 : 0
+        // The largest rectangle under this row's skyline.
+        const stack: number[] = []
+        for (let i = 0; i <= nx; i++) {
+          const h = i < nx ? heights[i] : 0
+          while (stack.length && heights[stack[stack.length - 1]] >= h) {
+            const tall = heights[stack.pop()!]
+            const from = stack.length ? stack[stack.length - 1] + 1 : 0
+            if (tall * (i - from) > best.size) best = { size: tall * (i - from), i0: from, i1: i - 1, j0: j - tall + 1, j1: j }
+          }
+          stack.push(i)
+        }
+      }
+      // Blocks narrower than a room, or much smaller than the first, are left out.
+      const narrow = Math.min((best.i1 - best.i0 + 1) * cx, (best.j1 - best.j0 + 1) * cy) < 2.2
+      if (!best.size || (roofs.length && (narrow || best.size < room * 0.07))) break
+      for (let j = best.j0; j <= best.j1; j++)
+        for (let i = best.i0; i <= best.i1; i++) {
+          open[j * nx + i] = 0
+          chosen[j * nx + i] = 1
+        }
+      covered += best.size
+      roofs.push([corner(best.i0, best.j0), corner(best.i1 + 1, best.j0), corner(best.i1 + 1, best.j1 + 1), corner(best.i0, best.j1 + 1)])
+    }
+    const on = (i: number, j: number) => i >= 0 && j >= 0 && i < nx && j < ny && chosen[j * nx + i] === 1
+    const walls: Wall[] = []
+    below = chosen
+    // A wall wherever the step's edge faces lower roof: runs along each row and column.
+    const run = (along: 0 | 1) => {
+      const [n, m] = along ? [ny, nx] : [nx, ny]
+      const cellOn = (p: number, q: number) => (along ? on(q, p) : on(p, q))
+      const point = (p: number, q: number) => (along ? corner(q, p) : corner(p, q))
+      for (let q = 0; q <= m; q++)
+        for (const side of [-1, 1] as const) {
+          let from = -1
+          for (let p = 0; p <= n; p++) {
+            // An edge on line q, with the step on one side of it and not on the other.
+            const edge = p < n && cellOn(p, side < 0 ? q : q - 1) && !cellOn(p, side < 0 ? q - 1 : q)
+            if (edge && from < 0) from = p
+            if (!edge && from >= 0) {
+              const o = along ? r.u : r.v
+              walls.push({ a: point(from, q), b: point(p, q), out: [o[0] * side, o[1] * side] })
+              from = -1
+            }
+          }
+        }
+    }
+    run(0)
+    run(1)
+    if (roofs.length) out.push({ base, top: floor + height, roofs, walls })
+    base = floor + height
+  }
+  return out
+}
+/** Draws the upper levels of a stepped roof. Returns false when the roof has none. */
+function step(t: Tools, b: SceneBuilding, ring: XY[], holes: XY[][], tones: Tones, grain?: number) {
+  const list = tiers(b, ring, holes, grain)
+  for (const tier of list) {
+    for (const w of tier.walls) t.quad(tones.wall, [...w.a, tier.base], [...w.b, tier.base], [...w.b, tier.top], [...w.a, tier.top])
+    for (const [p, q, u, v] of tier.roofs) t.quad(tones.deck, [...p, tier.top], [...q, tier.top], [...u, tier.top], [...v, tier.top])
+  }
+  return list.length > 0
+}
 
 /**
  * One building as a plain mass under its roof. Returns the roof that could be drawn.
  * `far` draws it for a distant view: the outline loosened by up to `slack` metres and a level top
  * at the measured height, with no roof form.
  */
-export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6): Massing {
+export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones: Tones = plain): Massing {
+  const { wall, deck, slope, rim } = tones
   const ring = far ? loose(outline(b.ring), slack) : outline(b.ring)
   const holes = far ? [] : (b.holes ?? []).map((h) => outline(h).reverse())
   const { eave, top, value } = b.height
@@ -145,24 +314,30 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6): Mass
     const level = floor + (pitched ? (eave + value) / 2 : (b.roof.deck ?? value))
     sides(t, wall, ring, foot, level)
     cap(t, pitched ? slope : deck, ring, level)
+    // A tall block keeps its steps from far off: it is a landmark on the skyline.
+    if (!pitched && landmark(b) && step(t, b, ring, [], tones, 22)) return 'stepped, schematic'
     return pitched ? 'flat at the median height' : 'flat'
   }
   if (!pitched || top - eave < 0.5 || ring.length < 3) {
     // Flat, shed and unread roofs stand at the deck height. A shed's fall is not known, so it is not drawn.
     const level = floor + (b.roof.deck ?? value)
     // A parapet never stands above the highest return measured on the roof.
-    const lip = b.roof.type === 'parapet' ? Math.max(0, Math.min(b.roof.lip ?? 0, top - (b.roof.deck ?? value))) : 0
-    const inner = lip && !holes.length ? inset(ring, 0.3) : undefined
+    const room = Math.max(0, top - (b.roof.deck ?? value))
+    // The dressing gives a flat roof a low rim, as most have: no higher than the roof's highest return.
+    const lip = b.roof.type === 'parapet' ? Math.min(b.roof.lip ?? 0, room) : tones !== plain && b.roof.type === 'flat' && room >= 0.12 ? Math.min(0.3, room) : 0
+    const inner = lip > 0 && !holes.length ? inset(ring, 0.3) : undefined
+    const stepped = pitched || ring.length < 3 ? false : step(t, b, ring, holes, tones)
     if (inner) {
       sides(t, wall, ring, foot, level + lip)
       cap(t, rim, ring, level + lip, [[...inner].reverse()])
       sides(t, rim, [...inner].reverse(), level, level + lip)
       cap(t, deck, inner, level)
-      return 'parapet'
+      return stepped ? 'stepped, schematic' : 'parapet'
     }
     sides(t, wall, ring, foot, level)
     for (const h of holes) sides(t, wall, h, foot, level)
     cap(t, deck, ring, level, holes)
+    if (stepped) return 'stepped, schematic'
     return pitched || (b.roof.type !== 'flat' && b.roof.type !== 'parapet') ? 'flat at the median height' : 'flat'
   }
   const low = floor + eave,
@@ -207,6 +382,109 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6): Mass
   for (const h of holes) sides(t, wall, h, foot, level)
   cap(t, deck, ring, level, holes)
   return 'flat at the median height'
+}
+
+const hashOf = (id: string, salt = 0) => {
+  let h = (2166136261 ^ Math.imul(salt + 1, 40503)) | 0
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
+  h = Math.imul(h ^ (h >>> 15), 2246822519)
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296
+}
+/** The dressing's tones. Stucco in warm creams and sands, a few washes of colour, and the roofs the islands wear. */
+export const tints = {
+  stucco: ['#efe6d3', '#ead9be', '#e7d0b0', '#eadacb', '#e0d5c0', '#f1ebdc', '#e4dac6', '#dccfb8', '#e6ded2', '#eddcc6', '#e9e2cf', '#e3d3bb'],
+  wash: ['#e0c2a3', '#d7d6c8', '#cdd7d4', '#e6cf9f', '#d9c7b4', '#dfe0d2'],
+  block: ['#e9e4d8', '#dfdcd2', '#e6dfd0', '#d8d6cf', '#ece6d8'],
+  tile: ['#b76a4b', '#a95f44', '#c17b56', '#9d5b45', '#b9704c'],
+  shingle: ['#6f706c', '#62676a', '#7c7a73', '#59606a'],
+  shake: ['#8b6f58', '#7e6551', '#96785d'],
+  seam: ['#b7bebc', '#a8b4b3', '#c8c6b9', '#9fb0b4'],
+  membrane: ['#d6d2c7', '#c9c6bc', '#bcbab2', '#dcd7c9', '#b3b3ad', '#cfc9b9'],
+}
+/** Window glass and rooftop plant, in tones the renderer already takes for glass and metal. */
+const pane = '#537075',
+  plant = '#b4b7b6'
+/**
+ * The tones one building is dressed in. The same building always gets the same ones: they come
+ * from its id. Homes under pitched roofs lean to clay tile, then shingle; large flat-roofed
+ * blocks to pale neutral walls. No tone is a claim about the building.
+ */
+export function dress(b: SceneBuilding): Tones {
+  const pick = (list: string[], salt: number) => list[Math.floor(hashOf(b.id, salt) * list.length)]
+  const pitched = b.roof.type === 'hip' || b.roof.type === 'gable'
+  const large = !pitched && (b.area >= 500 || b.height.value >= 10)
+  const wall = large ? pick(tints.block, 1) : hashOf(b.id, 2) < 0.14 ? pick(tints.wash, 3) : pick(tints.stucco, 1)
+  const h = hashOf(b.id, 4)
+  const [tile, shingle, shake] = b.roof.type === 'hip' ? [0.5, 0.78, 0.9] : [0.3, 0.7, 0.86]
+  const slope = pick(h < tile ? tints.tile : h < shingle ? tints.shingle : h < shake ? tints.shake : tints.seam, 5)
+  return { wall, deck: pick(tints.membrane, 6), slope, rim: '#f0ebdf' }
+}
+/** Whether a building is large enough for its storeys to read: three or more, or tall and broad. */
+export const glazed = (b: SceneBuilding) => b.storeys >= 3 || (b.height.value >= 9 && b.area >= 300)
+/** Rows of windows along one wall, a row a storey, standing just proud of it. */
+function glaze(t: Tools, a: XY, b: XY, out: XY, low: number, high: number) {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const storeys = Math.floor((high - low) / 3.3)
+  const bays = Math.floor((long - 1) / 3.4)
+  if (storeys < 1 || bays < 1) return
+  const rise = (high - low) / storeys,
+    bay = (long - 1) / bays
+  const along = (m: number): XY => [a[0] + ((b[0] - a[0]) * m) / long + out[0] * 0.05, a[1] + ((b[1] - a[1]) * m) / long + out[1] * 0.05]
+  for (let f = 0; f < storeys; f++) {
+    const sill = low + f * rise + Math.min(1, rise * 0.3),
+      head = sill + Math.min(1.5, rise * 0.45)
+    for (let i = 0; i < bays; i++) {
+      const p = along(0.5 + i * bay + 0.4),
+        q = along(0.5 + (i + 1) * bay - 0.4)
+      t.quad(pane, [...p, sill], [...q, sill], [...q, head], [...p, head])
+    }
+  }
+}
+const dressing: Provenance = {
+  source: 'Scene dressing',
+  date: '2026',
+  confidence: 'interpreted',
+  basis: 'Illustrative. Windows and rooftop plant are placed by rule and record nothing about the building.',
+}
+/**
+ * The dressing that stands on a building's plain mass: plant on a flat roof where the lidar
+ * found something above the deck, and rows of windows on the larger blocks.
+ */
+export function adorn(model: Model, b: SceneBuilding, massing: Massing, id = 0) {
+  const pitched = massing === 'hip' || massing === 'gable' || massing === 'pitched, schematic'
+  const ring = outline(b.ring)
+  const holes = (b.holes ?? []).map((h) => outline(h).reverse())
+  const { eave, top, value } = b.height
+  const level = floor + (b.roof.deck ?? value)
+  const t = new Tools(model, 'Dressing • ' + b.id, id)
+  t.part.from = dressing
+  const room = top - (b.roof.deck ?? value)
+  if (!pitched && massing !== 'flat at the median height' && b.area >= 120 && room >= 0.6) {
+    // Plant on the roof: a few housings, no taller than what the lidar found above the deck.
+    const r = box(ring)
+    const units = r ? 1 + Math.floor(hashOf(b.id, 11) * Math.min(4, b.area / 220)) : 0
+    for (let i = 0; i < units && r; i++) {
+      const k = (hashOf(b.id, 20 + i) - 0.5) * r.l * 0.56,
+        m = (hashOf(b.id, 30 + i) - 0.5) * r.w * 0.56
+      const w = 1.3 + 1.5 * hashOf(b.id, 40 + i),
+        d = 1.1 + 0.9 * hashOf(b.id, 50 + i)
+      const at = (u: number, v: number): XY => [r.c[0] + r.u[0] * (k + u) + r.v[0] * (m + v), r.c[1] + r.u[1] * (k + u) + r.v[1] * (m + v)]
+      const corners = [at(-w / 2, -d / 2), at(w / 2, -d / 2), at(w / 2, d / 2), at(-w / 2, d / 2)]
+      // Each housing stands wholly on the roof, clear of its edge.
+      const clear = [at(-w / 2 - 1, -d / 2 - 1), at(w / 2 + 1, -d / 2 - 1), at(w / 2 + 1, d / 2 + 1), at(-w / 2 - 1, d / 2 + 1)]
+      if (!clear.every((p) => within(p, ring) && !holes.some((h) => within(p, h)))) continue
+      t.slab(plant, corners, level, level + Math.min(1.3, room))
+    }
+  }
+  if (!glazed(b)) return
+  const high = pitched ? floor + eave : level
+  for (let i = 0; i < ring.length; i++) {
+    const p = ring[i],
+      q = ring[(i + 1) % ring.length]
+    const long = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
+    glaze(t, p, q, [(q[1] - p[1]) / long, -(q[0] - p[0]) / long], floor, high)
+  }
+  if (massing === 'stepped, schematic') for (const tier of tiers(b, ring, holes)) for (const w of tier.walls) glaze(t, w.a, w.b, w.out, tier.base, tier.top)
 }
 
 export const sourceOf = (b: SceneBuilding): Provenance => ({
@@ -290,12 +568,14 @@ export const distant = 2
  * These buildings were measured today (research ADR-3202): for any year but the survey's,
  * nothing is drawn.
  */
-export function island(model: Model, buildings: (SceneBuilding & { mapped?: number })[], year: number, far: boolean): Around[] {
+export function island(model: Model, buildings: (SceneBuilding & { mapped?: number })[], year: number, far: boolean, dressed = false): Around[] {
   if (!surveyed(year)) return []
   return buildings.map((b) => {
     const t = new Tools(model, 'Building • ' + b.id, b.mapped ?? 0)
     t.part.from = sourceOf(b)
-    return { building: b, massing: mass(t, b, far, distant) }
+    const massing = mass(t, b, far, distant, dressed ? dress(b) : plain)
+    if (dressed && !far) adorn(model, b, massing, b.mapped ?? 0)
+    return { building: b, massing }
   })
 }
 /** The tones of a selected building: walls, then roof. */
@@ -314,13 +594,17 @@ export type Around = { building: SceneBuilding; massing: Massing }
  */
 export type Detail = 'near' | 'far, full' | 'far, plain' | 'all'
 /** Buildings around the Village and, with them, the tree crowns. */
-export function surroundings(model: Model, detail: Detail = 'all'): Around[] {
+export function surroundings(model: Model, detail: Detail = 'all', dressed = false): Around[] {
   const mine = around.filter((b) => detail === 'all' || (detail === 'near') === (b.lod === 1))
   const drawn = mine.map((b) => {
     const t = new Tools(model, 'Building • ' + b.id)
     t.part.from = sourceOf(b)
-    return { building: b, massing: mass(t, b, detail === 'far, plain') }
+    const far = detail === 'far, plain'
+    const massing = mass(t, b, far, undefined, dressed ? dress(b) : plain)
+    if (dressed && !far) adorn(model, b, massing)
+    return { building: b, massing }
   })
-  if (detail === 'all' || detail === 'near') crowns(model)
+  // The map draws the lidar's crowns as trees of its own (flora.ts), so the dressed scene leaves these out.
+  if (!dressed && (detail === 'all' || detail === 'near')) crowns(model)
   return drawn
 }

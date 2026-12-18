@@ -57,8 +57,14 @@ export function furniture(model: Model): Placement[] {
     out.push({ id, drawn: true, why: note, station: s, side, offset })
     return { t, s, d: side * offset, from }
   }
-  const post = (t: Tools, s: number, d: number, h: number, paint: string, r = 0.03) => t.rod(paint, [s, d, step], [s, d, step + h], r, r, 6)
-  const plate = (t: Tools, s: number, d: number, z: number, w: number, h: number, paint: string) => t.box(paint, s, d, step + z, w, 0.03, h)
+  // A sign post is a square steel tube with a foot; anything thinner is a round leg.
+  const post = (t: Tools, s: number, d: number, h: number, paint: string, r = 0.03) => {
+    if (r < 0.03) return t.rod(paint, [s, d, step], [s, d, step + h], r, r, 6)
+    t.box(paint, s, d, step, 0.05, 0.05, h)
+    t.box('#70747a', s, d, step, 0.11, 0.11, 0.035)
+  }
+  // A sign plate is a thin sheet.
+  const plate = (t: Tools, s: number, d: number, z: number, w: number, h: number, paint: string) => t.box(paint, s, d, step + z, w, 0.012, h)
 
   // Bay Isle courtyard: the fountain stands behind the fence, in the recess of the front.
   const fountain = start('fur-6213', 'Fountain', -1, 24, 'Three tiers, white, in the Bay Isle courtyard. Set in the middle of the recess in the building’s front.')
@@ -100,8 +106,11 @@ export function furniture(model: Model): Placement[] {
   const binAt = walkEdge(147.4, -1) + 0.55
   const bin = start('fur-6216', 'Litter bin', -1, binAt, 'A grey round litter bin at the kerb, Bay Isle frontage.')
   if (bin) {
-    bin.t.rod('#8a8d8e', [bin.s, bin.d, step], [bin.s, bin.d, step + 0.85], 0.27, 0.29, 12)
-    bin.t.rod('#6f7273', [bin.s, bin.d, step + 0.85], [bin.s, bin.d, step + 0.93], 0.3, 0.2, 12)
+    bin.t.rod('#6f7273', [bin.s, bin.d, step], [bin.s, bin.d, step + 0.06], 0.3, 0.3, 12)
+    bin.t.rod('#8a8d8e', [bin.s, bin.d, step + 0.06], [bin.s, bin.d, step + 0.66], 0.27, 0.285, 12)
+    bin.t.rod('#3a3d40', [bin.s, bin.d, step + 0.66], [bin.s, bin.d, step + 0.8], 0.25, 0.25, 12)
+    bin.t.rod('#8a8d8e', [bin.s, bin.d, step + 0.8], [bin.s, bin.d, step + 0.85], 0.3, 0.3, 12)
+    bin.t.rod('#6f7273', [bin.s, bin.d, step + 0.85], [bin.s, bin.d, step + 0.95], 0.3, 0.16, 12)
   }
   // Parking signs: a post with a plain panel in the sign's colours. The words are too small to letter.
   const limit = start('fur-6217', 'Parking signs', 1, walkEdge(110.4, 1) + 0.35, 'Green and white time-limit signs on posts at the kerb, in front of arcade 223 and 227. One post is drawn before each.')
@@ -163,10 +172,14 @@ export function furniture(model: Model): Placement[] {
   if (picnic)
     for (const s of [picnic.s - 2.2, picnic.s + 1.2]) {
       const { t, d } = picnic
-      t.box(green, s, d, step + 0.72, 1.8, 0.75, 0.05)
+      // Three boards to the top, a board to each seat, and a crossed frame at each end.
+      for (const v of [-0.25, 0, 0.25]) t.box(green, s, d + v, step + 0.72, 1.8, 0.235, 0.045)
       for (const k of [-1, 1]) {
         t.box(green, s, d + k * 0.66, step + 0.42, 1.8, 0.26, 0.045)
-        t.box('#3f6a40', s + k * 0.7, d, step, 0.07, 1.5, 0.72)
+        const x = s + k * 0.7
+        t.box('#3f6a40', x, d, step + 0.37, 0.07, 1.56, 0.05)
+        t.box('#3f6a40', x, d, step + 0.67, 0.07, 0.72, 0.05)
+        for (const v of [-1, 1]) t.rod('#3f6a40', [x, d + v * 0.72, step], [x, d + v * 0.24, step + 0.7], 0.042, 0.042, 4)
       }
     }
   const lattice = start('fur-6226', 'Lattice fence', -1, 15.6, 'A wood lattice fence around the 304 A patio. Its run is not recorded; 6 m is drawn along the patio front at the survey’s station.')

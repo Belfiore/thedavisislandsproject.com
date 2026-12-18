@@ -6,7 +6,7 @@ import { street, length } from '../src/atlas/street/route'
 import { record } from '../src/atlas/street/record'
 import { measured, met } from '../src/atlas/street/outline'
 import type { Face, Model } from '../src/atlas/street/parts'
-import { box, inScope, inset, mass, outline, replaced, smooth, surroundings, type XY } from '../src/atlas/street/surround'
+import { box, inScope, inset, levels as steps, mass, outline, replaced, smooth, surroundings, type XY } from '../src/atlas/street/surround'
 import { Tools } from '../src/atlas/street/parts'
 import { exchange } from '../src/atlas/street/exchange'
 import { surveyed } from '../src/content/streetscape'
@@ -202,7 +202,8 @@ test('the blocks around the Village are plain masses at their measured heights, 
     assert.ok(top <= b.height.top + 0.05, `${b.id} drawn to ${top.toFixed(2)} of ${b.height.top}`)
     assert.ok(top >= b.height.eave - 0.05, `${b.id} drawn to ${top.toFixed(2)}, eave ${b.height.eave}`)
     if (massing === 'hip' || massing === 'gable') assert.equal(b.roof.type, massing)
-    if (b.roof.type === 'flat') assert.equal(massing, 'flat')
+    // A flat roof is drawn flat, or in steps where the lidar's levels stand clear of its deck.
+    if (b.roof.type === 'flat') assert.ok(massing === 'flat' || (massing === 'stepped, schematic' && steps(b).length > 0), b.id + ' ' + massing)
     // Only neutral tones: nothing is known of these buildings' colours.
     for (const [paint] of part.faces) assert.ok(['#e4ddcd', '#cdc8bc', '#a9a297', '#d6cfbf'].includes(paint), `${b.id} ${paint}`)
   }

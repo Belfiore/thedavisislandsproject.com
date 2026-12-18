@@ -32,58 +32,130 @@ function extent(part: Part, above: number) {
   return { radius: reach[Math.floor(reach.length * 0.9)] ?? 1, top }
 }
 
-// A spreading broadleaf crown: branch fans and leaf sprays, as in the first street study.
-function broadleaf(t: Tools, r: number, sprays: number, boughs: number) {
-  let seed = 4099
-  const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-  // The trunk is drawn slim: a crown is scaled up to four times, and the trunk scales with it.
-  t.rod('#665644', [0, 0, 0], [0.24, 0, 3.53], r * 0.048, r * 0.032, 9)
-  for (let j = 0; j < 13; j++) {
-    const angle = j * 2.4,
-      radius = r * (0.21 + 0.6 * rand())
-    const u = Math.cos(angle) * radius,
-      v = Math.sin(angle) * radius,
-      h = 5.6 + (1 - radius / r) * 2.8 + rand() * 1.3
-    const fork: V = [0.24 + u * 0.53, v * 0.46, 3.45 + rand() * 0.92]
-    t.rod('#645441', [0.21, 0, 2.5 + rand() * 0.72], fork, r * 0.035, 0.084, 6)
-    for (let k = 0; k < boughs; k++) {
-      const a = angle + k * 1.57
-      const X = u + r * 0.21 * Math.cos(a),
-        Y = v + r * 0.21 * Math.sin(a),
-        H = h + rand() * 1.7 - 0.98
-      t.rod('#695b46', fork, [X, Y, H], 0.087, 0.022, 4)
-      const spread = r * (0.24 + 0.13 * rand())
+const leaves = ['#334830', '#3d5932', '#4c6935', '#607b3c', '#6f8b43', '#80954b']
+/**
+ * A spreading live oak: a short trunk, limbs that bend up into a low dome of leaf clusters, and
+ * each cluster a dark heart under a shell of small leaf sprays, lighter toward the sky. Drawn about
+ * `ox`, `oy` on the ground, so the first street study's trees are the same tree placed by eye.
+ */
+export function broadleaf(t: Tools, r: number, sprays: number, full: boolean, ox = 0, oy = 0, base = 0, seed = 4099) {
+  let state = seed
+  const rand = () => ((state = Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
+  const at = (x: number, y: number, z: number): V => [ox + x, oy + y, base + z]
+  const lean = 0.18 + rand() * 0.12,
+    turn = rand() * 6.283
+  const fork = at(Math.cos(turn) * lean, Math.sin(turn) * lean, 2.65)
+  // The trunk is drawn slim: a crown is scaled up to twice over, and the trunk scales with it.
+  t.rod('#6b5a47', at(0, 0, 0), at(Math.cos(turn) * lean * 0.2, Math.sin(turn) * lean * 0.2, 0.45), r * 0.082, r * 0.056, 9)
+  t.rod('#655543', at(Math.cos(turn) * lean * 0.2, Math.sin(turn) * lean * 0.2, 0.45), fork, r * 0.056, r * 0.047, 9)
+  // The clusters: a ring at the crown's edge, a ring within and above it, and one at the top.
+  const rings: [count: number, out: number, high: number, wide: number, deep: number][] = full
+    ? [
+        [7, 0.6, 5.1, 0.42, 0.27],
+        [4, 0.28, 6.7, 0.4, 0.27],
+        [1, 0, 7.5, 0.36, 0.25],
+      ]
+    : [
+        [4, 0.52, 5.3, 0.46, 0.3],
+        [2, 0.2, 6.8, 0.42, 0.28],
+        [1, 0, 7.5, 0.34, 0.24],
+      ]
+  for (const [count, out, high, wide, deep] of rings)
+    for (let j = 0; j < count; j++) {
+      const angle = (j / count) * 6.283 + rand() * 0.5 + out * 3,
+        reach = r * out * (0.9 + rand() * 0.2)
+      const cx = Math.cos(angle) * reach,
+        cy = Math.sin(angle) * reach,
+        cz = high + rand() * 0.7 - 0.35
+      const a = r * wide * (0.9 + rand() * 0.2),
+        b = r * deep * (0.9 + rand() * 0.2)
+      // A limb to the heart of the cluster, bending upward on its way.
+      const elbow = at(cx * 0.55 + Math.cos(turn) * lean, cy * 0.55 + Math.sin(turn) * lean, 2.65 + (cz - b * 0.5 - 2.65) * 0.72)
+      const girth = r * (0.018 + 0.012 * out + 0.004 * rand())
+      t.rod('#645441', fork, elbow, girth * 1.5, girth, 5)
+      t.rod('#695b46', elbow, at(cx, cy, cz - b * 0.35), girth, girth * 0.45, 5)
+      // The heart: a squat ball of seven sides, dark, so no sky shows through the cluster.
+      const ring = (polar: number, k: number): V => at(cx + Math.sin(polar) * a * 0.8 * Math.cos((k / 7) * 6.283), cy + Math.sin(polar) * a * 0.8 * Math.sin((k / 7) * 6.283), cz + Math.cos(polar) * b * 0.8)
+      for (let k = 0; k < 7; k++) {
+        t.quad('#3a5233', at(cx, cy, cz + b * 0.8), ring(0.9, k), ring(0.9, k + 1))
+        t.quad('#31472f', ring(0.9, k), ring(1.75, k), ring(1.75, k + 1), ring(0.9, k + 1))
+        t.quad('#2b3f2b', ring(1.75, k), ring(2.5, k), ring(2.5, k + 1), ring(1.75, k + 1))
+        t.quad('#27392a', ring(2.5, k), at(cx, cy, cz - b * 0.7), ring(2.5, k + 1))
+      }
+      // The shell: sprays that lie on the cluster's surface, each a little folded.
       for (let i = 0; i < sprays; i++) {
-        const az = rand() * 6.283,
-          dip = rand() * 2 - 1,
-          rad = spread * Math.sqrt(1 - dip * dip) * Math.sqrt(rand())
-        const l = X + rad * Math.cos(az),
-          m = Y + rad * Math.sin(az),
-          n = H + dip * spread * 0.82
-        // Fewer, larger sprays keep the same cover with far fewer triangles.
-        const size = spread * (0.12 + 0.17 * rand()) * Math.sqrt(57 / sprays),
-          tilt = rand() * 6.283
-        const c = ['#334830', '#3d5932', '#4c6935', '#607b3c', '#6f8b43', '#80954b'][Math.floor((dip + 1) * 1.65 + rand() * 2.6)]
-        const pt = (q: number, z: number): V => [l + size * Math.cos(q + tilt), m + size * Math.sin(q + tilt), n + size * z]
-        t.quad(c, pt(0, -0.29), pt(1.57, 0.5), pt(3.14, 0.44), pt(4.71, -0.42))
+        const nz = 1 - rand() * 1.5,
+          az = rand() * 6.283,
+          flat = Math.sqrt(1 - nz * nz)
+        const n: V = [flat * Math.cos(az), flat * Math.sin(az), nz]
+        const k = 0.94 + rand() * 0.2
+        const c: V = [cx + n[0] * a * k, cy + n[1] * a * k, cz + n[2] * b * k]
+        // Two directions along the surface, turned by a random angle.
+        const e1: V = flat > 0.05 ? [-n[1] / flat, n[0] / flat, 0] : [1, 0, 0]
+        const e2: V = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]]
+        const spin = rand() * 6.283,
+          size = a * (0.2 + 0.13 * rand()) * Math.sqrt(100 / sprays) * 0.76,
+          fold = (rand() - 0.5) * 0.5 * size
+        const corner = (q: number, lift: number): V => {
+          const u = Math.cos(q + spin) * size,
+            v = Math.sin(q + spin) * size * 0.8
+          return at(c[0] + e1[0] * u + e2[0] * v + n[0] * lift, c[1] + e1[1] * u + e2[1] * v + n[1] * lift, c[2] + (e1[2] * u + e2[2] * v) * (b / a) + n[2] * lift)
+        }
+        const tone = leaves[Math.max(0, Math.min(5, Math.floor((nz * 0.5 + 0.5) * 3.7 + rand() * 2.3)))]
+        t.quad(tone, corner(0, fold), corner(1.57, -fold * 0.4), corner(3.14, fold), corner(4.71, -fold * 0.4))
       }
     }
-  }
 }
-function palmCrown(t: Tools, h: number) {
-  t.rod('#887358', [0, 0, 0], [0, 0, h], 0.23, 0.135, 9)
-  for (let i = 0; i < 19; i++) {
-    const a = i * 2.39996,
-      span = 2.2 + 0.9 * Math.cos(i * 2),
-      sway = 0.9 + (1.8 * i) / 19
-    const pt = (u: number, w = 0, b = 0): V => [Math.cos(a) * u * span + w * Math.sin(a), Math.sin(a) * span * u - w * Math.cos(a), h + u * (sway - 3.4 * u) + b]
-    for (let j = 0; j < 6; j++) {
-      const u = j / 6,
-        v = (j + 1) / 6,
-        c = ['#657530', '#536b37', '#718541', '#889744'][i % 4]
-      for (const k of [-1, 1]) t.quad(c, pt(u), pt(v), pt(v + 0.04, k * 0.31 * Math.sin(v * Math.PI), -0.17), pt(u + 0.07, k * 0.31 * Math.sin(u * Math.PI), -0.13))
+/**
+ * A cabbage palm: a trunk that leans a little, and a round head of fan leaves on long stalks, the
+ * young ones upright, the old ones hanging, with a few dead leaves under the head.
+ */
+export function palmCrown(t: Tools, h: number, ox = 0, oy = 0, base = 0, seed = 977) {
+  let state = seed
+  const rand = () => ((state = Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
+  const bend = rand() * 6.283,
+    sway = 0.2 + rand() * 0.2
+  // The trunk in four lengths, bowing out and back.
+  const spine = (u: number): V => [ox + Math.cos(bend) * sway * Math.sin(u * Math.PI) , oy + Math.sin(bend) * sway * Math.sin(u * Math.PI), base + u * (h - base)]
+  const girth = [0.24, 0.19, 0.17, 0.165, 0.2]
+  for (let i = 0; i < 4; i++) t.rod(i % 2 ? '#8a7558' : '#84705a', spine(i / 4), spine((i + 1) / 4), girth[i], girth[i + 1], 8)
+  const top = spine(1)
+  // The leaf bases under the head.
+  t.rod('#7b6a4d', [top[0], top[1], top[2] - 0.75], [top[0], top[1], top[2] + 0.1], 0.2, 0.3, 8)
+  const greens = ['#657530', '#536b37', '#718541', '#889744']
+  const frond = (az: number, rise: number, long: number, paint: string, hang = 0.3) => {
+    const out = Math.cos(rise),
+      up = Math.sin(rise)
+    // Along the leaf, across it, and square to both.
+    const along: V = [Math.cos(az) * out, Math.sin(az) * out, up],
+      across: V = [-Math.sin(az), Math.cos(az), 0],
+      face: V = [-Math.cos(az) * up, -Math.sin(az) * up, out]
+    const hub: V = [top[0] + along[0] * long * 0.5, top[1] + along[1] * long * 0.5, top[2] + 0.1 + along[2] * long * 0.5]
+    t.rod('#6d7a3c', [top[0], top[1], top[2] + 0.05], hub, 0.035, 0.022, 3)
+    const blade = long * 0.62
+    const rib = (i: number, far: number, pleat: number): V => {
+      const q = ((i - 3) / 3) * 1.15,
+        reach = blade * far * (1 - 0.22 * Math.abs(Math.sin(q)))
+      const droop = -hang * blade * far * far
+      return [
+        hub[0] + (along[0] * Math.cos(q) + across[0] * Math.sin(q)) * reach + face[0] * pleat,
+        hub[1] + (along[1] * Math.cos(q) + across[1] * Math.sin(q)) * reach + face[1] * pleat,
+        hub[2] + (along[2] * Math.cos(q) + across[2] * Math.sin(q)) * reach + face[2] * pleat + droop,
+      ]
+    }
+    for (let i = 0; i < 6; i++) {
+      const p = i % 2 ? 0.07 : -0.07
+      t.quad(paint, hub, rib(i, 0.55, p), rib(i + 1, 0.55, -p))
+      t.quad(paint, rib(i, 0.55, p), rib(i, 1, p * 1.6), rib(i + 1, 1, -p * 1.6), rib(i + 1, 0.55, -p))
     }
   }
+  for (let i = 0; i < 24; i++) {
+    const az = i * 2.39996 + rand() * 0.3
+    // From upright at the heart to hanging at the skirt.
+    const rise = 1.25 - (i / 23) * 1.85 + (rand() - 0.5) * 0.2
+    frond(az, rise, 2.5 + rand() * 0.7, greens[i % 4], rise > 0.2 ? 0.28 : 0.42)
+  }
+  for (let i = 0; i < 4; i++) frond(i * 1.7 + rand(), -1.05 - rand() * 0.2, 2.1, i % 2 ? '#a3946a' : '#958760', 0.2)
 }
 
 const hash = (text: string) => [...text].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7)
@@ -152,8 +224,8 @@ export function planting(model: Model) {
   const large = prototype(model, 'Broadleaf tree • large crown'),
     small = prototype(model, 'Broadleaf tree • small crown'),
     palm = prototype(model, 'Palm')
-  broadleaf(large, 4.4, 26, 4)
-  broadleaf(small, 4.4, 14, 2)
+  broadleaf(large, 4.4, 126, true)
+  broadleaf(small, 4.4, 78, false)
   palmCrown(palm, 10)
   const size = { large: extent(large.part, 4), small: extent(small.part, 4), palm: extent(palm.part, 9.5) }
   const trees = planted()
@@ -185,6 +257,33 @@ const lightSource = (l: SurveyLight): Provenance => ({
 /** Height drawn for a lantern whose height was only read from a view as "about 6 to 7" metres. */
 export const lanternHeight = 6.5
 const wood = '#8d8577'
+/**
+ * A lantern hung from a scrolled arm over the roadway: a stepped base, a tapered shaft with a
+ * finial, and a bell shade over a glass bowl. `toward` is the way to the roadway across the street.
+ */
+export function lantern(t: Tools, s: number, d: number, h: number, iron: string, toward: number) {
+  t.rod(iron, [s, d, 0.13], [s, d, 0.3], 0.2, 0.2, 10)
+  t.rod(iron, [s, d, 0.3], [s, d, 0.42], 0.2, 0.13, 10)
+  t.rod(iron, [s, d, 0.42], [s, d, 1.04], 0.13, 0.098, 10)
+  t.rod(iron, [s, d, 1.04], [s, d, 1.11], 0.122, 0.122, 10)
+  t.rod(iron, [s, d, 1.11], [s, d, h - 0.14], 0.084, 0.05, 10)
+  t.rod(iron, [s, d, h - 0.14], [s, d, h - 0.07], 0.074, 0.074, 8)
+  t.rod(iron, [s, d, h - 0.07], [s, d, h], 0.058, 0.012, 8)
+  const arm = (i: number): V => [s, d + toward * i * 0.18, h - 0.34 + 0.29 * Math.sin(i * 0.43)]
+  for (let j = 0; j < 7; j++) t.rod(iron, arm(j), arm(j + 1), 0.032, 0.032, 6)
+  // The scroll under the arm.
+  const scroll = (i: number): V => [s, d + toward * (0.06 + 0.52 * Math.sin((i / 5) * 1.571)), h - 0.92 + 0.66 * (1 - Math.cos((i / 5) * 1.571))]
+  for (let j = 0; j < 5; j++) t.rod(iron, scroll(j), scroll(j + 1), 0.018, 0.018, 4)
+  const v = arm(7)[1]
+  t.rod(iron, [s, v, h - 0.56], [s, v, h - 0.3], 0.04, 0.022, 6)
+  // The shade, in two lengths so that it curves, and its rim.
+  t.rod(iron, [s, v, h - 0.6], [s, v, h - 0.5], 0.15, 0.05, 14)
+  t.rod(iron, [s, v, h - 0.76], [s, v, h - 0.6], 0.31, 0.15, 14)
+  t.rod(iron, [s, v, h - 0.8], [s, v, h - 0.76], 0.33, 0.31, 14)
+  // The glass bowl.
+  t.rod('#f1e4b8', [s, v, h - 0.8], [s, v, h - 0.95], 0.24, 0.2, 14)
+  t.rod('#e7d6a6', [s, v, h - 0.95], [s, v, h - 1.05], 0.2, 0.07, 14)
+}
 /** One pole, in the form a dated view shows. A lidar candidate alone is a plain pale pole. */
 function pole(model: Model, l: SurveyLight) {
   const [s, d] = placeOf(l.at)
@@ -193,19 +292,13 @@ function pole(model: Model, l: SurveyLight) {
   const h = l.height ?? lanternHeight,
     toward = -Math.sign(d || 1)
   if (l.form === 'lantern') {
-    const iron = l.colour ?? dark
-    t.rod(iron, [s, d, 0.13], [s, d, h], 0.084, 0.052, 10)
-    t.rod(iron, [s, d, 0.16], [s, d, 0.75], 0.19, 0.1, 10)
-    const arm = (i: number): V => [s, d + toward * i * 0.18, h - 0.34 + 0.29 * Math.sin(i * 0.43)]
-    for (let j = 0; j < 7; j++) t.rod(iron, arm(j), arm(j + 1), 0.032)
-    const v = arm(7)[1]
-    t.rod(iron, [s, v, h - 0.74], [s, v, h - 0.31], 0.13, 0.043)
-    t.rod(iron, [s, v, h - 0.86], [s, v, h - 0.63], 0.34, 0.095, 16)
-    t.rod('#e7d6a6', [s, v, h - 0.9], [s, v, h - 0.85], 0.19, 0.285, 16)
+    lantern(t, s, d, h, l.colour ?? dark, toward)
   } else if (l.form === 'cobra') {
     t.rod(wood, [s, d, 0], [s, d, h], 0.16, 0.11, 10)
     t.rod('#8b8f90', [s, d, h - 0.7], [s, d + toward * 1.7, h - 0.45], 0.035)
+    t.rod('#8b8f90', [s, d, h - 1.25], [s, d + toward * 0.8, h - 0.6], 0.02, 0.02, 4)
     t.box('#9a9e9f', s, d + toward * 1.95, h - 0.52, 0.3, 0.72, 0.13)
+    t.box('#f1e4b8', s, d + toward * 2.02, h - 0.54, 0.22, 0.4, 0.02)
   } else if (l.form === 'shaft') t.rod(l.colour ?? '#3a3a3a', [s, d, 0.13], [s, d, h], 0.11, 0.07, 10)
   else t.rod('#a3a8a8', [s, d, 0.13], [s, d, h], 0.07, 0.05, 8)
   return { light: l, station: s, offset: d, height: h }

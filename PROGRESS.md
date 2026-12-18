@@ -1,3 +1,26 @@
+# The 3D map, dressed and navigable · December 17, 2026
+
+Branch `fable/3d-map-overhaul`, pull request 26, from main at `4a1119e` and brought up to main at `e1552d0`. The owner asked for it to be merged once GitHub's checks pass. `research/` and the Village pages were not touched.
+
+- **Street.** The 338 lidar paint fragments on East Davis are fitted into about 100 clean strokes: double yellow centre line, lane lines, stop bars and parking bays at one pitch, cut at the kerb, none crossing another. Paint, crossing lines and paving joints lie as a film on the paving and draw without flicker. The three crossings are brick pavers inside concrete bands, with corner beds and shrubs. Lamps, stop signs, sign posts, bins and picnic tables were rebuilt. Street trees have limbs and leaf sprays; palms have bowed trunks and hanging fronds.
+- **Water.** A shader with four scales of drifting ripples, sun glint and flecks, and colour by distance from the shore: turquoise in the canals and basins, deep blue in the bay, a pale line at the seawall.
+- **Buildings.** Seventy-two tall flat-roofed buildings step up to their measured tops, Tampa General in three tiers to 42.3 m. On the web map the island's buildings carry restrained stucco and roof tones, parapet rims, rooftop equipment and window bands on the larger blocks. The record and the Blender exchange stay plain.
+- **Light.** One warm sun with soft shadows that do not crawl as the map moves, sky fill, haze over the far bay, and contact shadows under buildings in a close view.
+- **Greenery.** About 2,300 oaks, 1,700 palms, 5,700 shrubs and 170 hedges planted by rule, each kind one instanced mesh, in a plain form from afar and a detailed one up close.
+- **Waterfront.** The mapped piers, and for atmosphere finger docks, pilings, 191 moored boats (sloops with masts, cruisers, runabouts, skiffs) and mooring buoys at Marjorie Park, the yacht club and along the canals: 68,000 triangles in seven draw calls.
+- **Camera.** Damped everywhere. Drag or middle-drag to move, right-drag or Shift-drag to turn and tilt, wheel to the pointer, W A S D and arrows to glide, double click to fly there, a compass button that faces north, a collapsible controls list. Tilt and bounds are clamped.
+
+What is honest to say about it:
+
+- The dressing is not evidence. `/about`, the map help and a measured building's panel say so. See [DECISIONS.md](DECISIONS.md).
+- The stepped roofs have measured heights and assumed positions, and say "schematic". Reading the real tiers needs the lidar point tiles, which this session could not reach. That is the next step for the hospital.
+- No bench and no street-name blade was added: the survey lists no bench on East Davis, and signs are lettered only from a dated reading.
+- Water depth is distance from the shore, not a sounding.
+- The work was checked in a browser with software rendering only (no graphics card here). On such a machine the water is held still and trees keep their plain form, by design, and the first load is one to two seconds heavier than main. Frame rates on a real graphics card and on a real phone were not measured.
+- The trees of the surveyed street and the rule-planted trees beside them are two different drawings and look it at the crossings.
+
+Typecheck, 152 application tests, 10 Python tests, the production build and 40 of 41 Chrome journeys passed on the merged code in this session. The one failure here, the photograph gallery on a Village business card, needs images from library hosts this session's network blocks; GitHub's own run of the checks passed in full. One journey was corrected: the Village transect clicked its next point before the first record had opened. Checked at 1440 and 390 pixels: the whole island, Tampa General, house roofs, Marjorie Park, the yacht club, the East Davis crossings from above and on foot, and 1926.
+
 # Storms · December 17, 2026
 
 Branch `claude/storms-page`, from main at `5f26027`. Not merged and not deployed. `research/` and `src/atlas/` were read and not changed.

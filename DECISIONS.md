@@ -215,3 +215,61 @@ On the map:
 - **Levels of detail.** The island is a fourth level (`lod` 3) under the Village's three. It is cut into 400 m squares, one mesh a square with one shared matt material. Each square is built once as plain masses: level tops on outlines loosened by up to 2 m, which brings the whole island to about the triangle count of the blocks it replaces. In a close view the squares in sight are built again with their roofs, and the sixteen most recently used are kept. A square out of view is culled as one object.
 - **Picking.** A triangle carries the id of the mapped way its building replaced, so links such as `?building=522963180` keep working and the panel opens the measured building for that way. A building with no mapped way under it is drawn but cannot be clicked yet.
 - **The present day alone.** `island()` returns nothing and the meshes are hidden and unclickable for any year but the survey's. The panel shows measurements only when the year is the present.
+
+## The map is dressed, and the dressing is not the record (2026-12-17)
+
+The 3D map was an accurate set of plain boxes on flat teal water. It now carries colour, roofs, windows, trees, docks, boats and moving water. None of that is evidence, so the model keeps two things apart.
+
+- **The record** is what a source supports: outlines, measured heights, the roof form the lidar summary supports, the surveyed street. It is what the Blender exchange receives, and it is unchanged apart from the two rules below.
+- **The dressing** is drawn only on the web map (`island(..., dressed = true)`, `surroundings(..., dressed = true)`). Wall and roof tones, parapet rims, rooftop equipment, window bands on the larger blocks, lawns and asphalt, trees and hedges outside the surveyed street, the water's colour, finger docks, pilings and boats. Every dressed part is named "Scene dressing" and marked interpreted with no source. A tone or a tree is picked by a fixed hash of the building's id or the plant's position, so the same island is drawn on every visit, and no choice is made from anything known about a particular house.
+
+Tests hold the dressing to that: no dressed part stands above its building's measured top, every dressed part says what it is, and a year before the survey draws none of it. `/about` and the map's help say the same in one line each, and a measured building's panel now says its tones and windows are dressing where it used to say its walls are left plain.
+
+Considered and rejected: colouring buildings from the County roll's land use or year built. A tone would then look like a statement about that house, and the roll does not describe finishes.
+
+## A tall roof steps up where the lidar summary says it does (2026-12-17)
+
+Tampa General Hospital was one slab at its median roof height, 20.9 m, under a measured top of 42.3 m. The lidar summary for each building already holds three numbers: the largest level of the roof, the median return and the 98th percentile. `levels()` in `src/atlas/street/surround.ts` turns them into steps: half the outline at the median where that stands 1.5 m clear of the largest level, and 3% of the outline at the top where that stands 2.5 m clear. Where the last step is 9 m or more, one step is assumed halfway up it on an eighth of the outline.
+
+The summary says how much of a roof is high, not where. `tiers()` puts each step on the part of the outline deepest inside it. So the massing is called "stepped, schematic" in the building's record, and the heights are measured while the positions are not. Seventy-two buildings step this way, the hospital in three tiers to 42.3 m. The rule applies to the record as well as the dressed map, because it is drawn from measurements. Hip and gable roofs are never stepped.
+
+Considered and rejected: reading the tiers from the lidar tiles themselves. That is the right answer and it needs the point cloud, which this session could not reach (the USGS host is outside its network). It is listed in PROGRESS.md as the next step for the hospital.
+
+## Road paint is fitted to the lidar lines, and says it is fitted (2026-12-17)
+
+The street drew each of the 338 paint lines read from the lidar as its own bar. Up close that was a scatter of short bars that overlapped and crossed the kerb, because one stripe is often read as three or four fragments and a fragment's ends are only as good as the half-metre grid.
+
+`markings()` in `src/atlas/street/ground.ts` now sorts the fragments into what they are and draws one clean stroke for each: the double yellow centre line, lane lines (fragments at one offset joined across gaps of 2.5 m or less), stop bars, parking bays (stripes that share an angle, set at the bay's least-squares pitch between its common inner and outer ends, and cut at the kerb), and single long lines. A stroke is trimmed where it would cross another. About 100 strokes replace the 338 bars. A fragment that fits nothing is left out and counted (`left`).
+
+A fitted stroke is no longer the measurement itself, so the paint's confidence went from measured to estimated and its basis says how it was fitted. Tests require every stroke to lie on measured paint and none to cross another or the kerb.
+
+Paint, crossing lines and paving joints are drawn as a film 5 mm over the surface they lie on (`paved()` gives that surface, and `stroke()` drapes a line over the gutter and the apron). On the web they go to their own material with a depth offset, so they never flicker against the road. That is the `lay: 'paint'` hint on a part. `lay: 'pavers'` gives the brick crossings a running-bond texture laid along the street. The exchange ignores both.
+
+Two things asked for are not drawn. The street survey lists no bench on East Davis, so none was invented: the survey's picnic tables, café seating, bins, lamps, racks and stop signs were rebuilt instead. And no street-name blades were lettered, because a sign here carries words only where they were read from a dated view.
+
+## Water depth is a distance, not a sounding (2026-12-17)
+
+The water shades from turquoise in the canals and basins to deep blue offshore. No bathymetry is in the project, so the shade follows the distance to the nearest land (`shoreField()` in `src/atlas/water.ts`, a 6 m grid reaching 520 m). Narrow water is therefore light and open water dark, which is how the bay looks, and it is not a chart. The ripples are a repeating tile of 34 waves built from a fixed seed. The glint follows the scene's one sun.
+
+The water moves while the map is in view and has water in it, on a machine that draws a frame in under 50 ms, and not at all with reduced motion. Shadows are not redrawn for it.
+
+## The sun stands in the east-north-east (2026-12-17)
+
+One sun lights the map and the street: 48 degrees up, a mid-morning direction that lights the east and north walls and leaves the others in shade, so each block reads as a solid. It is a drawing choice, not a time of day the record claims. The haze that fades the far bay is the same kind of choice. Both come under "Screen effects are not records".
+
+## The map's camera is a pose and a goal (2026-12-17)
+
+OrbitControls is gone from the map. `src/atlas/controls.ts` keeps a pose (the ground point looked at, zoom, bearing, tilt) and a goal, and eases the pose toward the goal each frame, so every input glides and none jumps. The rules are plain functions, tested without a browser.
+
+- Drag or middle-drag moves the map. Right-drag, Shift-drag or Ctrl-drag turns and tilts. The wheel zooms toward the pointer. Two fingers pinch, twist and tilt.
+- W A S D and the arrows glide. Q and E turn, R and F tilt, plus and minus zoom, N faces north, 0 or Home resets.
+- A double click flies to the point under it. The compass button turns with the map and faces north when pressed.
+- Tilt is held between about 6 and 78 degrees from straight down and the looked-at point stays inside the island's bounds, so the camera cannot pass under the ground or turn over.
+
+The buttons and their names are as before, so the place list, the keyboard path and the browser tests did not change, with one exception: the test that clicks a transect across the Village waited no time for a record to open before clicking the next point. It passed by luck of where the second click landed, and the compass button now stands there. It waits for the record now.
+
+## Trees come in two forms, and a slow machine keeps the plain one (2026-12-17)
+
+About 2,300 oaks, 1,700 palms, 5,700 shrubs and 170 hedges are planted by rule on lawns, parks and medians (`planting()` in `src/atlas/flora.ts`), clear of buildings, roads and water. Each kind is one instanced mesh in a far form (30 to 72 triangles) and a near form (270 to 660). The near forms and the shrubs are drawn only within the span of a close view (zoom 7 and over, where a crown is more than twenty pixels wide). The whole island in far forms is about 240,000 triangles in three draw calls; a close view is 300,000 to 600,000. A machine that takes more than 70 ms for each of two close frames keeps the far forms for the rest of the visit.
+
+The trees of the surveyed street are still the survey's own, at the survey's positions and crown sizes, with a fuller crown drawn on each.

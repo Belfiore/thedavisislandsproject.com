@@ -7,7 +7,7 @@ import type { AtlasData } from '../src/atlas/geo'
 import { finishOf, glass, type Model } from '../src/atlas/street/parts'
 import { buildings, surveyFinishes } from '../src/atlas/street/fronts'
 import { exchange } from '../src/atlas/street/exchange'
-import { mass, surroundings } from '../src/atlas/street/surround'
+import { levels, mass, surroundings } from '../src/atlas/street/surround'
 import { Tools } from '../src/atlas/street/parts'
 import { coloursOf, survey } from '../src/content/streetscape'
 import { present } from '../src/content/village'
@@ -91,7 +91,8 @@ test('the blocks a block away come at two levels of detail, with the same footin
   assert.ok(near.some((p) => p.instances) && !full.some((p) => p.instances) && !plain.some((p) => p.instances))
   // A plain mass has a level top, within the measured eave and top, and keeps its provenance.
   for (const { building, massing } of c) {
-    assert.ok(massing === 'flat' || massing === 'flat at the median height')
+    // A level top, or for a block the lidar shows rising in steps, the steps it keeps from afar.
+    assert.ok(massing === 'flat' || massing === 'flat at the median height' || (massing === 'stepped, schematic' && levels(building).length > 0))
     const part = plain.find((p) => p.name === 'Building • ' + building.id)!
     const top = Math.max(...part.faces.flatMap(([, ...v]) => v.map((p) => p![1]))) - 0.76
     assert.ok(top >= building.height.eave - 0.3 && top <= building.height.top + 0.3, `${building.id} stands ${top.toFixed(1)} m`)
