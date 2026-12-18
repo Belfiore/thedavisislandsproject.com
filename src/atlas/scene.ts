@@ -2,6 +2,9 @@ import * as T from 'three'
 import { baySurface, type XY } from './water'
 import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
+import { waterfront } from './waterfront'
+import { flightTime, poseOf, preset, presets, type LandmarkId } from './landmarks'
+import { landmarkOfWay } from '@/content/landmarks'
 import { occlusion } from './occlusion'
 import { pacer } from './pace'
 import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
@@ -25,6 +28,8 @@ export interface View {
   year: number
   place?: Place
   building?: Building
+  /** One of the waterfront landmarks, shown from its own view. Present day only. */
+  landmark?: LandmarkId
   village: boolean
   walk?: Walk
   /** A tide-gauge level in feet above NAVD88. Buildings show their modelled depth at that level. */
@@ -66,6 +71,8 @@ export function start(
   turned: (bearing: number, tilt: number) => void = () => {},
   /** Called on the street when a key asks to walk on, with the metres to move along it. */
   stride: (metres: number) => void = () => {},
+  /** Called when a click lands on a building, pier or runway of a waterfront landmark. */
+  landmarked: (id: LandmarkId) => void = () => {},
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   // Times each frame. A machine that draws slowly is sent one frame at a time, with a rest after it.
@@ -82,6 +89,9 @@ export function start(
   // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
   const docks = water.shore ? marina(data, water.shore) : undefined
   if (docks) town.add(docks.group)
+  // And what is painted or laid on the ground there: runway markings, court lines, sand, the basin's walk.
+  const shoreside = waterfront(data)
+  town.add(shoreside.ground, shoreside.paint)
   // Around the Village, today only: City outlines at their lidar heights, and the lidar's tree crowns.
   const around = surroundMesh()
   town.add(around.group)
@@ -180,11 +190,16 @@ export function start(
     const b = bearing(p)
     if (b !== heads || p.tilt !== leans) turned((heads = b), (leans = p.tilt))
   }
-  const markers = places.map((p) => ({
+  const markers: { item?: Place; mark?: LandmarkId; el: HTMLElement; v: T.Vector3 }[] = places.map((p) => ({
     item: p,
     el: host.querySelector<HTMLElement>('[data-place="' + p.id + '"]')!,
     v: new T.Vector3(local(p.point)[0], 12, local(p.point)[1]),
   }))
+  // The waterfront landmarks that have no place record of their own take a label too.
+  for (const p of presets) {
+    const el = host.querySelector<HTMLElement>('[data-landmark="' + p.id + '"]')
+    if (el) markers.push({ mark: p.id, el, v: new T.Vector3(local(p.point)[0], 9, local(p.point)[1]) })
+  }
   // The water moves while the map is on screen and the machine keeps up. `tide` is its clock.
   let fresh = true,
     flow = 0,
@@ -342,18 +357,22 @@ export function start(
       return
     }
     const shown: DOMRect[] = []
-    for (const { item, el, v } of markers) {
+    for (const { item, mark, el, v } of markers) {
       const projected = v.clone().project(camera)
       const x = ((projected.x + 1) * width) / 2,
         y = ((1 - projected.y) * height) / 2
-      const active = view.place === item
-      const eligible = view.village
-        ? item.district && (town.visible || active || item === bay)
-        : !item.district || item === bay || camera.zoom > 5
+      const active = !!item && view.place === item
+      // A landmark's label is a way in. Once any record is open, the labels stand aside for the view.
+      const eligible = !item
+        ? !view.village && !view.houses && town.visible
+        : view.village
+          ? item.district && (town.visible || active || item === bay)
+          : !item.district || item === bay || camera.zoom > 5
       el.hidden =
-        !recordAt(item, view.year) ||
+        (!!item && !recordAt(item, view.year)) ||
         !eligible ||
         !!view.building ||
+        !!view.landmark ||
         (!!view.place && !active) ||
         x < 6 ||
         x > width - 6 ||
@@ -361,7 +380,7 @@ export function start(
         y > height - 10
       if (el.hidden) continue
       const w = el.offsetWidth
-      const stagger = view.place ? 0 : item.label === 'right' ? 0.43 : item.label ? -0.34 : 0.34
+      const stagger = view.place ? 0 : item?.label === 'right' ? 0.43 : item?.label || mark ? -0.34 : 0.34
       el.style.top = y + 'px'
       // Try both sides of a pin before hiding a crowded label during orbit.
       const placed = [stagger, -stagger, 0].some((shift) => {
@@ -430,6 +449,9 @@ export function start(
       fly({ x, y: 0, z, zoom: Math.min(2400 / span, (2400 * width) / height / span), ...toward(direction) }, instant)
       return
     }
+    // A landmark is shown from its own chosen view, and the camera takes its time getting there.
+    const mark = !village && !view.houses && !place && !building && inPeriod(release.geometry, view.year) ? preset(view.landmark) : undefined
+    if (mark) return fly(poseOf(mark, width, height), instant, flightTime)
     let point: Point = village ? [-82.45369, 27.92647] : [-82.4551, 27.9226]
     if (place) point = place.point
     if (building) point = centre(building)
@@ -636,6 +658,7 @@ export function start(
         (!view.place || view.place === p)
     }
     markers.forEach(({ v, item }) => {
+      if (!item) return
       // Anchor the selected label over the pavilion to keep the water visible.
       const origin =
         item === pool && today && view.place === pool ? byId.get(item.building ?? -1) : undefined
@@ -723,8 +746,11 @@ export function start(
     const id = hit.object.userData.ids[hit.faceIndex!]
     const target = atPool(id)
       ? pool
-      : (places.find((p) => p.building === id || p.areas?.includes(id)) ?? byId.get(id))
-    if (target) select(target)
+      : places.find((p) => p.building === id || p.areas?.includes(id))
+    // A wing, hangar, clubhouse, runway or court of a waterfront landmark opens the landmark.
+    const mark = !target && !view.village && !view.houses ? landmarkOfWay(id) : undefined
+    if (mark) landmarked(mark.id)
+    else if (target ?? byId.get(id)) select((target ?? byId.get(id))!)
   }
   /** A double click flies to the point under it, and closer. */
   function onDouble(e: MouseEvent) {

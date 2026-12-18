@@ -6,6 +6,7 @@ import { appendPool, atPool } from './pool'
 import { local, heightOf, centre, type AtlasData, type Building } from './geo'
 import { flora, planting } from './flora'
 import { waterLevel, type ShoreField } from './water'
+import { courts, landmarkOfWay } from '../content/landmarks'
 
 type Vertex = [number, number, number]
 type XY = [number, number]
@@ -127,20 +128,24 @@ const fills: Record<string, string> = {
   playground: '#e6d2a4',
   swimming_pool: '#24b4be',
   water: '#6dbcb2',
-  runway: '#858985',
-  apron: '#bcb7a6',
+  // Dark asphalt for the runways and pale concrete for the aprons, so the airfield reads at a glance.
+  runway: '#6e7373',
+  apron: '#cbc6b6',
+  // The eight courts of the tennis complex are clay.
+  clay: '#c27a58',
 }
 /** The tones of the ground: grass, the seawall's concrete, the stain at its waterline, and paving. */
 export const earth = {
   grass: '#b6c389',
   seawall: '#d9d1be',
   wet: '#8f8a76',
-  cap: '#ece6d7',
+  cap: '#f1ecdf',
+  shade: '#9aa477',
   asphalt: '#a09d94',
   lane: '#aeaaa0',
   kerb: '#e4decd',
   walk: '#e9e2d0',
-  taxiway: '#a29f93',
+  taxiway: '#8d8e88',
   line: '#dcc267',
 }
 /**
@@ -246,6 +251,8 @@ export function geometry(data: AtlasData, shore?: ShoreField) {
     const long = Math.hypot(bx - ax, bz - az) || 1
     const inland = inRing((ax + bx) / 2 + ((bz - az) / long) * 0.5, (az + bz) / 2 - ((bx - ax) / long) * 0.5, p) ? 1 : -1
     land.ribbon(p, 0, 0.95 * inland, lip, earth.cap)
+    // The cap's landward edge: a narrow shaded band at its foot, so the wall reads as a crisp line round the island.
+    land.ribbon(p, 0.95 * inland, 1.22 * inland, 0.53, earth.shade)
   }
   for (const a of data.areas) {
     const points = a.p.map(local)
@@ -253,10 +260,13 @@ export function geometry(data: AtlasData, shore?: ShoreField) {
     if (a.kind === 'pier') continue
     if (a.kind === 'swimming_pool') {
       const water = atPool(a.id) ? coarse : modern
-      water.solid(points, 0.5, 4.25, '#2baaae', '#f4e8cf', a.id)
+      water.solid(points, 0.5, 4.25, '#22bcc8', '#f4e8cf', a.id)
       water.strip(points, 3, 4.22, '#fff6df')
       water.strip(points, 0.38, 4.27, '#c3e4dc')
-    } else modern.solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab')
+    } else if (courts.has(a.id)) {
+      // A clay court inside a pale surround, and a click on it opens the landmark it belongs to.
+      modern.solid(points, 0.5, 0.64, fills.clay, undefined, a.id)
+    } else modern.solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
   }
   for (const { p, kind } of data.lines) {
     if (kind === 'pier') continue

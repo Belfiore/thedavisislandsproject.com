@@ -3,6 +3,7 @@
 import { survey, type SurveyLight, type SurveyTree } from '../../content/streetscape'
 import { present, type EvidenceClass } from '../../content/village'
 import { local } from '../geo'
+import { oakLeaves } from '../flora'
 import { record } from './record'
 import { walls } from './outline'
 import { Tools, type Confidence, type Instance, type Model, type Part, type Provenance, dark } from './parts'
@@ -32,7 +33,8 @@ function extent(part: Part, above: number) {
   return { radius: reach[Math.floor(reach.length * 0.9)] ?? 1, top }
 }
 
-const leaves = ['#334830', '#3d5932', '#4c6935', '#607b3c', '#6f8b43', '#80954b']
+// One palette for every oak on the island: the trees planted by rule and raised from lidar crowns use it too.
+const leaves = oakLeaves
 /**
  * A spreading live oak: a short trunk, limbs that bend up into a low dome of leaf clusters, and
  * each cluster a dark heart under a shell of small leaf sprays, lighter toward the sky. Drawn about

@@ -273,3 +273,27 @@ The buttons and their names are as before, so the place list, the keyboard path 
 About 2,300 oaks, 1,700 palms, 5,700 shrubs and 170 hedges are planted by rule on lawns, parks and medians (`planting()` in `src/atlas/flora.ts`), clear of buildings, roads and water. Each kind is one instanced mesh in a far form (30 to 72 triangles) and a near form (270 to 660). The near forms and the shrubs are drawn only within the span of a close view (zoom 7 and over, where a crown is more than twenty pixels wide). The whole island in far forms is about 240,000 triangles in three draw calls; a close view is 300,000 to 600,000. A machine that takes more than 70 ms for each of two close frames keeps the far forms for the rest of the visit.
 
 The trees of the surveyed street are still the survey's own, at the survey's positions and crown sizes, with a fuller crown drawn on each.
+
+## Tampa General stands on its mapped wings, at measured figures in assumed places (2026-12-18)
+
+The stepped roof of the main complex was schematic: inset steps on one City outline. OpenStreetMap maps six wings inside that outline, so the complex now stands wing by wing (`campus()` in `src/atlas/street/surround.ts`). Two things are still not known, and the model says both.
+
+- **Which wing is how tall.** The 2025 lidar summary gives one set of figures for the whole outline: 5.28 m at the lowest eave, 17.06 m for the largest roof level, 20.88 m at the median and 42.31 m at the peak. Each wing is drawn at one of those figures, chosen by the research table's own labels (the Central Core as the tower, with a crown of 3% of the outline at the peak). Its card and its part say the level is assumed. Research task A9301 is the per-wing extraction that replaces it.
+- **Where the edge is.** The mapped wings and the City outline disagree, by up to about 22 m at the Northeast Wing. The wings keep their mapped outlines, the City outline keeps the base, and the curved bay front that no wing covers stands at the largest roof level. Neither outline is moved to fit the other.
+
+The Taneja Tower topped out in April 2026, after the survey flew. It has no measured height, so it is described on the card and not drawn. The two helipads are recorded on the Bayshore Pavilion roof with no position, so they are a separate part marked illustrative.
+
+Considered and rejected: reading wing heights off photographs or storey counts. That would put an unmeasured number beside measured ones with nothing to tell them apart.
+
+## A landmark is a view and a card, and neither is the place record (2026-12-18)
+
+`/explore?landmark=tgh` flies the map to one chosen view and opens a card. The view is an editorial choice (`src/atlas/landmarks.ts`): a ground point, a span in metres, a bearing and a tilt, fitted to the shorter side of the screen. The card's facts, dates and photographs are compiled from research batch 93xx and arrive with the card, so the map's first load does not carry them.
+
+- A landmark belongs to the present day. An earlier year shows no card and no strip, and the year buttons close an open card.
+- The airport already has a place record with its own history by year. Its label keeps opening that record, and the record and the card link to each other.
+- A click on a wing, hangar, clubhouse, runway or court opens the landmark it belongs to. The pool keeps its own record.
+- Photographs load from their repositories. A card never holds a copy, and a preview that fails leaves the linked record and credit in place.
+
+## One oak (2026-12-18)
+
+The surveyed street trees of East Davis and the trees planted by rule beside them were two drawings: dark crowns of leaf sprays against smooth bright lobes. The rule-planted oak, which the lidar crowns also use, now has the street tree's tones (`oakLeaves` in `src/atlas/flora.ts`, shared by both) and its build: a dark heart in each cluster under a shell of small sprays, lighter toward the sky. Its instance tint swings half as far. The cost is in the close form only: 1,048 triangles an oak where it was about 660, still under the tested limit of 1,200, and 72 from afar as before. The survey's own trees are unchanged.
