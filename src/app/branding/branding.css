@@ -105,26 +105,34 @@ a:focus-visible {
 .pieceLink {
   display: block;
 }
-/* A fixed frame per context, so a piece keeps its place before its picture arrives. */
-.piece .mat {
-  display: grid;
-  place-items: center;
+/* A fixed frame per context, so a piece keeps its place before its picture arrives. The picture
+   sits in a window inset by the mat's margin and is fitted whole ("contain"), so a tall page or a
+   wide panorama is never cropped, whatever the frame's shape. */
+.piece .mat,
+.archiveCard .mat {
+  container-type: inline-size;
   aspect-ratio: var(--frame, 4 / 3);
+  padding: 0;
+  overflow: hidden;
+  --matPad: clamp(10px, 1.15vw, 18px);
 }
-.piece .mat img,
-.archiveCard .mat img {
-  width: 100%;
-  height: 100%;
+.piece .mat > img,
+.piece .mat > .brandPlate,
+.archiveCard .mat > img,
+.archiveCard .mat > .brandPlate {
+  position: absolute;
+  inset: var(--matPad);
+  width: calc(100% - 2 * var(--matPad));
+  height: calc(100% - 2 * var(--matPad));
+  aspect-ratio: auto;
+}
+.piece .mat > img,
+.archiveCard .mat > img {
   object-fit: contain;
+  object-position: center;
   outline: 0;
   background: none;
   filter: drop-shadow(0 0 0.5px #9d8f70);
-}
-.piece .mat .brandPlate,
-.archiveCard .mat .brandPlate {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
 }
 
 /* ── Hero ────────────────────────────────────────────────────────────────── */
@@ -532,11 +540,9 @@ a:focus-visible {
   gap: 3px;
 }
 .archiveCard .mat {
-  aspect-ratio: 5 / 4;
-  display: grid;
-  place-items: center;
+  --frame: 5 / 4;
+  --matPad: 9cqi;
   margin-bottom: 12px;
-  padding: 9%;
 }
 .archiveCard .mat .brandPlate {
   padding: 7%;
@@ -588,76 +594,17 @@ a:focus-visible {
 }
 
 /* ── The lightbox ────────────────────────────────────────────────────────── */
-html:has(dialog.brandViewer[open]) {
-  overflow: hidden;
-}
-.brandViewer {
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--paper);
-  color: var(--ink);
-}
-.brandViewer::backdrop {
-  background: #0c1a18e6;
-}
-.viewerBody {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 470px);
-  grid-template-areas: 'stage detail';
-  height: 100%;
-}
-.viewerStage,
-.viewerBar,
-.viewerNav {
-  grid-area: stage;
-}
-.viewerStage {
-  position: relative;
-  background: #10211f;
-  min-height: 0;
-  overflow: hidden;
-}
-.viewerFrame {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 72px 84px;
-  cursor: zoom-in;
-}
-.viewerFrame.plain {
-  cursor: default;
-}
-.viewerFrame img {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  box-shadow: 0 24px 60px -20px #000c;
-  outline: 1px solid #ffffff1c;
-}
-.viewerFrame.zoomed {
-  display: block;
-  overflow: auto;
-  padding: 0;
-  cursor: zoom-out;
-  overscroll-behavior: contain;
-}
-.viewerFrame.zoomed img {
-  max-width: none;
-  max-height: none;
-  width: 220%;
-  box-shadow: none;
-}
-.viewerFrame .brandPlate {
+/* The lightbox is the site's shared viewer (components/viewer); these rules dress its stage card,
+   its caption and the detail panel. */
+.brandViewer .brandPlate {
   width: min(440px, 100%);
+}
+.brandCaption {
+  color: #f4efe0d9;
+}
+.brandCaption span {
+  font: 450 15px var(--serif);
+  color: #f4efe0;
 }
 .sourceCard {
   display: flex;
@@ -700,72 +647,7 @@ html:has(dialog.brandViewer[open]) {
   color: white;
   background: #226553;
 }
-.viewerBar {
-  align-self: start;
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 18px 0 24px;
-  pointer-events: none;
-}
-.viewerBar > * {
-  pointer-events: auto;
-}
-.viewerCount {
-  font: 600 14px var(--sans);
-  color: #f4efe0;
-  letter-spacing: 0.04em;
-}
-.viewerCount span {
-  font-weight: 400;
-  color: #f4efe0a6;
-}
-.viewerClose,
-.viewerNav button,
-.viewerZoom {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 46px;
-  min-height: 46px;
-  border-radius: 46px;
-  background: #f4efe01a;
-  color: #f4efe0;
-  backdrop-filter: blur(4px);
-}
-.viewerClose:hover,
-.viewerNav button:hover,
-.viewerZoom:hover {
-  background: #f4efe0;
-  color: var(--ink);
-}
-.viewerNav {
-  align-self: center;
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 16px;
-  pointer-events: none;
-}
-.viewerNav button {
-  pointer-events: auto;
-}
-.viewerZoom {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  padding: 0 18px;
-  font: 600 13.5px var(--sans);
-}
 .viewerDetail {
-  grid-area: detail;
-  overflow-y: auto;
   padding: clamp(34px, 3vw, 54px) clamp(26px, 2.6vw, 44px) 40px;
   border-left: 1px solid var(--line);
 }
@@ -912,27 +794,6 @@ html:has(dialog.brandViewer[open]) {
 @media (max-width: 900px) {
   .brandHero {
     grid-template-columns: 1fr;
-  }
-  .viewerBody {
-    grid-template-columns: 1fr;
-    grid-template-rows: 62dvh auto;
-    grid-template-areas: 'stage' 'detail';
-    height: auto;
-    min-height: 100%;
-  }
-  .brandViewer {
-    overflow-y: auto;
-  }
-  .viewerDetail {
-    overflow: visible;
-    border-left: 0;
-  }
-  .viewerFrame {
-    padding: 64px 16px 76px;
-  }
-  .viewerNav {
-    align-self: end;
-    padding: 0 16px 18px;
   }
 }
 @media (max-width: 740px) {

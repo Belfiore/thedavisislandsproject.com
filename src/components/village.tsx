@@ -1,13 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Invite } from '@/community/invite'
-import { ArrowUpRight, Camera, ChevronLeft, ChevronRight, CloudLightning, Pause, Play } from 'lucide-react'
+import { ArrowUpRight, Camera, CloudLightning, Pause, Play } from 'lucide-react'
 import {
   building,
   changesOf,
   classLabel,
   depthAt,
-  first,
   history,
   moments,
   momentsIn,
@@ -60,59 +59,6 @@ export function Refs({ ids, max = 3 }: { ids: string[]; max?: number }) {
       )}
       {rows.length > max && <span>+{rows.length - max} more</span>}
     </span>
-  )
-}
-
-const eventYears = [...new Set(moments.map((m) => m.year))].filter((y) => y >= first && y <= present)
-/** The Village year control: every year from 1925, with storms, land sales and building events marked. */
-export function VillageTimeline({ year, onYear }: { year: number; onYear: (y: number) => void }) {
-  const before = eventYears.filter((y) => y < year).at(-1)
-  const after = eventYears.find((y) => y > year)
-  const place = (y: number) => ((y - first) / (present - first)) * 100 + '%'
-  return (
-    <div className="timeline" role="group" aria-label="The Village through time">
-      <div className="timelineHead">
-        <button aria-label="Previous recorded event" disabled={before === undefined} onClick={() => onYear(before!)}>
-          <ChevronLeft size={18} />
-        </button>
-        <output aria-live="polite" htmlFor="village-year">
-          {year === present ? 'Today' : year}
-        </output>
-        <button aria-label="Next recorded event" disabled={after === undefined} onClick={() => onYear(after!)}>
-          <ChevronRight size={18} />
-        </button>
-      </div>
-      <div className="timelineTrack">
-        <div className="ticks" aria-hidden="true">
-          {moments
-            .filter((m) => m.year >= first && m.year <= present)
-            .map((m) => (
-              <i key={m.id} className={m.kind} style={{ left: place(m.year) }} />
-            ))}
-        </div>
-        <input
-          id="village-year"
-          type="range"
-          aria-label="Year"
-          aria-valuetext={String(year)}
-          min={first}
-          max={present}
-          step={1}
-          value={year}
-          onChange={(e) => onYear(Number(e.target.value))}
-        />
-      </div>
-      <div className="timelineScale" aria-hidden="true">
-        {[first, 1950, 1975, 2000, present].map((y) => (
-          <span key={y} style={{ left: place(y) }}>
-            {y}
-          </span>
-        ))}
-      </div>
-      <p className="timelineKey" aria-hidden="true">
-        <i className="storm" /> Storm <i className="sale" /> Land sale <i className="building" /> Building
-      </p>
-    </div>
   )
 }
 

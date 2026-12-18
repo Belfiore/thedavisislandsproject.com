@@ -107,3 +107,21 @@ export function facing(way: number) {
     building: f.building,
   }
 }
+/**
+ * The lot of an earlier building whose form is not recorded: a plain rectangle along the street,
+ * set a metre inside today's outline, so that today's shape is never shown before it was built.
+ */
+export function lotBlock(ring: XY[]): XY[] {
+  const s = ring.map(([a]) => a),
+    d = ring.map(([, b]) => b)
+  const inset = (lo: number, hi: number) => Math.min(1, (hi - lo) / 4)
+  const [s0, s1, d0, d1] = [Math.min(...s), Math.max(...s), Math.min(...d), Math.max(...d)]
+  const a = inset(s0, s1),
+    b = inset(d0, d1)
+  return [
+    [s0 + a, d0 + b],
+    [s1 - a, d0 + b],
+    [s1 - a, d1 - b],
+    [s0 + a, d1 - b],
+  ]
+}

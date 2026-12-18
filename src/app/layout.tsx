@@ -2,6 +2,8 @@ import '@fontsource-variable/newsreader/standard.css'
 import '@fontsource-variable/newsreader/standard-italic.css'
 import '@fontsource-variable/dm-sans'
 import './globals.css'
+// The site's one photo viewer (components/viewer), used by /branding, /archive and the Village.
+import '@/components/viewer/viewer.css'
 import { Header } from '@/components/header'
 import type { Metadata } from 'next'
 import { Brand } from '@/components/brand'

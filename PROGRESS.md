@@ -1,3 +1,40 @@
+# One photo viewer: whole pictures and zoom that follows the mouse · December 18, 2026
+
+Branch `claude/lightbox-fit-and-zoom`, from main at `471ff84`. Nothing under `research/` was edited. Pull request open, not merged and not deployed.
+
+- **One component.** `src/components/viewer/` holds the site's only full-window photo viewer: `Lightbox` (top bar, stage, caption and controls, an optional detail panel), `ZoomImage`, the pure geometry in `zoom-math.ts` and the full-size rule in `full-resolution.ts`. Its stylesheet is loaded once from the root layout.
+- **Viewers moved onto it.** The `/branding` lightbox (`src/components/branding/exhibit.tsx`); the Village `MediaGallery` (`src/components/village-media.tsx`), which every Village entry point opens: View all, the photo timeline, business cards, history photos and the East Davis Boulevard strip; and the `/archive/[id]` print viewer (`src/app/archive/[id]/zoom.tsx`). `src/components/enlarge.tsx` was imported nowhere and is deleted with its CSS. The Village street-view sheet stays as it is: it shows a live Street View frame, not a photograph.
+- **Nothing cut off.** The stage is only the space left after the top bar, the caption and the controls, and the picture is fitted inside it ("contain", enlarged to fill if the preview is small). The controls, Enlarge included, sit in the footer, never on the picture. In the `/branding` archive grid and chapters the picture sits in a window inset by the mat's margin and is fitted whole, so tall pages keep their bottom.
+- **Zoom.** A click zooms to 2.5x on the point clicked; while zoomed the picture follows the mouse, from that point outwards, so the clicked spot stays under the pointer and each edge of the picture meets the stage's edge only as the pointer reaches it. A click, or Esc, zooms out; a second Esc closes. Wheel and trackpad pinch zoom from 1x to 4x around the pointer. On touch, a double tap zooms at that point or out, a drag pans, a pinch zooms, and a swipe changes slides only at 1x. +, - and 0 work from the keyboard. Cursors are zoom-in and zoom-out. Reduced motion makes every zoom instant.
+- **Larger files.** Fetched only once zoom starts, and swapped in when decoded; the preview stays until then, and if the larger file fails. See DATA_SOURCES.md, "Larger files in the photo viewer".
+- **A bug found on the way.** The first version reset the zoom whenever the stage changed size. Zooming relabels "Enlarge" as "Fit to window", the caption rewrapped, the stage shrank by 14 px and the zoom undid itself. The toggle now has one width, and a stage resize keeps the scale and the spot at the centre.
+
+What is honest to say about it:
+
+- The Internet Archive and Wikimedia full-size addresses follow those services' documented patterns but could not be fetched from this session (archive.org is refused, Wikimedia answered 429). The library's `full/full` was checked and answers.
+- Pinch, drag and swipe were written for touch but only the double tap is covered by a test; none was tried on a real phone or tablet.
+- The `/archive/[id]` page already shows the library's full-size file, so zooming there loads nothing new.
+
+Typecheck, 217 application tests (8 new, in `tests/viewer.test.ts`), the 10 Python tests and the production build passed. All 72 Chrome journeys passed (8 new, in `tests/browser/viewer.spec.ts`; the archive, branding and building journeys updated for the shared viewer), the Village business-card gallery included. The new journeys answer the repositories with drawings of a known shape, so they do not depend on a library's server: the bottom of the February 1925 *Suniland* page (ast-9749) is inside the stage and above the controls, and every archive mat holds its whole piece, at 1280 by 720, 1440 by 900, 1920 by 1080, 768 by 1024 and 390 by 844; a click zooms to 2.5x with the clicked spot under the pointer; the mouse pans to each edge with no gap; a click, then Esc, zoom out; a second Esc closes and the address follows; the wheel stops at 1x and 4x; Enlarge zooms on the centre; the larger file is requested only on zoom; a double tap zooms on a phone. The journeys ran against the container's Chromium, as before. Checked by eye at the same five sizes, zoomed and at rest, on `/branding`, `/archive/7769` and the Village gallery.
+
+# The Village time dock · December 18, 2026
+
+Branch `claude/village-time-dock`, from main at `fcb8c01`. Pull request open, not merged and not deployed. `research/` was read and not changed.
+
+- **One time dock.** The Past, Present and Future toggle and the year control left the panel for one bar along the bottom of the 3D map, the map's full width, on a translucent ground: the period, the year, a scrubber marked with storms, land sales and building events, and a step either way. One row of 56 px on a desktop; the scale and the tick key rise above it on hover or focus. On a phone it sits on the sheet's edge in two rows, 92 px, with 44 px steps. Left and right step a year anywhere in the dock, Home and End go to 1925 and today, and a polite live region says the year and how many buildings stood once it settles. The year stays in the address (`?year=1960`); today needs none. Moving through time never moves the camera.
+- **When a lot appears.** `arrivalOf` in `src/content/village.ts`: the catalog's `existence.start` when set (Bay Isle, April 1926), otherwise the earlier of the county's "actual year built", read from `existence.note`, and the lot's first business in `village-occupancy-timeline.csv` (now compiled onto each building). Where the business is more than two years earlier than the county year (302, 311, 337) the lot shows an earlier building from that year until the county's, as an interpretation. Within two years (232, 304) the county year is taken as imprecise: the building stands from the business year and reads "Built by 1949 (county record says 1950)", so no business shows before its building. The map draws it as a plain low block set inside the lot, never today's outline. `existence()`, the map, the list and the building story all use this one rule.
+- **The list follows the year.** Only lots standing in the year are listed and drawn. The header reads "15 buildings in 1960, north to south"; 1925 says "The Village had no buildings yet. The first, the Bay Isle Building, opened in 1926." A row names the business of that year ("In 1960:", or "possibly" when only reported), names the lot by its address before today with "Today: …" under it, and marks a county-only date "Built about 1953 (county record)". Future lists today's buildings and a "Proposed" box, which says that no planned development is on record. Rows fade and fold in and out in 180 ms, and not at all with reduced motion.
+- **Rows.** A row is a card whose title button covers it. With no photograph it shows a quiet plate: the street number large and the use small, no repeated name. "View street" is a small text button in the meta line, so the picture is never covered. Photographs keep their date chips, and a new archival `main_photo` in the media index shows on its row with no code change.
+- **Map labels.** In the Village only the building selected and the one pointed at are named; hover still links the list and the map both ways.
+
+What is honest to say about it:
+
+- Research holds no earlier-building state for 337. Its earlier building, 1975 to 1981, rests only on a business dated six years before the county year, and is labelled an interpretation.
+- No planned or proposed Village development is in research, so the Future box is an honest empty state.
+- The image hosts are refused by this session's network, so row photographs were seen as their dated fallbacks.
+
+Typecheck, 203 application tests (4 new for the existence rule, the three earlier buildings, the two-year tolerance, the 1925 empty state and the list wording), 10 Python tests and the production build passed. All 67 Chrome journeys passed (8 new in `tests/browser/time-dock.spec.ts`); in one earlier run the Village business-card gallery timed out waiting for a photograph from thatssotampa.com, which this network refuses. Checked at 1440 by 900 and 390 by 844 in 1925, 1926, 1955, 1975 and today.
+
 # Explorer sidebar and photographs · December 18, 2026
 
 Branch `claude/explorer-sidebar-redesign`, stacked on `claude/interactive-landmarks` (pull request 30), which rebuilt the sidebar this work changes and is not merged. `claude/interactive-landmarks` was brought up to main at `471ff84` and merged in here. After that merge: typecheck, 217 application tests, the production build and all 82 Chrome journeys passed. Not deployed. `research/` was read and not changed, and no record, citation, source id, asset id, date or rights statement was edited.
@@ -84,7 +121,6 @@ What is honest to say about it:
 - The wordmark diagrams are set in the site's type and say so. They are not facsimiles.
 
 Typecheck, 199 application tests (11 new), 10 Python tests and the production build passed. Of 59 Chrome journeys (5 new in `tests/browser/branding.spec.ts`), 58 passed: the Village business-card gallery waits for a photograph from thatssotampa.com, which this session's network refuses, as on earlier branches. The repository pins a newer Playwright than the container's browser, so the journeys ran against the installed Chromium. Checked at 1440 by 900 and 390 by 844: `/branding`, `/branding?item=ast-9746` and the link-only `/branding?item=ast-2220`.
-
 
 # Waterfront landmarks · December 18, 2026
 

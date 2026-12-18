@@ -24,7 +24,7 @@ test('the Village timeline shows each year as the record holds it', async ({ pag
   // A long drag: every year is shown at once, and the address follows after a pause.
   await year.focus()
   for (let i = 0; i < 66; i++) await year.press('ArrowLeft')
-  await expect(legend.locator('.timeline output')).toHaveText('1960')
+  await expect(page.locator('.dockYear')).toHaveText('1960')
   await expect(page).toHaveURL(/year=1960/)
   // 1960: nothing is drawn from a later view. Buildings without a dated view are plain blocks.
   await expect(legend.locator('.drawnSummary')).toContainText('14 stood here with no dated view')
@@ -35,9 +35,9 @@ test('the Village timeline shows each year as the record holds it', async ({ pag
   await expect(legend.getByText('Possibly here · 2')).toBeVisible()
   await expect(legend.locator('.tenantRows').first()).not.toContainText('Pharmacy')
   await expect(page.locator('.streetNote')).toContainText('1960')
-  await legend.getByRole('button', { name: 'Next recorded event' }).click()
-  await expect(legend.locator('.timeline output')).not.toHaveText('1960')
-  await legend.getByRole('button', { name: 'Present' }).click()
+  await page.getByRole('button', { name: 'Next year' }).click()
+  await expect(page.locator('.dockYear')).toHaveText('1961')
+  await page.locator('.timeDock').getByRole('button', { name: 'Present' }).click()
   await expect(year).toHaveValue('2026')
   expect(errors).toEqual([])
 })
@@ -103,7 +103,7 @@ test('the Village record fits a phone', async ({ page }) => {
   await expect(page.locator('.panel .drawnAs')).toBeVisible()
   await expect(page.getByRole('slider', { name: 'Year' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
-  for (const button of await page.locator('.timelineHead button').all())
+  for (const button of await page.locator('.dockSteps button').all())
     expect((await button.boundingBox())!.width).toBeGreaterThanOrEqual(44)
 })
 

@@ -175,7 +175,7 @@ test('a photograph on a business card opens the gallery, and Escape closes only 
   await expect(view).toContainText('CC BY 3.0')
   // The whole picture is shown, not the crop used on the card.
   const shape = (el: Element) => getComputedStyle(el).aspectRatio
-  expect(await view.locator('.slideMedia img').evaluate(shape)).toBe('auto')
+  expect(await view.locator('.zoomImage img').evaluate(shape)).toBe('auto')
   // Arrows move through every item, with its credit on each.
   const at = view.locator('output')
   const before = await at.textContent()
