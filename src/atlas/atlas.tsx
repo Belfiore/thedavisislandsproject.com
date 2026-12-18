@@ -29,6 +29,7 @@ import { BuildingStory } from '@/components/story'
 import { front, frontOfWay } from './street/record'
 import { atPlace } from '@/content/photographs'
 import { places, placeBySlug, present, recordAt, yearStops, type Place } from '@/content/records'
+import { spotPlace } from '@/content/directory'
 import { type AtlasData, type Building } from './geo'
 import { Footprints, ChevronLeft } from 'lucide-react'
 import { length } from './street/route'
@@ -85,7 +86,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
       : yearStops.includes(value) || (layer && Number.isInteger(value) && value >= houseFirst && value <= present))
       ? value
       : present)
-  const requested = future || house ? undefined : placeBySlug(params.get('place') ?? '')
+  // A place in the neighbourhood directory that is not one of the site's own is shown at its cited point.
+  const requested = future || house ? undefined : (placeBySlug(params.get('place') ?? '') ?? spotPlace(params.get('place') ?? ''))
   // A Village building is addressed by its research ID. Links by map footprint or place still open it.
   const asked = params.get('building') ?? ''
   const site =
@@ -556,6 +558,11 @@ export default function Atlas({ village = false }: { village?: boolean }) {
               {recordAt(p, year)?.name}
             </button>
           ))}
+          {place && !places.includes(place) && (
+            <span hidden className="pin marker active" data-spot={place.slug} aria-hidden="true">
+              {place.name}
+            </span>
+          )}
           {!village && !layer && status === 'ready' && (
             <LandmarkPins year={year} filter={filter} active={mark?.slug} hovered={pointedAt} onSelect={(slug) => visit(slug)} onHover={setPointedAt} />
           )}

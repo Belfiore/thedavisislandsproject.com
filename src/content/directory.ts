@@ -1,0 +1,243 @@
+// The neighbourhood directory behind /places: the research gazetteer (batch 100xx, compiled by
+// scripts/compile-gazetteer.mjs) merged with the site's own place records in records.ts.
+//
+// - A gazetteer entry that describes one of the site's places (the same research record) is merged
+//   into it: the site's id, slug and map record are kept, the gazetteer adds years, status, its
+//   description and sources. Nothing else is deduplicated, so two businesses in one building stay two.
+// - Names, years, addresses, descriptions and sources are research's words. Only the slugs (from
+//   the name) and the category labels are the site's.
+// - A place without a sourced coordinate is listed with no map link.
+import gazetteer from './gazetteer.generated.json'
+import { catalog, exploreHref } from './landmark-catalog'
+import { mapUrl, places, type Place } from './records'
+import type { Point } from '@/atlas/geo'
+import { categoryLabel, fold, type CategoryKey, type Status } from './directory-filter'
+export {
+  categories,
+  categoryLabel,
+  chipCounts,
+  inCategory,
+  inStatus,
+  isLost,
+  matches,
+  type CategoryKey,
+  type Status,
+  type StatusFilter,
+} from './directory-filter'
+
+export type Source = { id: string; title: string; url: string | null }
+export type GazetteerRecord = {
+  id: string
+  record_id: string | null
+  record_refs: string[]
+  name: string
+  alternate_names: string[]
+  kind: string | null
+  category: string
+  status: string
+  lost_note: string | null
+  years: string | null
+  address: string | null
+  point: number[] | null
+  precision: string
+  description: string | null
+  evidence_classes: string[]
+  sources: Source[]
+  notes: string | null
+}
+
+export type DirectoryEntry = {
+  /** The site's P-id for its own places, otherwise the gazetteer's `gaz-NNN`. */
+  id: string
+  slug: string
+  name: string
+  /** Other attested names. */
+  aliases: string[]
+  kind?: string
+  category: Exclude<CategoryKey, 'lost'>
+  status: Status
+  lostNote?: string
+  years?: string
+  address?: string
+  /** [longitude, latitude], WGS84, only when research cites one. */
+  point?: Point
+  precision?: string
+  description?: string
+  /** Research's evidence classes for the claims behind the entry. Empty: it restates a catalog record. */
+  evidence: string[]
+  sources: Source[]
+  notes?: string
+  /** The research record it describes. */
+  researchId?: string
+  /** The site's own place record, when this is one. */
+  place?: Place
+  /** The landmark on the 3D map it is, when it is one. */
+  landmark?: string
+  /** The gazetteer entry merged into it. */
+  gazetteerId?: string
+}
+
+const raw = (gazetteer as { records: GazetteerRecord[] }).records
+/** Whether the research gazetteer was in the checkout this site was built from. */
+export const gazetteerLoaded = raw.length > 0
+
+// The site's five places, before the gazetteer is merged in.
+const siteCategory: Record<string, Exclude<CategoryKey, 'lost'>> = {
+  P001: 'sports',
+  P002: 'businesses',
+  P003: 'aviation',
+  P004: 'businesses',
+  P005: 'businesses',
+}
+const landmarkByResearchId = new Map(catalog.map((l) => [l.id, l.slug]))
+
+export const slugify = (name: string) =>
+  name
+    .replace(/\s*\([^)]*\)\s*$/, '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
+/** The gazetteer entry that describes one of the site's places: the same research record. */
+const describes = (r: GazetteerRecord, p: Place) =>
+  !!p.researchId && (r.record_id === p.researchId || (r.record_refs.includes(p.researchId) && !!r.record_id?.startsWith('plc-')))
+
+/** The site's places with the gazetteer merged in, deduplicated by research record, A to Z. */
+export function buildDirectory(raw: GazetteerRecord[]): DirectoryEntry[] {
+  const used = new Set<string>()
+  const entries: DirectoryEntry[] = []
+  const merged = new Set<string>()
+  for (const p of places) {
+    const r = raw.find((r) => !merged.has(r.id) && describes(r, p))
+    if (r) merged.add(r.id)
+    used.add(p.slug)
+    entries.push({
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      aliases: [...new Set([...(p.aliases ?? []), ...(r?.alternate_names ?? [])])],
+      kind: p.kind,
+      category: (r?.category as DirectoryEntry['category']) ?? siteCategory[p.id],
+      status: (r?.status as Status) ?? 'present',
+      lostNote: r?.lost_note ?? undefined,
+      years: r?.years ?? undefined,
+      address: p.address,
+      point: p.point,
+      precision: r?.precision,
+      description: r?.description ?? undefined,
+      evidence: r?.evidence_classes ?? [],
+      sources: r?.sources ?? [],
+      notes: r?.notes ?? undefined,
+      researchId: p.researchId,
+      place: p,
+      landmark: r?.record_refs.map((id) => landmarkByResearchId.get(id)).find(Boolean),
+      gazetteerId: r?.id,
+    })
+  }
+  for (const r of raw) {
+    if (merged.has(r.id)) continue
+    let slug = slugify(r.name) || r.id
+    if (used.has(slug)) slug = slug + '-' + r.id.replace(/^gaz-/, '')
+    used.add(slug)
+    entries.push({
+      id: r.id,
+      slug,
+      name: r.name,
+      aliases: r.alternate_names,
+      kind: r.kind ?? undefined,
+      category: r.category as DirectoryEntry['category'],
+      status: r.status as Status,
+      lostNote: r.lost_note ?? undefined,
+      years: r.years ?? undefined,
+      address: r.address ?? undefined,
+      point: r.point ? [r.point[0], r.point[1]] : undefined,
+      precision: r.precision,
+      description: r.description ?? undefined,
+      evidence: r.evidence_classes,
+      sources: r.sources,
+      notes: r.notes ?? undefined,
+      researchId: r.record_id ?? undefined,
+      landmark: r.record_refs.map((id) => landmarkByResearchId.get(id)).find(Boolean),
+      gazetteerId: r.id,
+    })
+  }
+  return entries.sort((a, b) => sortName(a.name).localeCompare(sortName(b.name)))
+}
+/** Sorted ignoring a leading "The" or "A". */
+const sortName = (name: string) => name.replace(/^(The|A) /i, '').toLowerCase()
+
+/** Every place, A to Z. */
+export const directory: DirectoryEntry[] = buildDirectory(raw)
+export const entryBySlug = (slug: string) => directory.find((e) => e.slug === slug)
+
+/** The text a search looks in: the name, other names and the address. */
+export const searchText = (e: DirectoryEntry) => fold([e.name, ...e.aliases, e.address ?? ''].join(' '))
+
+/** The 3D map with this place selected: its landmark story, its place record, or its point. */
+export function mapHref(e: DirectoryEntry) {
+  if (e.landmark) return exploreHref(e.landmark)
+  if (e.place) return mapUrl(e.place)
+  return e.point ? '/explore?place=' + e.slug : undefined
+}
+
+/**
+ * A directory place that is not one of the site's own, as the map's place record: selected on
+ * /explore by `?place=<slug>`, it is flown to and named in the side panel.
+ */
+export function spotPlace(slug: string): Place | undefined {
+  const e = entryBySlug(slug)
+  if (!e || e.place || !e.point) return undefined
+  return {
+    id: e.id,
+    slug: e.slug,
+    name: e.name,
+    kind: e.kind ? e.kind[0].toUpperCase() + e.kind.slice(1) : categoryLabel(e.category),
+    address: e.address ?? '',
+    point: e.point,
+    aliases: e.aliases,
+    researchId: e.researchId,
+    gap: e.description ?? 'No description is on record yet.',
+    sections: [],
+  }
+}
+
+/** Research's evidence classes, strongest first, in words. */
+const evidenceOrder = ['verified_primary_fact', 'corroborated_fact', 'interpretation', 'unverified_assertion', 'unknown'] as const
+const evidenceWords: Record<string, { label: string; tone: 'strong' | 'medium' | 'weak'; note: string }> = {
+  verified_primary_fact: { label: 'Primary source', tone: 'strong', note: 'At least one claim is verified in a primary source.' },
+  corroborated_fact: { label: 'Corroborated', tone: 'strong', note: 'At least one claim is corroborated by independent sources.' },
+  interpretation: { label: 'Interpretation', tone: 'medium', note: 'The strongest claim is the researchers’ interpretation of the sources.' },
+  unverified_assertion: { label: 'Unverified', tone: 'weak', note: 'The claims behind it are asserted by a source but not yet verified.' },
+  unknown: { label: 'Unknown', tone: 'weak', note: 'The evidence for it has not been classed.' },
+}
+/** The strongest evidence class behind an entry, for its badge; a catalog record when it has none of its own. */
+export function evidenceOf(e: Pick<DirectoryEntry, 'evidence' | 'place'>) {
+  const best = evidenceOrder.find((c) => e.evidence.includes(c))
+  if (best) return { key: best as string, ...evidenceWords[best] }
+  return {
+    key: 'catalog',
+    label: 'Catalog record',
+    tone: 'medium' as const,
+    note: e.place ? 'The site’s own place record, with its cited claims.' : 'It restates an existing record in the project catalog.',
+  }
+}
+export const evidenceLabel = (key: string) => evidenceWords[key]?.label ?? key
+export const statusWords: Record<Status, string> = {
+  present: 'Present',
+  lost: 'Lost',
+  never_built: 'Never built',
+  unknown: 'Status unknown',
+}
+export const precisionWords: Record<string, string> = {
+  parcel_centroid: 'the centre of the county parcel, not a surveyed point',
+  basin_centroid: 'the centre of the basin',
+  block_approximate: 'the block, approximately',
+  bridge_midpoint: 'the middle of the bridge',
+  faa_arp: 'the FAA airport reference point',
+  osm_node: 'an OpenStreetMap point',
+  osm_feature_centroid: 'the centre of the mapped OpenStreetMap area',
+  gnis_point: 'the USGS place-name point, a representative point',
+}
