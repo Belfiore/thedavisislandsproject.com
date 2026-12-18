@@ -1,3 +1,25 @@
+# Property values · December 18, 2026
+
+Branch `claude/property-values`, from main at `d4aae40`. Research batch 96xx was on `research/property-values-96xx` and not yet on main, so that branch is merged in unchanged; nothing under `research/` was edited. Pull request open, not merged and not deployed.
+
+- **Data.** `scripts/compile-property-values.mjs` (in `npm run catalog`) writes four ignored files to `public/data/property/`: island insights, 2,101 parcel records, 9,955 recorded deeds by folio and 1,986 simplified outlines (about 370 KB gzipped together). The build fails on any owner, party, mailing or deed-reference field, on any deed number, and on any folio of the 25 withheld parcels. It checks research's own counts (2,126 parcels, 10,053 deeds, 5,431 qualified, 475 teardown signals, the $4.53B total) before writing.
+- **/values**, in the main nav after Houses and in the sitemap. "The $4.53 Billion Island": a two-sentence opening with the 1924 sale ($1.68M, $32.74M in 2026 dollars, against 58 Bahama Cir's $30.04M), three figures ($4.53B and 53% land, $1.20M median house at $469/sq ft, 3.95× waterfront premium) and an address search over every published parcel.
+- **Parcel map.** A 2D canvas of today's outlines: Market value, $/sq ft and Teardown potential, with Era built and Post-Helene permits under "More views"; All, Waterfront and Interior, with a Filter popover for land use and era. Hover shows address, value and year built. Ctrl or ⌘ and scroll zooms, as do the buttons and a pinch once zoomed; at the whole-island view a finger scrolls the page.
+- **Dossier.** A side drawer on a wide screen (the map makes room for it), a bottom sheet on a phone. Always shown: the 2026 value with its land, building and other split, the teardown badge and $/sq ft against the island median; qualified sales in a list and a sparkline in 2026 and nominal dollars, with non-sale transfers behind a toggle; three nearby recent sales that open their own record. "Tax & storm details" holds assessed and taxable value with the Save Our Homes note, size, lot, year built, waterfront distance, modeled Helene depth and demolition permit. `?parcel=<folio>` opens a record directly.
+- **Story bands.** Ninety years of median house prices in 2026 or nominal dollars, with $/sq ft and sales volume, the 1924 opening-day lot average, the 2008 crash, the 2020–24 boom and Helene, and a table view. Same-house appreciation against teardowns, and the 26 months since Helene against the 24 before. A sortable table of 47 streets (top 10 first) that frames a street on the map, and four price ladders.
+- **Header.** The nav gap narrows a little so ten links fit beside the brand down to the menu breakpoint.
+
+What is honest to say about it:
+
+- The 25 parcels the county lists without an address are treated as public-records exemptions and drawn blank, though the record does not say which blanks are exemptions (gap R13). They are still in research's island totals, so the map counts 466 teardown signals and 184 demolition permits where the page's totals say 475 and 185.
+- Hospital, airport, civic and commercial parcels are a neutral tone in the value, $/sq ft and era views. Their values are in their records.
+- Median prices before about 1969 rest on fewer than ten sales a year and are drawn as open dots, off the line. $/sq ft at sale uses today's heated area, which a rebuild changes.
+- The "rebuilt" multiple in the teardown card includes the cost of building the new house, and the card says so. The dry-zone price after Helene is 12 sales, and the card says that too.
+- `/values` is a snapshot of the 16 Dec 2026 roll and deeds through 23 Nov 2026. The scheduled refresh in research's feed spec is not built (gap R14).
+- The map was checked with a mouse and in phone emulation. Pinch and two-finger gestures were not tried on a real phone.
+
+Typecheck, 198 application tests (10 new, in `tests/property-values.test.ts`) and the production build passed. Of 59 Chrome journeys (5 new, in `tests/browser/values.spec.ts`), 58 passed. The Village business-card gallery failed, as on earlier branches: it waits for a photograph from thatssotampa.com, which this session's network refuses. The repository pins a newer Playwright than the container's browser, so the journeys ran against the installed Chromium. Checked at 1440 by 900 and 390 by 844: the whole page, the dossier for 532 Severn Ave, 78 Adalia Ave, 36 Columbia Dr and 171 Barbados Ave, every lens, the filter popover, a street framed on the map, and the chart and table on a phone.
+
 # Waterfront landmarks · December 18, 2026
 
 Branch `fable/waterfront-landmarks`, from main at `f2bb605` and brought up to main at `a0c77a9` (the houses layer), which it leaves as it was. Pull request open, not merged and not deployed. `research/` and `src/app/village/` were read and not changed.
