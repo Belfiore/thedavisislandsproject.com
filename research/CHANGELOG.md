@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 (Batch 97xx: Davis Islands marketing, advertising, postcards and branding ephemera)
+
+- New section `research/branding/` with `catalog/sources.json` (7), `catalog/assets.json` (61, `ast-9701`..`ast-9761`), `catalog/claims.json` (16) and a README.
+- New dataset `research/datasets/branding/`: `branding-ephemera.json` and `.csv` (73 rows, 18 featured), `design-language-notes.md`, README.
+- Research log and acquisition queue (A9701..A9705) updated.
+- No binaries committed. Only `research/` changed.
+
 ## 2026-12-17 (PR #27 addition: fire station, neighborhood park and civic headquarters, research/iconic-landmarks-95xx)
 
 - Added to `research/landmarks/catalog/`: `src-9517`..`src-9524`, `plc-9511`, `plc-9512`, `bld-9506`, `bld-9507`, `org-9507`, `org-9508`, `evt-9519`..`evt-9522`, `clm-9520`..`clm-9524`, `ast-9532`, `ast-9533`.
