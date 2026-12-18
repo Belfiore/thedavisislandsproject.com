@@ -231,5 +231,19 @@
     "verified_media_rows": 27,
     "dataset_dir": "datasets/waterfront-landmarks/",
     "fable_prompt": "reports/prompts/fable-waterfront-landmarks.md"
+  },
+  "village_modern_photos_98xx": {
+    "as_of": "2026-12-18",
+    "target_buildings": 14,
+    "target_buildings_with_free_modern_photo": 0,
+    "free_extra_photos_for_bld_0005": 6,
+    "near_misses_nc_licence": 3,
+    "unreviewed_lead": "KartaView CC BY-SA 4.0 street-level sequences 2016-2020 (images not retrievable from the research machine)",
+    "new_records": {
+      "sources": "src-9801 to src-9806",
+      "assets": "ast-9801 to ast-9809",
+      "claims": "clm-9801 to clm-9804"
+    },
+    "shot_list": "datasets/village-media/PHOTO_SHOT_LIST.md"
   }
 }

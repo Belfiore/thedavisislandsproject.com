@@ -1,5 +1,22 @@
 # Research log
 
+## 2026-12-17 (America/New_York): Property Values, 90-Year Sales Database & Market Insights (Batch 96xx)
+
+Seb's ask (t160u-t161u): build a deep, verified database of Davis Islands property values and sales over time, investigate live HCPA feeds/APIs, and uncover decision-grade insights for a `/values` explorer (half financial history story, half interactive market tool).
+
+### Done
+- **Q4 2026 Live HCPA Sales Refresh:** Queried `gis.hcpafl.org/CommonServices/property/search/ParcelData` for all 39 Davis Islands parcels showing post-2026-09-02 activity in `hcpa-values-davis-islands-2026-12-16.csv` (0 errors) and verified `HC_Parcels/FeatureServer/0` had 0 recordings newer than `2026-11-23` as of `2026-12-17`. Added **43 newly recorded deeds** (27 qualified arm's-length), bringing the deduplicated 1936-2026 ledger to **10,053 sales** (**5,431 qualified**).
+- **Official BLS CPI-U (1924-2026):** Pulled `CPIAUCNS` via FRED and generated `research/datasets/property/cpi-u-annual-1924-2026.csv` (1924 multiplier = `19.4492x`, 2026 YTD 11-month average = `333.067`). D.P. Davis's Oct 4, 1924 opening-day sale (`$1,683,582`) equals **`$32,744,324`** in constant 2026 dollars.
+- **Enriched 2,126-Parcel & 10,053-Sale Datasets:** Built reproducible Python pipeline (`research/tools/property/`) producing `property-parcels-enriched.json`/`.csv`, `property-sales-enriched.csv`, and `property-market-insights.json` with zero living owner/grantor/grantee names.
+- **Key Verified Findings:**
+  - Total island 2026 market value: **$4,527,119,972** (`$2.400B` land = **53.0%** vs. `$2.060B` buildings = 45.5%). Single-family (1,629 parcels): **$3,284,123,511**, median **$1,196,949** (`$469/sq ft`).
+  - **Waterfront premium (geometric `<= 12.0 m` shoreline threshold, estimate):** 302 bayfront/canal-front SF homes median **$4,189,087** (`$936/sq ft`) vs. 1,327 interior SF homes median **$1,060,303** (`$443/sq ft`) — a **3.95x** value multiple (**2.11x** $/sq ft).
+  - **Repeat-sale appreciation:** 1,627 same-house SF pairs show **6.19% median nominal CAGR** (**3.18% real CAGR**), peaking in the 2000s (10.19% / 7.60%) and 2020s (7.32% / 4.74%); 288 teardown/rebuild pairs jump **6.15x** (**12.16% nominal CAGR**).
+  - **Teardown economics:** 475 SF parcels trigger the teardown signal (`land >= 70%`, built `< 1995`), concentrated in 1950-1969 mid-century homes (593 parcels, 72.0% median land share, 362 teardown-signal lots, 42 remaining SF parcels with post-Helene demolition permits; 121 of 185 total demo-permitted parcels already transitioned to `VACANT RESIDENT` on the 2026 roll).
+  - **Post-Helene shift (Oct 2024 - Nov 2026 vs. Oct 2022 - Sep 2024):** Qualified sales pace rose from **6.67 to 8.09/month** (159 -> 210), while median SF sale price fell **-21.1%** (`$1,800,000` -> `$1,420,000`), vacant/land share rose (`11.3%` -> `13.8%`), flooded-zone SF median dropped (`$1.80M` -> `$1.325M`), and 31 demolition-permitted parcels traded post-storm at `$1,565,000` median.
+  - **Top streets:** Bahama Cir (`$3.51M`), Ladoga Ave (`$3.31M`), Martinique Ave (`$3.25M`), Riviera Dr (`$3.14M`), Blanca Ave (`$3.09M`); non-waterfront leaders: Caspian St (`$2.59M`), Cyprus Ave (`$2.07M`).
+- **Feed Architecture, Catalog & Prompt:** Documented live HCPA endpoints + automated refresh script (`refresh_hcpa_sales.py`, `FEED_AND_REFRESH_SPEC.md`), added `research/property/catalog/` (`src-9601`..`src-9605`, `clm-9601`..`clm-9612`), and wrote `research/reports/prompts/claude-property-values.md` for `/values`.
+
 ## 2026-12-17 (America/New_York): PR #27 addition, fire station, parks and civic spots
 
 Seb's ask (t146u): the `/explore` map only shows a few places (Peter O. Knight, Bay Isle, Roy Jenkins). He wants all of them, including TGH, Merry Makers, the fire station, parks and tennis courts. Seb chose: add Fire Station #17 and remaining parks to PR #27 first.
@@ -484,3 +501,21 @@ Topic package research/waterfront/ (16 sources, 3 orgs, 7 places, 10 buildings, 
 ## 2026-12-17 Batch 94xx CI fix and Tier 3 labeling
 - Fixed 28 JSON-schema errors in `research/dp-davis-houses/catalog/assets.json` (`local_copy` was `null`; the field is now omitted, matching existing assets). Caught by CI `tests/test_auction_package.py::test_catalog_validates`, which local validate.py missed earlier only because jsonschema was not installed.
 - Tier 3 (32 houses known only from HCPA 1924-1926 year built) relabeled "Davis-era house (builder not yet verified)" in names, summaries, CSV and GeoJSON; added `tier_label` and `dp_davis_documented` columns. README and Claude prompt now require Tier 3 to be shown visually distinct and labeled unverified.
+
+## 2026-12-17 — Batch 97xx: Davis Islands marketing, advertising, postcards and branding ephemera (`research/branding-marketing-ephemera-97xx`)
+- **Scope:** New dedicated section `research/branding/` for marketing and branding material, requested by Seb (t162u).
+- **Sources examined:** USF Hampton Dunn Collection of Florida Postcards (OAI harvest of 5,247 records; 45 Davis Islands items kept, 7 keyword matches excluded as St. Petersburg or Palm Beach); Suniland vol. 1 nos. 1-6 on Internet Archive (page images of the front matter viewed; five D. P. Davis Properties full-page ads viewed); HCPLC Burgert Brothers (promotion, billboard, fountain and signage photographs); Boston Public Library Tichnor cards via Digital Commonwealth (2); Internet Archive Curteich airport postcards (2, thumbnails only); Old Tampa Photos brochure page; Florida Memory search lists (read by web fetch only).
+- **Records created:** `src-9701`-`src-9707`, `ast-9701`-`ast-9761`, `clm-9701`-`clm-9716`. Dataset `research/datasets/branding/` has 73 rows: 61 new assets plus 12 existing assets cross-referenced (ast-0027, ast-0049, ast-0050, ast-2201-ast-2204, ast-2206-ast-2208, ast-9522, ast-2220).
+- **Findings:** The D. P. Davis Properties ads use a set wordmark "DAVIS ISLANDS" with "TAMPA IN THE BAY" beneath, a circular wading-bird emblem (November 1924) and a round monogram seal (February 1925). The slogans "Dream Islands Come True" and "Tampa's Own Venice" were not seen on any item examined.
+- **Limits:** Florida Memory and Library of Congress returned HTTP 403 to curl, so their items are listed by identifier only and not included. No image binaries committed. Scan stopped early on instruction; further discovery is listed in the acquisition queue.
+- **Validation:** see PR.
+
+## 2026-12-18: Batch 98xx: free modern photos of the Village buildings (research/village-modern-photos-98xx)
+
+- **Scope:** Find modern photographs free to reuse (public domain, CC0, CC BY, CC BY-SA) of the 14 East Davis Blvd Village buildings that show only a name plate on the site, plus extras for the other four and the streetscape. Seb will also photograph the buildings himself.
+- **Sources examined:** Wikimedia Commons (geosearch within 1 km and four 300 m searches along E Davis Blvd; Category:Davis Islands (Tampa) and subcategories; Category:Bay Isle Commercial Building; prefix listings; Wikipedia article images); Flickr (26 licence-filtered text, tag, geo-radius and bounding-box searches, 876 photos screened, photo pages read for geotag, date and licence); Openverse API (5 searches); KartaView API metadata (5 sequences); Panoramax API; Mapillary API (needs a token, not checked).
+- **Records created:** src-9801 to src-9806, ast-9801 to ast-9809, clm-9801 to clm-9804 in research/village-modern-photos/catalog/. New files: datasets/village-media/village-modern-photos-98xx.csv and datasets/village-media/PHOTO_SHOT_LIST.md.
+- **Findings:** No free modern photo was found for any of the 14 target buildings (clm-9801). Six CC BY 2.5 photos of the Bay Isle Building (bld-0005) by Ebyabe, 2006-2007, were added as extras, listed as credited links because the site compiler accepts only public_domain and CC BY 3.0 as open (ast-9801 to ast-9806). Three Flickr near misses under NC licences were catalogued as credited links: Island Laundry Center 2007 (216/218, probable bld-0023 and bld-0025), Estela's sign 2007 (probable bld-0020), and an alley 2019 (uncertain, bld-0029/bld-0005).
+- **Limits:** Commons full-text search returned a busy error on every try; geosearch, categories and prefix listings were used instead. KartaView image hosts closed the connection from the research machine, so its frames were not viewed. Flickr served only 320 px thumbnails.
+- **Index change:** village-media-index.json and village-media-items.csv gained the new items; existing items are unchanged apart from order numbers. The builder's OPEN list does not include CC BY 2.5 (noted in the package README).
+- **Validation:** see PR.
