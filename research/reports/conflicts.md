@@ -712,3 +712,53 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Possible reason: The 40,000-sq-ft Coliseum occupied a large block spanning Chesapeake and Danube, so different entrances/renumberings produced 90 vs. 412 Chesapeake; sale dates may reflect lease vs. deed transfer.
 - Status: Open.
 - Claims: `clm-9502`, `clm-9503`, `clm-9504`.
+
+## Batch 100xx conflicts (gazetteer, 2026-12-18)
+
+## cfl-1001 Where Dancing On The Boulevard operates
+
+- Sides: The LLC filing (March 12, 2025) gives principal address 150 East Davis Boulevard, and one listing (theamericandanceacademy.com) gives 150 E Davis Blvd. Downtown+ gives 5318 W Crenshaw St, Tampa 33634. Its own website returned "Site not found".
+- Possible reason: A filing address can be an office or mailing address; the studio may have moved, or listings may be stale.
+- Status: Open.
+- Claims: clm-10005, clm-10006
+- To resolve: City BTR search for 5318 W Crenshaw St; current signage or listings.
+
+## cfl-1002 Address of L'Atelier Luxury Consignment
+
+- Sides: Its own contact page says 233 East Davis Boulevard. Earlier Village frontage notes and listings say 243 E Davis.
+- Possible reason: A move between units, or a listing error.
+- Status: Open.
+- Claims: clm-10029
+- To resolve: City BTR (no trade-name receipt found for L'Atelier at either address in this batch); Seb's Village photos.
+
+## cfl-1003 Address of Fit Bowl Co
+
+- Sides: The City BTR and OSM place Fit Bowl Co at 214 E Davis Blvd. Its own locations page says "Davis Islands - 212 E. Davis Blvd." and says it moved next door from its original walk-up window.
+- Possible reason: 212 and 214 may be adjoining units of bld-0023 with separate numbering, or the site may use the original window's number.
+- Status: Open.
+- Claims: clm-10026
+- To resolve: County unit records or Seb's photo of the door numbers.
+
+## cfl-1004 Tenant at 245 E Davis Blvd
+
+- Sides: Existing conflict cfl-6205: Studio Cabello on record and on OSM, DI Pilates on the sign. DI Pilates' own contact page gives 245 E Davis Blvd.
+- Possible reason: Studio Cabello may have closed or moved; OSM may be stale.
+- Status: Open; leaning to DI Pilates as the current tenant.
+- Claims: clm-10028
+- To resolve: Seb's photo of 245.
+
+## cfl-1005 Continuity of the Seaborn school at 30 Davis Blvd
+
+- Sides: Kite-Powell and TampaPix say the former Administration Building became the Seaborn Day School (Seaborn Academy) in 1930, and the 1931 Sanborn labels it "Sea Born Academy". Seaborn Day Schools says "Seaborn Day Schools began in 1981"; SEABORN SCHOOL, INC. was incorporated March 28, 1987; HCPA shows a qualified sale of 30 Davis Blvd in May 1986.
+- Possible reason: The 1930 school may have closed and a new school with the same or a similar name may have started later; or the 1981 date may mark a reorganization under new operators.
+- Status: Open.
+- Claims: clm-10012, clm-10013, clm-10015, clm-10017
+- To resolve: Polk city directories 1930-1990 for 30/32 Davis Blvd; HCPLC newspaper search for "Seaborn".
+
+## cfl-1006 Location of the Catholic Women's Club
+
+- Sides: The floridahistory tour places the Catholic Womens Club (1926) at 31 Aegean Street, later a residence. The 1931 Sanborn shows a Catholic Women's Club at the north end of Davis Boulevard (bld-4203).
+- Possible reason: Two buildings, a move, or a tour-guide error.
+- Status: Open.
+- Claims: clm-10041
+- To resolve: Sanborn sheets and city directories for 31 Aegean.

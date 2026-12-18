@@ -1,0 +1,1078 @@
+[
+ {
+  "id": "clm-10001",
+  "subject": "biz-10001",
+  "predicate": "founded",
+  "value": "Librero's Dance Studio says it has taught at its own school and dance club in Tampa since 1979; FOX 13 (June 12, 2024) reported the studio opened in 1979 and is 'In the heart of Davis Islands'.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10006",
+   "src-10007"
+  ],
+  "citation": "Librero's Dance Studio social dance page; FOX 13, 12 Jun 2024.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "start": "1979"
+ },
+ {
+  "id": "clm-10002",
+  "subject": "biz-10001",
+  "predicate": "incorporated",
+  "value": "LIBRERO'S SCHOOL & DANCE CLUB, INC. was incorporated on June 16, 1979, with principal address 150 E Davis Blvd, and was voluntarily dissolved on June 17, 2025 (Division of Corporations data via BisProfiles).",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10008"
+  ],
+  "citation": "BisProfiles, LIBRERO'S SCHOOL & DANCE CLUB, INC., document 627410.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10003",
+  "subject": "occ-10001",
+  "predicate": "start_at_address",
+  "value": "A City of Tampa zoning petition (Case 25-36, filed September 4, 2025) states that the Librero dance school and studio began in 1985 at 150 E. Davis Blvd.; the same filing says the building was laid out with dance studios and offices.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10009"
+  ],
+  "citation": "Exceptions to Recommended Order, Case No. 25-36, 150 E. Davis Blvd.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "start": "1985",
+  "notes": "The principal address on the 1979 filing is also 150 E Davis, but HCPA gives 1985 as the year built. Where the studio was from 1979 to 1985 is not known."
+ },
+ {
+  "id": "clm-10004",
+  "subject": "biz-10001",
+  "predicate": "closure",
+  "value": "The studio website says 'We Are Finally Retiring! Thank You Tampa. We Had 45 Wonderful Years!'; the corporation was dissolved June 17, 2025, and the parcel sold on March 6, 2025 for $3,000,000 (HCPA qualified sale).",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10006",
+   "src-10008",
+   "src-10002"
+  ],
+  "citation": "Librero's site; BisProfiles; HCPA sales history.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "Exact closing date of classes not found."
+ },
+ {
+  "id": "clm-10005",
+  "subject": "biz-10002",
+  "predicate": "filed",
+  "value": "DANCING ON THE BOULEVARD LLC was filed on March 12, 2025, with principal address 150 East Davis Boulevard, and is active.",
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10010"
+  ],
+  "citation": "BisProfiles, DANCING ON THE BOULEVARD LLC, L25000122632.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10006",
+  "subject": "biz-10002",
+  "predicate": "address_conflict",
+  "value": "One listing places Dancing On The Boulevard at 150 E Davis Blvd; another (Downtown+) places it at 5318 W Crenshaw St, Tampa 33634.",
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10011",
+   "src-10012"
+  ],
+  "citation": "theamericandanceacademy.com listing; downtown.plus profile.",
+  "conflict_refs": [
+   "cfl-1001"
+  ],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10007",
+  "subject": "bld-10001",
+  "predicate": "assessor_record",
+  "value": "HCPA parcel 1950680000, 150 E Davis Blvd: actual year built 1985, non-residential DBA LIBREROS SCHOOL AND DANCE CLUB, centroid -82.454672, 27.928109.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10001"
+  ],
+  "citation": "HCPA parcel extract, folio 1950680000.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10008",
+  "subject": "biz-10003",
+  "predicate": "history",
+  "value": "Obeck Comprehensive Dental says the practice was founded on Davis Island in 1965 by Dr. Ed VanEpoel, who was succeeded by his nephew Dr. Stephen Krist in 1979, and that Dr. John Obeck succeeded Dr. Krist in 2023; it gives its address as 33 Davis Boulevard.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10013"
+  ],
+  "citation": "obeckdental.com home page.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "start": "1965",
+  "notes": "Single source (the practice itself), but consistent with the assessor DBA."
+ },
+ {
+  "id": "clm-10009",
+  "subject": "bld-10002",
+  "predicate": "assessor_record",
+  "value": "HCPA parcel 1947170000, 33 Davis Blvd: actual year built 1966, DBA STEPHEN KRIST DDS, centroid -82.458358, 27.935148. Parcel 1947340000, 26 Columbia Dr, carries the same DBA.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10001"
+  ],
+  "citation": "HCPA parcel extract, folios 1947170000 and 1947340000.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "26 Columbia Dr is probably a related lot (for example parking); not verified."
+ },
+ {
+  "id": "clm-10010",
+  "subject": "biz-10003",
+  "predicate": "licence",
+  "value": "The City of Tampa business tax receipt list for 33 DAVIS BLVD includes the dental practice (receipt in the name of the current dentist).",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10004"
+  ],
+  "citation": "City of Tampa BTR inquiry, DAVIS BLVD.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "Practitioner name not copied."
+ },
+ {
+  "id": "clm-10011",
+  "subject": "biz-10004",
+  "predicate": "location",
+  "value": "Florida Special Care Dentistry gives its address as 1 Davis Boulevard, Suite 103, Davis Islands, near Tampa General Hospital.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10014"
+  ],
+  "citation": "flspecialcaredentistry.com contact page.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10012",
+  "subject": "biz-10005",
+  "predicate": "first_school_1930",
+  "value": "Kite-Powell (Sunland Tribune vol. 25) writes that the Administration Building \"would become the Seaborn Academy in 1930\" and that it \"houses Seaborn Academy today\"; TampaPix says the Davis Boulevard office became the Seaborn Day School in 1930.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10018",
+   "src-10019"
+  ],
+  "citation": "Sunland Tribune 25; tampapix.com dpdavis4.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "start": "1930"
+ },
+ {
+  "id": "clm-10013",
+  "subject": "bld-0003",
+  "predicate": "sanborn_label",
+  "value": "The 1931 Sanborn map labels the building numbered 32 \"Sea Born Academy\" (recorded earlier as clm-4230).",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-4212"
+  ],
+  "citation": "Sanborn 1931 sheet 808.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10014",
+  "subject": "biz-10005",
+  "predicate": "current_name_and_address",
+  "value": "Seaborn Day Schools lists three campuses, one of them \"Seaborn Day School Davis Island\", 30 Davis Boulevard, Tampa, FL 33606, offering preschool, kindergarten and afterschool programs.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10015"
+  ],
+  "citation": "seaborndayschool.org home and contact pages.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10015",
+  "subject": "biz-10005",
+  "predicate": "organization_start",
+  "value": "Seaborn Day Schools says it \"began in 1981\"; SEABORN SCHOOL, INC. was incorporated on March 28, 1987, principal address 30 Davis Blvd., and is active.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10016",
+   "src-10017"
+  ],
+  "citation": "Seaborn education page; BisProfiles J65370.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10016",
+  "subject": "bld-0003",
+  "predicate": "assessor_record",
+  "value": "HCPA parcel 1947800000, 30 Davis Blvd: actual year built 1924, DBA SEABORN DAY SCHOOL, centroid -82.458773, 27.934741. The sales history shows a qualified sale in May 1986.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10001",
+   "src-10002"
+  ],
+  "citation": "HCPA parcel and sales extracts, folio 1947800000.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10017",
+  "subject": "biz-10005",
+  "predicate": "continuity",
+  "value": "Whether the Seaborn school of 1930 and the present Seaborn Day School are one continuous institution is not established.",
+  "precision": "unknown",
+  "evidence_class": "unknown",
+  "confidence": "unknown",
+  "source_refs": [
+   "src-10018",
+   "src-10016"
+  ],
+  "citation": "Sunland Tribune 25; Seaborn education page.",
+  "conflict_refs": [
+   "cfl-1005"
+  ],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10018",
+  "subject": "biz-10006",
+  "predicate": "location",
+  "value": "HCPA parcel 1961160025, 207 Como St, actual year built 1960, DBA PINNACLE SCHOOL, centroid -82.455008, 27.926481; Tampa Pinnacle Academy describes itself as a private school for children with exceptionalities.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10001",
+   "src-10042"
+  ],
+  "citation": "HCPA parcel extract; tampapinnacleacademy.com.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10019",
+  "subject": "biz-10007",
+  "predicate": "campus",
+  "value": "Berkeley Preparatory School bought the Davis Islands Hotel and adjoining Islands Club at 102 Biscayne Ave in 1962, opened its Davis Islands campus in 1963, held its last class there in 1978, and the building was demolished in 1979; townhouses were built later.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10029",
+   "src-10028"
+  ],
+  "citation": "Old Tampa Photos, Berkeley Preparatory School Davis Islands; Hotel Biscayne.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "start": "1963"
+ },
+ {
+  "id": "clm-10020",
+  "subject": "biz-10008",
+  "predicate": "location",
+  "value": "HCPA parcel 1947210000, 25 Davis Blvd, DBA LINDAMOOD-BELL LEARNING CENTER; Lindamood-Bell now lists its Tampa learning center at 5315 Avion Park Dr. #130.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10001",
+   "src-10047"
+  ],
+  "citation": "HCPA parcel extract; lindamoodbell.com Tampa page.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "May have moved off the island."
+ },
+ {
+  "id": "clm-10021",
+  "subject": "bld-10005",
+  "predicate": "college_site",
+  "value": "HCPA parcel 1962850075, 39 Columbia Dr, actual year built 1973, DBA HILLSBOROUGH COMMUNITY COLLEGE; OSM names the building Gordon Keller Conference Center (operator Hillsborough Community College) and Doctor Gwendolyn W. Stephenson District Administration Center.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10001",
+   "src-10003"
+  ],
+  "citation": "HCPA parcel extract; OpenStreetMap.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10022",
+  "subject": "bld-10005",
+  "predicate": "former_use",
+  "value": "The floridahistory tour says the HCC district headquarters is in the old Gordon Keller Nursing Building.",
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10027"
+  ],
+  "citation": "floridahistory.org tour of Davis Islands.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10023",
+  "subject": "plc-9510",
+  "predicate": "name_history",
+  "value": "South Tampa Fellowship says the church began as Davis Islands Community Church, that its worship center was built in 1962, that it became an Idlewild Baptist satellite in November 1995, took the name Davis Islands Baptist Church on October 1, 1999, and adopted the umbrella name South Tampa Fellowship in 2005; it lists its Davis Islands campus at 97 Biscayne Ave.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10030"
+  ],
+  "citation": "stfchurch.com history (Wayback 2024 capture).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10024",
+  "subject": "bld-9505",
+  "predicate": "address",
+  "value": "HCPA parcel 1961160000, 211 Como St, actual year built 1973, DBA DAVIS ISLAND BAPTIST CHURCH; OSM places South Tampa Fellowship at 97 Biscayne Avenue. How the two addresses relate (one campus, two frontages) is not verified.",
+  "precision": "year",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-10001",
+   "src-10003",
+   "src-10030"
+  ],
+  "citation": "HCPA; OpenStreetMap; STF history.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10025",
+  "subject": "plc-10009",
+  "predicate": "history",
+  "value": "The Hotel Biscayne (Old Tampa Photos: 100-106 Biscayne Avenue) was built in 1925, closed in 1929, was reopened in 1931 by the Flanigan Brothers, was renamed Casa Del Mirasol in 1940 and later Casa del Sol, was renamed the Davis Islands Hotel after a 1950 foreclosure sale, was bought by Berkeley Preparatory School in 1962 and was demolished in 1979.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10028"
+  ],
+  "citation": "Old Tampa Photos, Hotel Biscayne.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10040",
+  "subject": "plc-10010",
+  "predicate": "history",
+  "value": "The floridahistory tour lists \"THE CADILAC (1927) at 9l East Davis\"; the May 2017 Davis Islands newsletter says the old \"Cadillac\" Apartments at the corner of Bering Street and Davis Boulevard had come down for \"The Islander\" condominium. HCPA lists 2019 condominium units at 91 Davis Blvd.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10027",
+   "src-10039",
+   "src-10001"
+  ],
+  "citation": "floridahistory tour; Davis Islands Newsletter May 2017; HCPA.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10041",
+  "subject": "plc-10011",
+  "predicate": "location",
+  "value": "The floridahistory tour says the Catholic Womens Club (1926) at 31 Aegean Street was later converted to a residence; the 1931 Sanborn shows a Catholic Women's Club at the north end of Davis Boulevard (bld-4203).",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10027"
+  ],
+  "citation": "floridahistory tour; Sanborn 1931 (bld-4203).",
+  "conflict_refs": [
+   "cfl-1006"
+  ],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10042",
+  "subject": "plc-0004",
+  "predicate": "apartments_1927",
+  "value": "Kite-Powell lists six Davis Islands apartment buildings in 1927: the Venetian Apartments, Spanish Apartments, Royal Poinciana Apartments, an apartment building at 48 Davis Boulevard, Boulevard Apartments (entirely vacant) and the Flora Dora Apartments; the Augustine and Columbia Apartments opened on Columbia Drive by mid-1928; Boulevard Apartments is now the Ritz Apartments.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10020"
+  ],
+  "citation": "DICA, Apartments and Hotels on Davis Islands.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10043",
+  "subject": "bld-0014",
+  "predicate": "not_completed",
+  "value": "The Davis Arms Hotel, projected between Blanca Avenue and the waterfront at the end of Biscayne Boulevard, was the only one of the original planned hotels not completed.",
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10020"
+  ],
+  "citation": "DICA, Apartments and Hotels on Davis Islands.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10044",
+  "subject": "plc-9511",
+  "predicate": "city_name",
+  "value": "The City of Tampa playgrounds directory lists \"Davis Islands Park, 155 Columbia Drive\".",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10034"
+  ],
+  "citation": "City of Tampa Parks and Recreation: Playgrounds.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10045",
+  "subject": "plc-10001",
+  "predicate": "little_league",
+  "value": "Bayshore Little League says games are held at \"our Davis Islands complex, overlooking the Hillsborough Bay\", lists Davis Islands fields named Majors Field, Minors Field, Marina Field and Tee Ball & Farm Field, and gives its address as 181 Columbia Drive.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10037"
+  ],
+  "citation": "bsll.org home page.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10046",
+  "subject": "plc-10001",
+  "predicate": "osm_pitches",
+  "value": "OpenStreetMap maps four baseball pitches (ways 541414676, 541414679, 541414682, 541414684) and one basketball pitch (way 541414674) within the Davis Islands Playground area.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10003"
+  ],
+  "citation": "OpenStreetMap map data.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "Count of OSM pitches, not an official facility count."
+ },
+ {
+  "id": "clm-10047",
+  "subject": "plc-10002",
+  "predicate": "pickleball",
+  "value": "The City pickleball page lists Davis Islands, 155 Columbia Drive, with 2 multi-purpose courts; a City news item of May 2025 says an existing basketball court on Davis Islands was resurfaced and repainted as a multi-purpose basketball and pickleball court.",
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10035",
+   "src-10036"
+  ],
+  "citation": "City of Tampa pickleball page; City news May 2025.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10048",
+  "subject": "plc-10003",
+  "predicate": "city_ramp",
+  "value": "The City boat ramps page lists \"Davis Island Seaplane Basin, 846 Severn Ave\": 1 ramp with 2 lanes and a dock, open 24/7.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10032"
+  ],
+  "citation": "City of Tampa Parks and Recreation: Boat Ramps.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10049",
+  "subject": "plc-10006",
+  "predicate": "city_beach",
+  "value": "The City beaches page lists \"Davis Islands Seaplane Basin, 864 Severn Ave\"; HCPA parcel 1693201000, 864 Severn Ave, DBA SEAPLANE BASIN PARK, centroid -82.453474, 27.910013.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10031",
+   "src-10001"
+  ],
+  "citation": "City beaches page; HCPA parcel extract.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10050",
+  "subject": "plc-10007",
+  "predicate": "dog_park",
+  "value": "The City dog parks page lists \"Davis Islands Dog Park & Dog Beach, 1002 Severn St.\"; OSM maps Davis Islands Dog Park (leisure=dog_park) and Davis Islands Dog Beach as separate features.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10033",
+   "src-10003"
+  ],
+  "citation": "City dog parks page; OpenStreetMap.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10051",
+  "subject": "plc-10004",
+  "predicate": "gnis",
+  "value": "USGS GNIS lists Seddon Channel (Channel, GNIS 290815) at 27.931416, -82.452598; OSM names the waterway Seddon Channel.",
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10005",
+   "src-10003"
+  ],
+  "citation": "USGS GNIS; OpenStreetMap.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10052",
+  "subject": "plc-10005",
+  "predicate": "gnis",
+  "value": "USGS GNIS lists Sparkman Channel (Channel, GNIS 291484) at 27.933638, -82.445931.",
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10005"
+  ],
+  "citation": "USGS GNIS.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10053",
+  "subject": "plc-9303",
+  "predicate": "gnis",
+  "value": "USGS GNIS lists Seaplane Basin (Bay, GNIS 290796) at 27.909755, -82.450267.",
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10005"
+  ],
+  "citation": "USGS GNIS.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10054",
+  "subject": "plc-1202",
+  "predicate": "marker",
+  "value": "A historical marker for Gordon Keller stands in the courtyard of Tampa General Hospital; it was erected in 1979 by the Tampa Historical Society and says the hospital moved to Davis Islands in 1926, was renamed Tampa Municipal Hospital, and was renamed Tampa General Hospital in 1956.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10038"
+  ],
+  "citation": "HMDB marker 69977.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10055",
+  "subject": "bld-0009",
+  "predicate": "opening",
+  "value": "TGH says Tampa Municipal Hospital opened in 1927 with 186 beds alongside the Gordon Keller School of Nursing, after land was deeded and a bond issue approved in 1925.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10041"
+  ],
+  "citation": "tgh.org TGH History.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10056",
+  "subject": "bld-10006",
+  "predicate": "lodging",
+  "value": "OSM places Ronald McDonald House at 35 Columbia Drive; HCPA DBAs RONALD MCDONALD HOUSE (30 Columbia Dr) and RONALD MCDONALD HOUSE CHARITIES OF TAMPA BAY INC (35 Davis Blvd). Opening year not verified.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10003",
+   "src-10001"
+  ],
+  "citation": "OpenStreetMap; HCPA parcel extract.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10057",
+  "subject": "plc-9307",
+  "predicate": "club_history",
+  "value": "Old Tampa Photos says the Davis Island Garden Club, also known as the Davis Island Garden Circle, was organized in 1936, closed during World War II and rechartered in 1946, and that Mayor Nick Nuccio was instrumental in deeding it the Marjorie Park property in the 1950s.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10040"
+  ],
+  "citation": "Old Tampa Photos, Davis Island Garden Club.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10026",
+  "subject": "biz-10009",
+  "predicate": "location",
+  "value": "Fit Bowl Co says its original walk-up window opened in 2017 on Davis Islands and it is now next door in a larger space; its site gives 212 E. Davis Blvd., while the City BTR and OSM place Fit Bowl Co at 214 E Davis Blvd.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10043",
+   "src-10004",
+   "src-10003"
+  ],
+  "citation": "fitbowlco.com locations; City BTR; OSM.",
+  "conflict_refs": [
+   "cfl-1003"
+  ],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10027",
+  "subject": "biz-10010",
+  "predicate": "location",
+  "value": "The City BTR list shows BUTTER BOUTIQUE TAMPA at 215 E DAVIS BLVD.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10004"
+  ],
+  "citation": "City of Tampa BTR inquiry.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10028",
+  "subject": "biz-10011",
+  "predicate": "location",
+  "value": "DI Pilates gives its address as 245 E Davis Blvd.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10044"
+  ],
+  "citation": "di-pilates.com contact page.",
+  "conflict_refs": [
+   "cfl-1004"
+  ],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10029",
+  "subject": "biz-10012",
+  "predicate": "location",
+  "value": "L'Atelier Luxury Consignment and Boutique gives its physical address as 233 East Davis Boulevard.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10048"
+  ],
+  "citation": "latelierluxury.com contact information.",
+  "conflict_refs": [
+   "cfl-1002"
+  ],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10030",
+  "subject": "biz-10013",
+  "predicate": "location",
+  "value": "OSM maps FITmethod 413 at 233 East Davis Boulevard.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10003"
+  ],
+  "citation": "OpenStreetMap.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10031",
+  "subject": "biz-10014",
+  "predicate": "location",
+  "value": "OSM maps Florist Fire Design House at 231 East Davis Boulevard.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10003"
+  ],
+  "citation": "OpenStreetMap.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10032",
+  "subject": "biz-10015",
+  "predicate": "location",
+  "value": "OSM maps Century 21 at 229 East Davis Boulevard (website c21fisher.com); the DICA green business list includes Fisher & Associates, 229.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10003",
+   "src-10026"
+  ],
+  "citation": "OpenStreetMap; DICA green page.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10033",
+  "subject": "biz-10016",
+  "predicate": "location",
+  "value": "OSM maps Frijouf, Rust & Pyle at 201 East Davis Boulevard; the DICA list includes it at 201.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10003",
+   "src-10026"
+  ],
+  "citation": "OpenStreetMap; DICA green page.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10034",
+  "subject": "biz-10017",
+  "predicate": "location",
+  "value": "OSM maps Davis Islands Beauty Salon & Spa & Barbershop at 215 East Davis Boulevard.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10003"
+  ],
+  "citation": "OpenStreetMap.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10035",
+  "subject": "biz-10028",
+  "predicate": "location",
+  "value": "The former Country Club clubhouse later housed the Kerenoff School of Ballet (1952), per the landmarks package source notes.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-9511"
+  ],
+  "citation": "Old Tampa Photos, Davis Islands Country Club (via landmarks catalog).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10058",
+  "subject": "biz-10021",
+  "predicate": "location",
+  "value": "Atlas Aviation says it is the FBO at 825 Severn Avenue, Peter O. Knight Airport, serving Tampa since 2004; the City BTR lists ATLAS AVIATION OF TAMPA at 825 SEVERN AVE.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10045",
+   "src-10004"
+  ],
+  "citation": "atlasaviation.com; City BTR.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10059",
+  "subject": "biz-10023",
+  "predicate": "location",
+  "value": "Tampa Bay Boating Adventures gives its address as 801 Severn Ave, Davis Island; the City BTR lists it at 801 SEVERN AVE.",
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10046",
+   "src-10004"
+  ],
+  "citation": "tampabayboatingadventures.com; City BTR.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10060",
+  "subject": "biz-10022",
+  "predicate": "location",
+  "value": "The City BTR lists SARASOTA AVIONICS at 845 SEVERN AVE.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10004"
+  ],
+  "citation": "City of Tampa BTR inquiry.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10061",
+  "subject": "biz-10020",
+  "predicate": "location",
+  "value": "The City BTR lists FAST SWIM ACADEMY at 154 COLUMBIA DR (Roy Jenkins Pool).",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10004"
+  ],
+  "citation": "City of Tampa BTR inquiry.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10062",
+  "subject": "biz-10024",
+  "predicate": "location",
+  "value": "The City BTR lists WRIGHTS GOURMET HOUSE at 1 TAMPA GENERAL CIR.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10004"
+  ],
+  "citation": "City of Tampa BTR inquiry.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10063",
+  "subject": "biz-10026",
+  "predicate": "location",
+  "value": "The City BTR lists MARKS CRYSTAL POLISHING SYSTEM at 130 E DAVIS BLVD.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10004"
+  ],
+  "citation": "City of Tampa BTR inquiry.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10064",
+  "subject": "biz-10018",
+  "predicate": "location",
+  "value": "OSM maps Island Auto (shop=car_repair) without a street address near the south end of the Village.",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10003"
+  ],
+  "citation": "OpenStreetMap node 1684050059.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10065",
+  "subject": "biz-10027",
+  "predicate": "location",
+  "value": "HCPA parcel 1962850020, 151 Columbia Dr, actual year built 1996, DBA COAST GUARD PREVENTION OFFICES.",
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10001"
+  ],
+  "citation": "HCPA parcel extract.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10066",
+  "subject": "biz-10029",
+  "predicate": "location",
+  "value": "The floridahistory tour says the headquarters of the Tampa Power Squadron is on Columbia Drive near the Garden Club and Junior League.",
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10027"
+  ],
+  "citation": "floridahistory tour.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10067",
+  "subject": "biz-10030",
+  "predicate": "location",
+  "value": "The floridahistory tour says the Palmerin Hotel (115 East Davis) was once home of the Casablanca Cafe.",
+  "precision": "unknown",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10027"
+  ],
+  "citation": "floridahistory tour.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10068",
+  "subject": "biz-0068",
+  "predicate": "name",
+  "value": "OSM maps T & L Nails at 304 East Davis Boulevard, which supplies the full name for the nail salon recorded as biz-0068 (\"name not fully read\").",
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-10003"
+  ],
+  "citation": "OpenStreetMap node 7182716388.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "Existing record not edited; proposed identification only."
+ }
+]
