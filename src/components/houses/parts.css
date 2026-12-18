@@ -115,7 +115,7 @@
   text-transform: uppercase;
   padding: 6px 8px 5px;
   border-radius: 3px;
-  background: #faf8f0e6;
+  background: #f7f3e8e6;
   color: var(--ink);
 }
 .houseFigure figcaption {
@@ -161,8 +161,8 @@
   border-radius: 6px;
   color: var(--ink);
   background:
-    linear-gradient(#103f3b0d 1px, transparent 1px) 0 0 / 22px 22px,
-    linear-gradient(90deg, #103f3b0d 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(#1149330d 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, #1149330d 1px, transparent 1px) 0 0 / 22px 22px,
     var(--surfaceWarm);
   border: 1.5px solid var(--ink);
   outline: 1px solid var(--ink);
@@ -198,7 +198,7 @@
   grid-template-columns: 82px 1fr;
   gap: 10px;
   padding: 5px 0;
-  border-bottom: 1px solid #103f3b33;
+  border-bottom: 1px solid #11493333;
   font-size: 13px;
 }
 .specPlate dt {

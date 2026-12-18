@@ -4,12 +4,14 @@ import { ArrowUpRight } from 'lucide-react'
 import { exhibit, item, record } from '@/content/branding'
 import { Archive } from '@/components/branding/archive'
 import { Artwork, ExhibitProvider, ItemLink, Viewer } from '@/components/branding/exhibit'
+import { Configurations, DeviceIcons, Downloads, IdentityHero, Palette, Usage } from '@/components/branding/identity'
+import { brandHref } from '@/content/brand-identity'
 import './branding.css'
 
 export const metadata = {
-  title: 'Selling the Dream: Davis Islands advertising, postcards and signs, 1924 to the 1940s',
+  title: 'Branding: the project’s identity, and Selling the Dream, 1924 to the 1940s',
   description:
-    'How D. P. Davis Properties sold islands pumped up from the floor of Hillsborough Bay as a Mediterranean resort: Suniland advertisements, a rooftop sign, tour buses, a lit fountain, and the postcards that followed. Every item links to the library that holds it.',
+    'The Davis Islands Project’s identity, its logos, colours, icons and downloads, and the exhibition it comes from: how D. P. Davis Properties sold islands pumped up from Hillsborough Bay, in Suniland advertisements, signs and postcards. Every historical item links to the library that holds it.',
   alternates: { canonical: '/branding' },
 }
 
@@ -71,6 +73,11 @@ function Wordmark({ boxed }: { boxed?: boolean }) {
   )
 }
 
+/** Marks a part of the page as the project's modern identity or as historical source material. */
+function Kind({ modern }: { modern?: boolean }) {
+  return <span className={'idKind ' + (modern ? 'modern' : 'historical')}>{modern ? 'Modern identity' : 'Historical sources'}</span>
+}
+
 const adNotes: Record<string, string> = {
   'ast-9746': 'All type. No wordmark yet.',
   'ast-9747': 'Wordmark appears, under a wading-bird emblem.',
@@ -86,12 +93,147 @@ export default function BrandingPage() {
   return (
     <ExhibitProvider>
       <article className="brandingPage">
-        <header className="brandHero">
+        <header className="idHero">
+          <div className="idHeroText">
+            <p className="eyebrow">The Davis Islands Project · Identity and archive</p>
+            <h1>Branding</h1>
+            <p className="brandLede">
+              The project’s identity sets the outline of Davis Islands beside lettering reconstructed from D. P. Davis
+              Properties’ advertising of 1924 and 1925. The logos, colours and icons are below, ready to download.
+              Further down, <i>Selling the Dream</i> shows the original advertisements, signs and postcards.
+            </p>
+            <nav className="brandHeroLinks" aria-label="On this page">
+              <a className="textlink" href="#logos">Logos</a>
+              <a className="textlink" href="#colour">Colour</a>
+              <a className="textlink" href="#icons">Icons</a>
+              <a className="textlink" href="#usage">Usage</a>
+              <a className="textlink" href="#downloads">Downloads</a>
+              <a className="textlink" href="#origins">Where the lettering comes from</a>
+              <a className="textlink" href="#selling-the-dream">Selling the Dream</a>
+            </nav>
+          </div>
+          <IdentityHero />
+        </header>
+
+        <section className="idSection" id="logos" aria-labelledby="logosTitle">
+          <header className="chapterHead">
+            <Kind modern />
+            <h2 id="logosTitle">Logos</h2>
+            <p>
+              Five configurations of one logo, each in forest green for light grounds and in ivory for dark ones. The
+              primary horizontal logo is the default; the others are for spaces it does not fit.
+            </p>
+          </header>
+          <Configurations />
+        </section>
+
+        <section className="idSection" id="colour" aria-labelledby="colourTitle">
+          <header className="chapterHead">
+            <Kind modern />
+            <h2 id="colourTitle">Colour</h2>
+          </header>
+          <Palette />
+        </section>
+
+        <section className="idSection" id="icons" aria-labelledby="iconsTitle">
+          <header className="chapterHead">
+            <Kind modern />
+            <h2 id="iconsTitle">Favicon and device icons</h2>
+            <p>The island emblem alone, for the places a logo is smaller than a fingertip.</p>
+          </header>
+          <DeviceIcons />
+        </section>
+
+        <section className="idSection" id="usage" aria-labelledby="usageTitle">
+          <header className="chapterHead">
+            <Kind modern />
+            <h2 id="usageTitle">Using the logo</h2>
+          </header>
+          <Usage />
+        </section>
+
+        <section className="idSection" id="downloads" aria-labelledby="downloadsTitle">
+          <header className="chapterHead">
+            <Kind modern />
+            <h2 id="downloadsTitle">Downloads</h2>
+            <p>Every file of the identity. The SVG files are pure vector paths, with no embedded fonts or pictures.</p>
+          </header>
+          <Downloads />
+        </section>
+
+        <section className="idSection idOrigins" id="origins" aria-labelledby="originsTitle">
+          <header className="chapterHead">
+            <p className="idKinds">
+              <Kind /> <Kind modern />
+            </p>
+            <h2 id="originsTitle">Where the lettering comes from</h2>
+            <p>
+              The project’s lettering is a modern reconstruction. It is modelled on the “DAVIS ISLANDS” wordmark that D.
+              P. Davis Properties printed in <i>Suniland</i> from November 1924 to March 1925. It is not traced from
+              those pages, and it is not a historical logo.
+            </p>
+          </header>
+          <div className="idCompare">
+            <figure className="idThen">
+              <figcaption>
+                <Kind /> The 1924–1925 wordmark, as printed
+              </figcaption>
+              <div className="idThenPieces">
+                <Piece id={exhibit.ads[1]} sequence={exhibit.ads} caption="Suniland" />
+                <Piece id={exhibit.ads[3]} sequence={exhibit.ads} caption="Suniland" />
+              </div>
+            </figure>
+            <figure className="idNow">
+              <figcaption>
+                <Kind modern /> The project’s wordmark, 2026
+              </figcaption>
+              <div className="idBoard light">
+                <img src={brandHref('wordmark.svg')} alt="The Davis Islands Project wordmark" width={730} height={303} referrerPolicy="no-referrer" loading="lazy" />
+              </div>
+            </figure>
+          </div>
+          <dl className="idLineage">
+            <div>
+              <dt>Kept from the advertisements</dt>
+              <dd>
+                The name “DAVIS ISLANDS” on one line in heavy, condensed, stylised capitals, the centrepiece of every
+                advertisement from November 1924.
+              </dd>
+            </div>
+            <div>
+              <dt>Changed</dt>
+              <dd>
+                The 1924–1925 wordmark set “TAMPA” and “IN THE BAY” small beneath the name, and in 1925 a thin rule boxed
+                it in. The reconstruction sets “THE” above and “PROJECT” between rules beneath, for the project’s own name.
+              </dd>
+            </div>
+            <div>
+              <dt>New</dt>
+              <dd>
+                The island emblem is a modern drawing of the shape of Davis Islands. It has no 1920s source. In November
+                1924 the wordmark sat under a round emblem of a wading bird, which is described in the exhibition below.
+              </dd>
+            </div>
+            <div>
+              <dt>Not claimed</dt>
+              <dd>
+                No sign or other item in the archive has been compared with the reconstruction letter by letter, so only
+                the advertisements are cited here. The slogans “Dream Islands Come True” and “Tampa’s Own Venice” were not
+                found on any item examined, and the identity does not use them.
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <header className="brandHero" id="selling-the-dream">
           <div className="brandHeroText">
+            <p className="idPart">
+              <Kind /> Part two · The exhibition
+            </p>
             <p className="eyebrow">An exhibition · 1924 to the 1940s</p>
-            <h1>
+            <h2 className="brandHeroTitle">
               Selling <i>the Dream</i>
-            </h1>
+            </h2>
             <p className="brandLede">
               In 1924 D. P. Davis Properties began pumping islands up from the floor of Hillsborough
               Bay and selling them, before the fill had settled, as a Mediterranean resort “in the
