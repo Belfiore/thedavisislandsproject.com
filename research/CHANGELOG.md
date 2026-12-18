@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-17 (Waterfront landmarks, marinas, airport & TGH batch 93xx, research/waterfront-landmarks-93xx)
+
+- New topic package research/waterfront/ (src-9301 to src-9316, org-9301 to org-9303, plc-9301 to plc-9307, bld-9301 to bld-9310, evt-9301 to evt-9314, clm-9301 to clm-9334, ast-9301 to ast-9327).
+- New datasets/waterfront-landmarks/: waterfront-landmarks.json, tgh-campus-massing.csv, marinas-and-basins.csv, waterfront-media.csv (27 HTTP-200 verified photos, 1925-2023), and README.md.
+- New Fable prompt: research/reports/prompts/fable-waterfront-landmarks.md.
+- Reports updated: conflicts (cfl-9301 to cfl-9303), gaps (30-33), acquisition-queue (A9301 to A9304), research-log, next-assignment, coverage-report.json, index.json, manifest.sha256.
+
+
 ## 2026-12-17 (Village photo batch 92xx, research/village-photos-92xx)
 
 - New topic package research/media/ (src-9201 to src-9205, ast-9201 to ast-9228, clm-9201 to clm-9206). ADR-9201.

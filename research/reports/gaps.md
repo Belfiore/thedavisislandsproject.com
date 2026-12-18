@@ -123,3 +123,10 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 27. Street View facades not checked by eye (known, not done). Headings are computed. Needs a browser pass or Static API images viewed once (cost question, A9202).
 28. Business photos (improved). 33 of 90 Village occupancies now have at least one tied photo in the media index; 337's five banks and 202's three banks have none.
 29. Sea Swank Women's Apparel and the 1973 bicycle shop (new names, not placed to a unit). Directories needed.
+
+## Waterfront landmarks, marinas, airport and TGH (added 2026-12-17, batch 93xx)
+
+30. **TGH per-wing lidar medians inside city-392785** (known, not extracted). The 6 OSM sub-footprints merged into city-392785 are cataloged in datasets/waterfront-landmarks/tgh-campus-massing.csv, and overall bounds (5.28 m eave, 20.88 m median, 42.31 m top) are verified, but per-wing medians need laspy extraction from USGS 2025 tiles 471502_W / 471802_W (A9301).
+31. **DIYC exact slip count & archival clubhouse photos** (thin). Official DIYC pages do not publish exact slip counts (cfl-9303, A9302); pre-2004 clubhouse photos are not yet cataloged from open archives.
+32. **Marjorie Park Marina transient slip count & 2005 renovation plans** (partial). City of Tampa confirms 32 permanent monthly slips and transient rates, but does not publish exact transient slip count or finger-dock dimensions.
+33. **Seaplane Basin historical Pan Am / National Airlines ramp survey** (thin). 1938-1962 terminal and 1954 basin photos are cataloged, but exact historical seaplane ramp dimensions and Florida Memory items 274248 / 28205 (HTTP 403 to bot fetch) await browser retrieval (A9303).

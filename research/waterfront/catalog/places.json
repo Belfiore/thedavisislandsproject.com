@@ -1,0 +1,159 @@
+[
+  {
+    "id": "plc-9301",
+    "name": "Marjorie Park Marina (Davis Islands Yacht Basin)",
+    "place_type": "marina",
+    "alternate_names": [
+      {
+        "name": "Marjorie Park Yacht Basin",
+        "attested_in": [
+          "src-9305"
+        ],
+        "note": "Name on the City of Tampa marina page."
+      },
+      {
+        "name": "Davis Islands Yacht Basin",
+        "attested_in": [
+          "src-9315"
+        ],
+        "note": "Burgert Brothers captions, 1926-1935 (for example HCPLC id 17033)."
+      },
+      {
+        "name": "Municipal Yacht Basin",
+        "attested_in": [
+          "src-9315"
+        ],
+        "note": "Burgert Brothers caption, 12 Oct 1927 (HCPLC id 6396)."
+      }
+    ],
+    "existence": {
+      "start": "1926",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9302",
+    "name": "Davis Island Yacht Club basin and grounds",
+    "place_type": "marina",
+    "alternate_names": [
+      {
+        "name": "DIYC Basin",
+        "attested_in": [],
+        "note": "Project shorthand, not a name found in sources."
+      },
+      {
+        "name": "Davis Islands Yacht Club",
+        "attested_in": [
+          "src-9307"
+        ],
+        "note": "Plural form used in the Old Tampa Photos page title and URL; the club itself writes 'Davis Island Yacht Club'."
+      }
+    ],
+    "existence": {
+      "start": "1933",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9303",
+    "name": "Davis Islands Seaplane Basin",
+    "place_type": "basin",
+    "alternate_names": [
+      {
+        "name": "Seaplane Basin",
+        "attested_in": [
+          "src-9306",
+          "src-9312"
+        ],
+        "note": "DIYC pages describe the mooring area 'designated on charts as a seaplane basin'; Wikipedia uses 'the basin'."
+      },
+      {
+        "name": "Davis Island Seaplane Basin Boat Ramp",
+        "attested_in": [
+          "src-9310"
+        ],
+        "note": "City of Tampa boat ramps page name for the ramp at 846 Severn Ave."
+      }
+    ],
+    "existence": {
+      "start": "1935",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9304",
+    "name": "Davis Islands Dog Beach and Davis Islands Beach",
+    "place_type": "beach",
+    "alternate_names": [
+      {
+        "name": "Davis Islands Dog Park & Dog Beach",
+        "attested_in": [
+          "src-9310"
+        ],
+        "note": "City of Tampa dog parks page."
+      }
+    ],
+    "existence": {
+      "start": null,
+      "end": null,
+      "precision": "unknown"
+    }
+  },
+  {
+    "id": "plc-9305",
+    "name": "Davis Islands Seawall",
+    "place_type": "waterfront infrastructure",
+    "alternate_names": [
+      {
+        "name": "Davis Islands Perimeter Seawall",
+        "attested_in": [],
+        "note": "Descriptive label used in this batch, not a name found in sources."
+      }
+    ],
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9306",
+    "name": "Sandra W. Freedman Tennis Complex",
+    "place_type": "recreation facility",
+    "alternate_names": [
+      {
+        "name": "Davis Islands Tennis Complex",
+        "attested_in": [],
+        "note": "Informal label; the City page uses 'Sandra W Freedman Tennis Complex'."
+      }
+    ],
+    "existence": {
+      "start": "1925",
+      "end": null,
+      "precision": "year"
+    }
+  },
+  {
+    "id": "plc-9307",
+    "name": "Davis Islands Garden Club grounds",
+    "place_type": "civic grounds",
+    "alternate_names": [
+      {
+        "name": "81 Columbia Drive",
+        "attested_in": [
+          "src-9311",
+          "src-9315"
+        ],
+        "note": "Street address of the clubhouse, in the Burgert 1958 caption (HCPLC id 8352)."
+      }
+    ],
+    "existence": {
+      "start": "1957",
+      "end": null,
+      "precision": "year"
+    }
+  }
+]

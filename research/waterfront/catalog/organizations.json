@@ -1,0 +1,20 @@
+[
+  {
+    "id": "org-9301",
+    "name": "Davis Island Yacht Club",
+    "org_type": "yacht club",
+    "notes": "Private, member-owned yacht club at 1315 Severn Ave, south end of Davis Islands. Founded 1933 as Tampa Sailing Squadron; renamed Davis Island Yacht Club in 1941. Founding member of Florida Council of Yacht Clubs."
+  },
+  {
+    "id": "org-9302",
+    "name": "Davis Islands Garden Club",
+    "org_type": "civic club",
+    "notes": "Founded 1936, rechartered April 26, 1946; clubhouse at 81 Columbia Drive built 1957 on Seddon Channel land deeded by the City of Tampa."
+  },
+  {
+    "id": "org-9303",
+    "name": "City of Tampa Parks and Recreation",
+    "org_type": "municipal department",
+    "notes": "Operates Marjorie Park Marina, Davis Islands Seaplane Basin Boat Ramp (846 Severn Ave), Davis Islands Dog Park & Beach (1002 Severn St), Roy Jenkins Pool, and Sandra W. Freedman Tennis Complex (59 Columbia Dr)."
+  }
+]

@@ -1,0 +1,977 @@
+{
+  "batch": "93xx",
+  "generated_on": "2026-12-17",
+  "scope": "Davis Islands major waterfront landmarks, marinas, airport/seaplane basin, and Tampa General Hospital campus \u2014 evidence-backed reference for 3D scene modeling (Fable) and site storytelling.",
+  "coordinate_system": "WGS84 (EPSG:4326) [longitude, latitude]; heights in metres above adjacent ground from USGS 3DEP 2025 lidar (data/scene/island-2026.json).",
+  "landmarks": {
+    "tampa_general_hospital": {
+      "place_ref": "plc-1202",
+      "organization_ref": "org-1209",
+      "address": "1 Tampa General Circle, Tampa, FL 33606",
+      "centroid": [
+        -82.458738,
+        27.938062
+      ],
+      "why_single_20_9m_slab_is_wrong": "City outline city-392785 (30,668.7 m2) merges 6 distinct OSM wings into one polygon; its lidar median (20.88 m) averages low 1-2 storey podiums (eave 5.28 m) with 8-12 storey inpatient towers peaking at 42.31 m, and misses 2,485 m2 of new roof beyond the City outline (including the 13-story Taneja Tower).",
+      "key_buildings": [
+        {
+          "scene_id": "city-392785",
+          "osm_way": 948831496,
+          "use": "general",
+          "area_m2": 30668.7,
+          "centroid": [
+            -82.458738,
+            27.938062
+          ],
+          "bbox": [
+            -82.460623,
+            27.937261,
+            -82.457482,
+            27.938826
+          ],
+          "height_median_m": 20.88,
+          "height_eave_m": 5.28,
+          "height_top_m": 42.31,
+          "ground_m": 1.95,
+          "lidar_points": 3836262,
+          "roof_type": "flat",
+          "roof_deck_m": 17.06,
+          "roof_note": "More than one level: the deck height is that of the largest level.",
+          "storeys_est": 5,
+          "flags": [
+            "The lidar shows about 2485 square metres of roof beyond this outline."
+          ]
+        },
+        {
+          "scene_id": "city-322748",
+          "osm_way": 522962168,
+          "use": "general",
+          "area_m2": 2420.2,
+          "centroid": [
+            -82.45929,
+            27.937067
+          ],
+          "bbox": [
+            -82.459739,
+            27.936927,
+            -82.45867,
+            27.937258
+          ],
+          "height_median_m": 31.92,
+          "height_eave_m": 27.61,
+          "height_top_m": 35.99,
+          "ground_m": 2.13,
+          "lidar_points": 198268,
+          "roof_type": "parapet",
+          "roof_deck_m": 31.92,
+          "roof_note": "More than one level: the deck height is that of the largest level.",
+          "storeys_est": 10,
+          "flags": []
+        },
+        {
+          "scene_id": "city-352625",
+          "osm_way": 28922626,
+          "use": "general",
+          "area_m2": 8201.2,
+          "centroid": [
+            -82.457951,
+            27.937014
+          ],
+          "bbox": [
+            -82.458843,
+            27.936281,
+            -82.457044,
+            27.937474
+          ],
+          "height_median_m": 20.26,
+          "height_eave_m": 18.75,
+          "height_top_m": 21.81,
+          "ground_m": 1.78,
+          "lidar_points": 931287,
+          "roof_type": "flat",
+          "roof_deck_m": 20.28,
+          "roof_note": "More than one level: the deck height is that of the largest level.",
+          "storeys_est": 6,
+          "flags": [
+            "The lidar shows about 602 square metres of roof beyond this outline.",
+            "Outline lies 1.32 m from the roof edges in the lidar."
+          ]
+        },
+        {
+          "scene_id": "city-44302",
+          "osm_way": 28922626,
+          "use": "general",
+          "area_m2": 7207.8,
+          "centroid": [
+            -82.457713,
+            27.936158
+          ],
+          "bbox": [
+            -82.458375,
+            27.935752,
+            -82.457234,
+            27.93682
+          ],
+          "height_median_m": 20.53,
+          "height_eave_m": 6.22,
+          "height_top_m": 22.63,
+          "ground_m": 1.79,
+          "lidar_points": 907893,
+          "roof_type": "flat",
+          "roof_deck_m": 20.27,
+          "roof_note": "More than one level: the deck height is that of the largest level.",
+          "storeys_est": 6,
+          "flags": [
+            "The lidar shows about 35 square metres of roof beyond this outline."
+          ]
+        },
+        {
+          "scene_id": "city-778346",
+          "osm_way": 28922626,
+          "use": "general",
+          "area_m2": 3768.4,
+          "centroid": [
+            -82.457321,
+            27.936681
+          ],
+          "bbox": [
+            -82.457671,
+            27.93628,
+            -82.456786,
+            27.936962
+          ],
+          "height_median_m": 20.3,
+          "height_eave_m": 20.1,
+          "height_top_m": 21.44,
+          "ground_m": 1.81,
+          "lidar_points": 461865,
+          "roof_type": "flat",
+          "roof_deck_m": 20.31,
+          "roof_note": "",
+          "storeys_est": 6,
+          "flags": []
+        },
+        {
+          "scene_id": "city-695574",
+          "osm_way": 522963662,
+          "use": "general",
+          "area_m2": 1010.7,
+          "centroid": [
+            -82.46026,
+            27.936182
+          ],
+          "bbox": [
+            -82.460397,
+            27.935848,
+            -82.460172,
+            27.936555
+          ],
+          "height_median_m": 27.79,
+          "height_eave_m": 27.76,
+          "height_top_m": 28.83,
+          "ground_m": 1.73,
+          "lidar_points": 103474,
+          "roof_type": "flat",
+          "roof_deck_m": 27.79,
+          "roof_note": "",
+          "storeys_est": 9,
+          "flags": [
+            "The lidar shows about 1082 square metres of roof beyond this outline."
+          ]
+        },
+        {
+          "scene_id": "city-755139",
+          "osm_way": 28924409,
+          "use": "general",
+          "area_m2": 929.0,
+          "centroid": [
+            -82.456314,
+            27.934866
+          ],
+          "bbox": [
+            -82.456587,
+            27.934692,
+            -82.456025,
+            27.935014
+          ],
+          "height_median_m": 26.05,
+          "height_eave_m": 25.86,
+          "height_top_m": 31.2,
+          "ground_m": 1.61,
+          "lidar_points": 114555,
+          "roof_type": "parapet",
+          "roof_deck_m": 26.04,
+          "roof_note": "",
+          "storeys_est": 8,
+          "flags": [
+            "The lidar shows about 121 square metres of roof beyond this outline."
+          ]
+        },
+        {
+          "scene_id": "city-311124",
+          "osm_way": 522962165,
+          "use": "commercial",
+          "area_m2": 612.5,
+          "centroid": [
+            -82.459541,
+            27.936566
+          ],
+          "bbox": [
+            -82.459687,
+            27.936439,
+            -82.459407,
+            27.936688
+          ],
+          "height_median_m": 25.01,
+          "height_eave_m": 24.33,
+          "height_top_m": 30.6,
+          "ground_m": 1.52,
+          "lidar_points": 56280,
+          "roof_type": "flat",
+          "roof_deck_m": 25.01,
+          "roof_note": "",
+          "storeys_est": 8,
+          "flags": [
+            "The lidar shows about 262 square metres of roof beyond this outline."
+          ]
+        },
+        {
+          "scene_id": "city-224428",
+          "osm_way": 522963657,
+          "use": "general",
+          "area_m2": 874.7,
+          "centroid": [
+            -82.457813,
+            27.938226
+          ],
+          "bbox": [
+            -82.45804,
+            27.938081,
+            -82.457657,
+            27.938489
+          ],
+          "height_median_m": 19.98,
+          "height_eave_m": 10.12,
+          "height_top_m": 24.19,
+          "ground_m": 1.76,
+          "lidar_points": 82939,
+          "roof_type": "flat",
+          "roof_deck_m": 24.05,
+          "roof_note": "More than one level: the deck height is that of the largest level.",
+          "storeys_est": 8,
+          "flags": []
+        }
+      ],
+      "osm_sub_ways_inside_city_392785": [
+        948831487,
+        948831489,
+        948831490,
+        948831491,
+        948831494,
+        948831496
+      ],
+      "rooftop_helipads": {
+        "count": 2,
+        "location": "Bayshore Pavilion roof",
+        "added_year": 2024
+      },
+      "flood_protection": {
+        "system": "AquaFence deployable flood barrier",
+        "approx_length_ft": 1000,
+        "deployed_storms": [
+          "Hurricane Helene (2024)",
+          "Hurricane Milton (2024)"
+        ]
+      },
+      "taneja_tower": {
+        "stories": 13,
+        "floors_breakdown": "plaza + 12 floors",
+        "area_sqft": 565000,
+        "beds": 144,
+        "operating_suites": 31,
+        "groundbreaking": "2024-04-15",
+        "topped_out": "2026-04",
+        "opening_target": "2028"
+      },
+      "milestones": [
+        "1925-03-19: D.P. Davis site deed & $1M bond",
+        "1927: Opens as 186-bed Tampa Municipal Hospital",
+        "1956: Renamed Tampa General Hospital",
+        "1986: West Pavilion & Level I Trauma",
+        "1992: East Pavilion Children's Medical Center",
+        "2007: Bayshore Pavilion opens",
+        "2024: Rooftop helipads & AquaFence Helene defense; Taneja Tower breaks ground",
+        "2026-04: Taneja Tower tops out"
+      ],
+      "massing_csv": "research/datasets/waterfront-landmarks/tgh-campus-massing.csv",
+      "media_asset_refs": [
+        "ast-9301",
+        "ast-9302",
+        "ast-9303",
+        "ast-9304",
+        "ast-9305",
+        "ast-9306",
+        "ast-9307",
+        "ast-9308",
+        "ast-9309",
+        "ast-9310"
+      ]
+    },
+    "marjorie_park_marina": {
+      "place_ref": "plc-9301",
+      "operator": "City of Tampa Parks and Recreation (org-9303)",
+      "address": "97 Columbia Dr, Tampa, FL 33606",
+      "centroid": [
+        -82.4541,
+        27.9306
+      ],
+      "bbox": [
+        -82.4553,
+        27.9296,
+        -82.453,
+        27.9316
+      ],
+      "slips": {
+        "monthly_permanent": 32,
+        "transient": "available ($2/hr up to 4 hr, $2/ft/day, $7.15/ft/wk)"
+      },
+      "amenities": [
+        "Fuel dock (off-road diesel, mid-grade rec gas)",
+        "Pumpout station",
+        "Dock Master building (restrooms, laundry, showers, weather station, ship store)"
+      ],
+      "dockmaster_building": {
+        "scene_id": "city-33666",
+        "osm_way": 522962759,
+        "use": "recreation",
+        "area_m2": 304.1,
+        "centroid": [
+          -82.453865,
+          27.93084
+        ],
+        "bbox": [
+          -82.453978,
+          27.930733,
+          -82.453743,
+          27.930948
+        ],
+        "height_median_m": 5.16,
+        "height_eave_m": 3.46,
+        "height_top_m": 7.03,
+        "ground_m": 1.71,
+        "lidar_points": 39462,
+        "roof_type": "hip",
+        "roof_deck_m": 5.16,
+        "roof_note": "",
+        "storeys_est": 1,
+        "flags": []
+      },
+      "osm_pier_line_ids": [
+        281708591,
+        281708601
+      ],
+      "milestones": [
+        "1926-10/11: Dredging & seawall construction at Davis Islands Yacht Basin",
+        "1927-10-12: Boats moored at Municipal Yacht Basin docks",
+        "2005: Current Dock Master building constructed"
+      ],
+      "media_asset_refs": [
+        "ast-9311",
+        "ast-9312",
+        "ast-9313",
+        "ast-9314",
+        "ast-9315"
+      ]
+    },
+    "davis_island_yacht_club": {
+      "place_ref": "plc-9302",
+      "organization_ref": "org-9301",
+      "address": "1315 Severn Ave, Tampa, FL 33606",
+      "centroid": [
+        -82.4501,
+        27.9085
+      ],
+      "published_coordinates": "27\u00b054.47 N, 82\u00b027.09 W",
+      "founded_year": 1933,
+      "original_name": "Tampa Sailing Squadron (renamed Davis Island Yacht Club in 1941)",
+      "slips_and_hoists": {
+        "wet_slips_estimate": 150,
+        "dry_storage_estimate": 50,
+        "hoists": [
+          "1-ton",
+          "2-ton",
+          "5-ton"
+        ],
+        "other": [
+          "boathouse",
+          "marine railway",
+          "swimming pool"
+        ],
+        "conflict_ref": "cfl-9303"
+      },
+      "buildings": [
+        {
+          "scene_id": "city-272510",
+          "osm_way": 477368745,
+          "use": "recreation",
+          "area_m2": 854.0,
+          "centroid": [
+            -82.450935,
+            27.907806
+          ],
+          "bbox": [
+            -82.451125,
+            27.907602,
+            -82.450764,
+            27.907983
+          ],
+          "height_median_m": 9.24,
+          "height_eave_m": 7.79,
+          "height_top_m": 12.54,
+          "ground_m": 1.95,
+          "lidar_points": 23599,
+          "roof_type": "hip",
+          "roof_deck_m": 9.24,
+          "roof_note": "",
+          "storeys_est": 2,
+          "flags": []
+        },
+        {
+          "scene_id": "city-114962",
+          "osm_way": 522955263,
+          "use": "recreation",
+          "area_m2": 78.0,
+          "centroid": [
+            -82.451152,
+            27.907996
+          ],
+          "bbox": [
+            -82.451228,
+            27.907948,
+            -82.451089,
+            27.90804
+          ],
+          "height_median_m": 3.27,
+          "height_eave_m": 3.03,
+          "height_top_m": 3.66,
+          "ground_m": 1.79,
+          "lidar_points": 1630,
+          "roof_type": "hip",
+          "roof_deck_m": 3.27,
+          "roof_note": "",
+          "storeys_est": 1,
+          "flags": []
+        }
+      ],
+      "osm_pier_area_ids": [
+        624248555,
+        624248557,
+        624248559,
+        624251566
+      ],
+      "media_asset_refs": [
+        "ast-9316"
+      ]
+    },
+    "peter_o_knight_airport_and_seaplane_basin": {
+      "place_refs": [
+        "plc-1201",
+        "plc-9303",
+        "plc-9304"
+      ],
+      "operator": "Hillsborough County Aviation Authority (org-1205) / City of Tampa Parks & Rec (Seaplane Basin ramp & dog beach)",
+      "icao": "KTPF",
+      "faa_lid": "TPF",
+      "address": "825 Severn Ave (airport), 846 Severn Ave (boat ramp), 1002 Severn St (dog beach)",
+      "airport_reference_point": [
+        -82.4493889,
+        27.9154444
+      ],
+      "elevation_ft_msl": 7.4,
+      "elevation_m_msl": 2.3,
+      "acreage": 110,
+      "runways": [
+        {
+          "designator": "4/22",
+          "former_designator_pre_2011": "3/21",
+          "osm_area_id": 477368743,
+          "length_ft": 3583,
+          "width_ft": 100,
+          "length_m": 1092,
+          "width_m": 30,
+          "surface": "asphalt",
+          "headings_magnetic": [
+            42,
+            222
+          ],
+          "headings_true": [
+            37,
+            217
+          ],
+          "threshold_elev_ft": {
+            "rwy_4": 6.9,
+            "rwy_22": 6.0
+          },
+          "displaced_threshold_ft": {
+            "rwy_4": 179,
+            "rwy_22": 180
+          },
+          "conflict_ref": "cfl-9302"
+        },
+        {
+          "designator": "18/36",
+          "former_designator_pre_2011": "17/35",
+          "osm_area_id": 477368744,
+          "length_ft": 2687,
+          "width_ft": 75,
+          "length_m": 819,
+          "width_m": 23,
+          "surface": "asphalt",
+          "headings_magnetic": [
+            178,
+            358
+          ],
+          "headings_true": [
+            173,
+            353
+          ],
+          "threshold_elev_ft": {
+            "rwy_18": 5.9,
+            "rwy_36": 6.3
+          },
+          "displaced_threshold_ft": {
+            "rwy_18": 203,
+            "rwy_36": 201
+          },
+          "conflict_ref": "cfl-9302"
+        }
+      ],
+      "hangars_and_fbo": [
+        {
+          "scene_id": "city-244640",
+          "osm_way": 522955268,
+          "use": "general",
+          "area_m2": 2324.6,
+          "centroid": [
+            -82.448541,
+            27.913469
+          ],
+          "bbox": [
+            -82.449388,
+            27.913284,
+            -82.447969,
+            27.913591
+          ],
+          "height_median_m": 4.6,
+          "height_eave_m": 4.31,
+          "height_top_m": 4.91,
+          "ground_m": 1.71,
+          "lidar_points": 64560,
+          "roof_type": "flat",
+          "roof_deck_m": 4.54,
+          "roof_note": "",
+          "storeys_est": 1,
+          "flags": []
+        },
+        {
+          "scene_id": "city-336607",
+          "osm_way": 88317493,
+          "use": "general",
+          "area_m2": 2105.0,
+          "centroid": [
+            -82.448539,
+            27.913822
+          ],
+          "bbox": [
+            -82.449307,
+            27.913646,
+            -82.44802,
+            27.913939
+          ],
+          "height_median_m": 4.59,
+          "height_eave_m": 4.29,
+          "height_top_m": 4.93,
+          "ground_m": 1.78,
+          "lidar_points": 57683,
+          "roof_type": "flat",
+          "roof_deck_m": 4.54,
+          "roof_note": "",
+          "storeys_est": 1,
+          "flags": []
+        },
+        {
+          "scene_id": "city-192496",
+          "osm_way": 477368734,
+          "use": "general",
+          "area_m2": 1951.5,
+          "centroid": [
+            -82.448527,
+            27.913064
+          ],
+          "bbox": [
+            -82.44895,
+            27.912927,
+            -82.448001,
+            27.913222
+          ],
+          "height_median_m": 6.0,
+          "height_eave_m": 5.62,
+          "height_top_m": 6.4,
+          "ground_m": 1.66,
+          "lidar_points": 54907,
+          "roof_type": "flat",
+          "roof_deck_m": 6.0,
+          "roof_note": "",
+          "storeys_est": 2,
+          "flags": []
+        },
+        {
+          "scene_id": "city-330361",
+          "osm_way": 477368726,
+          "use": "general",
+          "area_m2": 1811.6,
+          "centroid": [
+            -82.446215,
+            27.915703
+          ],
+          "bbox": [
+            -82.446547,
+            27.915542,
+            -82.445718,
+            27.915843
+          ],
+          "height_median_m": 7.43,
+          "height_eave_m": 7.2,
+          "height_top_m": 7.66,
+          "ground_m": 2.0,
+          "lidar_points": 90172,
+          "roof_type": "flat",
+          "roof_deck_m": 7.44,
+          "roof_note": "",
+          "storeys_est": 2,
+          "flags": [
+            "The lidar shows about 54 square metres of roof beyond this outline."
+          ]
+        },
+        {
+          "scene_id": "city-76403",
+          "osm_way": 477368733,
+          "use": "general",
+          "area_m2": 1726.8,
+          "centroid": [
+            -82.448534,
+            27.914164
+          ],
+          "bbox": [
+            -82.449165,
+            27.914004,
+            -82.448105,
+            27.914271
+          ],
+          "height_median_m": 4.62,
+          "height_eave_m": 4.32,
+          "height_top_m": 4.95,
+          "ground_m": 1.82,
+          "lidar_points": 47303,
+          "roof_type": "flat",
+          "roof_deck_m": 4.55,
+          "roof_note": "",
+          "storeys_est": 1,
+          "flags": [
+            "The lidar shows about 37 square metres of roof beyond this outline."
+          ]
+        },
+        {
+          "scene_id": "city-273281",
+          "osm_way": 477368731,
+          "use": "general",
+          "area_m2": 1503.8,
+          "centroid": [
+            -82.448602,
+            27.914875
+          ],
+          "bbox": [
+            -82.448893,
+            27.914737,
+            -82.448335,
+            27.915084
+          ],
+          "height_median_m": 8.31,
+          "height_eave_m": 7.53,
+          "height_top_m": 9.19,
+          "ground_m": 1.86,
+          "lidar_points": 43623,
+          "roof_type": "flat",
+          "roof_deck_m": 7.8,
+          "roof_note": "More than one level: the deck height is that of the largest level.",
+          "storeys_est": 2,
+          "flags": [
+            "Outline lies 1.1 m from the roof edges in the lidar."
+          ]
+        },
+        {
+          "scene_id": "city-176190",
+          "osm_way": 477368735,
+          "use": "general",
+          "area_m2": 1477.2,
+          "centroid": [
+            -82.44841,
+            27.912297
+          ],
+          "bbox": [
+            -82.448675,
+            27.912089,
+            -82.448121,
+            27.912432
+          ],
+          "height_median_m": 8.41,
+          "height_eave_m": 7.57,
+          "height_top_m": 9.3,
+          "ground_m": 1.72,
+          "lidar_points": 43506,
+          "roof_type": "flat",
+          "roof_deck_m": 8.4,
+          "roof_note": "More than one level: the deck height is that of the largest level.",
+          "storeys_est": 3,
+          "flags": [
+            "Outline lies 1.13 m from the roof edges in the lidar."
+          ]
+        },
+        {
+          "scene_id": "city-354037",
+          "osm_way": 477368727,
+          "use": "general",
+          "area_m2": 1414.7,
+          "centroid": [
+            -82.446146,
+            27.916111
+          ],
+          "bbox": [
+            -82.446765,
+            27.915974,
+            -82.445965,
+            27.916221
+          ],
+          "height_median_m": 5.62,
+          "height_eave_m": 5.24,
+          "height_top_m": 5.96,
+          "ground_m": 1.98,
+          "lidar_points": 74121,
+          "roof_type": "flat",
+          "roof_deck_m": 5.68,
+          "roof_note": "",
+          "storeys_est": 2,
+          "flags": [
+            "Outline lies 1.03 m from the roof edges in the lidar."
+          ]
+        },
+        {
+          "scene_id": "city-270861",
+          "osm_way": 522955267,
+          "use": "general",
+          "area_m2": 945.0,
+          "centroid": [
+            -82.448579,
+            27.914472
+          ],
+          "bbox": [
+            -82.449137,
+            27.914361,
+            -82.448132,
+            27.914561
+          ],
+          "height_median_m": 4.59,
+          "height_eave_m": 4.43,
+          "height_top_m": 4.77,
+          "ground_m": 1.85,
+          "lidar_points": 23898,
+          "roof_type": "flat",
+          "roof_deck_m": 4.59,
+          "roof_note": "",
+          "storeys_est": 1,
+          "flags": []
+        },
+        {
+          "scene_id": "city-159443",
+          "osm_way": 522955266,
+          "use": "general",
+          "area_m2": 716.7,
+          "centroid": [
+            -82.44906,
+            27.912361
+          ],
+          "bbox": [
+            -82.449212,
+            27.912243,
+            -82.448876,
+            27.912483
+          ],
+          "height_median_m": 6.21,
+          "height_eave_m": 4.22,
+          "height_top_m": 6.45,
+          "ground_m": 1.82,
+          "lidar_points": 20953,
+          "roof_type": "gable",
+          "roof_deck_m": 6.21,
+          "roof_note": "",
+          "storeys_est": 1,
+          "flags": []
+        },
+        {
+          "scene_id": "city-318208",
+          "osm_way": 522955794,
+          "use": "general",
+          "area_m2": 425.9,
+          "centroid": [
+            -82.449869,
+            27.912499
+          ],
+          "bbox": [
+            -82.450068,
+            27.912374,
+            -82.449666,
+            27.912588
+          ],
+          "height_median_m": 4.21,
+          "height_eave_m": 3.77,
+          "height_top_m": 4.82,
+          "ground_m": 1.89,
+          "lidar_points": 10410,
+          "roof_type": "flat",
+          "roof_deck_m": 4.2,
+          "roof_note": "Part of the roof slopes.",
+          "storeys_est": 1,
+          "flags": [
+            "Roof form unclear in the lidar."
+          ]
+        }
+      ],
+      "seaplane_basin": {
+        "centroid": [
+          -82.4488,
+          27.9102
+        ],
+        "boat_ramp": "846 Severn Ave: 1 ramp, 2 lanes, courtesy dock, trailer parking, open 24/7",
+        "dog_beach": "1002 Severn St: Davis Islands Dog Park & Dog Beach",
+        "osm_east_pier_area_ids": [
+          624251703,
+          624251704
+        ]
+      },
+      "milestones": [
+        "1934-06 / 1935: WPA airport and seaplane basin construction begins",
+        "1938: Limestone administration building completed (Eastern & National Airlines until 1946)",
+        "1962-12: Old administration building documented abandoned",
+        "1965: 1938 terminal demolished and replaced (7 WPA murals saved and moved to TPA)",
+        "2009-2011: Runway extension and 21 new hangar spaces added",
+        "2011-01-13: Runways renumbered 3/21->4/22 and 17/35->18/36"
+      ],
+      "media_asset_refs": [
+        "ast-9317",
+        "ast-9318",
+        "ast-9319",
+        "ast-9320",
+        "ast-9321",
+        "ast-9322"
+      ]
+    },
+    "framing_waterfront_landmarks": {
+      "davis_islands_seawall": {
+        "place_ref": "plc-9305",
+        "origin": "Constructed 1925-1928 as concrete perimeter bulkhead and bayfront promenade",
+        "media_asset_refs": [
+          "ast-9323",
+          "ast-9324"
+        ]
+      },
+      "roy_jenkins_pool": {
+        "building_ref": "bld-0010",
+        "origin": "1929 Davis Islands Swimming Pool",
+        "osm_pool_area_ids": [
+          775139318,
+          775139319
+        ],
+        "centroid": [
+          -82.4547,
+          27.9293
+        ],
+        "media_asset_refs": [
+          "ast-9326"
+        ]
+      },
+      "sandra_freedman_tennis_complex": {
+        "place_ref": "plc-9306",
+        "address": "59 Columbia Dr, Tampa, FL 33606",
+        "courts": "8 clay courts + practice wall",
+        "clubhouse": {
+          "scene_id": "city-134427",
+          "osm_way": 522963480,
+          "use": "recreation",
+          "area_m2": 597.0,
+          "centroid": [
+            -82.45541,
+            27.933701
+          ],
+          "bbox": [
+            -82.455582,
+            27.933543,
+            -82.455245,
+            27.933843
+          ],
+          "height_median_m": 6.44,
+          "height_eave_m": 5.04,
+          "height_top_m": 7.72,
+          "ground_m": 1.93,
+          "lidar_points": 83724,
+          "roof_type": "hip",
+          "roof_deck_m": 6.44,
+          "roof_note": "",
+          "storeys_est": 2,
+          "flags": []
+        },
+        "media_asset_refs": [
+          "ast-9325"
+        ]
+      },
+      "davis_islands_garden_club": {
+        "place_ref": "plc-9307",
+        "organization_ref": "org-9302",
+        "address": "81 Columbia Dr, Tampa, FL 33606",
+        "clubhouse": {
+          "scene_id": "city-43088",
+          "osm_way": 522963479,
+          "use": "general",
+          "area_m2": 542.6,
+          "centroid": [
+            -82.454966,
+            27.932161
+          ],
+          "bbox": [
+            -82.45511,
+            27.932033,
+            -82.454782,
+            27.932269
+          ],
+          "height_median_m": 4.49,
+          "height_eave_m": 3.93,
+          "height_top_m": 4.72,
+          "ground_m": 1.93,
+          "lidar_points": 75454,
+          "roof_type": "flat",
+          "roof_deck_m": 4.54,
+          "roof_note": "Part of the roof slopes.",
+          "storeys_est": 1,
+          "flags": []
+        },
+        "milestones": [
+          "1936: Founded",
+          "1946-04-26: Rechartered",
+          "1957: Current clubhouse built on Seddon Channel"
+        ],
+        "media_asset_refs": [
+          "ast-9327"
+        ]
+      }
+    }
+  }
+}
