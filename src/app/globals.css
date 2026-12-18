@@ -139,10 +139,15 @@ footer {
   background: currentColor;
   opacity: 0.58;
 }
+/* The links share whatever room the brand and search leave, up to 860 px,
+   so the header cannot overflow at any width the row is shown. */
 nav {
   display: flex;
-  gap: clamp(24px, 2.7vw, 55px);
+  flex: 0 1 860px;
+  justify-content: space-between;
+  gap: 10px;
   margin: auto;
+  padding-inline: clamp(16px, 2vw, 32px);
   align-items: center;
 }
 nav a,
@@ -171,14 +176,7 @@ nav a[aria-current]:after {
   padding-left: 2.25vw;
   min-height: 27px;
 }
-/* Ten main links: keep clear of the brand and the search on every desktop width. */
-@media (min-width: 901px) {
-  .header > nav {
-    gap: clamp(14px, 1.6vw, 48px);
-    padding-inline: 28px;
-  }
-}
-@media (min-width: 901px) and (max-width: 1240px) {
+@media (min-width: 901px) and (max-width: 1320px) {
   .header > nav a,
   .searchTrigger {
     font-size: 14px;
@@ -585,7 +583,8 @@ dialog::backdrop {
     left: 46%;
   }
 }
-@media (max-width: 900px) {
+/* Eleven sections do not fit beside the brand below 1181 px: use the menu. */
+@media (max-width: 1180px) {
   .menu {
     display: flex;
     margin-left: 22px;
@@ -607,6 +606,7 @@ dialog::backdrop {
     padding: 12px var(--gutter) 28px;
     box-shadow: 0 15px 20px #16383218;
     gap: 0;
+    justify-content: normal;
   }
   nav a {
     display: block;
@@ -619,6 +619,8 @@ dialog::backdrop {
   nav a[aria-current]:after {
     display: none;
   }
+}
+@media (max-width: 900px) {
   .intro .secondary svg {
     display: none;
   }
@@ -1084,9 +1086,6 @@ dialog::backdrop {
   margin-bottom: 8px;
 }
 @media (min-width: 901px) and (max-width: 1230px) {
-  nav {
-    gap: 1.65vw;
-  }
   .searchTrigger span {
     display: none;
   }
@@ -2023,15 +2022,6 @@ dialog::backdrop {
 }
 .mediaRow.aerialRow {
   grid-template-columns: 1fr;
-}
-/* Eight sections fit beside the brand down to 901 px. */
-@media (min-width: 901px) and (max-width: 1000px) {
-  nav {
-    gap: 1.25vw;
-  }
-  nav a {
-    font-size: 14px;
-  }
 }
 /* Home: the pointer to /storms, under the Village strip. */
 .homeStorms {

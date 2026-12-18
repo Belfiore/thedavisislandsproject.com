@@ -173,3 +173,9 @@ Draft for A9204 (not sent): "We're building a photo timeline for every shop on E
 - **A9703 — "Life on Davis Islands, Tampa in the Bay" booklet (1925) and "Florida's Wonder Spot" (Davis Islands, Inc., 1928):** Repository: Tampa Bay History Center, per earlier auction notes (ast-2221, ast-2222). Goal: view covers, wordmarks and copy. Estimated cost: free on-site or scan fee (ask Seb before paying). Any request is drafted for Seb; nothing is sent.
 - **A9704 — Tampa Tribune and Tampa Times full-page Davis Islands advertisements, 1924-1926, including the 4 October 1924 opening "Great Sale" page with art by Athos Menaboni (ast-2217) and the "$1,683,582 In 3 Hours" advertisement (ast-2218):** Repository: newspaper archives via HCPLC. Goal: see the ads themselves. Estimated cost: free via library access.
 - **A9705 — D. P. Davis Properties letterheads, envelopes, brochures and prospectuses, and Village neon or marquee signs:** Repository: USF Special Collections, Tampa Bay History Center, Touchton Map Library. Goal: fill the brochure and stationery gap. Estimated cost: free viewing; fees possible (ask Seb).
+
+## Batch 98xx acquisition queue (2026-12-18)
+
+- **A9801: KartaView frames of East Davis Boulevard, sequences 20610 (2016), 1299527 (2018), 2070758, 2082462, 2082466 (2020):** Repository: KartaView. Goal: view the frames and see whether they show the 14 Village fronts. Licence CC BY-SA 4.0. Estimated cost: free. Needs a machine or browser that can load the KartaView image storage, or Seb viewing https://kartaview.org/map/ around 27.9263, -82.4533.
+- **A9802: Mapillary coverage of East Davis Boulevard:** Repository: Mapillary (CC BY-SA 4.0). Goal: check for free street-level frames of the Village fronts. Estimated cost: free, but the API needs a registered access token. Seb decides whether to create one.
+- **A9803: Seb's own photos of the 14 buildings:** see research/datasets/village-media/PHOTO_SHOT_LIST.md. Estimated cost: free.

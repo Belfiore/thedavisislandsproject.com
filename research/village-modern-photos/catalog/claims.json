@@ -1,0 +1,80 @@
+[
+ {
+  "id": "clm-9801",
+  "subject": "plc-0004",
+  "predicate": "free_modern_photos_found",
+  "value": "None of the 14 Village buildings without an archival photo (bld-0018 to bld-0026, bld-0029, bld-0030, bld-0032, bld-0033, bld-0034) has a free-licence modern photograph on Wikimedia Commons, Flickr or Openverse as searched on 18 December 2026.",
+  "start": "2026-12-18",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-9802",
+   "src-9803",
+   "src-9804"
+  ],
+  "citation": "Commons geosearch, category and prefix listings; Flickr licence-filtered text, tag and geo searches; Openverse API.",
+  "notes": "Search limit: Commons full-text search was unavailable (busy error). Absence in these sources does not prove no free photo exists elsewhere. KartaView frames (CC BY-SA 4.0) exist along the street but could not be viewed (src-9805).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-9802",
+  "subject": "bld-0005",
+  "predicate": "photographed",
+  "value": "Six free (CC BY 2.5) photographs by Ebyabe show the Bay Isle Building in 2006-2007, including the 'Davis Islands Plaza' monument sign and a 'Caprice Davis Islands Bistro' awning.",
+  "start": "2006-10-29",
+  "end": "2007-10-08",
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-9801"
+  ],
+  "citation": "Wikimedia Commons Category:Bay Isle Commercial Building, ast-9801 to ast-9806.",
+  "notes": "Identification from the Commons category, the monument sign '238 ... Islands Plaza' and the arcaded Mediterranean Revival form.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-9803",
+  "subject": "bld-0023",
+  "predicate": "occupant_sign_observed",
+  "value": "'Island Laundry Center' (Continental) storefront with window numbers 216 and 218 on 19 August 2007.",
+  "start": "2007-08-19",
+  "end": "2007-08-20",
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-9803"
+  ],
+  "citation": "Flickr 1177008937, JudeanPeoplesFront, CC BY-NC-ND 2.0 (ast-9807).",
+  "notes": "The name 'Island Laundry Center' was not found in the occupancy records. Whether it is the same business as 'Davis Island Cleaners, 24 HR Coin Laundry' seen in Street View is unknown. Photo not committable (NC-ND).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-9804",
+  "subject": "bld-0020",
+  "predicate": "photographed",
+  "value": "Estela's Restaurant sign, probably at 205-209 E Davis Blvd, 19 August 2007.",
+  "start": "2007-08-19",
+  "end": "2007-08-20",
+  "precision": "day",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-9803"
+  ],
+  "citation": "Flickr 1176998395, JudeanPeoplesFront, CC BY-NC-ND 2.0 (ast-9808).",
+  "notes": "Probable: sign name matches the occupant on record at 209; geotag nearby; no street number visible.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-18",
+  "recorded_by": "Hattie the Historian (research bot)"
+ }
+]
