@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState, type RefObject } from 'react'
-import { ArrowLeft, ChevronDown, ChevronUp, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronUp, Maximize2, Minimize2, X } from 'lucide-react'
 
 /**
  * The bar at the top of a place's sidebar, which stays in view as the reader scrolls: back to the
@@ -15,6 +15,8 @@ export function SheetBar({
   scrolled,
   expanded,
   onExpand,
+  full,
+  onFull,
 }: {
   /** The words on the back button, or nothing for no back button. */
   back?: string
@@ -26,6 +28,9 @@ export function SheetBar({
   scrolled: boolean
   expanded: boolean
   onExpand: (expanded: boolean) => void
+  /** Whether the panel fills the screen, where it can (the landmark story). */
+  full?: boolean
+  onFull?: (full: boolean) => void
 }) {
   return (
     <div className={'lmBar' + (scrolled ? ' scrolled' : '')}>
@@ -57,6 +62,18 @@ export function SheetBar({
       <p className="lmBarTitle" aria-hidden="true">
         {title}
       </p>
+      {onFull && (
+        <button
+          className="lmFull"
+          onClick={() => onFull(!full)}
+          aria-pressed={full}
+          aria-label={full ? 'Shrink the story to the side panel' : 'Expand the story to full screen'}
+          title={full ? 'Shrink (Esc)' : 'Expand to full screen'}
+        >
+          {full ? <Minimize2 size={17} aria-hidden="true" /> : <Maximize2 size={17} aria-hidden="true" />}
+          <span aria-hidden="true">{full ? 'Shrink' : 'Expand'}</span>
+        </button>
+      )}
       <button className="lmClose" onClick={onClose} aria-label={closeLabel}>
         <X size={22} aria-hidden="true" />
       </button>

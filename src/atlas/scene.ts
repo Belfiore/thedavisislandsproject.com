@@ -402,9 +402,30 @@ export function start(
       })
       el.hidden = !placed
     }
+    placeSpot()
     placeHouses()
     placeTags()
     placeLandmarks()
+  }
+  /**
+   * The pin of a directory place that is not one of the site's own (`?place=<slug>` from /places):
+   * one marker over its cited point, shown while it is selected.
+   */
+  function placeSpot() {
+    const el = host.querySelector<HTMLElement>('[data-spot]')
+    if (!el) return
+    const p = view?.place
+    if (!p || view?.walk || places.includes(p)) {
+      el.hidden = true
+      return
+    }
+    const projected = new T.Vector3(local(p.point)[0], 12, local(p.point)[1]).project(camera)
+    const x = ((projected.x + 1) * width) / 2,
+      y = ((1 - projected.y) * height) / 2
+    el.hidden = x < 6 || x > width - 6 || y < 20 || y > height - 10
+    el.style.top = y + 'px'
+    el.style.left = Math.min(Math.max(x, 8 + el.offsetWidth / 2), width - el.offsetWidth / 2 - 8) + 'px'
+    el.style.setProperty('--stem', '0px')
   }
   // The landmark pins are placed again only when the view, the frame or the pins themselves change.
   let pinned = ''
@@ -452,8 +473,8 @@ export function start(
           if (measured > 0) labelWidths.set(kind, w)
         }
         // The label stands to the right of its dot, or to the left where the right is taken or near the edge.
-        const right: [number, number, number, number] = [left + 8, top - 12, left + 14 + w, top + 12]
-        const leftSide: [number, number, number, number] = [left - 14 - w, top - 12, left - 8, top + 12]
+        const right: [number, number, number, number] = [left + 8, top - 16, left + 14 + w, top + 16]
+        const leftSide: [number, number, number, number] = [left - 14 - w, top - 16, left - 8, top + 16]
         const free = (box: number[]) => box[0] > 4 && box[2] < width - 64 && box[1] > 14 && box[3] < height - 8 && !taken.some((r) => r[0] < box[2] && r[2] > box[0] && r[1] < box[3] && r[3] > box[1])
         const box = free(right) ? right : free(leftSide) ? leftSide : forced ? right : undefined
         if (box) {

@@ -17,6 +17,13 @@ import { PhotoCollection } from '@/components/gallery/collection'
 import type { GalleryItem } from '@/components/gallery/types'
 import { StatusDot } from './parts'
 import { SheetBar, useScrolledPast } from '@/components/sheet-bar'
+import { ResizeHandle, usePanelWidth, useWide } from './resize'
+
+/** The panel beside the map or the page, full screen, or on its way back from full screen. */
+type View = 'side' | 'full' | 'shrinking'
+const motion = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+/** The address of a landmark, full screen when it is shown so. */
+export const shareHref = (slug: string, full: boolean) => exploreHref(slug) + (full ? '&view=full' : '')
 
 /** The year a lost landmark is shown in on "See it in…": the first dated stop of the map it stood in. */
 export const thenYear = 1926
@@ -133,9 +140,48 @@ export default function StoryDrawer({
   const [failed, setFailed] = useState(false)
   const [copied, setCopied] = useState<'done' | 'failed'>()
   const [expanded, setExpanded] = useState(false)
+  // `?view=full` on /explore opens the story full screen.
+  const [view, setView] = useState<View>(() =>
+    where === 'explore' && new URLSearchParams(location.search).get('view') === 'full' ? 'full' : 'side',
+  )
+  const full = view === 'full'
   const heading = useRef<HTMLHeadingElement>(null)
   const sheet = useRef<HTMLElement>(null)
   const scrolled = useScrolledPast(heading, slug)
+  const wide = useWide()
+  // The element whose width the reader sees: the sidebar round the drawer on /explore, the sheet itself at home.
+  const sized = useCallback(() => (where === 'explore' ? sheet.current?.parentElement : sheet.current), [where])
+  const { width, shown, viewport, choose } = usePanelWidth(where, sized, wide)
+  // The width full screen grows from and shrinks back to.
+  const sideWidth = useRef(0)
+  if (view === 'side' && shown) sideWidth.current = shown
+  const setFrom = useCallback(() => {
+    const target = where === 'explore' ? sized()?.closest<HTMLElement>('.atlas') : sheet.current
+    target?.style.setProperty('--lm-from', (sideWidth.current || 420) + 'px')
+  }, [where, sized])
+  const grow = useCallback(() => {
+    setFrom()
+    setView('full')
+  }, [setFrom])
+  const shrink = useCallback(() => {
+    setFrom()
+    setView(wide && motion() ? 'shrinking' : 'side')
+  }, [setFrom, wide])
+  useEffect(() => {
+    if (view !== 'shrinking') return
+    const t = setTimeout(() => setView('side'), 260)
+    return () => clearTimeout(t)
+  }, [view])
+  // The address says when the story is full screen, so a copied or shared link opens it so.
+  useEffect(() => {
+    if (where !== 'explore') return
+    const query = new URLSearchParams(location.search)
+    if (!query.get('landmark')) return
+    if (full === (query.get('view') === 'full')) return
+    if (full) query.set('view', 'full')
+    else query.delete('view')
+    window.history.replaceState(window.history.state, '', location.pathname + '?' + query)
+  }, [where, full, slug])
   useEffect(() => {
     let live = true
     setStory(undefined)
@@ -152,18 +198,19 @@ export default function StoryDrawer({
       live = false
     }
   }, [slug, where])
-  // Escape closes the drawer, unless a photograph is open or the reader is typing.
+  // Escape shrinks a full-screen story, then closes it, unless a photograph is open or the reader is typing.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
       if ((e.target as HTMLElement).closest?.('input, select, textarea')) return
-      close()
+      if (full) shrink()
+      else close()
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [close])
+  }, [close, full, shrink])
   const share = useCallback(() => {
-    const url = location.origin + exploreHref(slug)
+    const url = location.origin + shareHref(slug, full)
     const done = () => setCopied('done')
     const fallback = () => {
       // Without the clipboard API, a selected field lets the reader copy it themselves.
@@ -180,7 +227,7 @@ export default function StoryDrawer({
     }
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, fallback)
     else fallback()
-  }, [slug])
+  }, [slug, full])
   useEffect(() => {
     if (!copied) return
     const t = setTimeout(() => setCopied(undefined), 2400)
@@ -242,10 +289,15 @@ export default function StoryDrawer({
     </button>
   )
   return (
+    <>
     <section
       ref={sheet}
-      className={'lmDrawer ' + where + (expanded ? ' expanded' : '') + (lost ? ' lost' : '')}
+      className={
+        'lmDrawer ' + where + (expanded ? ' expanded' : '') + (lost ? ' lost' : '') + (view !== 'side' ? ' ' + view : '')
+      }
+      style={where === 'home' && width && view === 'side' ? { width } : undefined}
       data-landmark-drawer={l.slug}
+      data-view={view}
       aria-labelledby="lm-drawer-title"
       role={where === 'home' ? 'dialog' : 'region'}
       aria-modal={where === 'home' ? false : undefined}
@@ -258,6 +310,8 @@ export default function StoryDrawer({
         scrolled={scrolled}
         expanded={expanded}
         onExpand={setExpanded}
+        full={full}
+        onFull={(on) => (on ? grow() : shrink())}
       />
 
       <header className="lmHead">
@@ -290,6 +344,7 @@ export default function StoryDrawer({
             items={items}
             featured={lead}
             note={yearNote}
+            large={full}
           />
         ) : (
           !failed && l.cover && <div className="lmPhotoWait" aria-hidden="true" />
@@ -487,6 +542,10 @@ export default function StoryDrawer({
         </section>
       </div>
     </section>
+    {wide && view === 'side' && (
+      <ResizeHandle where={where} sized={sized} shown={shown} viewport={viewport} choose={choose} />
+    )}
+    </>
   )
 }
 export type { CatalogLandmark }
