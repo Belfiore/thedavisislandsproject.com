@@ -124,6 +124,13 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 28. Business photos (improved). 33 of 90 Village occupancies now have at least one tied photo in the media index; 337's five banks and 202's three banks have none.
 29. Sea Swank Women's Apparel and the 1973 bicycle shop (new names, not placed to a unit). Directories needed.
 
+## Waterfront landmarks, marinas, airport and TGH (added 2026-12-17, batch 93xx)
+
+30. **TGH per-wing lidar medians inside city-392785** (known, not extracted). The 6 OSM sub-footprints merged into city-392785 are cataloged in datasets/waterfront-landmarks/tgh-campus-massing.csv, and overall bounds (5.28 m eave, 20.88 m median, 42.31 m top) are verified, but per-wing medians need laspy extraction from USGS 2025 tiles 471502_W / 471802_W (A9301).
+31. **DIYC exact slip count & archival clubhouse photos** (thin). Official DIYC pages do not publish exact slip counts (cfl-9303, A9302); pre-2004 clubhouse photos are not yet cataloged from open archives.
+32. **Marjorie Park Marina transient slip count & 2005 renovation plans** (partial). City of Tampa confirms 32 permanent monthly slips and transient rates, but does not publish exact transient slip count or finger-dock dimensions.
+33. **Seaplane Basin historical Pan Am / National Airlines ramp survey** (thin). 1938-1962 terminal and 1954 basin photos are cataloged, but exact historical seaplane ramp dimensions and Florida Memory items 274248 / 28205 (HTTP 403 to bot fetch) await browser retrieval (A9303).
+
 ## Batch 94xx Gaps (D. P. Davis Houses)
 - **32 Tier 3 standing 1924-1926 houses lack permit-ledger provenance:** HCPA confirms 32 additional standing single-family homes built 1924-1926 (especially along Aegean, Adalia, Adriatic, Albemarle, and Columbia), where Martin L. Hampton (20 designs) and Franklin O. Adams, Jr. (29 designs) worked. Their architects, builders, and original costs remain unverified until the 1925-1926 City of Tampa Building Permit Ledgers and Franklin O. Adams, Jr. Papers are examined (`A9401`, `A9402`).
 - **Pre-1989 demolished Davis houses not yet enumerated:** The 1985-1986 survey counted 129 surviving 1926-1932 properties, and the 1925-1926 permits covered ~60 early houses, meaning some early Davis-era homes were demolished before 1989 (and before our 2005-2026 demolition permit table) and can only be recovered from the 1925/1929/1931 Sanborn maps and Polk City Directories (`A9404`).

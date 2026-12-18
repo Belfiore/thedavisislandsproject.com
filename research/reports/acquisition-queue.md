@@ -148,6 +148,13 @@ Draft for A5201 (not sent): To: FDOT Surveying and Mapping, Aerial Photography (
 
 Draft for A9204 (not sent): "We're building a photo timeline for every shop on East Davis Blvd. Do you have old photos of 201, 202, 205-209, 210, 211, 212-216, 215, 218-220, 234-236, 302, 311, 337 or 340 E Davis Blvd, from any year? A storefront in the background counts. We credit every photo with your name or as you prefer. Share at davisislandsproject.com/community."
 
+## Waterfront landmarks, marinas, airport and TGH (added 2026-12-17, batch 93xx)
+
+- **A9301 (free, local compute):** Extract per-wing 2025 USGS 3DEP lidar height percentiles for the 6 OSM sub-buildings inside TGH city-392785 (plus post-2025 Taneja Tower height once flown) using laspy in a GIS venv on USGS tiles 471502_W / 471802_W.
+- **A9302 (free, no outreach without Seb):** Verify exact DIYC wet and dry slip counts from a published DIYC dock chart or annual report (resolves cfl-9303).
+- **A9303 (free, browser):** Open Florida Memory items 274248 (Peter O. Knight Airport) and 28205 (Seaplane landing in Tampa) in a browser (HEAD returned HTTP 403 to non-browser fetch) to confirm public-domain status and direct image URLs.
+- **A9304 (free, public record):** Locate HCAA Peter O. Knight Airport Master Plan PDF and 1965 replacement terminal architectural details to complement src-4222 and src-9307.
+
 ## Batch 94xx (D. P. Davis Houses)
 - **A9401 — City of Tampa Building Permit Ledgers, 1925-1928 (Davis Islands entries):** Repository: City of Tampa Archives / Division of Inspectional Services. Goal: Verify architect, builder, original cost, and permit date for `32 Aegean Ave` and the 32 Tier 3 standing 1924-1926 single-family houses, and resolve `cfl-9403` and `cfl-9404`. Estimated cost: Free public records request or on-site inspection (possible copy fees; ask Seb before paying).
 - **A9402 — Franklin O. Adams, Jr. Papers (Davis Islands job list & drawings):** Repository: Tampa Bay History Center / USF Special Collections / Historic Tampa-Hillsborough County Preservation Board files. Goal: Identify all 29 Davis Islands structures designed by Adams and all 20 designed by Martin L. Hampton. Estimated cost: Free research inquiry (draft request for Seb to send).

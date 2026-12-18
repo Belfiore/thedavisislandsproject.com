@@ -666,6 +666,26 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Claims: biz-0024; occ-0089
 - To resolve: Compare the bay layout with Street View at 302 and 340 by eye; city directories 1965-1975.
 
+## Waterfront landmarks, marinas, airport and TGH (added 2026-12-17, batch 93xx)
+
+### cfl-9301 — TGH main complex (city-392785) lidar median (20.88 m) vs. multi-tier tower peak (42.31 m) and beyond-outline roof (2,485 m2)
+
+- **Position A (City outline median):** data/scene/island-2026.json assigns city-392785 a single lidar-median height of 20.88 m (roof deck 17.06 m, storeys estimate 5) because City of Tampa BuildingFootprint merges the entire inpatient complex (30,668.7 m2) into one polygon (src-9313).
+- **Position B (Lidar peak & OSM sub-buildings):** The same 2025 USGS lidar record (3,836,262 points) measures eave 5.28 m and top 42.31 m, flags 2,485 m2 of roof beyond the City outline, and public/atlas.json maps 6 separate OSM hospital wings (948831487..948831496) inside city-392785 (src-9313, src-9314). TGH's 13-story Taneja Tower also topped out in April 2026 (src-9303).
+- **Status:** Open for 3D scene modeling. Fable should step city-392785 using the 6 OSM sub-footprints within the verified 5.28-42.31 m envelope; exact per-wing lidar medians are queued as A9301.
+
+### cfl-9302 — Peter O. Knight Airport (KTPF) runway lengths: current FAA/AirNav vs. older FAA/Wikipedia figures
+
+- **Position A (Current AirNav / FAA NASR, examined 2026-12-17):** Runway 4/22 is 3,583 x 100 ft (1,092 x 30 m) and Runway 18/36 is 2,687 x 75 ft (819 x 23 m); surveyed elevation 7.4 ft (2.3 m) MSL (src-9308).
+- **Position B (Wikipedia summary citing older FAA record):** Runway 4/22 is 3,580 x 100 ft (1,091 x 30 m) and Runway 18/36 is 2,688 x 75 ft (819 x 23 m); elevation 8 ft (2 m) MSL (src-9312).
+- **Status:** Minor rounding/resurvey discrepancy (3 ft on RWY 4/22, 1 ft on RWY 18/36). Prefer current FAA/AirNav figures (src-9308) as primary.
+
+### cfl-9303 — Davis Island Yacht Club wet and dry slip counts
+
+- **Position A (Secondary local history):** Old Tampa Photos (2020) reports approximately 150 wet slips and 50 dry-storage spaces (~200 boat spaces total) at DIYC (src-9307).
+- **Position B (DIYC official pages):** DIYC's public Club History and Visiting pages confirm wet and dry slips, a small-boat boathouse, marine railway, and 1-ton, 2-ton, and 5-ton hoists, without publishing an exact total slip count (src-9306).
+- **Status:** Open. Treat 150 wet / 50 dry as a secondary estimate until verified against a DIYC dock map or annual report (A9302).
+
 ## cfl-9401 53 Aegean Avenue (NRIS 89000955): standing in 2007 vs. 1997 replacement on merged Lot 4
 - **What conflicts:** NPS NRIS (`src-9407`) still lists 53 Aegean Ave as an active National Register house, and a Wikimedia Commons contributor uploaded `File:House at 53 Aegean Avenue.jpg` dated 2007-01-15 (`src-9423`). However, City of Tampa GIS `AddressPointsInfo` and `BuildingFootprint` (`src-9421`) show Lot 4 merged into `55 Aegean Ave` (`folio 1947910100`) with standing structures built in `1997` (and `1988` accessory).
 - **Working status:** Marked `demolished_unconfirmed_date` (`1997`) in `dp-davis-houses.csv`. Needs visual comparison of the 1989 NRHP photo, the 2007 Commons photo, and historical aerials/Street View to verify whether the 1925 cottage was demolished in 1997 (with the 2007 photo showing an adjacent house) or moved/incorporated.

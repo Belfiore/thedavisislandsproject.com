@@ -1,7 +1,7 @@
 {
   "name": "Davis Islands research foundation",
   "version": "0.3.1",
-  "generated_on": "2026-12-16",
+  "generated_on": "2026-12-17",
   "catalogs": {
     "sources": "catalog/sources.json",
     "claims": "catalog/claims.json",
@@ -23,7 +23,14 @@
     "buildout_sources": "buildout/catalog/sources.json",
     "buildout_assets": "buildout/catalog/assets.json",
     "buildout_claims": "buildout/catalog/claims.json",
-    "buildout_events": "buildout/catalog/events.json"
+    "buildout_events": "buildout/catalog/events.json",
+    "waterfront_sources": "waterfront/catalog/sources.json",
+    "waterfront_organizations": "waterfront/catalog/organizations.json",
+    "waterfront_places": "waterfront/catalog/places.json",
+    "waterfront_buildings": "waterfront/catalog/buildings.json",
+    "waterfront_events": "waterfront/catalog/events.json",
+    "waterfront_claims": "waterfront/catalog/claims.json",
+    "waterfront_assets": "waterfront/catalog/assets.json"
   },
   "schemas": "schemas/",
   "geography": [
