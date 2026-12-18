@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { ArrowUpRight, ChevronLeft, ChevronRight, Images, MapPinned, X } from 'lucide-react'
+import { ArrowUpRight, Images, MapPinned, X } from 'lucide-react'
 import {
   atCaptureText,
   byDecade,
@@ -26,6 +26,8 @@ import {
 } from '@/content/village-media'
 import { business, occupanciesOf } from '@/content/village'
 import { Print } from './print'
+import { Lightbox, StagePlain, ZoomImage } from './viewer/lightbox'
+import { fullResolution } from './viewer/full-resolution'
 
 /** How an item may be reused, in a word or two. Never "link only" beside a picture that is shown. */
 const rightsText = (i: MediaItem) =>
@@ -224,41 +226,48 @@ function MediaTile({ item, title, onOpen, note }: { item: MediaItem; title: stri
 
 /** One slide of the gallery: the picture, the live view, or for an aerial its dated line of text. */
 function Slide({ item, title }: { item: MediaItem; title: string }) {
-  if (isStreet(item)) return <StreetEmbed sv={item.streetview} title={title} eager />
+  if (isStreet(item))
+    return (
+      <StagePlain>
+        <StreetEmbed sv={item.streetview} title={title} eager />
+      </StagePlain>
+    )
   if (showsImage(item))
     return (
-      <>
-        <Print key={item.asset_id} src={item.image_url!} alt={item.caption || title} eager />
-        {item.display_class === 'credited_link' && (
-          <a className="sourceCard" href={item.url ?? undefined} target="_blank" rel="noreferrer">
-            Shown with credit. See it at its source <ArrowUpRight size={13} />
-          </a>
-        )}
-      </>
+      <ZoomImage
+        key={item.asset_id}
+        src={item.image_url!}
+        // Only open pictures are fetched larger; a credited picture stays at the size its source serves.
+        full={item.display_class === 'open' ? fullResolution(item.image_url) : null}
+        alt={item.caption || title}
+        fallback={<span className="offlinePrint">Preview unavailable · See the source record</span>}
+      />
     )
   return (
-    <div className="slideText">
-      <strong>{dateLead(item.date_label)}</strong>
-      <span>{item.caption}</span>
-      <small>
-        {item.display_class === 'restricted_reference'
-          ? 'This aerial frame is not shown until its reuse terms are confirmed.'
-          : item.display_class === 'aerial_crop_pending'
-            ? 'This aerial will be shown when a crop of the lot is published.'
-            : 'Shown with credit at its source.'}
-      </small>
-      {item.url && (
-        <a href={item.url} target="_blank" rel="noreferrer">
-          {item.display_class === 'credited_link' ? 'See it at its source' : 'The aerial collection'} <ArrowUpRight size={13} />
-        </a>
-      )}
-    </div>
+    <StagePlain>
+      <div className="slideText">
+        <strong>{dateLead(item.date_label)}</strong>
+        <span>{item.caption}</span>
+        <small>
+          {item.display_class === 'restricted_reference'
+            ? 'This aerial frame is not shown until its reuse terms are confirmed.'
+            : item.display_class === 'aerial_crop_pending'
+              ? 'This aerial will be shown when a crop of the lot is published.'
+              : 'Shown with credit at its source.'}
+        </small>
+        {item.url && (
+          <a href={item.url} target="_blank" rel="noreferrer">
+            {item.display_class === 'credited_link' ? 'See it at its source' : 'The aerial collection'} <ArrowUpRight size={13} />
+          </a>
+        )}
+      </div>
+    </StagePlain>
   )
 }
 
 /**
- * Every photograph and view of a building in one full-window gallery: filter by kind and by business,
- * arrows and swipe to move, and the credit and source on every slide.
+ * Every photograph and view of a building in the site's photo viewer: filter by kind and by
+ * business, arrows and swipe to move, and the credit and source on every slide.
  */
 export function MediaGallery({ id, title, items, start, onClose }: { id?: string; title: string; items: MediaItem[]; start?: string; onClose: () => void }) {
   const [category, setCategory] = useState<Category | ''>('')
@@ -280,29 +289,15 @@ export function MediaGallery({ id, title, items, start, onClose }: { id?: string
   )
   const index = Math.max(0, shown.findIndex((i) => i.asset_id === at))
   const item = shown[index]
-  const step = (by: number) => shown.length && setAt(shown[(index + by + shown.length) % shown.length].asset_id)
-  const swipe = useRef<number | null>(null)
+  const step = (by: number) => shown.length > 1 && setAt(shown[(index + by + shown.length) % shown.length].asset_id)
   return (
-    <Sheet
+    <Lightbox
+      open
       label={'All photos and media · ' + title}
       onClose={onClose}
-      className="gallery"
-      onKeyDown={(e) => {
-        if ((e.target as HTMLElement).closest('select')) return
-        if (e.key === 'ArrowRight') step(1), e.preventDefault()
-        if (e.key === 'ArrowLeft') step(-1), e.preventDefault()
-      }}
-    >
-      <div
-        className="galleryBody"
-        onPointerDown={(e) => (swipe.current = e.clientX)}
-        onPointerUp={(e) => {
-          if (swipe.current === null) return
-          const dx = e.clientX - swipe.current
-          swipe.current = null
-          if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1)
-        }}
-      >
+      onStep={shown.length > 1 ? step : undefined}
+      className="mediaGallery"
+      top={
         <div className="galleryFilters" role="group" aria-label="Filter the gallery">
           <label>
             Kind
@@ -330,31 +325,34 @@ export function MediaGallery({ id, title, items, start, onClose }: { id?: string
           )}
           <output aria-live="polite">{shown.length ? `${index + 1} of ${shown.length}` : 'Nothing matches'}</output>
         </div>
-        {item ? (
-          <div className="slide" data-asset-id={item.asset_id} data-display={item.display_class}>
-            <div className="slideMedia">
-              <Slide item={item} title={title} />
-            </div>
-            <p className="slideMeta">
-              <span className="photoDate">{dateLead(item.date_label)}</span>
-              <span className="classTag">{categoryLabel[item.category]}</span> {captionOf(item)}
-              <br />
-              <ItemCredit item={item} />
-            </p>
-          </div>
-        ) : (
+      }
+      caption={
+        item && (
+          <p className="slideMeta" data-asset-id={item.asset_id} data-display={item.display_class}>
+            <span className="photoDate">{dateLead(item.date_label)}</span>
+            <span className="classTag">{categoryLabel[item.category]}</span> {captionOf(item)}
+            <br />
+            <ItemCredit item={item} />
+            {showsImage(item) && item.display_class === 'credited_link' && item.url && (
+              <>
+                {' · '}
+                <a className="sourceCard" href={item.url} target="_blank" rel="noreferrer">
+                  Shown with credit. See it at its source <ArrowUpRight size={13} />
+                </a>
+              </>
+            )}
+          </p>
+        )
+      }
+    >
+      {item ? (
+        <Slide key={item.asset_id} item={item} title={title} />
+      ) : (
+        <StagePlain>
           <p>No item matches these filters.</p>
-        )}
-        <div className="galleryNav">
-          <button className="secondary" aria-label="Previous item" disabled={shown.length < 2} onClick={() => step(-1)}>
-            <ChevronLeft size={20} />
-          </button>
-          <button className="secondary" aria-label="Next item" disabled={shown.length < 2} onClick={() => step(1)}>
-            <ChevronRight size={20} />
-          </button>
-        </div>
-      </div>
-    </Sheet>
+        </StagePlain>
+      )}
+    </Lightbox>
   )
 }
 
