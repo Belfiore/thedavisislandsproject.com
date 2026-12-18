@@ -139,8 +139,8 @@ footer {
   background: currentColor;
   opacity: 0.58;
 }
-/* The links share whatever room the brand and search leave, up to 860 px:
-   ten sections cannot overflow the header at any width the row is shown. */
+/* The links share whatever room the brand and search leave, up to 860 px,
+   so the header cannot overflow at any width the row is shown. */
 nav {
   display: flex;
   flex: 0 1 860px;
@@ -175,6 +175,18 @@ nav a[aria-current]:after {
   border-left: 1px solid #c8cec3;
   padding-left: 2.25vw;
   min-height: 27px;
+}
+@media (min-width: 901px) and (max-width: 1320px) {
+  .header > nav a,
+  .searchTrigger {
+    font-size: 14px;
+  }
+  .searchTrigger span {
+    display: none;
+  }
+  .searchTrigger {
+    padding-left: 20px;
+  }
 }
 .menu {
   display: none;
@@ -530,41 +542,6 @@ dialog::backdrop {
     --gutter: 4.5vw;
     --header: 78px;
   }
-  /* Ten sections do not fit beside the brand below 1081 px: use the menu. */
-  .menu {
-    display: flex;
-    margin-left: 22px;
-  }
-  .searchTrigger {
-    margin-left: auto;
-    border: 0;
-  }
-  nav {
-    display: none;
-  }
-  nav.open {
-    display: grid;
-    position: absolute;
-    top: 100%;
-    width: 100%;
-    background: var(--paper);
-    left: 0;
-    padding: 12px var(--gutter) 28px;
-    box-shadow: 0 15px 20px #16383218;
-    gap: 0;
-    justify-content: normal;
-  }
-  nav a {
-    display: block;
-    padding: 14px 0;
-    border-top: 1px solid var(--line);
-  }
-  nav a[aria-current] {
-    color: var(--accent);
-  }
-  nav a[aria-current]:after {
-    display: none;
-  }
   .brand span {
     font-size: 21px;
   }
@@ -604,6 +581,43 @@ dialog::backdrop {
   }
   .air {
     left: 46%;
+  }
+}
+/* Eleven sections do not fit beside the brand below 1181 px: use the menu. */
+@media (max-width: 1180px) {
+  .menu {
+    display: flex;
+    margin-left: 22px;
+  }
+  .searchTrigger {
+    margin-left: auto;
+    border: 0;
+  }
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    width: 100%;
+    background: var(--paper);
+    left: 0;
+    padding: 12px var(--gutter) 28px;
+    box-shadow: 0 15px 20px #16383218;
+    gap: 0;
+    justify-content: normal;
+  }
+  nav a {
+    display: block;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  nav a[aria-current] {
+    color: var(--accent);
+  }
+  nav a[aria-current]:after {
+    display: none;
   }
 }
 @media (max-width: 900px) {
@@ -2038,12 +2052,7 @@ dialog::backdrop {
     display: none;
   }
 }
-/* Ten sections fit beside the brand down to 1081 px at 14 px. */
-@media (min-width: 1081px) and (max-width: 1230px) {
-  nav a {
-    font-size: 14px;
-  }
-}
+
 /* Home: the pointer to /storms, under the Village strip. */
 .homeStorms {
   padding-top: clamp(38px, 3.9vw, 80px);

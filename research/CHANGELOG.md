@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 (Batch 97xx: Davis Islands marketing, advertising, postcards and branding ephemera)
+
+- New section `research/branding/` with `catalog/sources.json` (7), `catalog/assets.json` (61, `ast-9701`..`ast-9761`), `catalog/claims.json` (16) and a README.
+- New dataset `research/datasets/branding/`: `branding-ephemera.json` and `.csv` (73 rows, 18 featured), `design-language-notes.md`, README.
+- Research log and acquisition queue (A9701..A9705) updated.
+- No binaries committed. Only `research/` changed.
+
 ## 2026-12-17 (Property Values, 90-Year Sales Database & Market Insights, research/property-values-96xx)
 
 - Added `research/property/catalog/`: `src-9601`..`src-9605`, `clm-9601`..`clm-9612`, plus `research/property/README.md`.

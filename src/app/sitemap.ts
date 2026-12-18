@@ -11,6 +11,7 @@ export default function sitemap() {
     '/storms',
     '/houses',
     '/values',
+    '/branding',
     '/places',
     '/about',
     '/sources',

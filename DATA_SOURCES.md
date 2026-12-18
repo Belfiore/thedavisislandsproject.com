@@ -77,6 +77,16 @@ The [houses dataset](research/datasets/dp-davis-houses/README.md) (52 rows, 94xx
 - **Photographs.** 25 photographs, each checked with HTTP 200 by research: Burgert Brothers images linked from the [Tampa-Hillsborough County Public Library](https://digitalcollections.hcplc.org/) with the library's credit, and 2007 Wikimedia Commons photographs under CC BY 2.5 or CC BY-SA 3.0 with author and licence. Browsers load them from their hosts. Nothing is copied into `public/`. A house with no photograph has a typographic plate, not a placeholder.
 - **Street View.** A dossier for a standing house can embed Google's Street View when `GOOGLE_EMBED_KEY` is set at build time. No key and no Street View image is in Git.
 
+## Branding, advertising and postcards
+
+The [branding dataset](research/datasets/branding/README.md) (73 items: 48 postcards, 15 street and signage photographs, 6 print advertisements, 3 maps and renderings, 1 brochure), its [design-language notes](research/datasets/branding/design-language-notes.md) and the batch 97xx [catalog](research/branding/README.md) feed `/branding`, "Selling the Dream". [The compiler](scripts/compile-branding.mjs) runs in `npm run catalog` and writes the ignored `src/content/branding.generated.json`.
+
+- **Pictures.** Only items marked public domain (66) or "no known copyright restrictions" (2, Boston Public Library Tichnor cards) are shown, each loaded from its repository's own address (USF, the Tampa-Hillsborough County Public Library, Digital Commonwealth, Internet Archive) with its credit line and a link to the record. Nothing is copied into `public/` or Git.
+- **Link only.** The USF card with an undetermined rights statement, the two Internet Archive airport cards and the USF Burgert bus photograph with no rights statement, and the Old Tampa Photos brochure (all rights reserved) are published as source cards. Their image addresses never leave `research/`.
+- **Words.** Printed copy is published exactly as research recorded it, with how it was read ("caption read on the preview", "title from item"). The exhibit's quotations and panel captions are checked word for word against the dataset at compile time. "Dream Islands Come True" and "Tampa's Own Venice" were not found on any item and are not quoted.
+- **What is left out.** The dataset's working notes and cross-reference column, and each claim's recorder and notes. Notes that warn a reader (an approximate catalog year, a visual interpretation, a rendering that may not have been built) are reworded as a public caution. A catalog year research calls approximate is shown as a decade; a catalog date earlier than the islands' name is shown as undated.
+- **Dates.** Exact days come from the batch catalog where it records them "as cataloged", or from the item title; otherwise the year, or the era.
+
 ## Candidates for review
 
 | Dataset | Suitability and status |
