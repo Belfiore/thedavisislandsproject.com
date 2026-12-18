@@ -12,6 +12,14 @@ Pool site way [1053697726](https://www.openstreetmap.org/way/1053697726) locates
 
 **G02 · [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:10m land and lakes**, public domain. Clipped to the Gulf and Florida and simplified for the storm-track map on `/storms` only. See [data/basemap/README.md](data/basemap/README.md). It gives orientation, not evidence about the island.
 
+**G03 · Waterfront landmarks**, research batch 93xx in [research/datasets/waterfront-landmarks](research/datasets/waterfront-landmarks/README.md), reviewed 2026-12-17. [scripts/compile-landmarks.mjs](scripts/compile-landmarks.mjs) reads it and writes the ignored `src/content/landmarks.generated.json`, which the five landmark cards on `/explore` and the scene read. Nothing under `research/` is changed and no picture is copied.
+
+- **Measured.** Roof heights of 25 buildings come from the 2025 lidar summary in `tgh-campus-massing.csv` and the scene data, on City outlines. The six hospital wings, eight piers and both runways are OpenStreetMap ways from G01. Runway length, width and displaced thresholds are the published airport figures. The mapped runway pavement agrees with them to under a metre in length.
+- **Assumed and said so.** The lidar summary has one set of figures for the whole main hospital complex, so each wing is drawn at one of those figures (5.28, 17.06, 20.88 and 35 to 42.31 m) and its card says the level is assumed. The mapped wings overhang the City outline in places, up to about 22 m at the Northeast Wing. Both outlines are kept. The Taneja Tower has no surveyed height and is not drawn.
+- **Dressing.** Boats, finger docks, pilings, hoists, trailers, kayaks, the fuel dock, runway and taxiway paint, court lines and colour, sand, the basin walk, garage decks, hangar doors, helipad positions and markings.
+- **Photographs.** 27 rows of `waterfront-media.csv`, each with HTTP 200 on its record page when research checked it: 22 from the Tampa-Hillsborough County Public Library's Burgert Brothers collection, 4 from Wikimedia Commons and 1 from the University of South Florida. A card links every picture to its record with its credit and licence. Commons and USF pictures load from the verified image address. Library pictures load from the library's own IIIF rendition of the verified item, by the same rule as the photographic register below. A test fails if any other address appears, or if a picture is found in `public/` or in Git.
+- **Conflict kept.** Research places the public boat ramp on the west shore of the Seaplane Basin. The map has both courtesy piers (ways 624251703 and 624251704) and the ramp's drive on the east shore, so the ramp is drawn there and the card states both accounts.
+
 ### Rebuild and review
 
 From the repository root, use Python 3.9+ with no extra packages. Reuse cached responses when possible. To request a fresh snapshot, run one small query at a time with an identifying agent. Check Overpass availability before retrying. A refresh will have new timestamps and may change way IDs.
@@ -55,3 +63,5 @@ The [asset catalog](research/catalog/assets.json) supplies titles, dates, credit
 | R03 | Village tenant histories | Match numbers 230, 232 and 238 to unit plans, dated directories and a current field check. Preserve gaps and relocations. |
 | R04 | Airport | Establish original terminal position and opening chronology with airport plans and dated references. |
 | R05 | Current geography | Reconcile parcel-free footprint counts, heights, boundaries and address points with city data after rights review. |
+| R06 | Tampa General roof levels | Extract per-wing roof heights from the 2025 lidar tiles (research task A9301), and the finished Taneja Tower from the next survey. Replace the assumed wing levels. |
+| R07 | Seaplane Basin ramp and beach | Settle which shore the public ramp is on, and survey the extent of the sand at the dog beach. |

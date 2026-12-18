@@ -553,8 +553,12 @@ export default function About() {
             or OpenStreetMap’s where the City has none, at heights measured from the 2025 USGS
             lidar survey. A height that could not be measured is an estimate and says so. Wall and
             roof colours, windows, rooftop equipment, trees and hedges outside the Village, the
-            colour of the water, finger docks, pilings and boats are atmospheric scene detail,
-            not records, and no boat is a dated historical vessel.
+            colour of the water, and along the waterfront the boats, the finger docks beyond the
+            mapped piers, the runway and court paint and the stepping of Tampa General’s roof
+            between its mapped wings are atmospheric scene detail grounded in the project’s
+            waterfront landmark research, which each{' '}
+            <Link href="/explore?landmark=tgh">landmark card</Link> cites. They are not records,
+            and no boat is a dated historical vessel.
           </p>
           <p>
             The earliest views use approximate chart traces. The{' '}
