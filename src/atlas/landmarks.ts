@@ -39,7 +39,7 @@ export const flightTime = 1400
  * The camera pose of a preset in a view of a given size. The span is fitted to the shorter side,
  * so a phone held upright sees the same ground as a desktop, from farther back.
  */
-export function poseOf(p: Preset, width: number, height: number): Pose {
+export function poseOf(p: Pick<Preset, 'at' | 'span' | 'bearing' | 'tilt'>, width: number, height: number): Pose {
   const aspect = width / Math.max(1, height)
   return {
     x: p.at[0],

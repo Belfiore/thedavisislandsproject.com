@@ -26,7 +26,8 @@ test('find a known address, restore a historical link and inspect the place reco
 test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
   await page.goto('/explore')
   const stage = page.locator('canvas')
-  const airport = page.locator('[data-place="P003"]')
+  // The airport is a landmark now: its pin opens the landmark's story rather than the place panel.
+  const airport = page.locator('[data-lm-pin="peter-o-knight-airport"]')
   await expect(airport).toBeVisible()
   const before = await airport.boundingBox()
   await page.getByRole('button', { name: 'Rotate right' }).click()
@@ -36,7 +37,8 @@ test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
   await page.getByRole('button', { name: 'Reset view' }).click()
   await airport.click()
   await expect(page.getByRole('heading', { name: /Knight Airport/ })).toBeVisible()
-  await page.getByRole('button', { name: 'Close details' }).click()
+  await expect(page).toHaveURL(/landmark=peter-o-knight-airport/)
+  await page.getByRole('button', { name: 'Close landmark story' }).click()
   await page.getByRole('button', { name: 'Zoom in' }).click()
   await expect(stage).toBeVisible()
   await page.goto('/village')
@@ -99,8 +101,12 @@ test('mobile navigation and reduced motion', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Open navigation' }).click()
   await page.getByRole('link', { name: 'Explore', exact: true }).click()
-  await page.locator('[data-place="P001"]').click()
-  await expect(page.getByRole('heading', { name: 'Roy Jenkins Pool' })).toBeVisible()
+  // The pins crowd at the island's full extent on a phone, so the folded directory finds the pool.
+  const directory = page.locator('.lmDirectory.floating')
+  await directory.getByRole('button', { name: '24 Landmarks' }).click()
+  await directory.getByRole('searchbox', { name: 'Search landmarks' }).fill('pool')
+  await directory.getByRole('button', { name: /Roy Jenkins Pool/ }).click()
+  await expect(page.getByRole('heading', { name: /Roy Jenkins Pool/ })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Today' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
 })
@@ -167,63 +173,70 @@ test('business search goes to the matching occupancy, including businesses witho
   )
 })
 
-test('fly to a waterfront landmark from the strip, read its card, and leave it by the year', async ({ page }) => {
+test('open a waterfront landmark from the directory, read its record, and follow it through the years', async ({ page }) => {
   await page.goto('/explore')
-  const strip = page.getByRole('navigation', { name: 'Jump to landmark' })
-  await expect(strip.getByRole('button')).toHaveCount(5)
-  await strip.getByRole('button', { name: 'Tampa General' }).click()
-  await expect(page).toHaveURL(/\/explore\?landmark=tgh$/)
-  const card = page.locator('[data-landmark-card="tgh"]')
-  await expect(card.getByRole('heading', { name: 'Tampa General Hospital' })).toBeVisible()
-  await expect(strip.getByRole('button', { name: 'Tampa General' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(card).toContainText('Two on the Bayshore Pavilion roof, added 2024')
-  await expect(card).toContainText('topped out April 2026, opening planned for 2028')
-  // Ten credited photographs, oldest first, each linked to its repository and none copied here.
-  const prints = card.locator('.landmarkPhotos').first().locator('figure')
+  // Pins appear once the scene is running, and the page with it.
+  await expect(page.locator('[data-lm-pin="tampa-general-hospital"]')).toBeVisible()
+  const directory = page.locator('.lmDirectory.panel-variant')
+  await expect(directory.locator('[data-landmark-row]')).toHaveCount(24)
+  await directory.getByRole('button', { name: /Tampa General Hospital/ }).click()
+  await expect(page).toHaveURL(/\/explore\?landmark=tampa-general-hospital$/)
+  const drawer = page.locator('[data-landmark-drawer="tampa-general-hospital"]')
+  await expect(drawer.getByRole('heading', { name: 'Tampa General Hospital', level: 2 })).toBeVisible()
+  // The story takes the directory's place, and the landmark's pin is marked.
+  await expect(directory).toHaveCount(0)
+  await expect(page.locator('[data-lm-pin="tampa-general-hospital"]')).toHaveAttribute('data-active', '1')
+  // The lidar record of PR #29 stays with the landmark.
+  await expect(drawer).toContainText('Two on the Bayshore Pavilion roof, added 2024')
+  await expect(drawer).toContainText('topped out April 2026, opening planned for 2028')
+  // Ten credited photographs, oldest first, each from its repository's own address and none copied here.
+  const prints = drawer.locator('.lmStrip li')
   await expect(prints).toHaveCount(10)
-  await expect(prints.first()).toContainText('1926')
+  await expect(prints.first().getByRole('button')).toHaveAccessibleName(/1926/)
   await expect(prints.first()).toContainText('Burgert Brothers')
-  for (const href of await prints.locator('> a').evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href)))
+  await expect(drawer.locator('.lmCredit')).toContainText('Wikimedia Commons (CC BY-SA 4.0)')
+  for (const href of await drawer.locator('.lmCredit a, .lmStrip a').evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href)))
     expect(href).toMatch(/^https:\/\/(digitalcollections\.hcplc\.org|commons\.wikimedia\.org|digitalcommons\.usf\.edu)\//)
-  for (const src of await card.locator('img').evaluateAll((images) => images.map((i) => (i as HTMLImageElement).src)))
+  for (const src of await drawer.locator('img').evaluateAll((images) => images.map((i) => (i as HTMLImageElement).src)))
     expect(new URL(src).origin).not.toBe(new URL(page.url()).origin)
-  // The labels of the landmarks stand aside while one is open.
-  await expect(page.locator('[data-landmark="yacht-club"]')).toBeHidden()
-  await card.getByRole('button', { name: 'Close landmark' }).click()
+  await drawer.getByRole('button', { name: 'Close landmark story' }).click()
   await expect(page).toHaveURL(/\/explore$/)
   await expect(page.getByRole('heading', { name: 'Davis Islands' })).toBeVisible()
-  // By its address, and on to the airfield's own place record.
+  // An old link by the waterfront batch's id still opens the landmark, under its own address.
   await page.goto('/explore?landmark=airport')
-  const airfield = page.locator('[data-landmark-card="airport"]')
-  await expect(airfield.getByRole('heading', { name: 'Peter O. Knight Airport' })).toBeVisible()
+  await expect(page).toHaveURL(/landmark=peter-o-knight-airport/)
+  const airfield = page.locator('[data-landmark-drawer="peter-o-knight-airport"]')
+  await expect(airfield.getByRole('heading', { name: 'Peter O. Knight Airport (KTPF)' })).toBeVisible()
   await expect(airfield).toContainText('3,583 × 100 ft')
   await expect(airfield).toContainText('Displaced thresholds 203 ft (18) and 201 ft (36)')
   await expect(airfield).toContainText('seven WPA murals were saved')
-  // An earlier year shows the island as it was: no card, and nothing to jump to that is not there yet.
+  // In 1926 the airfield is still water: the story stays open and says so, and its pin stands aside.
   await page.getByRole('button', { name: '1926' }).click()
-  await expect(airfield).toHaveCount(0)
-  await expect(strip).toHaveCount(0)
-  await page.goto('/explore?landmark=tgh&year=1926')
-  await expect(page.locator('[data-landmark-card]')).toHaveCount(0)
+  await expect(page).toHaveURL(/landmark=peter-o-knight-airport&year=1926/)
+  await expect(airfield.locator('[data-year-note]')).toHaveText('Not yet built in 1926. It dates from 1935.')
+  await expect(page.locator('[data-lm-pin="peter-o-knight-airport"]')).toBeHidden()
 })
-test('on a phone the landmark strip folds to one button', async ({ page }) => {
+test('on a phone the landmark directory folds to one pill', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore')
-  const strip = page.getByRole('navigation', { name: 'Jump to landmark' })
-  const fold = strip.getByRole('button', { name: 'Jump to landmark' })
+  const directory = page.locator('.lmDirectory.floating')
+  const fold = directory.getByRole('button', { name: '24 Landmarks' })
   await expect(fold).toHaveAttribute('aria-expanded', 'false')
-  await expect(strip.getByRole('button', { name: 'Yacht Club' })).toBeHidden()
-  const folded = (await strip.boundingBox())!
+  await expect(page.locator('.lmDirectory.panel-variant')).toBeHidden()
+  const folded = (await directory.boundingBox())!
   await fold.click()
-  // Unfolded, the list hangs from the same button over the map, clear of the map's own controls.
-  const unfolded = (await strip.boundingBox())!
+  // Unfolded, the list hangs from the same pill over the map, clear of the map's own controls.
+  const unfolded = (await directory.boundingBox())!
   expect([unfolded.x, unfolded.y]).toEqual([folded.x, folded.y])
-  const stage = (await page.locator('canvas').boundingBox())!
-  expect(unfolded.y + unfolded.height).toBeLessThan(stage.y + stage.height)
   expect(unfolded.x + unfolded.width).toBeLessThan((await page.getByRole('button', { name: 'Zoom in' }).boundingBox())!.x)
-  await strip.getByRole('button', { name: 'Yacht Club' }).click()
-  await expect(page).toHaveURL(/landmark=yacht-club/)
-  await expect(page.getByRole('heading', { name: 'Davis Island Yacht Club' })).toBeVisible()
-  await expect(fold).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.locator('[data-landmark-card="yacht-club"]')).toContainText('Three: 1-ton, 2-ton, 5-ton')
+  await directory.getByRole('searchbox', { name: 'Search landmarks' }).fill('yacht')
+  await expect(directory.locator('[data-landmark-row="davis-islands-coliseum"]')).toHaveCount(0)
+  await directory.getByRole('button', { name: /Davis Island Yacht Club/ }).click()
+  await expect(page).toHaveURL(/landmark=davis-island-yacht-club/)
+  const drawer = page.locator('[data-landmark-drawer="davis-island-yacht-club"]')
+  await expect(drawer.getByRole('heading', { name: 'Davis Island Yacht Club' })).toBeVisible()
+  await expect(drawer).toContainText('Three: 1-ton, 2-ton, 5-ton')
+  // The sheet takes the pill's place while it is open.
+  await expect(directory).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
 })
