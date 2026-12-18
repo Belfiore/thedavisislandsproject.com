@@ -1,3 +1,28 @@
+# Explorer sidebar and photographs · December 18, 2026
+
+Branch `claude/explorer-sidebar-redesign`, stacked on `claude/interactive-landmarks` (pull request 30), which rebuilt the sidebar this work changes and is not merged. Not deployed. `research/` was read and not changed, and no record, citation, source id, asset id, date or rights statement was edited.
+
+- **Sidebar order.** The landmark story and the place panel now read the same way: back to all places and close, the kind of place, the name, the address, the state and the map's year, the featured photograph with its date, caption and credit, previews and "View all N photographs", the introduction, key facts, the timeline, nearby places, "Measurements and map notes" and "Sources and references" behind labelled disclosures, then community actions. Tampa General opens with its 1927 history; roof heights and lidar wait in the disclosure. A landmark with no photograph shows no frame at all. When a place is open the sidebar widens to `clamp(380px, 32vw, 520px)` so the first photograph is in view without scrolling at 1280 by 720 and above.
+- **Photograph collection.** `src/components/gallery/collection.tsx` is used by both sidebars. The featured photograph keeps its proportions, the whole picture is the button that opens the gallery, and it carries a visible enlarge mark. Previews are 4:3 crops on purpose, so a row stays even; the gallery shows each one whole. Credits sit with each picture. A photograph taken in another year than the map's says so ("Photographed in 1934. The map is set to 1952."), and browsing never moves the year.
+- **Gallery.** `src/components/gallery/gallery.tsx` is a modal `<dialog>`, not the browser's full screen, loaded only when first opened. The picture is uncropped at its own aspect ratio, with the caption below it, never over it: date and date note, title, photographer, archive credit, licence, the project's own archive page and the original at its archive. Arrow keys, prev and next buttons, thumbnails and swipe move between photographs; +, -, 0, the buttons, Ctrl+wheel, double-click and pinch zoom to 400%, and a zoomed picture pans and resets on the next one. Escape closes the gallery and not the place. Tab goes round the gallery's controls. Focus returns to the exact button that opened it. Photograph changes are announced. A picture that fails keeps its caption and navigation, and zoom is disabled for it. The old landmark lightbox is removed.
+- **Phone.** Below 741px the sidebar is a full-width sheet over the map at half height, with a "More" and "Map" handle that expands it to 92%. Expanded, the map strip keeps only the selected pin, and its controls and years return when the sheet comes down. The sheet and the map scroll separately, with safe areas and dynamic viewport units. The gallery fills the screen, with its arrows under the picture.
+- **Place panel.** Panel is a client component on the same sheet. A place with a landmark story makes "Read the landmark story" its main action. Browsing photographs no longer writes `?photo=` to the address, but `?photo=` still opens a place with that photograph featured, in its own year only. A plain building says that no history is on record for it and puts its measurements in the disclosure.
+- **Dates.** Research writes full dates day first. `monthFirst` turns only the exact form "11 February 2023" into "February 11, 2023", as the rest of the site writes them; a month, a year or an approximate date is left alone.
+
+Departures from the brief, and why:
+
+- At 741 to 900px (a tablet held upright) the split view stays, with a 340px sidebar beside a 428px map, rather than the phone sheet. Both stay readable there, and the map does not jump under a sheet.
+- The timeline appears only where research gives dated milestones (the five waterfront landmarks) or a built and demolished pair (the lost landmarks). The others have no dated events to show, and none were invented.
+- "Copy link" sits next to the main action when there is one and in the community section otherwise.
+
+What is honest to say about it:
+
+- Library and Wikimedia pictures were checked in screenshots by fetching them outside the browser and handing them in; the headless browser itself is still refused. The tests check addresses, credits, records and the failed state.
+- At 1280px the site header's logo and menu touch. That is in the shared header, which this branch does not change.
+- The Village business-card gallery test (`buildings.spec.ts`) fails here as it does on `claude/interactive-landmarks`, waiting for thatssotampa.com, which this network refuses. The street walk test failed once at 390px and passed nine times in a row on both branches.
+
+Typecheck, 182 application tests and the production build passed. Of 66 Chrome journeys (7 new in `tests/browser/gallery.spec.ts`, and the landmark, journey and archive journeys that used the strip, the lightbox and the place photo buttons rewritten), 64 passed in the full run, with the two failures above. Checked at 1920 by 1080, 1440 by 900, 1280 by 720, 768 by 1024 and 390 by 844: landmarks with ten, five, one and no photographs, the two longest names, the Bay Isle place in 1926 and 1952, a plain building, the gallery on a desktop and a phone, the expanded phone sheet, and the story without WebGL.
+
 # Interactive landmarks · December 18, 2026
 
 Branch `claude/interactive-landmarks`, from main at `65862c3` (after pull requests 27 and 29). Pull request open, not merged and not deployed. `research/` was read and not changed.
