@@ -10,7 +10,8 @@
   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_467560_1921_62500_geo.tif",
   "sha256": "329045a7ea8254d277923149f0e237e09a8a68943c18f4d90a57f5cd93842458",
   "rights": "Public domain (US Government work).",
-  "repository": "USGS Historical Topographic Map Collection (topoView)"
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
  },
  {
   "id": "usgs-1944-31680",
@@ -33,7 +34,8 @@
   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348787_1944_31680_geo.tif",
   "sha256": "c9eb33bc17d31302b98c40a1eca390599106da932c7b593ce09b86eb6e7806cc",
   "rights": "Public domain (US Government work).",
-  "repository": "USGS Historical Topographic Map Collection (topoView)"
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Coast and Geodetic Survey for the Chief of Engineers"
  },
  {
   "id": "usgs-1947-25000-a",
@@ -46,7 +48,8 @@
   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348786_1947_25000_geo.tif",
   "sha256": "9cae093d2c5f0ad513f7df06635059bb6364a86179c44ef7cc582910e578273b",
   "rights": "Public domain (US Government work).",
-  "repository": "USGS Historical Topographic Map Collection (topoView)"
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "Army Map Service"
  },
  {
   "id": "usgs-1947-25000-b",
@@ -59,7 +62,8 @@
   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_467559_1947_25000_geo.tif",
   "sha256": "3b84e73ed63db2144d8ab5c3b22b7e38fa2c4612bd868a1edbf2aa6c736a0fc2",
   "rights": "Public domain (US Government work).",
-  "repository": "USGS Historical Topographic Map Collection (topoView)"
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "Army Map Service"
  },
  {
   "id": "usgs-1956-24000",
@@ -82,7 +86,8 @@
   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348783_1956_24000_geo.tif",
   "sha256": "31f71b5bcba8acffa48d7298e8f8d3d7e63f2676abdbbc73ce2f623783226a66",
   "rights": "Public domain (US Government work).",
-  "repository": "USGS Historical Topographic Map Collection (topoView)"
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
  },
  {
   "id": "usgs-1969-24000",
@@ -121,7 +126,8 @@
   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348784_1956_24000_geo.tif",
   "sha256": "4da5fe65d41693c8756700ea694b6e4260dde51c3bf5b81de8d33d5bb10740a0",
   "rights": "Public domain (US Government work).",
-  "repository": "USGS Historical Topographic Map Collection (topoView)"
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
  },
  {
   "id": "usgs-1981-24000",
@@ -160,7 +166,8 @@
   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348785_1956_24000_geo.tif",
   "sha256": "ee8f918a7c77afaa29c948a778733c96e71fc07df0eb6f4fea5e44c139bb5693",
   "rights": "Public domain (US Government work).",
-  "repository": "USGS Historical Topographic Map Collection (topoView)"
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
  },
  {
   "id": "usgs-1981-24000-copy",
@@ -173,7 +180,8 @@
   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348780_1956_24000_geo.tif",
   "sha256": "5619075467edd25091331deabdf9f01854d2bb188647e4d83de171f4d4f620f7",
   "rights": "Public domain (US Government work).",
-  "repository": "USGS Historical Topographic Map Collection (topoView)"
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
  },
  {
   "id": "usgs-1995-24000",
@@ -196,6 +204,7 @@
   "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348782_1995_24000_geo.tif",
   "sha256": "35aca615cc280e2605055fa06750c5b2b6c09d184649528bc13130fe3b48acae",
   "rights": "Public domain (US Government work).",
-  "repository": "USGS Historical Topographic Map Collection (topoView)"
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
  }
 ]

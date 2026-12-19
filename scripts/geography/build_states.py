@@ -64,7 +64,11 @@ def rounded(obj):
 
 
 def feature(props, geom_deg):
-    return {'type': 'Feature', 'properties': props, 'geometry': rounded(mapping(geom_deg))}
+    # Snap to a 1e-6 degree grid (about 0.1 m) keeping the outline valid, then write six decimals.
+    geom_deg = shapely.set_precision(geom_deg, 1e-6)
+    assert geom_deg.is_valid and not geom_deg.is_empty, props['id']
+    g = mapping(geom_deg)
+    return {'type': 'Feature', 'properties': props, 'geometry': {'type': g['type'], 'coordinates': rounded(g['coordinates'])}}
 
 
 def acres(g_m):
@@ -91,7 +95,7 @@ def main():
         g_m = metric(geom)
         states[sid] = (geom, g_m, max(f['properties']['positional_uncertainty_m'] for f in feats))
         features.append(feature({
-            'id': sid, 'role': 'land', 'title': title, 'short_source': short,
+            'id': sid, 'role': 'land', 'title': title, 'short_source': short, 'stop': int(sid[5:]),
             'depicted_start': p0['depicted_start'], 'depicted_end_exclusive': p0['depicted_end_exclusive'],
             'source_refs': sorted({s for f in feats for s in f['properties']['source_refs']}),
             'research_features': ids,
@@ -214,23 +218,20 @@ def main():
     }, degrees(zone_m)))
 
     # 6. Change between successive dated outlines, beyond their combined uncertainty.
-    pairs = [('land-1921', 'land-1942'), ('land-1942', 'land-1954'), ('land-1954', 'land-1969'),
+    # Made land since 1921 is `made_acres` on each outline; it is not drawn as a change.
+    pairs = [('land-1942', 'land-1954'), ('land-1954', 'land-1969'),
              ('land-1969', 'land-1981'), ('land-1981', 'land-1995'), ('land-1995', 'land-2026')]
     for a, b in pairs:
         _, am, ua = states[a]
         _, bm, ub = states[b]
         u = max(ua, ub)
-        if a == 'land-1921':
-            pieces = {k: multi(MultiPolygon([p for p in multi(x.difference(y)).geoms if p.area >= 1500]))
-                      for k, (x, y) in {'gained': (bm, am), 'lost': (am, bm)}.items()}
-        else:
-            pieces = {}
-            for kind, (x, y) in {'gained': (bm, am), 'lost': (am, bm)}.items():
-                raw = multi(x.difference(y))
-                core = multi(x.difference(y.buffer(u)).buffer(-2).buffer(2))
-                core = [p for p in core.geoms if p.area >= 1500]
-                keep = [p for p in raw.geoms if any(p.intersects(c) for c in core)]
-                pieces[kind] = multi(unary_union(keep)) if keep else MultiPolygon([])
+        pieces = {}
+        for kind, (x, y) in {'gained': (bm, am), 'lost': (am, bm)}.items():
+            raw = multi(x.difference(y))
+            core = multi(x.difference(y.buffer(u)).buffer(-2).buffer(2))
+            core = [p for p in core.geoms if p.area >= 1500]
+            keep = [p for p in raw.geoms if any(p.intersects(c) for c in core)]
+            pieces[kind] = multi(unary_union(keep)) if keep else MultiPolygon([])
         for kind, g in pieces.items():
             if g.is_empty:
                 continue
