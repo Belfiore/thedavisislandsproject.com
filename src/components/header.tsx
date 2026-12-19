@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react'
 import { Brand } from './brand'
+import { AccountArea, NavAccount } from './resident-stories/account'
 import { findPlaces, mapUrl, photos } from '@/content/records'
 import { stories } from '@/content/stories'
 import { occupancies, claim } from '@/content/evidence'
@@ -78,6 +79,7 @@ export function Header() {
             {title}
           </Link>
         ))}
+        <NavAccount onNavigate={close} />
       </nav>
       <button
         className="searchTrigger"
@@ -100,6 +102,7 @@ export function Header() {
       >
         <Bookmark size={21} />
       </Link>
+      <AccountArea />
       <button
         aria-controls="navigation"
         aria-label={open ? 'Close navigation' : 'Open navigation'}

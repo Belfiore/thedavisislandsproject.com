@@ -81,25 +81,29 @@ export function IntroSplashPlayer() {
       aria-label="Introduction animation"
       onTransitionEnd={(e) => e.target === ref.current && phase === 'leaving' && setPhase('gone')}
     >
-      <video
-        ref={video}
-        className="introVideo"
-        src="/media/intro.mp4"
-        poster="/media/intro-poster.webp"
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-        onEnded={dismiss}
-        onError={dismiss}
-        onLoadedMetadata={(e) => {
-          // Allow the clip's length plus three seconds, and never more than twelve.
-          const ms = Math.min((e.currentTarget.duration || 0) * 1000 + 3000, MAX_WAIT_MS)
-          clearTimeout(timer.current)
-          timer.current = setTimeout(dismiss, ms)
-        }}
-      />
+      <div className="introFrame">
+        <div className="introStage">
+          <video
+            ref={video}
+            className="introVideo"
+            src="/media/intro.mp4"
+            poster="/media/intro-poster.webp"
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            onEnded={dismiss}
+            onError={dismiss}
+            onLoadedMetadata={(e) => {
+              // Allow the clip's length plus three seconds, and never more than twelve.
+              const ms = Math.min((e.currentTarget.duration || 0) * 1000 + 3000, MAX_WAIT_MS)
+              clearTimeout(timer.current)
+              timer.current = setTimeout(dismiss, ms)
+            }}
+          />
+        </div>
+      </div>
       <button type="button" className="introSkip" onClick={dismiss} aria-keyshortcuts="Escape">
         Skip intro
       </button>
