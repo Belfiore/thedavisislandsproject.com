@@ -7,6 +7,7 @@
 //   (CHROME_CHANNEL=chrome if Playwright's own Chromium build is not installed)
 //
 // Options: --url (default http://127.0.0.1:3131), --out (default .local/storm-profile), --label,
+// --stages (holds,lightning,replays,switches,breakdown), --query (more of the address),
 // --replays N (full replays, Helene, Milton, Helene, ...; default 3), --switches N (default 10),
 // --hold S (seconds to time each steady moment; default 8), --no-trace, --quick (one replay, two
 // moments, two switches: a smoke run).
@@ -42,10 +43,16 @@ const analyze = flag('analyze', '')
 const base = flag('url', process.env.TEST_URL ?? 'http://127.0.0.1:3131')
 const label = flag('label', (process.env.SOFTWARE_GL ? 'swgl-' : 'default-') + Date.now())
 const out = join(flag('out', '.local/storm-profile'), label)
-const replays = Number(flag('replays', quick ? 1 : 3))
-const switches = Number(flag('switches', quick ? 2 : 10))
+// --stages picks stages by name: holds, lightning, replays, switches, breakdown (default: all).
+const stages = new Set(
+  String(flag('stages', 'holds,lightning,replays,switches,breakdown')).split(','),
+)
+let replays = Number(flag('replays', quick ? 1 : 3))
+const switches = stages.has('switches') ? Number(flag('switches', quick ? 2 : 10)) : 0
 const holdSeconds = Number(flag('hold', quick ? 4 : 8))
 const tracing = !flag('no-trace', false)
+// --query adds to the address, e.g. --query stormaa=1 (antialiasing on) or stormlevel=0.
+const query = flag('query', '') ? '&' + flag('query', '') : ''
 const width = Number(flag('width', 1440)),
   height = Number(flag('height', 900))
 mkdirSync(out, { recursive: true })
@@ -72,6 +79,7 @@ const browser = await chromium.launch({
 const events = { crashed: false, disconnected: false, contextLost: 0, console: [], pageErrors: [] }
 browser.on('disconnected', () => (events.disconnected = true))
 const context = await browser.newContext({ viewport: { width, height } })
+context.setDefaultTimeout(20000)
 let page, cdp
 async function openPage() {
   page = await context.newPage()
@@ -275,8 +283,8 @@ function readTrace(list) {
 
 // ── The page ──
 async function load() {
-  log('loading', base + '/storms?stormdebug=1')
-  await page.goto(base + '/storms?stormdebug=1', { waitUntil: 'load' })
+  log('loading', base + '/storms?stormdebug=1' + query)
+  await page.goto(base + '/storms?stormdebug=1' + query, { waitUntil: 'load' })
   theatre = page.locator('.theatre')
   await theatre.locator('.theatreView').scrollIntoViewIfNeeded()
   await page.waitForFunction(
@@ -309,6 +317,7 @@ const result = {
   renderer: null,
   baseline: null,
   holds: [],
+  breakdown: null,
   lightning: null,
   freezes: [],
   replays: [],
@@ -362,7 +371,7 @@ try {
   const camera = (name) => theatre.locator('.theatreViews').getByRole('button', { name })
 
   // ── 1. Steady moments on the overview camera ──
-  await startTrace()
+  if (stages.has('holds')) await startTrace()
   const moments = [
     ['helene', /Afternoon calm/, 'Helene afternoon', 'Island Overview'],
     ['helene', /Peak surge & blackout/, 'Helene peak 12:42 AM', 'Island Overview'],
@@ -370,8 +379,14 @@ try {
     ['milton', /Bay pulled out/, 'Milton low, seawall camera', 'Seawall & Bayfront'],
     ['helene', /Aftermath/, 'Helene aftermath', 'Island Overview'],
   ]
-  for (const [key, chapterName, name, view] of quick ? moments.slice(1, 3) : moments) {
+  // Each moment on a freshly loaded page: the scene's own clock, and its lightning, start again.
+  for (const [key, chapterName, name, view] of !stages.has('holds')
+    ? []
+    : quick
+      ? moments.slice(1, 3)
+      : moments) {
     if (events.crashed) break
+    await load()
     await storm(key === 'helene' ? /Helene/ : /Milton/).click()
     await chapter(chapterName).click()
     await camera(view).click()
@@ -381,7 +396,16 @@ try {
     await stats(true)
     await sleep(holdSeconds * 1000)
     const s = await stats(true)
-    await page.evaluate(() => window.__stormDebug?.hold(false))
+    if (s === FROZEN) {
+      result.holds.push({ name, view, frozen: true })
+      await reopen('hold ' + name)
+      continue
+    }
+    await within(
+      page.evaluate(() => window.__stormDebug?.hold(false)),
+      20000,
+      null,
+    )
     result.holds.push({ name, view, stats: s, processes: processMemory() })
     save()
     log(
@@ -403,10 +427,67 @@ try {
       s?.engine?.quality,
     )
   }
-  result.traces.push({ stage: 'holds', ...(await stopTrace('holds')) })
+  if (stages.has('holds')) result.traces.push({ stage: 'holds', ...(await stopTrace('holds')) })
+
+  // ── 1a. Where a frame's time goes: each part left out in turn, then each level held ──
+  if (stages.has('breakdown')) {
+    await load()
+    const able = await page.evaluate(() => typeof window.__stormDebug?.hide === 'function')
+    if (able) {
+      await storm(/Helene/).click()
+      await chapter(/Peak surge & blackout/).click()
+      await camera('Island Overview').click()
+      await sleep(2800)
+      await page.evaluate(() => window.__stormDebug.hold(true))
+      const measure = async (name) => {
+        await sleep(1500)
+        await stats(true)
+        await sleep(Number(flag('breakdown-seconds', 6)) * 1000)
+        const s = await stats(true)
+        const row = {
+          name,
+          frame: s?.frameInterval,
+          busy: s?.frameBusy?.avg,
+          gpu: s?.gpuMs,
+          calls: s?.calls,
+          quality: s?.engine?.quality,
+          buffer: s?.buffer,
+        }
+        log('breakdown', name.padEnd(18), 'frame avg', row.frame?.avg, 'p95', row.frame?.p95)
+        return row
+      }
+      const startLevel = await page.evaluate(() => window.__stormStats().quality)
+      await page.evaluate((l) => window.__stormDebug.level(l), startLevel)
+      const rows = [await measure('everything')]
+      for (const part of [
+        'rain',
+        'sky',
+        'bay',
+        'sheet',
+        'lamps',
+        'buildings',
+        'greenery',
+        'town',
+        'detail',
+      ]) {
+        await page.evaluate((p) => window.__stormDebug.hide(p, true), part)
+        rows.push(await measure('without ' + part))
+        await page.evaluate((p) => window.__stormDebug.hide(p, false), part)
+      }
+      for (const level of [0, 1, 2, 3, 4]) {
+        await page.evaluate((l) => window.__stormDebug.level(l), level)
+        rows.push(await measure('level ' + level))
+      }
+      await page.evaluate(() => window.__stormDebug.level(null))
+      await page.evaluate(() => window.__stormDebug.hold(false))
+      result.breakdown = { startLevel, rows }
+      save()
+    } else result.breakdown = { unavailable: 'this build has no __stormDebug.hide' }
+  }
 
   // ── 1b. Lightning: Helene's peak held long enough for sheet lightning to fire ──
-  if (!quick || flag('lightning', false)) {
+  if (stages.has('lightning') && (!quick || flag('lightning', false))) {
+    await load()
     await storm(/Helene/).click()
     await chapter(/Peak surge & blackout/).click()
     await camera('Island Overview').click()
@@ -450,13 +531,16 @@ try {
     save()
   }
 
-  // ── 2. Full replays at the fastest speed ──
-  const speedButton = theatre.locator('.theatreSpeed')
+  // ── 2. Full replays at the fastest speed, one after another on one page ──
+  await load()
+  result.beforeReplays = { heap: await settledHeap(), stats: await stats(true) }
+  if (!stages.has('replays')) replays = 0
   for (let n = 0; n < replays && !events.crashed; n++) {
     const key = n % 2 ? 'milton' : 'helene'
     await storm(key === 'helene' ? /Helene/ : /Milton/).click()
     await camera('Island Overview').click()
     await theatre.getByRole('slider', { name: /Time in the replay/ }).fill('0')
+    const speedButton = theatre.locator('.theatreSpeed')
     for (let i = 0; i < 3 && (await speedButton.textContent())?.trim() !== '4×'; i++)
       await speedButton.click()
     await sleep(2600)
