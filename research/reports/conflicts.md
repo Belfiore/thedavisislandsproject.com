@@ -783,6 +783,14 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Claims: clm-10012, clm-10013, clm-10015, clm-10017
 - To resolve: Polk city directories 1930-1990 for 30/32 Davis Blvd; HCPLC newspaper search for "Seaborn".
 
+## cfl-1101 Injuries to the F-4C crew on 26 May 1966
+
+- Sides: Old Tampa Photos says contemporary newspaper reports stated both pilots suffered only slight back injuries (clm-11037). The same page later records the co-pilot's daughter saying her father sustained a broken neck, a broken back on landing, and permanent nerve damage in his right shoulder (clm-11042).
+- Possible reason: Early news reports understated the injuries, or the two accounts describe different moments after the ejection.
+- Status: Open. Both accounts are kept.
+- Claims: clm-11037, clm-11042
+- To resolve: Contemporary Tampa newspaper pages for 26 and 27 May 1966, and any later medical or Air Force report.
+
 ## cfl-1006 Location of the Catholic Women's Club
 
 - Sides: The floridahistory tour places the Catholic Womens Club (1926) at 31 Aegean Street, later a residence. The 1931 Sanborn shows a Catholic Women's Club at the north end of Davis Boulevard (bld-4203).

@@ -6,6 +6,7 @@ import './globals.css'
 import '@/components/viewer/viewer.css'
 // Accounts, Resident Stories, the story editor and moderation.
 import '@/components/resident-stories/resident-stories.css'
+import '@/components/old-tampa-photos.css'
 import { Header } from '@/components/header'
 import type { Metadata, Viewport } from 'next'
 import { Brand } from '@/components/brand'

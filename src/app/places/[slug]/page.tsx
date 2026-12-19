@@ -21,6 +21,7 @@ import { notFound } from 'next/navigation'
 import { Compass, ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { Share } from '@/components/share'
+import { OldTampaPhotos } from '@/components/old-tampa-photos'
 type Props = { params: Promise<{ slug: string }> }
 async function get({ params }: Props) {
   return entryBySlug((await params).slug) ?? notFound()
@@ -135,7 +136,23 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
         )}
         <Share />
       </div>
+      {e.slug === 'f-4c-phantom-crash-1966' && (
+        <p>
+          <Link className="textlink" href="/stories/f-4c-phantom-crash">
+            Read the story of the crash
+          </Link>
+        </p>
+      )}
       <DirectoryRecord e={e} heading="The record" />
+      <OldTampaPhotos
+        heading={e.category === 'events' ? 'Photographs and sources' : 'Old Tampa Photos'}
+        gazetteerId={e.gazetteerId}
+        placeSlug={e.slug}
+        landmark={e.landmark}
+        researchId={e.researchId}
+        eventId={e.category === 'events' ? e.id : undefined}
+        extraPlaceId={e.id}
+      />
     </article>
   )
 }
@@ -213,6 +230,7 @@ export default async function PlacePage(props: Props) {
           <h3>Open questions</h3>
           <p>{p.gap}</p>
           <DirectoryRecord e={e} />
+          <OldTampaPhotos gazetteerId={e.gazetteerId} placeSlug={p.slug} landmark={e.landmark} researchId={p.researchId} />
           {p.district && (
             <Link className="textlink" href="/village/records">
               Business &amp; unit records

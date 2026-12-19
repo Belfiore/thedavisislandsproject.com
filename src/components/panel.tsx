@@ -11,6 +11,8 @@ import { centre, heightOf } from '@/atlas/geo'
 import { facing } from '@/atlas/street/outline'
 import type { IslandBuilding } from '@/content/island'
 import { Invite } from '@/community/invite'
+import { OldTampaPhotos } from './old-tampa-photos'
+import { entryBySlug } from '@/content/directory'
 import { PhotoCollection } from './gallery/collection'
 import { SheetBar, useScrolledPast } from './sheet-bar'
 import type { GalleryItem } from './gallery/types'
@@ -217,6 +219,13 @@ export function Panel({
               </Link>
               <Share />
             </div>
+            <OldTampaPhotos
+              placeSlug={p.slug}
+              gazetteerId={entryBySlug(p.slug)?.gazetteerId}
+              researchId={p.researchId}
+              eventId={p.researchId?.startsWith('evt-') ? p.researchId : undefined}
+              landmark={entryBySlug(p.slug)?.landmark}
+            />
             <div className="lmRecords">
               <Invite className="secondary" href={'/community?place=' + p.slug}>
                 <Feather size={16} aria-hidden="true" /> Share a memory

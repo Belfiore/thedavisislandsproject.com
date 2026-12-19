@@ -20,6 +20,15 @@ What is honest to say about it:
 
 Typecheck and 261 application tests passed (15 new: byline, rich-text sanitising against script, attribute and link tricks, upload sniffing, EXIF and GPS removal, dates, the story and revision lifecycle, role and ownership checks, quotes, reports, suggested places, fixture gating and safe redirects). The row level security check passed against a local Postgres 16. The production build passed with no Resident Stories variables set. The 4 new Chrome journeys in `tests/browser/resident-stories.spec.ts` passed (tabs and empty state; write, autosave, photo, preview and send; another account getting 404 for someone's draft and 403 from moderation; an editor approving, the public page hiding private details, a public photo with no EXIF, and the shared lightbox). The full run of 115 Chrome journeys passed, including `community.spec.ts` against the review desk's new address and `production.spec.ts` against a host-like server with no Resident Stories settings. They ran against the container's preinstalled Chromium, linked under the build number this Playwright expects; the config is unchanged for that. Checked by eye at 1440, 768 and 390. Screenshots, with test data only, are in `docs/pull-requests/resident-stories/`.
 
+# Old Tampa Photos index, location associations and Events · December 19, 2026
+
+Branch `cursor/old-tampa-photos-locations-80a9`, from main at `f2c70a5`. One pull request, not merged and not deployed.
+
+- **Index.** All 31 entries on the Old Tampa Photos Davis Islands index are catalogued as link-only records (batch 110xx) and associated with the matching landmark, gazetteer place, Village building or event. Clicking Mirasol, the pharmacy, the tennis club and the other locations shows those entries. Photographs are not copied: each item links to Old Tampa Photos, with credit and All Rights Reserved. Where the landmark already has an HCPLC or Wikimedia photograph, that open archive record is listed beside the link.
+- **Mirasol basin.** The 1928 “Boats in the Mirasol Hotel Yacht Basin” entry is under Hotel Mirasol, as asked. Old Tampa Photos argues the basin is Marjorie Park Marina; that second association is kept.
+- **Events.** `/places` and the Explore map have an Events category. Every event has a map pin: the 26 May 1966 F-4C crash at 695 Geneva Place, the 25 February 1971 police helicopter crash at Peter O. Knight, the 20 July 2012 C-17 landing at Peter O. Knight, and the 26 January 1967 Coliseum fire. Pins that share a landmark point are offset slightly so the landmark pin stays clickable.
+- **F-4C story.** `/stories/f-4c-phantom-crash` tells the crash in original prose, cites the Old Tampa Photos page, and shows three Gandy Collection photographs from USF Digital Commons under CC BY-NC 3.0. No Squarespace image is copied or hotlinked. The newspaper injury report and the co-pilot’s daughter’s later account are both kept.
+
 # Creation & Land Boom, 1924 to 1926: a six-chapter series in /stories · December 19, 2026
 
 Branch `claude/creation-story-series`, from main at `c77bc43`. Nothing under `research/` was edited. One pull request, not merged and not deployed.

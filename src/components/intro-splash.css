@@ -1,0 +1,66 @@
+/* Full-screen intro. The background is the exact corner colour of the video's first and last frames
+   (#062d29), so the clip, its poster and the backdrop show no seam. */
+.introSplash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #062d29;
+  opacity: 1;
+  transition: opacity 500ms ease-out;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+.introSplash[data-state='leaving'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.introVideo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The padding is the safe margin, so the artwork never meets the screen edge. */
+  padding: clamp(20px, 6vw, 64px);
+  object-fit: contain;
+  background: #062d29;
+}
+.introSkip {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  padding: 10px 16px;
+  min-height: 44px;
+  border: 1px solid rgb(247 241 228 / 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: #f7f1e4;
+  font: 500 14px/1 var(--sans, 'DM Sans Variable', sans-serif);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  opacity: 0.8;
+  transition:
+    opacity 150ms,
+    background-color 150ms;
+}
+.introSkip:hover {
+  opacity: 1;
+  background: rgb(247 241 228 / 0.1);
+}
+.introSkip:focus-visible {
+  opacity: 1;
+  outline: 2px solid #f7f1e4;
+  outline-offset: 3px;
+}
+/* Set by the inline script before first paint for returning visitors, reduced motion and automation. */
+html[data-intro-skip] .introSplash {
+  display: none;
+}
+/* Lock page scroll while the overlay is up, from server HTML on. It unlocks as the fade begins and
+   when the element is removed, with no script to undo. */
+html:not([data-intro-skip]):has(.introSplash:not([data-state='leaving'])) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .introSplash {
+    display: none;
+  }
+}

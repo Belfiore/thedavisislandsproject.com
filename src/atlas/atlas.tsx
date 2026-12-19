@@ -30,6 +30,7 @@ import { front, frontOfWay } from './street/record'
 import { atPlace } from '@/content/photographs'
 import { places, placeBySlug, present, recordAt, yearStops, type Place } from '@/content/records'
 import { spotPlace } from '@/content/directory'
+import { islandEvents } from '@/content/old-tampa-photos'
 import { type AtlasData, type Building } from './geo'
 import { Footprints, ChevronLeft } from 'lucide-react'
 import { length } from './street/route'
@@ -38,6 +39,7 @@ import type { start, View } from './scene'
 import type { IslandBuilding } from '@/content/island'
 import { catalog, landmarkBySlug, placeOf, viewOf } from '@/content/landmark-catalog'
 import { allLandmarks, LandmarkDirectory, LandmarkPins, type Filter } from './landmark-layer'
+import { EventPins } from './event-layer'
 import { houseBySlug, firstYear as houseFirst, type House } from '@/content/houses'
 import { HouseDrawer, HouseLayerPanel, HouseLayerSwitch, HousePins, HouseYearBar, marksOf, shownHouses } from './houses-layer'
 import './atlas.css'
@@ -530,6 +532,23 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                 onHover={setPointedAt}
               />
             )}
+            {!village && !layer && islandEvents.length > 0 && (
+              <section className="eventDirectory" aria-label="Historical events">
+                <h2 className="lmDirectoryTitle">Events</h2>
+                <ul className="lmRows">
+                  {islandEvents.map((ev) => (
+                    <li key={ev.slug}>
+                      <button className="lmRow" data-event-row={ev.slug} onClick={() => go(spotPlace(ev.slug)!)}>
+                        <span className="lmRowText">
+                          <b>{ev.name}</b>
+                          <small>{ev.date_label}</small>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {!village && <PeriodRecord year={year} />}
             <Link className="more" href={village ? '/stories/east-davis-boulevard' : '/places'}>
               {village ? 'Read the story of East Davis' : 'Browse all places'}
@@ -565,6 +584,9 @@ export default function Atlas({ village = false }: { village?: boolean }) {
           )}
           {!village && !layer && status === 'ready' && (
             <LandmarkPins year={year} filter={filter} active={mark?.slug} hovered={pointedAt} onSelect={(slug) => visit(slug)} onHover={setPointedAt} />
+          )}
+          {!village && !layer && status === 'ready' && (
+            <EventPins active={place?.slug} onSelect={(slug) => go(spotPlace(slug)!)} />
           )}
           {layer && status === 'ready' && <HousePins list={pinned} selected={house} onSelect={openHouse} />}
           {village &&
