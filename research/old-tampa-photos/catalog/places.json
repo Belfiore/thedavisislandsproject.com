@@ -1,0 +1,24 @@
+[
+  {
+    "id": "plc-11001",
+    "name": "F-4C crash site, Geneva Place near Jamaica Avenue",
+    "place_type": "event_site",
+    "existence": {
+      "start": "1966-05-26",
+      "end": "1966-05-27",
+      "precision": "day",
+      "note": "Residential block named by Old Tampa Photos. The pin is the parcel centroid of 695 Geneva Pl."
+    }
+  },
+  {
+    "id": "plc-11002",
+    "name": "Proposed Yacht Club Section of Davis Islands",
+    "place_type": "planned_district",
+    "existence": {
+      "start": "1924",
+      "end": "1927",
+      "precision": "approximate",
+      "note": "Shown on 1920s promotional material. Never built. No sourced coordinate for the planned district."
+    }
+  }
+]

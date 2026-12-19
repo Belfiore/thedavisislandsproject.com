@@ -159,7 +159,23 @@ function Auction() {
     </>
   )
 }
-const scenes = { auction: Auction, pool: Pool, storm: Storm, runway: Runway }
+function Crash() {
+  return (
+    <>
+      <path fill="#d7e4dc" d="M0 0H660V400H0Z" />
+      <path fill="#8fb3a8" d="M0 248H660V400H0Z" />
+      <path fill="#c9b48a" d="M0 268H660V292H0Z" />
+      <path fill="#f3ead4" d="M78 168H250V292H78Z" />
+      <path fill="#a65032" d="M68 168L164 108L260 168Z" />
+      <path fill="#114933" d="M148 214H180V292H148Z" />
+      <path fill="#114933" d="M98 196H128V226H98ZM200 196H230V226H200Z" />
+      <path fill="#3d4a46" d="M310 214L470 198L492 214L468 236L318 248Z" />
+      <path fill="#2a3330" d="M448 176L468 214L448 214Z" />
+      <circle cx="548" cy="92" r="36" fill="#f0d7a2" />
+    </>
+  )
+}
+const scenes = { auction: Auction, pool: Pool, storm: Storm, runway: Runway, crash: Crash }
 export function StoryArt({ scene }: { scene: keyof typeof scenes }) {
   const Scene = scenes[scene]
   return (

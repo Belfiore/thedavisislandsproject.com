@@ -1,0 +1,1056 @@
+[
+  {
+    "id": "ast-11001",
+    "asset_type": "photograph",
+    "title": "Bay Isle Building at 238 East Davis Boulevard",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1941 and later views. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11002"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "bay-isle-building-238-east-davis-boulevard",
+    "url": "https://www.oldtampaphotos.com/bay-isle-building-238-east-davis-boulevard",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "the-village-east-davis-blvd"
+    ],
+    "gazetteer_ids": [
+      "gaz-106",
+      "gaz-107"
+    ],
+    "place_slugs": [
+      "bay-isle-building"
+    ],
+    "building_refs": [
+      "bld-0005"
+    ],
+    "event_refs": [],
+    "notes": "The page shows Burgert Brothers views of the Bay Isle Building and a 2020 photograph of Fountain Square."
+  },
+  {
+    "id": "ast-11002",
+    "asset_type": "photograph",
+    "title": "Berkley Preparatory School front",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1936 hotel view; later campus. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11003"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "berkeley-preparatory-school-davis-islands",
+    "url": "https://www.oldtampaphotos.com/berkeley-preparatory-school-davis-islands",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [],
+    "gazetteer_ids": [
+      "gaz-053",
+      "gaz-026"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-4202"
+    ],
+    "event_refs": [],
+    "notes": "The page records Berkeley Preparatory School's 1962 purchase of the Davis Islands Hotel and Islands Club at 102 Biscayne Ave."
+  },
+  {
+    "id": "ast-11003",
+    "asset_type": "photograph",
+    "title": "Hotel Biscayne, 100-106 Biscayne Avenue",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1936. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11004"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "biscayne-hotel-100-106-biscayne-avenue",
+    "url": "https://www.oldtampaphotos.com/biscayne-hotel-100-106-biscayne-avenue",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [],
+    "gazetteer_ids": [
+      "gaz-026"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-4202"
+    ],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1936 view of Hotel Biscayne, later Casa del Mirasol."
+  },
+  {
+    "id": "ast-11004",
+    "asset_type": "photograph",
+    "title": "Boats in the Mirasol Hotel Yacht Basin",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1928. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11005"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "boats-in-the-mirasol-hotel-yacht-basin",
+    "url": "https://www.oldtampaphotos.com/boats-in-the-mirasol-hotel-yacht-basin",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "hotel-mirasol",
+      "marjorie-park-marina"
+    ],
+    "gazetteer_ids": [
+      "gaz-022",
+      "gaz-011"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0007"
+    ],
+    "event_refs": [],
+    "notes": "The Burgert ledger titles the 1928 photograph as the Mirasol Yacht Basin. Old Tampa Photos argues the basin is Marjorie Park's, with the Mirasol in the background. Both associations are kept."
+  },
+  {
+    "id": "ast-11005",
+    "asset_type": "photograph",
+    "title": "The Cat Man boat between Tampa General and Bayshore Blvd.",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "circa 1970. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11006"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "the-cat-man-barge-in-front-of-tampa-general",
+    "url": "https://www.oldtampaphotos.com/the-cat-man-barge-in-front-of-tampa-general",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "tampa-general-hospital"
+    ],
+    "gazetteer_ids": [
+      "gaz-057"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0009"
+    ],
+    "event_refs": [],
+    "notes": "Gandy Collection view of Gerhard Stiller's boat moored between Tampa General Hospital and Bayshore Boulevard."
+  },
+  {
+    "id": "ast-11006",
+    "asset_type": "photograph",
+    "title": "View of Davis Boulevard looking northwest towards Hyde Park, from the Palace of Florence",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1926. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11007"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-boulevard-looking-northwest-towards-hyde-park",
+    "url": "https://www.oldtampaphotos.com/davis-boulevard-looking-northwest-towards-hyde-park",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "palace-of-florence",
+      "venetian-apartments",
+      "spanish-apartments",
+      "dp-davis-administration-building"
+    ],
+    "gazetteer_ids": [
+      "gaz-023",
+      "gaz-028",
+      "gaz-025",
+      "gaz-051",
+      "gaz-030"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0008"
+    ],
+    "event_refs": [],
+    "notes": "1926 view from the Palace of Florence along Davis Boulevard, naming the Royal Poinciana, Administration Building, Spanish Apartments and Venetian Apartments."
+  },
+  {
+    "id": "ast-11007",
+    "asset_type": "photograph",
+    "title": "Davis Islands Coliseum",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "Hampton Dunn Collection. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11008"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-coliseum",
+    "url": "https://www.oldtampaphotos.com/davis-islands-coliseum",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "davis-islands-coliseum"
+    ],
+    "gazetteer_ids": [
+      "gaz-039"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0006"
+    ],
+    "event_refs": [],
+    "notes": "Coliseum compilation, including the 15 December 1925 opening."
+  },
+  {
+    "id": "ast-11008",
+    "asset_type": "photograph",
+    "title": "Davis Islands Country Club, Bosphorus and Ithaca Avenues, front facade with circular driveway",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "clubhouse views. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11009"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-country-club",
+    "url": "https://www.oldtampaphotos.com/davis-islands-country-club",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "davis-islands-country-club"
+    ],
+    "gazetteer_ids": [
+      "gaz-040"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-9503"
+    ],
+    "event_refs": [],
+    "notes": "Country Club clubhouse at Bosphorus and Ithaca Avenues."
+  },
+  {
+    "id": "ast-11009",
+    "asset_type": "photograph",
+    "title": "Davis Islands Fire Station No 17, 601 E Davis Blvd.",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1973. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11010"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-fire-station-601-e-davis-blvd",
+    "url": "https://www.oldtampaphotos.com/davis-islands-fire-station-601-e-davis-blvd",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "tampa-fire-station-17"
+    ],
+    "gazetteer_ids": [
+      "gaz-059"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-9506"
+    ],
+    "event_refs": [],
+    "notes": "Gandy Collection 1973 view of Fire Station No. 17."
+  },
+  {
+    "id": "ast-11010",
+    "asset_type": "photograph",
+    "title": "Davis Island Garden Club, 81 Columbia Drive",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1958. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11011"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-island-garden-club-81-columbia-drive",
+    "url": "https://www.oldtampaphotos.com/davis-island-garden-club-81-columbia-drive",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "davis-islands-garden-club"
+    ],
+    "gazetteer_ids": [
+      "gaz-042"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-9309"
+    ],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1958 view of the Garden Club at 81 Columbia Drive."
+  },
+  {
+    "id": "ast-11011",
+    "asset_type": "photograph",
+    "title": "Davis Islands Garage, 6 Columbia Dr",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1927. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11012"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-garage-6-columbia-drive",
+    "url": "https://www.oldtampaphotos.com/davis-islands-garage-6-columbia-drive",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [],
+    "gazetteer_ids": [
+      "gaz-109"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0016"
+    ],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1927 view of the Davis Islands Garage."
+  },
+  {
+    "id": "ast-11012",
+    "asset_type": "photograph",
+    "title": "Davis Island Hardware interior",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "circa late 1960s. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11013"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-hardware-store",
+    "url": "https://www.oldtampaphotos.com/davis-islands-hardware-store",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "the-village-east-davis-blvd"
+    ],
+    "gazetteer_ids": [
+      "gaz-111"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0026"
+    ],
+    "event_refs": [],
+    "notes": "Gandy Collection interior of the hardware store. The page title gives 231 E Davis Blvd; the URL and Village record use 221 E Davis Blvd."
+  },
+  {
+    "id": "ast-11013",
+    "asset_type": "photograph",
+    "title": "Davis Islands Motor Hotel",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "Gandy Collection. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11014"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-motor-hotel-and-islands-club",
+    "url": "https://www.oldtampaphotos.com/davis-islands-motor-hotel-and-islands-club",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "palmerin-hotel"
+    ],
+    "gazetteer_ids": [
+      "gaz-027"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0015"
+    ],
+    "event_refs": [],
+    "notes": "The Palmerin Hotel at 115 E Davis Blvd, later the Davis Islands Motor Hotel and Islands Club."
+  },
+  {
+    "id": "ast-11014",
+    "asset_type": "photograph",
+    "title": "Davis Islands Pharmacy circa 1972",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "circa 1972. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11015"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-pharmacy",
+    "url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "the-village-east-davis-blvd"
+    ],
+    "gazetteer_ids": [
+      "gaz-085",
+      "gaz-060"
+    ],
+    "place_slugs": [
+      "232-east-davis"
+    ],
+    "building_refs": [
+      "bld-0028"
+    ],
+    "event_refs": [],
+    "notes": "Gandy Collection view of Davis Islands Pharmacy at 232 E Davis Blvd, captioned circa 1972."
+  },
+  {
+    "id": "ast-11015",
+    "asset_type": "photograph",
+    "title": "Davis Islands Tennis Club",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1925. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11016"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-tennis-club",
+    "url": "https://www.oldtampaphotos.com/davis-islands-tennis-club",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "sandra-freedman-tennis-complex"
+    ],
+    "gazetteer_ids": [
+      "gaz-006"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0004"
+    ],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1925 view of the Tennis Club at 15 Columbia Drive, the predecessor of the Sandra W. Freedman Tennis Complex."
+  },
+  {
+    "id": "ast-11016",
+    "asset_type": "photograph",
+    "title": "Davis Islands sales brochure circa 1925",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1924. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11017"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-sales-brochure-1924",
+    "url": "https://www.oldtampaphotos.com/davis-islands-sales-brochure-1924",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "dp-davis-administration-building",
+      "the-village-east-davis-blvd"
+    ],
+    "gazetteer_ids": [
+      "gaz-051"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0003"
+    ],
+    "event_refs": [],
+    "notes": "Photographs of the Hillsborough County Library Archives sales brochure. The index titles it circa 1925; the page title is 1924."
+  },
+  {
+    "id": "ast-11017",
+    "asset_type": "photograph",
+    "title": "Davis Islands Swimming Pool garden entrance with diver standing on diving tower",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1932. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11018"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-swimming-pool",
+    "url": "https://www.oldtampaphotos.com/davis-islands-swimming-pool",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "roy-jenkins-pool"
+    ],
+    "gazetteer_ids": [
+      "gaz-005"
+    ],
+    "place_slugs": [
+      "roy-jenkins-pool"
+    ],
+    "building_refs": [
+      "bld-0010"
+    ],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1932 view of the swimming pool garden entrance and diving tower."
+  },
+  {
+    "id": "ast-11018",
+    "asset_type": "photograph",
+    "title": "Davis Islands Super market",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "circa mid-1960s. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11019"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-supermarket",
+    "url": "https://www.oldtampaphotos.com/davis-islands-supermarket",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "the-village-east-davis-blvd"
+    ],
+    "gazetteer_ids": [
+      "gaz-108"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0031"
+    ],
+    "event_refs": [],
+    "notes": "Gandy Collection view of Pete's Davis Island Supermarket at 304 E Davis Blvd."
+  },
+  {
+    "id": "ast-11019",
+    "asset_type": "photograph",
+    "title": "Davis Islands Yacht Club, 1315 Severn Ave",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "circa 1980s. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11020"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "davis-islands-yacht-club-1315-severn-ave",
+    "url": "https://www.oldtampaphotos.com/davis-islands-yacht-club-1315-severn-ave",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "davis-island-yacht-club"
+    ],
+    "gazetteer_ids": [
+      "gaz-043",
+      "gaz-012"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-9306"
+    ],
+    "event_refs": [],
+    "notes": "Gandy Collection view of the Davis Islands Yacht Club at 1315 Severn Ave."
+  },
+  {
+    "id": "ast-11020",
+    "asset_type": "photograph",
+    "title": "Flora-Dora Apartments, 74 Davis Boulevard",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1930. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11021"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "flora-dora-apartments",
+    "url": "https://www.oldtampaphotos.com/flora-dora-apartments",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [],
+    "gazetteer_ids": [
+      "gaz-031"
+    ],
+    "place_slugs": [],
+    "building_refs": [],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1930 view of the Flora-Dora Apartments at 74 Davis Boulevard. The gazetteer has no sourced coordinate for this building."
+  },
+  {
+    "id": "ast-11021",
+    "asset_type": "photograph",
+    "title": "Crash of McDonnell Douglas F-4c Phantom II on Davis Islands May 26, 1966",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "26 May 1966. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11022"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "mcdonnell-douglas-f-4c-phantom-ii-crash-on-davis-islands-1966",
+    "url": "https://www.oldtampaphotos.com/mcdonnell-douglas-f-4c-phantom-ii-crash-on-davis-islands-1966",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [],
+    "gazetteer_ids": [],
+    "place_slugs": [],
+    "building_refs": [],
+    "event_refs": [
+      "evt-11001"
+    ],
+    "notes": "Gandy Collection photograph of the F-4C crash. Old Tampa Photos places the damage on Geneva Place near Jamaica Avenue, with the greatest impact at 695 Geneva Place."
+  },
+  {
+    "id": "ast-11022",
+    "asset_type": "photograph",
+    "title": "Mirasol Hotel at 86 Davis Boulevard",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1926. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11023"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "mirasol-hotel-86-davis-boulevard",
+    "url": "https://www.oldtampaphotos.com/mirasol-hotel-86-davis-boulevard",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "hotel-mirasol"
+    ],
+    "gazetteer_ids": [
+      "gaz-022"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0007"
+    ],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1926 front view of the Mirasol Hotel."
+  },
+  {
+    "id": "ast-11023",
+    "asset_type": "photograph",
+    "title": "Palace of Florence Apartment Hotel, 45 Davis Blvd",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1926. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11024"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "palace-of-florence-apartments",
+    "url": "https://www.oldtampaphotos.com/palace-of-florence-apartments",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "palace-of-florence"
+    ],
+    "gazetteer_ids": [
+      "gaz-023"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0008"
+    ],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1926 side view of the Palace of Florence."
+  },
+  {
+    "id": "ast-11024",
+    "asset_type": "photograph",
+    "title": "Peter O. Knight Airport, Davis Islands",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1938. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11025"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "peter-o-knight-airport-on-davis-islands",
+    "url": "https://www.oldtampaphotos.com/peter-o-knight-airport-on-davis-islands",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "peter-o-knight-airport"
+    ],
+    "gazetteer_ids": [
+      "gaz-064"
+    ],
+    "place_slugs": [
+      "peter-o-knight-airport"
+    ],
+    "building_refs": [
+      "bld-0012"
+    ],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1938 view of Peter O. Knight Airport."
+  },
+  {
+    "id": "ast-11025",
+    "asset_type": "photograph",
+    "title": "Phosphate elevator on Seddon Island, viewed from Davis island.",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1947. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11026"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "phosphate-elevator-on-seddon-island",
+    "url": "https://www.oldtampaphotos.com/phosphate-elevator-on-seddon-island",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [],
+    "gazetteer_ids": [
+      "gaz-018"
+    ],
+    "place_slugs": [],
+    "building_refs": [],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1947 view from Davis Islands of the phosphate elevator on Seddon Island, across Seddon Channel."
+  },
+  {
+    "id": "ast-11026",
+    "asset_type": "photograph",
+    "title": "Suncoast Ritz- Formerly the Boulevard Apartments, 58 Davis Blvd",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "circa 1970s. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11027"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "suncoast-ritz-formerly-the-boulevard-apartments-58-davis-blvd",
+    "url": "https://www.oldtampaphotos.com/suncoast-ritz-formerly-the-boulevard-apartments-58-davis-blvd",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [],
+    "gazetteer_ids": [
+      "gaz-029"
+    ],
+    "place_slugs": [],
+    "building_refs": [],
+    "event_refs": [],
+    "notes": "Gandy Collection view of the Suncoast Ritz, formerly the Boulevard Apartments, at 58 Davis Blvd."
+  },
+  {
+    "id": "ast-11027",
+    "asset_type": "photograph",
+    "title": "Tampa General/Municipal Hospital aerial",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1946. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11028"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "tampa-general/-municipal-hospital-aerial",
+    "url": "https://www.oldtampaphotos.com/tampa-general/-municipal-hospital-aerial",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "tampa-general-hospital"
+    ],
+    "gazetteer_ids": [
+      "gaz-057"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0009"
+    ],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1946 aerial of Municipal Hospital and the downtown waterfront."
+  },
+  {
+    "id": "ast-11028",
+    "asset_type": "photograph",
+    "title": "Tampa Municipal Hospital- Tampa General, Davis Islands",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1934. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11029"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "tampa-municipal-hospital-davis-islands",
+    "url": "https://www.oldtampaphotos.com/tampa-municipal-hospital-davis-islands",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "tampa-general-hospital"
+    ],
+    "gazetteer_ids": [
+      "gaz-057"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-0009"
+    ],
+    "event_refs": [],
+    "notes": "Burgert Brothers 1934 view of Tampa Municipal Hospital from Hillsborough Bay."
+  },
+  {
+    "id": "ast-11029",
+    "asset_type": "photograph",
+    "title": "Tampa Police Department helicopter crash",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "25 February 1971. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11030"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "tampa-police-department-helicopter-crash-1971",
+    "url": "https://www.oldtampaphotos.com/tampa-police-department-helicopter-crash-1971",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "peter-o-knight-airport"
+    ],
+    "gazetteer_ids": [
+      "gaz-064"
+    ],
+    "place_slugs": [
+      "peter-o-knight-airport"
+    ],
+    "building_refs": [
+      "bld-0012"
+    ],
+    "event_refs": [
+      "evt-11002"
+    ],
+    "notes": "Gandy Collection photograph of the Tampa Police Hughes 269B crash at Peter O. Knight Airport on 25 February 1971."
+  },
+  {
+    "id": "ast-11030",
+    "asset_type": "map",
+    "title": "Proposed Yacht Club Section of Davis Islands from the 1920s",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "1920s plan. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11031"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "david-p-davis-yacht-club-section-davis-islands",
+    "url": "https://www.oldtampaphotos.com/david-p-davis-yacht-club-section-davis-islands",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "davis-island-yacht-club"
+    ],
+    "gazetteer_ids": [
+      "gaz-043"
+    ],
+    "place_slugs": [],
+    "building_refs": [],
+    "event_refs": [],
+    "notes": "Promotional map of the planned Yacht Club Section, which was never built. The later Davis Islands Yacht Club stands at the south tip of the island."
+  },
+  {
+    "id": "ast-11031",
+    "asset_type": "photograph",
+    "title": "Venetian Apartments, 2 Davis Blvd.",
+    "creator": "See Old Tampa Photos caption; page compilation by Chip Weiner",
+    "date_as_cataloged": null,
+    "date_assessment": "circa early 1960s. Date as given on the Old Tampa Photos page.",
+    "source_refs": [
+      "src-11001",
+      "src-11032"
+    ],
+    "repository": "Old Tampa Photos (oldtampaphotos.com)",
+    "repository_identifier": "venetian-apartments-2-davis-blvd",
+    "url": "https://www.oldtampaphotos.com/venetian-apartments-2-davis-blvd",
+    "rights_status": "in_copyright",
+    "rights_statement": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+    "local_copy": {
+      "in_repo": false
+    },
+    "landmark_slugs": [
+      "venetian-apartments"
+    ],
+    "gazetteer_ids": [
+      "gaz-028"
+    ],
+    "place_slugs": [],
+    "building_refs": [
+      "bld-9502"
+    ],
+    "event_refs": [],
+    "notes": "Gandy Collection view of the Venetian Apartments, captioned on the page as the Valencia Apartments bay side."
+  },
+  {
+    "id": "ast-11032",
+    "asset_type": "photograph",
+    "title": "F-4C Phantom II Wreckage in Front of Davis Islands Home",
+    "creator": "George Skip Gandy IV",
+    "date_as_cataloged": "1966-05-26",
+    "date_assessment": "USF creation date 5-26-1966.",
+    "source_refs": [
+      "src-11034"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "gandy_commercial/251",
+    "url": "https://digitalcommons.usf.edu/gandy_commercial/251/",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_commercial/1250/preview.jpg",
+    "rights_status": "CC BY-NC 3.0",
+    "rights_statement": "Creative Commons Attribution-Noncommercial 3.0. George Skip Gandy IV, Gandy Collection, Courtesy of the University of South Florida.",
+    "local_copy": {
+      "in_repo": false
+    }
+  },
+  {
+    "id": "ast-11033",
+    "asset_type": "photograph",
+    "title": "F-4C Phantom II Tail Section Wreckage on Davis Islands",
+    "creator": "George Skip Gandy IV",
+    "date_as_cataloged": "1966-05-26",
+    "date_assessment": "USF creation date 5-26-1966.",
+    "source_refs": [
+      "src-11035"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "gandy_commercial/250",
+    "url": "https://digitalcommons.usf.edu/gandy_commercial/250/",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_commercial/1249/preview.jpg",
+    "rights_status": "CC BY-NC 3.0",
+    "rights_statement": "Creative Commons Attribution-Noncommercial 3.0. George Skip Gandy IV, Gandy Collection, Courtesy of the University of South Florida.",
+    "local_copy": {
+      "in_repo": false
+    }
+  },
+  {
+    "id": "ast-11034",
+    "asset_type": "photograph",
+    "title": "F-4C Phantom II Wreckage at Davis Islands Residence",
+    "creator": "George Skip Gandy IV",
+    "date_as_cataloged": "1966-05-26",
+    "date_assessment": "USF creation date 5-26-1966.",
+    "source_refs": [
+      "src-11036"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "gandy_commercial/246",
+    "url": "https://digitalcommons.usf.edu/gandy_commercial/246/",
+    "preview_url": "https://digitalcommons.usf.edu/gandy_commercial/1245/preview.jpg",
+    "rights_status": "CC BY-NC 3.0",
+    "rights_statement": "Creative Commons Attribution-Noncommercial 3.0. George Skip Gandy IV, Gandy Collection, Courtesy of the University of South Florida.",
+    "local_copy": {
+      "in_repo": false
+    }
+  }
+]

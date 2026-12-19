@@ -35,6 +35,7 @@ const labels: Record<string, string> = {
 function records(name: string) {
   const paths = ['research/catalog/', 'research/auction/catalog/']
   paths.push('research/stories/catalog/')
+  paths.push('research/old-tampa-photos/catalog/')
   return paths.flatMap((path) => JSON.parse(readFileSync(path + name + '.json', 'utf8')))
 }
 const allClaims = records('claims') as typeof claims
@@ -235,7 +236,7 @@ test('story and place history sections accept only catalog references', () => {
   const sections = stories.flatMap((story) => essays[story.id].map((p) => p.references))
   for (const refs of [...sections, ...places.map((p) => p.sections)]) {
     for (const ref of refs) {
-      assert.match(ref, /^(?:clm|cfl)-[0-9]{4}$/)
+      assert.match(ref, /^(?:clm|cfl)-[0-9]{4,}$/)
       const html = render(ref)
       for (const c of group(ref)) {
         assert.ok(html.includes('data-claim-id="' + c.id + '"'))

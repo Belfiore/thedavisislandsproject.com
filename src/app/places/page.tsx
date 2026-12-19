@@ -6,7 +6,7 @@ import './places.css'
 export const metadata = {
   title: 'Places',
   description:
-    'Every park, ballfield, basin, hotel, club, school, church, business and lost place on Davis Islands that the research has found, with its years, address, evidence and sources.',
+    'Every park, ballfield, basin, hotel, club, school, church, business, historical event and lost place on Davis Islands that the research has found, with its years, address, evidence and sources.',
   alternates: { canonical: '/places' },
 }
 
@@ -32,7 +32,7 @@ export default function Places() {
       <p className="eyebrow">A neighborhood directory</p>
       <h1>Places</h1>
       <p className="deck">
-        Parks, ballfields, basins, hotels, clubs, schools, churches, businesses and the places the island has lost,
+        Parks, ballfields, basins, hotels, clubs, schools, churches, businesses, historical events and the places the island has lost,
         each with its years, its address and the evidence behind it.
         {!gazetteerLoaded && ' The full research gazetteer is not in this build yet, so only the site’s own place records are listed.'}
       </p>

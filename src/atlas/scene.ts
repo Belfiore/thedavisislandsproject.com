@@ -437,7 +437,7 @@ export function start(
    * left off: the dot stays.
    */
   function placeLandmarks() {
-    const pins = [...host.querySelectorAll<HTMLElement>('[data-lm-pin]')]
+    const pins = [...host.querySelectorAll<HTMLElement>('[data-lm-pin], [data-event-pin]')]
     const p = controls.pose
     const key = [p.x, p.z, p.zoom, p.turn, p.tilt, width, height, !!view?.walk, !!view?.village, !!view?.houses, pins.map((el) => el.className + el.dataset.match).join()].join('|')
     if (key === pinned) return
@@ -465,7 +465,7 @@ export function start(
       let labelled = forced || el.dataset.filtered === '1' || Number(el.dataset.rank) <= level
       if (labelled) {
         // A lost or active pin sets its label in another face, so its width is kept by class.
-        const kind = el.dataset.lmPin! + el.className
+        const kind = (el.dataset.lmPin ?? el.dataset.eventPin ?? '') + el.className
         let w = labelWidths.get(kind)
         if (w === undefined) {
           const measured = el.querySelector<HTMLElement>('.lmPinLabel')?.offsetWidth ?? 0

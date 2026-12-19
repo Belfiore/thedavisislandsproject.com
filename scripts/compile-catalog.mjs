@@ -14,6 +14,8 @@ const rows = (name) => {
       const path = index.packages[topic].catalog + name + '.json'
       if (existsSync('research/' + path)) records.push(...read(path))
     }
+    const otp = 'old-tampa-photos/catalog/' + name + '.json'
+    if (existsSync('research/' + otp)) records.push(...read(otp))
     catalog.set(name, records)
   }
   return catalog.get(name)
@@ -49,7 +51,8 @@ clm-8211 clm-8213 clm-8214 clm-8215 clm-8216 clm-8217 clm-8218 clm-8219 clm-8220
 clm-8221 clm-8222 clm-8223 clm-8224 clm-8225 clm-8226 clm-8227 clm-8228 clm-8229 clm-8230 clm-8231
 clm-8241 clm-8242 clm-8243 clm-8244 clm-8245 clm-8246 clm-8247 clm-8248 clm-8249 clm-8250 clm-8251 clm-8252 clm-8253 clm-8254
 clm-8261 clm-8262 clm-8263 clm-8264 clm-8265 clm-8266 clm-8267 clm-8268 clm-8269
-clm-8281 clm-8282 clm-8283 clm-8284 clm-8285 clm-8286 clm-8287 clm-8288 clm-8289`.split(/\s+/)
+clm-8281 clm-8282 clm-8283 clm-8284 clm-8285 clm-8286 clm-8287 clm-8288 clm-8289
+clm-11035 clm-11036 clm-11037 clm-11038 clm-11039 clm-11040 clm-11041 clm-11042`.split(/\s+/)
 const claims = ids.map((id) => {
   const {
     subject,

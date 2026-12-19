@@ -1,0 +1,1367 @@
+{
+  "title": "Old Tampa Photos Davis Islands index, associated with places and events",
+  "batch": "110xx",
+  "generated_on": "2026-12-19",
+  "index_url": "https://www.oldtampaphotos.com/old-tampa-photos-and-history-index/davis-islands",
+  "rights": "All content on Old Tampa Photos is the property of Chip Weiner Photographic Arts and may not be used or reproduced without the author's written consent. All Rights Reserved. Link only; no image copy.",
+  "entries": [
+    {
+      "id": "otp-01",
+      "asset_id": "ast-11001",
+      "source_id": "src-11002",
+      "claim_id": "clm-11001",
+      "title": "Bay Isle Building at 238 East Davis Boulevard",
+      "page_url": "https://www.oldtampaphotos.com/bay-isle-building-238-east-davis-boulevard",
+      "date_label": "1941 and later views",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "the-village-east-davis-blvd"
+      ],
+      "gazetteer_ids": [
+        "gaz-106",
+        "gaz-107"
+      ],
+      "place_slugs": [
+        "bay-isle-building"
+      ],
+      "building_ids": [
+        "bld-0005"
+      ],
+      "event_ids": [],
+      "note": "The page shows Burgert Brothers views of the Bay Isle Building and a 2020 photograph of Fountain Square.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9527",
+          "caption": "Bay Isle Commercial Building at 238 East Davis Boulevard anchoring The Village (February 28, 1952).",
+          "year": 1952,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7768/",
+          "rights_status": "credited_link"
+        },
+        {
+          "asset_id": "ast-9528",
+          "caption": "Bay Isle Commercial Building at East Davis Boulevard and Biscayne Avenue (February 28, 1952).",
+          "year": 1952,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7769/",
+          "rights_status": "credited_link"
+        }
+      ]
+    },
+    {
+      "id": "otp-02",
+      "asset_id": "ast-11002",
+      "source_id": "src-11003",
+      "claim_id": "clm-11002",
+      "title": "Berkley Preparatory School front",
+      "page_url": "https://www.oldtampaphotos.com/berkeley-preparatory-school-davis-islands",
+      "date_label": "1936 hotel view; later campus",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [],
+      "gazetteer_ids": [
+        "gaz-053",
+        "gaz-026"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-4202"
+      ],
+      "event_ids": [],
+      "note": "The page records Berkeley Preparatory School's 1962 purchase of the Davis Islands Hotel and Islands Club at 102 Biscayne Ave.",
+      "open_archive": []
+    },
+    {
+      "id": "otp-03",
+      "asset_id": "ast-11003",
+      "source_id": "src-11004",
+      "claim_id": "clm-11003",
+      "title": "Hotel Biscayne, 100-106 Biscayne Avenue",
+      "page_url": "https://www.oldtampaphotos.com/biscayne-hotel-100-106-biscayne-avenue",
+      "date_label": "1936",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [],
+      "gazetteer_ids": [
+        "gaz-026"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-4202"
+      ],
+      "event_ids": [],
+      "note": "Burgert Brothers 1936 view of Hotel Biscayne, later Casa del Mirasol.",
+      "open_archive": []
+    },
+    {
+      "id": "otp-04",
+      "asset_id": "ast-11004",
+      "source_id": "src-11005",
+      "claim_id": "clm-11004",
+      "title": "Boats in the Mirasol Hotel Yacht Basin",
+      "page_url": "https://www.oldtampaphotos.com/boats-in-the-mirasol-hotel-yacht-basin",
+      "date_label": "1928",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "hotel-mirasol",
+        "marjorie-park-marina"
+      ],
+      "gazetteer_ids": [
+        "gaz-022",
+        "gaz-011"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0007"
+      ],
+      "event_ids": [],
+      "note": "The Burgert ledger titles the 1928 photograph as the Mirasol Yacht Basin. Old Tampa Photos argues the basin is Marjorie Park's, with the Mirasol in the background. Both associations are kept.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9510",
+          "caption": "Mirasol Hotel rising under construction on Davis Boulevard (August 17, 1925).",
+          "year": 1925,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4233/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9511",
+          "caption": "Mirasol Hotel seven-story facade nearing completion at 86 Davis Boulevard (January 13, 1926).",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4242/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9512",
+          "caption": "Mirasol Plaza and Hotel at 86 Davis Boulevard, front and side facades (September 28, 1934).",
+          "year": 1934,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3758/",
+          "rights_status": "credited_link"
+        }
+      ]
+    },
+    {
+      "id": "otp-05",
+      "asset_id": "ast-11005",
+      "source_id": "src-11006",
+      "claim_id": "clm-11005",
+      "title": "The Cat Man boat between Tampa General and Bayshore Blvd.",
+      "page_url": "https://www.oldtampaphotos.com/the-cat-man-barge-in-front-of-tampa-general",
+      "date_label": "circa 1970",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "tampa-general-hospital"
+      ],
+      "gazetteer_ids": [
+        "gaz-057"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0009"
+      ],
+      "event_ids": [],
+      "note": "Gandy Collection view of Gerhard Stiller's boat moored between Tampa General Hospital and Bayshore Boulevard.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9301",
+          "caption": "Tampa Municipal Hospital (now Tampa General Hospital) under construction on Davis Islands (1926).",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3127/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9303",
+          "caption": "Completed Tampa Municipal Hospital overlooking Hillsborough Bay (1928).",
+          "year": 1928,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4603/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9310",
+          "caption": "Tampa General Hospital campus viewed across Hillsborough Bay from Bayshore Boulevard (2023).",
+          "year": 2023,
+          "credit_line": "Wikimedia Commons (CC BY-SA 4.0).",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Tampa_General_Hospital_from_Bayshore_Boulevard.jpg",
+          "rights_status": "cc_by_sa"
+        }
+      ]
+    },
+    {
+      "id": "otp-06",
+      "asset_id": "ast-11006",
+      "source_id": "src-11007",
+      "claim_id": "clm-11006",
+      "title": "View of Davis Boulevard looking northwest towards Hyde Park, from the Palace of Florence",
+      "page_url": "https://www.oldtampaphotos.com/davis-boulevard-looking-northwest-towards-hyde-park",
+      "date_label": "1926",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "palace-of-florence",
+        "venetian-apartments",
+        "spanish-apartments",
+        "dp-davis-administration-building"
+      ],
+      "gazetteer_ids": [
+        "gaz-023",
+        "gaz-028",
+        "gaz-025",
+        "gaz-051",
+        "gaz-030"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0008"
+      ],
+      "event_ids": [],
+      "note": "1926 view from the Palace of Florence along Davis Boulevard, naming the Royal Poinciana, Administration Building, Spanish Apartments and Venetian Apartments.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9513",
+          "caption": "Palace of Florence Apartments at 43-47 Davis Boulevard showing Florentine Revival towers and entrance staircase.",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8852/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9514",
+          "caption": "Palace of Florence Apartment Hotel looking north along Davis Boulevard.",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4195/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9518",
+          "caption": "Venetian Apartments at 2 Davis Boulevard viewed looking south from the Davis Islands Bridge.",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4614/",
+          "rights_status": "public_domain"
+        }
+      ]
+    },
+    {
+      "id": "otp-07",
+      "asset_id": "ast-11007",
+      "source_id": "src-11008",
+      "claim_id": "clm-11007",
+      "title": "Davis Islands Coliseum",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-coliseum",
+      "date_label": "Hampton Dunn Collection",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "davis-islands-coliseum"
+      ],
+      "gazetteer_ids": [
+        "gaz-039"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0006"
+      ],
+      "event_ids": [],
+      "note": "Coliseum compilation, including the 15 December 1925 opening.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9505",
+          "caption": "Members of the Isham Jones Orchestra seated behind the Moorish arcade at the Davis Islands Coliseum.",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4265/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9506",
+          "caption": "Lounge inside the Davis Islands Coliseum furnished with wicker seating and an oriental rug.",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4256/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9507",
+          "caption": "Couples dancing at the American Legion 'Hell Harbor' Ball inside the Davis Islands Coliseum.",
+          "year": 1929,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/6518/",
+          "rights_status": "public_domain"
+        }
+      ]
+    },
+    {
+      "id": "otp-08",
+      "asset_id": "ast-11008",
+      "source_id": "src-11009",
+      "claim_id": "clm-11008",
+      "title": "Davis Islands Country Club, Bosphorus and Ithaca Avenues, front facade with circular driveway",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-country-club",
+      "date_label": "clubhouse views",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "davis-islands-country-club"
+      ],
+      "gazetteer_ids": [
+        "gaz-040"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-9503"
+      ],
+      "event_ids": [],
+      "note": "Country Club clubhouse at Bosphorus and Ithaca Avenues.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9520",
+          "caption": "Exterior of the Mediterranean Revival Davis Islands Country Club clubhouse at 501 Bosphorous Avenue.",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4243/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9521",
+          "caption": "Site of the Davis Islands Country Club cleared for construction on the southern half of the island.",
+          "year": 1925,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/5163/",
+          "rights_status": "public_domain"
+        }
+      ]
+    },
+    {
+      "id": "otp-09",
+      "asset_id": "ast-11009",
+      "source_id": "src-11010",
+      "claim_id": "clm-11009",
+      "title": "Davis Islands Fire Station No 17, 601 E Davis Blvd.",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-fire-station-601-e-davis-blvd",
+      "date_label": "1973",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "tampa-fire-station-17"
+      ],
+      "gazetteer_ids": [
+        "gaz-059"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-9506"
+      ],
+      "event_ids": [],
+      "note": "Gandy Collection 1973 view of Fire Station No. 17.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9532",
+          "caption": "Fire Station No. 17, Davis Islands, front view with fire trucks in the open bays (1973).",
+          "year": 1973,
+          "credit_line": "George Skip Gandy IV, Gandy Collection, University of South Florida Libraries (CC BY 3.0).",
+          "source_url": "https://digitalcommons.usf.edu/gandy_street/1975/",
+          "rights_status": "cc_by"
+        },
+        {
+          "asset_id": "ast-9533",
+          "caption": "Fire Station No. 17, Davis Islands, front view with engines in the bays and flagpole (1973).",
+          "year": 1973,
+          "credit_line": "George Skip Gandy IV, Gandy Collection, University of South Florida Libraries (CC BY 3.0).",
+          "source_url": "https://digitalcommons.usf.edu/gandy_street/1978/",
+          "rights_status": "cc_by"
+        }
+      ]
+    },
+    {
+      "id": "otp-10",
+      "asset_id": "ast-11010",
+      "source_id": "src-11011",
+      "claim_id": "clm-11010",
+      "title": "Davis Island Garden Club, 81 Columbia Drive",
+      "page_url": "https://www.oldtampaphotos.com/davis-island-garden-club-81-columbia-drive",
+      "date_label": "1958",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "davis-islands-garden-club"
+      ],
+      "gazetteer_ids": [
+        "gaz-042"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-9309"
+      ],
+      "event_ids": [],
+      "note": "Burgert Brothers 1958 view of the Garden Club at 81 Columbia Drive.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9531",
+          "caption": "Davis Islands Garden Club at 81 Columbia Drive along Seddon Channel (April 7, 1958).",
+          "year": 1958,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8352/",
+          "rights_status": "credited_link"
+        }
+      ]
+    },
+    {
+      "id": "otp-11",
+      "asset_id": "ast-11011",
+      "source_id": "src-11012",
+      "claim_id": "clm-11011",
+      "title": "Davis Islands Garage, 6 Columbia Dr",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-garage-6-columbia-drive",
+      "date_label": "1927",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [],
+      "gazetteer_ids": [
+        "gaz-109"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0016"
+      ],
+      "event_ids": [],
+      "note": "Burgert Brothers 1927 view of the Davis Islands Garage.",
+      "open_archive": []
+    },
+    {
+      "id": "otp-12",
+      "asset_id": "ast-11012",
+      "source_id": "src-11013",
+      "claim_id": "clm-11012",
+      "title": "Davis Island Hardware interior",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-hardware-store",
+      "date_label": "circa late 1960s",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "the-village-east-davis-blvd"
+      ],
+      "gazetteer_ids": [
+        "gaz-111"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0026"
+      ],
+      "event_ids": [],
+      "note": "Gandy Collection interior of the hardware store. The page title gives 231 E Davis Blvd; the URL and Village record use 221 E Davis Blvd.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9527",
+          "caption": "Bay Isle Commercial Building at 238 East Davis Boulevard anchoring The Village (February 28, 1952).",
+          "year": 1952,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7768/",
+          "rights_status": "credited_link"
+        },
+        {
+          "asset_id": "ast-9528",
+          "caption": "Bay Isle Commercial Building at East Davis Boulevard and Biscayne Avenue (February 28, 1952).",
+          "year": 1952,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7769/",
+          "rights_status": "credited_link"
+        }
+      ]
+    },
+    {
+      "id": "otp-13",
+      "asset_id": "ast-11013",
+      "source_id": "src-11014",
+      "claim_id": "clm-11013",
+      "title": "Davis Islands Motor Hotel",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-motor-hotel-and-islands-club",
+      "date_label": "Gandy Collection",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "palmerin-hotel"
+      ],
+      "gazetteer_ids": [
+        "gaz-027"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0015"
+      ],
+      "event_ids": [],
+      "note": "The Palmerin Hotel at 115 E Davis Blvd, later the Davis Islands Motor Hotel and Islands Club.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9515",
+          "caption": "Palmerin Hotel at 115 East Davis Boulevard featuring its Moorish arched entrance (November 16, 1926).",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8844/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9516",
+          "caption": "Vista along Davis Boulevard showing Palmerin Hotel, Mirasol Hotel, and Palace of Florence (July 7, 1926).",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4330/",
+          "rights_status": "public_domain"
+        }
+      ]
+    },
+    {
+      "id": "otp-14",
+      "asset_id": "ast-11014",
+      "source_id": "src-11015",
+      "claim_id": "clm-11014",
+      "title": "Davis Islands Pharmacy circa 1972",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-pharmacy",
+      "date_label": "circa 1972",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "the-village-east-davis-blvd"
+      ],
+      "gazetteer_ids": [
+        "gaz-085",
+        "gaz-060"
+      ],
+      "place_slugs": [
+        "232-east-davis"
+      ],
+      "building_ids": [
+        "bld-0028"
+      ],
+      "event_ids": [],
+      "note": "Gandy Collection view of Davis Islands Pharmacy at 232 E Davis Blvd, captioned circa 1972.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9527",
+          "caption": "Bay Isle Commercial Building at 238 East Davis Boulevard anchoring The Village (February 28, 1952).",
+          "year": 1952,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7768/",
+          "rights_status": "credited_link"
+        },
+        {
+          "asset_id": "ast-9528",
+          "caption": "Bay Isle Commercial Building at East Davis Boulevard and Biscayne Avenue (February 28, 1952).",
+          "year": 1952,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7769/",
+          "rights_status": "credited_link"
+        }
+      ]
+    },
+    {
+      "id": "otp-15",
+      "asset_id": "ast-11015",
+      "source_id": "src-11016",
+      "claim_id": "clm-11015",
+      "title": "Davis Islands Tennis Club",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-tennis-club",
+      "date_label": "1925",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "sandra-freedman-tennis-complex"
+      ],
+      "gazetteer_ids": [
+        "gaz-006"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0004"
+      ],
+      "event_ids": [],
+      "note": "Burgert Brothers 1925 view of the Tennis Club at 15 Columbia Drive, the predecessor of the Sandra W. Freedman Tennis Complex.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9529",
+          "caption": "Original Davis Islands Tennis Club at 15 Columbia Drive nearing completion before the 1925 Dixie Cup (February 22, 1925).",
+          "year": 1925,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3969/",
+          "rights_status": "public_domain"
+        }
+      ]
+    },
+    {
+      "id": "otp-16",
+      "asset_id": "ast-11016",
+      "source_id": "src-11017",
+      "claim_id": "clm-11016",
+      "title": "Davis Islands sales brochure circa 1925",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-sales-brochure-1924",
+      "date_label": "1924",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "dp-davis-administration-building",
+        "the-village-east-davis-blvd"
+      ],
+      "gazetteer_ids": [
+        "gaz-051"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0003"
+      ],
+      "event_ids": [],
+      "note": "Photographs of the Hillsborough County Library Archives sales brochure. The index titles it circa 1925; the page title is 1924.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9522",
+          "caption": "Film crew shooting a promotional newsreel in front of the D.P. Davis Properties Administration Building.",
+          "year": 1925,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4286/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9523",
+          "caption": "D.P. Davis Properties Administration Building at 32 Davis Boulevard (today 30 Davis Blvd, Seaborn Day School).",
+          "year": 1925,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/18827/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9527",
+          "caption": "Bay Isle Commercial Building at 238 East Davis Boulevard anchoring The Village (February 28, 1952).",
+          "year": 1952,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7768/",
+          "rights_status": "credited_link"
+        }
+      ]
+    },
+    {
+      "id": "otp-17",
+      "asset_id": "ast-11017",
+      "source_id": "src-11018",
+      "claim_id": "clm-11017",
+      "title": "Davis Islands Swimming Pool garden entrance with diver standing on diving tower",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-swimming-pool",
+      "date_label": "1932",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "roy-jenkins-pool"
+      ],
+      "gazetteer_ids": [
+        "gaz-005"
+      ],
+      "place_slugs": [
+        "roy-jenkins-pool"
+      ],
+      "building_ids": [
+        "bld-0010"
+      ],
+      "event_ids": [],
+      "note": "Burgert Brothers 1932 view of the swimming pool garden entrance and diving tower.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9530",
+          "caption": "Davis Islands Swimming Pool (later Roy Jenkins Pool) entrance and adjoining garden (October 10, 1930).",
+          "year": 1930,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4606/",
+          "rights_status": "public_domain"
+        }
+      ]
+    },
+    {
+      "id": "otp-18",
+      "asset_id": "ast-11018",
+      "source_id": "src-11019",
+      "claim_id": "clm-11018",
+      "title": "Davis Islands Super market",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-supermarket",
+      "date_label": "circa mid-1960s",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "the-village-east-davis-blvd"
+      ],
+      "gazetteer_ids": [
+        "gaz-108"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0031"
+      ],
+      "event_ids": [],
+      "note": "Gandy Collection view of Pete's Davis Island Supermarket at 304 E Davis Blvd.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9527",
+          "caption": "Bay Isle Commercial Building at 238 East Davis Boulevard anchoring The Village (February 28, 1952).",
+          "year": 1952,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7768/",
+          "rights_status": "credited_link"
+        },
+        {
+          "asset_id": "ast-9528",
+          "caption": "Bay Isle Commercial Building at East Davis Boulevard and Biscayne Avenue (February 28, 1952).",
+          "year": 1952,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7769/",
+          "rights_status": "credited_link"
+        }
+      ]
+    },
+    {
+      "id": "otp-19",
+      "asset_id": "ast-11019",
+      "source_id": "src-11020",
+      "claim_id": "clm-11019",
+      "title": "Davis Islands Yacht Club, 1315 Severn Ave",
+      "page_url": "https://www.oldtampaphotos.com/davis-islands-yacht-club-1315-severn-ave",
+      "date_label": "circa 1980s",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "davis-island-yacht-club"
+      ],
+      "gazetteer_ids": [
+        "gaz-043",
+        "gaz-012"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-9306"
+      ],
+      "event_ids": [],
+      "note": "Gandy Collection view of the Davis Islands Yacht Club at 1315 Severn Ave.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9316",
+          "caption": "Davis Island Yacht Club clubhouse and sailboat slips at the southern tip of Davis Islands (2020).",
+          "year": 2020,
+          "credit_line": "Eric Statzer / Wikimedia Commons (CC BY-SA 4.0).",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Davis_Island_Yacht_Club_in_Tampa,_Florida_-_Eric_Statzer.jpg",
+          "rights_status": "cc_by_sa"
+        }
+      ]
+    },
+    {
+      "id": "otp-20",
+      "asset_id": "ast-11020",
+      "source_id": "src-11021",
+      "claim_id": "clm-11020",
+      "title": "Flora-Dora Apartments, 74 Davis Boulevard",
+      "page_url": "https://www.oldtampaphotos.com/flora-dora-apartments",
+      "date_label": "1930",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [],
+      "gazetteer_ids": [
+        "gaz-031"
+      ],
+      "place_slugs": [],
+      "building_ids": [],
+      "event_ids": [],
+      "note": "Burgert Brothers 1930 view of the Flora-Dora Apartments at 74 Davis Boulevard. The gazetteer has no sourced coordinate for this building.",
+      "open_archive": []
+    },
+    {
+      "id": "otp-21",
+      "asset_id": "ast-11021",
+      "source_id": "src-11022",
+      "claim_id": "clm-11021",
+      "title": "Crash of McDonnell Douglas F-4c Phantom II on Davis Islands May 26, 1966",
+      "page_url": "https://www.oldtampaphotos.com/mcdonnell-douglas-f-4c-phantom-ii-crash-on-davis-islands-1966",
+      "date_label": "26 May 1966",
+      "kind": "event",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [],
+      "gazetteer_ids": [],
+      "place_slugs": [],
+      "building_ids": [],
+      "event_ids": [
+        "evt-11001"
+      ],
+      "note": "Gandy Collection photograph of the F-4C crash. Old Tampa Photos places the damage on Geneva Place near Jamaica Avenue, with the greatest impact at 695 Geneva Place.",
+      "open_archive": []
+    },
+    {
+      "id": "otp-22",
+      "asset_id": "ast-11022",
+      "source_id": "src-11023",
+      "claim_id": "clm-11022",
+      "title": "Mirasol Hotel at 86 Davis Boulevard",
+      "page_url": "https://www.oldtampaphotos.com/mirasol-hotel-86-davis-boulevard",
+      "date_label": "1926",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "hotel-mirasol"
+      ],
+      "gazetteer_ids": [
+        "gaz-022"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0007"
+      ],
+      "event_ids": [],
+      "note": "Burgert Brothers 1926 front view of the Mirasol Hotel.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9510",
+          "caption": "Mirasol Hotel rising under construction on Davis Boulevard (August 17, 1925).",
+          "year": 1925,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4233/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9511",
+          "caption": "Mirasol Hotel seven-story facade nearing completion at 86 Davis Boulevard (January 13, 1926).",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4242/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9512",
+          "caption": "Mirasol Plaza and Hotel at 86 Davis Boulevard, front and side facades (September 28, 1934).",
+          "year": 1934,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3758/",
+          "rights_status": "credited_link"
+        }
+      ]
+    },
+    {
+      "id": "otp-23",
+      "asset_id": "ast-11023",
+      "source_id": "src-11024",
+      "claim_id": "clm-11023",
+      "title": "Palace of Florence Apartment Hotel, 45 Davis Blvd",
+      "page_url": "https://www.oldtampaphotos.com/palace-of-florence-apartments",
+      "date_label": "1926",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "palace-of-florence"
+      ],
+      "gazetteer_ids": [
+        "gaz-023"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0008"
+      ],
+      "event_ids": [],
+      "note": "Burgert Brothers 1926 side view of the Palace of Florence.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9513",
+          "caption": "Palace of Florence Apartments at 43-47 Davis Boulevard showing Florentine Revival towers and entrance staircase.",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8852/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9514",
+          "caption": "Palace of Florence Apartment Hotel looking north along Davis Boulevard.",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4195/",
+          "rights_status": "public_domain"
+        }
+      ]
+    },
+    {
+      "id": "otp-24",
+      "asset_id": "ast-11024",
+      "source_id": "src-11025",
+      "claim_id": "clm-11024",
+      "title": "Peter O. Knight Airport, Davis Islands",
+      "page_url": "https://www.oldtampaphotos.com/peter-o-knight-airport-on-davis-islands",
+      "date_label": "1938",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "peter-o-knight-airport"
+      ],
+      "gazetteer_ids": [
+        "gaz-064"
+      ],
+      "place_slugs": [
+        "peter-o-knight-airport"
+      ],
+      "building_ids": [
+        "bld-0012"
+      ],
+      "event_ids": [],
+      "note": "Burgert Brothers 1938 view of Peter O. Knight Airport.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9318",
+          "caption": "Peter O. Knight Airport WPA administration building and hangars (1938).",
+          "year": 1938,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4204/",
+          "rights_status": "credited_link"
+        },
+        {
+          "asset_id": "ast-9320",
+          "caption": "Aircraft and hangars at Peter O. Knight Airport on Davis Islands (1940).",
+          "year": 1940,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2009/",
+          "rights_status": "credited_link"
+        },
+        {
+          "asset_id": "ast-9321",
+          "caption": "Aerial/ramp view of Peter O. Knight Airport facilities (1954).",
+          "year": 1954,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/5413/",
+          "rights_status": "credited_link"
+        }
+      ]
+    },
+    {
+      "id": "otp-25",
+      "asset_id": "ast-11025",
+      "source_id": "src-11026",
+      "claim_id": "clm-11025",
+      "title": "Phosphate elevator on Seddon Island, viewed from Davis island.",
+      "page_url": "https://www.oldtampaphotos.com/phosphate-elevator-on-seddon-island",
+      "date_label": "1947",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [],
+      "gazetteer_ids": [
+        "gaz-018"
+      ],
+      "place_slugs": [],
+      "building_ids": [],
+      "event_ids": [],
+      "note": "Burgert Brothers 1947 view from Davis Islands of the phosphate elevator on Seddon Island, across Seddon Channel.",
+      "open_archive": []
+    },
+    {
+      "id": "otp-26",
+      "asset_id": "ast-11026",
+      "source_id": "src-11027",
+      "claim_id": "clm-11026",
+      "title": "Suncoast Ritz- Formerly the Boulevard Apartments, 58 Davis Blvd",
+      "page_url": "https://www.oldtampaphotos.com/suncoast-ritz-formerly-the-boulevard-apartments-58-davis-blvd",
+      "date_label": "circa 1970s",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [],
+      "gazetteer_ids": [
+        "gaz-029"
+      ],
+      "place_slugs": [],
+      "building_ids": [],
+      "event_ids": [],
+      "note": "Gandy Collection view of the Suncoast Ritz, formerly the Boulevard Apartments, at 58 Davis Blvd.",
+      "open_archive": []
+    },
+    {
+      "id": "otp-27",
+      "asset_id": "ast-11027",
+      "source_id": "src-11028",
+      "claim_id": "clm-11027",
+      "title": "Tampa General/Municipal Hospital aerial",
+      "page_url": "https://www.oldtampaphotos.com/tampa-general/-municipal-hospital-aerial",
+      "date_label": "1946",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "tampa-general-hospital"
+      ],
+      "gazetteer_ids": [
+        "gaz-057"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0009"
+      ],
+      "event_ids": [],
+      "note": "Burgert Brothers 1946 aerial of Municipal Hospital and the downtown waterfront.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9301",
+          "caption": "Tampa Municipal Hospital (now Tampa General Hospital) under construction on Davis Islands (1926).",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3127/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9303",
+          "caption": "Completed Tampa Municipal Hospital overlooking Hillsborough Bay (1928).",
+          "year": 1928,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4603/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9310",
+          "caption": "Tampa General Hospital campus viewed across Hillsborough Bay from Bayshore Boulevard (2023).",
+          "year": 2023,
+          "credit_line": "Wikimedia Commons (CC BY-SA 4.0).",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Tampa_General_Hospital_from_Bayshore_Boulevard.jpg",
+          "rights_status": "cc_by_sa"
+        }
+      ]
+    },
+    {
+      "id": "otp-28",
+      "asset_id": "ast-11028",
+      "source_id": "src-11029",
+      "claim_id": "clm-11028",
+      "title": "Tampa Municipal Hospital- Tampa General, Davis Islands",
+      "page_url": "https://www.oldtampaphotos.com/tampa-municipal-hospital-davis-islands",
+      "date_label": "1934",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "tampa-general-hospital"
+      ],
+      "gazetteer_ids": [
+        "gaz-057"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-0009"
+      ],
+      "event_ids": [],
+      "note": "Burgert Brothers 1934 view of Tampa Municipal Hospital from Hillsborough Bay.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9301",
+          "caption": "Tampa Municipal Hospital (now Tampa General Hospital) under construction on Davis Islands (1926).",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/3127/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9303",
+          "caption": "Completed Tampa Municipal Hospital overlooking Hillsborough Bay (1928).",
+          "year": 1928,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4603/",
+          "rights_status": "public_domain"
+        },
+        {
+          "asset_id": "ast-9310",
+          "caption": "Tampa General Hospital campus viewed across Hillsborough Bay from Bayshore Boulevard (2023).",
+          "year": 2023,
+          "credit_line": "Wikimedia Commons (CC BY-SA 4.0).",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Tampa_General_Hospital_from_Bayshore_Boulevard.jpg",
+          "rights_status": "cc_by_sa"
+        }
+      ]
+    },
+    {
+      "id": "otp-29",
+      "asset_id": "ast-11029",
+      "source_id": "src-11030",
+      "claim_id": "clm-11029",
+      "title": "Tampa Police Department helicopter crash",
+      "page_url": "https://www.oldtampaphotos.com/tampa-police-department-helicopter-crash-1971",
+      "date_label": "25 February 1971",
+      "kind": "event",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "peter-o-knight-airport"
+      ],
+      "gazetteer_ids": [
+        "gaz-064"
+      ],
+      "place_slugs": [
+        "peter-o-knight-airport"
+      ],
+      "building_ids": [
+        "bld-0012"
+      ],
+      "event_ids": [
+        "evt-11002"
+      ],
+      "note": "Gandy Collection photograph of the Tampa Police Hughes 269B crash at Peter O. Knight Airport on 25 February 1971.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9318",
+          "caption": "Peter O. Knight Airport WPA administration building and hangars (1938).",
+          "year": 1938,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4204/",
+          "rights_status": "credited_link"
+        },
+        {
+          "asset_id": "ast-9320",
+          "caption": "Aircraft and hangars at Peter O. Knight Airport on Davis Islands (1940).",
+          "year": 1940,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2009/",
+          "rights_status": "credited_link"
+        },
+        {
+          "asset_id": "ast-9321",
+          "caption": "Aerial/ramp view of Peter O. Knight Airport facilities (1954).",
+          "year": 1954,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System.",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/5413/",
+          "rights_status": "credited_link"
+        }
+      ]
+    },
+    {
+      "id": "otp-30",
+      "asset_id": "ast-11030",
+      "source_id": "src-11031",
+      "claim_id": "clm-11030",
+      "title": "Proposed Yacht Club Section of Davis Islands from the 1920s",
+      "page_url": "https://www.oldtampaphotos.com/david-p-davis-yacht-club-section-davis-islands",
+      "date_label": "1920s plan",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "davis-island-yacht-club"
+      ],
+      "gazetteer_ids": [
+        "gaz-043"
+      ],
+      "place_slugs": [],
+      "building_ids": [],
+      "event_ids": [],
+      "note": "Promotional map of the planned Yacht Club Section, which was never built. The later Davis Islands Yacht Club stands at the south tip of the island.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9316",
+          "caption": "Davis Island Yacht Club clubhouse and sailboat slips at the southern tip of Davis Islands (2020).",
+          "year": 2020,
+          "credit_line": "Eric Statzer / Wikimedia Commons (CC BY-SA 4.0).",
+          "source_url": "https://commons.wikimedia.org/wiki/File:Davis_Island_Yacht_Club_in_Tampa,_Florida_-_Eric_Statzer.jpg",
+          "rights_status": "cc_by_sa"
+        }
+      ]
+    },
+    {
+      "id": "otp-31",
+      "asset_id": "ast-11031",
+      "source_id": "src-11032",
+      "claim_id": "clm-11031",
+      "title": "Venetian Apartments, 2 Davis Blvd.",
+      "page_url": "https://www.oldtampaphotos.com/venetian-apartments-2-davis-blvd",
+      "date_label": "circa early 1960s",
+      "kind": "place",
+      "credit": "Old Tampa Photos \u00b7 Chip Weiner Photographic Arts. All rights reserved. Link only.",
+      "rights": "link_only",
+      "landmark_slugs": [
+        "venetian-apartments"
+      ],
+      "gazetteer_ids": [
+        "gaz-028"
+      ],
+      "place_slugs": [],
+      "building_ids": [
+        "bld-9502"
+      ],
+      "event_ids": [],
+      "note": "Gandy Collection view of the Venetian Apartments, captioned on the page as the Valencia Apartments bay side.",
+      "open_archive": [
+        {
+          "asset_id": "ast-9518",
+          "caption": "Venetian Apartments at 2 Davis Boulevard viewed looking south from the Davis Islands Bridge.",
+          "year": 1926,
+          "credit_line": "Burgert Brothers Photographic Collection, Tampa-Hillsborough County Public Library System (NoC-US).",
+          "source_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4614/",
+          "rights_status": "public_domain"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-11001",
+      "slug": "f-4c-phantom-crash-1966",
+      "name": "F-4C Phantom II crash on Davis Islands",
+      "date_label": "26 May 1966, about 8:00 AM",
+      "years": "1966",
+      "address": "695 Geneva Place",
+      "point": [
+        -82.4535,
+        27.917517
+      ],
+      "precision": "parcel_centroid",
+      "description": "A MacDill F-4C Phantom II crashed at 695 Geneva Place after the crew ejected. Five houses on Geneva Place were damaged. No residents were home.",
+      "landmark_slugs": [],
+      "otp_ids": [
+        "otp-21"
+      ],
+      "sources": [
+        {
+          "id": "src-11022",
+          "title": "Crash of McDonnell Douglas F-4C Phantom II on Davis Islands, May 26, 1966 (Old Tampa Photos)",
+          "url": "https://www.oldtampaphotos.com/mcdonnell-douglas-f-4c-phantom-ii-crash-on-davis-islands-1966"
+        }
+      ]
+    },
+    {
+      "id": "evt-11002",
+      "slug": "tampa-police-helicopter-crash-1971",
+      "name": "Tampa Police Department helicopter crash",
+      "date_label": "25 February 1971",
+      "years": "1971",
+      "address": "Peter O. Knight Airport",
+      "point": [
+        -82.4493889,
+        27.9154444
+      ],
+      "precision": "faa_arp",
+      "description": "A Tampa Police Hughes 269B crashed at Peter O. Knight Airport during a training autorotation. Neither pilot was seriously injured.",
+      "landmark_slugs": [
+        "peter-o-knight-airport"
+      ],
+      "otp_ids": [
+        "otp-29"
+      ],
+      "sources": [
+        {
+          "id": "src-11030",
+          "title": "Tampa Police Department helicopter crash, 1971 (Old Tampa Photos)",
+          "url": "https://www.oldtampaphotos.com/tampa-police-department-helicopter-crash-1971"
+        }
+      ]
+    },
+    {
+      "id": "evt-11003",
+      "slug": "c-17-wrong-airport-landing-2012",
+      "name": "C-17 landing at Peter O. Knight Airport",
+      "date_label": "20 July 2012",
+      "years": "2012",
+      "address": "Peter O. Knight Airport",
+      "point": [
+        -82.4493889,
+        27.9154444
+      ],
+      "precision": "faa_arp",
+      "description": "An Air Force C-17 intended for MacDill landed at Peter O. Knight Airport. Contemporary reports counted 23 passengers and 19 crew.",
+      "landmark_slugs": [
+        "peter-o-knight-airport"
+      ],
+      "otp_ids": [],
+      "sources": [
+        {
+          "id": "src-8286",
+          "title": "A Military Cargo Plane Mistakenly Lands on a Civilian Airfield",
+          "url": "https://www.wusf.org/american-homefront/2012-07-20/a-military-cargo-plane-mistakenly-lands-on-a-civilian-airfield"
+        },
+        {
+          "id": "src-8288",
+          "title": "Military Plane Inadvertently Lands at Peter O. Knight",
+          "url": "https://patch.com/florida/southtampa/military-plane-lands-at-peter-o-knight-can-t-take-off-again"
+        }
+      ]
+    },
+    {
+      "id": "evt-11004",
+      "slug": "coliseum-fire-1967",
+      "name": "Davis Islands Coliseum fire",
+      "date_label": "26 January 1967",
+      "years": "1967",
+      "address": "90 Chesapeake Avenue",
+      "point": [
+        -82.453685,
+        27.923681
+      ],
+      "precision": "parcel_centroid",
+      "description": "The Davis Islands Coliseum was destroyed by a night fire on 26 January 1967.",
+      "landmark_slugs": [
+        "davis-islands-coliseum"
+      ],
+      "otp_ids": [
+        "otp-07"
+      ],
+      "sources": [
+        {
+          "id": "src-9504",
+          "title": "The Davis Islands Coliseum & Davis Islands Tennis Club (Old Tampa Photos historical compilations)",
+          "url": "https://www.oldtampaphotos.com/davis-islands-coliseum"
+        }
+      ]
+    }
+  ],
+  "extra_places": [
+    {
+      "id": "otp-place-yacht-club-section",
+      "slug": "proposed-yacht-club-section",
+      "name": "Proposed Yacht Club Section",
+      "aliases": [
+        "David P. Davis Yacht Club Section"
+      ],
+      "kind": "planned district",
+      "category": "water",
+      "status": "never_built",
+      "years": "1920s plan, never built",
+      "address": "Western side of Davis Islands, as advertised",
+      "point": null,
+      "description": "D. P. Davis advertised an exclusive Yacht Club Section. The district was never built. The later Davis Islands Yacht Club stands at the south tip of the island.",
+      "otp_ids": [
+        "otp-30"
+      ],
+      "landmark_slugs": [
+        "davis-island-yacht-club"
+      ],
+      "sources": [
+        {
+          "id": "src-11031",
+          "title": "Proposed Yacht Club Section of Davis Islands (Old Tampa Photos)",
+          "url": "https://www.oldtampaphotos.com/david-p-davis-yacht-club-section-davis-islands"
+        }
+      ]
+    }
+  ]
+}

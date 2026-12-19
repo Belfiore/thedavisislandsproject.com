@@ -14,6 +14,7 @@ export type StoryId =
   | 'S010'
   | 'S011'
   | 'S012'
+  | 'S013'
 export type Story = {
   id: StoryId
   slug: string
@@ -22,8 +23,11 @@ export type Story = {
   deck: string
   place?: Place
   year?: number
+  eventPlace?: string
 } & (
-  { cover: string } | { photo: number } | { illustration: 'pool' | 'runway' | 'storm' | 'auction' }
+  | { cover: string }
+  | { photo: number }
+  | { illustration: 'pool' | 'runway' | 'storm' | 'auction' | 'crash' }
 )
 
 export const print = (assetId: string) => assets.find((a) => a.assetId === assetId)!.id
@@ -130,5 +134,14 @@ export const stories: Story[] = [
     photo: print('ast-0030'),
     year: 1927,
     deck: 'From the air, you could trace the edge of the neighborhood long before you could walk across it. Look closely at what’s inside the line.',
+  },
+  {
+    id: 'S013',
+    slug: 'f-4c-phantom-crash',
+    title: 'The morning a Phantom came down on Geneva Place',
+    topic: 'Aviation',
+    illustration: 'crash',
+    eventPlace: 'f-4c-phantom-crash-1966',
+    deck: 'A training flight from MacDill ended on a residential street. The crew ejected. Five houses took the wreckage, and nobody inside them was home.',
   },
 ]

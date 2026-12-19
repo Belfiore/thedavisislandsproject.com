@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19 (Batch 110xx: Old Tampa Photos Davis Islands index)
+
+- New topic package `research/old-tampa-photos/` with link-only sources, assets and claims for the 31 index entries, plus events for the 1966 F-4C crash, the 1971 police helicopter crash, the 2012 C-17 landing and the 1967 Coliseum fire.
+- Public mapping in `research/datasets/old-tampa-photos/index.json`. No Old Tampa Photos image is copied. USF Gandy crash photographs are linked from Digital Commons under CC BY-NC 3.0.
+- Conflict `cfl-1101` keeps the newspaper injury report and the co-pilot's daughter's later account.
+
 ## 2026-12-18 (Batch 99xx: Creation and Land Boom Story Pack, 1924-1926)
 
 - New topic package `research/stories/creation-1924-1926/` with six-chapter footnoted narrative draft, 1860-1934 master timeline, suggested `/stories` chapter outline (`README.md`), and catalog JSON: `sources.json` (10, `src-9901`..`9910`), `assets.json` (8, `ast-9901`..`9908`, all verified HTTP 200 and open-licensed), `claims.json` (30, `clm-9901`..`9930`), and `events.json` (10, `evt-9901`..`9910`).

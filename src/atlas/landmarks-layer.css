@@ -36,6 +36,14 @@
   border: 2px dashed #9b5a3a;
   box-shadow: 0 0 0 2px #f7f3e866;
 }
+.lmPin.eventPin {
+  z-index: 1;
+}
+.lmPin.eventPin i {
+  background: var(--accent);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
 /* The name pill is part of its pin's button: a click on it opens the landmark, as the dot does. It
    is 32 px tall, centred on the dot, so it is an easy target with the mouse and the finger. */
 .lmPinLabel {

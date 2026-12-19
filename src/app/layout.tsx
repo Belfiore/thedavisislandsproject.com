@@ -4,6 +4,7 @@ import '@fontsource-variable/dm-sans'
 import './globals.css'
 // The site's one photo viewer (components/viewer), used by /branding, /archive and the Village.
 import '@/components/viewer/viewer.css'
+import '@/components/old-tampa-photos.css'
 import { Header } from '@/components/header'
 import type { Metadata, Viewport } from 'next'
 import { Brand } from '@/components/brand'

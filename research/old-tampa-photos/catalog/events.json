@@ -1,0 +1,60 @@
+[
+  {
+    "id": "evt-11001",
+    "title": "McDonnell Douglas F-4C Phantom II crash on Davis Islands",
+    "start": "1966-05-26",
+    "end": "1966-05-27",
+    "precision": "day",
+    "source_refs": [
+      "src-11022"
+    ],
+    "claim_refs": [
+      "clm-11021",
+      "clm-11033"
+    ],
+    "place_refs": [
+      "plc-11001"
+    ]
+  },
+  {
+    "id": "evt-11002",
+    "title": "Tampa Police Department helicopter crash at Peter O. Knight Airport",
+    "start": "1971-02-25",
+    "end": "1971-02-26",
+    "precision": "day",
+    "source_refs": [
+      "src-11030"
+    ],
+    "claim_refs": [
+      "clm-11029",
+      "clm-11034"
+    ]
+  },
+  {
+    "id": "evt-11003",
+    "title": "Air Force C-17 lands at Peter O. Knight Airport instead of MacDill",
+    "start": "2012-07-20",
+    "end": "2012-07-21",
+    "precision": "day",
+    "source_refs": [
+      "src-8286",
+      "src-8288",
+      "src-8289"
+    ],
+    "claim_refs": [
+      "clm-8286"
+    ]
+  },
+  {
+    "id": "evt-11004",
+    "title": "Davis Islands Coliseum destroyed by night fire",
+    "start": "1967-01-26",
+    "end": "1967-01-27",
+    "precision": "day",
+    "source_refs": [
+      "src-9504",
+      "src-9513"
+    ],
+    "claim_refs": []
+  }
+]

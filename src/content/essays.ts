@@ -622,4 +622,40 @@ export const essays: Record<StoryId, Passage[]> = {
       },
     },
   ],
+  S013: [
+    {
+      paragraphs: [
+        'On a Thursday morning in May, a fighter from MacDill came down on the south side of Davis Islands. The street was Geneva Place. The house that took the worst of it was 695.',
+        'People who lived nearby later remembered smoke and a noise they could not place. A school bus on South Davis Boulevard was close enough for the children aboard to see the smoke and still not know where it came from.',
+        'The airplane was a McDonnell Douglas F-4C Phantom II, a two-seat jet built for speed. It had left MacDill on a training flight. Trouble developed on board.',
+      ],
+      references: ['clm-11035', 'clm-11038'],
+      furtherReading: {
+        id: 'src-11033',
+        label: 'Read the Old Tampa Photos account of the crash',
+      },
+    },
+    {
+      heading: 'The crew left the airplane late',
+      paragraphs: [
+        'Both pilots stayed with the jet as long as they could. Then they ejected. They came down at the tip of Hookers Point, across the water from the island.',
+        'What happened to them next depends on which account you read. Early newspaper reports said both men had only slight back injuries. Years later, the co-pilot’s daughter wrote that her father had broken his neck, broken his back on landing, and kept permanent nerve damage in his right shoulder.',
+        'Those two accounts do not match. Both are kept here.',
+      ],
+      references: ['clm-11036', 'cfl-1101'],
+    },
+    {
+      heading: 'Five houses, and nobody home',
+      paragraphs: [
+        'The wreckage damaged five homes on Geneva Place, near Jamaica Avenue. The greatest impact was at 695 Geneva Place. No resident was home. No resident was injured. All five houses were repaired.',
+        'U.S. Air Force Brigadier General Frank J. Collins met Tampa Police Department officials at the scene.',
+        'Skip Gandy photographed the wreckage that day. The University of South Florida holds those pictures in the Gandy Collection. The house at 695 Geneva Place stood for decades after the crash. It came down in early 2025, after Hurricane Helene’s storm surge flooded the island.',
+      ],
+      references: ['clm-11038', 'clm-11040', 'clm-11041', 'clm-11039'],
+      furtherReading: {
+        id: 'src-11034',
+        label: 'See Gandy’s photograph of the wreckage at 695 Geneva Place',
+      },
+    },
+  ],
 }
