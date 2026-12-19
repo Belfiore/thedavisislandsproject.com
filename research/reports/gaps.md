@@ -155,3 +155,23 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - **KartaView frames along East Davis Blvd (2016-2020):** metadata shows coverage, images not viewed. Could give free CC BY-SA 4.0 views if the frames show the fronts.
 - **Mapillary coverage:** unknown; the API needs an access token.
 - **"Island Laundry Center" at 216-218 (2007):** name not in the occupancy records; relation to "Davis Island Cleaners, 24 HR Coin Laundry" unknown (clm-9803).
+
+## Batch 99xx gaps (2026-12-18)
+
+- **Primary 1924-1926 Tampa newspaper issues:** *Tampa Morning Tribune* and *Tampa Daily Times* issues for Oct. 3-15, 1924 (opening sale and dredging start) and Oct. 13-16, 1926 (D. P. Davis disappearance) were not readable directly due to LoC Chronicling America timeouts and HCPLC/newspapers.com access limits (queued in A9901, A9902).
+- **Full-text *Suniland* editorial articles (1924-1926):** USF Digital Commons index confirmed 14 issues, but direct PDF fetches hit bot challenges (queued in A9904).
+- **Contemporary dredging engineering reports:** *Engineering News-Record* and *Manufacturers Record* (1924-1926) articles on Northern Dredge & Dock's hydraulic plant and exact cubic-yard tallies remain unexamined (queued in A9905).
+- **Bay Isle architect (`cfl-0012`) and temporary bridge cost (`cfl-0006`):** Still open pending 1924-1926 *Tribune* issues and City of Tampa building permit ledgers.
+
+## Batch 100xx gaps (2026-12-18)
+
+- **Historic business sweep outside the Village:** city directories for 1925-1990 are not available in full view online (HathiTrust limited; Internet Archive stops at 1921). Past businesses on Davis Blvd, Columbia Dr and Severn Ave are mostly missing.
+- **Seaborn continuity 1930 to 1981:** not established (cfl-1005). Needs directories or newspapers.
+- **Librero studio 1979-1985 location:** not known.
+- **Dancing On The Boulevard location:** 150 E Davis Blvd vs 5318 W Crenshaw St (cfl-1001).
+- **Smaller 1920s apartment buildings:** Royal Poinciana, Flora Dora, 48 Davis Boulevard, Augustine and Columbia, Bayview: addresses, survival and coordinates not established.
+- **Opening dates:** Davis Islands Park, the baseball fields, the dog park, the boat ramp and the beach have no opening dates.
+- **Boat ramp coordinate:** OSM slipway used as an approximate position; not matched to the City ramp.
+- **Churches:** only one congregation on the island found (South Tampa Fellowship). Parsonages at 149 and 159 W Davis belong to churches on the mainland.
+- **Monuments and plaques:** only the Gordon Keller marker found. Others may exist.
+- **Named medians and triangles:** only "Park at Road Apex" found; unnamed greens not listed.

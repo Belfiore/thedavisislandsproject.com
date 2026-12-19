@@ -1,0 +1,1850 @@
+{
+ "type": "FeatureCollection",
+ "name": "davis_islands_gazetteer",
+ "attribution": "Coordinates from HCPA parcel centroids, USGS GNIS, OpenStreetMap contributors (ODbL) and the project landmark dataset.",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "gaz-001",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.455561,
+     27.933542
+    ]
+   },
+   "properties": {
+    "id": "gaz-001",
+    "name": "Marjorie Park",
+    "category": "Parks and green space",
+    "status": "present",
+    "record_id": "plc-0008",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-002",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.4533912,
+     27.9289844
+    ]
+   },
+   "properties": {
+    "id": "gaz-002",
+    "name": "Davis Islands Park (Davis Islands Playground)",
+    "category": "Parks and green space",
+    "status": "present",
+    "record_id": "plc-9511",
+    "coordinate_precision": "osm_feature_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-003",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.446402,
+     27.909796
+    ]
+   },
+   "properties": {
+    "id": "gaz-003",
+    "name": "Davis Islands Dog Park",
+    "category": "Parks and green space",
+    "status": "present",
+    "record_id": "plc-10007",
+    "coordinate_precision": "osm_feature_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-004",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.456456,
+     27.929836
+    ]
+   },
+   "properties": {
+    "id": "gaz-004",
+    "name": "Park at Road Apex (triangular green, no verified public name)",
+    "category": "Parks and green space",
+    "status": "present",
+    "record_id": "plc-10012",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-005",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454552,
+     27.929236
+    ]
+   },
+   "properties": {
+    "id": "gaz-005",
+    "name": "Roy Jenkins Pool (Davis Islands Swimming Pool, 1929)",
+    "category": "Sports and recreation",
+    "status": "present",
+    "record_id": "bld-0010",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-006",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45541,
+     27.933701
+    ]
+   },
+   "properties": {
+    "id": "gaz-006",
+    "name": "Sandra W. Freedman Tennis Complex",
+    "category": "Sports and recreation",
+    "status": "present",
+    "record_id": "plc-9306",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-007",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453127,
+     27.929041
+    ]
+   },
+   "properties": {
+    "id": "gaz-007",
+    "name": "Davis Islands baseball fields (Bayshore Little League complex)",
+    "category": "Sports and recreation",
+    "status": "present",
+    "record_id": "plc-10001",
+    "coordinate_precision": "osm_feature_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-008",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453112,
+     27.929413
+    ]
+   },
+   "properties": {
+    "id": "gaz-008",
+    "name": "Davis Islands basketball and pickleball courts",
+    "category": "Sports and recreation",
+    "status": "present",
+    "record_id": "plc-10002",
+    "coordinate_precision": "osm_feature_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-009",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.452329,
+     27.925339
+    ]
+   },
+   "properties": {
+    "id": "gaz-009",
+    "name": "Private pickleball courts and gym at 337 E Davis Blvd",
+    "category": "Sports and recreation",
+    "status": "present",
+    "record_id": "biz-0074",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-010",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454552,
+     27.929236
+    ]
+   },
+   "properties": {
+    "id": "gaz-010",
+    "name": "Fast Swim Academy (swim school at Roy Jenkins Pool)",
+    "category": "Sports and recreation",
+    "status": "present",
+    "record_id": "biz-10020",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-011",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.4541,
+     27.9306
+    ]
+   },
+   "properties": {
+    "id": "gaz-011",
+    "name": "Marjorie Park Marina (Davis Islands Yacht Basin)",
+    "category": "Water: basins, marinas, ramps, channels, beaches",
+    "status": "present",
+    "record_id": "plc-9301",
+    "coordinate_precision": "basin_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-012",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.4501,
+     27.9085
+    ]
+   },
+   "properties": {
+    "id": "gaz-012",
+    "name": "Davis Island Yacht Club basin and grounds",
+    "category": "Water: basins, marinas, ramps, channels, beaches",
+    "status": "present",
+    "record_id": "plc-9302",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-013",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.450267,
+     27.909755
+    ]
+   },
+   "properties": {
+    "id": "gaz-013",
+    "name": "Davis Islands Seaplane Basin",
+    "category": "Water: basins, marinas, ramps, channels, beaches",
+    "status": "present",
+    "record_id": "plc-9303",
+    "coordinate_precision": "gnis_point"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-014",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.4475947,
+     27.9112106
+    ]
+   },
+   "properties": {
+    "id": "gaz-014",
+    "name": "Davis Islands Seaplane Basin boat ramp",
+    "category": "Water: basins, marinas, ramps, channels, beaches",
+    "status": "present",
+    "record_id": "plc-10003",
+    "coordinate_precision": "osm_node"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-015",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453474,
+     27.910013
+    ]
+   },
+   "properties": {
+    "id": "gaz-015",
+    "name": "Davis Islands Seaplane Basin beach and park",
+    "category": "Water: basins, marinas, ramps, channels, beaches",
+    "status": "present",
+    "record_id": "plc-10006",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-016",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.4488,
+     27.9102
+    ]
+   },
+   "properties": {
+    "id": "gaz-016",
+    "name": "Davis Islands Dog Beach and Davis Islands Beach",
+    "category": "Water: basins, marinas, ramps, channels, beaches",
+    "status": "present",
+    "record_id": "plc-9304",
+    "coordinate_precision": "basin_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-018",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.452598,
+     27.931416
+    ]
+   },
+   "properties": {
+    "id": "gaz-018",
+    "name": "Seddon Channel",
+    "category": "Water: basins, marinas, ramps, channels, beaches",
+    "status": "present",
+    "record_id": "plc-10004",
+    "coordinate_precision": "gnis_point"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-019",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.445931,
+     27.933638
+    ]
+   },
+   "properties": {
+    "id": "gaz-019",
+    "name": "Sparkman Channel",
+    "category": "Water: basins, marinas, ramps, channels, beaches",
+    "status": "present",
+    "record_id": "plc-10005",
+    "coordinate_precision": "gnis_point"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-021",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.449521,
+     27.914417
+    ]
+   },
+   "properties": {
+    "id": "gaz-021",
+    "name": "Tampa Bay Boating Adventures",
+    "category": "Water: basins, marinas, ramps, channels, beaches",
+    "status": "present",
+    "record_id": "biz-10023",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-022",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.457162,
+     27.931514
+    ]
+   },
+   "properties": {
+    "id": "gaz-022",
+    "name": "Hotel Mirasol (The Mirasol)",
+    "category": "Hotels and lodging",
+    "status": "present",
+    "record_id": "lm-9503",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-023",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.457568,
+     27.934348
+    ]
+   },
+   "properties": {
+    "id": "gaz-023",
+    "name": "Palace of Florence Apartments (Palazzo Firenze)",
+    "category": "Hotels and lodging",
+    "status": "present",
+    "record_id": "lm-9504",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-024",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.455623,
+     27.929769
+    ]
+   },
+   "properties": {
+    "id": "gaz-024",
+    "name": "Palmerin Hotel (Hudson Manor)",
+    "category": "Hotels and lodging",
+    "status": "present",
+    "record_id": "lm-9505",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-025",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.459688,
+     27.935541
+    ]
+   },
+   "properties": {
+    "id": "gaz-025",
+    "name": "Spanish Apartments (Villa de Leon, Ponce de Leon Apartments)",
+    "category": "Hotels and lodging",
+    "status": "present",
+    "record_id": "lm-9506",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-026",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454735,
+     27.925976
+    ]
+   },
+   "properties": {
+    "id": "gaz-026",
+    "name": "Biscayne Hotel (later Casa del Mirasol, Casa del Sol, Davis Islands Hotel)",
+    "category": "Hotels and lodging",
+    "status": "lost",
+    "record_id": "bld-4202",
+    "coordinate_precision": "block_approximate"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-027",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454735,
+     27.925976
+    ]
+   },
+   "properties": {
+    "id": "gaz-027",
+    "name": "Islands Club (Davis Islands Motor Hotel)",
+    "category": "Hotels and lodging",
+    "status": "lost",
+    "record_id": "biz-0094",
+    "coordinate_precision": "block_approximate"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-028",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.460352,
+     27.936352
+    ]
+   },
+   "properties": {
+    "id": "gaz-028",
+    "name": "Venetian Apartments",
+    "category": "Hotels and lodging",
+    "status": "lost",
+    "record_id": "lm-9507",
+    "coordinate_precision": "block_approximate"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-029",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.457616,
+     27.933361
+    ]
+   },
+   "properties": {
+    "id": "gaz-029",
+    "name": "Boulevard Apartments (now the Ritz Apartments)",
+    "category": "Hotels and lodging",
+    "status": "present",
+    "record_id": "plc-0004",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-034",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.458837,
+     27.935601
+    ]
+   },
+   "properties": {
+    "id": "gaz-034",
+    "name": "Kornell Apartments",
+    "category": "Hotels and lodging",
+    "status": "present",
+    "record_id": "bld-0011",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-035",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.456255,
+     27.93111
+    ]
+   },
+   "properties": {
+    "id": "gaz-035",
+    "name": "Cadillac Apartments (\"The Cadilac\")",
+    "category": "Hotels and lodging",
+    "status": "lost",
+    "record_id": "plc-10010",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-038",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.457886,
+     27.935168
+    ]
+   },
+   "properties": {
+    "id": "gaz-038",
+    "name": "Ronald McDonald House (lodging for families of hospital patients)",
+    "category": "Hotels and lodging",
+    "status": "present",
+    "record_id": "bld-10006",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-039",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453685,
+     27.923681
+    ]
+   },
+   "properties": {
+    "id": "gaz-039",
+    "name": "Davis Islands Coliseum",
+    "category": "Clubs and gathering places",
+    "status": "lost",
+    "record_id": "lm-9502",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-040",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45515,
+     27.92095
+    ]
+   },
+   "properties": {
+    "id": "gaz-040",
+    "name": "Davis Islands Country Club clubhouse and golf course",
+    "category": "Clubs and gathering places",
+    "status": "lost",
+    "record_id": "lm-9508",
+    "coordinate_precision": "block_approximate"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-041",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.455912,
+     27.927944
+    ]
+   },
+   "properties": {
+    "id": "gaz-041",
+    "name": "The Merry Makers Club",
+    "category": "Clubs and gathering places",
+    "status": "present",
+    "record_id": "lm-9501",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-042",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454966,
+     27.932161
+    ]
+   },
+   "properties": {
+    "id": "gaz-042",
+    "name": "Davis Islands Garden Club",
+    "category": "Clubs and gathering places",
+    "status": "present",
+    "record_id": "plc-9307",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-043",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.4501,
+     27.9085
+    ]
+   },
+   "properties": {
+    "id": "gaz-043",
+    "name": "Davis Island Yacht Club clubhouse",
+    "category": "Clubs and gathering places",
+    "status": "present",
+    "record_id": "plc-9302",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-044",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454215,
+     27.931473
+    ]
+   },
+   "properties": {
+    "id": "gaz-044",
+    "name": "Junior League of Tampa Headquarters",
+    "category": "Clubs and gathering places",
+    "status": "present",
+    "record_id": "bld-9507",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-045",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454672,
+     27.928109
+    ]
+   },
+   "properties": {
+    "id": "gaz-045",
+    "name": "Librero's School & Dance Club (Librero's Dance Studio)",
+    "category": "Clubs and gathering places",
+    "status": "lost",
+    "record_id": "biz-10001",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-046",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454672,
+     27.928109
+    ]
+   },
+   "properties": {
+    "id": "gaz-046",
+    "name": "Dancing On The Boulevard",
+    "category": "Clubs and gathering places",
+    "status": "unknown",
+    "record_id": "biz-10002",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-048",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45515,
+     27.92095
+    ]
+   },
+   "properties": {
+    "id": "gaz-048",
+    "name": "Kerenoff School of Ballet (in the former Country Club clubhouse)",
+    "category": "Clubs and gathering places",
+    "status": "lost",
+    "record_id": "biz-10028",
+    "coordinate_precision": "block_approximate"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-051",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.458773,
+     27.934741
+    ]
+   },
+   "properties": {
+    "id": "gaz-051",
+    "name": "Seaborn Day School Davis Island (former D. P. Davis Properties Administration Building)",
+    "category": "Schools",
+    "status": "present",
+    "record_id": "biz-10005",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-052",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.455008,
+     27.926481
+    ]
+   },
+   "properties": {
+    "id": "gaz-052",
+    "name": "Tampa Pinnacle Academy",
+    "category": "Schools",
+    "status": "present",
+    "record_id": "biz-10006",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-053",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454735,
+     27.925976
+    ]
+   },
+   "properties": {
+    "id": "gaz-053",
+    "name": "Berkeley Preparatory School, Davis Islands campus",
+    "category": "Schools",
+    "status": "lost",
+    "record_id": "biz-10007",
+    "coordinate_precision": "block_approximate"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-054",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.456441,
+     27.934863
+    ]
+   },
+   "properties": {
+    "id": "gaz-054",
+    "name": "Hillsborough Community College, Davis Islands (Gordon Keller Conference Center and district administration)",
+    "category": "Schools",
+    "status": "present",
+    "record_id": "bld-10005",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-055",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.458837,
+     27.935601
+    ]
+   },
+   "properties": {
+    "id": "gaz-055",
+    "name": "Lindamood-Bell Learning Center (Davis Islands location)",
+    "category": "Schools",
+    "status": "unknown",
+    "record_id": "biz-10008",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-056",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454735,
+     27.925976
+    ]
+   },
+   "properties": {
+    "id": "gaz-056",
+    "name": "South Tampa Fellowship, Davis Islands campus (formerly Davis Islands Community Church and Davis Islands Baptist Church)",
+    "category": "Churches",
+    "status": "present",
+    "record_id": "bld-9505",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-057",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.458738,
+     27.938062
+    ]
+   },
+   "properties": {
+    "id": "gaz-057",
+    "name": "Tampa General Hospital (formerly Tampa Municipal Hospital)",
+    "category": "Civic and health",
+    "status": "present",
+    "record_id": "plc-1202",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-059",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.450059,
+     27.921617
+    ]
+   },
+   "properties": {
+    "id": "gaz-059",
+    "name": "Tampa Fire Rescue Station No. 17",
+    "category": "Civic and health",
+    "status": "present",
+    "record_id": "bld-9506",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-060",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45369,
+     27.92658
+    ]
+   },
+   "properties": {
+    "id": "gaz-060",
+    "name": "Davis Islands post office (contract unit in Davis Islands Pharmacy)",
+    "category": "Civic and health",
+    "status": "present",
+    "record_id": "biz-0067",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-061",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.46115,
+     27.93715
+    ]
+   },
+   "properties": {
+    "id": "gaz-061",
+    "name": "Davis Islands bridges and Royal Palm Way gateway",
+    "category": "Civic and health",
+    "status": "present",
+    "record_id": "plc-9503",
+    "coordinate_precision": "bridge_midpoint"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-062",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453345,
+     27.929712
+    ]
+   },
+   "properties": {
+    "id": "gaz-062",
+    "name": "Coast Guard Prevention Offices",
+    "category": "Civic and health",
+    "status": "unknown",
+    "record_id": "biz-10027",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-064",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.4493889,
+     27.9154444
+    ]
+   },
+   "properties": {
+    "id": "gaz-064",
+    "name": "Peter O. Knight Airport (KTPF)",
+    "category": "Aviation",
+    "status": "present",
+    "record_id": "plc-1201",
+    "coordinate_precision": "faa_arp"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-065",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.450267,
+     27.909755
+    ]
+   },
+   "properties": {
+    "id": "gaz-065",
+    "name": "Peter O. Knight seaplane base (Seaplane Basin)",
+    "category": "Aviation",
+    "status": "present",
+    "record_id": "plc-9303",
+    "coordinate_precision": "gnis_point"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-066",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.449521,
+     27.914417
+    ]
+   },
+   "properties": {
+    "id": "gaz-066",
+    "name": "Atlas Aviation of Tampa (airport FBO)",
+    "category": "Aviation",
+    "status": "present",
+    "record_id": "biz-10021",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-067",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.449521,
+     27.914417
+    ]
+   },
+   "properties": {
+    "id": "gaz-067",
+    "name": "Sarasota Avionics",
+    "category": "Aviation",
+    "status": "present",
+    "record_id": "biz-10022",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-068",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.458358,
+     27.935148
+    ]
+   },
+   "properties": {
+    "id": "gaz-068",
+    "name": "Dental practice at 33 Davis Blvd (Obeck Comprehensive Dental; earlier VanEpoel and Krist)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-10003",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-069",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45955,
+     27.936563
+    ]
+   },
+   "properties": {
+    "id": "gaz-069",
+    "name": "Florida Special Care Dentistry",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-10004",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-070",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453929,
+     27.927025
+    ]
+   },
+   "properties": {
+    "id": "gaz-070",
+    "name": "Fit Bowl Co",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-10009",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-071",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453239,
+     27.927011
+    ]
+   },
+   "properties": {
+    "id": "gaz-071",
+    "name": "Butter Boutique Tampa",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-10010",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-072",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-072",
+    "name": "DI Pilates",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-10011",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-073",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-073",
+    "name": "L'Atelier Luxury Consignment",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-10012",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-074",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-074",
+    "name": "FITmethod 413",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "unknown",
+    "record_id": "biz-10013",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-075",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-075",
+    "name": "Florist Fire Design House",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "unknown",
+    "record_id": "biz-10014",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-076",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-076",
+    "name": "Century 21 Fisher & Associates",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-10015",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-077",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453515,
+     27.927513
+    ]
+   },
+   "properties": {
+    "id": "gaz-077",
+    "name": "Frijouf, Rust & Pyle",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-10016",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-078",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453239,
+     27.927011
+    ]
+   },
+   "properties": {
+    "id": "gaz-078",
+    "name": "Davis Islands Beauty Salon & Spa & Barbershop",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "unknown",
+    "record_id": "biz-10017",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-079",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45308,
+     27.925459
+    ]
+   },
+   "properties": {
+    "id": "gaz-079",
+    "name": "T & L Nails (nail salon at 304, biz-0068)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0068",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-080",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453521,
+     27.926262
+    ]
+   },
+   "properties": {
+    "id": "gaz-080",
+    "name": "Davis Island Cleaners (Pioneer Cleaners on OSM)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0020",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-081",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.4527479,
+     27.9248848
+    ]
+   },
+   "properties": {
+    "id": "gaz-081",
+    "name": "Island Auto",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "unknown",
+    "record_id": "biz-10018",
+    "coordinate_precision": "osm_node"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-082",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.458909,
+     27.937986
+    ]
+   },
+   "properties": {
+    "id": "gaz-082",
+    "name": "Wright's Gourmet House",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-10024",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-084",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.455623,
+     27.929769
+    ]
+   },
+   "properties": {
+    "id": "gaz-084",
+    "name": "Casablanca Cafe (former, in the Palmerin Hotel)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "lost",
+    "record_id": "biz-10030",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-085",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45369,
+     27.92658
+    ]
+   },
+   "properties": {
+    "id": "gaz-085",
+    "name": "Davis Islands Pharmacy",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0006",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-086",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45398,
+     27.92712
+    ]
+   },
+   "properties": {
+    "id": "gaz-086",
+    "name": "Thai Island",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0035",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-087",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453929,
+     27.927025
+    ]
+   },
+   "properties": {
+    "id": "gaz-087",
+    "name": "DI Coffee Bar",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0036",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-088",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453239,
+     27.927011
+    ]
+   },
+   "properties": {
+    "id": "gaz-088",
+    "name": "Plum Tree",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0037",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-089",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453827,
+     27.926834
+    ]
+   },
+   "properties": {
+    "id": "gaz-089",
+    "name": "220 East",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0044",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-090",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-090",
+    "name": "Farrell's on the Island",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0045",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-091",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-091",
+    "name": "Grecian Island Restaurant",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0047",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-092",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-092",
+    "name": "Davis Island Animal Clinic",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0048",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-093",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-093",
+    "name": "Islands Pizza",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0049",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-094",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-094",
+    "name": "Spartaco's Kitchen",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0053",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-095",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453395,
+     27.927296
+    ]
+   },
+   "properties": {
+    "id": "gaz-095",
+    "name": "Margaritas Mexican Restaurant",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0054",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-096",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453623,
+     27.926453
+    ]
+   },
+   "properties": {
+    "id": "gaz-096",
+    "name": "Oggi Italian",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0057",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-097",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453521,
+     27.926262
+    ]
+   },
+   "properties": {
+    "id": "gaz-097",
+    "name": "Buchette Spritz Bar",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0058",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-098",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.452768,
+     27.924884
+    ]
+   },
+   "properties": {
+    "id": "gaz-098",
+    "name": "Kiki's Treats",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0060",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-099",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.452671,
+     27.925971
+    ]
+   },
+   "properties": {
+    "id": "gaz-099",
+    "name": "7-Eleven",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0061",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-100",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.454064,
+     27.927276
+    ]
+   },
+   "properties": {
+    "id": "gaz-100",
+    "name": "Bank OZK",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0062",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-101",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45308,
+     27.925459
+    ]
+   },
+   "properties": {
+    "id": "gaz-101",
+    "name": "Molly Malone's Irish Pub",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0026",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-102",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45308,
+     27.925459
+    ]
+   },
+   "properties": {
+    "id": "gaz-102",
+    "name": "The Anchor Bar",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0027",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-103",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45308,
+     27.925459
+    ]
+   },
+   "properties": {
+    "id": "gaz-103",
+    "name": "Wag",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0029",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-104",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453284,
+     27.925834
+    ]
+   },
+   "properties": {
+    "id": "gaz-104",
+    "name": "Handy Neighborhood Store / Citgo",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "present",
+    "record_id": "biz-0034",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-105",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-105",
+    "name": "Studio Cabello (hair salon)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "unknown",
+    "record_id": "biz-0079",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-106",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453521,
+     27.926262
+    ]
+   },
+   "properties": {
+    "id": "gaz-106",
+    "name": "Island Bistro / NS Bistro (Bay Isle Building)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "unknown",
+    "record_id": "biz-0016",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-107",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453521,
+     27.926262
+    ]
+   },
+   "properties": {
+    "id": "gaz-107",
+    "name": "Davis Island Super Market (former)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "lost",
+    "record_id": "biz-0001",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-108",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.45308,
+     27.925459
+    ]
+   },
+   "properties": {
+    "id": "gaz-108",
+    "name": "Davis Island Supermarket (Pete's) (former)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "lost",
+    "record_id": "biz-0022",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-109",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.459143,
+     27.936357
+    ]
+   },
+   "properties": {
+    "id": "gaz-109",
+    "name": "Davis Islands Garage (former)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "lost",
+    "record_id": "biz-0005",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-110",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.452329,
+     27.925339
+    ]
+   },
+   "properties": {
+    "id": "gaz-110",
+    "name": "Ellis National Bank of Davis Islands and successor banks (former)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "lost",
+    "record_id": "biz-0069",
+    "coordinate_precision": "parcel_centroid"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "gaz-111",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -82.453048,
+     27.926662
+    ]
+   },
+   "properties": {
+    "id": "gaz-111",
+    "name": "Davis Island Hardware (former)",
+    "category": "Businesses (Village and elsewhere)",
+    "status": "lost",
+    "record_id": "biz-0077",
+    "coordinate_precision": "parcel_centroid"
+   }
+  }
+ ]
+}

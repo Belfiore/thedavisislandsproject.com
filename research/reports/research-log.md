@@ -1,5 +1,17 @@
 # Research log
 
+## 2026-12-18 (America/New_York): Creation and Land Boom Story Pack 1924-1926, research/creation-story-pack-99xx
+
+Batch 99xx: evidence-backed narrative and primary source pack for `/stories` covering predevelopment Grassy Island and Depot Key, the 1924 legal path, D. P. Davis and his team, dredging and acreage, the Oct. 4, 1924 opening sale, 1925-1926 build-out, and the 1926-1928 bust.
+
+Done:
+- Examined full texts of two Tier A primary court opinions: *State ex rel. Buford v. City of Tampa* (88 Fla. 196, Sept. 9, 1924, `src-9901`) and *Hurst v. D. P. Davis Properties, Inc.* (69 F.2d 333, 5th Cir., Feb. 16, 1934, `src-9902`).
+- Located and visually verified two previously uncataloged U.S. Army Air Service / NARA public-domain aerials (NAID 23936827 and 23936839, received Dec. 1924, exposed pre-Oct. 1924, `ast-9901`, `ast-9902`), five CC BY / CC BY-SA Commons photos of surviving 1925-1926 landmarks (`ast-9903`..`ast-9907`), and a 1925 public-domain BnF photo of RMS *Majestic* (`ast-9908`). All URLs verified HTTP 200. Zero binaries committed.
+- Added `research/stories/creation-1924-1926/` with footnoted six-chapter narrative draft, 1860-1934 timeline, suggested `/stories` chapter outline, and catalog JSON (`src-9901`..`9910`, `clm-9901`..`9930`, `ast-9901`..`9908`, `evt-9901`..`9910`).
+- Updated `research/tools/validate.py` to discover nested topic catalogs via `rglob("catalog")`.
+- Added Claude Code build prompt at `research/reports/prompts/claude-creation-stories.md`.
+- Registered conflicts `cfl-9901`..`9903`, updated `cfl-0005` and `cfl-0007`, and queued blocked archival sources `A9901`..`A9905`.
+
 ## 2026-12-17 (America/New_York): Property Values, 90-Year Sales Database & Market Insights (Batch 96xx)
 
 Seb's ask (t160u-t161u): build a deep, verified database of Davis Islands property values and sales over time, investigate live HCPA feeds/APIs, and uncover decision-grade insights for a `/values` explorer (half financial history story, half interactive market tool).
@@ -518,4 +530,14 @@ Topic package research/waterfront/ (16 sources, 3 orgs, 7 places, 10 buildings, 
 - **Findings:** No free modern photo was found for any of the 14 target buildings (clm-9801). Six CC BY 2.5 photos of the Bay Isle Building (bld-0005) by Ebyabe, 2006-2007, were added as extras, listed as credited links because the site compiler accepts only public_domain and CC BY 3.0 as open (ast-9801 to ast-9806). Three Flickr near misses under NC licences were catalogued as credited links: Island Laundry Center 2007 (216/218, probable bld-0023 and bld-0025), Estela's sign 2007 (probable bld-0020), and an alley 2019 (uncertain, bld-0029/bld-0005).
 - **Limits:** Commons full-text search returned a busy error on every try; geosearch, categories and prefix listings were used instead. KartaView image hosts closed the connection from the research machine, so its frames were not viewed. Flickr served only 320 px thumbnails.
 - **Index change:** village-media-index.json and village-media-items.csv gained the new items; existing items are unchanged apart from order numbers. The builder's OPEN list does not include CC BY 2.5 (noted in the package README).
+- **Validation:** see PR.
+
+## 2026-12-18: Batch 100xx: Davis Islands Gazetteer, places and missing businesses (research/gazetteer-100xx)
+
+- **Scope:** Seb (Dec 18) said businesses are missing from the island ("the old dance studio, the dentist place, seaborn school") and that /places is far too short. Built a gazetteer of places and businesses, past and present.
+- **Records created:** research/gazetteer/catalog/: sources src-10001..src-10050 (50), claims clm-10001..clm-10069 (64), places plc-10001..plc-10012 (11), buildings bld-10001..bld-10006 (6), businesses biz-10001..biz-10030 (29), occupancies occ-10001..occ-10018 (18). Conflicts cfl-1001..cfl-1006 (conflict ids are limited to four digits by validate.py).
+- **Export:** research/datasets/gazetteer/places.json and places.geojson: 114 rows in 11 categories, 40 new in this batch, 97 with sourced coordinates, 17 without. Builder: research/tools/gazetteer/.
+- **Prompt:** research/reports/prompts/claude-gazetteer-wiring.md.
+- **Findings:** The old dance studio is Librero's School & Dance Club, 150 E Davis Blvd (founded 1979, at 150 from 1985, closed about 2025). The dentist is the practice at 33 Davis Blvd, founded 1965, now Obeck Comprehensive Dental; a second practice, Florida Special Care Dentistry, is at 1 Davis Blvd Suite 103. Seaborn is "Seaborn Day School Davis Island", 30 Davis Blvd, in the former Administration Building, where a Seaborn school is recorded from 1930; the present organization dates from 1981, and continuity is open (cfl-1005).
+- **Limits:** Sunbiz returned HTTP 403; BisProfiles mirrors used. HathiTrust Polk directories for the later years are search-only, and Internet Archive has only 1916-1921. Several sites returned captchas or bot checks (stfchurch.com, digclub.org). No images added.
 - **Validation:** see PR.

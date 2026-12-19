@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-18 (Batch 99xx: Creation and Land Boom Story Pack, 1924-1926)
+
+- New topic package `research/stories/creation-1924-1926/` with six-chapter footnoted narrative draft, 1860-1934 master timeline, suggested `/stories` chapter outline (`README.md`), and catalog JSON: `sources.json` (10, `src-9901`..`9910`), `assets.json` (8, `ast-9901`..`9908`, all verified HTTP 200 and open-licensed), `claims.json` (30, `clm-9901`..`9930`), and `events.json` (10, `evt-9901`..`9910`).
+- Updated `research/tools/validate.py` to discover nested topic catalogs via `ROOT.rglob("catalog")`.
+- Added ready-to-paste Claude Code prompt at `research/reports/prompts/claude-creation-stories.md`.
+- Updated `research/reports/conflicts.md` (`cfl-9901`..`9903` plus updates to `cfl-0005` and `cfl-0007`), `research-log.md`, `coverage-report.json`, `gaps.md`, `acquisition-queue.md` (`A9901`..`A9905`), and `next-assignment.md`.
+- No binaries committed. Only `research/` changed.
+
 ## 2026-12-17 (Batch 97xx: Davis Islands marketing, advertising, postcards and branding ephemera)
 
 - New section `research/branding/` with `catalog/sources.json` (7), `catalog/assets.json` (61, `ast-9701`..`ast-9761`), `catalog/claims.json` (16) and a README.
@@ -187,3 +195,12 @@
 - Added research/datasets/village-media/PHOTO_SHOT_LIST.md for Seb's own photos, with a proposed CC BY 4.0 licence credited to Sebastian Belfiore.
 - New package research/village-modern-photos/ (src-9801 to src-9806, ast-9801 to ast-9809, clm-9801 to clm-9804). Reports updated. No binaries committed.
 - The six Bay Isle photos are listed as credited links, not open items: scripts/compile-village-media.mjs accepts only public_domain and CC BY 3.0 as open. Recommended: add CC BY 2.5 and CC BY 4.0 there.
+
+## 2026-12-18 (Batch 100xx: Davis Islands Gazetteer, places and missing businesses)
+
+- New topic package `research/gazetteer/catalog/`: 50 sources, 64 claims, 11 places, 6 buildings, 29 businesses, 18 occupancies (100xx ids).
+- New dataset `research/datasets/gazetteer/`: `places.json` (114 rows, 11 categories), `places.geojson`, `coordinates-lookup.json`, README with field mapping to /places and the Explore pins.
+- New builder `research/tools/gazetteer/`.
+- New prompt `research/reports/prompts/claude-gazetteer-wiring.md`.
+- Conflicts cfl-1001..cfl-1006 added. Research log, coverage, gaps, acquisition queue and next assignment updated.
+- No binaries. Only `research/` changed.

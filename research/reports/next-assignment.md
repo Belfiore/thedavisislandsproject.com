@@ -1,7 +1,14 @@
 # Next assignment (recommended)
 
-Updated 2026-12-17 after Property Values, 90-Year Sales & Market Insights batch 96xx.
+Updated 2026-12-18 after Creation and Land Boom Story Pack 1924-1926 (Batch 99xx).
 
-1. **Website Build — `/values` Property & Market Explorer:** Once `research/property-values-96xx` merges to `main`, hand `research/reports/prompts/claude-property-values.md` to **Claude Code (Opus 5.5, High)** to build `/values` ("The $4.53 Billion Island" editorial hook, interactive 2,126-parcel value/teardown map, address financial dossier with 1936-2026 sales ladders, street leaderboard, and post-Helene lens) — zero conflict with `/explore` or `/storms`.
-2. **Next Research Batch (97xx) — 1924-1926 Creation & Land Boom Story Pack:** Verified primary narrative and archival photo set covering the hydraulic dredging of Big/Little Grassy Keys into 875 acres, the Oct 4, 1924 opening-day sale, and the 1926 land-boom bust for `/stories`.
-3. **Follow-up Website Builds (after active branches merge):** Run the Interactive Explorer UX Redesign on `/explore` after `claude/interactive-landmarks` merges, and wire the weekly/monthly HCPA incremental refresh GitHub Action specified in `research/datasets/property/FEED_AND_REFRESH_SPEC.md`.
+1. **Website Build — `/stories` Creation & Land Boom 6-Chapter Series (after Saturday Claude reset):** Once `research/creation-story-pack-99xx` is merged to `main`, hand `research/reports/prompts/claude-creation-stories.md` to **Claude Code (Opus 5.5, High)** to build the six-chapter 1924-1926 creation story series with Myth vs. Record callouts, acreage comparison, and shared lightbox integration.
+2. **Village Modern Photos Ingestion (after Seb's East Davis Blvd walk):** Catalog Seb's phone photographs of the 14 Village buildings using `research/datasets/village-media/PHOTO_SHOT_LIST.md` and update the village media index.
+3. **Private R2 Upload of HCPA Grantor/Grantee Names:** Once Seb confirms whether `davis-islands-research` is private or creates `davis-islands-private`, upload the held buyer/seller name files to R2 (never GitHub).
+4. **Next Research Batch (100xx) — 1927-1945 Interwar Island, Tampa Municipal Hospital, and Peter O. Knight Airport:** Evidence-backed story pack bridging the Stone & Webster completion era through the 1927 hospital opening, 1929 pool, 1930s WPA airport, and World War II years.
+
+## Update 2026-12-18 after gazetteer batch 100xx
+
+1. Hand research/reports/prompts/claude-gazetteer-wiring.md to Claude Code (Opus) so /places and the Explore map use research/datasets/gazetteer/places.json. Seb decides on merging.
+2. Historic business sweep from city directories (A10002) and newspaper searches for Seaborn (A10003), if Seb can provide library access.
+3. Fill addresses and coordinates for the smaller 1920s apartment buildings, and opening dates for the parks and sports facilities.

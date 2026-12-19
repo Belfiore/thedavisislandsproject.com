@@ -1,0 +1,678 @@
+[
+ {
+  "id": "occ-10001",
+  "business_ref": "biz-10001",
+  "building_ref": "bld-10001",
+  "unit_ref": null,
+  "address_as_recorded": "150 E Davis Blvd",
+  "observations": [
+   {
+    "date": "1985",
+    "source_ref": "src-10009",
+    "asset_ref": null,
+    "basis": "City petition: the Librero dance school and studio began in 1985 at the property",
+    "type": "legal filing",
+    "evidence_class": "corroborated_fact"
+   },
+   {
+    "date": "2026",
+    "source_ref": "src-10001",
+    "asset_ref": null,
+    "basis": "HCPA DBA LIBREROS SCHOOL AND DANCE CLUB",
+    "type": "assessor record",
+    "evidence_class": "verified_primary_fact"
+   }
+  ],
+  "first_observed": "1985",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": "1985",
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "source_refs": [
+   "src-10009",
+   "src-10001",
+   "src-10008"
+  ],
+  "claim_refs": [
+   "clm-10002",
+   "clm-10003"
+  ],
+  "notes": "Assessor DBA can lag, so 2026 as last observed is not proof of operation in 2026."
+ },
+ {
+  "id": "occ-10002",
+  "business_ref": "biz-10002",
+  "building_ref": "bld-10001",
+  "unit_ref": null,
+  "address_as_recorded": "150 EAST DAVIS BOULEVARD",
+  "observations": [
+   {
+    "date": "2025-03-12",
+    "source_ref": "src-10010",
+    "asset_ref": null,
+    "basis": "Principal address on the LLC filing",
+    "type": "corporate filing",
+    "evidence_class": "verified_primary_fact"
+   }
+  ],
+  "first_observed": "2025",
+  "last_observed": "2025",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "month",
+  "evidence_class": "verified_primary_fact",
+  "source_refs": [
+   "src-10010"
+  ],
+  "claim_refs": [
+   "clm-10005"
+  ],
+  "notes": "A filing address is not proof that classes are held there; one listing gives 5318 W Crenshaw St."
+ },
+ {
+  "id": "occ-10003",
+  "business_ref": "biz-10003",
+  "building_ref": "bld-10002",
+  "unit_ref": null,
+  "address_as_recorded": "33 Davis Boulevard",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10013",
+    "asset_ref": null,
+    "basis": "Practice website address",
+    "type": "business website",
+    "evidence_class": "corroborated_fact"
+   },
+   {
+    "date": "2026",
+    "source_ref": "src-10001",
+    "asset_ref": null,
+    "basis": "HCPA DBA STEPHEN KRIST DDS",
+    "type": "assessor record",
+    "evidence_class": "verified_primary_fact"
+   },
+   {
+    "date": "2026",
+    "source_ref": "src-10004",
+    "asset_ref": null,
+    "basis": "City BTR at 33 DAVIS BLVD",
+    "type": "licence record",
+    "evidence_class": "verified_primary_fact"
+   }
+  ],
+  "first_observed": "1966",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "source_refs": [
+   "src-10013",
+   "src-10001",
+   "src-10004"
+  ],
+  "claim_refs": [
+   "clm-10008",
+   "clm-10009"
+  ],
+  "notes": "Practice founded 1965; building year built 1966, so the first-observed year for this building is set to 1966 and the 1965 location is unconfirmed."
+ },
+ {
+  "id": "occ-10004",
+  "business_ref": "biz-10004",
+  "building_ref": "bld-10003",
+  "unit_ref": null,
+  "address_as_recorded": "1 Davis Boulevard, Suite 103",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10014",
+    "asset_ref": null,
+    "basis": "Practice contact page",
+    "type": "business website",
+    "evidence_class": "corroborated_fact"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "source_refs": [
+   "src-10014"
+  ],
+  "claim_refs": [
+   "clm-10011"
+  ],
+  "notes": null
+ },
+ {
+  "id": "occ-10005",
+  "business_ref": "biz-10005",
+  "building_ref": "bld-0003",
+  "unit_ref": null,
+  "address_as_recorded": "30 Davis Boulevard (historically 32 Davis Boulevard)",
+  "observations": [
+   {
+    "date": "1930",
+    "source_ref": "src-10019",
+    "asset_ref": null,
+    "basis": "\"The Davis Boulevard office became the Seaborn Day School that same year\"",
+    "type": "secondary history",
+    "evidence_class": "corroborated_fact"
+   },
+   {
+    "date": "1931",
+    "source_ref": "src-4212",
+    "asset_ref": null,
+    "basis": "1931 Sanborn labels the building numbered 32 \"Sea Born Academy\"",
+    "type": "fire insurance map",
+    "evidence_class": "verified_primary_fact"
+   },
+   {
+    "date": "1987",
+    "source_ref": "src-10017",
+    "asset_ref": null,
+    "basis": "SEABORN SCHOOL, INC. principal address 30 Davis Blvd",
+    "type": "corporate filing",
+    "evidence_class": "verified_primary_fact"
+   },
+   {
+    "date": "2026",
+    "source_ref": "src-10015",
+    "asset_ref": null,
+    "basis": "Seaborn Day School Davis Island, 30 Davis Boulevard",
+    "type": "business website",
+    "evidence_class": "corroborated_fact"
+   },
+   {
+    "date": "2026",
+    "source_ref": "src-10001",
+    "asset_ref": null,
+    "basis": "HCPA DBA SEABORN DAY SCHOOL",
+    "type": "assessor record",
+    "evidence_class": "verified_primary_fact"
+   }
+  ],
+  "first_observed": "1930",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "source_refs": [
+   "src-10019",
+   "src-4212",
+   "src-10017",
+   "src-10015",
+   "src-10001"
+  ],
+  "claim_refs": [
+   "clm-10012",
+   "clm-10013",
+   "clm-10014"
+  ],
+  "notes": "Continuity from the 1930s school to the present one is not established (see cfl-10005)."
+ },
+ {
+  "id": "occ-10006",
+  "business_ref": "biz-10006",
+  "building_ref": "bld-10004",
+  "unit_ref": null,
+  "address_as_recorded": "207 Como St",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10001",
+    "asset_ref": null,
+    "basis": "HCPA DBA PINNACLE SCHOOL",
+    "type": "assessor record",
+    "evidence_class": "verified_primary_fact"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "source_refs": [
+   "src-10001",
+   "src-10042"
+  ],
+  "claim_refs": [
+   "clm-10018"
+  ],
+  "notes": null
+ },
+ {
+  "id": "occ-10007",
+  "business_ref": "biz-10007",
+  "building_ref": "bld-4202",
+  "unit_ref": null,
+  "address_as_recorded": "102 Biscayne Ave",
+  "observations": [
+   {
+    "date": "1963",
+    "source_ref": "src-10029",
+    "asset_ref": null,
+    "basis": "Davis Islands campus opened 1963",
+    "type": "secondary history",
+    "evidence_class": "corroborated_fact"
+   },
+   {
+    "date": "1978",
+    "source_ref": "src-10028",
+    "asset_ref": null,
+    "basis": "Last class there in 1978; demolished 1979",
+    "type": "secondary history",
+    "evidence_class": "corroborated_fact"
+   }
+  ],
+  "first_observed": "1963",
+  "last_observed": "1978",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "source_refs": [
+   "src-10029",
+   "src-10028"
+  ],
+  "claim_refs": [
+   "clm-10019"
+  ],
+  "notes": null
+ },
+ {
+  "id": "occ-10008",
+  "business_ref": "biz-10008",
+  "building_ref": "bld-0011",
+  "unit_ref": null,
+  "address_as_recorded": "25 Davis Blvd",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10001",
+    "asset_ref": null,
+    "basis": "HCPA DBA LINDAMOOD-BELL LEARNING CENTER",
+    "type": "assessor record",
+    "evidence_class": "verified_primary_fact"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "source_refs": [
+   "src-10001",
+   "src-10026",
+   "src-10047"
+  ],
+  "claim_refs": [
+   "clm-10020"
+  ],
+  "notes": "Current operator site shows a different Tampa address."
+ },
+ {
+  "id": "occ-10009",
+  "business_ref": "biz-10009",
+  "building_ref": "bld-0023",
+  "unit_ref": null,
+  "address_as_recorded": "214 E Davis Blvd (BTR, OSM); 212 E. Davis Blvd. (own site)",
+  "observations": [
+   {
+    "date": "2017",
+    "source_ref": "src-10043",
+    "asset_ref": null,
+    "basis": "Original walk-up window opened in 2017 on Davis Islands",
+    "type": "business website",
+    "evidence_class": "corroborated_fact"
+   },
+   {
+    "date": "2026",
+    "source_ref": "src-10004",
+    "asset_ref": null,
+    "basis": "City BTR FIT BOWL CO at 214 E DAVIS BLVD",
+    "type": "licence record",
+    "evidence_class": "verified_primary_fact"
+   },
+   {
+    "date": "2026",
+    "source_ref": "src-10043",
+    "asset_ref": null,
+    "basis": "Own site: Davis Islands - 212 E. Davis Blvd.",
+    "type": "business website",
+    "evidence_class": "corroborated_fact"
+   }
+  ],
+  "first_observed": "2017",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": "2017",
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "source_refs": [
+   "src-10043",
+   "src-10004",
+   "src-10003"
+  ],
+  "claim_refs": [
+   "clm-10026"
+  ],
+  "notes": "Address conflict cfl-10003."
+ },
+ {
+  "id": "occ-10010",
+  "business_ref": "biz-10010",
+  "building_ref": "bld-0024",
+  "unit_ref": null,
+  "address_as_recorded": "215 E DAVIS BLVD",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10004",
+    "asset_ref": null,
+    "basis": "City BTR BUTTER BOUTIQUE TAMPA at 215 E DAVIS BLVD",
+    "type": "licence record",
+    "evidence_class": "verified_primary_fact"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "verified_primary_fact",
+  "source_refs": [
+   "src-10004"
+  ],
+  "claim_refs": [
+   "clm-10027"
+  ],
+  "notes": null
+ },
+ {
+  "id": "occ-10011",
+  "business_ref": "biz-10011",
+  "building_ref": "bld-0026",
+  "unit_ref": null,
+  "address_as_recorded": "245 E Davis Blvd",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10044",
+    "asset_ref": null,
+    "basis": "DI Pilates contact page address",
+    "type": "business website",
+    "evidence_class": "corroborated_fact"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "source_refs": [
+   "src-10044"
+  ],
+  "claim_refs": [
+   "clm-10028"
+  ],
+  "notes": "See cfl-6205 and cfl-10004."
+ },
+ {
+  "id": "occ-10012",
+  "business_ref": "biz-10012",
+  "building_ref": "bld-0026",
+  "unit_ref": null,
+  "address_as_recorded": "233 East Davis Boulevard (own contact page)",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10048",
+    "asset_ref": null,
+    "basis": "Physical address 233 East Davis Boulevard",
+    "type": "business website",
+    "evidence_class": "corroborated_fact"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "source_refs": [
+   "src-10048"
+  ],
+  "claim_refs": [
+   "clm-10029"
+  ],
+  "notes": "Listings say 243; conflict cfl-10002."
+ },
+ {
+  "id": "occ-10013",
+  "business_ref": "biz-10013",
+  "building_ref": "bld-0026",
+  "unit_ref": null,
+  "address_as_recorded": "233 East Davis Boulevard",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10003",
+    "asset_ref": null,
+    "basis": "OSM node FITmethod 413",
+    "type": "map data",
+    "evidence_class": "unverified_assertion"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "source_refs": [
+   "src-10003"
+  ],
+  "claim_refs": [
+   "clm-10030"
+  ],
+  "notes": null
+ },
+ {
+  "id": "occ-10014",
+  "business_ref": "biz-10014",
+  "building_ref": "bld-0026",
+  "unit_ref": null,
+  "address_as_recorded": "231 East Davis Boulevard",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10003",
+    "asset_ref": null,
+    "basis": "OSM node Florist Fire Design House",
+    "type": "map data",
+    "evidence_class": "unverified_assertion"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "source_refs": [
+   "src-10003"
+  ],
+  "claim_refs": [
+   "clm-10031"
+  ],
+  "notes": null
+ },
+ {
+  "id": "occ-10015",
+  "business_ref": "biz-10015",
+  "building_ref": "bld-0026",
+  "unit_ref": null,
+  "address_as_recorded": "229 East Davis Boulevard",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10003",
+    "asset_ref": null,
+    "basis": "OSM node Century 21, 229 East Davis Boulevard",
+    "type": "map data",
+    "evidence_class": "corroborated_fact"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "source_refs": [
+   "src-10003",
+   "src-10026"
+  ],
+  "claim_refs": [
+   "clm-10032"
+  ],
+  "notes": null
+ },
+ {
+  "id": "occ-10016",
+  "business_ref": "biz-10016",
+  "building_ref": "bld-0018",
+  "unit_ref": null,
+  "address_as_recorded": "201 East Davis Boulevard",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10003",
+    "asset_ref": null,
+    "basis": "OSM node Frijouf, Rust & Pyle",
+    "type": "map data",
+    "evidence_class": "corroborated_fact"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "corroborated_fact",
+  "source_refs": [
+   "src-10003",
+   "src-10026"
+  ],
+  "claim_refs": [
+   "clm-10033"
+  ],
+  "notes": null
+ },
+ {
+  "id": "occ-10017",
+  "business_ref": "biz-10017",
+  "building_ref": "bld-0024",
+  "unit_ref": null,
+  "address_as_recorded": "215 East Davis Boulevard",
+  "observations": [
+   {
+    "date": "2026",
+    "source_ref": "src-10003",
+    "asset_ref": null,
+    "basis": "OSM node Davis Islands Beauty Salon & Spa & Barbershop",
+    "type": "map data",
+    "evidence_class": "unverified_assertion"
+   }
+  ],
+  "first_observed": "2026",
+  "last_observed": "2026",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "source_refs": [
+   "src-10003"
+  ],
+  "claim_refs": [
+   "clm-10034"
+  ],
+  "notes": null
+ },
+ {
+  "id": "occ-10018",
+  "business_ref": "biz-10028",
+  "building_ref": "bld-9503",
+  "unit_ref": null,
+  "address_as_recorded": "501 Bosphorous Ave (former Country Club clubhouse)",
+  "observations": [
+   {
+    "date": "1952",
+    "source_ref": "src-9511",
+    "asset_ref": null,
+    "basis": "Landmarks source: clubhouse later housed the Kerenoff School of Ballet (1952)",
+    "type": "secondary history",
+    "evidence_class": "unverified_assertion"
+   }
+  ],
+  "first_observed": "1952",
+  "last_observed": "1952",
+  "earliest_possible_start": null,
+  "latest_possible_end": null,
+  "reported_opening": null,
+  "reported_closing": null,
+  "precision": "year",
+  "evidence_class": "unverified_assertion",
+  "source_refs": [
+   "src-9511"
+  ],
+  "claim_refs": [
+   "clm-10035"
+  ],
+  "notes": null
+ }
+]
