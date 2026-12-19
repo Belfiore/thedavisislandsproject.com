@@ -15,6 +15,7 @@ import {
   type NewProfile,
   type NewRevision,
   type NotificationClaim,
+  type NotificationRow,
   type PublishedQuery,
   type Repository,
 } from './repository'
@@ -45,7 +46,8 @@ export type FixtureData = {
   reports: ContentReport[]
   suggested: SuggestedPlace[]
   removals: RemovalRequest[]
-  notifications: (NotificationClaim & { status: 'pending' | 'sent' | 'skipped' | 'failed'; created_at: string })[]
+  /** Rows from before retries were added carry no attempts or claimed_at; read them as 1 and created_at. */
+  notifications: (Omit<NotificationRow, 'attempts' | 'claimed_at'> & Partial<Pick<NotificationRow, 'attempts' | 'claimed_at'>>)[]
   /** Test-only: the emails the fixture "sent". Nothing leaves the computer. */
   outbox: { to: string; subject: string; text: string; key: string; at: string }[]
 }
@@ -335,7 +337,8 @@ export class FixtureRepository implements Repository {
   claimNotification(n: NotificationClaim) {
     return this.store.write((d) => {
       if (d.notifications.some((x) => x.dedupe_key === n.dedupe_key)) return false
-      d.notifications.push({ ...n, status: 'pending', created_at: now() })
+      const at = now()
+      d.notifications.push({ ...n, status: 'pending', attempts: 1, claimed_at: at, created_at: at })
       return true
     })
   }
@@ -343,6 +346,22 @@ export class FixtureRepository implements Repository {
     await this.store.write((d) => {
       const row = d.notifications.find((x) => x.dedupe_key === key)
       if (row) row.status = status
+    })
+  }
+  async listUnsentNotifications(staleBefore: string, maxAttempts: number, limit: number) {
+    return this.data.notifications
+      .map((x): NotificationRow => ({ ...x, attempts: x.attempts ?? 1, claimed_at: x.claimed_at ?? x.created_at }))
+      .filter((x) => x.attempts < maxAttempts && (x.status === 'failed' || (x.status === 'pending' && x.claimed_at < staleBefore)))
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .slice(0, limit)
+  }
+  reclaimNotification(row: NotificationRow, staleBefore: string) {
+    return this.store.write((d) => {
+      const x = d.notifications.find((n) => n.dedupe_key === row.dedupe_key)
+      if (!x || x.status !== row.status || (x.attempts ?? 1) !== row.attempts) return false
+      if (x.status === 'pending' && (x.claimed_at ?? x.created_at) >= staleBefore) return false
+      Object.assign(x, { status: 'pending', attempts: row.attempts + 1, claimed_at: now() })
+      return true
     })
   }
 

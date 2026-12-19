@@ -88,6 +88,14 @@ export type NotificationClaim = {
   kind: NotificationKind
 }
 
+export type NotificationStatus = 'pending' | 'sent' | 'skipped' | 'failed'
+export type NotificationRow = NotificationClaim & {
+  status: NotificationStatus
+  attempts: number
+  claimed_at: string
+  created_at: string
+}
+
 export interface Repository {
   getProfile(id: string): Promise<Profile | null>
   saveProfile(profile: NewProfile): Promise<Profile>
@@ -133,6 +141,13 @@ export interface Repository {
   /** Records that a message is about to be sent. False when the same key was claimed before. */
   claimNotification(n: NotificationClaim): Promise<boolean>
   finishNotification(dedupeKey: string, status: 'sent' | 'skipped' | 'failed'): Promise<void>
+  /** Messages that may be tried again: failed, or pending since before `staleBefore`, under `maxAttempts`. Oldest first. */
+  listUnsentNotifications(staleBefore: string, maxAttempts: number, limit: number): Promise<NotificationRow[]>
+  /**
+   * Takes a message read by listUnsentNotifications for one more try. True only if the row is still
+   * as it was read (same status and attempts, still stale), so a message is never tried twice at once.
+   */
+  reclaimNotification(row: NotificationRow, staleBefore: string): Promise<boolean>
 
   // Public reads: published stories only.
   listPublished(q: PublishedQuery): Promise<{ rows: ListingRow[]; total: number }>

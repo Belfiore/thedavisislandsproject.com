@@ -13,6 +13,7 @@ import {
   type NewProfile,
   type NewRevision,
   type NotificationClaim,
+  type NotificationRow,
   type PublicLinkRow,
   type PublicMediaRow,
   type PublishedQuery,
@@ -317,6 +318,30 @@ export class SupabaseRepository implements Repository {
         .eq('dedupe_key', key)) as Result<unknown>,
       'notification status',
     )
+  }
+  async listUnsentNotifications(staleBefore: string, maxAttempts: number, limit: number) {
+    return must<NotificationRow[]>(
+      (await this.db
+        .from('resident_story_notifications')
+        .select('dedupe_key,story_id,recipient_id,kind,status,attempts,claimed_at,created_at')
+        .lt('attempts', maxAttempts)
+        .or(`status.eq.failed,and(status.eq.pending,claimed_at.lt."${staleBefore}")`)
+        .order('created_at', { ascending: true })
+        .limit(limit)) as Result<NotificationRow[]>,
+      'unsent notifications',
+    )
+  }
+  async reclaimNotification(row: NotificationRow, staleBefore: string) {
+    // Compare-and-set on the row as it was read: only one caller can move attempts on from here.
+    let q = this.db
+      .from('resident_story_notifications')
+      .update({ status: 'pending', attempts: row.attempts + 1, claimed_at: new Date().toISOString(), finished_at: null })
+      .eq('dedupe_key', row.dedupe_key)
+      .eq('attempts', row.attempts)
+      .eq('status', row.status)
+    if (row.status === 'pending') q = q.lt('claimed_at', staleBefore)
+    const r = must((await q.select('dedupe_key')) as Result<{ dedupe_key: string }[]>, 'notification retry')
+    return r.length === 1
   }
   async recentPublicMedia(limit: number) {
     return must<PublicMediaRow[]>(

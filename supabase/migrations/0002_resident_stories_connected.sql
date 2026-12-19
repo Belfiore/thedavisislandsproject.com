@@ -34,10 +34,16 @@ create table public.resident_story_notifications (
   recipient_id uuid references public.profiles (id) on delete cascade,
   kind text not null check (kind in ('submitted', 'published', 'changes_requested')),
   status text not null default 'pending' check (status in ('pending', 'sent', 'skipped', 'failed')),
+  -- An editor can send a failed or stuck message again, up to five tries in all. Each try first
+  -- raises attempts on the row it read, so two editors pressing at once send it only once.
+  attempts integer not null default 1 check (attempts between 1 and 5),
+  claimed_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
   finished_at timestamptz
 );
 create index resident_story_notifications_story on public.resident_story_notifications (story_id, created_at desc);
+create index resident_story_notifications_unsent on public.resident_story_notifications (created_at)
+  where status in ('pending', 'failed');
 
 alter table public.resident_story_notifications enable row level security;
 revoke all on public.resident_story_notifications from anon, authenticated;

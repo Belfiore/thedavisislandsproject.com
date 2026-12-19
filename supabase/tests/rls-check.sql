@@ -239,6 +239,21 @@ do $$ begin
     raise exception 'FAIL: the same notification was logged twice';
   exception when unique_violation then null; end;
 end $$;
+-- A retry is a compare-and-set on attempts: of two editors who read attempts = 1, one wins.
+do $$ declare first int; second int; begin
+  update public.resident_story_notifications set status = 'failed' where dedupe_key = 'submitted:check:1';
+  update public.resident_story_notifications set status = 'pending', attempts = 2, claimed_at = now()
+    where dedupe_key = 'submitted:check:1' and attempts = 1 and status = 'failed';
+  get diagnostics first = row_count;
+  update public.resident_story_notifications set status = 'pending', attempts = 2, claimed_at = now()
+    where dedupe_key = 'submitted:check:1' and attempts = 1 and status = 'failed';
+  get diagnostics second = row_count;
+  if first <> 1 or second <> 0 then raise exception 'FAIL: a retry was taken twice'; end if;
+  begin
+    update public.resident_story_notifications set attempts = 6 where dedupe_key = 'submitted:check:1';
+    raise exception 'FAIL: a message was tried more than five times';
+  exception when check_violation then null; end;
+end $$;
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', :a, true);

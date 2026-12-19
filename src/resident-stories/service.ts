@@ -27,7 +27,7 @@ import { cleanLinks } from './entities'
 import { LifecycleError, TITLE_MAX, canStartRevision, contributorStatus, isLive, readiness, revisionAfter, storyAfter } from './lifecycle'
 import { addressMentions } from './privacy'
 import { docText, makeExcerpt, quoteIsFromStory, sanitizeDoc, wordCount } from './rich-text'
-import type { Repository } from './repository'
+import type { NotificationRow, Repository } from './repository'
 import { keys, type ObjectStorage } from './storage'
 import { EXTENSION, MAX_PHOTOS_PER_STORY, UploadError, checkUploadRequest } from './upload-validation'
 
@@ -43,6 +43,12 @@ export class ServiceError extends Error {
 }
 
 const NOT_FOUND = 'We could not find that story.'
+/** A message still "sending" after this long was cut off with its server; an editor may send it again. */
+export const EMAIL_STALE_MS = 15 * 60 * 1000
+/** Tries per email in all, the first included. Matches the check on resident_story_notifications.attempts. */
+export const EMAIL_MAX_ATTEMPTS = 5
+/** Emails sent again per press: each can take up to ten seconds if the provider is slow. */
+export const EMAIL_RETRY_BATCH = 10
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.normalize('NFC').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max) : '')
 
@@ -936,6 +942,45 @@ export class ResidentStoriesService {
    * The homepage order: the featured stories' ids, first to last. Every id must be a featured,
    * published story; featured stories left out keep no rank and follow the ranked ones, newest first.
    */
+  /**
+   * Emails that did not go out: failed, or still "sending" long after a server would have finished.
+   * Counted for the moderation page; `take` also claims each one for one more try and rebuilds it
+   * from the story as it is now. A message that is no longer true (the story was withdrawn, or the
+   * writer already sent their changes) is marked skipped instead of sent late.
+   */
+  async unsentEmails(opts: { take?: boolean } = {}): Promise<{ count: number; requests: NotificationRequest[]; skipped: number }> {
+    this.requireAdmin()
+    const staleBefore = new Date(Date.parse(this.now()) - EMAIL_STALE_MS).toISOString()
+    const rows = await this.repo.listUnsentNotifications(staleBefore, EMAIL_MAX_ATTEMPTS, EMAIL_RETRY_BATCH)
+    if (!opts.take) return { count: rows.length, requests: [], skipped: 0 }
+    const requests: NotificationRequest[] = []
+    let skipped = 0
+    for (const row of rows) {
+      if (!(await this.repo.reclaimNotification(row, staleBefore))) continue
+      const request = await this.stillTrue(row)
+      if (request) requests.push({ ...request, reclaimed: true })
+      else {
+        await this.repo.finishNotification(row.dedupe_key, 'skipped')
+        skipped++
+      }
+    }
+    return { count: rows.length, requests, skipped }
+  }
+
+  /** The email a logged message stands for, if what it says is still so. Its key is kind:revision[:moment]. */
+  private async stillTrue(row: NotificationRow): Promise<NotificationRequest | null> {
+    const revisionId = row.dedupe_key.split(':')[1] ?? ''
+    const [story, revision] = await Promise.all([this.repo.getStory(row.story_id), uuid.test(revisionId) ? this.repo.getRevision(revisionId) : null])
+    if (!story || !revision || revision.story_id !== story.id || story.author_id !== row.recipient_id) return null
+    const base = { kind: row.kind, dedupeKey: row.dedupe_key, storyId: story.id, recipientId: row.recipient_id }
+    if (row.kind === 'submitted' && revision.status === 'submitted') return { ...base, title: revision.title, path: '/account/stories' }
+    if (row.kind === 'changes_requested' && revision.status === 'changes_requested' && revision.editor_note)
+      return { ...base, title: revision.title, path: '/stories/write/' + story.id, note: revision.editor_note }
+    if (row.kind === 'published' && story.status === 'published' && story.published_revision_id === revision.id && story.slug)
+      return { ...base, title: story.title, path: '/stories/residents/' + story.slug }
+    return null
+  }
+
   async orderFeatured(ids: unknown) {
     this.requireAdmin()
     if (!Array.isArray(ids) || ids.length > 60 || !ids.every((id) => typeof id === 'string' && uuid.test(id)))

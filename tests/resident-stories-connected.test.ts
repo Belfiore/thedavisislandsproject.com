@@ -22,7 +22,7 @@ import { landmarkMemories, villageMemories } from '../src/resident-stories/memor
 import { compose, deliver, emailConfigured, mailerFor } from '../src/resident-stories/notify'
 import { addressMentions, publicAddresses } from '../src/resident-stories/privacy'
 import { homeStories, memoriesByEntity, memoriesFor, memoryIndex, searchStories, sitemapStories } from '../src/resident-stories/queries'
-import { ResidentStoriesService, ServiceError } from '../src/resident-stories/service'
+import { EMAIL_MAX_ATTEMPTS, EMAIL_STALE_MS, ResidentStoriesService, ServiceError } from '../src/resident-stories/service'
 import { LifecycleError } from '../src/resident-stories/lifecycle'
 import { CONSENT_VERSION, type LinkRef, type Profile, type StoryDoc, type Viewer } from '../src/resident-stories/types'
 import { safeFrom, writeContext } from '../src/resident-stories/write-context'
@@ -258,6 +258,80 @@ test('emails: none without a provider, one per event, never story text in a subj
   assert.match(changes.text, /https:\/\/example\.test\/stories\/write\//)
   for (const kind of ['submitted', 'published', 'changes_requested'] as const)
     assert.ok(!compose({ kind, dedupeKey: 'k-12345678', storyId: id, recipientId: A, title: 'Secret', path: '/', note: '' }, 'https://example.test').subject.includes('Secret'))
+})
+
+test('emails that failed or were cut off can be sent again, once, and only while still true', async () => {
+  await people()
+  const outbox = async () => (await store.read()).outbox
+  const row = async (key: string) => (await store.read()).notifications.find((n) => n.dedupe_key === key)!
+  const setRow = (key: string, patch: Record<string, unknown>) =>
+    store.write((d) => {
+      Object.assign(d.notifications.find((n) => n.dedupe_key === key)!, patch)
+    })
+  const longAgo = new Date(Date.now() - EMAIL_STALE_MS - 60_000).toISOString()
+
+  // 1. "We received your story" failed. The story is still waiting, so it goes again, once.
+  const { id } = await writer.createStory()
+  const svc = as(writer.viewer)
+  await svc.saveDraft(id, { title: 'Retry test story', body_doc: doc('A test story about the seawall. ' + words(40)) })
+  await svc.submit(id, { consent: true, consent_version: CONSENT_VERSION })
+  const received = svc.notifications[0].dedupeKey
+  await deliver(backend, svc.notifications)
+  await setRow(received, { status: 'failed' })
+
+  // 2. "Your story is published" was cut off mid-send long ago, and another a moment ago.
+  const live = await publish('Retry test published', [])
+  const stuck = 'published:' + (await repo.getStory(live.id))!.published_revision_id
+  await repo.claimNotification({ dedupe_key: stuck, story_id: live.id, recipient_id: A, kind: 'published' })
+  await setRow(stuck, { claimed_at: longAgo })
+  const fresh = await publish('Retry test still sending', [])
+  const sending = 'published:' + (await repo.getStory(fresh.id))!.published_revision_id
+  await repo.claimNotification({ dedupe_key: sending, story_id: fresh.id, recipient_id: A, kind: 'published' })
+
+  // 3. "Published" failed, but the writer has since withdrawn the story: it must not go late.
+  const gone = await publish('Retry test withdrawn', [])
+  const stale = 'published:' + (await repo.getStory(gone.id))!.published_revision_id
+  await repo.claimNotification({ dedupe_key: stale, story_id: gone.id, recipient_id: A, kind: 'published' })
+  await setRow(stale, { status: 'failed' })
+  await writer.withdraw(gone.id)
+
+  // 4. One that has used all its tries.
+  const spent = await publish('Retry test spent', [])
+  const tired = 'published:' + (await repo.getStory(spent.id))!.published_revision_id
+  await repo.claimNotification({ dedupe_key: tired, story_id: spent.id, recipient_id: A, kind: 'published' })
+  await setRow(tired, { status: 'failed', attempts: EMAIL_MAX_ATTEMPTS })
+
+  // Editors only.
+  await assert.rejects(svc.unsentEmails(), (e: unknown) => e instanceof ServiceError && e.status === 403)
+
+  const listed = (await repo.listUnsentNotifications(new Date(Date.now() - EMAIL_STALE_MS).toISOString(), EMAIL_MAX_ATTEMPTS, 50)).map((r) => r.dedupe_key)
+  assert.deepEqual(new Set(listed), new Set([received, stuck, stale]), 'not the one still sending, not the spent one')
+  assert.equal((await editor.unsentEmails()).count, 3)
+
+  // Two editors read the same row; only the first takes it.
+  const [first] = await repo.listUnsentNotifications(new Date(Date.now() - EMAIL_STALE_MS).toISOString(), EMAIL_MAX_ATTEMPTS, 1)
+  const copy = { ...first }
+  assert.equal(await repo.reclaimNotification(first, new Date(Date.now() - EMAIL_STALE_MS).toISOString()), true)
+  assert.equal(await repo.reclaimNotification(copy, new Date(Date.now() - EMAIL_STALE_MS).toISOString()), false)
+  await setRow(first.dedupe_key, { status: first.status, attempts: first.attempts, claimed_at: first.claimed_at })
+
+  const before = (await outbox()).length
+  const taken = await editor.unsentEmails({ take: true })
+  assert.equal(taken.skipped, 1, 'the withdrawn story\'s email is dropped')
+  assert.deepEqual(await deliver(backend, taken.requests), { sent: 2, failed: 0, skipped: 0 })
+  const sent = (await outbox()).slice(before)
+  assert.deepEqual(sent.map((m) => m.subject).sort(), ['We received your story', 'Your story is published'])
+  assert.match(sent.find((m) => m.subject === 'Your story is published')!.text, new RegExp('/stories/residents/' + live.slug))
+  assert.equal((await row(received)).status, 'sent')
+  assert.equal((await row(received)).attempts, 2)
+  assert.equal((await row(stale)).status, 'skipped')
+  assert.equal((await row(sending)).status, 'pending', 'a message still sending is left alone')
+  assert.equal((await row(tired)).status, 'failed')
+
+  // Pressing again sends nothing twice.
+  const again = await editor.unsentEmails({ take: true })
+  assert.equal(again.requests.length, 0)
+  assert.equal((await outbox()).length, before + 2)
 })
 
 test('with no backend every read says unavailable rather than empty', async () => {

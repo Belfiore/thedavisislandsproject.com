@@ -165,8 +165,19 @@ the site works the same and sends nothing.
 Each email is recorded in `resident_story_notifications` under a unique key before it is sent,
 so a retry or a double click never sends twice. A row stays `pending` if the server stopped
 between recording and sending (sending runs after the response, best effort); `failed` means
-the provider refused it. Neither is retried automatically. `skipped` means the account had no
-email address.
+the provider refused it. `skipped` means the account had no email address, or the email was no
+longer true when an editor sent it again.
+
+Nothing is retried on a timer. When any email has failed, or has sat in `pending` for more than
+15 minutes, the moderation page at `/admin` says how many and offers **Send them again**. That
+sends up to ten at once while the editor waits, and reports how many went, failed again or were
+dropped. Each email is rebuilt from the story as it is now and sent only if it still holds: a
+"published" email for a story that has since been taken down, a "received" email for a story
+already reviewed, or a "change" email the writer has already answered is marked `skipped`
+instead. Each email is tried at most five times (the `attempts` column). Two editors pressing at
+once cannot both send one: each try first moves `attempts` on from the value it read. The key
+also goes to Resend as its idempotency key, so a message that did leave before its server stopped
+is not delivered twice within Resend's 24-hour window.
 
 ## 4b. How pages pick up new stories
 

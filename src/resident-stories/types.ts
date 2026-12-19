@@ -313,6 +313,8 @@ export type NotificationRequest = {
   path: string
   /** For changes_requested: the editor's note, written for the contributor. */
   note?: string
+  /** Set by ResidentStoriesService.unsentEmails: the row is already taken for this try, so deliver does not claim it again. */
+  reclaimed?: boolean
 }
 
 export type Viewer = {

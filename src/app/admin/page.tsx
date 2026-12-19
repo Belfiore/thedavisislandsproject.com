@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { localEdition } from '@/community/edition'
 import { AdminItems } from '@/components/resident-stories/admin/admin-items'
 import { FeaturedOrder } from '@/components/resident-stories/admin/featured-order'
+import { RetryEmails } from '@/components/resident-stories/admin/retry-emails'
 import { adminGate, NotAnEditor } from './gate'
 
 export const metadata: Metadata = { title: 'Moderation', robots: { index: false, follow: false } }
@@ -28,7 +29,7 @@ export default async function Moderation({ searchParams }: Props) {
   const queue: Queue = QUEUES.find(([k]) => k === q.queue)?.[0] ?? 'pending'
   const { service, allowed } = await adminGate('/admin' + (q.queue ? '?queue=' + queue : ''))
   if (!allowed) return <NotAnEditor />
-  const data = await service.queues()
+  const [data, unsent] = await Promise.all([service.queues(), service.unsentEmails()])
   const counts: Record<Queue, number> = {
     pending: data.pending.length,
     changes: data.changes.length,
@@ -46,6 +47,7 @@ export default async function Moderation({ searchParams }: Props) {
       <p className="rsLede">
         Read each story in full before approving. Contributor details on these pages are private and never published.
       </p>
+      {unsent.count > 0 && <RetryEmails count={unsent.count} />}
       <nav className="rsAdminTabs" aria-label="Queues">
         {QUEUES.map(([k, label]) => (
           <Link key={k} href={'/admin?queue=' + k} aria-current={k === queue ? 'page' : undefined}>

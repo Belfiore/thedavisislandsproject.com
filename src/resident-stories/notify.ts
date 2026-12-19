@@ -5,6 +5,9 @@
 //   undoes or delays a submission or a publication.
 // - Each message has a key (kind, revision, moment) that the database will accept once. A retried
 //   request, a double click or two servers racing can only ever send it once.
+// - A message that failed, or was cut off mid-send, can be sent again by an editor from the
+//   moderation page (ResidentStoriesService.unsentEmails), up to five tries, and only if what it
+//   says is still true.
 // - Subjects never carry story text. Bodies carry the story's own title, a link to this site, and
 //   for changes, the editor's note, because the contributor needs it. Nothing is logged but the kind.
 // - No provider configured: nothing is sent and nothing fails. The test fixture writes to its own
@@ -95,35 +98,49 @@ export function compose(n: NotificationRequest, origin: string): { subject: stri
   }
 }
 
-/** Sends what a request queued. Never throws: an email problem must not touch the story. */
-export async function deliver(backend: Backend, requests: NotificationRequest[], env: Env = process.env) {
-  if (!requests.length) return
+export type Delivery = { sent: number; failed: number; skipped: number }
+
+/**
+ * Sends what a request queued, and says how it went. Never throws: an email problem must not touch
+ * the story. A message sent again (`reclaimed`) keeps its key, so Resend's idempotency check also
+ * refuses a second copy of one that did go out before its server stopped (for 24 hours).
+ */
+export async function deliver(backend: Backend, requests: NotificationRequest[], env: Env = process.env): Promise<Delivery> {
+  const tally: Delivery = { sent: 0, failed: 0, skipped: 0 }
+  if (!requests.length) return tally
   const mailer = mailerFor(backend, env)
   for (const n of requests) {
     try {
       if (!mailer) continue
-      const claimed = await backend.repo.claimNotification({
-        dedupe_key: n.dedupeKey,
-        story_id: n.storyId,
-        recipient_id: n.recipientId,
-        kind: n.kind,
-      })
+      const claimed =
+        n.reclaimed ||
+        (await backend.repo.claimNotification({
+          dedupe_key: n.dedupeKey,
+          story_id: n.storyId,
+          recipient_id: n.recipientId,
+          kind: n.kind,
+        }))
       if (!claimed) continue
       const to = await backend.repo.getEmail(n.recipientId)
       if (!to) {
         await backend.repo.finishNotification(n.dedupeKey, 'skipped')
+        tally.skipped++
         continue
       }
       const { subject, text } = compose(n, siteOrigin(env))
       try {
         await mailer.send({ to, subject, text, key: n.dedupeKey })
         await backend.repo.finishNotification(n.dedupeKey, 'sent')
+        tally.sent++
       } catch (error) {
         console.error('[resident-stories] ' + n.kind + ' email failed:', error instanceof Error ? error.message : 'unknown error')
         await backend.repo.finishNotification(n.dedupeKey, 'failed')
+        tally.failed++
       }
     } catch (error) {
       console.error('[resident-stories] ' + n.kind + ' email not recorded:', error instanceof Error ? error.message : 'unknown error')
+      tally.failed++
     }
   }
+  return tally
 }

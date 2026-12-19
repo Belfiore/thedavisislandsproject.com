@@ -2162,3 +2162,14 @@ textarea.rsTitleInput {
 .rsFeaturedOrder .rsDash {
   margin: 0;
 }
+
+/* Moderation: emails to contributors that did not go out. */
+.rsRetryEmails {
+  margin: 0 0 24px;
+}
+.rsRetryEmails p {
+  margin: 0 0 10px;
+}
+.rsRetryEmails .rsHint:empty {
+  display: none;
+}
