@@ -22,9 +22,11 @@ This guide is the owner's checklist for switching it on. Nothing here has been d
 1. Create a project. Note the **Project URL**, the **anon public key** and the **service role
    key** (Project Settings > API). The service role key bypasses row level security: it goes only
    into Vercel as a server variable, never into a `NEXT_PUBLIC_` variable, Git or a chat.
-2. Run the migration. In the SQL editor, paste and run
-   `supabase/migrations/0001_resident_stories.sql`, or with the Supabase CLI:
-   `supabase db push`. It creates the tables, the row level security policies, the triggers that
+2. Run the migrations, in order. In the SQL editor, paste and run
+   `supabase/migrations/0001_resident_stories.sql`, then
+   `supabase/migrations/0002_resident_stories_connected.sql`, or with the Supabase CLI:
+   `supabase db push`. 0002 only adds: the homepage order (`featured_rank`), an audit action for
+   it, and a `resident_story_notifications` table that no browser role can read or write. It creates the tables, the row level security policies, the triggers that
    stop anyone changing their own role, and a trigger that makes a profile when someone signs up
    with their name.
 3. Authentication > Providers > Email: keep Email enabled. Passwords are not used; sign-in is by
@@ -133,11 +135,52 @@ Set these for Production (and for Preview only if you want previews to use the s
 | `R2_PUBLIC_BUCKET` | e.g. `dip-resident-public` | |
 | `R2_PUBLIC_BASE_URL` | e.g. `https://stories-media.davisislandsproject.com` | No trailing slash. |
 
+Optional, for emails to contributors (section 4a):
+
+| Name | Value | Notes |
+| --- | --- | --- |
+| `RESEND_API_KEY` | an API key from Resend | Server only. With no key, no email is sent. |
+| `RESIDENT_STORIES_EMAIL_FROM` | e.g. `The Davis Islands Project <stories@davisislandsproject.com>` | Must be on a domain verified in Resend. |
+| `RESIDENT_STORIES_EMAIL_REPLY_TO` | e.g. `editors@davisislandsproject.com` | Optional. |
+
 Do **not** set `RESIDENT_STORIES_FIXTURE` on Vercel. It is the test-only mode; the code refuses
 it on any host and whenever Supabase is configured.
 
 Redeploy after setting the variables. Accounts and stories switch on when all three Supabase
 variables are present; photos switch on when all six R2 variables are present as well.
+
+## 4a. Emails to contributors (optional)
+
+Three short emails, each sent once per event: **We received your story** (when it is sent for
+review), **Your story is published** (with its link) and **An editor asked for a change to your
+story** (with the editor's note). Subjects never contain the story or its title, and the story
+text is never emailed.
+
+Nothing is provisioned by the code. The sender is [Resend](https://resend.com), called with one
+HTTPS request and no extra package; it was picked for that, so check its current plans and limits
+before signing up. To switch emails on: create a Resend account, verify a sending domain (it
+asks for DNS records), create an API key, and set the two required variables above. Without them
+the site works the same and sends nothing.
+
+Each email is recorded in `resident_story_notifications` under a unique key before it is sent,
+so a retry or a double click never sends twice. A row stays `pending` if the server stopped
+between recording and sending (sending runs after the response, best effort); `failed` means
+the provider refused it. Neither is retried automatically. `skipped` means the account had no
+email address.
+
+## 4b. How pages pick up new stories
+
+Places, storms, Island Stories, chapters, Explore, the Village, the homepage and the sitemap stay
+static pages. Their story data is cached under one tag, and every change the public can see
+(approve, unpublish, withdraw, feature, order, quote, cover, links, a byline change) clears that
+tag at once. If that ever fails, the cache refreshes itself within ten minutes. The Resident
+Stories pages themselves (`/stories/residents` and each story) are read live.
+
+## 4c. The address check
+
+On the review page an editor sees a warning when a story mentions a street address that is not
+already a public place on the site (a directory entry, a Village building, unit or occupancy).
+It is a prompt for the editor, not a filter: nothing is changed or blocked automatically.
 
 ## 5. Check it
 
@@ -148,6 +191,11 @@ variables are present; photos switch on when all six R2 variables are present as
    approve it at `/admin`, and check the public page. Then withdraw it from My stories, and check
    that the page and its photo addresses are gone.
 4. Confirm that the private bucket's files are not reachable without a signed link.
+5. Link a test story to a place (start from that place's "Share your story" link), approve it,
+   and check that it appears on the place page, in the Explore drawer for that landmark, in the
+   site search and, once featured, on the homepage. Unpublish it and check it leaves them all.
+6. If emails are on, check that the writer got "We received your story" and "Your story is
+   published", once each.
 
 ## 6. Legal text
 
@@ -165,5 +213,9 @@ wording changes, so it is clear what each contributor agreed to.
   of emailed. Add `RESIDENT_STORIES_FIXTURE_ADMINS=you@example.test` to make that address an
   editor when it signs up.
 - `npm run test:e2e` runs the browser tests against a fresh fixture folder, removed afterwards.
+  `tests/browser/resident-voices.spec.ts` publishes test stories, checks every page that shows
+  them, and takes them down again at the end. Static pages it regenerates are written into
+  `.next`, so after an interrupted run, run `npm run build` again before the next one (CI always
+  builds first).
 - `supabase/tests/run-local.sh postgresql://postgres:...@localhost/postgres` checks the migration
   and its row level security against a disposable local Postgres. CI runs it on every push.
