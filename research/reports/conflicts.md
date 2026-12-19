@@ -736,6 +736,7 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Sides: Date: Rodney Kite-Powell dates the loss to October 12, 1926; Mark Chirnside and the October 16, 1926 Associated Press report place the alarm at about 5 a.m. Wednesday, October 13, 1926 (ship's time). Cause: Companion Lucille Zehring (spelled Lucile Gehring in Chirnside's account) and attorney Le Roy Delaney described an accidental fall through the open porthole of sitting room D42; the ship's captain reportedly suspected suicide; contemporary press rumors also circulated foul play and a staged disappearance. His body was never recovered.
 - Possible reason: Nighttime disappearance across midnight (Tuesday night Oct. 12 into Wednesday morning Oct. 13) and absence of physical evidence or independent eyewitnesses outside suite D42.
 - Status: Open (cannot be resolved from surviving records; present all documented accounts with their sources).
-- Claims: clm-8215, clm-8216, clm-8218, clm-8219, clm-8222
+- Claims: clm-8215, clm-8216, clm-8218, clm-8219
+- Related claim kept outside the register group: clm-8222 (speculation; Kite-Powell's summary of the suicide, push and staged-disappearance theories). The site cites it on its own in src/content/essays.ts, and the site's evidence gate only accepts a claim with conflict_refs as part of a full dispute. Recommended site change: cite cfl-9903 in that essay section, then add clm-8222 back to this group.
 - Story pack claims (research/stories/creation-1924-1926/catalog): clm-9928, clm-9929
 - To resolve: Retain conflicting primary and secondary accounts side by side without asserting an unproven cause.
