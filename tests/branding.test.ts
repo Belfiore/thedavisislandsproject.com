@@ -155,11 +155,54 @@ test('no archival picture is copied into public/ or Git', () => {
   )
   assert.deepEqual(
     tracked.filter(
-      (f) => /\.(jpe?g|png|webp|tiff?)$/i.test(f) && /brand|suniland|tichnor/i.test(f),
+      (f) =>
+        /\.(jpe?g|png|webp|tiff?)$/i.test(f) &&
+        /brand|suniland|tichnor/i.test(f) &&
+        !ownPictures.has(f),
     ),
     [],
   )
 })
+
+// The project's own pictures, which only share a word with the guard above: the island identity's
+// PNG exports and the screenshots of pull request 42. Each is named exactly, so a new file in the
+// same folders is still caught until it is listed here.
+const ownPictures = new Set([
+  ...[
+    'android-chrome-192x192',
+    'android-chrome-512x512',
+    'apple-touch-icon',
+    'logo-header-compact-inverse',
+    'logo-header-compact',
+    'logo-header-inverse',
+    'logo-header',
+    'logo-stacked-inverse',
+    'logo-stacked',
+    'maskable-icon-512x512',
+    'og-image-dark',
+    'og-image',
+    'social-avatar-light',
+    'social-avatar',
+    'symbol-inverse',
+    'symbol',
+  ].map((name) => `public/brand/${name}.png`),
+  ...[
+    'branding-1440',
+    'explore-1440',
+    'explore-390',
+    'explore-full-1440',
+    'header-1024',
+    'header-1280',
+    'header-768',
+    'home-1440',
+    'home-390',
+    'houses-1440',
+    'houses-390',
+    'place-1440',
+    'places-1440',
+    'places-390',
+  ].map((name) => `docs/pull-requests/island-brand-and-explore/${name}.jpg`),
+])
 
 test('the exhibit quotes only words research read on the item', () => {
   const said = (id: string) => `${row(id).tagline_or_copy} ${row(id).visual_notes}`
