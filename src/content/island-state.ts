@@ -15,6 +15,7 @@
 import data from './geography.generated.json'
 import { catalog, stateAt as landmarkShown, type CatalogLandmark, type Shown } from './landmark-catalog'
 import { present, release } from './records'
+import { lotYears } from './buildout'
 
 export type EvidenceClass = 'verified_primary_fact' | 'corroborated_fact' | 'interpretation' | 'estimate' | 'unverified_assertion'
 export type Role = 'land' | 'plan' | 'transition' | 'inferred' | 'zone' | 'change' | 'bridge'
@@ -213,7 +214,7 @@ export function landmarksAt(year: number, land = landAt(year)): LandmarkView[] {
 export const claimsIn = (year: number) =>
   geoClaims.filter((c) => c.start !== null && yearOf(c.start) === year && c.precision !== 'range')
 
-/** Years worth stopping at on the timeline: every dated outline, transition, bridge and the existing period records. */
+/** Years worth stopping at on the timeline: every dated outline, transition, bridge, lot reading and period record. */
 export const documentedYears: number[] = [
   ...new Set([
     ...outlines.map(outlineYear),
@@ -222,6 +223,7 @@ export const documentedYears: number[] = [
     ...of('zone').map((f) => yearOf(f.start!)),
     ...of('bridge').map((f) => yearOf(f.start!)),
     ...release.past,
+    ...lotYears,
     present,
   ]),
 ]

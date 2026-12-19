@@ -22,6 +22,7 @@ import { building as villageBuilding, first, lotAt, surge, titleOf, village as v
 import { appearances, streetscape, monthText } from './street/looks'
 import { PeriodRecord } from './period'
 import { IslandDock, LandNote, RecordYears, YearPanel } from './island-time'
+import { lotIndexAt } from '@/content/buildout'
 import { firstYear as islandFirst } from '@/content/island-state'
 import { Panel } from '@/components/panel'
 import { BuildingList } from '@/components/building-list'
@@ -88,11 +89,14 @@ export default function Atlas({ village = false }: { village?: boolean }) {
       : present)
   // Today's coast drawn over an earlier year (`?compare=1`), and the landmark pins (`?pins=0` hides them).
   // A switch answers at once; the address follows, and once it has, it decides again.
-  const [flags, setFlags] = useState<{ compare?: boolean; pins?: boolean }>({})
+  const [flags, setFlags] = useState<{ compare?: boolean; pins?: boolean; lots?: boolean }>({})
   const address = params.toString()
   useEffect(() => setFlags({}), [address])
   const compare = !village && (flags.compare ?? params.get('compare') === '1')
   const pinsOn = village || (flags.pins ?? params.get('pins') !== '0')
+  // The lot reading of the year, if the island atlas shows one (`?lots=0` hides it).
+  const lotsOn = flags.lots ?? params.get('lots') !== '0'
+  const lots = !village && !layer && lotsOn ? lotIndexAt(year) : -1
   // A place in the neighbourhood directory that is not one of the site's own is shown at its cited point.
   const requested = future || house ? undefined : (placeBySlug(params.get('place') ?? '') ?? spotPlace(params.get('place') ?? ''))
   // A Village building is addressed by its research ID. Links by map footprint or place still open it.
@@ -132,7 +136,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   // `?cam=east,south,zoom,bearing,tilt` opens the map on one exact view, for checking the drawing.
   const camera = params.get('cam')?.split(',').map(Number)
   const aim = mark ? { id: mark.slug, ...viewOf(mark) } : undefined
-  const view: View = { place, building, landmark: aim, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare }
+  const view: View = { place, building, landmark: aim, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots }
   // The compass needle is turned by the scene itself, so turning the map redraws nothing else.
   const needle = useRef<SVGSVGElement>(null)
   const bearing = useRef(0)
@@ -185,7 +189,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     setHelp(false)
   }
   /** Turns one of the island map's switches on or off, in the address, without a history entry. */
-  function setSwitch(key: 'compare' | 'pins', on: boolean) {
+  function setSwitch(key: 'compare' | 'pins' | 'lots', on: boolean) {
     setFlags((f) => ({ ...f, [key]: on }))
     const query = new URLSearchParams(location.search)
     if (key === 'compare' ? on : !on) query.set(key, key === 'compare' ? '1' : '0')
@@ -193,7 +197,14 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     const search = query.toString()
     window.history.replaceState(null, '', location.pathname + (search ? '?' + search : ''))
   }
-  const switches = { compare, pins: pinsOn, onCompare: (on: boolean) => setSwitch('compare', on), onPins: (on: boolean) => setSwitch('pins', on) }
+  const switches = {
+    compare,
+    pins: pinsOn,
+    lots: lotsOn,
+    onCompare: (on: boolean) => setSwitch('compare', on),
+    onPins: (on: boolean) => setSwitch('pins', on),
+    onLots: (on: boolean) => setSwitch('lots', on),
+  }
   /** A year with a dated record, chosen on the timeline: kept in the history, like opening a record. */
   function toRecord(y: number) {
     if (mark) visit(mark.slug, y)
@@ -280,7 +291,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     if (place && selection === place && selectedPrint && selectedPrint.year <= date)
       query.set('photo', String(selectedPrint.id))
     if (upcoming) query.set('mode', 'future')
-    for (const k of ['compare', 'pins']) if (params.has(k)) query.set(k, params.get(k)!)
+    for (const k of ['compare', 'pins', 'lots']) if (params.has(k)) query.set(k, params.get(k)!)
     // Opening a place or a building keeps the houses layer on, and closes any house.
     if (layer) query.set('layer', 'houses')
     if (layer && params.get('tier3') === '1') query.set('tier3', '1')
@@ -300,7 +311,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     const query = new URLSearchParams()
     if (slug) query.set('landmark', slug)
     if (date !== present) query.set('year', String(date))
-    for (const k of ['compare', 'pins']) if (params.has(k)) query.set(k, params.get(k)!)
+    for (const k of ['compare', 'pins', 'lots']) if (params.has(k)) query.set(k, params.get(k)!)
     const search = query.toString()
     const url = location.pathname + (search ? '?' + search : '')
     if (location.pathname + location.search === url) engine.current?.reset()
@@ -407,10 +418,20 @@ export default function Atlas({ village = false }: { village?: boolean }) {
     }
   }, [])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: aim, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare })
+    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: aim, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots })
     // `aim` follows `mark`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [place, building, mark, year, status, village, future, index, station, water, scale, shade, layer, house, compare])
+  }, [place, building, mark, year, status, village, future, index, station, water, scale, shade, layer, house, compare, lots])
+  // The lot readings are fetched the first time a year with one is shown.
+  const lotsFetched = useRef(false)
+  useEffect(() => {
+    if (status !== 'ready' || lots < 0 || lotsFetched.current) return
+    lotsFetched.current = true
+    fetch('/buildout.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(Error('No lot readings'))))
+      .then((data) => engine.current?.lots(data))
+      .catch(() => (lotsFetched.current = false))
+  }, [status, lots])
   useEffect(() => {
     if (status === 'ready') engine.current?.pins()
   }, [status, year, filter, pointedAt, mark, layer, village, pinsOn])

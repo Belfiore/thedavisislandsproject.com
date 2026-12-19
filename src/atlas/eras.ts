@@ -16,7 +16,7 @@ import { Surface } from './geometry'
 import { waterLevel } from './water'
 import type { LandView, BridgeView } from '@/content/island-state'
 
-type XY = [number, number]
+export type XY = [number, number]
 export type Outline = { id: string; polygons?: Point[][][]; lines?: Point[][] }
 export type Geography = { outlines: Outline[] }
 
@@ -36,13 +36,13 @@ const tone = {
 }
 
 /** A diagonal hatch that repeats without a seam. */
-function hatch(hex: string) {
+function hatch(hex: string, base = 'rgba(232, 222, 190, 0.5)') {
   const size = 32
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const g = canvas.getContext('2d')!
   // A pale ground under the stripes: land partly made. Transparent texels would bleed black when filtered.
-  g.fillStyle = 'rgba(232, 222, 190, 0.5)'
+  g.fillStyle = base
   g.fillRect(0, 0, size, size)
   g.strokeStyle = hex
   g.lineWidth = 7
@@ -61,7 +61,7 @@ function hatch(hex: string) {
 }
 
 /** The flat fill of a polygon with its holes, as triangles at height `y`. */
-function fill(surface: Surface, rings: XY[][], y: number, hex: string) {
+export function fill(surface: Surface, rings: XY[][], y: number, hex: string) {
   const open = rings.map((r) => r.slice(0, -1))
   const [outer, ...holes] = open
   if (!outer || outer.length < 3) return
@@ -119,19 +119,20 @@ function dashes(surface: Surface, line: XY[], width: number, y: number, hex: str
   }
 }
 
-function hatched(rings: XY[][][], hex: string, y: number) {
+/** Polygons filled with a diagonal hatch, one stripe every `period` metres. */
+export function hatched(rings: XY[][][], hex: string, y: number, period = 36, base?: string) {
   const surface = new Surface()
   for (const polygon of rings) fill(surface, polygon, y, '#ffffff')
   const geometry = new T.BufferGeometry()
   geometry.setAttribute('position', new T.Float32BufferAttribute(surface.positions, 3))
   const uv = new Float32Array((surface.positions.length / 3) * 2)
   for (let i = 0; i < uv.length / 2; i++) {
-    uv[i * 2] = surface.positions[i * 3] / 36
-    uv[i * 2 + 1] = surface.positions[i * 3 + 2] / 36
+    uv[i * 2] = surface.positions[i * 3] / period
+    uv[i * 2 + 1] = surface.positions[i * 3 + 2] / period
   }
   geometry.setAttribute('uv', new T.BufferAttribute(uv, 2))
   const material = new T.MeshBasicMaterial({
-    map: hatch(hex),
+    map: hatch(hex, base),
     transparent: true,
     opacity: 0.95,
     fog: false,

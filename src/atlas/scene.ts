@@ -18,6 +18,7 @@ import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel } from './geometry'
 import { eras, type Geography } from './eras'
+import { lotLayer, type LotData } from './lots'
 import { atPool } from './pool'
 import { houseMarks, disposeMarks, type HouseMark } from './house-marks'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
@@ -48,6 +49,8 @@ export interface View {
   house?: Point
   /** Today's coastline drawn over an earlier year's land, for comparison (`?compare=1`). */
   compare?: boolean
+  /** The lot reading to draw on an earlier island, by index, when it has one and lots are on. */
+  lots?: number
 }
 /**
  * The way to the sun, as a unit vector: a mid-morning sun in the east-north-east, 48 degrees up.
@@ -117,6 +120,9 @@ export function start(
   // The land of an earlier year, from dated maps, in place of today's ground.
   const past = geography ? eras(geography) : undefined
   if (past) scene.add(past.group)
+  // The lot readings, fetched only when a year with one is first shown.
+  let lotView: ReturnType<typeof lotLayer> | undefined
+  const showLots = () => lotView?.show(view && !view.village && !view.houses && past?.group.visible ? (view.lots ?? -1) : -1)
   const sun = new T.DirectionalLight('#ffeed3', 2.45)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
@@ -754,6 +760,7 @@ export function start(
     // Village keeps today's ground under its street, which is dated building by building.
     const land = past && !today && !view.village ? landAt(view.year) : null
     past?.show(land, land ? bridgesAt(view.year) : [], !!view.compare)
+    showLots()
     terrain.visible = !land
     // The depth of the water is read from today's shore, so an earlier shore is given open water.
     water.coast(terrain.visible)
@@ -921,6 +928,14 @@ export function start(
       if (!frame) frame = requestAnimationFrame(paint)
     },
     island,
+    /** The lot readings, once fetched. */
+    lots(data: LotData) {
+      if (lotView) return
+      lotView = lotLayer(data)
+      scene.add(lotView.group)
+      showLots()
+      request()
+    },
     hover,
     zoom: (factor: number) => (view.walk ? walker.adjust(factor) : ease((p) => ({ ...p, zoom: p.zoom * factor }))),
     reset: () => (view.walk ? walker.reset() : focus()),

@@ -1942,7 +1942,7 @@ canvas:focus-visible {
 .recordYears button {
   flex: none;
   min-height: 36px;
-  padding: 7px 10px;
+  padding: 7px 8px;
   font-size: 14px;
 }
 .recordYears button[data-map] {
@@ -2046,6 +2046,19 @@ canvas:focus-visible {
   border-top: 2px solid var(--ink);
   background: none;
 }
+/* The lot readings: a built lot filled, an empty one outlined, an unclear one hatched. */
+.landKey i.lotBuilt {
+  border: 0;
+  background: #6f5c4c;
+}
+.landKey i.lotEmpty {
+  background: #cfc99f;
+  border: 1.5px solid #8f876b;
+}
+.landKey i.lotUnclear {
+  border: 1px solid #cfc99f;
+  background: repeating-linear-gradient(135deg, #6f5c4c 0 2px, #cfc99f 2px 4px);
+}
 .landKey i.bridge {
   height: 5px;
   border: 0;
@@ -2120,6 +2133,37 @@ canvas:focus-visible {
   display: block;
   font: 400 12px/1.35 var(--sans);
   color: var(--muted);
+}
+.yearLots {
+  margin-top: 6px;
+}
+.yearLots p {
+  font-size: 15px;
+  margin: 6px 0 0;
+}
+.yearLots .yearLotsCount {
+  font-size: 15px;
+}
+.yearLots .yearLotsCount b {
+  font: 500 21px/1.2 var(--serif);
+  color: var(--ink);
+}
+.yearLots .yearLotsMethod,
+.yearLots .yearLotsConflict {
+  font-size: 13px;
+  color: var(--muted);
+}
+.yearLots .yearLotsMethod .evidence {
+  font-weight: 600;
+  color: var(--ink);
+  margin-right: 4px;
+}
+.yearLots .yearLotsConflict {
+  padding-left: 10px;
+  border-left: 3px solid var(--gold);
+}
+.yearLots .sourceLinks a {
+  font-size: 12px;
 }
 .yearChanges,
 .yearStatements {

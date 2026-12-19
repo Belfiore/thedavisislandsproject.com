@@ -165,3 +165,26 @@ test('without WebGL the year, its land and its sources stay readable', async ({ 
   await panel(page).getByText('How this year is drawn').click()
   await expect(panel(page).locator('[data-source-id="geo-usgs-1956-24000"]').first()).toHaveAttribute('href', /^https:\/\/prd-tnm/)
 })
+
+test('a year with an aerial reading shows its lots as a range; other years name the nearest readings', async ({ page }) => {
+  await offline(page)
+  await page.goto('/explore?year=1957')
+  const lots = panel(page).locator('.yearLots')
+  await expect(lots).toHaveAttribute('data-lots', 'snap-1957')
+  await expect(lots.getByRole('heading', { name: 'Lots in 23 March 1957' })).toBeVisible()
+  await expect(lots).toContainText('1,311 to 1,704')
+  await expect(lots).toContainText('today’s lot lines')
+  await expect(lots.locator('[data-conflict-id="cfl-5202"]')).toBeVisible()
+  await expect(note(page).locator('.landKey')).toContainText('Lot unclear')
+  await note(page).getByRole('checkbox', { name: 'Lots' }).uncheck()
+  await expect(page).toHaveURL(/lots=0/)
+  await expect(note(page).locator('.landKey')).not.toContainText('Lot built')
+  // No reading is carried into a year without one.
+  await records(page).getByRole('button', { name: '1952', exact: true }).click()
+  await expect(lots).toHaveAttribute('data-lots', 'none')
+  await expect(lots).toContainText('The nearest are of November 1938 to January 1939 and 23 March 1957')
+  await expect(note(page).getByRole('checkbox', { name: 'Lots' })).toHaveCount(0)
+  // The photographs read from FDOT flights stay off the site.
+  await records(page).getByRole('button', { name: '1976', exact: true }).click()
+  await expect(lots).toContainText('not shown until FDOT’s terms for reuse are known')
+})

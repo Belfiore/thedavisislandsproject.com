@@ -2,7 +2,7 @@
 // The island atlas through time: the timeline along the bottom of the map, the note over the map
 // that says what kind of land is drawn, and the year panel in the sidebar that says what it rests on.
 // All three read src/content/island-state.ts, so they can never disagree with the map.
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   documentedYears,
@@ -22,6 +22,7 @@ import {
 } from '@/content/island-state'
 import { sources as catalogSources } from '@/content/evidence'
 import spatial from '@/content/spatial.generated.json'
+import { buildoutSources, builtRange, lotsAt, lotSnapshots, lotTotal, nearestLots, type LotSnapshot } from '@/content/buildout'
 
 const percent = (y: number) => ((y - firstYear) / (lastYear - firstYear)) * 100 + '%'
 const clamp = (y: number) => Math.min(lastYear, Math.max(firstYear, y))
@@ -147,8 +148,16 @@ export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (
 
 /** Buttons for the years with a dated record, above the dock. */
 export function RecordYears({ year, onRecord }: { year: number; onRecord: (year: number) => void }) {
+  // Where the strip scrolls (a phone, a narrow window), the year chosen is kept in view.
+  const strip = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = strip.current
+    const on = el?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!el || !on || el.scrollWidth <= el.clientWidth) return
+    el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2
+  }, [year])
   return (
-    <div className="years recordYears" role="group" aria-label="Years with dated records">
+    <div className="years recordYears" role="group" aria-label="Years with dated records" ref={strip}>
       {documentedYears.map((y) => (
         <button key={y} aria-pressed={year === y} data-map={outlineYears.has(y) || undefined}
           title={outlineYears.has(y) ? 'Dated map of the land' : undefined}
@@ -161,7 +170,7 @@ export function RecordYears({ year, onRecord }: { year: number; onRecord: (year:
 }
 
 /** What is drawn on the map for an earlier year, as swatches. */
-function Key({ state, compare }: { state: IslandState; compare: boolean }) {
+function Key({ state, compare, lots }: { state: IslandState; compare: boolean; lots: LotSnapshot | null }) {
   const land = state.land!
   const items: [string, string][] = []
   if (land.status === 'dredging') items.push(['muted', 'Natural islands'])
@@ -172,6 +181,7 @@ function Key({ state, compare }: { state: IslandState; compare: boolean }) {
   if (land.plan) items.push(['plan', '1927 plan'])
   if (state.bridges.length) items.push(['bridge', state.bridges.some((b) => b.bridge.geometry_class === 'location_marker') ? 'Bridge (line approximate)' : 'Bridge'])
   if (compare) items.push(['today', 'Today’s coast'])
+  if (lots) items.push(['lotBuilt', 'Lot built'], ['lotEmpty', 'Lot empty'], ['lotUnclear', 'Lot unclear'])
   return (
     <ul className="landKey">
       {items.map(([kind, text]) => (
@@ -184,9 +194,16 @@ function Key({ state, compare }: { state: IslandState; compare: boolean }) {
   )
 }
 
-export type Switches = { compare: boolean; pins: boolean; onCompare: (on: boolean) => void; onPins: (on: boolean) => void }
-/** The map's two switches: today's coast over an earlier year, and the landmark pins. */
-function LandSwitches({ today, compare, pins, onCompare, onPins }: Switches & { today: boolean }) {
+export type Switches = {
+  compare: boolean
+  pins: boolean
+  lots: boolean
+  onCompare: (on: boolean) => void
+  onPins: (on: boolean) => void
+  onLots: (on: boolean) => void
+}
+/** The map's switches: today's coast over an earlier year, the landmark pins, and a year's lot reading. */
+function LandSwitches({ today, reading, compare, pins, lots, onCompare, onPins, onLots }: Switches & { today: boolean; reading: boolean }) {
   return (
     <div className="landSwitches">
       {!today && (
@@ -197,6 +214,11 @@ function LandSwitches({ today, compare, pins, onCompare, onPins }: Switches & { 
       <label>
         <input type="checkbox" checked={pins} onChange={(e) => onPins(e.target.checked)} /> Landmarks
       </label>
+      {reading && (
+        <label>
+          <input type="checkbox" checked={lots} onChange={(e) => onLots(e.target.checked)} /> Lots
+        </label>
+      )}
     </div>
   )
 }
@@ -210,6 +232,7 @@ export function LandNote({ year, ...switches }: { year: number } & Switches) {
   const land = state.land
   if (!land) return null
   const today = land.status === 'today'
+  const reading = today ? null : lotsAt(year)
   return (
     <div className="mapNote landNote" data-status={land.status} data-land={land.solid.id}>
       <b>
@@ -217,15 +240,15 @@ export function LandNote({ year, ...switches }: { year: number } & Switches) {
         <small> · ±{land.uncertainty} m</small>
       </b>
       <span>{today ? 'Today’s coast and surveyed building outlines' : landLabel(land)}</span>
-      {!today && <Key state={state} compare={switches.compare} />}
-      <LandSwitches today={today} {...switches} />
+      {!today && <Key state={state} compare={switches.compare} lots={switches.lots ? reading : null} />}
+      <LandSwitches today={today} reading={!!reading} {...switches} />
     </div>
   )
 }
 
 /** Links to the sources behind an outline or a statement: the catalog's, or the map scans'. */
 export function GeoSources({ ids }: { ids: string[] }) {
-  const known = new Map(catalogSources.map((s) => [s.id, s]))
+  const known = new Map([...buildoutSources, ...catalogSources].map((s) => [s.id, s]))
   return (
     <span className="sourceLinks">
       {ids.map((id) => {
@@ -289,6 +312,63 @@ function lead(state: IslandState): ReactNode {
   }
 }
 
+const n = (x: number) => x.toLocaleString('en-US')
+/**
+ * The lots of a year with an aerial reading: how many of today's lots held a building, how sure the
+ * reading is and what disagrees with it. In other years, the nearest readings, with nothing carried.
+ */
+function Lots({ year, reading }: { year: number; reading: LotSnapshot | null }) {
+  if (!reading) {
+    const { before, after } = nearestLots(year)
+    return (
+      <div className="yearLots" data-lots="none">
+        <h3>Lots</h3>
+        <p>
+          No aerial reading of the lots is known for {year}.{' '}
+          {before && after
+            ? `The nearest are of ${before.when} and ${after.when}.`
+            : after
+              ? `The first is of ${after.when}.`
+              : before
+                ? `The last is of ${before.when}.`
+                : ''}{' '}
+          Lots were read for {lotSnapshots.map((r) => r.years.join('-')).join(', ')}.
+        </p>
+      </div>
+    )
+  }
+  const { built, vacant, unclear, notRead } = reading.counts
+  const [low, high] = builtRange(reading.counts)
+  const fdot = reading.image.startsWith('FDOT')
+  return (
+    <div className="yearLots" data-lots={reading.id}>
+      <h3>Lots in {reading.when}</h3>
+      <p className="yearLotsCount" data-claim-id={reading.claim.id}>
+        <b>
+          {n(low)} to {n(high)}
+        </b>{' '}
+        of today’s {n(lotTotal(reading.counts))} lots held a building
+      </p>
+      <p>
+        Read from the {reading.image}, {reading.when}: {n(built)} lots built, {n(vacant)} empty and {n(unclear)} that could not be
+        told{notRead ? `, among them ${notRead} large parcels the reading left out` : ''}.
+      </p>
+      <p className="yearLotsMethod">
+        <span className="evidence">{evidenceLabel.interpretation}</span> A model trained on lots read by eye agreed with those
+        readings {reading.agreement}% of the time. The photograph was fitted to today’s street corners within about{' '}
+        {reading.registration_m} m. The lines are today’s lot lines, drawn for every reading: they are not the lots of the time,
+        and no building’s shape is drawn. {fdot ? 'The photograph is not shown until FDOT’s terms for reuse are known.' : 'The photograph itself is not shown here.'}
+      </p>
+      {reading.conflicts.map((c) => (
+        <p key={c.id} className="yearLotsConflict" data-conflict-id={c.id}>
+          Disagreement: {c.title}. {c.status}
+        </p>
+      ))}
+      <GeoSources ids={reading.claim.source_refs} />
+    </div>
+  )
+}
+
 /** The year panel: what Davis Islands was in the year shown, and what that rests on. */
 export function YearPanel({ year, switches, children }: { year: number; switches: Switches; children?: ReactNode }) {
   const state = islandState(year)
@@ -313,14 +393,15 @@ export function YearPanel({ year, switches, children }: { year: number; switches
   const drawnFrom = [land.solid, ...land.making, ...(land.plan ? [land.plan] : []), ...land.changes]
   const sourceIds = [...new Set(drawnFrom.flatMap((f) => f.source_refs ?? []))].filter((id) => !id.startsWith('research/'))
   const today = land.status === 'today'
+  const reading = today ? null : lotsAt(year)
   return (
     <section className="yearPanel" aria-labelledby="yearPanelTitle" data-status={land.status}>
       <p className="eyebrow">{today ? 'Davis Islands today' : `Davis Islands at the end of ${year}`}</p>
       <h2 id="yearPanelTitle">{today ? 'Today’s island' : landLabel(land)}</h2>
       <p className="yearLead">{lead(state)}</p>
       <div className="yearKey">
-        {!today && <Key state={state} compare={switches.compare} />}
-        <LandSwitches today={today} {...switches} />
+        {!today && <Key state={state} compare={switches.compare} lots={switches.lots ? reading : null} />}
+        <LandSwitches today={today} reading={!!reading} {...switches} />
       </div>
       <dl className="yearFacts">
         <div>
@@ -386,6 +467,7 @@ export function YearPanel({ year, switches, children }: { year: number; switches
           ))}
         </ul>
       )}
+      {!today && year >= 1928 && <Lots year={year} reading={reading} />}
       {statements.length > 0 && (
         <>
           <h3>Dated statements</h3>
