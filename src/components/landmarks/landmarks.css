@@ -604,6 +604,165 @@
   }
 }
 
+/* Expand and Shrink, beside the close button. */
+.lmFull {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  margin-left: auto;
+  border-radius: 22px;
+  font: 600 14px/1 var(--sans);
+  color: var(--ink);
+}
+.lmFull:hover {
+  background: var(--light);
+}
+.lmFull + .lmClose {
+  margin-left: 0;
+}
+
+/* The handle on the panel's inner edge: a 16 px target round a hairline that thickens on hover. */
+.lmResize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 9;
+  width: 16px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.lmResize.home {
+  position: fixed;
+  z-index: 61;
+}
+.lmResize span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 7px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+.lmResize span:after {
+  /* A grip in the middle, so the edge reads as something to pull. */
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -3px;
+  width: 8px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 4px;
+  background: #f7f3e8;
+  box-shadow:
+    0 0 0 1px #11493340,
+    0 1px 4px #10302b33;
+}
+.lmResize:hover span,
+.lmResize:focus-visible span,
+html[data-lm-resizing] .lmResize span {
+  background: var(--accent);
+}
+.lmResize:focus-visible span:after {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+html[data-lm-resizing],
+html[data-lm-resizing] * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+/* While the panel is dragged the map keeps its size, pinned to its right edge, and is redrawn once at the end. */
+.atlas[data-lm-resizing] .stage {
+  left: auto;
+  right: 0;
+  width: var(--lm-stage);
+}
+.atlas[data-lm-resizing] .legend {
+  transition: none;
+}
+
+/* Full screen: the story covers the map (which keeps its size behind it, so nothing is redrawn), the
+   text is held to a comfortable 720 px measure and the photographs are larger. */
+.atlas {
+  position: relative;
+}
+@media (min-width: 741px) {
+  .atlas .mapWrap {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .atlas .legend:has(> .lmDrawer.explore.full),
+  .atlas .legend:has(> .lmDrawer.explore.shrinking) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 8;
+    width: 100%;
+    box-shadow: none;
+  }
+  .atlas .legend:has(> .lmDrawer.explore.full) {
+    animation: lmGrow 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .atlas .legend:has(> .lmDrawer.explore.shrinking) {
+    width: var(--lm-from);
+    box-shadow: 3px 0 10px #113e3d14;
+    animation: lmShrink 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .lmDrawer.home.full {
+    width: 100vw;
+    box-shadow: none;
+    animation: lmGrow 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .lmDrawer.home.shrinking {
+    width: var(--lm-from);
+    animation: lmShrink 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes lmGrow {
+  from {
+    width: var(--lm-from, 40%);
+  }
+}
+@keyframes lmShrink {
+  from {
+    width: 100%;
+  }
+}
+.lmDrawer.full .lmHead,
+.lmDrawer.full .lmBody {
+  max-width: calc(720px + 2 * var(--pad));
+  margin-inline: auto;
+}
+.lmDrawer.full .lmBar {
+  padding-inline: max(var(--pad), calc(50% - 560px));
+}
+.lmDrawer.full .lmHead {
+  padding-top: 18px;
+}
+.lmDrawer.full h2 {
+  font-size: clamp(38px, 3.4vw, 54px);
+}
+/* The photographs reach past the text's measure, up to 1040 px. */
+.lmDrawer.full .pcSet {
+  margin-inline: min(0px, calc((100% - min(1040px, 100vw - 2 * var(--pad))) / 2));
+}
+.lmDrawer.full .pcFrame {
+  max-height: 72vh;
+}
+.lmDrawer.full .pcFrame img {
+  max-height: 72vh;
+  object-fit: contain;
+}
+.lmDrawer.full .pcPreviews {
+  gap: 14px;
+}
+
 /* On a phone: the map stays on top and the story is a sheet under it, first as a short preview,
    then, with the handle or "More", at nearly full height. On the home page it floats over the page.
    On /explore the panel under the map grows into the sheet, so nothing covers the 3D canvas. */
@@ -636,6 +795,29 @@
   }
   .atlas .legend:has(> .lmDrawer.explore.expanded) {
     height: 92%;
+  }
+  /* Full screen on a phone is the sheet at full height, over the map. */
+  .atlas .legend:has(> .lmDrawer.explore.full) {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    height: auto;
+    margin-top: 0;
+    border-radius: 0;
+  }
+  .lmDrawer.home.full {
+    max-height: 100dvh;
+    top: 0;
+    border-radius: 0;
+  }
+  .lmFull {
+    padding: 0;
+    width: 44px;
+    justify-content: center;
+    margin-left: 0;
+  }
+  .lmFull span {
+    display: none;
   }
   /* Expanded, the map is a strip above the sheet: it keeps the selected pin and lets its
      controls, years and notes wait until the sheet comes back down. */
@@ -707,6 +889,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .lmDrawer,
+  .lmResize span,
   .atlas .legend {
     animation: none !important;
     transition: none !important;
@@ -844,7 +1027,7 @@
   top: 8px;
   padding: 2px 7px;
   border-radius: 10px;
-  background: #faf8f0e0;
+  background: #f7f3e8e0;
   font: 650 11px/1.4 var(--sans);
 }
 .lmCards .lost .lmCardPicture {

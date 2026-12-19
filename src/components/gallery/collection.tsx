@@ -5,8 +5,8 @@ import { ArrowUpRight, Images, Maximize2 } from 'lucide-react'
 import type { GalleryItem } from './types'
 import './gallery.css'
 
-// The viewer is fetched the first time a photograph is opened, so the sidebar does not wait for it.
-const Gallery = dynamic(() => import('./gallery'))
+// The site's photo viewer is fetched the first time a photograph is opened, so the sidebar does not wait for it.
+const PhotoViewer = dynamic(() => import('./photo-viewer'))
 
 /** The archive credit without its rights tag, for the short line under the previews. */
 const shortCredit = (credit: string) =>
@@ -24,6 +24,7 @@ export function PhotoCollection({
   featured = 0,
   note,
   previews = 3,
+  large = false,
 }: {
   /** The place the photographs belong to, named in the gallery. */
   title: string
@@ -35,6 +36,8 @@ export function PhotoCollection({
   note?: string
   /** How many other photographs are previewed. */
   previews?: number
+  /** Shown wide, as in a full-screen story: the lead photograph is fetched larger. */
+  large?: boolean
 }) {
   const [open, setOpen] = useState<number>()
   const [, startTransition] = useTransition()
@@ -70,7 +73,7 @@ export function PhotoCollection({
           aria-label={`Open photograph ${leadIndex + 1} of ${items.length}: ${lead.title}, ${lead.date}`}
           data-photo-open={lead.id}
         >
-          <Frame item={lead} />
+          <Frame item={lead} large={large} />
           <span className="pcEnlarge" aria-hidden="true">
             <Maximize2 size={18} />
           </span>
@@ -132,7 +135,7 @@ export function PhotoCollection({
         </button>
       )}
       {open !== undefined && (
-        <Gallery title={title} items={items} index={open} onIndex={setOpen} onClose={shut} />
+        <PhotoViewer title={title} items={items} index={open} onIndex={setOpen} onClose={shut} />
       )}
     </section>
   )
@@ -142,7 +145,7 @@ export function PhotoCollection({
  * The picture in its own proportions, once they are known. If it cannot load, a quiet panel with
  * its year stands in, and the caption and record beside it stay.
  */
-function Frame({ item, thumb = false }: { item: GalleryItem; thumb?: boolean }) {
+function Frame({ item, thumb = false, large = false }: { item: GalleryItem; thumb?: boolean; large?: boolean }) {
   const [failed, setFailed] = useState<string>()
   const [ratio, setRatio] = useState<number>()
   const src = thumb ? (item.thumb ?? item.src) : item.src
@@ -172,7 +175,7 @@ function Frame({ item, thumb = false }: { item: GalleryItem; thumb?: boolean }) 
             ? `${item.thumb} 480w, ${item.src} 1200w`
             : undefined
         }
-        sizes={thumb ? undefined : '(max-width: 740px) 100vw, 460px'}
+        sizes={thumb ? undefined : large ? '(max-width: 740px) 100vw, 1040px' : '(max-width: 740px) 100vw, 460px'}
         alt={thumb ? '' : item.alt}
         loading="lazy"
         decoding="async"

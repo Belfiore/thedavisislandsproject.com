@@ -27,8 +27,8 @@ import { useValues } from './provider'
 
 const WATER = '#e2eae8'
 const LAND = '#f0ecdf'
-const EDGE = '#faf8f0'
-const INK = '#103f3b'
+const EDGE = '#f7f3e8'
+const INK = '#114933'
 const OUT = '#f3f1e8'
 const WITHHELD = '#f6f4ec'
 

@@ -2,7 +2,20 @@ import { Save } from '@/components/bookmark'
 import { atPlace } from '@/content/photographs'
 import { PlaceHistory } from '@/community/place'
 import Link from 'next/link'
-import { photos, places, placeBySlug, mapUrl, pool, bay } from '@/content/records'
+import { photos, mapUrl, pool, bay } from '@/content/records'
+import {
+  categoryLabel,
+  directory,
+  entryBySlug,
+  evidenceLabel,
+  evidenceOf,
+  isLost,
+  mapHref,
+  precisionWords,
+  statusWords,
+  type DirectoryEntry,
+} from '@/content/directory'
+import '../places.css'
 import { stories } from '@/content/stories'
 import { notFound } from 'next/navigation'
 import { Compass, ArrowLeft, ArrowUpRight } from 'lucide-react'
@@ -10,15 +23,127 @@ import { Photo } from '@/components/archive'
 import { Share } from '@/components/share'
 type Props = { params: Promise<{ slug: string }> }
 async function get({ params }: Props) {
-  return placeBySlug((await params).slug) ?? notFound()
+  return entryBySlug((await params).slug) ?? notFound()
 }
-export const generateStaticParams = () => places.map(({ slug }) => ({ slug }))
+export const generateStaticParams = () => directory.map(({ slug }) => ({ slug }))
+export const dynamicParams = false
 export async function generateMetadata(props: Props) {
-  const p = await get(props)
-  return { title: p.name, description: p.gap, alternates: { canonical: '/places/' + p.slug } }
+  const e = await get(props)
+  return {
+    title: e.name,
+    description: e.description ?? e.place?.gap,
+    alternates: { canonical: '/places/' + e.slug },
+  }
 }
+
+/** What the neighborhood directory records: years, status, description, evidence and sources. */
+function DirectoryRecord({ e, heading = 'In the neighborhood directory' }: { e: DirectoryEntry; heading?: string }) {
+  const evidence = evidenceOf(e)
+  if (!e.gazetteerId) return null
+  return (
+    <section className="placeRecordDir" aria-labelledby="dir-record">
+      <h2 id="dir-record">{heading}</h2>
+      <dl className="placeFacts">
+        {e.years && (
+          <div>
+            <dt>Years</dt>
+            <dd>{e.years}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Status</dt>
+          <dd>
+            {statusWords[e.status]}
+            {e.lostNote && ` · ${e.lostNote}`}
+          </dd>
+        </div>
+        <div>
+          <dt>Evidence</dt>
+          <dd>
+            <span className={'pdEvidence ' + evidence.tone}>{evidence.label}</span> {evidence.note}
+            {e.evidence.length > 1 && (
+              <small> Classes on record: {e.evidence.map(evidenceLabel).join(', ')}.</small>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Position</dt>
+          <dd>
+            {e.point && e.precision && precisionWords[e.precision]
+              ? `Shown at ${precisionWords[e.precision]}.`
+              : 'No sourced coordinate yet, so it has no pin on the map.'}
+          </dd>
+        </div>
+      </dl>
+      {e.notes && <p className="caution">{e.notes}</p>}
+      {e.sources.length > 0 && (
+        <>
+          <h3>Sources ({e.sources.length})</h3>
+          <ol className="placeSources">
+            {e.sources.map((s) => (
+              <li key={s.id} data-source-id={s.id}>
+                {s.url ? (
+                  <a href={s.url} target="_blank" rel="noreferrer">
+                    {s.title} <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                ) : (
+                  s.title
+                )}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </section>
+  )
+}
+
+/** A place from the research gazetteer that is not one of the site's own records. */
+function GazetteerPlace({ e }: { e: DirectoryEntry }) {
+  const map = mapHref(e)
+  const json = {
+    '@context': 'https://schema.org',
+    '@type': 'Place',
+    name: e.name,
+    ...(e.address && { address: { '@type': 'PostalAddress', streetAddress: e.address, addressLocality: 'Tampa', addressRegion: 'FL' } }),
+    ...(e.point && { geo: { '@type': 'GeoCoordinates', longitude: e.point[0], latitude: e.point[1] } }),
+  }
+  return (
+    <article className="wrap record placeEntry">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json).replace(/</g, '\\u003c') }} />
+      <Link className="back" href="/places">
+        <ArrowLeft size={17} />
+        Places
+      </Link>
+      <p className="eyebrow">
+        {categoryLabel(e.category)}
+        {e.kind && ` · ${e.kind}`}
+      </p>
+      <h1>
+        {e.name}
+        {isLost(e) && <span className="pdLost">{e.status === 'never_built' ? 'Never built' : 'Lost'}</span>}
+      </h1>
+      {e.aliases.length > 0 && <p className="pdAlias">Also known as {e.aliases.join('; ')}</p>}
+      {e.address && <p className="address">{e.address}</p>}
+      {e.description && <p className="deck">{e.description}</p>}
+      <div className="actions">
+        {map && (
+          <Link className="primary" href={map}>
+            <Compass size={20} />
+            {e.landmark ? 'Open the landmark on the 3D map' : 'See it on the 3D map'}
+          </Link>
+        )}
+        <Share />
+      </div>
+      <DirectoryRecord e={e} heading="The record" />
+    </article>
+  )
+}
+
 export default async function PlacePage(props: Props) {
-  const p = await get(props),
+  const e = await get(props)
+  if (!e.place) return <GazetteerPlace e={e} />
+  const p = e.place,
     story = stories.find((s) => s.place === p)
   const json = {
     '@context': 'https://schema.org',
@@ -87,6 +212,7 @@ export default async function PlacePage(props: Props) {
           )}
           <h3>Open questions</h3>
           <p>{p.gap}</p>
+          <DirectoryRecord e={e} />
           {p.district && (
             <Link className="textlink" href="/village/records">
               Business &amp; unit records

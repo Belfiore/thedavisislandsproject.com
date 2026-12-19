@@ -24,7 +24,7 @@ import { HouseFigure, SourceList, SourceRefs, SpecPlate, StatusPill, TierBadge }
 import './houses.css'
 
 export const metadata = {
-  title: 'D. P. Davis and Davis-era houses',
+  title: 'DPD Houses',
   description:
     'The houses of D. P. Davis’s 1924-1926 building program on Davis Islands, the Davis-era houses built around them, and what has been lost since 2015. Every figure is sourced, and what the record cannot yet prove is labelled.',
   alternates: { canonical: '/houses' },
@@ -79,7 +79,8 @@ export default function HousesPage() {
     <article className="housesPage">
       <header className="wrap housesHead">
         <p className="eyebrow">Davis Islands · 1924 to 2026</p>
-        <h1>The houses Davis built, and what is left of them</h1>
+        <h1>DPD Houses</h1>
+        <p className="housesSub">Homes built by D. P. Davis Properties, and Davis-era homes still being verified.</p>
         <p className="deck">
           In 1925 D. P. Davis needed finished houses to sell an island that had only just risen from
           the bay. He built a handful through his company, set the style for everyone else, and lived

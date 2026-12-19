@@ -17,7 +17,7 @@ export const metadata = {
 
 // Flat colors for the drawings. They sit between the site’s ivory, teal and terracotta.
 const c = {
-  ink: '#103f3b',
+  ink: '#114933',
   leaf: '#2f6f5e',
   sage: '#9dbb9f',
   bay: '#c5dcd2',

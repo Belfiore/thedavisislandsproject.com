@@ -70,7 +70,7 @@ export default async function HousePage(props: Props) {
       <header className="wrap dossierHead">
         <Link className="back" href="/houses">
           <ArrowLeft size={17} />
-          D. P. Davis and Davis-era houses
+          DPD Houses
         </Link>
         <div className="dossierTop">
           <div className="dossierTitle">

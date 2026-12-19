@@ -5,7 +5,7 @@ import './globals.css'
 // The site's one photo viewer (components/viewer), used by /branding, /archive and the Village.
 import '@/components/viewer/viewer.css'
 import { Header } from '@/components/header'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Brand } from '@/components/brand'
 import { FooterInvite } from '@/community/invite'
 import Link from 'next/link'
@@ -15,17 +15,13 @@ export const metadata: Metadata = {
   title: { default: title, template: '%s · ' + title },
   description:
     'An interactive atlas of Davis Islands in Tampa, Florida. Explore neighborhood landmarks, historic photographs and stories.',
-  openGraph: {
-    siteName: title,
-    type: 'website',
-    images: [
-      {
-        url: '/island.webp',
-        alt: 'An illustration of Davis Islands · geography © OpenStreetMap contributors',
-      },
-    ],
-  },
+  // The share image, favicon, Apple icon and manifest are the island identity's own files, by
+  // Next's file conventions in this folder: opengraph-image.png, twitter-image.png, favicon.ico,
+  // icon.svg, apple-icon.png and manifest.ts.
+  openGraph: { siteName: title, type: 'website' },
+  twitter: { card: 'summary_large_image' },
 }
+export const viewport: Viewport = { themeColor: '#114933' }
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -36,7 +32,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Header />
         <main id="main">{children}</main>
         <footer>
-          <Brand />
+          <Brand inverse />
           <FooterInvite />
           <Link href="/about">About the project</Link>
           <Link href="/sources">Sources</Link>

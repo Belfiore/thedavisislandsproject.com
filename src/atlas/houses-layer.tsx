@@ -182,7 +182,7 @@ export function HouseLayerPanel({
         </ul>
       </details>
       <Link className="more" href="/houses">
-        Read about the houses <ArrowUpRight size={17} />
+        Read about the DPD Houses <ArrowUpRight size={17} />
       </Link>
     </section>
   )

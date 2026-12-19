@@ -4,9 +4,9 @@ test('the houses page is in the nav and keeps the three tiers apart', async ({ p
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Houses' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'DPD Houses' }).click()
   await expect(page).toHaveURL(/\/houses$/)
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('The houses Davis built')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('DPD Houses')
   await expect(page.getByRole('link', { name: 'Explore on the 3D map' })).toHaveAttribute(
     'href',
     '/explore?layer=houses',

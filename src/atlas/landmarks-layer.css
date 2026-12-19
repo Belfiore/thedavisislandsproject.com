@@ -2,6 +2,7 @@
 /* A finger-sized target, centred on the point the scene moves it to, round a small dot. */
 .lmPin {
   position: absolute;
+  cursor: pointer;
   left: -16px;
   top: -16px;
   width: 32px;
@@ -18,7 +19,7 @@
   height: 12px;
   border-radius: 50%;
   background: var(--ink);
-  border: 2px solid #faf8f0;
+  border: 2px solid #f7f3e8;
   box-shadow: 0 1px 4px #0c2a2766;
   transition:
     transform 0.18s,
@@ -33,22 +34,38 @@
 .lmPin.lost i {
   background: #f6ede3cc;
   border: 2px dashed #9b5a3a;
-  box-shadow: 0 0 0 2px #faf8f066;
+  box-shadow: 0 0 0 2px #f7f3e866;
 }
+/* The name pill is part of its pin's button: a click on it opens the landmark, as the dot does. It
+   is 32 px tall, centred on the dot, so it is an easy target with the mouse and the finger. */
 .lmPinLabel {
   position: absolute;
   left: 27px;
-  top: 4px;
+  top: 0;
   /* Hidden, not removed, so the scene can measure a label before it chooses to show it. */
   visibility: hidden;
+  display: flex;
+  align-items: center;
+  height: 32px;
   white-space: nowrap;
-  padding: 4px 9px;
-  border-radius: 13px;
-  background: #faf8f0f2;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: #f7f3e8f5;
   box-shadow: 0 1px 6px #10302b33;
-  font: 600 12px/1.2 var(--sans);
+  font: 600 13px/1 var(--sans);
   color: var(--ink);
-  pointer-events: none;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+.lmPin:hover .lmPinLabel,
+.lmPin.hovered .lmPinLabel {
+  background: #fff;
+  box-shadow:
+    0 2px 10px #10302b40,
+    inset 0 0 0 1px #11493366;
 }
 .lmPin[data-labelled='1'] .lmPinLabel {
   visibility: inherit;
@@ -75,6 +92,7 @@
 }
 .lmPin:focus-visible .lmPinLabel {
   outline: 2px solid #cb6239;
+  outline-offset: 2px;
 }
 .lmPin.active {
   z-index: 3;
@@ -97,11 +115,16 @@
 .lmPin.active .lmPinLabel {
   background: var(--ink);
   color: #fff;
-  font-size: 13px;
-  padding: 5px 11px;
+  font-size: 14px;
+  padding: 0 14px;
+}
+.lmPin.active:hover .lmPinLabel {
+  background: #0b3a28;
+  box-shadow: 0 2px 10px #10302b55;
 }
 @media (prefers-reduced-motion: reduce) {
-  .lmPin i {
+  .lmPin i,
+  .lmPinLabel {
     transition: none;
   }
 }

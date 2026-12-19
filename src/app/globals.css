@@ -1,6 +1,6 @@
 :root {
-  --paper: #faf8f0;
-  --ink: #103f3b;
+  --paper: #f7f3e8;
+  --ink: #114933;
   --muted: #475b55;
   --light: #edefe5;
   --accent: #a65032;
@@ -107,37 +107,26 @@ footer {
   z-index: 6;
   background: var(--paper);
 }
+/* The island identity's primary horizontal logo, sized by height so its proportions hold. The
+   island's point sits optically high, so the logo is nudged down a pixel to centre on the links. */
 .brand {
   display: inline-flex;
-  gap: 12px;
   align-items: center;
-  white-space: nowrap;
+  flex: none;
+  /* Clear space: never less than a third of the logo's height before the first link. */
+  margin-right: 18px;
+  border-radius: 4px;
 }
-.brand svg {
-  height: 57px;
-  width: 60px;
+.brand img {
+  display: block;
+  height: var(--logo, 56px);
+  width: auto;
+  aspect-ratio: 892 / 325;
+  transform: translateY(1px);
 }
-.brand span {
-  font: 550 23px/0.94 var(--serif);
-  letter-spacing: -0.035em;
-  padding-top: 6px;
-}
-.brand em {
-  font: 600 11px/1.1 var(--sans);
-  text-transform: uppercase;
-  letter-spacing: 0.33em;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 5px;
-}
-.brand em:before,
-.brand em:after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.58;
+.brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
 }
 /* The links share whatever room the brand and search leave, up to 860 px,
    so the header cannot overflow at any width the row is shown. */
@@ -193,13 +182,24 @@ nav a[aria-current]:after {
 }
 footer {
   height: auto;
-  padding-block: 45px;
+  padding-block: 44px;
   gap: 30px;
-  border-top: 1px solid var(--line);
+  border: 0;
   font-size: 13px;
+  background: var(--ink);
+  color: var(--paper);
 }
 footer .brand {
   margin-right: auto;
+  --logo: 72px;
+}
+footer a:not(.brand):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+footer .brand:focus-visible,
+footer a:focus-visible {
+  outline-color: var(--paper);
 }
 .cover {
   position: relative;
@@ -542,11 +542,8 @@ dialog::backdrop {
     --gutter: 4.5vw;
     --header: 78px;
   }
-  .brand span {
-    font-size: 21px;
-  }
-  .brand svg {
-    width: 51px;
+  .brand {
+    --logo: 52px;
   }
   .searchTrigger span {
     display: none;
@@ -654,16 +651,7 @@ dialog::backdrop {
     --header: 70px;
   }
   .brand {
-    gap: 8px;
-  }
-  .brand svg {
-    width: 44px;
-  }
-  .brand span {
-    font-size: 19px;
-  }
-  .brand em {
-    font-size: 9px;
+    --logo: 46px;
   }
   .cover {
     display: block;
@@ -772,6 +760,7 @@ dialog::backdrop {
   }
   footer .brand {
     flex-basis: 100%;
+    --logo: 64px;
   }
   .searchBody label {
     gap: 9px;
@@ -1498,7 +1487,7 @@ dialog::backdrop {
   padding: 2px 8px;
   font: 600 11px/1.6 var(--sans);
   color: var(--ink);
-  background: #faf8f0eb;
+  background: #f7f3e8eb;
   border-radius: 9px;
 }
 /* A photograph opened to the whole window. */
@@ -1635,7 +1624,7 @@ dialog::backdrop {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 50%;
-  box-shadow: 0 2px 10px #103f3b24;
+  box-shadow: 0 2px 10px #11493324;
   transition: opacity 0.2s ease;
 }
 .carousel .back {
@@ -1713,7 +1702,7 @@ dialog::backdrop {
   position: absolute;
   right: 8px;
   bottom: 8px;
-  background: #faf8f0f2;
+  background: #f7f3e8f2;
 }
 /* A live street view, or its link when no embed key is set. */
 .streetEmbed {

@@ -93,7 +93,7 @@ test('failed dataset leaves an accessible directory', async ({ page }) => {
   await page.goto('/explore')
   await page.getByRole('link', { name: 'Browse the directory' }).click()
   await page.getByRole('searchbox').fill('pool')
-  await page.getByRole('link', { name: /Roy Jenkins/ }).click()
+  await page.locator('[data-place-row="roy-jenkins-pool"]').getByRole('link', { name: /^Roy Jenkins Pool(?! on the 3D map)/ }).click()
   await expect(page.getByRole('heading', { name: 'Research record' })).toBeVisible()
 })
 test('mobile navigation and reduced motion', async ({ page }) => {
@@ -196,17 +196,22 @@ test('open a waterfront landmark from the directory, read its record, and follow
   for (const href of await drawer.locator('.pcCredit a').evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href)))
     expect(href).toMatch(/^https:\/\/(digitalcollections\.hcplc\.org|commons\.wikimedia\.org|digitalcommons\.usf\.edu)\//)
   await drawer.getByRole('button', { name: 'View all 10 photographs' }).click()
-  const gallery = page.locator('dialog.pvView')
-  const thumbs = gallery.getByRole('list', { name: 'All photographs' }).getByRole('button')
-  await expect(thumbs).toHaveCount(10)
-  await expect(thumbs.first()).toHaveAccessibleName(/1926/)
-  await thumbs.first().click()
+  const gallery = page.locator('dialog.photoViewer')
+  // It opens on the featured photograph; the arrows wrap round to the oldest.
+  const at = gallery.locator('.lightboxCount')
+  await expect(at).toHaveText(/ of 10$/)
+  for (let n = parseInt((await at.textContent())!); n !== 1; n = (n % 10) + 1) {
+    await page.keyboard.press('ArrowRight')
+    await expect(at).toHaveText(`${(n % 10) + 1} of 10`)
+  }
+  await expect(at).toHaveText('1 of 10')
+  await expect(gallery.locator('.pvDate')).toContainText('1926')
   await expect(gallery).toContainText('Burgert Brothers')
   await expect(gallery.getByRole('link', { name: /See the original/ })).toHaveAttribute(
     'href',
     /^https:\/\/(digitalcollections\.hcplc\.org|commons\.wikimedia\.org|digitalcommons\.usf\.edu)\//,
   )
-  await gallery.getByRole('button', { name: 'Close photographs' }).click()
+  await gallery.getByRole('button', { name: 'Close viewer (Esc)' }).click()
   await expect(gallery).toHaveCount(0)
   for (const src of await drawer.locator('img').evaluateAll((images) => images.map((i) => (i as HTMLImageElement).src)))
     expect(new URL(src).origin).not.toBe(new URL(page.url()).origin)

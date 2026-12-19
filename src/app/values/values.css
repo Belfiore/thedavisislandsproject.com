@@ -81,7 +81,7 @@
   background: var(--surface);
   border: 1.5px solid var(--ink);
   border-radius: 999px;
-  box-shadow: 0 10px 30px #103f3b14;
+  box-shadow: 0 10px 30px #11493314;
 }
 .valuesSearchBox:focus-within {
   outline: 3px solid #cb6239;
@@ -110,7 +110,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 18px 40px #103f3b24;
+  box-shadow: 0 18px 40px #11493324;
 }
 .valuesSearchList li {
   display: flex;
@@ -233,7 +233,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 16px 36px #103f3b22;
+  box-shadow: 0 16px 36px #11493322;
 }
 .popover > button {
   text-align: left;
@@ -325,7 +325,7 @@
   width: 14px;
   height: 14px;
   border-radius: 3px;
-  box-shadow: inset 0 0 0 1px #103f3b1c;
+  box-shadow: inset 0 0 0 1px #1149331c;
 }
 .streetChip {
   display: inline-flex;
@@ -383,7 +383,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 10px 24px #103f3b26;
+  box-shadow: 0 10px 24px #11493326;
   font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -401,7 +401,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 6px 16px #103f3b14;
+  box-shadow: 0 6px 16px #11493314;
 }
 .mapZoom button {
   width: 40px;
@@ -423,7 +423,7 @@
   transform: translate(-50%, -50%);
   padding: 10px 16px;
   border-radius: 8px;
-  background: #103f3bd9;
+  background: #114933d9;
   color: var(--paper);
   font: 600 14px var(--sans);
   pointer-events: none;
@@ -439,7 +439,7 @@
   bottom: 6px;
   font-size: 11px;
   color: #5d6f69;
-  background: #faf8f0c8;
+  background: #f7f3e8c8;
   padding: 1px 6px;
   border-radius: 3px;
   pointer-events: none;
@@ -485,7 +485,7 @@
 .segmented button[aria-pressed='true'] {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 1px 3px #103f3b26;
+  box-shadow: 0 1px 3px #11493326;
 }
 .segmented button:disabled {
   color: #a9b3ae;
@@ -516,7 +516,7 @@
   font-variant-numeric: tabular-nums;
 }
 .eventBand {
-  fill: #103f3b0a;
+  fill: #1149330a;
 }
 .eventLine {
   stroke: #a65032;
@@ -575,7 +575,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 10px 24px #103f3b22;
+  box-shadow: 0 10px 24px #11493322;
   font-variant-numeric: tabular-nums;
 }
 .vTip strong {
@@ -618,7 +618,7 @@
 .keyBand {
   width: 14px;
   height: 12px;
-  background: #103f3b1a;
+  background: #1149331a;
 }
 .keyDiamond {
   width: 9px;
@@ -858,7 +858,7 @@
 }
 .leaderboard tr.isPicked th,
 .leaderboard tr.isPicked td {
-  background: #103f3b0d;
+  background: #1149330d;
 }
 .leaderboard td.strong {
   position: relative;
@@ -907,7 +907,7 @@
 .spotlights button:hover {
   color: inherit;
   border-color: var(--ink);
-  box-shadow: 0 8px 20px #103f3b14;
+  box-shadow: 0 8px 20px #11493314;
 }
 .spotlights strong {
   font: 650 16px var(--sans);
@@ -983,7 +983,7 @@
   overscroll-behavior: contain;
   background: var(--paper);
   border-left: 1px solid var(--line);
-  box-shadow: -18px 0 40px #103f3b1f;
+  box-shadow: -18px 0 40px #1149331f;
   padding: 0 28px 32px;
   animation: dossierIn 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -1322,7 +1322,7 @@
     border-left: 0;
     border-top: 1px solid var(--line);
     border-radius: 16px 16px 0 0;
-    box-shadow: 0 -18px 40px #103f3b2a;
+    box-shadow: 0 -18px 40px #1149332a;
     padding: 0 20px 28px;
     animation-name: sheetIn;
   }

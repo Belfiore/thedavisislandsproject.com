@@ -33,13 +33,13 @@
 .housePin.tier3 i {
   width: 11px;
   height: 11px;
-  background: #faf8f0cc;
+  background: #f7f3e8cc;
   border: 1.6px dashed #6c7470;
   box-shadow: none;
 }
 .housePin.demolished i,
 .housePin.demolished_unconfirmed i {
-  background: #faf8f0e6;
+  background: #f7f3e8e6;
   border: 2.4px solid var(--loss, #9b3d27);
   box-shadow: 0 1px 4px #10302c55;
 }

@@ -1,0 +1,351 @@
+{
+ "title": "Davis Islands Gazetteer: places and businesses, past and present (test sample)",
+ "batch": "100xx",
+ "generated_on": "2026-12-18",
+ "note": "Eight records copied unchanged from research/datasets/gazetteer/places.json (batch 100xx) for tests/directory.test.ts.",
+ "stats": {
+  "records": 8
+ },
+ "records": [
+  {
+   "id": "gaz-001",
+   "name": "Marjorie Park",
+   "alternate_names": [],
+   "kind": "park",
+   "record_id": "plc-0008",
+   "record_refs": [
+    "plc-0008",
+    "lm-9512"
+   ],
+   "category": "Parks and green space",
+   "categories": [
+    "Parks and green space"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1924-present",
+    "start": "1924",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Columbia Drive, Davis Islands",
+   "lon": -82.455561,
+   "lat": 27.933542,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9512 (research/datasets/landmarks/landmarks.json).",
+   "description": "Marjorie Park, announced in September 1924 and deeded to the city in December 1924, is the island's main waterfront park along the yacht basin.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-005",
+   "name": "Roy Jenkins Pool (Davis Islands Swimming Pool, 1929)",
+   "alternate_names": [],
+   "kind": "pool",
+   "record_id": "bld-0010",
+   "record_refs": [
+    "bld-0010",
+    "lm-9513"
+   ],
+   "category": "Sports and recreation",
+   "categories": [
+    "Sports and recreation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1929-present",
+    "start": "1929",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "154 Columbia Drive",
+   "lon": -82.454552,
+   "lat": 27.929236,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9513 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Davis Islands swimming pool, opened in 1929 and later named Roy Jenkins Pool, is the island's public pool.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-028",
+   "name": "Venetian Apartments",
+   "alternate_names": [],
+   "kind": "apartments",
+   "record_id": "lm-9507",
+   "record_refs": [
+    "bld-9502",
+    "plc-9508",
+    "lm-9507"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Demolished 1965",
+   "years": {
+    "label": "1925-1965",
+    "start": "1925",
+    "end": "1965",
+    "precision": "year"
+   },
+   "address": "2 Davis Blvd",
+   "lon": -82.460352,
+   "lat": 27.936352,
+   "coordinate_precision": "block_approximate",
+   "coordinate_method": "Reused from landmark pin lm-9507 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Venetian Apartments at the north end of Davis Boulevard were demolished for the second Davis Islands bridge.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-030",
+   "name": "Royal Poinciana Apartments",
+   "alternate_names": [],
+   "kind": "apartments",
+   "record_id": "plc-0004",
+   "record_refs": [
+    "plc-0004"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "Listed among the 1927 apartment buildings",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Not established",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The Royal Poinciana Apartments were one of the six Davis Islands apartment buildings counted in 1927.",
+   "claim_ids": [
+    "clm-10042"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "Address and survival not established in this batch."
+  },
+  {
+   "id": "gaz-037",
+   "name": "Davis Arms Hotel (planned, never completed)",
+   "alternate_names": [],
+   "kind": "hotel",
+   "record_id": "bld-0014",
+   "record_refs": [
+    "bld-0014"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging",
+    "Lost places"
+   ],
+   "status": "never_built",
+   "lost_note": "Never completed",
+   "years": {
+    "label": "Projected 1925; not completed",
+    "start": "1925",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Between Blanca Avenue and the waterfront at the end of Biscayne Boulevard",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The Davis Arms Hotel was the only one of the original planned Davis Islands hotels that was never completed.",
+   "claim_ids": [
+    "clm-10043"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-041",
+   "name": "The Merry Makers Club",
+   "alternate_names": [],
+   "kind": "club",
+   "record_id": "lm-9501",
+   "record_refs": [
+    "bld-0035",
+    "plc-9509",
+    "lm-9501",
+    "biz-0063"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1926-present",
+    "start": "1926",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "124 Danube Ave",
+   "lon": -82.455912,
+   "lat": 27.927944,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9501 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Merry Makers Club, built in 1926 as a young adults' club, still stands at 124 Danube Ave.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-064",
+   "name": "Peter O. Knight Airport (KTPF)",
+   "alternate_names": [],
+   "kind": "airport",
+   "record_id": "plc-1201",
+   "record_refs": [
+    "plc-1201",
+    "bld-0012",
+    "lm-9305"
+   ],
+   "category": "Aviation",
+   "categories": [
+    "Aviation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1935-present",
+    "start": "1935",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "825 Severn Ave",
+   "lon": -82.4493889,
+   "lat": 27.9154444,
+   "coordinate_precision": "faa_arp",
+   "coordinate_method": "Reused from landmark pin lm-9305 (research/datasets/landmarks/landmarks.json).",
+   "description": "Peter O. Knight Airport, opened in 1935 at the south end of the island, is Tampa's downtown general aviation airport.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-107",
+   "name": "Davis Island Super Market (former)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0001",
+   "record_refs": [
+    "biz-0001",
+    "bld-0005"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed; see occupancy records",
+   "years": {
+    "label": "See occupancy records for biz-0001",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "238 East Davis Boulevard",
+   "lon": -82.453521,
+   "lat": 27.926262,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1961260000 (src-10001).",
+   "description": "The Davis Island Super Market was recorded in the Bay Isle Building in 1952.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  }
+ ]
+}
