@@ -1,4 +1,4 @@
-import { rmdirSync, unlinkSync, existsSync } from 'node:fs'
+import { rmdirSync, rmSync, unlinkSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 export default function teardown() {
@@ -8,4 +8,6 @@ export default function teardown() {
   const database = join(root, 'review.db')
   if (existsSync(database)) unlinkSync(database)
   if (existsSync(root)) rmdirSync(root)
+  // The Resident Stories fixture: its JSON store and the test photos, all disposable.
+  rmSync(join(process.cwd(), '.local', 'resident-stories', folder), { recursive: true, force: true })
 }

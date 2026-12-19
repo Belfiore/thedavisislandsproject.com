@@ -7,5 +7,16 @@ const config: NextConfig = {
   env: { GOOGLE_EMBED_KEY: process.env.GOOGLE_EMBED_KEY ?? '' },
   outputFileTracingRoot: process.cwd(),
   outputFileTracingExcludes: { '/*': ['./.local/**/*'] },
+  // The Resident Stories tab is its own page; this older form of its address still works.
+  async redirects() {
+    return [
+      {
+        source: '/stories',
+        has: [{ type: 'query', key: 'tab', value: 'residents' }],
+        destination: '/stories/residents',
+        permanent: false,
+      },
+    ]
+  },
 }
 export default config
