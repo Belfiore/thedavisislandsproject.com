@@ -211,8 +211,9 @@ export function probe() {
     hud() {
       counters.hudUpdates++
     },
+    /** A React render of the replay's parts has begun: the first of a batch marks the time. */
     renderStart() {
-      renderBegan = performance.now()
+      if (!renderBegan) renderBegan = performance.now()
     },
     committed() {
       if (!renderBegan) return

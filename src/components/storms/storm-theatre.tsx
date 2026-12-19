@@ -3,7 +3,17 @@
 // The picture is WebGL (storm-scene.ts) and is made only once the reader has scrolled to it. The
 // clock, the telemetry, the chapters and the table of the same figures are plain HTML and work
 // without it. Sound is off until asked for.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react'
 import { Play, Pause, Volume2, VolumeX, Plus, Minus, ChevronDown } from 'lucide-react'
 import { record, feet, percent, islandGauge, type Layer } from '@/content/storms'
 import { theatre } from '@/content/storm-theatre'
@@ -58,14 +68,80 @@ const monthDay = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   year: 'numeric',
 })
-const reportTime = (iso: string) =>
-  new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(iso))
+const reported = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+})
+const reportTime = (iso: string) => reported.format(new Date(iso))
+const permitCount = theatre.demolitions.lots.length
+
+/**
+ * The moment the replay shows, held outside React. The picture moves it many times a second; only
+ * the small parts of the page that show it subscribe, so the rest of the replay is not drawn again.
+ */
+type Moment = {
+  get: () => Snapshot
+  set: (next: Snapshot) => void
+  subscribe: (listener: () => void) => () => void
+}
+function momentStore(initial: Snapshot): Moment {
+  let value = initial
+  const listeners = new Set<() => void>()
+  return {
+    get: () => value,
+    set(next) {
+      value = next
+      for (const listener of listeners) listener()
+    },
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => void listeners.delete(listener)
+    },
+  }
+}
+/** A string, number or flag read off the moment: the part re-renders only when it changes. */
+function useMoment<V extends string | number | boolean | undefined>(
+  moment: Moment,
+  pick: (s: Snapshot) => V,
+): V {
+  const read = () => pick(moment.get())
+  return useSyncExternalStore(moment.subscribe, read, read)
+}
+/** The whole moment, for the readings, which show most of it. */
+const useSnapshot = (moment: Moment) =>
+  useSyncExternalStore(moment.subscribe, moment.get, moment.get)
+
+/** The words for a moment: its day, its clock, and the sentence a screen reader hears. */
+function textsOf(s: Snapshot) {
+  const after = s.after !== null
+  const clockText = after ? monthDay.format(new Date(s.time)) : edtClock(s.time)
+  const dayText = after ? 'Aftermath · permit issue dates' : weekday.format(new Date(s.time))
+  const valueText = after
+    ? `${clockText}: ${s.permits.issued} of ${permitCount} demolition permits issued`
+    : `${dayText}, ${clockText} EDT. East Bay ${feet(s.level)} NAVD88, ${percent(s.share)} of the island reached.`
+  return { after, clockText, dayText, valueText }
+}
+/** A chapter's caption speaks of its own moment, so it shows only near that moment. */
+function nearChapter(list: Chapter[], position: number) {
+  let near: Chapter | undefined
+  for (const c of list) {
+    if (
+      c.id === 'aftermath'
+        ? position >= c.position - 0.001
+        : Math.abs(position - c.position) < 0.006
+    )
+      near = c
+  }
+  return near
+}
+
+/** The measurements' probe, while ?stormdebug=1 is in the address. */
+let measuring: Probe | null = null
+/** Marks a React render of the replay's parts, for the measurements. */
+const rendering = () => measuring?.renderStart()
 
 /** The scrubber's track: night and day along the storm's three days, then the aftermath. */
 function trackOf(storm: StormKey) {
@@ -121,9 +197,9 @@ export function StormTheatre() {
   const audio = useRef<StormAudio | null>(null)
   // Measurements, only with ?stormdebug=1 in the address (storm-debug.ts).
   const debug = useRef<Probe | null>(null)
-  debug.current?.renderStart()
+  rendering()
   useLayoutEffect(() => {
-    debug.current?.committed()
+    measuring?.committed()
   })
   const [status, setStatus] = useState<Status>('waiting')
   // A new canvas for each try at the picture: a canvas whose context is gone cannot have another.
@@ -138,7 +214,7 @@ export function StormTheatre() {
   const [open, setOpen] = useState(false)
   const [seen, setSeen] = useState(false)
   const [allowed, setAllowed] = useState(true)
-  const [hud, setHud] = useState<Snapshot>(() => snapshot('helene', chapters.helene[0].position))
+  const [moment] = useState(() => momentStore(snapshot('helene', chapters.helene[0].position)))
   // The truth of the clock lives outside React: the picture reads it sixty times a second.
   const live = useRef({
     storm: 'helene' as StormKey,
@@ -148,19 +224,34 @@ export function StormTheatre() {
     shown: 0,
   })
 
-  const show = useCallback((position: number, next: StormKey = live.current.storm) => {
-    live.current.storm = next
-    live.current.position = Math.min(1, Math.max(0, position))
-    const s = snapshot(next, live.current.position)
-    setHud(s)
-    audio.current?.update({ wind: s.wind, rain: s.rain, level: s.level, calm: s.after !== null })
-    engine.current?.poke(3)
-    return s
-  }, [])
+  const show = useCallback(
+    (position: number, next: StormKey = live.current.storm) => {
+      live.current.storm = next
+      live.current.position = Math.min(1, Math.max(0, position))
+      const s = snapshot(next, live.current.position)
+      moment.set(s)
+      audio.current?.update({ wind: s.wind, rain: s.rain, level: s.level, calm: s.after !== null })
+      engine.current?.poke(3)
+      return s
+    },
+    [moment],
+  )
+  // The root keeps the moment in its data attributes, for scripts and the browser tests.
+  useEffect(
+    () =>
+      moment.subscribe(() => {
+        const s = moment.get(),
+          el = root.current
+        if (!el) return
+        el.dataset.position = s.position.toFixed(4)
+        el.dataset.level = s.level.toFixed(2)
+      }),
+    [moment],
+  )
 
   useEffect(() => {
     if (!debugWanted()) return
-    const p = (debug.current = makeProbe())
+    const p = (debug.current = measuring = makeProbe())
     const w = window as unknown as Record<string, unknown>
     w.__stormStats = (reset = false) => {
       p.manual = true
@@ -184,7 +275,7 @@ export function StormTheatre() {
     return () => {
       delete w.__stormStats
       delete w.__stormDebug
-      debug.current = null
+      debug.current = measuring = null
     }
   }, [])
 
@@ -253,7 +344,7 @@ export function StormTheatre() {
                 if (at - now.shown > 110) {
                   now.shown = at
                   debug.current?.hud()
-                  setHud(s)
+                  moment.set(s)
                   audio.current?.update({
                     wind: s.wind,
                     rain: s.rain,
@@ -350,19 +441,6 @@ export function StormTheatre() {
   }, [playing, seen, front])
 
   const list = chapters[storm]
-  const current = useMemo(() => {
-    // A chapter's caption speaks of its own moment, so it shows only near that moment.
-    let near: Chapter | undefined
-    for (const c of list) {
-      if (
-        c.id === 'aftermath'
-          ? hud.position >= c.position - 0.001
-          : Math.abs(hud.position - c.position) < 0.006
-      )
-        near = c
-    }
-    return near
-  }, [list, hud.position])
   const track = useMemo(() => trackOf(storm), [storm])
 
   /** On a phone the chapters sit below the picture: choosing one brings the picture back into view. */
@@ -406,25 +484,27 @@ export function StormTheatre() {
   function toggleSound() {
     audio.current ??= stormAudio()
     const on = audio.current.sound(!sound)
+    const now = moment.get()
     audio.current.update({
-      wind: hud.wind,
-      rain: hud.rain,
-      level: hud.level,
-      calm: hud.after !== null,
+      wind: now.wind,
+      rain: now.rain,
+      level: now.level,
+      calm: now.after !== null,
     })
     audio.current.play(moving)
     setSound(on)
   }
 
-  const after = hud.after !== null
-  const clockText = after ? monthDay.format(new Date(hud.time)) : edtClock(hud.time)
-  const dayText = after ? 'Aftermath · permit issue dates' : weekday.format(new Date(hud.time))
-  const aboveTide = hud.level - islandGauge.offset
   const view = views.find((v) => v.id === viewId)!
   const picture = status === 'ready'
-  const valueText = after
-    ? `${clockText}: ${hud.permits.issued} of ${theatre.demolitions.lots.length} demolition permits issued`
-    : `${dayText}, ${clockText} EDT. East Bay ${feet(hud.level)} NAVD88, ${percent(hud.share)} of the island reached.`
+  const scrub = useCallback(
+    (position: number) => {
+      setPlaying(false)
+      show(position)
+    },
+    [show],
+  )
+  const first = moment.get()
 
   return (
     <div
@@ -434,19 +514,18 @@ export function StormTheatre() {
       data-storm={storm}
       data-playing={playing}
       data-sound={sound}
-      data-position={hud.position.toFixed(4)}
-      data-level={hud.level.toFixed(2)}
+      data-position={first.position.toFixed(4)}
+      data-level={first.level.toFixed(2)}
       data-view={viewId}
     >
       <div className="theatreStage">
         <div className="theatreView">
-          <canvas
+          <ReplayCanvas
             key={attempt}
-            ref={canvas}
-            tabIndex={picture ? 0 : -1}
-            role="img"
-            aria-label={`Davis Islands in three dimensions during Hurricane ${names[storm]}. ${valueText} Drag to turn the view; arrow keys turn and tilt it, plus and minus move closer and farther.`}
-            hidden={!picture}
+            moment={moment}
+            storm={storm}
+            picture={picture}
+            canvasRef={canvas}
           />
           {!picture && (
             <div className="theatreStill">
@@ -490,13 +569,7 @@ export function StormTheatre() {
               )}
             </div>
           )}
-          <div className="theatreChip" aria-hidden>
-            <span>{dayText}</span>
-            <strong>
-              {clockText}
-              {!after && <small> EDT</small>}
-            </strong>
-          </div>
+          <Chip moment={moment} />
           {picture && (
             <div className="theatreZoom" role="group" aria-label="Zoom">
               <button onClick={() => engine.current?.zoom(1 / 1.35)} aria-label="Closer">
@@ -507,15 +580,7 @@ export function StormTheatre() {
               </button>
             </div>
           )}
-          {current && (
-            <p className="theatreCaption">
-              <strong>
-                {current.label}
-                {current.detail ? ` (${current.detail})` : ''}
-              </strong>
-              {current.caption}
-            </p>
-          )}
+          <Caption moment={moment} list={list} />
         </div>
 
         <div className="theatreBar">
@@ -529,34 +594,14 @@ export function StormTheatre() {
             {playing ? <Pause size={19} /> : <Play size={19} />}
             <span>{playing ? 'Pause' : 'Play'}</span>
           </button>
-          <div className="theatreScrub">
-            <div className="scrubTrack" style={{ background: track }} aria-hidden />
-            <input
-              type="range"
-              min={0}
-              max={1000}
-              step={1}
-              value={Math.round(hud.position * 1000)}
-              aria-label={`Time in the replay of Hurricane ${names[storm]}`}
-              aria-valuetext={valueText}
-              onChange={(e) => {
-                setPlaying(false)
-                show(+e.target.value / 1000)
-              }}
-            />
-            <div className="scrubBeats">
-              {list.map((c) => (
-                <button
-                  key={c.id}
-                  style={{ left: c.position * 100 + '%' }}
-                  onClick={() => toChapter(c)}
-                  aria-label={`Go to ${c.label}${c.detail ? ` (${c.detail})` : ''}`}
-                  aria-current={current?.id === c.id ? 'step' : undefined}
-                  title={c.label}
-                />
-              ))}
-            </div>
-          </div>
+          <Scrubber
+            moment={moment}
+            storm={storm}
+            list={list}
+            track={track}
+            onScrub={scrub}
+            onChapter={toChapter}
+          />
           <button
             className="theatreSpeed"
             onClick={() => setSpeed(speeds[(speeds.indexOf(speed) + 1) % speeds.length])}
@@ -587,114 +632,13 @@ export function StormTheatre() {
           ))}
         </div>
 
-        <div className="theatreClock">
-          <span className="clockDay">{dayText}</span>
-          <strong className="clockTime">
-            {clockText}
-            {!after && <small>EDT</small>}
-          </strong>
-        </div>
+        <PanelClock moment={moment} />
 
-        <button className="telemetryToggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <span>
-            {after
-              ? `${hud.permits.issued} of ${theatre.demolitions.lots.length} permits issued`
-              : `Bay ${feet(hud.level)} · ${hud.outage.last ? hud.outage.last.pct + '% out' : 'no outage report'}`}
-          </span>
-          <ChevronDown size={18} />
-        </button>
-        <dl className="telemetry" data-open={open}>
-          {after ? (
-            <>
-              <Reading
-                label="Demolition permits issued"
-                value={`${hud.permits.issued} of ${theatre.demolitions.lots.length}`}
-                layer="recorded"
-              >
-                Lots with a full-demolition permit since Helene, by the day the permit was issued.
-                That is not the day a house came down.
-              </Reading>
-              <Reading
-                label="New-house permits on those lots"
-                value={String(hud.permits.rebuilt)}
-                layer="recorded"
-              >
-                A teal ring marks a lot once a new-construction permit follows its demolition
-                permit.
-              </Reading>
-              <Reading
-                label="Expected by now without the storm"
-                value={`about ${Math.round(hud.permits.expected)}`}
-                tag="Estimate"
-              >
-                At the island’s 2015 to 2023 pace of {steadyRate.toFixed(1)} lots a year: about{' '}
-                {expectedAtSteadyRate} of the {theatre.demolitions.lots.length} by December 2026.
-              </Reading>
-            </>
-          ) : (
-            <>
-              <Reading label="Bay at the East Bay gauge" value={feet(hud.level)} layer="measured">
-                NAVD88 · {feet(Math.abs(aboveTide), 1)} {aboveTide >= 0 ? 'above' : 'below'} high
-                tide (MHHW) · gauge {islandGauge.km} km from the island
-              </Reading>
-              <Reading
-                label="Island land the bay reaches"
-                value={percent(hud.share)}
-                layer="modeled"
-              >
-                {hud.parcels > 0
-                  ? `${hud.parcels.toLocaleString('en-US')} of ${theatre.parcels.count.toLocaleString('en-US')} parcels, a median of ${hud.depth.toFixed(1)} ft over each lot’s middle ground`
-                  : 'No parcel’s ground is under the gauge level'}
-              </Reading>
-              <Reading
-                label="Storm centre"
-                value={`${Math.round(hud.centre.nm)} nm ${compass(hud.centre.bearing)}`}
-                layer="estimate"
-              >
-                NHC best track, between its fixes · strongest wind {Math.round(hud.centre.wind)} kt
-              </Reading>
-              <Reading
-                label="Wind field over the island"
-                value={hud.band ? `inside the ${hud.band} kt radius` : 'outside the 34 kt radius'}
-                layer="modeled"
-              >
-                Read from the best track’s 34, 50 and 64 kt radii. Not an island anemometer.
-              </Reading>
-              <Reading
-                label="Power out, Hillsborough County"
-                value={hud.outage.last ? `${hud.outage.last.pct.toFixed(1)}%` : 'no report yet'}
-                layer="recorded"
-              >
-                {hud.outage.last
-                  ? `Tampa Electric report of ${reportTime(hud.outage.last.time)}`
-                  : 'The first county report of this storm comes later'}
-                {hud.outage.next && hud.outage.gap > 4
-                  ? `; none until ${reportTime(hud.outage.next.time)}`
-                  : ''}
-                <em className="outageLabel">{outageLabel}</em>
-              </Reading>
-            </>
-          )}
-        </dl>
+        <Telemetry moment={moment} open={open} setOpen={setOpen} />
 
         <div className="theatreGroup">
           <h3>Chapters</h3>
-          <ol className="theatreChapters">
-            {list.map((c) => (
-              <li key={c.id}>
-                <button
-                  onClick={() => toChapter(c)}
-                  aria-current={current?.id === c.id ? 'step' : undefined}
-                >
-                  <span>
-                    {c.label}
-                    {c.detail ? <b> ({c.detail})</b> : null}
-                  </span>
-                  <small>{c.when}</small>
-                </button>
-              </li>
-            ))}
-          </ol>
+          <ChapterList moment={moment} list={list} onChapter={toChapter} />
         </div>
 
         <div className="theatreGroup">
@@ -748,54 +692,317 @@ export function StormTheatre() {
         </details>
       </aside>
 
-      <details className="tableView theatreText">
-        <summary>Read the replay as text</summary>
-        <div className="tableScroll">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Storm</th>
-                <th scope="col">Chapter</th>
-                <th scope="col">When</th>
-                <th scope="col">East Bay (ft NAVD88)</th>
-                <th scope="col">Land reached (model)</th>
-                <th scope="col">County power out</th>
-                <th scope="col">What the record says</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(['helene', 'milton'] as const).flatMap((key) =>
-                chapters[key].map((c) => {
-                  const s = snapshot(key, c.position)
-                  const later = s.after !== null
-                  return (
-                    <tr key={key + c.id}>
-                      <td>{names[key]}</td>
-                      <th scope="row">
-                        {c.label}
-                        {c.detail ? ` (${c.detail})` : ''}
-                      </th>
-                      <td>{c.when}</td>
-                      <td>{later ? '' : feet(s.level).replace(' ft', '')}</td>
-                      <td>{later ? '' : percent(s.share)}</td>
-                      <td>
-                        {later
-                          ? ''
-                          : s.outage.last
-                            ? s.outage.last.pct.toFixed(1) + '%'
-                            : 'no report yet'}
-                      </td>
-                      <td>{c.caption}</td>
-                    </tr>
-                  )
-                }),
-              )}
-            </tbody>
-          </table>
-        </div>
-      </details>
+      <ReplayTable />
+      <Committed moment={moment} />
     </div>
   )
+}
+
+/** The picture's canvas. Its label carries the moment, for a screen reader. */
+function ReplayCanvas({
+  moment,
+  storm,
+  picture,
+  canvasRef,
+}: {
+  moment: Moment
+  storm: StormKey
+  picture: boolean
+  canvasRef: RefObject<HTMLCanvasElement | null>
+}) {
+  rendering()
+  const valueText = useMoment(moment, (s) => textsOf(s).valueText)
+  return (
+    <canvas
+      ref={canvasRef}
+      tabIndex={picture ? 0 : -1}
+      role="img"
+      aria-label={`Davis Islands in three dimensions during Hurricane ${names[storm]}. ${valueText} Drag to turn the view; arrow keys turn and tilt it, plus and minus move closer and farther.`}
+      hidden={!picture}
+    />
+  )
+}
+
+/** The clock over the picture. */
+function Chip({ moment }: { moment: Moment }) {
+  rendering()
+  const dayText = useMoment(moment, (s) => textsOf(s).dayText)
+  const clockText = useMoment(moment, (s) => textsOf(s).clockText)
+  const after = useMoment(moment, (s) => s.after !== null)
+  return (
+    <div className="theatreChip" aria-hidden>
+      <span>{dayText}</span>
+      <strong>
+        {clockText}
+        {!after && <small> EDT</small>}
+      </strong>
+    </div>
+  )
+}
+
+function Caption({ moment, list }: { moment: Moment; list: Chapter[] }) {
+  rendering()
+  const id = useMoment(moment, (s) => nearChapter(list, s.position)?.id)
+  const current = list.find((c) => c.id === id)
+  if (!current) return null
+  return (
+    <p className="theatreCaption">
+      <strong>
+        {current.label}
+        {current.detail ? ` (${current.detail})` : ''}
+      </strong>
+      {current.caption}
+    </p>
+  )
+}
+
+function Scrubber({
+  moment,
+  storm,
+  list,
+  track,
+  onScrub,
+  onChapter,
+}: {
+  moment: Moment
+  storm: StormKey
+  list: Chapter[]
+  track: string
+  onScrub: (position: number) => void
+  onChapter: (c: Chapter) => void
+}) {
+  rendering()
+  const value = useMoment(moment, (s) => Math.round(s.position * 1000))
+  const valueText = useMoment(moment, (s) => textsOf(s).valueText)
+  const current = useMoment(moment, (s) => nearChapter(list, s.position)?.id)
+  return (
+    <div className="theatreScrub">
+      <div className="scrubTrack" style={{ background: track }} aria-hidden />
+      <input
+        type="range"
+        min={0}
+        max={1000}
+        step={1}
+        value={value}
+        aria-label={`Time in the replay of Hurricane ${names[storm]}`}
+        aria-valuetext={valueText}
+        onChange={(e) => onScrub(+e.target.value / 1000)}
+      />
+      <div className="scrubBeats">
+        {list.map((c) => (
+          <button
+            key={c.id}
+            style={{ left: c.position * 100 + '%' }}
+            onClick={() => onChapter(c)}
+            aria-label={`Go to ${c.label}${c.detail ? ` (${c.detail})` : ''}`}
+            aria-current={current === c.id ? 'step' : undefined}
+            title={c.label}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function PanelClock({ moment }: { moment: Moment }) {
+  rendering()
+  const dayText = useMoment(moment, (s) => textsOf(s).dayText)
+  const clockText = useMoment(moment, (s) => textsOf(s).clockText)
+  const after = useMoment(moment, (s) => s.after !== null)
+  return (
+    <div className="theatreClock">
+      <span className="clockDay">{dayText}</span>
+      <strong className="clockTime">
+        {clockText}
+        {!after && <small>EDT</small>}
+      </strong>
+    </div>
+  )
+}
+
+/** The readings, each with its tag: measured, modeled, recorded or best-track estimate. */
+function Telemetry({
+  moment,
+  open,
+  setOpen,
+}: {
+  moment: Moment
+  open: boolean
+  setOpen: (open: boolean) => void
+}) {
+  rendering()
+  const hud = useSnapshot(moment)
+  const after = hud.after !== null
+  const aboveTide = hud.level - islandGauge.offset
+  return (
+    <>
+      <button className="telemetryToggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>
+          {after
+            ? `${hud.permits.issued} of ${theatre.demolitions.lots.length} permits issued`
+            : `Bay ${feet(hud.level)} · ${hud.outage.last ? hud.outage.last.pct + '% out' : 'no outage report'}`}
+        </span>
+        <ChevronDown size={18} />
+      </button>
+      <dl className="telemetry" data-open={open}>
+        {after ? (
+          <>
+            <Reading
+              label="Demolition permits issued"
+              value={`${hud.permits.issued} of ${theatre.demolitions.lots.length}`}
+              layer="recorded"
+            >
+              Lots with a full-demolition permit since Helene, by the day the permit was issued.
+              That is not the day a house came down.
+            </Reading>
+            <Reading
+              label="New-house permits on those lots"
+              value={String(hud.permits.rebuilt)}
+              layer="recorded"
+            >
+              A teal ring marks a lot once a new-construction permit follows its demolition permit.
+            </Reading>
+            <Reading
+              label="Expected by now without the storm"
+              value={`about ${Math.round(hud.permits.expected)}`}
+              tag="Estimate"
+            >
+              At the island’s 2015 to 2023 pace of {steadyRate.toFixed(1)} lots a year: about{' '}
+              {expectedAtSteadyRate} of the {theatre.demolitions.lots.length} by December 2026.
+            </Reading>
+          </>
+        ) : (
+          <>
+            <Reading label="Bay at the East Bay gauge" value={feet(hud.level)} layer="measured">
+              NAVD88 · {feet(Math.abs(aboveTide), 1)} {aboveTide >= 0 ? 'above' : 'below'} high tide
+              (MHHW) · gauge {islandGauge.km} km from the island
+            </Reading>
+            <Reading label="Island land the bay reaches" value={percent(hud.share)} layer="modeled">
+              {hud.parcels > 0
+                ? `${hud.parcels.toLocaleString('en-US')} of ${theatre.parcels.count.toLocaleString('en-US')} parcels, a median of ${hud.depth.toFixed(1)} ft over each lot’s middle ground`
+                : 'No parcel’s ground is under the gauge level'}
+            </Reading>
+            <Reading
+              label="Storm centre"
+              value={`${Math.round(hud.centre.nm)} nm ${compass(hud.centre.bearing)}`}
+              layer="estimate"
+            >
+              NHC best track, between its fixes · strongest wind {Math.round(hud.centre.wind)} kt
+            </Reading>
+            <Reading
+              label="Wind field over the island"
+              value={hud.band ? `inside the ${hud.band} kt radius` : 'outside the 34 kt radius'}
+              layer="modeled"
+            >
+              Read from the best track’s 34, 50 and 64 kt radii. Not an island anemometer.
+            </Reading>
+            <Reading
+              label="Power out, Hillsborough County"
+              value={hud.outage.last ? `${hud.outage.last.pct.toFixed(1)}%` : 'no report yet'}
+              layer="recorded"
+            >
+              {hud.outage.last
+                ? `Tampa Electric report of ${reportTime(hud.outage.last.time)}`
+                : 'The first county report of this storm comes later'}
+              {hud.outage.next && hud.outage.gap > 4
+                ? `; none until ${reportTime(hud.outage.next.time)}`
+                : ''}
+              <em className="outageLabel">{outageLabel}</em>
+            </Reading>
+          </>
+        )}
+      </dl>
+    </>
+  )
+}
+
+function ChapterList({
+  moment,
+  list,
+  onChapter,
+}: {
+  moment: Moment
+  list: Chapter[]
+  onChapter: (c: Chapter) => void
+}) {
+  rendering()
+  const current = useMoment(moment, (s) => nearChapter(list, s.position)?.id)
+  return (
+    <ol className="theatreChapters">
+      {list.map((c) => (
+        <li key={c.id}>
+          <button onClick={() => onChapter(c)} aria-current={current === c.id ? 'step' : undefined}>
+            <span>
+              {c.label}
+              {c.detail ? <b> ({c.detail})</b> : null}
+            </span>
+            <small>{c.when}</small>
+          </button>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Every chapter's figures as a table. The same for every moment, so it is drawn once. */
+const ReplayTable = memo(function ReplayTable() {
+  return (
+    <details className="tableView theatreText">
+      <summary>Read the replay as text</summary>
+      <div className="tableScroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Storm</th>
+              <th scope="col">Chapter</th>
+              <th scope="col">When</th>
+              <th scope="col">East Bay (ft NAVD88)</th>
+              <th scope="col">Land reached (model)</th>
+              <th scope="col">County power out</th>
+              <th scope="col">What the record says</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(['helene', 'milton'] as const).flatMap((key) =>
+              chapters[key].map((c) => {
+                const s = snapshot(key, c.position)
+                const later = s.after !== null
+                return (
+                  <tr key={key + c.id}>
+                    <td>{names[key]}</td>
+                    <th scope="row">
+                      {c.label}
+                      {c.detail ? ` (${c.detail})` : ''}
+                    </th>
+                    <td>{c.when}</td>
+                    <td>{later ? '' : feet(s.level).replace(' ft', '')}</td>
+                    <td>{later ? '' : percent(s.share)}</td>
+                    <td>
+                      {later
+                        ? ''
+                        : s.outage.last
+                          ? s.outage.last.pct.toFixed(1) + '%'
+                          : 'no report yet'}
+                    </td>
+                    <td>{c.caption}</td>
+                  </tr>
+                )
+              }),
+            )}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )
+})
+
+/** For the measurements: marks the end of a batch of renders of the replay's parts. */
+function Committed({ moment }: { moment: Moment }) {
+  useSnapshot(moment)
+  useLayoutEffect(() => {
+    measuring?.committed()
+  })
+  return null
 }
 
 function Reading({
