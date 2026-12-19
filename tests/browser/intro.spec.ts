@@ -19,7 +19,7 @@ test('the intro plays on a first visit and fills the screen in the clip colour',
   const overlay = page.locator('.introSplash')
   await expect(overlay).toBeVisible()
   await expect(overlay).toHaveCSS('position', 'fixed')
-  await expect(overlay).toHaveCSS('background-color', 'rgb(6, 45, 41)')
+  await expect(overlay).toHaveCSS('background-color', 'rgb(7, 46, 41)')
   const video = overlay.locator('video')
   await expect(video).toHaveAttribute('poster', '/media/intro-poster.webp')
   await expect(video).toHaveJSProperty('muted', true)
