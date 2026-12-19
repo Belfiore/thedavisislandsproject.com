@@ -5,11 +5,13 @@ import { StoryList } from '@/components/archive'
 import { VillageStrip } from '@/components/building-card'
 import { HomeInvitation } from '@/community/invite'
 import { HomeStorms } from '@/components/storms/home'
+import { IntroSplash } from '@/components/intro-splash'
 import { HeroPins, IconicPlaces, LandmarkHost } from '@/components/landmarks/home'
 export const metadata = { alternates: { canonical: '/' } }
 export default function Home() {
   return (
     <LandmarkHost>
+      <IntroSplash />
       <section className="cover">
         <div className="art">
           <img
