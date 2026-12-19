@@ -12,6 +12,7 @@ export type CategoryKey =
   | 'civic'
   | 'aviation'
   | 'businesses'
+  | 'events'
   | 'lost'
 /** The gazetteer README's eleven display categories, in its order. "Lost places" is a filter across the others. */
 export const categories: { key: CategoryKey; label: string }[] = [
@@ -25,6 +26,7 @@ export const categories: { key: CategoryKey; label: string }[] = [
   { key: 'civic', label: 'Civic & health' },
   { key: 'aviation', label: 'Aviation' },
   { key: 'businesses', label: 'Businesses' },
+  { key: 'events', label: 'Events' },
   { key: 'lost', label: 'Lost places' },
 ]
 export const categoryLabel = (key: CategoryKey) => categories.find((c) => c.key === key)!.label

@@ -33,8 +33,8 @@ for (const size of [
     await page.setViewportSize({ width: size.width, height: size.height })
     await repositories(page)
     await page.goto('/stories')
-    // The twelve stories keep their place under the featured series.
-    await expect(page.locator('.stories h2 a')).toHaveCount(12)
+    // The island stories keep their place under the featured series.
+    await expect(page.locator('.stories h2 a')).toHaveCount(13)
     const card = page.locator('.seriesCard')
     await expect(card.getByRole('heading', { name: 'Creation & Land Boom' })).toBeVisible()
     await noSideScroll(page, size.width)

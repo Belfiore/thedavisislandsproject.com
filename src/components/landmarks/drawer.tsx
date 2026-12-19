@@ -16,6 +16,7 @@ import { useLocalEdition } from '@/community/client'
 import { PhotoCollection } from '@/components/gallery/collection'
 import type { GalleryItem } from '@/components/gallery/types'
 import { StatusDot } from './parts'
+import { OldTampaPhotos } from '@/components/old-tampa-photos'
 import { SheetBar, useScrolledPast } from '@/components/sheet-bar'
 import { ResizeHandle, usePanelWidth, useWide } from './resize'
 
@@ -422,6 +423,8 @@ export default function StoryDrawer({
             </ol>
           </section>
         )}
+
+        <OldTampaPhotos landmark={l.slug} />
 
         <section className="lmSection" aria-labelledby="lm-nearby">
           <h3 id="lm-nearby">Nearby places</h3>

@@ -8,6 +8,7 @@
 //   the name) and the category labels are the site's.
 // - A place without a sourced coordinate is listed with no map link.
 import gazetteer from './gazetteer.generated.json'
+import { extraPlaces, islandEvents } from './old-tampa-photos'
 import { catalog, exploreHref } from './landmark-catalog'
 import { mapUrl, places, type Place } from './records'
 import type { Point } from '@/atlas/geo'
@@ -169,8 +170,50 @@ export function buildDirectory(raw: GazetteerRecord[]): DirectoryEntry[] {
 /** Sorted ignoring a leading "The" or "A". */
 const sortName = (name: string) => name.replace(/^(The|A) /i, '').toLowerCase()
 
+/** Historical events and extra places from the Old Tampa Photos pass, as directory rows. */
+function eventEntries(): DirectoryEntry[] {
+  return islandEvents.map((e) => ({
+    id: e.id,
+    slug: e.slug,
+    name: e.name,
+    aliases: [],
+    kind: 'event',
+    category: 'events' as const,
+    status: 'present' as const,
+    years: e.years,
+    address: e.address,
+    point: e.point,
+    precision: e.precision,
+    description: e.description,
+    evidence: ['unverified_assertion'],
+    sources: e.sources,
+    researchId: e.id,
+  }))
+}
+function extraPlaceEntries(): DirectoryEntry[] {
+  return extraPlaces.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    aliases: p.aliases,
+    kind: p.kind,
+    category: p.category as DirectoryEntry['category'],
+    status: p.status as Status,
+    years: p.years,
+    address: p.address,
+    point: p.point ?? undefined,
+    description: p.description,
+    evidence: ['unverified_assertion'],
+    sources: p.sources,
+    researchId: p.id,
+    landmark: p.landmark_slugs[0],
+  }))
+}
+
 /** Every place, A to Z. */
-export const directory: DirectoryEntry[] = buildDirectory(raw)
+export const directory: DirectoryEntry[] = [...buildDirectory(raw), ...eventEntries(), ...extraPlaceEntries()].sort((a, b) =>
+  sortName(a.name).localeCompare(sortName(b.name)),
+)
 export const entryBySlug = (slug: string) => directory.find((e) => e.slug === slug)
 
 /** The text a search looks in: the name, other names and the address. */
@@ -178,6 +221,7 @@ export const searchText = (e: DirectoryEntry) => fold([e.name, ...e.aliases, e.a
 
 /** The 3D map with this place selected: its landmark story, its place record, or its point. */
 export function mapHref(e: DirectoryEntry) {
+  if (e.category === 'events') return e.point ? '/explore?place=' + e.slug : undefined
   if (e.landmark) return exploreHref(e.landmark)
   if (e.place) return mapUrl(e.place)
   return e.point ? '/explore?place=' + e.slug : undefined

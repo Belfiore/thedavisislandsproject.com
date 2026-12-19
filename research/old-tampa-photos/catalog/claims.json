@@ -1,0 +1,828 @@
+[
+  {
+    "id": "clm-11001",
+    "subject": "bld-0005",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Bay Isle Building at 238 East Davis Boulevard. The page shows Burgert Brothers views of the Bay Isle Building and a 2020 photograph of Fountain Square.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11002",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Bay Isle Building at 238 East Davis Boulevard, https://www.oldtampaphotos.com/bay-isle-building-238-east-davis-boulevard",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11002",
+    "subject": "bld-4202",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Berkley Preparatory School front. The page records Berkeley Preparatory School's 1962 purchase of the Davis Islands Hotel and Islands Club at 102 Biscayne Ave.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11003",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Berkley Preparatory School front, https://www.oldtampaphotos.com/berkeley-preparatory-school-davis-islands",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11003",
+    "subject": "bld-4202",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Hotel Biscayne, 100-106 Biscayne Avenue. Burgert Brothers 1936 view of Hotel Biscayne, later Casa del Mirasol.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11004",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Hotel Biscayne, 100-106 Biscayne Avenue, https://www.oldtampaphotos.com/biscayne-hotel-100-106-biscayne-avenue",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11004",
+    "subject": "bld-0007",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Boats in the Mirasol Hotel Yacht Basin. The Burgert ledger titles the 1928 photograph as the Mirasol Yacht Basin. Old Tampa Photos argues the basin is Marjorie Park's, with the Mirasol in the background. Both associations are kept.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11005",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Boats in the Mirasol Hotel Yacht Basin, https://www.oldtampaphotos.com/boats-in-the-mirasol-hotel-yacht-basin",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11005",
+    "subject": "bld-0009",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "The Cat Man boat between Tampa General and Bayshore Blvd.. Gandy Collection view of Gerhard Stiller's boat moored between Tampa General Hospital and Bayshore Boulevard.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11006",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, The Cat Man boat between Tampa General and Bayshore Blvd., https://www.oldtampaphotos.com/the-cat-man-barge-in-front-of-tampa-general",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11006",
+    "subject": "bld-0008",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "View of Davis Boulevard looking northwest towards Hyde Park, from the Palace of Florence. 1926 view from the Palace of Florence along Davis Boulevard, naming the Royal Poinciana, Administration Building, Spanish Apartments and Venetian Apartments.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11007",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, View of Davis Boulevard looking northwest towards Hyde Park, from the Palace of Florence, https://www.oldtampaphotos.com/davis-boulevard-looking-northwest-towards-hyde-park",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11007",
+    "subject": "bld-0006",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands Coliseum. Coliseum compilation, including the 15 December 1925 opening.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11008",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Coliseum, https://www.oldtampaphotos.com/davis-islands-coliseum",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11008",
+    "subject": "bld-9503",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands Country Club, Bosphorus and Ithaca Avenues, front facade with circular driveway. Country Club clubhouse at Bosphorus and Ithaca Avenues.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11009",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Country Club, Bosphorus and Ithaca Avenues, front facade with circular driveway, https://www.oldtampaphotos.com/davis-islands-country-club",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11009",
+    "subject": "bld-9506",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands Fire Station No 17, 601 E Davis Blvd.. Gandy Collection 1973 view of Fire Station No. 17.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11010",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Fire Station No 17, 601 E Davis Blvd., https://www.oldtampaphotos.com/davis-islands-fire-station-601-e-davis-blvd",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11010",
+    "subject": "plc-9307",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Island Garden Club, 81 Columbia Drive. Burgert Brothers 1958 view of the Garden Club at 81 Columbia Drive.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11011",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Island Garden Club, 81 Columbia Drive, https://www.oldtampaphotos.com/davis-island-garden-club-81-columbia-drive",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11011",
+    "subject": "bld-0016",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands Garage, 6 Columbia Dr. Burgert Brothers 1927 view of the Davis Islands Garage.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11012",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Garage, 6 Columbia Dr, https://www.oldtampaphotos.com/davis-islands-garage-6-columbia-drive",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11012",
+    "subject": "bld-0026",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Island Hardware interior. Gandy Collection interior of the hardware store. The page title gives 231 E Davis Blvd; the URL and Village record use 221 E Davis Blvd.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11013",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Island Hardware interior, https://www.oldtampaphotos.com/davis-islands-hardware-store",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11013",
+    "subject": "bld-0015",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands Motor Hotel. The Palmerin Hotel at 115 E Davis Blvd, later the Davis Islands Motor Hotel and Islands Club.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11014",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Motor Hotel, https://www.oldtampaphotos.com/davis-islands-motor-hotel-and-islands-club",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11014",
+    "subject": "bld-0028",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands Pharmacy circa 1972. Gandy Collection view of Davis Islands Pharmacy at 232 E Davis Blvd, captioned circa 1972.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11015",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Pharmacy circa 1972, https://www.oldtampaphotos.com/davis-islands-pharmacy",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11015",
+    "subject": "bld-0004",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands Tennis Club. Burgert Brothers 1925 view of the Tennis Club at 15 Columbia Drive, the predecessor of the Sandra W. Freedman Tennis Complex.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11016",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Tennis Club, https://www.oldtampaphotos.com/davis-islands-tennis-club",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11016",
+    "subject": "bld-0003",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands sales brochure circa 1925. Photographs of the Hillsborough County Library Archives sales brochure. The index titles it circa 1925; the page title is 1924.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11017",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands sales brochure circa 1925, https://www.oldtampaphotos.com/davis-islands-sales-brochure-1924",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11017",
+    "subject": "bld-0010",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands Swimming Pool garden entrance with diver standing on diving tower. Burgert Brothers 1932 view of the swimming pool garden entrance and diving tower.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11018",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Swimming Pool garden entrance with diver standing on diving tower, https://www.oldtampaphotos.com/davis-islands-swimming-pool",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11018",
+    "subject": "bld-0031",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands Super market. Gandy Collection view of Pete's Davis Island Supermarket at 304 E Davis Blvd.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11019",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Super market, https://www.oldtampaphotos.com/davis-islands-supermarket",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11019",
+    "subject": "plc-9302",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Davis Islands Yacht Club, 1315 Severn Ave. Gandy Collection view of the Davis Islands Yacht Club at 1315 Severn Ave.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11020",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Davis Islands Yacht Club, 1315 Severn Ave, https://www.oldtampaphotos.com/davis-islands-yacht-club-1315-severn-ave",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11020",
+    "subject": "plc-0004",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Flora-Dora Apartments, 74 Davis Boulevard. Burgert Brothers 1930 view of the Flora-Dora Apartments at 74 Davis Boulevard. The gazetteer has no sourced coordinate for this building.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11021",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Flora-Dora Apartments, 74 Davis Boulevard, https://www.oldtampaphotos.com/flora-dora-apartments",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11021",
+    "subject": "evt-11001",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Crash of McDonnell Douglas F-4c Phantom II on Davis Islands May 26, 1966. Gandy Collection photograph of the F-4C crash. Old Tampa Photos places the damage on Geneva Place near Jamaica Avenue, with the greatest impact at 695 Geneva Place.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11022",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Crash of McDonnell Douglas F-4c Phantom II on Davis Islands May 26, 1966, https://www.oldtampaphotos.com/mcdonnell-douglas-f-4c-phantom-ii-crash-on-davis-islands-1966",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11022",
+    "subject": "bld-0007",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Mirasol Hotel at 86 Davis Boulevard. Burgert Brothers 1926 front view of the Mirasol Hotel.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11023",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Mirasol Hotel at 86 Davis Boulevard, https://www.oldtampaphotos.com/mirasol-hotel-86-davis-boulevard",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11023",
+    "subject": "bld-0008",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Palace of Florence Apartment Hotel, 45 Davis Blvd. Burgert Brothers 1926 side view of the Palace of Florence.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11024",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Palace of Florence Apartment Hotel, 45 Davis Blvd, https://www.oldtampaphotos.com/palace-of-florence-apartments",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11024",
+    "subject": "bld-0012",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Peter O. Knight Airport, Davis Islands. Burgert Brothers 1938 view of Peter O. Knight Airport.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11025",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Peter O. Knight Airport, Davis Islands, https://www.oldtampaphotos.com/peter-o-knight-airport-on-davis-islands",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11025",
+    "subject": "plc-10004",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Phosphate elevator on Seddon Island, viewed from Davis island.. Burgert Brothers 1947 view from Davis Islands of the phosphate elevator on Seddon Island, across Seddon Channel.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11026",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Phosphate elevator on Seddon Island, viewed from Davis island., https://www.oldtampaphotos.com/phosphate-elevator-on-seddon-island",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11026",
+    "subject": "plc-0004",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Suncoast Ritz- Formerly the Boulevard Apartments, 58 Davis Blvd. Gandy Collection view of the Suncoast Ritz, formerly the Boulevard Apartments, at 58 Davis Blvd.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11027",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Suncoast Ritz- Formerly the Boulevard Apartments, 58 Davis Blvd, https://www.oldtampaphotos.com/suncoast-ritz-formerly-the-boulevard-apartments-58-davis-blvd",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11027",
+    "subject": "bld-0009",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Tampa General/Municipal Hospital aerial. Burgert Brothers 1946 aerial of Municipal Hospital and the downtown waterfront.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11028",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Tampa General/Municipal Hospital aerial, https://www.oldtampaphotos.com/tampa-general/-municipal-hospital-aerial",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11028",
+    "subject": "bld-0009",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Tampa Municipal Hospital- Tampa General, Davis Islands. Burgert Brothers 1934 view of Tampa Municipal Hospital from Hillsborough Bay.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11029",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Tampa Municipal Hospital- Tampa General, Davis Islands, https://www.oldtampaphotos.com/tampa-municipal-hospital-davis-islands",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11029",
+    "subject": "evt-11002",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Tampa Police Department helicopter crash. Gandy Collection photograph of the Tampa Police Hughes 269B crash at Peter O. Knight Airport on 25 February 1971.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11030",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Tampa Police Department helicopter crash, https://www.oldtampaphotos.com/tampa-police-department-helicopter-crash-1971",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11030",
+    "subject": "plc-11002",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Proposed Yacht Club Section of Davis Islands from the 1920s. Promotional map of the planned Yacht Club Section, which was never built. The later Davis Islands Yacht Club stands at the south tip of the island.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11031",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Proposed Yacht Club Section of Davis Islands from the 1920s, https://www.oldtampaphotos.com/david-p-davis-yacht-club-section-davis-islands",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11031",
+    "subject": "bld-9502",
+    "predicate": "old_tampa_photos_index_entry",
+    "value": "Venetian Apartments, 2 Davis Blvd.. Gandy Collection view of the Venetian Apartments, captioned on the page as the Valencia Apartments bay side.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11032",
+      "src-11001"
+    ],
+    "citation": "Old Tampa Photos, Venetian Apartments, 2 Davis Blvd., https://www.oldtampaphotos.com/venetian-apartments-2-davis-blvd",
+    "notes": "Secondary compilation. Location association follows the page title and the project's existing place records.",
+    "recorded_on": "2026-12-19",
+    "recorded_by": "old-tampa-photos index pass",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11032",
+    "subject": "ast-11004",
+    "predicate": "caption_location_conflict",
+    "value": "The Burgert ledger titles the 1928 photograph 'View of boats and Mirasol Yacht Basin'. Old Tampa Photos states that the basin is Marjorie Park's yacht basin, with the Mirasol in the background, and that the Mirasol's own basin lay on the west side of the hotel.",
+    "start": "1928",
+    "end": "1929",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11005"
+    ],
+    "citation": "Old Tampa Photos, Boats in the Mirasol Hotel Yacht Basin",
+    "notes": "Conflicting location evidence is preserved. The entry is associated with both Hotel Mirasol and Marjorie Park Marina.",
+    "recorded_on": "2026-12-19",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11033",
+    "subject": "evt-11001",
+    "predicate": "crash_location",
+    "value": "Old Tampa Photos states that the F-4C crash damaged five houses on Geneva Place, close to Jamaica Avenue, and that 695 Geneva Place took the greatest impact.",
+    "start": "1966-05-26",
+    "end": "1966-05-27",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11022"
+    ],
+    "citation": "Old Tampa Photos, McDonnell Douglas F-4C Phantom II crash on Davis Islands, 1966",
+    "notes": "The map pin uses the HCPA parcel centroid of 695 Geneva Pl, not a surveyed crash point.",
+    "recorded_on": "2026-12-19",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11035",
+    "subject": "evt-11001",
+    "predicate": "crash_time_and_aircraft",
+    "value": "On May 26, 1966, around 8:00 AM, a McDonnell Douglas F-4C Phantom II on a training mission from MacDill Air Force Base developed trouble on board and crashed on Davis Islands.",
+    "start": "1966-05-26",
+    "end": "1966-05-27",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11022",
+      "src-11033"
+    ],
+    "citation": "Old Tampa Photos, McDonnell Douglas F-4C Phantom II crash on Davis Islands, 1966",
+    "notes": "USF Gandy abstracts instead say the aircraft went down shortly after takeoff from MacDill.",
+    "recorded_on": "2026-12-19",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11036",
+    "subject": "evt-11001",
+    "predicate": "ejection",
+    "value": "Both pilots stayed with the aircraft as long as they could, then ejected and landed at the tip of Hookers Point.",
+    "start": "1966-05-26",
+    "end": "1966-05-27",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11022",
+      "src-11033"
+    ],
+    "citation": "Old Tampa Photos, McDonnell Douglas F-4C Phantom II crash on Davis Islands, 1966",
+    "recorded_on": "2026-12-19",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11037",
+    "subject": "evt-11001",
+    "predicate": "pilot_injuries_newspaper",
+    "value": "Contemporary newspaper reports stated that both pilots suffered only slight back injuries.",
+    "start": "1966-05-26",
+    "end": "1966-05-27",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11022",
+      "src-11033"
+    ],
+    "citation": "Old Tampa Photos, summarizing contemporary newspaper reports",
+    "conflict_refs": [
+      "cfl-1101"
+    ],
+    "recorded_on": "2026-12-19"
+  },
+  {
+    "id": "clm-11038",
+    "subject": "evt-11001",
+    "predicate": "houses_damaged",
+    "value": "The crash damaged five homes on Geneva Place near Jamaica Avenue, with the greatest impact at 695 Geneva Place. No residents were home or injured, and all five homes were repaired.",
+    "start": "1966-05-26",
+    "end": "1966-05-27",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11022",
+      "src-11033",
+      "src-11034"
+    ],
+    "citation": "Old Tampa Photos; USF Gandy Collection item 251 naming 695 Geneva Place",
+    "notes": "The map pin is the HCPA parcel centroid of 695 Geneva Pl.",
+    "recorded_on": "2026-12-19",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11039",
+    "subject": "plc-11001",
+    "predicate": "later_demolition",
+    "value": "695 Geneva Place stood until early 2025, when it was demolished after Hurricane Helene storm-surge flooding in October 2024.",
+    "start": "2025",
+    "end": "2026",
+    "precision": "year",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11022",
+      "src-11033"
+    ],
+    "citation": "Old Tampa Photos, McDonnell Douglas F-4C Phantom II crash on Davis Islands, 1966",
+    "recorded_on": "2026-12-19",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11040",
+    "subject": "evt-11001",
+    "predicate": "officials_at_scene",
+    "value": "U.S. Air Force Brigadier General Frank J. Collins met with Tampa Police Department officials at the crash scene.",
+    "start": "1966-05-26",
+    "end": "1966-05-27",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11022",
+      "src-11033"
+    ],
+    "citation": "Old Tampa Photos, McDonnell Douglas F-4C Phantom II crash on Davis Islands, 1966",
+    "recorded_on": "2026-12-19",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11041",
+    "subject": "evt-11001",
+    "predicate": "gandy_photographs",
+    "value": "George Skip Gandy IV photographed the crash wreckage at 695 Geneva Place on May 26, 1966. The University of South Florida Digital Commons publishes those photographs under CC BY-NC 3.0.",
+    "start": "1966-05-26",
+    "end": "1966-05-27",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-11034",
+      "src-11035",
+      "src-11036"
+    ],
+    "citation": "USF Digital Commons, Gandy Commercial, items 246, 250 and 251",
+    "recorded_on": "2026-12-19",
+    "conflict_refs": []
+  },
+  {
+    "id": "clm-11042",
+    "subject": "evt-11001",
+    "predicate": "pilot_injuries_family",
+    "value": "The co-pilot's daughter later said her father sustained a broken neck, a broken back on landing, and permanent nerve damage in his right shoulder.",
+    "start": "1966-05-26",
+    "end": null,
+    "precision": "day",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-11022",
+      "src-11033"
+    ],
+    "citation": "Old Tampa Photos, reporting a later message from the co-pilot's daughter",
+    "conflict_refs": [
+      "cfl-1101"
+    ],
+    "recorded_on": "2026-12-19"
+  },
+  {
+    "id": "clm-11034",
+    "subject": "evt-11002",
+    "predicate": "crash_location",
+    "value": "Old Tampa Photos states that a Tampa Police Department Hughes 269B helicopter crashed at Peter O. Knight Airport during training on 25 February 1971.",
+    "start": "1971-02-25",
+    "end": "1971-02-26",
+    "precision": "day",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-11030"
+    ],
+    "citation": "Old Tampa Photos, Tampa Police Department helicopter crash 1971",
+    "notes": "The map pin uses the airport landmark coordinate.",
+    "recorded_on": "2026-12-19",
+    "conflict_refs": []
+  }
+]

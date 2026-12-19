@@ -48,6 +48,7 @@ import { BuildingPicture, PhotoCredit } from './building-card'
 import { HowDrawn, Refs } from './village'
 import { Share } from './share'
 import { Invite } from '@/community/invite'
+import { OldTampaPhotos } from './old-tampa-photos'
 import { BusinessPhotos, HistoryPhotos, MainPhoto, PhotoTimeline, ViewAll } from './village-media'
 import { otherNames } from '@/content/village-media'
 
@@ -467,6 +468,7 @@ export function BuildingStory({
         )}
       </section>
       <PhotoTimeline id={id} title={titleOf(site)} />
+      <OldTampaPhotos buildingId={id} />
       <section aria-label="Gaps in the record">
         <h3>Gaps in the record</h3>
         {gaps.runs.length ? (
