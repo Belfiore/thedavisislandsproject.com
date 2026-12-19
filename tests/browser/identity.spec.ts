@@ -105,7 +105,9 @@ test('Places counts each category, filters in the address and says when nothing 
   const chips = page.getByRole('group', { name: 'Category' }).getByRole('button')
   const count = async (chip: ReturnType<typeof chips.first>) => Number(await chip.locator('span').textContent())
   // "All" counts every row, and each category chip counts its own rows.
-  expect(await count(chips.first())).toBe(await rows.count())
+  await expect(rows.first()).toBeVisible()
+  const total = await count(chips.first())
+  await expect(rows).toHaveCount(total)
   for (const chip of await chips.all()) {
     const n = await count(chip)
     expect(n).toBeGreaterThan(0)
@@ -126,5 +128,7 @@ test('Places counts each category, filters in the address and says when nothing 
   await page.reload()
   await expect(page.getByText('No places match.', { exact: false })).toBeVisible()
   await page.locator('.pdEmpty').getByRole('button', { name: 'Clear filters' }).click()
-  expect(await rows.count()).toBe(await count(chips.first()))
+  await expect(page).not.toHaveURL(/q=zzzz/)
+  await expect(rows).toHaveCount(total)
+  await expect(chips.first().locator('span')).toHaveText(String(total))
 })
