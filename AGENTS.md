@@ -1,6 +1,6 @@
 # Working agreement
 
-Build one Next.js App Router project with strict TypeScript, React, CSS, and an optional client-only renderer. Keep accessible public content independent of WebGL. Use Newsreader, DM Sans, warm ivory, deep teal and muted terracotta. Test at desktop and phone sizes. Keep the homepage illustration separate from the spatial record.
+Build one Next.js App Router project with strict TypeScript, React, CSS, and an optional client-only renderer. Keep accessible public content independent of WebGL. Use Newsreader, DM Sans, warm ivory, forest green and muted terracotta. Test at desktop and phone sizes. Keep the homepage illustration separate from the spatial record.
 
 Exchange coordinates as GeoJSON WGS84 [longitude, latitude]. Use a fixed metric scene origin [-82.458, 27.922], x east, y up, z south. Treat intervals as inclusive start and exclusive end. Store precision separately. Keep the place, building, building version, unit, business and occupancy distinct. Use stable IDs, cite sources, preserve conflicting evidence and document gaps. Never backdate current geometry. Test fixtures stay under tests.
 
