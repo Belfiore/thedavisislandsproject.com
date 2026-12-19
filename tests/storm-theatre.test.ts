@@ -25,6 +25,7 @@ import {
   compass,
 } from '../src/components/storms/storm-sim'
 import { mixFor, noise } from '../src/components/storms/storm-audio'
+import { frameLoop } from '../src/components/storms/storm-loop'
 import { datum, bayHeight, groundLine, poseOf, skyOf } from '../src/components/storms/storm-scene'
 import { waterLevel } from '../src/atlas/water'
 import { local } from '../src/atlas/geo'
@@ -374,4 +375,92 @@ test('the noise loops without a click and stays in range', () => {
     for (let i = 1; i < wave.length; i++) step = Math.max(step, Math.abs(wave[i] - wave[i - 1]))
     assert.ok(Math.abs(wave[0] - wave[wave.length - 1]) <= step + 1e-6, kind)
   }
+})
+
+/** A display that runs every waiting callback once a frame, as a browser does. */
+function display() {
+  let next = 1
+  let waiting = new Map<number, (now: number) => void>()
+  let now = 0
+  return {
+    request: (step: (now: number) => void) => {
+      waiting.set(next, step)
+      return next++
+    },
+    cancel: (handle: number) => void waiting.delete(handle),
+    /** Runs one display frame and says how many callbacks it ran. */
+    frame() {
+      now += 16.7
+      const due = waiting
+      waiting = new Map()
+      for (const step of due.values()) step(now)
+      return due.size
+    },
+    get waiting() {
+      return waiting.size
+    },
+  }
+}
+
+test('the replay draws once a display frame, however often it is poked from inside one', () => {
+  const screen = display()
+  let draws = 0
+  let flash = 0
+  const loop = frameLoop(
+    () => {
+      draws++
+      // A flash of lightning asks for frames from inside the frame, every frame it shows.
+      if (flash-- > 0) loop.poke()
+      return true
+    },
+    () => {},
+    screen.request,
+    screen.cancel,
+  )
+  loop.poke()
+  flash = 40
+  for (let i = 0; i < 60; i++) assert.equal(screen.frame(), 1, `frame ${i}`)
+  assert.equal(draws, 60)
+  assert.equal(screen.waiting, 1)
+  // Pokes from outside while a frame waits add nothing either.
+  for (let i = 0; i < 5; i++) loop.poke(3)
+  assert.equal(screen.waiting, 1)
+  loop.stop()
+  assert.equal(screen.waiting, 0)
+  loop.poke()
+  assert.equal(screen.waiting, 0)
+})
+
+test('a still replay draws the frames it was asked for and then rests', () => {
+  const screen = display()
+  let draws = 0,
+    rested = 0
+  const loop = frameLoop(
+    () => {
+      draws++
+      return false
+    },
+    () => rested++,
+    screen.request,
+    screen.cancel,
+  )
+  loop.poke(3)
+  for (let i = 0; i < 10; i++) screen.frame()
+  assert.equal(draws, 3)
+  assert.equal(rested, 1)
+  assert.equal(loop.pending, false)
+  // A poke inside a frame counts that frame, as the scene's always has: poke(2) is one more.
+  let inside = 2
+  const again = frameLoop(
+    () => {
+      if (inside-- > 0) again.poke(2)
+      return false
+    },
+    () => {},
+    screen.request,
+    screen.cancel,
+  )
+  again.poke(1)
+  const counts = Array.from({ length: 6 }, () => screen.frame())
+  assert.deepEqual(counts, [1, 1, 1, 0, 0, 0])
 })

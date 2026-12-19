@@ -27,6 +27,7 @@ import { theatre } from '@/content/storm-theatre'
 import { clamp, smooth, type Snapshot, type ViewId } from './storm-sim'
 import * as glsl from './storm-shaders'
 import type { Probe } from './storm-debug'
+import { frameLoop } from './storm-loop'
 
 type XY = [number, number]
 export type Assets = {
@@ -1273,10 +1274,8 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
   sized.observe(host)
 
   // ── A frame ──
-  let raf = 0,
-    last = 0,
+  let last = 0,
     running = false,
-    wanted = 0,
     clock = 0,
     flashAt = 0,
     flashPower = 0,
@@ -1289,13 +1288,16 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
   const across = new T.Vector3(),
     upward = new T.Vector3()
   let state: Snapshot | undefined
+  // One loop, however often it is poked, from inside a frame or out (storm-loop.ts).
+  const loop = frameLoop(frame, () => {
+    last = 0
+  })
   function poke(frames = 2) {
-    wanted = Math.max(wanted, frames)
-    if (!raf) raf = requestAnimationFrame(frame)
+    loop.poke(frames)
   }
+  /** Draws a frame. True while the weather or the camera needs the next one. */
   function frame(now: number) {
-    raf = 0
-    if (!width || !height) return
+    if (!width || !height) return false
     probe?.frameStart(now, running && last ? now - last : 0)
     const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0
     if (running && last) {
@@ -1526,10 +1528,8 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
       canvas.dataset.burning = String(burning(s.outage.drawn, after ? -9 : s.highest))
       canvas.dataset.quality = String(quality)
     }
-    if (wanted > 0) wanted--
-    if (running || moving || wanted > 0) raf = requestAnimationFrame(frame)
-    else last = 0
     probe?.frameEnd()
+    return running || moving
   }
   resize()
   view('overview', true)
@@ -1577,7 +1577,7 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
       }
     },
     destroy() {
-      cancelAnimationFrame(raf)
+      loop.stop()
       sized.disconnect()
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointermove', onMove)
