@@ -107,6 +107,8 @@ function DirectoryRecord({ e, heading = 'In the neighborhood directory' }: { e: 
 /** Memories of this entry, under its own name, beneath the record. */
 function Memories({ e }: { e: DirectoryEntry }) {
   const refs = refsForEntry(e)
+  // A place with no stable id (see RESEARCH_FEEDBACK.md) cannot be linked, so it shows nothing.
+  if (!refs.length) return null
   return (
     <ResidentMemoriesSection
       refs={refs}

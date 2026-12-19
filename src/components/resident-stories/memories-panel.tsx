@@ -16,7 +16,7 @@ type Loaded = { key: string; groups: Record<string, { stories: StorySummary[]; t
 const refKey = (r: { entity_type: string; entity_id: string }) => r.entity_type + ':' + r.entity_id
 
 export function MemoriesPanel({
-  groups,
+  groups: given,
   from,
   title,
   invite,
@@ -32,6 +32,8 @@ export function MemoriesPanel({
   invite?: string
   headingLevel?: 3 | 4
 }) {
+  // A record with no stable id cannot be linked or asked about.
+  const groups = useMemo(() => given.filter((g) => g.refs.length > 0), [given])
   const withStories = useMemo(() => groups.filter((g) => g.count > 0), [groups])
   const key = withStories.map((g) => g.key).join('|')
   const [loaded, setLoaded] = useState<Loaded>()

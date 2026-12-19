@@ -34,10 +34,12 @@ export function StormAccounts({
   const name = stormName(storm)
   const group = data.groups['event:' + storm.id]
   const invite = `What do you remember about ${name}?`
+  // Back to this storm, not to Helene, after writing.
+  const from = '/storms?event=' + storm.id + '#tracks'
   if (!group?.stories.length)
     return (
       <div className="stormAccounts empty" data-storm-accounts={storm.id} data-memories="0">
-        <ContextualSharePrompt inline context={{ ref, name }} from="/storms#tracks" title={invite} />
+        <ContextualSharePrompt inline context={{ ref, name }} from={from} title={invite} />
       </div>
     )
   return (
@@ -52,7 +54,7 @@ export function StormAccounts({
       </div>
       <ResidentStoryGrid stories={group.stories} headingLevel={4} label={`Resident accounts of ${name}`} />
       <p className="rsMemoriesFoot">
-        <Link className="rsInlineLink" href={writeHref(ref, '/storms#tracks')}>
+        <Link className="rsInlineLink" href={writeHref(ref, from)}>
           <PenLine size={16} aria-hidden /> {invite} Share your story
         </Link>
         {group.total > group.stories.length && (

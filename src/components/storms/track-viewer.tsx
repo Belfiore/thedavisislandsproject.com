@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import {
   record,
@@ -50,6 +50,12 @@ const nmMax = 150
 
 export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {}) {
   const [selected, select] = useState(helene.id)
+  // `/storms?event=evt-1223` opens on that storm. Read after hydration, so the static page stays
+  // the same for everyone; anything that is not a storm here is ignored.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get('event')
+    if (asked && asked !== helene.id && storms.some((s) => s.id === asked)) select(asked)
+  }, [])
   const [view, setView] = useState<View>('region')
   const [hover, setHover] = useState<TrackPoint | null>(null)
   const storm = storms.find((s) => s.id === selected)!

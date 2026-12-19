@@ -1782,7 +1782,13 @@ textarea.rsTitleInput {
   font: 500 14px/1.3 var(--sans);
   color: var(--muted);
 }
+.rsMemChoose {
+  min-width: 0;
+}
 .rsMemChoose select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 44px;
   font: 400 16px var(--sans);
   border: 1px solid var(--line);
@@ -1969,6 +1975,8 @@ textarea.rsTitleInput {
   position: relative;
   height: 100%;
   display: grid;
+  /* A clamped excerpt (-webkit-box) reports its unwrapped width; keep the column to the card. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   background: #fffdf7;
   border: 1px solid var(--line);
@@ -2002,13 +2010,14 @@ textarea.rsTitleInput {
   padding-top: 52px;
 }
 .rsVoice.noPhoto .rsVoicePlate {
-  aspect-ratio: 16 / 5;
+  aspect-ratio: 16 / 4;
 }
 .rsVoice.noPhoto .rsVoicePlate span {
   font-size: 110px;
   padding-top: 40px;
 }
 .rsVoiceText {
+  min-width: 0;
   display: grid;
   align-content: start;
   gap: 10px;
@@ -2140,4 +2149,23 @@ textarea.rsTitleInput {
   .rsMini.placeholder {
     animation: none;
   }
+}
+
+/* Cards keep their own type inside pages that style headings for themselves (storms, essays). */
+.rsCard :is(h2, h3, h4) {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 0;
+}
+.rsCard p.rsCardMeta {
+  font: 500 14px/1.4 var(--sans);
+}
+.rsFeaturedOrder {
+  display: grid;
+  gap: 18px;
+}
+.rsFeaturedOrder .rsDash {
+  margin: 0;
 }

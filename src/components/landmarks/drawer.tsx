@@ -140,6 +140,8 @@ export default function StoryDrawer({
   /** Published resident stories about this landmark, when Resident Stories is on. */
   memories?: MemoryGroup
 }) {
+  // Only a landmark with a stable id can collect stories. Others keep the general invitation.
+  if (memories && !memories.refs.length) memories = undefined
   const l = landmarkBySlug(slug)
   const local = useLocalEdition()
   const [story, setStory] = useState<LandmarkStory>()
