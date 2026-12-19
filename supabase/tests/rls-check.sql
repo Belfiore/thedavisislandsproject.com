@@ -212,4 +212,55 @@ do $$ begin
 end $$;
 commit;
 
+-- Phase 2 (0002). Readers may read the homepage order; nobody but the server may set it.
+begin;
+set local role anon;
+do $$ begin
+  perform featured_rank from public.resident_stories;
+end $$;
+commit;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', :a, true);
+do $$ begin
+  begin
+    update public.resident_stories set featured_rank = 1 where author_id = auth.uid();
+    raise exception 'FAIL: a contributor set the homepage order';
+  exception when insufficient_privilege then null; end;
+end $$;
+commit;
+
+-- The notification log is the server's alone: no reads, no writes, from anyone else.
+insert into public.resident_story_notifications (dedupe_key, recipient_id, kind)
+  values ('submitted:check:1', :a, 'submitted');
+do $$ begin
+  begin
+    insert into public.resident_story_notifications (dedupe_key, kind) values ('submitted:check:1', 'submitted');
+    raise exception 'FAIL: the same notification was logged twice';
+  exception when unique_violation then null; end;
+end $$;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', :a, true);
+do $$ begin
+  begin
+    perform 1 from public.resident_story_notifications;
+    raise exception 'FAIL: a contributor read the notification log';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.resident_story_notifications (dedupe_key, kind) values ('published:forged:1', 'published');
+    raise exception 'FAIL: a contributor wrote to the notification log';
+  exception when insufficient_privilege then null; end;
+end $$;
+commit;
+begin;
+set local role anon;
+do $$ begin
+  begin
+    perform 1 from public.resident_story_notifications;
+    raise exception 'FAIL: the public read the notification log';
+  exception when insufficient_privilege then null; end;
+end $$;
+commit;
+
 \echo 'Resident Stories RLS checks passed'

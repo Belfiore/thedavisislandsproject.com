@@ -3,6 +3,8 @@
 // can run them with the public anon key, under row level security.
 import type {
   Category,
+  LinkRef,
+  NotificationKind,
   ContentReport,
   EntityType,
   Media,
@@ -36,6 +38,7 @@ export type PublishedRow = Pick<
   | 'date_label'
   | 'is_family_story'
   | 'featured'
+  | 'featured_rank'
   | 'approved_homepage_quote'
   | 'author_byline'
   | 'cover_media_id'
@@ -58,6 +61,8 @@ export type PublicMediaRow = Pick<
   | 'height'
   | 'created_at'
 >
+/** A published story without its body: what every list, card and search result needs. */
+export type ListingRow = Omit<PublishedRow, 'body_doc'>
 export type PublicLinkRow = Pick<StoryLink, 'story_id' | 'entity_type' | 'entity_id'>
 
 export type PublishedQuery = {
@@ -66,10 +71,21 @@ export type PublishedQuery = {
   decade?: number
   category?: Category
   entity?: { entity_type: EntityType; entity_id: string }
+  /** Stories linked to any of these. Ids must already match ENTITY_ID_PATTERN (entities.ts). */
+  entities?: LinkRef[]
   search?: string
   ids?: string[]
+  /** recent (the default): newest first. featured: the editors' homepage order, then newest. */
+  order?: 'recent' | 'featured'
   limit?: number
   offset?: number
+}
+
+export type NotificationClaim = {
+  dedupe_key: string
+  story_id: string
+  recipient_id: string
+  kind: NotificationKind
 }
 
 export interface Repository {
@@ -114,11 +130,17 @@ export interface Repository {
   listRemovalRequests(status?: RemovalRequest['status']): Promise<RemovalRequest[]>
   updateRemovalRequest(id: string, patch: Partial<RemovalRequest>): Promise<RemovalRequest>
 
+  /** Records that a message is about to be sent. False when the same key was claimed before. */
+  claimNotification(n: NotificationClaim): Promise<boolean>
+  finishNotification(dedupeKey: string, status: 'sent' | 'skipped' | 'failed'): Promise<void>
+
   // Public reads: published stories only.
-  listPublished(q: PublishedQuery): Promise<{ rows: PublishedRow[]; total: number }>
+  listPublished(q: PublishedQuery): Promise<{ rows: ListingRow[]; total: number }>
   publishedBySlug(slug: string): Promise<PublishedRow | null>
   publishedMedia(storyIds: string[]): Promise<PublicMediaRow[]>
   publishedLinks(storyIds: string[]): Promise<PublicLinkRow[]>
+  /** Every link of every published story, up to a limit: which records have memories, in one read. */
+  publishedLinkIndex(limit: number): Promise<PublicLinkRow[]>
   recentPublicMedia(limit: number): Promise<PublicMediaRow[]>
 }
 
@@ -145,12 +167,15 @@ export const PUBLISHED_COLUMNS = [
   'date_label',
   'is_family_story',
   'featured',
+  'featured_rank',
   'approved_homepage_quote',
   'author_byline',
   'cover_media_id',
   'published_at',
   'updated_at',
 ] as const
+/** The published columns without the body, for lists. */
+export const LISTING_COLUMNS = PUBLISHED_COLUMNS.filter((c): c is Exclude<(typeof PUBLISHED_COLUMNS)[number], 'body_doc'> => c !== 'body_doc')
 export const PUBLIC_MEDIA_COLUMNS = [
   'id',
   'story_id',

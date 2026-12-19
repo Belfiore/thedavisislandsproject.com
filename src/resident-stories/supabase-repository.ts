@@ -2,13 +2,17 @@
 // a reader can see even if this code had a bug. Everything else runs with the service role, after
 // service.ts has checked who is asking and what they may do.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { ENTITY_ID_PATTERN } from './entities'
 import {
+  LISTING_COLUMNS,
   PUBLIC_MEDIA_COLUMNS,
   PUBLISHED_COLUMNS,
   RepositoryError,
+  type ListingRow,
   type NewMedia,
   type NewProfile,
   type NewRevision,
+  type NotificationClaim,
   type PublicLinkRow,
   type PublicMediaRow,
   type PublishedQuery,
@@ -209,23 +213,40 @@ export class SupabaseRepository implements Repository {
   // --- Public reads, with the anon key under row level security.
   async listPublished(q: PublishedQuery) {
     let ids = q.ids
-    if (q.entity) {
+    // Linked to any of `entities`; with `entity` too, also to that one (as the fixture does).
+    const refs = q.entities?.length ? q.entities : q.entity ? [q.entity] : []
+    if (refs.length) {
+      // Ids are checked against their patterns (letters, digits, hyphens and one slash), so they
+      // cannot break out of the filter expression.
+      const safe = refs.filter((r) => ENTITY_ID_PATTERN[r.entity_type]?.test(r.entity_id))
+      if (!safe.length) return { rows: [], total: 0 }
+      const byType = new Map<string, string[]>()
+      for (const r of safe) byType.set(r.entity_type, [...(byType.get(r.entity_type) ?? []), r.entity_id])
+      const filter = [...byType].map(([type, list]) => `and(entity_type.eq.${type},entity_id.in.(${list.map((i) => `"${i}"`).join(',')}))`).join(',')
       const links = must<{ story_id: string }[]>(
-        await this.pub
-          .from('resident_story_links')
-          .select('story_id')
-          .eq('entity_type', q.entity.entity_type)
-          .eq('entity_id', q.entity.entity_id)
-          .limit(1000),
+        await this.pub.from('resident_story_links').select('story_id').or(filter).limit(2000),
         'entity links',
       )
-      const found = links.map((l) => l.story_id)
+      let found = [...new Set(links.map((l) => l.story_id))]
+      if (q.entity && q.entities?.length) {
+        const single = must<{ story_id: string }[]>(
+          await this.pub
+            .from('resident_story_links')
+            .select('story_id')
+            .eq('entity_type', q.entity.entity_type)
+            .eq('entity_id', q.entity.entity_id)
+            .limit(2000),
+          'entity links',
+        )
+        const only = new Set(single.map((l) => l.story_id))
+        found = found.filter((id) => only.has(id))
+      }
       ids = ids ? ids.filter((id) => found.includes(id)) : found
       if (!ids.length) return { rows: [], total: 0 }
     }
     let query = this.pub
       .from('resident_stories')
-      .select(cols(PUBLISHED_COLUMNS), { count: 'exact' })
+      .select(cols(LISTING_COLUMNS), { count: 'exact' })
       .eq('status', 'published')
     if (ids) query = query.in('id', ids)
     if (q.featured) query = query.eq('featured', true)
@@ -233,9 +254,10 @@ export class SupabaseRepository implements Repository {
     if (q.decade !== undefined)
       query = query.lt('date_start', `${q.decade + 10}-01-01`).gt('date_end', `${q.decade}-01-01`)
     if (q.search?.trim()) query = query.textSearch('search_vector', q.search.trim(), { type: 'websearch', config: 'english' })
+    if (q.order === 'featured') query = query.order('featured_rank', { ascending: true, nullsFirst: false })
     const offset = q.offset ?? 0
     const r = await query.order('published_at', { ascending: false }).range(offset, offset + (q.limit ?? 24) - 1)
-    const rows = must<PublishedRow[]>(r as Result<PublishedRow[]>, 'published stories')
+    const rows = must<ListingRow[]>(r as Result<ListingRow[]>, 'published stories')
     return { rows, total: r.count ?? rows.length }
   }
   async publishedBySlug(slug: string) {
@@ -269,6 +291,31 @@ export class SupabaseRepository implements Repository {
         .select('story_id,entity_type,entity_id')
         .in('story_id', storyIds)) as Result<PublicLinkRow[]>,
       'public links',
+    )
+  }
+  async publishedLinkIndex(limit: number) {
+    return must<PublicLinkRow[]>(
+      (await this.pub
+        .from('resident_story_links')
+        .select('story_id,entity_type,entity_id')
+        .order('created_at', { ascending: false })
+        .limit(limit)) as Result<PublicLinkRow[]>,
+      'link index',
+    )
+  }
+  async claimNotification(n: NotificationClaim) {
+    const r = await this.db.from('resident_story_notifications').insert(n)
+    if (r.error?.code === '23505') return false
+    must(r as Result<unknown>, 'notification claim')
+    return true
+  }
+  async finishNotification(key: string, status: 'sent' | 'skipped' | 'failed') {
+    must(
+      (await this.db
+        .from('resident_story_notifications')
+        .update({ status, finished_at: new Date().toISOString() })
+        .eq('dedupe_key', key)) as Result<unknown>,
+      'notification status',
     )
   }
   async recentPublicMedia(limit: number) {
