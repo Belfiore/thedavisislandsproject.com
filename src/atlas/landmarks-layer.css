@@ -217,8 +217,15 @@
 .lmRow[aria-current='true'] {
   background: #ebe9db;
 }
-.lmRow.unbuilt {
-  opacity: 0.52;
+/* Not yet built in the year shown: the picture and the status dot fade, the words stay readable (WCAG AA). */
+.lmRow.unbuilt .lmThumb,
+.lmRow.unbuilt .lmStatus i {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.lmRow.unbuilt .lmRowText b {
+  color: var(--muted);
+  font-style: italic;
 }
 .lmThumb {
   width: 48px;

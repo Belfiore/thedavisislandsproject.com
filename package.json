@@ -10,7 +10,7 @@
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "editor:key": "node scripts/editor-key.mjs",
-    "catalog": "node scripts/compile-catalog.mjs && node scripts/compile-village.mjs && node scripts/compile-village-media.mjs && node scripts/compile-streetscape.mjs && node scripts/compile-scene.mjs && node scripts/compile-storms.mjs && node scripts/compile-dp-davis-houses.mjs && node scripts/compile-landmarks.mjs && node scripts/compile-landmark-catalog.mjs && node scripts/compile-branding.mjs && node scripts/compile-property-values.mjs && node scripts/compile-gazetteer.mjs && node scripts/compile-creation.mjs && node scripts/compile-old-tampa-photos.mjs",
+    "catalog": "node scripts/compile-catalog.mjs && node scripts/compile-village.mjs && node scripts/compile-village-media.mjs && node scripts/compile-streetscape.mjs && node scripts/compile-scene.mjs && node scripts/compile-storms.mjs && node scripts/compile-dp-davis-houses.mjs && node scripts/compile-landmarks.mjs && node scripts/compile-landmark-catalog.mjs && node scripts/compile-branding.mjs && node scripts/compile-property-values.mjs && node scripts/compile-gazetteer.mjs && node scripts/compile-creation.mjs && node scripts/compile-old-tampa-photos.mjs && node scripts/compile-geography.mjs && node scripts/compile-buildout.mjs",
     "predev": "npm run catalog",
     "pretypecheck": "npm run catalog",
     "pretest": "npm run catalog",

@@ -9,8 +9,9 @@
 // - A place without a sourced coordinate is listed with no map link.
 import gazetteer from './gazetteer.generated.json'
 import { extraPlaces, islandEvents } from './old-tampa-photos'
-import { catalog, exploreHref } from './landmark-catalog'
-import { mapUrl, places, type Place } from './records'
+import { catalog, exploreHref, isLost } from './landmark-catalog'
+import { standingYear } from './island-state'
+import { mapUrl, places, present, type Place } from './records'
 import type { Point } from '@/atlas/geo'
 import { categoryLabel, fold, type CategoryKey, type Status } from './directory-filter'
 export {
@@ -219,12 +220,31 @@ export const entryBySlug = (slug: string) => directory.find((e) => e.slug === sl
 /** The text a search looks in: the name, other names and the address. */
 export const searchText = (e: DirectoryEntry) => fold([e.name, ...e.aliases, e.address ?? ''].join(' '))
 
-/** The 3D map with this place selected: its landmark story, its place record, or its point. */
+/**
+ * The year an entry is best seen in on the map: an event in its own year, and a lost place, whose
+ * dates give both ends, in the last year it stood on land drawn from a map of that time. Otherwise
+ * today.
+ */
+export function seenIn(e: DirectoryEntry): number | undefined {
+  if (e.landmark) {
+    const l = catalog.find((x) => x.slug === e.landmark)
+    return l && isLost(l) ? (standingYear(l) ?? undefined) : undefined
+  }
+  const years = (e.years ?? '').match(/\b(?:1[89]\d\d|20\d\d)\b/g)?.map(Number) ?? []
+  if (e.category === 'events') return years[0]
+  // Only plain spans: a note with more dates (moves, renamings) is read by a person, not guessed at.
+  if (e.status !== 'lost' || years.length !== 2 || years[1] <= years[0]) return undefined
+  return standingYear({ year_built: years[0], year_demolished: years[1] }) ?? undefined
+}
+const inYear = (y: number | undefined) => (y && y < present ? '&year=' + y : '')
+
+/** The 3D map with this place selected, in the year it is best seen: its landmark story, its place record, or its point. */
 export function mapHref(e: DirectoryEntry) {
-  if (e.category === 'events') return e.point ? '/explore?place=' + e.slug : undefined
-  if (e.landmark) return exploreHref(e.landmark)
+  const year = seenIn(e)
+  if (e.category === 'events') return e.point ? '/explore?place=' + e.slug + inYear(year) : undefined
+  if (e.landmark) return exploreHref(e.landmark, year)
   if (e.place) return mapUrl(e.place)
-  return e.point ? '/explore?place=' + e.slug : undefined
+  return e.point ? '/explore?place=' + e.slug + inYear(year) : undefined
 }
 
 /**

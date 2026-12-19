@@ -1,0 +1,210 @@
+[
+ {
+  "id": "usgs-1921-62500",
+  "kind": "usgs-quad",
+  "file": "FL_Tampa_467560_1921_62500_geo.tif",
+  "title": "USGS Tampa, Fla. 1:62,500 quadrangle, 1921",
+  "map_date": "1921",
+  "scale": "1:62,500",
+  "note": "Already traced by research (geography/predevelopment/natural-islands.geojson, depot-key-1921 and north-island-1921). Warped here only to check registration.",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_467560_1921_62500_geo.tif",
+  "sha256": "329045a7ea8254d277923149f0e237e09a8a68943c18f4d90a57f5cd93842458",
+  "rights": "Public domain (US Government work).",
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
+ },
+ {
+  "id": "usgs-1944-31680",
+  "kind": "usgs-quad",
+  "file": "FL_Tampa_348787_1944_31680_geo.tif",
+  "title": "Tampa, Fla. 1:31,680, edition of 1944 (U.S. Coast and Geodetic Survey for the Chief of Engineers)",
+  "map_date": "1944",
+  "scale": "1:31,680",
+  "depicted_start": "1942",
+  "depicted_end_exclusive": "1944",
+  "depicted_basis": "Collar: \"Planimetry by U.S.C.&G.S. from 1942 air photographs. Planetable topography and field edit by U.S.C.&G.S., 1943.\" Road classification 1943.",
+  "positional_uncertainty_m": 20,
+  "positional_uncertainty_note": "National Map Accuracy Standards at 1:31,680: 90% of well-defined points within 16.1 m. Plus datum shift and tracing.",
+  "shoreline_definition": "Mapped shoreline of a USC&GS planimetric survey (approximately mean high water; seawalls where built).",
+  "trace": {
+   "green_over_red": 6,
+   "blue_over_red": -6,
+   "cut_px": 9
+  },
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348787_1944_31680_geo.tif",
+  "sha256": "c9eb33bc17d31302b98c40a1eca390599106da932c7b593ce09b86eb6e7806cc",
+  "rights": "Public domain (US Government work).",
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Coast and Geodetic Survey for the Chief of Engineers"
+ },
+ {
+  "id": "usgs-1947-25000-a",
+  "kind": "usgs-quad",
+  "file": "FL_Tampa_348786_1947_25000_geo.tif",
+  "title": "Tampa, Fla. 1:25,000, 1947 (Army Map Service printing)",
+  "map_date": "1947",
+  "scale": "1:25,000",
+  "note": "Source note not read; magnetic declination 1947. Not traced: it adds no independent survey date beyond the 1944 edition until its source note is read.",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348786_1947_25000_geo.tif",
+  "sha256": "9cae093d2c5f0ad513f7df06635059bb6364a86179c44ef7cc582910e578273b",
+  "rights": "Public domain (US Government work).",
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "Army Map Service"
+ },
+ {
+  "id": "usgs-1947-25000-b",
+  "kind": "usgs-quad",
+  "file": "FL_Tampa_467559_1947_25000_geo.tif",
+  "title": "Tampa, Fla. 1:25,000, 1947 (second scan)",
+  "map_date": "1947",
+  "scale": "1:25,000",
+  "note": "Second copy of the 1947 sheet. Not traced.",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_467559_1947_25000_geo.tif",
+  "sha256": "3b84e73ed63db2144d8ab5c3b22b7e38fa2c4612bd868a1edbf2aa6c736a0fc2",
+  "rights": "Public domain (US Government work).",
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "Army Map Service"
+ },
+ {
+  "id": "usgs-1956-24000",
+  "kind": "usgs-quad",
+  "file": "FL_Tampa_348783_1956_24000_geo.tif",
+  "title": "USGS Tampa, Fla. 7.5-minute quadrangle, 1956",
+  "map_date": "1956",
+  "scale": "1:24,000",
+  "depicted_start": "1954",
+  "depicted_end_exclusive": "1957",
+  "depicted_basis": "Collar: \"Culture and drainage in part compiled from aerial photographs taken 1954. Topography by planetable surveys 1956. Mapped 1943, remapped 1956. Hydrography compiled from USC&GS chart 587 (1952).\" File copy stamped 23 Aug 1957.",
+  "positional_uncertainty_m": 15,
+  "positional_uncertainty_note": "National Map Accuracy Standards at 1:24,000: 90% of well-defined points within 12.2 m. Plus about 1.5 m for the NADCON datum shift and about 2 m for tracing a printed line from a 2 m scan.",
+  "shoreline_definition": "USGS topographic shoreline (approximately mean high water; seawalls where built).",
+  "trace": {
+   "green_over_red": 6,
+   "blue_over_red": -6,
+   "cut_px": 12
+  },
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348783_1956_24000_geo.tif",
+  "sha256": "31f71b5bcba8acffa48d7298e8f8d3d7e63f2676abdbbc73ce2f623783226a66",
+  "rights": "Public domain (US Government work).",
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
+ },
+ {
+  "id": "usgs-1969-24000",
+  "kind": "usgs-quad",
+  "file": "FL_Tampa_348784_1956_24000_geo.tif",
+  "title": "USGS Tampa, Fla. 7.5-minute quadrangle, 1956, photorevised 1969",
+  "map_date": "1969",
+  "scale": "1:24,000",
+  "depicted_start": "1969",
+  "depicted_end_exclusive": "1970",
+  "depicted_basis": "Collar: \"1956, photorevised 1969\" (AMS 4539 IV NW, series V847). Photorevision shows changes seen on aerial photographs; the photograph date is not printed on the part of the collar read. File copy stamped 5 Feb 1980.",
+  "positional_uncertainty_m": 15,
+  "positional_uncertainty_note": "National Map Accuracy Standards at 1:24,000: 90% of well-defined points within 12.2 m. Plus about 1.5 m for the NADCON datum shift and about 2 m for tracing a printed line from a 2 m scan.",
+  "shoreline_definition": "USGS topographic shoreline, photorevised (approximately mean high water; seawalls where built).",
+  "trace": {
+   "green_over_red": 6,
+   "blue_over_red": -6,
+   "cut_px": 9,
+   "water_lines": [
+    {
+     "coords": [
+      [
+       -82.4635,
+       27.93745
+      ],
+      [
+       -82.46065,
+       27.93712
+      ]
+     ],
+     "width_m": 40,
+     "why": "The west bridge deck of the 1966 spans and the BM 6 lettering along it, drawn over open water; stopped about 25 m short of the island shore as this map draws it."
+    }
+   ]
+  },
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348784_1956_24000_geo.tif",
+  "sha256": "4da5fe65d41693c8756700ea694b6e4260dde51c3bf5b81de8d33d5bb10740a0",
+  "rights": "Public domain (US Government work).",
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
+ },
+ {
+  "id": "usgs-1981-24000",
+  "kind": "usgs-quad",
+  "file": "FL_Tampa_348785_1956_24000_geo.tif",
+  "title": "USGS Tampa, Fla. 7.5-minute quadrangle, 1956, photorevised 1981",
+  "map_date": "1981",
+  "scale": "1:24,000",
+  "depicted_start": "1981",
+  "depicted_end_exclusive": "1982",
+  "depicted_basis": "Collar: \"1956, photorevised 1981\" (DMA 4539 IV NW, series V847). File copy stamped 1 Sep 1982. A second scan of the same edition is FL_Tampa_348780.",
+  "positional_uncertainty_m": 15,
+  "positional_uncertainty_note": "National Map Accuracy Standards at 1:24,000: 90% of well-defined points within 12.2 m. Plus about 1.5 m for the NADCON datum shift and about 2 m for tracing a printed line from a 2 m scan.",
+  "shoreline_definition": "USGS topographic shoreline, photorevised (approximately mean high water; seawalls where built).",
+  "trace": {
+   "green_over_red": 6,
+   "blue_over_red": -6,
+   "cut_px": 9,
+   "water_lines": [
+    {
+     "coords": [
+      [
+       -82.4635,
+       27.93745
+      ],
+      [
+       -82.46065,
+       27.93712
+      ]
+     ],
+     "width_m": 40,
+     "why": "The west bridge deck of the 1966 spans and the BM 6 lettering along it, drawn over open water; stopped about 25 m short of the island shore as this map draws it."
+    }
+   ]
+  },
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348785_1956_24000_geo.tif",
+  "sha256": "ee8f918a7c77afaa29c948a778733c96e71fc07df0eb6f4fea5e44c139bb5693",
+  "rights": "Public domain (US Government work).",
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
+ },
+ {
+  "id": "usgs-1981-24000-copy",
+  "kind": "usgs-quad",
+  "file": "FL_Tampa_348780_1956_24000_geo.tif",
+  "title": "USGS Tampa, Fla. 1956, photorevised 1981 (second scan, 27082-H4-TF-024)",
+  "map_date": "1981",
+  "scale": "1:24,000",
+  "note": "Second scan of the 1981 photorevision. Not traced.",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348780_1956_24000_geo.tif",
+  "sha256": "5619075467edd25091331deabdf9f01854d2bb188647e4d83de171f4d4f620f7",
+  "rights": "Public domain (US Government work).",
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
+ },
+ {
+  "id": "usgs-1995-24000",
+  "kind": "usgs-quad",
+  "file": "FL_Tampa_348782_1995_24000_geo.tif",
+  "title": "USGS Tampa, Fla. 7.5-minute quadrangle, 1995",
+  "map_date": "1995",
+  "scale": "1:24,000",
+  "depicted_start": "1995",
+  "depicted_end_exclusive": "1996",
+  "depicted_basis": "Collar: \"Topography compiled 1956. Planimetry derived from imagery taken 1995 and other sources.\" NAD83.",
+  "positional_uncertainty_m": 15,
+  "positional_uncertainty_note": "National Map Accuracy Standards at 1:24,000: 90% of well-defined points within 12.2 m. Plus about 1.5 m for the HTMC registration and about 2 m for tracing a printed line from a 2 m scan.",
+  "shoreline_definition": "USGS topographic shoreline from 1995 imagery (approximately mean high water; seawalls where built).",
+  "trace": {
+   "green_over_red": 6,
+   "blue_over_red": -6,
+   "cut_px": 9
+  },
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/FL/FL_Tampa_348782_1995_24000_geo.tif",
+  "sha256": "35aca615cc280e2605055fa06750c5b2b6c09d184649528bc13130fe3b48acae",
+  "rights": "Public domain (US Government work).",
+  "repository": "USGS Historical Topographic Map Collection (topoView)",
+  "creator": "U.S. Geological Survey"
+ }
+]

@@ -14,6 +14,7 @@ import {
   type CatalogLandmark,
   type Shown,
 } from '@/content/landmark-catalog'
+import { landmarksAt } from '@/content/island-state'
 import { Photo, Plate, StatusPill } from '@/components/landmarks/parts'
 import './landmarks-layer.css'
 
@@ -42,11 +43,17 @@ export function LandmarkPins({
   onHover: (slug?: string) => void
 }) {
   const filtered = filter.group !== 'all' || !!filter.query.trim()
+  // A landmark dated to a year whose land has water at its point is not pinned on the water.
+  const ground = new Map(landmarksAt(year).map((v) => [v.landmark.slug, v.ground]))
   return (
     <>
       {catalog.map((l) => {
         const state = stateAt(l, year)
         const on = l.slug === active
+        const label = state === 'lost' ? l.name.replace(/^Davis Islands /, '') + ' · lost' : l.short_label.replace(/\s*\(\d{4}[–-]\d{2}\)$/, '')
+        // The visible label leads the accessible name wherever the name does not already contain it (WCAG 2.5.3).
+        const name = `${l.name}, ${l.era_label}, ${stateWord[state]} in ${year}`
+        const spoken = name.toLowerCase().includes(label.toLowerCase()) ? name : `${label}. ${name}`
         return (
           <button
             key={l.slug}
@@ -56,11 +63,12 @@ export function LandmarkPins({
             data-lat={l.point[1]}
             data-rank={rankOf(l)}
             data-state={state}
+            data-ground={ground.get(l.slug)}
             data-match={wanted(l, filter) ? '1' : '0'}
             data-filtered={filtered ? '1' : '0'}
             data-active={on ? '1' : '0'}
             data-hovered={l.slug === hovered ? '1' : '0'}
-            aria-label={`${l.name}, ${l.era_label}, ${stateWord[state]} in ${year}`}
+            aria-label={spoken}
             aria-pressed={on}
             tabIndex={state === 'unbuilt' ? -1 : 0}
             onClick={() => onSelect(l.slug)}
@@ -72,7 +80,7 @@ export function LandmarkPins({
           >
             <i aria-hidden="true" />
             <span className="lmPinLabel" aria-hidden="true">
-              {state === 'lost' ? l.name.replace(/^Davis Islands /, '') + ' · lost' : l.short_label.replace(/\s*\(\d{4}[–-]\d{2}\)$/, '')}
+              {label}
             </span>
           </button>
         )

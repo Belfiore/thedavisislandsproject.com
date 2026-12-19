@@ -17,7 +17,8 @@ import { appearance } from './street/looks'
 import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel } from './geometry'
-import { historicalLayers } from './history'
+import { eras, type Geography } from './eras'
+import { lotLayer, type LotData } from './lots'
 import { atPool } from './pool'
 import { houseMarks, disposeMarks, type HouseMark } from './house-marks'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
@@ -25,6 +26,7 @@ import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/co
 import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
 import type { IslandBuilding } from '@/content/island'
+import { bridgesAt, landAt } from '@/content/island-state'
 export interface View {
   year: number
   place?: Place
@@ -45,6 +47,10 @@ export interface View {
   houses?: boolean
   /** The house opened on that layer, to fly to. */
   house?: Point
+  /** Today's coastline drawn over an earlier year's land, for comparison (`?compare=1`). */
+  compare?: boolean
+  /** The lot reading to draw on an earlier island, by index, when it has one and lots are on. */
+  lots?: number
 }
 /**
  * The way to the sun, as a unit vector: a mid-morning sun in the east-north-east, 48 degrees up.
@@ -74,6 +80,8 @@ export function start(
   stride: (metres: number) => void = () => {},
   /** Called with a landmark's slug when a click lands on a building, pier, runway or court of one. */
   landmarked: (slug: string) => void = () => {},
+  /** The dated land of every year (public/geography.json). Without it, earlier years keep the modern ground. */
+  geography?: Geography,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   // Times each frame. A machine that draws slowly is sent one frame at a time, with a rest after it.
@@ -109,8 +117,12 @@ export function start(
   }
   const walker = streetCamera(canvas, request, stride)
   const mid = new T.Vector3(...world(173, 0))
-  const historical = historicalLayers()
-  scene.add(...historical.map((l) => l.mesh))
+  // The land of an earlier year, from dated maps, in place of today's ground.
+  const past = geography ? eras(geography) : undefined
+  if (past) scene.add(past.group)
+  // The lot readings, fetched only when a year with one is first shown.
+  let lotView: ReturnType<typeof lotLayer> | undefined
+  const showLots = () => lotView?.show(view && !view.village && !view.houses && past?.group.visible ? (view.lots ?? -1) : -1)
   const sun = new T.DirectionalLight('#ffeed3', 2.45)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
@@ -452,7 +464,7 @@ export function start(
       const left = ((projected.x + 1) * width) / 2,
         top = ((1 - projected.y) * height) / 2
       const out =
-        !view || !!view.walk || view.village || !!view.houses || el.dataset.state === 'unbuilt' || el.dataset.match === '0' || left < 6 || left > width - 6 || top < 6 || top > height - 6
+        !view || !!view.walk || view.village || !!view.houses || el.dataset.state === 'unbuilt' || el.dataset.ground === 'water' || el.dataset.match === '0' || left < 6 || left > width - 6 || top < 6 || top > height - 6
       el.style.visibility = out ? 'hidden' : 'visible'
       if (out) continue
       el.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
@@ -744,6 +756,12 @@ export function start(
     street?.flood(view.village ? view.water : undefined)
     controls.enabled = !view.walk
     walker.update(view.walk)
+    // On the island atlas an earlier year stands on its own dated land, never on today's. The
+    // Village keeps today's ground under its street, which is dated building by building.
+    const land = past && !today && !view.village ? landAt(view.year) : null
+    past?.show(land, land ? bridgesAt(view.year) : [], !!view.compare)
+    showLots()
+    terrain.visible = !land
     // The depth of the water is read from today's shore, so an earlier shore is given open water.
     water.coast(terrain.visible)
     town.visible = today
@@ -752,11 +770,6 @@ export function start(
     isle?.show(view.year)
     if (view.scale && !figures) scene.add((figures = figureMesh()))
     if (figures) figures.visible = !!view.scale && view.village
-    terrain.visible = true
-    for (const layer of historical) {
-      layer.mesh.visible = inPeriod(layer, view.year)
-      if (layer.mesh.visible && !layer.plan) terrain.visible = false
-    }
     for (const { p, post } of evidence) {
       post.visible =
         !today &&
@@ -793,9 +806,13 @@ export function start(
       return
     }
     pickOut()
-    // On the houses layer and in the Village the year moves through time without moving the camera.
-    const aim = JSON.stringify([view.houses, view.house, view.place?.id, view.building?.id, view.houses || view.village ? 0 : view.year, view.camera, view.landmark?.id])
-    if (initial || (!view.houses && !view.village) || aim !== aimed) focus(initial)
+    // The year moves through time without moving the camera: the reader keeps looking where they were.
+    // Only a new selection, or a selection crossing between today's close view and the wider view of
+    // an earlier island, frames the view again.
+    const selection = view.place || view.building || view.landmark
+    const now = view.houses || view.village || !selection ? 0 : inPeriod(release.geometry, view.year)
+    const aim = JSON.stringify([view.houses, view.house, view.place?.id, view.building?.id, view.camera, view.landmark?.id, now])
+    if (initial || aim !== aimed) focus(initial)
     aimed = aim
   }
   let aimed = ''
@@ -911,6 +928,14 @@ export function start(
       if (!frame) frame = requestAnimationFrame(paint)
     },
     island,
+    /** The lot readings, once fetched. */
+    lots(data: LotData) {
+      if (lotView) return
+      lotView = lotLayer(data)
+      scene.add(lotView.group)
+      showLots()
+      request()
+    },
     hover,
     zoom: (factor: number) => (view.walk ? walker.adjust(factor) : ease((p) => ({ ...p, zoom: p.zoom * factor }))),
     reset: () => (view.walk ? walker.reset() : focus()),
