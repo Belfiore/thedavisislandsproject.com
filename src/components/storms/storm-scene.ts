@@ -318,57 +318,95 @@ export function poseOf(id: ViewId, aspect: number): Pose {
 const wrap = (angle: number) => angle - Math.round(angle / (2 * Math.PI)) * 2 * Math.PI
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
-/** The colours of the sky and its light for a sun height in degrees, cloud, rain and the glow of the city. */
-export function skyOf(elevation: number, cloud: number, rain: number, glow: number) {
-  const C = (hex: string) => new T.Color(hex)
+/** The sky's colours, read once from the hex values: the sky is worked out every frame. */
+const P = (hex: string) => new T.Color(hex)
+const palette = {
+  zenith: [P('#050a16'), P('#1c2c58'), P('#2f6cb6')],
+  horizon: [P('#0c1422'), P('#705a74'), P('#a3c9e6')],
+  warmHorizon: P('#e8b088'),
+  grey: [P('#0a0d13'), P('#222a36'), P('#6d7880'), P('#3f484f')],
+  greyLow: [P('#0d1118'), P('#39414d'), P('#919ba1'), P('#59636a')],
+  twilight: P('#ff8a48'),
+  sun: [P('#ff9a5a'), P('#fff2df')],
+  cloudLit: [P('#10141b'), P('#414b59'), P('#f3f5f6'), P('#98a2a8'), P('#ffc79a')],
+  cloudDark: [P('#07090d'), P('#1c222b'), P('#8a949c'), P('#353e45')],
+}
+const sky = { grey: new T.Color(), greyLow: new T.Color(), by: new T.Color() }
+export type Sky = ReturnType<typeof emptySky>
+function emptySky() {
+  return {
+    day: 0,
+    zenith: new T.Color(),
+    horizon: new T.Color(),
+    twilight: new T.Color(),
+    cloudLit: new T.Color(),
+    cloudDark: new T.Color(),
+    fog: new T.Color(),
+    sun: new T.Color(),
+    /** The strength of the sun's own light on the ground, through the cloud. */
+    direct: 0,
+    /** The strength of the light from the whole sky. */
+    ambient: 0,
+    /** How much of a patch of ground a passing cloud takes the sun from: nothing under a clear or a closed sky. */
+    shade: 0,
+  }
+}
+
+/**
+ * The colours of the sky and its light for a sun height in degrees, cloud, rain and the glow of the
+ * city. Fills `out` when given one, so a frame makes no new colours.
+ */
+export function skyOf(
+  elevation: number,
+  cloud: number,
+  rain: number,
+  glow: number,
+  out: Sky = emptySky(),
+) {
   const day = smooth(-7, 9, elevation)
   const low = smooth(-9, -1, elevation) * (1 - smooth(3, 17, elevation))
   const heavy = Math.pow(cloud, 1.4)
+  const { by } = sky
   // A clear sky from night through twilight to day.
-  const zenith = C('#050a16')
-    .lerp(C('#1c2c58'), smooth(-12, -3, elevation))
-    .lerp(C('#2f6cb6'), smooth(-3, 12, elevation))
-  const horizon = C('#0c1422')
-    .lerp(C('#705a74'), smooth(-12, -3, elevation))
-    .lerp(C('#a3c9e6'), smooth(-3, 12, elevation))
-  horizon.lerp(C('#e8b088'), low * 0.6 * (1 - heavy * 0.9))
+  const [zn, zt, zd] = palette.zenith,
+    [hn, ht, hd] = palette.horizon
+  out.zenith
+    .copy(zn)
+    .lerp(zt, smooth(-12, -3, elevation))
+    .lerp(zd, smooth(-3, 12, elevation))
+  out.horizon
+    .copy(hn)
+    .lerp(ht, smooth(-12, -3, elevation))
+    .lerp(hd, smooth(-3, 12, elevation))
+  out.horizon.lerp(palette.warmHorizon, low * 0.6 * (1 - heavy * 0.9))
   // Under cloud: grey by day, darker in rain; by night the deck is a cold slate, carrying what glow
   // the county's lights still give it.
-  const grey = C('#0a0d13')
-    .lerp(C('#222a36'), glow)
-    .lerp(C('#6d7880').lerp(C('#3f484f'), rain), day)
-  const greyLow = C('#0d1118')
-    .lerp(C('#39414d'), glow)
-    .lerp(C('#919ba1').lerp(C('#59636a'), rain), day)
-  zenith.lerp(grey, heavy)
-  horizon.lerp(greyLow, heavy)
-  const twilight = C('#ff8a48').multiplyScalar(low * 0.55 * (1 - heavy * 0.9))
-  const sunColour = C('#ff9a5a').lerp(C('#fff2df'), smooth(0, 24, elevation))
+  const [g0, g1, g2, g3] = palette.grey
+  const grey = sky.grey.copy(g0).lerp(g1, glow).lerp(by.copy(g2).lerp(g3, rain), day)
+  const [l0, l1, l2, l3] = palette.greyLow
+  const greyLow = sky.greyLow.copy(l0).lerp(l1, glow).lerp(by.copy(l2).lerp(l3, rain), day)
+  out.zenith.lerp(grey, heavy)
+  out.horizon.lerp(greyLow, heavy)
+  out.twilight.copy(palette.twilight).multiplyScalar(low * 0.55 * (1 - heavy * 0.9))
+  out.sun.copy(palette.sun[0]).lerp(palette.sun[1], smooth(0, 24, elevation))
   const sunPower = smooth(-2, 14, elevation)
-  const cloudLit = C('#10141b')
-    .lerp(C('#414b59'), glow)
-    .lerp(C('#f3f5f6').lerp(C('#98a2a8'), rain * 0.9 + heavy * 0.1), day)
-    .lerp(C('#ffc79a'), low * 0.55 * (1 - rain) * (1 - heavy * 0.85))
-  const cloudDark = C('#07090d')
-    .lerp(C('#1c222b'), glow)
-    .lerp(C('#8a949c').lerp(C('#353e45'), Math.max(rain, heavy * 0.6)), day)
-  const fog = horizon.clone().lerp(cloudLit, 0.25 * cloud)
-  return {
-    day,
-    zenith,
-    horizon,
-    twilight,
-    cloudLit,
-    cloudDark,
-    fog,
-    sun: sunColour,
-    /** The strength of the sun's own light on the ground, through the cloud. */
-    direct: 2.9 * sunPower * (1 - 0.94 * Math.pow(cloud, 1.2)),
-    /** The strength of the light from the whole sky. */
-    ambient: mix(0.5 + 0.4 * glow * cloud, 1.5 - 0.55 * heavy - 0.25 * rain, day),
-    /** How much of a patch of ground a passing cloud takes the sun from: nothing under a clear or a closed sky. */
-    shade: 0.42 * sunPower * smooth(0.04, 0.3, cloud) * (1 - smooth(0.55, 0.9, cloud)),
-  }
+  const [c0, c1, c2, c3, c4] = palette.cloudLit
+  out.cloudLit
+    .copy(c0)
+    .lerp(c1, glow)
+    .lerp(by.copy(c2).lerp(c3, rain * 0.9 + heavy * 0.1), day)
+    .lerp(c4, low * 0.55 * (1 - rain) * (1 - heavy * 0.85))
+  const [d0, d1, d2, d3] = palette.cloudDark
+  out.cloudDark
+    .copy(d0)
+    .lerp(d1, glow)
+    .lerp(by.copy(d2).lerp(d3, Math.max(rain, heavy * 0.6)), day)
+  out.fog.copy(out.horizon).lerp(out.cloudLit, 0.25 * cloud)
+  out.day = day
+  out.direct = 2.9 * sunPower * (1 - 0.94 * Math.pow(cloud, 1.2))
+  out.ambient = mix(0.5 + 0.4 * glow * cloud, 1.5 - 0.55 * heavy - 0.25 * rain, day)
+  out.shade = 0.42 * sunPower * smooth(0.04, 0.3, cloud) * (1 - smooth(0.55, 0.9, cloud))
+  return out
 }
 
 export function start(
@@ -1033,12 +1071,15 @@ export function start(
   const burning = (out: number, highest: number) =>
     lamps.reduce((n, l) => n + (l.seed > out && l.reach > highest ? 1 : 0), 0)
   let lampState = ''
+  /** How many lamps burn, counted when the glow is drawn again (for the checks). */
+  let burningNow = lamps.length
   const scratch = new Float32Array(lampData.length)
   /** The warmth the lamps throw on the ground and the water round them, redrawn when lamps go out. */
   function glow(out: number, highest: number) {
     const key = out.toFixed(2) + ':' + highest.toFixed(1)
     if (key === lampState) return
     lampState = key
+    burningNow = burning(out, highest)
     const began = probe ? performance.now() : 0
     scratch.fill(0)
     const { width, height } = lampFrame
@@ -1327,7 +1368,24 @@ export function start(
     shadowAt = -Infinity
   const sunward = new T.Vector3(0.4, 0.8, 0.3)
   const across = new T.Vector3(),
-    upward = new T.Vector3()
+    upward = new T.Vector3(),
+    aim = new T.Vector3()
+  // What a frame would otherwise make anew each time: the sky's colours, a few fixed colours, the
+  // buoys found by name, and the last shadow's settings.
+  const look = skyOf(0, 0, 0, 0)
+  const white = new T.Color('#ffffff'),
+    sand = new T.Color('#e8dcc3'),
+    shallow = new T.Color('#4f9f98'),
+    shallowMurk = new T.Color('#6d7c68'),
+    deep = new T.Color('#1e5d79'),
+    deepMurk = new T.Color('#3d4f4c'),
+    flashTint = new T.Color(),
+    buoys = docks.group.getObjectByName('buoys')
+  const shadowWas = [NaN, NaN, NaN, NaN, NaN, NaN],
+    shadowNow = [0, 0, 0, 0, 0, 0]
+  /** The view the roofs and leaves were last chosen for. */
+  const detailWas = { x: NaN, z: NaN, distance: NaN }
+  let frames = 0
   let state: Snapshot | undefined
   // One loop, however often it is poked, from inside a frame or out (storm-loop.ts).
   const loop = frameLoop(frame, () => {
@@ -1371,7 +1429,7 @@ export function start(
 
     // The sky and its light.
     const cityGlow = 0.25 + 0.75 * (1 - s.outage.drawn)
-    const look = skyOf(s.sun.elevation, s.cloud, s.rain, cityGlow)
+    skyOf(s.sun.elevation, s.cloud, s.rain, cityGlow, look)
     const high = Math.max(s.sun.elevation, 3) * degrees,
       round = s.sun.azimuth * degrees
     // Below the horizon the light keeps the direction of the last of the sun, at no strength.
@@ -1431,8 +1489,8 @@ export function start(
     daylight.color
       .copy(look.zenith)
       .lerp(look.cloudLit, 0.55)
-      .lerp(new T.Color('#ffffff'), 0.35 * look.day)
-    daylight.groundColor.copy(look.horizon).lerp(new T.Color('#e8dcc3'), 0.5 * look.day)
+      .lerp(white, 0.35 * look.day)
+    daylight.groundColor.copy(look.horizon).lerp(sand, 0.5 * look.day)
     daylight.intensity = look.ambient + flash * 0.5
     renderer.toneMappingExposure = mix(2.3, 1.0, look.day)
 
@@ -1443,20 +1501,19 @@ export function start(
     u.uChop.value = 0.45 + 1.45 * gale
     u.uMurk.value = Math.max(gale, smooth(4, 6.5, s.highest) * (after ? 0 : 1))
     u.uLevel.value = s.level
-    u.uShallow.value.set('#4f9f98').lerp(new T.Color('#6d7c68'), u.uMurk.value * 0.85)
-    u.uDeep.value.set('#1e5d79').lerp(new T.Color('#3d4f4c'), u.uMurk.value * 0.85)
+    u.uShallow.value.copy(shallow).lerp(shallowMurk, u.uMurk.value * 0.85)
+    u.uDeep.value.copy(deep).lerp(deepMurk, u.uMurk.value * 0.85)
     u.uAmbient.value.copy(daylight.color).multiplyScalar(daylight.intensity * 0.62)
     u.uWet.value = s.wet
     u.uSheen.value
       .copy(look.horizon)
       .lerp(look.cloudLit, 0.5 * s.cloud)
       .multiplyScalar(0.95)
-      .add(new T.Color(0.6, 0.68, 0.85).multiplyScalar(flash * 0.4))
+      .add(flashTint.setRGB(0.6, 0.68, 0.85).multiplyScalar(flash * 0.4))
     u.uOut.value = s.outage.drawn
     u.uHighest.value = after ? -9 : s.highest
     u.uAfter.value = after ? s.after! : -1
     u.uLift.value = Math.max(bedAt(0) + 0.25, bayHeight(s.level)) - waterLevel
-    const buoys = docks.group.getObjectByName('buoys')
     if (buoys) buoys.position.y = u.uLift.value
     u.uRain.value = 0.26 * s.rain
     rain.visible = s.rain > 0.02 && !hidden.has('rain')
@@ -1519,10 +1576,21 @@ export function start(
     // Roofs and leaves where the camera is close enough to tell them.
     const span = pose.distance * 0.75
     const close = pose.distance < 2100
-    let changed = greenery.detail(pose.distance < 900, target, span)
-    if (around.detail(pose.distance < 1500, pose.distance < 900, target, span)) changed = true
-    isle.detail(close, target, span)
-    if (adopt()) changed = true
+    // Chosen again only when the view has moved: nothing new is built for a view that has not.
+    let changed = false
+    if (
+      target.x !== detailWas.x ||
+      target.z !== detailWas.z ||
+      pose.distance !== detailWas.distance
+    ) {
+      detailWas.x = target.x
+      detailWas.z = target.z
+      detailWas.distance = pose.distance
+      changed = greenery.detail(pose.distance < 900, target, span)
+      if (around.detail(pose.distance < 1500, pose.distance < 900, target, span)) changed = true
+      isle.detail(close, target, span)
+      if (adopt()) changed = true
+    }
     if (changed) probe?.detail()
     probe?.end('detail')
     probe?.begin('shadow')
@@ -1534,7 +1602,7 @@ export function start(
       const texel = (2 * extent) / sun.shadow.mapSize.x
       across.set(0, 1, 0).cross(sunward).normalize()
       upward.copy(sunward).cross(across).normalize()
-      const at = target.clone()
+      const at = aim.copy(target)
       const a = at.dot(across),
         b = at.dot(upward)
       at.addScaledVector(across, Math.round(a / texel) * texel - a).addScaledVector(
@@ -1551,18 +1619,20 @@ export function start(
       sun.position.copy(at).addScaledVector(sunward, 4600)
       sun.shadow.normalBias = Math.min(0.45, 0.06 + texel * 0.9)
       sun.shadow.radius = 1.5
-      const key = [
-        extent,
-        at.x.toFixed(0),
-        at.z.toFixed(0),
-        (s.sun.elevation * 1.5).toFixed(0),
-        (s.sun.azimuth * 1.5).toFixed(0),
-        after ? Math.round(s.after! / 3) : '',
-      ].join()
+      const key = shadowNow
+      key[0] = extent
+      key[1] = Math.round(at.x)
+      key[2] = Math.round(at.z)
+      key[3] = Math.round(s.sun.elevation * 1.5)
+      key[4] = Math.round(s.sun.azimuth * 1.5)
+      key[5] = after ? Math.round(s.after! / 3) : -1
+      let moved = shadowKey === ''
+      for (let i = 0; i < 6; i++) if (key[i] !== shadowWas[i]) moved = true
       // The sun moves a little every frame of a playing replay: its shadows are drawn again at
       // most ten times a second, and at once when the view or the buildings change.
-      if ((key !== shadowKey && now - shadowAt > 100) || changed) {
-        shadowKey = key
+      if ((moved && now - shadowAt > 100) || changed) {
+        for (let i = 0; i < 6; i++) shadowWas[i] = key[i]
+        shadowKey = 'drawn'
         shadowAt = now
         renderer.shadowMap.needsUpdate = true
         probe?.shadow()
@@ -1575,11 +1645,10 @@ export function start(
     probe?.begin('render')
     renderer.render(scene, camera)
     probe?.end('render')
-    const frames = Number(canvas.dataset.frames ?? 0) + 1
-    canvas.dataset.frames = String(frames)
+    canvas.dataset.frames = String(++frames)
     if (!running || frames % 30 === 0) {
       canvas.dataset.calls = String(renderer.info.render.calls)
-      canvas.dataset.burning = String(burning(s.outage.drawn, after ? -9 : s.highest))
+      canvas.dataset.burning = String(burningNow)
       canvas.dataset.quality = String(quality)
     }
     probe?.frameEnd()
@@ -1656,9 +1725,7 @@ export function start(
         tier,
         antialias: begin.antialias,
         lamps: lamps.length,
-        burning: state
-          ? burning(state.outage.drawn, state.after !== null ? -9 : state.highest)
-          : lamps.length,
+        burning: state ? burningNow : lamps.length,
         lots: lots.length,
         lotsOnBuildings: marked.length,
       }

@@ -67,8 +67,21 @@ export function highestSoFar(storm: StormKey, time: number) {
 }
 
 // ── The storm ────────────────────────────────────────────────────────────────
-export const windowOf = (storm: StormKey) =>
-  theatre.windows[storm].map((t) => Date.parse(t)) as [number, number]
+// The record's times, read once: snapshot() runs every frame, and reading the same ISO strings
+// again each time cost more than the rest of it.
+const windows = {
+  helene: theatre.windows.helene.map((t) => Date.parse(t)) as [number, number],
+  milton: theatre.windows.milton.map((t) => Date.parse(t)) as [number, number],
+}
+const fixTimes = {
+  helene: theatre.tracks.helene.map((f) => Date.parse(f.time)),
+  milton: theatre.tracks.milton.map((f) => Date.parse(f.time)),
+}
+const reportTimes = {
+  helene: theatre.outages.helene.reports.map((r) => Date.parse(r.time)),
+  milton: theatre.outages.milton.reports.map((r) => Date.parse(r.time)),
+}
+export const windowOf = (storm: StormKey): [number, number] => windows[storm]
 /** Nautical miles between two points, on a sphere. */
 export function nauticalMiles(a: { lon: number; lat: number }, b: { lon: number; lat: number }) {
   const h =
@@ -111,10 +124,11 @@ export type Storm = {
 /** The storm between its two best-track fixes around a time. */
 export function stormAt(storm: StormKey, time: number): Storm {
   const fixes = theatre.tracks[storm]
+  const times = fixTimes[storm]
   let i = 1
-  while (i < fixes.length - 1 && Date.parse(fixes[i].time) < time) i++
+  while (i < fixes.length - 1 && times[i] < time) i++
   const [a, b] = [fixes[i - 1], fixes[i]]
-  const t = clamp((time - Date.parse(a.time)) / (Date.parse(b.time) - Date.parse(a.time)))
+  const t = clamp((time - times[i - 1]) / (times[i] - times[i - 1]))
   const at = { lon: lerp(a.lon, b.lon, t), lat: lerp(a.lat, b.lat, t) }
   const toIsland = bearing(at, island)
   const radius = (key: 'r34' | 'r50' | 'r64') =>
@@ -230,24 +244,26 @@ export type Outage = {
 }
 export function outageAt(storm: StormKey, time: number): Outage {
   const reports = theatre.outages[storm].reports
+  const times = reportTimes[storm]
   let last: OutageReport | undefined, next: OutageReport | undefined
-  for (const r of reports) {
-    if (Date.parse(r.time) <= time) last = r
-    else {
-      next = r
+  let lastAt = 0,
+    nextAt = 0
+  for (let i = 0; i < reports.length; i++) {
+    if (times[i] <= time) {
+      last = reports[i]
+      lastAt = times[i]
+    } else {
+      next = reports[i]
+      nextAt = times[i]
       break
     }
   }
-  const gap = last && next ? (Date.parse(next.time) - Date.parse(last.time)) / HOUR : 0
+  const gap = last && next ? (nextAt - lastAt) / HOUR : 0
   const drawn = !last
     ? 0
     : !next
       ? last.pct / 100
-      : lerp(
-          last.pct,
-          next.pct,
-          (time - Date.parse(last.time)) / (Date.parse(next.time) - Date.parse(last.time)),
-        ) / 100
+      : lerp(last.pct, next.pct, (time - lastAt) / (nextAt - lastAt)) / 100
   return { last, next, gap, drawn }
 }
 
