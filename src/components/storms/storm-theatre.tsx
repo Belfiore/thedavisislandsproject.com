@@ -29,9 +29,10 @@ import {
 import type { Engine } from './storm-scene'
 import { stormAudio, type StormAudio } from './storm-audio'
 import { debugWanted, probe as makeProbe, overlay, type Probe } from './storm-debug'
+import { cardName } from './storm-quality'
 import './storm-theatre.css'
 
-type Status = 'waiting' | 'loading' | 'ready' | 'still' | 'unsupported' | 'failed'
+type Status = 'waiting' | 'loading' | 'ready' | 'lost' | 'still' | 'unsupported' | 'failed'
 const names: Record<StormKey, string> = { helene: 'Helene', milton: 'Milton' }
 const spans: Record<StormKey, string> = {
   helene: 'Sep 25 to 28, 2024',
@@ -102,6 +103,17 @@ function loadCells() {
   })
 }
 
+/** With ?stormdebug=1: &stormaa=0|1 asks for antialiasing off or on, &stormlevel=N holds a level. */
+function debugOptions() {
+  const q = new URLSearchParams(window.location.search)
+  const aa = q.get('stormaa'),
+    level = q.get('stormlevel')
+  return {
+    ...(aa === '0' || aa === '1' ? { antialias: aa === '1' } : {}),
+    ...(level !== null && /^\d$/.test(level) ? { level: Number(level) } : {}),
+  }
+}
+
 export function StormTheatre() {
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -114,6 +126,10 @@ export function StormTheatre() {
     debug.current?.committed()
   })
   const [status, setStatus] = useState<Status>('waiting')
+  // A new canvas for each try at the picture: a canvas whose context is gone cannot have another.
+  const [attempt, setAttempt] = useState(0)
+  /** The graphics card's name, read once when the page checks for WebGL. */
+  const card = useRef('')
   const [storm, setStorm] = useState<StormKey>('helene')
   const [playing, setPlaying] = useState(false)
   const [sound, setSound] = useState(false)
@@ -159,7 +175,12 @@ export function StormTheatre() {
       return s
     }
     // Keeps the picture moving at the moment shown, without moving the clock: a steady state to time.
-    w.__stormDebug = { hold: (on: boolean) => engine.current?.run(on) }
+    w.__stormDebug = {
+      hold: (on: boolean) => engine.current?.run(on),
+      level: (next: number | null) => engine.current?.level(next),
+      feed: (ms: number, count: number) => engine.current?.feed(ms, count),
+      hide: (part: string, out: boolean) => engine.current?.hide(part, out),
+    }
     return () => {
       delete w.__stormStats
       delete w.__stormDebug
@@ -170,8 +191,9 @@ export function StormTheatre() {
   // The reader's own setting for less motion is honoured: no picture is started until they ask.
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const able = !!document.createElement('canvas').getContext('webgl2')
-    if (!able) setStatus('unsupported')
+    // The context made to ask is let go at once, so the replay only ever holds its own.
+    card.current = cardName()
+    if (!card.current) setStatus('unsupported')
     else if (reduce.matches) {
       setAllowed(false)
       setStatus('still')
@@ -191,6 +213,7 @@ export function StormTheatre() {
   }, [])
   const begun = useRef(false)
   const mounted = useRef(true)
+  const giveUp = useRef(0)
   const unhook = useRef<(() => void) | null>(null)
   const wanted = seen && allowed && status === 'waiting'
   useEffect(() => {
@@ -241,9 +264,23 @@ export function StormTheatre() {
                 return s
               },
               flash: (strength, delay) => audio.current?.thunder(strength, delay),
-              lost: () => setStatus('failed'),
+              // The browser may give a lost context back; if it has not within a few seconds,
+              // the reader is offered another try on a fresh canvas.
+              lost: () => {
+                setStatus('lost')
+                clearTimeout(giveUp.current)
+                giveUp.current = window.setTimeout(
+                  () => setStatus((now) => (now === 'lost' ? 'failed' : now)),
+                  5000,
+                )
+              },
+              restored: () => {
+                clearTimeout(giveUp.current)
+                setStatus('ready')
+              },
               probe: debug.current ?? undefined,
             },
+            { card: card.current || undefined, ...(debug.current ? debugOptions() : {}) },
           )
           if (debug.current) {
             const host = canvas.current.parentElement
@@ -257,16 +294,32 @@ export function StormTheatre() {
     }, 280)
     // A load already begun is left to finish: only the wait before it is called off.
     return () => clearTimeout(dwell)
-  }, [wanted])
+  }, [wanted, attempt])
+  /** Another try at the picture, on a new canvas. */
+  function retry() {
+    clearTimeout(giveUp.current)
+    unhook.current?.()
+    unhook.current = null
+    engine.current?.destroy()
+    engine.current = null
+    begun.current = false
+    setAttempt((n) => n + 1)
+    setStatus('waiting')
+  }
   useEffect(() => {
     mounted.current = true
     return () => {
       mounted.current = false
       begun.current = false
+      clearTimeout(giveUp.current)
       unhook.current?.()
       unhook.current = null
       engine.current?.destroy()
       engine.current = null
+      // If this is a hiding rather than a leaving, the picture is made again, on a new canvas,
+      // when it is shown and seen.
+      setStatus((now) => (now === 'ready' || now === 'loading' || now === 'lost' ? 'waiting' : now))
+      setAttempt((n) => n + 1)
       audio.current?.dispose()
       audio.current = null
     }
@@ -388,6 +441,7 @@ export function StormTheatre() {
       <div className="theatreStage">
         <div className="theatreView">
           <canvas
+            key={attempt}
             ref={canvas}
             tabIndex={picture ? 0 : -1}
             role="img"
@@ -401,19 +455,28 @@ export function StormTheatre() {
                   ? 'This browser has 3D graphics turned off.'
                   : status === 'failed'
                     ? 'The 3D replay could not be drawn here.'
-                    : status === 'still'
-                      ? 'The replay is still, as your device asks for less motion.'
-                      : status === 'loading'
-                        ? 'Building the island…'
-                        : 'The replay starts when it comes into view.'}
+                    : status === 'lost'
+                      ? 'The graphics card dropped the 3D picture.'
+                      : status === 'still'
+                        ? 'The replay is still, as your device asks for less motion.'
+                        : status === 'loading'
+                          ? 'Building the island…'
+                          : 'The replay starts when it comes into view.'}
               </p>
               <p>
                 {status === 'still'
                   ? 'The clock, the gauge readings and the chapters beside this work without the moving picture.'
-                  : status === 'unsupported' || status === 'failed'
-                    ? 'The clock, the gauge readings and the chapters beside this hold the same record, and the flood map below draws the same model.'
-                    : 'Helene and Milton, hour by hour in Eastern time.'}
+                  : status === 'lost'
+                    ? 'Waiting for the browser to give it back. The clock, the readings and the chapters beside this still work.'
+                    : status === 'unsupported' || status === 'failed'
+                      ? 'The clock, the gauge readings and the chapters beside this hold the same record, and the flood map below draws the same model.'
+                      : 'Helene and Milton, hour by hour in Eastern time.'}
               </p>
+              {status === 'failed' && (
+                <button className="stillStart" onClick={retry}>
+                  Try the 3D replay again
+                </button>
+              )}
               {status === 'still' && (
                 <button
                   className="stillStart"

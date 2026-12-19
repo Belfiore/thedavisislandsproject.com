@@ -28,6 +28,7 @@ import { clamp, smooth, type Snapshot, type ViewId } from './storm-sim'
 import * as glsl from './storm-shaders'
 import type { Probe } from './storm-debug'
 import { frameLoop } from './storm-loop'
+import { levels, tierOf, startFor, cardName, governor as makeGovernor } from './storm-quality'
 
 type XY = [number, number]
 export type Assets = {
@@ -44,6 +45,8 @@ export type Hooks = {
   flash?: (strength: number, delay: number) => void
   /** The graphics context was lost. */
   lost?: () => void
+  /** The browser has given the context back, and the picture is drawn again. */
+  restored?: () => void
   /** Measurements, only with `?stormdebug=1` (storm-debug.ts). */
   probe?: Probe
 }
@@ -368,11 +371,23 @@ export function skyOf(elevation: number, cloud: number, rain: number, glow: numb
   }
 }
 
-export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
+export function start(
+  canvas: HTMLCanvasElement,
+  assets: Assets,
+  hooks: Hooks,
+  options: { card?: string; antialias?: boolean; level?: number } = {},
+) {
   const host = canvas.parentElement!
+  // The card decides the level to start at, and whether to ask for antialiasing, which cannot be
+  // changed afterwards without a new context (storm-quality.ts).
+  const card = options.card ?? cardName()
+  const tier = tierOf(card, matchMedia('(pointer: coarse)').matches)
+  const begin = startFor(tier, { width: innerWidth, pixelRatio: devicePixelRatio })
+  // The measurements page may ask for antialiasing on or off, and a level held, to time them.
+  if (options.antialias !== undefined) begin.antialias = options.antialias
   const renderer = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: begin.antialias,
     alpha: false,
     powerPreference: 'high-performance',
   })
@@ -381,13 +396,14 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
-  const gl = renderer.getContext()
-  const info = gl.getExtension('WEBGL_debug_renderer_info')
-  const software = /swiftshader|llvmpipe|software/i.test(
-    String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''),
-  )
-  // 0 draws everything. 1 drops the shadows. 2 also draws fewer pixels and half the rain.
-  let quality = software ? 2 : 0
+  const software = tier === 'software'
+  // 0 draws everything; each level after draws less (storm-quality.ts). The governor moves it.
+  let quality = begin.level
+  const governor = makeGovernor(quality)
+  /** A level held by the measurements page, or null to let the governor choose. */
+  let forced: number | null = null
+  if (options.level !== undefined && options.level >= 0 && options.level < levels.length)
+    quality = forced = Math.round(options.level)
   const probe = hooks.probe
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(32, 1, 2, 90000)
@@ -543,6 +559,8 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
     uLength: { value: 2.6 },
     uTint: { value: new T.Color() },
     uRainView: { value: new T.Matrix4() },
+    /** The cloud deck and the water at full detail (1) or plainer (0): the level's to say. */
+    uDetail: { value: 1 },
   }
 
   // ── The film of wet over the atlas's materials, and two things only the replay needs of them:
@@ -839,8 +857,9 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
   const mist = new T.FogExp2('#ffffff', 0.00002)
   scene.fog = mist
   const sun = new T.DirectionalLight('#fff2df', 2)
-  sun.castShadow = true
-  sun.shadow.mapSize.setScalar(innerWidth < 750 ? 1024 : 2048)
+  // Whether the sun casts shadows is the level's to say (`apply`), not the hour's: turning it on
+  // and off at dusk and dawn would rebuild every lit material's shader each time.
+  sun.castShadow = false
   sun.shadow.camera.near = 500
   sun.shadow.camera.far = 9000
   sun.shadow.bias = -0.00004
@@ -1252,12 +1271,23 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
   canvas.addEventListener('wheel', onWheel, { passive: false })
   canvas.addEventListener('keydown', onKey)
   canvas.addEventListener('contextmenu', noMenu)
+  // A lost context is asked back (preventDefault). When the browser returns it, three makes its
+  // buffers, textures and shaders again from what it holds, and the picture is drawn afresh.
   const lost = (e: Event) => {
     e.preventDefault()
     probe?.contextLost()
     hooks.lost?.()
   }
+  const restored = () => {
+    probe?.contextRestored()
+    shadowKey = ''
+    lampState = ''
+    resize()
+    poke(3)
+    hooks.restored?.()
+  }
   canvas.addEventListener('webglcontextlost', lost)
+  canvas.addEventListener('webglcontextrestored', restored)
 
   function resize() {
     width = host.clientWidth
@@ -1265,13 +1295,26 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
     if (!width || !height) return
     camera.aspect = rainCamera.aspect = width / height
     rainCamera.updateProjectionMatrix()
-    const most = quality >= 2 ? 0.8 : width < 700 ? 1.5 : 1.6
+    const most = Math.min(levels[quality].pixelRatio, width < 700 ? 1.5 : 1.6)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, most))
     renderer.setSize(width, height, false)
     poke()
   }
   const sized = new ResizeObserver(resize)
   sized.observe(host)
+
+  /** Parts of the picture left out by the measurements page, to see what each costs. */
+  const hidden = new Set<string>()
+  const parts: Record<string, () => T.Object3D[]> = {
+    sky: () => [dome],
+    bay: () => [bay],
+    sheet: () => [sheet],
+    lamps: () => [lampMesh],
+    buildings: () => [isle.group, around.group],
+    greenery: () => [greenery.group],
+    town: () => [town],
+    bed: () => scene.children.filter((o) => o.name === 'Bay bottom (illustrative)'),
+  }
 
   // ── A frame ──
   let last = 0,
@@ -1281,9 +1324,7 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
     flashPower = 0,
     nextFlash = 9,
     shadowKey = '',
-    slow = 0,
-    drawn = 0,
-    cost = 0
+    shadowAt = -Infinity
   const sunward = new T.Vector3(0.4, 0.8, 0.3)
   const across = new T.Vector3(),
     upward = new T.Vector3()
@@ -1295,19 +1336,30 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
   function poke(frames = 2) {
     loop.poke(frames)
   }
+  /** Draws at a level: its pixels, its shadow map, its rain and its detail. */
+  function apply(next: number) {
+    quality = next
+    const level = levels[quality]
+    const size = Math.min(level.shadow, innerWidth < 750 ? 1024 : 2048)
+    if (size && sun.shadow.mapSize.x !== size) {
+      sun.shadow.mapSize.setScalar(size)
+      sun.shadow.map?.dispose()
+      sun.shadow.map = null
+    }
+    sun.castShadow = size > 0
+    shadowKey = ''
+    u.uDetail.value = level.detail
+    resize()
+  }
   /** Draws a frame. True while the weather or the camera needs the next one. */
   function frame(now: number) {
     if (!width || !height) return false
     probe?.frameStart(now, running && last ? now - last : 0)
     const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0
-    if (running && last) {
-      // A machine that cannot keep up draws less, a step at a time.
-      cost = cost * 0.9 + (now - last) * 0.1
-      if (++drawn > 50 && cost > 34 && ++slow > 45 && quality < 2) {
-        quality++
-        slow = drawn = 0
-        resize()
-      } else if (cost <= 34) slow = 0
+    // A card that cannot keep up draws less, and one with room to spare draws more.
+    if (last && forced === null) {
+      const next = governor.sample(now - last)
+      if (next !== quality) apply(next)
     }
     last = now
     probe?.begin('tick')
@@ -1406,9 +1458,9 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
     u.uLift.value = Math.max(bedAt(0) + 0.25, bayHeight(s.level)) - waterLevel
     const buoys = docks.group.getObjectByName('buoys')
     if (buoys) buoys.position.y = u.uLift.value
-    u.uRain.value = (quality >= 2 ? 0.2 : 0.26) * s.rain
-    rain.visible = s.rain > 0.02
-    rainGeometry.setDrawRange(0, (quality >= 2 ? drops / 2 : drops) * 2)
+    u.uRain.value = 0.26 * s.rain
+    rain.visible = s.rain > 0.02 && !hidden.has('rain')
+    rainGeometry.setDrawRange(0, Math.round(drops * levels[quality].rain) * 2)
     u.uFall.value.set(Math.sin(toward) * s.wind * 0.46, -24, -Math.cos(toward) * s.wind * 0.46)
     u.uTint.value
       .copy(look.cloudLit)
@@ -1476,8 +1528,7 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
     probe?.begin('shadow')
 
     // Shadows, drawn again only when the sun or the view has moved enough to show.
-    const lit = quality === 0 && look.direct > 0.12
-    sun.castShadow = lit
+    const lit = sun.castShadow && look.direct > 0.12
     if (lit) {
       const extent = Math.pow(2, Math.ceil(Math.log2(clamp(span * 1.25, 180, 3600)) * 3) / 3)
       const texel = (2 * extent) / sun.shadow.mapSize.x
@@ -1508,8 +1559,11 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
         (s.sun.azimuth * 1.5).toFixed(0),
         after ? Math.round(s.after! / 3) : '',
       ].join()
-      if (key !== shadowKey || changed) {
+      // The sun moves a little every frame of a playing replay: its shadows are drawn again at
+      // most ten times a second, and at once when the view or the buildings change.
+      if ((key !== shadowKey && now - shadowAt > 100) || changed) {
         shadowKey = key
+        shadowAt = now
         renderer.shadowMap.needsUpdate = true
         probe?.shadow()
       }
@@ -1531,10 +1585,15 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
     probe?.frameEnd()
     return running || moving
   }
-  resize()
+  apply(quality)
   view('overview', true)
   probe?.attach(renderer, () => ({
     quality,
+    forced,
+    tier,
+    card,
+    governorMs: Math.round(governor.average * 10) / 10,
+    levelChanges: governor.changes.slice(-6),
     running,
     software,
     lamps: lamps.length,
@@ -1562,12 +1621,40 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
       goal = limit({ ...goal, distance: goal.distance * factor })
       poke()
     },
+    /** Holds a level (for the measurements page), or with null hands it back to the governor. */
+    level(next: number | null) {
+      forced = next === null ? null : Math.max(0, Math.min(levels.length - 1, Math.round(next)))
+      if (forced !== null && forced !== quality) apply(forced)
+      poke()
+      return quality
+    },
+    /** Gives the governor `count` frames of `ms` each, as if they had been drawn. For the checks. */
+    feed(ms: number, count: number) {
+      for (let i = 0; i < count; i++) {
+        const next = governor.sample(ms)
+        if (forced === null && next !== quality) apply(next)
+      }
+      poke()
+      return quality
+    },
+    /** Leaves a part of the picture out, or puts it back. For the measurements page. */
+    hide(part: string, out: boolean) {
+      if (part !== 'rain' && part !== 'detail' && !parts[part]) return false
+      if (out) hidden.add(part)
+      else hidden.delete(part)
+      for (const o of parts[part]?.() ?? []) o.visible = !out
+      if (part === 'detail') u.uDetail.value = out ? 0 : levels[quality].detail
+      poke()
+      return true
+    },
     /** What the picture is made of, for the checks. */
     stats() {
       return {
         calls: renderer.info.render.calls,
         triangles: renderer.info.render.triangles,
         quality,
+        tier,
+        antialias: begin.antialias,
         lamps: lamps.length,
         burning: state
           ? burning(state.outage.drawn, state.after !== null ? -9 : state.highest)
@@ -1587,6 +1674,7 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
       canvas.removeEventListener('keydown', onKey)
       canvas.removeEventListener('contextmenu', noMenu)
       canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextrestored', restored)
       probe?.detach()
       dispose(scene)
       scene.traverse((o) => {
@@ -1601,6 +1689,8 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
       around.dispose()
       docks.dispose()
       sun.shadow.dispose()
+      // Let the context go now rather than at the next collection: a page holds only so many.
+      renderer.forceContextLoss()
       renderer.dispose()
     },
   }

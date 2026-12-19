@@ -64,6 +64,7 @@ uniform float uTime;
 uniform vec2 uWind;
 uniform float uScud;
 uniform float uMist;
+uniform float uDetail;
 varying vec3 vDir;
 float deck(vec2 p, vec2 drift) {
   float a = texture2D(uNoise, p * 0.05 + drift * 0.004).r;
@@ -85,11 +86,14 @@ void main() {
   float from = mix(0.74, 0.2, uCover);
   float density = smoothstep(from, from + mix(0.2, 0.36, uCover), n);
   // Thickness toward the sun against thickness here: thin edges catch the light, bellies stay dark.
-  float lit = clamp((n - deck(p + uSunDir.xz * 0.7, drift)) * 3.2 + 0.52, 0.0, 1.0);
+  // At the plainer levels the deck is read once, and lit evenly.
+  float lit = 0.52;
+  if (uDetail > 0.5) lit = clamp((n - deck(p + uSunDir.xz * 0.7, drift)) * 3.2 + 0.52, 0.0, 1.0);
   vec3 cloud = mix(uCloudDark, uCloudLit, lit * (1.0 - density * 0.5));
   cloud += uSunColor * pow(toSun, 5.0) * 0.22 * (1.0 - density);
   // Low scud under a storm, torn and quick.
-  float torn = texture2D(uNoise, p * 0.21 + drift * 0.034 + 0.11).g * 0.68 + texture2D(uNoise, p * 0.74 + drift * 0.07).r * 0.32;
+  float torn = texture2D(uNoise, p * 0.21 + drift * 0.034 + 0.11).g;
+  if (uDetail > 0.5) torn = torn * 0.68 + texture2D(uNoise, p * 0.74 + drift * 0.07).r * 0.32;
   float scud = smoothstep(0.5, 0.78, torn) * uScud;
 
   float rise = smoothstep(0.0, 0.2, up);
@@ -166,6 +170,7 @@ uniform float uMurk;
 uniform vec3 uShallow;
 uniform vec3 uDeep;
 uniform vec3 uAmbient;
+uniform float uDetail;
 varying vec3 vWorld;
 ${shade}
 vec3 wave(vec2 p, float size, vec2 drift) {
@@ -205,7 +210,8 @@ void main() {
   vec3 a = wave(p, 17.0, along * 0.07 + across * 0.012);
   vec3 b = wave(p.yx, 53.0, along.yx * 0.034 - across.yx * 0.01);
   vec3 c = wave(p, 151.0, along * 0.016);
-  vec3 d = wave(p.yx + 37.0, 610.0, along.yx * 0.0036);
+  // The longest ripple and the whitecaps are left to the fuller levels.
+  vec3 d = uDetail > 0.5 ? wave(p.yx + 37.0, 610.0, along.yx * 0.0036) : vec3(0.0, 0.0, 0.5);
   vec2 slope = (a.xy * 0.6 + b.xy * 0.7 + c.xy * 0.6 + d.xy * 0.35) * calm * uChop;
   float swell = sin(dot(p, along) * 0.21 - uTime * 1.5) + 0.6 * sin(dot(p, along * 0.83 + across * 0.31) * 0.34 - uTime * 2.1);
   // From far off the swell is finer than a pixel, and is left out.
@@ -244,8 +250,10 @@ void main() {
   white += sheet * (1.0 - smoothstep(0.0, 0.4, depth)) * (0.25 + 0.3 * b.z);
   white += (1.0 - smoothstep(0.03, 0.3, column)) * (1.0 - sheet) * 0.22;
   // Whitecaps in a gale: thin, and torn along the wind.
-  float caps = wave(p + along * dot(p, along) * -0.55, 23.0, along * 0.05).z * b.z * 1.9;
-  white += smoothstep(0.7, 0.98, caps) * max(uChop - 0.9, 0.0) * 0.22 * (1.0 - sheet);
+  if (uDetail > 0.5) {
+    float caps = wave(p + along * dot(p, along) * -0.55, 23.0, along * 0.05).z * b.z * 1.9;
+    white += smoothstep(0.7, 0.98, caps) * max(uChop - 0.9, 0.0) * 0.22 * (1.0 - sheet);
+  }
   vec3 foam = vec3(0.86, 0.9, 0.88) * (uAmbient * 1.6 + uSunColor * 0.3 + flashGlow(vec3(0.0, 1.0, 0.0)) * 0.3);
   colour = mix(colour, foam, clamp(white, 0.0, 0.7));
 

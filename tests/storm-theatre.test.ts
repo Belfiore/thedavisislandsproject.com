@@ -26,6 +26,7 @@ import {
 } from '../src/components/storms/storm-sim'
 import { mixFor, noise } from '../src/components/storms/storm-audio'
 import { frameLoop } from '../src/components/storms/storm-loop'
+import { governor, tierOf, startFor, levels, lowest } from '../src/components/storms/storm-quality'
 import { datum, bayHeight, groundLine, poseOf, skyOf } from '../src/components/storms/storm-scene'
 import { waterLevel } from '../src/atlas/water'
 import { local } from '../src/atlas/geo'
@@ -463,4 +464,91 @@ test('a still replay draws the frames it was asked for and then rests', () => {
   again.poke(1)
   const counts = Array.from({ length: 6 }, () => screen.frame())
   assert.deepEqual(counts, [1, 1, 1, 0, 0, 0])
+})
+
+/** Runs the governor against a card that takes `cost(level)` ms a frame, for `seconds`. */
+function drive(start: number, seconds: number, cost: (level: number, at: number) => number) {
+  const g = governor(start)
+  let now = 0
+  const trace: number[] = []
+  while (now < seconds * 1000) {
+    const ms = cost(g.level, now)
+    now += ms
+    g.sample(ms)
+    trace.push(g.level)
+  }
+  return { g, trace, now }
+}
+
+test('the picture steps down within about a second when frames run slow', () => {
+  // A card that manages 60 frames a second only at the lowest two levels.
+  const cost = (level: number) => [50, 40, 30, 16.7, 16.7][level]
+  const { g } = drive(0, 1.2, cost)
+  assert.ok(g.level >= 1, `still at ${g.level} after 1.2 s`)
+  const settled = drive(0, 20, cost).g
+  assert.equal(settled.level, 3)
+  // Every change is explained.
+  for (const c of settled.changes) assert.ok(c.why.length > 0)
+})
+
+test('the picture steps back up when there is room, and does not flap', () => {
+  // Level 1 is comfortable, level 0 too slow: it may try level 0, but less and less often.
+  const { g } = drive(2, 240, (level) => (level === 0 ? 30 : 15))
+  assert.equal(g.level, 1)
+  const ups = g.changes.filter((c) => c.to === 0)
+  assert.ok(ups.length >= 1 && ups.length <= 6, `${ups.length} tries at level 0`)
+  for (let i = 1; i < ups.length; i++)
+    assert.ok(ups[i].at - ups[i - 1].at > (ups[i - 1].at < 20000 ? 5000 : 15000), 'tries too close')
+  // A fast card climbs to the top and stays.
+  const fast = drive(4, 60, () => 8.3).g
+  assert.equal(fast.level, 0)
+  assert.equal(fast.changes.filter((c) => c.to > c.from).length, 0)
+})
+
+test('a step down that buys nothing is undone, and pauses are not counted', () => {
+  // A screen held at 30 frames a second: drawing less does not make it quicker.
+  const capped = drive(1, 60, () => 33.3).g
+  assert.equal(capped.level, 1)
+  assert.ok(capped.changes.length <= 2, `${capped.changes.length} changes`)
+  // A long gap (a tab put away) is not a slow frame.
+  const g = governor(1)
+  for (let i = 0; i < 30; i++) g.sample(16.7)
+  g.sample(5000)
+  for (let i = 0; i < 10; i++) g.sample(16.7)
+  assert.equal(g.level, 1)
+  assert.ok(Math.abs(g.time - 40 * 16.7) < 1e-6)
+})
+
+test('the start level follows the graphics card', () => {
+  const desk = { width: 1440, pixelRatio: 2 },
+    phone = { width: 390, pixelRatio: 3 }
+  assert.equal(
+    tierOf('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)'),
+    'software',
+  )
+  assert.equal(
+    tierOf('ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Direct3D11 vs_5_0 ps_5_0, D3D11)'),
+    'discrete',
+  )
+  assert.equal(
+    tierOf('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)'),
+    'integrated',
+  )
+  assert.equal(
+    tierOf('ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)'),
+    'discrete',
+  )
+  assert.equal(tierOf('Adreno (TM) 740'), 'mobile')
+  assert.equal(tierOf('Apple GPU', true), 'mobile')
+  assert.equal(tierOf(''), 'unknown')
+  assert.deepEqual(startFor('software', desk), { level: lowest, antialias: false })
+  assert.deepEqual(startFor('discrete', desk), { level: 0, antialias: true })
+  assert.equal(startFor('mobile', phone).antialias, false)
+  assert.ok(startFor('integrated', desk).level > startFor('discrete', desk).level)
+  // Each level draws no more than the one above it.
+  for (let i = 1; i < levels.length; i++) {
+    assert.ok(levels[i].pixelRatio < levels[i - 1].pixelRatio)
+    assert.ok(levels[i].shadow <= levels[i - 1].shadow)
+    assert.ok(levels[i].rain <= levels[i - 1].rain)
+  }
 })
