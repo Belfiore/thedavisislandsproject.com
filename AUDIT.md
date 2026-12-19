@@ -263,3 +263,19 @@ New, and not fixed:
 
 - **Headless capture of a scrolling record strip.** In headless Chromium with SwiftShader, a full-page screenshot taken while the record strip overflowed showed a band of the map's teal background across the canvas. It was not seen in clipped captures or in a browser window. The strip now fits at 1440 px, which removed it there; at widths where the strip scrolls it may still appear in that kind of capture.
 - **Flaky test.** `identity.spec.ts` "the story panel resizes..." failed once in five runs on this machine (a resize handle's `aria-valuenow` after a key press) and passed on each rerun. It does not touch the atlas code changed here.
+
+## Follow-up · explore sidebar, 19 Dec 2026
+
+Checked on `claude/practical-ramanujan-3nvlp5`.
+
+| Item | Now |
+| --- | --- |
+| Owner: the map jumps from an empty 1952 to a full island today | Explained and changed. Lots were drawn only in the 8 photographed years and buildings only today. Between two readings the earlier is now drawn and the next one's new lots are marked; today's buildings are still not drawn in the past. See DECISIONS.md. |
+| Owner: hovering an event's red diamond does nothing | Fixed. The pin had no hover state and the hover style turned the diamond into a square. It now names itself and stays a diamond. An event opens in any year from its own, and stands beside a landmark pin at the same spot so both can be clicked. |
+| Owner: sidebar disorganised | Replaced by one list of switches ("On the map"), then Places and About the year as tabs. See DECISIONS.md. |
+| Accessibility | axe-core (WCAG 2.1 A and AA) on `/explore` in six states at both sizes: the new chip counts were 4.2:1 and are now 5.5:1. |
+
+New, and not fixed:
+
+- **Archive photograph link name.** In the year record (`src/components/archive.tsx`, used by `period.tsx`), a photograph's link is named "View photograph · <title>". When the picture cannot load, its fallback text is visible inside the link but not in that name (axe `label-content-name-mismatch`, seen for `/archive/7769` in 1952 and `/archive/4262` in 1926). It shows only when the image host is unreachable, as in this sandbox. Older than this branch.
+

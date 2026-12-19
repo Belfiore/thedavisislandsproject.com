@@ -319,6 +319,8 @@ Considered and rejected: warping or nudging the quads to agree with the modern c
 
 ## Lots are shown only in the year they were photographed
 
+Superseded the same day by "Between two lot readings, the earlier one is drawn and the next one's new lots are marked", below. Kept as it was decided.
+
 Research read seven dated aerial photographs lot by lot (G08). The atlas shows a reading only in its calendar years: 1938 and 1939 for the mosaic flown November 1938 to January 1939, and 1957, 1965, 1976, 1982, 1984 and 1995. A built lot is filled, an empty one outlined and an unclear one hatched, each by its confidence. The year panel gives the count as a range (built to built plus unclear) and names the conflicts research keeps open about it.
 
 - **No carrying, no interpolation.** A lot read as built in 1957 might have been cleared by 1960, and a lot read as empty in 1957 might have been built in 1958. A year between readings shows none and names the nearest readings either side.
@@ -341,3 +343,37 @@ The map used to fly back to its framing on every year change outside the Village
 ## The record strip fits on a desktop
 
 The strip of record years grew to 21. It scrolls on a phone and scrolls the chosen year into view; at 1440 px its buttons were narrowed to fit without scrolling. A scrolling strip at desktop width also showed, in headless full-page captures only, a band of the map's teal background across the canvas. It is not seen in a browser window or in a clipped capture, and is noted in AUDIT.md.
+
+## Between two lot readings, the earlier one is drawn and the next one's new lots are marked
+
+Supersedes "Lots are shown only in the year they were photographed". The owner asked why the map jumps from an empty island in 1952 to a full one today. It did because lots were drawn only in the 8 calendar years photographed, and buildings only for today. In every other year after 1938 the island was bare land, which says "nothing stood here" when the evidence says the opposite: the city directories counted over 445 homes in 1951 (secondary, src-4219), and the 1957 photograph shows 1,311 lots built.
+
+- **In a reading's own year**, unchanged: that reading, by confidence, with its count as a range.
+- **Between two readings**, the earlier one is drawn as it was read and labelled with its date ("as November 1938 to January 1939 saw them"). Lots the next reading is the first to show built are hatched gold on a warm ground, "built by 1957, year not known", the convention the land already uses for "water by the next map". The year panel gives both counts (1938-39 to 1957: 286 kept, 1,090 gained) and says none of the 1,090 is counted for the year shown.
+- **After the last reading (1995)**, it is carried to 2025 and says so. Today has measured buildings instead.
+- **Before the first photograph (November 1938)**, no lot is drawn, and the Built lots switch says why in place of the switch.
+
+Why carrying the earlier reading forward is safe enough to show: built lots rarely go back. Of the 286 lots built in 1938-39, 221 are still read built in 1957, 37 unclear, 26 empty and 2 not read; from 1957 to 1965, 31 of 1,311 go to empty. The earlier reading is a floor, not an estimate, and is labelled as the reading it is.
+
+Why today's buildings are still never drawn in a past year (AGENTS.md, and research's timeline handoff): of the 1,311 lots read built in 1957, 625 (48%) now hold a building the County dates after 1957; for 1938-39 it is 179 of 286 (63%), and for 1995 still 585 of 1,910 (31%). Today's footprint would be the wrong building on about half the lots of 1957. Run the other way, the same survivorship hides the past: only 306 lots carry a building dated 1952 or earlier, against over 445 homes in the 1951 directory.
+
+Considered and rejected: spreading the 1,090 gained lots over 1939 to 1956 by any curve (no evidence says when each was built); using the County's year built for each lot (survivorship, and research's handoff forbids it); a standard house block on each built lot (still rejected: it would look like a footprint and is not one).
+
+## The atlas sidebar is one list of what is on the map, then places or the year
+
+The sidebar had grown by accretion: a landmark directory with its own count, a "D.P. Davis houses" switch that replaced the whole view and brought a second year bar, and the land, landmark and lot switches in the note over the map, apart from their key. The reader could not see in one place what the map was showing or turn it off.
+
+- **On the map** comes first: Landmarks, Events, Built lots (or Buildings, today), D.P. Davis and Davis-era houses, and Today's coastline. Each row is one switch (`role="switch"`) with its mark, what it shows in the year chosen ("19 standing · 5 not yet built in 1952", "None by 1952. The first is in 1966") and, while on, its key. A layer that cannot be used in the year shown says why in place of its switch. All stay in the address (`pins=0`, `events=0`, `lots=0`, `layer=houses`, `compare=1`).
+- **Places** and **About {year}** are two tabs under it: the searchable directory, with Events as a category, and the year's record (land, accuracy, lots, directory counts, sources). On a phone the tabs are not shown: the switches are followed by the year's record, and the places open from the pill over the map as before.
+- **The houses layer is an overlay.** It no longer hides the landmarks, events or lots, has no year bar of its own (the timeline drives it), and turning it on or off does not move the camera.
+
+Considered and rejected: an accordion of sections (it hides what is on); a floating legend over the map (two places to look); keeping the houses as a separate mode (two timelines, and the landmarks vanished when it was on).
+
+## Events are their own layer, category and record
+
+The four island events (two crashes, a fire, a landing) are pinned as diamonds from their own year. They have their own switch, an Events chip in the directory, and the directory search covers them. Pointing at a diamond names it ("F-4C Phantom II crash on Davis Islands · 1966"); before, the pin had no hover state, so no name appeared, and the shared hover style replaced the diamond's 45° turn with a plain scale, so it turned into a square. An event's record now opens in any year from the one it happened (`Place.since`); before, `recordAt` gave an event a record only in the present, so clicking a pin in 1971 did nothing. Where an event is recorded at a landmark's spot (the Coliseum fire at the Coliseum, the airport events at the airport), the scene stands it 26 px beside that pin on the screen, so both can be pointed at; the recorded point is unchanged. Event pins are checked against the land of each year, as landmarks are.
+
+## City-directory counts are shown beside the lots, as secondary
+
+Research's island-wide counts from the Tampa city directories (1931 to 1961, as Kite-Powell tabulated them, src-4219) are shown in the year panel from 1931 until the 1965 reading, labelled Unverified, with their claims and sources. They count listed addresses, not standing buildings, and are never added to or compared as equal with the lot readings. The compiler fails if a count loses its claim or its class changes.
+
