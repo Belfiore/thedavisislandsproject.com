@@ -149,7 +149,7 @@ test('contextual writing links carry only real records and a same-site way back'
 test('the address check flags a house number that is not a public place', () => {
   const known = publicAddresses()
   assert.ok(known.size > 20)
-  assert.deepEqual(addressMentions('We lived at 412 Danube Avenue until 1971.', known), ['412 Danube Avenue'])
+  assert.deepEqual(addressMentions('We lived at 9999 Danube Avenue until 1971.', known), ['9999 Danube Avenue'])
   assert.deepEqual(addressMentions('My first job was at 238 E Davis Blvd, the old Bay Isle building.', known), [])
   assert.deepEqual(addressMentions('There were 3 boats in the basin and 40 people on the seawall.', known), [])
 })
