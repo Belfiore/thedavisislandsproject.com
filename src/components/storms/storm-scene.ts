@@ -26,6 +26,7 @@ import type { IslandBuilding } from '@/content/island'
 import { theatre } from '@/content/storm-theatre'
 import { clamp, smooth, type Snapshot, type ViewId } from './storm-sim'
 import * as glsl from './storm-shaders'
+import type { Probe } from './storm-debug'
 
 type XY = [number, number]
 export type Assets = {
@@ -42,6 +43,8 @@ export type Hooks = {
   flash?: (strength: number, delay: number) => void
   /** The graphics context was lost. */
   lost?: () => void
+  /** Measurements, only with `?stormdebug=1` (storm-debug.ts). */
+  probe?: Probe
 }
 
 /** The scene height the water is drawn at when it only just reaches a place: above kerb and asphalt. */
@@ -384,6 +387,7 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
   )
   // 0 draws everything. 1 drops the shadows. 2 also draws fewer pixels and half the rain.
   let quality = software ? 2 : 0
+  const probe = hooks.probe
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(32, 1, 2, 90000)
   const { atlas } = assets
@@ -1015,6 +1019,7 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
     const key = out.toFixed(2) + ':' + highest.toFixed(1)
     if (key === lampState) return
     lampState = key
+    const began = probe ? performance.now() : 0
     scratch.fill(0)
     const { width, height } = lampFrame
     for (const l of lamps) {
@@ -1047,6 +1052,7 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
     }
     for (let i = 0; i < scratch.length; i++) lampData[i] = Math.min(255, scratch[i] * 900)
     lampMap.needsUpdate = true
+    probe?.glow(performance.now() - began)
   }
 
   // ── The lots, marked on the day each permit was issued ──
@@ -1247,6 +1253,7 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
   canvas.addEventListener('contextmenu', noMenu)
   const lost = (e: Event) => {
     e.preventDefault()
+    probe?.contextLost()
     hooks.lost?.()
   }
   canvas.addEventListener('webglcontextlost', lost)
@@ -1289,6 +1296,7 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
   function frame(now: number) {
     raf = 0
     if (!width || !height) return
+    probe?.frameStart(now, running && last ? now - last : 0)
     const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0
     if (running && last) {
       // A machine that cannot keep up draws less, a step at a time.
@@ -1300,7 +1308,10 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
       } else if (cost <= 34) slow = 0
     }
     last = now
+    probe?.begin('tick')
     const s = (state = hooks.tick(running ? seconds : 0))
+    probe?.end('tick')
+    probe?.begin('sky')
     if (running) clock += seconds
     const after = s.after !== null
 
@@ -1402,7 +1413,11 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
       .lerp(look.horizon, 0.5)
       .multiplyScalar(1.2)
       .addScalar(flash * 0.5)
+    probe?.end('sky')
+    probe?.begin('glow')
     glow(u.uOut.value, u.uHighest.value)
+    probe?.end('glow')
+    probe?.begin('detail')
 
     // The camera.
     let moving = false
@@ -1454,6 +1469,9 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
     if (around.detail(pose.distance < 1500, pose.distance < 900, target, span)) changed = true
     isle.detail(close, target, span)
     if (adopt()) changed = true
+    if (changed) probe?.detail()
+    probe?.end('detail')
+    probe?.begin('shadow')
 
     // Shadows, drawn again only when the sun or the view has moved enough to show.
     const lit = quality === 0 && look.direct > 0.12
@@ -1491,12 +1509,16 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
       if (key !== shadowKey || changed) {
         shadowKey = key
         renderer.shadowMap.needsUpdate = true
+        probe?.shadow()
       }
     } else {
       sun.position.copy(target).addScaledVector(sunward, 4600)
       sun.target.position.copy(target)
     }
+    probe?.end('shadow')
+    probe?.begin('render')
     renderer.render(scene, camera)
+    probe?.end('render')
     const frames = Number(canvas.dataset.frames ?? 0) + 1
     canvas.dataset.frames = String(frames)
     if (!running || frames % 30 === 0) {
@@ -1507,9 +1529,22 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
     if (wanted > 0) wanted--
     if (running || moving || wanted > 0) raf = requestAnimationFrame(frame)
     else last = 0
+    probe?.frameEnd()
   }
   resize()
   view('overview', true)
+  probe?.attach(renderer, () => ({
+    quality,
+    running,
+    software,
+    lamps: lamps.length,
+    rainDrawn: rain.visible ? rainGeometry.drawRange.count / 2 : 0,
+    shadowsOn: sun.castShadow,
+    shadowMap: sun.shadow.mapSize.x,
+    buffer: [renderer.domElement.width, renderer.domElement.height],
+    antialias: renderer.getContextAttributes()?.antialias ?? null,
+    distance: Math.round(pose.distance),
+  }))
 
   return {
     view,
@@ -1552,6 +1587,7 @@ export function start(canvas: HTMLCanvasElement, assets: Assets, hooks: Hooks) {
       canvas.removeEventListener('keydown', onKey)
       canvas.removeEventListener('contextmenu', noMenu)
       canvas.removeEventListener('webglcontextlost', lost)
+      probe?.detach()
       dispose(scene)
       scene.traverse((o) => {
         if (o instanceof T.Points || o instanceof T.LineSegments || o instanceof T.Mesh) {

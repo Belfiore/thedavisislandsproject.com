@@ -3,7 +3,7 @@
 // The picture is WebGL (storm-scene.ts) and is made only once the reader has scrolled to it. The
 // clock, the telemetry, the chapters and the table of the same figures are plain HTML and work
 // without it. Sound is off until asked for.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Play, Pause, Volume2, VolumeX, Plus, Minus, ChevronDown } from 'lucide-react'
 import { record, feet, percent, islandGauge, type Layer } from '@/content/storms'
 import { theatre } from '@/content/storm-theatre'
@@ -28,6 +28,7 @@ import {
 } from './storm-sim'
 import type { Engine } from './storm-scene'
 import { stormAudio, type StormAudio } from './storm-audio'
+import { debugWanted, probe as makeProbe, overlay, type Probe } from './storm-debug'
 import './storm-theatre.css'
 
 type Status = 'waiting' | 'loading' | 'ready' | 'still' | 'unsupported' | 'failed'
@@ -106,6 +107,12 @@ export function StormTheatre() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<Engine | null>(null)
   const audio = useRef<StormAudio | null>(null)
+  // Measurements, only with ?stormdebug=1 in the address (storm-debug.ts).
+  const debug = useRef<Probe | null>(null)
+  debug.current?.renderStart()
+  useLayoutEffect(() => {
+    debug.current?.committed()
+  })
   const [status, setStatus] = useState<Status>('waiting')
   const [storm, setStorm] = useState<StormKey>('helene')
   const [playing, setPlaying] = useState(false)
@@ -135,6 +142,31 @@ export function StormTheatre() {
     return s
   }, [])
 
+  useEffect(() => {
+    if (!debugWanted()) return
+    const p = (debug.current = makeProbe())
+    const w = window as unknown as Record<string, unknown>
+    w.__stormStats = (reset = false) => {
+      p.manual = true
+      const s = {
+        ...p.stats(),
+        storm: live.current.storm,
+        position: live.current.position,
+        playing: live.current.playing,
+        engine: engine.current?.stats() ?? null,
+      }
+      if (reset) p.reset()
+      return s
+    }
+    // Keeps the picture moving at the moment shown, without moving the clock: a steady state to time.
+    w.__stormDebug = { hold: (on: boolean) => engine.current?.run(on) }
+    return () => {
+      delete w.__stormStats
+      delete w.__stormDebug
+      debug.current = null
+    }
+  }, [])
+
   // The reader's own setting for less motion is honoured: no picture is started until they ask.
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -159,6 +191,7 @@ export function StormTheatre() {
   }, [])
   const begun = useRef(false)
   const mounted = useRef(true)
+  const unhook = useRef<(() => void) | null>(null)
   const wanted = seen && allowed && status === 'waiting'
   useEffect(() => {
     if (!wanted || begun.current) return
@@ -196,6 +229,7 @@ export function StormTheatre() {
                 const at = performance.now()
                 if (at - now.shown > 110) {
                   now.shown = at
+                  debug.current?.hud()
                   setHud(s)
                   audio.current?.update({
                     wind: s.wind,
@@ -208,8 +242,13 @@ export function StormTheatre() {
               },
               flash: (strength, delay) => audio.current?.thunder(strength, delay),
               lost: () => setStatus('failed'),
+              probe: debug.current ?? undefined,
             },
           )
+          if (debug.current) {
+            const host = canvas.current.parentElement
+            if (host) unhook.current = overlay(host, debug.current)
+          }
           setStatus('ready')
         })
         .catch(() => {
@@ -224,6 +263,8 @@ export function StormTheatre() {
     return () => {
       mounted.current = false
       begun.current = false
+      unhook.current?.()
+      unhook.current = null
       engine.current?.destroy()
       engine.current = null
       audio.current?.dispose()
