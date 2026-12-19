@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { decadesOf } from './dates'
 import {
+  LISTING_COLUMNS,
   PUBLIC_MEDIA_COLUMNS,
   PUBLISHED_COLUMNS,
   RepositoryError,
@@ -13,6 +14,8 @@ import {
   type NewMedia,
   type NewProfile,
   type NewRevision,
+  type NotificationClaim,
+  type NotificationRow,
   type PublishedQuery,
   type Repository,
 } from './repository'
@@ -43,6 +46,10 @@ export type FixtureData = {
   reports: ContentReport[]
   suggested: SuggestedPlace[]
   removals: RemovalRequest[]
+  /** Rows from before retries were added carry no attempts or claimed_at; read them as 1 and created_at. */
+  notifications: (Omit<NotificationRow, 'attempts' | 'claimed_at'> & Partial<Pick<NotificationRow, 'attempts' | 'claimed_at'>>)[]
+  /** Test-only: the emails the fixture "sent". Nothing leaves the computer. */
+  outbox: { to: string; subject: string; text: string; key: string; at: string }[]
 }
 
 const empty = (): FixtureData => ({
@@ -59,6 +66,8 @@ const empty = (): FixtureData => ({
   reports: [],
   suggested: [],
   removals: [],
+  notifications: [],
+  outbox: [],
 })
 
 const now = () => new Date().toISOString()
@@ -150,6 +159,7 @@ export class FixtureRepository implements Repository {
         status: 'draft',
         published_revision_id: null,
         featured: false,
+        featured_rank: null,
         approved_homepage_quote: null,
         evidence_class: 'community_recollection',
         consent_version: null,
@@ -324,6 +334,37 @@ export class FixtureRepository implements Repository {
     return this.store.write((d) => Object.assign(find(d.removals, id, 'Request'), patch))
   }
 
+  claimNotification(n: NotificationClaim) {
+    return this.store.write((d) => {
+      if (d.notifications.some((x) => x.dedupe_key === n.dedupe_key)) return false
+      const at = now()
+      d.notifications.push({ ...n, status: 'pending', attempts: 1, claimed_at: at, created_at: at })
+      return true
+    })
+  }
+  async finishNotification(key: string, status: 'sent' | 'skipped' | 'failed') {
+    await this.store.write((d) => {
+      const row = d.notifications.find((x) => x.dedupe_key === key)
+      if (row) row.status = status
+    })
+  }
+  async listUnsentNotifications(staleBefore: string, maxAttempts: number, limit: number) {
+    return this.data.notifications
+      .map((x): NotificationRow => ({ ...x, attempts: x.attempts ?? 1, claimed_at: x.claimed_at ?? x.created_at }))
+      .filter((x) => x.attempts < maxAttempts && (x.status === 'failed' || (x.status === 'pending' && x.claimed_at < staleBefore)))
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .slice(0, limit)
+  }
+  reclaimNotification(row: NotificationRow, staleBefore: string) {
+    return this.store.write((d) => {
+      const x = d.notifications.find((n) => n.dedupe_key === row.dedupe_key)
+      if (!x || x.status !== row.status || (x.attempts ?? 1) !== row.attempts) return false
+      if (x.status === 'pending' && (x.claimed_at ?? x.created_at) >= staleBefore) return false
+      Object.assign(x, { status: 'pending', attempts: row.attempts + 1, claimed_at: now() })
+      return true
+    })
+  }
+
   // --- Public reads: the same projection the anon key gets from Supabase.
   async listPublished(q: PublishedQuery) {
     const d = this.data
@@ -337,16 +378,24 @@ export class FixtureRepository implements Repository {
       rows = rows.filter((s) =>
         d.links.some((l) => l.story_id === s.id && l.entity_type === q.entity!.entity_type && l.entity_id === q.entity!.entity_id),
       )
+    if (q.entities) {
+      const wanted = new Set(q.entities.map((e) => e.entity_type + ':' + e.entity_id))
+      rows = rows.filter((s) => d.links.some((l) => l.story_id === s.id && wanted.has(l.entity_type + ':' + l.entity_id)))
+    }
     if (words.length)
       rows = rows.filter((s) => {
         const hay = [s.title, s.excerpt, s.search_text, s.author_byline ?? ''].join(' ').toLowerCase()
         return words.every((w) => hay.includes(w))
       })
     rows.sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? ''))
+    if (q.order === 'featured') {
+      const rank = (s: Story) => s.featured_rank ?? Number.MAX_SAFE_INTEGER
+      rows.sort((a, b) => rank(a) - rank(b))
+    }
     const offset = q.offset ?? 0
     return {
       total: rows.length,
-      rows: rows.slice(offset, offset + (q.limit ?? 24)).map((s) => pick(s, PUBLISHED_COLUMNS)),
+      rows: rows.slice(offset, offset + (q.limit ?? 24)).map((s) => pick(s, LISTING_COLUMNS)),
     }
   }
   async publishedBySlug(slug: string) {
@@ -366,6 +415,14 @@ export class FixtureRepository implements Repository {
     const live = new Set(d.stories.filter((s) => s.status === 'published').map((s) => s.id))
     return d.links
       .filter((l) => storyIds.includes(l.story_id) && live.has(l.story_id))
+      .map((l) => ({ story_id: l.story_id, entity_type: l.entity_type, entity_id: l.entity_id }))
+  }
+  async publishedLinkIndex(limit: number) {
+    const d = this.data
+    const live = new Set(d.stories.filter((s) => s.status === 'published').map((s) => s.id))
+    return d.links
+      .filter((l) => live.has(l.story_id))
+      .slice(0, limit)
       .map((l) => ({ story_id: l.story_id, entity_type: l.entity_type, entity_id: l.entity_id }))
   }
   async recentPublicMedia(limit: number) {

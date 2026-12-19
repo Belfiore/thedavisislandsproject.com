@@ -25,6 +25,10 @@ type Props = {
   byline: string
   places: EditorOption[]
   events: EditorOption[]
+  /** The researched Island Stories and chapters a story may be linked to. */
+  histories?: EditorOption[]
+  /** The page the writer came from (a path on this site), for a way back. */
+  from?: string | null
   photosEnabled: boolean
   consentVersion: string
 }
@@ -66,7 +70,7 @@ function parseDate(input: DateInput): { date: StoryDate | null; error: string } 
   }
 }
 
-export function StoryEditor({ state, byline, places, events, photosEnabled, consentVersion }: Props) {
+export function StoryEditor({ state, byline, places, events, histories = [], from = null, photosEnabled, consentVersion }: Props) {
   const storyId = state.story.id
   const [draft, setDraft] = useState<Draft>(() => ({
     title: state.revision.title,
@@ -256,7 +260,7 @@ export function StoryEditor({ state, byline, places, events, photosEnabled, cons
   }
 
   // --- Preview and sending -------------------------------------------------------------------
-  const all = useMemo(() => [...places, ...events], [places, events])
+  const all = useMemo(() => [...places, ...events, ...histories], [places, events, histories])
   const previewStory = useMemo<ReaderStory>(() => {
     const ready = draft.photos.filter((p) => p.preview)
     const photos: PublicPhoto[] = ready.map((p) => ({
@@ -348,6 +352,11 @@ export function StoryEditor({ state, byline, places, events, photosEnabled, cons
           <Link href="/account/stories" className="rsLinkButton">
             <ArrowLeft size={16} aria-hidden /> My stories
           </Link>
+          {from && (
+            <Link href={from} className="rsLinkButton" data-back-to={from}>
+              Back to the page you came from
+            </Link>
+          )}
           <SaveIndicator state={save} savedAt={savedAt} message={saveError} />
         </div>
         <div className="rsActions" style={{ margin: 0 }}>
@@ -556,6 +565,16 @@ export function StoryEditor({ state, byline, places, events, photosEnabled, cons
                 readOnly={readOnly}
                 onChange={(links) => change({ links })}
               />
+              {histories.length > 0 && (
+                <LinkPicker
+                  label="Island Stories"
+                  hint="The site’s researched histories, if your memory belongs beside one."
+                  options={histories}
+                  value={draft.links}
+                  readOnly={readOnly}
+                  onChange={(links) => change({ links })}
+                />
+              )}
             </section>
             <section className="rsPanel" aria-labelledby="rs-about-h">
               <h2 id="rs-about-h">About this story</h2>

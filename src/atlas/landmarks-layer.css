@@ -333,3 +333,41 @@
     font-size: 15px;
   }
 }
+
+/* Resident stories on the map: a small terracotta ring on pins that have published stories, a
+   filter that shows only those, and a note in the directory row. Shape as well as colour, so the
+   ring reads without colour vision. */
+.lmPin.told::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+}
+.lmPin.told[data-rank='1']::after {
+  left: 4px;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+}
+.lmGroups .lmGroupMemories {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.lmGroups .lmGroupMemories[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.lmRowStories {
+  color: var(--accent);
+  font-weight: 600;
+}
+.lmMemories {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}

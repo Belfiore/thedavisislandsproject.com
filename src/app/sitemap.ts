@@ -3,12 +3,20 @@ import { places } from '@/content/records'
 import { stories } from '@/content/stories'
 import { houses } from '@/content/houses'
 import { chapterHref, chapters, series } from '@/content/creation'
-export default function sitemap() {
-  return [
+import { sitemapStories } from '@/resident-stories/queries'
+
+// Resident stories join as editors publish them (the cache is cleared on every change).
+export const revalidate = 600
+
+export default async function sitemap() {
+  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://davisislandsproject.com'
+  const residents = await sitemapStories()
+  const fixed = [
     '/',
     '/explore',
     '/village',
     '/stories',
+    '/stories/residents',
     '/storms',
     '/houses',
     '/values',
@@ -24,7 +32,9 @@ export default function sitemap() {
     series.href,
     ...chapters.map(chapterHref),
     ...houses.map((h) => '/houses/' + h.slug),
-  ].map((path) => ({
-    url: new URL(path, process.env.NEXT_PUBLIC_SITE_URL ?? 'https://davisislandsproject.com').href,
-  }))
+  ].map((path) => ({ url: new URL(path, origin).href }))
+  return [
+    ...fixed,
+    ...residents.map((s) => ({ url: new URL('/stories/residents/' + s.slug, origin).href, lastModified: s.updatedAt })),
+  ]
 }

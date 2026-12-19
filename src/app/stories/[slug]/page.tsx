@@ -10,12 +10,18 @@ import { Share } from '@/components/share'
 import { Compass, ArrowLeft } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { ResidentMemoriesSection, aboutHref } from '@/components/resident-stories/memories'
+import { directory } from '@/content/directory'
+import { refsForEntry } from '@/resident-stories/entity-refs'
+import type { LinkRef } from '@/resident-stories/types'
 type Props = { params: Promise<{ slug: string }> }
 async function get({ params }: Props) {
   const { slug } = await params
   return stories.find((s) => s.slug === slug) ?? notFound()
 }
 export const generateStaticParams = () => stories.map(({ slug }) => ({ slug }))
+// Static; resident stories come from the shared cache that every publish refreshes.
+export const revalidate = 600
 export async function generateMetadata(props: Props) {
   const s = await get(props)
   return { title: s.title, description: s.deck, alternates: { canonical: '/stories/' + s.slug } }
@@ -106,6 +112,16 @@ export default async function Read(props: Props) {
           <Save id={s.id} />
           <Share />
         </div>
+        <ResidentMemoriesSection
+          refs={memoryRefs(s)}
+          name={s.title}
+          heading="Memories from residents"
+          invite={s.place ? `Do you remember ${s.place.name}?` : 'Do you have a memory of this?'}
+          from={'/stories/' + s.slug}
+          allHref={aboutHref({ entity_type: 'island_story', entity_id: s.slug })}
+          id="essay-memories"
+          className="essayMemories"
+        />
         <Link className="nextEssay" href={'/stories/' + next.slug}>
           <span className="eyebrow">Read next →</span>
           {next.title}
@@ -113,6 +129,17 @@ export default async function Read(props: Props) {
       </div>
     </article>
   )
+}
+
+/**
+ * Stories linked to this essay, and to the place it is about: someone's memory of the pool
+ * belongs beside the pool's history. A new story is linked to the essay itself.
+ */
+function memoryRefs(s: (typeof stories)[number]): LinkRef[] {
+  const own: LinkRef = { entity_type: 'island_story', entity_id: s.slug }
+  const entry = s.place ? directory.find((e) => e.place === s.place) : undefined
+  const event = s.eventPlace ? directory.find((e) => e.slug === s.eventPlace) : undefined
+  return [own, ...(entry ? refsForEntry(entry) : []), ...(event ? refsForEntry(event) : [])]
 }
 
 function RelatedStory({ id }: { id: StoryId }) {

@@ -42,6 +42,7 @@ import type { IslandBuilding } from '@/content/island'
 import { catalog, landmarkBySlug, placeOf, viewOf } from '@/content/landmark-catalog'
 import { allLandmarks, LandmarkDirectory, LandmarkPins, type Filter } from './landmark-layer'
 import { EventPins, eventYear } from './event-layer'
+import type { AtlasMemories } from '@/resident-stories/types'
 import { houseBySlug, firstYear as houseFirst, type House } from '@/content/houses'
 import { HouseDrawer, HouseLayerPanel, HouseLayerSwitch, HousePins, HouseYearBar, marksOf, shownHouses } from './houses-layer'
 import './atlas.css'
@@ -55,7 +56,7 @@ const StoryDrawer = dynamic(() => import('@/components/landmarks/drawer'), {
 const siteAt = (target?: Place | Building) =>
   target && frontOfWay((typeof target.id === 'number' ? target.id : (target as Place).building) ?? -1)?.building
 
-export default function Atlas({ village = false }: { village?: boolean }) {
+export default function Atlas({ village = false, memories }: { village?: boolean; memories?: AtlasMemories }) {
   const params = useSearchParams()
   const [data, setData] = useState<AtlasData>()
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -478,7 +479,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
         {house ? (
           <HouseDrawer house={house} year={year} close={() => houseQuery({ house: null }, true)} />
         ) : site ? (
-          <BuildingStory id={site} year={year} open={open} close={() => go()}>
+          <BuildingStory id={site} year={year} open={open} close={() => go()} memories={memories?.buildings?.[site]}>
             {year === 2024 && <Surge hour={storm} onHour={setHour} />}
           </BuildingStory>
         ) : mark ? (
@@ -490,6 +491,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             select={(slug) => visit(slug)}
             seeYear={(y) => visit(mark.slug, y)}
             openPlace={(slug) => go(placeBySlug(slug))}
+            memories={memories?.landmarks?.[mark.slug]}
           />
         ) : place || building ? (
           <>
@@ -582,6 +584,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                 onFilter={setFilter}
                 onSelect={(slug) => visit(slug)}
                 onHover={setPointedAt}
+                memories={memories?.landmarks}
               />
             )}
             {!village && !layer && islandEvents.length > 0 && (
@@ -635,7 +638,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             </span>
           )}
           {!village && !layer && status === 'ready' && pinsOn && (
-            <LandmarkPins year={year} filter={filter} active={mark?.slug} hovered={pointedAt} onSelect={(slug) => visit(slug)} onHover={setPointedAt} />
+            <LandmarkPins year={year} filter={filter} active={mark?.slug} hovered={pointedAt} onSelect={(slug) => visit(slug)} onHover={setPointedAt} memories={memories?.landmarks} />
           )}
           {!village && !layer && status === 'ready' && pinsOn && (
             <EventPins year={year} active={place?.slug} onSelect={(slug) => go(spotPlace(slug)!)} />
@@ -655,7 +658,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             })}
         </div>
         {!village && !layer && status === 'ready' && !mark && (
-          <LandmarkDirectory variant="floating" year={year} filter={filter} onFilter={setFilter} onSelect={(slug) => visit(slug)} onHover={setPointedAt} />
+          <LandmarkDirectory variant="floating" year={year} filter={filter} onFilter={setFilter} onSelect={(slug) => visit(slug)} onHover={setPointedAt} memories={memories?.landmarks} />
         )}
         {status === 'loading' && (
           <div className="mapState">

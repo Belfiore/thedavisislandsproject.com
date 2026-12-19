@@ -42,6 +42,10 @@ export async function POST(req: NextRequest, { params }: Ctx) {
         case 'cover':
           await service.setCover(id, input.mediaId)
           break
+        case 'order':
+          // The whole homepage order, first to last. The story in the address is the one moved.
+          await service.orderFeatured(input.ids)
+          break
         default:
           return problem('Unknown action.', 400)
       }

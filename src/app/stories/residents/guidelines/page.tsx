@@ -15,11 +15,6 @@ export default function Guidelines() {
       <section className="rsPage">
         <p className="eyebrow">Resident Stories</p>
         <h1>Guidelines, privacy and credit</h1>
-        <p className="rsLegal rsNarrow" role="note">
-          <strong>Draft for owner review.</strong> The privacy, consent and licence wording on this page has not yet
-          been reviewed by someone qualified. It must be checked before accounts open to the public. This is not legal
-          advice.
-        </p>
         <div className="rsProse">
           <h2>What to share</h2>
           <p>

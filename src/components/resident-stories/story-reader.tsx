@@ -22,6 +22,8 @@ export function ResidentStoryReader({ story, preview = false }: { story: ReaderS
   const gallery = photos.filter((p) => p.id !== story.cover?.id && !inBody.has(p.id))
   const many = photos.length > 1
   const Heading = preview ? 'h2' : 'h1'
+  // On the published page, linked Island Stories have their own section below (research-links.tsx).
+  const places = preview ? story.links : story.links.filter((l) => l.entity_type !== 'island_story')
 
   const figure = (p: PublicPhoto, className = 'rsFigure', eager = false) => (
     <figure className={className} key={p.id} data-photo-id={p.id}>
@@ -78,11 +80,11 @@ export function ResidentStoryReader({ story, preview = false }: { story: ReaderS
         </section>
       )}
 
-      {story.links.length > 0 && (
+      {places.length > 0 && (
         <section className="rsRelated" aria-labelledby="rs-related">
           <h2 id="rs-related">Places and events in this story</h2>
           <ul>
-            {story.links.map((l) => (
+            {places.map((l) => (
               <li key={l.entity_type + l.entity_id}>
                 {l.href ? (
                   <Link href={l.href}>
