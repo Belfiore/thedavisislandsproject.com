@@ -141,6 +141,10 @@
     "creation: story pack (1924-1926)": {
       "readiness": "R4",
       "note": "Batch 99xx complete: six-chapter footnoted narrative, 30 claims, 10 sources, 8 verified open assets, 10 new events, and Claude Code prompt ready for /stories."
+    },
+    "gazetteer: places and businesses, past and present (batch 100xx)": {
+      "readiness": "R2",
+      "note": "2026-12-18. 114 gazetteer rows in 11 categories (40 new in this batch). Current businesses covered from City tax receipts, OSM and business sites. Historic businesses outside the Village and before the 1970s are thin because historic city directories are not available in full view online. Churches: one congregation on the island found. Small named greens not individually listed."
     }
   },
   "counts": {

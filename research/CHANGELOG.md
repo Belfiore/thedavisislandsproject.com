@@ -195,3 +195,12 @@
 - Added research/datasets/village-media/PHOTO_SHOT_LIST.md for Seb's own photos, with a proposed CC BY 4.0 licence credited to Sebastian Belfiore.
 - New package research/village-modern-photos/ (src-9801 to src-9806, ast-9801 to ast-9809, clm-9801 to clm-9804). Reports updated. No binaries committed.
 - The six Bay Isle photos are listed as credited links, not open items: scripts/compile-village-media.mjs accepts only public_domain and CC BY 3.0 as open. Recommended: add CC BY 2.5 and CC BY 4.0 there.
+
+## 2026-12-18 (Batch 100xx: Davis Islands Gazetteer, places and missing businesses)
+
+- New topic package `research/gazetteer/catalog/`: 50 sources, 64 claims, 11 places, 6 buildings, 29 businesses, 18 occupancies (100xx ids).
+- New dataset `research/datasets/gazetteer/`: `places.json` (114 rows, 11 categories), `places.geojson`, `coordinates-lookup.json`, README with field mapping to /places and the Explore pins.
+- New builder `research/tools/gazetteer/`.
+- New prompt `research/reports/prompts/claude-gazetteer-wiring.md`.
+- Conflicts cfl-1001..cfl-1006 added. Research log, coverage, gaps, acquisition queue and next assignment updated.
+- No binaries. Only `research/` changed.

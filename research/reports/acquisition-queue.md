@@ -187,3 +187,10 @@ Draft for A9204 (not sent): "We're building a photo timeline for every shop on E
 - **A9903 — Florida Memory photographs of 1924-1926 Davis Islands dredging, sales office, and hotels:** Repository: State Archives of Florida (`floridamemory.com`). Goal: verify high-resolution public-domain views to supplement NARA aerials `ast-9901` and `ast-9902`. Estimated cost: free online viewing (copy fees only if high-res scans ordered; ask Seb).
 - **A9904 — *Suniland: The Magazine of Florida* (Vols. 1-3, 14 issues, Oct. 1924 - Mar. 1926) full PDFs:** Repository: USF Digital Commons (`https://digitalcommons.usf.edu/suniland/`). Goal: extract editorial articles and additional Davis Islands ads beyond `ast-9746`..`9750`. Blocked: USF PDF downloads returned bot-challenge HTML to curl. Estimated cost: free via browser.
 - **A9905 — *Engineering News-Record* (vols. 92-97, 1924-1926) and *Manufacturers Record* (1924-1926) articles on Davis Islands hydraulic dredging:** Repository: Internet Archive / HathiTrust / engineering library. Goal: verify Northern Dredge & Dock equipment names, dredge capacity, seawall specs, and measured cubic-yard volumes. Estimated cost: free via HathiTrust/IA full-view or library access.
+
+## Batch 100xx acquisition queue (2026-12-18)
+
+- **A10001: Sunbiz (Florida Division of Corporations) entity pages** for LIBRERO'S SCHOOL & DANCE CLUB, DANCING ON THE BOULEVARD LLC and SEABORN SCHOOL, INC. Blocked by HTTP 403 bot check; BisProfiles mirrors used. Estimated cost: free. Needs a normal browser.
+- **A10002: Polk's Tampa city directories 1925-1990** (street and business listings for Davis Islands). HathiTrust later years are search-only; Internet Archive has 1916-1921 only. Goal: historic business sweep and Seaborn continuity. Estimated cost: free via HCPLC library access or on site.
+- **A10003: Tampa Tribune / Tampa Times searches for "Seaborn" 1930-1990** via HCPLC newspaper databases. Goal: continuity of the school. Estimated cost: free with library access.
+- **A10004: Davis Islands Garden Club history page** (digclub.org) and Ronald McDonald House history page, both behind bot checks. Estimated cost: free in a browser.
