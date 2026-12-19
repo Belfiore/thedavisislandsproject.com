@@ -7,6 +7,14 @@
 // own, are left out, as the research says. Large parcels the model did not classify are kept as
 // "not read", never as built or vacant.
 //
+// Between two readings, the atlas shows each lot as the earlier reading saw it and hatches the lots
+// the next reading first shows built (src/content/buildout.ts, lotSpanAt). The counts of those two
+// groups are worked out here, from the readings themselves.
+//
+// Also published, beside the readings and never mixed with them: research's island-wide counts from
+// the Tampa city directories of 1931 to 1961 (datasets/timeline/directory-structure-counts.csv),
+// secondary and unverified, which count listed addresses rather than buildings.
+//
 // Writes public/buildout.json (the lots, fetched by the atlas) and src/content/buildout.generated.json
 // (the snapshots, their counts, claims and sources). Both are ignored by Git.
 import { readFileSync, writeFileSync, globSync } from 'node:fs'
@@ -126,7 +134,35 @@ snapshots.forEach((snap, i) => {
   assert.equal(lots.length, +all.parcels)
 })
 
+// Between each reading and the next: the lots built at the first, and those first seen built at the next.
+const between = snapshots.slice(0, -1).map((snap, i) => {
+  let kept = 0
+  let gained = 0
+  for (const lot of lots) {
+    if (lot.s[i] === 'b') kept++
+    else if (lot.s[i + 1] === 'b') gained++
+  }
+  assert.equal(kept, counts[i].built, snap.id + ' kept')
+  return { from: snap.id, to: snapshots[i + 1].id, kept, gained }
+})
+
 const used = new Set()
+// The city directory counts: one row a directory year, in research's words, with the claims behind it.
+const directories = csv(text('datasets/timeline/directory-structure-counts.csv')).map((r) => {
+  const refs = r.claim_refs.split(/;\s*/).filter(Boolean)
+  assert.ok(refs.length, 'A directory count without a claim, ' + r.year)
+  const cites = new Set()
+  for (const id of refs) {
+    const claim = claims.find((c) => c.id === id)
+    assert.ok(claim, 'Missing claim ' + id)
+    assert.equal(claim.evidence_class, 'unverified_assertion', id + ' is a secondary count')
+    for (const s of claim.source_refs) used.add(s), cites.add(s)
+  }
+  assert.match(r.year, /^\d{4}$/)
+  return { year: +r.year, count: r.directory_total, claims: refs, sources: [...cites] }
+})
+assert.ok(directories.length >= 5, 'The directory counts are missing')
+
 const out = snapshots.map((snap, i) => {
   const claim = claims.find((c) => c.id === snap.claim)
   assert.ok(claim && reviewed.has(claim.id), 'Unreviewed claim ' + snap.claim)
@@ -156,5 +192,5 @@ const cited = [...used].map((id) => {
 })
 
 writeFileSync('public/buildout.json', JSON.stringify({ snapshots: snapshots.map((s) => s.id), lots }))
-writeFileSync('src/content/buildout.generated.json', JSON.stringify({ snapshots: out, sources: cited }, null, 1) + '\n')
+writeFileSync('src/content/buildout.generated.json', JSON.stringify({ snapshots: out, between, directories, sources: cited }, null, 1) + '\n')
 console.log(`Lot build-out checked · ${lots.length} lots · ${snapshots.length} readings · no folios or addresses published`)

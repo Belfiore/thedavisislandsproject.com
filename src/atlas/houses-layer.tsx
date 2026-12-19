@@ -1,15 +1,14 @@
 'use client'
-// The D. P. Davis and Davis-era houses layer on /explore: its switch and legend, the pins over the
-// map, the year slider that walks the houses from 1924 to today, and the preview card of one house.
-// The list of houses in the panel gives every house without the map.
+// The D. P. Davis and Davis-era houses layer on /explore: its legend and list (shown under its switch
+// in map-layers.tsx), the pins over the map, and the preview card of one house. It is one layer among
+// the others, on the island's own timeline: the landmarks, events and lots stay while it is on.
 import Link from 'next/link'
-import { ArrowUpRight, X, History } from 'lucide-react'
+import { ArrowUpRight, X } from 'lucide-react'
 import {
   architectText,
   costText,
   dateText,
   documented,
-  firstYear,
   heroOf,
   houseHref,
   houses,
@@ -18,7 +17,6 @@ import {
   statusText,
   tierBadge,
   unverified,
-  LAYER_TITLE,
   TIER3_LABEL,
   type House,
   type MapState,
@@ -77,20 +75,6 @@ export function HousePins({
   )
 }
 
-/** The switch for the layer, in the panel beside the map. */
-export function HouseLayerSwitch({ on, onToggle }: { on: boolean; onToggle: (on: boolean) => void }) {
-  return (
-    <label className="layerSwitch">
-      <input type="checkbox" role="switch" checked={on} onChange={(e) => onToggle(e.target.checked)} />
-      <span className="switchTrack" aria-hidden="true" />
-      <span>
-        <strong>{LAYER_TITLE}</strong>
-        <small>Davis’s houses, the Davis-era houses around them, and what has been lost</small>
-      </span>
-    </label>
-  )
-}
-
 /** The legend, the Tier 3 switch, the year's count and a list of every house shown. */
 export function HouseLayerPanel({
   year,
@@ -116,7 +100,7 @@ export function HouseLayerPanel({
   const three = at(unverified)
   const listed = [...documented, ...(tier3 ? unverified : [])].filter((h) => stateAt(h, year) !== 'unbuilt')
   return (
-    <section className="houseLayer" aria-label={LAYER_TITLE}>
+    <section className="houseLayer" aria-label="Houses">
       <ul className="houseLegend">
         <li className="tier1">
           <i aria-hidden="true" />
@@ -162,8 +146,8 @@ export function HouseLayerPanel({
       </p>
       {year < lastYear && (
         <p className="houseMapCaveat">
-          Before {lastYear} the map shows the coast only. Today’s buildings are drawn for {lastYear} alone, so
-          the pins stand on open ground.
+          Before {lastYear} no building is drawn island-wide, only lots from aerial photographs from 1938: the pins stand on
+          the land of the year.
         </p>
       )}
       <details className="houseIndex">
@@ -185,34 +169,6 @@ export function HouseLayerPanel({
         Read about the DPD Houses <ArrowUpRight size={17} />
       </Link>
     </section>
-  )
-}
-
-/** The year slider that replaces the dated stops while the houses layer is on. */
-export function HouseYearBar({ year, onYear }: { year: number; onYear: (y: number) => void }) {
-  const stops = [1926, 1931, 1989, 2014, 2020, lastYear]
-  return (
-    <div className="houseYears" role="group" aria-label="Houses by year">
-      <History size={18} aria-hidden="true" />
-      <input
-        type="range"
-        min={firstYear}
-        max={lastYear}
-        step={1}
-        value={year}
-        aria-label="Year"
-        aria-valuetext={year === lastYear ? 'Today, December 2026' : 'End of ' + year}
-        onChange={(e) => onYear(Number(e.target.value))}
-      />
-      <output>{year === lastYear ? 'Today' : year}</output>
-      <div className="houseYearStops">
-        {stops.map((y) => (
-          <button key={y} aria-pressed={year === y} onClick={() => onYear(y)}>
-            {y === lastYear ? 'Today' : y}
-          </button>
-        ))}
-      </div>
-    </div>
   )
 }
 

@@ -21,6 +21,11 @@ export type Place = {
   gap: string
   sections: string[]
   aliases?: string[]
+  /**
+   * A directory place whose record holds from this year on: an event, from the year it happened. The
+   * site's own places have records by year instead, and leave it unset.
+   */
+  since?: number
 }
 // P ids remain browser and contribution keys. Numeric building IDs are OSM ways,
 // independent of the catalog's building IDs and its historical observations.
@@ -113,6 +118,7 @@ export function inPeriod(period: Period, year: number) {
 // Historical markers indicate evidence for the year, never an assumed continuous tenancy.
 export function recordAt(p: Place, year: number) {
   if (inPeriod(release.geometry, year)) return p
+  if (p.since !== undefined && year >= p.since) return p
   if (
     p === bay &&
     [claim('clm-0100'), claim('clm-0101')].some((c) => c.start?.slice(0, 4) === String(year))

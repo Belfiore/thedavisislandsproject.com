@@ -22,7 +22,17 @@ import {
 } from '@/content/island-state'
 import { sources as catalogSources } from '@/content/evidence'
 import spatial from '@/content/spatial.generated.json'
-import { buildoutSources, builtRange, lotsAt, lotSnapshots, lotTotal, nearestLots, type LotSnapshot } from '@/content/buildout'
+import {
+  buildoutSources,
+  builtRange,
+  directoryCounts,
+  directoryCountsBy,
+  lotSnapshots,
+  lotSpanAt,
+  lotStep,
+  lotTotal,
+  type LotSpan,
+} from '@/content/buildout'
 
 const percent = (y: number) => ((y - firstYear) / (lastYear - firstYear)) * 100 + '%'
 const clamp = (y: number) => Math.min(lastYear, Math.max(firstYear, y))
@@ -169,8 +179,8 @@ export function RecordYears({ year, onRecord }: { year: number; onRecord: (year:
   )
 }
 
-/** What is drawn on the map for an earlier year, as swatches. */
-function Key({ state, compare, lots }: { state: IslandState; compare: boolean; lots: LotSnapshot | null }) {
+/** The land drawn for an earlier year, as swatches. The layers' own keys are under their switches (map-layers.tsx). */
+function Key({ state, compare }: { state: IslandState; compare: boolean }) {
   const land = state.land!
   const items: [string, string][] = []
   if (land.status === 'dredging') items.push(['muted', 'Natural islands'])
@@ -181,7 +191,6 @@ function Key({ state, compare, lots }: { state: IslandState; compare: boolean; l
   if (land.plan) items.push(['plan', '1927 plan'])
   if (state.bridges.length) items.push(['bridge', state.bridges.some((b) => b.bridge.geometry_class === 'location_marker') ? 'Bridge (line approximate)' : 'Bridge'])
   if (compare) items.push(['today', 'Today’s coast'])
-  if (lots) items.push(['lotBuilt', 'Lot built'], ['lotEmpty', 'Lot empty'], ['lotUnclear', 'Lot unclear'])
   return (
     <ul className="landKey">
       {items.map(([kind, text]) => (
@@ -194,45 +203,16 @@ function Key({ state, compare, lots }: { state: IslandState; compare: boolean; l
   )
 }
 
-export type Switches = {
-  compare: boolean
-  pins: boolean
-  lots: boolean
-  onCompare: (on: boolean) => void
-  onPins: (on: boolean) => void
-  onLots: (on: boolean) => void
-}
-/** The map's switches: today's coast over an earlier year, the landmark pins, and a year's lot reading. */
-function LandSwitches({ today, reading, compare, pins, lots, onCompare, onPins, onLots }: Switches & { today: boolean; reading: boolean }) {
-  return (
-    <div className="landSwitches">
-      {!today && (
-        <label>
-          <input type="checkbox" checked={compare} onChange={(e) => onCompare(e.target.checked)} /> Compare with today
-        </label>
-      )}
-      <label>
-        <input type="checkbox" checked={pins} onChange={(e) => onPins(e.target.checked)} /> Landmarks
-      </label>
-      {reading && (
-        <label>
-          <input type="checkbox" checked={lots} onChange={(e) => onLots(e.target.checked)} /> Lots
-        </label>
-      )}
-    </div>
-  )
-}
-
 /**
- * The note over the map: the year, the kind of land drawn and its accuracy, the key and the switches.
- * On a phone only its first line stays over the map; the key and switches are in the year panel.
+ * The note over the map: the year, the kind of land drawn, its accuracy and its key. The switches for
+ * what is drawn on it are in the sidebar (map-layers.tsx). On a phone only its first line stays over
+ * the map; the key is in the year panel.
  */
-export function LandNote({ year, ...switches }: { year: number } & Switches) {
+export function LandNote({ year, compare }: { year: number; compare: boolean }) {
   const state = islandState(year)
   const land = state.land
   if (!land) return null
   const today = land.status === 'today'
-  const reading = today ? null : lotsAt(year)
   return (
     <div className="mapNote landNote" data-status={land.status} data-land={land.solid.id}>
       <b>
@@ -240,8 +220,7 @@ export function LandNote({ year, ...switches }: { year: number } & Switches) {
         <small> · ±{land.uncertainty} m</small>
       </b>
       <span>{today ? 'Today’s coast and surveyed building outlines' : landLabel(land)}</span>
-      {!today && <Key state={state} compare={switches.compare} lots={switches.lots ? reading : null} />}
-      <LandSwitches today={today} reading={!!reading} {...switches} />
+      {!today && <Key state={state} compare={compare} />}
     </div>
   )
 }
@@ -314,34 +293,74 @@ function lead(state: IslandState): ReactNode {
 
 const n = (x: number) => x.toLocaleString('en-US')
 /**
- * The lots of a year with an aerial reading: how many of today's lots held a building, how sure the
- * reading is and what disagrees with it. In other years, the nearest readings, with nothing carried.
+ * The lots of a year: in a year with an aerial reading, how many of today's lots held a building, how
+ * sure the reading is and what disagrees with it. Between two readings, the earlier one as drawn and
+ * how many more the next shows built; after the last, the last, carried. Before the first, none.
  */
-function Lots({ year, reading }: { year: number; reading: LotSnapshot | null }) {
-  if (!reading) {
-    const { before, after } = nearestLots(year)
+function Lots({ year, span }: { year: number; span: LotSpan | null }) {
+  const years = lotSnapshots.map((r) => r.years.join('-')).join(', ')
+  if (!span) {
     return (
       <div className="yearLots" data-lots="none">
         <h3>Lots</h3>
         <p>
-          No aerial reading of the lots is known for {year}.{' '}
-          {before && after
-            ? `The nearest are of ${before.when} and ${after.when}.`
-            : after
-              ? `The first is of ${after.when}.`
-              : before
-                ? `The last is of ${before.when}.`
-                : ''}{' '}
-          Lots were read for {lotSnapshots.map((r) => r.years.join('-')).join(', ')}.
+          No aerial reading of the lots is known for {year}. The first is of {lotSnapshots[0].when}. Lots were read for {years}.
         </p>
       </div>
     )
   }
+  const reading = lotSnapshots[span.at]
   const { built, vacant, unclear, notRead } = reading.counts
-  const [low, high] = builtRange(reading.counts)
   const fdot = reading.image.startsWith('FDOT')
+  const method = (
+    <p className="yearLotsMethod">
+      <span className="evidence">{evidenceLabel.interpretation}</span> A model trained on lots read by eye agreed with those
+      readings {reading.agreement}% of the time. The photograph was fitted to today’s street corners within about{' '}
+      {reading.registration_m} m. The lines are today’s lot lines, drawn for every reading: they are not the lots of the time,
+      and no building’s shape is drawn. {fdot ? 'The photograph is not shown until FDOT’s terms for reuse are known.' : 'The photograph itself is not shown here.'}
+    </p>
+  )
+  const conflicts = reading.conflicts.map((c) => (
+    <p key={c.id} className="yearLotsConflict" data-conflict-id={c.id}>
+      Disagreement: {c.title}. {c.status}
+    </p>
+  ))
+  if (span.kind === 'between') {
+    const next = lotSnapshots[span.next]
+    const step = lotStep(span.at)!
+    return (
+      <div className="yearLots" data-lots={reading.id} data-next={next.id} data-span="between">
+        <h3>Lots in {year}</h3>
+        <p>
+          No aerial photograph of {year} has been read. The map shows the lots as the {reading.image} read them, {reading.when}:{' '}
+          <b>{n(step.kept)}</b> built, {n(vacant)} empty and {n(unclear)} that could not be told.
+        </p>
+        <p className="yearLotsCount">
+          <b>{n(step.gained)}</b> more were built by {next.when}, the next reading, drawn in gold. When each was built between the two
+          is not known, so none is counted for {year}.
+        </p>
+        {method}
+        {conflicts}
+        <GeoSources ids={[...new Set([...reading.claim.source_refs, ...next.claim.source_refs])]} />
+      </div>
+    )
+  }
+  if (span.kind === 'after') {
+    return (
+      <div className="yearLots" data-lots={reading.id} data-span="after">
+        <h3>Lots in {year}</h3>
+        <p>
+          No aerial photograph after {reading.when} has been read. The map shows the lots as that one read them: <b>{n(built)}</b>{' '}
+          built, {n(vacant)} empty and {n(unclear)} that could not be told. Today’s measured buildings are drawn for {lastYear} only.
+        </p>
+        {method}
+        <GeoSources ids={reading.claim.source_refs} />
+      </div>
+    )
+  }
+  const [low, high] = builtRange(reading.counts)
   return (
-    <div className="yearLots" data-lots={reading.id}>
+    <div className="yearLots" data-lots={reading.id} data-span="reading">
       <h3>Lots in {reading.when}</h3>
       <p className="yearLotsCount" data-claim-id={reading.claim.id}>
         <b>
@@ -353,24 +372,40 @@ function Lots({ year, reading }: { year: number; reading: LotSnapshot | null }) 
         Read from the {reading.image}, {reading.when}: {n(built)} lots built, {n(vacant)} empty and {n(unclear)} that could not be
         told{notRead ? `, among them ${notRead} large parcels the reading left out` : ''}.
       </p>
-      <p className="yearLotsMethod">
-        <span className="evidence">{evidenceLabel.interpretation}</span> A model trained on lots read by eye agreed with those
-        readings {reading.agreement}% of the time. The photograph was fitted to today’s street corners within about{' '}
-        {reading.registration_m} m. The lines are today’s lot lines, drawn for every reading: they are not the lots of the time,
-        and no building’s shape is drawn. {fdot ? 'The photograph is not shown until FDOT’s terms for reuse are known.' : 'The photograph itself is not shown here.'}
-      </p>
-      {reading.conflicts.map((c) => (
-        <p key={c.id} className="yearLotsConflict" data-conflict-id={c.id}>
-          Disagreement: {c.title}. {c.status}
-        </p>
-      ))}
+      {method}
+      {conflicts}
       <GeoSources ids={reading.claim.source_refs} />
     </div>
   )
 }
 
+/** The city directories' island-wide counts, 1931 to 1961, to the year shown: secondary, and labelled so. */
+const lastCount = directoryCounts.at(-1)?.year ?? 0
+const countsUntil = lotSnapshots.find((r) => r.years[0] > lastCount)?.years[0] ?? lastYear
+function Directories({ year }: { year: number }) {
+  const rows = directoryCountsBy(year)
+  if (!rows.length || year >= countsUntil) return null
+  return (
+    <div className="yearDirectories" data-directories={rows.length}>
+      <h3>Counted in city directories</h3>
+      <ul>
+        {rows.map((r, i) => (
+          <li key={r.year} className={i === rows.length - 1 ? 'latest' : undefined} data-claim-id={r.claims[0]}>
+            <b>{r.year}</b> <span>{r.count}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="yearLotsMethod">
+        <span className="evidence">{evidenceLabel.unverified_assertion}</span> Secondary counts from the Tampa city directories,
+        tabulated by Rodney Kite-Powell. They count listed addresses, not buildings standing, and are not the lot readings.
+      </p>
+      <GeoSources ids={[...new Set(rows.flatMap((r) => r.sources))]} />
+    </div>
+  )
+}
+
 /** The year panel: what Davis Islands was in the year shown, and what that rests on. */
-export function YearPanel({ year, switches, children }: { year: number; switches: Switches; children?: ReactNode }) {
+export function YearPanel({ year, compare, children }: { year: number; compare: boolean; children?: ReactNode }) {
   const state = islandState(year)
   const land = state.land
   if (!land) return null
@@ -393,16 +428,16 @@ export function YearPanel({ year, switches, children }: { year: number; switches
   const drawnFrom = [land.solid, ...land.making, ...(land.plan ? [land.plan] : []), ...land.changes]
   const sourceIds = [...new Set(drawnFrom.flatMap((f) => f.source_refs ?? []))].filter((id) => !id.startsWith('research/'))
   const today = land.status === 'today'
-  const reading = today ? null : lotsAt(year)
   return (
     <section className="yearPanel" aria-labelledby="yearPanelTitle" data-status={land.status}>
       <p className="eyebrow">{today ? 'Davis Islands today' : `Davis Islands at the end of ${year}`}</p>
       <h2 id="yearPanelTitle">{today ? 'Today’s island' : landLabel(land)}</h2>
       <p className="yearLead">{lead(state)}</p>
-      <div className="yearKey">
-        {!today && <Key state={state} compare={switches.compare} lots={switches.lots ? reading : null} />}
-        <LandSwitches today={today} reading={!!reading} {...switches} />
-      </div>
+      {!today && (
+        <div className="yearKey">
+          <Key state={state} compare={compare} />
+        </div>
+      )}
       <dl className="yearFacts">
         <div>
           <dt>{land.status === 'dredging' ? 'Natural islands' : 'Land drawn'}</dt>
@@ -467,7 +502,8 @@ export function YearPanel({ year, switches, children }: { year: number; switches
           ))}
         </ul>
       )}
-      {!today && year >= 1928 && <Lots year={year} reading={reading} />}
+      {!today && year >= 1928 && <Lots year={year} span={lotSpanAt(year)} />}
+      {!today && <Directories year={year} />}
       {statements.length > 0 && (
         <>
           <h3>Dated statements</h3>
@@ -499,7 +535,8 @@ export function YearPanel({ year, switches, children }: { year: number; switches
         <p>
           A year is drawn as it stood on 31 December. An outline is used for the years its source depicts and carried forward,
           labelled, until the next record; a later outline is never drawn for an earlier year. Buildings before 2026 are not
-          drawn island-wide: dated landmarks and records stand as pins.
+          drawn island-wide, because no outline or height of them is known: from November 1938 the lots read on aerial
+          photographs are drawn instead, and dated landmarks and records stand as pins.
         </p>
         {sourceIds.length > 0 && <GeoSources ids={sourceIds} />}
       </details>

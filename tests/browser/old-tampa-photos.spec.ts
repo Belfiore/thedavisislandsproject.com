@@ -49,3 +49,63 @@ test('Events is a Places category and the crash pages open on the map', async ({
   await expect(page.locator('img[src*="squarespace"], img[src*="oldtampaphotos"]')).toHaveCount(0)
   await expect(page.locator('.crashPhotos img')).toHaveCount(3)
 })
+
+test('an event pin names itself on hover and stays a diamond', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/explore?year=1971')
+  // Three had happened by the end of 1971; the 2012 landing waits for its year.
+  await expect(page.locator('[data-event-pin]')).toHaveCount(3)
+  const pin = page.locator('[data-event-pin="f-4c-phantom-crash-1966"]')
+  await expect(pin).toBeVisible()
+  await expect(pin).toHaveAttribute('data-ground', 'land')
+  await pin.hover()
+  await expect(pin).toHaveAttribute('data-hovered', '1')
+  const label = pin.locator('.lmPinLabel')
+  await expect(label).toBeVisible()
+  await expect(label).toHaveText('F-4C Phantom II crash on Davis Islands · 1966')
+  // Grown on hover, still turned 45 degrees: matrix(a, b, ...) with b = a for a square turned on its corner.
+  await expect
+    .poll(async () => {
+      const m = (await pin.locator('i').evaluate((el) => getComputedStyle(el).transform)).match(/matrix\(([^,]+), ([^,]+)/)
+      return m ? Math.abs(Number(m[1]) - Number(m[2])) < 0.01 && Number(m[2]) > 0.8 : false
+    })
+    .toBe(true)
+  await page.mouse.move(5, 5)
+  await expect(pin).toHaveAttribute('data-hovered', '0')
+})
+
+test('events are a filter of the map directory, and an event opens in its own year', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/explore?year=1971')
+  const directory = page.locator('.lmDirectory.panel-variant')
+  await expect(directory.locator('[data-event-row]')).toHaveCount(4)
+  const chip = directory.getByRole('button', { name: 'Events', exact: true })
+  await chip.scrollIntoViewIfNeeded()
+  const before = (await chip.boundingBox())!.y
+  await chip.click()
+  await expect(chip).toHaveAttribute('aria-pressed', 'true')
+  // The switches above say the pins are filtered without moving the chips under the pointer.
+  await expect(page.locator('.mapLayers [data-layer="pins"] .layerBadge')).toContainText('Filtered')
+  await expect(page.locator('.mapLayers [data-layer="events"] .layerBadge')).toContainText('Filtered')
+  expect(Math.abs((await chip.boundingBox())!.y - before)).toBeLessThan(0.5)
+  await expect(directory.locator('[data-landmark-row]')).toHaveCount(0)
+  await expect(directory.locator('[data-event-row]')).toHaveCount(4)
+  await expect(directory).toContainText('4 of 28 places · 3 on the map in 1971')
+  await expect(page.locator('[data-lm-pin][data-match="1"]')).toHaveCount(0)
+  await expect(page.locator('[data-event-pin][data-match="1"]')).toHaveCount(3)
+  await directory.getByRole('searchbox', { name: 'Search landmarks and events' }).fill('helicopter')
+  await expect(directory.locator('[data-event-row]')).toHaveCount(1)
+  await directory.locator('[data-event-row="tampa-police-helicopter-crash-1971"]').click()
+  await expect(page).toHaveURL(/place=tampa-police-helicopter-crash-1971/)
+  await expect(page).toHaveURL(/year=1971/)
+  await expect(page.getByRole('heading', { name: 'Tampa Police Department helicopter crash' })).toBeVisible()
+  await expect(page.locator('[data-event-pin="tampa-police-helicopter-crash-1971"]')).toHaveAttribute('data-active', '1')
+  // Clicking a pin in an earlier year than today opens it there too.
+  await page.goto('/explore?year=1969')
+  await page.locator('[data-event-pin="coliseum-fire-1967"]').click()
+  await expect(page).toHaveURL(/place=coliseum-fire-1967/)
+  await expect(page).toHaveURL(/year=1969/)
+  await expect(page.getByRole('heading', { name: 'Davis Islands Coliseum fire' })).toBeVisible()
+})

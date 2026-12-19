@@ -1,7 +1,8 @@
 'use client'
-// The 24 landmarks on /explore: the pins over the 3D map and the one directory that lists them.
-// Pins are placed by the scene (scene.ts, placeLandmarks) each time the view moves; this file only
-// says what each pin is. The directory gives every landmark without the map.
+// The 24 landmarks on /explore: the pins over the 3D map, and the one place directory that lists them
+// with the events (event-layer.tsx). Pins are placed by the scene (scene.ts, placeLandmarks) each time
+// the view moves; this file only says what each pin is. The directory gives every landmark and event
+// without the map, and its category and search choose which pins stand out.
 import { useState } from 'react'
 import { ChevronDown, Landmark as LandmarkIcon, Search, X } from 'lucide-react'
 import {
@@ -16,11 +17,15 @@ import {
 } from '@/content/landmark-catalog'
 import { landmarksAt } from '@/content/island-state'
 import { Photo, Plate, StatusPill } from '@/components/landmarks/parts'
+import { EventRow, eventWanted, events, happened } from './event-layer'
 import './landmarks-layer.css'
 
+/** The directory's category (a landmark group, `events`, or `all`) and its search. */
 export type Filter = { group: string; query: string }
 export const allLandmarks: Filter = { group: 'all', query: '' }
-const wanted = (l: CatalogLandmark, f: Filter) => inGroup(l, f.group) && matches(l, f.query)
+/** The directory's categories: the landmark groups, then the events. */
+const categories = [...groups, { id: 'events', label: 'Events' }]
+const wanted = (l: CatalogLandmark, f: Filter) => f.group !== 'events' && inGroup(l, f.group) && matches(l, f.query)
 
 /** The directory runs A to Z, ignoring a leading "The". */
 const sorted = [...catalog].sort((a, b) => a.name.replace(/^The /, '').localeCompare(b.name.replace(/^The /, '')))
@@ -90,8 +95,9 @@ export function LandmarkPins({
 }
 
 /**
- * The one directory of landmarks: a search, the category pills, and every landmark with its status
- * in the year shown. On a phone it folds to a pill over the map, so the map has the screen.
+ * The one directory of places on the map: a search, the category pills, and every landmark with its
+ * status in the year shown, then every event with its date. On a phone it folds to a pill over the
+ * map, so the map has the screen.
  */
 export function LandmarkDirectory({
   variant,
@@ -99,20 +105,51 @@ export function LandmarkDirectory({
   filter,
   onFilter,
   active,
+  hovered,
   onSelect,
+  onSelectEvent,
   onHover,
+  hidden,
+  onShow,
 }: {
   variant: 'panel' | 'floating'
   year: number
   filter: Filter
   onFilter: (f: Filter) => void
+  /** The landmark or event open, by slug. */
   active?: string
+  /** The pin or row pointed at, by slug. */
+  hovered?: string
   onSelect: (slug: string) => void
+  onSelectEvent: (slug: string) => void
   onHover: (slug?: string) => void
+  /** Kinds whose pins are switched off on the map, to say so beside their rows. */
+  hidden?: { landmarks?: boolean; events?: boolean }
+  /** Switches a kind's pins back on. */
+  onShow?: (kind: 'landmarks' | 'events') => void
 }) {
   const [open, setOpen] = useState(false)
   const list = sorted.filter((l) => wanted(l, filter))
-  const shownNow = list.filter((l) => stateAt(l, year) !== 'unbuilt').length
+  const found = events.filter((e) => eventWanted(e, filter))
+  const total = catalog.length + events.length
+  const shown = list.length + found.length
+  // Only the pins actually drawn: a kind switched off on the map is not counted.
+  const onMap =
+    (hidden?.landmarks ? 0 : list.filter((l) => stateAt(l, year) !== 'unbuilt').length) +
+    (hidden?.events ? 0 : found.filter((e) => happened(e, year)).length)
+  const count = (id: string) =>
+    id === 'all' ? total : id === 'events' ? events.length : catalog.filter((l) => inGroup(l, id)).length
+  const hiddenNote = (kind: 'landmarks' | 'events') =>
+    hidden?.[kind] && (
+      <p className="lmHidden">
+        {kind === 'landmarks' ? 'Landmark' : 'Event'} pins are off on the map.{' '}
+        {onShow && (
+          <button className="linkButton" onClick={() => onShow(kind)}>
+            Show them
+          </button>
+        )}
+      </p>
+    )
   const body = (
     <>
       <label className="lmSearch">
@@ -121,8 +158,8 @@ export function LandmarkDirectory({
           type="search"
           value={filter.query}
           onChange={(e) => onFilter({ ...filter, query: e.target.value })}
-          placeholder="Search landmarks"
-          aria-label="Search landmarks"
+          placeholder="Search landmarks and events"
+          aria-label="Search landmarks and events"
         />
         {filter.query && (
           <button onClick={() => onFilter({ ...filter, query: '' })} aria-label="Clear the search">
@@ -130,63 +167,98 @@ export function LandmarkDirectory({
           </button>
         )}
       </label>
-      <div className="lmGroups" role="group" aria-label="Landmark categories">
-        {groups.map((g) => (
-          <button key={g.id} aria-pressed={filter.group === g.id} onClick={() => onFilter({ ...filter, group: g.id })}>
+      <div className="lmGroups" role="group" aria-label="Place categories">
+        {categories.map((g) => (
+          <button
+            key={g.id}
+            aria-pressed={filter.group === g.id}
+            data-group={g.id}
+            onClick={() => onFilter({ ...filter, group: g.id })}
+          >
+            {g.id === 'events' && <i className="chipDiamond" aria-hidden="true" />}
             {g.label}
+            <span className="chipCount" aria-hidden="true">
+              {count(g.id)}
+            </span>
           </button>
         ))}
       </div>
       <p className="lmCount" aria-live="polite">
-        {list.length === catalog.length ? `${catalog.length} landmarks` : `${list.length} of ${catalog.length} landmarks`}
-        {year < 2026 && ` · ${shownNow} standing or remembered in ${year}`}
+        {shown === total ? `${catalog.length} landmarks · ${events.length} events` : `${shown} of ${total} places`}
+        {year < 2026 && ` · ${onMap} on the map in ${year}`}
       </p>
-      <ul className="lmRows">
-        {list.map((l) => {
-          const state = stateAt(l, year)
-          return (
-            <li key={l.slug}>
-              <button
-                className={'lmRow ' + state}
-                data-landmark-row={l.slug}
-                aria-current={l.slug === active ? 'true' : undefined}
-                onClick={() => {
-                  setOpen(false)
-                  onSelect(l.slug)
-                }}
-                onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(l.slug)}
-                onPointerLeave={(e) => e.pointerType === 'mouse' && onHover()}
-              >
-                <span className="lmThumb">
-                  {l.cover ? <Photo src={l.cover.thumb_url} alt="" landmark={l} compact /> : <Plate landmark={l} compact note="" />}
-                </span>
-                <span className="lmRowText">
-                  <b>{l.name}</b>
-                  <small>
-                    {state === 'unbuilt' ? `Not yet built in ${year} · ${l.era_label}` : l.era_label}
-                  </small>
-                </span>
-                <StatusPill landmark={l} small />
-              </button>
-            </li>
-          )
-        })}
-        {!list.length && <li className="lmNone">No landmark matches. Try another word or “All”.</li>}
-      </ul>
+      {list.length > 0 && (
+        <>
+          {found.length > 0 && <h3 className="lmRowsTitle">Landmarks</h3>}
+          {hiddenNote('landmarks')}
+          <ul className="lmRows">
+            {list.map((l) => {
+              const state = stateAt(l, year)
+              return (
+                <li key={l.slug}>
+                  <button
+                    className={'lmRow ' + state + (l.slug === hovered ? ' pointed' : '')}
+                    data-landmark-row={l.slug}
+                    aria-current={l.slug === active ? 'true' : undefined}
+                    onClick={() => {
+                      setOpen(false)
+                      onSelect(l.slug)
+                    }}
+                    onPointerEnter={(e) => e.pointerType === 'mouse' && onHover(l.slug)}
+                    onPointerLeave={(e) => e.pointerType === 'mouse' && onHover()}
+                  >
+                    <span className="lmThumb">
+                      {l.cover ? <Photo src={l.cover.thumb_url} alt="" landmark={l} compact /> : <Plate landmark={l} compact note="" />}
+                    </span>
+                    <span className="lmRowText">
+                      <b>{l.name}</b>
+                      <small>{state === 'unbuilt' ? `Not yet built in ${year} · ${l.era_label}` : l.era_label}</small>
+                    </span>
+                    <StatusPill landmark={l} small />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+      {found.length > 0 && (
+        <>
+          {list.length > 0 && <h3 className="lmRowsTitle">Events</h3>}
+          {hiddenNote('events')}
+          <ul className="lmRows">
+            {found.map((e) => (
+              <li key={e.slug}>
+                <EventRow
+                  event={e}
+                  year={year}
+                  active={e.slug === active}
+                  pointed={e.slug === hovered}
+                  onSelect={(slug) => {
+                    setOpen(false)
+                    onSelectEvent(slug)
+                  }}
+                  onHover={onHover}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!shown && <p className="lmNone">Nothing matches. Try another word or “All”.</p>}
     </>
   )
   if (variant === 'panel')
     return (
-      <section className="lmDirectory panel-variant" aria-label="Landmark directory">
-        <h2 className="lmDirectoryTitle">Landmarks</h2>
+      <section className="lmDirectory panel-variant" aria-label="Landmarks and events">
         {body}
       </section>
     )
   return (
-    <section className={'lmDirectory floating' + (open ? ' open' : '')} aria-label="Landmark directory">
+    <section className={'lmDirectory floating' + (open ? ' open' : '')} aria-label="Landmarks and events">
       <button className="lmFold" aria-expanded={open} onClick={() => setOpen(!open)}>
         <LandmarkIcon size={15} aria-hidden="true" />
-        {catalog.length} Landmarks
+        {catalog.length} Landmarks · {events.length} Events
         <ChevronDown size={15} aria-hidden="true" />
       </button>
       {open && <div className="lmFloatingBody">{body}</div>}

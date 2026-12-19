@@ -125,6 +125,7 @@ test('changing periods replaces modern details with the historical evidence and 
   await expect(key).toContainText('Being dredged and filled')
   await expect(key).toContainText('1927 plan')
   const year = page.locator('.yearPanel')
+  await page.getByRole('tab', { name: 'About 1927' }).click()
   await year.getByText('How this year is drawn').click()
   await expect(year).toContainText('11.5 m RMS')
   await expect(year).toContainText('A plan is not proof')

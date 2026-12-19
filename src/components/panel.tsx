@@ -193,7 +193,7 @@ export function Panel({
                   <Evidence id="cfl-0012" />
                 ) : (
                   <p className="summary">
-                    {year === present
+                    {year === present || (record && p.since !== undefined)
                       ? p.gap
                       : 'Unknown · No cataloged observation for this place in the selected year.'}
                   </p>

@@ -7,6 +7,9 @@ const offline = (page: Page) => page.route(archives, (route) => route.abort())
 const note = (page: Page) => page.locator('.landNote')
 const panel = (page: Page) => page.locator('.yearPanel')
 const records = (page: Page) => page.locator('.recordYears')
+const layers = (page: Page) => page.locator('.mapLayers')
+/** On a desktop the year's record is the sidebar's second tab; on a phone it follows the switches. */
+const about = (page: Page) => page.getByRole('tab', { name: /^About / }).click()
 
 function noWebGL(page: Page) {
   return page.addInitScript(() => {
@@ -72,6 +75,7 @@ test('a year with no map of its own carries the last one forward and says so', a
   await offline(page)
   await page.goto('/explore?year=1950')
   await expect(note(page)).toHaveAttribute('data-status', 'carried')
+  await about(page)
   await expect(panel(page).getByRole('heading', { name: 'Last mapped 1942' })).toBeVisible()
   await expect(panel(page)).toContainText('No map of the land in 1950 is known')
   await expect(note(page).locator('.landKey')).toContainText('Water by the next map')
@@ -98,14 +102,16 @@ test('the timeline works from the keyboard: a year at a time, or record to recor
   await expect(note(page)).toHaveAttribute('data-land', 'land-1921')
 })
 
-test('compare with today and the landmark switch stay in the address', async ({ page }) => {
+test('every layer is one switch in the sidebar, and each stays in the address', async ({ page }) => {
   await offline(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/explore?year=1938')
-  await note(page).getByRole('checkbox', { name: 'Compare with today' }).check()
+  const coast = layers(page).getByRole('switch', { name: 'Today’s coastline', exact: true })
+  await coast.check()
   await expect(page).toHaveURL(/compare=1/)
   await expect(note(page).locator('.landKey')).toContainText('Today’s coast')
   await expect(page.locator('[data-lm-pin]').first()).toBeAttached()
-  await note(page).getByRole('checkbox', { name: 'Landmarks' }).uncheck()
+  await layers(page).getByRole('switch', { name: 'Landmarks', exact: true }).uncheck()
   await expect(page).toHaveURL(/pins=0/)
   await expect(page.locator('[data-lm-pin]')).toHaveCount(0)
   // Both carry across a change of year.
@@ -113,6 +119,17 @@ test('compare with today and the landmark switch stay in the address', async ({ 
   await expect(page).toHaveURL(/year=1954/)
   await expect(page).toHaveURL(/compare=1/)
   await expect(page).toHaveURL(/pins=0/)
+  // Events have their own switch, apart from the landmarks.
+  await records(page).getByRole('button', { name: '1969', exact: true }).click()
+  await expect(page.locator('[data-event-pin]')).toHaveCount(2)
+  await layers(page).getByRole('switch', { name: 'Events', exact: true }).uncheck()
+  await expect(page).toHaveURL(/events=0/)
+  await expect(page.locator('[data-event-pin]')).toHaveCount(0)
+  // Today the coastline is the map itself: its row says so and offers no switch.
+  await records(page).getByRole('button', { name: 'Today', exact: true }).click()
+  await expect(layers(page).locator('[data-layer="compare"]')).toContainText('choose one on the timeline')
+  await expect(coast).toHaveCount(0)
+  await expect(layers(page).locator('[data-layer="buildings"]')).toContainText('2025 lidar')
 })
 
 test('no landmark stands on water in any year, and later events wait for their year', async ({ page }) => {
@@ -159,6 +176,7 @@ test('without WebGL the year, its land and its sources stay readable', async ({ 
   await noWebGL(page)
   await page.goto('/explore?year=1938')
   await expect(panel(page)).toContainText('Davis Islands at the end of 1938')
+  await about(page)
   await expect(panel(page).getByRole('heading', { level: 2 }).first()).toContainText('Inferred')
   await records(page).getByRole('button', { name: '1954', exact: true }).click()
   await expect(panel(page)).toContainText('Davis Islands at the end of 1954')
@@ -166,24 +184,51 @@ test('without WebGL the year, its land and its sources stay readable', async ({ 
   await expect(panel(page).locator('[data-source-id="geo-usgs-1956-24000"]').first()).toHaveAttribute('href', /^https:\/\/prd-tnm/)
 })
 
-test('a year with an aerial reading shows its lots as a range; other years name the nearest readings', async ({ page }) => {
+test('a year with an aerial reading shows its lots as a range; a year between two shows the earlier and what the next adds', async ({
+  page,
+}) => {
   await offline(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/explore?year=1957')
+  await about(page)
   const lots = panel(page).locator('.yearLots')
   await expect(lots).toHaveAttribute('data-lots', 'snap-1957')
+  await expect(lots).toHaveAttribute('data-span', 'reading')
   await expect(lots.getByRole('heading', { name: 'Lots in 23 March 1957' })).toBeVisible()
   await expect(lots).toContainText('1,311 to 1,704')
   await expect(lots).toContainText('today’s lot lines')
   await expect(lots.locator('[data-conflict-id="cfl-5202"]')).toBeVisible()
-  await expect(note(page).locator('.landKey')).toContainText('Lot unclear')
-  await note(page).getByRole('checkbox', { name: 'Lots' }).uncheck()
+  const row = layers(page).locator('[data-layer="lots"]')
+  await expect(row).toContainText('Could not be told')
+  const lotSwitch = row.getByRole('switch', { name: 'Built lots', exact: true })
+  await lotSwitch.uncheck()
   await expect(page).toHaveURL(/lots=0/)
-  await expect(note(page).locator('.landKey')).not.toContainText('Lot built')
-  // No reading is carried into a year without one.
+  await expect(row).not.toContainText('Could not be told')
+  await lotSwitch.check()
+  await expect(page).not.toHaveURL(/lots=0/)
+  // Between two readings: the earlier is drawn, and the lots the next first shows built are marked.
   await records(page).getByRole('button', { name: '1952', exact: true }).click()
+  await expect(lots).toHaveAttribute('data-lots', 'snap-1938-39')
+  await expect(lots).toHaveAttribute('data-next', 'snap-1957')
+  await expect(lots).toHaveAttribute('data-span', 'between')
+  await expect(lots).toContainText('No aerial photograph of 1952 has been read')
+  await expect(lots).toContainText('1,090 more were built by 23 March 1957')
+  await expect(row).toContainText('Built by 1957, year not known')
+  // The city directories' counts are shown beside them, as secondary.
+  const counts = panel(page).locator('.yearDirectories')
+  await expect(counts).toContainText('1951')
+  await expect(counts).toContainText('Unverified')
+  // After the last reading it is carried until today, and says so.
+  await page.goto('/explore?year=2005')
+  await about(page)
+  await expect(lots).toHaveAttribute('data-span', 'after')
+  await expect(lots).toContainText('No aerial photograph after')
+  await expect(panel(page).locator('.yearDirectories')).toHaveCount(0)
+  // Before the first photograph no lot is drawn and the switch says why.
+  await records(page).getByRole('button', { name: '1934', exact: true }).click()
   await expect(lots).toHaveAttribute('data-lots', 'none')
-  await expect(lots).toContainText('The nearest are of November 1938 to January 1939 and 23 March 1957')
-  await expect(note(page).getByRole('checkbox', { name: 'Lots' })).toHaveCount(0)
+  await expect(row).toContainText('Not drawn before the first aerial photograph')
+  await expect(row.getByRole('switch')).toHaveCount(0)
   // The photographs read from FDOT flights stay off the site.
   await records(page).getByRole('button', { name: '1976', exact: true }).click()
   await expect(lots).toContainText('not shown until FDOT’s terms for reuse are known')

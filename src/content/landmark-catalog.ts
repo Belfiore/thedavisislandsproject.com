@@ -109,12 +109,15 @@ const fold = (text: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-export function matches(l: CatalogLandmark, query: string) {
+/** Whether every word of a search is in a text, ignoring case and accents. */
+export function matchesText(text: string, query: string) {
   const words = fold(query).split(/\s+/).filter(Boolean)
   if (!words.length) return true
-  const text = fold([l.name, l.short_label, l.address, l.era_label, l.pin_summary].join(' '))
-  return words.every((w) => text.includes(w))
+  const folded = fold(text)
+  return words.every((w) => folded.includes(w))
 }
+export const matches = (l: CatalogLandmark, query: string) =>
+  matchesText([l.name, l.short_label, l.address, l.era_label, l.pin_summary].join(' '), query)
 
 /** The site's own place record for a landmark, where one stands for the same building. */
 export const placeOf = (l: CatalogLandmark): Place | undefined => places.find((p) => p.researchId && l.buildings.includes(p.researchId))

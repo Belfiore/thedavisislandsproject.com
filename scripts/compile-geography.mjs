@@ -194,24 +194,29 @@ const ground = (point, polygons, tolerance) => {
   return inside ? 'in' : edge <= tolerance ? 'edge' : 'out'
 }
 const landmarks = json('src/content/landmark-index.generated.json').landmarks
-const landmarkGround = Object.fromEntries(
-  landmarks.map((l) => [
-    l.slug,
-    Object.fromEntries(
-      outlines
-        .filter((o) => o.polygons && ['land', 'inferred', 'zone'].includes(features.find((x) => x.id === o.id).role))
-        .map((o) => {
-          const f = features.find((x) => x.id === o.id)
-          return [o.id, ground(l.point, o.polygons, Math.max(15, f.positional_uncertainty_m ?? 0))]
-        }),
-    ),
-  ]),
-)
+/** Where a point stands on every dated outline: in, at the edge within the map's accuracy, or out. */
+const groundOf = (point) =>
+  Object.fromEntries(
+    outlines
+      .filter((o) => o.polygons && ['land', 'inferred', 'zone'].includes(features.find((x) => x.id === o.id).role))
+      .map((o) => {
+        const f = features.find((x) => x.id === o.id)
+        return [o.id, ground(point, o.polygons, Math.max(15, f.positional_uncertainty_m ?? 0))]
+      }),
+  )
+const landmarkGround = Object.fromEntries(landmarks.map((l) => [l.slug, groundOf(l.point)]))
+// The events on the map (crashes, a fire, a landing), tested the same way, so none is pinned on water.
+// compile-old-tampa-photos.mjs runs first in `npm run catalog`; without its file there are no events.
+const eventsFile = 'src/content/old-tampa-photos.generated.json'
+const eventGround = existsSync(eventsFile)
+  ? Object.fromEntries(json(eventsFile).events.filter((e) => e.point).map((e) => [e.slug, groundOf(e.point)]))
+  : {}
 const land = features.filter((f) => f.role === 'land')
 assert.ok(land.length >= 3)
 const generated = {
   features,
   landmarkGround,
+  eventGround,
   claims,
   sources,
   maps: maps.map(({ id, title, map_date, url, scale, depicted_start, depicted_end_exclusive }) => ({

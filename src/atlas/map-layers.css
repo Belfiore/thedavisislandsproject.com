@@ -1,0 +1,324 @@
+/* The island atlas's sidebar (atlas.tsx, map-layers.tsx): the list of layers with their switches
+   and keys, then the two views under them, Places and About the year. */
+.sideTitle {
+  font: 700 11px/1.3 var(--sans) !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 8px !important;
+}
+.islandTime .legend .introMap {
+  font-size: 14.5px;
+  margin: -4px 0 18px;
+}
+.mapLayers {
+  margin: 0 0 18px;
+}
+.layerList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf7;
+  overflow: hidden;
+}
+.layerRow + .layerRow {
+  border-top: 1px solid var(--line);
+}
+.layerRow.on {
+  background: #fff;
+}
+.layerHead {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 52px;
+  padding: 8px 12px 8px 10px;
+  cursor: pointer;
+}
+.layerRow.unavailable .layerHead,
+.layerRow[data-layer='buildings'] .layerHead {
+  cursor: default;
+}
+.layerHead:hover {
+  background: #f6f4ea;
+}
+.layerRow.unavailable .layerHead:hover,
+.layerRow[data-layer='buildings'] .layerHead:hover {
+  background: none;
+}
+.layerText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.layerText b {
+  font: 650 14.5px/1.25 var(--sans);
+  color: var(--ink);
+}
+.layerTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+/* 16 px of line and 2 px of padding: no taller than the title's line, so the row keeps its height. */
+.layerBadge {
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: #efe6c8;
+  color: var(--ink);
+  font: 600 11px/16px var(--sans);
+}
+.layerText small {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.layerRow.unavailable .layerText b {
+  color: var(--muted);
+}
+/* The switch: a native checkbox read as a switch, drawn as a track. */
+.layerHead input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.switchTrack {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 23px;
+  border-radius: 12px;
+  background: #cfd5ca;
+  transition: background 0.2s;
+}
+.switchTrack:after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #0003;
+  transition: transform 0.2s;
+}
+.layerHead input:checked + .switchTrack {
+  background: var(--ink);
+}
+.layerRow[data-layer='houses'] .layerHead input:checked + .switchTrack {
+  background: var(--tier1, #a65032);
+}
+.layerHead input:checked + .switchTrack:after {
+  transform: translateX(17px);
+}
+.layerHead input:focus-visible + .switchTrack {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .switchTrack,
+  .switchTrack:after {
+    transition: none;
+  }
+}
+/* Each layer's mark, as it is drawn on the map. */
+.layerMark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+}
+.layerMark i {
+  display: block;
+}
+.markDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid #f7f3e8;
+  box-shadow: 0 0 0 1px #11493355;
+}
+.markDiamond {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--accent);
+  border: 2px solid #f7f3e8;
+  box-shadow: 0 0 0 1px #a6503255;
+  transform: rotate(45deg);
+}
+.markBlock {
+  width: 16px;
+  height: 13px;
+  border-radius: 2px;
+  background: linear-gradient(160deg, #c75f3c 0 45%, #e6dccb 45%);
+  box-shadow: 0 0 0 1px #8b7d6a66;
+}
+.markLot {
+  width: 18px;
+  height: 14px;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, #6f5c4c 0 50%, transparent 50%),
+    repeating-linear-gradient(135deg, #b8892b 0 2px, #cfc99f 2px 4px);
+  box-shadow: 0 0 0 1px #8f876b;
+}
+.markHouse {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tier1, #a65032);
+  border: 2px solid #f2d49a;
+  box-shadow: 0 0 0 1.5px var(--tier1Line, #b8892b);
+}
+.markShore {
+  width: 20px;
+  height: 0;
+  border-top: 2.5px solid var(--ink);
+}
+.layerBody {
+  padding: 0 12px 12px 46px;
+}
+.layerKey {
+  margin: 0 0 4px;
+}
+.layerNote {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.linkButton {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.linkButton:hover {
+  color: var(--accent);
+}
+/* The houses layer's legend and list, under its switch. */
+.layerBody .houseLayer {
+  margin: 2px 0 0;
+}
+.layerBody .houseLayer .more {
+  margin-top: 8px;
+}
+/* Keys for the pins and the later lots, beside the land's (atlas.css, .landKey). */
+.landKey i.pinStanding,
+.landKey i.pinLost,
+.landKey i.pinEvent {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid #f7f3e8;
+  box-shadow: 0 0 0 1px #11493355;
+}
+.landKey i.pinLost {
+  background: #f6ede3;
+  border: 1.5px dashed #9b5a3a;
+  box-shadow: none;
+}
+.landKey i.pinEvent {
+  border-radius: 2px;
+  width: 10px;
+  height: 10px;
+  margin: 0 1px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+.landKey i.lotLater {
+  border: 1px solid #c8b67c;
+  background: repeating-linear-gradient(135deg, #b8892b 0 2px, #c8b67c 2px 4px);
+}
+
+/* Places | About the year */
+.sideTabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 14px;
+  border-radius: 12px;
+  background: #ebe9dc;
+}
+.sideTabs [role='tab'] {
+  flex: 1;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font: 650 13.5px/1.2 var(--sans);
+  color: var(--muted);
+}
+.sideTabs [role='tab']:hover {
+  color: var(--ink);
+}
+.sideTabs [role='tab'][aria-selected='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 4px #10302b24;
+}
+.sideTabs [role='tab']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.sidePanel .yearPanel {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+/* The city directories' counts in the year panel. */
+.yearDirectories {
+  margin-top: 14px;
+}
+.yearDirectories ul {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.yearDirectories li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.yearDirectories li b {
+  font-weight: 650;
+  color: var(--ink);
+}
+.yearDirectories li.latest {
+  color: var(--ink);
+  font-weight: 600;
+}
+.yearDirectories .sourceLinks a {
+  font-size: 12px;
+}
+@media (max-width: 740px) {
+  /* On a phone the places are in the pill over the map, so the sidebar keeps the layers and the year. */
+  .sideTabs,
+  .sidePanel.placesPanel {
+    display: none;
+  }
+  .sidePanel.yearTab[hidden] {
+    display: block;
+  }
+  .islandTime .legend .introMap {
+    display: none;
+  }
+  .layerHead {
+    min-height: 48px;
+  }
+}

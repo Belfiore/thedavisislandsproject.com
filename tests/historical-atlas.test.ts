@@ -3,7 +3,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { builtRange, lotIndexAt, lotsAt, lotSnapshots, lotTotal, nearestLots } from '../src/content/buildout'
+import {
+  builtRange,
+  directoryCounts,
+  directoryCountsBy,
+  lotIndexAt,
+  lotSnapshots,
+  lotSpanAt,
+  lotStep,
+  lotSteps,
+  lotTotal,
+} from '../src/content/buildout'
 import { documentedYears, geoFeatures, geoSource, islandState, landAt } from '../src/content/island-state'
 import { sources as catalogSources } from '../src/content/evidence'
 import { buildoutSources } from '../src/content/buildout'
@@ -53,17 +63,60 @@ test('the readings agree with the research counts and are shown as ranges', () =
   })
 })
 
-test('a reading is shown only in the years its photographs were flown, never carried or interpolated', () => {
+test('a reading is drawn as it is in its own years; between two, the earlier is drawn and the next one marks what it adds', () => {
   assert.deepEqual(
     lotSnapshots.map((s) => s.years),
     [[1938, 1939], [1957], [1965], [1976], [1982], [1984], [1995]],
   )
-  for (const y of [1937, 1940, 1950, 1956, 1958, 1964, 1970, 1981, 1983, 1990, 1996, 2026]) assert.equal(lotsAt(y), null, String(y))
   assert.equal(lotIndexAt(1939), 0)
-  assert.equal(nearestLots(1950).before?.id, 'snap-1938-39')
-  assert.equal(nearestLots(1950).after?.id, 'snap-1957')
-  assert.equal(nearestLots(1930).before, null)
+  // Before the first aerial photograph, no lot is drawn.
+  for (const y of [1879, 1921, 1926, 1930, 1937]) assert.equal(lotSpanAt(y), null, String(y))
+  // In a reading's own years, that reading alone.
+  lotSnapshots.forEach((s, i) => {
+    for (const y of s.years) assert.deepEqual(lotSpanAt(y), { at: i, next: -1, kind: 'reading' }, String(y))
+  })
+  // Between two readings: the earlier, with the next named, never a blend of the two.
+  const between: [number, number, number][] = [
+    [1940, 0, 1], [1952, 0, 1], [1956, 0, 1], [1958, 1, 2], [1964, 1, 2], [1966, 2, 3],
+    [1970, 2, 3], [1981, 3, 4], [1983, 4, 5], [1990, 5, 6],
+  ]
+  for (const [y, at, next] of between) assert.deepEqual(lotSpanAt(y), { at, next, kind: 'between' }, String(y))
+  // After the last reading it is carried, labelled as such.
+  for (const y of [1996, 2005, 2025]) assert.deepEqual(lotSpanAt(y), { at: 6, next: -1, kind: 'after' }, String(y))
   for (const s of lotSnapshots) assert.ok(documentedYears.includes(s.years[0]))
+})
+
+test('between two readings, the lots kept and the lots gained are counted from the published file', () => {
+  assert.equal(lotSteps.length, lotSnapshots.length - 1)
+  lotSteps.forEach((step, i) => {
+    assert.equal(step.from, lotSnapshots[i].id)
+    assert.equal(step.to, lotSnapshots[i + 1].id)
+    assert.equal(step.kept, lotSnapshots[i].counts.built)
+    const gained = lots.lots.filter((l) => l.s[i] !== 'b' && l.s[i + 1] === 'b').length
+    assert.equal(step.gained, gained, step.from)
+    assert.deepEqual(lotStep(i), step)
+  })
+  assert.equal(lotStep(lotSnapshots.length - 1), null)
+  // The research's own transition: 286 built in 1938-39, 1,090 more first read built in 1957.
+  assert.deepEqual([lotSteps[0].kept, lotSteps[0].gained], [286, 1090])
+})
+
+test('the city-directory counts are published as unverified secondary claims, oldest first, never as lots', () => {
+  assert.ok(directoryCounts.length >= 5)
+  const years = directoryCounts.map((d) => d.year)
+  assert.deepEqual(years, [...years].sort((a, b) => a - b))
+  assert.ok(years.every((y) => y >= 1931 && y <= 1961))
+  const known = new Set([...catalogSources.map((s) => s.id), ...buildoutSources.map((s) => s.id)])
+  for (const d of directoryCounts) {
+    assert.ok(d.claims.length > 0, String(d.year))
+    assert.ok(d.sources.length > 0, String(d.year))
+    for (const id of d.sources) assert.ok(known.has(id), `${d.year} cites ${id}`)
+  }
+  assert.deepEqual(
+    directoryCountsBy(1952).map((d) => d.year),
+    years.filter((y) => y <= 1952),
+  )
+  assert.equal(directoryCountsBy(1930).length, 0)
 })
 
 test('every reading year has dated land under it, and none is the dredging', () => {

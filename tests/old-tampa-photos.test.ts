@@ -3,7 +3,10 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { entriesFor, islandEvents, otpEntries } from '../src/content/old-tampa-photos'
-import { directory, mapHref } from '../src/content/directory'
+import { directory, mapHref, spotPlace } from '../src/content/directory'
+import { documentedYears, eventGroundAt } from '../src/content/island-state'
+import { present, recordAt } from '../src/content/records'
+import { eventKinds, eventWanted, eventYear, events, happened } from '../src/atlas/event-layer'
 import { categories } from '../src/content/directory-filter'
 
 const raw = readFileSync('src/content/old-tampa-photos.generated.json', 'utf8')
@@ -60,4 +63,53 @@ test('Events is a Places category, with the crashes and the other island inciden
   assert.ok(entriesFor({ eventId: 'evt-11002' }).some((e) => e.id === 'otp-29'))
   assert.ok(islandEvents.every((e) => e.point[0] < -82.43 && e.point[0] > -82.48))
   assert.equal(islandEvents.find((e) => e.slug === 'f-4c-phantom-crash-1966')!.address, '695 Geneva Place')
+})
+
+test('an event opens on the map from the year it happened, not only today', () => {
+  for (const e of islandEvents) {
+    const year = Number(e.years.match(/\d{4}/)![0])
+    const place = spotPlace(e.slug)
+    assert.ok(place, e.slug)
+    assert.equal(place!.since, year, e.slug)
+    assert.equal(recordAt(place!, year - 1), undefined, `${e.slug} before it happened`)
+    assert.equal(recordAt(place!, year), place, `${e.slug} in its year`)
+    assert.equal(recordAt(place!, present), place, `${e.slug} today`)
+  }
+  // A place that is not an event keeps today's record only.
+  const other = directory.find((e) => e.category !== 'events' && !e.place && !e.landmark && e.point)
+  if (other) assert.equal(spotPlace(other.slug)!.since, undefined)
+})
+
+test('an event pin stands on land in every year it is shown', () => {
+  for (const e of islandEvents) {
+    const from = eventYear(e)
+    for (const y of [...documentedYears, present].filter((y) => y >= from))
+      assert.equal(eventGroundAt(e.slug, y), 'land', `${e.slug} ${y}`)
+  }
+})
+
+test('events are a category of the map directory: chip, search and year', () => {
+  const all = { group: 'all', query: '' }
+  assert.ok(events.every((e) => eventWanted(e, all)))
+  assert.ok(events.every((e) => eventWanted(e, { group: 'events', query: '' })))
+  assert.ok(events.every((e) => !eventWanted(e, { group: 'lost', query: '' })))
+  assert.deepEqual(
+    events.filter((e) => eventWanted(e, { group: 'all', query: 'phantom' })).map((e) => e.slug),
+    ['f-4c-phantom-crash-1966'],
+  )
+  assert.deepEqual(
+    events.map((e) => eventYear(e)),
+    [...events.map((e) => eventYear(e))].sort((a, b) => a - b),
+  )
+  assert.deepEqual(
+    events.filter((e) => happened(e, 1971)).map((e) => e.slug).sort(),
+    ['coliseum-fire-1967', 'f-4c-phantom-crash-1966', 'tampa-police-helicopter-crash-1971'],
+  )
+  assert.equal(events.filter((e) => happened(e, 1965)).length, 0)
+  // The layer names only what had happened by the year shown.
+  const by = (y: number) => eventKinds(events.filter((e) => happened(e, y)))
+  assert.equal(by(1966), 'a crash')
+  assert.equal(by(1969), 'a crash and a fire')
+  assert.equal(by(1971), 'two crashes and a fire')
+  assert.equal(by(present), 'two crashes, a fire and a landing')
 })

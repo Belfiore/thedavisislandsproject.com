@@ -265,6 +265,8 @@ export function spotPlace(slug: string): Place | undefined {
     researchId: e.researchId,
     gap: e.description ?? 'No description is on record yet.',
     sections: [],
+    // An event's record holds from the year it happened, so it opens on the map of that year or later.
+    since: e.category === 'events' ? seenIn(e) : undefined,
   }
 }
 

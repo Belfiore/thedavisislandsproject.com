@@ -79,11 +79,13 @@ test('the map layer follows the year and hides unverified houses by default', as
   const pins = page.locator('.stage [data-house]')
   await expect(pins).toHaveCount(20)
   await expect(page.locator('.stage [data-house].tier3')).toHaveCount(0)
+  // The houses are drawn over the landmarks, not in their place.
+  await expect(page.locator('[data-lm-pin]').first()).toBeAttached()
   // At the end of 1926 nothing documented has been lost; by today seven are ghosts.
-  await page.locator('.houseYears').getByRole('button', { name: '1926' }).click()
+  await page.locator('.recordYears').getByRole('button', { name: '1926', exact: true }).click()
   await expect(page).toHaveURL(/year=1926/)
   await expect(page.locator('.stage [data-house][class*="demolished"]')).toHaveCount(0)
-  await page.locator('.houseYears').getByRole('button', { name: 'Today' }).click()
+  await page.locator('.recordYears').getByRole('button', { name: 'Today', exact: true }).click()
   await expect(page.locator('.stage [data-house][class*="demolished"]')).toHaveCount(7)
   // The unverified tier has its own switch.
   const unverified = page.getByRole('checkbox', { name: /builder is not yet verified/ })

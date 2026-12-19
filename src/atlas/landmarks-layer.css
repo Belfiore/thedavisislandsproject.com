@@ -39,10 +39,16 @@
 .lmPin.eventPin {
   z-index: 1;
 }
+/* An event is a diamond, and stays one when pointed at, focused or open. */
 .lmPin.eventPin i {
   background: var(--accent);
   border-radius: 2px;
   transform: rotate(45deg);
+}
+.lmPin.eventPin:hover,
+.lmPin.eventPin.hovered,
+.lmPin.eventPin:focus-visible {
+  z-index: 3;
 }
 /* The name pill is part of its pin's button: a click on it opens the landmark, as the dot does. It
    is 32 px tall, centred on the dot, so it is an easy target with the mouse and the finger. */
@@ -95,6 +101,22 @@
 .lmPin:focus-visible i {
   transform: scale(1.3);
 }
+.lmPin.eventPin:hover i,
+.lmPin.eventPin.hovered i,
+.lmPin.eventPin:focus-visible i {
+  transform: rotate(45deg) scale(1.3);
+}
+/* An event's name pill carries a small diamond, so it is not taken for a landmark's. */
+.eventPin .lmPinLabel::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: rotate(45deg);
+  flex: none;
+}
 .lmPin:focus-visible {
   outline: none;
 }
@@ -119,6 +141,15 @@
 .lmPin.lost.active i {
   background: #f6ede3;
   border: 3px dashed var(--accent);
+}
+.lmPin.eventPin.active i {
+  left: 8px;
+  top: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--accent);
+  transform: rotate(45deg);
 }
 .lmPin.active .lmPinLabel {
   background: var(--ink);
@@ -190,6 +221,61 @@
   border-color: var(--ink);
   color: #fff;
 }
+.lmGroups button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lmGroups button:hover:not([aria-pressed='true']) {
+  border-color: var(--ink);
+}
+.chipCount {
+  font-weight: 500;
+  /* 0.8 keeps the count at 5.5:1 on the chip's ivory; 0.7 was 4.2:1. */
+  opacity: 0.8;
+}
+.chipDiamond {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--accent);
+  transform: rotate(45deg);
+}
+.lmGroups button[aria-pressed='true'] .chipDiamond {
+  background: #f3c7b4;
+}
+.lmRowsTitle {
+  font: 650 12px/1.3 var(--sans) !important;
+  color: var(--muted);
+  margin: 14px 0 6px !important;
+}
+.lmHidden {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+/* An event's row: a diamond in place of a photograph. */
+.eventThumb {
+  display: grid;
+  place-items: center;
+  background: #f4e8df;
+}
+.eventThumb i {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+  border: 2px solid #f7f3e8;
+  transform: rotate(45deg);
+}
+.lmStatus.event {
+  background: #f4e8df;
+  color: #8a4a2c;
+}
+.lmStatus.event i {
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
 .lmDirectory .lmCount {
   font-size: 12px;
   color: var(--muted);
@@ -211,7 +297,8 @@
   border-bottom: 1px solid var(--line);
   text-align: left;
 }
-.lmRow:hover {
+.lmRow:hover,
+.lmRow.pointed {
   background: #f1efe3;
 }
 .lmRow[aria-current='true'] {

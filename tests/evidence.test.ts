@@ -9,7 +9,7 @@ import { BusinessRecord } from '../src/components/commercial'
 import { PeriodRecord } from '../src/atlas/period'
 import { YearPanel } from '../src/atlas/island-time'
 import { geoClaims } from '../src/content/island-state'
-import { lotSnapshots } from '../src/content/buildout'
+import { directoryCounts, lotSnapshots } from '../src/content/buildout'
 import {
   claims,
   claim,
@@ -195,8 +195,7 @@ test('only cataloged public domain assets use the library image service', () => 
   }
 })
 test('historical overlays use reviewed years and disclose the trimmed preview fit', () => {
-  const switches = { compare: false, pins: true, lots: true, onCompare: () => {}, onPins: () => {}, onLots: () => {} }
-  const panel = renderToStaticMarkup(createElement(YearPanel, { year: 1927, switches }, createElement(PeriodRecord, { year: 1927 })))
+  const panel = renderToStaticMarkup(createElement(YearPanel, { year: 1927, compare: false }, createElement(PeriodRecord, { year: 1927 })))
   for (const term of ['Being dredged', 'A plan is not proof', 'trimmed (70%) ICP', 'Interpretation', 'src-0023', 'data-claim-id="clm-0108"'])
     assert.ok(panel.includes(term), term)
   for (const layer of spatial.layers) {
@@ -207,12 +206,15 @@ test('historical overlays use reviewed years and disclose the trimmed preview fi
 })
 
 test('historical layer notes and commercial cards retain their linked evidence', () => {
-  const switches = { compare: false, pins: true, lots: true, onCompare: () => {}, onPins: () => {}, onLots: () => {} }
-  for (const year of [1879, 1921, 1924, 1927, 1938, 1957, 1966, 1982]) {
-    const html = renderToStaticMarkup(createElement(YearPanel, { year, switches }))
+  for (const year of [1879, 1921, 1924, 1927, 1938, 1952, 1957, 1966, 1982, 2005]) {
+    const html = renderToStaticMarkup(createElement(YearPanel, { year, compare: false }))
     for (const id of html.match(/data-claim-id="(clm-\d+)"/g) ?? []) {
       const claimId = id.slice(15, -1)
-      const original = geoClaims.find((c) => c.id === claimId) ?? lotSnapshots.find((r) => r.claim.id === claimId)?.claim
+      const counted = directoryCounts.find((d) => d.claims.includes(claimId))
+      const original =
+        geoClaims.find((c) => c.id === claimId) ??
+        lotSnapshots.find((r) => r.claim.id === claimId)?.claim ??
+        (counted && { source_refs: counted.sources })
       assert.ok(original, claimId)
       for (const ref of original.source_refs) assert.ok(html.includes('data-source-id="' + ref + '"'), year + ' ' + ref)
     }

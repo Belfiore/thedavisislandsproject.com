@@ -175,7 +175,7 @@ test('the directory searches and filters, and the address follows the open landm
   await expect(rows).toHaveCount(1)
   await expect(rows.first()).toContainText('Davis Islands Coliseum')
   await directory.getByRole('searchbox', { name: 'Search landmarks' }).fill('zzzz')
-  await expect(directory.getByText('No landmark matches')).toBeVisible()
+  await expect(directory.getByText('Nothing matches')).toBeVisible()
   await directory.getByRole('button', { name: 'Clear the search' }).click()
   await expect(rows).toHaveCount(24)
   await directory.locator('[data-landmark-row="venetian-apartments"]').click()

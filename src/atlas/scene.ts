@@ -49,8 +49,11 @@ export interface View {
   house?: Point
   /** Today's coastline drawn over an earlier year's land, for comparison (`?compare=1`). */
   compare?: boolean
-  /** The lot reading to draw on an earlier island, by index, when it has one and lots are on. */
-  lots?: number
+  /**
+   * The lot reading to draw on an earlier island, by index, when lots are on: `at`, and between two
+   * readings `next`, whose newly built lots are hatched (src/content/buildout.ts, lotSpanAt).
+   */
+  lots?: { at: number; next: number }
 }
 /**
  * The way to the sun, as a unit vector: a mid-morning sun in the east-north-east, 48 degrees up.
@@ -122,7 +125,10 @@ export function start(
   if (past) scene.add(past.group)
   // The lot readings, fetched only when a year with one is first shown.
   let lotView: ReturnType<typeof lotLayer> | undefined
-  const showLots = () => lotView?.show(view && !view.village && !view.houses && past?.group.visible ? (view.lots ?? -1) : -1)
+  const showLots = () => {
+    const on = view && !view.village && past?.group.visible && view.lots
+    lotView?.show(on ? view.lots!.at : -1, on ? view.lots!.next : -1)
+  }
   const sun = new T.DirectionalLight('#ffeed3', 2.45)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
@@ -442,6 +448,8 @@ export function start(
   // The landmark pins are placed again only when the view, the frame or the pins themselves change.
   let pinned = ''
   const labelWidths = new Map<string, number>()
+  /** How far apart, in pixels, an event pin stands from a pin at the same spot. */
+  const eventGap = 26
   /**
    * Stands each landmark pin over its point and decides which carry a label. The island-wide view
    * labels only the few anchors; closer in, the featured landmarks; close up, all of them. The open,
@@ -458,13 +466,37 @@ export function start(
     const taken: [number, number, number, number][] = []
     const order = (el: HTMLElement) => (el.dataset.active === '1' ? 0 : el.dataset.hovered === '1' ? 1 : Number(el.dataset.rank) + 1)
     const placed: { el: HTMLElement; left: number; top: number }[] = []
-    for (const el of pins.sort((a, b) => order(a) - order(b))) {
+    const hidden = (el: HTMLElement) =>
+      !view || !!view.walk || view.village || el.dataset.state === 'unbuilt' || el.dataset.ground === 'water' || el.dataset.match === '0'
+    const spot = new Map<HTMLElement, [number, number]>()
+    for (const el of pins) {
+      if (hidden(el)) continue
       const [x, z] = local([Number(el.dataset.lon), Number(el.dataset.lat)])
       const projected = new T.Vector3(x, 8, z).project(camera)
-      const left = ((projected.x + 1) * width) / 2,
-        top = ((1 - projected.y) * height) / 2
-      const out =
-        !view || !!view.walk || view.village || !!view.houses || el.dataset.state === 'unbuilt' || el.dataset.ground === 'water' || el.dataset.match === '0' || left < 6 || left > width - 6 || top < 6 || top > height - 6
+      spot.set(el, [((projected.x + 1) * width) / 2, ((1 - projected.y) * height) / 2])
+    }
+    // An event recorded at a landmark's spot (the Coliseum fire at the Coliseum, the landings at the
+    // airport) stands just beside it on the screen, so each can be seen and pointed at; landmarks
+    // keep their places. Done before the order below, so pointing at a pin never moves it.
+    const settled = [...spot].filter(([el]) => el.dataset.lmPin !== undefined).map(([, at]) => at)
+    for (const el of pins) {
+      const at = spot.get(el)
+      if (!at || el.dataset.eventPin === undefined) continue
+      for (let pass = 0; pass < 3; pass++) {
+        const near = settled.find(([l, t]) => Math.hypot(at[0] - l, at[1] - t) < eventGap - 0.5)
+        if (!near) break
+        const dx = at[0] - near[0],
+          dy = at[1] - near[1],
+          d = Math.hypot(dx, dy)
+        const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : [Math.SQRT1_2, -Math.SQRT1_2]
+        at[0] = near[0] + ux * eventGap
+        at[1] = near[1] + uy * eventGap
+      }
+      settled.push(at)
+    }
+    for (const el of pins.sort((a, b) => order(a) - order(b))) {
+      const [left, top] = spot.get(el) ?? [-1, -1]
+      const out = !spot.has(el) || left < 6 || left > width - 6 || top < 6 || top > height - 6
       el.style.visibility = out ? 'hidden' : 'visible'
       if (out) continue
       el.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
@@ -554,8 +586,9 @@ export function start(
       const [x, z, zoomed, degrees, tilt] = view.camera
       return fly({ x, z, y: 0, zoom: zoomed, turn: (-degrees * Math.PI) / 180, tilt: (tilt * Math.PI) / 180 }, true)
     }
-    // The houses layer frames the houses in any year, or flies to the one opened.
-    if (view.houses && !place && !building) {
+    // A house opened on the houses layer is flown to; with none open, the layer frames the houses.
+    const framesHouses = view.houses && !place && !building && (view.house || !view.landmark)
+    if (framesHouses) {
       const [x, z] = local(view.house ?? housesCentre)
       const span = view.house ? 170 : 1500
       const direction = view.house ? new T.Vector3(0.76, 0.95, 0.77) : width < 650 ? new T.Vector3(0.26, 1.45, 1) : new T.Vector3(1.1, 1.5, 0.9)
@@ -563,7 +596,7 @@ export function start(
       return
     }
     // A landmark is shown from its own chosen view, in any year, and the camera takes its time getting there.
-    const mark = !village && !view.houses && !place && !building ? view.landmark : undefined
+    const mark = !village && !place && !building ? view.landmark : undefined
     // In an earlier year there are no buildings to frame, so the view widens to show the island round it.
     if (mark) return fly(poseOf(inPeriod(release.geometry, view.year) ? mark : { ...mark, span: Math.max(mark.span * 4, 1200), tilt: 45 }, width, height), instant, flightTime)
     let point: Point = village ? [-82.45369, 27.92647] : [-82.4551, 27.9226]
@@ -809,9 +842,11 @@ export function start(
     // The year moves through time without moving the camera: the reader keeps looking where they were.
     // Only a new selection, or a selection crossing between today's close view and the wider view of
     // an earlier island, frames the view again.
-    const selection = view.place || view.building || view.landmark
-    const now = view.houses || view.village || !selection ? 0 : inPeriod(release.geometry, view.year)
-    const aim = JSON.stringify([view.houses, view.house, view.place?.id, view.building?.id, view.camera, view.landmark?.id, now])
+    // The houses layer is a switch like the others: turning it on or off leaves the camera where it is.
+    // Opening or closing a house moves it.
+    const selection = view.place || view.building || view.landmark || view.house
+    const now = view.house || view.village || !selection ? 0 : inPeriod(release.geometry, view.year)
+    const aim = JSON.stringify([view.house, view.place?.id, view.building?.id, view.camera, view.landmark?.id, now])
     if (initial || aim !== aimed) focus(initial)
     aimed = aim
   }
