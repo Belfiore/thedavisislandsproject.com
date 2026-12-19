@@ -31,7 +31,7 @@ export const essays: Record<StoryId, Passage[]> = {
         'Then came the part of the deal that took a little longer. James Covington puts the second payments Davis expected in 1926 at $4 million and the money received below $30,000. A National Register history calls those figures Davis’s share of profits. The distinction is unresolved.',
         'After the Majestic sailed, some people back in Florida would try to solve the mystery of the porthole by doing that subtraction.',
       ],
-      references: ['clm-8214', 'cfl-2201', 'clm-2235', 'clm-2237', 'cfl-8271', 'clm-8222'],
+      references: ['clm-8214', 'cfl-2201', 'clm-2235', 'clm-2237', 'cfl-8271', 'cfl-9903'],
     },
     {
       heading: 'Out of New York',
@@ -93,7 +93,7 @@ export const essays: Record<StoryId, Passage[]> = {
         'The detail that mattered in Lowry’s telling was the door. A steward had seen Davis go in. He’d stayed outside until someone raised the alarm. He hadn’t seen Davis come out. When he went in to look for him, Davis was gone.',
         'The investigator concluded Davis was dead. Lowry paid the claim. That answered the question of whether Davis had walked out. It left the question of the porthole wide open.',
       ],
-      references: ['cfl-8212', 'clm-8222', 'clm-8211', 'clm-8223'],
+      references: ['cfl-8212', 'cfl-9903', 'clm-8211', 'clm-8223'],
     },
     {
       heading: 'Line 24',

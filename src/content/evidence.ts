@@ -16,6 +16,9 @@ export const disputes = {
   'cfl-8241': { heading: 'When did the bowling lanes go in?', include: [] },
   'cfl-8211': { heading: 'October 12 or October 13?', include: [] },
   'cfl-8212': { heading: 'Who was there, and what did they see?', include: [] },
+  // clm-8222 (the captain's suspicion and the rumors) is shown with this dispute. Research plans to
+  // add it to the register group; until then it is included here, and never cited on its own.
+  'cfl-9903': { heading: 'How, and on which day, was D. P. Davis lost?', include: ['clm-8222'] },
   'cfl-2207': { heading: 'Whose names appear in the sales accounts?', include: [] },
   'cfl-2201': { heading: 'How many lots sold on the first day?', include: [] },
   'cfl-0001': { heading: 'What were the islands called?', include: ['clm-0010', 'clm-0011'] },
