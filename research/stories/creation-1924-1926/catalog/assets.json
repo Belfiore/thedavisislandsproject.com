@@ -1,0 +1,159 @@
+[
+  {
+    "id": "ast-9901",
+    "asset_type": "photograph",
+    "title": "Oblique aerial of pre-dredging Depot Key, Grassy Island, Seddon Island, Bayshore and Downtown Tampa (NARA 18-AA-33-20)",
+    "creator": "U.S. War Department, Army Air Service, 4th Photo Section, Maxwell Field",
+    "date_as_cataloged": "1924-12",
+    "date_assessment": "Stamped 'REC'D DECEMBER, 1924'; absence of temporary wooden bridge (opened Nov. 8, 1924) and connecting dredge fill indicates exposure prior to October 1924.",
+    "source_refs": [
+      "src-9903"
+    ],
+    "repository": "National Archives at College Park (via Wikimedia Commons)",
+    "repository_identifier": "NAID 23936827 / 18-AA-33-20 / neg. 0-397-AS",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Florida_-_Tampa_-_NARA_-_23936827.jpg",
+    "place_refs": [
+      "plc-0001",
+      "plc-0002",
+      "plc-0005",
+      "plc-0006"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Public domain: work of the U.S. federal government (War Department, Army Air Service, 1924)."
+  },
+  {
+    "id": "ast-9902",
+    "asset_type": "photograph",
+    "title": "Close-up oblique aerial of pre-dredging Little Grassy Island, Hillsborough River mouth, and Seddon Island (NARA 18-AA-33-26)",
+    "creator": "U.S. War Department, Army Air Service, 4th Photo Section, Maxwell Field",
+    "date_as_cataloged": "1924-12",
+    "date_assessment": "Received December 1924; shows natural Little Grassy Island marsh and Seddon Island docks prior to October 1924 dredging.",
+    "source_refs": [
+      "src-9904"
+    ],
+    "repository": "National Archives at College Park (via Wikimedia Commons)",
+    "repository_identifier": "NAID 23936839 / 18-AA-33-26 / neg. 0-415-AS",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Florida_-_Tampa_-_NARA_-_23936839.jpg",
+    "place_refs": [
+      "plc-0002",
+      "plc-0005",
+      "plc-0006"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Public domain: work of the U.S. federal government (War Department, Army Air Service, 1924)."
+  },
+  {
+    "id": "ast-9903",
+    "asset_type": "photograph",
+    "title": "Palace of Florence Apartments, Davis Islands, Tampa, Florida (built 1925, NRHP #89000969)",
+    "creator": "TampAGS, for AGS Media",
+    "date_as_cataloged": "2009-10-25",
+    "date_assessment": "Modern documentary photograph of the 1925 Mediterranean Revival landmark.",
+    "source_refs": [
+      "src-9906"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:Palace_of_Florence,_Tampa,_Florida.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/Palace_of_Florence%2C_Tampa%2C_Florida.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY-SA 3.0",
+    "rights_statement": "Licensed under Creative Commons Attribution-ShareAlike 3.0 Unported by TampAGS / AGS Media."
+  },
+  {
+    "id": "ast-9904",
+    "asset_type": "photograph",
+    "title": "Palmerin Hotel, 115 East Davis Boulevard, Davis Islands, Tampa, Florida (built 1926)",
+    "creator": "Ebyabe",
+    "date_as_cataloged": "2007-10-07",
+    "date_assessment": "Modern documentary photograph of the 1926 hotel building.",
+    "source_refs": [
+      "src-9906"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:Palmerin_hotel_davis_island.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Palmerin_hotel_davis_island.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 2.5",
+    "rights_statement": "Licensed under Creative Commons Attribution 2.5 Generic by Ebyabe."
+  },
+  {
+    "id": "ast-9905",
+    "asset_type": "photograph",
+    "title": "Spanish Apartments, Davis Boulevard, Davis Islands, Tampa, Florida (built 1925-1926)",
+    "creator": "Ebyabe",
+    "date_as_cataloged": "2006-10-29",
+    "date_assessment": "Modern documentary photograph of 1925-1926 Mediterranean Revival apartment building.",
+    "source_refs": [
+      "src-9906"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:Spanish_apartments_davis_island.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Spanish_apartments_davis_island.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 2.5",
+    "rights_statement": "Licensed under Creative Commons Attribution 2.5 Generic by Ebyabe."
+  },
+  {
+    "id": "ast-9906",
+    "asset_type": "photograph",
+    "title": "100 West Davis Boulevard, Davis Islands, Tampa, Florida (1920s Mediterranean Revival building)",
+    "creator": "Ebyabe",
+    "date_as_cataloged": "2007-10-07",
+    "date_assessment": "Modern documentary photograph of extant 1920s West Davis Boulevard structure.",
+    "source_refs": [
+      "src-9906"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:Tampa_DI_100_W_Davis_Blvd01.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Tampa_DI_100_W_Davis_Blvd01.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY 2.5",
+    "rights_statement": "Licensed under Creative Commons Attribution 2.5 Generic by Ebyabe."
+  },
+  {
+    "id": "ast-9907",
+    "asset_type": "photograph",
+    "title": "Villa de Leon, Davis Islands, Tampa, Florida (1925-1926 Mediterranean Revival landmark)",
+    "creator": "James E. Scholz",
+    "date_as_cataloged": "2013-05-22",
+    "date_assessment": "Modern documentary photograph of surviving 1925-1926 landmark.",
+    "source_refs": [
+      "src-9906"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:Villa_de_Leon.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Villa_de_Leon.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "CC BY-SA 4.0",
+    "rights_statement": "Licensed under Creative Commons Attribution-ShareAlike 4.0 International by James E. Scholz."
+  },
+  {
+    "id": "ast-9908",
+    "asset_type": "photograph",
+    "title": "RMS Majestic departing Southampton, September 2, 1925 (Agence Rol / BnF)",
+    "creator": "Agence photographique Rol",
+    "date_as_cataloged": "1925-09-02",
+    "date_assessment": "Contemporary 1925 photograph of White Star liner RMS Majestic, thirteen months before D. P. Davis's disappearance overboard.",
+    "source_refs": [
+      "src-9907"
+    ],
+    "repository": "Bibliothèque nationale de France (via Wikimedia Commons)",
+    "repository_identifier": "btv1b53154571n",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b0/2-9-25%2C_le_%28paquebot_transatlantique%29_Majestic_quitte_Southampton_%28CNews%29_-_btv1b53154571n.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "Public domain: Bibliothèque nationale de France (Gallica) archival press photograph, 1925."
+  }
+]

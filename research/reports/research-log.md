@@ -1,5 +1,17 @@
 # Research log
 
+## 2026-12-18 (America/New_York): Creation and Land Boom Story Pack 1924-1926, research/creation-story-pack-99xx
+
+Batch 99xx: evidence-backed narrative and primary source pack for `/stories` covering predevelopment Grassy Island and Depot Key, the 1924 legal path, D. P. Davis and his team, dredging and acreage, the Oct. 4, 1924 opening sale, 1925-1926 build-out, and the 1926-1928 bust.
+
+Done:
+- Examined full texts of two Tier A primary court opinions: *State ex rel. Buford v. City of Tampa* (88 Fla. 196, Sept. 9, 1924, `src-9901`) and *Hurst v. D. P. Davis Properties, Inc.* (69 F.2d 333, 5th Cir., Feb. 16, 1934, `src-9902`).
+- Located and visually verified two previously uncataloged U.S. Army Air Service / NARA public-domain aerials (NAID 23936827 and 23936839, received Dec. 1924, exposed pre-Oct. 1924, `ast-9901`, `ast-9902`), five CC BY / CC BY-SA Commons photos of surviving 1925-1926 landmarks (`ast-9903`..`ast-9907`), and a 1925 public-domain BnF photo of RMS *Majestic* (`ast-9908`). All URLs verified HTTP 200. Zero binaries committed.
+- Added `research/stories/creation-1924-1926/` with footnoted six-chapter narrative draft, 1860-1934 timeline, suggested `/stories` chapter outline, and catalog JSON (`src-9901`..`9910`, `clm-9901`..`9930`, `ast-9901`..`9908`, `evt-9901`..`9910`).
+- Updated `research/tools/validate.py` to discover nested topic catalogs via `rglob("catalog")`.
+- Added Claude Code build prompt at `research/reports/prompts/claude-creation-stories.md`.
+- Registered conflicts `cfl-9901`..`9903`, updated `cfl-0005` and `cfl-0007`, and queued blocked archival sources `A9901`..`A9905`.
+
 ## 2026-12-17 (America/New_York): Property Values, 90-Year Sales Database & Market Insights (Batch 96xx)
 
 Seb's ask (t160u-t161u): build a deep, verified database of Davis Islands property values and sales over time, investigate live HCPA feeds/APIs, and uncover decision-grade insights for a `/values` explorer (half financial history story, half interactive market tool).

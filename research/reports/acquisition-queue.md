@@ -180,6 +180,14 @@ Draft for A9204 (not sent): "We're building a photo timeline for every shop on E
 - **A9802: Mapillary coverage of East Davis Boulevard:** Repository: Mapillary (CC BY-SA 4.0). Goal: check for free street-level frames of the Village fronts. Estimated cost: free, but the API needs a registered access token. Seb decides whether to create one.
 - **A9803: Seb's own photos of the 14 buildings:** see research/datasets/village-media/PHOTO_SHOT_LIST.md. Estimated cost: free.
 
+## Batch 99xx acquisition queue (2026-12-18)
+
+- **A9901 — Chronicling America / Library of Congress Florida newspapers (1924-1926):** Repository: Library of Congress (`chroniclingamerica.loc.gov`). Goal: contemporary wire reports on the Oct. 1924 Davis Islands opening sale, dredging, and Oct. 1926 D. P. Davis disappearance. Blocked: API timed out from box. Estimated cost: free (browser or retry).
+- **A9902 — *Tampa Morning Tribune* and *Tampa Daily Times* reels (Aug. 25-27, Oct. 3-15, Nov. 8-9, 1924; Aug. 2-4 and Oct. 13-16, 1926):** Repository: HCPLC microfilm / library newspaper database. Goal: resolve `cfl-0005` (fill volume), `cfl-0006` (temporary bridge), `cfl-0008` (dredging start Oct. 6 vs. 10), `cfl-0009` (Bay Circle sale), and primary Tampa reporting on D. P. Davis's death. Estimated cost: free via library access.
+- **A9903 — Florida Memory photographs of 1924-1926 Davis Islands dredging, sales office, and hotels:** Repository: State Archives of Florida (`floridamemory.com`). Goal: verify high-resolution public-domain views to supplement NARA aerials `ast-9901` and `ast-9902`. Estimated cost: free online viewing (copy fees only if high-res scans ordered; ask Seb).
+- **A9904 — *Suniland: The Magazine of Florida* (Vols. 1-3, 14 issues, Oct. 1924 - Mar. 1926) full PDFs:** Repository: USF Digital Commons (`https://digitalcommons.usf.edu/suniland/`). Goal: extract editorial articles and additional Davis Islands ads beyond `ast-9746`..`9750`. Blocked: USF PDF downloads returned bot-challenge HTML to curl. Estimated cost: free via browser.
+- **A9905 — *Engineering News-Record* (vols. 92-97, 1924-1926) and *Manufacturers Record* (1924-1926) articles on Davis Islands hydraulic dredging:** Repository: Internet Archive / HathiTrust / engineering library. Goal: verify Northern Dredge & Dock equipment names, dredge capacity, seawall specs, and measured cubic-yard volumes. Estimated cost: free via HathiTrust/IA full-view or library access.
+
 ## Batch 100xx acquisition queue (2026-12-18)
 
 - **A10001: Sunbiz (Florida Division of Corporations) entity pages** for LIBRERO'S SCHOOL & DANCE CLUB, DANCING ON THE BOULEVARD LLC and SEABORN SCHOOL, INC. Blocked by HTTP 403 bot check; BisProfiles mirrors used. Estimated cost: free. Needs a normal browser.

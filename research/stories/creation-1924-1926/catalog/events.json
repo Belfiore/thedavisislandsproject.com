@@ -1,0 +1,142 @@
+[
+  {
+    "id": "evt-9901",
+    "title": "Florida Legislature approves Chapter 4882 granting Tampa fee simple title to Hillsborough Bay submerged lands around Grassy Island and Depot Key",
+    "start": "1899-06-01",
+    "end": "1899-06-02",
+    "precision": "day",
+    "source_refs": [
+      "src-9901"
+    ],
+    "claim_refs": [
+      "clm-9901"
+    ]
+  },
+  {
+    "id": "evt-9902",
+    "title": "Florida Legislature passes Chapter 6781 granting Tampa 1,000-year commerce and filling rights in Hillsborough Bay",
+    "start": "1913",
+    "end": "1914",
+    "precision": "year",
+    "source_refs": [
+      "src-9901"
+    ],
+    "claim_refs": [
+      "clm-9902"
+    ]
+  },
+  {
+    "id": "evt-9903",
+    "title": "Florida Legislature passes Chapter 8537 (Riparian Rights Act) confirming riparian owners' right to fill submerged land to the channel edge",
+    "start": "1921",
+    "end": "1922",
+    "precision": "year",
+    "source_refs": [
+      "src-9901"
+    ],
+    "claim_refs": [
+      "clm-9902"
+    ]
+  },
+  {
+    "id": "evt-9904",
+    "title": "City of Tampa and D. P. Davis enter into the submerged-land development contract ($200,000 or permanent bridge and parks within four years)",
+    "start": "1924-02",
+    "end": "1924-03",
+    "precision": "month",
+    "source_refs": [
+      "src-9901"
+    ],
+    "claim_refs": [
+      "clm-9903",
+      "clm-9904"
+    ]
+  },
+  {
+    "id": "evt-9905",
+    "title": "Miami architect Martin L. Hampton signs contract to design initial Mediterranean Revival buildings on Davis Islands",
+    "start": "1924-11",
+    "end": "1924-12",
+    "precision": "month",
+    "source_refs": [
+      "src-0011"
+    ],
+    "claim_refs": [
+      "clm-9920"
+    ]
+  },
+  {
+    "id": "evt-9906",
+    "title": "D. P. Davis Properties expands into 1,500-acre Davis Shores (St. Augustine); 64 building permits issued on Davis Islands by year-end; Coliseum and Palace of Florence built",
+    "start": "1925",
+    "end": "1926",
+    "precision": "year",
+    "source_refs": [
+      "src-9902",
+      "src-0011"
+    ],
+    "claim_refs": [
+      "clm-9910",
+      "clm-9919",
+      "clm-9920",
+      "clm-9923"
+    ]
+  },
+  {
+    "id": "evt-9907",
+    "title": "Florida land boom collapses; lot buyers halt installment payments with Davis Islands improvements only one-third completed",
+    "start": "1926-06",
+    "end": "1926-09",
+    "precision": "month",
+    "source_refs": [
+      "src-9902"
+    ],
+    "claim_refs": [
+      "clm-9924"
+    ]
+  },
+  {
+    "id": "evt-9908",
+    "title": "Davis Islands Country Club (designed by Martin L. Hampton, $150,000) opens with sliding roof over dance floor",
+    "start": "1926-12",
+    "end": "1927-01",
+    "precision": "month",
+    "source_refs": [
+      "src-0001",
+      "src-0003"
+    ],
+    "claim_refs": [
+      "clm-9921"
+    ]
+  },
+  {
+    "id": "evt-9909",
+    "title": "Hydraulic dredging and primary island improvements completed under Stone & Webster's Davis Islands, Inc. (~$9,000,000 total cost)",
+    "start": "1927-11",
+    "end": "1928-01",
+    "precision": "month",
+    "source_refs": [
+      "src-9902",
+      "src-0027"
+    ],
+    "claim_refs": [
+      "clm-9915",
+      "clm-9926"
+    ]
+  },
+  {
+    "id": "evt-9910",
+    "title": "Fifth Circuit decides Hurst v. D. P. Davis Properties, Inc. (69 F.2d 333), upholding the 1926 Stone & Webster transfer",
+    "start": "1934-02-16",
+    "end": "1934-02-17",
+    "precision": "day",
+    "source_refs": [
+      "src-9902"
+    ],
+    "claim_refs": [
+      "clm-9925",
+      "clm-9926",
+      "clm-9927"
+    ]
+  }
+]

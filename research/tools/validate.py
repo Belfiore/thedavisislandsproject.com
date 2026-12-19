@@ -39,7 +39,7 @@ except ImportError:
 
 # Topic packages (ADR-0010) keep their own catalog folder with the same file names
 # and schemas, so parallel research branches do not edit the shared arrays.
-CATALOG_DIRS = [ROOT / "catalog"] + sorted(p for p in ROOT.glob("*/catalog") if p.is_dir())
+CATALOG_DIRS = [ROOT / "catalog"] + sorted(p for p in ROOT.rglob("catalog") if p.is_dir() and p != ROOT / "catalog")
 
 data, ids = {}, {}
 for kind, name in CATALOGS.items():

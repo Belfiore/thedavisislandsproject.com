@@ -1,0 +1,596 @@
+[
+  {
+    "id": "clm-9901",
+    "subject": "plc-0004",
+    "predicate": "statutory_title_1899",
+    "value": "By Chapter 4883 and Chapter 4882, Laws of 1899 (approved June 1, 1899), the Florida Legislature extended Tampa's southern boundary into Hillsborough Bay and granted the city fee simple title to state-held submerged lands, marsh lands, and bay bottom within corporate limits, explicitly noting 'two small islands, namely: Grassy Island and Depot Key'.",
+    "start": "1899-06-01",
+    "end": "1899-06-02",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9901"
+    ],
+    "citation": "State ex rel. Buford v. City of Tampa, 88 Fla. 196, 198-199, 102 So. 336 (Fla. 1924).",
+    "conflict_refs": [
+      "cfl-0001"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9902",
+    "subject": "plc-0004",
+    "predicate": "statutory_chain_1913_1921",
+    "value": "Three subsequent Florida statutes framed the legal path for Davis Islands: Chapter 6781 (1913) granted Tampa 1,000-year rights to widen channels and fill shoals and flats in Hillsborough Bay; Chapter 7304 (1917) vested state title in dredged and shallow tidal islands in the Trustees of the Internal Improvement Fund; and Chapter 8537 (1921, Riparian Rights Act) confirmed riparian proprietors' right to fill submerged lands out to the channel edge.",
+    "start": "1913",
+    "end": "1922",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9901"
+    ],
+    "citation": "State ex rel. Buford v. City of Tampa, 88 Fla. 196, 199-201, 102 So. 336 (Fla. 1924).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9903",
+    "subject": "plc-0004",
+    "predicate": "city_contract_terms_1924",
+    "value": "Under the February 1924 contract between the City of Tampa and D. P. Davis, Davis agreed to pay $200,000 within four years (or convey to the city a permanent bridge and parks built to specification in payment of the purchase price), with no part of the northern development permitted closer than 700 feet to the mainland.",
+    "start": "1924-02",
+    "end": "1924-03",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9901"
+    ],
+    "citation": "State ex rel. Buford v. City of Tampa, 88 Fla. 196, 204-205, 102 So. 336 (Fla. 1924).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9904",
+    "subject": "plc-0004",
+    "predicate": "bulkhead_and_elevation_requirement",
+    "value": "The 1924 contract required Davis to construct 'a concrete wall or bulkhead along the entire Westerly line of sufficient strength and height to support a fill of said premises to a height of not less than seven feet above mean low tide' and make suitable provisions for yacht basins and drainage.",
+    "start": "1924-02",
+    "end": "1924-03",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9901"
+    ],
+    "citation": "State ex rel. Buford v. City of Tampa, 88 Fla. 196, 205, 102 So. 336 (Fla. 1924).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9905",
+    "subject": "plc-0006",
+    "predicate": "predevelopment_hydrography",
+    "value": "In their sworn 1924 answer in Buford v. City of Tampa, Tampa and Davis stated that on roughly half the contract area water depth ran from 4 inches to 5.4 feet, most of the area had less than 2 feet of water, and the mud flats were almost entirely uncovered at very low tide, including spoil deposited by earlier U.S. Government channel dredging.",
+    "start": "1924",
+    "end": "1925",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9901"
+    ],
+    "citation": "State ex rel. Buford v. City of Tampa, 88 Fla. 196, 205-206, 102 So. 336 (Fla. 1924).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9906",
+    "subject": "plc-0001",
+    "predicate": "predevelopment_measured_area",
+    "value": "GIS area measurement of digitized historical charts in research/geography/predevelopment/natural-islands.geojson yields 129.7 acres of natural island land in 1874-1879 (Depot Key 113.4 acres; Grassy Island 16.3 acres) and 113.5 acres in 1912-1921 (Depot Key 94.4 acres; Grassy Island remnant 19.1 acres).",
+    "start": "1874",
+    "end": "1922",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9908"
+    ],
+    "citation": "Equal-area computation from research/geography/predevelopment/natural-islands.geojson (USC&GS 1874-79 and USGS 1912-21).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9907",
+    "subject": "ast-9901",
+    "predicate": "date_and_content_assessment",
+    "value": "NARA aerial 18-AA-33-20 (NAID 23936827), stamped 'TAKEN BY 4TH PHOTO SECTION, MAXWELL FIELD. REC'D DECEMBER, 1924', shows natural Grassy Island, Depot Key, spoil islets, and Seddon Island with no temporary wooden bridge (opened Nov. 8, 1924) and no hydraulic fill connecting the islands, indicating exposure prior to October 1924.",
+    "start": "1924",
+    "end": "1924-10",
+    "precision": "approximate",
+    "evidence_class": "interpretation",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9903"
+    ],
+    "citation": "Visual inspection of NARA NAID 23936827 (18-AA-33-20, neg. 0-397-AS) compared against dredging and bridge dates.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9908",
+    "subject": "ast-9902",
+    "predicate": "date_and_content_assessment",
+    "value": "NARA aerial 18-AA-33-26 (NAID 23936839, received Dec. 1924) shows undisturbed Little Grassy Island marsh directly across the mouth of the Hillsborough River from Seddon Island's railroad docks, confirming pre-October 1924 natural shoreline conditions.",
+    "start": "1924",
+    "end": "1924-10",
+    "precision": "approximate",
+    "evidence_class": "interpretation",
+    "confidence": "supported",
+    "source_refs": [
+      "src-9904"
+    ],
+    "citation": "Visual inspection of NARA NAID 23936839 (18-AA-33-26, neg. 0-415-AS).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9909",
+    "subject": "per-0001",
+    "predicate": "early_biography_and_career",
+    "value": "David Paul Davis was born November 29, 1885 in Green Cove Springs, Florida, moved to Tampa with his family around 1894-1895, worked in Jacksonville real estate (marrying Marjorie Merritt in 1915), and built his early fortune selling South Florida subdivisions in Miami around 1918-1922 before returning to Tampa in 1924.",
+    "start": "1885-11-29",
+    "end": "1924",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0001",
+      "src-0011",
+      "src-8212"
+    ],
+    "citation": "Covington (1978); NRHP MPDF (1989); Hickey USF thesis (2003). Note cfl-0015: grew up in Tampa, not born in Tampa.",
+    "conflict_refs": [
+      "cfl-0015"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9910",
+    "subject": "org-0001",
+    "predicate": "corporate_structure_and_davis_shores",
+    "value": "D. P. Davis Properties, Inc., incorporated in 1924, managed Davis Islands from a Tampa office and (beginning in 1925) the 1,500-acre submerged-land project Davis Shores at St. Augustine from a separate office with separate books of account, relying on lot installment payments to fund both developments.",
+    "start": "1924",
+    "end": "1927",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9902"
+    ],
+    "citation": "Hurst v. D. P. Davis Properties, Inc., 69 F.2d 333, 334 (5th Cir. 1934).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9911",
+    "subject": "org-0002",
+    "predicate": "dredging_contract",
+    "value": "Northern Dredge and Dock Company of Minneapolis, headed by president Lucien Merritt, contracted on August 25, 1924 for $2,000,000 (about $38.9M in 2026 CPI-U dollars) to pump hydraulic fill from Hillsborough Bay to form Davis Islands.",
+    "start": "1924-08-25",
+    "end": "1924-08-26",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0001",
+      "src-0002",
+      "src-9909"
+    ],
+    "citation": "Covington (1978); Meyer (Sunland Tribune vol. 18); BLS CPI-U 1924 multiplier 19.449152x.",
+    "conflict_refs": [
+      "cfl-0005"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9912",
+    "subject": "plc-0004",
+    "predicate": "planned_area_federal_court",
+    "value": "The Fifth Circuit's 1934 opinion states that D. P. Davis Properties' plan was to build a bulkhead around 'this area of about 800 acres' and fill it with soil from Hillsborough Bay.",
+    "start": "1924",
+    "end": "1925",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9902"
+    ],
+    "citation": "Hurst v. D. P. Davis Properties, Inc., 69 F.2d 333, 334 (5th Cir. 1934).",
+    "conflict_refs": [
+      "cfl-0007"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9913",
+    "subject": "plc-0004",
+    "predicate": "modern_875_acre_claim",
+    "value": "Modern municipal and real estate summaries frequently state that Davis Islands spans 875 acres (and occasionally cite '89 million cubic feet' of sand) without citing a contemporary engineering survey; both figures are unverified against primary 1920s records.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-9910"
+    ],
+    "citation": "City of Tampa neighborhood summary and regional web articles; compare cfl-0005 (cubic yards vs cubic feet) and cfl-0007 (area).",
+    "conflict_refs": [
+      "cfl-0005",
+      "cfl-0007"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9914",
+    "subject": "plc-0004",
+    "predicate": "measured_area_1927_and_2026",
+    "value": "GIS measurement gives 851.8 acres for the georeferenced 1927 G. F. Young planned layout (including canals, +/- 50 acres) and 862.4 acres for the modern OpenStreetMap land polygon in public/atlas.json (which reflects later southern airport and seawall adjustments).",
+    "start": "1927",
+    "end": "2027",
+    "precision": "range",
+    "evidence_class": "estimate",
+    "confidence": "approximate",
+    "source_refs": [
+      "src-9908"
+    ],
+    "citation": "Equal-area computation from research/geography/plans/young-1927-plan-outline.geojson and public/atlas.json.",
+    "conflict_refs": [
+      "cfl-0007"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9915",
+    "subject": "plc-0004",
+    "predicate": "dredging_sequence_north_to_south",
+    "value": "Hydraulic fill proceeded generally north to south: Hyde Park and Bay Circle sections at the north end were filled and platted first (November 1924), whereas the February 13, 1926 aerial shows the southern section still open water inside a perimeter dike; dredging finished in late 1927 under Stone & Webster.",
+    "start": "1924-10",
+    "end": "1928-01",
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0001",
+      "src-0003",
+      "src-0027"
+    ],
+    "citation": "Covington (1978); Life on Davis Islands (Nov. 2, 1927); cross-referenced with evt-0020 and evt-0031.",
+    "conflict_refs": [
+      "cfl-0008"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9916",
+    "subject": "evt-0016",
+    "predicate": "executory_contract_terms_and_cpi",
+    "value": "Davis Islands lots were sold on executory contracts with 20 percent cash down and purchase-money notes for deferred installments; consequently, the widely advertised $1,683,582 opening-day total on October 4, 1924 (about $32.7M in 2026 CPI-U dollars) represented contract face value rather than cash collected in full.",
+    "start": "1924-10-04",
+    "end": "1924-10-05",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9902",
+      "src-9909"
+    ],
+    "citation": "Hurst v. D. P. Davis Properties, Inc., 69 F.2d 333, 334 (5th Cir. 1934); BLS CPI-U 1924 multiplier 19.449152x; cross-referenced with batch 22xx.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9917",
+    "subject": "evt-0016",
+    "predicate": "fixed_price_not_auction",
+    "value": "The October 4, 1924 Hyde Park Section release was a fixed-price, first-come-first-served sale limited to two lots per buyer, not an auction; combined face-value sales across the October 4 Hyde Park release and the October 13 Bay Circle release reached $2,711,782.",
+    "start": "1924-10-04",
+    "end": "1924-10-15",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0001",
+      "src-0002"
+    ],
+    "citation": "Covington (1978); Meyer (Sunland Tribune vol. 18); cross-referenced with clm-2201, clm-2203, clm-2241, clm-2242.",
+    "conflict_refs": [
+      "cfl-0009"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9918",
+    "subject": "org-0001",
+    "predicate": "suniland_booster_campaign",
+    "value": "Across its 14-issue run (October 1924 to March 1926), Tampa booster magazine Suniland carried full-page D. P. Davis Properties advertisements framing Davis Islands as 'Tampa in the Bay' and a '$30,000,000 project' (about $570M in 2026 CPI-U dollars).",
+    "start": "1924-10",
+    "end": "1926-04",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9905",
+      "src-9909"
+    ],
+    "citation": "USF Digital Commons Suniland index (issues 1-14); March 1925 ad ast-9750 / clm-9703; BLS CPI-U 1925 multiplier 18.987177x.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9919",
+    "subject": "bld-0008",
+    "predicate": "1925_1926_hotels_and_apartments",
+    "value": "Major 1925-1926 Mediterranean Revival buildings constructed on Davis Islands included the 28-unit Palace of Florence Apartments (1925, NRHP #89000969), the seven-story Mirasol Hotel (86 E. Davis Blvd., begun 1925, open 1926), the Palmerin Hotel (115 E. Davis Blvd., 1926), the Spanish Apartments, and the Bay Isle Commercial Building (238 E. Davis Blvd., begun Aug. 1925, ready Apr. 1926); the planned Davis Arms Hotel at Biscayne and Blanca was begun in 1925 and abandoned.",
+    "start": "1925",
+    "end": "1927",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0011",
+      "src-0012",
+      "src-9906"
+    ],
+    "citation": "NRHP MPDF (1989); Bay Isle NRHP form (1989); Wikimedia Commons documentary photographs ast-9903..9907; cross-referenced with cfl-0011 and cfl-0012.",
+    "conflict_refs": [
+      "cfl-0011",
+      "cfl-0012"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9920",
+    "subject": "plc-0004",
+    "predicate": "architects_and_building_permits_1925_1926",
+    "value": "Miami architect Martin L. Hampton contracted in November 1924 to design initial Mediterranean Revival buildings, with Tampa architect Franklin O. Adams, Jr. representing him from December 1924; building permit activity reached 64 permits by the end of 1925 before falling sharply to 14 permits in all of 1926.",
+    "start": "1924-11",
+    "end": "1927-01",
+    "precision": "month",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0011",
+      "src-0028"
+    ],
+    "citation": "NRHP MPDF (1989) citing City of Tampa building permit ledgers; cross-referenced with clm-9401, clm-9402, clm-9404.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9921",
+    "subject": "plc-0014",
+    "predicate": "country_club_and_yacht_club_distinction",
+    "value": "The Davis Islands Country Club, designed by Martin L. Hampton at a reported cost of $150,000 with a sliding roof over the dance floor, opened in December 1926 (with a nine-hole golf course following); D. P. Davis also organized a Davis Islands Yacht Club in 1925 for regattas, though its planned clubhouse was never built. The older Tampa Yacht & Country Club (founded 1904) is located on the mainland at Ballast Point, not on Davis Islands.",
+    "start": "1925",
+    "end": "1927",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0001",
+      "src-0003"
+    ],
+    "citation": "Covington (1978); Sunland Tribune vol. 25; clarifies frequent conflation with mainland Tampa Yacht & Country Club (cfl-9901).",
+    "conflict_refs": [
+      "cfl-9901"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9922",
+    "subject": "bld-0002",
+    "predicate": "bridges_and_columbia_drive_naming",
+    "value": "Vehicle access began with a temporary wooden bridge from De Leon Street on Bayshore Boulevard (opened November 8, 1924), replaced by the permanent concrete Davis Islands Bridge (dedicated May 16, 1928, about $200,000 or $3.88M in 2026 CPI-U dollars) leading onto Davis Boulevard and Columbia Drive, not Columbus Drive (which is a separate mainland thoroughfare in West Tampa and Ybor City).",
+    "start": "1924-11-08",
+    "end": "1928-05-17",
+    "precision": "day",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0001",
+      "src-0003",
+      "src-9909"
+    ],
+    "citation": "Covington (1978); Sunland Tribune vol. 25; BLS CPI-U 1928 multiplier 19.411368x; clarifies cfl-9902.",
+    "conflict_refs": [
+      "cfl-0006",
+      "cfl-9902"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9923",
+    "subject": "bld-0006",
+    "predicate": "coliseum_1925_opening",
+    "value": "The stock-financed Davis Islands Coliseum opened in 1925 at Chesapeake and Danube avenues as a 40,000-square-foot Moorish/Mediterranean dance, convention, and exhibition hall, remaining a social anchor until fire destroyed it on January 26, 1967.",
+    "start": "1925",
+    "end": "1967-01-27",
+    "precision": "year",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0001",
+      "src-8242"
+    ],
+    "citation": "Covington (1978); Burgert photograph March 23, 1926 (src-8242); cross-referenced with clm-8245, clm-8252, clm-9502.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9924",
+    "subject": "org-0001",
+    "predicate": "summer_1926_collapse",
+    "value": "By the summer of 1926, the Florida land boom had collapsed, real estate prices had shrunk sharply, many lot purchasers at both Davis Islands and Davis Shores had stopped making installment payments, and promised improvements on Davis Islands were 'only about one-third completed'.",
+    "start": "1926-06",
+    "end": "1926-09",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9902"
+    ],
+    "citation": "Hurst v. D. P. Davis Properties, Inc., 69 F.2d 333, 334 (5th Cir. 1934).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9925",
+    "subject": "org-0003",
+    "predicate": "stone_webster_takeover_terms",
+    "value": "To complete Davis Islands, Stone & Webster and associates formed Island Investment Company, subscribed 51 percent of newly created Davis Islands, Inc. for $2,500,000, assumed all Davis Islands development debts, and gave D. P. Davis Properties 49 percent of the stock plus an option to repurchase the 51 percent at a price yielding a $5,000,000 profit.",
+    "start": "1926-08",
+    "end": "1926-09",
+    "precision": "month",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9902"
+    ],
+    "citation": "Hurst v. D. P. Davis Properties, Inc., 69 F.2d 333, 334 (5th Cir. 1934); announced Aug. 2, 1926 (evt-0023).",
+    "conflict_refs": [
+      "cfl-0003"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9926",
+    "subject": "org-0005",
+    "predicate": "completion_cost_and_recovery",
+    "value": "Davis Islands, Inc. completed the promised island improvements at a cost of about $9,000,000 (about $169M in 2026 CPI-U dollars), of which only one-third was realized from existing lot sales contracts.",
+    "start": "1926-08",
+    "end": "1928-06",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9902",
+      "src-9909"
+    ],
+    "citation": "Hurst v. D. P. Davis Properties, Inc., 69 F.2d 333, 334 (5th Cir. 1934); BLS CPI-U 1926 multiplier 18.817329x.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9927",
+    "subject": "org-0001",
+    "predicate": "pledged_stock_and_1927_receivership",
+    "value": "In late 1926, D. P. Davis Properties pledged its 49 percent stake in Davis Islands, Inc. to secure a $200,000 note it could not pay at maturity; Island Investment Company took up the note, and after D. P. Davis Properties entered receivership in 1927, the court approved transferring the 49 percent stock to Island Investment Company in satisfaction of the debt.",
+    "start": "1926-10",
+    "end": "1928-01",
+    "precision": "range",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-9902"
+    ],
+    "citation": "Hurst v. D. P. Davis Properties, Inc., 69 F.2d 333, 334 (5th Cir. 1934); compare $250,000 figure in Covington/Kite-Powell (cfl-0004).",
+    "conflict_refs": [
+      "cfl-0004"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9928",
+    "subject": "per-0001",
+    "predicate": "disappearance_aboard_majestic",
+    "value": "D. P. Davis sailed from New York for Europe aboard White Star's RMS Majestic on October 9, 1926 with his ten-year-old son George and disappeared overboard in the North Atlantic in the early hours of October 12-13, 1926; the ship turned back to search, but his body was never recovered.",
+    "start": "1926-10-09",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-8213",
+      "src-8214",
+      "src-9907"
+    ],
+    "citation": "Evening Star (Oct. 9, 1926); AP report (Oct. 16, 1926); cross-referenced with clm-8211..8221 and ast-9908.",
+    "conflict_refs": [
+      "cfl-9903"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9929",
+    "subject": "per-0001",
+    "predicate": "conflicting_death_accounts",
+    "value": "Accounts of D. P. Davis's disappearance conflict across primary and secondary records: companion Lucille Zehring (also spelled Lucile Gehring) and attorney Le Roy Delaney described an accidental fall through the open porthole of sitting room D42, whereas the ship's captain suspected suicide and press rumors alleged foul play or a staged disappearance; none of these theories was ever conclusively proven.",
+    "start": "1926-10-12",
+    "end": "1926-10-17",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-8211",
+      "src-8214",
+      "src-8217"
+    ],
+    "citation": "AP wire (Oct. 16, 1926, src-8214); Mark Chirnside (2024, src-8211); Kite-Powell (src-8217); cross-referenced with clm-8215..8223.",
+    "conflict_refs": [
+      "cfl-9903"
+    ],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  },
+  {
+    "id": "clm-9930",
+    "subject": "plc-0004",
+    "predicate": "1926_and_1928_hurricanes_context",
+    "value": "The September 18, 1926 hurricane passed about 56 nautical miles west of Tampa and the September 17, 1928 hurricane crossed about 22 nautical miles east; no primary gauge or damage record documents severe surge destruction on Davis Islands itself, though the catastrophic Miami (1926) and Lake Okeechobee (1928) disasters accelerated the statewide collapse of Florida real estate confidence.",
+    "start": "1926-09-18",
+    "end": "1928-09-19",
+    "precision": "range",
+    "evidence_class": "corroborated_fact",
+    "confidence": "supported",
+    "source_refs": [
+      "src-0011"
+    ],
+    "citation": "NRHP MPDF (1989); HURDAT2 storm distances cross-referenced from research/reports/storms-summary.md (evt-1202, evt-1203).",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-18",
+    "recorded_by": "Hattie the Historian"
+  }
+]
