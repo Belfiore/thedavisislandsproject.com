@@ -188,3 +188,21 @@ test('a year with an aerial reading shows its lots as a range; other years name 
   await records(page).getByRole('button', { name: '1976', exact: true }).click()
   await expect(lots).toContainText('not shown until FDOT’s terms for reuse are known')
 })
+
+test('in an early year, unbuilt landmarks stay readable and each pin is named by its visible label', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/explore?year=1938')
+  const row = page.locator('.lmRow.unbuilt').first()
+  await expect(row).toBeVisible()
+  // The row's words are not faded below AA: only the picture and the status dot are.
+  expect(await row.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+  expect(await row.locator('.lmRowText b').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(71, 91, 85)')
+  await page.goto('/explore?year=1969')
+  const pins = page.locator('[data-lm-pin]')
+  await expect(page.locator('[data-lm-pin="davis-islands-coliseum"]')).toHaveAttribute('data-state', 'lost')
+  for (const pin of await pins.all()) {
+    const label = (await pin.locator('.lmPinLabel').textContent())!.trim().toLowerCase()
+    expect((await pin.getAttribute('aria-label'))!.toLowerCase()).toContain(label)
+  }
+})
