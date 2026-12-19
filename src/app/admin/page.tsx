@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { localEdition } from '@/community/edition'
 import { AdminItems } from '@/components/resident-stories/admin/admin-items'
+import { FeaturedOrder } from '@/components/resident-stories/admin/featured-order'
 import { adminGate, NotAnEditor } from './gate'
 
 export const metadata: Metadata = { title: 'Moderation', robots: { index: false, follow: false } }
@@ -11,6 +12,7 @@ const QUEUES = [
   ['pending', 'Waiting for review'],
   ['changes', 'Changes requested'],
   ['published', 'Published'],
+  ['featured', 'Homepage'],
   ['reports', 'Reported'],
   ['places', 'Suggested places'],
   ['removals', 'Removal requests'],
@@ -31,6 +33,7 @@ export default async function Moderation({ searchParams }: Props) {
     pending: data.pending.length,
     changes: data.changes.length,
     published: data.published.length,
+    featured: data.featured.length,
     reports: data.reports.length,
     places: data.places.length,
     removals: data.removals.length,
@@ -110,6 +113,8 @@ export default async function Moderation({ searchParams }: Props) {
         ) : (
           <p className="rsNote">No resident stories are published yet.</p>
         ))}
+
+      {queue === 'featured' && <FeaturedOrder stories={data.featured} />}
 
       {queue === 'reports' && (
         <AdminItems
