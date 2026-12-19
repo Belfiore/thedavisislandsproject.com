@@ -1,8 +1,15 @@
 import { Suspense } from 'react'
 import Atlas from '@/atlas/atlas'
 import Link from 'next/link'
+import { memoryIndex } from '@/resident-stories/queries'
+import { landmarkMemories } from '@/resident-stories/memory-maps'
 export const metadata = { title: 'Explore the island', alternates: { canonical: '/explore' } }
-export default function Page() {
+// Static. Which landmarks have resident stories comes from the shared story cache, refreshed on every publish.
+export const revalidate = 600
+
+export default async function Page() {
+  const index = await memoryIndex()
+  const memories = index.available ? { landmarks: landmarkMemories(index.byRef) } : undefined
   return (
     <Suspense
       fallback={
@@ -11,7 +18,7 @@ export default function Page() {
         </p>
       }
     >
-      <Atlas />
+      <Atlas memories={memories} />
     </Suspense>
   )
 }

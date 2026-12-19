@@ -13,6 +13,7 @@ import {
   type TrackPoint,
 } from '@/content/storms'
 import { LayerTag, shortSource } from './common'
+import { StormAccounts, type StormAccountsData } from '@/components/resident-stories/storm-accounts'
 
 const status: Record<string, string> = {
   HU: 'Hurricane',
@@ -47,7 +48,7 @@ const yearMin = 1920
 const yearMax = 2026
 const nmMax = 150
 
-export function TrackViewer() {
+export function TrackViewer({ accounts }: { accounts?: StormAccountsData } = {}) {
   const [selected, select] = useState(helene.id)
   const [view, setView] = useState<View>('region')
   const [hover, setHover] = useState<TrackPoint | null>(null)
@@ -223,6 +224,8 @@ export function TrackViewer() {
       </div>
 
       <Strip selected={selected} select={select} />
+
+      <StormAccounts storm={storm} data={accounts} />
 
       <details className="tableView">
         <summary>All {storms.length} storms as a table</summary>

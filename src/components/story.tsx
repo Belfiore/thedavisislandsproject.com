@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { MemoriesPanel } from '@/components/resident-stories/memories-panel'
+import type { MemoryGroup } from '@/resident-stories/types'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -322,12 +324,15 @@ export function BuildingStory({
   open,
   close,
   children,
+  memories,
 }: {
   id: string
   year: number
   open: (id: string) => void
   close: () => void
   children?: ReactNode
+  /** Resident stories about this building and the businesses on record in it, when switched on. */
+  memories?: MemoryGroup[]
 }) {
   const site = building(id)!
   const start = built(id)
@@ -439,6 +444,14 @@ export function BuildingStory({
           <p className="summary">Unknown · Research has found no business at this address.</p>
         )}
       </section>
+      {memories && (
+        <MemoriesPanel
+          key={id}
+          groups={memories}
+          from={'/village?building=' + id}
+          title="Remembered here"
+        />
+      )}
       <section aria-label="Building history">
         <h3>Building history</h3>
         <HistoryPhotos id={id} title={titleOf(site)} />

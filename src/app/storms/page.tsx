@@ -19,7 +19,11 @@ import { StormTheatre } from '@/components/storms/storm-theatre'
 import { ClaimsLadder, BlockGroups } from '@/components/storms/claims'
 import { DemolitionsByYear, RebuildSinceHelene } from '@/components/storms/rebuild-chart'
 import { Cite, LayerTag } from '@/components/storms/common'
+import { memoriesByEntity } from '@/resident-stories/queries'
 import './storms.css'
+
+// Static, with resident accounts from the shared story cache (refreshed on every publish).
+export const revalidate = 600
 
 export const metadata = {
   title: 'Storms',
@@ -38,7 +42,12 @@ const closest = storms
   .sort((a, b) => a.closestNm! - b.closestNm!)[0]
 const tracked = storms.filter((s) => s.track).length
 
-export default function StormsPage() {
+export default async function StormsPage() {
+  // Every storm's resident accounts in one cached read, so choosing a storm shows its own at once.
+  const accounts = await memoriesByEntity(
+    storms.map((s) => ({ entity_type: 'event' as const, entity_id: s.id })),
+    3,
+  )
   return (
     <article className="storms">
       <header className="wrap stormsHead">
@@ -109,7 +118,7 @@ export default function StormsPage() {
             storm on the strip or the map to see its track and what the record says it did here.
           </p>
         </div>
-        <TrackViewer />
+        <TrackViewer accounts={accounts} />
         <Cite ids={['src-1206', 'src-1207']} />
       </section>
 

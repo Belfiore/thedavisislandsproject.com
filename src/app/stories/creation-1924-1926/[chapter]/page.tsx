@@ -5,6 +5,7 @@ import { chapterBySlug, chapterRefs, chapters, photo, series } from '@/content/c
 import { ChapterBody, ChapterNav, ChapterRail, SourcesDrawer } from '@/components/creation/series'
 import { SeriesViewer } from '@/components/creation/photos'
 import { MasterTimeline } from '@/components/creation/timeline'
+import { ResidentMemoriesSection, aboutHref } from '@/components/resident-stories/memories'
 
 type Props = { params: Promise<{ chapter: string }> }
 async function get({ params }: Props) {
@@ -13,6 +14,8 @@ async function get({ params }: Props) {
 }
 export const dynamicParams = false
 export const generateStaticParams = () => chapters.map((c) => ({ chapter: c.slug }))
+// Static; resident stories come from the shared cache that every publish refreshes.
+export const revalidate = 600
 export async function generateMetadata(props: Props) {
   const c = await get(props)
   return {
@@ -57,6 +60,17 @@ export default async function ChapterPage(props: Props) {
             </Link>
           </div>
         </details>
+      </div>
+      <div className="seriesBody">
+        <ResidentMemoriesSection
+          refs={[{ entity_type: 'island_story', entity_id: `${series.slug}/${chapter.slug}` }]}
+          name={chapter.title}
+          heading="The island, in their own words"
+          invite="Did your family know the island in these years?"
+          from={`${series.href}/${chapter.slug}`}
+          allHref={aboutHref({ entity_type: 'island_story', entity_id: `${series.slug}/${chapter.slug}` })}
+          id="chapter-memories"
+        />
       </div>
       <ChapterNav chapter={chapter} />
     </article>

@@ -22,12 +22,17 @@ import { Compass, ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { Share } from '@/components/share'
 import { OldTampaPhotos } from '@/components/old-tampa-photos'
+import { ResidentMemoriesSection, aboutHref } from '@/components/resident-stories/memories'
+import { refsForEntry } from '@/resident-stories/entity-refs'
 type Props = { params: Promise<{ slug: string }> }
 async function get({ params }: Props) {
   return entryBySlug((await params).slug) ?? notFound()
 }
 export const generateStaticParams = () => directory.map(({ slug }) => ({ slug }))
 export const dynamicParams = false
+// Static, with resident stories from a shared cache that every publish, change or withdrawal
+// refreshes at once (src/resident-stories/queries.ts). Ten minutes is only the fallback.
+export const revalidate = 600
 export async function generateMetadata(props: Props) {
   const e = await get(props)
   return {
@@ -99,6 +104,20 @@ function DirectoryRecord({ e, heading = 'In the neighborhood directory' }: { e: 
   )
 }
 
+/** Memories of this entry, under its own name, beneath the record. */
+function Memories({ e }: { e: DirectoryEntry }) {
+  const refs = refsForEntry(e)
+  return (
+    <ResidentMemoriesSection
+      refs={refs}
+      name={e.name}
+      from={'/places/' + e.slug}
+      allHref={aboutHref(refs[0])}
+      className="placeMemories"
+    />
+  )
+}
+
 /** A place from the research gazetteer that is not one of the site's own records. */
 function GazetteerPlace({ e }: { e: DirectoryEntry }) {
   const map = mapHref(e)
@@ -153,6 +172,7 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
         eventId={e.category === 'events' ? e.id : undefined}
         extraPlaceId={e.id}
       />
+      <Memories e={e} />
     </article>
   )
 }
@@ -258,6 +278,7 @@ export default async function PlacePage(props: Props) {
           </div>
         </section>
       )}
+      <Memories e={e} />
     </article>
   )
 }
