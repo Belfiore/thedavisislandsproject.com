@@ -232,6 +232,17 @@ export const documentedYears: number[] = [
 export const previousDocumented = (year: number) => documentedYears.filter((y) => y < year).at(-1) ?? null
 export const nextDocumented = (year: number) => documentedYears.find((y) => y > year) ?? null
 
+/**
+ * The year to show a lost landmark in: the last year it stood whose land was drawn from a dated map
+ * of that time, so it stands on observed ground; failing that, the end of the year it was built.
+ */
+export function standingYear(l: Pick<CatalogLandmark, 'year_built' | 'year_demolished'>): number | null {
+  if (l.year_built === null) return null
+  const end = l.year_demolished ?? present
+  const mapped = documentedYears.filter((y) => y >= l.year_built! && y < end && landAt(y)?.status === 'observed')
+  return mapped.at(-1) ?? l.year_built
+}
+
 export const clampYear = (year: number) => Math.min(lastYear, Math.max(firstYear, Math.round(year)))
 
 /** How the land of a year is labelled, in a short phrase. */
