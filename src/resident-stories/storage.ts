@@ -131,7 +131,8 @@ export class FixtureStorage implements ObjectStorage {
     return existsSync(p) ? new Uint8Array(readFileSync(p)) : null
   }
 
-  async put(bucket: Bucket, key: string, body: Uint8Array) {
+  async put(bucket: Bucket, key: string, body: Uint8Array, _contentType?: string) {
+    void _contentType
     const p = this.path(bucket, key)
     mkdirSync(dirname(p), { recursive: true })
     writeFileSync(p, body)

@@ -2,6 +2,7 @@ import { stories } from '@/content/stories'
 import { StoryList } from '@/components/archive'
 import { SeriesCard } from '@/components/creation/series'
 import '@/components/creation/creation.css'
+import { StoryTabs } from '@/components/resident-stories/story-tabs'
 export const metadata = {
   title: 'Island stories',
   description:
@@ -10,11 +11,14 @@ export const metadata = {
 }
 export default function Stories() {
   return (
-    <section className="wrap collection">
-      <p className="eyebrow">Davis Islands · Tampa</p>
-      <h1>Island stories</h1>
-      <SeriesCard />
-      <StoryList items={stories} collection />
-    </section>
+    <>
+      <StoryTabs current="island" />
+      <section className="wrap collection">
+        <p className="eyebrow">Davis Islands · Tampa</p>
+        <h1>Island stories</h1>
+        <SeriesCard />
+        <StoryList items={stories} collection />
+      </section>
+    </>
   )
 }

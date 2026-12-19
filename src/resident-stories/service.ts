@@ -9,11 +9,13 @@ import type {
   LinkRef,
   Media,
   MediaMeta,
+  ModerationAction,
   Profile,
   ReportReason,
   Revision,
   Story,
   StoryContent,
+  StoryDoc,
   SuggestedPlace,
   Viewer,
 } from './types'
@@ -21,7 +23,7 @@ import { CATEGORIES, REPORT_REASONS, RESIDENCY_STATUSES } from './types'
 import { PSEUDONYM_MAX, cleanName, publicByline, validName, validPseudonym } from './byline'
 import { DateError, toDateInput, toStoryDate, type DateInput } from './dates'
 import { cleanLinks } from './entities'
-import { LifecycleError, SUBMIT_MIN_WORDS, TITLE_MAX, canStartRevision, contributorStatus, isLive, revisionAfter, storyAfter } from './lifecycle'
+import { LifecycleError, TITLE_MAX, canStartRevision, contributorStatus, isLive, readiness, revisionAfter, storyAfter } from './lifecycle'
 import { docText, makeExcerpt, quoteIsFromStory, sanitizeDoc, wordCount } from './rich-text'
 import type { Repository } from './repository'
 import { keys, type ObjectStorage } from './storage'
@@ -67,6 +69,18 @@ export type EditorState = {
   }
   photos: EditorPhoto[]
   label: ReturnType<typeof contributorStatus>
+}
+
+export type ReviewDetail = {
+  story: { id: string; slug: string | null; status: Story['status']; featured: boolean; quote: string | null; live: boolean; withdrawn: boolean; publishedTitle: string; publishedBody: StoryDoc }
+  revision: { id: string; status: Revision['status']; number: number; submittedAt: string | null; editorNote: string | null; consentVersion: string | null; consentedAt: string | null } | null
+  content: { title: string; body_doc: StoryDoc; category: Category | null; date_label: string; is_family_story: boolean; links: LinkRef[] } | null
+  photos: EditorPhoto[]
+  originals: { id: string; original: string | null; bytes: number; mime: string }[]
+  contributor: { name: string; byline: string; email: string | null; residency: Profile['residency_status']; years: number | null; familyStory: boolean } | null
+  history: ModerationAction[]
+  reports: ContentReport[]
+  places: SuggestedPlace[]
 }
 
 export type DraftInput = {
@@ -408,19 +422,7 @@ export class ResidentStoriesService {
     if (status !== story.status) await this.repo.updateStory(story.id, { status })
   }
 
-  /** Problems that stop a story being sent, in plain words. Empty when it is ready. */
-  static readiness(content: Pick<StoryContent, 'title' | 'body_doc' | 'media'>): { field: string; message: string }[] {
-    const out: { field: string; message: string }[] = []
-    if (content.title.trim().length < 3) out.push({ field: 'title', message: 'Add a title.' })
-    const words = wordCount(content.body_doc)
-    if (words < SUBMIT_MIN_WORDS)
-      out.push({ field: 'body', message: `Write a little more. A story needs at least ${SUBMIT_MIN_WORDS} words (you have ${words}).` })
-    content.media.forEach((m, i) => {
-      if (m.alt_text.trim().length < 3)
-        out.push({ field: 'photo-' + m.id, message: `Describe photo ${i + 1} in a few words, for people who cannot see it.` })
-    })
-    return out
-  }
+  static readiness = readiness
 
   async submit(storyId: unknown, input: { consent?: unknown; consent_version?: unknown }) {
     this.requireProfile()
@@ -662,7 +664,7 @@ export class ResidentStoriesService {
     }
   }
 
-  async reviewDetail(storyId: unknown) {
+  async reviewDetail(storyId: unknown): Promise<ReviewDetail> {
     this.requireAdmin()
     const story = await this.anyStory(storyId)
     const open = await this.repo.openRevision(story.id)
@@ -676,7 +678,7 @@ export class ResidentStoriesService {
         .map(async (m) => ({ id: m.id, original: this.storage ? await this.storage.privateUrl(m.original_r2_key, 600) : null, bytes: m.byte_size, mime: m.mime_type })),
     )
     return {
-      story: { id: story.id, slug: story.slug, status: story.status, featured: story.featured, quote: story.approved_homepage_quote, live: isLive(story), publishedTitle: story.title, publishedBody: story.body_doc },
+      story: { id: story.id, slug: story.slug, status: story.status, featured: story.featured, quote: story.approved_homepage_quote, live: isLive(story), withdrawn: !!story.withdrawn_at, publishedTitle: story.title, publishedBody: story.body_doc },
       revision: open
         ? { id: open.id, status: open.status, number: open.revision_number, submittedAt: open.submitted_at, editorNote: open.editor_note, consentVersion: open.consent_version, consentedAt: open.consented_at }
         : null,

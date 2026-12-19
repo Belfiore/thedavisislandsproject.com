@@ -4,7 +4,8 @@
 // A story has one public life (draft, submitted, changes_requested, published, archived, declined)
 // and any number of revisions. Only an editor's approval makes a revision public. While a later
 // revision waits, the published one stays live and the story stays "published".
-import type { Revision, RevisionStatus, Story, StoryStatus } from './types'
+import { wordCount } from './rich-text'
+import type { Revision, RevisionStatus, Story, StoryContent, StoryStatus } from './types'
 
 export type RevisionAction =
   | 'save'
@@ -122,3 +123,18 @@ export function contributorStatus(story: Pick<Story, 'status' | 'published_revis
 
 export const SUBMIT_MIN_WORDS = 30
 export const TITLE_MAX = 140
+
+/** Problems that stop a story being sent, in plain words. Empty when it is ready. Used by the
+ *  editor in the browser and enforced again by the service. */
+export function readiness(content: Pick<StoryContent, 'title' | 'body_doc' | 'media'>): { field: string; message: string }[] {
+  const out: { field: string; message: string }[] = []
+  if (content.title.trim().length < 3) out.push({ field: 'title', message: 'Add a title.' })
+  const words = wordCount(content.body_doc)
+  if (words < SUBMIT_MIN_WORDS)
+    out.push({ field: 'body', message: `Write a little more. A story needs at least ${SUBMIT_MIN_WORDS} words (you have ${words}).` })
+  content.media.forEach((m, i) => {
+    if (m.alt_text.trim().length < 3)
+      out.push({ field: 'photo-' + m.id, message: `Describe photo ${i + 1} in a few words, for people who cannot see it.` })
+  })
+  return out
+}
