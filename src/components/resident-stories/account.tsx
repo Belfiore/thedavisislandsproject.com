@@ -104,7 +104,7 @@ export function AccountArea() {
         <button
           type="button"
           className="accountIcon"
-          aria-label="Sign in or create an account"
+          aria-label="Account options"
           aria-expanded={open}
           aria-controls="account-menu"
           onClick={() => setOpen(!open)}

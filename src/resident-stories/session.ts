@@ -1,5 +1,6 @@
 // Server only. Who is signed in, read from the session cookie and checked with the auth service,
 // with their profile (and so their role) read from the database.
+import { connection } from 'next/server'
 import type { AuthUser } from './auth'
 import { getBackend, type Backend } from './backend'
 import { publicByline } from './byline'
@@ -31,8 +32,10 @@ export async function viewerFor(backend: Backend, user: AuthUser): Promise<Viewe
   return { userId: user.id, email: user.email, profile }
 }
 
-/** The service for this request, or null when Resident Stories is not configured. */
+/** The service for this request, or null when Resident Stories is not configured. Always decided
+ *  when the request arrives, never when the site is built, so one build serves every setup. */
 export async function getService(): Promise<{ backend: Backend; service: ResidentStoriesService; viewer: Viewer | null } | null> {
+  await connection()
   const backend = getBackend()
   if (!backend) return null
   const viewer = await getViewer(backend)

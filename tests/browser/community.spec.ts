@@ -5,7 +5,7 @@ test.skip(!!process.env.TEST_URL, 'Requires a disposable, test-only local review
 const endpoint = '/api/community'
 const place = '/places/roy-jenkins-pool'
 async function signIn(page: Page) {
-  await page.goto('/admin')
+  await page.goto('/admin/local')
   await page.getByLabel('Editor key').fill(process.env.DIP_TEST_KEY!)
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()

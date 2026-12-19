@@ -7,8 +7,8 @@ export async function api<T = Record<string, unknown>>(path: string, method = 'G
       method,
       credentials: 'same-origin',
       cache: 'no-store',
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-      body: body === undefined ? (method === 'GET' || method === 'DELETE' ? undefined : '{}') : JSON.stringify(body),
+      headers: method === 'GET' || method === 'DELETE' ? undefined : { 'content-type': 'application/json' },
+      body: method === 'GET' || method === 'DELETE' ? undefined : JSON.stringify(body ?? {}),
     })
     const data = await res.json().catch(() => ({}))
     if (!res.ok) return { ok: false, status: res.status, error: data.error ?? 'Something went wrong. Please try again.', field: data.field }

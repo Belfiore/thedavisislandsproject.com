@@ -206,7 +206,7 @@ function Toolbar({ editor, photos }: { editor: Editor | null; photos: DraftPhoto
   const ready = photos.filter((p) => p.upload_state === 'ready')
   return (
     <div className="rsToolbarWrap">
-      <div className="rsToolbar" role="toolbar" aria-label="Formatting">
+      <div className="rsToolbar" role="toolbar" aria-label="Formatting" onMouseDown={(e) => e.preventDefault()}>
         {tool('Paragraph', <Pilcrow size={18} />, state.paragraph, () => chain().setParagraph().run())}
         {tool('Large heading', <Heading2 size={19} />, state.h2, () => chain().toggleHeading({ level: 2 }).run())}
         {tool('Small heading', <Heading3 size={19} />, state.h3, () => chain().toggleHeading({ level: 3 }).run())}

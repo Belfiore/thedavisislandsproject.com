@@ -88,7 +88,9 @@ export function PhotoManager({ storyId, photos, enabled, readOnly, errors, onCha
     if (list.length < Array.from(files).length) setNotice(`A story can have up to ${MAX_PHOTOS} photos.`)
     const items = list.map((file) => ({ key: crypto.randomUUID(), name: file.name, progress: 0, file, replacing: replace }))
     setPending((p) => [...p, ...items])
-    items.forEach((i) => void upload(i))
+    // One at a time, so photos arrive in the order they were chosen and a phone's connection is not
+    // split several ways.
+    void items.reduce((done, i) => done.then(() => upload(i)), Promise.resolve())
   }
 
   const patch = (id: string, p: Partial<DraftPhoto>) => onChange(photos.map((x) => (x.id === id ? { ...x, ...p } : x)))
@@ -201,36 +203,36 @@ export function PhotoManager({ storyId, photos, enabled, readOnly, errors, onCha
                 <div>
                   <strong>Photo {i + 1}</strong>
                   {p.is_cover && <span className="rsCoverFlag"> · Cover photo</span>}
-                  {!readOnly && (
-                    <div className="rsPhotoButtons" style={{ marginTop: 6 }}>
-                      <button type="button" aria-label={`Move photo ${i + 1} up`} disabled={i === 0} onClick={() => move(i, -1)}>
-                        <ArrowUp size={15} />
-                      </button>
-                      <button type="button" aria-label={`Move photo ${i + 1} down`} disabled={i === photos.length - 1} onClick={() => move(i, 1)}>
-                        <ArrowDown size={15} />
-                      </button>
-                      {!p.is_cover && (
-                        <button type="button" onClick={() => makeCover(p.id)}>
-                          <Star size={15} aria-hidden /> Make cover
-                        </button>
-                      )}
-                      <button type="button" onClick={() => onPlace(p.id)}>Place in story</button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          replacing.current = p.id
-                          replaceInput.current?.click()
-                        }}
-                      >
-                        <RefreshCw size={15} aria-hidden /> Replace
-                      </button>
-                      <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => void remove(p, i)}>
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  )}
                 </div>
               </div>
+              {!readOnly && (
+                <div className="rsPhotoButtons">
+                  <button type="button" aria-label={`Move photo ${i + 1} up`} disabled={i === 0} onClick={() => move(i, -1)}>
+                    <ArrowUp size={15} />
+                  </button>
+                  <button type="button" aria-label={`Move photo ${i + 1} down`} disabled={i === photos.length - 1} onClick={() => move(i, 1)}>
+                    <ArrowDown size={15} />
+                  </button>
+                  {!p.is_cover && (
+                    <button type="button" onClick={() => makeCover(p.id)}>
+                      <Star size={15} aria-hidden /> Make cover
+                    </button>
+                  )}
+                  <button type="button" onClick={() => onPlace(p.id)}>Place in story</button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      replacing.current = p.id
+                      replaceInput.current?.click()
+                    }}
+                  >
+                    <RefreshCw size={15} aria-hidden /> Replace
+                  </button>
+                  <button type="button" aria-label={`Remove photo ${i + 1}`} onClick={() => void remove(p, i)}>
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              )}
               <label className="rsField">
                 Describe what is in the photo <span className="rsHint">(required, for people who cannot see it)</span>
                 <input

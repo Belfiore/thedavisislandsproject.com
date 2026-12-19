@@ -8,6 +8,11 @@ if (!process.env.TEST_URL && !process.env.TEST_WORKER_INDEX) {
   process.env.DIP_TEST_FOLDER = 'test-' + randomBytes(16).toString('hex')
   process.env.DIP_TEST_KEY = randomBytes(32).toString('hex')
   process.env.DIP_LOCAL_REVIEW = '1'
+  // Resident Stories in its test-only fixture mode: a JSON store and photo folder under
+  // .local/resident-stories/<DIP_TEST_FOLDER>, with sign-in links shown on screen instead of
+  // emailed. It refuses to run on a host or beside a real Supabase project (config.ts).
+  process.env.RESIDENT_STORIES_FIXTURE = '1'
+  process.env.RESIDENT_STORIES_FIXTURE_ADMINS = 'editor@example.test'
 }
 export default defineConfig({
   testDir: 'tests/browser',
@@ -33,7 +38,7 @@ export default defineConfig({
         { command: 'npm run start -- --port ' + port, url: baseURL, timeout: 45000 },
         {
           command:
-            'env -u DIP_LOCAL_REVIEW -u DIP_TEST_FOLDER -u DIP_TEST_KEY npm run start -- --port ' +
+            'env -u DIP_LOCAL_REVIEW -u DIP_TEST_FOLDER -u DIP_TEST_KEY -u RESIDENT_STORIES_FIXTURE -u RESIDENT_STORIES_FIXTURE_ADMINS npm run start -- --port ' +
             (port + 1),
           url: 'http://127.0.0.1:' + (port + 1),
           timeout: 45000,

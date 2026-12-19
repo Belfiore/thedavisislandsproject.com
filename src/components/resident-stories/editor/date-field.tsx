@@ -48,7 +48,7 @@ export function DateField({ value, label, error, readOnly, onChange }: Props) {
       </div>
       {value.precision === 'decade' && (
         <label className="rsField">
-          Decade
+          Which decade?
           <select value={value.decade ?? ''} onChange={(e) => set({ decade: e.target.value })}>
             <option value="">Choose a decade</option>
             {DECADES.map((d) => (
@@ -57,16 +57,16 @@ export function DateField({ value, label, error, readOnly, onChange }: Props) {
           </select>
         </label>
       )}
-      {(value.precision === 'year' || value.precision === 'approximate') && <div className="rsRow">{yearInput('year', 'Year')}</div>}
+      {(value.precision === 'year' || value.precision === 'approximate') && <div className="rsRow">{yearInput('year', 'Which year?')}</div>}
       {value.precision === 'range' && (
         <div className="rsRow">
-          {yearInput('from', 'From')}
-          {yearInput('to', 'To')}
+          {yearInput('from', 'From the year')}
+          {yearInput('to', 'To the year')}
         </div>
       )}
       {value.precision === 'exact' && (
         <label className="rsField">
-          Day
+          Which day?
           <input type="date" value={value.exact ?? ''} min="1850-01-01" max={new Date().toISOString().slice(0, 10)} onChange={(e) => set({ exact: e.target.value })} aria-invalid={error ? true : undefined} />
         </label>
       )}

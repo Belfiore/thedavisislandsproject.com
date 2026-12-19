@@ -98,12 +98,12 @@ export function ResidentStoryReader({ story, preview = false }: { story: ReaderS
       )}
 
       {!preview && (
-        <footer className="rsReaderFoot">
+        <div className="rsReaderFoot">
           <span>
             Have a memory of your own? <Link className="rsLinkButton" href="/stories/write">Share your story</Link>
           </span>
           <ReportIssue storyId={story.id} title={story.title} />
-        </footer>
+        </div>
       )}
 
       <Lightbox

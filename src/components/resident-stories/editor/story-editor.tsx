@@ -44,6 +44,19 @@ const AUTOSAVE_MS = 1500
 const backupKey = (id: string) => 'dip-rs-draft-' + id
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 
+/** The same story text, ignoring empty paragraphs the editor adds at the end (after a photo). */
+function sameBody(a: StoryDoc, b: StoryDoc) {
+  // Compared as the server will store them, so attributes the editor adds do not count as changes.
+  const trim = (d: StoryDoc) => {
+    const c = [...(sanitizeDoc(d).content ?? [])]
+    while (c.length && c[c.length - 1].type === 'paragraph' && !(c[c.length - 1] as { content?: unknown[] }).content?.length) c.pop()
+    return JSON.stringify(c)
+  }
+  return trim(a) === trim(b)
+}
+
+const photoWords = (p: DraftPhoto) => [p.id, p.caption, p.alt_text, p.photo_date, p.attribution, p.is_cover]
+
 function parseDate(input: DateInput): { date: StoryDate | null; error: string } {
   try {
     return { date: toStoryDate(input), error: '' }
@@ -161,7 +174,17 @@ export function StoryEditor({ state, byline, places, events, photosEnabled, cons
       const raw = localStorage.getItem(backupKey(storyId))
       if (!raw) return
       const b = JSON.parse(raw) as { at: string; draft: Draft }
-      if (b?.draft && new Date(b.at) > new Date(state.revision.updated_at)) setRestore(b)
+      const same =
+        b?.draft &&
+        b.draft.title === state.revision.title &&
+        sameBody(b.draft.body, state.revision.body_doc) &&
+        JSON.stringify(b.draft.links) === JSON.stringify(state.revision.links) &&
+        JSON.stringify(b.draft.date) === JSON.stringify(state.revision.date) &&
+        b.draft.category === (state.revision.category ?? '') &&
+        b.draft.family === state.revision.is_family_story &&
+        JSON.stringify(b.draft.photos.map(photoWords)) === JSON.stringify(state.photos.map(photoWords))
+      if (b?.draft && !same && new Date(b.at) > new Date(state.revision.updated_at)) setRestore(b)
+      else if (same) localStorage.removeItem(backupKey(storyId))
       else localStorage.removeItem(backupKey(storyId))
     } catch {}
   }, [storyId, state.revision.updated_at])
@@ -431,23 +454,26 @@ export function StoryEditor({ state, byline, places, events, photosEnabled, cons
         <div className="rsEditorGrid">
           <div className="rsWriting">
             <label htmlFor="rs-title" className="visually-hidden">Title</label>
-            <input
+            <textarea
               id="rs-title"
+              rows={1}
               className="rsTitleInput"
               value={draft.title}
               maxLength={TITLE_MAX}
               readOnly={readOnly}
               placeholder="Give your story a title"
               aria-invalid={errors.title ? true : undefined}
-              onChange={(e) => change({ title: e.target.value })}
+              onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+              onChange={(e) => change({ title: e.target.value.replace(/\s*\n\s*/g, ' ') })}
             />
             {errors.title && <p className="rsFieldError">{errors.title}</p>}
             <RichEditor
-              initial={state.revision.body_doc}
+              // The editor is remounted after Preview, so it starts from the current draft.
+              initial={draftRef.current.body}
               photos={draft.photos}
               readOnly={readOnly}
               invalid={!!errors.body}
-              onChange={(body) => change({ body })}
+              onChange={(body) => !sameBody(body, draftRef.current.body) && change({ body })}
               onReady={onEditorReady}
             />
             <p className="rsHint" style={{ marginTop: 8 }}>

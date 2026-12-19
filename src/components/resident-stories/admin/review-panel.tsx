@@ -226,8 +226,10 @@ export function ReviewPanel({ detail, places, events }: Props) {
             </section>
           )}
 
-          <section className="rsPanel rsPrivate" aria-labelledby="rv-who">
-            <h2 id="rv-who">Contributor (private)</h2>
+          <section className="rsPanel" aria-labelledby="rv-who">
+            <h2 id="rv-who">
+              Contributor <span className="rsPrivate">Private</span>
+            </h2>
             {contributor ? (
               <dl>
                 <dt>Name</dt>

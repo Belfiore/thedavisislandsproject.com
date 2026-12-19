@@ -685,6 +685,12 @@
   border-radius: 8px;
   overflow: hidden;
 }
+.rsCover img,
+.rsFigure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 .rsCover img {
   max-height: 72vh;
   object-fit: contain;
@@ -1551,4 +1557,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 18px;
+}
+textarea.rsTitleInput {
+  display: block;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+  min-height: 1.3em;
 }
