@@ -7,7 +7,7 @@
 // - Natural islands during the dredging: a muted ground, under hatching for the land being made.
 // - Land being made: terracotta hatching. Land a later map shows changed: gold hatching (made) or
 //   blue hatching (lost to water). When it happened between the two maps is not known.
-// - The 1927 plan: a dashed terracotta line. Today's coast, when compared: a thin forest-green line.
+// - The 1927 plan: a dashed terracotta line. Today's coast, when compared: a forest-green line on an ivory halo.
 // - Bridges: a deck along the mapped line; the temporary 1924 bridge, whose line is not mapped, dashed.
 // Nothing here is moved, stretched or fitted: each outline is drawn where its source puts it.
 import * as T from 'three'
@@ -188,7 +188,11 @@ export function eras(geography: Geography) {
       for (const polygon of rings(id))
         for (const ring of polygon) {
           if (kind === 'plan') dashes(surface, ring, 5, 0.9, tone.plan)
-          else surface.strip(ring, 3.2, 0.95, tone.today)
+          else {
+            // An ivory halo under the green line, so today's coast reads over dark water as well as land.
+            surface.strip(ring, 9, 0.93, '#f7f3e8')
+            surface.strip(ring, 4.5, 0.96, tone.today)
+          }
         }
       const mesh = surface.mesh()
       mesh.renderOrder = 3
