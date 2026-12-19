@@ -297,3 +297,47 @@ Considered and rejected: reading wing heights off photographs or storey counts. 
 ## One oak (2026-12-18)
 
 The surveyed street trees of East Davis and the trees planted by rule beside them were two drawings: dark crowns of leaf sprays against smooth bright lobes. The rule-planted oak, which the lidar crowns also use, now has the street tree's tones (`oakLeaves` in `src/atlas/flora.ts`, shared by both) and its build: a dark heart in each cluster under a shell of small sprays, lighter toward the sky. Its instance tint swings half as far. The cost is in the close form only: 1,048 triangles an oak where it was about 660, still under the tested limit of 1,200, and 72 from afar as before. The survey's own trees are unchanged.
+
+# Decisions · 2026-12-19
+
+Branch `claude/historical-atlas-overnight`: the island-wide historical atlas.
+
+## The island of a year is drawn from a dated map, and never from a later one
+
+Before this branch, every year from 1928 to 2025 stood on today's coast with today's shallows, and the 3D island had no land but the present. `src/content/island-state.ts` now decides the land of any year from the dated outlines in `data/geography/land-states.geojson` (G07), and the map, the year panel and the tests all read that one answer.
+
+- **A year is drawn as it stood on 31 December.** 1924 therefore shows the dredging that began on 6 October and the temporary bridge that opened on 8 November. The alternative, 1 January, would have shown 1924 as untouched mangrove islands and made the bridge appear a year late. Intervals are inclusive at the start and exclusive at the end, so a map that depicts 1954 to 1956 stops covering on 1 January 1957.
+- **A map is dated by what it depicts.** The collar's survey or photograph date is used, not the print date: the 1944 edition depicts 1942 air photographs and is shown from 1942. A photorevision is dated by its revision year, because only the changes it shows are of that year, and the year panel says so.
+- **An outline is carried forward, labelled, and never back.** A year with no map of its own shows the last map's outline as "Last mapped 1954". Land a later map shows changed is hatched while carried, as "Made by the next map" or "Water by the next map", and the panel says the date of the change is not known. A year before a map never sees that map's land. Tests check this for every year.
+- **Thin differences within map accuracy are not change.** Successive quads differ by up to 15 to 20 m along most of the shore, which is within the National Map Accuracy Standards for their scale. A difference is hatched only where some of it lies more than the larger of the two maps' stated accuracies beyond the other outline over 1,500 m² or more. Three pass: land lost between the 1942 and 1954 maps (6.2 acres), land made between 1954 and 1969 (12.6 acres) and between 1981 and 1995 (1.1 acres).
+- **The making of the island is not drawn as a sequence.** From October 1924 to 1927 the natural islands are drawn muted, the 1927 plan dashed and the land reached by 1928 hatched as "being made", with research's dated statements quoted in the panel. Interpolating fill stages from north to south (clm-9915 says dredging went that way) would invent shapes no source draws. R17 asks for the evidence that would replace this.
+- **1928 to 1941 is inferred, and called inferred.** No map or photograph of those years is traced. The land shown is the 1942 outline less the pieces outside the 1927 plan, which research's claims tie to airport work from June 1934. Those pieces are hatched from 1934 to 1942. The plan itself was rejected as the land of 1928: a plan is not proof of construction, and its canals and the south end differ from every survey. The 1942 outline alone was rejected because it includes the airport fill.
+- **No land before the first chart.** Nothing is drawn before 1874, the start of the 1879 chart's survey. The timeline starts at 1879.
+- **Bridge decks are water.** Where a quad draws a bridge deck with lettering wide enough to survive the tracing cut, the deck is painted as water before tracing and listed with its reason (`water_lines` in `sources.json`). Bridges are drawn from their own records.
+
+Considered and rejected: warping or nudging the quads to agree with the modern coast. Each outline keeps its own registration, and its stated accuracy is shown beside it.
+
+## Lots are shown only in the year they were photographed
+
+Research read seven dated aerial photographs lot by lot (G08). The atlas shows a reading only in its calendar years: 1938 and 1939 for the mosaic flown November 1938 to January 1939, and 1957, 1965, 1976, 1982, 1984 and 1995. A built lot is filled, an empty one outlined and an unclear one hatched, each by its confidence. The year panel gives the count as a range (built to built plus unclear) and names the conflicts research keeps open about it.
+
+- **No carrying, no interpolation.** A lot read as built in 1957 might have been cleared by 1960, and a lot read as empty in 1957 might have been built in 1958. A year between readings shows none and names the nearest readings either side.
+- **Today's lot lines.** They are the only lines the readings were made against. A lot that was later subdivided is read on today's line, and the panel says so.
+- **No buildings are drawn from a reading.** A reading says whether a building stood on a lot, not its size, shape or height. Considered and rejected: a standard house block on each built lot. It would look like a footprint and is not one.
+- **Pictures.** No aerial photograph is shown. The FDOT frames have no known reuse terms, and a reading is not the photograph.
+
+## Today's buildings are the measured ones
+
+The audit of 16 December said 1,967 of 2,077 buildings stood at OpenStreetMap tags with a median of 12.2 m. That was true of the extract and is no longer true of the map: `replaced()` hides every mapped block but the pool's, and the island stands on 1,885 measured buildings (1,881 at their 2025 lidar median, 4 at the roll's storeys), median 5.2 m and 90th percentile 9.5 m. They are drawn for the present only. Before the present, the island has no buildings but the Village's dated records, the landmarks and the lot readings.
+
+## A landmark is checked against the land of its year
+
+Every catalogued landmark is tested against the land of each year it stands. One on land being made is marked as such; one whose point is in the water today (a basin, a bridge, a club over its moorings) is water-sited and not tested; any other standing on water would be a conflict to report, and the tests find none. A lost landmark's "See it" button and the directory's map link now open the last year it stood whose land is a dated map (`standingYear()`): 1954 for the Coliseum, the Venetian Apartments and the Country Club. The fixed 1926 they used to open showed an island still being filled. Events open in their own year.
+
+## The camera stays where the reader left it when the year changes
+
+The map used to fly back to its framing on every year change outside the Village and Houses views, which made comparing two years in a close view impossible. It now moves only when the selection, a camera link or the existence of the selected place in that year changes. Compare with today, landmark pins and lots are switches in the address (`compare=1`, `pins=0`, `lots=0`) and are kept across year changes and links.
+
+## The record strip fits on a desktop
+
+The strip of record years grew to 21. It scrolls on a phone and scrolls the chosen year into view; at 1440 px its buttons were narrowed to fit without scrolling. A scrolling strip at desktop width also showed, in headless full-page captures only, a band of the map's teal background across the canvas. It is not seen in a browser window or in a clipped capture, and is noted in AUDIT.md.

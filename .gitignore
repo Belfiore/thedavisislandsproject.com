@@ -54,3 +54,6 @@ src/content/storms-compiled.json
 src/content/dp-davis-houses-compiled.json
 public/storms/
 public/data/property/
+# Compiled dated land (scripts/compile-geography.mjs from data/geography/land-states.geojson).
+public/geography.json
+public/buildout.json

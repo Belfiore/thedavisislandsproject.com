@@ -6,7 +6,10 @@ import { readFileSync } from 'node:fs'
 import About from '../src/app/about/page'
 import { Evidence } from '../src/components/evidence'
 import { BusinessRecord } from '../src/components/commercial'
-import { MapNote, PeriodRecord } from '../src/atlas/period'
+import { PeriodRecord } from '../src/atlas/period'
+import { YearPanel } from '../src/atlas/island-time'
+import { geoClaims } from '../src/content/island-state'
+import { lotSnapshots } from '../src/content/buildout'
 import {
   claims,
   claim,
@@ -192,17 +195,10 @@ test('only cataloged public domain assets use the library image service', () => 
   }
 })
 test('historical overlays use reviewed years and disclose the trimmed preview fit', () => {
-  const note = renderToStaticMarkup(createElement(MapNote, { year: 1927 }))
-  for (const term of [
-    'Approximate',
-    '11.5',
-    'Preview only',
-    'Interpretation',
-    '70%',
-    'src-0023',
-    'src-0034',
-  ])
-    assert.ok(note.includes(term))
+  const switches = { compare: false, pins: true, lots: true, onCompare: () => {}, onPins: () => {}, onLots: () => {} }
+  const panel = renderToStaticMarkup(createElement(YearPanel, { year: 1927, switches }, createElement(PeriodRecord, { year: 1927 })))
+  for (const term of ['Being dredged', 'A plan is not proof', 'trimmed (70%) ICP', 'Interpretation', 'src-0023', 'data-claim-id="clm-0108"'])
+    assert.ok(panel.includes(term), term)
   for (const layer of spatial.layers) {
     assert.ok(layer.start < layer.end)
     assert.deepEqual(layer.points[0], layer.points.at(-1))
@@ -211,14 +207,15 @@ test('historical overlays use reviewed years and disclose the trimmed preview fi
 })
 
 test('historical layer notes and commercial cards retain their linked evidence', () => {
-  for (const year of [1879, 1921, 1927]) {
-    const note = renderToStaticMarkup(createElement(MapNote, { year }))
-    const id = note.match(/data-claim-id="(clm-\d+)"/)?.[1]
-    assert.ok(id)
-    const original = allClaims.find((c) => c.id === id)
-    assert.ok(original)
-    assert.ok(note.includes(labels[original.evidence_class]))
-    for (const ref of original.source_refs) assert.ok(note.includes('data-source-id="' + ref + '"'))
+  const switches = { compare: false, pins: true, lots: true, onCompare: () => {}, onPins: () => {}, onLots: () => {} }
+  for (const year of [1879, 1921, 1924, 1927, 1938, 1957, 1966, 1982]) {
+    const html = renderToStaticMarkup(createElement(YearPanel, { year, switches }))
+    for (const id of html.match(/data-claim-id="(clm-\d+)"/g) ?? []) {
+      const claimId = id.slice(15, -1)
+      const original = geoClaims.find((c) => c.id === claimId) ?? lotSnapshots.find((r) => r.claim.id === claimId)?.claim
+      assert.ok(original, claimId)
+      for (const ref of original.source_refs) assert.ok(html.includes('data-source-id="' + ref + '"'), year + ' ' + ref)
+    }
   }
   for (const row of observationsIn()) {
     for (const compact of [true, false]) {

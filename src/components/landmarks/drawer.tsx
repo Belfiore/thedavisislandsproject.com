@@ -12,6 +12,7 @@ import {
 } from '@/content/landmark-catalog'
 import { loadStory, type LandmarkStory, type StoryPhoto } from '@/content/landmark-stories'
 import { present } from '@/content/records'
+import { standingYear } from '@/content/island-state'
 import { useLocalEdition } from '@/community/client'
 import { PhotoCollection } from '@/components/gallery/collection'
 import type { GalleryItem } from '@/components/gallery/types'
@@ -28,8 +29,6 @@ const motion = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matc
 /** The address of a landmark, full screen when it is shown so. */
 export const shareHref = (slug: string, full: boolean) => exploreHref(slug) + (full ? '&view=full' : '')
 
-/** The year a lost landmark is shown in on "See it in…": the first dated stop of the map it stood in. */
-export const thenYear = 1926
 
 const precisionWords: Record<string, string> = {
   parcel_centroid: 'the centre of today’s parcel',
@@ -252,8 +251,9 @@ export default function StoryDrawer({
       : undefined
   const place = placeOf(l)
   const lost = isLost(l)
-  const then =
-    where === 'explore' && seeYear && lost && l.year_built !== null && l.year_built <= thenYear
+  // A lost landmark is shown in the last year it stood on land drawn from a map of that time.
+  const thenYear = lost ? standingYear(l) : null
+  const then = where === 'explore' && seeYear && thenYear !== null
   const shownIn = year ?? 0
   const [intro, ...rest] = story
     ? story.record
@@ -370,7 +370,7 @@ export default function StoryDrawer({
                   <Clock size={17} aria-hidden="true" /> See the site today
                 </button>
               ) : (
-                <button className="primary" onClick={() => seeYear!(thenYear)}>
+                <button className="primary" onClick={() => seeYear!(thenYear!)}>
                   <Clock size={17} aria-hidden="true" /> See it in {thenYear}
                 </button>
               )

@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { buildDirectory, mapHref, searchText, slugify, type GazetteerRecord } from '../src/content/directory'
+import { buildDirectory, directory, mapHref, searchText, slugify, type GazetteerRecord } from '../src/content/directory'
 import { categories, chipCounts, inCategory, inStatus, matches } from '../src/content/directory-filter'
 
 function compile(path: string) {
@@ -82,5 +82,8 @@ test('search covers names and addresses, and the map link needs a landmark, a si
   assert.equal(href('gaz-107'), '/explore?place=davis-island-super-market')
   assert.equal(href('gaz-030'), undefined)
   assert.equal(href('gaz-037'), undefined)
+  // A lost landmark opens in the last year it stood on mapped land; a lost place with plain dates too.
+  assert.equal(mapHref(directory.find((e) => e.slug === 'davis-islands-coliseum')!), '/explore?landmark=davis-islands-coliseum&year=1954')
+  assert.equal(mapHref(directory.find((e) => e.slug === 'berkeley-preparatory-school-davis-islands-campus')!), '/explore?place=berkeley-preparatory-school-davis-islands-campus&year=1969')
   assert.equal(slugify('Café & Bar (former)'), 'cafe-and-bar')
 })

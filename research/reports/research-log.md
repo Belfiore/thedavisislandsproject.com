@@ -541,3 +541,11 @@ Topic package research/waterfront/ (16 sources, 3 orgs, 7 places, 10 buildings, 
 - **Findings:** The old dance studio is Librero's School & Dance Club, 150 E Davis Blvd (founded 1979, at 150 from 1985, closed about 2025). The dentist is the practice at 33 Davis Blvd, founded 1965, now Obeck Comprehensive Dental; a second practice, Florida Special Care Dentistry, is at 1 Davis Blvd Suite 103. Seaborn is "Seaborn Day School Davis Island", 30 Davis Blvd, in the former Administration Building, where a Seaborn school is recorded from 1930; the present organization dates from 1981, and continuity is open (cfl-1005).
 - **Limits:** Sunbiz returned HTTP 403; BisProfiles mirrors used. HathiTrust Polk directories for the later years are search-only, and Internet Archive has only 1916-1921. Several sites returned captchas or bot checks (stfchurch.com, digclub.org). No images added.
 - **Validation:** see PR.
+
+## 2026-12-19: Village photo fill (research/village-photo-fill)
+
+- **Scope:** Seb asked for the empty Village building cards to be filled, with a real building photo if possible and a Google street photo at worst.
+- **Finding (clm-10102):** cards show only open photographs. Credited-link photos and Street View main photos never appear on cards. 6 of 18 cards show a photo on the live site.
+- **Records added:** src-10101 to src-10105, ast-10101 to ast-10103, clm-10101 to clm-10103 in research/village-photo-fill/catalog/.
+- **Index:** new credited-link exteriors for bld-0019 (Bank OZK, ast-10101), bld-0034 (Kiki's, ast-10102), bld-0021 (Thai Island 2010, ast-10103). Image addresses added to ast-9807 (bld-0023, bld-0025) and ast-9808 (bld-0020). No main photo changed.
+- **Limits:** no open photo found for the 12 name-plate buildings. gandy_commercial harvested only in part. KartaView images unreachable. Florida Memory 403.

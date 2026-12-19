@@ -9,16 +9,22 @@ const offsets: Record<string, [number, number]> = {
   'coliseum-fire-1967': [0.0004, -0.00028],
 }
 
+/** The year an event happened: the first year its record names. */
+export const eventYear = (e: { years: string }) => Number(e.years.match(/\d{4}/)?.[0] ?? Infinity)
+
+/** Pins for the events that had happened by the end of the year shown. */
 export function EventPins({
+  year,
   active,
   onSelect,
 }: {
+  year: number
   active?: string
   onSelect: (slug: string) => void
 }) {
   return (
     <>
-      {islandEvents.map((e) => (
+      {islandEvents.filter((e) => eventYear(e) <= year).map((e) => (
         <button
           key={e.slug}
           className={'lmPin eventPin' + (e.slug === active ? ' active' : '')}

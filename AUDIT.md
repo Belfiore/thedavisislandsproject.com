@@ -243,3 +243,23 @@ Addressed on `claude/platform-pass`: the modern front is no longer shown for pas
 
 Still open from this audit: the island atlas outside the Village keeps its dated stops and its 2026 map; the directory and search still read the older catalog file as well as the new Village record; no accessibility scan or CI run exists; the public statements listed in section 5 are unchanged unless noted below. The street, interface and journeys reader reports of the audit workflow did not return, so those sections rest on direct inspection alone.
 
+
+## Follow-up · historical atlas, 19 Dec 2026
+
+Checked again on `claude/historical-atlas-overnight`. Each row says what was verified, and how.
+
+| Audit item | Now |
+| --- | --- |
+| Time: "The modern coastline stands in for 1926 to 1952" | Resolved. Every year draws the land of its own dated record (1879, 1921, the 1924 to 1927 dredging, inferred 1928 to 1941, USGS 1942, 1954, 1969, 1981, 1995, and today's coast), carried forward and labelled where a year has no map, never carried back. Before this branch, main drew 1952 on today's coast with today's shallows. Unit tests check the rule for every year from 1879 to the present; browser tests check each record year draws its own outline. |
+| STOP signs (`promenade.ts:109-114`) | Already fixed on main by 7d9d51f (the lettering's corners go through the street frame's `point`). A unit test now checks that each STOP lettering sits within 0.6 m of a red sign face. |
+| Island massing: 1,967 buildings at OSM tags, median 12.2 m | No longer drawn. `replaced()` hides every mapped block but the pool's. Today's island stands on 1,885 measured buildings: 1,881 at their January 2025 lidar median and 4 at the roll's storeys, median 5.2 m, 90th percentile 9.5 m, on City outlines (1,801) or OpenStreetMap outlines (84). They are drawn for the present only. |
+| Follow-up after Phase 2: "the island atlas outside the Village keeps its dated stops and its 2026 map" | Resolved. The timeline has 21 record years (every dated map, the dredging, the airport fill, the bridges and the seven lot readings); any year in between can be chosen, and the panel says which record it is drawn from. |
+| Follow-up: no accessibility scan | axe-core 4 (WCAG 2.0 and 2.1, A and AA) was run on `/explore` for 1879, 1926, 1938, 1957 with Compare, 1969 and today, `/sources` and `/places`, at 1440 x 900 and 390 x 844, with the canvas excluded. It found two problems, both fixed: unbuilt landmark rows faded to 2.3 to 2.7:1 contrast, and five pins whose visible label was not in their accessible name. It now reports none. The scan is not in CI. |
+| Mobile | At 390 x 844 no page scanned scrolls sideways. The record strip scrolls and brings the chosen year into view; the year panel and its key sit under the map. |
+| Console errors | None from the app on the pages scanned. Two kinds of failed request remain: archive images whose hosts this sandbox blocks (403), and `GET /api/community?scope=status` (404) from the header's account UI, which has no backend in a local build. Neither is changed here. |
+| Camera | Changing the year no longer flies the camera back to its framing. It moves only when the selection or a camera link changes. |
+
+New, and not fixed:
+
+- **Headless capture of a scrolling record strip.** In headless Chromium with SwiftShader, a full-page screenshot taken while the record strip overflowed showed a band of the map's teal background across the canvas. It was not seen in clipped captures or in a browser window. The strip now fits at 1440 px, which removed it there; at widths where the strip scrolls it may still appear in that kind of capture.
+- **Flaky test.** `identity.spec.ts` "the story panel resizes..." failed once in five runs on this machine (a resize handle's `aria-valuenow` after a key press) and passed on each rerun. It does not touch the atlas code changed here.

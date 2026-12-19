@@ -1,0 +1,109 @@
+[
+ {
+  "id": "ast-10101",
+  "asset_type": "photograph",
+  "title": "Bank OZK branch, 202 E Davis Blvd, arched front with the Bank OZK sign and '202', undated",
+  "creator": "Bank OZK",
+  "date_as_cataloged": null,
+  "date_assessment": "No date on the page or image.",
+  "source_refs": [
+   "src-10101"
+  ],
+  "repository": "Bank OZK website (image served from a.mktgcdn.com)",
+  "repository_identifier": "FSZsJZUXhxmHsgGQ4GynqbMyzU2b8ROJFsY6MdhKz9Q",
+  "url": "https://www.ozk.com/locations/fl/tampa/202-e-davis-blvd",
+  "preview_url": "https://a.mktgcdn.com/p/FSZsJZUXhxmHsgGQ4GynqbMyzU2b8ROJFsY6MdhKz9Q/1024x768.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "copyright Bank OZK; link only",
+  "rights_statement": "(c) Bank OZK. Credited link only. Never copy into Git or R2.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0019"
+  ],
+  "occupancy_refs": [
+   "occ-0055"
+  ],
+  "media_role": "business_storefront",
+  "http_status": {
+   "page": 200,
+   "image": 200,
+   "image_content_type": "image/jpeg"
+  },
+  "identification": "verified",
+  "description_observed": "Single-storey stucco bank with arched windows, a corner tower with two drive-through arches, the Bank OZK logo and '202' above the arches, palms, parking lot in front.",
+  "reviewed": "Viewed 2026-12-19."
+ },
+ {
+  "id": "ast-10102",
+  "asset_type": "photograph",
+  "title": "Kiki's storefront, 340 E Davis Blvd, canopy with blue trim, wave mural and sidewalk chalkboard, undated",
+  "creator": "Kiki's Sweet Vibes",
+  "date_as_cataloged": null,
+  "date_assessment": "No date on the page or image.",
+  "source_refs": [
+   "src-10102"
+  ],
+  "repository": "Kiki's Sweet Vibes website",
+  "repository_identifier": "assets/storefront.webp",
+  "url": "https://kikistreats.com/",
+  "preview_url": "https://kikistreats.com/assets/storefront.webp",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "copyright business; link only",
+  "rights_statement": "(c) the business. Credited link only. Never copy into Git or R2.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0034"
+  ],
+  "occupancy_refs": [
+   "occ-0053"
+  ],
+  "media_role": "business_storefront",
+  "http_status": {
+   "page": 200,
+   "image": 200,
+   "image_content_type": "image/webp"
+  },
+  "identification": "probable",
+  "description_observed": "Deep flat canopy with blue fascia over an open shopfront, wave mural on the back wall, outdoor tables, people, and a chalkboard A-frame reading 'Life is short, eat ice cream' in the foreground.",
+  "notes": "No street number or name legible. Published by the business as its storefront.",
+  "reviewed": "Viewed 2026-12-19."
+ },
+ {
+  "id": "ast-10103",
+  "asset_type": "photograph",
+  "title": "Thai Island, Davis Island: lit round pavilion and entrance at night, 8 August 2010",
+  "creator": "Matt Lewis (CMOS1138), Flickr",
+  "date_as_cataloged": "2010-08-08",
+  "date_assessment": "Flickr date taken.",
+  "source_refs": [
+   "src-10103"
+  ],
+  "repository": "Flickr",
+  "repository_identifier": "5012880219",
+  "url": "https://www.flickr.com/photos/cmos/5012880219/",
+  "preview_url": "https://live.staticflickr.com/4109/5012880219_68b43ae564_b.jpg",
+  "place_refs": [
+   "plc-0004"
+  ],
+  "rights_status": "all rights reserved (Flickr licence 0); link only",
+  "rights_statement": "All rights reserved. Credited link only. Never copy into Git or R2.",
+  "in_repo": false,
+  "building_refs": [
+   "bld-0021"
+  ],
+  "occupancy_refs": [],
+  "media_role": "business_storefront",
+  "http_status": {
+   "page": 200,
+   "image": 200,
+   "image_content_type": "image/jpeg"
+  },
+  "identification": "probable",
+  "description_observed": "Night view of a round, thatched-roof pavilion strung with lights beside a lit entrance, a scooter in front, two people posing.",
+  "reviewed": "Viewed 2026-12-19."
+ }
+]

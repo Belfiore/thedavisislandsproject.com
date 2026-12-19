@@ -175,3 +175,5 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - **Churches:** only one congregation on the island found (South Tampa Fellowship). Parsonages at 149 and 159 W Davis belong to churches on the mainland.
 - **Monuments and plaques:** only the Gordon Keller marker found. Others may exist.
 - **Named medians and triangles:** only "Park at Road Apex" found; unnamed greens not listed.
+
+- **Village cards (added 2026-12-19):** 12 of 18 Village cards show a name plate because cards use only open photographs (clm-10102). Credited-link exteriors now exist in the galleries of bld-0019, bld-0020, bld-0021, bld-0023, bld-0025 and bld-0034. bld-0018, bld-0022, bld-0024, bld-0030, bld-0032 and bld-0033 still have no linkable exterior photo. Fix: Seb's phone photos, or a site change to show credited photos or Street View on cards.

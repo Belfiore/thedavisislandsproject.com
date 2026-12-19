@@ -53,7 +53,8 @@ test('Events is a Places category, with the crashes and the other island inciden
     assert.ok(row, slug)
     assert.equal(row!.category, 'events')
     assert.ok(row!.point)
-    assert.equal(mapHref(row!), '/explore?place=' + slug)
+    // An event opens the map in its own year.
+    assert.equal(mapHref(row!), '/explore?place=' + slug + '&year=' + slug.match(/\d{4}$/)![0])
   }
   assert.ok(entriesFor({ eventId: 'evt-11001' }).some((e) => e.id === 'otp-21'))
   assert.ok(entriesFor({ eventId: 'evt-11002' }).some((e) => e.id === 'otp-29'))

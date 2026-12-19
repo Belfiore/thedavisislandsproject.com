@@ -501,5 +501,12 @@ test('the street’s own trees and lamps are crafted within the triangle budget'
   // Stop signs: a red face inside a white border on one plane, metal behind, and the word.
   const signs = model.find((p) => p.name === 'Racks, lamps and signs')!
   assert.equal(signs.signs.filter((s) => s.text === 'STOP').length, 4)
+  // Each STOP word sits on its own red face (AUDIT: it once rendered about 600 m away).
+  const red = signs.faces.filter(([paint]) => paint === '#b4392b').flatMap(([, ...c]) => c as number[][])
+  for (const word of signs.signs.filter((s) => s.text === 'STOP')) {
+    const mid = [0, 1, 2].map((k) => word.corners.reduce((n, c) => n + c[k], 0) / word.corners.length)
+    const near = Math.min(...red.map((q) => Math.hypot(q[0] - mid[0], q[1] - mid[1], q[2] - mid[2])))
+    assert.ok(near < 0.6, `a STOP word lies ${near.toFixed(1)} m from the nearest red face`)
+  }
   assert.ok(signs.faces.filter(([paint]) => paint === '#b4392b').length === 32 && signs.faces.some(([paint]) => finishOf(signs, paint) === 'metal'))
 })

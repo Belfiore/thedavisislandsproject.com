@@ -1,0 +1,59 @@
+[
+ {
+  "id": "clm-10101",
+  "subject": "bld-0019",
+  "predicate": "photographed",
+  "value": "The Bank OZK branch page for 202 E. Davis Blvd carries a photograph of the branch front with '202' and the Bank OZK sign legible (ast-10101, undated).",
+  "start": null,
+  "end": null,
+  "precision": "unknown",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10101"
+  ],
+  "citation": "https://www.ozk.com/locations/fl/tampa/202-e-davis-blvd, photo gallery.",
+  "notes": "Rights held by Bank OZK; credited link.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-19",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10102",
+  "subject": "plc-0004",
+  "predicate": "village_card_photo_rule",
+  "value": "On the live site the Village list and home strip cards show a picture only when the building has an open photograph (main photo archival, or first open gallery item). Credited-link photographs are not used on cards, and a Street View main photo is not drawn on cards; the card shows a name plate and a 'View street' button instead. On 19 December 2026, 6 of 18 cards showed a photograph: bld-0005, bld-0026, bld-0027, bld-0028, bld-0029, bld-0031.",
+  "start": "2026-12-19",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-10105"
+  ],
+  "citation": "src/content/village-media.ts cardPhoto(); live home page HTML, 19 Dec 2026.",
+  "notes": "Consequence: adding credited-link photos to the index fills building galleries but does not change the cards. An archival main photo must be public_domain or CC BY 3.0 (scripts/compile-village-media.mjs).",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-19",
+  "recorded_by": "Hattie the Historian (research bot)"
+ },
+ {
+  "id": "clm-10103",
+  "subject": "plc-0004",
+  "predicate": "open_photos_found",
+  "value": "No public-domain or CC BY 3.0 photograph of the 12 Village buildings whose cards show a name plate (bld-0018 to bld-0025, bld-0030, bld-0032, bld-0033, bld-0034) was found in this pass.",
+  "start": "2026-12-19",
+  "end": null,
+  "precision": "day",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-10104"
+  ],
+  "citation": "USF Gandy OAI harvest; Wikimedia Commons geosearch and categories; Flickr searches; HCPLC search; business sites.",
+  "notes": "Search limits: Commons full-text search busy; gandy_commercial harvested only in part; KartaView image hosts refused the connection; Florida Memory 403 to curl.",
+  "conflict_refs": [],
+  "recorded_on": "2026-12-19",
+  "recorded_by": "Hattie the Historian (research bot)"
+ }
+]
