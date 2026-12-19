@@ -1,0 +1,134 @@
+[
+ {
+  "id": "bld-10001",
+  "name": "Building at 150 E Davis Blvd (Librero's School and Dance Club)",
+  "structure_type": "commercial building (offices, later dance studios and offices)",
+  "existence": {
+   "start": "1985",
+   "end": null,
+   "precision": "year",
+   "note": "HCPA actual year built 1985. The City petition says it was built as offices and later laid out with dance studios and offices."
+  },
+  "place_refs": [],
+  "address": "150 E Davis Blvd, Tampa FL 33606",
+  "hcpa_folio": "1950680000",
+  "centroid": [
+   -82.454672,
+   27.928109
+  ],
+  "assessor": {
+   "year_built_act": "1985",
+   "dba": "LIBREROS SCHOOL AND DANCE CLUB"
+  }
+ },
+ {
+  "id": "bld-10002",
+  "name": "Office building at 33 Davis Blvd (dental practice)",
+  "structure_type": "office building",
+  "existence": {
+   "start": "1966",
+   "end": null,
+   "precision": "year",
+   "note": "HCPA actual year built 1966."
+  },
+  "place_refs": [],
+  "address": "33 Davis Blvd, Tampa FL 33606",
+  "hcpa_folio": "1947170000",
+  "centroid": [
+   -82.458358,
+   27.935148
+  ],
+  "assessor": {
+   "year_built_act": "1966",
+   "dba": "STEPHEN KRIST DDS"
+  }
+ },
+ {
+  "id": "bld-10003",
+  "name": "Tampa Medical Plaza, 1 Davis Blvd",
+  "structure_type": "medical office building",
+  "existence": {
+   "start": "1958",
+   "end": null,
+   "precision": "year",
+   "note": "HCPA actual year built 1958; DBA TAMPA MEDICAL PLAZA."
+  },
+  "place_refs": [],
+  "address": "1 Davis Blvd, Tampa FL 33606",
+  "hcpa_folio": "1947260000",
+  "centroid": [
+   -82.45955,
+   27.936563
+  ],
+  "assessor": {
+   "year_built_act": "1958",
+   "dba": "TAMPA MEDICAL PLAZA"
+  }
+ },
+ {
+  "id": "bld-10004",
+  "name": "School building at 207 Como St (Tampa Pinnacle Academy)",
+  "structure_type": "school building",
+  "existence": {
+   "start": "1960",
+   "end": null,
+   "precision": "year",
+   "note": "HCPA actual year built 1960; DBA PINNACLE SCHOOL."
+  },
+  "place_refs": [],
+  "address": "207 Como St, Tampa FL 33606",
+  "hcpa_folio": "1961160025",
+  "centroid": [
+   -82.455008,
+   27.926481
+  ],
+  "assessor": {
+   "year_built_act": "1960",
+   "dba": "PINNACLE SCHOOL"
+  }
+ },
+ {
+  "id": "bld-10005",
+  "name": "HCC Gordon Keller Conference Center and district administration center, 39 Columbia Dr (former Gordon Keller School of Nursing building)",
+  "structure_type": "college building",
+  "existence": {
+   "start": "1973",
+   "end": null,
+   "precision": "year",
+   "note": "HCPA actual year built 1973; DBA HILLSBOROUGH COMMUNITY COLLEGE. Identification as the former nursing building rests on the floridahistory tour (tier D)."
+  },
+  "place_refs": [],
+  "address": "39 Columbia Dr, Tampa FL 33606",
+  "hcpa_folio": "1962850075",
+  "centroid": [
+   -82.456441,
+   27.934863
+  ],
+  "assessor": {
+   "year_built_act": "1973",
+   "dba": "HILLSBOROUGH COMMUNITY COLLEGE"
+  }
+ },
+ {
+  "id": "bld-10006",
+  "name": "Ronald McDonald House, 35 Columbia Dr / 35 Davis Blvd",
+  "structure_type": "lodging for families of hospital patients",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "Two HCPA parcels carry Ronald McDonald House DBAs: 30 Columbia Dr (folio 1947360000, built 1958) and 35 Davis Blvd (folio 1947160000, built 1955). OSM places Ronald McDonald House at 35 Columbia Drive. Opening year not verified."
+  },
+  "place_refs": [],
+  "address": "35 Columbia Dr, Tampa FL 33606",
+  "hcpa_folio": "1947360000",
+  "centroid": [
+   -82.457886,
+   27.935168
+  ],
+  "assessor": {
+   "year_built_act": "1958",
+   "dba": "RONALD MCDONALD HOUSE"
+  }
+ }
+]

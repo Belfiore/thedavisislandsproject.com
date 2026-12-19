@@ -1,0 +1,416 @@
+[
+ {
+  "id": "biz-10001",
+  "name": "Librero's School & Dance Club (Librero's Dance Studio)",
+  "alternate_names": [
+   "Librero's Dance Studio",
+   "LIBREROS SCHOOL AND DANCE CLUB"
+  ],
+  "category": "dance studio (ballroom, Latin and social dance)",
+  "organization_ref": null,
+  "first_observed": "1979",
+  "last_observed": "2025",
+  "source_refs": [
+   "src-10006",
+   "src-10007",
+   "src-10008",
+   "src-10001"
+  ],
+  "notes": "Founded 1979 by Blanche and Emilio Librero (named publicly as the studio owners on its own site and by FOX 13). At 150 E Davis Blvd from 1985 per the City petition; the 1979-1985 location is not known. Owners announced retirement; corporation dissolved June 17, 2025."
+ },
+ {
+  "id": "biz-10002",
+  "name": "Dancing On The Boulevard",
+  "alternate_names": [],
+  "category": "dance studio",
+  "organization_ref": null,
+  "first_observed": "2025",
+  "last_observed": null,
+  "source_refs": [
+   "src-10010",
+   "src-10011",
+   "src-10012"
+  ],
+  "notes": "LLC filed March 12, 2025 with principal address 150 East Davis Boulevard. Whether it is the successor to the Librero studio is not established. Its own website returned a \"Site not found\" page."
+ },
+ {
+  "id": "biz-10003",
+  "name": "Dental practice at 33 Davis Blvd (VanEpoel, later Krist, now Obeck Comprehensive Dental)",
+  "alternate_names": [
+   "Obeck Comprehensive Dental"
+  ],
+  "category": "dental practice",
+  "organization_ref": null,
+  "first_observed": "1965",
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10013",
+   "src-10001",
+   "src-10004"
+  ],
+  "notes": "Founded on Davis Island in 1965 by Dr. Ed VanEpoel; succeeded by Dr. Stephen Krist in 1979; Dr. John Obeck succeeded Dr. Krist in 2023 (practice website). Dentist names are given as published by the practice for its own history."
+ },
+ {
+  "id": "biz-10004",
+  "name": "Florida Special Care Dentistry",
+  "alternate_names": [],
+  "category": "dental practice",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10014",
+   "src-10004"
+  ],
+  "notes": "1 Davis Boulevard, Suite 103 (Tampa Medical Plaza)."
+ },
+ {
+  "id": "biz-10005",
+  "name": "Seaborn Day School (Seaborn Day School Davis Island)",
+  "alternate_names": [
+   "Seaborn Day Schools",
+   "SEABORN SCHOOL, INC.",
+   "Sea Born School",
+   "Seaborn Academy",
+   "Sea Born Academy"
+  ],
+  "category": "preschool, kindergarten and afterschool program",
+  "organization_ref": null,
+  "first_observed": "1930",
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10015",
+   "src-10016",
+   "src-10017",
+   "src-10001",
+   "src-10004"
+  ],
+  "notes": "Two periods are attested: a Seaborn school in the former Administration Building from 1930 (Kite-Powell; 1931 Sanborn label \"Sea Born Academy\"), and the present Seaborn Day Schools, which says it began in 1981 (corporation incorporated 1987). Continuity between them is not established."
+ },
+ {
+  "id": "biz-10006",
+  "name": "Tampa Pinnacle Academy",
+  "alternate_names": [],
+  "category": "private school",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10042",
+   "src-10001"
+  ],
+  "notes": "HCPA DBA PINNACLE SCHOOL at 207 Como St."
+ },
+ {
+  "id": "biz-10007",
+  "name": "Berkeley Preparatory School (Davis Islands campus)",
+  "alternate_names": [],
+  "category": "private school (secondary)",
+  "organization_ref": null,
+  "first_observed": "1963",
+  "last_observed": "1979",
+  "source_refs": [
+   "src-10029",
+   "src-10028"
+  ],
+  "notes": "Occupied the former Davis Islands Hotel at 102 Biscayne Ave from 1963 until 1978/1979."
+ },
+ {
+  "id": "biz-10008",
+  "name": "Lindamood-Bell Learning Center (Davis Islands location)",
+  "alternate_names": [],
+  "category": "learning center",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": null,
+  "source_refs": [
+   "src-10001",
+   "src-10026",
+   "src-10047"
+  ],
+  "notes": "HCPA DBA LINDAMOOD-BELL LEARNING CENTER at 25 Davis Blvd (the Kornell Apartments building, bld-0011) and DICA green list. Lindamood-Bell now lists its Tampa center at 5315 Avion Park Dr. Status on the island unverified."
+ },
+ {
+  "id": "biz-10009",
+  "name": "Fit Bowl Co",
+  "alternate_names": [
+   "Fit Bowl Company"
+  ],
+  "category": "restaurant (healthy bowls)",
+  "organization_ref": null,
+  "first_observed": "2017",
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10004",
+   "src-10003",
+   "src-10043"
+  ],
+  "notes": "Original walk-up window on Davis Islands opened 2017; later moved next door to a larger space."
+ },
+ {
+  "id": "biz-10010",
+  "name": "Butter Boutique Tampa",
+  "alternate_names": [],
+  "category": "bakery / boutique",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10004"
+  ],
+  "notes": "BTR trade name at 215 E Davis Blvd."
+ },
+ {
+  "id": "biz-10011",
+  "name": "DI Pilates",
+  "alternate_names": [],
+  "category": "pilates studio",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10044"
+  ],
+  "notes": "Conflicts with cfl-6205 (Studio Cabello on record at 245 E Davis)."
+ },
+ {
+  "id": "biz-10012",
+  "name": "L'Atelier Luxury Consignment / L'Atelier Luxury Boutique",
+  "alternate_names": [],
+  "category": "consignment boutique",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10048"
+  ],
+  "notes": "Address differs between its own contact page (233) and listings (243)."
+ },
+ {
+  "id": "biz-10013",
+  "name": "FITmethod 413",
+  "alternate_names": [],
+  "category": "fitness studio",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": null,
+  "source_refs": [
+   "src-10003"
+  ],
+  "notes": "OSM only; current status unverified."
+ },
+ {
+  "id": "biz-10014",
+  "name": "Florist Fire Design House",
+  "alternate_names": [],
+  "category": "florist",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": null,
+  "source_refs": [
+   "src-10003"
+  ],
+  "notes": "OSM only; a search summary suggested it moved off the island. Unverified."
+ },
+ {
+  "id": "biz-10015",
+  "name": "Century 21 Fisher & Associates (Fisher & Associates)",
+  "alternate_names": [],
+  "category": "real estate office",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10003",
+   "src-10026"
+  ],
+  "notes": null
+ },
+ {
+  "id": "biz-10016",
+  "name": "Frijouf, Rust & Pyle",
+  "alternate_names": [],
+  "category": "law office",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10003",
+   "src-10026"
+  ],
+  "notes": null
+ },
+ {
+  "id": "biz-10017",
+  "name": "Davis Islands Beauty Salon & Spa & Barbershop",
+  "alternate_names": [],
+  "category": "salon and barbershop",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": null,
+  "source_refs": [
+   "src-10003"
+  ],
+  "notes": "OSM only, at 215 E Davis."
+ },
+ {
+  "id": "biz-10018",
+  "name": "Island Auto",
+  "alternate_names": [],
+  "category": "car repair",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": null,
+  "source_refs": [
+   "src-10003"
+  ],
+  "notes": "OSM node without address, south end of the Village."
+ },
+ {
+  "id": "biz-10019",
+  "name": "Exit (Bayshore) Realty",
+  "alternate_names": [],
+  "category": "real estate office",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": null,
+  "source_refs": [
+   "src-10001"
+  ],
+  "notes": "Candidate from earlier Village survey notes; not re-verified in this batch."
+ },
+ {
+  "id": "biz-10020",
+  "name": "Fast Swim Academy",
+  "alternate_names": [],
+  "category": "swim school",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10004"
+  ],
+  "notes": "BTR trade name at 154 Columbia Dr (Roy Jenkins Pool). Likely a pool program, interpretation."
+ },
+ {
+  "id": "biz-10021",
+  "name": "Atlas Aviation of Tampa",
+  "alternate_names": [
+   "Atlas Aviation"
+  ],
+  "category": "aviation services (FBO)",
+  "organization_ref": null,
+  "first_observed": "2004",
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10045",
+   "src-10004"
+  ],
+  "notes": null
+ },
+ {
+  "id": "biz-10022",
+  "name": "Sarasota Avionics",
+  "alternate_names": [],
+  "category": "avionics",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10004"
+  ],
+  "notes": null
+ },
+ {
+  "id": "biz-10023",
+  "name": "Tampa Bay Boating Adventures",
+  "alternate_names": [],
+  "category": "boat tours and charters",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10046",
+   "src-10004"
+  ],
+  "notes": null
+ },
+ {
+  "id": "biz-10024",
+  "name": "Wright's Gourmet House",
+  "alternate_names": [],
+  "category": "restaurant / deli",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10004"
+  ],
+  "notes": "1 Tampa General Cir, on the hospital campus."
+ },
+ {
+  "id": "biz-10026",
+  "name": "Marks Crystal Polishing System",
+  "alternate_names": [],
+  "category": "business (type not established)",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": "2026",
+  "source_refs": [
+   "src-10004"
+  ],
+  "notes": null
+ },
+ {
+  "id": "biz-10027",
+  "name": "Coast Guard Prevention Offices",
+  "alternate_names": [],
+  "category": "federal office",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": null,
+  "source_refs": [
+   "src-10001"
+  ],
+  "notes": "HCPA DBA at 151 Columbia Dr; current status not checked."
+ },
+ {
+  "id": "biz-10029",
+  "name": "Tampa Power Squadron",
+  "alternate_names": [],
+  "category": "boating education organization",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": null,
+  "source_refs": [
+   "src-10027"
+  ],
+  "notes": "floridahistory tour places its headquarters on Columbia near the Garden Club and Junior League. Not verified elsewhere."
+ },
+ {
+  "id": "biz-10030",
+  "name": "Casablanca Cafe",
+  "alternate_names": [],
+  "category": "restaurant / bistro",
+  "organization_ref": null,
+  "first_observed": null,
+  "last_observed": null,
+  "source_refs": [
+   "src-10027"
+  ],
+  "notes": "Tour guide says it was once in the Palmerin (Hudson Manor). Dates unknown."
+ },
+ {
+  "id": "biz-10028",
+  "name": "Kerenoff School of Ballet",
+  "alternate_names": [],
+  "category": "dance school (ballet)",
+  "organization_ref": null,
+  "first_observed": "1952",
+  "last_observed": null,
+  "source_refs": [
+   "src-9511"
+  ],
+  "notes": "Landmarks package records the former Country Club clubhouse housing the Kerenoff School of Ballet in 1952."
+ }
+]

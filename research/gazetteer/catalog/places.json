@@ -1,0 +1,238 @@
+[
+ {
+  "id": "plc-10001",
+  "name": "Davis Islands baseball fields (Bayshore Little League complex)",
+  "place_type": "sports field",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "Opening date not found. OSM maps four baseball pitches inside Davis Islands Playground (Davis Islands Park)."
+  },
+  "alternate_names": [
+   {
+    "name": "Davis Islands complex",
+    "attested_in": [
+     "src-10037"
+    ],
+    "note": "Bayshore Little League calls its home fields \"our Davis Islands complex\"."
+   },
+   {
+    "name": "Bayshore Little League, 181 Columbia Drive",
+    "attested_in": [
+     "src-10037"
+    ],
+    "note": "League mailing address in its site footer."
+   }
+  ],
+  "source_refs": [
+   "src-10037",
+   "src-10003"
+  ]
+ },
+ {
+  "id": "plc-10002",
+  "name": "Davis Islands basketball and pickleball courts (Davis Islands Park)",
+  "place_type": "sports court",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "City news of May 2025 says a basketball court on Davis Islands was resurfaced and repainted for basketball and pickleball."
+  },
+  "alternate_names": [
+   {
+    "name": "Davis Islands pickleball, 155 Columbia Drive",
+    "attested_in": [
+     "src-10035"
+    ],
+    "note": "City pickleball page lists 2 multi-purpose courts."
+   }
+  ],
+  "source_refs": [
+   "src-10035",
+   "src-10036"
+  ]
+ },
+ {
+  "id": "plc-10003",
+  "name": "Davis Islands Seaplane Basin Boat Ramp",
+  "place_type": "boat ramp",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "Opening date not found."
+  },
+  "alternate_names": [
+   {
+    "name": "Davis Island Seaplane Basin, 846 Severn Ave",
+    "attested_in": [
+     "src-10032"
+    ],
+    "note": "City boat ramps page."
+   }
+  ],
+  "source_refs": [
+   "src-10032"
+  ]
+ },
+ {
+  "id": "plc-10004",
+  "name": "Seddon Channel",
+  "place_type": "dredged ship channel",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "Named channel on the north and west side of Davis Islands. Dredging history not researched in this batch."
+  },
+  "source_refs": [
+   "src-10005",
+   "src-10003"
+  ]
+ },
+ {
+  "id": "plc-10005",
+  "name": "Sparkman Channel",
+  "place_type": "dredged ship channel",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "Named channel east of the northern part of Davis Islands, between the island and Harbour Island/the port. Included as a named water landmark adjoining the island."
+  },
+  "source_refs": [
+   "src-10005"
+  ]
+ },
+ {
+  "id": "plc-10006",
+  "name": "Davis Islands Seaplane Basin (city beach and park)",
+  "place_type": "beach and waterfront park",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "The beach and park beside the basin plc-9303."
+  },
+  "alternate_names": [
+   {
+    "name": "Davis Islands Seaplane Basin, 864 Severn Ave",
+    "attested_in": [
+     "src-10031"
+    ],
+    "note": "City beaches page."
+   },
+   {
+    "name": "Seaplane Basin Park",
+    "attested_in": [
+     "src-10001"
+    ],
+    "note": "HCPA DBA of parcel 1693201000."
+   }
+  ],
+  "source_refs": [
+   "src-10031",
+   "src-10001"
+  ]
+ },
+ {
+  "id": "plc-10007",
+  "name": "Davis Islands Dog Park",
+  "place_type": "dog park",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "Separate from the dog beach in OSM (leisure=dog_park polygon at the south-east end)."
+  },
+  "alternate_names": [
+   {
+    "name": "Davis Islands Dog Park & Dog Beach, 1002 Severn St.",
+    "attested_in": [
+     "src-10033"
+    ],
+    "note": "City dog parks page."
+   }
+  ],
+  "source_refs": [
+   "src-10033",
+   "src-10003"
+  ]
+ },
+ {
+  "id": "plc-10009",
+  "name": "Site of the Biscayne Hotel (later Casa del Mirasol, Casa del Sol, Davis Islands Hotel and Berkeley Preparatory School), 100-106 Biscayne Avenue",
+  "place_type": "former hotel and school site",
+  "existence": {
+   "start": "1925",
+   "end": "1979",
+   "precision": "year",
+   "note": "Demolished 1979; townhouses now on the site."
+  },
+  "alternate_names": [
+   {
+    "name": "Hotel Biscayne",
+    "attested_in": [
+     "src-10028"
+    ],
+    "note": "Old Tampa Photos page title: 100-106 Biscayne Avenue."
+   },
+   {
+    "name": "Biscayne Hotel, 102-106 Biscayne Avenue",
+    "attested_in": [],
+    "note": "1931 Sanborn label as recorded on bld-4202."
+   }
+  ]
+ },
+ {
+  "id": "plc-10010",
+  "name": "Site of the Cadillac Apartments, 91 Davis Boulevard (corner of Bering Street and Davis Boulevard)",
+  "place_type": "former apartment site",
+  "existence": {
+   "start": "1927",
+   "end": "2017",
+   "precision": "approximate",
+   "note": "Start from the tour guide (1927); demolition about 2017 from the newsletter. The Islander condominium (units built 2019 per HCPA) now occupies the site."
+  },
+  "alternate_names": [
+   {
+    "name": "The Cadilac",
+    "attested_in": [
+     "src-10027"
+    ],
+    "note": "floridahistory tour spelling."
+   },
+   {
+    "name": "Cadillac Apartments",
+    "attested_in": [
+     "src-10039"
+    ],
+    "note": "May 2017 newsletter."
+   }
+  ]
+ },
+ {
+  "id": "plc-10011",
+  "name": "Catholic Women's Club (1926), 31 Aegean Street (as located by the floridahistory tour)",
+  "place_type": "former club building",
+  "existence": {
+   "start": "1926",
+   "end": null,
+   "precision": "year",
+   "note": "Later converted to a residence, per the tour guide. Relationship to the 1931 Sanborn \"Catholic Women's Club\" at the north end of Davis Boulevard (bld-4203) is unresolved."
+  }
+ },
+ {
+  "id": "plc-10012",
+  "name": "Park at Road Apex (triangular green at the split of East and West Davis Boulevard), 106 E Davis Blvd",
+  "place_type": "median park or triangle",
+  "existence": {
+   "start": null,
+   "end": null,
+   "precision": "unknown",
+   "note": "No verified public name (landmarks README). Listed as an unnamed green triangle."
+  }
+ }
+]

@@ -1,0 +1,5350 @@
+{
+ "title": "Davis Islands Gazetteer: places and businesses, past and present",
+ "batch": "100xx",
+ "generated_by": "research/tools/gazetteer/build_gazetteer.py",
+ "generated_on": "2026-12-18",
+ "status_values": {
+  "present": "exists today",
+  "lost": "gone (demolished, closed or converted)",
+  "never_built": "planned but never completed",
+  "unknown": "current existence not established"
+ },
+ "coordinate_precision_values": {
+  "parcel_centroid": "centroid of the HCPA parcel; inside the property, not a surveyed point",
+  "basin_centroid": "centre of a water basin",
+  "block_approximate": "approximate, block level",
+  "bridge_midpoint": "middle of the bridge",
+  "faa_arp": "FAA airport reference point",
+  "osm_node": "OpenStreetMap node position",
+  "osm_feature_centroid": "centroid of an OpenStreetMap area",
+  "gnis_point": "USGS GNIS feature point; representative point, not a boundary",
+  "none": "no sourced coordinate"
+ },
+ "stats": {
+  "records": 114,
+  "new_in_batch_100xx": 40,
+  "with_coordinates": 97,
+  "without_coordinates": 17,
+  "by_status": {
+   "lost": 20,
+   "never_built": 1,
+   "present": 80,
+   "unknown": 13
+  },
+  "by_precision": {
+   "basin_centroid": 2,
+   "block_approximate": 6,
+   "bridge_midpoint": 1,
+   "faa_arp": 1,
+   "gnis_point": 4,
+   "none": 17,
+   "osm_feature_centroid": 4,
+   "osm_node": 2,
+   "parcel_centroid": 77
+  }
+ },
+ "categories": [
+  {
+   "category": "Parks and green space",
+   "count": 4,
+   "record_ids": [
+    "gaz-001",
+    "gaz-002",
+    "gaz-003",
+    "gaz-004"
+   ]
+  },
+  {
+   "category": "Sports and recreation",
+   "count": 6,
+   "record_ids": [
+    "gaz-005",
+    "gaz-006",
+    "gaz-007",
+    "gaz-008",
+    "gaz-009",
+    "gaz-010"
+   ]
+  },
+  {
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "count": 11,
+   "record_ids": [
+    "gaz-011",
+    "gaz-012",
+    "gaz-013",
+    "gaz-014",
+    "gaz-015",
+    "gaz-016",
+    "gaz-017",
+    "gaz-018",
+    "gaz-019",
+    "gaz-020",
+    "gaz-021"
+   ]
+  },
+  {
+   "category": "Hotels and lodging",
+   "count": 17,
+   "record_ids": [
+    "gaz-022",
+    "gaz-023",
+    "gaz-024",
+    "gaz-025",
+    "gaz-026",
+    "gaz-027",
+    "gaz-028",
+    "gaz-029",
+    "gaz-030",
+    "gaz-031",
+    "gaz-032",
+    "gaz-033",
+    "gaz-034",
+    "gaz-035",
+    "gaz-036",
+    "gaz-037",
+    "gaz-038"
+   ]
+  },
+  {
+   "category": "Clubs and gathering places",
+   "count": 12,
+   "record_ids": [
+    "gaz-039",
+    "gaz-040",
+    "gaz-041",
+    "gaz-042",
+    "gaz-043",
+    "gaz-044",
+    "gaz-045",
+    "gaz-046",
+    "gaz-047",
+    "gaz-048",
+    "gaz-049",
+    "gaz-050"
+   ]
+  },
+  {
+   "category": "Schools",
+   "count": 5,
+   "record_ids": [
+    "gaz-051",
+    "gaz-052",
+    "gaz-053",
+    "gaz-054",
+    "gaz-055"
+   ]
+  },
+  {
+   "category": "Churches",
+   "count": 1,
+   "record_ids": [
+    "gaz-056"
+   ]
+  },
+  {
+   "category": "Civic and health",
+   "count": 7,
+   "record_ids": [
+    "gaz-057",
+    "gaz-058",
+    "gaz-059",
+    "gaz-060",
+    "gaz-061",
+    "gaz-062",
+    "gaz-063"
+   ]
+  },
+  {
+   "category": "Aviation",
+   "count": 4,
+   "record_ids": [
+    "gaz-064",
+    "gaz-065",
+    "gaz-066",
+    "gaz-067"
+   ]
+  },
+  {
+   "category": "Businesses (Village and elsewhere)",
+   "count": 47,
+   "record_ids": [
+    "gaz-068",
+    "gaz-069",
+    "gaz-070",
+    "gaz-071",
+    "gaz-072",
+    "gaz-073",
+    "gaz-074",
+    "gaz-075",
+    "gaz-076",
+    "gaz-077",
+    "gaz-078",
+    "gaz-079",
+    "gaz-080",
+    "gaz-081",
+    "gaz-082",
+    "gaz-083",
+    "gaz-084",
+    "gaz-085",
+    "gaz-086",
+    "gaz-087",
+    "gaz-088",
+    "gaz-089",
+    "gaz-090",
+    "gaz-091",
+    "gaz-092",
+    "gaz-093",
+    "gaz-094",
+    "gaz-095",
+    "gaz-096",
+    "gaz-097",
+    "gaz-098",
+    "gaz-099",
+    "gaz-100",
+    "gaz-101",
+    "gaz-102",
+    "gaz-103",
+    "gaz-104",
+    "gaz-105",
+    "gaz-106",
+    "gaz-107",
+    "gaz-108",
+    "gaz-109",
+    "gaz-110",
+    "gaz-111",
+    "gaz-112",
+    "gaz-113",
+    "gaz-114"
+   ]
+  },
+  {
+   "category": "Lost places",
+   "count": 21,
+   "record_ids": [
+    "gaz-026",
+    "gaz-027",
+    "gaz-028",
+    "gaz-035",
+    "gaz-037",
+    "gaz-039",
+    "gaz-040",
+    "gaz-045",
+    "gaz-047",
+    "gaz-048",
+    "gaz-053",
+    "gaz-063",
+    "gaz-084",
+    "gaz-107",
+    "gaz-108",
+    "gaz-109",
+    "gaz-110",
+    "gaz-111",
+    "gaz-112",
+    "gaz-113",
+    "gaz-114"
+   ]
+  }
+ ],
+ "records": [
+  {
+   "id": "gaz-001",
+   "name": "Marjorie Park",
+   "alternate_names": [],
+   "kind": "park",
+   "record_id": "plc-0008",
+   "record_refs": [
+    "plc-0008",
+    "lm-9512"
+   ],
+   "category": "Parks and green space",
+   "categories": [
+    "Parks and green space"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1924-present",
+    "start": "1924",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Columbia Drive, Davis Islands",
+   "lon": -82.455561,
+   "lat": 27.933542,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9512 (research/datasets/landmarks/landmarks.json).",
+   "description": "Marjorie Park, announced in September 1924 and deeded to the city in December 1924, is the island's main waterfront park along the yacht basin.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-002",
+   "name": "Davis Islands Park (Davis Islands Playground)",
+   "alternate_names": [
+    "Davis Islands Playground"
+   ],
+   "kind": "park",
+   "record_id": "plc-9511",
+   "record_refs": [
+    "plc-9511",
+    "lm-9518"
+   ],
+   "category": "Parks and green space",
+   "categories": [
+    "Parks and green space"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "City park; opening date not yet found",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "155 Columbia Drive",
+   "lon": -82.4533912,
+   "lat": 27.9289844,
+   "coordinate_precision": "osm_feature_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9518 (research/datasets/landmarks/landmarks.json).",
+   "description": "Davis Islands Park, listed by the City as Davis Islands Park, 155 Columbia Drive, holds the playground, the baseball fields and the basketball and pickleball courts.",
+   "claim_ids": [
+    "clm-10044"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10034",
+     "title": "City of Tampa Parks and Recreation: Playgrounds",
+     "url": "https://www.tampa.gov/parks-and-recreation/parks-and-facilities/playgrounds"
+    },
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-003",
+   "name": "Davis Islands Dog Park",
+   "alternate_names": [],
+   "kind": "park",
+   "record_id": "plc-10007",
+   "record_refs": [
+    "plc-10007",
+    "plc-9304"
+   ],
+   "category": "Parks and green space",
+   "categories": [
+    "Parks and green space"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opening date not found",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "1002 Severn St (City listing, shared with the dog beach)",
+   "lon": -82.446402,
+   "lat": 27.909796,
+   "coordinate_precision": "osm_feature_centroid",
+   "coordinate_method": "OpenStreetMap way28938150 (src-10003, ODbL).",
+   "description": "The City lists the Davis Islands Dog Park & Dog Beach at 1002 Severn St, and OpenStreetMap maps the dog park as its own fenced area at the south-east end of the island.",
+   "claim_ids": [
+    "clm-10050"
+   ],
+   "evidence_classes": [
+    "corroborated_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10033",
+     "title": "City of Tampa Parks and Recreation: Dog Parks",
+     "url": "https://www.tampa.gov/parks-and-recreation/parks-and-facilities/dog-parks"
+    },
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-004",
+   "name": "Park at Road Apex (triangular green, no verified public name)",
+   "alternate_names": [],
+   "kind": "park",
+   "record_id": "plc-10012",
+   "record_refs": [
+    "plc-10012"
+   ],
+   "category": "Parks and green space",
+   "categories": [
+    "Parks and green space"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Not known",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "106 E Davis Blvd (HCPA site address)",
+   "lon": -82.456456,
+   "lat": 27.929836,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1950050000 (src-10001).",
+   "description": "The City assessor labels the triangular parcel at 106 E Davis Blvd, where East and West Davis Boulevard split, \"PARK AT ROAD APEX\"; no verified public name has been found.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": "Other unnamed OSM leisure=common greens and medians exist; not listed individually because they have no names."
+  },
+  {
+   "id": "gaz-005",
+   "name": "Roy Jenkins Pool (Davis Islands Swimming Pool, 1929)",
+   "alternate_names": [],
+   "kind": "pool",
+   "record_id": "bld-0010",
+   "record_refs": [
+    "bld-0010",
+    "lm-9513"
+   ],
+   "category": "Sports and recreation",
+   "categories": [
+    "Sports and recreation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1929-present",
+    "start": "1929",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "154 Columbia Drive",
+   "lon": -82.454552,
+   "lat": 27.929236,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9513 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Davis Islands swimming pool, opened in 1929 and later named Roy Jenkins Pool, is the island's public pool.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-006",
+   "name": "Sandra W. Freedman Tennis Complex",
+   "alternate_names": [],
+   "kind": "tennis",
+   "record_id": "plc-9306",
+   "record_refs": [
+    "plc-9306",
+    "lm-9514"
+   ],
+   "category": "Sports and recreation",
+   "categories": [
+    "Sports and recreation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Tennis on the island from 1925; complex renamed for Sandra Freedman",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "59 Columbia Drive (OSM address)",
+   "lon": -82.45541,
+   "lat": 27.933701,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9514 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Sandra W. Freedman Tennis Complex on Columbia Drive is the island's public tennis centre, successor to the original Davis Islands tennis courts.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10024",
+     "title": "Davis Islands, Then and Now: The Davis Islands Bridge, the Mirasol and the Davis Islands Tennis Courts",
+     "url": "https://dicivic.org/davis-islands-then-and-now-the-bridge-the-mirasol-and-the-tennis-courts"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-007",
+   "name": "Davis Islands baseball fields (Bayshore Little League complex)",
+   "alternate_names": [],
+   "kind": "ballfield",
+   "record_id": "plc-10001",
+   "record_refs": [
+    "plc-10001"
+   ],
+   "category": "Sports and recreation",
+   "categories": [
+    "Sports and recreation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opening date not found",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "181 Columbia Drive (Bayshore Little League address)",
+   "lon": -82.453127,
+   "lat": 27.929041,
+   "coordinate_precision": "osm_feature_centroid",
+   "coordinate_method": "OpenStreetMap way541414682 (src-10003, ODbL).",
+   "description": "Bayshore Little League plays at its Davis Islands complex overlooking Hillsborough Bay, with fields named Majors, Minors, Marina and Tee Ball & Farm, inside Davis Islands Park.",
+   "claim_ids": [
+    "clm-10045",
+    "clm-10046"
+   ],
+   "evidence_classes": [
+    "corroborated_fact",
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10037",
+     "title": "Bayshore Little League home page",
+     "url": "https://www.bsll.org/"
+    },
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-008",
+   "name": "Davis Islands basketball and pickleball courts",
+   "alternate_names": [],
+   "kind": "court",
+   "record_id": "plc-10002",
+   "record_refs": [
+    "plc-10002"
+   ],
+   "category": "Sports and recreation",
+   "categories": [
+    "Sports and recreation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Pickleball lines added by May 2025",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "155 Columbia Drive",
+   "lon": -82.453112,
+   "lat": 27.929413,
+   "coordinate_precision": "osm_feature_centroid",
+   "coordinate_method": "OpenStreetMap way541414674 (src-10003, ODbL).",
+   "description": "The City lists 2 multi-purpose pickleball courts at Davis Islands, 155 Columbia Drive, and reported in May 2025 that a basketball court there was resurfaced for basketball and pickleball.",
+   "claim_ids": [
+    "clm-10047"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10035",
+     "title": "City of Tampa Parks and Recreation: Pickleball",
+     "url": "https://www.tampa.gov/parks-and-recreation/activities-recreation/athletics/pickleball"
+    },
+    {
+     "id": "src-10036",
+     "title": "Parks & Rec Adding Two More Pickleball Courts (City of Tampa news)",
+     "url": "https://www.tampa.gov/news/2025-05/parks-rec-adding-two-more-pickleball-courts-168091"
+    },
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-009",
+   "name": "Private pickleball courts and gym at 337 E Davis Blvd",
+   "alternate_names": [],
+   "kind": "court",
+   "record_id": "biz-0074",
+   "record_refs": [
+    "biz-0074",
+    "bld-0033"
+   ],
+   "category": "Sports and recreation",
+   "categories": [
+    "Sports and recreation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Observed 2022-2026",
+    "start": "2022",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "337 E Davis Blvd",
+   "lon": -82.452329,
+   "lat": 27.925339,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0033.",
+   "description": "The former bank building at 337 E Davis Blvd has held private pickleball courts and a gym since at least 2022.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-010",
+   "name": "Fast Swim Academy (swim school at Roy Jenkins Pool)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10020",
+   "record_refs": [
+    "biz-10020"
+   ],
+   "category": "Sports and recreation",
+   "categories": [
+    "Sports and recreation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current City tax receipt, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "154 Columbia Dr",
+   "lon": -82.454552,
+   "lat": 27.929236,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1950330000 (src-10001).",
+   "description": "The City business tax receipt list shows Fast Swim Academy at 154 Columbia Dr, the address of Roy Jenkins Pool.",
+   "claim_ids": [
+    "clm-10061"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-011",
+   "name": "Marjorie Park Marina (Davis Islands Yacht Basin)",
+   "alternate_names": [
+    "Marjorie Park Yacht Basin",
+    "Davis Islands Yacht Basin",
+    "Municipal Yacht Basin"
+   ],
+   "kind": "marina",
+   "record_id": "plc-9301",
+   "record_refs": [
+    "plc-9301",
+    "lm-9302"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1926-present",
+    "start": "1926",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "97 Columbia Dr",
+   "lon": -82.4541,
+   "lat": 27.9306,
+   "coordinate_precision": "basin_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9302 (research/datasets/landmarks/landmarks.json).",
+   "description": "Marjorie Park Marina, the municipal yacht basin beside Marjorie Park, has served boaters since 1926.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10050",
+     "title": "research/datasets/waterfront-landmarks/marinas-and-basins.csv (batch 93xx)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/waterfront-landmarks/marinas-and-basins.csv"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-012",
+   "name": "Davis Island Yacht Club basin and grounds",
+   "alternate_names": [],
+   "kind": "marina",
+   "record_id": "plc-9302",
+   "record_refs": [
+    "plc-9302",
+    "lm-9303"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1933-present",
+    "start": "1933",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "1315 Severn Ave",
+   "lon": -82.4501,
+   "lat": 27.9085,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9303 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Davis Island Yacht Club, founded in 1933, occupies the south end of the island with its own basin.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10050",
+     "title": "research/datasets/waterfront-landmarks/marinas-and-basins.csv (batch 93xx)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/waterfront-landmarks/marinas-and-basins.csv"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-013",
+   "name": "Davis Islands Seaplane Basin",
+   "alternate_names": [],
+   "kind": "basin",
+   "record_id": "plc-9303",
+   "record_refs": [
+    "plc-9303",
+    "lm-9304"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1935-present",
+    "start": "1935",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "South-east shore, Severn Ave",
+   "lon": -82.450267,
+   "lat": 27.909755,
+   "coordinate_precision": "gnis_point",
+   "coordinate_method": "USGS GNIS point for Seaplane Basin (src-10005).",
+   "description": "The Seaplane Basin, built with the airport in the 1930s, is the sheltered water on the south-east shore used by seaplanes and boats.",
+   "claim_ids": [
+    "clm-10053"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10005",
+     "title": "USGS Geographic Names Information System (GNIS) via The National Map geonames service, bounding box around Davis Islands",
+     "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer"
+    },
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-014",
+   "name": "Davis Islands Seaplane Basin boat ramp",
+   "alternate_names": [],
+   "kind": "ramp",
+   "record_id": "plc-10003",
+   "record_refs": [
+    "plc-10003",
+    "plc-9303"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opening date not found",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "846 Severn Ave",
+   "lon": -82.4475947,
+   "lat": 27.9112106,
+   "coordinate_precision": "osm_node",
+   "coordinate_method": "OpenStreetMap node318157981 (src-10003, ODbL).",
+   "description": "The City lists the Davis Island Seaplane Basin boat ramp at 846 Severn Ave as one ramp with two lanes and a dock, open 24 hours.",
+   "claim_ids": [
+    "clm-10048"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10032",
+     "title": "City of Tampa Parks and Recreation: Boat Ramps",
+     "url": "https://www.tampa.gov/parks-and-recreation/parks-and-facilities/boat-ramps"
+    },
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": "OSM maps two unnamed slipways near the basin; node 318157981 is used as an approximate ramp position (interpretation)."
+  },
+  {
+   "id": "gaz-015",
+   "name": "Davis Islands Seaplane Basin beach and park",
+   "alternate_names": [],
+   "kind": "beach",
+   "record_id": "plc-10006",
+   "record_refs": [
+    "plc-10006",
+    "plc-9303"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opening date not found",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "864 Severn Ave",
+   "lon": -82.453474,
+   "lat": 27.910013,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1693201000 (src-10001).",
+   "description": "The City beaches page lists Davis Islands Seaplane Basin at 864 Severn Ave, and the assessor labels that parcel Seaplane Basin Park.",
+   "claim_ids": [
+    "clm-10049"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10031",
+     "title": "City of Tampa Parks and Recreation: Beaches",
+     "url": "https://www.tampa.gov/parks-and-recreation/parks-and-facilities/beaches"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-016",
+   "name": "Davis Islands Dog Beach and Davis Islands Beach",
+   "alternate_names": [],
+   "kind": "beach",
+   "record_id": "plc-9304",
+   "record_refs": [
+    "plc-9304",
+    "lm-9304"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opening date not found",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "1002 Severn St",
+   "lon": -82.4488,
+   "lat": 27.9102,
+   "coordinate_precision": "basin_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9304 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Davis Islands beach and dog beach lie on the south-east shore beside the Seaplane Basin.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10033",
+     "title": "City of Tampa Parks and Recreation: Dog Parks",
+     "url": "https://www.tampa.gov/parks-and-recreation/parks-and-facilities/dog-parks"
+    },
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-017",
+   "name": "Davis Islands Seawall",
+   "alternate_names": [],
+   "kind": "infrastructure",
+   "record_id": "plc-9305",
+   "record_refs": [
+    "plc-9305"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "From 1925",
+    "start": "1925",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Perimeter of Davis Islands",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The seawall built around the filled islands from 1925 still defines the Davis Islands shoreline.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "Linear feature; no single point coordinate."
+  },
+  {
+   "id": "gaz-018",
+   "name": "Seddon Channel",
+   "alternate_names": [],
+   "kind": "channel",
+   "record_id": "plc-10004",
+   "record_refs": [
+    "plc-10004"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Dredged channel; date not researched",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "North and west side of Davis Islands",
+   "lon": -82.452598,
+   "lat": 27.931416,
+   "coordinate_precision": "gnis_point",
+   "coordinate_method": "USGS GNIS point for Seddon Channel (src-10005).",
+   "description": "Seddon Channel is the dredged ship channel between Davis Islands and Harbour Island on the north and west.",
+   "claim_ids": [
+    "clm-10051"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10005",
+     "title": "USGS Geographic Names Information System (GNIS) via The National Map geonames service, bounding box around Davis Islands",
+     "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer"
+    },
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-019",
+   "name": "Sparkman Channel",
+   "alternate_names": [],
+   "kind": "channel",
+   "record_id": "plc-10005",
+   "record_refs": [
+    "plc-10005"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Dredged channel; date not researched",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "East of the northern part of Davis Islands",
+   "lon": -82.445931,
+   "lat": 27.933638,
+   "coordinate_precision": "gnis_point",
+   "coordinate_method": "USGS GNIS point for Sparkman Channel (src-10005).",
+   "description": "Sparkman Channel is the dredged ship channel on the east side of the northern part of Davis Islands.",
+   "claim_ids": [
+    "clm-10052"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10005",
+     "title": "USGS Geographic Names Information System (GNIS) via The National Map geonames service, bounding box around Davis Islands",
+     "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-020",
+   "name": "Currituck Channel",
+   "alternate_names": [],
+   "kind": "channel",
+   "record_id": "plc-0015",
+   "record_refs": [
+    "plc-0015"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Not researched",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Davis Islands canal",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "Currituck Channel is one of the named canals of Davis Islands.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "No sourced point coordinate recorded in this batch."
+  },
+  {
+   "id": "gaz-021",
+   "name": "Tampa Bay Boating Adventures",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10023",
+   "record_refs": [
+    "biz-10023"
+   ],
+   "category": "Water: basins, marinas, ramps, channels, beaches",
+   "categories": [
+    "Water: basins, marinas, ramps, channels, beaches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "801 Severn Ave",
+   "lon": -82.449521,
+   "lat": 27.914417,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1693200000 (src-10001).",
+   "description": "Tampa Bay Boating Adventures, a boat tour and charter business, gives its address as 801 Severn Ave on Davis Island.",
+   "claim_ids": [
+    "clm-10059"
+   ],
+   "evidence_classes": [
+    "corroborated_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10046",
+     "title": "Tampa Bay Boating Adventures, contact page",
+     "url": "https://tampabayboatingadventures.com/contact/"
+    },
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": "Coordinate is the airport parcel centroid (801 shares the airport area); approximate."
+  },
+  {
+   "id": "gaz-022",
+   "name": "Hotel Mirasol (The Mirasol)",
+   "alternate_names": [],
+   "kind": "hotel",
+   "record_id": "lm-9503",
+   "record_refs": [
+    "bld-0007",
+    "plc-9505",
+    "lm-9503",
+    "biz-0004"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1926-present",
+    "start": "1926",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "84 Davis Blvd",
+   "lon": -82.457162,
+   "lat": 27.931514,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9503 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Mirasol, the largest of the Davis-era hotels, opened in 1926 and still stands on Davis Boulevard.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-023",
+   "name": "Palace of Florence Apartments (Palazzo Firenze)",
+   "alternate_names": [],
+   "kind": "hotel",
+   "record_id": "lm-9504",
+   "record_refs": [
+    "bld-0008",
+    "plc-9506",
+    "lm-9504"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1925-present; seasonal hotel, later apartments",
+    "start": "1925",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "45 Davis Blvd",
+   "lon": -82.457568,
+   "lat": 27.934348,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9504 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Palace of Florence first opened as a seasonal hotel and now serves as an apartment building.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-024",
+   "name": "Palmerin Hotel (Hudson Manor)",
+   "alternate_names": [],
+   "kind": "hotel",
+   "record_id": "lm-9505",
+   "record_refs": [
+    "bld-0015",
+    "lm-9505",
+    "biz-0003"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1926-present",
+    "start": "1926",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "115 E Davis Blvd",
+   "lon": -82.455623,
+   "lat": 27.929769,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9505 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Palmerin Hotel, now Hudson Manor, opened in 1926 with a restaurant popular for decades.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-025",
+   "name": "Spanish Apartments (Villa de Leon, Ponce de Leon Apartments)",
+   "alternate_names": [],
+   "kind": "apartments",
+   "record_id": "lm-9506",
+   "record_refs": [
+    "bld-9501",
+    "plc-9507",
+    "lm-9506"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1925-present",
+    "start": "1925",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "16 Davis Blvd",
+   "lon": -82.459688,
+   "lat": 27.935541,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9506 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Spanish Apartments, now Villa de Leon, were among the six Davis Islands apartment buildings counted in 1927.",
+   "claim_ids": [
+    "clm-10042"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    },
+    {
+     "id": "src-10027",
+     "title": "Tour of Davis Islands (Tampa)",
+     "url": "https://floridahistory.org/davisislands.htm"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-026",
+   "name": "Biscayne Hotel (later Casa del Mirasol, Casa del Sol, Davis Islands Hotel)",
+   "alternate_names": [
+    "Hotel Biscayne",
+    "Casa Del Mirasol",
+    "Casa del Sol Hotel",
+    "Davis Islands Hotel"
+   ],
+   "kind": "hotel",
+   "record_id": "bld-4202",
+   "record_refs": [
+    "bld-4202",
+    "plc-10009"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Demolished 1979",
+   "years": {
+    "label": "1925-1979; hotel, apartments, then Berkeley Preparatory School",
+    "start": "1925",
+    "end": "1979",
+    "precision": "year"
+   },
+   "address": "100-106 Biscayne Avenue",
+   "lon": -82.454735,
+   "lat": 27.925976,
+   "coordinate_precision": "block_approximate",
+   "coordinate_method": "HCPA parcel centroid, folio 1961160000 (src-10001).",
+   "description": "The Biscayne Hotel of 1925 later became Casa del Mirasol, Casa del Sol and the Davis Islands Hotel, then Berkeley Preparatory School, and was demolished in 1979.",
+   "claim_ids": [
+    "clm-10025"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10028",
+     "title": "Hotel Biscayne, 100-106 Biscayne Avenue (Old Tampa Photos)",
+     "url": "https://www.oldtampaphotos.com/biscayne-hotel-100-106-biscayne-avenue"
+    },
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "Coordinate is the neighbouring church parcel (211 Como St) centroid, used only as an approximate location (block_approximate); the hotel site is now townhouses."
+  },
+  {
+   "id": "gaz-027",
+   "name": "Islands Club (Davis Islands Motor Hotel)",
+   "alternate_names": [],
+   "kind": "hotel",
+   "record_id": "biz-0094",
+   "record_refs": [
+    "biz-0094"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Gone; date not established in this batch",
+   "years": {
+    "label": "Closed by 1989; bought with the hotel by Berkeley in 1962",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "102 Biscayne Ave (adjoining the hotel)",
+   "lon": -82.454735,
+   "lat": 27.925976,
+   "coordinate_precision": "block_approximate",
+   "coordinate_method": "HCPA parcel centroid, folio 1961160000 (src-10001).",
+   "description": "The Islands Club stood next to the Biscayne Hotel and was bought with it by Berkeley Preparatory School in 1962.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10029",
+     "title": "Berkeley Preparatory School Davis Islands, Tampa (Old Tampa Photos)",
+     "url": "https://www.oldtampaphotos.com/berkeley-preparatory-school-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "Approximate location only."
+  },
+  {
+   "id": "gaz-028",
+   "name": "Venetian Apartments",
+   "alternate_names": [],
+   "kind": "apartments",
+   "record_id": "lm-9507",
+   "record_refs": [
+    "bld-9502",
+    "plc-9508",
+    "lm-9507"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Demolished 1965",
+   "years": {
+    "label": "1925-1965",
+    "start": "1925",
+    "end": "1965",
+    "precision": "year"
+   },
+   "address": "2 Davis Blvd",
+   "lon": -82.460352,
+   "lat": 27.936352,
+   "coordinate_precision": "block_approximate",
+   "coordinate_method": "Reused from landmark pin lm-9507 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Venetian Apartments at the north end of Davis Boulevard were demolished for the second Davis Islands bridge.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-029",
+   "name": "Boulevard Apartments (now the Ritz Apartments)",
+   "alternate_names": [
+    "Ritz Apartments",
+    "Suncoast Ritz"
+   ],
+   "kind": "apartments",
+   "record_id": "plc-0004",
+   "record_refs": [
+    "plc-0004"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Standing by 1927; completed shortly after Davis's death, per Kite-Powell",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "58 Davis Blvd",
+   "lon": -82.457616,
+   "lat": 27.933361,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1947880000 (src-10001).",
+   "description": "The Boulevard Apartments, one of six apartment buildings on the island in 1927, are now the Ritz Apartments.",
+   "claim_ids": [
+    "clm-10042"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    },
+    {
+     "id": "src-10027",
+     "title": "Tour of Davis Islands (Tampa)",
+     "url": "https://floridahistory.org/davisislands.htm"
+    },
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-030",
+   "name": "Royal Poinciana Apartments",
+   "alternate_names": [],
+   "kind": "apartments",
+   "record_id": "plc-0004",
+   "record_refs": [
+    "plc-0004"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "Listed among the 1927 apartment buildings",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Not established",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The Royal Poinciana Apartments were one of the six Davis Islands apartment buildings counted in 1927.",
+   "claim_ids": [
+    "clm-10042"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "Address and survival not established in this batch."
+  },
+  {
+   "id": "gaz-031",
+   "name": "Flora Dora Apartments",
+   "alternate_names": [],
+   "kind": "apartments",
+   "record_id": "plc-0004",
+   "record_refs": [
+    "plc-0004"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Listed among the 1927 apartment buildings; still in use per Kite-Powell",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Not established",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The Flora Dora Apartments were one of the six Davis Islands apartment buildings counted in 1927 and are still in use.",
+   "claim_ids": [
+    "clm-10042"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "Address not established in this batch."
+  },
+  {
+   "id": "gaz-032",
+   "name": "Apartment building at 48 Davis Boulevard (1927)",
+   "alternate_names": [],
+   "kind": "apartments",
+   "record_id": "plc-0004",
+   "record_refs": [
+    "plc-0004"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "Listed among the 1927 apartment buildings",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "48 Davis Boulevard (1927 numbering)",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "Kite-Powell lists an apartment building at 48 Davis Boulevard among the six on the island in 1927.",
+   "claim_ids": [
+    "clm-10042"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "Identity and survival not established."
+  },
+  {
+   "id": "gaz-033",
+   "name": "Augustine and Columbia Apartments",
+   "alternate_names": [],
+   "kind": "apartments",
+   "record_id": "plc-0004",
+   "record_refs": [
+    "plc-0004"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opened by mid-1928; still in use per Kite-Powell",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Columbia Drive",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The Augustine and Columbia Apartments opened on Columbia Drive by mid-1928, adding twenty-three apartments.",
+   "claim_ids": [
+    "clm-10042"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "Street numbers and coordinates not established."
+  },
+  {
+   "id": "gaz-034",
+   "name": "Kornell Apartments",
+   "alternate_names": [],
+   "kind": "apartments",
+   "record_id": "bld-0011",
+   "record_refs": [
+    "bld-0011"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opened 1930",
+    "start": "1930",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "25 Davis Blvd",
+   "lon": -82.458837,
+   "lat": 27.935601,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1947210000 (src-10001).",
+   "description": "The red brick Kornell Apartments opened at 25 Davis Boulevard in 1930, the first departure from Mediterranean architecture in a Davis Islands commercial building.",
+   "claim_ids": [
+    "clm-10042"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-035",
+   "name": "Cadillac Apartments (\"The Cadilac\")",
+   "alternate_names": [
+    "The Cadilac"
+   ],
+   "kind": "apartments",
+   "record_id": "plc-10010",
+   "record_refs": [
+    "plc-10010"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Demolished about 2017",
+   "years": {
+    "label": "1927 to about 2017",
+    "start": "1927",
+    "end": "2017",
+    "precision": "approximate"
+   },
+   "address": "91 Davis Blvd (corner of Bering Street and Davis Boulevard)",
+   "lon": -82.456255,
+   "lat": 27.93111,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1963080074 (src-10001).",
+   "description": "The Cadillac Apartments at 91 East Davis, dated 1927 by a tour guide, came down about 2017 for The Islander condominium.",
+   "claim_ids": [
+    "clm-10040"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10027",
+     "title": "Tour of Davis Islands (Tampa)",
+     "url": "https://floridahistory.org/davisislands.htm"
+    },
+    {
+     "id": "src-10039",
+     "title": "Davis Islands Newsletter May 2017 (The Islands View)",
+     "url": "https://cristanfadal.com/davis-islands-newsletter-may-2017/"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-036",
+   "name": "Bayview Apartments",
+   "alternate_names": [],
+   "kind": "apartments",
+   "record_id": "plc-0004",
+   "record_refs": [
+    "plc-0004"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1926 per the tour guide",
+    "start": "1926",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "511-513 Columbia Drive",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The tour guide describes the three-storey apartments at 511-513 Columbia Drive as the 1926 Bayview Apartments.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10027",
+     "title": "Tour of Davis Islands (Tampa)",
+     "url": "https://floridahistory.org/davisislands.htm"
+    },
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "City tax receipts list BAYVIEW I and BAYVIEW II at 511 and 513 COLUMBIA DR. Coordinates not looked up in this batch."
+  },
+  {
+   "id": "gaz-037",
+   "name": "Davis Arms Hotel (planned, never completed)",
+   "alternate_names": [],
+   "kind": "hotel",
+   "record_id": "bld-0014",
+   "record_refs": [
+    "bld-0014"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging",
+    "Lost places"
+   ],
+   "status": "never_built",
+   "lost_note": "Never completed",
+   "years": {
+    "label": "Projected 1925; not completed",
+    "start": "1925",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Between Blanca Avenue and the waterfront at the end of Biscayne Boulevard",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The Davis Arms Hotel was the only one of the original planned Davis Islands hotels that was never completed.",
+   "claim_ids": [
+    "clm-10043"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10020",
+     "title": "Apartments and Hotels on Davis Islands",
+     "url": "https://dicivic.org/apartments-and-hotels-on-davis-islands"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-038",
+   "name": "Ronald McDonald House (lodging for families of hospital patients)",
+   "alternate_names": [],
+   "kind": "lodging",
+   "record_id": "bld-10006",
+   "record_refs": [
+    "bld-10006"
+   ],
+   "category": "Hotels and lodging",
+   "categories": [
+    "Hotels and lodging"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opening year not verified",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "35 Columbia Drive (OSM); assessor parcels at 30 Columbia Dr and 35 Davis Blvd",
+   "lon": -82.457886,
+   "lat": 27.935168,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-10006.",
+   "description": "The Ronald McDonald House on Columbia Drive provides lodging for families of hospital patients near Tampa General Hospital.",
+   "claim_ids": [
+    "clm-10056"
+   ],
+   "evidence_classes": [
+    "corroborated_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-039",
+   "name": "Davis Islands Coliseum",
+   "alternate_names": [],
+   "kind": "club",
+   "record_id": "lm-9502",
+   "record_refs": [
+    "bld-0006",
+    "plc-9501",
+    "lm-9502"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Lost 1967",
+   "years": {
+    "label": "1925-1967",
+    "start": "1925",
+    "end": "1967",
+    "precision": "year"
+   },
+   "address": "90 Chesapeake Ave / Danube Ave",
+   "lon": -82.453685,
+   "lat": 27.923681,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9502 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Davis Islands Coliseum, opened in 1925, was the island's dance and entertainment hall until it was lost in 1967.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-040",
+   "name": "Davis Islands Country Club clubhouse and golf course",
+   "alternate_names": [],
+   "kind": "club",
+   "record_id": "lm-9508",
+   "record_refs": [
+    "plc-9502",
+    "bld-9503",
+    "lm-9508"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Demolished by 1966",
+   "years": {
+    "label": "1926-1966",
+    "start": "1926",
+    "end": "1966",
+    "precision": "year"
+   },
+   "address": "501 Bosphorous Ave",
+   "lon": -82.45515,
+   "lat": 27.92095,
+   "coordinate_precision": "block_approximate",
+   "coordinate_method": "Reused from landmark pin lm-9508 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Davis Islands Country Club and its nine-hole golf course occupied the southern island from the late 1920s until the clubhouse was demolished by 1966.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10023",
+     "title": "Davis Islands Golf Course",
+     "url": "https://dicivic.org/davis-islands-golf-course"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-041",
+   "name": "The Merry Makers Club",
+   "alternate_names": [],
+   "kind": "club",
+   "record_id": "lm-9501",
+   "record_refs": [
+    "bld-0035",
+    "plc-9509",
+    "lm-9501",
+    "biz-0063"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1926-present",
+    "start": "1926",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "124 Danube Ave",
+   "lon": -82.455912,
+   "lat": 27.927944,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9501 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Merry Makers Club, built in 1926 as a young adults' club, still stands at 124 Danube Ave.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-042",
+   "name": "Davis Islands Garden Club",
+   "alternate_names": [
+    "Davis Island Garden Circle"
+   ],
+   "kind": "club",
+   "record_id": "plc-9307",
+   "record_refs": [
+    "plc-9307",
+    "bld-9309",
+    "lm-9515"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Club organized 1936; clubhouse 1957",
+    "start": "1936",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "81 Columbia Drive",
+   "lon": -82.454966,
+   "lat": 27.932161,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9515 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Davis Island Garden Club, organized in 1936, rechartered in 1946 and given its Marjorie Park site in the 1950s, still meets in its clubhouse at 81 Columbia Drive.",
+   "claim_ids": [
+    "clm-10057"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10040",
+     "title": "Davis Island Garden Club, 81 Columbia Drive (Old Tampa Photos)",
+     "url": "https://www.oldtampaphotos.com/davis-island-garden-club-81-columbia-drive"
+    },
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-043",
+   "name": "Davis Island Yacht Club clubhouse",
+   "alternate_names": [],
+   "kind": "club",
+   "record_id": "plc-9302",
+   "record_refs": [
+    "plc-9302",
+    "bld-9306",
+    "lm-9303"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1933-present",
+    "start": "1933",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "1315 Severn Ave",
+   "lon": -82.4501,
+   "lat": 27.9085,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9303 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Davis Island Yacht Club clubhouse stands at the south end of the island.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-044",
+   "name": "Junior League of Tampa Headquarters",
+   "alternate_names": [],
+   "kind": "club",
+   "record_id": "bld-9507",
+   "record_refs": [
+    "bld-9507",
+    "lm-9519"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Dedicated 1964",
+    "start": "1964",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "87 Columbia Dr",
+   "lon": -82.454215,
+   "lat": 27.931473,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9519 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Junior League of Tampa headquarters, dedicated in 1964, stands on land that was part of Marjorie Park.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-045",
+   "name": "Librero's School & Dance Club (Librero's Dance Studio)",
+   "alternate_names": [
+    "Librero's Dance Studio"
+   ],
+   "kind": "dance studio",
+   "record_id": "biz-10001",
+   "record_refs": [
+    "biz-10001",
+    "bld-10001",
+    "occ-10001"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed about 2025 (owners retired; corporation dissolved June 17, 2025)",
+   "years": {
+    "label": "Studio founded 1979; at 150 E Davis from 1985; closed about 2025",
+    "start": "1979",
+    "end": "2025",
+    "precision": "year"
+   },
+   "address": "150 E Davis Blvd",
+   "lon": -82.454672,
+   "lat": 27.928109,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-10001.",
+   "description": "Librero's School & Dance Club, the ballroom and Latin dance studio founded in 1979, taught at 150 E Davis Blvd from 1985 until its owners retired around 2025.",
+   "claim_ids": [
+    "clm-10001",
+    "clm-10002",
+    "clm-10003",
+    "clm-10004",
+    "clm-10007"
+   ],
+   "evidence_classes": [
+    "corroborated_fact",
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10006",
+     "title": "Librero's Dance Studio website, home page and Social Dance Instruction page",
+     "url": "https://librerosdancestudio.com/"
+    },
+    {
+     "id": "src-10007",
+     "title": "Bay Area couple celebrates more than 40 years of teaching ballroom dancing",
+     "url": "https://www.fox13news.com/news/bay-area-couple-celebrates-more-than-40-years-teaching-ballroom-dancing"
+    },
+    {
+     "id": "src-10008",
+     "title": "BisProfiles: LIBRERO'S SCHOOL & DANCE CLUB, INC. (Florida Division of Corporations data, document 627410)",
+     "url": "https://bisprofiles.com/fl/librero-s-school-dance-club-627410"
+    },
+    {
+     "id": "src-10009",
+     "title": "Exceptions to Recommended Order, Case No. 25-36, 150 E. Davis Blvd. (Emilio and Blanche Librero and 150 East Davis Island DM, LLC, petitioners), filed September 4, 2025",
+     "url": "https://docs.meetings.tampamonitor.com/2025-09-18/meeting-2666/16574/exceptions-9-4-2025.pdf"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-046",
+   "name": "Dancing On The Boulevard",
+   "alternate_names": [],
+   "kind": "dance studio",
+   "record_id": "biz-10002",
+   "record_refs": [
+    "biz-10002",
+    "occ-10002"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "LLC filed March 12, 2025",
+    "start": "2025",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "150 East Davis Boulevard (filing address; see cfl-1001)",
+   "lon": -82.454672,
+   "lat": 27.928109,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-10001.",
+   "description": "Dancing On The Boulevard LLC was filed in March 2025 with principal address 150 East Davis Boulevard, but one listing places it off the island.",
+   "claim_ids": [
+    "clm-10005",
+    "clm-10006"
+   ],
+   "evidence_classes": [
+    "corroborated_fact",
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10010",
+     "title": "BisProfiles: DANCING ON THE BOULEVARD LLC (Florida Division of Corporations data, L25000122632)",
+     "url": "https://bisprofiles.com/fl/dancing-on-the-boulevard-l25000122632"
+    },
+    {
+     "id": "src-10011",
+     "title": "Dancing On The Boulevard: Your Premier Dance Studio in Tampa, FL (directory-style page)",
+     "url": "https://theamericandanceacademy.com/school-dance/dancing-on-the-boulevard"
+    },
+    {
+     "id": "src-10012",
+     "title": "Dancing On The Boulevard - Tampa (Downtown+ profile)",
+     "url": "https://downtown.plus/tampa/profiles/dancing-on-the-boulevard"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-047",
+   "name": "Catholic Women's Club (1926)",
+   "alternate_names": [],
+   "kind": "club",
+   "record_id": "plc-10011",
+   "record_refs": [
+    "plc-10011",
+    "bld-4203"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Converted to a residence",
+   "years": {
+    "label": "1926; later a residence",
+    "start": "1926",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "31 Aegean Street (tour guide) or north end of Davis Boulevard (1931 Sanborn)",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "A Catholic Women's Club building of 1926 is placed at 31 Aegean Street by a tour guide and at the north end of Davis Boulevard by the 1931 Sanborn map.",
+   "claim_ids": [
+    "clm-10041"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10027",
+     "title": "Tour of Davis Islands (Tampa)",
+     "url": "https://floridahistory.org/davisislands.htm"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": "Location conflict cfl-1006."
+  },
+  {
+   "id": "gaz-048",
+   "name": "Kerenoff School of Ballet (in the former Country Club clubhouse)",
+   "alternate_names": [],
+   "kind": "dance studio",
+   "record_id": "biz-10028",
+   "record_refs": [
+    "biz-10028",
+    "bld-9503",
+    "occ-10018"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": null,
+   "years": {
+    "label": "1952",
+    "start": "1952",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "501 Bosphorous Ave",
+   "lon": -82.45515,
+   "lat": 27.92095,
+   "coordinate_precision": "block_approximate",
+   "coordinate_method": "Reused from landmark pin lm-9508 (research/datasets/landmarks/landmarks.json).",
+   "description": "The former Country Club clubhouse housed the Kerenoff School of Ballet in 1952.",
+   "claim_ids": [
+    "clm-10035"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-9511",
+     "title": "Davis Islands Country Club (Old Tampa Photos historical compilation)",
+     "url": "https://www.oldtampaphotos.com/davis-islands-country-club"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-049",
+   "name": "Tampa Power Squadron headquarters",
+   "alternate_names": [],
+   "kind": "club",
+   "record_id": "biz-10029",
+   "record_refs": [
+    "biz-10029"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "Not established",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Columbia Drive near the Garden Club and Junior League (tour guide)",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "A tour guide places the headquarters of the Tampa Power Squadron, a boating education group, on Columbia Drive.",
+   "claim_ids": [
+    "clm-10066"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10027",
+     "title": "Tour of Davis Islands (Tampa)",
+     "url": "https://floridahistory.org/davisislands.htm"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-050",
+   "name": "Marjorie Park Gatehouse (1925)",
+   "alternate_names": [],
+   "kind": "structure",
+   "record_id": "plc-0008",
+   "record_refs": [
+    "plc-0008"
+   ],
+   "category": "Clubs and gathering places",
+   "categories": [
+    "Clubs and gathering places"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "1925 per the tour guide",
+    "start": "1925",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Marjorie Park, near Bosphorus",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "A tour guide describes a 1925 Marjorie Park Gatehouse with original Davis Islands motifs.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10027",
+     "title": "Tour of Davis Islands (Tampa)",
+     "url": "https://floridahistory.org/davisislands.htm"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "Survival not verified."
+  },
+  {
+   "id": "gaz-051",
+   "name": "Seaborn Day School Davis Island (former D. P. Davis Properties Administration Building)",
+   "alternate_names": [
+    "Seaborn Day Schools",
+    "Seaborn Academy",
+    "Sea Born Academy",
+    "Sea Born School"
+   ],
+   "kind": "school",
+   "record_id": "biz-10005",
+   "record_refs": [
+    "biz-10005",
+    "bld-0003",
+    "occ-10005",
+    "lm-9509"
+   ],
+   "category": "Schools",
+   "categories": [
+    "Schools"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Seaborn school in the building from 1930; present organization dates from 1981 (see cfl-1005)",
+    "start": "1930",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "30 Davis Boulevard (historically 32 Davis Boulevard)",
+   "lon": -82.458773,
+   "lat": 27.934741,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9509 (research/datasets/landmarks/landmarks.json).",
+   "description": "Seaborn Day School Davis Island occupies the former D. P. Davis Properties Administration Building at 30 Davis Boulevard, where a Seaborn school is recorded from 1930.",
+   "claim_ids": [
+    "clm-10012",
+    "clm-10013",
+    "clm-10014",
+    "clm-10015",
+    "clm-10016",
+    "clm-10017"
+   ],
+   "evidence_classes": [
+    "corroborated_fact",
+    "unknown",
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10015",
+     "title": "Seaborn Day Schools home and contact pages",
+     "url": "https://www.seaborndayschool.org/"
+    },
+    {
+     "id": "src-10016",
+     "title": "Seaborn Day Schools, Education page",
+     "url": "https://www.seaborndayschool.org/education.html"
+    },
+    {
+     "id": "src-10017",
+     "title": "BisProfiles: SEABORN SCHOOL, INC. (Florida Division of Corporations data, J65370)",
+     "url": "https://bisprofiles.com/fl/seaborn-school-j65370"
+    },
+    {
+     "id": "src-10018",
+     "title": "David Paul Davis' Unfulfilled Dream: Davis Islands from October 1926 Until the Crash of 1929 (Sunland Tribune vol. 25)",
+     "url": "https://digitalcommons.usf.edu/sunlandtribune/vol25/iss1/11"
+    },
+    {
+     "id": "src-10019",
+     "title": "Davis Islands Awarded (TampaPix, D. P. Davis series)",
+     "url": "https://www.tampapix.com/dpdavis4.htm"
+    },
+    {
+     "id": "src-4212",
+     "title": "Insurance Maps of Tampa, Florida, 1931 (Sanborn Map Company), Volume 4: Key Map 3 (800 series) and sheets 805, 808, 809 and 810",
+     "url": "https://ufdc.ufl.edu/AA00041226/00001"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-052",
+   "name": "Tampa Pinnacle Academy",
+   "alternate_names": [],
+   "kind": "school",
+   "record_id": "biz-10006",
+   "record_refs": [
+    "biz-10006",
+    "bld-10004",
+    "occ-10006"
+   ],
+   "category": "Schools",
+   "categories": [
+    "Schools"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Building built 1960; school dates not found",
+    "start": "1960",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "207 Como St",
+   "lon": -82.455008,
+   "lat": 27.926481,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-10004.",
+   "description": "Tampa Pinnacle Academy, a private school for children with exceptionalities, is at 207 Como St.",
+   "claim_ids": [
+    "clm-10018"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10042",
+     "title": "Tampa Pinnacle Academy website",
+     "url": "https://tampapinnacleacademy.com/"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-053",
+   "name": "Berkeley Preparatory School, Davis Islands campus",
+   "alternate_names": [],
+   "kind": "school",
+   "record_id": "biz-10007",
+   "record_refs": [
+    "biz-10007",
+    "bld-4202",
+    "occ-10007",
+    "plc-10009"
+   ],
+   "category": "Schools",
+   "categories": [
+    "Schools",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Moved 1978-1979; building demolished 1979",
+   "years": {
+    "label": "1963-1978",
+    "start": "1963",
+    "end": "1978",
+    "precision": "year"
+   },
+   "address": "102 Biscayne Ave",
+   "lon": -82.454735,
+   "lat": 27.925976,
+   "coordinate_precision": "block_approximate",
+   "coordinate_method": "HCPA parcel centroid, folio 1961160000 (src-10001).",
+   "description": "Berkeley Preparatory School used the former Davis Islands Hotel at 102 Biscayne Ave as its campus from 1963 until 1978.",
+   "claim_ids": [
+    "clm-10019"
+   ],
+   "evidence_classes": [
+    "corroborated_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10029",
+     "title": "Berkeley Preparatory School Davis Islands, Tampa (Old Tampa Photos)",
+     "url": "https://www.oldtampaphotos.com/berkeley-preparatory-school-davis-islands"
+    },
+    {
+     "id": "src-10028",
+     "title": "Hotel Biscayne, 100-106 Biscayne Avenue (Old Tampa Photos)",
+     "url": "https://www.oldtampaphotos.com/biscayne-hotel-100-106-biscayne-avenue"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": "Approximate location only."
+  },
+  {
+   "id": "gaz-054",
+   "name": "Hillsborough Community College, Davis Islands (Gordon Keller Conference Center and district administration)",
+   "alternate_names": [],
+   "kind": "school",
+   "record_id": "bld-10005",
+   "record_refs": [
+    "bld-10005"
+   ],
+   "category": "Schools",
+   "categories": [
+    "Schools"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Building built 1973",
+    "start": "1973",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "39 Columbia Drive",
+   "lon": -82.456441,
+   "lat": 27.934863,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-10005.",
+   "description": "Hillsborough Community College uses the buildings at 39 Columbia Drive, named on OpenStreetMap as the Gordon Keller Conference Center, which a tour guide calls the old Gordon Keller Nursing Building.",
+   "claim_ids": [
+    "clm-10021",
+    "clm-10022"
+   ],
+   "evidence_classes": [
+    "corroborated_fact",
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    },
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    },
+    {
+     "id": "src-10027",
+     "title": "Tour of Davis Islands (Tampa)",
+     "url": "https://floridahistory.org/davisislands.htm"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-055",
+   "name": "Lindamood-Bell Learning Center (Davis Islands location)",
+   "alternate_names": [],
+   "kind": "school",
+   "record_id": "biz-10008",
+   "record_refs": [
+    "biz-10008",
+    "bld-0011",
+    "occ-10008"
+   ],
+   "category": "Schools",
+   "categories": [
+    "Schools"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "Assessor label current at extract date",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "25 Davis Blvd",
+   "lon": -82.458837,
+   "lat": 27.935601,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1947210000 (src-10001).",
+   "description": "The assessor labels 25 Davis Blvd as the Lindamood-Bell Learning Center, but Lindamood-Bell now lists its Tampa center on Avion Park Drive.",
+   "claim_ids": [
+    "clm-10020"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    },
+    {
+     "id": "src-10026",
+     "title": "DICA Green Initiative page, list of DI Green Businesses",
+     "url": "https://dicivic.org/green"
+    },
+    {
+     "id": "src-10047",
+     "title": "Lindamood-Bell Tampa Learning Center page",
+     "url": "https://lindamoodbell.com/location/tampa-fl-learning-center"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-056",
+   "name": "South Tampa Fellowship, Davis Islands campus (formerly Davis Islands Community Church and Davis Islands Baptist Church)",
+   "alternate_names": [
+    "Davis Islands Community Church",
+    "Davis Islands Baptist Church"
+   ],
+   "kind": "church",
+   "record_id": "bld-9505",
+   "record_refs": [
+    "bld-9505",
+    "plc-9510",
+    "lm-9516"
+   ],
+   "category": "Churches",
+   "categories": [
+    "Churches"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Worship center built 1962; assessor year built 1973 for 211 Como St",
+    "start": "1962",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "97 Biscayne Ave (church) / 211 Como St (assessor)",
+   "lon": -82.454735,
+   "lat": 27.925976,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9516 (research/datasets/landmarks/landmarks.json).",
+   "description": "The church on Davis Islands began as Davis Islands Community Church, became Davis Islands Baptist Church in 1999 and is now the Davis Islands campus of South Tampa Fellowship.",
+   "claim_ids": [
+    "clm-10023",
+    "clm-10024"
+   ],
+   "evidence_classes": [
+    "interpretation",
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10030",
+     "title": "South Tampa Fellowship, History page (Wayback Machine capture, 2024)",
+     "url": "https://web.archive.org/web/2024/https://stfchurch.com/history/"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    },
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    },
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-057",
+   "name": "Tampa General Hospital (formerly Tampa Municipal Hospital)",
+   "alternate_names": [],
+   "kind": "hospital",
+   "record_id": "plc-1202",
+   "record_refs": [
+    "plc-1202",
+    "bld-0009",
+    "lm-9301"
+   ],
+   "category": "Civic and health",
+   "categories": [
+    "Civic and health"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opened 1927",
+    "start": "1927",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "1 Tampa General Cir",
+   "lon": -82.458738,
+   "lat": 27.938062,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9301 (research/datasets/landmarks/landmarks.json).",
+   "description": "Tampa General Hospital opened in 1927 as Tampa Municipal Hospital with 186 beds, alongside the Gordon Keller School of Nursing.",
+   "claim_ids": [
+    "clm-10055"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10041",
+     "title": "TGH History",
+     "url": "https://www.tgh.org/about-tgh/tgh-history"
+    },
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-058",
+   "name": "Gordon Keller Historical Marker",
+   "alternate_names": [],
+   "kind": "marker",
+   "record_id": "plc-1202",
+   "record_refs": [
+    "plc-1202"
+   ],
+   "category": "Civic and health",
+   "categories": [
+    "Civic and health"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Erected 1979",
+    "start": "1979",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Courtyard of Tampa General Hospital",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "A 1979 Tampa Historical Society marker for Gordon Keller stands in the courtyard of Tampa General Hospital.",
+   "claim_ids": [
+    "clm-10054"
+   ],
+   "evidence_classes": [
+    "corroborated_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10038",
+     "title": "Gordon Keller Historical Marker (Marker 69977)",
+     "url": "https://www.hmdb.org/m.asp?m=69977"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": "HMDB gives a position only to hundredths of a minute; not used."
+  },
+  {
+   "id": "gaz-059",
+   "name": "Tampa Fire Rescue Station No. 17",
+   "alternate_names": [],
+   "kind": "civic",
+   "record_id": "bld-9506",
+   "record_refs": [
+    "bld-9506",
+    "plc-9512",
+    "lm-9517"
+   ],
+   "category": "Civic and health",
+   "categories": [
+    "Civic and health"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opened 1958",
+    "start": "1958",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "601 E Davis Blvd",
+   "lon": -82.450059,
+   "lat": 27.921617,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9517 (research/datasets/landmarks/landmarks.json).",
+   "description": "Fire Station No. 17, opened in 1958, serves Davis Islands from 601 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10022",
+     "title": "Davis Islands in the 1950s",
+     "url": "https://dicivic.org/davis-islands-in-the-1950s"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-060",
+   "name": "Davis Islands post office (contract unit in Davis Islands Pharmacy)",
+   "alternate_names": [],
+   "kind": "civic",
+   "record_id": "biz-0067",
+   "record_refs": [
+    "biz-0067",
+    "bld-0028"
+   ],
+   "category": "Civic and health",
+   "categories": [
+    "Civic and health"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Observed 2015-2022",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "232 E Davis Blvd",
+   "lon": -82.45369,
+   "lat": 27.92658,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0028.",
+   "description": "The Davis Islands post office operates as a contract unit inside Davis Islands Pharmacy at 232 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-061",
+   "name": "Davis Islands bridges and Royal Palm Way gateway",
+   "alternate_names": [],
+   "kind": "bridge",
+   "record_id": "plc-9503",
+   "record_refs": [
+    "plc-9503",
+    "bld-0002",
+    "lm-9510"
+   ],
+   "category": "Civic and health",
+   "categories": [
+    "Civic and health"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Temporary bridge 1924; permanent bridge 1920s; twin spans 1960s",
+    "start": "1924",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "North end of Davis Islands",
+   "lon": -82.46115,
+   "lat": 27.93715,
+   "coordinate_precision": "bridge_midpoint",
+   "coordinate_method": "Reused from landmark pin lm-9510 (research/datasets/landmarks/landmarks.json).",
+   "description": "The Davis Islands bridges link the island to Hyde Park; the second span replaced the Venetian Apartments site in the 1960s.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    },
+    {
+     "id": "src-10024",
+     "title": "Davis Islands, Then and Now: The Davis Islands Bridge, the Mirasol and the Davis Islands Tennis Courts",
+     "url": "https://dicivic.org/davis-islands-then-and-now-the-bridge-the-mirasol-and-the-tennis-courts"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-062",
+   "name": "Coast Guard Prevention Offices",
+   "alternate_names": [],
+   "kind": "civic",
+   "record_id": "biz-10027",
+   "record_refs": [
+    "biz-10027"
+   ],
+   "category": "Civic and health",
+   "categories": [
+    "Civic and health"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "Building built 1996",
+    "start": "1996",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "151 Columbia Dr",
+   "lon": -82.453345,
+   "lat": 27.929712,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1962850020 (src-10001).",
+   "description": "The assessor labels 151 Columbia Dr as Coast Guard Prevention Offices.",
+   "claim_ids": [
+    "clm-10065"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-063",
+   "name": "Gordon Keller School of Nursing (1927)",
+   "alternate_names": [],
+   "kind": "school",
+   "record_id": "plc-1202",
+   "record_refs": [
+    "plc-1202"
+   ],
+   "category": "Civic and health",
+   "categories": [
+    "Civic and health",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed; date not researched",
+   "years": {
+    "label": "Opened with the hospital in 1927",
+    "start": "1927",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Hospital campus, north end of Davis Islands",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The Gordon Keller School of Nursing opened alongside Tampa Municipal Hospital in 1927.",
+   "claim_ids": [
+    "clm-10055"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10041",
+     "title": "TGH History",
+     "url": "https://www.tgh.org/about-tgh/tgh-history"
+    },
+    {
+     "id": "src-10027",
+     "title": "Tour of Davis Islands (Tampa)",
+     "url": "https://floridahistory.org/davisislands.htm"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-064",
+   "name": "Peter O. Knight Airport (KTPF)",
+   "alternate_names": [],
+   "kind": "airport",
+   "record_id": "plc-1201",
+   "record_refs": [
+    "plc-1201",
+    "bld-0012",
+    "lm-9305"
+   ],
+   "category": "Aviation",
+   "categories": [
+    "Aviation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1935-present",
+    "start": "1935",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "825 Severn Ave",
+   "lon": -82.4493889,
+   "lat": 27.9154444,
+   "coordinate_precision": "faa_arp",
+   "coordinate_method": "Reused from landmark pin lm-9305 (research/datasets/landmarks/landmarks.json).",
+   "description": "Peter O. Knight Airport, opened in 1935 at the south end of the island, is Tampa's downtown general aviation airport.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10049",
+     "title": "research/datasets/landmarks/landmarks.json (unified landmark pin dataset, batch 95xx with 93xx waterfront landmarks)",
+     "url": "https://github.com/Belfiore/thedavisislandsproject.com/blob/main/research/datasets/landmarks/landmarks.json"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-065",
+   "name": "Peter O. Knight seaplane base (Seaplane Basin)",
+   "alternate_names": [],
+   "kind": "seaplane base",
+   "record_id": "plc-9303",
+   "record_refs": [
+    "plc-9303"
+   ],
+   "category": "Aviation",
+   "categories": [
+    "Aviation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "1930s",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Seaplane Basin, south-east shore",
+   "lon": -82.450267,
+   "lat": 27.909755,
+   "coordinate_precision": "gnis_point",
+   "coordinate_method": "USGS GNIS point for Seaplane Basin (src-10005).",
+   "description": "The seaplane basin beside the airport served seaplanes from the 1930s.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10005",
+     "title": "USGS Geographic Names Information System (GNIS) via The National Map geonames service, bounding box around Davis Islands",
+     "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer"
+    },
+    {
+     "id": "src-10025",
+     "title": "Davis Islands, Then and Now: Tampa General Hospital and Peter O. Knight Airport",
+     "url": "https://dicivic.org/tampa-general-and-peter-o-knight-airport-then-and-now"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-066",
+   "name": "Atlas Aviation of Tampa (airport FBO)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10021",
+   "record_refs": [
+    "biz-10021"
+   ],
+   "category": "Aviation",
+   "categories": [
+    "Aviation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Serving Tampa since 2004",
+    "start": "2004",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "825 Severn Avenue",
+   "lon": -82.449521,
+   "lat": 27.914417,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1693200000 (src-10001).",
+   "description": "Atlas Aviation is the fixed-base operator at Peter O. Knight Airport, 825 Severn Avenue, and says it has served Tampa since 2004.",
+   "claim_ids": [
+    "clm-10058"
+   ],
+   "evidence_classes": [
+    "corroborated_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10045",
+     "title": "Atlas Aviation, Peter O. Knight Airport (KTPF)",
+     "url": "https://atlasaviation.com/peter-o-knight-airport-ktpf/"
+    },
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-067",
+   "name": "Sarasota Avionics",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10022",
+   "record_refs": [
+    "biz-10022"
+   ],
+   "category": "Aviation",
+   "categories": [
+    "Aviation"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current City tax receipt, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "845 Severn Ave",
+   "lon": -82.449521,
+   "lat": 27.914417,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1693200000 (src-10001).",
+   "description": "The City business tax receipt list shows Sarasota Avionics at 845 Severn Ave, at the airport.",
+   "claim_ids": [
+    "clm-10060"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": "Coordinate approximate (airport parcel centroid)."
+  },
+  {
+   "id": "gaz-068",
+   "name": "Dental practice at 33 Davis Blvd (Obeck Comprehensive Dental; earlier VanEpoel and Krist)",
+   "alternate_names": [
+    "Obeck Comprehensive Dental"
+   ],
+   "kind": "business",
+   "record_id": "biz-10003",
+   "record_refs": [
+    "biz-10003",
+    "bld-10002",
+    "occ-10003"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Founded on Davis Island 1965; building built 1966",
+    "start": "1965",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "33 Davis Boulevard",
+   "lon": -82.458358,
+   "lat": 27.935148,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-10002.",
+   "description": "The dental practice at 33 Davis Boulevard says it was founded on Davis Island in 1965 and is now Obeck Comprehensive Dental.",
+   "claim_ids": [
+    "clm-10008",
+    "clm-10009",
+    "clm-10010"
+   ],
+   "evidence_classes": [
+    "unverified_assertion",
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10013",
+     "title": "Obeck Comprehensive Dental, home page",
+     "url": "https://obeckdental.com/"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    },
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-069",
+   "name": "Florida Special Care Dentistry",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10004",
+   "record_refs": [
+    "biz-10004",
+    "bld-10003",
+    "occ-10004"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "1 Davis Boulevard, Suite 103 (Tampa Medical Plaza)",
+   "lon": -82.45955,
+   "lat": 27.936563,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-10003.",
+   "description": "Florida Special Care Dentistry is a dental practice at 1 Davis Boulevard, Suite 103, near Tampa General Hospital.",
+   "claim_ids": [
+    "clm-10011"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10014",
+     "title": "Contact and Directions, Florida Special Care Dentistry",
+     "url": "https://flspecialcaredentistry.com/contact"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-070",
+   "name": "Fit Bowl Co",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10009",
+   "record_refs": [
+    "biz-10009",
+    "bld-0023",
+    "occ-10009"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Opened 2017",
+    "start": "2017",
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "214 E Davis Blvd (City tax receipt, OSM); 212 E. Davis Blvd. (own site)",
+   "lon": -82.453929,
+   "lat": 27.927025,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0023.",
+   "description": "Fit Bowl Co opened as a walk-up acai bowl window on Davis Islands in 2017 and later moved next door to a larger space.",
+   "claim_ids": [
+    "clm-10026"
+   ],
+   "evidence_classes": [
+    "corroborated_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10043",
+     "title": "Fit Bowl Co locations page",
+     "url": "https://www.fitbowlco.com/locations"
+    },
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    },
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": "Address conflict cfl-1003."
+  },
+  {
+   "id": "gaz-071",
+   "name": "Butter Boutique Tampa",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10010",
+   "record_refs": [
+    "biz-10010",
+    "bld-0024",
+    "occ-10010"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current City tax receipt, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "215 E Davis Blvd",
+   "lon": -82.453239,
+   "lat": 27.927011,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0024.",
+   "description": "The City business tax receipt list shows Butter Boutique Tampa at 215 E Davis Blvd.",
+   "claim_ids": [
+    "clm-10027"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-072",
+   "name": "DI Pilates",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10011",
+   "record_refs": [
+    "biz-10011",
+    "bld-0026",
+    "occ-10011"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "245 E Davis Blvd",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "DI Pilates is a pilates studio that gives its address as 245 E Davis Blvd.",
+   "claim_ids": [
+    "clm-10028"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10044",
+     "title": "Contact DI Pilates",
+     "url": "https://di-pilates.com/contact/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": "Tenant conflict cfl-1004 / cfl-6205."
+  },
+  {
+   "id": "gaz-073",
+   "name": "L'Atelier Luxury Consignment",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10012",
+   "record_refs": [
+    "biz-10012",
+    "bld-0026",
+    "occ-10012"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "233 East Davis Boulevard (own contact page); 243 in listings",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "L'Atelier Luxury Consignment and Boutique gives its physical address as 233 East Davis Boulevard.",
+   "claim_ids": [
+    "clm-10029"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10048",
+     "title": "L'Atelier Luxury Boutique, contact information",
+     "url": "https://latelierluxury.com/policies/contact-information"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": "Address conflict cfl-1002."
+  },
+  {
+   "id": "gaz-074",
+   "name": "FITmethod 413",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10013",
+   "record_refs": [
+    "biz-10013",
+    "bld-0026",
+    "occ-10013"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "Mapped in OSM",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "233 East Davis Boulevard",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "OpenStreetMap maps the fitness studio FITmethod 413 at 233 East Davis Boulevard.",
+   "claim_ids": [
+    "clm-10030"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-075",
+   "name": "Florist Fire Design House",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10014",
+   "record_refs": [
+    "biz-10014",
+    "bld-0026",
+    "occ-10014"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "Mapped in OSM",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "231 East Davis Boulevard",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "OpenStreetMap maps Florist Fire Design House at 231 East Davis Boulevard; whether it is still there is unverified.",
+   "claim_ids": [
+    "clm-10031"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-076",
+   "name": "Century 21 Fisher & Associates",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10015",
+   "record_refs": [
+    "biz-10015",
+    "bld-0026",
+    "occ-10015"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "229 East Davis Boulevard",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "Century 21 Fisher & Associates is a real estate office at 229 East Davis Boulevard.",
+   "claim_ids": [
+    "clm-10032"
+   ],
+   "evidence_classes": [
+    "corroborated_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    },
+    {
+     "id": "src-10026",
+     "title": "DICA Green Initiative page, list of DI Green Businesses",
+     "url": "https://dicivic.org/green"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-077",
+   "name": "Frijouf, Rust & Pyle",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10016",
+   "record_refs": [
+    "biz-10016",
+    "bld-0018",
+    "occ-10016"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "201 East Davis Boulevard",
+   "lon": -82.453515,
+   "lat": 27.927513,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0018.",
+   "description": "Frijouf, Rust & Pyle is a law office at 201 East Davis Boulevard.",
+   "claim_ids": [
+    "clm-10033"
+   ],
+   "evidence_classes": [
+    "corroborated_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    },
+    {
+     "id": "src-10026",
+     "title": "DICA Green Initiative page, list of DI Green Businesses",
+     "url": "https://dicivic.org/green"
+    },
+    {
+     "id": "src-10001",
+     "title": "Hillsborough County Property Appraiser parcel extract for Davis Islands (research/datasets/parcels/hcpa-parcels-davis-islands-2026-12-15.csv)",
+     "url": "https://downloads.hcpafl.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-078",
+   "name": "Davis Islands Beauty Salon & Spa & Barbershop",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10017",
+   "record_refs": [
+    "biz-10017",
+    "bld-0024",
+    "occ-10017"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "Mapped in OSM",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "215 East Davis Boulevard",
+   "lon": -82.453239,
+   "lat": 27.927011,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0024.",
+   "description": "OpenStreetMap maps Davis Islands Beauty Salon & Spa & Barbershop at 215 East Davis Boulevard.",
+   "claim_ids": [
+    "clm-10034"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-079",
+   "name": "T & L Nails (nail salon at 304, biz-0068)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0068",
+   "record_refs": [
+    "biz-0068",
+    "bld-0031"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Observed 2024",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "304 East Davis Boulevard",
+   "lon": -82.45308,
+   "lat": 27.925459,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0031.",
+   "description": "OpenStreetMap names the nail salon at 304 East Davis Boulevard, recorded earlier without a full name, as T & L Nails.",
+   "claim_ids": [
+    "clm-10068"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-080",
+   "name": "Davis Island Cleaners (Pioneer Cleaners on OSM)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0020",
+   "record_refs": [
+    "biz-0020",
+    "bld-0005"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Observed 1973-2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "238 East Davis Boulevard",
+   "lon": -82.453521,
+   "lat": 27.926262,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1961260000 (src-10001).",
+   "description": "Davis Island Cleaners, listed in the City tax receipts at 238 E Davis Blvd, appears on OpenStreetMap as Pioneer Cleaners.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    },
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-081",
+   "name": "Island Auto",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10018",
+   "record_refs": [
+    "biz-10018"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "Mapped in OSM",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Not given (south end of the Village)",
+   "lon": -82.4527479,
+   "lat": 27.9248848,
+   "coordinate_precision": "osm_node",
+   "coordinate_method": "OpenStreetMap node1684050059 (src-10003, ODbL).",
+   "description": "OpenStreetMap maps a car repair shop named Island Auto near the south end of the Village, without a street address.",
+   "claim_ids": [
+    "clm-10064"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10003",
+     "title": "OpenStreetMap map data for Davis Islands (API map download, bbox -82.465,27.905 to -82.444,27.940)",
+     "url": "https://www.openstreetmap.org/"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-082",
+   "name": "Wright's Gourmet House",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10024",
+   "record_refs": [
+    "biz-10024"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current City tax receipt, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "1 Tampa General Cir",
+   "lon": -82.458909,
+   "lat": 27.937986,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1962850050 (src-10001).",
+   "description": "The City business tax receipt list shows Wright's Gourmet House at 1 Tampa General Cir on the hospital campus.",
+   "claim_ids": [
+    "clm-10062"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-083",
+   "name": "Marks Crystal Polishing System",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10026",
+   "record_refs": [
+    "biz-10026"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "Current City tax receipt, 2026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "130 E Davis Blvd",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The City business tax receipt list shows Marks Crystal Polishing System at 130 E Davis Blvd.",
+   "claim_ids": [
+    "clm-10063"
+   ],
+   "evidence_classes": [
+    "verified_primary_fact"
+   ],
+   "sources": [
+    {
+     "id": "src-10004",
+     "title": "City of Tampa Business Tax Receipt inquiry, address searches for Davis Blvd, E Davis Blvd, W Davis Blvd, Columbia Dr, Severn Ave, Como St, Danube Ave, Biscayne Ave, Tampa General Cir, Channel Dr and Barbados Ave (current fiscal year)",
+     "url": "https://apps.tampagov.net/Business_Tax_WebApp/Search.aspx"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": "Coordinate not looked up."
+  },
+  {
+   "id": "gaz-084",
+   "name": "Casablanca Cafe (former, in the Palmerin Hotel)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-10030",
+   "record_refs": [
+    "biz-10030",
+    "bld-0015"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": null,
+   "years": {
+    "label": "Dates unknown",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "115 East Davis",
+   "lon": -82.455623,
+   "lat": 27.929769,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "Reused from landmark pin lm-9505 (research/datasets/landmarks/landmarks.json).",
+   "description": "A tour guide says the Palmerin Hotel was once home of the Casablanca Cafe.",
+   "claim_ids": [
+    "clm-10067"
+   ],
+   "evidence_classes": [
+    "unverified_assertion"
+   ],
+   "sources": [
+    {
+     "id": "src-10027",
+     "title": "Tour of Davis Islands (Tampa)",
+     "url": "https://floridahistory.org/davisislands.htm"
+    }
+   ],
+   "new_in_batch_100xx": true,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-085",
+   "name": "Davis Islands Pharmacy",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0006",
+   "record_refs": [
+    "biz-0006",
+    "bld-0028"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0006",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "232 E Davis Blvd",
+   "lon": -82.45369,
+   "lat": 27.92658,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0028.",
+   "description": "Davis Islands Pharmacy at 232 E Davis Blvd is one of the longest-running businesses in the Village.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-086",
+   "name": "Thai Island",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0035",
+   "record_refs": [
+    "biz-0035",
+    "bld-0021"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0035",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "210 E Davis Blvd",
+   "lon": -82.45398,
+   "lat": 27.92712,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0021.",
+   "description": "Thai Island is a restaurant at 210 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-087",
+   "name": "DI Coffee Bar",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0036",
+   "record_refs": [
+    "biz-0036",
+    "bld-0023"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0036",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "214 E Davis Blvd",
+   "lon": -82.453929,
+   "lat": 27.927025,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0023.",
+   "description": "DI Coffee Bar is a cafe at 214 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-088",
+   "name": "Plum Tree",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0037",
+   "record_refs": [
+    "biz-0037",
+    "bld-0024"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0037",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "215 E Davis Blvd",
+   "lon": -82.453239,
+   "lat": 27.927011,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0024.",
+   "description": "Plum Tree is a restaurant at 215 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-089",
+   "name": "220 East",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0044",
+   "record_refs": [
+    "biz-0044",
+    "bld-0025"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0044",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "218-220 E Davis Blvd",
+   "lon": -82.453827,
+   "lat": 27.926834,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0025.",
+   "description": "220 East is a restaurant and bar at 220 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-090",
+   "name": "Farrell's on the Island",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0045",
+   "record_refs": [
+    "biz-0045",
+    "bld-0026"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0045",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "219-221 E Davis Blvd",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "Farrell's on the Island is a restaurant in the Village Shops.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-091",
+   "name": "Grecian Island Restaurant",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0047",
+   "record_refs": [
+    "biz-0047",
+    "bld-0026"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0047",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "223 E Davis Blvd",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "Grecian Island Restaurant is at 223 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-092",
+   "name": "Davis Island Animal Clinic",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0048",
+   "record_refs": [
+    "biz-0048",
+    "bld-0026"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0048",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "225 E Davis Blvd",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "Davis Island Animal Clinic is a veterinary clinic at 225 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-093",
+   "name": "Islands Pizza",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0049",
+   "record_refs": [
+    "biz-0049",
+    "bld-0026"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0049",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "235 E Davis Blvd",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "Islands Pizza is a pizza restaurant at 235 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-094",
+   "name": "Spartaco's Kitchen",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0053",
+   "record_refs": [
+    "biz-0053",
+    "bld-0026"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0053",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "241 E Davis Blvd",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "Spartaco's Kitchen is a restaurant at 241 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-095",
+   "name": "Margaritas Mexican Restaurant",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0054",
+   "record_refs": [
+    "biz-0054",
+    "bld-0020"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0054",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "209 E Davis Blvd",
+   "lon": -82.453395,
+   "lat": 27.927296,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0020.",
+   "description": "Margaritas Mexican Restaurant is at 209 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-096",
+   "name": "Oggi Italian",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0057",
+   "record_refs": [
+    "biz-0057",
+    "bld-0029"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0057",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "234-236 E Davis Blvd",
+   "lon": -82.453623,
+   "lat": 27.926453,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0029.",
+   "description": "Oggi Italian is a restaurant at 234-236 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-097",
+   "name": "Buchette Spritz Bar",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0058",
+   "record_refs": [
+    "biz-0058",
+    "bld-0005"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0058",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "236-238 E Davis Blvd",
+   "lon": -82.453521,
+   "lat": 27.926262,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1961260000 (src-10001).",
+   "description": "Buchette Spritz Bar serves drinks from a window of the Bay Isle Building.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-098",
+   "name": "Kiki's Treats",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0060",
+   "record_refs": [
+    "biz-0060",
+    "bld-0034"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0060",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "340 E Davis Blvd",
+   "lon": -82.452768,
+   "lat": 27.924884,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0034.",
+   "description": "Kiki's Treats is at 340 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-099",
+   "name": "7-Eleven",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0061",
+   "record_refs": [
+    "biz-0061",
+    "bld-0032"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0061",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "311 E Davis Blvd",
+   "lon": -82.452671,
+   "lat": 27.925971,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0032.",
+   "description": "7-Eleven is a convenience store at 311 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-100",
+   "name": "Bank OZK",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0062",
+   "record_refs": [
+    "biz-0062",
+    "bld-0019"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0062",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "202 E Davis Blvd",
+   "lon": -82.454064,
+   "lat": 27.927276,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0019.",
+   "description": "Bank OZK occupies the bank building at 202 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-101",
+   "name": "Molly Malone's Irish Pub",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0026",
+   "record_refs": [
+    "biz-0026",
+    "bld-0031"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0026",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "304 E Davis Blvd",
+   "lon": -82.45308,
+   "lat": 27.925459,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0031.",
+   "description": "Molly Malone's Irish Pub is at 304 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-102",
+   "name": "The Anchor Bar",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0027",
+   "record_refs": [
+    "biz-0027",
+    "bld-0031"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0027",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "304 E Davis Blvd",
+   "lon": -82.45308,
+   "lat": 27.925459,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0031.",
+   "description": "The Anchor Bar is at 304 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-103",
+   "name": "Wag",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0029",
+   "record_refs": [
+    "biz-0029",
+    "bld-0031"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0029",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "304 E Davis Blvd",
+   "lon": -82.45308,
+   "lat": 27.925459,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0031.",
+   "description": "Wag is a pet shop at 304 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-104",
+   "name": "Handy Neighborhood Store / Citgo",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0034",
+   "record_refs": [
+    "biz-0034",
+    "bld-0030"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "present",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0034",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "302 E Davis Blvd",
+   "lon": -82.453284,
+   "lat": 27.925834,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0030.",
+   "description": "The Handy Neighborhood Store and Citgo station is at 302 E Davis Blvd.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-105",
+   "name": "Studio Cabello (hair salon)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0079",
+   "record_refs": [
+    "biz-0079",
+    "bld-0026"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0079",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "245 E Davis Blvd",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "Studio Cabello is a hair salon recorded at 245 E Davis Blvd; the current tenant there is disputed.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-106",
+   "name": "Island Bistro / NS Bistro (Bay Isle Building)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0016",
+   "record_refs": [
+    "biz-0016",
+    "bld-0005"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)"
+   ],
+   "status": "unknown",
+   "lost_note": null,
+   "years": {
+    "label": "See occupancy records for biz-0016",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "238 E Davis Blvd",
+   "lon": -82.453521,
+   "lat": 27.926262,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1961260000 (src-10001).",
+   "description": "The Bay Isle Building at 238 E Davis Blvd has held a succession of restaurants, including Island Bistro and NS Bistro.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-107",
+   "name": "Davis Island Super Market (former)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0001",
+   "record_refs": [
+    "biz-0001",
+    "bld-0005"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed; see occupancy records",
+   "years": {
+    "label": "See occupancy records for biz-0001",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "238 East Davis Boulevard",
+   "lon": -82.453521,
+   "lat": 27.926262,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1961260000 (src-10001).",
+   "description": "The Davis Island Super Market was recorded in the Bay Isle Building in 1952.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-108",
+   "name": "Davis Island Supermarket (Pete's) (former)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0022",
+   "record_refs": [
+    "biz-0022",
+    "bld-0031"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed; see occupancy records",
+   "years": {
+    "label": "See occupancy records for biz-0022",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "304 E Davis Blvd",
+   "lon": -82.45308,
+   "lat": 27.925459,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0031.",
+   "description": "Pete's Davis Island Supermarket occupied 304 E Davis Blvd from about 1960.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-109",
+   "name": "Davis Islands Garage (former)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0005",
+   "record_refs": [
+    "biz-0005",
+    "bld-0016"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed; see occupancy records",
+   "years": {
+    "label": "See occupancy records for biz-0005",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "6 Columbia Drive",
+   "lon": -82.459143,
+   "lat": 27.936357,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid, folio 1947280000 (src-10001).",
+   "description": "The Davis Islands Garage at 6 Columbia Drive was recorded in 1927.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-110",
+   "name": "Ellis National Bank of Davis Islands and successor banks (former)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0069",
+   "record_refs": [
+    "biz-0069",
+    "bld-0033"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed; see occupancy records",
+   "years": {
+    "label": "See occupancy records for biz-0069",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "337 East Davis Boulevard",
+   "lon": -82.452329,
+   "lat": 27.925339,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0033.",
+   "description": "The bank building at 337 East Davis Boulevard housed the Ellis National Bank of Davis Islands and later NCNB, NationsBank and Bank of America branches.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-111",
+   "name": "Davis Island Hardware (former)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0077",
+   "record_refs": [
+    "biz-0077",
+    "bld-0026"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed; see occupancy records",
+   "years": {
+    "label": "See occupancy records for biz-0077",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "221 E Davis Blvd",
+   "lon": -82.453048,
+   "lat": 27.926662,
+   "coordinate_precision": "parcel_centroid",
+   "coordinate_method": "HCPA parcel centroid stored on building record bld-0026.",
+   "description": "Davis Island Hardware was recorded in the Village in the 1960s.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-112",
+   "name": "The Clipper (barber shop, as recalled)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0102",
+   "record_refs": [
+    "biz-0102"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed; see occupancy records",
+   "years": {
+    "label": "See occupancy records for biz-0102",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Davis Islands Village (address not established)",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The Clipper was a barber shop in the Village, known from community recollection.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-113",
+   "name": "The Ad Lib (shop, as recalled)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0101",
+   "record_refs": [
+    "biz-0101"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed; see occupancy records",
+   "years": {
+    "label": "See occupancy records for biz-0101",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Davis Islands Village (address not established)",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The Ad Lib was a Village shop selling posters, beads and lava lamps, known from community recollection.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  },
+  {
+   "id": "gaz-114",
+   "name": "Davis Islands Wee-Wash-It Launderette and Dry Cleaning (former)",
+   "alternate_names": [],
+   "kind": "business",
+   "record_id": "biz-0021",
+   "record_refs": [
+    "biz-0021"
+   ],
+   "category": "Businesses (Village and elsewhere)",
+   "categories": [
+    "Businesses (Village and elsewhere)",
+    "Lost places"
+   ],
+   "status": "lost",
+   "lost_note": "Closed; see occupancy records",
+   "years": {
+    "label": "See occupancy records for biz-0021",
+    "start": null,
+    "end": null,
+    "precision": "unknown"
+   },
+   "address": "Davis Islands Village (address not established)",
+   "lon": null,
+   "lat": null,
+   "coordinate_precision": "none",
+   "coordinate_method": "No sourced coordinate found.",
+   "description": "The Wee-Wash-It Launderette and Dry Cleaning was an earlier Village laundry.",
+   "claim_ids": [],
+   "evidence_classes": [],
+   "sources": [],
+   "new_in_batch_100xx": false,
+   "image": null,
+   "notes": null
+  }
+ ]
+}
