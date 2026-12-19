@@ -1284,9 +1284,9 @@
     "verification": "Metadata only. Pano chosen by the 2026-12-16 architecture batch as the nearest front view; heading computed to the footprint centroid. Facade not visually checked in this batch."
    },
    "counts": {
-    "items": 12,
+    "items": 13,
     "displayable_open": 0,
-    "credited_link": 0,
+    "credited_link": 1,
     "street_view": 5,
     "aerial": 7
    },
@@ -1590,6 +1590,28 @@
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
      "order": 12
+    },
+    {
+     "asset_id": "ast-10101",
+     "sort_date": "9999",
+     "date_label": "undated",
+     "caption": "Bank OZK branch, 202 E Davis Blvd: arched front with the Bank OZK sign and the number 202 above the drive-through arches, seen across the parking lot. Undated.",
+     "category": "business_storefront",
+     "occupancy_ids": [
+      "occ-0055"
+     ],
+     "era_occupancy_ids": [],
+     "rights_status": "copyright Bank OZK; link only",
+     "displayable": false,
+     "credit": "Bank OZK (branch website)",
+     "url": "https://www.ozk.com/locations/fl/tampa/202-e-davis-blvd",
+     "link_basis": [
+      "village photo fill 2026-12-19: branch page photo gallery and schema.org image for 202 E. Davis Blvd.; '202' and 'Bank OZK' legible on the building"
+     ],
+     "display_class": "credited_link",
+     "image_url": "https://a.mktgcdn.com/p/FSZsJZUXhxmHsgGQ4GynqbMyzU2b8ROJFsY6MdhKz9Q/1024x768.jpg",
+     "notes": "Viewed 2026-12-19. Single-storey stucco bank with arched openings, palms, Bank OZK logo sign and '202' on the corner tower. Identification verified by the number and sign. No date on the page or image.",
+     "order": 13
     }
    ],
    "business_media_map": {
@@ -1611,7 +1633,9 @@
      "business_id": "biz-0062",
      "business": "Bank OZK",
      "years": "2016-2026",
-     "depicts": [],
+     "depicts": [
+      "ast-10101"
+     ],
      "on_record_at_capture": [
       "ast-3211",
       "ast-3213",
@@ -1823,8 +1847,8 @@
       "batch 98xx review: Estela's sign and geotag; probable"
      ],
      "display_class": "credited_link",
-     "image_url": null,
-     "notes": "Near miss: NC licence, not committable. Link only. Sign 'Estela's Restaurant' with a sombrero and guitar over blue umbrellas. Estela's Mexican Restaurant is on record at 209 E Davis Blvd (bld-0020, 1996-2010). Geotag 27.927336,-82.453417 is on the east side of E Davis Blvd near 205-209. No street number is visible, so probable.",
+     "image_url": "https://live.staticflickr.com/1393/1176998395_4efe0bba46_b.jpg",
+     "notes": "Near miss: NC licence, not committable. Link only. Sign 'Estela's Restaurant' with a sombrero and guitar over blue umbrellas. Estela's Mexican Restaurant is on record at 209 E Davis Blvd (bld-0020, 1996-2010). Geotag 27.927336,-82.453417 is on the east side of E Davis Blvd near 205-209. No street number is visible, so probable. Image address added 2026-12-19 (village photo fill): the 1024 px _b size now answers HTTP 200 image/jpeg from this machine. Still CC BY-NC-ND 2.0, credited link only, never copied.",
      "order": 8
     },
     {
@@ -2091,9 +2115,9 @@
     "verification": "Metadata only. Pano chosen by the 2026-12-16 architecture batch as the nearest front view; heading computed to the footprint centroid. Facade not visually checked in this batch."
    },
    "counts": {
-    "items": 12,
+    "items": 13,
     "displayable_open": 0,
-    "credited_link": 1,
+    "credited_link": 2,
     "street_view": 4,
     "aerial": 7
    },
@@ -2239,6 +2263,26 @@
      "order": 7
     },
     {
+     "asset_id": "ast-10103",
+     "sort_date": "2010-08-08",
+     "date_label": "8 August 2010",
+     "caption": "Thai Island, Davis Island: lit round pavilion and entrance at night, 8 August 2010 (Flickr title 'Thai Island, Davis Island').",
+     "category": "business_storefront",
+     "occupancy_ids": [],
+     "era_occupancy_ids": [],
+     "rights_status": "all rights reserved (Flickr licence 0); link only",
+     "displayable": false,
+     "credit": "Matt Lewis (CMOS1138), Flickr",
+     "url": "https://www.flickr.com/photos/cmos/5012880219/",
+     "link_basis": [
+      "village photo fill 2026-12-19: Flickr title names Thai Island, Davis Island"
+     ],
+     "display_class": "credited_link",
+     "image_url": "https://live.staticflickr.com/4109/5012880219_68b43ae564_b.jpg",
+     "notes": "Viewed 2026-12-19. Night view of a lit round pavilion with string lights and a scooter in front, two people posing. Thai Island has a patio pavilion; no street number visible. Identification probable from the title only.",
+     "order": 8
+    },
+    {
      "asset_id": "ast-0072",
      "sort_date": "2018-05",
      "date_label": "May 2018",
@@ -2268,7 +2312,7 @@
       "capture_month": "2018-05",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 8
+     "order": 9
     },
     {
      "asset_id": "ast-3215",
@@ -2301,7 +2345,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 9
+     "order": 10
     },
     {
      "asset_id": "ast-3216",
@@ -2333,7 +2377,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 10
+     "order": 11
     },
     {
      "asset_id": "ast-3217",
@@ -2365,7 +2409,7 @@
       "capture_month": "2022-04",
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
-     "order": 11
+     "order": 12
     },
     {
      "asset_id": "ast-0092",
@@ -2386,7 +2430,7 @@
      ],
      "display_class": "credited_link",
      "image_url": "https://static.wixstatic.com/media/89b1ce_94721c3a67fb4e50bafcadab4ea82825~mv2.jpg",
-     "order": 12
+     "order": 13
     }
    ],
    "business_media_map": {
@@ -2959,8 +3003,8 @@
       "batch 98xx review: window numbers 216 and 218; probable"
      ],
      "display_class": "credited_link",
-     "image_url": null,
-     "notes": "Near miss: NC licence, not committable. Link only. The storefront sign reads 'CONTINENTAL ISLAND LAUNDRY CENTER'. The windows carry the numbers 216 (left of the door) and 218 (right). 216 falls in bld-0023 (212-216) and 218 in bld-0025 (218-220), so the frame covers the join of the two buildings. Geotag 27.926943,-82.453781 is on the west side of E Davis Blvd at that point. Identification is probable, not verified: the numbers were read from the 320 px image only.",
+     "image_url": "https://live.staticflickr.com/1205/1177008937_0f5512b380_b.jpg",
+     "notes": "Near miss: NC licence, not committable. Link only. The storefront sign reads 'CONTINENTAL ISLAND LAUNDRY CENTER'. The windows carry the numbers 216 (left of the door) and 218 (right). 216 falls in bld-0023 (212-216) and 218 in bld-0025 (218-220), so the frame covers the join of the two buildings. Geotag 27.926943,-82.453781 is on the west side of E Davis Blvd at that point. Identification is probable, not verified: the numbers were read from the 320 px image only. Image address added 2026-12-19 (village photo fill): the 1024 px _b size now answers HTTP 200 image/jpeg from this machine. Still CC BY-NC-ND 2.0, credited link only, never copied.",
      "order": 8
     },
     {
@@ -3732,8 +3776,8 @@
       "batch 98xx review: window numbers 216 and 218; probable"
      ],
      "display_class": "credited_link",
-     "image_url": null,
-     "notes": "Near miss: NC licence, not committable. Link only. The storefront sign reads 'CONTINENTAL ISLAND LAUNDRY CENTER'. The windows carry the numbers 216 (left of the door) and 218 (right). 216 falls in bld-0023 (212-216) and 218 in bld-0025 (218-220), so the frame covers the join of the two buildings. Geotag 27.926943,-82.453781 is on the west side of E Davis Blvd at that point. Identification is probable, not verified: the numbers were read from the 320 px image only.",
+     "image_url": "https://live.staticflickr.com/1205/1177008937_0f5512b380_b.jpg",
+     "notes": "Near miss: NC licence, not committable. Link only. The storefront sign reads 'CONTINENTAL ISLAND LAUNDRY CENTER'. The windows carry the numbers 216 (left of the door) and 218 (right). 216 falls in bld-0023 (212-216) and 218 in bld-0025 (218-220), so the frame covers the join of the two buildings. Geotag 27.926943,-82.453781 is on the west side of E Davis Blvd at that point. Identification is probable, not verified: the numbers were read from the 320 px image only. Image address added 2026-12-19 (village photo fill): the 1024 px _b size now answers HTTP 200 image/jpeg from this machine. Still CC BY-NC-ND 2.0, credited link only, never copied.",
      "order": 8
     },
     {
@@ -8698,9 +8742,9 @@
     "verification": "Metadata only. Pano chosen by the 2026-12-16 architecture batch as the nearest front view; heading computed to the footprint centroid. Facade not visually checked in this batch."
    },
    "counts": {
-    "items": 11,
+    "items": 12,
     "displayable_open": 0,
-    "credited_link": 0,
+    "credited_link": 1,
     "street_view": 4,
     "aerial": 7
    },
@@ -8965,6 +9009,28 @@
       "heading_basis": "computed from camera to footprint centroid; facade not visually checked"
      },
      "order": 11
+    },
+    {
+     "asset_id": "ast-10102",
+     "sort_date": "9999",
+     "date_label": "undated",
+     "caption": "Kiki's storefront, 340 E Davis Blvd: deep canopy with blue trim over the open shopfront, wave mural, tables and a chalkboard sign on the sidewalk. Undated.",
+     "category": "business_storefront",
+     "occupancy_ids": [
+      "occ-0053"
+     ],
+     "era_occupancy_ids": [],
+     "rights_status": "copyright business; link only",
+     "displayable": false,
+     "credit": "Kiki's Sweet Vibes (business website)",
+     "url": "https://kikistreats.com/",
+     "link_basis": [
+      "village photo fill 2026-12-19: business site image named storefront; Kiki's is on record at 340 E Davis Blvd (occ-0053)"
+     ],
+     "display_class": "credited_link",
+     "image_url": "https://kikistreats.com/assets/storefront.webp",
+     "notes": "Viewed 2026-12-19. Shows the shopfront under its canopy, partly hidden by a chalkboard sign and customers. No street number or business name is legible in the frame; identification rests on the business publishing it as its storefront. Probable to verified by source, not by a visible number. Undated.",
+     "order": 12
     }
    ],
    "business_media_map": {
@@ -8972,7 +9038,9 @@
      "business_id": "biz-0060",
      "business": "Kiki's Treats",
      "years": "2026-2026",
-     "depicts": [],
+     "depicts": [
+      "ast-10102"
+     ],
      "on_record_at_capture": []
     }
    }
