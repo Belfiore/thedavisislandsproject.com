@@ -357,7 +357,7 @@ Why carrying the earlier reading forward is safe enough to show: built lots rare
 
 Why today's buildings are still never drawn in a past year (AGENTS.md, and research's timeline handoff): of the 1,311 lots read built in 1957, 625 (48%) now hold a building the County dates after 1957; for 1938-39 it is 179 of 286 (63%), and for 1995 still 585 of 1,910 (31%). Today's footprint would be the wrong building on about half the lots of 1957. Run the other way, the same survivorship hides the past: only 306 lots carry a building dated 1952 or earlier, against over 445 homes in the 1951 directory.
 
-Considered and rejected: spreading the 1,090 gained lots over 1939 to 1956 by any curve (no evidence says when each was built); using the County's year built for each lot (survivorship, and research's handoff forbids it); a standard house block on each built lot (still rejected: it would look like a footprint and is not one).
+Considered and rejected: spreading the 1,090 gained lots over 1939 to 1956 by any curve (no evidence says when each was built); using the County's year built for each lot (survivorship, and research's handoff forbids it); a standard house block on each built lot (still rejected: it would look like a footprint and is not one). The owner confirmed on 19 December 2026: lots only, no house symbols.
 
 ## The atlas sidebar is one list of what is on the map, then places or the year
 
