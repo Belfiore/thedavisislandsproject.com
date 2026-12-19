@@ -1,0 +1,167 @@
+import { test, expect, type Page } from '@playwright/test'
+
+// The island atlas through time: each year draws the land of its own record, says how it was
+// drawn and how accurate it is, and works by keyboard, on a phone and without WebGL.
+const archives = /digitalcollections\.hcplc\.org|wikimedia\.org|digitalcommons\.usf\.edu/
+const offline = (page: Page) => page.route(archives, (route) => route.abort())
+const note = (page: Page) => page.locator('.landNote')
+const panel = (page: Page) => page.locator('.yearPanel')
+const records = (page: Page) => page.locator('.recordYears')
+
+function noWebGL(page: Page) {
+  return page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return /webgl/.test(type) ? null : (get as (...a: unknown[]) => unknown).call(this, type, ...rest)
+    } as typeof get
+  })
+}
+
+test('each dated record draws the land of its own time and says what it is', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/explore?year=1879')
+  const expected: [string, string, string][] = [
+    ['1879', 'land-1879', 'observed'],
+    ['1921', 'land-1921', 'observed'],
+    ['1924', 'land-1921', 'dredging'],
+    ['1926', 'land-1921', 'dredging'],
+    ['1927', 'land-1921', 'dredging'],
+    ['1928', 'inferred-1928', 'inferred'],
+    ['1934', 'inferred-1928', 'inferred'],
+    ['1938', 'inferred-1928', 'inferred'],
+    ['1942', 'land-1942', 'observed'],
+    ['1952', 'land-1942', 'carried'],
+    ['1954', 'land-1954', 'observed'],
+    ['1966', 'land-1954', 'carried'],
+    ['1969', 'land-1969', 'observed'],
+    ['1981', 'land-1981', 'observed'],
+    ['1995', 'land-1995', 'observed'],
+    ['Today', 'land-2026', 'today'],
+  ]
+  for (const [label, id, status] of expected) {
+    await records(page).getByRole('button', { name: label, exact: true }).click()
+    await expect(records(page).getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(note(page)).toHaveAttribute('data-land', id)
+    await expect(note(page)).toHaveAttribute('data-status', status)
+    await expect(note(page)).toContainText(/±\d+ m/)
+    if (label !== 'Today') await expect(panel(page)).toContainText(`Davis Islands at the end of ${label}`)
+  }
+  expect(errors).toEqual([])
+})
+
+test('the dredging years show the natural islands, the land being made and the plan, never a finished island', async ({
+  page,
+}) => {
+  await offline(page)
+  await page.goto('/explore?year=1926')
+  await expect(note(page)).toContainText('Being dredged and filled')
+  const key = note(page).locator('.landKey')
+  await expect(key).toContainText('Natural islands')
+  await expect(key).toContainText('Being made')
+  await expect(key).toContainText('1927 plan')
+  await expect(panel(page)).toContainText('No outline of the fill in progress is known')
+  await expect(panel(page)).toContainText('How much stood at this date is not known')
+  // The counts are of the project's catalog, and say so.
+  await expect(panel(page)).toContainText('not a census of buildings')
+})
+
+test('a year with no map of its own carries the last one forward and says so', async ({ page }) => {
+  await offline(page)
+  await page.goto('/explore?year=1950')
+  await expect(note(page)).toHaveAttribute('data-status', 'carried')
+  await expect(panel(page).getByRole('heading', { name: 'Last mapped 1942' })).toBeVisible()
+  await expect(panel(page)).toContainText('No map of the land in 1950 is known')
+  await expect(note(page).locator('.landKey')).toContainText('Water by the next map')
+})
+
+test('the timeline works from the keyboard: a year at a time, or record to record', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/explore?year=1950')
+  const slider = page.locator('.islandDock').getByRole('slider', { name: 'Year' })
+  await expect(slider).toHaveAttribute('aria-valuetext', 'End of 1950')
+  await slider.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page).toHaveURL(/year=1951/)
+  await page.keyboard.press('PageDown')
+  await expect(page).toHaveURL(/year=1952/)
+  await page.keyboard.press('PageUp')
+  await expect(page).toHaveURL(/year=1942/)
+  await page.keyboard.press('Home')
+  await expect(page).toHaveURL(/year=1879/)
+  await expect(page.locator('.islandDock').getByRole('button', { name: 'No earlier record' })).toBeDisabled()
+  await page.locator('.islandDock').getByRole('button', { name: 'Next dated record, 1921' }).click()
+  await expect(page).toHaveURL(/year=1921/)
+  await expect(note(page)).toHaveAttribute('data-land', 'land-1921')
+})
+
+test('compare with today and the landmark switch stay in the address', async ({ page }) => {
+  await offline(page)
+  await page.goto('/explore?year=1938')
+  await note(page).getByRole('checkbox', { name: 'Compare with today' }).check()
+  await expect(page).toHaveURL(/compare=1/)
+  await expect(note(page).locator('.landKey')).toContainText('Today’s coast')
+  await expect(page.locator('[data-lm-pin]').first()).toBeAttached()
+  await note(page).getByRole('checkbox', { name: 'Landmarks' }).uncheck()
+  await expect(page).toHaveURL(/pins=0/)
+  await expect(page.locator('[data-lm-pin]')).toHaveCount(0)
+  // Both carry across a change of year.
+  await records(page).getByRole('button', { name: '1954', exact: true }).click()
+  await expect(page).toHaveURL(/year=1954/)
+  await expect(page).toHaveURL(/compare=1/)
+  await expect(page).toHaveURL(/pins=0/)
+})
+
+test('no landmark stands on water in any year, and later events wait for their year', async ({ page }) => {
+  await offline(page)
+  await page.goto('/explore?year=1879')
+  await expect(page.locator('[data-event-pin]')).toHaveCount(0)
+  for (const label of ['1924', '1926', '1928', '1934', '1942', '1952', '1969', '1995', 'Today']) {
+    await records(page).getByRole('button', { name: label, exact: true }).click()
+    await expect(records(page).getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true')
+    const grounds = await page
+      .locator('[data-lm-pin][data-state="standing"]')
+      .evaluateAll((pins) => pins.map((p) => (p as HTMLElement).dataset.lmPin + ' ' + (p as HTMLElement).dataset.ground))
+    expect(grounds.filter((g) => g.endsWith(' water')), label).toEqual([])
+  }
+})
+
+test('on a phone the dock fits, the record years scroll and the panel holds the key', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/explore?year=1926')
+  const dock = page.locator('.islandDock')
+  await expect(dock).toBeVisible()
+  const prev = (await dock.locator('.dockRecord').first().boundingBox())!
+  const next = (await dock.locator('.dockRecord').last().boundingBox())!
+  const year = (await dock.locator('.dockYear').boundingBox())!
+  const track = (await dock.locator('.dockTrack').boundingBox())!
+  expect(Math.abs(prev.y - next.y)).toBeLessThan(2)
+  expect(prev.x).toBeLessThan(year.x)
+  expect(year.x + year.width).toBeLessThan(next.x)
+  expect(track.y).toBeGreaterThan(prev.y + prev.height - 2)
+  expect(prev.height).toBeGreaterThanOrEqual(32)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
+  const strip = records(page)
+  expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+  // Over the map only the first line of the note stays; the key moves into the panel.
+  expect((await note(page).boundingBox())!.height).toBeLessThan(48)
+  await expect(page.locator('.yearKey')).toBeVisible()
+  await strip.getByRole('button', { name: '1942', exact: true }).click()
+  await expect(note(page)).toHaveAttribute('data-land', 'land-1942')
+})
+
+test('without WebGL the year, its land and its sources stay readable', async ({ page }) => {
+  await offline(page)
+  await noWebGL(page)
+  await page.goto('/explore?year=1938')
+  await expect(panel(page)).toContainText('Davis Islands at the end of 1938')
+  await expect(panel(page).getByRole('heading', { level: 2 }).first()).toContainText('Inferred')
+  await records(page).getByRole('button', { name: '1954', exact: true }).click()
+  await expect(panel(page)).toContainText('Davis Islands at the end of 1954')
+  await panel(page).getByText('How this year is drawn').click()
+  await expect(panel(page).locator('[data-source-id="geo-usgs-1956-24000"]').first()).toHaveAttribute('href', /^https:\/\/prd-tnm/)
+})
