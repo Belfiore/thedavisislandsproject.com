@@ -10,6 +10,7 @@ import type {
   Media,
   MediaMeta,
   ModerationAction,
+  NotificationRequest,
   Profile,
   ReportReason,
   Revision,
@@ -24,8 +25,9 @@ import { PSEUDONYM_MAX, cleanName, publicByline, validName, validPseudonym } fro
 import { DateError, toDateInput, toStoryDate, type DateInput } from './dates'
 import { cleanLinks } from './entities'
 import { LifecycleError, TITLE_MAX, canStartRevision, contributorStatus, isLive, readiness, revisionAfter, storyAfter } from './lifecycle'
+import { addressMentions } from './privacy'
 import { docText, makeExcerpt, quoteIsFromStory, sanitizeDoc, wordCount } from './rich-text'
-import type { Repository } from './repository'
+import type { NotificationRow, Repository } from './repository'
 import { keys, type ObjectStorage } from './storage'
 import { EXTENSION, MAX_PHOTOS_PER_STORY, UploadError, checkUploadRequest } from './upload-validation'
 
@@ -41,6 +43,12 @@ export class ServiceError extends Error {
 }
 
 const NOT_FOUND = 'We could not find that story.'
+/** A message still "sending" after this long was cut off with its server; an editor may send it again. */
+export const EMAIL_STALE_MS = 15 * 60 * 1000
+/** Tries per email in all, the first included. Matches the check on resident_story_notifications.attempts. */
+export const EMAIL_MAX_ATTEMPTS = 5
+/** Emails sent again per press: each can take up to ten seconds if the provider is slow. */
+export const EMAIL_RETRY_BATCH = 10
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const text = (v: unknown, max: number) => (typeof v === 'string' ? v.normalize('NFC').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max) : '')
 
@@ -72,7 +80,7 @@ export type EditorState = {
 }
 
 export type ReviewDetail = {
-  story: { id: string; slug: string | null; status: Story['status']; featured: boolean; quote: string | null; live: boolean; withdrawn: boolean; publishedTitle: string; publishedBody: StoryDoc }
+  story: { id: string; slug: string | null; status: Story['status']; featured: boolean; featuredRank: number | null; quote: string | null; live: boolean; withdrawn: boolean; publishedTitle: string; publishedBody: StoryDoc }
   revision: { id: string; status: Revision['status']; number: number; submittedAt: string | null; editorNote: string | null; consentVersion: string | null; consentedAt: string | null } | null
   content: { title: string; body_doc: StoryDoc; category: Category | null; date_label: string; is_family_story: boolean; links: LinkRef[] } | null
   photos: EditorPhoto[]
@@ -81,6 +89,8 @@ export type ReviewDetail = {
   history: ModerationAction[]
   reports: ContentReport[]
   places: SuggestedPlace[]
+  /** Address-like phrases in the text that are not public records. Check them before publishing. */
+  addresses: string[]
 }
 
 export type DraftInput = {
@@ -142,6 +152,11 @@ export class ResidentStoriesService {
     readonly viewer: Viewer | null,
     readonly clock: () => Date = () => new Date(),
   ) {}
+
+  /** Set by any change to what the public can see. The route then refreshes the cached pages. */
+  publicChanged = false
+  /** Emails to send once a change is saved. The route sends them after answering (http.ts). */
+  readonly notifications: NotificationRequest[] = []
 
   private now() {
     return this.clock().toISOString()
@@ -207,8 +222,10 @@ export class ResidentStoriesService {
     })
     // Published stories show the byline as it is now.
     for (const s of await this.repo.listStoriesByAuthor(viewer.userId))
-      if (s.author_byline && s.author_byline !== profile.public_byline)
+      if (s.author_byline && s.author_byline !== profile.public_byline) {
         await this.repo.updateStory(s.id, { author_byline: profile.public_byline })
+        if (s.status === 'published') this.publicChanged = true
+      }
     return profile
   }
 
@@ -427,8 +444,10 @@ export class ResidentStoriesService {
   async submit(storyId: unknown, input: { consent?: unknown; consent_version?: unknown }) {
     this.requireProfile()
     const story = await this.ownStory(storyId)
-    if (input.consent !== true || input.consent_version !== CONSENT_VERSION)
+    if (input.consent !== true)
       throw new ServiceError('Please read and tick the box to confirm you agree before sending.', 400, 'consent')
+    if (input.consent_version !== CONSENT_VERSION)
+      throw new ServiceError('The wording you agree to has changed since this page opened. Reload the page, read it again and tick the box.', 400, 'consent')
     const open = await this.repo.openRevision(story.id)
     if (!open) throw new LifecycleError('There are no changes to send.')
     const nextRevision = revisionAfter('submit', open.status)
@@ -443,6 +462,14 @@ export class ResidentStoriesService {
       consented_at: at,
       submitted_at: at,
     })
+    this.notifications.push({
+      kind: 'submitted',
+      dedupeKey: `submitted:${open.id}:${at}`,
+      storyId: story.id,
+      recipientId: story.author_id,
+      title: open.title,
+      path: '/account/stories',
+    })
     return { status: nextStory }
   }
 
@@ -454,7 +481,8 @@ export class ResidentStoriesService {
     const open = await this.repo.openRevision(story.id)
     if (open) await this.repo.updateRevision(open.id, { status: revisionAfter('withdraw', open.status) })
     await this.unpublishMedia(story.id)
-    await this.repo.updateStory(story.id, { status: 'archived', featured: false, withdrawn_at: this.now() })
+    await this.repo.updateStory(story.id, { status: 'archived', featured: false, featured_rank: null, withdrawn_at: this.now() })
+    if (story.status === 'published') this.publicChanged = true
     await this.repo.addModeration({ story_id: story.id, revision_id: open?.id ?? null, actor_id: viewer.userId, action: 'contributor_withdraw', note: null, detail: {} })
   }
 
@@ -658,6 +686,11 @@ export class ResidentStoriesService {
       pending: await Promise.all(submitted.map(row)),
       changes: await Promise.all(changes.map(row)),
       published: published.map((s) => ({ storyId: s.id, title: s.title, byline: s.author_byline ?? '', slug: s.slug, featured: s.featured, publishedAt: s.published_at })),
+      // The homepage order: ranked stories first, then the rest newest first, as the homepage reads them.
+      featured: published
+        .filter((s) => s.featured)
+        .sort((a, b) => (a.featured_rank ?? 1e9) - (b.featured_rank ?? 1e9) || (b.published_at ?? '').localeCompare(a.published_at ?? ''))
+        .map((s) => ({ storyId: s.id, title: s.title, byline: s.author_byline ?? '', slug: s.slug, rank: s.featured_rank, quote: s.approved_homepage_quote, hasCover: !!s.cover_media_id })),
       reports: await Promise.all(reports.map(async (r) => ({ ...r, storyTitle: await storyTitle(r.story_id) }))),
       places: await Promise.all(places.map(async (p) => ({ ...p, byline: (await who(p.suggested_by))?.public_byline ?? '', storyTitle: await storyTitle(p.story_id) }))),
       removals: await Promise.all(removals.map(async (r) => ({ ...r, byline: (await who(r.user_id))?.public_byline ?? '', storyTitle: await storyTitle(r.story_id) }))),
@@ -678,7 +711,7 @@ export class ResidentStoriesService {
         .map(async (m) => ({ id: m.id, original: this.storage ? await this.storage.privateUrl(m.original_r2_key, 600) : null, bytes: m.byte_size, mime: m.mime_type })),
     )
     return {
-      story: { id: story.id, slug: story.slug, status: story.status, featured: story.featured, quote: story.approved_homepage_quote, live: isLive(story), withdrawn: !!story.withdrawn_at, publishedTitle: story.title, publishedBody: story.body_doc },
+      story: { id: story.id, slug: story.slug, status: story.status, featured: story.featured, featuredRank: story.featured_rank ?? null, quote: story.approved_homepage_quote, live: isLive(story), withdrawn: !!story.withdrawn_at, publishedTitle: story.title, publishedBody: story.body_doc },
       revision: open
         ? { id: open.id, status: open.status, number: open.revision_number, submittedAt: open.submitted_at, editorNote: open.editor_note, consentVersion: open.consent_version, consentedAt: open.consented_at }
         : null,
@@ -707,6 +740,7 @@ export class ResidentStoriesService {
       history: await this.repo.listModeration(story.id),
       reports: (await this.repo.listReports()).filter((r) => r.story_id === story.id),
       places: (await this.repo.listSuggestedPlaces()).filter((p) => p.story_id === story.id),
+      addresses: content ? addressMentions([content.title, docText(content.body_doc), ...(content.media ?? []).map((m) => m.caption)].join('\n')) : [],
     }
   }
 
@@ -823,6 +857,15 @@ export class ResidentStoriesService {
       withdrawn_at: null,
     })
     await this.audit('approve', story, open, text(input.note, 4000) || null, { slug, revision: open.revision_number, photos: media.length })
+    this.publicChanged = true
+    this.notifications.push({
+      kind: 'published',
+      dedupeKey: `published:${open.id}`,
+      storyId: story.id,
+      recipientId: story.author_id,
+      title: open.title,
+      path: '/stories/residents/' + slug,
+    })
     return { slug }
   }
 
@@ -832,10 +875,20 @@ export class ResidentStoriesService {
     if (note.length < 5) throw new ServiceError('Write a short note so the contributor knows what to change.', 400, 'note')
     const story = await this.anyStory(storyId)
     const open = await this.submittedRevision(story)
-    await this.repo.updateRevision(open.id, { status: revisionAfter('request_changes', open.status), editor_note: note, reviewed_at: this.now() })
+    const at = this.now()
+    await this.repo.updateRevision(open.id, { status: revisionAfter('request_changes', open.status), editor_note: note, reviewed_at: at })
     const status = storyAfter('request_changes', story)
     if (status !== story.status) await this.repo.updateStory(story.id, { status })
     await this.audit('request_changes', story, open, note)
+    this.notifications.push({
+      kind: 'changes_requested',
+      dedupeKey: `changes_requested:${open.id}:${at}`,
+      storyId: story.id,
+      recipientId: story.author_id,
+      title: open.title,
+      path: '/stories/write/' + story.id,
+      note,
+    })
   }
 
   async decline(storyId: unknown, input: { note?: unknown }) {
@@ -857,8 +910,9 @@ export class ResidentStoriesService {
     const story = await this.anyStory(storyId)
     if (story.status !== 'published') throw new LifecycleError('This story is not published.')
     await this.unpublishMedia(story.id)
-    await this.repo.updateStory(story.id, { status: 'archived', featured: false })
+    await this.repo.updateStory(story.id, { status: 'archived', featured: false, featured_rank: null })
     await this.audit('unpublish', story, null, note)
+    this.publicChanged = true
   }
 
   async republish(storyId: unknown) {
@@ -872,14 +926,74 @@ export class ResidentStoriesService {
     for (const meta of revision.media) if (rows.get(meta.id)?.upload_state === 'ready') await this.publishMedia(rows.get(meta.id)!, meta)
     await this.repo.updateStory(story.id, { status: 'published' })
     await this.audit('republish', story, revision, null)
+    this.publicChanged = true
   }
 
   async setFeatured(storyId: unknown, featured: boolean) {
     this.requireAdmin()
     const story = await this.anyStory(storyId)
     if (featured && story.status !== 'published') throw new LifecycleError('Only a published story can be featured.')
-    await this.repo.updateStory(story.id, { featured })
+    await this.repo.updateStory(story.id, featured ? { featured } : { featured, featured_rank: null })
     await this.audit(featured ? 'feature' : 'unfeature', story, null, null)
+    this.publicChanged = true
+  }
+
+  /**
+   * The homepage order: the featured stories' ids, first to last. Every id must be a featured,
+   * published story; featured stories left out keep no rank and follow the ranked ones, newest first.
+   */
+  /**
+   * Emails that did not go out: failed, or still "sending" long after a server would have finished.
+   * Counted for the moderation page; `take` also claims each one for one more try and rebuilds it
+   * from the story as it is now. A message that is no longer true (the story was withdrawn, or the
+   * writer already sent their changes) is marked skipped instead of sent late.
+   */
+  async unsentEmails(opts: { take?: boolean } = {}): Promise<{ count: number; requests: NotificationRequest[]; skipped: number }> {
+    this.requireAdmin()
+    const staleBefore = new Date(Date.parse(this.now()) - EMAIL_STALE_MS).toISOString()
+    const rows = await this.repo.listUnsentNotifications(staleBefore, EMAIL_MAX_ATTEMPTS, EMAIL_RETRY_BATCH)
+    if (!opts.take) return { count: rows.length, requests: [], skipped: 0 }
+    const requests: NotificationRequest[] = []
+    let skipped = 0
+    for (const row of rows) {
+      if (!(await this.repo.reclaimNotification(row, staleBefore))) continue
+      const request = await this.stillTrue(row)
+      if (request) requests.push({ ...request, reclaimed: true })
+      else {
+        await this.repo.finishNotification(row.dedupe_key, 'skipped')
+        skipped++
+      }
+    }
+    return { count: rows.length, requests, skipped }
+  }
+
+  /** The email a logged message stands for, if what it says is still so. Its key is kind:revision[:moment]. */
+  private async stillTrue(row: NotificationRow): Promise<NotificationRequest | null> {
+    const revisionId = row.dedupe_key.split(':')[1] ?? ''
+    const [story, revision] = await Promise.all([this.repo.getStory(row.story_id), uuid.test(revisionId) ? this.repo.getRevision(revisionId) : null])
+    if (!story || !revision || revision.story_id !== story.id || story.author_id !== row.recipient_id) return null
+    const base = { kind: row.kind, dedupeKey: row.dedupe_key, storyId: story.id, recipientId: row.recipient_id }
+    if (row.kind === 'submitted' && revision.status === 'submitted') return { ...base, title: revision.title, path: '/account/stories' }
+    if (row.kind === 'changes_requested' && revision.status === 'changes_requested' && revision.editor_note)
+      return { ...base, title: revision.title, path: '/stories/write/' + story.id, note: revision.editor_note }
+    if (row.kind === 'published' && story.status === 'published' && story.published_revision_id === revision.id && story.slug)
+      return { ...base, title: story.title, path: '/stories/residents/' + story.slug }
+    return null
+  }
+
+  async orderFeatured(ids: unknown) {
+    this.requireAdmin()
+    if (!Array.isArray(ids) || ids.length > 60 || !ids.every((id) => typeof id === 'string' && uuid.test(id)))
+      throw new ServiceError('Please send the featured stories in order.', 400)
+    if (new Set(ids).size !== ids.length) throw new ServiceError('A story appears twice in that order.', 400)
+    const stories = await Promise.all(ids.map((id) => this.anyStory(id)))
+    if (stories.some((s) => !s.featured || s.status !== 'published'))
+      throw new LifecycleError('Only featured, published stories can be put in order.')
+    for (const [rank, s] of stories.entries()) if (s.featured_rank !== rank) await this.repo.updateStory(s.id, { featured_rank: rank })
+    for (const s of await this.repo.listStoriesByStatus(['published']))
+      if (s.featured && s.featured_rank !== null && !ids.includes(s.id)) await this.repo.updateStory(s.id, { featured_rank: null })
+    await this.audit('set_order', stories[0] ?? null, null, null, { order: ids })
+    this.publicChanged = true
   }
 
   async setQuote(storyId: unknown, quote: unknown) {
@@ -889,6 +1003,7 @@ export class ResidentStoriesService {
     if (!q) {
       await this.repo.updateStory(story.id, { approved_homepage_quote: null })
       await this.audit('clear_quote', story, null, null)
+      this.publicChanged = true
       return
     }
     if (story.status !== 'published') throw new LifecycleError('Only a published story can give a homepage quote.')
@@ -896,6 +1011,7 @@ export class ResidentStoriesService {
       throw new ServiceError('The quote must be copied exactly from the published story, 12 to 320 characters.', 400, 'quote')
     await this.repo.updateStory(story.id, { approved_homepage_quote: q })
     await this.audit('set_quote', story, null, null, { quote: q })
+    this.publicChanged = true
   }
 
   async setLinks(storyId: unknown, links: unknown) {
@@ -909,6 +1025,7 @@ export class ResidentStoriesService {
       await this.repo.replaceLinks(story.id, clean.map((l) => ({ ...l, added_by: before.has(l.entity_type + ':' + l.entity_id) ? 'contributor' : 'editor' })))
     }
     await this.audit('set_links', story, open, null, { links: clean })
+    if (isLive(story)) this.publicChanged = true
   }
 
   async setCover(storyId: unknown, mediaId: unknown) {
@@ -928,6 +1045,7 @@ export class ResidentStoriesService {
       } else if (!open) throw new ServiceError('That photo is not part of this story.', 400)
     }
     await this.audit('set_cover', story, open, null, { mediaId })
+    if (isLive(story)) this.publicChanged = true
   }
 
   async resolveReport(id: unknown, outcome: 'resolved' | 'dismissed', note: unknown) {
@@ -952,6 +1070,8 @@ export class ResidentStoriesService {
     const request = (await this.repo.listRemovalRequests()).find((r) => r.id === id)
     if (!request) throw new ServiceError('We could not find that request.', 404)
     await this.repo.updateRemovalRequest(request.id, { status: 'done' })
+    // Closing a request may follow a take-down done by hand. Refresh the public pages to be sure.
+    this.publicChanged = true
     await this.audit('removal_request_done', request.story_id ? await this.repo.getStory(request.story_id) : null, null, text(note, 2000) || null, { request: request.id, scope: request.scope })
   }
 }

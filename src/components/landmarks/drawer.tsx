@@ -20,6 +20,8 @@ import { StatusDot } from './parts'
 import { OldTampaPhotos } from '@/components/old-tampa-photos'
 import { SheetBar, useScrolledPast } from '@/components/sheet-bar'
 import { ResizeHandle, usePanelWidth, useWide } from './resize'
+import { MemoriesPanel } from '@/components/resident-stories/memories-panel'
+import type { MemoryGroup } from '@/resident-stories/types'
 
 /** The panel beside the map or the page, full screen, or on its way back from full screen. */
 type View = 'side' | 'full' | 'shrinking'
@@ -120,6 +122,7 @@ export default function StoryDrawer({
   select,
   seeYear,
   openPlace,
+  memories,
 }: {
   slug: string
   /** `home`: a sheet over the page. `explore`: the panel beside the 3D map. */
@@ -133,7 +136,11 @@ export default function StoryDrawer({
   seeYear?: (year: number) => void
   /** On /explore: opens the site's own place record on the map. */
   openPlace?: (slug: string) => void
+  /** Published resident stories about this landmark, when Resident Stories is on. */
+  memories?: MemoryGroup
 }) {
+  // Only a landmark with a stable id can collect stories. Others keep the general invitation.
+  if (memories && !memories.refs.length) memories = undefined
   const l = landmarkBySlug(slug)
   const local = useLocalEdition()
   const [story, setStory] = useState<LandmarkStory>()
@@ -503,9 +510,15 @@ export default function StoryDrawer({
           )}
         </div>
 
+        {memories && (
+          <div className="lmSection lmMemories">
+            <MemoriesPanel key={l.slug} groups={[memories]} from={exploreHref(l.slug)} invite={`Do you remember ${l.name}?`} />
+          </div>
+        )}
+
         <section className="lmSection lmCommunity" aria-labelledby="lm-more">
-          <h3 id="lm-more">{local ? 'Know this place?' : 'More about this place'}</h3>
-          {local && (
+          <h3 id="lm-more">{local && !memories ? 'Know this place?' : 'More about this place'}</h3>
+          {local && !memories && (
             <p>
               Memories, family photographs and corrections help the record. Contributions are
               reviewed before anything is published.
@@ -513,7 +526,7 @@ export default function StoryDrawer({
           )}
           <div className="lmRecords">
             {!primary && copy}
-            {local && (
+            {local && !memories && (
               <Link
                 className="secondary"
                 href={'/community' + (place ? '?place=' + place.slug : '')}

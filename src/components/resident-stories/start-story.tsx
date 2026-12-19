@@ -5,7 +5,7 @@ import { PenLine } from 'lucide-react'
 import type { LinkRef } from '@/resident-stories/types'
 import { api } from './api'
 
-export function StartStory({ links }: { links: LinkRef[] }) {
+export function StartStory({ links, from = null }: { links: LinkRef[]; from?: string | null }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -16,7 +16,7 @@ export function StartStory({ links }: { links: LinkRef[] }) {
       setBusy(false)
       return setError(r.error)
     }
-    router.push('/stories/write/' + r.data.id)
+    router.push('/stories/write/' + r.data.id + (from ? '?from=' + encodeURIComponent(from) : ''))
   }
   return (
     <div className="rsActions">

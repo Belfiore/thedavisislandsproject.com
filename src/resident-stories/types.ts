@@ -48,8 +48,12 @@ export type ReportReason = (typeof REPORT_REASONS)[number]
 
 /** The single evidence class a resident story can carry. */
 export const EVIDENCE_CLASS = 'community_recollection' as const
-/** Bump when the consent wording in src/resident-stories/consent.ts changes. */
-export const CONSENT_VERSION = 'rs-consent-2026-12-draft'
+/**
+ * The consent wording a contributor agrees to, recorded with each sent story. The wording is the
+ * "Before you send" list in components/resident-stories/editor/story-editor.tsx and the guidelines
+ * page; both were approved by the site owner on 2026-12-19. Change this when either changes.
+ */
+export const CONSENT_VERSION = 'rs-consent-2026-12-19'
 
 export const CATEGORIES = [
   ['growing_up', 'Growing up'],
@@ -147,6 +151,8 @@ export type Story = StoryDate & {
   status: StoryStatus
   published_revision_id: string | null
   featured: boolean
+  /** The homepage order an editor gives a featured story: 0 first. Null sorts after the ranked ones. */
+  featured_rank: number | null
   approved_homepage_quote: string | null
   evidence_class: typeof EVIDENCE_CLASS
   consent_version: string | null
@@ -286,10 +292,51 @@ export type PublicStory = {
   links: PublicLink[]
 }
 /** A story card: no body, so lists stay small. */
-export type StorySummary = Omit<PublicStory, 'body' | 'photos'> & { photoCount: number }
+export type StorySummary = Omit<PublicStory, 'body' | 'photos'> & {
+  photoCount: number
+  /** A sentence an editor copied exactly from the published story for the homepage. Null if none. */
+  quote: string | null
+  featuredRank: number | null
+}
+
+export const NOTIFICATION_KINDS = ['submitted', 'published', 'changes_requested'] as const
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number]
+/** A transactional email the service asks for once a change has been saved. Sent after the response. */
+export type NotificationRequest = {
+  kind: NotificationKind
+  /** Unique per message: a retried request makes the same key, and the second send is refused. */
+  dedupeKey: string
+  storyId: string
+  recipientId: string
+  title: string
+  /** Where the email links to, as a path on this site. */
+  path: string
+  /** For changes_requested: the editor's note, written for the contributor. */
+  note?: string
+  /** Set by ResidentStoriesService.unsentEmails: the row is already taken for this try, so deliver does not claim it again. */
+  reclaimed?: boolean
+}
 
 export type Viewer = {
   userId: string
   email: string
   profile: Profile | null
+}
+
+/**
+ * One record's memories as a map panel shows them: the ids it answers to and how many published
+ * stories it has. Worked out on the server from the link index, so the map's own code needs no
+ * catalogs to know where memories are.
+ */
+export type MemoryGroup = {
+  key: string
+  name: string
+  heading: string
+  refs: LinkRef[]
+  count: number
+}
+/** Memories for the atlas: by landmark slug on /explore, by Village building id on /village. */
+export type AtlasMemories = {
+  landmarks?: Record<string, MemoryGroup>
+  buildings?: Record<string, MemoryGroup[]>
 }

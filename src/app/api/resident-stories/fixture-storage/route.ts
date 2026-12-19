@@ -1,5 +1,7 @@
+import { revalidateTag } from 'next/cache'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getBackend } from '@/resident-stories/backend'
+import { PUBLIC_TAG } from '@/resident-stories/queries'
 import { MAX_UPLOAD_BYTES } from '@/resident-stories/upload-validation'
 
 // Test fixture only: stands in for R2's signed upload and download addresses. Absent (404) unless
@@ -36,4 +38,12 @@ export async function GET(req: NextRequest) {
   return new NextResponse(Buffer.from(bytes), {
     headers: { 'Content-Type': ticket.key.endsWith('.webp') ? 'image/webp' : 'application/octet-stream', 'Cache-Control': 'private, no-store' },
   })
+}
+
+// Test fixture only: the browser tests start from a fresh store, so pages built before it (and
+// cached from an earlier run) are refreshed first. A host never has the fixture, so never this.
+export async function POST(req: NextRequest) {
+  if (!fixture() || req.nextUrl.searchParams.get('refresh') !== '1') return new NextResponse('Not found', { status: 404 })
+  revalidateTag(PUBLIC_TAG, { expire: 0 })
+  return new NextResponse(null, { status: 204 })
 }

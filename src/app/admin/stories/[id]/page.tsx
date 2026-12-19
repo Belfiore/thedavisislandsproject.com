@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { eventLinkOptions, placeLinkOptions } from '@/resident-stories/entities'
+import { eventLinkOptions, islandStoryLinkOptions, placeLinkOptions } from '@/resident-stories/entities'
 import { ServiceError } from '@/resident-stories/service'
 import { ReviewPanel } from '@/components/resident-stories/admin/review-panel'
 import { adminGate, NotAnEditor } from '../../gate'
@@ -29,5 +29,5 @@ export default async function ReviewStory({ params }: Props) {
     if (e instanceof ServiceError && e.status === 404) notFound()
     throw e
   }
-  return <ReviewPanel detail={detail} places={placeLinkOptions().map(slim)} events={eventLinkOptions().map(slim)} />
+  return <ReviewPanel detail={detail} places={placeLinkOptions().map(slim)} events={eventLinkOptions().map(slim)} histories={islandStoryLinkOptions().map(slim)} />
 }

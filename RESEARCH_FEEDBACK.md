@@ -138,6 +138,15 @@ Found while measuring the buildings outside the Village blocks for `data/scene/i
 | Cleared and rebuilt lots (src-3201, src-3205, src-3216 together) | 35 mapped OpenStreetMap buildings have no City outline and no roof in the January 2025 lidar: cleared lots. On 7 of them the County roll lists a building dated 2024 to 2026, and on 3 City outlines with no roof it lists one dated 2025 or 2026. The ids are under `removed` and `flags` in the island file. | Nothing needed now. A ready list if research takes up teardowns and rebuilds. |
 | OpenStreetMap heights on Davis Islands (not a research source) | Of 1,782 mapped buildings compared with a lidar height, 1,632 were more than 2 m off, 1,593 of them too tall: the median was mapped at 12.3 m and measures 4.65 m. The list is `docs/island-tagged-heights.md`. | A caution wherever a height or level count is taken from OpenStreetMap. |
 
+## Resident Stories links (added 2026-12-19)
+
+Found while connecting resident stories to every record they can be linked to. `research/` and `data/` were only read to resolve ids. Nothing was changed there.
+
+| Record | What was seen | What would help |
+|---|---|---|
+| Proposed Yacht Club Section of Davis Islands | `research/datasets/old-tampa-photos/index.json` lists it under `extra_places` as `otp-place-yacht-club-section`, while `research/old-tampa-photos/catalog/places.json` gives the same place the stable id `plc-11002`. The app links stories only by stable research or gazetteer ids, so this place page offers no "Share your story" link and collects no memories. | Carry `plc-11002` as the place's id in the index (or as its `research_id`), so it links like every other place. |
+| Village buildings and businesses | Before this pass only 1 of 18 Village buildings and 30 of 89 Village businesses could be chosen in the story editor, because the rest have no directory entry. The app now offers the others from the Village record by their `bld-` and `biz-` ids. | Nothing needed. Noted in case research adds directory entries for them later: links made now keep working, since they use the same ids. |
+
 ## The island-wide historical atlas (added 2026-12-19)
 
 Found while building the dated land (G07) and the lot readings (G08) on `claude/historical-atlas-overnight`. Nothing under `research/` was changed; `research/manifest.sha256` is unchanged. Each item says what the atlas does today and what would let it do better. Ordered by what would change the most on the map.

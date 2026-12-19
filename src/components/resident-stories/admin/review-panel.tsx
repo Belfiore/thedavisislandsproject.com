@@ -12,6 +12,7 @@ import { api } from '../api'
 import { LinkPicker } from '../editor/link-picker'
 import type { EditorOption } from '../editor/story-editor'
 import { ResidentStoryReader, type ReaderStory } from '../story-reader'
+import { VoiceCard } from '../voice-card'
 
 const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''
@@ -36,9 +37,9 @@ const ACTION_WORDS: Record<string, string> = {
   removal_request_done: 'Removal request closed',
 }
 
-type Props = { detail: ReviewDetail; places: EditorOption[]; events: EditorOption[] }
+type Props = { detail: ReviewDetail; places: EditorOption[]; events: EditorOption[]; histories?: EditorOption[] }
 
-export function ReviewPanel({ detail, places, events }: Props) {
+export function ReviewPanel({ detail, places, events, histories = [] }: Props) {
   const router = useRouter()
   const { story, revision, content, contributor } = detail
   const [note, setNote] = useState('')
@@ -73,7 +74,7 @@ export function ReviewPanel({ detail, places, events }: Props) {
     router.refresh()
   }
 
-  const all = useMemo(() => [...places, ...events], [places, events])
+  const all = useMemo(() => [...places, ...events, ...histories], [places, events, histories])
   const preview = useMemo<ReaderStory | null>(() => {
     if (!content) return null
     const photos: PublicPhoto[] = detail.photos
@@ -156,6 +157,20 @@ export function ReviewPanel({ detail, places, events }: Props) {
         <aside className="rsSide" aria-label="Review">
           <section className="rsPanel" aria-labelledby="rv-actions">
             <h2 id="rv-actions">Decision</h2>
+            {detail.addresses.length > 0 && (
+              <div className="rsAlert rsAddressCheck" data-address-check>
+                <p>
+                  <strong>Check for a private address.</strong> This story mentions{' '}
+                  {detail.addresses.map((a, i) => (
+                    <span key={a}>
+                      {i > 0 ? ', ' : ''}“{a}”
+                    </span>
+                  ))}
+                  , which is not a public place on the site. A home address should come out before publishing unless the
+                  writer is clearly describing a public building.
+                </p>
+              </div>
+            )}
             {done && <p className="rsSuccess" role="status">{done}</p>}
             {error && <p className="rsAlert" role="alert">{error}</p>}
             {(waiting || story.status === 'published') && (
@@ -207,7 +222,7 @@ export function ReviewPanel({ detail, places, events }: Props) {
               <h2 id="rv-feature">Featuring</h2>
               <label className="rsCheck">
                 <input type="checkbox" checked={story.featured} disabled={!!busy} onChange={(e) => void act('feature', { featured: e.target.checked })} />
-                Feature on the Resident Stories page
+                Feature on the homepage and the Resident Stories page
               </label>
               <form
                 className="rsForm"
@@ -223,6 +238,32 @@ export function ReviewPanel({ detail, places, events }: Props) {
                 </label>
                 <button type="submit" className="rsQuiet rsSmall" disabled={!!busy}>Save quote</button>
               </form>
+              {story.featured && (
+                <p className="rsHint" data-featured-rank={story.featuredRank ?? ''}>
+                  {story.featuredRank === null
+                    ? 'Not yet placed in the homepage order. It shows after the ordered stories, newest first.'
+                    : `Homepage position ${story.featuredRank + 1}.`}{' '}
+                  <Link className="rsLinkButton" href="/admin?queue=featured">
+                    Change the order
+                  </Link>
+                </p>
+              )}
+              {preview && (
+                <div className="rsHomePreview" aria-label="Homepage preview">
+                  <p className="rsLabel">On the homepage it will look like this</p>
+                  <ul className="rsVoicesList">
+                    <VoiceCard
+                      preview
+                      quoted
+                      story={{
+                        ...preview,
+                        // The saved quote, not the one being typed: only a saved quote is checked against the story.
+                        quote: story.quote,
+                      }}
+                    />
+                  </ul>
+                </div>
+              )}
             </section>
           )}
 
@@ -319,6 +360,9 @@ export function ReviewPanel({ detail, places, events }: Props) {
             <h2 id="rv-links">Places and events</h2>
             <LinkPicker label="Places" hint="Only records already on the site." options={places} value={links} readOnly={false} onChange={setLinks} />
             <LinkPicker label="Events" hint="Storms and documented events." options={events} value={links} readOnly={false} onChange={setLinks} />
+            {histories.length > 0 && (
+              <LinkPicker label="Island Stories" hint="The researched histories this memory belongs beside." options={histories} value={links} readOnly={false} onChange={setLinks} />
+            )}
             <button type="button" className="rsQuiet rsSmall" disabled={!!busy} onClick={() => void act('links', { links })}>
               Save links
             </button>

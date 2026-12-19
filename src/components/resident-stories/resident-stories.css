@@ -1335,13 +1335,6 @@
   text-transform: uppercase;
   color: #6d2814;
 }
-.rsLegal {
-  border: 2px dashed #b4553a;
-  border-radius: 12px;
-  padding: 14px 18px;
-  font-size: 15px;
-  background: #fbefe9;
-}
 .rsProse {
   max-width: 720px;
   font: 400 18.5px/1.65 var(--serif);
@@ -1564,4 +1557,619 @@ textarea.rsTitleInput {
   overflow: hidden;
   field-sizing: content;
   min-height: 1.3em;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Connected resident stories: the same cards wherever the record is, set apart from the research
+   by a terracotta label, a short note and a tinted panel, never by styling them as evidence.
+   --------------------------------------------------------------------------------------------- */
+.rsCard h2,
+.rsCard h4 {
+  font-size: clamp(22px, 1.6vw, 27px);
+  line-height: 1.15;
+}
+.rsCard h2 a::after,
+.rsCard h4 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.rsCard:has(h2 a:focus-visible),
+.rsCard:has(h4 a:focus-visible) {
+  outline: 3px solid #cb6239;
+  outline-offset: 6px;
+  border-radius: 10px;
+}
+.rsPlate {
+  background: #e6ecdf;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  color: var(--ink);
+}
+.rsPlateMark {
+  font: 400 88px/0.7 var(--serif);
+  color: var(--accent);
+}
+.rsPlateWords {
+  font: 600 13px/1.2 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Compact rows for drawers and side panels. */
+.rsMinis {
+  display: grid;
+  gap: 12px;
+}
+.rsMini {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 64px;
+}
+.rsMini img,
+.rsMiniPlate {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #e6ecdf;
+}
+.rsMiniPlate {
+  display: grid;
+  place-items: center;
+  font: 400 44px/1 var(--serif);
+  color: var(--accent);
+  padding-top: 14px;
+}
+.rsMini :is(h2, h3, h4) {
+  font: 500 19px/1.2 var(--serif);
+  margin: 0 0 3px;
+}
+.rsMini :is(h2, h3, h4) a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.rsMini :is(h2, h3, h4) a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.rsMini:hover :is(h2, h3, h4) a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rsMini:has(a:focus-visible) {
+  outline: 3px solid #cb6239;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.rsMini a:focus-visible {
+  outline: none;
+}
+.rsMini .rsCardMeta {
+  font-size: 13px;
+}
+.rsMini.placeholder {
+  background: linear-gradient(90deg, var(--light), #f3f1e6, var(--light));
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: rsShimmer 1.4s ease-in-out infinite;
+}
+@keyframes rsShimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* "Do you remember…?" as one quiet line. */
+.rsInline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  font: 400 19px/1.45 var(--serif);
+  color: var(--ink);
+}
+.rsInlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font: 600 16px/1.2 var(--sans);
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.rsInlineLink:hover {
+  color: #8a3f26;
+  text-decoration-thickness: 2px;
+}
+
+/* The memories section under a place, an essay or a chapter. */
+.rsMemories {
+  margin-top: clamp(48px, 6vw, 84px);
+  padding: clamp(24px, 3.4vw, 44px);
+  background: #eef1e6;
+  border-radius: 18px;
+  container-type: inline-size;
+}
+.rsMemories.empty {
+  padding: 18px 24px;
+  background: transparent;
+  border: 1px dashed #c9c9b8;
+}
+.rsMemoriesHead {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 26px;
+  max-width: 44em;
+}
+.rsMemoriesHead h2 {
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1.08;
+  margin: 0;
+}
+.rsMemoriesNote {
+  font: 400 16px/1.5 var(--sans);
+  color: var(--muted);
+  margin: 0;
+}
+.rsMemoriesFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 26px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* The client panel inside a map drawer or the Village building story. */
+.rsMemPanel {
+  display: grid;
+  gap: 12px;
+}
+.rsMemPanel h2,
+.rsMemPanel h3 {
+  font-size: 24px;
+  margin: 0;
+}
+.rsMemPanel.empty {
+  gap: 4px;
+}
+.rsMemGroup {
+  display: grid;
+  gap: 10px;
+}
+.rsMemGroup + .rsMemGroup {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.rsMemGroup > :is(h3, h4) {
+  font: 600 14px/1.3 var(--sans);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin: 0;
+}
+.rsMemError {
+  font: 400 15px/1.45 var(--sans);
+  color: var(--muted);
+}
+.rsMemShare {
+  display: grid;
+  gap: 8px;
+}
+.rsMemChoose {
+  display: grid;
+  gap: 4px;
+  font: 500 14px/1.3 var(--sans);
+  color: var(--muted);
+}
+.rsMemChoose {
+  min-width: 0;
+}
+.rsMemChoose select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: 400 16px var(--sans);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #fffdf7;
+  color: var(--ink);
+}
+
+/* Resident accounts under a storm on /storms. Not measurements, and styled unlike the charts. */
+.stormAccounts {
+  margin-top: 28px;
+  padding: clamp(20px, 3vw, 34px);
+  background: #eef1e6;
+  border-radius: 16px;
+}
+.stormAccounts.empty {
+  background: transparent;
+  border: 1px dashed #c9c9b8;
+  padding: 14px 20px;
+}
+.stormAccounts h3 {
+  font-size: clamp(26px, 2.4vw, 36px);
+  margin: 8px 0 6px;
+}
+
+/* "The history behind this memory", under a resident story. */
+.rsResearch {
+  width: min(100%, 1120px);
+  margin: 0 auto clamp(60px, 8vw, 110px);
+  padding: 0 var(--gutter);
+}
+.rsResearch h2 {
+  font-size: clamp(30px, 3vw, 44px);
+  margin: 8px 0 22px;
+}
+.rsLabelResearch {
+  color: var(--ink);
+}
+.rsResearch ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+.rsResearch li {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--ink);
+  border-radius: 12px;
+  background: #fffdf7;
+}
+.rsResearch h3 {
+  font-size: 24px;
+  line-height: 1.15;
+  margin: 0;
+}
+.rsResearch h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.rsResearch h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.rsResearch li:has(a:focus-visible) {
+  outline: 3px solid #cb6239;
+  outline-offset: 4px;
+}
+.rsResearch h3 a:focus-visible {
+  outline: none;
+}
+.rsResearch p {
+  font: 400 16px/1.5 var(--serif);
+  margin: 0;
+}
+.rsResearchMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 14px var(--sans);
+  color: var(--ink);
+}
+
+/* The homepage: "The island, in their own words". */
+.rsHome {
+  margin-top: clamp(70px, 9vw, 130px);
+  margin-bottom: clamp(70px, 9vw, 130px);
+}
+.rsHomeHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px 32px;
+  margin-bottom: 30px;
+}
+.rsHomeHead h2 {
+  font-size: clamp(36px, 4.4vw, 68px);
+  line-height: 1;
+  margin: 10px 0 0;
+}
+.rsHomeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+}
+.rsHomeEmpty {
+  padding: clamp(26px, 4vw, 52px);
+  background: #eef1e6;
+  border-radius: 18px;
+}
+.rsHomeEmpty p:first-child {
+  font: 400 clamp(24px, 2.4vw, 34px)/1.25 var(--serif);
+  margin: 0 0 10px;
+  max-width: 24em;
+}
+.rsHomeEmpty .rsMuted {
+  max-width: 40em;
+}
+.rsVoices {
+  position: relative;
+}
+.rsVoicesNav {
+  position: absolute;
+  top: -78px;
+  right: 0;
+  display: flex;
+  gap: 8px;
+}
+.rsVoicesNav button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.rsVoicesNav button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.rsVoicesNav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.rsVoicesNav button:focus-visible {
+  outline: 3px solid #cb6239;
+  outline-offset: 3px;
+}
+.rsVoicesList {
+  list-style: none;
+  margin: 0;
+  padding: 4px 2px 18px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(300px, calc((100% - 2 * 24px) / 3));
+  gap: 24px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.rsVoicesList:focus-visible {
+  outline: 3px solid #cb6239;
+  outline-offset: 4px;
+}
+.rsVoice {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.rsVoice article {
+  position: relative;
+  height: 100%;
+  display: grid;
+  /* A clamped excerpt (-webkit-box) reports its unwrapped width; keep the column to the card. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  background: #fffdf7;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.rsVoice:has(h3 a:focus-visible) article {
+  outline: 3px solid #cb6239;
+  outline-offset: 3px;
+}
+.rsVoicePhoto {
+  aspect-ratio: 4 / 3;
+  background: var(--light);
+  overflow: hidden;
+}
+.rsVoicePhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rsVoicePlate {
+  aspect-ratio: 4 / 3;
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+}
+.rsVoicePlate span {
+  font: 400 150px/0.6 var(--serif);
+  color: #f7f3e8;
+  padding-top: 52px;
+}
+.rsVoice.noPhoto .rsVoicePlate {
+  aspect-ratio: 16 / 4;
+}
+.rsVoice.noPhoto .rsVoicePlate span {
+  font-size: 110px;
+  padding-top: 40px;
+}
+.rsVoiceText {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 22px 24px 24px;
+}
+.rsVoiceText blockquote {
+  margin: 0;
+}
+.rsVoiceText blockquote p {
+  font: italic 400 clamp(21px, 1.6vw, 25px)/1.35 var(--serif);
+  color: var(--ink);
+  margin: 0;
+}
+.rsVoiceText blockquote p::before {
+  content: '“';
+}
+.rsVoiceText blockquote p::after {
+  content: '”';
+}
+.rsVoiceExcerpt {
+  font: 400 18px/1.5 var(--serif);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rsVoiceBy {
+  font: 600 15px/1.3 var(--sans);
+  color: var(--accent);
+  margin: 4px 0 0;
+}
+.rsVoiceText h3 {
+  font: 500 20px/1.2 var(--serif);
+  margin: 0;
+}
+.rsVoiceText h3 a {
+  color: var(--ink);
+}
+.rsVoiceText h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.rsVoiceText h3 a:focus-visible {
+  outline: none;
+}
+.rsVoiceAbout {
+  font: 500 14px/1.4 var(--sans);
+  color: var(--muted);
+  margin: 0;
+}
+.rsVoiceAbout:empty {
+  display: none;
+}
+
+/* Site search: resident stories have a small square photo. */
+.rsSearchHit img {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex: none;
+}
+
+/* Admin: homepage order, homepage preview and the address check. */
+.rsOrderItem {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+.rsOrderPos {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 15px var(--sans);
+}
+.rsOrderItem .rsActions {
+  margin: 0;
+}
+.rsHomePreview {
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+}
+.rsHomePreview .rsVoicesList {
+  grid-auto-columns: minmax(0, 340px);
+  overflow: visible;
+  padding: 0;
+}
+.rsAddressCheck p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .rsVoicesList {
+    grid-auto-columns: minmax(280px, 46%);
+  }
+}
+@media (max-width: 640px) {
+  .rsVoicesNav {
+    position: static;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
+  .rsVoicesList {
+    grid-auto-columns: 84%;
+    gap: 16px;
+  }
+  .rsMemoriesFoot {
+    flex-direction: column;
+  }
+  .rsOrderItem {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .rsOrderItem .rsActions {
+    grid-column: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rsVoicesList {
+    scroll-behavior: auto;
+  }
+  .rsMini.placeholder {
+    animation: none;
+  }
+}
+
+/* Cards keep their own type inside pages that style headings for themselves (storms, essays). */
+.rsCard :is(h2, h3, h4) {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 0;
+}
+.rsCard p.rsCardMeta {
+  font: 500 14px/1.4 var(--sans);
+}
+.rsFeaturedOrder {
+  display: grid;
+  gap: 18px;
+}
+.rsFeaturedOrder .rsDash {
+  margin: 0;
+}
+
+/* Moderation: emails to contributors that did not go out. */
+.rsRetryEmails {
+  margin: 0 0 24px;
+}
+.rsRetryEmails p {
+  margin: 0 0 10px;
+}
+.rsRetryEmails .rsHint:empty {
+  display: none;
 }

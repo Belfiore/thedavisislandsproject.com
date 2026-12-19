@@ -1,10 +1,13 @@
 // Server only. Shared pieces for the Resident Stories routes: JSON answers that are never cached,
 // a same-origin check on every change, a size-limited JSON body, a small rate limit, and one place
 // that turns errors into plain messages.
-import { NextResponse, type NextRequest } from 'next/server'
+import { revalidateTag } from 'next/cache'
+import { after, NextResponse, type NextRequest } from 'next/server'
 import { AuthError } from './auth'
 import { NOT_CONFIGURED } from './config'
 import { LifecycleError } from './lifecycle'
+import { deliver } from './notify'
+import { PUBLIC_TAG } from './queries'
 import { RepositoryError } from './repository'
 import { ServiceError } from './service'
 import { getService } from './session'
@@ -101,11 +104,25 @@ export async function handle(
     if (!parsed) return problem('Please check the form and try again.', 400)
     input = parsed
   }
+  let ctx: Ctx | null = null
   try {
-    const ctx = await getService()
+    ctx = await getService()
     if (!ctx) return notConfigured()
     return await run(ctx, input)
   } catch (error) {
     return failure(error)
+  } finally {
+    if (ctx) settle(ctx)
   }
+}
+
+/**
+ * After a change: refresh every cached page that shows stories, at once and without serving the
+ * old copy again (a withdrawn story must not linger), then send any emails once the answer is out.
+ * Runs even when a change failed part-way, so a half-made change is never hidden by the cache.
+ */
+function settle({ backend, service }: Ctx) {
+  if (service.publicChanged) revalidateTag(PUBLIC_TAG, { expire: 0 })
+  const queued = service.notifications.splice(0)
+  if (queued.length) after(() => deliver(backend, queued))
 }

@@ -4,7 +4,7 @@ import { MessageSquareQuote, PenLine, Search } from 'lucide-react'
 import { StoryTabs } from '@/components/resident-stories/story-tabs'
 import { ResidentStoryGrid } from '@/components/resident-stories/cards'
 import { backendMode } from '@/resident-stories/config'
-import { placeLinkOptions } from '@/resident-stories/entities'
+import { aboutRecord, placeLinkOptions } from '@/resident-stories/entities'
 import { publishedStories, recentPhotos } from '@/resident-stories/queries'
 import { CATEGORIES, type Category } from '@/resident-stories/types'
 
@@ -29,8 +29,10 @@ export default async function ResidentStories({ searchParams }: Props) {
   const topic = CATEGORIES.find(([k]) => k === one(q.topic))?.[0] as Category | undefined
   const places = placeLinkOptions().slice().sort((a, b) => a.label.localeCompare(b.label))
   const place = places.find((p) => p.entity_id === one(q.place))
+  // "All stories about this", from a memories section: the record and every id it answers to.
+  const about = place ? undefined : aboutRecord(one(q.about))
   const page = Math.min(20, Math.max(1, Number(one(q.page)) || 1))
-  const filtered = !!(search || decade || topic || place)
+  const filtered = !!(search || decade || topic || place || about)
 
   const [all, featured, results, photos] = await Promise.all([
     publishedStories({ limit: 1 }),
@@ -40,6 +42,7 @@ export default async function ResidentStories({ searchParams }: Props) {
       decade,
       category: topic,
       entity: place ? { entity_type: place.entity_type, entity_id: place.entity_id } : undefined,
+      entities: about?.refs,
       limit: PAGE * page,
     }),
     filtered ? [] : recentPhotos(12),
@@ -47,7 +50,7 @@ export default async function ResidentStories({ searchParams }: Props) {
   const none = all.total === 0
   const featuredIds = new Set(featured?.stories.map((s) => s.id))
   const recent = filtered ? results.stories : results.stories.filter((s) => !featuredIds.has(s.id))
-  const more = new URLSearchParams({ ...(search ? { q: search } : {}), ...(decade ? { decade: String(decade) } : {}), ...(topic ? { topic } : {}), ...(place ? { place: place.entity_id } : {}), page: String(page + 1) })
+  const more = new URLSearchParams({ ...(search ? { q: search } : {}), ...(decade ? { decade: String(decade) } : {}), ...(topic ? { topic } : {}), ...(place ? { place: place.entity_id } : {}), ...(about ? { about: about.option.entity_type + ':' + about.option.entity_id } : {}), page: String(page + 1) })
 
   return (
     <>
@@ -88,8 +91,19 @@ export default async function ResidentStories({ searchParams }: Props) {
             )}
 
             <section className="rsSection" aria-labelledby="rs-browse">
-              <h2 id="rs-browse">{filtered ? 'Find a story' : 'Recent stories'}</h2>
+              <h2 id="rs-browse">{about ? 'Stories about ' + about.option.label : filtered ? 'Find a story' : 'Recent stories'}</h2>
+              {about && (
+                <p className="rsNote" data-about={about.option.entity_type + ':' + about.option.entity_id} style={{ marginBottom: 18 }}>
+                  Every published story linked to this {about.option.entity_type === 'island_story' ? 'Island Story' : about.option.entity_type}.{' '}
+                  {about.option.href && (
+                    <Link className="rsLinkButton" href={about.option.href}>
+                      Back to {about.option.label}
+                    </Link>
+                  )}
+                </p>
+              )}
               <form className="rsFilters" method="get" action="/stories/residents" role="search">
+                {about && <input type="hidden" name="about" value={about.option.entity_type + ':' + about.option.entity_id} />}
                 <label className="rsField rsSearchField">
                   Search the stories
                   <input type="search" name="q" defaultValue={search} placeholder="A street, a shop, a name" maxLength={100} />

@@ -1903,6 +1903,17 @@ canvas:focus-visible {
     left: 10px;
   }
 }
+/* Resident stories in a building story: the rule sits above the label, so label and heading read as one. */
+.buildingStory > section.rsMemPanel {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.buildingStory > section.rsMemPanel > h3 {
+  margin: 0 0 4px;
+  padding-top: 0;
+  border-top: 0;
+}
 
 /* The island atlas through time (island-time.tsx): the timeline along the bottom of the map, the
    years with a dated record above it, the note on what land is drawn, and the year panel. */

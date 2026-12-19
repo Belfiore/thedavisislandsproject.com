@@ -212,4 +212,70 @@ do $$ begin
 end $$;
 commit;
 
+-- Phase 2 (0002). Readers may read the homepage order; nobody but the server may set it.
+begin;
+set local role anon;
+do $$ begin
+  perform featured_rank from public.resident_stories;
+end $$;
+commit;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', :a, true);
+do $$ begin
+  begin
+    update public.resident_stories set featured_rank = 1 where author_id = auth.uid();
+    raise exception 'FAIL: a contributor set the homepage order';
+  exception when insufficient_privilege then null; end;
+end $$;
+commit;
+
+-- The notification log is the server's alone: no reads, no writes, from anyone else.
+insert into public.resident_story_notifications (dedupe_key, recipient_id, kind)
+  values ('submitted:check:1', :a, 'submitted');
+do $$ begin
+  begin
+    insert into public.resident_story_notifications (dedupe_key, kind) values ('submitted:check:1', 'submitted');
+    raise exception 'FAIL: the same notification was logged twice';
+  exception when unique_violation then null; end;
+end $$;
+-- A retry is a compare-and-set on attempts: of two editors who read attempts = 1, one wins.
+do $$ declare first int; second int; begin
+  update public.resident_story_notifications set status = 'failed' where dedupe_key = 'submitted:check:1';
+  update public.resident_story_notifications set status = 'pending', attempts = 2, claimed_at = now()
+    where dedupe_key = 'submitted:check:1' and attempts = 1 and status = 'failed';
+  get diagnostics first = row_count;
+  update public.resident_story_notifications set status = 'pending', attempts = 2, claimed_at = now()
+    where dedupe_key = 'submitted:check:1' and attempts = 1 and status = 'failed';
+  get diagnostics second = row_count;
+  if first <> 1 or second <> 0 then raise exception 'FAIL: a retry was taken twice'; end if;
+  begin
+    update public.resident_story_notifications set attempts = 6 where dedupe_key = 'submitted:check:1';
+    raise exception 'FAIL: a message was tried more than five times';
+  exception when check_violation then null; end;
+end $$;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', :a, true);
+do $$ begin
+  begin
+    perform 1 from public.resident_story_notifications;
+    raise exception 'FAIL: a contributor read the notification log';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.resident_story_notifications (dedupe_key, kind) values ('published:forged:1', 'published');
+    raise exception 'FAIL: a contributor wrote to the notification log';
+  exception when insufficient_privilege then null; end;
+end $$;
+commit;
+begin;
+set local role anon;
+do $$ begin
+  begin
+    perform 1 from public.resident_story_notifications;
+    raise exception 'FAIL: the public read the notification log';
+  exception when insufficient_privilege then null; end;
+end $$;
+commit;
+
 \echo 'Resident Stories RLS checks passed'

@@ -7,7 +7,10 @@ import { HomeInvitation } from '@/community/invite'
 import { HomeStorms } from '@/components/storms/home'
 import { IntroSplash } from '@/components/intro-splash'
 import { HeroPins, IconicPlaces, LandmarkHost } from '@/components/landmarks/home'
+import { IslandVoices } from '@/components/resident-stories/home-voices'
 export const metadata = { alternates: { canonical: '/' } }
+// Static. Resident stories come from the shared story cache, refreshed on every publish.
+export const revalidate = 600
 export default function Home() {
   return (
     <LandmarkHost>
@@ -58,6 +61,7 @@ export default function Home() {
         </div>
         <StoryList items={stories.slice(0, 3)} />
       </section>
+      <IslandVoices />
       <IconicPlaces />
       <VillageStrip />
       <HomeStorms />

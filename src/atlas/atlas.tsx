@@ -43,6 +43,7 @@ import { allLandmarks, LandmarkDirectory, LandmarkPins, type Filter } from './la
 import { EventPins, events, eventYear, happened } from './event-layer'
 import { MapLayers, type LayerKey } from './map-layers'
 import { groups } from '@/content/landmark-catalog'
+import type { AtlasMemories } from '@/resident-stories/types'
 import { houseBySlug, type House } from '@/content/houses'
 import { HouseDrawer, HousePins, marksOf, shownHouses } from './houses-layer'
 import './atlas.css'
@@ -56,7 +57,7 @@ const StoryDrawer = dynamic(() => import('@/components/landmarks/drawer'), {
 const siteAt = (target?: Place | Building) =>
   target && frontOfWay((typeof target.id === 'number' ? target.id : (target as Place).building) ?? -1)?.building
 
-export default function Atlas({ village = false }: { village?: boolean }) {
+export default function Atlas({ village = false, memories }: { village?: boolean; memories?: AtlasMemories }) {
   const params = useSearchParams()
   const [data, setData] = useState<AtlasData>()
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -321,7 +322,8 @@ export default function Atlas({ village = false }: { village?: boolean }) {
   const [pointedAt, setPointedAt] = useState<string>()
   const filterLabel =
     filter.query.trim() ? `matches for “${filter.query.trim()}”` : filter.group !== 'all'
-      ? ([...groups, { id: 'events', label: 'Events' }].find((g) => g.id === filter.group)?.label ?? '')
+      ? ([...groups, { id: 'events', label: 'Events' }, { id: 'memories', label: 'Resident Stories' }].find((g) => g.id === filter.group)
+          ?.label ?? '')
       : undefined
   /** Opens an event's record, on the map of its year if it had not happened by the year shown. */
   function openEvent(slug: string) {
@@ -488,7 +490,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
         {house ? (
           <HouseDrawer house={house} year={year} close={() => houseQuery({ house: null }, true)} />
         ) : site ? (
-          <BuildingStory id={site} year={year} open={open} close={() => go()}>
+          <BuildingStory id={site} year={year} open={open} close={() => go()} memories={memories?.buildings?.[site]}>
             {year === 2024 && <Surge hour={storm} onHour={setHour} />}
           </BuildingStory>
         ) : mark ? (
@@ -500,6 +502,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             select={(slug) => visit(slug)}
             seeYear={(y) => visit(mark.slug, y)}
             openPlace={(slug) => go(placeBySlug(slug))}
+            memories={memories?.landmarks?.[mark.slug]}
           />
         ) : place || building ? (
           <>
@@ -632,6 +635,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
                     onHover={setPointedAt}
                     hidden={{ landmarks: !pinsOn, events: !eventsOn }}
                     onShow={(kind) => setSwitch(kind === 'landmarks' ? 'pins' : 'events', true)}
+                    memories={memories?.landmarks}
                   />
                 </div>
                 <div
@@ -680,7 +684,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             </span>
           )}
           {!village && status === 'ready' && pinsOn && (
-            <LandmarkPins year={year} filter={filter} active={mark?.slug} hovered={pointedAt} onSelect={(slug) => visit(slug)} onHover={setPointedAt} />
+            <LandmarkPins year={year} filter={filter} active={mark?.slug} hovered={pointedAt} onSelect={(slug) => visit(slug)} onHover={setPointedAt} memories={memories?.landmarks} />
           )}
           {!village && status === 'ready' && eventsOn && (
             <EventPins year={year} filter={filter} active={place?.slug} hovered={pointedAt} onSelect={openEvent} onHover={setPointedAt} />
@@ -712,6 +716,7 @@ export default function Atlas({ village = false }: { village?: boolean }) {
             onHover={setPointedAt}
             hidden={{ landmarks: !pinsOn, events: !eventsOn }}
             onShow={(kind) => setSwitch(kind === 'landmarks' ? 'pins' : 'events', true)}
+            memories={memories?.landmarks}
           />
         )}
         {status === 'loading' && (

@@ -90,7 +90,7 @@ test('a story goes from draft to published, and later edits wait without touchin
   await alice.saveDraft(id, { title: 'The night the water came', body_doc: body, date: { precision: 'decade', decade: 1960 }, category: 'storms_weather' })
   // Not ready without consent.
   await rejects(alice.submit(id, { consent: false, consent_version: CONSENT_VERSION }), 400, /tick the box/)
-  await rejects(alice.submit(id, { consent: true, consent_version: 'old' }), 400)
+  await rejects(alice.submit(id, { consent: true, consent_version: 'old' }), 400, /Reload the page/)
   await alice.submit(id, { consent: true, consent_version: CONSENT_VERSION })
   assert.equal((await repo.getStory(id))!.status, 'submitted')
   // Sent work is locked until taken back.

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { Brand } from './brand'
 import { AccountArea, NavAccount } from './resident-stories/account'
+import { ResidentSearchResults, useResidentSearch } from './resident-stories/search-results'
 import { findPlaces, mapUrl, photos } from '@/content/records'
 import { stories } from '@/content/stories'
 import { occupancies, claim } from '@/content/evidence'
@@ -58,6 +59,7 @@ export function Header() {
           .includes(term.trim().toLowerCase()),
       )
     : []
+  const residents = useResidentSearch(term)
   function close() {
     dialog.current?.close()
     toggle(false)
@@ -157,7 +159,7 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {!!reads.length && <p className="eyebrow">Stories</p>}
+            {!!reads.length && <p className="eyebrow">Island Stories</p>}
             {reads.map((s) => (
               <Link key={s.id} href={'/stories/' + s.slug} onClick={close}>
                 <BookOpen size={18} />
@@ -165,6 +167,7 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
+            <ResidentSearchResults found={residents} term={term} onNavigate={close} />
             {prints.length > 0 && <p className="eyebrow">Photographs</p>}
             {prints.map(({ id, assetId }) => (
               <Link key={id} href={'/archive/' + id} onClick={close}>
@@ -179,7 +182,7 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {!matches.length && !businesses.length && !reads.length && !prints.length && (
+            {!matches.length && !businesses.length && !reads.length && !prints.length && !residents?.stories.length && (
               <p>No matches in this small collection yet. Try “pool” or “East Davis”.</p>
             )}
           </div>
