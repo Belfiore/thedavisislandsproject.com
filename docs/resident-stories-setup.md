@@ -199,11 +199,14 @@ It is a prompt for the editor, not a filter: nothing is changed or blocked autom
 
 ## 6. Legal text
 
-The consent wording in the editor and the guidelines page at `/stories/residents/guidelines` are
-drafts, marked "Draft for owner review". Please review them (and have them reviewed if you wish)
-before inviting the public. The consent version is recorded with each sent story as
-`rs-consent-2026-12-draft`; change `CONSENT_VERSION` in `src/resident-stories/types.ts` when the
-wording changes, so it is clear what each contributor agreed to.
+The consent wording in the editor ("Before you send") and the guidelines page at
+`/stories/residents/guidelines` were approved by the site owner on 2026-12-19, and the "Draft for
+owner review" note was taken off. That is the owner's approval, not a lawyer's review; have them
+reviewed if you want one. The consent version is recorded with each sent story as
+`rs-consent-2026-12-19`. Change `CONSENT_VERSION` in `src/resident-stories/types.ts` whenever
+either text changes, so it is clear what each contributor agreed to. A writer who has the editor
+open across that change is asked to reload before sending, because the server only accepts the
+current version.
 
 ## 7. Local development and tests
 

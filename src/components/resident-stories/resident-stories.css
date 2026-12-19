@@ -1335,13 +1335,6 @@
   text-transform: uppercase;
   color: #6d2814;
 }
-.rsLegal {
-  border: 2px dashed #b4553a;
-  border-radius: 12px;
-  padding: 14px 18px;
-  font-size: 15px;
-  background: #fbefe9;
-}
 .rsProse {
   max-width: 720px;
   font: 400 18.5px/1.65 var(--serif);

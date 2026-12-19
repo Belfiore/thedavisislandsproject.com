@@ -438,8 +438,10 @@ export class ResidentStoriesService {
   async submit(storyId: unknown, input: { consent?: unknown; consent_version?: unknown }) {
     this.requireProfile()
     const story = await this.ownStory(storyId)
-    if (input.consent !== true || input.consent_version !== CONSENT_VERSION)
+    if (input.consent !== true)
       throw new ServiceError('Please read and tick the box to confirm you agree before sending.', 400, 'consent')
+    if (input.consent_version !== CONSENT_VERSION)
+      throw new ServiceError('The wording you agree to has changed since this page opened. Reload the page, read it again and tick the box.', 400, 'consent')
     const open = await this.repo.openRevision(story.id)
     if (!open) throw new LifecycleError('There are no changes to send.')
     const nextRevision = revisionAfter('submit', open.status)

@@ -48,8 +48,12 @@ export type ReportReason = (typeof REPORT_REASONS)[number]
 
 /** The single evidence class a resident story can carry. */
 export const EVIDENCE_CLASS = 'community_recollection' as const
-/** Bump when the consent wording in src/resident-stories/consent.ts changes. */
-export const CONSENT_VERSION = 'rs-consent-2026-12-draft'
+/**
+ * The consent wording a contributor agrees to, recorded with each sent story. The wording is the
+ * "Before you send" list in components/resident-stories/editor/story-editor.tsx and the guidelines
+ * page; both were approved by the site owner on 2026-12-19. Change this when either changes.
+ */
+export const CONSENT_VERSION = 'rs-consent-2026-12-19'
 
 export const CATEGORIES = [
   ['growing_up', 'Growing up'],
