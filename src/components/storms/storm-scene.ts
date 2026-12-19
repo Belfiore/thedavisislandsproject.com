@@ -1471,6 +1471,7 @@ export function start(
         const toward = (s.centre.bearing + (Math.random() - 0.5) * 80) * degrees
         u.uFlashDir.value.set(Math.sin(toward), 0.32, -Math.cos(toward)).normalize()
         hooks.flash?.(flashPower, 1 + Math.random() * 2)
+        probe?.flash()
       }
     }
     const since = clock - flashAt
@@ -1697,14 +1698,22 @@ export function start(
       poke()
       return quality
     },
-    /** Gives the governor `count` frames of `ms` each, as if they had been drawn. For the checks. */
-    feed(ms: number, count: number) {
+    /**
+     * Gives the governor `count` frames as if they had been drawn, each taking `ms`, or with a list
+     * the time a frame takes at each level. For the checks.
+     */
+    feed(ms: number | number[], count: number) {
       for (let i = 0; i < count; i++) {
-        const next = governor.sample(ms)
+        const next = governor.sample(typeof ms === 'number' ? ms : ms[quality])
         if (forced === null && next !== quality) apply(next)
       }
       poke()
       return quality
+    },
+    /** Brings the next flash of lightning forward, if the weather makes lightning. For the checks. */
+    flashSoon() {
+      nextFlash = Math.min(nextFlash, 0.15)
+      poke()
     },
     /** Leaves a part of the picture out, or puts it back. For the measurements page. */
     hide(part: string, out: boolean) {

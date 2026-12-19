@@ -92,6 +92,8 @@ export function probe() {
       longFrames: 0,
       /** The most times the scene drew within one display frame. One is right; more is a forked loop. */
       rendersPerVsync: 0,
+      /** Flashes of sheet lightning. */
+      flashes: 0,
     }
   }
 
@@ -204,6 +206,9 @@ export function probe() {
     },
     shadow() {
       counters.shadowRenders++
+    },
+    flash() {
+      counters.flashes++
     },
     detail() {
       counters.detailChanges++

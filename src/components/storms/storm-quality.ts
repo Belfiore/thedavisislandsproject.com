@@ -102,6 +102,15 @@ export function governor(start: number, options: Partial<typeof defaults> = {}) 
     fastFor = 0
   let settleUntil = 0
   let now = 0
+  // The last few frames as they were, for judging a step: the running average lags behind.
+  const recent = new Float64Array(10)
+  let recentAt = 0,
+    recentCount = 0
+  const lately = () => {
+    let sum = 0
+    for (let i = 0; i < recentCount; i++) sum += recent[i]
+    return recentCount ? sum / recentCount : 0
+  }
   /** The time before which each level is not tried again from below. */
   const barred = levels.map(() => 0)
   const waits = levels.map(() => o.upAfter)
@@ -138,7 +147,11 @@ export function governor(start: number, options: Partial<typeof defaults> = {}) 
       // A pause in the animation, a tab put away and brought back: not a measure of the card.
       if (!(ms > 0) || ms > o.ignoreAbove) return level
       now += ms
-      average = average ? average + (Math.min(ms, 250) - average) * o.weight : Math.min(ms, 250)
+      const capped = Math.min(ms, 250)
+      average = average ? average + (capped - average) * o.weight : capped
+      recent[recentAt] = capped
+      recentAt = (recentAt + 1) % recent.length
+      recentCount = Math.min(recentCount + 1, recent.length)
       if (now < settleUntil) return level
       // Frames much slower than when the floor was set: the picture has grown heavier since.
       if (floor < lowest && average > floorAverage * 1.3) floor = lowest
@@ -147,7 +160,7 @@ export function governor(start: number, options: Partial<typeof defaults> = {}) 
       const t = trial
       if (t && !up && judged) {
         trial = undefined
-        if (average > t.before * o.helped) {
+        if (lately() > t.before * o.helped) {
           // Drawing less bought nothing: go back, and go no lower while frames stay as they are.
           floor = t.from
           floorAverage = t.before
@@ -170,10 +183,10 @@ export function governor(start: number, options: Partial<typeof defaults> = {}) 
           return level
         }
         // A step down still to show its worth is waited for, unless it is plainly helping.
-        if (trial && average > trial.before * o.helped) return level
+        if (trial && lately() > trial.before * o.helped) return level
         if (level < floor) {
           const to = Math.min(floor, level + (average > o.verySlow * 2 ? 2 : 1))
-          trial = { from: level, to, at: now, before: average }
+          trial = { from: level, to, at: now, before: lately() }
           move(to, now, `frames at ${Math.round(average)} ms`)
         }
       } else if (average < o.fast) {
@@ -181,7 +194,7 @@ export function governor(start: number, options: Partial<typeof defaults> = {}) 
         fastFor += ms
         const to = level - 1
         if (to >= 0 && fastFor >= waits[to] && now >= barred[to]) {
-          trial = { from: level, to, at: now, before: average }
+          trial = { from: level, to, at: now, before: lately() }
           move(to, now, `frames at ${Math.round(average)} ms`)
         }
       } else {

@@ -487,6 +487,10 @@ test('the picture steps down within about a second when frames run slow', () => 
   assert.ok(g.level >= 1, `still at ${g.level} after 1.2 s`)
   const settled = drive(0, 20, cost).g
   assert.equal(settled.level, 3)
+  // A card a little quicker at each level down: every step helps, and is kept.
+  const graded = drive(2, 3, (level) => [70, 60, 50, 40, 15][level]).g
+  assert.equal(graded.level, 4)
+  assert.ok(graded.changes.every((c) => c.to > c.from), JSON.stringify(graded.changes))
   // Every change is explained.
   for (const c of settled.changes) assert.ok(c.why.length > 0)
 })

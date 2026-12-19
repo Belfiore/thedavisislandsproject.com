@@ -269,7 +269,8 @@ export function StormTheatre() {
     w.__stormDebug = {
       hold: (on: boolean) => engine.current?.run(on),
       level: (next: number | null) => engine.current?.level(next),
-      feed: (ms: number, count: number) => engine.current?.feed(ms, count),
+      feed: (ms: number | number[], count: number) => engine.current?.feed(ms, count),
+      flashSoon: () => engine.current?.flashSoon(),
       hide: (part: string, out: boolean) => engine.current?.hide(part, out),
     }
     return () => {

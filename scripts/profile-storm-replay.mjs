@@ -80,6 +80,22 @@ const events = { crashed: false, disconnected: false, contextLost: 0, console: [
 browser.on('disconnected', () => (events.disconnected = true))
 const context = await browser.newContext({ viewport: { width, height } })
 context.setDefaultTimeout(20000)
+// Counts the WebGL contexts the page makes, and those it gives up (lost on purpose or not).
+await context.addInitScript(() => {
+  const real = HTMLCanvasElement.prototype.getContext
+  const seen = new WeakSet()
+  const count = { made: 0, lost: 0 }
+  window.__glContexts = count
+  HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+    const made = real.call(this, kind, ...rest)
+    if (made && /webgl/.test(kind) && !seen.has(made)) {
+      seen.add(made)
+      count.made++
+      this.addEventListener('webglcontextlost', () => count.lost++)
+    }
+    return made
+  }
+})
 let page, cdp
 async function openPage() {
   page = await context.newPage()
@@ -657,6 +673,7 @@ try {
       heapMB: s?.heapMB,
       engines: s?.engines,
       contextLost: s?.contextLost,
+      contexts: await page.evaluate(() => window.__glContexts),
       processes: processMemory(),
     })
     save()
@@ -666,7 +683,8 @@ try {
     heap: await settledHeap(),
     stats: await stats(true),
     processes: processMemory(),
-    contexts: await page.evaluate(() => document.querySelectorAll('canvas').length),
+    canvases: await page.evaluate(() => document.querySelectorAll('canvas').length),
+    contexts: await page.evaluate(() => window.__glContexts),
   }
   log('after switches', result.afterSwitches.heap, result.switches.at(-1))
 } catch (error) {

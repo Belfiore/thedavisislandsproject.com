@@ -238,3 +238,173 @@ test('without WebGL the replay says so and keeps its record', async ({ page }) =
     .click()
   await expect(reading(theatre, 'Bay at the East Bay gauge')).toHaveText('−4.78 ft')
 })
+
+// ── Performance and lifecycle, through the measurements page (?stormdebug=1) ──
+
+type Stats = {
+  rendersPerVsync: number
+  flashes: number
+  contextLost: number
+  geometries: number
+  textures: number
+  engine: { quality: number } | null
+  levelChanges?: { from: number; to: number; why: string }[]
+}
+declare global {
+  interface Window {
+    __stormStats?: (reset?: boolean) => Stats
+    __stormDebug?: {
+      hold: (on: boolean) => void
+      flashSoon: () => void
+      feed: (ms: number | number[], count: number) => number
+    }
+    __glContexts?: { made: number; lost: number }
+  }
+}
+
+/** Counts the WebGL contexts the page makes and gives up. */
+async function countContexts(page: Page) {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext
+    const seen = new WeakSet<object>()
+    const count = { made: 0, lost: 0 }
+    window.__glContexts = count
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      ...rest: unknown[]
+    ) {
+      const made = (real as (...a: unknown[]) => unknown).call(this, kind, ...rest)
+      if (made && /webgl/.test(kind) && !seen.has(made as object)) {
+        seen.add(made as object)
+        count.made++
+        this.addEventListener('webglcontextlost', () => count.lost++)
+      }
+      return made
+    } as typeof real
+  })
+}
+
+test('both storms play through lightning on one loop, keep their context and do not grow', async ({
+  page,
+}) => {
+  test.setTimeout(300000)
+  await countContexts(page)
+  await page.goto('/storms?stormdebug=1')
+  const theatre = page.locator('.theatre')
+  await theatre.locator('.theatreView').scrollIntoViewIfNeeded()
+  await expect(theatre).toHaveAttribute('data-state', 'ready', { timeout: 60000 })
+  const stats = (reset = false) => page.evaluate((r) => window.__stormStats!(r), reset)
+  const cdp = await page.context().newCDPSession(page)
+  const heap = async () => {
+    await cdp.send('HeapProfiler.collectGarbage')
+    await cdp.send('HeapProfiler.collectGarbage')
+    return (await cdp.send('Runtime.getHeapUsage')).usedSize / 1e6
+  }
+  const chapter = (name: RegExp) =>
+    theatre.locator('.theatreChapters').getByRole('button', { name })
+  const storm = (name: RegExp) => theatre.locator('.theatreSwitch').getByRole('button', { name })
+  // The check for WebGL lets its context go at once: one context is kept, the replay's own.
+  expect(await page.evaluate(() => window.__glContexts!.made - window.__glContexts!.lost)).toBe(1)
+  await stats(true)
+
+  /** Every chapter of both storms, each held with lightning brought forward, then a little play. */
+  async function tour() {
+    for (const [name, list] of [
+      [/Helene/, [/Afternoon calm/, /Seawalls topped/, /Peak surge/, /Dawn/, /Aftermath/]],
+      [/Milton/, [/Before landfall/, /Bay pulled out/, /Peak blackout/]],
+    ] as const) {
+      await storm(name).click()
+      for (const c of list) {
+        await chapter(c).click()
+        await page.evaluate(() => {
+          window.__stormDebug!.hold(true)
+          window.__stormDebug!.flashSoon()
+        })
+        await page.waitForTimeout(1800)
+        await page.evaluate(() => window.__stormDebug!.hold(false))
+      }
+      await theatre.getByRole('slider', { name: /Time in the replay/ }).fill('300')
+      await theatre.getByRole('button', { name: 'Play the replay' }).click()
+      await page.waitForTimeout(4000)
+      await theatre.getByRole('button', { name: 'Pause the replay' }).click()
+    }
+  }
+  await tour()
+  const first = await stats(true)
+  const firstHeap = await heap()
+  // Lightning flashed, and the scene still drew once a display frame.
+  expect(first.flashes).toBeGreaterThan(0)
+  expect(first.rendersPerVsync).toBe(1)
+  expect(first.contextLost).toBe(0)
+
+  await tour()
+  for (let i = 0; i < 10; i++) {
+    await storm(i % 2 ? /Helene/ : /Milton/).click()
+    await page.waitForTimeout(300)
+  }
+  await storm(/Helene/).click()
+  await chapter(/Afternoon calm/).click()
+  await page.waitForTimeout(2500)
+  const second = await stats(true)
+  const secondHeap = await heap()
+  expect(second.rendersPerVsync).toBe(1)
+  expect(second.contextLost).toBe(0)
+  // A second tour and ten switches leave nothing behind: the same geometry and textures, and the
+  // heap within a few megabytes.
+  expect(second.geometries).toBeLessThanOrEqual(first.geometries)
+  expect(second.textures).toBeLessThanOrEqual(first.textures)
+  expect(secondHeap - firstHeap).toBeLessThan(8)
+  expect(await page.evaluate(() => window.__glContexts!.made - window.__glContexts!.lost)).toBe(1)
+
+  // Leaving the page lets the context go; coming back makes one, and only one.
+  await page.getByRole('link', { name: 'Saved items' }).click()
+  await expect(page).not.toHaveURL(/\/storms/)
+  await expect
+    .poll(() => page.evaluate(() => window.__glContexts!.made - window.__glContexts!.lost))
+    .toBe(0)
+  await page.goBack()
+  await page.locator('.theatre .theatreView').scrollIntoViewIfNeeded()
+  await expect(page.locator('.theatre')).toHaveAttribute('data-state', 'ready', { timeout: 60000 })
+  expect(await page.evaluate(() => window.__glContexts!.made - window.__glContexts!.lost)).toBe(1)
+})
+
+test('the picture draws less when frames run slow, and more again when there is room', async ({
+  page,
+}) => {
+  const theatre = await openDebug(page)
+  const canvas = theatre.locator('canvas')
+  const level = () => page.evaluate(() => window.__stormStats!().engine!.quality)
+  const width = () => canvas.evaluate((c: HTMLCanvasElement) => c.width)
+  const start = await level()
+  const narrow = await width()
+  // A card quick at the middle levels and too slow at the top two: the picture climbs, tries the
+  // level that is too much, and comes back from it.
+  await page.evaluate(() => window.__stormDebug!.feed([60, 45, 15, 15, 15], 2500))
+  const climbed = await level()
+  expect(climbed).toBeLessThan(start)
+  expect(climbed).toBeGreaterThanOrEqual(1)
+  expect(await width()).toBeGreaterThan(narrow)
+  const changes = (await page.evaluate(() => window.__stormStats!())).levelChanges ?? []
+  expect(changes.some((c) => c.why === 'a step up was too slow')).toBe(true)
+  // Now the card is slower everywhere but the lowest level (a heavier storm, a hotter laptop): it
+  // steps down a level at a time while each step helps, and draws fewer pixels.
+  const fed = await page.evaluate(() => {
+    const before = performance.now()
+    window.__stormDebug!.feed([70, 60, 50, 40, 15], 250)
+    return performance.now() - before
+  })
+  expect(fed).toBeLessThan(5000)
+  expect(await level()).toBe(4)
+  expect(await width()).toBeLessThan(await canvas.evaluate((c) => c.clientWidth))
+  await expect(canvas).toHaveAttribute('data-quality', '4')
+})
+
+async function openDebug(page: Page) {
+  await page.goto('/storms?stormdebug=1')
+  const theatre = page.locator('.theatre')
+  await theatre.locator('.theatreView').scrollIntoViewIfNeeded()
+  await expect(theatre).toHaveAttribute('data-state', 'ready', { timeout: 60000 })
+  await expect(theatre.locator('canvas')).toHaveAttribute('data-frames', /^[1-9]/)
+  return theatre
+}
