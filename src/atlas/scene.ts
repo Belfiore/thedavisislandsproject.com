@@ -743,7 +743,7 @@ export function start(
     const ray = new T.Raycaster()
     ray.setFromCamera(
       new T.Vector2(((e.clientX - rect.left) * 2) / width - 1, 1 - ((e.clientY - rect.top) * 2) / height),
-      view.walk ? walker.camera : camera,
+      view?.walk ? walker.camera : camera,
     )
     return ray
   }
@@ -852,6 +852,7 @@ export function start(
   function onUp(e: PointerEvent) {
     if (
       !down ||
+      !view ||
       !(town.visible || street?.group.visible) ||
       Math.hypot(down.clientX - e.clientX, down.clientY - e.clientY) > 5
     )
@@ -937,12 +938,25 @@ export function start(
       request()
     },
     hover,
-    zoom: (factor: number) => (view.walk ? walker.adjust(factor) : ease((p) => ({ ...p, zoom: p.zoom * factor }))),
-    reset: () => (view.walk ? walker.reset() : focus()),
-    rotate: (angle: number) => (view.walk ? walker.rotate(angle) : ease((p) => ({ ...p, turn: p.turn + angle }))),
+    zoom: (factor: number) => {
+      if (!view) return
+      if (view.walk) walker.adjust(factor)
+      else ease((p) => ({ ...p, zoom: p.zoom * factor }))
+    },
+    reset: () => {
+      if (!view) return
+      if (view.walk) walker.reset()
+      else focus()
+    },
+    rotate: (angle: number) => {
+      if (!view) return
+      if (view.walk) walker.rotate(angle)
+      else ease((p) => ({ ...p, turn: p.turn + angle }))
+    },
     /** Turns the map to face north, keeping its place and tilt. */
     north: () => {
-      if (!view.walk) ease((p) => ({ ...p, turn: Math.round(p.turn / (2 * Math.PI)) * 2 * Math.PI }))
+      if (!view || view.walk) return
+      ease((p) => ({ ...p, turn: Math.round(p.turn / (2 * Math.PI)) * 2 * Math.PI }))
     },
     destroy() {
       walker.dispose()
