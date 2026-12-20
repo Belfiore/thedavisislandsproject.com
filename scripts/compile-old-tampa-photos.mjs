@@ -9,7 +9,7 @@ import { strict as assert } from 'node:assert'
 const path = process.env.OTP_PATH ?? (process.env.RESEARCH_ROOT ?? 'research/') + 'datasets/old-tampa-photos/index.json'
 const out = process.env.OTP_OUT ?? 'src/content/old-tampa-photos.generated.json'
 
-const empty = { source: null, entries: [], events: [], extra_places: [] }
+const empty = { source: null, entries: [], events: [], extra_places: [], event_media: [] }
 if (!existsSync(path)) {
   writeFileSync(out, JSON.stringify(empty, null, 1) + '\n')
   console.log('Old Tampa Photos index not in this checkout · location pages show no index entries')
@@ -89,6 +89,51 @@ const extra_places = (data.extra_places ?? []).map((p) => ({
   sources: (p.sources ?? []).map((s) => ({ id: s.id, title: s.title, url: https(s.url, s.id) })),
 }))
 
+// Photographs of an event the site may show (batch 110xx catalog): open-licensed items research
+// examined, shown from their repository's own preview address and never copied. An item is tied to
+// an event through the event's own claims citing it as a source. Old Tampa Photos images (in
+// copyright, link only) are never among them.
+const catalogRoot = process.env.OTP_CATALOG ?? (process.env.RESEARCH_ROOT ?? 'research/') + 'old-tampa-photos/catalog/'
+const licences = { 'CC BY-NC 3.0': 'https://creativecommons.org/licenses/by-nc/3.0/' }
+const event_media = []
+if (existsSync(catalogRoot + 'assets.json') && existsSync(catalogRoot + 'claims.json')) {
+  const assets = JSON.parse(readFileSync(catalogRoot + 'assets.json', 'utf8'))
+  const claims = JSON.parse(readFileSync(catalogRoot + 'claims.json', 'utf8'))
+  const eventIds = new Set(events.map((e) => e.id))
+  for (const a of assets) {
+    const href = licences[a.rights_status]
+    if (!href) {
+      assert.ok(['in_copyright', 'link_only'].includes(a.rights_status), a.id + ' has rights the publication boundary does not know: ' + a.rights_status)
+      continue
+    }
+    assert.equal(a.local_copy?.in_repo, false, a.id + ' must not be stored in the repository')
+    const events_of = [
+      ...new Set(
+        claims
+          .filter((c) => eventIds.has(c.subject) && c.source_refs.some((s) => a.source_refs.includes(s)))
+          .map((c) => c.subject),
+      ),
+    ]
+    if (!events_of.length) continue
+    assert.ok(a.date_as_cataloged && /^\d{4}(-\d{2}){0,2}$/.test(a.date_as_cataloged), a.id + ' has no catalog date')
+    event_media.push({
+      asset_id: a.id,
+      event_ids: events_of,
+      title: a.title,
+      creator: a.creator,
+      date: a.date_as_cataloged,
+      repository: a.repository,
+      identifier: a.repository_identifier,
+      page_url: https(a.url, a.id),
+      image_url: https(a.preview_url, a.id),
+      source_ids: a.source_refs,
+      licence: { name: a.rights_status, href },
+      // "Creative Commons Attribution-Noncommercial 3.0. George Skip Gandy IV, …": the credit after the licence.
+      credit: a.rights_statement.replace(/^Creative Commons .*? \d+\.\d+\.\s+/, ''),
+    })
+  }
+}
+
 writeFileSync(
   out,
   JSON.stringify(
@@ -97,9 +142,10 @@ writeFileSync(
       entries,
       events,
       extra_places,
+      event_media,
     },
     null,
     1,
   ) + '\n',
 )
-console.log(`Old Tampa Photos compiled · ${entries.length} entries · ${events.length} events`)
+console.log(`Old Tampa Photos compiled · ${entries.length} entries · ${events.length} events · ${event_media.length} open event photographs`)

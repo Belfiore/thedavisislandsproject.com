@@ -1,48 +1,44 @@
-// Gandy Collection crash photographs, shown from USF Digital Commons. Nothing is copied into Git.
-const photos = [
-  {
-    href: 'https://digitalcommons.usf.edu/gandy_commercial/251/',
-    src: 'https://digitalcommons.usf.edu/gandy_commercial/1250/preview.jpg',
-    alt: 'Wreckage of an F-4C Phantom II in the front yard of a Davis Islands house',
-    title: 'F-4C Phantom II wreckage in front of a Davis Islands home',
-  },
-  {
-    href: 'https://digitalcommons.usf.edu/gandy_commercial/250/',
-    src: 'https://digitalcommons.usf.edu/gandy_commercial/1249/preview.jpg',
-    alt: 'Tail section of an F-4C Phantom II resting against a house on Davis Islands',
-    title: 'F-4C Phantom II tail section wreckage on Davis Islands',
-  },
-  {
-    href: 'https://digitalcommons.usf.edu/gandy_commercial/246/',
-    src: 'https://digitalcommons.usf.edu/gandy_commercial/1245/preview.jpg',
-    alt: 'Wreckage of an F-4C Phantom II beside a Davis Islands residence',
-    title: 'F-4C Phantom II wreckage at a Davis Islands residence',
-  },
-]
+// An event's open-licensed photographs on its story page, from the same compiled list the event's
+// map record uses (scripts/compile-old-tampa-photos.mjs). Shown from the repository's own preview
+// address; nothing is copied into Git.
+import { photosOfEvent } from '@/content/old-tampa-photos'
+import { dateWords } from '@/components/record/sources'
 
-export function CrashPhotos() {
+export function CrashPhotos({ eventId = 'evt-11001' }: { eventId?: string }) {
+  const photos = photosOfEvent(eventId)
+  if (!photos.length) return null
+  const credits = [...new Set(photos.map((p) => p.credit))]
+  const licences = [...new Map(photos.map((p) => [p.licence.name, p.licence])).values()]
+  const repositories = [...new Set(photos.map((p) => p.repository))]
   return (
     <section className="crashPhotos" aria-labelledby="crash-photos">
       <h2 id="crash-photos">Photographs from the Gandy Collection</h2>
       <p>
-        These pictures are shown from the University of South Florida Digital Commons. They are not copied here.
-        Credit: George Skip Gandy IV, Gandy Collection, Courtesy of the University of South Florida.{' '}
-        <a href="https://creativecommons.org/licenses/by-nc/3.0/" target="_blank" rel="noreferrer">
-          CC BY-NC 3.0
-        </a>
+        These pictures are shown from the {repositories.join(' and ')}. They are not copied here.
+        Credit: {credits.join(' ')}{' '}
+        {licences.map((l, i) => (
+          <span key={l.name}>
+            {i > 0 && ', '}
+            <a href={l.href} target="_blank" rel="noreferrer">
+              {l.name}
+            </a>
+          </span>
+        ))}
         .
       </p>
       <div className="crashPhotoGrid">
         {photos.map((p) => (
-          <figure key={p.href}>
-            <a href={p.href} target="_blank" rel="noreferrer">
-              <img src={p.src} alt={p.alt} />
+          <figure key={p.asset_id} data-asset={p.asset_id}>
+            <a href={p.page_url} target="_blank" rel="noreferrer">
+              <img src={p.image_url} alt={p.title} />
             </a>
             <figcaption>
-              <a href={p.href} target="_blank" rel="noreferrer">
+              <a href={p.page_url} target="_blank" rel="noreferrer">
                 {p.title}
               </a>
-              <small>George Skip Gandy IV · 26 May 1966 · USF Digital Commons</small>
+              <small>
+                {p.creator} · {dateWords(p.date)} · {p.repository}
+              </small>
             </figcaption>
           </figure>
         ))}
