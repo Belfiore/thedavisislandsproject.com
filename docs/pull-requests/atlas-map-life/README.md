@@ -100,8 +100,11 @@ the returned handle gained `life(on)`. Everything pure is tested without a brows
 `atlasLoop` draws every frame. Movers keep the loop drawing through the water's own existing
 timer, under the water's own rules: they stop with reduced motion, a hidden page, a canvas out of
 sight, the lowest quality level and two slow frames in a row, and the existing pause that doubles
-up to a minute is the only recovery. With nothing astir and no water in sight the atlas draws on
-demand again. Browser tests count the page's animation frames to hold all of this (section 8).
+up to a minute is the only recovery. With map life off, or no movers made, and no water in sight
+the atlas draws on demand again. With map life on and nothing that moves in or near the view it
+is looked at again five times a second on that same timer, which is short of drawing on demand
+(section 6, "When animation stops"). Browser tests count the page's animation frames to hold all
+of this (section 8).
 
 **The movers' time.** Where anything is, is a pure function of one number, `sim`, and fixed seeds.
 Nothing is stepped from frame to frame.
@@ -135,7 +138,7 @@ pixels and the pavements read as empty. A parked car is its true size at any dis
 ## 4. Paths and where they come from
 
 Nothing was fetched and no derived file is stored. Every path is worked out when the page starts
-from what the atlas already draws, so it cannot drift from the map. `DATA_SOURCES.md` (M01 to M11)
+from what the atlas already draws, so it cannot drift from the map. `DATA_SOURCES.md` (M01 to M12)
 has the full account.
 
 - **Streets** are the lines of `public/atlas.json` (OpenStreetMap). The extract dropped the tags,
