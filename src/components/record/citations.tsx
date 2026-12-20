@@ -1,0 +1,217 @@
+'use client'
+// Editorial citations for every record drawer: a small superscript number in the text, and a
+// numbered list of sources folded at the foot of the record.
+//
+// - Selecting a number opens the list, scrolls its source into view, highlights it and moves focus
+//   to it. "Back to the text" returns focus and the scroll position to the number that was used.
+// - Each number is a real link to its note (`#<scope>-ref-<n>`), so it works without JavaScript
+//   and can be opened in place by a screen reader.
+// - A source is numbered once per record (see ./sources.ts), so the same source cited by three
+//   statements is one note.
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react'
+import { ArrowUp, ArrowUpRight } from 'lucide-react'
+import {
+  citeLabel,
+  citeNumbers,
+  citeText,
+  numbering,
+  runs,
+  sourceByline,
+  type RecordSource,
+} from './sources'
+
+type Scope = {
+  prefix: string
+  sources: RecordSource[]
+  numbers: Map<string, number>
+  open: boolean
+  setOpen: (open: boolean) => void
+  active?: number
+  reveal: (n: number, from: HTMLElement) => void
+  back: () => void
+  canReturn: boolean
+}
+const CitationContext = createContext<Scope | null>(null)
+
+const smooth = () =>
+  typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'smooth'
+    : 'auto'
+
+/** The record's sources, numbered, for the citations and the list inside it. */
+export function CitationScope({
+  prefix,
+  sources,
+  children,
+}: {
+  /** Unique on the page: the notes' ids start with it. */
+  prefix: string
+  /** In reading order, deduplicated (orderSources). */
+  sources: RecordSource[]
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState<number>()
+  const from = useRef<HTMLElement | null>(null)
+  const [canReturn, setCanReturn] = useState(false)
+  const numbers = useMemo(() => numbering(sources), [sources])
+  const reveal = useCallback(
+    (n: number, origin: HTMLElement) => {
+      from.current = origin
+      setCanReturn(true)
+      setOpen(true)
+      setActive(n)
+      // The list opens on this render; its note is there on the next frame.
+      requestAnimationFrame(() => {
+        const note = document.getElementById(`${prefix}-ref-${n}`)
+        if (!note) return
+        note.scrollIntoView({ block: 'center', behavior: smooth() })
+        note.focus({ preventScroll: true })
+      })
+    },
+    [prefix],
+  )
+  const back = useCallback(() => {
+    const origin = from.current
+    setActive(undefined)
+    setCanReturn(false)
+    if (!origin?.isConnected) return
+    origin.scrollIntoView({ block: 'center', behavior: smooth() })
+    origin.focus({ preventScroll: true })
+  }, [])
+  const value = useMemo(
+    () => ({ prefix, sources, numbers, open, setOpen, active, reveal, back, canReturn }),
+    [prefix, sources, numbers, open, active, reveal, back, canReturn],
+  )
+  return <CitationContext.Provider value={value}>{children}</CitationContext.Provider>
+}
+
+export const useCitations = () => useContext(CitationContext)
+
+/**
+ * The note numbers for a statement, as superscript links. A run of three or more reads as a range
+ * ("1–6") with one link to its first note; otherwise every number is its own link.
+ */
+export function Cite({ ids }: { ids?: readonly string[] | null }) {
+  const scope = useContext(CitationContext)
+  if (!scope || !ids?.length) return null
+  const numbers = citeNumbers(ids, scope.numbers)
+  if (!numbers.length) return null
+  const open = (n: number) => (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    scope.reveal(n, e.currentTarget)
+  }
+  const link = (n: number, text: string, label: string, title?: string) => (
+    <a
+      key={text}
+      href={`#${scope.prefix}-ref-${n}`}
+      onClick={open(n)}
+      aria-label={label}
+      title={title}
+      data-cite={n}
+    >
+      {text}
+    </a>
+  )
+  const parts = runs(numbers).flatMap(([a, b]) =>
+    b - a >= 2
+      ? [link(a, `${a}–${b}`, citeLabel(numbers.filter((n) => n >= a && n <= b)))]
+      : (a === b ? [a] : [a, b]).map((n) =>
+          link(n, String(n), `Source ${n}`, scope.sources[n - 1]?.title),
+        ),
+  )
+  return (
+    <sup className="rdCite" data-cite-text={citeText(numbers)}>
+      {parts.flatMap((p, i) =>
+        i
+          ? [
+              <span key={'s' + i} aria-hidden="true">
+                ,
+              </span>,
+              p,
+            ]
+          : [p],
+      )}
+    </sup>
+  )
+}
+
+/** One source in the numbered list. */
+function Note({ s, n }: { s: RecordSource; n: number }) {
+  const scope = useContext(CitationContext)!
+  const byline = sourceByline(s)
+  const here = scope.active === n
+  return (
+    <li
+      id={`${scope.prefix}-ref-${n}`}
+      tabIndex={-1}
+      className={here ? 'active' : undefined}
+      data-source-id={s.id}
+      value={n}
+    >
+      <div className="rdNoteBody">
+        <span className="rdNoteTitle">
+          {s.url ? (
+            <a href={s.url} target="_blank" rel="noreferrer">
+              {s.title} <ArrowUpRight size={13} aria-hidden="true" />
+              <span className="visuallyHidden"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            s.title
+          )}
+        </span>
+        {byline && <small>{byline}</small>}
+        {s.identifier && <small>{s.identifier}</small>}
+        {s.note && <small className="rdNoteNote">{s.note}</small>}
+        {s.rights && <small className="rdNoteRights">Rights: {s.rights}</small>}
+        {here && scope.canReturn && (
+          <button type="button" className="rdBack" onClick={scope.back}>
+            <ArrowUp size={14} aria-hidden="true" /> Back to the text
+          </button>
+        )}
+      </div>
+    </li>
+  )
+}
+
+/**
+ * "Sources & references (8)", folded at the foot of the record. Opening a citation opens it. A
+ * record with no source draws nothing.
+ */
+export function SourceNotes({
+  children,
+  title = 'Sources & references',
+}: {
+  children?: ReactNode
+  title?: string
+}) {
+  const scope = useContext(CitationContext)
+  if (!scope || !scope.sources.length) return null
+  return (
+    <details
+      className="lmDetails lmSources rdSources"
+      open={scope.open}
+      onToggle={(e) => scope.setOpen(e.currentTarget.open)}
+      data-sources={scope.sources.length}
+    >
+      <summary>
+        {title} ({scope.sources.length})
+      </summary>
+      {children}
+      <ol className="rdNotes">
+        {scope.sources.map((s, i) => (
+          <Note key={s.id} s={s} n={i + 1} />
+        ))}
+      </ol>
+    </details>
+  )
+}

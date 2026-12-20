@@ -1,0 +1,587 @@
+/* The shared record drawer. The shell keeps the landmark sheet's look (landmarks.css: .lmDrawer,
+   .lmBar, .lmHead, .lmBody, full screen and the phone sheet); these are the parts every record now
+   shares on top of it: the bar's tools, the date and place line, citations, the source list,
+   external photographs, facts, the full-record control and the full reading view. */
+
+/* The bar: back on the left, the tools together on the right. */
+.rdTools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex: none;
+}
+.rdBar .lmClose {
+  margin-left: 0;
+}
+.rdIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.rdIcon:hover:not(:disabled) {
+  background: var(--light);
+}
+.rdIcon:disabled {
+  color: #a9b2ab;
+  cursor: default;
+}
+.rdBar .lmFull {
+  width: 44px;
+  padding: 0;
+  margin-left: 0;
+  border-radius: 50%;
+  justify-content: center;
+}
+.rdStep {
+  display: flex;
+  margin-right: 4px;
+  padding-right: 4px;
+  border-right: 1px solid var(--line);
+}
+/* Copied: a small label slides out beside the icon and is read aloud. */
+.rdShareState:empty {
+  display: none;
+}
+.rdShareState {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 5;
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 12.5px/1.2 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rdShare.done {
+  color: #1d6b58;
+}
+.rdShare.failed .rdShareState {
+  background: var(--accent);
+}
+.rdToMap {
+  background: var(--light);
+}
+
+/* The heading: kind, name, then when and where on one line. */
+.rdHead .lmKind {
+  margin: 6px 0 8px;
+  font: 650 12.5px/1.3 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.rdMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 10px 0 0;
+  font: 400 15.5px/1.5 var(--sans);
+  color: var(--muted);
+}
+.rdMeta span + span:before {
+  content: '·';
+  margin: 0 8px;
+  color: #9aa59f;
+}
+.rdHead .lmState,
+.rdHead .lmYearNote {
+  margin-top: 6px;
+}
+
+/* Media, then the overview directly under it. */
+.rdMedia {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+.rdMedia .pcSet {
+  margin: 0;
+}
+.rdModern {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rdOverview {
+  margin-top: 22px;
+}
+.rdBody > .rdOverview:first-child {
+  margin-top: 4px;
+}
+.rdOverview p {
+  margin: 14px 0 0;
+  max-width: 62ch;
+  font: 400 17px/1.65 var(--serif);
+  color: #24433d;
+  text-wrap: pretty;
+}
+.rdOverview p.lmIntro {
+  margin-top: 0;
+  font-size: 18.5px;
+  line-height: 1.6;
+  color: #1d3d38;
+}
+
+/* Citations: small, quiet, unmistakably links. */
+.rdCite {
+  margin-left: 1px;
+  font: 650 0.62em/0 var(--sans);
+  vertical-align: super;
+  white-space: nowrap;
+}
+.rdCite a {
+  display: inline-block;
+  padding: 0.3em 0.12em;
+  margin: -0.3em 0;
+  color: var(--accent);
+  text-align: center;
+  text-decoration: none;
+  border-radius: 3px;
+}
+.rdCite a:hover,
+.rdCite a:focus-visible {
+  background: #a650321a;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.rdCite span {
+  margin-right: 0.05em;
+  color: #a6503299;
+}
+.rdElsewhere {
+  margin-top: 24px;
+}
+.rdQualifier {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: #f1e7d6;
+  color: #7a4a22;
+  font: 600 11.5px/1.5 var(--sans);
+  letter-spacing: 0.01em;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+/* The numbered list of sources. */
+.rdNotes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 30px;
+  font: 400 15px/1.45 var(--sans);
+}
+.rdNotes li {
+  padding: 8px 10px 8px 6px;
+  margin-left: -6px;
+  border-radius: 6px;
+  scroll-margin: 80px 0;
+  transition: background 0.3s;
+}
+.rdNoteBody {
+  display: grid;
+  gap: 2px;
+}
+.rdNotes li::marker {
+  font: 650 13.5px/1 var(--sans);
+  color: var(--accent);
+}
+.rdNotes li.active {
+  background: #a6503214;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.rdNotes li:focus {
+  outline: none;
+}
+.rdNotes li:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.rdNotes a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #10302b66;
+  text-underline-offset: 3px;
+}
+.rdNotes small {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.rdNoteRights {
+  font-style: italic;
+}
+.rdBack {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font: 600 13px/1 var(--sans);
+  color: var(--ink);
+}
+.rdBack:hover {
+  border-color: var(--ink);
+}
+.rdSources > p {
+  margin: 0 0 12px;
+  font: 400 14px/1.5 var(--sans);
+  color: var(--muted);
+}
+
+/* "View full record", one quiet but obvious control under the overview. */
+.rdFullRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 22px;
+}
+.rdFullButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 30px;
+  background: var(--paper);
+  font: 650 15px/1.2 var(--sans);
+  color: var(--ink);
+}
+.rdFullButton:hover {
+  background: var(--ink);
+  color: #fff;
+}
+.rdFullRest {
+  font: 400 13.5px/1.45 var(--sans);
+  color: var(--muted);
+}
+.rdTextButton {
+  min-height: 36px;
+  padding: 0;
+  font: 600 14px/1.2 var(--sans);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #a6503280;
+  text-underline-offset: 4px;
+}
+
+/* Sections. */
+.rdSection {
+  margin-top: 34px;
+}
+.rdSectionLead {
+  margin: -4px 0 14px;
+  max-width: 62ch;
+  font: 400 14.5px/1.5 var(--sans);
+  color: var(--muted);
+}
+.rdFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px 24px;
+  margin: 0;
+}
+.rdFacts div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.rdFacts dt {
+  font: 600 12.5px/1.4 var(--sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rdFacts dd {
+  margin: 0;
+  font: 400 16px/1.5 var(--sans);
+  color: var(--ink);
+}
+.rdFacts dd small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rdTimeline li > span {
+  min-width: 0;
+}
+.rdRelated a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rdRelated a:hover {
+  background: var(--light);
+}
+.rdLinks {
+  margin-top: 30px;
+}
+.rdFoot {
+  margin-top: 36px;
+}
+
+/* A dispute between sources: both accounts, side by side where there is room. */
+.rdDispute {
+  margin-top: 18px;
+  padding: 16px 18px 18px;
+  border-left: 3px solid var(--gold);
+  background: #f3edda;
+  border-radius: 0 6px 6px 0;
+}
+.rdDispute h4 {
+  margin: 0 0 10px;
+  font: 600 15px/1.35 var(--sans);
+  color: var(--ink);
+}
+.rdDispute ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rdDispute li {
+  font: 400 15.5px/1.55 var(--serif);
+  color: #24433d;
+}
+.rdDispute p {
+  margin: 10px 0 0;
+  font: 400 13.5px/1.5 var(--sans);
+  color: var(--muted);
+}
+
+/* Photographs held elsewhere: a card that says where, never a picture. */
+.rdExternal {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f1eee2;
+}
+.rdExternalLead {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  font: 650 14.5px/1.35 var(--sans);
+  color: var(--ink);
+}
+.rdExternalLead svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.rdExternalLead small {
+  display: block;
+  margin-top: 3px;
+  font: 400 13px/1.45 var(--sans);
+  color: var(--muted);
+}
+.rdExternal ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rdExternal li {
+  display: grid;
+  gap: 4px;
+}
+.rdExternal li a {
+  display: grid;
+  gap: 4px;
+  padding: 11px 13px;
+  border-radius: 6px;
+  background: var(--paper);
+  border: 1px solid #e1ddcc;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rdExternal li a:hover {
+  border-color: var(--ink);
+}
+.rdExternalTitle {
+  font: 500 16.5px/1.3 var(--serif);
+}
+.rdExternalMeta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font: 400 13px/1.4 var(--sans);
+  color: var(--muted);
+}
+.rdExternalGo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 650;
+  color: var(--accent);
+}
+.rdExternal li p {
+  margin: 0 2px;
+  font: 400 13px/1.45 var(--sans);
+  color: var(--muted);
+}
+
+/* The full record: a reading column, wider photographs, sections with more air. */
+.recordDrawer.full .rdOverview p {
+  font-size: 18.5px;
+}
+.recordDrawer.full .rdOverview p.lmIntro {
+  font-size: 21px;
+  line-height: 1.55;
+}
+.recordDrawer.full .rdSection {
+  margin-top: 46px;
+}
+.recordDrawer.full .rdFacts {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+@media (max-width: 740px) {
+  .rdBar .rdTools {
+    gap: 0;
+  }
+  .rdStep {
+    margin-right: 2px;
+    padding-right: 2px;
+  }
+  .rdBar .lmClose {
+    background: #efede2;
+  }
+  /* "View full record" in the record and Back to map in the bar open and close the full record on
+     a phone; the bar keeps room for the back button, previous and next, share and close. */
+  .rdBar .lmFull {
+    display: none;
+  }
+  .rdBar .lmBack {
+    white-space: nowrap;
+  }
+  /* On a phone the bar has the handle, so a full record's Back to map shows as an icon row. */
+  .recordDrawer.full .lmBack.rdToMap {
+    display: inline-flex;
+  }
+  .rdOverview p.lmIntro {
+    font-size: 17.5px;
+  }
+  .rdOverview p {
+    font-size: 16.5px;
+  }
+  .rdFacts {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rdNotes li {
+    transition: none;
+  }
+}
+
+/* The landmark's address carries a pin; an event in a related list carries the event diamond. */
+.rdMetaIcon {
+  margin: 0 6px -2px 0;
+}
+.rdEventMark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0 2px 0 1px;
+  transform: rotate(45deg);
+  background: var(--accent);
+}
+.rdMapAction {
+  margin-top: 14px;
+}
+.rdMapAction .secondary {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+/* A section folded in the compact record (Fold): its heading is the summary. */
+.rdFold {
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+}
+.rdFold summary {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 0;
+}
+.rdFold summary h3 {
+  margin: 0;
+}
+.rdFoldCount {
+  font: 400 13.5px/1.3 var(--sans);
+  color: var(--muted);
+}
+.rdFold summary:after {
+  margin-left: auto;
+}
+.rdMediaNote {
+  margin: 8px 0 0;
+  font: 400 13.5px/1.45 var(--sans);
+  color: var(--muted);
+}
+
+/* The Village building's own lines. */
+.villageStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.villageStatus small {
+  color: var(--muted);
+}
+.entrySources {
+  margin: 12px 0 0;
+  font: 600 13px/1.4 var(--sans);
+  color: var(--muted);
+}
+.buildingStory .stays .rdCite,
+.buildingStory .moment .rdCite {
+  margin-left: 2px;
+}
+
+/* On a phone the Village page scrolls as a whole, the building under the map (atlas.css), so its
+   record has no sheet to raise: the bar keeps the back button instead of the handle. */
+@media (max-width: 740px) {
+  .atlas.story .recordDrawer .lmHandle {
+    display: none;
+  }
+  .atlas.story .recordDrawer .lmBack {
+    display: inline-flex;
+  }
+  .atlas.story .recordDrawer .rdTools {
+    margin-left: auto;
+  }
+}
