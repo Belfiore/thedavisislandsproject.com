@@ -680,6 +680,8 @@ export function flora(plants: Plant[], ground = 0.5) {
   let state = ''
   const last = new T.Vector3(Infinity, 0, 0)
   let reach = 0
+  // True when every form is sent to the card whether or not it has a plant to draw (`steady`, below).
+  let steady = false
   function fill(mesh: T.InstancedMesh | undefined, set: (typeof sets)[number], keep: (i: number) => boolean) {
     if (!mesh) return
     let n = 0
@@ -693,7 +695,7 @@ export function flora(plants: Plant[], ground = 0.5) {
     }
     mesh.count = n
     // An empty mesh is not sent at all: its shader is then not compiled until there is something to draw with it.
-    mesh.visible = n > 0
+    mesh.visible = steady || n > 0
     mesh.instanceMatrix.needsUpdate = true
     mesh.instanceColor!.needsUpdate = true
   }
@@ -720,6 +722,16 @@ export function flora(plants: Plant[], ground = 0.5) {
         fill(set.far, set, (i) => !close(i))
       }
       return true
+    },
+    /**
+     * Sends every form to the card from the first frame, with or without a plant to draw. A scene
+     * that counts what it holds on the card, and expects the count to stand still once its views
+     * have all been seen, asks for this (the storm replay). The atlas does not: it keeps a form's
+     * shader out of the first picture until there is something to draw with it.
+     */
+    steady() {
+      steady = true
+      for (const set of sets) for (const mesh of [set.near, set.far]) if (mesh) mesh.visible = true
     },
     dispose() {
       for (const set of sets)

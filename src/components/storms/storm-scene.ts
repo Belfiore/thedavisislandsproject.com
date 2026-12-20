@@ -798,6 +798,9 @@ export function start(
       soak(fleet.material as T.Material, false, true)
     }
   }
+  // What is held on the card stands still once every view has been seen: no form of plant waits for its first plant.
+  greenery.steady()
+  around.steady()
   greenery.detail(false, new T.Vector3(), 0)
   around.detail(false, false)
   adopt()
@@ -1614,7 +1617,8 @@ export function start(
       detailWas.distance = pose.distance
       changed = greenery.detail(pose.distance < 900, target, span)
       if (around.detail(pose.distance < 1500, pose.distance < 900, target, span)) changed = true
-      isle.detail(close, target, span)
+      // Asked once for a view, so every square of roofs the view wants is built now.
+      isle.detail(close, target, span, true)
       if (adopt()) changed = true
     }
     if (changed) probe?.detail()

@@ -427,6 +427,8 @@ export function surroundMesh() {
       if (plain) plain.visible = !close
       return trees.detail(fine, centre, reach)
     },
+    /** Every form of tree is sent to the card from the first frame (flora.ts, `steady`). */
+    steady: () => trees.steady(),
     dispose: () => trees.dispose(),
   }
 }
@@ -484,13 +486,16 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
      * `close` draws roofs on the squares within `reach` metres of `target`. A square's roofs are
      * built the first time they are wanted, and only one square is built in a call, the nearest
      * first, so a view that takes in several new squares at once does not stall on them: the
-     * others keep their plain form for a frame more. True while squares are still waiting.
+     * others keep their plain form for a frame more. True while squares are still waiting. `all`
+     * builds every square the view wants in this one call, for a scene that asks once for a view
+     * and not again each frame (the storm replay).
      */
-    detail(close: boolean, target: T.Vector3, reach: number) {
+    detail(close: boolean, target: T.Vector3, reach: number, all = false) {
       turn++
       let next: Square | undefined,
         nearest = Infinity,
         waiting = 0
+      const wanted: Square[] = []
       for (const s of squares) {
         const away = Math.hypot(s.at.x - target.x, s.at.z - target.z)
         const near = close && away < reach + square * 0.71
@@ -498,6 +503,7 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
           s.used = turn
           if (!s.full) {
             waiting++
+            wanted.push(s)
             if (away < nearest) {
               nearest = away
               next = s
@@ -507,9 +513,9 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
         if (s.full) s.full.visible = near
         s.plain.visible = !near || !s.full
       }
-      if (next) {
-        next.full = draw(next.list, false)
-        next.plain.visible = false
+      for (const s of all ? wanted : next ? [next] : []) {
+        s.full = draw(s.list, false)
+        s.plain.visible = false
         waiting--
       }
       // A long tour of the island would otherwise keep every square twice. The roofs longest

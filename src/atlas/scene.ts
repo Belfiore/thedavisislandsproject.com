@@ -12,7 +12,7 @@ import { fixedSun, rig, type Rig } from './light'
 import { sunVector, type Sun } from './sky'
 import { governor, levels, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
-import { disposeSurfaces, grained, shared as surfaces } from './surface'
+import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
 import { breeze, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
 import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
@@ -107,6 +107,8 @@ export function start(
   let level = quality.settings
   /** True once the card has finished a frame. */
   let landed = false
+  // The first picture is drawn without the atlas's surfaces: their shader is compiled after that picture, not in front of it.
+  bared(true)
   grained(level.grain)
   // Times each frame. A machine that draws slowly is sent one frame at a time, with a rest after it.
   const pace = pacer(gl, () => {
@@ -114,9 +116,10 @@ export function start(
     landed = true
     // What is made ready ahead of need waits for the first picture to be finished, and is not made beside it.
     if (!warmed && !warming && view && !view.walk) warming = idle(warm)
-    // The first frame is drawn plain, and the next adds the leaves of the crowns and the shading of the street's corners:
-    // their shaders are not compiled in front of the first picture.
-    if (first && view && (view.walk || level.leaves)) request()
+    // The first frame is drawn plain, and the next adds the surfaces, the leaves of the crowns and the shading of
+    // the street's corners: their shaders are not compiled in front of the first picture.
+    if (first) bared(false)
+    if (first && view) request()
     const cost = pace.recent().at(-1)
     const was = level
     if (cost !== undefined) quality.sample(cost)
