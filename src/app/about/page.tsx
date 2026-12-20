@@ -565,7 +565,10 @@ export default function About() {
             On today’s map the light follows the time of day in Tampa, or a time you choose. The
             sun’s height and direction, sunrise and sunset are computed for the date. {illustrative}{' '}
             Only the street lamps the Village survey records as lanterns or cobra heads glow after
-            dark. No other lamp on the island is mapped, so none is lit.
+            dark. No other lamp on the island is mapped, so none is lit. A lit window on a house or
+            a block of flats is drawn by rule on a wall with no recorded windows: it marks neither a
+            real window nor anyone’s lights. A berth left empty by day, a lit cabin and a masthead
+            lamp at a mooring are drawn by rule too, and say nothing about any real boat.
           </p>
           <p>
             The earliest views use approximate chart traces. The{' '}
