@@ -529,3 +529,16 @@ The plan listed four ways of making the existing scene cheaper. Measured at the 
 - **`BatchedMesh` for buildings that must stay selectable.** Selection already survives merging: every triangle carries the id of its building.
 - **Compressed textures.** The scene's own textures are small and made on the reader's machine: a grain of 128 by 128, a leaf sheet of 512 by 512, and the lettering, which went from pictures to a field at about a tenth of the size. There is no large picture to compress, and a decoder would be more to download than all of them.
 - **Geometry built ahead in the catalog step.** What a new part of the map costs was moved out of the frame instead, into idle time (see "What a new part of the map costs is paid outside the frame"). Shipping it built would add to the download what is now worked out while the page is idle.
+
+## 220 East's patio cover is the plainest awning the record allows
+
+It was drawn as a flat dark roof on thin posts. No source records posts or a solid roof. The April 2022 view gives a dark canopy over a front patio and its colour (unt-3215, clr-6208, fur-6220), and the City's permit of 24 May 2011 an awning for the restaurant (evt-3215). So it is one sloped plane off the wall in the recorded colour, with no posts, no valance and no seams, ending short of the umbrellas the same view saw standing in the open. Its pitch and its reach are ours, and the building's note says so. Whether it is cloth or a solid roof, what carries it, and whether it stood through the 2024 storms and the 2025 repair permit are not recorded. A photograph settles it, and the shots are listed in `docs/pull-requests/atlas-fidelity/fronts-audit.md`.
+
+Every other front of the Village was read against its survey rows in the same pass, and the table is in that file.
+
+- **A valance is drawn only where the survey records one.** That is 218, where the sign is on it. Only today's overlay can set one, so no earlier year is given a valance it was not seen with.
+- **304's frames follow the survey:** white on the yellow units and green at 304 E, where they were drawn dark throughout.
+- **Two fronts where the record disagrees with itself are left as they were.** At 211 to 213 the look reads a flat canopy and the survey none, from the same April 2022 view. At 215 the survey runs the red awning across three units and the look across two. Both conflicts stand in the record and both are on the shot list.
+- **Glass is not set back in a reveal.** The glazing stands a little proud of the wall. Setting it back means cutting the wall around every opening and moving every sign lettered on glass, for a gain barely seen from the walk.
+- **No scalloped valance, striped cloth beyond the one recorded, pergola or louvred canopy was added to the kit,** because no front is recorded with one that is not already drawn.
+- **No prop was added.** Every row of the furniture survey is already drawn or left out with its reason, and no source in the repository maps a bench or a planter.
