@@ -1,6 +1,15 @@
+# After the Boom stories, 1927-1945 · December 20, 2026
+
+Branch `cursor/interwar-1927-1945-story-pack-3bb1`. Not merged and not deployed.
+
+- Five readable chapters at `/stories/interwar-1927-1945`, modeled on the Creation series: Finished on Paper, A Hospital on the Park, Bridge, Golf, and the Pool, The Downtown Airport, and The Island in Wartime.
+- The stories list, search, sitemap, resident-story links, and the pool, airport, hospital, bridge, and golf place pages point to the series.
+- Public-domain library photographs are shown from their repositories. Link-only items stay links. The two unconfirmed video leads are not shown as footage of Davis Islands.
+- Still unsettled: hospital dedication day, bed count, cost and bond; airport opening year; when the airlines left; the 1928 bridge year reprint; and any surviving 1927-1945 film.
+
 # Interwar research pack, 1927-1945 · December 20, 2026
 
-Branch `cursor/interwar-1927-1945-story-pack-3bb1`. Research only. Nothing under `src/` was edited. Not merged and not deployed.
+Branch `cursor/interwar-1927-1945-story-pack-3bb1`. Research pack for the series above. Not merged and not deployed.
 
 - Evidence-backed story pack for 1927-1945: Stone & Webster completion, Tampa Municipal Hospital, 1928 bridge and golf course, 1929 pool, WPA airport, and the war years.
 - Photos, maps, and video leads are catalogued as links with source, date, and rights. No image or film files were committed.

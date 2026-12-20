@@ -35,7 +35,7 @@ for (const size of [
     await page.goto('/stories')
     // The island stories keep their place under the featured series.
     await expect(page.locator('.stories h2 a')).toHaveCount(13)
-    const card = page.locator('.seriesCard')
+    const card = page.locator('.seriesCard').filter({ has: page.getByRole('heading', { name: 'Creation & Land Boom' }) })
     await expect(card.getByRole('heading', { name: 'Creation & Land Boom' })).toBeVisible()
     await noSideScroll(page, size.width)
     await card.getByRole('link', { name: /Start with chapter 1/ }).click()

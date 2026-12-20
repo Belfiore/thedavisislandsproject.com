@@ -18,6 +18,8 @@ import { AccountArea, NavAccount } from './resident-stories/account'
 import { ResidentSearchResults, useResidentSearch } from './resident-stories/search-results'
 import { findPlaces, mapUrl, photos } from '@/content/records'
 import { stories } from '@/content/stories'
+import { chapterHref, chapters, series } from '@/content/creation'
+import { chapterHref as interwarHref, chapters as interwarChapters, series as interwar } from '@/content/interwar'
 import { occupancies, claim } from '@/content/evidence'
 import { collection } from '@/content/photographs'
 const pages = [
@@ -52,6 +54,23 @@ export function Header() {
       .replace(/[.\s]/g, '')
       .includes(term.toLowerCase().replace(/[.\s]/g, '')),
   )
+  const seriesReads = term.trim()
+    ? [
+        ...chapters.map((c) => ({ href: chapterHref(c), title: c.title, hay: series.title + ' ' + c.title + ' ' + c.deck })),
+        { href: series.href, title: series.title + ', ' + series.years, hay: series.title + ' ' + series.deck },
+        ...interwarChapters.map((c) => ({
+          href: interwarHref(c),
+          title: c.title,
+          hay: interwar.title + ' ' + c.title + ' ' + c.deck,
+        })),
+        { href: interwar.href, title: interwar.title + ', ' + interwar.years, hay: interwar.title + ' ' + interwar.deck },
+      ].filter((s) =>
+        s.hay
+          .toLowerCase()
+          .replace(/[.\s]/g, '')
+          .includes(term.toLowerCase().replace(/[.\s]/g, '')),
+      )
+    : []
   const prints = term.trim()
     ? collection.filter((p) =>
         (photos[p.id].join(' ') + ' ' + p.collection + ' ' + p.print + ' ' + p.negative)
@@ -159,9 +178,16 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {!!reads.length && <p className="eyebrow">Island Stories</p>}
+            {(!!reads.length || !!seriesReads.length) && <p className="eyebrow">Island Stories</p>}
             {reads.map((s) => (
               <Link key={s.id} href={'/stories/' + s.slug} onClick={close}>
+                <BookOpen size={18} />
+                {s.title}
+                <ArrowUpRight />
+              </Link>
+            ))}
+            {seriesReads.map((s) => (
+              <Link key={s.href} href={s.href} onClick={close}>
                 <BookOpen size={18} />
                 {s.title}
                 <ArrowUpRight />
@@ -182,7 +208,7 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {!matches.length && !businesses.length && !reads.length && !prints.length && !residents?.stories.length && (
+            {!matches.length && !businesses.length && !reads.length && !seriesReads.length && !prints.length && !residents?.stories.length && (
               <p>No matches in this small collection yet. Try “pool” or “East Davis”.</p>
             )}
           </div>

@@ -968,6 +968,28 @@ tr[data-evidence='unverified_assertion'] .acreBar {
   }
 }
 
+.seriesLinks {
+  list-style: none;
+  margin: 28px 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.seriesLink {
+  padding: 18px 20px;
+  background: #efeadb;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.seriesLink strong {
+  display: block;
+  font: 450 22px/1.25 var(--serif);
+  margin: 6px 0 8px;
+}
+.seriesLink p {
+  margin: 0 0 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mrChevron,
   .seriesEnlarge {

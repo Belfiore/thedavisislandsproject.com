@@ -164,6 +164,21 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
           </Link>
         </p>
       )}
+      {e.slug === 'tampa-general-hospital' && (
+        <p>
+          <Link className="textlink" href="/stories/interwar-1927-1945/a-hospital-on-the-park">
+            Read how Tampa Municipal Hospital opened on the park
+          </Link>
+        </p>
+      )}
+      {(e.slug === 'davis-islands-bridges-and-royal-palm-way-gateway' ||
+        e.slug === 'davis-islands-country-club-clubhouse-and-golf-course') && (
+        <p>
+          <Link className="textlink" href="/stories/interwar-1927-1945/bridge-golf-and-the-pool">
+            Read the bridge, golf, and pool chapter
+          </Link>
+        </p>
+      )}
       <DirectoryRecord e={e} heading="The record" />
       <OldTampaPhotos
         heading={e.category === 'events' ? 'Photographs and sources' : 'Old Tampa Photos'}
@@ -248,6 +263,20 @@ export default async function PlacePage(props: Props) {
                 </Link>
               </h3>
             </>
+          )}
+          {p.slug === 'roy-jenkins-pool' && (
+            <p>
+              <Link className="textlink" href="/stories/interwar-1927-1945/bridge-golf-and-the-pool">
+                Read how the pool was built in 1929
+              </Link>
+            </p>
+          )}
+          {p.slug === 'peter-o-knight-airport' && (
+            <p>
+              <Link className="textlink" href="/stories/interwar-1927-1945/the-downtown-airport">
+                Read the downtown airport story
+              </Link>
+            </p>
           )}
           <h3>Open questions</h3>
           <p>{p.gap}</p>

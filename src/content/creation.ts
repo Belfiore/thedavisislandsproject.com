@@ -105,24 +105,8 @@ export const precisionText: Record<string, string> = {
 }
 
 // ---- Photographs -----------------------------------------------------------------------------------
-export type SeriesPhoto = {
-  id: string
-  src: string
-  alt: string
-  title: string
-  creator: string
-  /** The date to show, as the record gives it. */
-  date: string
-  /** How the date was reached, where it needs saying. */
-  dateNote: string
-  repository: string
-  identifier: string
-  rightsLabel: string
-  /** A Creative Commons licence's deed, for attribution. */
-  license: string | null
+export type SeriesPhoto = import('@/components/creation/photos').SeriesPhoto & {
   credit: string
-  /** The photograph's page at its repository. */
-  page: string
   /** The claim that says what the photograph shows, if any. */
   claim?: string
 }

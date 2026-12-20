@@ -7,7 +7,21 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { ArrowUpRight, Maximize2 } from 'lucide-react'
 import { Lightbox, ZoomImage } from '@/components/viewer/lightbox'
 import { fullResolution } from '@/components/viewer/full-resolution'
-import type { SeriesPhoto } from '@/content/creation'
+/** The credit fields a series photograph carries, whichever series it belongs to. */
+export type SeriesPhoto = {
+  id: string
+  src: string
+  alt: string
+  title: string
+  creator: string
+  date: string
+  dateNote: string
+  repository: string
+  identifier: string
+  rightsLabel: string
+  license: string | null
+  page: string
+}
 
 type Viewer = { photos: SeriesPhoto[]; open: (id: string) => void }
 const ViewerContext = createContext<Viewer | null>(null)
