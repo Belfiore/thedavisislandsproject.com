@@ -115,7 +115,17 @@ const useSnapshot = (moment: Moment) =>
   useSyncExternalStore(moment.subscribe, moment.get, moment.get)
 
 /** The words for a moment: its day, its clock, and the sentence a screen reader hears. */
+let textsFor: Snapshot | undefined
+let texts: ReturnType<typeof makeTexts>
+/** Several parts read the same words off each moment: they are made once a moment. */
 function textsOf(s: Snapshot) {
+  if (s !== textsFor) {
+    textsFor = s
+    texts = makeTexts(s)
+  }
+  return texts
+}
+function makeTexts(s: Snapshot) {
   const after = s.after !== null
   const clockText = after ? monthDay.format(new Date(s.time)) : edtClock(s.time)
   const dayText = after ? 'Aftermath · permit issue dates' : weekday.format(new Date(s.time))
