@@ -463,7 +463,7 @@ Not kept, each for its cost:
 - **Several modelled crown shapes, and a middle form between near and far.** Each is one more draw call for each kind of tree in each of three sets of greenery. The lean, the lobes, the turn and the measured sizes carry the variety.
 - **A second, inner shell of cards.** It hid the heart between the outer leaves, and with it the leaves cost 116 ms of the Village's frame. A fuller heart does the same for nothing.
 - **Other kinds of tree, and Spanish moss.** The only species on record are in the Village street survey (`village-trees-2026.csv`): 59 broadleaf crowns read as probably live oak, 19 palms of no identified species, 3 unclear, and six City inventory points with a name, five pink trumpet trees (Tabebuia heptaphylla) and one Canary Island date palm. Those six have no measured size and stay as they were, a small tree and the street's palm at an estimated size, each carrying its species on its part. A form of their own would be a draw call each, in the picture and again in the shadow, for six trees, and a trumpet tree is known by a bloom the atlas has no season for. Everywhere else a crown's kind is still chosen from its measured shape. Moss is not drawn.
-- **Lidar crowns beyond the Village.** The lidar summary in the repository covers the Village only, and the source tiles cannot be fetched from here. The gap in `PROGRESS.md` stands.
+- **Lidar crowns beyond the Village.** The lidar summary in the repository covers the Village only. Reading the survey again for the whole island is a new import, staged and reviewed outside the public site, and was not run here. The gap in `PROGRESS.md` stands.
 
 ## The first picture is drawn plain, and the next adds the leaves and the corner shading
 
@@ -480,3 +480,52 @@ The brief asked for a field of several channels, which holds sharp corners at a 
 What is on a sign is unchanged: the words, their colour, their size on the sign and the rule that a sign appears only where its business was seen that year. Measured on the software renderer at 1440 by 900: the card's textures at the Village close up take 36.1 MB where the base build's took 63.6, and on the walk 73.2 MB where it took 99.5. The lettering is one draw call and one shader, as it was.
 
 Worse in one way: in the base build the blur gave small lettering a dark surround that read as heavier type. Without it the smallest signs across the street are a little lighter, and truer to the sign.
+
+## A kept picture of the still scene was not built, because nothing here could measure it
+
+The plan was to try keeping the still scene as a picture with its depths, and to draw only the water and what moves over it each frame. It was not built. The atlas draws a frame only when something changes, and it moves the water only on a machine whose last two frames each took under 50 ms. A kept picture saves nothing on a slower machine, which is already holding still, and on this machine, which has no graphics card and takes 200 ms and more a frame, the water never moves, so there is no frame it would have made cheaper to measure. On a machine with a card it would save work, at a cost to the picture that is known in advance: the kept depths are one a pixel, not one a sample, so everything that moves would meet the still scene along a stepped edge, the shoreline included, unless the water were drawn first and the kept picture laid over it by its coverage. That is a real piece of work with a visible risk and no figure behind it. The budget's rule is to ship what was measured.
+
+It stays open in `PROGRESS.md`, to be tried on a machine with a graphics card.
+
+## Shade in a corner comes from three cheap things, and none of it is baked into the corners of the model
+
+The plan was to work out for every corner of every building how much of the sky it sees, once, and to carry that figure on the model. A building here is a few flat faces: a wall is two triangles from end to end, a flat roof a handful, and every corner of a flat roof lies on its edge. A figure carried only at those corners is blended evenly across the face between them, which shades a whole wall a little and puts nothing at its foot. To show at all, the faces would have to be cut much finer, and the whole island is already 870,000 triangles a frame.
+
+What gives the map view its contact shade instead:
+
+- **The band on the ground at a building's foot** (`skirts`, `src/atlas/street/mesh.ts`), which the close view always had and which now falls fast in the first half metre and slowly from there. Same draw call.
+- **Shade toward the foot of a wall**, in the surface shader, by the height of the pixel above the ground.
+- **The sun's own shadow**, which draws the line under a roof's rim, an awning and a tree.
+
+All three are a screen effect and record nothing. The walk keeps its measured corner shading (GTAO) where the machine has room for it. In the map view that pass is one more picture of the whole scene and is not drawn: on this machine it could not be shown to fit.
+
+## Roofs keep the tone they had, and the boxes on them stay where the rule put them
+
+No source in the repository says what a roof on the island is covered with or what colour it is. The lidar summary gives a roof's shape, its deck and its highest return. The tones a roof is drawn in come from `dress` (`src/atlas/street/surround.ts`), chosen from the building's id, and that file says of them that no tone is a claim about the building. That stays as it is.
+
+- **No colour from the air.** The plan allowed colour from a public-domain photograph from the air. None is in the repository, and bringing one in is a new import for the owner to review.
+- **No named covering.** Membrane seams, ballast, tile ridges, shingle tabs and metal seams each say what a roof is made of. The shader draws plain courses down a pitched roof and broad faint patches on a flat one, the same on every building.
+- **The boxes on flat roofs are placed by rule, and say so.** `adorn` puts one to four housings on a flat roof of 120 square metres or more where the lidar found something at least 0.6 m above the deck, no taller than what it found, at places chosen from the building's id. That the roof carries something is from the survey. How many, where and how big is not, and the part is labelled "Illustrative. Windows and rooftop plant are placed by rule and record nothing about the building." Finding each unit as a bump in the survey needs the survey's points, and the repository holds only a summary of each building. The boxes stay, labelled as they were.
+- **A flat roof already has its rim.** The dressing gives it a low parapet no higher than the roof's highest return, and the sun's shadow draws the line inside it.
+
+## The street's paving is left as surveyed, and nothing is drawn worn
+
+The street already draws what the plan asked to keep: paint fitted to the lidar's lines, gutter and kerb lines from the lidar's ground heights, an apron from gutter to kerb, and the walk scored every 1.5 m, with the part saying that the joints are not surveyed. Paint is drawn as shapes, not as a picture, so its edge is as sharp as the screen at every zoom, and drawing it again as a field in the shader would change nothing a reader could see.
+
+Not drawn:
+
+- **Wheel paths, an oil line in each parking bay, and patches in the asphalt.** Each is a claim about wear at a place, and no survey gives it. Drawn by rule they would also need every piece of road to know where its lanes run, which the model does not carry.
+- **Worn paint.** The lidar read each line where it is bright enough to find. How worn it is was not read.
+- **Corners rounded to the City's kerb lines.** The repository has no kerb line from the City. The kerb is the lidar's, every 2 m along East Davis Boulevard, and a corner is as round as those readings make it.
+- **Manholes, drains and utilities.** No dataset in the repository maps them.
+
+The asphalt takes the surface shader's grain and broad patches like every other level surface.
+
+## What was already cheap was left alone
+
+The plan listed four ways of making the existing scene cheaper. Measured at the start (`docs/atlas-fidelity-plan.md`), a frame's time on this machine went on trees, on the shadow pass and on water shaded where it could not be seen, not on the number of things drawn.
+
+- **Merging by material, a tile at a time.** The island is already one mesh a 400 m square, and the Village one mesh drawn once a finish. A view draws between 55 and 140 things.
+- **`BatchedMesh` for buildings that must stay selectable.** Selection already survives merging: every triangle carries the id of its building.
+- **Compressed textures.** The scene's own textures are small and made on the reader's machine: a grain of 128 by 128, a leaf sheet of 512 by 512, and the lettering, which went from pictures to a field at about a tenth of the size. There is no large picture to compress, and a decoder would be more to download than all of them.
+- **Geometry built ahead in the catalog step.** What a new part of the map costs was moved out of the frame instead, into idle time (see "What a new part of the map costs is paid outside the frame"). Shipping it built would add to the download what is now worked out while the page is idle.
