@@ -468,3 +468,15 @@ Not kept, each for its cost:
 ## The first picture is drawn plain, and the next adds the leaves and the corner shading
 
 Every shader a view needs is compiled in front of its first picture. The leaf crowns and the walk's corner shading each bring shaders of their own, and with them the first picture of the Village and of the walk came 160 to 400 ms later than the base build's. So the first frame is drawn with plain crowns and no corner shading, as the base build's was, and the frame after it adds both. The leaf sheet is drawn then too, or while the page is idle if no close view has asked for it. Making the street ready ahead of need (see "What a new part of the map costs is paid outside the frame") now waits for the first picture to be finished, where it used to start beside it and slow it.
+
+## Sign lettering is a distance from the letter's edge, not a picture of it
+
+A sign's words were drawn once into a picture 1,024 texels wide and 64 high, in colour, and the picture was stretched over the sign. Close to, the letters went soft and stood in a grey smudge of their own blur. Forty signs took sixteen megabytes of the card's memory before the smaller copies the card keeps of every picture.
+
+The words are now kept as a field (`src/atlas/street/letters.ts`): for every texel, how far it lies from the edge of a letter, in one byte. The shader finds the edge again at whatever size the sign is seen and eases it over one pixel, so a letter is as sharp from the kerb as from across the street. Seen small, where one pixel covers a whole letter stroke and more, the value is used as it stands, which keeps the weight of the words and does not break them into the strokes that happen to pass the middle. Each sign has a cell as wide for its height as the sign, so no memory is spent on blank picture, and the colour is the sign's own, carried on its corners.
+
+The brief asked for a field of several channels, which holds sharp corners at a letter's joints. That needs the outlines of the typeface, and the atlas draws its signs with whatever face the reader's machine gives for Arial, through the canvas. A field of one channel is made from that same drawing on the reader's machine in about the time the picture took. Its corners round off below about a texel, which at 48 texels to a line of letters is finer than a pixel at any distance the walk reaches. No font file was added to the repository.
+
+What is on a sign is unchanged: the words, their colour, their size on the sign and the rule that a sign appears only where its business was seen that year. Measured on the software renderer at 1440 by 900: the card's textures at the Village close up take 36.1 MB where the base build's took 63.6, and on the walk 73.2 MB where it took 99.5. The lettering is one draw call and one shader, as it was.
+
+Worse in one way: in the base build the blur gave small lettering a dark surround that read as heavier type. Without it the smallest signs across the street are a little lighter, and truer to the sign.

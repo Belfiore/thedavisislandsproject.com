@@ -14,40 +14,72 @@ import { scaleFigures } from './ground'
 import { Tools, finishOf, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world } from './route'
 import { paneOf, surfaced } from '../surface'
+import { cell, cellWidth, field, fit, inkGLSL, sheetWidth, shelves } from './letters'
 
-// One shared text atlas. Source photographs never become web textures.
+// One shared sheet of lettering, kept as a distance field (letters.ts): sharp at any size, and one
+// byte a texel. Source photographs never become web textures.
 function lettering(signs: Letters[]) {
+  // Each sign has a cell as wide for its height as the sign itself, so its letters are drawn at their true shape.
+  const span = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+  const { places, height } = shelves(signs.map(({ corners }) => cellWidth(span(corners[0], corners[1]) / Math.max(0.01, span(corners[0], corners[3])))))
   const canvas = document.createElement('canvas')
-  canvas.width = 1024
-  canvas.height = 2 ** Math.ceil(Math.log2(signs.length * 64))
-  const ctx = canvas.getContext('2d')!
+  canvas.width = sheetWidth
+  canvas.height = height
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
+  ctx.fillStyle = '#fff'
+  const sheet = new Uint8Array(sheetWidth * height)
   const verts: number[] = [],
-    uv: number[] = []
+    uv: number[] = [],
+    shades: number[] = []
+  const tint = new T.Color()
+  const m = cell.margin
   signs.forEach(({ corners, text, color }, i) => {
-    ctx.fillStyle = color
-    ctx.font = (text.includes('P A L M') ? '500' : 'bold') + ' 62px Arial, sans-serif'
+    const at = places[i]
+    ctx.font = (text.includes('P A L M') ? '500' : 'bold') + ` ${Math.round(cell.high * fit.size)}px Arial, sans-serif`
     ctx.save()
-    ctx.translate(512, i * 64 + 32)
-    ctx.scale(990 / ctx.measureText(text).width, 1)
-    ctx.fillText(text, 0, 2)
+    // A stroke that leaves the cell is cut at its edge, never drawn into the next sign's.
+    ctx.beginPath()
+    ctx.rect(at.x, at.y, at.width, at.height)
+    ctx.clip()
+    ctx.translate(at.x + at.width / 2, at.y + at.height / 2)
+    // The words fill the sign from side to side, as they always have.
+    ctx.scale(((at.width - 2 * m) * fit.across) / Math.max(1, ctx.measureText(text).width), 1)
+    ctx.fillText(text, 0, cell.high * fit.drop)
     ctx.restore()
+    // The field of this cell alone: its margin keeps a neighbour's letters out of it.
+    const ink = ctx.getImageData(at.x, at.y, at.width, at.height).data
+    const cover = new Uint8Array(at.width * at.height)
+    for (let k = 0; k < cover.length; k++) cover[k] = ink[k * 4 + 3]
+    const far = field(cover, at.width, at.height)
+    for (let row = 0; row < at.height; row++) sheet.set(far.subarray(row * at.width, (row + 1) * at.width), (at.y + row) * sheetWidth + at.x)
+    tint.set(color)
     for (const k of [0, 1, 2, 0, 2, 3]) {
       verts.push(...corners[k])
-      uv.push(k === 1 || k === 2 ? 1 : 0, 1 - (64 * (i + (k < 2 ? 1 : 0))) / canvas.height)
+      // Corners run from the lower left, anticlockwise. The sheet's first row is the top of the canvas.
+      // The sign shows its cell without the margin.
+      uv.push((k === 1 || k === 2 ? at.x + at.width - m : at.x + m) / sheetWidth, (k < 2 ? at.y + at.height - m : at.y + m) / height)
+      shades.push(tint.r, tint.g, tint.b)
     }
   })
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(verts, 3))
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  const map = new T.CanvasTexture(canvas)
-  map.colorSpace = T.SRGBColorSpace
+  geo.setAttribute('color', new T.Float32BufferAttribute(shades, 3))
+  const map = new T.DataTexture(sheet, sheetWidth, height, T.RedFormat, T.UnsignedByteType)
+  map.magFilter = T.LinearFilter
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.generateMipmaps = true
   map.anisotropy = 4
-  return new T.Mesh(
-    geo,
-    new T.MeshBasicMaterial({ map, side: T.DoubleSide, transparent: true, depthWrite: false }),
-  )
+  map.needsUpdate = true
+  const material = new T.MeshBasicMaterial({ map, vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false })
+  // The sheet holds distances, not colours: the shader finds the letter's edge in it, and the colour is the sign's own.
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', inkGLSL)
+  }
+  material.customProgramCacheKey = () => 'atlas-letters'
+  return new T.Mesh(geo, material)
 }
 
 // The finishes the web scene tells apart. Stucco is matt, as is everything unnamed. Paint is a
