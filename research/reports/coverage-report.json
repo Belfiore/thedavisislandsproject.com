@@ -145,6 +145,10 @@
     "gazetteer: places and businesses, past and present (batch 100xx)": {
       "readiness": "R2",
       "note": "2026-12-18. 114 gazetteer rows in 11 categories (40 new in this batch). Current businesses covered from City tax receipts, OSM and business sites. Historic businesses outside the Village and before the 1970s are thin because historic city directories are not available in full view online. Churches: one congregation on the island found. Small named greens not individually listed."
+    },
+    "interwar: story pack (1927-1945)": {
+      "readiness": "R3",
+      "note": "Batch 120xx: footnoted narrative, 20 sources, 38 claims, 11 new link-only assets, 14 events. Hospital dedication announcement examined from Life on Davis Islands 2 Nov 1927. Airport opening day, pool opening day, and 1927-1945 moving images remain open."
     }
   },
   "counts": {

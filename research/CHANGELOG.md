@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20 (Batch 120xx: Interwar Island story pack, 1927-1945)
+
+- New topic package `research/stories/interwar-1927-1945/` with a footnoted narrative, timeline, and catalog JSON: `src-12001`..`src-12020`, `ast-12001`..`ast-12011`, `clm-12001`..`clm-12038`, `evt-12001`..`evt-12014`.
+- Examined *Life on Davis Islands*, 2 November 1927, for the completion announcement and the hospital dedication notice. Reused existing hospital, pool, bridge, and airport photographs; added new HCPLC, USF, Florida Memory, and USGS links. No binaries committed.
+- Registered conflicts `cfl-1211`..`cfl-1216` and updated `cfl-0014` and `cfl-4202`.
+- Updated gaps, acquisition queue (`A12001`..`A12007`, `A12018`, `A12019`), research log, coverage report, index, and next assignment.
+
 ## 2026-12-19 (Batch 110xx: Old Tampa Photos Davis Islands index)
 
 - New topic package `research/old-tampa-photos/` with link-only sources, assets and claims for the 31 index entries, plus events for the 1966 F-4C crash, the 1971 police helicopter crash, the 2012 C-17 landing and the 1967 Coliseum fire.

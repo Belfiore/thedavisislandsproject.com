@@ -177,3 +177,18 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - **Named medians and triangles:** only "Park at Road Apex" found; unnamed greens not listed.
 
 - **Village cards (added 2026-12-19):** 12 of 18 Village cards show a name plate because cards use only open photographs (clm-10102). Credited-link exteriors now exist in the galleries of bld-0019, bld-0020, bld-0021, bld-0023, bld-0025 and bld-0034. bld-0018, bld-0022, bld-0024, bld-0030, bld-0032 and bld-0033 still have no linkable exterior photo. Fix: Seb's phone photos, or a site change to show credited photos or Street View on cards.
+
+## Batch 120xx gaps (2026-12-20)
+
+- **Hospital dedication ceremony:** Life on Davis Islands announced dedication for the Sunday after 2 November 1927. No post-event newspaper report was read. Gap 15 is improved, not closed.
+- **Hospital bond, cost, and beds:** contemporary 1927 figures now recorded; TGH, Kite-Powell, and Wikipedia still disagree (cfl-1211, cfl-1212, cfl-1213).
+- **1929 pool opening day:** year and cost are secondary; the 15 September 1929 Tribune page was not read.
+- **Golf course start issue of Life on Davis Islands:** cited by Kite-Powell, not examined.
+- **Airport opening day:** still open (cfl-0014). WPA 1937 report and the November 1937 dedication program were not examined.
+- **WPA project files and HCAA airport ledgers:** $426,264 and $105,343 remain unchecked against primary accounts (A4210).
+- **1931 and 1951 Sanborn:** still not readable online (A7, A13).
+- **1944 USGS quad:** catalogued, not georeferenced or read feature by feature.
+- **WWII military use of the airport:** CAP narrative examined; Army orders and CAP base dates not found.
+- **Moving images:** *Story of Tampa* (1927) not located. No digitized 1927-1945 Davis Islands newsreel found. Florida Memory V-176 is not digitized. Peter O. Knight scrapbooks at UF identified, not read (A12018).
+- **Tribune 23 October 1945 and 15 September 1929:** cited by Kite-Powell, not read directly.
+- **Florida Memory airport postcard 274248:** item page read; image fetch returned 403; rights field blank.

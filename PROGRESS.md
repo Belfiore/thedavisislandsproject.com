@@ -1,3 +1,11 @@
+# Interwar research pack, 1927-1945 · December 20, 2026
+
+Branch `cursor/interwar-1927-1945-story-pack-3bb1`. Research only. Nothing under `src/` was edited. Not merged and not deployed.
+
+- Evidence-backed story pack for 1927-1945: Stone & Webster completion, Tampa Municipal Hospital, 1928 bridge and golf course, 1929 pool, WPA airport, and the war years.
+- Photos, maps, and video leads are catalogued as links with source, date, and rights. No image or film files were committed.
+- Open questions remain on the hospital dedication day, airport opening year, and any surviving 1927-1945 film.
+
 # The storm replay: the freeze found and fixed, adaptive quality, and a stormier picture · December 20, 2026
 
 Branch `claude/storm-performance`, from main at `c89c54f`. Not merged and not deployed. Nothing under `research/`, `data/` or `src/atlas/` was edited, and the record the replay reads is unchanged. The full measurements, the ranked suspects and the steps for measuring on a graphics card are in `docs/pull-requests/storm-performance/README.md`, with before and after pictures beside it.

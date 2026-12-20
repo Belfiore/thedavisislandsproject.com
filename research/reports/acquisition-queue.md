@@ -194,3 +194,15 @@ Draft for A9204 (not sent): "We're building a photo timeline for every shop on E
 - **A10002: Polk's Tampa city directories 1925-1990** (street and business listings for Davis Islands). HathiTrust later years are search-only; Internet Archive has 1916-1921 only. Goal: historic business sweep and Seaborn continuity. Estimated cost: free via HCPLC library access or on site.
 - **A10003: Tampa Tribune / Tampa Times searches for "Seaborn" 1930-1990** via HCPLC newspaper databases. Goal: continuity of the school. Estimated cost: free with library access.
 - **A10004: Davis Islands Garden Club history page** (digclub.org) and Ronald McDonald House history page, both behind bot checks. Estimated cost: free in a browser.
+
+## Batch 120xx acquisition queue (2026-12-20)
+
+- **A12001 — Tampa Tribune / Daily Times, 3-16 November 1927:** hospital dedication and first patients. Estimated cost: free via HCPLC library access.
+- **A12002 — Tampa Morning Tribune, 15 September 1929:** Davis Islands pool construction and equipment. Estimated cost: free via library access.
+- **A12003 — Hillsborough County WPA year-end report, 1937, and the 27-29 November 1937 Peter O. Knight dedication program:** airport operations and dedication. Holders: WPA records; Tampa Bay History Center. Estimated cost: free viewing if available; not requested.
+- **A12004 — WPA project files for Peter O. Knight Airport:** funding, dates, and the $105,343 figure. Holder: NARA. Estimated cost: not checked.
+- **A12005 — *Story of Tampa* (1927 Coliseum film):** locate any surviving print. Holders to check: Tampa Bay History Center, USF, Florida Memory. Estimated cost: free search.
+- **A12006 — Florida Memory postcard 274248 high-resolution file and rights confirmation:** browser needed; image fetch returned 403. Estimated cost: free viewing.
+- **A12007 — USGS 1944 Tampa GeoPDF:** download outside Git for later georeferencing. Estimated cost: free.
+- **A12018 — Peter O. Knight Scrapbooks, UF Ms 060:** Davis Islands and airport clippings, 1895-1943. Estimated cost: free on site; not requested.
+- **A12019 — Tampa Morning Tribune, 23 October 1945:** Frankland purchase. Estimated cost: free via library access.
