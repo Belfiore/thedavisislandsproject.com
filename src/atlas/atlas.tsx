@@ -21,7 +21,7 @@ import { TimeDock, type Period } from '@/components/time-dock'
 import { building as villageBuilding, first, lotAt, surge, titleOf, village as villageRecord } from '@/content/village'
 import { appearances, streetscape, monthText } from './street/looks'
 import { PeriodRecord } from './period'
-import { pinnedLevel } from './quality'
+import { pinnedFlow, pinnedLevel } from './quality'
 import { DayClock, IslandDock, LandNote, RecordYears, YearPanel } from './island-time'
 import { addressOf, showingOf, type Showing } from './day-clock'
 import { lotSpanAt } from '@/content/buildout'
@@ -449,9 +449,10 @@ export default function Atlas({ village = false, memories }: { village?: boolean
           (metres) => stride.current(metres),
           (slug) => landmarked.current(slug),
           land,
-          // ?atlaslevel=0 to 3 holds the picture at one level of the ladder (quality.ts), for measuring it.
+          // ?atlaslevel=0 to 3 holds the picture at one level of the ladder (quality.ts), for measuring it,
+          // and ?atlasflow=1 keeps what moves moving on a machine that would still it, for checking the rules of motion.
           // The scene tells the minute when a live map is drawn in a new one: the time beside the slider.
-          { level: pinnedLevel(location.search), minute: (at, live) => ticked.current(at, live) },
+          { level: pinnedLevel(location.search), flow: pinnedFlow(location.search), minute: (at, live) => ticked.current(at, live) },
         )
         setStatus('ready')
         return isle.then((m) => {

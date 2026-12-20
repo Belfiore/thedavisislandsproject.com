@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { defaults, governor, levels, lowest, startFor, startLevel, tierOf, pinnedLevel } from '../src/atlas/quality'
+import { defaults, governor, levels, lowest, startFor, startLevel, tierOf, pinnedFlow, pinnedLevel } from '../src/atlas/quality'
 
 const feed = (g: ReturnType<typeof governor>, costs: number[]) => costs.map((ms) => g.sample(ms))
 
@@ -99,4 +99,12 @@ test('quality: a page address can hold one level, and nothing else in it can', (
   assert.equal(pinnedLevel('?atlaslevel=-1'), undefined)
   assert.equal(pinnedLevel('?atlaslevel=1.5'), undefined)
   assert.equal(pinnedLevel('?atlaslevel=high'), undefined)
+})
+
+test('quality: a page address can keep things moving on a slow machine, only by asking in so many words', () => {
+  assert.equal(pinnedFlow(''), false)
+  assert.equal(pinnedFlow('?atlaslevel=0'), false)
+  assert.equal(pinnedFlow('?atlasflow=0'), false)
+  assert.equal(pinnedFlow('?atlasflow=true'), false)
+  assert.equal(pinnedFlow('?atlaslevel=2&atlasflow=1'), true)
 })

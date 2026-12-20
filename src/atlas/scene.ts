@@ -105,11 +105,12 @@ export function start(
   /** The dated land of every year (public/geography.json). Without it, earlier years keep the modern ground. */
   geography?: Geography,
   /**
-   * Debug: `level` holds one level of the quality ladder (`?atlaslevel=N`), for measuring it.
+   * Debug: `level` holds one level of the quality ladder (`?atlaslevel=N`), for measuring it, and
+   * `flow` keeps what moves moving on a machine too slow for it (`?atlasflow=1`), for checking the rules of motion.
    * `minute` is told the instant whenever a frame drawn for a time of day shows another minute
    * from the last, and whether the clock is following the real time: the time beside the slider.
    */
-  options: { level?: number; minute?: (at: number, live: boolean) => void } = {},
+  options: { level?: number; flow?: boolean; minute?: (at: number, live: boolean) => void } = {},
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   renderer.toneMapping = T.CustomToneMapping
@@ -396,6 +397,7 @@ export function start(
   const astir = () => stirring && level.flow && !!view && !view.walk && !reduced.matches && !document.hidden && seen
   /** True when the last two frames each took too long for the water to be worth moving. */
   const labouring = () => {
+    if (options.flow) return false
     const costs = pace.recent()
     return costs.length >= 2 && Math.min(...costs) > 50
   }

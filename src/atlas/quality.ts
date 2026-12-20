@@ -59,6 +59,13 @@ export function pinnedLevel(search: string) {
   return Math.min(lowest, Number(asked))
 }
 
+/**
+ * True when a page address asks for the water and map life to be kept moving however slowly the
+ * machine draws: `?atlasflow=1`. For checking the rules of motion on a machine with no graphics
+ * card, where two slow frames would otherwise still everything; nothing in the atlas links to it.
+ */
+export const pinnedFlow = (search: string) => new URLSearchParams(search).get('atlasflow') === '1'
+
 export const defaults = {
   /** A frame the card finishes within this is quick: there is room for more. */
   quick: 34,
