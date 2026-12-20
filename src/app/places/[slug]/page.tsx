@@ -167,7 +167,7 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
       {e.slug === 'tampa-general-hospital' && (
         <p>
           <Link className="textlink" href="/stories/interwar-1927-1945/a-hospital-on-the-park">
-            Read how Tampa Municipal Hospital opened on the park
+            Read how Tampa Municipal Hospital opened on the park. The opening bed count is still unsettled.
           </Link>
         </p>
       )}

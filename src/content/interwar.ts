@@ -423,7 +423,7 @@ export const chapters: Chapter[] = [
         kind: 'text',
         heading: 'A pool at a reduced plan',
         paragraphs: [
-          'Davis Islands, Incorporated, completed the swimming pool in 1929 for $75,000 at Columbia Drive and Bosphorus Avenue.',
+          'Kite-Powell reports that Davis Islands, Incorporated, completed the swimming pool in 1929 for $75,000 at Columbia Drive and Bosphorus Avenue.',
           'Kite-Powell, citing the Tampa Morning Tribune of September 15, 1929, says the company substituted ready-built metal lockers for wooden lockers. The same account describes alum, lime, chlorine, and rapid sand filters.',
         ],
         refs: ['clm-12017', 'evt-12008', 'src-12020'],

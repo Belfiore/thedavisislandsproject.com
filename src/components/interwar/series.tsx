@@ -20,6 +20,7 @@ import {
   type Ref,
 } from '@/content/interwar'
 import { SeriesFigure } from '@/components/creation/photos'
+import { CardPhoto } from './card-photo'
 
 export function SeriesCard() {
   const lead = photo('ast-9302')
@@ -45,8 +46,7 @@ export function SeriesCard() {
         </Link>
       </div>
       <figure className="seriesCardFigure">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={lead.src} alt={lead.alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+        <CardPhoto src={lead.src} alt={lead.alt} />
         <figcaption>
           Tampa Municipal Hospital, October 20, 1927. {lead.creator} · {lead.rightsLabel} · {lead.id}
         </figcaption>
