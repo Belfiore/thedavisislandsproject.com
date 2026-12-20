@@ -59,7 +59,7 @@ builds of the base were measured:
 ## The baseline
 
 Software rendering, the median of ten fresh frames of each view. Full tables, both sizes, in
-`measurements/base.json` and `measurements/base-full.json` (`node scripts/atlas-table.mjs <file>`).
+`measurements/step0-base.json` and `measurements/step0-base-full.json` (`node scripts/atlas-table.mjs <file>`).
 
 | View, 1440 by 900 | Frame, as shipped | Frame, full | Draw calls, full | Triangles, full | Programs | Textures | Memory, MB | First frame, ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
