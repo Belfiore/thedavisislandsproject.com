@@ -488,7 +488,12 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     <div className={'atlas ' + (village ? 'village' : 'islandTime') + (site ? ' selected story' : place || building || house || mark ? ' selected' : '')}>
       <aside className="legend" ref={side}>
         {house ? (
-          <HouseDrawer house={house} year={year} close={() => houseQuery({ house: null }, true)} />
+          <HouseDrawer
+            house={house}
+            year={year}
+            close={() => houseQuery({ house: null }, true)}
+            select={(slug) => houseQuery({ house: slug }, true)}
+          />
         ) : site ? (
           <BuildingStory id={site} year={year} open={open} close={() => go()} memories={memories?.buildings?.[site]}>
             {year === 2024 && <Surge hour={storm} onHour={setHour} />}
@@ -502,11 +507,12 @@ export default function Atlas({ village = false, memories }: { village?: boolean
             select={(slug) => visit(slug)}
             seeYear={(y) => visit(mark.slug, y)}
             openPlace={(slug) => go(placeBySlug(slug))}
+            openEvent={openEvent}
             memories={memories?.landmarks?.[mark.slug]}
           />
         ) : place || building ? (
           <>
-            <Panel view={view} photo={selectedPrint?.id} close={() => go()} measured={building && year === present ? measured?.(building.id)[0] : undefined} story={story ? () => visit(story.slug) : undefined}>
+            <Panel view={view} photo={selectedPrint?.id} close={() => go()} measured={building && year === present ? measured?.(building.id)[0] : undefined} story={story ? () => visit(story.slug) : undefined} openLandmark={(slug) => visit(slug)}>
               {village && year === 2024 && <Surge hour={storm} onHour={setHour} />}
             </Panel>
           </>

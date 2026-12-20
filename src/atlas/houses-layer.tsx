@@ -3,15 +3,21 @@
 // in map-layers.tsx), the pins over the map, and the preview card of one house. It is one layer among
 // the others, on the island's own timeline: the landmarks, events and lots stay while it is on.
 import Link from 'next/link'
-import { ArrowUpRight, X } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import {
   architectText,
+  builderText,
+  conflictOf,
   costText,
   dateText,
+  demolitionText,
+  distanceText,
   documented,
-  heroOf,
+  houseBySlug,
   houseHref,
   houses,
+  sourceOf,
+  timeline,
   lastYear,
   stateAt,
   statusText,
@@ -21,7 +27,13 @@ import {
   type House,
   type MapState,
 } from '@/content/houses'
-import { HouseFigure, SpecPlate, StatusPill, TierBadge } from '@/components/houses/parts'
+import { StatusPill } from '@/components/houses/parts'
+import type { GalleryItem } from '@/components/gallery/types'
+import { RecordDrawer } from '@/components/record/drawer'
+import { CitationScope, Cite, SourceNotes } from '@/components/record/citations'
+import { RecordMedia } from '@/components/record/media'
+import { Facts, FullRecordButton, Overview, RecordFoot, RecordLinks, RecordSection, Related, Timeline } from '@/components/record/parts'
+import { orderSources, type RecordSource } from '@/components/record/sources'
 import type { HouseMark } from './house-marks'
 import './houses.css'
 
@@ -172,60 +184,152 @@ export function HouseLayerPanel({
   )
 }
 
-/** The compact, photo-first preview of one house, with the way into its dossier. */
-export function HouseDrawer({ house: h, year, close }: { house: House; year: number; close: () => void }) {
-  const hero = heroOf(h)
+/** A house's pictures as the record drawer and the gallery show them. A street scene says it is one. */
+const houseItem = (m: House['media'][number]): GalleryItem => ({
+  id: m.asset_id,
+  src: m.image_url,
+  alt: m.title,
+  date: m.date_label,
+  year: m.year,
+  title: m.title,
+  note: m.depicts === 'street' ? 'Street scene near the house' : undefined,
+  creator: m.creator,
+  credit: m.credit,
+  rights: m.licence?.name,
+  rightsHref: m.licence?.href,
+  source: m.page_url,
+  sourceLabel: 'See the original at ' + m.repository,
+})
+const houseSource = (id: string): RecordSource | undefined => {
+  const s = sourceOf(id)
+  return s
+    ? { id: s.id, title: s.title, author: s.creator || undefined, publisher: s.repository || undefined, date: s.date || undefined, identifier: s.identifier || undefined, url: s.href }
+    : undefined
+}
+
+/**
+ * One house in the record drawer: its photographs, research's summary, its architectural record,
+ * its dated events and any conflict in the evidence, and the houses beside it. The full dossier
+ * stays on its own page.
+ */
+export function HouseDrawer({
+  house: h,
+  year,
+  close,
+  select,
+}: {
+  house: House
+  year: number
+  close: () => void
+  /** Opens a neighbouring house in the same drawer. */
+  select?: (slug: string) => void
+}) {
   const state = stateAt(h, year)
+  const items = h.media.map(houseItem)
+  const featured = Math.max(0, h.media.findIndex((m) => m.asset_id === h.hero))
+  const events = timeline.filter((t) => t.houses.includes(h.slug))
+  const disputes = h.conflicts.flatMap((id) => conflictOf(id) ?? [])
+  const sources = orderSources([h.sources, ...events.map((t) => t.sources), ...disputes.map((c) => c.sources)], houseSource)
+  const neighbours = h.neighbors.flatMap((n) => {
+    const other = houseBySlug(n.slug)
+    return other ? [{ other, distance: n.distance_m }] : []
+  })
   return (
-    <section className={'houseDrawer tier' + h.tier} aria-labelledby="houseDrawerTitle">
-      <div className="bar">
-        <TierBadge house={h} />
-        <button aria-label="Close house" title="Close" onClick={close}>
-          <X size={20} />
-        </button>
-      </div>
-      {hero ? <HouseFigure item={hero} eager className="drawerFigure" /> : <SpecPlate house={h} as="header" />}
-      <h2 id="houseDrawerTitle">{h.address}</h2>
-      {h.tier !== 3 && <p className="drawerName">{h.name}</p>}
-      <div className="drawerStatus">
-        <StatusPill house={h} />
-        {h.demolition?.confirmed && (
-          <small>
-            Permit {h.demolition.permit}, {dateText(h.demolition.date, true)}
-          </small>
+    <CitationScope prefix={'house-' + h.id} sources={sources}>
+      <RecordDrawer
+        id="houseDrawer"
+        recordKey={h.slug}
+        where="explore"
+        kind={tierBadge(h)}
+        title={h.address}
+        meta={[h.tier !== 3 && h.name !== h.address && h.name.replace(/, [^,]*$/, ''), 'Built ' + h.year_built]}
+        status={
+          <div className="drawerStatus">
+            <StatusPill house={h} />
+            {h.demolition?.confirmed && (
+              <small>
+                Permit {h.demolition.permit}, {dateText(h.demolition.date, true)}
+              </small>
+            )}
+          </div>
+        }
+        notice={state === 'unbuilt' && <p className="drawerNote">Not yet built by the end of {year}.</p>}
+        back="All places"
+        onClose={close}
+        closeLabel="Close house"
+        className={'houseDrawer tier' + h.tier}
+        data={{ 'data-house-drawer': h.slug }}
+      >
+        {(full) => (
+          <>
+            <RecordMedia title={h.address} items={items} featured={featured} />
+            <Overview passages={[{ key: 'summary', text: h.summary, cite: h.sources }]} />
+            {h.tier === 3 && (
+              <p className="drawerNote">Not a documented D. P. Davis house. Only the county’s year of construction is known.</p>
+            )}
+            <FullRecordButton rest={events.length || disputes.length ? 'Its dated events and the evidence in question' : undefined} />
+            <RecordSection id="house-facts" title="Architecture and first owners">
+              <Facts
+                facts={[
+                  { label: 'Built', value: String(h.year_built), note: full ? h.year_built_basis : undefined },
+                  { label: 'Architect', value: architectText(h) },
+                  { label: 'Builder', value: full ? builderText(h) : undefined },
+                  { label: 'Style', value: h.style ?? 'Not yet surveyed' },
+                  { label: 'Original cost', value: costText(h), note: h.cost.source ?? undefined },
+                  { label: 'First owners', value: full && h.first_owners.length ? h.first_owners.join('; ') : undefined },
+                  {
+                    label: 'National Register',
+                    value: h.nrhp?.nris_id ? 'NRIS ' + h.nrhp.nris_id + (h.nrhp.listed_on ? ', listed ' + dateText(h.nrhp.listed_on) : '') : undefined,
+                  },
+                  { label: 'Today', value: statusText(h), note: full ? demolitionText(h) ?? undefined : undefined },
+                ]}
+              />
+            </RecordSection>
+            {full && events.length > 0 && (
+              <RecordSection id="house-events" title="Dated events">
+                <Timeline moments={events.map((t) => ({ key: t.id, date: t.label, text: t.title, cite: t.sources }))} />
+              </RecordSection>
+            )}
+            {disputes.length > 0 && (
+              <RecordSection id="house-evidence" title="Evidence in question">
+                {disputes.map((c) => (
+                  <aside className="rdDispute" key={c.id} data-conflict-id={c.id}>
+                    <h4>{c.title}</h4>
+                    <ul>
+                      <li>
+                        {c.what}
+                        <Cite ids={c.sources} />
+                      </li>
+                    </ul>
+                    {full && <p>{c.status}</p>}
+                  </aside>
+                ))}
+              </RecordSection>
+            )}
+            {neighbours.length > 0 && select && (
+              <RecordSection id="house-nearby" title="Houses nearby">
+                <Related
+                  items={neighbours.map(({ other, distance }) => ({
+                    key: other.slug,
+                    title: other.address,
+                    detail: `${tierBadge(other)} · ${other.year_built} · ${distanceText(distance)} away`,
+                    onSelect: () => select(other.slug),
+                  }))}
+                />
+              </RecordSection>
+            )}
+            <RecordLinks>
+              <Link className="primary" href={houseHref(h)}>
+                Read house dossier
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </Link>
+            </RecordLinks>
+            <RecordFoot>
+              <SourceNotes />
+            </RecordFoot>
+          </>
         )}
-      </div>
-      {state === 'unbuilt' && <p className="drawerNote">Not yet built by the end of {year}.</p>}
-      <dl className="drawerFacts">
-        <div>
-          <dt>Built</dt>
-          <dd>{h.year_built}</dd>
-        </div>
-        <div>
-          <dt>Original cost</dt>
-          <dd>
-            {costText(h)}
-            {h.cost.source && <small>{h.cost.source}</small>}
-          </dd>
-        </div>
-        <div>
-          <dt>Architect</dt>
-          <dd>{architectText(h)}</dd>
-        </div>
-        <div>
-          <dt>Today</dt>
-          <dd>{statusText(h)}</dd>
-        </div>
-      </dl>
-      {h.tier === 3 && (
-        <p className="drawerNote">
-          Not a documented D. P. Davis house. Only the county’s year of construction is known.
-        </p>
-      )}
-      <Link className="primary" href={houseHref(h)}>
-        Read house dossier
-        <ArrowUpRight size={18} />
-      </Link>
-    </section>
+      </RecordDrawer>
+    </CitationScope>
   )
 }

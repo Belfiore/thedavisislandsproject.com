@@ -713,7 +713,7 @@ canvas:focus-visible {
 
 /* The Village through time: the year control, the year's record and one building's record. */
 .villageSnapshot h3,
-.buildingStory h3 {
+.buildingStory h3:not(.rdSection > h3, .rdFold h3) {
   font: 600 12px var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1311,18 +1311,6 @@ canvas:focus-visible {
   width: 100%;
   aspect-ratio: 1.5;
 }
-.buildingStory > section {
-  padding-top: 8px;
-}
-.buildingStory > section > h3 {
-  font: 400 27px/1.15 var(--serif);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-  margin: 22px 0 10px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
 .buildingStory .summary {
   font-size: 14px;
   line-height: 1.45;
@@ -1904,12 +1892,12 @@ canvas:focus-visible {
   }
 }
 /* Resident stories in a building story: the rule sits above the label, so label and heading read as one. */
-.buildingStory > section.rsMemPanel {
+.buildingStory .rsMemPanel {
   margin-top: 22px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
-.buildingStory > section.rsMemPanel > h3 {
+.buildingStory .rsMemPanel > h3 {
   margin: 0 0 4px;
   padding-top: 0;
   border-top: 0;

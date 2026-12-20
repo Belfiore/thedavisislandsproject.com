@@ -1,7 +1,7 @@
 'use client'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Check, Clock, Feather, Link2, MapPin, Navigation } from 'lucide-react'
+import { Clock, Feather, MapPin, Navigation } from 'lucide-react'
 import {
   exploreHref,
   isLost,
@@ -10,25 +10,37 @@ import {
   statusLabel,
   type CatalogLandmark,
 } from '@/content/landmark-catalog'
-import { loadStory, type LandmarkStory, type StoryPhoto } from '@/content/landmark-stories'
+import { loadStory, type LandmarkStory } from '@/content/landmark-stories'
 import { present } from '@/content/records'
 import { standingYear } from '@/content/island-state'
+import { entriesFor, eventsForLandmark } from '@/content/old-tampa-photos'
+import { eventDate } from '@/content/event-records'
 import { useLocalEdition } from '@/community/client'
-import { PhotoCollection } from '@/components/gallery/collection'
-import type { GalleryItem } from '@/components/gallery/types'
 import { StatusDot } from './parts'
-import { OldTampaPhotos } from '@/components/old-tampa-photos'
-import { SheetBar, useScrolledPast } from '@/components/sheet-bar'
-import { ResizeHandle, usePanelWidth, useWide } from './resize'
 import { MemoriesPanel } from '@/components/resident-stories/memories-panel'
 import type { MemoryGroup } from '@/resident-stories/types'
+import { RecordDrawer } from '@/components/record/drawer'
+import { CitationScope, SourceNotes } from '@/components/record/citations'
+import { Elsewhere, RecordMedia } from '@/components/record/media'
+import {
+  ActionLink,
+  Disclosure,
+  FullRecordButton,
+  Overview,
+  RecordFoot,
+  RecordLinks,
+  RecordSection,
+  Related,
+  Timeline,
+  type RelatedItem,
+} from '@/components/record/parts'
+import { otpCard } from '@/components/record/catalog'
+import type { RecordSource } from '@/components/record/sources'
+import { asItem, leadOf, monthFirst } from './photos'
+export { asItem, leadOf, monthFirst }
 
-/** The panel beside the map or the page, full screen, or on its way back from full screen. */
-type View = 'side' | 'full' | 'shrinking'
-const motion = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 /** The address of a landmark, full screen when it is shown so. */
 export const shareHref = (slug: string, full: boolean) => exploreHref(slug) + (full ? '&view=full' : '')
-
 
 const precisionWords: Record<string, string> = {
   parcel_centroid: 'the centre of today’s parcel',
@@ -54,65 +66,16 @@ const kinds: Record<string, string> = {
 const distance = (m: number) =>
   m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`
 const miles = (mi: number) => `${mi < 0.1 ? mi.toFixed(2) : mi.toFixed(1)} mi`
-const repository = (m: StoryPhoto) =>
-  /hcplc/.test(m.source_url)
-    ? 'the library'
-    : /wikimedia/.test(m.source_url)
-      ? 'Wikimedia Commons'
-      : /usf\.edu/.test(m.source_url)
-        ? 'USF Libraries'
-        : 'the archive'
 
 /**
- * Research writes full dates day first ("11 February 2023"); the rest of the site writes them month
- * first. Only that exact form is turned around, so a month, a year or "c. 1926" keeps its precision.
- */
-export const monthFirst = (date: string) =>
-  date.replace(
-    /^(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/,
-    '$2 $1, $3',
-  )
-
-/** A research photograph as the sidebar and the gallery show it. Nothing is reworded. */
-export const asItem = (m: StoryPhoto): GalleryItem => ({
-  id: m.asset_id,
-  src: m.image_url,
-  thumb: m.thumb_url,
-  alt: `${m.caption} (${monthFirst(m.date)})`,
-  date: monthFirst(m.date),
-  year: m.year,
-  title: m.caption,
-  creator: m.creator,
-  credit: m.credit_line,
-  rights: m.licence.name,
-  rightsHref: m.licence.href || undefined,
-  source: m.source_url,
-  sourceLabel: `See the original at ${repository(m)}`,
-})
-
-/**
- * Which photograph leads. Today, the one research chose. In an earlier year on the map, the last
- * one taken by that year, or the earliest if none was, so the picture is as near the map as the
- * record allows. Browsing the photographs never moves the map's year.
- */
-export function leadOf(media: StoryPhoto[], chosen: string | null, year?: number) {
-  if (!media.length) return -1
-  const research = Math.max(
-    0,
-    media.findIndex((m) => m.asset_id === chosen),
-  )
-  if (year === undefined || year >= present) return research
-  let best = 0
-  media.forEach((m, i) => m.year <= year && (best = i))
-  return best
-}
-
-/**
- * The story of one landmark, shared by the home page and /explore. Its order is a reader's, not a
- * database's: what and where it is, its photographs, a short introduction, the facts people
- * remember, its dates, the places round it, and only then the measurements, the notes on how the
- * map draws it and the sources. On a wide screen it is a side sheet that leaves the map or the
- * page beside it usable; on a phone it is a sheet from the bottom with a handle.
+ * The record of one landmark, shared by the home page and /explore, in the site's record drawer.
+ * Its order is a reader's: what and where it is, its photographs, a short introduction, the facts
+ * people remember and its dates, then the places and events round it, and only then the
+ * measurements, the notes on how the map draws it and the sources. "View full record" opens the
+ * whole story over the map, for reading.
+ *
+ * Research wrote each landmark's story from a list of sources without tying paragraphs to them, so
+ * the story is cited as a whole (1–n). The waterfront records' facts are cited the same way.
  */
 export default function StoryDrawer({
   slug,
@@ -122,6 +85,7 @@ export default function StoryDrawer({
   select,
   seeYear,
   openPlace,
+  openEvent,
   memories,
 }: {
   slug: string
@@ -136,6 +100,8 @@ export default function StoryDrawer({
   seeYear?: (year: number) => void
   /** On /explore: opens the site's own place record on the map. */
   openPlace?: (slug: string) => void
+  /** On /explore: opens an event that happened here, on the map of its year. */
+  openEvent?: (slug: string) => void
   /** Published resident stories about this landmark, when Resident Stories is on. */
   memories?: MemoryGroup
 }) {
@@ -145,103 +111,31 @@ export default function StoryDrawer({
   const local = useLocalEdition()
   const [story, setStory] = useState<LandmarkStory>()
   const [failed, setFailed] = useState(false)
-  const [copied, setCopied] = useState<'done' | 'failed'>()
-  const [expanded, setExpanded] = useState(false)
-  // `?view=full` on /explore opens the story full screen.
-  const [view, setView] = useState<View>(() =>
-    where === 'explore' && new URLSearchParams(location.search).get('view') === 'full' ? 'full' : 'side',
-  )
-  const full = view === 'full'
-  const heading = useRef<HTMLHeadingElement>(null)
-  const sheet = useRef<HTMLElement>(null)
-  const scrolled = useScrolledPast(heading, slug)
-  const wide = useWide()
-  // The element whose width the reader sees: the sidebar round the drawer on /explore, the sheet itself at home.
-  const sized = useCallback(() => (where === 'explore' ? sheet.current?.parentElement : sheet.current), [where])
-  const { width, shown, viewport, choose } = usePanelWidth(where, sized, wide)
-  // The width full screen grows from and shrinks back to.
-  const sideWidth = useRef(0)
-  if (view === 'side' && shown) sideWidth.current = shown
-  const setFrom = useCallback(() => {
-    const target = where === 'explore' ? sized()?.closest<HTMLElement>('.atlas') : sheet.current
-    target?.style.setProperty('--lm-from', (sideWidth.current || 420) + 'px')
-  }, [where, sized])
-  const grow = useCallback(() => {
-    setFrom()
-    setView('full')
-  }, [setFrom])
-  const shrink = useCallback(() => {
-    setFrom()
-    setView(wide && motion() ? 'shrinking' : 'side')
-  }, [setFrom, wide])
-  useEffect(() => {
-    if (view !== 'shrinking') return
-    const t = setTimeout(() => setView('side'), 260)
-    return () => clearTimeout(t)
-  }, [view])
-  // The address says when the story is full screen, so a copied or shared link opens it so.
-  useEffect(() => {
-    if (where !== 'explore') return
-    const query = new URLSearchParams(location.search)
-    if (!query.get('landmark')) return
-    if (full === (query.get('view') === 'full')) return
-    if (full) query.set('view', 'full')
-    else query.delete('view')
-    window.history.replaceState(window.history.state, '', location.pathname + '?' + query)
-  }, [where, full, slug])
   useEffect(() => {
     let live = true
     setStory(undefined)
     setFailed(false)
-    setCopied(undefined)
     loadStory(slug)
       .then((s) => live && (s ? setStory(s) : setFailed(true)))
       .catch(() => live && setFailed(true))
-    // A new landmark starts at its top; on /explore the panel round the drawer is what scrolls.
-    const scroller = where === 'explore' ? sheet.current?.parentElement : sheet.current
-    scroller?.scrollTo(0, 0)
-    heading.current?.focus({ preventScroll: true })
     return () => {
       live = false
     }
-  }, [slug, where])
-  // Escape shrinks a full-screen story, then closes it, unless a photograph is open or the reader is typing.
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
-      if ((e.target as HTMLElement).closest?.('input, select, textarea')) return
-      if (full) shrink()
-      else close()
-    }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [close, full, shrink])
-  const share = useCallback(() => {
-    const url = location.origin + shareHref(slug, full)
-    const done = () => setCopied('done')
-    const fallback = () => {
-      // Without the clipboard API, a selected field lets the reader copy it themselves.
-      const field = document.createElement('textarea')
-      field.value = url
-      field.setAttribute('readonly', '')
-      field.style.position = 'fixed'
-      field.style.opacity = '0'
-      document.body.appendChild(field)
-      field.select()
-      const ok = document.execCommand?.('copy')
-      field.remove()
-      setCopied(ok ? 'done' : 'failed')
-    }
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, fallback)
-    else fallback()
-  }, [slug, full])
-  useEffect(() => {
-    if (!copied) return
-    const t = setTimeout(() => setCopied(undefined), 2400)
-    return () => clearTimeout(t)
-  }, [copied])
+  }, [slug])
   const items = useMemo(() => (story ? story.media.map(asItem) : []), [story])
+  const sources = useMemo<RecordSource[]>(
+    () =>
+      (story?.sources ?? []).map((s) => ({
+        id: s.id,
+        title: s.title,
+        publisher: s.publisher || undefined,
+        date: s.date ?? undefined,
+        url: s.url,
+      })),
+    [story],
+  )
   if (!l) return null
+  const ids = sources.map((s) => s.id)
   const mapYear = where === 'explore' ? year : undefined
   const lead = story ? leadOf(story.media, story.lead, mapYear) : -1
   const leadPhoto = lead >= 0 ? story!.media[lead] : undefined
@@ -284,284 +178,203 @@ export default function StoryDrawer({
                 ? `Standing in ${shownIn}, the year the map shows.`
                 : undefined
   const lifespan = l.era_label.replace(/\s*\(Lost\)$/, '')
-  const kind = kinds[l.category]
-  const primary = where === 'home' || !!then
-  const copy = (
-    <button className="lmCopy" onClick={share} aria-live="polite">
-      {copied === 'done' ? (
-        <Check size={17} aria-hidden="true" />
+  const events = eventsForLandmark(l.slug)
+  const related: RelatedItem[] = [
+    ...events.map((ev) => ({
+      key: ev.id,
+      title: ev.name,
+      detail: 'Event · ' + eventDate(ev.date_label),
+      onSelect: openEvent ? () => openEvent(ev.slug) : undefined,
+      href: '/places/' + ev.slug,
+      marker: <i className="rdEventMark" aria-hidden="true" />,
+      data: { 'data-related-event': ev.slug } as Record<`data-${string}`, string>,
+    })),
+    ...l.nearest.map((n) => ({
+      key: n.slug,
+      title: n.name,
+      detail: `${distance(n.distance_m)} · ${miles(n.distance_mi)} away`,
+      onSelect: () => select(n.slug),
+      marker: <StatusDot status={n.status} />,
+      data: { 'data-nearby': n.slug } as Record<`data-${string}`, string>,
+    })),
+  ]
+  const elsewhere = entriesFor({ landmark: l.slug }).map(otpCard)
+  const mapAction =
+    where === 'home' ? (
+      <Link className="secondary" href={exploreHref(l.slug)}>
+        <Navigation size={17} aria-hidden="true" /> Fly to on 3D map
+      </Link>
+    ) : then ? (
+      shownIn === thenYear ? (
+        <button className="secondary" onClick={() => seeYear!(present)}>
+          <Clock size={17} aria-hidden="true" /> See the site today
+        </button>
       ) : (
-        <Link2 size={17} aria-hidden="true" />
-      )}
-      {copied === 'done' ? 'Link copied' : copied === 'failed' ? 'Copy failed' : 'Copy link'}
-    </button>
-  )
+        <button className="secondary" onClick={() => seeYear!(thenYear!)}>
+          <Clock size={17} aria-hidden="true" /> See it in {thenYear}
+        </button>
+      )
+    ) : null
   return (
-    <>
-    <section
-      ref={sheet}
-      className={
-        'lmDrawer ' + where + (expanded ? ' expanded' : '') + (lost ? ' lost' : '') + (view !== 'side' ? ' ' + view : '')
-      }
-      style={where === 'home' && width && view === 'side' ? { width } : undefined}
-      data-landmark-drawer={l.slug}
-      data-view={view}
-      aria-labelledby="lm-drawer-title"
-      role={where === 'home' ? 'dialog' : 'region'}
-      aria-modal={where === 'home' ? false : undefined}
-    >
-      <SheetBar
+    <CitationScope prefix={'lm-' + l.slug} sources={sources}>
+      <RecordDrawer
+        id="lm-drawer"
+        recordKey={l.slug}
+        where={where}
+        kind={kinds[l.category]}
+        title={l.name}
+        meta={[
+          <>
+            <MapPin size={15} aria-hidden="true" className="rdMetaIcon" /> {l.address}
+          </>,
+        ]}
+        status={
+          <p className={'lmState ' + l.status}>
+            <StatusDot status={l.status} />
+            <span>
+              {statusLabel(l)} · {lifespan}
+            </span>
+          </p>
+        }
+        notice={
+          yearLine && (
+            <p className="lmYearNote" data-year-note>
+              <Clock size={15} aria-hidden="true" />
+              {yearLine}
+            </p>
+          )
+        }
         back={where === 'explore' ? 'All landmarks' : undefined}
         onClose={close}
         closeLabel="Close landmark story"
-        title={l.name}
-        scrolled={scrolled}
-        expanded={expanded}
-        onExpand={setExpanded}
-        full={full}
-        onFull={(on) => (on ? grow() : shrink())}
-      />
-
-      <header className="lmHead">
-        {kind && <p className="lmKind">{kind}</p>}
-        <h2 id="lm-drawer-title" ref={heading} tabIndex={-1}>
-          {l.name}
-        </h2>
-        <p className="lmAddress">
-          <MapPin size={16} aria-hidden="true" /> {l.address}
-        </p>
-        <p className={'lmState ' + l.status}>
-          <StatusDot status={l.status} />
-          <span>
-            {statusLabel(l)} · {lifespan}
-          </span>
-        </p>
-        {yearLine && (
-          <p className="lmYearNote" data-year-note>
-            <Clock size={15} aria-hidden="true" />
-            {yearLine}
-          </p>
-        )}
-      </header>
-
-      <div className="lmBody">
-        {story ? (
-          <PhotoCollection
-            key={l.slug + ':' + lead}
-            title={l.name}
-            items={items}
-            featured={lead}
-            note={yearNote}
-            large={full}
-          />
-        ) : (
-          !failed && l.cover && <div className="lmPhotoWait" aria-hidden="true" />
-        )}
-
-        {primary && (
-          <div className="lmActions">
-            {where === 'home' ? (
-              <Link className="primary" href={exploreHref(l.slug)}>
-                <Navigation size={17} aria-hidden="true" /> Fly to on 3D map
-              </Link>
-            ) : then ? (
-              shownIn === thenYear ? (
-                <button className="primary" onClick={() => seeYear!(2026)}>
-                  <Clock size={17} aria-hidden="true" /> See the site today
-                </button>
-              ) : (
-                <button className="primary" onClick={() => seeYear!(thenYear!)}>
-                  <Clock size={17} aria-hidden="true" /> See it in {thenYear}
-                </button>
-              )
-            ) : null}
-            {copy}
-          </div>
-        )}
-
-        {!story && !failed && <p className="lmIntro lmLoading">{l.pin_summary}</p>}
-        {failed && (
-          <p className="lmIntro lmLoading">
-            {l.pin_summary} <Link href={exploreHref(l.slug)}>Open it on the map</Link>
-          </p>
-        )}
-        {story && intro && <p className="lmIntro">{intro}</p>}
-        {rest.length > 0 && (
-          <details className="lmMore">
-            <summary>
-              <span>Continue reading</span>
-            </summary>
-            <div className="lmStory">
-              {rest.map((p) => (
-                <p key={p.slice(0, 48)}>{p}</p>
-              ))}
-            </div>
-          </details>
-        )}
-
-        {story && story.highlights.length > 0 && (
-          <section className="lmSection" aria-labelledby="lm-facts">
-            <h3 id="lm-facts">Key facts</h3>
-            <ul className="lmFacts">
-              {story.highlights.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {dates.length > 1 && (
-          <section className="lmSection" aria-labelledby="lm-dates">
-            <h3 id="lm-dates">Timeline</h3>
-            <ol className="landmarkDates">
-              {dates.map((m) => (
-                <li
-                  key={m.date + m.text}
-                  data-current={
-                    mapYear !== undefined && mapYear < present && m.year <= mapYear
-                      ? 'past'
-                      : undefined
-                  }
-                >
-                  <time>{m.date}</time>
-                  <span>{m.text}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        <OldTampaPhotos landmark={l.slug} />
-
-        <section className="lmSection" aria-labelledby="lm-nearby">
-          <h3 id="lm-nearby">Nearby places</h3>
-          <ul className="lmNearby">
-            {l.nearest.map((n) => (
-              <li key={n.slug}>
-                <button onClick={() => select(n.slug)} data-nearby={n.slug}>
-                  <StatusDot status={n.status} />
-                  <span>
-                    <b>{n.name}</b>
-                    <small>
-                      {distance(n.distance_m)} · {miles(n.distance_mi)} away
-                    </small>
-                  </span>
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div className="lmDisclosures">
-          {story && (
-            <details className="lmDetails" data-technical>
-              <summary>
-                {story.record ? 'Measurements and map notes' : 'How the map shows it'}
-              </summary>
-              {story.record && (
-                <>
-                  <p className="lmDetailsLead">
-                    {story.record.kind}: measured and published figures.
-                  </p>
-                  <dl className="landmarkFacts">
-                    {story.record.facts.map(([label, value]) => (
-                      <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <h4>What on the map is measured, and what is dressing</h4>
-                  {story.record.cautions.map((c) => (
-                    <p className="caution" key={c}>
-                      {c}
-                    </p>
-                  ))}
-                </>
-              )}
-              <p className="caution">
-                The pin stands at {precisionWords[l.precision] ?? 'an approximate position'}.
-                Photographs are shown from their archives’ own addresses and are not copied here.
+        shareUrl={where === 'home' ? () => location.origin + exploreHref(l.slug) : undefined}
+        className={'landmarkSheet' + (lost ? ' lost' : '')}
+        data={{ 'data-landmark-drawer': l.slug }}
+      >
+        {(full) => (
+          <>
+            {story ? (
+              <RecordMedia title={l.name} items={items} featured={lead} note={yearNote} external={elsewhere} />
+            ) : (
+              !failed && l.cover && <div className="lmPhotoWait" aria-hidden="true" />
+            )}
+            {mapAction && <div className="lmActions rdMapAction">{mapAction}</div>}
+            {!story && !failed && <p className="lmIntro lmLoading">{l.pin_summary}</p>}
+            {failed && (
+              <p className="lmIntro lmLoading">
+                {l.pin_summary} <Link href={exploreHref(l.slug)}>Open it on the map</Link>
               </p>
-            </details>
-          )}
-          {story && story.sources.length > 0 && (
-            <details className="lmDetails lmSources">
-              <summary>Sources and references ({story.sources.length})</summary>
-              <ul>
-                {story.sources.map((s) => (
-                  <li key={s.id} data-source-id={s.id}>
-                    {s.url ? (
-                      <a href={s.url} target="_blank" rel="noreferrer">
-                        {s.title}
-                      </a>
-                    ) : (
-                      s.title
-                    )}
-                    <small>
-                      {s.publisher}
-                      {s.date ? ` · ${s.date}` : ''}
-                    </small>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </div>
-
-        {memories && (
-          <div className="lmSection lmMemories">
-            <MemoriesPanel key={l.slug} groups={[memories]} from={exploreHref(l.slug)} invite={`Do you remember ${l.name}?`} />
-          </div>
+            )}
+            {story && intro && (
+              <Overview
+                passages={[{ key: 'intro', text: intro, cite: ids }]}
+                more={rest.map((text, i) => ({ key: 'p' + i, text }))}
+              />
+            )}
+            {story && (
+              <FullRecordButton
+                rest={rest.length ? `The whole story, in ${rest.length + 1} paragraphs, with larger photographs` : undefined}
+              />
+            )}
+            {story && story.highlights.length > 0 && (
+              <RecordSection id="lm-facts" title="Key facts">
+                <ul className="lmFacts">
+                  {story.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              </RecordSection>
+            )}
+            {dates.length > 1 && (
+              <RecordSection id="lm-dates" title="Timeline">
+                <Timeline
+                  moments={dates.map((m) => ({
+                    key: m.date + m.text,
+                    date: m.date,
+                    text: m.text,
+                    past: mapYear !== undefined && mapYear < present && m.year <= mapYear,
+                  }))}
+                />
+              </RecordSection>
+            )}
+            <Elsewhere photos={items.length} external={elsewhere} />
+            <RecordSection id="lm-nearby" title={events.length ? 'Events and places nearby' : 'Nearby places'}>
+              <Related items={related} />
+            </RecordSection>
+            {memories && (
+              <div className="lmSection lmMemories">
+                <MemoriesPanel
+                  key={l.slug}
+                  groups={[memories]}
+                  from={exploreHref(l.slug)}
+                  invite={`Do you remember ${l.name}?`}
+                />
+              </div>
+            )}
+            <section className="lmSection lmCommunity" aria-labelledby="lm-more">
+              <h3 id="lm-more">{local && !memories ? 'Know this place?' : 'More about this place'}</h3>
+              {local && !memories && (
+                <p>
+                  Memories, family photographs and corrections help the record. Contributions are
+                  reviewed before anything is published.
+                </p>
+              )}
+              <RecordLinks>
+                {local && !memories && (
+                  <Link className="secondary" href={'/community' + (place ? '?place=' + place.slug : '')}>
+                    <Feather size={16} aria-hidden="true" /> Share a memory
+                  </Link>
+                )}
+                {place &&
+                  (openPlace ? (
+                    <button className="secondary" onClick={() => openPlace(place.slug)}>
+                      Open the place record on the map
+                    </button>
+                  ) : (
+                    <ActionLink href={'/places/' + place.slug}>Read the place record</ActionLink>
+                  ))}
+                {l.slug === 'the-village-east-davis-blvd' && (
+                  <ActionLink href="/village">Every Village building and business</ActionLink>
+                )}
+                {where === 'home' && <ActionLink href={exploreHref(l.slug)}>See it on the 3D map</ActionLink>}
+              </RecordLinks>
+            </section>
+            <RecordFoot>
+              {story && (
+                <Disclosure summary={story.record ? 'Measurements and map notes' : 'How the map shows it'} technical>
+                  {story.record && (
+                    <>
+                      <p className="lmDetailsLead">{story.record.kind}: measured and published figures.</p>
+                      <dl className="landmarkFacts">
+                        {story.record.facts.map(([label, value]) => (
+                          <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <h4>What on the map is measured, and what is dressing</h4>
+                      {story.record.cautions.map((c) => (
+                        <p className="caution" key={c}>
+                          {c}
+                        </p>
+                      ))}
+                    </>
+                  )}
+                  <p className="caution">
+                    The pin stands at {precisionWords[l.precision] ?? 'an approximate position'}.
+                    Photographs are shown from their archives’ own addresses and are not copied here.
+                  </p>
+                </Disclosure>
+              )}
+              <SourceNotes>
+                <p>The landmark’s story draws on all of these sources together.</p>
+              </SourceNotes>
+            </RecordFoot>
+          </>
         )}
-
-        <section className="lmSection lmCommunity" aria-labelledby="lm-more">
-          <h3 id="lm-more">{local && !memories ? 'Know this place?' : 'More about this place'}</h3>
-          {local && !memories && (
-            <p>
-              Memories, family photographs and corrections help the record. Contributions are
-              reviewed before anything is published.
-            </p>
-          )}
-          <div className="lmRecords">
-            {!primary && copy}
-            {local && !memories && (
-              <Link
-                className="secondary"
-                href={'/community' + (place ? '?place=' + place.slug : '')}
-              >
-                <Feather size={16} aria-hidden="true" /> Share a memory
-              </Link>
-            )}
-            {place &&
-              (openPlace ? (
-                <button className="secondary" onClick={() => openPlace(place.slug)}>
-                  Open the place record on the map <ArrowUpRight size={15} aria-hidden="true" />
-                </button>
-              ) : (
-                <Link className="secondary" href={'/places/' + place.slug}>
-                  Read the place record <ArrowUpRight size={15} aria-hidden="true" />
-                </Link>
-              ))}
-            {l.slug === 'the-village-east-davis-blvd' && (
-              <Link className="secondary" href="/village">
-                Every Village building and business <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
-            )}
-            {where === 'home' && (
-              <Link className="secondary" href={exploreHref(l.slug)}>
-                See it on the 3D map <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-        </section>
-      </div>
-    </section>
-    {wide && view === 'side' && (
-      <ResizeHandle where={where} sized={sized} shown={shown} viewport={viewport} choose={choose} />
-    )}
-    </>
+      </RecordDrawer>
+    </CitationScope>
   )
 }
 export type { CatalogLandmark }
