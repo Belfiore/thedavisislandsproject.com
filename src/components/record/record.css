@@ -88,7 +88,8 @@
   font: 400 15.5px/1.5 var(--sans);
   color: var(--muted);
 }
-.rdMeta span + span:before {
+/* The dot trails each part, so a line that wraps never starts with one. */
+.rdMeta > span:not(:last-child):after {
   content: '·';
   margin: 0 8px;
   color: #9aa59f;
@@ -178,10 +179,16 @@
   display: grid;
   gap: 4px;
   margin: 0;
-  padding: 0 0 0 30px;
+  padding: 0;
+  list-style: none;
   font: 400 15px/1.45 var(--sans);
 }
+/* The number is drawn, not left to ::marker, so no list rule elsewhere on the page can hide it. */
 .rdNotes li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 0 6px;
+  align-items: baseline;
   padding: 8px 10px 8px 6px;
   margin-left: -6px;
   border-radius: 6px;
@@ -192,9 +199,14 @@
   display: grid;
   gap: 2px;
 }
-.rdNotes li::marker {
+.rdNoteNo {
+  justify-self: end;
   font: 650 13.5px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
   color: var(--accent);
+}
+.rdNoteNo:after {
+  content: '.';
 }
 .rdNotes li.active {
   background: #a6503214;

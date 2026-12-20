@@ -158,6 +158,9 @@ function Note({ s, n }: { s: RecordSource; n: number }) {
       data-source-id={s.id}
       value={n}
     >
+      <span className="rdNoteNo" aria-hidden="true">
+        {n}
+      </span>
       <div className="rdNoteBody">
         <span className="rdNoteTitle">
           {s.url ? (

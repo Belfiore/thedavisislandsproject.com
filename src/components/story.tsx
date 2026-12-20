@@ -66,7 +66,6 @@ import { CitationScope, Cite, SourceNotes } from './record/citations'
 import { Elsewhere, RecordMedia } from './record/media'
 import {
   ActionLink,
-  Disclosure,
   Fold,
   FullRecordButton,
   Overview,
@@ -76,6 +75,7 @@ import {
 } from './record/parts'
 import { orderSources, type RecordSource } from './record/sources'
 import { otpCard } from './record/catalog'
+import { monthFirst } from './landmarks/photos'
 import type { GalleryItem } from './gallery/types'
 
 /** The evidence label of a statement. In a building's story every statement carries one. */
@@ -310,7 +310,7 @@ const asItem = (i: MediaItem, title: string): GalleryItem => ({
   id: i.asset_id,
   src: i.image_url!,
   alt: i.caption || title,
-  date: dateLead(i.date_label),
+  date: monthFirst(dateLead(i.date_label)),
   year: yearOf(i.sort_date) ?? 0,
   title: i.caption || title,
   credit: i.credit,
@@ -531,6 +531,15 @@ export function BuildingStory({
             building may be missing.
           </p>
         </RecordSection>
+        {/* The map draws the Village from dated evidence: how this building is drawn in the year
+            shown, and what that rests on, is part of its record. */}
+        <RecordSection
+          id={'village-map-' + id}
+          title={`On the map ${year === present ? 'today' : 'in ' + year}`}
+          className="villageMap"
+        >
+          <HowDrawn id={id} year={year} />
+        </RecordSection>
         {memories && (
           <MemoriesPanel
             key={id}
@@ -589,9 +598,6 @@ export function BuildingStory({
           </Invite>
         </RecordLinks>
         <RecordFoot>
-          <Disclosure technical summary={`On the map${year === present ? ' today' : ' in ' + year}`}>
-            <HowDrawn id={id} year={year} />
-          </Disclosure>
           <SourceNotes>
             <p>
               The summary rests on {summary.sources.length}{' '}
