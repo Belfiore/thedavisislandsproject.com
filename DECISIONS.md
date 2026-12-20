@@ -732,3 +732,180 @@ and names with it, until it is closed. The brief says the control must not cover
 was kept as short as its contents allow, and that is not enough: the fix is to dock the open
 panel under the map on a phone, which moves where the panel is rendered and was left for a change
 of its own. It is recorded here and in the pull request so that it is not read as done.
+
+## Things move on today's map, as an illustration, and this replaces "no traffic is drawn"
+
+The time-of-day work recorded the island's day as data and drew none of it. The owner's brief of
+2026-12-20 for map life asks for the island to be seen living: cars, golf carts, people, boats,
+light aircraft and the hospital's helicopters, changing with the hour, the day of the week and
+the season. That brief is the authority for this entry, and where it differs from the entries
+above ("no traffic is drawn", "yacht club racing is not listed") it replaces them.
+
+- **Nothing that moves is real.** No car, boat, aircraft or person is a record of one, none is
+  labelled, none can be selected, and no trip begins or ends at an address: homes are junctions
+  of the street graph. The notice beside the time control and the About page say so in words.
+- **Today only.** The movers are made for today's island at a time of day. They are not drawn
+  for any earlier year, under the fixed sun (`?at=fixed`), or on the walk, whose close view
+  needs better models than a miniature does.
+- **The patterns are described or assumed, never counted.** Each keeps its basis label in
+  `src/atlas/day-rhythm.ts`, and the research note says which is which.
+
+## The movers have a clock of their own, and a held hour is played for thirty minutes
+
+Where anything is, is a pure function of one number, the movers' time `sim`, and of fixed seeds.
+Nothing is stepped from one frame to the next, so the same `sim` gives the same island whether
+the clock ran there, was dragged there or was opened from a link.
+
+| Mode | The movers' time |
+| --- | --- |
+| Live | `sim` is the atlas's time. Two browsers show the same island. |
+| Held at a chosen time | `sim` is the held time plus `run`, the display time since the clock was last set, at most a quarter of a second a frame. After thirty minutes `run` starts again from nothing. |
+| The slider, a quick time, a day step, "Now" | The clock is set, so `run` is nothing and the island is that of the new time. A move of more than two seconds is a jump: everything is drawn faint and comes back over 0.6 s, so nothing is seen to leap. |
+| Reduced motion, the lowest level, a machine that cannot keep up | `run` stays at nothing. The movers stand where the time puts them and no frame is asked for. |
+| Map life off, the fixed sun, an earlier year, the walk | No movers are stood and nothing is worked out. |
+
+- **Why a held hour moves at all.** The brief recommends that light and activity stay at the
+  chosen time while things carry on moving. A frozen street reads as a fault.
+- **Why it starts again.** Left to run, a held five o'clock would become six with the light still
+  at five. Thirty minutes is long enough that the restart is rarely seen and short enough that the
+  hour's traffic is still the hour's. The restart is a jump, so it fades.
+- **How a picture is reproduced.** With reduced motion a held time `T` draws exactly the state
+  of `T`: this is what the screenshots and the determinism tests use. Without it, the canvas
+  carries the second being drawn and `run` (`data-life`), so a test can read which instant it has.
+- **What it costs.** A boat's leaving is on the movers' clock, so in a held scene a berth can
+  empty up to thirty minutes "after" the held time. Light, lit windows and lamps stay at the held
+  time exactly.
+
+## What moves is drawn by the atlas's one loop, under the water's rules
+
+No loop, timer or animation frame was added. `atlasLoop` calls the scene's `paint`, which works
+out `sim` once and stands the movers; the frame-end rule that keeps the water moving now reads
+"the water may move, or something on the map may". It is the same timer, the same pause that
+doubles to a minute on a machine that cannot keep up, and the same things stop it: reduced
+motion, a hidden page, a canvas out of sight, the lowest level, two slow frames in a row. With
+nothing astir and no water in sight the atlas draws on demand, as before.
+
+- **A slow machine shows a still island, not an empty one.** At the lowest level, and wherever
+  the water is stilled, the movers stand where the time puts them.
+- **`?atlasflow=1` exists for the tests.** The test machine has no graphics card and would still
+  everything after two frames, so the rules of motion could not be seen at work. The flag keeps
+  things moving there, as `?atlaslevel` holds a level; nothing in the atlas links to either.
+
+## Three draws for everything that moves, and none of it lights or shadows the scene
+
+- **Solids.** One mesh holds a fixed number of copies of each of twenty models. A small float
+  texture holds each copy's place, turn, size, colour and how much of it is there, and the
+  scene's Lambert shader is patched to read it. An `InstancedMesh` for each model would be
+  twenty draws; this is one. A copy not in use has no size.
+- **Shadows.** One mesh of flattened boxes laid along the sun's direction on the ground or the
+  water. Movers take the scene's shadows and cast none into its shadow map, so the map is not
+  drawn again in every frame that something moves. On the water the shadow is faint.
+- **Lights.** One additive instanced mesh of soft quads: headlights and tail lights, boats'
+  white lights, wakes, an aircraft's lights, the runway's edge lights and the airport's beacon.
+  There are no light sources.
+- **Room.** 36 saloons, 32 taller cars, 18 pickups, 16 carts, 110 people, 28 dogs, 16 bicycles,
+  5 aeroplanes, 2 helicopters and 57 boats of eight kinds. A mover with no room is not drawn.
+  Lower levels draw a share: all, 85%, 65%, half.
+- **Far off, things are drawn larger.** At the whole-island view a car is a pixel. Vehicles,
+  boats and aircraft are enlarged up to three times, people up to 2.2 times, and never beyond a
+  few pixels; from the middle zooms in everything is its true size. People are left out where
+  even an enlarged person would be under a pixel and a half.
+
+## One-way streets are read from the map's shape, and carts have a map without bridges
+
+The atlas's extract of OpenStreetMap kept each way's points and kind and dropped its tags. A way
+with a point off the land is a bridge span, one-way in the order of its points; that direction
+carries on until the first real junction; a closed way is a roundabout; two short ways sharing
+both ends are the sides of a median. Everything else is two-way with traffic on the right. These
+are inferences, not a survey of signs (`DATA_SOURCES.md`, M01, R24).
+
+- **Golf carts are routed on the same graph with the bridge spans taken out,** so no cart route
+  can cross one, and a test holds every cart more than 8 m from a span at every hour of a week.
+- **The map ends a short way out on each span.** Cars come into being at the end of the inbound
+  span and go at the end of the outbound one, fading over a few seconds.
+- **There is no give-way.** Cars of one timetable keep their distance by leaving at different
+  times; where streets cross, two can pass through each other. It is rare enough at this size
+  to be left, and it is listed as a weakness.
+
+## Weekday traffic has the described shape as cars setting out, not as cars present
+
+The brief describes the Davis Boulevard count pattern: quiet from about 2 to 5 AM, a morning
+peak about 7:15, midday at 60 to 70% of the evening peak, the evening peak from about 4 to 6 PM,
+activity until about 8 PM and quiet after about 9. The count itself is not in this repository
+and was not read (R23), so the levels are the atlas's own drawing of that description, and the
+pattern is marked "described by Seb" with the levels as an assumption.
+
+- **The shape is held in trips.** The number of cars setting out in an hour at midday is 60 to
+  70% of the evening peak's, and a test holds it. The number of cars on the island at once is a
+  different thing: in December about 45% at midday, because trips to the beach for the sunset are
+  long and overlap the evening peak.
+- **The weekend is an assumption** and is labelled one: a later, flatter day.
+- **Changed together:** the levels, the basis labels, `tests/day-rhythm.test.ts` and
+  `docs/3d-atlas-animation-research.md`.
+
+## A boat under way is the boat that lay at the dock
+
+`boatTrip(seed, ms)` gives, for each docked boat, when she leaves and when she is home, and
+`boatAway` is the same numbers: her berth empties in the frame she sets out and fills in the frame
+she ties up. A test steps a day at quarter-second intervals round every departure and return and
+never finds a boat in both places.
+
+- **Where boats may go is worked out from the atlas's own shore and docks.** There is a lane
+  round the island well off the shore, and for every berth a way out to it that keeps off the
+  land and the decks. It is not a charted channel, and no chart was used (M04, R25). Harbour
+  Island is not drawn, so on the Seddon Channel side the lane is held near Davis Islands.
+- **Boats do not pass under the bridges.** The map has no water beyond them.
+- **Racing is drawn in the windows the brief gives and no others:** Thursday evenings from April
+  16 to October 8, 2026; the Full Moon series on December 17, 2026 and January 21, February 18
+  and March 18, 2027, about a 7 PM first warning; and an occasional Sunday afternoon. Which
+  Sundays, the hours a fleet is out and where the course lies are the atlas's choices. No race
+  day is computed from the moon, and the club's calendar is still to be cited (R21).
+- **The water taxi** passes the northern tip in the hours the brief gives. The Cross Bay Ferry,
+  which stopped on April 30, 2025, is not drawn. The public ramp was not moved.
+- **Sails go up when a boat reaches open water,** not gradually: the sailing model replaces the
+  bare one.
+
+## Aircraft fly small circuits on the brief's sides, and helicopters use the scene's two roof pads
+
+- **The runways and taxiways are the atlas's own** (OpenStreetMap). Each runway's centreline is
+  the long axis of its mapped outline. Circuits are flown on the side the brief gives: 04 right,
+  36 right, 22 left, 18 left. All four fall over the water east and south-east of the field.
+- **The circuits are smaller and quicker than real ones:** about 700 m wide and 240 m high, so
+  that a whole circuit can be seen on the map. One runway is in use for three hours at a time.
+- **Mostly daylight.** Most movements fall between 7 AM and 7 PM, the hours the brief gives for
+  staffing, with an occasional one in the evening and almost none overnight. After dark the
+  runway's edge lights and a white and green beacon are drawn, as lights only.
+- **The helicopters are generic and follow no schedule.** They stand for the air ambulances that
+  use Tampa General, in no operator's colours, about a dozen visits a day and a few at night.
+  They land on the two rooftop pads the scene's dressing already draws on the Bayshore Pavilion
+  (`src/atlas/street/surround.ts`). Where those pads stand on the roof is illustrative, not
+  surveyed (M10, R27). OpenStreetMap's ground helipad points and the airport's helipads are not
+  used.
+- **Shadows from the air fall on ground level,** straight through any building under them.
+
+## Left out of map life: construction, school traffic, commercial shipping, earlier years
+
+- **Construction.** The brief allows crews only at a lot the scene already identifies as cleared
+  or rebuilding. The scene identifies none, and no building may be added, removed or changed to
+  make one.
+- **School buses and drop-off.** Excluded by the brief.
+- **Commercial shipping (stretch milestone 5).** It needs Harbour Island, the mainland and port
+  shorelines and the charted channels, none of which the atlas has. Drawing a ship past an island
+  with no far bank would put it in the wrong water. The Gasparilla invasion stays a named event
+  with no route.
+- **Life in earlier years (stretch milestone 6).** Nothing modern is drawn in an earlier year, and
+  nothing of the period was built: there is no dated record here of what moved, where.
+
+## The map life switch stands in the clock, on the sunrise line
+
+One switch, on by default, kept in the address as `life=0` when off. It is in the open time
+panel because the panel is the one control present wherever the movers are drawn, on the island
+and in the Village, and because the notice that they are illustrative is there.
+
+- **It adds no height.** It first had a row of its own, 50 px tall. On a phone that pushed the
+  panel's slider under the landmarks' bar, and in the Village it put the switch under the
+  timeline where it could not be reached. It now shares the line of the sunrise and sunset.
+- **What takes the finger is 44 px high,** as every part of the clock is on a phone. It reaches
+  up over the foot of the slider's row, below the thumb, and stops short of the quick times.
+- **The open panel still covers half a phone's map.** That is the weakness recorded above for the
+  time-of-day work; this change does not make it larger and does not fix it.
