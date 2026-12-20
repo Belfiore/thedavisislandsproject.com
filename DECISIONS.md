@@ -377,3 +377,14 @@ The four island events (two crashes, a fire, a landing) are pinned as diamonds f
 
 Research's island-wide counts from the Tampa city directories (1931 to 1961, as Kite-Powell tabulated them, src-4219) are shown in the year panel from 1931 until the 1965 reading, labelled Unverified, with their claims and sources. They count listed addresses, not standing buildings, and are never added to or compared as equal with the lot readings. The compiler fails if a count loses its claim or its class changes.
 
+
+## Every record opens in one drawer, and the record decides only its modules
+
+The map had four drawers (places and events, landmarks, houses, Village buildings), each with its own bar, header, photographs and way of listing sources. They are now one component, `src/components/record/drawer.tsx`, with the same order everywhere: bar, kind and title, date · place, photographs, a cited overview, View full record, the record's own modules, related records, Sources & references. A record chooses modules (`parts.tsx`, `media.tsx`, `citations.tsx`); it does not choose how the drawer behaves.
+
+- **Full view is in the address** (`view=full`) and in the history on `/explore` and `/village`, so Back closes it and a shared link opens it. Closing never moves the camera or changes the year, the selection or the filters, and the compact record returns where it was read to.
+- **Sources are numbered per record**, once each, in the order the reader meets them, and listed folded at the foot. Uncited sources the record lists follow the cited ones. Ids with no source are dropped rather than shown as empty notes. A landmark story's paragraphs are cited to the story's sources as a whole until research maps them paragraph by paragraph.
+- **Photographs**: reviewed and rights-cleared ones lead, historical before modern, then Street View. Link-only photographs are cards naming the holder and linking to the original. No placeholder is drawn for a record without pictures.
+- **An event's photographs** come from the research catalog through `compile-old-tampa-photos.mjs`, only with an open licence listed in the script, and the build fails on any other rights status that is not in copyright or link only.
+
+Considered and rejected: a modal for the full record (it would hide the map state behind a second layer and break Back); one shared list of sources across the whole site (numbers would change between records); showing the Village's pending aerials as "held elsewhere" cards (their terms are pending, not refused).

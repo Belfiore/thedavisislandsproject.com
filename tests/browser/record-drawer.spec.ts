@@ -210,6 +210,7 @@ test('a record with no photograph draws no empty frame, and one with many source
   expect(ids).toHaveLength(count)
   expect(new Set(ids).size).toBe(count)
   // Each note shows its number, whatever list rules the page around it carries.
+  await shops.locator('.rdSources summary').click()
   await expect(shops.locator('.rdNotes li').nth(1).locator('.rdNoteNo')).toBeVisible()
   await expect(shops.locator('.rdNotes li').nth(1).locator('.rdNoteNo')).toHaveText('2')
   const cited = await shops
