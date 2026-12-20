@@ -59,4 +59,13 @@ test('link-only items stay links, and the unconfirmed films are not embedded', a
   await expect(page.getByRole('link', { name: /downtown airport story/ })).toBeVisible()
   await page.goto('/places/tampa-general-hospital')
   await expect(page.getByRole('link', { name: /Tampa Municipal Hospital opened/ })).toBeVisible()
+  await expect(page.locator('.deck')).toContainText('opening bed count is still unsettled')
+  await expect(page.locator('.deck')).not.toContainText('186 beds')
+})
+
+test('a failed library photograph keeps its credit and a plain fallback', async ({ page }) => {
+  await page.route(/digitalcollections\.hcplc\.org/, (route) => route.fulfill({ status: 403, body: 'no' }))
+  await page.goto(`${series}/a-hospital-on-the-park`)
+  await expect(page.locator('.seriesFigure .seriesMissing').first()).toBeVisible()
+  await expect(page.locator('.seriesFigure').first()).toContainText('Photograph unavailable here')
 })

@@ -68,6 +68,13 @@
 .seriesCardFigure figcaption {
   font-size: 12px;
 }
+.seriesCardFigure .seriesMissing {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  background: var(--light);
+  border-radius: 4px;
+}
 
 /* ---- Page ------------------------------------------------------------------------------------- */
 .seriesPage {

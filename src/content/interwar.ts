@@ -170,7 +170,7 @@ export const chapters: Chapter[] = [
         heading: 'Announcements, not a survey',
         paragraphs: [
           'These figures are what the company and the reprinted papers said in 1927. They are not a measured survey of the finished island.',
-          'Other accounts still give other sizes, from about 800 acres to 875. The earlier dredging contract was for about 9 million cubic yards. The 12 million yard notice sits beside that older figure, and neither has been checked against a dredging ledger.',
+          'Other accounts still give other sizes, from about 800 acres to 875. The earlier dredging contract was for about 9 million cubic yards. The 12 million yard notice sits beside that older figure. Neither figure is confirmed by a dredging ledger.',
         ],
         refs: ['cfl-1215', 'cfl-0007', 'cfl-1214', 'cfl-0005', 'clm-0043', 'clm-12002', 'clm-12003'],
       },
@@ -255,7 +255,7 @@ export const chapters: Chapter[] = [
             ],
           },
         ],
-        note: 'City bond records for 1924 and 1925 have not been read for this series.',
+        note: 'The bond amount and the year stay open.',
         refs: ['cfl-1213'],
       },
       {
@@ -281,7 +281,7 @@ export const chapters: Chapter[] = [
         heading: 'Dedication set for Sunday',
         paragraphs: [
           'On November 2, 1927, the paper announced formal dedication the following Sunday. The public could inspect the building from 3 to 5 p.m. There would be a dinner at the Mirasol, and a program at the municipal auditorium in Plant Park.',
-          'The Sunday after November 2, 1927, was November 6. The paper itself does not print that calendar date. No newspaper report of the ceremony was examined, so the dedication day is taken from the announcement, not confirmed as held.',
+          'The Sunday after November 2, 1927, was November 6. The paper itself does not print that calendar date. No newspaper report of the ceremony has been found, so that Sunday is the announced day, not a confirmed ceremony.',
         ],
         refs: ['clm-12007', 'src-12001', 'evt-12001', 'cfl-4202'],
       },
@@ -305,7 +305,7 @@ export const chapters: Chapter[] = [
       {
         kind: 'accounts',
         heading: 'How many beds?',
-        intro: 'Three figures are still in print. None of them has been checked against a city hospital report.',
+        intro: 'Three figures are still in print, and they do not agree.',
         groups: [
           {
             label: 'Opening capacity',
@@ -352,7 +352,7 @@ export const chapters: Chapter[] = [
             ],
           },
         ],
-        note: 'The 1927 contemporary figure is the stronger announcement. The conflict is still open.',
+        note: 'The 1927 paper is the contemporary announcement. The two totals still disagree.',
         refs: ['cfl-1212'],
       },
       {
@@ -396,17 +396,17 @@ export const chapters: Chapter[] = [
         heading: 'The permanent bridge',
         paragraphs: [
           'The wooden bridge that had carried the first cars was 26 feet wide. The permanent causeway described in November 1927 was 837 feet long and 82 feet wide, with a 42-foot roadway and 8-foot sidewalks.',
-          'The catalog record and a Burgert photograph place the dedication of that permanent Davis Islands Bridge on May 16, 1928. Mayor D. B. McKay and other dignitaries stand on the new bridge in that picture.',
+          'A Burgert photograph shows Mayor D. B. McKay and other dignitaries on the new Davis Islands Bridge on May 16, 1928.',
         ],
         refs: ['clm-12005', 'clm-9514', 'clm-0086', 'evt-0026', 'ast-9525', 'cfl-9501'],
       },
       {
         kind: 'myth',
         myth: 'The permanent bridge was dedicated in 1929',
-        record: 'The catalog and the dedication photograph give May 16, 1928',
+        record: 'The dedication photograph gives May 16, 1928',
         body: [
-          'One Civic Association reprint gives 1929. The catalog record and the Burgert photograph of the dedication give 1928.',
-          'The year stays open until the May 17, 1928 Tampa Tribune coverage is transcribed. Until then the photograph and the catalog are the closer records.',
+          'One Civic Association reprint gives 1929. The Burgert photograph of the dedication gives May 16, 1928.',
+          'The year stays open.',
         ],
         refs: ['cfl-9501', 'clm-9514', 'ast-9525', 'evt-0026'],
       },
@@ -415,7 +415,7 @@ export const chapters: Chapter[] = [
         heading: 'Nine holes',
         paragraphs: [
           'Rodney Kite-Powell reports that A. W. Tillinghast designed a nine-hole course of 3,060 yards. Construction began in late January 1927, and opening festivities were held on December 31, 1928.',
-          'The Grand Canal crossed the second hole. The country-club clubhouse, already open, stood between the first and ninth fairways. The Life on Davis Islands issue that carried the headline “Golf Course is Begun” was not examined for this series.',
+          'The Grand Canal crossed the second hole. The country-club clubhouse, already open, stood between the first and ninth fairways. These dates come from Kite-Powell. The island paper’s own account of the course being begun has not been read here.',
         ],
         refs: ['clm-12016', 'clm-9512', 'evt-12006', 'evt-12007'],
       },
@@ -431,7 +431,7 @@ export const chapters: Chapter[] = [
       {
         kind: 'text',
         paragraphs: [
-          'A children’s pool, a sunken pool, and extra dressing rooms were planned and mostly not built. The 1929 Tribune page was not read directly. No opening day was found.',
+          'A children’s pool, a sunken pool, and extra dressing rooms were planned and mostly not built. No opening day has been found.',
         ],
         refs: ['clm-12017', 'src-12020'],
       },
@@ -451,7 +451,7 @@ export const chapters: Chapter[] = [
         heading: 'A slower pace of building',
         paragraphs: [
           'Kite-Powell’s reading of the 1931 directories is 115 structures, including 92 homes. Only 17 of 51 streets appeared in the 1931 city directory.',
-          'These counts remain secondary until the directories themselves are read. The island had a bridge, a course, and a pool, and still had many empty streets.',
+          'These counts come from Kite-Powell’s reading of the directories, not from the directories themselves. The island had a bridge, a course, and a pool, and still had many empty streets.',
         ],
         refs: ['clm-12019', 'clm-0087'],
       },
@@ -476,7 +476,7 @@ export const chapters: Chapter[] = [
         paragraphs: [
           'Construction of the municipal airport at the south end of the island began in June 1934.',
           'The field was named for Peter O. Knight.',
-          'Knight’s scrapbooks at the University of Florida name Davis Islands and the municipal airport. The finding aid was examined. The scrapbooks themselves were not read.',
+          'His scrapbooks are held at the University of Florida. A finding aid names Davis Islands and the municipal airport. What the scrapbooks themselves say is not known from the sources used here.',
         ],
         refs: ['clm-12020', 'clm-0088', 'evt-0027', 'src-12010', 'src-12018'],
       },
@@ -506,7 +506,7 @@ export const chapters: Chapter[] = [
             ],
           },
         ],
-        note: 'The WPA year-end report and the 1937 dedication program were not examined. A 1936 aerial shows runways and does not settle the service date.',
+        note: 'The WPA year-end report and the 1937 dedication program have not been read. A 1936 aerial shows runways and does not settle the service date.',
         refs: ['cfl-0014', 'clm-12021', 'clm-12022', 'clm-12026'],
       },
       {
@@ -515,7 +515,7 @@ export const chapters: Chapter[] = [
         record: 'The opening year is not settled',
         body: [
           'Some modern summaries give 1935. Covington gives 1936. Kite-Powell gives early 1937, and cites a dedication celebration on November 27, 28 and 29, 1937.',
-          'A dedication is not the same as first commercial service. Until the WPA records and the Tribune for 1936 to 1938 are read, the year stays open.',
+          'A dedication is not the same as first commercial service. The year stays open.',
         ],
         refs: ['cfl-0014', 'clm-12022', 'clm-12026', 'evt-12010'],
       },
@@ -532,7 +532,7 @@ export const chapters: Chapter[] = [
       {
         kind: 'text',
         paragraphs: [
-          'The present site’s “coquina” wording still needs a source. Florida Keys limestone and coquina are often confused.',
+          'Some later descriptions call the stone coquina. The account quoted for this building says Florida Keys limestone.',
         ],
         refs: ['clm-12023', 'cfl-0014', 'src-12010'],
       },
@@ -543,7 +543,7 @@ export const chapters: Chapter[] = [
           { value: '$426,264', label: 'Overall construction cost in the HCAA master plan' },
           { value: '$105,343', label: 'WPA share given by secondary accounts' },
         ],
-        note: 'The master-plan figure includes dredging for runways and filling of a western canal. Neither total has been checked against a WPA ledger.',
+        note: 'The master-plan figure includes dredging for runways and filling of a western canal. Neither total has been confirmed from a WPA ledger.',
         refs: ['clm-12024', 'clm-12025', 'src-12010'],
       },
       {
@@ -585,7 +585,7 @@ export const chapters: Chapter[] = [
         heading: 'More houses than before the war',
         paragraphs: [
           'Kite-Powell reports that by 1941 Davis Islands had 203 structures: 175 homes, 15 apartment and hotel buildings, and 13 commercial and public buildings.',
-          'That count is secondary until the directories are read. It is the picture of the island on the eve of the war.',
+          'That count comes from Kite-Powell, not from the directories themselves. It is the picture of the island on the eve of the war.',
         ],
         refs: ['clm-12027'],
       },
@@ -610,8 +610,8 @@ export const chapters: Chapter[] = [
         kind: 'text',
         heading: 'Civil Air Patrol at the terminal',
         paragraphs: [
-          'Flying Minute Men says Civil Air Patrol Patrol Force 13 opened at Peter Knight Airport, using part of the terminal building, and later moved to Sarasota. The examined passage gives no start date and no move date.',
-          'Wikipedia calls the unit Coastal Patrol Base 13. The same page says the field served as an auxiliary fighter landing field for Clearwater, Drew, and MacDill. Those military roles stay unverified until orders or airfield directories are read.',
+          'Flying Minute Men says Civil Air Patrol Patrol Force 13 opened at Peter Knight Airport, using part of the terminal building, and later moved to Sarasota. The account gives no start date and no move date.',
+          'Wikipedia calls the unit Coastal Patrol Base 13. The same page says the field served as an auxiliary fighter landing field for Clearwater, Drew, and MacDill. Those military roles stay unverified.',
         ],
         refs: ['clm-12029', 'clm-12030', 'evt-12014', 'src-12011', 'src-12013'],
       },
@@ -619,8 +619,7 @@ export const chapters: Chapter[] = [
         kind: 'text',
         heading: 'A MacDill article, only partly read',
         paragraphs: [
-          'Abraham Scherr’s article on MacDill Field was identified for these years. Only the landing page and a search snippet were read.',
-          'Its wartime details are not used here as settled facts.',
+          'Abraham Scherr wrote an article on MacDill Field that touches these years. Only a short public notice of it is known here, so its wartime details are not told as fact.',
         ],
         refs: ['src-12012'],
       },
@@ -629,7 +628,7 @@ export const chapters: Chapter[] = [
         heading: 'The 1944 map',
         paragraphs: [
           'The 1944 USGS Tampa quadrangle was compiled from 1942 aerial photographs. It is the best public-domain map lead for the wartime island and airport.',
-          'The catalog record was examined. The sheet was not georeferenced for this series, and the map image is not shown here. The link opens the USGS catalog.',
+          'The map is linked from the USGS catalog. It is not drawn on this page.',
         ],
         refs: ['ast-12008', 'src-12008', 'evt-12013'],
       },
@@ -639,7 +638,7 @@ export const chapters: Chapter[] = [
         heading: 'A film that names another crossing',
         paragraphs: [
           'A 1942 home movie on YouTube is described as naming the Davis Causeway. That crossing is not the Davis Islands bridge.',
-          'The film was not watched frame by frame. It is not shown here as footage of Davis Islands.',
+          'It is not shown here as footage of Davis Islands.',
         ],
         refs: ['ast-12011', 'src-12017'],
       },
@@ -649,7 +648,7 @@ export const chapters: Chapter[] = [
         heading: 'Two sales in 1945',
         paragraphs: [
           'Kite-Powell reports that on January 10, 1945, Mr. and Mrs. Melvin Hudson bought the Mirasol Plaza Hotel at 115 East Davis Boulevard, formerly the Palmerin. It then became known as Hudson Manor.',
-          'On October 22, 1945, W. Howard Frankland and three partners acquired Davis Islands, Incorporated, including 800 to 1,000 lots and the Davis Islands Country Club. Both dates rest on Kite-Powell citing the Tampa Morning Tribune. The newspaper pages were not read directly.',
+          'On October 22, 1945, W. Howard Frankland and three partners acquired Davis Islands, Incorporated, including 800 to 1,000 lots and the Davis Islands Country Club. Both dates come from Kite-Powell’s citation of the Tampa Morning Tribune.',
         ],
         refs: ['clm-12033', 'clm-12032', 'clm-0089', 'evt-12012', 'evt-0028'],
       },
@@ -674,7 +673,7 @@ export const chapters: Chapter[] = [
             ],
           },
         ],
-        note: 'Airline timetables for 1945 and 1946 have not been read.',
+        note: 'The two accounts still disagree.',
         refs: ['cfl-1216'],
       },
       {

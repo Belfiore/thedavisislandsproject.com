@@ -3,7 +3,7 @@
 // repository and rights under it, and opens in the site's one photo viewer (components/viewer): the
 // picture fitted whole, a click to zoom where clicked, the zoom following the mouse, Esc to zoom
 // out and Esc again to close. Without scripts the picture links to its page at the repository.
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowUpRight, Maximize2 } from 'lucide-react'
 import { Lightbox, ZoomImage } from '@/components/viewer/lightbox'
 import { fullResolution } from '@/components/viewer/full-resolution'
@@ -104,7 +104,12 @@ export function Credit({ photo, full = false }: { photo: SeriesPhoto; full?: boo
 export function SeriesFigure({ id, eager = false, size = 'wide' }: { id: string; eager?: boolean; size?: 'wide' | 'tile' }) {
   const viewer = useContext(ViewerContext)
   const [failed, setFailed] = useState(false)
+  const picture = useRef<HTMLImageElement>(null)
   const photo = viewer?.photos.find((p) => p.id === id)
+  useEffect(() => {
+    const img = picture.current
+    if (img?.complete && img.naturalWidth === 0) setFailed(true)
+  }, [id, photo?.src])
   if (!photo) throw new Error('A series figure needs its photograph in the chapter viewer: ' + id)
   return (
     <figure className={'seriesFigure ' + size} data-asset={id}>
@@ -123,12 +128,16 @@ export function SeriesFigure({ id, eager = false, size = 'wide' }: { id: string;
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
+            ref={picture}
             src={photo.src}
             alt={photo.alt}
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
+            onLoad={(event) => {
+              if (event.currentTarget.naturalWidth === 0) setFailed(true)
+            }}
           />
         )}
         <span className="seriesEnlarge" aria-hidden>

@@ -225,7 +225,7 @@ const links = linkedItems.map((id) => {
           : /Link only/i.test(a.rights_statement ?? '')
             ? 'Link only. The file is not shown here.'
             : a.asset_type === 'map'
-              ? 'Public-domain map, linked at its catalog. The sheet was not georeferenced for this series.'
+              ? 'Public-domain map, linked at its catalog. The sheet is not drawn on this page.'
               : 'See it at its archive.'
   return {
     id,

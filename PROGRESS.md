@@ -3,7 +3,7 @@
 Branch `cursor/interwar-1927-1945-story-pack-3bb1`. Not merged and not deployed.
 
 - Five readable chapters at `/stories/interwar-1927-1945`, modeled on the Creation series: Finished on Paper, A Hospital on the Park, Bridge, Golf, and the Pool, The Downtown Airport, and The Island in Wartime.
-- The stories list, search, sitemap, resident-story links, and the pool, airport, hospital, bridge, and golf place pages point to the series.
+- The stories list, search, sitemap, resident-story links, and the pool, airport, hospital, bridge, and golf place pages point to the series. The hospital and airport place pages, and their landmark drawers, say the opening bed count and the airport opening year are still unsettled.
 - Public-domain library photographs are shown from their repositories. Link-only items stay links. The two unconfirmed video leads are not shown as footage of Davis Islands.
 - Still unsettled: hospital dedication day, bed count, cost and bond; airport opening year; when the airlines left; the 1928 bridge year reprint; and any surviving 1927-1945 film.
 
