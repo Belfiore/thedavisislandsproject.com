@@ -332,8 +332,32 @@ export function figureMesh() {
 /** How far a building's contact shadow reaches over the ground beside it, in metres. */
 export const skirtReach = 1.9
 /**
- * Soft shade on the ground against the foot of each building, so that it sits on its lot: a
- * band around the outline, darkest at the wall and fading to nothing. It stands in for the light
+ * How dark the contact shadow is at each distance from the wall: [metres, share of black]. It
+ * falls fast over the first half metre, where a wall keeps most of the sky off the ground, and
+ * slowly from there, as shade in a corner does.
+ */
+export const skirtFall: [number, number][] = [
+  [0, 0.5],
+  [0.45, 0.25],
+  [skirtReach, 0],
+]
+/** A building's outline pushed out by `reach` metres, each corner along the line between its two walls. */
+export function pushed(ring: [number, number][], reach: number) {
+  const n = ring.length
+  return ring.map((p, i) => {
+    const a = ring[(i + n - 1) % n],
+      c = ring[(i + 1) % n]
+    const l1 = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1,
+      l2 = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1
+    const mx = (p[1] - a[1]) / l1 + (c[1] - p[1]) / l2,
+      my = -(p[0] - a[0]) / l1 - (c[0] - p[0]) / l2
+    const k = Math.max(mx * mx + my * my, 0.8)
+    return [p[0] + ((mx * 2) / k) * reach, p[1] + ((my * 2) / k) * reach] as [number, number]
+  })
+}
+/**
+ * Soft shade on the ground against the foot of each building, so that it sits on its lot: bands
+ * around the outline, darkest at the wall and fading to nothing. It stands in for the light
  * a wall keeps off the ground beside it, which the sun's own shadow does not show.
  */
 export function skirts(buildings: SceneBuilding[]) {
@@ -343,28 +367,22 @@ export function skirts(buildings: SceneBuilding[]) {
     const ring = outline(b.ring)
     const n = ring.length
     if (n < 3) continue
-    // Each corner pushed out along the line between its two walls.
-    const outer = ring.map((p, i) => {
-      const a = ring[(i + n - 1) % n],
-        c = ring[(i + 1) % n]
-      const l1 = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1,
-        l2 = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1
-      const mx = (p[1] - a[1]) / l1 + (c[1] - p[1]) / l2,
-        my = -(p[0] - a[0]) / l1 - (c[0] - p[0]) / l2
-      const k = Math.max(mx * mx + my * my, 0.8)
-      return [p[0] + ((mx * 2) / k) * skirtReach, p[1] + ((my * 2) / k) * skirtReach] as [number, number]
-    })
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n
-      const quad: [[number, number], number][] = [
-        [ring[i], 0.34],
-        [ring[j], 0.34],
-        [outer[i], 0],
-        [outer[j], 0],
-      ]
-      for (const k of [0, 1, 2, 2, 1, 3]) {
-        positions.push(...world(quad[k][0][0], quad[k][0][1], 0.012))
-        shades.push(0.1, 0.13, 0.12, quad[k][1])
+    const rings = skirtFall.map(([reach]) => (reach ? pushed(ring, reach) : ring))
+    for (let band = 1; band < skirtFall.length; band++) {
+      const inner = rings[band - 1],
+        outer = rings[band]
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n
+        const quad: [[number, number], number][] = [
+          [inner[i], skirtFall[band - 1][1]],
+          [inner[j], skirtFall[band - 1][1]],
+          [outer[i], skirtFall[band][1]],
+          [outer[j], skirtFall[band][1]],
+        ]
+        for (const k of [0, 1, 2, 2, 1, 3]) {
+          positions.push(...world(quad[k][0][0], quad[k][0][1], 0.012))
+          shades.push(0.1, 0.13, 0.12, quad[k][1])
+        }
       }
     }
   }
