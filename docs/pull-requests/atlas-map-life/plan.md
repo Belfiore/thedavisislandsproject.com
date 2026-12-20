@@ -190,3 +190,39 @@ policy at every level.
   the owner's brief of 2026-12-20 gives them, labelled so, and listed for review.
 - **This machine cannot show smooth motion.** Motion evidence is a sequence of frames at stepped
   times, and the motion policy is tested by counting frames, not by watching.
+
+## What the build changed
+
+The plan above is as it was written before the build. These are the places where the build found
+a better way; `DECISIONS.md` and the pull request's README describe the result.
+
+- **The movers have one time, not two.** The plan gave every mover `state(sim, at, seed)` and
+  gated trips on `min(start of trip, at)`. As built, everything is a pure function of `sim`
+  alone: a timetable decides each trip from the level at the trip's own start, which is a
+  function of its place in the timetable. This is simpler, and it removed the case where a
+  long-held scene and its traffic disagree.
+- **A held hour is played for thirty minutes and starts again.** The plan let `run` grow
+  without limit. Left to run, a held five o'clock would have become six with the light still at
+  five. The restart is a jump of the movers' clock, so it fades like any other.
+- **`update(sim, look)` and `census()`** in place of `update(sim, at, view)` and `summary()`.
+  `look` carries the scale, the darkness, the sun and the share of movers the level draws.
+- **Capacity is a share, not a table.** There is room for 36 saloons, 32 taller cars, 18
+  pickups, 16 carts, 110 people, 28 dogs, 16 bicycles, 5 aeroplanes, 2 helicopters and 57 boats
+  of eight kinds, and a level draws all of what is about, 85%, 65% or half. Which movers are kept
+  is fixed by each mover's own seed, so stepping a level down does not reshuffle the island.
+- **The water has a lane, not a cost field alone.** Routes out of the canals are found on the
+  grid; round the island, boats follow a lane by bearing from a point in the middle, with the
+  sector behind the bridges closed. A test found nineteen boats whose way out crossed the
+  island because that sector was drawn too wide; it was narrowed, and the test now checks every
+  berth's route against the land and the decks.
+- **Runway centrelines are the long axis of the mapped outline,** not the mean of its corners,
+  which lay toward one edge.
+- **The race course moved.** Laid from the lane's bearings it crossed the land south of the
+  yacht club; it is now in open water south-west of the Seaplane Basin.
+- **The switch stands on the sunrise line of the clock.** With a row of its own the open clock
+  was 50 px taller: on a phone the slider went under the landmarks' bar, and in the Village the
+  switch went under the timeline. Found by the existing phone test and by looking.
+- **`?atlasflow=1`.** The plan said the motion rules would be tested by counting frames, not by
+  watching. On a machine with no graphics card the atlas stills everything after two frames, so
+  there were no frames to count. The flag keeps things moving for a test; nothing links to it.
+- **Budgets as measured** are in the README. Three draws by day and two at night, as planned.
