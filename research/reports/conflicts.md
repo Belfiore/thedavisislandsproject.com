@@ -118,7 +118,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Status: Open on opening date. Material: the site should not say coquina without a source.
 - Further account: TampaPix gives 1935. The 1936 aerial shows runways but does not settle the service date.
 - Batch 120xx (2026-12-20): Kite-Powell also cites a 27-29 November 1937 dedication program and early-1937 operations with 1937 WPA revenues of $195 (clm-12021, clm-12022). USF florida_photograph/79 note and Wikipedia still say 1935 (clm-12026). Dedication, first operations, and first airline service remain distinct. The 1939 WPA guide, as quoted by Kite-Powell, describes Florida Keys limestone (clm-12023).
-- Claims: clm-0088, clm-8289, clm-12021, clm-12022, clm-12023, clm-12026
+- Claims: clm-0088, clm-8289
 - To resolve: WPA project records; Tribune 1936-38; NRHP/terminal survey files.
 
 ## cfl-0015 Was D. P. Davis a Tampa native?
@@ -503,7 +503,7 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Possible reason: Both can be true: built in 1926, opened in 1927 (interpretation).
 - Status: Leaning to "construction 1926, opening 1927". Not a true contradiction unless a source gives a different opening.
 - Batch 120xx (2026-12-20): Life on Davis Islands, 2 November 1927, says construction began 30 March 1926 and that dedication was set for the following Sunday, with patients expected about 15 November (clm-12006, clm-12007, clm-12008). The ceremony itself was not confirmed from a post-event report.
-- Claims: clm-4219, clm-12006, clm-12007, clm-12008.
+- Claims: clm-4219.
 - To resolve: Opening day newspaper report.
 
 ## cfl-4203 Graber images: 1958 or 1956-1959
