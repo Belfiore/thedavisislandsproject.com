@@ -561,6 +561,9 @@ export function YearPanel({ year, compare, children }: { year: number; compare: 
  * On the slider, left and right move five minutes, Page Up and Page Down an hour, Home and End
  * go to the ends of the day. With `still` there is no map to light, and it is a line of text.
  */
+/** What the map life switch turns on and off, for a reader who cannot see the map and as its tooltip. */
+const lifeNote = 'Cars, boats, people and aircraft that move on today’s island, as an illustration'
+
 export function DayClock({
   at,
   now,
@@ -712,11 +715,25 @@ export function DayClock({
               ))}
             </div>
           </div>
-          {read.sunrise && read.sunset && (
-            <p className="daySun">
-              Sunrise {read.sunrise} · Sunset {read.sunset}
-            </p>
-          )}
+          {/* The day's two facts, and beside them the one switch for what moves: on a phone the open clock lies over
+              the map it changes, so the switch shares their line and adds no height. */}
+          <div className="dayFacts">
+            {read.sunrise && read.sunset && (
+              <p className="daySun">
+                Sunrise {read.sunrise} · Sunset {read.sunset}
+              </p>
+            )}
+            {!fixed && onLife && (
+              <label className="dayLife" title={lifeNote}>
+                <b id={panel + 'life'}>Map life</b>
+                <input type="checkbox" role="switch" checked={life !== false} aria-labelledby={panel + 'life'} aria-describedby={panel + 'lifeNote'} onChange={(e) => onLife(e.target.checked)} />
+                <span className="switchTrack" aria-hidden="true" />
+                <small id={panel + 'lifeNote'} className="srOnly">
+                  {lifeNote}
+                </small>
+              </label>
+            )}
+          </div>
           <div className="dayPicks" role="group" aria-label="Quick times">
             {quickPicks(wall).map((pick) => (
               <button key={pick.key} aria-pressed={!live && !fixed && Math.floor(pick.at / 60000) === Math.floor(at / 60000)} onClick={() => hold(pick.at)}>
@@ -740,16 +757,6 @@ export function DayClock({
               Today
             </button>
           </div>
-          {!fixed && onLife && (
-            <label className="dayLife">
-              <span className="dayLifeText">
-                <b id={panel + 'life'}>Map life</b>
-                <small id={panel + 'lifeNote'}>Cars, boats, people and aircraft, as an illustration</small>
-              </span>
-              <input type="checkbox" role="switch" checked={life !== false} aria-labelledby={panel + 'life'} aria-describedby={panel + 'lifeNote'} onChange={(e) => onLife(e.target.checked)} />
-              <span className="switchTrack" aria-hidden="true" />
-            </label>
-          )}
           <div className="dayFoot">
             <button className="dayLive" aria-pressed={live} onClick={onNow}>
               Now
