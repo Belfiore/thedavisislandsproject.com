@@ -1,3 +1,38 @@
+# The atlas: map life · December 20, 2026
+
+Branch `fable/atlas-map-life`, stacked on `fable/atlas-time-of-day` at `5d32388`. Not merged and not deployed. No building, lot, business or past-year data was added or changed, and nothing under `research/` was edited. The write-up, the measurements and the pictures are in `docs/pull-requests/atlas-map-life/README.md`; the plan is beside it; the reasoning is in `DECISIONS.md` and the derived data in `DATA_SOURCES.md` (M01 to M12).
+
+- **Things move on today's island, as an illustration.** Cars over the bridges and about the island, golf carts on island streets only, walkers, joggers, dog walkers and cyclists, boats that leave their berths and come home, boats passing, a water taxi, a race fleet in the brief's windows, light aircraft at Peter O. Knight, and an occasional helicopter on Tampa General's roof. How many follows `src/atlas/day-rhythm.ts`. None of it is a count, a log or a schedule, and nothing is drawn for an earlier year.
+- **The Village has its own.** People on its two pavements and cars standing in its marked spaces, laid on the street model's measured ground and numbered by the Village's hours (`src/atlas/life/village.ts`).
+- **One loop.** No `requestAnimationFrame`, interval or timer was added. Movers keep the atlas's one loop drawing through the water's existing timer and stop under the water's rules: reduced motion, a hidden page, a canvas out of sight, the lowest level, two slow frames. With nothing that moves in or near the view, the view is looked at five times a second.
+- **A pure function of one time** (`src/atlas/paths.ts`, `src/atlas/life/`): where anything is depends only on the movers' time and fixed seeds, so the same time gives the same island. Live, that time is the atlas's. Held, it is the held time plus up to 30 minutes of play, then it starts again.
+- **Three draws** for everything: one mesh of slots for the solids, one of flattened boxes for the shadows, one of additive quads for the lights. Nothing is allocated in a frame and nothing lights or shadows the scene.
+- **One switch,** "Map life", on the sunrise line of the open clock, kept in the address as `life=0`. The notice beside the clock and the About page say the movement is illustrative.
+
+**Measured (software rendering, full level, both sizes, base and branch alternately).** A fresh frame: 31 of 40 cells within 5%, 7 slower by more than 5%, 2 faster. At phone size 11 of the 16 map cells are slower by 2 to 8%. Measured again after the Village work, the whole island at 12:30 PM at 1440 by 900 is 7.8% slower at the median of eight passes. Draw calls +1 to +3. Triangles +31,300 at night and +35,500 by day; memory on the card +4.0 to +4.3 MB. A moving frame is 2 to 6% slower at 1440 by 900 and up to 15% slower for the whole island at phone size.
+
+What is honest to say about it:
+
+- Every number is software rendering on a machine with no graphics card, and motion was judged from frame sequences at a few frames a second. Nothing was seen moving smoothly.
+- Triangles and memory are over the plan's own budget (30,000 and 3 MB).
+- With map life on, a dry view with nothing moving in it is drawn five times a second. The base drew it only when the reader moved the map.
+- No give-way at junctions; cars pass through slower carts; taxiing aircraft can pass through each other. A parked car fades in and out where it stands.
+- At the whole-island view only boats and aircraft read as moving. The Village's moving traffic is about one car in the block at a time.
+- One-way streets, the lane round the island, the race course, the taxi's line, the circuits and the helicopter's approaches are the atlas's own, not surveyed or charted. Harbour Island is not drawn.
+- The facts the brief gives (the Davis Boulevard count, Sec. 14-55, the water taxi's hours, the race calendar, the airport's hours and circuit sides) were not read at their sources from this machine (R21, R23 to R27).
+
+**Checks (2026-12-20).** `npm run typecheck` clean. `npm test` 455 of 455 (base 407). `npm run build` succeeds. `npm run test:e2e` with `CHROME_CHANNEL=chrome SOFTWARE_GL=1`: 158 of 160 on the final code (base 152 of 152); an earlier run of this branch gave 158 of 159. `buildings.spec.ts:168` failed in both of this branch's full runs on a photograph host the network refuses, and fails the same way alone on the base build. `storm-theatre.spec.ts:293` failed in the final full run (99 geometries against 95) and passed in the earlier one; alone it failed two runs in three on the base build and two in three on this branch, and nothing in the replay imports map life. Neither test was edited. `python research/tools/validate.py`: 0 errors, 0 warnings. `research/` is byte for byte the base's.
+
+### Not done, and why
+
+- **Construction crews.** Allowed only at a lot the scene marks as cleared or rebuilding; it marks none.
+- **Commercial shipping and the Gasparilla invasion's route (stretch).** The far shores and the charted channels are not in the atlas and could not be fetched from this machine.
+- **Life in earlier years (stretch).** No dated record of what moved, where.
+- **Movers on the walk.** The models are made to be seen from above.
+- **Give-way, following distance, cars seen to park, pavements outside the Village.** Each is a follow-up in the README.
+- **A look on a real graphics card and a real phone.** Not available here.
+- **The storm replay's geometry test.** Investigated, found to fail on the unmodified base at the same rate, and left unchanged; suggested as a task of its own.
+
 # The atlas: time of day · December 20, 2026
 
 Branch `fable/atlas-time-of-day`, stacked on `fable/atlas-fidelity`. Not merged and not deployed. No building, lot, business or past-year data was added or changed. The write-up, the day and night figures and the pictures are in `docs/pull-requests/atlas-time-of-day/README.md`; the reasoning is in `DECISIONS.md`.
