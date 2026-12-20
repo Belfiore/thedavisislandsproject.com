@@ -1,0 +1,48 @@
+diff --git a/src/atlas/pace.ts b/src/atlas/pace.ts
+index dfe8907..55cdba9 100644
+--- a/src/atlas/pace.ts
++++ b/src/atlas/pace.ts
+@@ -23,6 +23,8 @@ export const rest = (cost: number) => Math.min(longestRest, 2 * Math.max(0, cost
+  * flight to finish, and then for a rest, so the page and its controls get the card in between.
+  */
+ export function held(recent: number[], inFlight: boolean, sinceFinished: number) {
++  // MEASUREMENT PATCH: a slow machine is not held, so it draws what a quick one draws.
++  if (recent) return false
+   if (!slowly(recent)) return false
+   return inFlight || sinceFinished < rest(last(recent))
+ }
+@@ -30,9 +32,9 @@ export function held(recent: number[], inFlight: boolean, sinceFinished: number)
+  * Whether the street may be shaded. The shading is tried only once a plain frame has been timed
+  * and found quick, so a machine with no graphics card never pays for a shaded frame at all.
+  */
+-export const mayShade = (plain: number[], dropped: boolean) => !dropped && plain.length > 0 && Math.min(...plain.slice(-2)) <= quick
++export const mayShade = (plain: number[], dropped: boolean) => plain.length > 0 || dropped === undefined // MEASUREMENT PATCH: always shaded
+ /** Whether the shading is given up: two shaded frames in a row took too long. */
+-export const givesUp = (shaded: number[]) => shaded.length >= 2 && shaded.slice(-2).every((cost) => cost > tooSlowToShade)
++export const givesUp = (shaded: number[]) => shaded.length < 0 // MEASUREMENT PATCH: never
+ 
+ /** The part of WebGL the pacer uses. */
+ export type Fences = Pick<WebGL2RenderingContext, 'fenceSync' | 'clientWaitSync' | 'deleteSync' | 'flush' | 'SYNC_GPU_COMMANDS_COMPLETE' | 'TIMEOUT_EXPIRED'>
+diff --git a/src/atlas/scene.ts b/src/atlas/scene.ts
+index 50143b4..45d480e 100644
+--- a/src/atlas/scene.ts
++++ b/src/atlas/scene.ts
+@@ -240,7 +240,7 @@ export function start(
+   /** True when the last two frames each took too long for the water to be worth moving. */
+   const labouring = () => {
+     const costs = pace.recent()
+-    return costs.length >= 2 && Math.min(...costs) > 50
++    return costs.length >= 2 && Math.min(...costs) > Infinity // MEASUREMENT PATCH: the water always moves
+   }
+   /** True when the water should be drawn moving: there is some to move, and the machine keeps up. */
+   const flowing = () => afloat() && !labouring()
+@@ -301,7 +301,8 @@ export function start(
+     // Trees are drawn in full where they can be told apart: on a close map, and near the eye on the street.
+     // A machine that needs more than 70 ms for each of two frames of a close map keeps the plain trees.
+     const costs = pace.recent()
+-    if (!walk && camera.zoom >= leafy && costs.length >= 2 && Math.min(...costs) > 70) thrifty = true
++    // MEASUREMENT PATCH: the detailed trees are kept however slow the frames.
++    if (!walk && camera.zoom >= leafy && costs.length >= 2 && Math.min(...costs) > Infinity) thrifty = true
+     const fine = camera.zoom >= leafy && !thrifty
+     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, !!walk || fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
+     if (isle?.group.visible) isle.detail(!walk && camera.zoom >= 3, target, span)
