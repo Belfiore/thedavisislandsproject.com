@@ -377,3 +377,37 @@ The four island events (two crashes, a fire, a landing) are pinned as diamonds f
 
 Research's island-wide counts from the Tampa city directories (1931 to 1961, as Kite-Powell tabulated them, src-4219) are shown in the year panel from 1931 until the 1965 reading, labelled Unverified, with their claims and sources. They count listed addresses, not standing buildings, and are never added to or compared as equal with the lot readings. The compiler fails if a count loses its claim or its class changes.
 
+
+# Decisions · 2026-12-20
+
+Branch `fable/atlas-fidelity`: how the island map and the walk are drawn. The measurements behind each entry are in `docs/pull-requests/atlas-fidelity/README.md`, and the plan they follow is `docs/atlas-fidelity-plan.md`.
+
+## The light is worked out from a sun, and the fixed sun gives the picture the atlas had
+
+The scene set its sun, sky light, haze and water colours as constants in a dozen places. They now come from one pure function, `rig(sun, stage)` in `src/atlas/light.ts`: a sun's azimuth and elevation go in, and the direction of the light, its colour and strength, the sky's light, the haze, the backdrop, the water's colours and the softness of a shadow come out. The colours of the sky are the storm replay's, moved to `src/atlas/sky.ts` with the replay's `sunAt()`, so the two scenes share one sky and one sun.
+
+Given no time of day, the atlas is drawn under `fixedSun`, the east-north-east sun 48 degrees up it always had. For any sun 24 degrees up or higher the rig returns the old constants exactly and only the direction changes; a test holds the numbers equal on the map and on the walk, and another compares the Village close-up with a picture kept from before the change (`tests/browser/atlas-light.spec.ts`). Measured on the six bookmarks with the water stilled: the Village differs from the old build by at most 4 of 255 on 0.007% of pixels, the overview by at most 8 on 0.001%, the 1952 view not at all. The pixels that moved are the brightest whites in full sun, which the next entry explains.
+
+The shadows follow the light. The shadow map's own axes are worked out again when the sun has moved a fifth of a degree, and not before, so a clock that ticks does not redraw the shadow map each time. A sun below the horizon casts none and the pass is not drawn. A shadow's edge widens as the sun gets low. The light that casts shadows is never aimed from lower than 5 degrees: from the horizon one house would shadow the island.
+
+## Highlights are eased by the atlas's own curve, because the standard ones move the survey's colours
+
+A wall colour read from a photograph has to reach the screen as that colour. The scene drew with no tone mapping, so it did, but anything brighter than white was cut off, and a sun that changes with the hour needs room above white.
+
+Both standard curves were measured against the untouched picture over the 164 surveyed and dressed colours of the present scene, each in sun, in shade and facing away, as CIEDE2000 colour difference (`tests/tone.test.ts`):
+
+| Curve | Mean difference | Worst |
+|---|---|---|
+| three.js Neutral (Khronos PBR Neutral) | 3.6 to 4.5 | 9.5 |
+| ACES Filmic | 4.4 to 4.5 | 7.3 |
+| The atlas's shoulder (`src/atlas/tone.ts`) | 0.00 | 0.03 |
+
+A difference of 1 is about the least the eye can see; over 2 is plain side by side. Neutral darkens everything a little by design (its toe), and ACES desaturates. Neither is kept. The atlas uses Neutral's highlight shoulder without its toe: every value up to 0.9 passes through unchanged, and above it the brightest channel is compressed toward white with the colour's hue kept. The brightest surveyed colour in full sun reaches 0.911, so the survey's colours are untouched by day, and white road paint in full sun, which used to clip, now keeps a trace of the sun's warmth.
+
+## One ladder of quality in place of three fallbacks
+
+The scene had three separate ways of drawing less on a slow machine: plain trees after two slow close frames, no shading of the street's corners until a plain frame was quick, and still water on a machine that laboured. Each watched the frame time by its own rule and none could step back up. They are replaced by one ladder of four levels (`src/atlas/quality.ts`): how many device pixels are drawn, the size of the shadow map, leaf crowns or plain masses, the surface grain, the street's corner shading and the moving water.
+
+The level starts from the kind of graphics card the browser names (the storm replay's test: software, integrated, a phone's, discrete) and is then moved by a governor that reads what the frames cost, timed with the fences `pace.ts` already used. Two frames in a row slower than the level allows, and it steps down; a dozen quick ones, and it tries the level above; a step up that proves too slow is undone and that level is left alone for twice as long each time. The first frames after any change are not counted. `?atlaslevel=0` to `3` holds one level for measuring it, and nothing links to it. Sending a slow machine one frame at a time (the entry of 2026-12-17) is unchanged; its shading rule is gone, because the ladder decides that now.
+
+Considered and rejected: choosing the level from the card's name alone. The name says what kind of card it is, not how fast it is with this scene on this screen, and the measurement is free.

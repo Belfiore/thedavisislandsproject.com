@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { givesUp, held, longestRest, mayShade, pacer, patience, quick, rest, slowly, tooSlowToShade, type Fences } from '../src/atlas/pace'
+import { held, longestRest, pacer, patience, quick, rest, slowly, type Fences } from '../src/atlas/pace'
 
 /** A stand-in for the graphics card: fences that finish when the test says so, and a hand-wound clock. */
-function machine() {
+function machine(free = false) {
   const done = new Set<unknown>(),
     live = new Set<unknown>()
   let time = 0,
@@ -22,7 +22,7 @@ function machine() {
     flush: () => void flushed++,
   } as unknown as Fences
   let landings = 0
-  const pace = pacer(gl, () => void landings++, () => time, (check) => void queue.push(check))
+  const pace = pacer(gl, () => void landings++, () => time, (check) => void queue.push(check), free)
   /** One animation frame later: the queued checks run. */
   const tick = (ms: number) => {
     time += ms
@@ -35,8 +35,8 @@ function machine() {
     landings: () => landings,
     flushed: () => flushed,
     /** Draws a frame that the card finishes after `ms`. */
-    frame(ms: number, shading = false) {
-      pace.drawn(shading)
+    frame(ms: number) {
+      pace.drawn()
       const mine = [...live]
       time += ms
       for (const sync of mine) done.add(sync)
@@ -45,7 +45,7 @@ function machine() {
   }
 }
 
-test('frame pacing: the rules for resting and for shading', () => {
+test('frame pacing: the rules for resting', () => {
   // A quick frame earns no rest. A slow one rests for twice the time it ran over, up to a limit.
   assert.equal(rest(16), 0)
   assert.equal(rest(quick), 0)
@@ -67,48 +67,30 @@ test('frame pacing: the rules for resting and for shading', () => {
   assert.equal(held([900, 600], true, 5000), true)
   assert.equal(held([900, 600], false, 999), true)
   assert.equal(held([900, 600], false, 1000), false)
-  // The shading is tried only after a quick plain frame, and one slow first frame does not rule it out.
-  assert.equal(mayShade([], false), false)
-  assert.equal(mayShade([900], false), false)
-  assert.equal(mayShade([900, 14], false), true)
-  assert.equal(mayShade([14, 900], false), true)
-  assert.equal(mayShade([900, 700], false), false)
-  assert.equal(mayShade([14, 12], true), false)
-  // It is given up after two slow shaded frames in a row, not after one.
-  assert.equal(givesUp([tooSlowToShade + 1]), false)
-  assert.equal(givesUp([900, 30]), false)
-  assert.equal(givesUp([30, 900]), false)
-  assert.equal(givesUp([900, 800]), true)
 })
 
-test('frame pacing: a fast machine is never held and gets its shading', () => {
+test('frame pacing: a fast machine is never held', () => {
   const m = machine()
   assert.equal(m.pace.held(), false)
-  assert.equal(m.pace.mayShade(), false, 'nothing is timed yet')
-  assert.equal(m.pace.unsure(), true)
+  assert.deepEqual(m.pace.recent(), [], 'nothing is timed yet')
   // The first frame prepares shapes and shaders, so it is slow even here.
   m.frame(420)
   assert.equal(m.pace.held(), false)
-  assert.equal(m.pace.mayShade(), false)
-  assert.equal(m.pace.unsure(), true, 'a second plain frame is timed before deciding')
   m.frame(12)
-  assert.equal(m.pace.mayShade(), true)
-  assert.equal(m.pace.unsure(), false)
-  // The first shaded frame is slow too. One slow shaded frame keeps the shading.
-  m.frame(380, true)
-  assert.equal(m.pace.mayShade(), true)
+  assert.deepEqual(m.pace.recent(), [420, 12])
+  // A slow frame among quick ones (a new part of the map being prepared) holds nothing either.
+  m.frame(380)
   assert.equal(m.pace.held(), false)
   for (let i = 0; i < 30; i++) {
-    m.frame(18, true)
+    m.frame(18)
     assert.equal(m.pace.held(), false)
-    assert.equal(m.pace.mayShade(), true)
   }
   assert.deepEqual(m.pace.recent(), [18, 18])
   assert.equal(m.landings(), 33)
   assert.equal(m.live.size, 0, 'every fence is deleted')
 })
 
-test('frame pacing: a machine with no graphics card draws one frame at a time and is never shaded', () => {
+test('frame pacing: a machine with no graphics card draws one frame at a time', () => {
   const m = machine()
   m.frame(1500)
   assert.equal(m.pace.held(), false, 'one slow frame alone changes nothing')
@@ -119,8 +101,6 @@ test('frame pacing: a machine with no graphics card draws one frame at a time an
   assert.equal(m.pace.held(), false, 'still in flight, and not yet known to be slow')
   m.frame(700)
   assert.deepEqual(m.pace.recent(), [1500, 1400])
-  assert.equal(m.pace.mayShade(), false)
-  assert.equal(m.pace.unsure(), false, 'two plain frames have been timed, so no more are drawn just to time them')
   // After a slow frame the next one waits for the rest, then is let through.
   assert.equal(m.pace.held(), true)
   m.tick(longestRest - 1)
@@ -143,19 +123,20 @@ test('frame pacing: a machine with no graphics card draws one frame at a time an
   assert.equal(m.pace.held(), false)
 })
 
-test('frame pacing: shading that is too slow is dropped for the visit, and a stuck frame is not waited for forever', () => {
-  const m = machine()
-  m.frame(300)
-  m.frame(40)
-  assert.equal(m.pace.mayShade(), true)
-  m.frame(600, true)
-  assert.equal(m.pace.mayShade(), true)
-  m.frame(550, true)
-  assert.equal(m.pace.mayShade(), false, 'two slow shaded frames in a row')
-  // Quick plain frames afterwards do not bring it back.
-  for (let i = 0; i < 5; i++) m.frame(30)
-  assert.equal(m.pace.mayShade(), false)
-  assert.equal(m.pace.held(), false)
+test('frame pacing: a level held for measuring is never made to wait, and a stuck frame is not waited for forever', () => {
+  // ?atlaslevel pins a level so it can be timed on a machine too slow for it: every frame is sent.
+  const free = machine(true)
+  free.frame(900)
+  free.frame(800)
+  assert.deepEqual(free.pace.recent(), [900, 800])
+  assert.equal(free.pace.held(), false)
+  free.pace.drawn()
+  assert.equal(free.pace.held(), false, 'even with a frame in flight')
+  // The same frames on a machine left to itself are held.
+  const usual = machine()
+  usual.frame(900)
+  usual.frame(800)
+  assert.equal(usual.pace.held(), true)
 
   // A fence that never signals is given up after the stated patience.
   const stuck = machine()
