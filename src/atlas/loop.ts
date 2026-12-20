@@ -27,7 +27,8 @@
 //      to draw (`at`). Use it for everything that depends on the time; never call `clock.time()`
 //      or `Date.now()` anywhere else in a frame.
 //   4. In the `visibilitychange` handler call `loop.hide()` or `loop.show()`; in the scene's
-//      `dispose` call `loop.dispose()` in place of `cancelAnimationFrame(frame)`.
+//      `dispose` call `loop.dispose()` in place of `cancelAnimationFrame(frame)`. Where the scene
+//      drew at once after a resize, call `loop.draw(now)`.
 //   5. For the slider, a quick pick, a day step or a link: `clock.hold(ms)` and then the scene's
 //      `request()`. For "Now": `clock.resume()` and then `request()`. Nothing else.
 //   6. Add no other `requestAnimationFrame`, `setInterval` or `setTimeout` for the time of day.
@@ -89,6 +90,18 @@ export function atlasLoop(options: {
   return {
     /** Asks for a frame. Any number of calls before it is drawn give one frame. */
     request,
+    /**
+     * Draws a frame at once, in place of the one waiting for the display: resizing clears the
+     * canvas, and it is drawn again before the browser shows it. Asked for from inside a frame,
+     * it is one more request. Never a second loop.
+     */
+    draw(now: number) {
+      if (stopped) return
+      if (inside) return void (again = true)
+      if (handle) cancelRaf(handle)
+      handle = 0
+      step(now)
+    },
     /** True while a frame is waiting for the display. */
     get pending() {
       return handle !== 0

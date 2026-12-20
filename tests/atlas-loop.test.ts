@@ -134,6 +134,40 @@ test('the atlas loop: a frame that asks for the next, however often, is still on
   assert.equal(p.asked, drawn.length, 'the display was asked exactly once for each frame drawn')
 })
 
+test('the atlas loop: a frame drawn at once takes the place of the one waiting', () => {
+  const { p, loop, drawn, during } = scene()
+  // A resize clears the canvas: the scene draws at once, with or without a frame already asked for.
+  loop.draw(1000)
+  assert.equal(drawn.length, 1)
+  assert.equal(p.waiting, 0)
+  loop.request()
+  assert.equal(p.waiting, 1)
+  loop.draw(1016)
+  assert.equal(drawn.length, 2)
+  assert.equal(p.waiting, 0, 'the frame that was waiting is not drawn as well')
+  assert.equal(p.frame(), 0)
+  assert.equal(drawn.length, 2)
+  // Asked for from inside a frame, it is one more frame, not a frame within a frame.
+  let once = true
+  during(() => {
+    if (!once) return
+    once = false
+    loop.draw(1032)
+    loop.draw(1032)
+  })
+  loop.request()
+  assert.equal(p.frame(), 1)
+  assert.equal(drawn.length, 3)
+  assert.equal(p.waiting, 1)
+  assert.equal(p.frame(), 1)
+  assert.equal(drawn.length, 4)
+  assert.equal(p.frame(), 0)
+  // After dispose it draws nothing.
+  loop.dispose()
+  loop.draw(2000)
+  assert.equal(drawn.length, 4)
+})
+
 test('the atlas loop: scrubbing fast draws one frame, at the last time chosen', () => {
   const { p, c, loop, drawn, minutes } = scene()
   loop.request()
