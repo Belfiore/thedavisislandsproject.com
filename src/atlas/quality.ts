@@ -66,6 +66,16 @@ export function pinnedLevel(search: string) {
  */
 export const pinnedFlow = (search: string) => new URLSearchParams(search).get('atlasflow') === '1'
 
+/**
+ * How long after a frame the next is asked for while things may move, in milliseconds. With water
+ * or a mover in the view the picture is moving, and the next frame follows at once. With map life
+ * on and everything that moves out of sight, nothing in the picture changes: the view is looked
+ * at again a few times a second, so that what comes into it is met at the edge and not found in
+ * the middle. The slow look is shorter than the longest step the movers' clock takes in a frame
+ * (schedule.ts), so a held hour's replay keeps its pace.
+ */
+export const paceFor = (inSight: boolean) => (inSight ? 30 : 200)
+
 export const defaults = {
   /** A frame the card finishes within this is quick: there is room for more. */
   quick: 34,

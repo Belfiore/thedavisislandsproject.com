@@ -16,7 +16,7 @@ const monday = '2026-12-21T17:00'
 const flow = 'atlaslevel=2&atlasflow=1&pins=0&events=0'
 const moving = `/explore?${flow}&${inland}&at=${monday}`
 
-type Frames = { tally: { run: number; twice: number }; recurring: (least: number) => number; reset: () => void; hide: (on: boolean) => void }
+type Frames = { tally: { run: number; twice: number }; recurring: (least: number) => number; counts: () => number[]; reset: () => void; hide: (on: boolean) => void }
 const frames = () => (window as unknown as { __frames: Frames }).__frames
 
 /**
@@ -55,6 +55,7 @@ async function watch(page: Page) {
     ;(window as unknown as { __frames: unknown }).__frames = {
       tally,
       recurring: (least: number) => [...ran.values()].filter((n) => n >= least).length,
+      counts: () => [...ran.values()],
       reset: () => ran.clear(),
       hide: (on: boolean) => {
         hidden = on
@@ -71,6 +72,16 @@ async function loops(page: Page) {
   await page.waitForTimeout(2000)
   return page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.recurring(4))
 }
+/**
+ * How many frames the loop drew over four seconds. The pacer's poll runs at least once for every
+ * frame drawn, so the loop's own callback is the one that ran least among those that kept running.
+ */
+async function drawnInFour(page: Page) {
+  await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.reset())
+  await page.waitForTimeout(4000)
+  const counts = await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.counts())
+  return Math.min(...counts.filter((n) => n >= 3))
+}
 /** Waits until no animation frame has run for well over a second. */
 async function rests(page: Page) {
   await expect
@@ -85,7 +96,7 @@ async function rests(page: Page) {
     .toBe(0)
 }
 
-type Census = { state: string; second: number; run: number; total: number; drawn: number; lit: number; digest: number; car?: number; walker?: number }
+type Census = { state: string; second: number; run: number; total: number; drawn: number; near?: number; lit: number; digest: number; car?: number; walker?: number }
 const canvas = (page: Page) => page.locator('.stage canvas')
 /** What map life last said of itself (scene.ts, `tell`): a word while there is none, or what is about. */
 async function life(page: Page): Promise<Census> {
@@ -264,6 +275,26 @@ test('A hidden page and a map out of sight ask for no frames, and shown again th
   await canvas(page).evaluate((el) => ((el as HTMLElement).style.transform = ''))
   await moves(page)
   expect(await loops(page)).toBeLessThanOrEqual(2)
+  expect(await twice(page)).toBe(0)
+})
+
+test('With nothing that moves in sight the view is only looked at again, a few times a second', async ({ page }) => {
+  // A small picture, so that a frame here is drawn in much less than the slow look's wait.
+  await page.setViewportSize({ width: 520, height: 400 })
+  await watch(page)
+  // Half past three on a Monday morning, close in over the middle of the island: a few things are about, and none of them here.
+  await page.goto(`/explore?${flow}&${inland}&at=2026-12-21T03:30`)
+  await expect.poll(() => state(page), { timeout: 60000 }).toBe('moving')
+  await expect.poll(async () => (await life(page)).near, { timeout: 20000 }).toBe(0)
+  expect((await life(page)).total).toBeGreaterThan(0)
+  const looks = await drawnInFour(page)
+  // The view is still looked at, so that what comes into it is met: but no more than five times a second.
+  expect(looks).toBeGreaterThanOrEqual(3)
+  expect(looks).toBeLessThanOrEqual(21)
+  // The movers' clock kept its pace all the while.
+  const before = (await life(page)).run
+  await page.waitForTimeout(3000)
+  expect((await life(page)).run - before).toBeGreaterThanOrEqual(2)
   expect(await twice(page)).toBe(0)
 })
 

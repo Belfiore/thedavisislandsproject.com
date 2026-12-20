@@ -80,6 +80,10 @@ export type Look = {
   share: number
   /** How much of everything is there: less for a moment after the movers' clock jumps. */
   arrive: number
+  /** The middle of the view on the ground, and how far from it the view reaches, in metres. */
+  x: number
+  z: number
+  reach: number
 }
 
 export type Extra = { streams: Stream[]; dispose?: () => void }
@@ -122,6 +126,7 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
   const counts = {} as Record<Sort, number>
   let total = 0,
     drawn = 0,
+    near = 0,
     lit = 0,
     digest = 0
   // The lights that stand where they are (the airfield's) are laid through one function, made once, at the night's strength.
@@ -146,6 +151,7 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
       for (const key in used) used[key as Model] = 0
       for (const key in counts) counts[key as Sort] = 0
       drawn = 0
+      near = 0
       digest = 0
       const night = look.dark > 0.35 ? (look.dark - 0.35) / 0.65 : 0
       for (let i = 0; i < list.n; i++) {
@@ -163,6 +169,8 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
         // A shadow on the water is a faint thing: the water gives back the sky, not the sun.
         batch.set(slot, s.x, s.y, s.z, s.turn, s.pitch, s.roll, size, s.r, s.g, s.b, fade, s.floor, s.model === 'rotor' ? 0 : s.floor < 0 ? 0.3 : 1)
         drawn++
+        // In or near the view: what is high up is seen further off than what is on the ground under it.
+        if (Math.hypot(s.x - look.x, s.z - look.z) < look.reach + (s.y - s.floor) * 2) near++
         const afloat = s.lights === 3
         if (afloat && s.speed > 1.2 && fade > 0.2) {
           // A wake: a pale streak astern, longer the faster she goes, and faint after dark.
@@ -209,11 +217,11 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
     clear() {
       batch.begin()
       batch.end()
-      total = drawn = lit = 0
+      total = drawn = near = lit = 0
       for (const key in counts) counts[key as Sort] = 0
     },
-    /** What is about, by kind, for the page's tests: how many are in being, how many drawn, how many lights. */
-    census: () => ({ ...counts, total, drawn, lit, digest }),
+    /** What is about, by kind, for the page's tests: how many are in being, how many drawn, how many of those in or near the view, how many lights. */
+    census: () => ({ ...counts, total, drawn, near, lit, digest }),
     dispose() {
       batch.dispose()
       for (const m of more) m.dispose?.()

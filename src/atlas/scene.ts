@@ -20,7 +20,7 @@ import { simClock } from './life/schedule'
 import { waterLife } from './life/waterways'
 import { airLife } from './life/airways'
 import { helipads } from './street/surround'
-import { governor, levels, startLevel } from './quality'
+import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
 import { breeze, leavesReady } from './flora'
@@ -355,6 +355,7 @@ export function start(
   let life: IslandLife | undefined,
     lively = true,
     stirring = false,
+    nearby = false,
     making = 0,
     told = ''
   const motion = simClock()
@@ -444,7 +445,7 @@ export function start(
     const alive = !!life && lifeWanted()
     if (life) life.group.visible = alive
     if (!life || !alive) {
-      stirring = false
+      stirring = nearby = false
       tell(life && lively ? 'idle' : lively ? 'unmade' : 'off')
       return dock(timed ? at : undefined, false)
     }
@@ -462,8 +463,13 @@ export function start(
         shade: rigged.casts ? (rigged.sun.strength * sunway.y) / (rigged.sun.strength * sunway.y + rigged.sky.strength) : 0,
         share: [1, 0.85, 0.65, 0.5][quality.level] ?? 1,
         arrive: motion.arrive(moving, time),
+        x: pose.x,
+        z: pose.z,
+        // A little more than the view holds, so that what is about to come into it counts.
+        reach: (Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(pose.tilt))) / pose.zoom) * 1.15 + 40,
       }) > 0
     const c = life.census()
+    nearby = c.near > 0
     tell(JSON.stringify({ state: moving ? 'moving' : 'still', second: Math.floor(sim / 1000), run: Math.floor(motion.run / 1000), ...c }))
   }
   /** What map life is doing, on the canvas for the page's tests. Written only when it changes: at most once a second. */
@@ -629,7 +635,8 @@ export function start(
       if (labouring()) flow = window.setTimeout(drift, (lull = Math.min(60000, lull * 2)))
       else {
         lull = 2000
-        flow = window.setTimeout(drift, 30)
+        // Moving water or a mover in the view is drawn at once; with everything that moves out of sight the view is only looked at again.
+        flow = window.setTimeout(drift, paceFor(afloat() || nearby))
       }
     }
     if (walk) {

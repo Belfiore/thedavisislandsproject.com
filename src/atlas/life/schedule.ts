@@ -173,6 +173,9 @@ export const settle = 600,
  * (reduced motion, a slow machine, the lowest level) it does not run on: the movers stand where
  * the chosen time puts them.
  */
+/** The longest step the movers' clock takes in one frame, in milliseconds: a hitch does not throw everything forward. */
+export const stride = 250
+
 export function simClock() {
   let held = NaN,
     run = 0,
@@ -191,7 +194,7 @@ export function simClock() {
       } else if (at !== held) {
         held = at
         run = 0
-      } else if (moving && Number.isFinite(then)) run = (run + Math.min(250, Math.max(0, now - then))) % replay
+      } else if (moving && Number.isFinite(then)) run = (run + Math.min(stride, Math.max(0, now - then))) % replay
       then = now
       const sim = at + run
       if (!(Math.abs(sim - last) <= leap)) jumped = now
