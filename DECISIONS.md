@@ -909,3 +909,67 @@ and in the Village, and because the notice that they are illustrative is there.
   up over the foot of the slider's row, below the thumb, and stops short of the quick times.
 - **The open panel still covers half a phone's map.** That is the weakness recorded above for the
   time-of-day work; this change does not make it larger and does not fix it.
+
+## With nothing that moves in sight, the view is looked at five times a second
+
+Map life first kept the loop drawing thirty times a second whenever anything was in being
+anywhere on the island, which is nearly always. A view of dry streets with no car in it was
+drawn as often as one full of them.
+
+- **What counts is what is in or near the view.** Each frame counts the movers within the view's
+  reach and a little more. With none, and no water in sight, the water's one timer waits 200 ms
+  in place of 30 (`paceFor` in `src/atlas/quality.ts`).
+- **It is a compromise, not a return to rest.** The view is still drawn five times a second so
+  that a car coming into it is met at the edge. Coming fully to rest needs the movers to say when
+  the next of them will arrive, which they do not yet do.
+- **A held hour keeps its pace.** The movers' clock advances by at most 250 ms a frame, so a
+  200 ms wait and a frame still add up to less than a stride, and a test holds that.
+- **A thing that stands where it is does not count** once it has come: a parked car asks for no
+  frame.
+
+## The Village has its own people and its own parked cars, laid on the street model's ground
+
+Looked at closely at a weekday lunch, the Village read as deserted: about one moving car in the
+block, nobody on foot and every painted stall empty. The brief asks for more in the Village at
+lunch, and says to improve what looks wrong.
+
+- **People walk the two pavements,** not the street graph. The graph has no pavements: it sent
+  people down the alley and through the car parks behind the shops. The lines they keep are laid
+  on the street model's own ground (`src/atlas/life/village.ts`): 13.1 to 14.1 m from the
+  centreline, behind the kerb line where it stands farthest out and clear of the nearest shop
+  front, at the walk's height, and down to the carriageway where a line crosses Biscayne Avenue.
+- **Cars stand in the marked spaces the lidar shows:** one between each two stripes of a bay that
+  a car drives into nose first from its own side of the street, with stripes a car's width apart
+  that stop short of the travel lanes. That is 41 spaces in five bays. Three bays are left empty
+  because what they mark is not known: their stripes are closer than a car is wide, or slant the
+  other way, or reach into the lanes. The City's 85 parking points are not used: they say a space
+  exists, not where its stripes are, and a car must stand between stripes that are drawn.
+- **Both are numbered by the Village's own pattern** (`activity('village')`), which the day's
+  rhythm already described as "cars and people in the Village". About nineteen people at lunch
+  and fifteen in the evening, five or six between, and nobody at the level the Village keeps
+  overnight, when its doors are shut. About half the spaces at lunch and in the evening, a fifth
+  between, one or two cars overnight. Every number is illustrative.
+- **A parked car is not traffic.** It has its own kind, so the weekday shape, which is a rule
+  about cars on the move, does not count it. It carries no lights, is its true size at any
+  distance, and comes and goes by fading over three seconds: it is not seen to drive in.
+- **What was tried and dropped:** a stream of extra car trips to the Village. It made midday 85%
+  of the evening peak, outside the 60 to 70% the brief gives, so it was removed and the test was
+  left as it was.
+- **Much of the east pavement is under the Village Shops' canopy,** and people under it cannot
+  be seen from above. That is the street as it is built.
+
+## People are drawn up to half as large again, until they stand twelve pixels tall
+
+At true size a person over the Village is seven pixels tall and the pavements read as empty
+however many are on them. People are drawn up to 1.5 times their size until they stand twelve
+pixels tall, which is close in over a single block; a dog is enlarged as its walker is. Nobody is
+ever drawn taller than a car is long. Cars and boats are unchanged: their true size from the
+middle zooms in.
+
+## There is room for the most of every model there ever is at once
+
+A mover with no slot is not drawn, and one that lost its slot for a moment would blink. At the
+weekday evening peak there were, for a few seconds at a time, more saloons than slots. Room for
+cars and carts now covers the most there are at once through a weekday, a Saturday and a summer
+Thursday with a tenth to spare, and a test counts them. Room for people and dogs, which was far
+above the most ever seen, was trimmed to pay for it. Net, about 1,900 more triangles.

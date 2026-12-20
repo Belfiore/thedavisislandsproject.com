@@ -206,10 +206,12 @@ a better way; `DECISIONS.md` and the pull request's README describe the result.
   five. The restart is a jump of the movers' clock, so it fades like any other.
 - **`update(sim, look)` and `census()`** in place of `update(sim, at, view)` and `summary()`.
   `look` carries the scale, the darkness, the sun and the share of movers the level draws.
-- **Capacity is a share, not a table.** There is room for 36 saloons, 32 taller cars, 18
-  pickups, 16 carts, 110 people, 28 dogs, 16 bicycles, 5 aeroplanes, 2 helicopters and 57 boats
+- **Capacity is a share, not a table.** There is room for 52 saloons, 46 taller cars, 24
+  pickups, 20 carts, 80 people, 24 dogs, 16 bicycles, 5 aeroplanes, 2 helicopters and 57 boats
   of eight kinds, and a level draws all of what is about, 85%, 65% or half. Which movers are kept
-  is fixed by each mover's own seed, so stepping a level down does not reshuffle the island.
+  is fixed by each mover's own seed, so stepping a level down does not reshuffle the island. The
+  room for cars and carts was raised late, when a count through three days showed the weekday
+  evening peak could hold more saloons than there were places for.
 - **The water has a lane, not a cost field alone.** Routes out of the canals are found on the
   grid; round the island, boats follow a lane by bearing from a point in the middle, with the
   sector behind the bridges closed. A test found nineteen boats whose way out crossed the
@@ -226,3 +228,12 @@ a better way; `DECISIONS.md` and the pull request's README describe the result.
   watching. On a machine with no graphics card the atlas stills everything after two frames, so
   there were no frames to count. The flag keeps things moving for a test; nothing links to it.
 - **Budgets as measured** are in the README. Three draws by day and two at night, as planned.
+- **The Village got its own people and parked cars.** The plan put Village walkers on the street
+  graph like everyone else. Looked at closely, lunch in the Village was one car and nobody on
+  foot, with every stall empty. People now keep to lines on the street model's two pavements and
+  cars stand in the stalls the lidar shows, both numbered by the Village's own pattern
+  (`src/atlas/life/village.ts`).
+- **With nothing that moves in sight the view is looked at five times a second,** not thirty.
+  The plan had the loop draw at speed whenever anything was in being anywhere.
+- **People are drawn up to half as large again** until they stand twelve pixels tall. The plan
+  enlarged them only in the far view, where they are not drawn at all.
