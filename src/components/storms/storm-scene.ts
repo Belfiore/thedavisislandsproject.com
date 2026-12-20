@@ -594,8 +594,13 @@ export function start(
     uRain: { value: 0 },
     uFall: { value: new T.Vector3(0, -26, 0) },
     uBox: { value: new T.Vector3(110, 80, 110) },
-    uLength: { value: 2.6 },
     uTint: { value: new T.Color() },
+    /** The drawing buffer's size in pixels, for streaks of a set width on screen. */
+    uViewport: { value: new T.Vector2(1, 1) },
+    /** How hard the wind blows, 0 to 1: it bends the trees. */
+    uGale: { value: 0 },
+    /** The way to the storm's centre across the ground, for the cloud's bands. */
+    uStorm: { value: new T.Vector2(0, -1) },
     uRainView: { value: new T.Matrix4() },
     /** The cloud deck and the water at full detail (1) or plainer (0): the level's to say. */
     uDetail: { value: 1 },
@@ -604,7 +609,15 @@ export function start(
   // ── The film of wet over the atlas's materials, and two things only the replay needs of them:
   //    a house on a permitted lot comes down on its day, and a boat afloat rides the water. ──
   const soaked = new Set<T.Material>()
-  function soak(material: T.Material, lots = false, floats = false) {
+  function soak(
+    material: T.Material,
+    lots = false,
+    floats = false,
+    /** Plants, which lean and sway in the wind. */
+    sway = false,
+    /** The bay bottom: wet wherever the bay has left it. */
+    bed = false,
+  ) {
     if (soaked.has(material) || !(material instanceof T.MeshLambertMaterial)) return
     soaked.add(material)
     material.onBeforeCompile = (shader) => {
@@ -614,7 +627,8 @@ export function start(
           '#include <common>',
           '#include <common>\nvarying vec3 vStormWorld;\n' +
             (lots ? 'attribute float aGone;\nuniform float uAfter;\n' : '') +
-            (floats ? 'attribute float aFloat;\nuniform float uLift;\n' : ''),
+            (floats ? 'attribute float aFloat;\nuniform float uLift;\n' : '') +
+            (sway ? 'uniform float uTime;\nuniform vec2 uWind;\nuniform float uGale;\n' : ''),
         )
         .replace(
           '#include <color_vertex>',
@@ -629,18 +643,26 @@ export function start(
             (lots
               ? 'transformed.y = mix(transformed.y, min(transformed.y, 0.6), stormGone);\n'
               : '') +
-            (floats ? 'transformed.y += aFloat * uLift;\n' : ''),
+            (floats ? 'transformed.y += aFloat * uLift;\n' : '') +
+            (sway ? glsl.swayVertex : ''),
         )
         .replace(
           '#include <project_vertex>',
           '#include <project_vertex>\nvec4 stormAt = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nstormAt = instanceMatrix * stormAt;\n#endif\nvStormWorld = (modelMatrix * stormAt).xyz;',
         )
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\n' + glsl.soakPars)
+        .replace(
+          '#include <common>',
+          '#include <common>\n' + (bed ? '#define STORM_BED\n' : '') + glsl.soakPars,
+        )
         .replace('#include <opaque_fragment>', glsl.soakFragment + '#include <opaque_fragment>')
     }
     material.customProgramCacheKey = () =>
-      'storm' + (lots ? ':lots' : '') + (floats ? ':floats' : '')
+      'storm' +
+      (lots ? ':lots' : '') +
+      (floats ? ':floats' : '') +
+      (sway ? ':sway' : '') +
+      (bed ? ':bed' : '')
     material.needsUpdate = true
   }
   /** A fallen house casts no shadow: the same fall, for the shadow pass. */
@@ -737,7 +759,9 @@ export function start(
         o.raycast = () => {}
         const lit = [o.material].flat().some((m) => m instanceof T.MeshLambertMaterial)
         if (lotted && lit) dateLots(o)
-        for (const m of [o.material].flat()) soak(m, lotted && lit)
+        // The atlas's plants are instanced meshes in a group it names Greenery.
+        const plant = o instanceof T.InstancedMesh && o.parent?.name === 'Greenery'
+        for (const m of [o.material].flat()) soak(m, lotted && lit, false, plant)
       })
     each(isle.group, true)
     each(around.group, true)
@@ -814,7 +838,7 @@ export function start(
     mesh.receiveShadow = true
     mesh.raycast = () => {}
     scene.add(mesh)
-    soak(mesh.material)
+    soak(mesh.material, false, false, false, true)
     mesh.userData.storm = true
   }
 
@@ -904,27 +928,27 @@ export function start(
   const daylight = new T.HemisphereLight('#f3f7fb', '#e8dcc3', 1)
   scene.add(sun, sun.target, daylight)
 
-  // ── Rain: streaks in a box that travels with the camera ──
+  // ── Rain: streaks in a box that travels with the camera, one quad each, drawn in one call. The
+  //    shader stretches each along its fall in the wind and lights it by lightning and the lamps. ──
   const drops = 5200
-  const rainGeometry = new T.BufferGeometry()
+  const rainGeometry = new T.InstancedBufferGeometry()
   {
-    const position = new Float32Array(drops * 6),
-      end = new Float32Array(drops * 2),
-      seed = new Float32Array(drops * 2)
+    // A quad: across (-1 or 1) and along (0 at the head of a streak, 1 at its tail).
+    rainGeometry.setAttribute(
+      'position',
+      new T.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0]), 3),
+    )
+    rainGeometry.setIndex([0, 2, 1, 1, 2, 3])
+    const drop = new Float32Array(drops * 4)
     let n = 7
     const random = () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296
-    for (let i = 0; i < drops; i++) {
-      const [x, y, z, s] = [random() * 110, random() * 80, random() * 110, random()]
-      position.set([x, y, z, x, y, z], i * 6)
-      end.set([0, 1], i * 2)
-      seed.set([s, s], i * 2)
-    }
-    rainGeometry.setAttribute('position', new T.BufferAttribute(position, 3))
-    rainGeometry.setAttribute('aEnd', new T.BufferAttribute(end, 1))
-    rainGeometry.setAttribute('aSeed', new T.BufferAttribute(seed, 1))
+    for (let i = 0; i < drops; i++)
+      drop.set([random() * 110, random() * 80, random() * 110, random()], i * 4)
+    rainGeometry.setAttribute('aDrop', new T.InstancedBufferAttribute(drop, 4))
+    rainGeometry.instanceCount = drops
   }
   // The rain is always close to the eye, so it is drawn through its own near view and over the scene.
-  const rain = new T.LineSegments(
+  const rain = new T.Mesh(
     rainGeometry,
     new T.ShaderMaterial({
       vertexShader: glsl.rainVertex,
@@ -1339,6 +1363,7 @@ export function start(
     const most = Math.min(levels[quality].pixelRatio, width < 700 ? 1.5 : 1.6)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, most))
     renderer.setSize(width, height, false)
+    renderer.getDrawingBufferSize(u.uViewport.value)
     poke()
   }
   const sized = new ResizeObserver(resize)
@@ -1498,6 +1523,8 @@ export function start(
     // The wind, the water and the wet.
     const toward = s.windToward * degrees
     const gale = smooth(8, 70, s.wind)
+    u.uGale.value = gale
+    u.uStorm.value.set(Math.sin(s.centre.bearing * degrees), -Math.cos(s.centre.bearing * degrees))
     u.uWind.value.set(Math.sin(toward), -Math.cos(toward)).multiplyScalar(0.6 + 2.4 * gale)
     u.uChop.value = 0.45 + 1.45 * gale
     u.uMurk.value = Math.max(gale, smooth(4, 6.5, s.highest) * (after ? 0 : 1))
@@ -1518,13 +1545,9 @@ export function start(
     if (buoys) buoys.position.y = u.uLift.value
     u.uRain.value = 0.26 * s.rain
     rain.visible = s.rain > 0.02 && !hidden.has('rain')
-    rainGeometry.setDrawRange(0, Math.round(drops * levels[quality].rain) * 2)
+    rainGeometry.instanceCount = Math.round(drops * levels[quality].rain)
     u.uFall.value.set(Math.sin(toward) * s.wind * 0.46, -24, -Math.cos(toward) * s.wind * 0.46)
-    u.uTint.value
-      .copy(look.cloudLit)
-      .lerp(look.horizon, 0.5)
-      .multiplyScalar(1.2)
-      .addScalar(flash * 0.5)
+    u.uTint.value.copy(look.cloudLit).lerp(look.horizon, 0.5).multiplyScalar(1.2)
     probe?.end('sky')
     probe?.begin('glow')
     glow(u.uOut.value, u.uHighest.value)
@@ -1667,7 +1690,7 @@ export function start(
     running,
     software,
     lamps: lamps.length,
-    rainDrawn: rain.visible ? rainGeometry.drawRange.count / 2 : 0,
+    rainDrawn: rain.visible ? rainGeometry.instanceCount : 0,
     shadowsOn: sun.castShadow,
     shadowMap: sun.shadow.mapSize.x,
     buffer: [renderer.domElement.width, renderer.domElement.height],

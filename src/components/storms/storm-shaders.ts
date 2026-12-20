@@ -65,6 +65,7 @@ uniform vec2 uWind;
 uniform float uScud;
 uniform float uMist;
 uniform float uDetail;
+uniform vec2 uStorm;
 varying vec3 vDir;
 float deck(vec2 p, vec2 drift) {
   float a = texture2D(uNoise, p * 0.05 + drift * 0.004).r;
@@ -83,7 +84,10 @@ void main() {
   vec2 p = d.xz / (up + 0.17);
   vec2 drift = uWind * uTime;
   float n = deck(p, drift);
-  float from = mix(0.74, 0.2, uCover);
+  // Inside the storm the deck comes in bands lying across the way to its centre, thicker and
+  // thinner, moving with it. Drawn from the best track's place, not from radar.
+  float bands = sin(dot(p, uStorm) * 0.85 - uTime * 0.3 + n * 3.0);
+  float from = mix(0.74, 0.2, uCover) - 0.1 * uScud * bands;
   float density = smoothstep(from, from + mix(0.2, 0.36, uCover), n);
   // Thickness toward the sun against thickness here: thin edges catch the light, bellies stay dark.
   // At the plainer levels the deck is read once, and lit evenly.
@@ -100,7 +104,22 @@ void main() {
   colour += sun * (1.0 - density) * (1.0 - scud);
   colour = mix(colour, cloud, density * mix(0.4, 1.0, rise));
   colour = mix(colour, uCloudDark * 0.72, scud * rise * 0.75);
-  colour += flashGlow(d) * (0.2 + 0.8 * density) * rise;
+  // Lightning lights the cloud from inside: the thick of the deck toward the strike glows, the
+  // rest of the sky only a little.
+  if (uFlash > 0.001) {
+    float toward = max(dot(d, uFlashDir), 0.0);
+    float body = smoothstep(0.3, 0.85, n) * density;
+    colour += vec3(0.72, 0.8, 1.0) * uFlash * rise *
+      (0.08 + 0.35 * density * pow(toward, 2.0) + 2.6 * body * pow(toward, 7.0));
+  }
+  // Shafts of rain hanging from the deck toward the horizon, heaviest toward the storm. Drawn.
+  if (uDetail > 0.5 && uMist > 0.05) {
+    float turn = atan(d.z, d.x) / 6.2832;
+    float shaft = texture2D(uNoise, vec2(turn * 14.0, 0.21 - uTime * 0.004)).r;
+    float towardStorm = 0.55 + 0.45 * dot(normalize(d.xz + vec2(1e-5)), uStorm);
+    float hang = smoothstep(0.42, 0.7, shaft) * (1.0 - smoothstep(0.02, 0.24, d.y)) * smoothstep(-0.04, 0.0, d.y);
+    colour = mix(colour, mix(uCloudDark, uFogColor, 0.5), hang * towardStorm * uMist * 0.62);
+  }
   // The horizon is lost in haze, and more of it in rain.
   colour = mix(uFogColor, colour, smoothstep(-0.03, 0.07 + uMist * 0.3, d.y));
   gl_FragColor = vec4(colour, 1.0);
@@ -171,6 +190,7 @@ uniform vec3 uShallow;
 uniform vec3 uDeep;
 uniform vec3 uAmbient;
 uniform float uDetail;
+uniform float uGale;
 varying vec3 vWorld;
 ${shade}
 vec3 wave(vec2 p, float size, vec2 drift) {
@@ -221,6 +241,12 @@ void main() {
   // The body of the water: green shallows and a deeper bay, greyed and browned as the storm stirs it.
   vec3 body = mix(uShallow, uDeep, smoothstep(0.0, 0.3, offshore));
   body *= 0.9 + 0.16 * d.z + 0.06 * c.z;
+  // Water over the streets is the bay with the street's silt in it, pushed along by the wind.
+  float silt = sheet * smoothstep(0.0, 0.6, depth) * (0.3 + 0.3 * uGale);
+  if (silt > 0.01) {
+    float flow = uDetail > 0.5 ? wave(p + along * uTime * (0.6 + 1.6 * uGale), 9.0, vec2(0.0)).z : 0.5;
+    body = mix(body, vec3(0.2, 0.16, 0.09) * (0.85 + 0.35 * flow), silt);
+  }
   float shaded = 1.0 - cloudShade(p, uWind * uTime);
   vec3 light = uAmbient + uSunColor * max(dot(n, uSunDir), 0.0) * 0.55 * shaded;
   vec3 colour = body * light;
@@ -232,6 +258,8 @@ void main() {
   mirror = min(mirror, 0.9) * mix(1.0, 0.62, uMurk);
   // By night the eye finds water by the sky in it: the picture gives it a little more than physics would.
   mirror = max(mirror, 0.55 * uNight);
+  // Silty water moving over a street is no clean mirror.
+  mirror *= 1.0 - 0.5 * silt;
   colour = mix(colour, above, mirror);
   // The sun on the wavelets that face it, through whatever cloud there is.
   float facing = max(dot(n, normalize(uSunDir + eye)), 0.0);
@@ -254,6 +282,11 @@ void main() {
     float caps = wave(p + along * dot(p, along) * -0.55, 23.0, along * 0.05).z * b.z * 1.9;
     white += smoothstep(0.7, 0.98, caps) * max(uChop - 0.9, 0.0) * 0.22 * (1.0 - sheet);
   }
+  // Spray where the bay breaks on the seawall in a gale, in bursts.
+  if (sea < 8.0 && uChop > 1.0) {
+    float burst = smoothstep(0.55, 0.95, a.z * 0.6 + b.z * 0.6 + 0.35 * sin(uTime * 2.7 + dot(p, across) * 0.23));
+    white += (1.0 - smoothstep(0.0, 8.0, sea)) * (1.0 - sheet) * burst * (uChop - 1.0) * 0.55;
+  }
   vec3 foam = vec3(0.86, 0.9, 0.88) * (uAmbient * 1.6 + uSunColor * 0.3 + flashGlow(vec3(0.0, 1.0, 0.0)) * 0.3);
   colour = mix(colour, foam, clamp(white, 0.0, 0.7));
 
@@ -265,32 +298,77 @@ void main() {
   #include <colorspace_fragment>
 }`
 
+/**
+ * Rain: each drop a thin quad from its head back along the way it falls, so a drop driven by the
+ * wind slants and a fast one streaks. Its strength follows the best track's rain (uRain); within
+ * that, bands of the cloud's noise sweeping with the wind make it come in sheets, about as much
+ * rain on the whole. A flash of lightning lights every streak; a lamp still burning warms those
+ * near it. Drawn, not measured.
+ */
 export const rainVertex = /* glsl */ `
 uniform float uTime;
 uniform vec3 uFall;
 uniform vec3 uBox;
-uniform float uLength;
 uniform mat4 uRainView;
-attribute float aEnd;
-attribute float aSeed;
+uniform vec2 uViewport;
+uniform vec2 uWind;
+uniform sampler2D uNoise;
+attribute vec4 aDrop;
 varying float vFade;
+varying vec2 vAt;
+varying vec3 vWorld;
 void main() {
+  float seed = aDrop.w;
+  vec3 fall = uFall * (0.8 + 0.4 * seed);
   // Each drop falls through a box that travels with the camera, and comes round again.
-  vec3 at = position + uFall * (uTime * (0.8 + 0.4 * aSeed));
-  at = mod(at - cameraPosition + uBox * 0.5, uBox) - uBox * 0.5;
+  vec3 at = mod(aDrop.xyz + fall * uTime - cameraPosition + uBox * 0.5, uBox) - uBox * 0.5;
   float far = length(at);
-  at += cameraPosition - normalize(uFall) * aEnd * uLength * (0.7 + 0.6 * aSeed);
-  vFade = (1.0 - aEnd * 0.75) * smoothstep(3.0, 14.0, far) * (1.0 - smoothstep(uBox.x * 0.32, uBox.x * 0.5, far));
-  // The rain's own near view: it is always close to the eye.
-  gl_Position = uRainView * vec4(at, 1.0);
+  vec3 head = at + cameraPosition;
+  // A streak is the way a drop falls in a twentieth of a second, as an eye or a camera sees it.
+  vec3 tail = head - fall * (0.045 + 0.03 * seed);
+  vec4 a = uRainView * vec4(head, 1.0);
+  vec4 b = uRainView * vec4(tail, 1.0);
+  // The bands: where the cloud's noise, drifting with the wind, is thick, the rain is heavier.
+  float band = texture2D(uNoise, head.xz * 0.0016 - uWind * uTime * 0.0045 + seed * 0.003).g;
+  float sheets = mix(0.3, 1.75, smoothstep(0.32, 0.68, band));
+  vFade = sheets * smoothstep(2.5, 12.0, far) * (1.0 - smoothstep(uBox.x * 0.3, uBox.x * 0.5, far));
+  // Behind the eye there is nothing to draw.
+  if (a.w < 0.6 || b.w < 0.6) vFade = 0.0;
+  vec2 sa = a.xy / a.w * uViewport, sb = b.xy / b.w * uViewport;
+  vec2 dir = sb - sa;
+  float reach = length(dir);
+  dir = reach > 0.001 ? dir / reach : vec2(0.0, 1.0);
+  vec2 side = vec2(-dir.y, dir.x);
+  // Two and a half pixels across close by, about one farther off: a thin streak, not a rod.
+  float wide = mix(2.6, 1.2, smoothstep(4.0, 30.0, far));
+  vec4 p = mix(a, b, position.y);
+  p.xy += side * position.x * wide / uViewport * p.w;
+  vAt = position.xy;
+  vWorld = mix(head, tail, position.y);
+  gl_Position = p;
 }`
 
 export const rainFragment = /* glsl */ `
 uniform vec3 uTint;
 uniform float uRain;
+uniform float uFlash;
+uniform float uNight;
+uniform vec3 uGlow;
+uniform sampler2D uLights;
+uniform vec4 uLightFrame;
 varying float vFade;
+varying vec2 vAt;
+varying vec3 vWorld;
 void main() {
-  gl_FragColor = vec4(uTint, vFade * uRain);
+  float across = sqrt(max(1.0 - abs(vAt.x), 0.0));
+  // Brightest a little behind the head, fading to nothing at the tail.
+  float along = smoothstep(0.0, 0.12, vAt.y) * (1.0 - smoothstep(0.45, 1.0, vAt.y));
+  float strength = min(1.0, 2.4 * vFade * uRain * across * along);
+  if (strength < 0.003) discard;
+  vec3 colour = uTint + vec3(0.75, 0.82, 1.0) * uFlash * 1.8;
+  float lamps = texture2D(uLights, (vWorld.xz - uLightFrame.xy) * uLightFrame.zw).r;
+  colour += uGlow * lamps * uNight * 2.2;
+  gl_FragColor = vec4(colour, strength);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -357,11 +435,37 @@ export const soakFragment = /* glsl */ `
   vec3 stormUp = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
   float stormFlat = clamp(dot(normal, stormUp), 0.0, 1.0);
   float stormGlance = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 4.0);
-  outgoingLight *= (1.0 - 0.24 * uWet) * (1.0 - cloudShade(vStormWorld.xz, uWind * uTime));
-  outgoingLight = mix(outgoingLight, uSheen, uWet * stormFlat * (0.05 + 0.6 * stormGlance));
+  float stormWet = uWet;
+  #ifdef STORM_BED
+  // Mud the bay has just left is wet whatever the sky does, and holds water in its hollows.
+  float stormPool = smoothstep(0.5, 0.68, texture2D(uNoise, vStormWorld.xz * 0.0045).b);
+  stormWet = 1.0 + 0.8 * stormPool;
+  outgoingLight *= 1.0 - 0.25 * stormPool;
+  #endif
+  outgoingLight *= (1.0 - 0.24 * min(stormWet, 1.0)) * (1.0 - cloudShade(vStormWorld.xz, uWind * uTime));
+  outgoingLight = mix(outgoingLight, uSheen, min(1.0, stormWet * stormFlat * (0.05 + 0.6 * stormGlance)));
   float stormLamps = texture2D(uLights, (vStormWorld.xz - uLightFrame.xy) * uLightFrame.zw).r;
   // Lamps light the ground and the foot of a wall, not the roof above them.
   float stormLow = (1.0 - smoothstep(2.5, 8.0, vStormWorld.y)) * smoothstep(-1.2, 0.3, vStormWorld.y);
   outgoingLight += diffuseColor.rgb * uGlow * stormLamps * uNight * stormLow * (0.22 + 0.78 * stormFlat);
 }
+`
+
+/**
+ * Plants lean with the wind and sway in its gusts: nothing at the foot, most at the crown, and as
+ * far as the plant is tall. Drawn from the modelled wind; it is not a measurement of anything.
+ */
+export const swayVertex = /* glsl */ `
+#ifdef USE_INSTANCING
+if (uGale > 0.02) {
+  vec3 stormFoot = instanceMatrix[3].xyz;
+  float stormUp = max(transformed.y, 0.0);
+  float stormGust = 0.65 + 0.35 * sin(uTime * (1.2 + 0.7 * fract(stormFoot.x * 0.13)) + stormFoot.x * 0.21 + stormFoot.z * 0.17);
+  mat3 stormM = mat3(instanceMatrix);
+  vec3 stormScale = vec3(dot(stormM[0], stormM[0]), dot(stormM[1], stormM[1]), dot(stormM[2], stormM[2]));
+  vec2 stormLean = normalize(uWind + vec2(1e-4)) * uGale * stormGust * 0.06 * stormUp * stormUp * sqrt(stormScale.y);
+  // A plant's matrix is a turn and a stretch, so its inverse is its transpose over its stretch squared.
+  transformed += (vec3(stormLean.x, 0.0, stormLean.y) * stormM) / stormScale;
+}
+#endif
 `
