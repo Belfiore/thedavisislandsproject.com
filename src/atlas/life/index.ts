@@ -16,9 +16,9 @@ import { streetLife } from './traffic'
 
 /** How many of each model there is room for. A mover with no room is not drawn. */
 export const room: Record<Model, number> = {
-  saloon: 30,
-  tall: 28,
-  pickup: 14,
+  saloon: 36,
+  tall: 32,
+  pickup: 18,
   cart: 16,
   person: 110,
   dog: 28,

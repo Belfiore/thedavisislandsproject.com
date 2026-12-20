@@ -564,6 +564,10 @@ export default function About() {
           <p>
             On today’s map the light follows the time of day in Tampa, or a time you choose. The
             sun’s height and direction, sunrise and sunset are computed for the date. {illustrative}{' '}
+            Nothing that moves is a real car, boat, aircraft or person, none is labelled, and none
+            is drawn for an earlier year. The helicopters at Tampa General follow no schedule, and
+            the two rooftop pads they use are drawn where the scene’s dressing puts them, not from a
+            survey of the roof. The time panel has a switch that turns all of it off.{' '}
             Only the street lamps the Village survey records as lanterns or cobra heads glow after
             dark. No other lamp on the island is mapped, so none is lit. A lit window on a house or
             a block of flats is drawn by rule on a wall with no recorded windows: it marks neither a

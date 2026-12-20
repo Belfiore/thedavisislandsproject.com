@@ -1,6 +1,6 @@
 # The 3D atlas in motion: what is known, described and assumed
 
-Written 2026-12-20 for the time-of-day work on `/explore` and `/village`. This file was to come from the map life work (moving traffic, people, boats and aircraft). That work has not been built: at commit `55479ce` and on this branch the atlas has no moving traffic, no people and no aircraft, and no build order with stretch steps. So this file starts here, and it covers only what the time of day needs.
+Written 2026-12-20 for the time-of-day work on `/explore` and `/village`, and extended the same day for map life: the cars, golf carts, people, boats, aircraft and helicopters that move on today's island (`src/atlas/life`). It covers what the time of day and the movement need, and says of each pattern where it comes from.
 
 It is not a research report. No traffic count, pedestrian count, marina log, lighting survey or flight record of Davis Islands is in this repository, and none was found or read for this file. Everything below is one of three things, and says which:
 
@@ -12,15 +12,21 @@ The schedule itself is `src/atlas/day-rhythm.ts`, the dated events are `src/atla
 
 ## What is applied today, and what is data only
 
-Three things that already exist on the map follow the time:
+Three things that stand still on the map follow the time:
 
 - **Lit windows.** The share of windows lit follows the hour and the sun: none by day, most in the evening, few after midnight, the hospital lit all night (`litShare`, `windowLit`). Which windows are lit is fixed by a hash, so the same time gives the same windows.
 - **Lamps.** On as the sun goes down, by the same curve as the sky's own darkening (`lampsOn`, equal to the light rig's `lamps`).
 - **Docked boats.** A modest share of the boats at the docks are away for part of the day, more at a weekend: some leave in the early morning, the others after midday, and all are home by a little after sunset (`boatAway`). At most about one boat in ten is out on a weekday and about one in five at a weekend. These shares are illustrative, not counted at any marina.
 
-Everything else in the schedule is data and pure functions with tests, and drives nothing: there is no traffic system, and none was built here. `activity(kind, time)` gives each kind of thing a level from 0 to 1, `active(seed, level)` says whether one thing is about, and `presence(seed, kind, time)` fades it in and out over six seconds of the atlas's time. They are ready for the map life work to use.
+And map life (`src/atlas/life`) draws things that move, from the same schedule:
 
-The atlas says so on the page: "Time-of-day activity and night lights are illustrative: they follow described and assumed daily patterns, not counts, logs or a schedule."
+- **Cars, golf carts, people and cyclists.** How many set out at an hour follows `activity(kind, time)`: each kind has a timetable of places, and the level says what share of the places hold a trip. Where they go follows the same levels: more to the Village at lunch and in the evening, more to the hospital at its busy hours, more toward the beach as sunset nears. Golf carts keep to island streets and are fewer after dark.
+- **Boats.** A boat that leaves a berth is the boat the marina draws there, at the times `boatTrip` gives, which are the same numbers `boatAway` uses to empty her berth. Other boats pass by day, more at a weekend; boats anchor off the beach toward sunset; and a race fleet sails only in the windows below.
+- **Aircraft and helicopters.** Light aircraft at Peter O. Knight Airport, mostly from 7 AM to 7 PM; an occasional helicopter at Tampa General's rooftop pads at any hour.
+
+Everything is a pure function of the time and a fixed seed: the same time gives the same island. Nothing is a count, a log, a schedule or a live position.
+
+The atlas says so on the page: "Movement, time-of-day activity and night lights are illustrative: the cars, boats, people and aircraft show plausible activity on today’s roads and waterways from described and assumed daily patterns, not counts, logs, a schedule or live tracking."
 
 ## The daily patterns
 
@@ -28,36 +34,52 @@ The hours and levels in the schedule are the atlas's own choices for drawing eac
 
 | Pattern | Basis | Second basis | Today | What it is |
 |---|---|---|---|---|
-| Early morning | plausible assumption | | applied today | Joggers and dog walkers on the Davis Island Trail and Severn Avenue. Boats leaving the marinas and the Seaplane Basin ramp, more of them at a weekend. Applied to the docked boats only. |
-| Weekday morning commute and school run | plausible assumption | | data only | More cars on the Davis Islands bridges, Davis Boulevard and the Tampa General loop on a weekday morning. |
-| Lunch | described by Seb | | data only | More cars in the Village, and more traffic heading to Tampa General than to houses. Some visitors come to the island only for lunch and leave afterward. |
-| Working hours | plausible assumption | | data only | Construction crews and trucks only where the scene already shows construction or data supports it; otherwise few and generic. No building is added and no lot is changed. |
-| Older residents | described by Seb | plausible assumption (the timing: out walking in the morning and the late afternoon) | data only | At home for parts of the day and out walking at others. |
-| Afternoon | plausible assumption | | applied today | Marina and yacht club activity, more of it at a weekend. Golf carts on island roads only, never on the bridges. The brief gives this pattern no basis, so it is held as the weakest. Applied to the docked boats only. |
+| Early morning | plausible assumption | | applied today | Joggers and dog walkers on the Davis Island Trail and Severn Avenue. Boats leaving the marinas and the Seaplane Basin ramp, more of them at a weekend. |
+| Weekday traffic | described by Seb | plausible assumption (the levels, and the hospital’s share of the morning) | applied today | Cars on the bridges and Davis Boulevard on a weekday, in the shape the owner's brief of 2026-12-20 gives for a count on Davis Boulevard: quiet from about 2 to 5 AM, a morning peak around 7:15 AM, midday at about 60 to 70 percent of the evening peak, an evening peak from about 4 to 6 PM, activity continuing to about 8 PM, and quieter after about 9 PM. The count itself is not in this repository and was not read. No school bus or school drop-off is drawn. |
+| Lunch | described by Seb | | applied today | More cars in the Village, and more traffic heading to Tampa General than to houses. Some visitors come to the island only for lunch and leave afterward. |
+| Working hours | plausible assumption | | data only | Construction crews and trucks only where the scene already shows construction or data supports it. No building is added and no lot is changed. Today's scene marks no cleared or rebuilding lot, so none is drawn. |
+| Older residents | described by Seb | plausible assumption (the timing: out walking in the morning and the late afternoon) | applied today | At home for parts of the day and out walking at others. |
+| Afternoon | plausible assumption | | applied today | Marina and yacht club activity, more of it at a weekend. Golf carts on island roads only, never on the bridges. The brief gives this pattern no basis, so it is held as the weakest. |
 | Cruise departures | plausible assumption | | not drawn | Around 3:30 to 4 PM on Sparkman Channel, as the brief states it. No sailing schedule was read. Not drawn: the scene has no big ships, and neither Harbour Island nor the port shorelines are drawn. The brief gives this pattern no basis. |
-| Sunset | from research | described by Seb (the same pattern) | data only | More people, cars, carts and cyclists heading down Severn Avenue to Davis Islands Beach and the south tip, with boats anchored offshore. Tied to the computed sunset for the date. |
-| Evening | plausible assumption | | applied today | Dinner traffic in the Village, then quieter. Applied to the lit shopfronts only. |
-| Night | plausible assumption | | applied today | At 9 PM, for example: few cars, few people, and mostly still boats at the marinas and docks. Applied to the docked boats, all home, and to the windows going dark after midnight. |
-| Tampa General | plausible assumption | | applied today | Shift-change traffic, drawn around 7 AM and 7 PM, and occasional Aeromed helicopter flights at plausible times. Never presented as a real schedule. The brief gives this pattern no basis beyond "plausible times". Applied to the hospital's windows only, lit through the night. |
-| Ordinary daytime | plausible assumption | | data only | Not one of the patterns the brief lists. A middling level between the listed patterns, so the hours between them are not drawn as quiet as the night. |
+| Sunset | from research | described by Seb (the same pattern) | applied today | More people, cars, carts and cyclists heading down Severn Avenue to Davis Islands Beach and the south tip, with boats anchored offshore. Tied to the computed sunset for the date. |
+| Evening | plausible assumption | | applied today | Dinner traffic in the Village, then quieter. At a weekend, a lower late-afternoon rise in cars than a weekday's. |
+| Night | plausible assumption | | applied today | At 9 PM, for example: few cars, few people, and mostly still boats at the marinas and docks. |
+| Tampa General | plausible assumption | | applied today | Shift-change traffic, drawn around 7 AM and 7 PM, and occasional Aeromed helicopter flights at plausible times. Never presented as a real schedule. The brief gives this pattern no basis beyond "plausible times". |
+| Ordinary daytime | plausible assumption | | applied today | Not one of the patterns the brief lists. A middling level between the listed patterns, so the hours between them are not drawn as quiet as the night. For cars it is the weekend's level only: the weekday has its own described pattern. |
+| Yacht club racing | described by Seb | | applied today | Race fleets in the windows the owner's brief of 2026-12-20 gives: Thursday evenings in the summer series, in 2026 from April 16 to October 8; an occasional Sunday afternoon; and the Full Moon series on December 17, 2026 and January 21, February 18 and March 18, 2027, around a 7 PM first warning. The club's calendar was not read from this machine. No race day is computed from the moon. |
 
 Two notes on the bases:
 
 - **Sunset** is marked "from research, and described by Seb" in the owner's brief. The research it refers to is not in this repository, so this file cannot cite it. The basis is recorded as the brief gives it; the source should be added here when it is to hand.
 - **Afternoon, Cruise departures and Tampa General** have no basis in the brief. They are held as plausible assumptions, the weakest of the three, and the schedule marks each `unstated`.
 
-### Left out: yacht club racing
+### Left out
 
-The brief describes Thursday evening races, Sunday races and the Full Moon series, and says to take the days, hours and Full Moon dates from the Davis Island Yacht Club's published calendar and cite it, and not to compute race dates from moon phases. The repository has no source for any of it, and the club's calendar could not be read from the machine this was written on. So no race is in the schedule, no race fleet is drawn on any day, and nothing is computed from the moon. It goes in when the calendar is cited.
+- **Construction activity.** The brief allows crews and trucks only at a lot the existing scene identifies as cleared or rebuilding, within the City's construction hours (Monday to Friday 7 AM to 6 PM, Saturday 8 AM to 6 PM, Sunday 10 AM to 6 PM). The scene identifies no such lot, and no building may be added, removed or changed to make one. So none is drawn.
+- **School buses and school drop-off.** The brief rules them out. The weekday morning peak is drawn as cars only.
+- **Commercial shipping.** Ships, tugs, barges and cruise ships belong on Sparkman Channel and in the port, which need Harbour Island, the mainland and the port shorelines and charted channels that the map does not draw. No large vessel is drawn anywhere, and none ever in Seddon Channel outside a Gasparilla invasion's window.
+- **Historical life.** Earlier years show nothing moving. Modern traffic is never backdated, and no period traffic was researched or built.
+
+### The weekday shape, and what is measured against it
+
+The brief describes the weekday pattern as that of a count on Davis Boulevard. A count is of vehicles passing a point in an hour. What follows it here is the number of cars that set out in an hour, over the bridges and about the island: at midday that is 60 to 70 percent of the evening peak, as described. The number of cars on the map at one moment is a different thing, because some trips are longer than others: toward sunset more cars go the length of the island to the beach, so in the winter months the evening peak shows more cars at once than its share of trips alone would. `tests/atlas-life-traffic.test.ts` checks both.
+
+The weekend's shape is an assumption: no commute, a later start, and a lower late-afternoon rise.
 
 ### Rules the schedule carries
 
 - Golf carts keep to island roads and are never drawn on the bridges.
 - No big ship is drawn in Seddon Channel. The one exception is the Gasparilla ship and its flotilla, inside an invasion's window only (`flotillaAllowed`), and nothing is drawn for it today.
 - No Cross Bay Ferry.
-- Construction crews appear only where the scene already shows construction or data supports it.
+- Construction crews appear only where the scene already shows construction or data supports it. Today none is drawn.
+- A race fleet is drawn only inside a window the brief gives. Race days are never computed from the moon.
+- A boat is never drawn at her dock and under way at once.
+- The water taxi passes the northern tip only in its hours: Monday to Thursday 11:30 AM to 6:30 PM, Friday to Sunday 11:30 AM to 9:30 PM, as the brief gives them.
+- Circuits at the airport are flown on the side the brief gives for each runway: 04 and 36 right, 22 and 18 left.
+- Helicopters land only on the two rooftop helipads the scene draws on Tampa General, and follow no schedule.
 - Past years show none of this: time of day applies only when the year control is on the record's present year.
 - With reduced motion, a change of time puts things where they are at that time and nothing moves continuously.
+- With map life switched off, in fixed mode (`?at=fixed`) and in the walk view, nothing that moves is drawn or worked out.
 
 ## The sun
 
@@ -90,7 +112,9 @@ An event is listed only with a date and time from an official source. The three 
 
 - The three event pages (City of Tampa, Tampa Riverwalk, Gasparilla Pirate Fest), the City's 2027 parade information page and the Coast Guard's special local regulation: not reachable from this machine.
 - What route the 2026 invasion sailed.
-- The Davis Island Yacht Club's race calendar.
+- The Davis Island Yacht Club's race calendar. The race windows are as the owner's brief gives them.
+- The count on Davis Boulevard that the weekday shape is described from. It is not in the repository.
+- The water taxi's hours, the airport's hours and pattern directions, the golf cart rule and the construction hours: all as the owner's brief gives them, not re-read at their sources from this machine.
 - NOAA's and the Naval Observatory's published sunrise and sunset tables: replaced by an independent calculation.
 - The research behind the Sunset pattern: not in the repository.
 - Any count of cars, people, boats or flights, and any survey of lit windows. None exists here, and none is claimed.

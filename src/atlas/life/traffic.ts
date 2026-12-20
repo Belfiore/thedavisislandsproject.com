@@ -80,14 +80,14 @@ type Place = keyof typeof places
 /**
  * How full the timetables are when the island is at its busiest, as the share of places that hold
  * a trip, and how far apart the places are. Illustrative: chosen so the map reads as a living
- * island and not as a traffic count. At the weekday evening peak about fifty cars are moving.
+ * island and not as a traffic count. At the weekday evening peak about fifty to sixty cars are moving.
  */
 export const rates = {
   bridge: { every: 7 * SECOND, full: 0.62 },
   local: { every: 30 * SECOND, full: 0.5 },
   cart: { every: 20 * SECOND, full: 0.85 },
-  foot: { every: 6 * SECOND, full: 0.42 },
-  cycle: { every: 24 * SECOND, full: 0.7 },
+  foot: { every: 4 * SECOND, full: 0.55 },
+  cycle: { every: 16 * SECOND, full: 0.7 },
 }
 /** A golf cart's top speed, in metres a second: about 23 km/h. */
 export const cartTop = 6.5

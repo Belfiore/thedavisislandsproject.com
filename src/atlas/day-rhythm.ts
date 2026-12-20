@@ -14,10 +14,11 @@
 // The same list, with the same names and bases, is in docs/3d-atlas-animation-research.md, and
 // tests/day-rhythm.test.ts fails if the two disagree.
 //
-// The atlas has no moving traffic, people or aircraft yet ("map life" is not built), so most of
-// this schedule drives nothing today. What is applied to things that already exist is at the
-// foot of the file: which windows are lit, whether the lamps are on, and whether a docked boat
-// is at its dock or away.
+// Map life (src/atlas/life) draws moving cars, carts, people, boats and aircraft from these
+// levels: how many are about at an hour follows `activity()`, and when a docked boat leaves and
+// comes home follows `boatTrip()`. What is applied to things that stand still is at the foot of
+// the file: which windows are lit, whether the lamps are on, and whether a docked boat is at
+// its dock or away.
 import { dayNumber, instantOf, shiftDays, wallOf } from './clock'
 import { clamp, smooth, sunAt } from './sky'
 import { sunDay } from './sun-times'
@@ -25,7 +26,8 @@ import { sunDay } from './sun-times'
 export type Basis = 'from research' | 'described by Seb' | 'plausible assumption'
 
 /** The line the atlas shows wherever it explains what is illustrative. */
-export const illustrative = 'Time-of-day activity and night lights are illustrative: they follow described and assumed daily patterns, not counts, logs or a schedule.'
+export const illustrative =
+  'Movement, time-of-day activity and night lights are illustrative: the cars, boats, people and aircraft show plausible activity on today’s roads and waterways from described and assumed daily patterns, not counts, logs, a schedule or live tracking.'
 
 /** The kinds of thing whose numbers would follow the hour. */
 export const kinds = ['walker', 'car', 'village', 'hospital', 'boat', 'cart', 'cyclist', 'crew', 'beachgoer', 'anchored', 'helicopter'] as const
@@ -97,14 +99,17 @@ export const patterns: Pattern[] = [
     ],
   },
   {
-    key: 'commute',
-    name: 'Weekday morning commute and school run',
-    basis: 'plausible assumption',
-    note: 'More cars on the Davis Islands bridges, Davis Boulevard and the Tampa General loop on a weekday morning.',
-    drives: 'Cars on the bridges, Davis Boulevard and the hospital loop.',
-    applied: 'data only',
+    key: 'weekday-traffic',
+    name: 'Weekday traffic',
+    basis: 'described by Seb',
+    also: { basis: 'plausible assumption', of: 'the levels, and the hospital’s share of the morning' },
+    note: 'Cars on the bridges and Davis Boulevard on a weekday, in the shape the owner’s brief of 2026-12-20 gives for a count on Davis Boulevard: quiet from about 2 to 5 AM, a morning peak around 7:15 AM, midday at about 60 to 70 percent of the evening peak, an evening peak from about 4 to 6 PM, activity continuing to about 8 PM, and quieter after about 9 PM. The count itself is not in this repository and was not read: the shape is as described, the levels are the atlas’s choice, and nothing here counts vehicles. No school bus or school drop-off is drawn.',
+    drives: 'Cars on the bridges, Davis Boulevard, the island streets and the hospital loop on a weekday.',
+    applied: 'applied today',
     bumps: [
-      { kind: 'car', days: 'weekday', from: h(6, 30), to: h(9, 30), ramp: 50, level: 0.8 },
+      { kind: 'car', days: 'weekday', from: h(5, 0), to: h(21, 0), ramp: 90, level: 0.55 },
+      { kind: 'car', days: 'weekday', from: h(6, 15), to: h(8, 15), ramp: 60, level: 0.6 },
+      { kind: 'car', days: 'weekday', from: h(15, 0), to: h(19, 0), ramp: 60, level: 0.8 },
       { kind: 'hospital', days: 'weekday', from: h(6, 15), to: h(9, 15), ramp: 45, level: 0.55 },
     ],
   },
@@ -114,19 +119,19 @@ export const patterns: Pattern[] = [
     basis: 'described by Seb',
     note: 'More cars in the Village, and more traffic heading to Tampa General than to houses. Some visitors come to the island only for lunch and leave afterward. A described pattern, not a measured count.',
     drives: 'Cars and people in the Village; traffic on the hospital loop; visitors arriving over the bridges and leaving after.',
-    applied: 'data only',
+    applied: 'applied today',
     bumps: [
       { kind: 'village', days: 'every', from: h(11, 0), to: h(14, 15), ramp: 40, level: 0.85 },
       { kind: 'hospital', days: 'every', from: h(11, 15), to: h(14, 0), ramp: 40, level: 0.5 },
-      { kind: 'car', days: 'every', from: h(11, 0), to: h(14, 15), ramp: 40, level: 0.35 },
+      { kind: 'car', days: 'every', from: h(11, 0), to: h(14, 15), ramp: 40, level: 0.15 },
     ],
   },
   {
     key: 'working-hours',
     name: 'Working hours',
     basis: 'plausible assumption',
-    note: 'Construction crews and trucks only where the scene already shows construction or data supports it; otherwise few and generic. No building is added and no lot is changed.',
-    drives: 'A few crews and trucks on a weekday.',
+    note: 'Construction crews and trucks only where the scene already shows construction or data supports it; otherwise few and generic. No building is added and no lot is changed. Today’s scene marks no cleared or rebuilding lot, so no crew or truck is drawn.',
+    drives: 'Nothing today. It would drive a few crews and trucks on a weekday at a lot the scene marks as under construction.',
     applied: 'data only',
     rule: 'Crews appear only where the scene already shows construction or data supports it. Never add buildings or change lots.',
     bumps: [{ kind: 'crew', days: 'weekday', from: h(7, 0), to: h(16, 30), ramp: 45, level: 0.35 }],
@@ -138,7 +143,7 @@ export const patterns: Pattern[] = [
     also: { basis: 'plausible assumption', of: 'the timing: out walking in the morning and the late afternoon' },
     note: 'At home for parts of the day and out walking at others. The pattern is as described; the hours, mid-morning and late afternoon, are an assumption.',
     drives: 'Walkers on the residential streets in the mid-morning and the late afternoon.',
-    applied: 'data only',
+    applied: 'applied today',
     bumps: [
       { kind: 'walker', days: 'every', from: h(8, 30), to: h(10, 45), ramp: 40, level: 0.4 },
       { kind: 'walker', days: 'every', from: h(15, 45), to: h(17, 45), ramp: 40, level: 0.4 },
@@ -177,7 +182,7 @@ export const patterns: Pattern[] = [
     also: { basis: 'described by Seb', of: 'the same pattern' },
     note: 'More people, cars, carts and cyclists heading down Severn Avenue to Davis Islands Beach and the south tip, with boats anchored offshore. Tied to the computed sunset for the date, not to a clock time.',
     drives: 'People and vehicles toward the beach and the south tip; boats at anchor off the south tip.',
-    applied: 'data only',
+    applied: 'applied today',
     bumps: [
       { kind: 'beachgoer', days: 'every', anchor: 'sunset', from: -85, to: 30, ramp: 35, level: 0.9 },
       { kind: 'anchored', days: 'every', anchor: 'sunset', from: -110, to: 40, ramp: 35, level: 0.7 },
@@ -192,7 +197,7 @@ export const patterns: Pattern[] = [
     applied: 'applied today',
     bumps: [
       { kind: 'village', days: 'every', from: h(17, 15), to: h(21, 15), ramp: 50, level: 0.7 },
-      { kind: 'car', days: 'every', from: h(16, 30), to: h(19, 30), ramp: 50, level: 0.45 },
+      { kind: 'car', days: 'weekend', from: h(16, 30), to: h(19, 30), ramp: 50, level: 0.3 },
     ],
   },
   {
@@ -224,24 +229,42 @@ export const patterns: Pattern[] = [
     name: 'Ordinary daytime',
     basis: 'plausible assumption',
     unstated: true,
-    note: 'Not one of the patterns the brief lists. Between the listed patterns the island is neither empty nor busy; without this the hours between them would be drawn as quiet as the night.',
-    drives: 'A middling level of cars, walkers, cyclists and carts through the daylight hours.',
-    applied: 'data only',
+    note: 'Not one of the patterns the brief lists. Between the listed patterns the island is neither empty nor busy; without this the hours between them would be drawn as quiet as the night. For cars it is the weekend’s level only, later to start than a weekday and with no commute: the weekday has its own described pattern.',
+    drives: 'A middling level of walkers, cyclists and carts through the daylight hours, and of cars at a weekend.',
+    applied: 'applied today',
     bumps: [
-      { kind: 'car', days: 'every', from: h(6, 0), to: h(20, 30), ramp: 75, level: 0.28 },
+      { kind: 'car', days: 'weekend', from: h(7, 30), to: h(21, 0), ramp: 90, level: 0.4 },
       { kind: 'walker', days: 'every', from: h(6, 30), to: h(20, 0), ramp: 75, level: 0.18 },
       { kind: 'village', days: 'every', from: h(7, 0), to: h(21, 0), ramp: 75, level: 0.3 },
       { kind: 'cyclist', days: 'every', from: h(6, 30), to: h(19, 30), ramp: 75, level: 0.18 },
       { kind: 'cart', days: 'every', from: h(8, 0), to: h(19, 30), ramp: 75, level: 0.12 },
     ],
   },
+  {
+    key: 'racing',
+    name: 'Yacht club racing',
+    basis: 'described by Seb',
+    note: 'Race fleets off the island’s southern shore in the windows the owner’s brief of 2026-12-20 gives: Thursday evenings in the summer series, in 2026 from April 16 to October 8; an occasional Sunday afternoon; and the Full Moon series on December 17, 2026 and January 21, February 18 and March 18, 2027, around a 7 PM first warning. The club’s own calendar was not read from this machine, and no race day is computed from the moon. Which Sundays, the hours each fleet is out and where the course lies are the atlas’s choices.',
+    drives: 'A fleet of sailing boats on a course in the bay south-west of the Seaplane Basin, in those windows only.',
+    applied: 'applied today',
+    rule: 'A race fleet is drawn only inside a window the brief gives (life/waterways.ts, raceWindow). Race days are never computed from the moon.',
+    bumps: [],
+  },
 ]
 
-/** Patterns the brief describes that are left out of the schedule, and why. */
+/** What the brief describes or allows that is left out of the schedule or off the map, and why. */
 export const omitted: { name: string; why: string }[] = [
   {
-    name: 'Yacht club racing',
-    why: 'Thursday evening races, Sunday races and the Full Moon series were to be taken from the Davis Island Yacht Club’s published calendar and cited. The repository has no source for the days, hours or Full Moon dates, and the club’s calendar could not be read from this machine. Race days are not computed from the moon. No race fleet is scheduled or drawn until the calendar is cited.',
+    name: 'Construction activity',
+    why: 'The brief allows crews and trucks only at a lot the existing scene identifies as cleared or rebuilding, within the City’s construction hours. The scene identifies no such lot, and no building may be added, removed or changed to make one, so none is drawn.',
+  },
+  {
+    name: 'School buses and school drop-off',
+    why: 'The brief rules them out. The weekday morning peak is drawn as cars only.',
+  },
+  {
+    name: 'Commercial shipping',
+    why: 'Ships, tugs, barges and cruise ships belong on Sparkman Channel and in the port, which need Harbour Island, the mainland and the port shorelines and charted channels that the map does not draw. No large vessel is drawn anywhere, and none ever in Seddon Channel outside a Gasparilla invasion’s window.',
   },
 ]
 

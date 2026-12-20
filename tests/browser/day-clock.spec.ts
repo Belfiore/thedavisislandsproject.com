@@ -22,7 +22,7 @@ test('A chosen time is read as text, moved by keyboard and kept in the address',
   const slider = clock.getByRole('slider', { name: 'Time of day' })
   await expect(slider).toHaveAttribute('aria-valuetext', '9:00 PM, Night')
   await expect(clock).toContainText('Sunrise 7:16 AM · Sunset 5:38 PM')
-  await expect(clock).toContainText('Time-of-day activity and night lights are illustrative')
+  await expect(clock).toContainText('Movement, time-of-day activity and night lights are illustrative')
 
   // Left and right are five minutes, Page Up an hour, Home the start of the day.
   await slider.focus()
