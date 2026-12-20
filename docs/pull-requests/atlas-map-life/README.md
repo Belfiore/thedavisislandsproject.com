@@ -514,6 +514,7 @@ that the second tour leaves no more geometries uploaded than the first.
 | Alone, run 2 | Passed | Failed: 101 against 95 |
 | Alone, run 3 | Failed: 99 against 97 | Passed |
 | In the full suite, final run | Not run again | Failed: 99 against 95 (at `682e467`) |
+| GitHub Actions, the repository's own check, on another machine | Failed: 97 against 95 (run 50636826439, on `5d32388`) | Not finished when this was written |
 
 For the runs alone, the base build was served beside this branch's and the runs were made one
 after another on the same machine in the same half hour. The final full run was made of this
@@ -523,6 +524,10 @@ branch only.
   three alone, the same as this branch alone. Counting the full runs, the base failed 2 of 4 and
   this branch 3 of 5. The time-of-day work's own record (`PROGRESS.md`) has it failing in both of
   that branch's full runs, with counts of 95 and 99.
+- **It fails on the base in the repository's own check too.** The "Foundation checks" run on the
+  base's head (`5d32388`, GitHub Actions, a different machine with a different renderer) ended
+  151 passed, 1 failed, and the one was this test: 97 against 95. So the check on the pull request
+  this one is stacked on is already red for this reason, before any of this branch's code.
 - **It is not an interaction between tests.** It fails when it is the only test run, and it
   passed in two of the three full runs.
 - **It is not a geometry leak from this branch.** Nothing under `src/components/storms` changed,
