@@ -12,6 +12,8 @@ import { fixedSun, rig, type Rig } from './light'
 import { sunVector, type Sun } from './sky'
 import { governor, levels, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
+import { disposeSurfaces, grained, shared as surfaces } from './surface'
+import { breeze, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
 import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
@@ -103,14 +105,25 @@ export function start(
   const held = options.level !== undefined
   const quality = governor(held ? options.level! : startLevel(String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? ''), matchMedia('(pointer: coarse)').matches), held)
   let level = quality.settings
+  /** True once the card has finished a frame. */
+  let landed = false
+  grained(level.grain)
   // Times each frame. A machine that draws slowly is sent one frame at a time, with a rest after it.
   const pace = pacer(gl, () => {
+    const first = !landed
+    landed = true
+    // What is made ready ahead of need waits for the first picture to be finished, and is not made beside it.
+    if (!warmed && !warming && view && !view.walk) warming = idle(warm)
+    // The first frame is drawn plain, and the next adds the leaves of the crowns and the shading of the street's corners:
+    // their shaders are not compiled in front of the first picture.
+    if (first && view && (view.walk || level.leaves)) request()
     const cost = pace.recent().at(-1)
     const was = level
     if (cost !== undefined) quality.sample(cost)
     level = quality.settings
     if (level !== was) {
       // A change of level is a change of picture: sized and drawn again.
+      grained(level.grain)
       resize()
       request()
     } else if (quality.rising && !frame && view && !document.hidden && seen) request()
@@ -152,6 +165,8 @@ export function start(
   function warm() {
     warming = 0
     if (warmed || !view || view.village || !town.visible) return
+    // One step a turn: first the leaves of the crowns, drawn once for every tree on the page.
+    if (leavesReady()) return void (warming = idle(warm))
     if (!street) {
       scene.add((street = streetMesh(data)).group)
       street.group.visible = false
@@ -165,6 +180,8 @@ export function start(
         }
       })
       void renderer.compileAsync(street.group, camera, scene).catch(() => {})
+      // And the town's own shaders that no frame has needed yet: the leaf crowns, which are drawn only close to.
+      void renderer.compileAsync(town, camera, scene).catch(() => {})
       return
     }
     warming = idle(warm)
@@ -355,6 +372,9 @@ export function start(
     if (flowing()) tide += Math.min(0.1, Math.max(0, time - painted) / 1000)
     painted = time
     water.tick(tide)
+    // The leaves stir on the water's clock, so they move only in frames the water has already asked for, and not at all with reduced motion.
+    breeze.leafTime.value = tide
+    breeze.leafWind.value = reduced.matches || !level.flow ? 0 : 1
     if (
       town.visible &&
       camera.zoom >= 6 &&
@@ -387,7 +407,8 @@ export function start(
     // A block from the boulevard, roofs are drawn only when the map is close enough to show them.
     // Trees are drawn in full where they can be told apart: on a close map, and near the eye on the street.
     // A level for a slow machine keeps the plain trees (quality.ts).
-    const fine = level.leaves && (!!walk || camera.zoom >= leafy)
+    // Leaves wait for the first picture to be finished: it is drawn with plain crowns, and the leaves and their shader come in the frame after.
+    const fine = level.leaves && landed && (!!walk || camera.zoom >= leafy)
     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
     // The island's roofs are built a square a frame: while some wait, another frame is asked for.
     if (isle?.group.visible && isle.detail(!walk && camera.zoom >= 3, target, span)) {
@@ -402,6 +423,7 @@ export function start(
       : town.visible && camera.zoom >= 4 && aim.distanceTo(mid) < 800
     if (close) lay(view.year)
     if (street) street.group.visible = close
+    if (street && close && street.leaves(level.leaves && landed, walk ? walker.camera.position : target, walk ? 320 : span * 1.15 + 60)) fresh = true
     streetOverview.visible = !close
     const shadow = sun.shadow.camera
     // The shadow map covers the ground in view, in steps, so that zooming does not make its edges swim.
@@ -447,6 +469,8 @@ export function start(
     else mist.far = mist.near + (mist.far - mist.near) * by.reach
     scene.fog = fog
     water.light(light.map.water, sunway)
+    // What glass mirrors is the sky behind the eye.
+    surfaces.atlasSky.value.setRGB(...by.backdrop)
     renderer.toneMappingExposure = by.exposure
     if (walk) water.eye(walker.camera.position)
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
@@ -454,7 +478,7 @@ export function start(
     fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.
-    const shaded = !!walk && view.shade !== false && width >= 750 && level.occlusion
+    const shaded = !!walk && view.shade !== false && width >= 750 && level.occlusion && landed
     if (shaded) {
       if (!shade) {
         shade = occlusion(renderer, scene, walker.camera)
@@ -468,7 +492,6 @@ export function start(
       gliding = false
       if (shadowed && shadowed.extent > extentFor(span, false)) request()
     }
-    if (!warmed && !warming && !walk) warming = idle(warm)
     if (!flow && afloat()) {
       // Two slow frames in a row still the water. They may have been a hitch and not the machine,
       // so one frame is tried again after a pause, and the pause doubles each time up to a minute.
@@ -1140,6 +1163,7 @@ export function start(
       docks?.dispose()
       sun.shadow.dispose()
       shade?.dispose()
+      disposeSurfaces()
       if (warming) settle(warming)
       warmed = true
       pace.dispose()

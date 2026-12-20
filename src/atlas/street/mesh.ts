@@ -9,10 +9,11 @@ import { surveyed } from '../../content/streetscape'
 import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
 import { island, outline, selection, surroundings, type Detail } from './surround'
-import { crown, flora } from '../flora'
+import { chance, crown, flora, type Plant } from '../flora'
 import { scaleFigures } from './ground'
 import { Tools, finishOf, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world } from './route'
+import { paneOf, surfaced } from '../surface'
 
 // One shared text atlas. Source photographs never become web textures.
 function lettering(signs: Letters[]) {
@@ -90,6 +91,8 @@ function triangles(parts: Model) {
     shades = new Float32Array(total * 9),
     normals = new Float32Array(total * 9),
     uvs = new Float32Array(total * 6),
+    // One byte a corner: 0, or a window's own number (surface.ts).
+    panes = new Uint8Array(total * 3),
     ids = new Array<number>(total)
   const next = starts.slice()
   const palette = new Map<string, T.Color>()
@@ -102,10 +105,13 @@ function triangles(parts: Model) {
   f = 0
   for (const part of parts) {
     const pavers = part.lay === 'pavers'
+    let face = 0
     for (const [color, a, b, c, d] of part.faces) {
       let tint = palette.get(color)
       if (!tint) palette.set(color, (tint = new T.Color(color)))
       const kind = kindsOf[f++]
+      const pane = kind === 2 ? paneOf(part.id, face) : 0
+      face++
       if (kind === 1 && !pavers) {
         // Courses run level along the wall, whichever way it faces.
         const ux = b[0] - a[0],
@@ -142,6 +148,7 @@ function triangles(parts: Model) {
         }
         let at = t * 9,
           uv = t * 6
+        if (pane) panes.fill(pane, t * 3, t * 3 + 3)
         for (const corner of [a, b, c]) {
           positions[at] = corner[0]
           positions[at + 1] = corner[1]
@@ -175,6 +182,7 @@ function triangles(parts: Model) {
   geo.setAttribute('color', new T.BufferAttribute(shades, 3))
   geo.setAttribute('uv', new T.BufferAttribute(uvs, 2))
   geo.setAttribute('normal', new T.BufferAttribute(normals, 3))
+  geo.setAttribute('glow', new T.BufferAttribute(panes, 1, true))
   counts.forEach((count, i) => {
     if (count) geo.addGroup(starts[i] * 3, count * 3, i)
   })
@@ -205,20 +213,32 @@ function brickwork() {
   bricks.anisotropy = 8
   return bricks
 }
-/** One material for each finish, in the order of the geometry's groups. */
-const finished = () => [
-  solid(),
+/**
+ * One material for each finish, in the order of the geometry's groups. `surfaces` gives walls,
+ * roofs, paving and glass the atlas's surfaces (surface.ts); a small repeated prop goes without,
+ * as do brick walls, which have a pattern of their own. Each surface a material takes is one more
+ * shader to compile, so they are given only where they show.
+ */
+const finished = (surfaces = true) => [
+  surfaces ? solid() : new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
   new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: brickwork() }),
-  // Glass and metal catch the sun; walls do not.
-  new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, shininess: 140, specular: '#93a7b2' }),
-  new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, shininess: 38, specular: '#4d4c48' }),
+  // Glass and metal catch the sun; walls do not. Neither has a grain to show. Metal is drawn by
+  // the same shader as glass: it carries no pane number, so nothing of glass is drawn on it.
+  ...[
+    { shininess: 140, specular: '#93a7b2' },
+    { shininess: 38, specular: '#4d4c48' },
+  ].map((shine) => {
+    const material = new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, ...shine })
+    return surfaces ? surfaced(material, { grain: false, glass: true }) : material
+  }),
   // Road paint and paving joints: pulled toward the eye, so they never fight the paving for one depth.
   new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }),
 ]
-const solid = () => new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+// Every wall, roof and pavement takes the atlas's surfaces: grain, courses, shade at the foot.
+const solid = () => surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
 /** One draw call for every copy of a repeated prop, such as a street tree. */
 function copies(part: Part) {
-  const mesh = new T.InstancedMesh(triangles([part]).geo, finished(), part.instances!.length)
+  const mesh = new T.InstancedMesh(triangles([part]).geo, finished(false), part.instances!.length)
   const matrix = new T.Matrix4(),
     spin = new T.Quaternion(),
     up = new T.Vector3(0, 1, 0)
@@ -239,7 +259,36 @@ function layer(parts: Model) {
   mesh.castShadow = mesh.receiveShadow = true
   const signs = parts.flatMap((p) => p.signs)
   if (signs.length) mesh.add(lettering(signs))
-  for (const p of parts) if (p.instances?.length) mesh.add(copies(p))
+  // A surveyed broadleaf tree is drawn as the island's one oak, at the survey's place, crown and
+  // height: the street's trees and the trees beside them are then one kind of tree, drawn one way.
+  const oaks: (Plant & { y: number })[] = []
+  for (const p of parts) {
+    if (!p.instances?.length) continue
+    const rest = p.instances.filter((i) => !i.plant)
+    for (const i of p.instances)
+      if (i.plant) oaks.push({ kind: 'oak', x: i.at[0], z: i.at[2], y: i.at[1], size: i.plant.radius, tall: i.plant.height, exact: true, turn: i.turn, tone: chance(Math.round(i.at[0] * 10), Math.round(i.at[2] * 10), 7) })
+    if (rest.length) mesh.add(copies({ ...p, instances: rest }))
+  }
+  if (oaks.length) {
+    const trees = flora(oaks, oaks[0].y)
+    const middle = new T.Vector3(oaks[0].x, 0, oaks[0].z)
+    // Plain until the scene asks for leaves (leaves, below): the first picture is not kept waiting for them.
+    trees.detail(false, middle, 5000)
+    // Trees are not records a visitor can open, so a click passes through them.
+    trees.group.traverse((o) => (o.raycast = () => {}))
+    mesh.add(trees.group)
+    // The trees stand along one street: a view whose ground lies clear of them does not draw them.
+    const xs = oaks.map((o) => o.x),
+      zs = oaks.map((o) => o.z)
+    const box = { west: Math.min(...xs), east: Math.max(...xs), north: Math.min(...zs), south: Math.max(...zs) }
+    mesh.userData.leaves = (fine: boolean, centre?: T.Vector3, reach = Infinity) => {
+      const away = centre ? Math.hypot(Math.max(box.west - centre.x, 0, centre.x - box.east), Math.max(box.north - centre.z, 0, centre.z - box.south)) : 0
+      const seen = away < reach
+      const changed = seen !== trees.group.visible
+      trees.group.visible = seen
+      return trees.detail(fine, middle, 5000) || (changed && seen)
+    }
+  }
   return mesh
 }
 /** A 1.8 m person and a 4.5 m car by the kerb, for checking the scene's scale. */
@@ -595,6 +644,18 @@ export function streetMesh(data: AtlasData) {
     group,
     show,
     prepare,
+    /**
+     * Draws the street's trees as crowns of leaves, or as the plain masses a slow machine keeps,
+     * and not at all when the ground in view, `reach` metres about `centre`, lies clear of them.
+     * True when what casts a shadow changed.
+     */
+    leaves(fine: boolean, centre?: T.Vector3, reach?: number) {
+      type Leaves = (fine: boolean, centre?: T.Vector3, reach?: number) => boolean
+      let changed = false
+      for (const road of roads.values()) if ((road.userData.leaves as Leaves | undefined)?.(fine, centre, reach)) changed = true
+      for (const state of states.values()) for (const mesh of state.pick) if ((mesh.userData.leaves as Leaves | undefined)?.(fine, centre, reach)) changed = true
+      return changed
+    },
     flood,
     get pick() {
       return pick

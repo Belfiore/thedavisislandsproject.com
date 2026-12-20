@@ -429,3 +429,42 @@ Every frame of a drag drew every building and tree twice: once from the sun, for
 Measured during the scripted pan at the full level of the picture, on a processor: the median frame fell from 397 to 288 ms at the Village, 249 to 181 ms on the residential street, 165 to 149 ms at the marina and 190 to 163 ms over the whole island, and the shadow pass is drawn in about a third of the frames it was. A shadow's edge is a little softer while the map is moving.
 
 Considered and not kept: drawing fewer pixels while the map moves. The ladder already draws fewer pixels on a machine that cannot keep up, and on one that can it would soften every moving frame for nothing.
+
+## Surfaces are a screen effect, and no roof is drawn as tile
+
+Walls, roofs and paving were one flat colour a face. One shader patch, shared by every surface of the present-day scene (`src/atlas/surface.ts`), now adds a fine grain, broad faint patches on level ground and roofs, faint streaks and a little shade at the foot of a wall, and courses down the fall of a pitched roof. Glass mirrors the sky where the eye glances off it, over a dim interior.
+
+None of it is a record, and it is the same for a surveyed front and a dressed block. It is a screen effect in the sense of "Screen effects are not records": it says nothing of what a wall is made of. What kind of surface a face is, the shader reads from the face's own slope, so no building carries a label that could be mistaken for one.
+
+- **No tile.** No source in the repository says what any roof on the island is covered with: the lidar gives a roof's shape and the City gives its outline. A barrel-tile pattern on the terracotta roofs would be an invented material, however likely. Pitched roofs take the same plain courses whatever their colour.
+- **A colour stays its own.** The grain is centred, so a wall's colour averaged over the wall is the colour that was read. At its strongest it moves a wall by less than the eye tells apart side by side (`tests/surface.test.ts` checks this on every colour of the survey and of today's fronts).
+- **Past years are untouched.** The land of an earlier year and its lots are drawn by the plain material they always had. The 1952 view compares with the base build with no pixel changed.
+- **Brick, metal and small props go without.** Brick has a pattern of its own. Each surface a material takes is one more shader to compile before the first picture, so they are given only where they show.
+
+## The grain is read the cheap way, because the fine way cost a fifth of the frame
+
+The grain is a repeating tile read twice a pixel. Read smoothly between two sizes of the tile and along a slope (trilinear, anisotropy 4), it was the most expensive thing added: measured on a processor at the full level of the picture, the whole island went from 227 to 274 ms a frame, the Village from 483 to 491 and the residential street from 299 to 318, where the same build without the grain measured 233, 384 and 242. Read from the nearest size of the tile with no smoothing along a slope, it measured 238, 428 and 270. That is what is drawn. On the map every flat surface is one distance from the eye, so the two readings look the same there; on the walk the grain is a little softer down the length of the road.
+
+Considered and not kept: one reading in place of two (it saved 5 to 20 ms more and lost the broad patches, which are what shows from the map's height), and the finer reading on machines with a graphics card (it could not be measured here, and the atlas ships what was measured).
+
+## A crown is a solid heart under a shell of leaf cards
+
+This replaces the close form in "Trees come in two forms" and "One oak". Near the eye an oak is a trunk, limbs and seven rounded hearts, and over each heart nine flat cards cut to the shape of a bough of leaves (`oak()` and `leafBytes()` in `src/atlas/flora.ts`). A card's corners are lit as part of the whole crown, so the crown shades as one soft volume and its outline breaks into leaves. The leaf sheet is worked out in the page from a fixed scramble: no picture of a tree is stored. Each bough is sprays filled with small leaves, so a card shows leaves the length of a hand from the street and runs together into sprays from the map's height, with no speckle.
+
+- **The surveyed street trees and the rule-planted and lidar trees are now one drawing.** A surveyed broadleaf keeps its surveyed place, crown width and height, and is drawn as this oak.
+- **362 triangles an oak near the eye, where it was 1,048,** and 72 from afar as before. The Village close up draws 1.3 million triangles where it drew 2.2 million.
+- **Each oak leans its own way,** two to seven degrees, worked into its matrix so it costs nothing to draw. Its crown stays as wide and as tall as measured (`tests/leaves.test.ts`). Near the eye the outline also swells and narrows in two and three lobes about the measured radius, which stays the mean, so neighbours drawn from one model differ.
+- **The wind** moves the near crowns by a few centimetres on the same clock as the water, so it asks for no frame of its own, and stands still with reduced motion or on a level of the picture where the water is still.
+- **The shadow is cast by the hearts, trunk and limbs alone.** The cards would only fray its edge, and they are a third of the triangles.
+
+Not kept, each for its cost:
+
+- **A shape and wind for the far form.** Worked out in the vertex shader for every tree on the island it cost 16 ms of a 233 ms frame of the whole island, for an outline too small to tell. The far form is drawn by the plain shader.
+- **Several modelled crown shapes, and a middle form between near and far.** Each is one more draw call for each kind of tree in each of three sets of greenery. The lean, the lobes, the turn and the measured sizes carry the variety.
+- **A second, inner shell of cards.** It hid the heart between the outer leaves, and with it the leaves cost 116 ms of the Village's frame. A fuller heart does the same for nothing.
+- **Other kinds of tree, and Spanish moss.** The only species on record are in the Village street survey (`village-trees-2026.csv`): 59 broadleaf crowns read as probably live oak, 19 palms of no identified species, 3 unclear, and six City inventory points with a name, five pink trumpet trees (Tabebuia heptaphylla) and one Canary Island date palm. Those six have no measured size and stay as they were, a small tree and the street's palm at an estimated size, each carrying its species on its part. A form of their own would be a draw call each, in the picture and again in the shadow, for six trees, and a trumpet tree is known by a bloom the atlas has no season for. Everywhere else a crown's kind is still chosen from its measured shape. Moss is not drawn.
+- **Lidar crowns beyond the Village.** The lidar summary in the repository covers the Village only, and the source tiles cannot be fetched from here. The gap in `PROGRESS.md` stands.
+
+## The first picture is drawn plain, and the next adds the leaves and the corner shading
+
+Every shader a view needs is compiled in front of its first picture. The leaf crowns and the walk's corner shading each bring shaders of their own, and with them the first picture of the Village and of the walk came 160 to 400 ms later than the base build's. So the first frame is drawn with plain crowns and no corner shading, as the base build's was, and the frame after it adds both. The leaf sheet is drawn then too, or while the page is idle if no close view has asked for it. Making the street ready ahead of need (see "What a new part of the map costs is paid outside the frame") now waits for the first picture to be finished, where it used to start beside it and slow it.

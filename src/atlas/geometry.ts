@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { surfaced } from './surface'
 import { isFront, facing } from './street/outline'
 import { inside } from './street/promenade'
 import { inScope, replaced } from './street/surround'
@@ -91,8 +92,12 @@ export class Surface {
       this.tri(b, c, d, color, id)
     }
   }
-  /** `grain` lays a texture over the surface, repeating every so many metres of ground. */
-  mesh(grain?: { map: T.Texture; every: number }) {
+  /**
+   * `grain` lays a texture over the surface, repeating every so many metres of ground. `finish`
+   * gives it the surfaces of the present-day scene (surface.ts): the land of an earlier year and
+   * its lots are left as they were.
+   */
+  mesh(grain?: { map: T.Texture; every: number }, finish = false) {
     const geometry = new T.BufferGeometry()
     geometry.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
     geometry.setAttribute('color', new T.Float32BufferAttribute(this.shades, 3))
@@ -106,6 +111,7 @@ export class Surface {
     }
     geometry.computeVertexNormals()
     const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, map: grain?.map ?? null })
+    if (finish) surfaced(material)
     const mesh = new T.Mesh(geometry, material)
     mesh.userData.ids = this.ids
     return mesh
@@ -309,10 +315,11 @@ export function geometry(data: AtlasData, shore?: ShoreField) {
     town = new T.Group()
   terrain.receiveShadow = true
 
-  const ground = modern.mesh()
-  const poolOverview = coarse.mesh()
+  // Today's paving, parks and far-off blocks take the present scene's surfaces. The land has a mottle of its own.
+  const ground = modern.mesh(undefined, true)
+  const poolOverview = coarse.mesh(undefined, true)
   poolOverview.castShadow = poolOverview.receiveShadow = true
-  const streetOverview = streetBlocks.mesh()
+  const streetOverview = streetBlocks.mesh(undefined, true)
   streetOverview.castShadow = streetOverview.receiveShadow = true
   town.add(ground, greenery.group, poolOverview, streetOverview)
   ground.receiveShadow = true

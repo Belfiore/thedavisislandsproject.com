@@ -243,6 +243,7 @@ export function planting(model: Model) {
       scale: [k, p.height / size[kind].top, k],
       turn: ((hash(p.tree.id) % 360) * Math.PI) / 180,
       from: treeSource(p),
+      ...(kind === 'palm' ? {} : { plant: { radius: crown / 2, height: p.height } }),
     }
     proto.part.instances!.push(instance)
   }
