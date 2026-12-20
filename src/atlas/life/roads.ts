@@ -21,7 +21,7 @@
 import { local, type AtlasData } from '../geo'
 import { dense, fillet, pathOf, trackOf, type Track, type XZ } from '../paths'
 
-export type RoadKind = 'tertiary' | 'unclassified' | 'residential' | 'service' | 'footway' | 'cycleway' | 'path'
+export type RoadKind = 'tertiary' | 'unclassified' | 'residential' | 'service' | 'footway' | 'cycleway' | 'path' | 'taxiway'
 export const driven: RoadKind[] = ['tertiary', 'unclassified', 'residential', 'service']
 /** What is walked: the paths, and the kerb of every street but a service lane. */
 export const walked: RoadKind[] = ['footway', 'cycleway', 'path', 'residential', 'unclassified', 'tertiary']
@@ -29,15 +29,15 @@ export const walked: RoadKind[] = ['footway', 'cycleway', 'path', 'residential',
 export const travelled: RoadKind[] = ['tertiary', 'unclassified', 'residential', 'service', 'footway', 'cycleway', 'path']
 
 /** How wide each kind of street is drawn (geometry.ts), in metres. */
-export const widths: Record<RoadKind, number> = { tertiary: 9, unclassified: 7, residential: 7, service: 4, footway: 1.8, cycleway: 2, path: 1.5 }
+export const widths: Record<RoadKind, number> = { tertiary: 9, unclassified: 7, residential: 7, service: 4, footway: 1.8, cycleway: 2, path: 1.5, taxiway: 10 }
 /**
  * The speed a car holds on each kind of street, in metres a second: the boulevard about 40 km/h,
  * a residential street about 30, a service lane or car park at a crawl. Illustrative: chosen so a
  * miniature reads as calm, not taken from posted limits.
  */
-export const speeds: Record<RoadKind, number> = { tertiary: 11, unclassified: 9.5, residential: 8, service: 4.2, footway: 1.4, cycleway: 5, path: 1.4 }
+export const speeds: Record<RoadKind, number> = { tertiary: 11, unclassified: 9.5, residential: 8, service: 4.2, footway: 1.4, cycleway: 5, path: 1.4, taxiway: 6 }
 /** How much longer a metre of each kind counts when a route is chosen: through traffic keeps to the boulevard. */
-const reluctance: Record<RoadKind, number> = { tertiary: 1, unclassified: 1.05, residential: 1.25, service: 2.2, footway: 1, cycleway: 0.8, path: 1 }
+const reluctance: Record<RoadKind, number> = { tertiary: 1, unclassified: 1.05, residential: 1.25, service: 2.2, footway: 1, cycleway: 0.8, path: 1, taxiway: 1 }
 
 export type Edge = {
   /** The OpenStreetMap way this stretch is part of. */

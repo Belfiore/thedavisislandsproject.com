@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { baySurface, type XY } from './water'
+import { baySurface, waterLevel, type XY } from './water'
 import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
 import { waterfront } from './waterfront'
@@ -18,6 +18,8 @@ import { lampGlow } from './lamps'
 import { islandLife, type IslandLife } from './life'
 import { simClock } from './life/schedule'
 import { waterLife } from './life/waterways'
+import { airLife } from './life/airways'
+import { helipads } from './street/surround'
 import { governor, levels, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
@@ -355,12 +357,16 @@ export function start(
     making = 0,
     told = ''
   const motion = simClock()
+  // The hospital's rooftop helipads, known once the island's buildings arrive: where the helicopters land.
+  let roofPads: [number, number, number][] = []
   const lifeWanted = () => lively && timed && town.visible && !!view && !view.walk
   function enliven() {
     making = 0
     if (life || !lifeWanted()) return
     const shore = water.shore
-    life = islandLife(data, undefined, shore && docks ? [waterLife(shoreline, shore, docks.plan)] : [])
+    // A shadow from the air falls on the land where there is land under it, and on the water where there is not.
+    const ground = (x: number, z: number) => (shore && shore.toLand(x, z) > 0 ? waterLevel + 0.05 : 0.72)
+    life = islandLife(data, undefined, [...(shore && docks ? [waterLife(shoreline, shore, docks.plan)] : []), airLife(data, ground, () => roofPads)])
     town.add(life.group)
     request()
   }
@@ -1140,6 +1146,7 @@ export function start(
   function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[]) {
     if (isle) return
     isle = islandMesh(buildings)
+    roofPads = helipads(buildings)
     measured = find
     town.add(isle.group)
     if (!view) return

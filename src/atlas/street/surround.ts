@@ -648,6 +648,20 @@ export function pads(ring: XY[], count = 2, radius = 9): XY[] {
   }
   return out
 }
+/** The wing the helipads stand on: the largest open roof, the one research labels West/Bayshore. */
+const padHost = (plan: Campus) => plan.wings.reduce((a, w) => (!w.crown.length && area(w.ring) > area(a.ring) ? w : a), plan.wings.find((w) => !w.crown.length)!)
+/**
+ * Where the hospital's two rooftop helipads are drawn, in scene metres [x, y, z], at the height
+ * of their decks: for the helicopters that use them (life/airways.ts). The same places the
+ * dressing puts them, which are illustrative: where on the roof they stand is not recorded.
+ */
+export function helipads(buildings: SceneBuilding[]): V[] {
+  const b = buildings.find((one) => one.id === mainComplex.id)
+  const plan = b && campus(b)
+  if (!plan) return []
+  const host = padHost(plan)
+  return pads(host.ring).map(([s, d]) => world(s, d, floor + host.level + 0.7))
+}
 const padTones = { deck: '#9da3a0', line: '#f4f1e6', cross: '#f4f1e6', mark: '#b5483a', net: steel }
 /**
  * The dressing of Tampa General's main complex: ribbon windows on every wing, a glazed front on
@@ -679,8 +693,7 @@ function adornCampus(model: Model, b: SceneBuilding, id: number) {
       t.slab(plant, [at(-wide / 2, -deep / 2), at(wide / 2, -deep / 2), at(wide / 2, deep / 2), at(-wide / 2, deep / 2)], floor + w.level, Math.min(top, floor + w.level + 2.4))
     }
   }
-  // The helipads stand on the largest wing, the one research labels West/Bayshore.
-  const host = plan.wings.reduce((a, w) => (!w.crown.length && area(w.ring) > area(a.ring) ? w : a), plan.wings.find((w) => !w.crown.length)!)
+  const host = padHost(plan)
   const h = new Tools(model, 'Helipads • ' + b.id, id)
   h.part.from = {
     source: 'Scene dressing',
