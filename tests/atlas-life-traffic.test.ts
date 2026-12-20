@@ -1,14 +1,19 @@
 // Life on the streets (src/atlas/life/traffic.ts): cars, golf carts, people and cyclists as pure
 // functions of a time. The rules that matter most are here: golf carts never on a bridge, the
-// weekday's described shape, and the same time giving the same island.
+// weekday's described shape, the same time giving the same island, and the Village's people and
+// parked cars standing only where its street model has a pavement or a marked space.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { instantOf } from '../src/atlas/clock'
 import { activity } from '../src/atlas/day-rhythm'
 import type { AtlasData } from '../src/atlas/geo'
+import { room } from '../src/atlas/life'
 import { census, type Seen } from '../src/atlas/life/schedule'
-import { cartTop, streetLife } from '../src/atlas/life/traffic'
+import { cartTop, rates, streetLife } from '../src/atlas/life/traffic'
+import { stalls, walkLines, walkMargin } from '../src/atlas/life/village'
+import { markings, paved } from '../src/atlas/street/ground'
+import { length as villageLength, street } from '../src/atlas/street/route'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const streets = streetLife(atlas)
@@ -155,4 +160,129 @@ test('the same time gives the same streets, whatever was asked before', () => {
     if (far > 0.05) moved++
   }
   assert.ok(moved > 30)
+})
+
+// The Village (src/atlas/life/village.ts): people on its two pavements and cars in its marked spaces.
+const villagers = (sim: number) => {
+  list.clear()
+  streets.streams.find((s) => s.name === 'people in the Village')!.each(sim, list)
+  return list.items.slice(0, list.n).map((s) => ({ ...s }))
+}
+const standing = (sim: number) => about(sim).filter((s) => s.sort === 'parked').map((s) => ({ ...s }))
+/** The mean number over an hour, looked at once a minute. */
+const through = (count: (sim: number) => number, day: number, h: number) => {
+  let n = 0
+  for (let ms = day + h * HOUR; ms < day + (h + 1) * HOUR; ms += 60000) n += count(ms)
+  return n / 60
+}
+
+test('people in the Village keep to its pavements, and come at lunch and in the evening', () => {
+  let seen = 0
+  for (const minute of [8 * 60, 12 * 60 + 30, 13 * 60 + 10, 15 * 60 + 30, 19 * 60]) {
+    for (const s of villagers(monday + minute * 60000)) {
+      const [station, offset] = street(s.x, s.z)
+      // On one of the lines people keep, behind the kerb and clear of the shop fronts, and between the two end streets.
+      assert.ok(station >= walkMargin - 0.01 && station <= villageLength - walkMargin + 0.01, `station ${station}`)
+      assert.ok(walkLines.some((d) => Math.abs(Math.abs(offset) - d) < 0.02), `offset ${offset}`)
+      // Standing on the paving there, whatever its height: the walk, or the carriageway where the line crosses Biscayne Avenue.
+      assert.ok(Math.abs(s.y - (0.76 + paved(station, offset))) < 0.08, `height ${s.y} at ${station}`)
+      assert.ok(s.small && s.model === 'person' && s.speed > 1 && s.speed < 1.4)
+      seen++
+    }
+  }
+  assert.ok(seen > 15)
+  const people = (day: number, h: number) => through((ms) => villagers(ms).length, day, h)
+  // The Village's hours, not the walkers': most at lunch, many in the evening, few between and nobody when its doors are shut.
+  assert.ok(people(monday, 12) > 12 && people(monday, 12) < 26)
+  assert.ok(people(monday, 19) > 10 && people(monday, 19) < people(monday, 12))
+  assert.ok(people(monday, 15) < 0.5 * people(monday, 12))
+  assert.ok(people(saturday, 12) > 12)
+  // Shut is the level the day's rhythm gives the Village in the small hours: the two are kept in step here.
+  assert.equal(rates.stroll.shut, activity('village', monday + 3.5 * HOUR))
+  assert.equal(people(monday, 3), 0)
+  // Someone walks one way along one line, at a walking pace, and is the same person a few seconds on.
+  const sim = monday + 12 * HOUR + 31 * 60000
+  const before = new Map(villagers(sim).map((s) => [s.id, s]))
+  let followed = 0
+  for (const s of villagers(sim + 4000)) {
+    const was = before.get(s.id)
+    if (!was) continue
+    const far = Math.hypot(s.x - was.x, s.z - was.z)
+    assert.ok(far > 3.9 && far < 5.7, `moved ${far} m in four seconds`)
+    assert.ok(Math.abs(street(s.x, s.z)[1] - street(was.x, was.z)[1]) < 0.02)
+    followed++
+  }
+  assert.ok(followed > 3)
+})
+
+test('cars parked in the Village stand in its marked spaces, by the Village’s hours, and never two in one', () => {
+  const spaces = stalls()
+  // The lidar shows 41 spaces a car can be shown in: every one between two stripes, on the carriageway, short of the kerb.
+  assert.ok(spaces.length >= 30 && spaces.length <= 60)
+  const bays = markings().bays
+  for (const stall of spaces) {
+    const bay = bays.find((b) => b.side === stall.side && stall.station > b.from - 6 && stall.station < b.to + 6)
+    assert.ok(bay, `a stall at ${stall.station} stands in no bay`)
+    assert.ok(stall.offset > bay.inner && stall.offset < bay.outer)
+    assert.ok(stall.depth > 5 && stall.depth < 9.5)
+    // Neighbours are a car's width and more apart.
+    for (const other of spaces) if (other !== stall) assert.ok(Math.hypot(other.x - stall.x, other.z - stall.z) > 2.4)
+  }
+  let seen = 0
+  for (const h of [3, 8, 12.5, 15.5, 19, 21]) {
+    const cars = standing(monday + h * HOUR)
+    assert.ok(cars.length <= spaces.length)
+    for (const car of cars) {
+      // In a space: its nose toward the kerb end and short of it, its middle between the stripes' two ends, on the carriageway.
+      const stall = spaces.find((s) => Math.abs(s.turn - car.turn) < 1e-6 && Math.hypot(s.x - car.x, s.z - car.z) < 3.3)
+      assert.ok(stall, 'a parked car stands in no marked space')
+      const [station, offset] = street(car.x, car.z)
+      assert.ok(Math.abs(offset) < 10.9 && Math.abs(offset) > 5 && paved(station, offset) < 0.05)
+      assert.equal(car.speed, 0)
+      assert.ok(car.still && car.grow === 0 && car.lights === 0)
+      for (const other of cars) if (other !== car) assert.ok(Math.hypot(other.x - car.x, other.z - car.z) > 2.4, 'two cars in one space')
+      seen++
+    }
+  }
+  assert.ok(seen > 40)
+  // A car that is there a minute on has not moved.
+  const sim = monday + 12 * HOUR + 30 * 60000
+  const before = new Map(standing(sim).map((s) => [s.id, s]))
+  let stayed = 0
+  for (const s of standing(sim + 60000)) {
+    const was = before.get(s.id)
+    if (!was) continue
+    assert.deepEqual([s.x, s.y, s.z, s.turn], [was.x, was.y, was.z, was.turn])
+    stayed++
+  }
+  assert.ok(stayed > 10)
+  const parked = (day: number, h: number) => through((ms) => standing(ms).length, day, h)
+  // About half the spaces at lunch and in the evening, fewer between, and next to none in the small hours.
+  assert.ok(parked(monday, 12) > 0.4 * spaces.length && parked(monday, 12) < 0.75 * spaces.length)
+  assert.ok(parked(monday, 19) > 0.35 * spaces.length)
+  assert.ok(parked(monday, 15) < 0.6 * parked(monday, 12))
+  assert.ok(parked(monday, 3) < 2)
+  // They are not traffic: the count of cars on the move is not theirs.
+  assert.ok(about(sim).filter((s) => s.sort === 'car').every((s) => !s.still))
+})
+
+test('there is room for everything on the streets at its busiest', () => {
+  // A mover with no room is not drawn, and one that lost its place for a moment would blink. Through the busy
+  // hours of a weekday, a Saturday and a summer Thursday, the most of each model at once fits with some to spare.
+  const most: Record<string, number> = {}
+  for (const day of [monday, saturday, at(2026, 7, 16, 0)])
+    for (const [from, to] of [
+      [6, 9],
+      [11, 13],
+      [15.5, 20],
+    ])
+      for (let ms = day + from * HOUR; ms < day + to * HOUR; ms += 20000) {
+        const now: Record<string, number> = {}
+        for (const s of about(ms)) now[s.model] = (now[s.model] ?? 0) + 1
+        for (const k in now) most[k] = Math.max(most[k] ?? 0, now[k])
+      }
+  for (const model of ['saloon', 'tall', 'pickup', 'cart', 'person', 'dog', 'cyclist'] as const) {
+    assert.ok(most[model] > 0, model)
+    assert.ok(most[model] <= 0.9 * room[model], `${model}: ${most[model]} at once, room for ${room[model]}`)
+  }
 })

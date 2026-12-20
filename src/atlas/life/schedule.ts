@@ -36,7 +36,7 @@ export type Model =
   | 'dinghy'
 
 /** What a mover is, for counting and for tests: several kinds share a model. */
-export type Sort = 'car' | 'cart' | 'walker' | 'jogger' | 'dog-walker' | 'cyclist' | 'boat' | 'sailboat' | 'kayak' | 'water-taxi' | 'anchored' | 'aeroplane' | 'helicopter'
+export type Sort = 'car' | 'parked' | 'cart' | 'walker' | 'jogger' | 'dog-walker' | 'cyclist' | 'boat' | 'sailboat' | 'kayak' | 'water-taxi' | 'anchored' | 'aeroplane' | 'helicopter'
 
 /** One thing that is about at an instant: where it stands, how it is turned and what it looks like. */
 export type Seen = {
@@ -70,9 +70,11 @@ export type Seen = {
   small: boolean
   /** True on a bridge span. */
   span: boolean
+  /** True for a thing that stands where it is for as long as it is there: a parked car. Once it has come, it asks for no frame. */
+  still: boolean
 }
 
-const blank = (): Seen => ({ model: 'saloon', sort: 'car', id: 0, x: 0, y: 0, z: 0, turn: 0, pitch: 0, roll: 0, size: 1, r: 1, g: 1, b: 1, fade: 1, floor: 0, speed: 0, grow: 1, lights: 0, small: false, span: false })
+const blank = (): Seen => ({ model: 'saloon', sort: 'car', id: 0, x: 0, y: 0, z: 0, turn: 0, pitch: 0, roll: 0, size: 1, r: 1, g: 1, b: 1, fade: 1, floor: 0, speed: 0, grow: 1, lights: 0, small: false, span: false, still: false })
 
 /** The list a frame fills. It is made once and written over, so a frame makes nothing. */
 export type Census = {
@@ -93,7 +95,7 @@ export function census(room: number): Census {
       one.pitch = one.roll = 0
       one.size = one.fade = one.grow = 1
       one.lights = 0
-      one.small = one.span = false
+      one.small = one.span = one.still = false
       one.speed = 0
       return one
     },

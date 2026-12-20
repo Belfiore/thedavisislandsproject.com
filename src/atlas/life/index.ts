@@ -10,18 +10,22 @@ import type { AtlasData } from '../geo'
 import { craft, type Craft } from '../marina'
 import { waterLevel } from '../water'
 import { batches, type Berth } from './batch'
-import { aeroplane, boat, car, cart, cyclist, dog, helicopter, person, rotor } from './models'
+import { aeroplane, boat, car, carLong, cart, cyclist, dog, helicopter, person, rotor } from './models'
 import { census, type Model, type Sort, type Stream } from './schedule'
 import { streetLife } from './traffic'
 
-/** How many of each model there is room for. A mover with no room is not drawn. */
+/**
+ * How many of each model there is room for. A mover with no room is not drawn, and one that lost its
+ * place for a moment would be seen to blink, so each has room for the most there ever are at once
+ * (tests/atlas-life-traffic.test.ts counts them through three days) and some to spare.
+ */
 export const room: Record<Model, number> = {
-  saloon: 36,
-  tall: 32,
-  pickup: 18,
-  cart: 16,
-  person: 110,
-  dog: 28,
+  saloon: 52,
+  tall: 46,
+  pickup: 24,
+  cart: 20,
+  person: 80,
+  dog: 24,
   cyclist: 16,
   aeroplane: 5,
   helicopter: 2,
@@ -39,9 +43,7 @@ export const room: Record<Model, number> = {
 }
 /** How long each model is, in metres: what the far view enlarges it by. */
 const lengths: Record<Model, number> = {
-  saloon: 4.5,
-  tall: 4.7,
-  pickup: 5.3,
+  ...carLong,
   cart: 2.4,
   person: 1.7,
   dog: 0.8,
@@ -63,9 +65,15 @@ const lengths: Record<Model, number> = {
 /**
  * In the far view a car is a pixel and a person is less. Things are drawn larger there so the
  * island can be seen to be alive: up to `most` times their size, and no larger than `pixels` on
- * the screen. From the middle zooms inward everything is its true size.
+ * the screen. From the middle zooms inward a car or a boat is its true size.
+ *
+ * A person is still only seven pixels tall over the Village, and at true size the pavements read
+ * as empty however many are on them. So people are drawn up to half as large again until they
+ * stand `pixels` tall, which is close in over a single block: never so large that someone is
+ * taller than a car is long. A dog is enlarged as its walker is. Below `least` pixels people are
+ * not drawn at all.
  */
-export const enlarge = { pixels: 6, most: 3, people: { pixels: 3.2, most: 2.2, least: 1.5 } }
+export const enlarge = { pixels: 6, most: 3, people: { pixels: 12, most: 1.5, least: 1.5 } }
 
 /** What a frame is drawn for. */
 export type Look = {
@@ -163,14 +171,16 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
         if (used[s.model] >= room[s.model]) continue
         const slot = batch.first[s.model] + used[s.model]++
         const most = s.small ? enlarge.people : enlarge
-        const grow = Math.min(most.most, Math.max(1, most.pixels / (lengths[s.model] * s.size * look.scale)))
+        const long = s.small ? lengths.person : lengths[s.model]
+        const grow = Math.min(most.most, Math.max(1, most.pixels / (long * s.size * look.scale)))
         const size = s.size * (1 + (grow - 1) * s.grow)
         const fade = s.fade * look.arrive
         // A shadow on the water is a faint thing: the water gives back the sky, not the sun.
         batch.set(slot, s.x, s.y, s.z, s.turn, s.pitch, s.roll, size, s.r, s.g, s.b, fade, s.floor, s.model === 'rotor' ? 0 : s.floor < 0 ? 0.3 : 1)
         drawn++
-        // In or near the view: what is high up is seen further off than what is on the ground under it.
-        if (Math.hypot(s.x - look.x, s.z - look.z) < look.reach + (s.y - s.floor) * 2) near++
+        // In or near the view: what is high up is seen further off than what is on the ground under it. A thing that
+        // stands where it is counts only while it is coming or going.
+        if (!(s.still && s.fade >= 1) && Math.hypot(s.x - look.x, s.z - look.z) < look.reach + (s.y - s.floor) * 2) near++
         const afloat = s.lights === 3
         if (afloat && s.speed > 1.2 && fade > 0.2) {
           // A wake: a pale streak astern, longer the faster she goes, and faint after dark.

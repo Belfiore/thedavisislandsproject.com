@@ -71,10 +71,13 @@ const glass = tone('#2b3a44'),
   white = tone('#f2f0ea'),
   trim = tone('#c9cdcd')
 
+/** How long each car is, in metres. */
+export const carLong = { saloon: 4.5, tall: 4.7, pickup: 5.3 } as const
 /** A car: a body, a cabin with dark glass, and its wheels showing under the sills. `kind` picks the proportions. */
 export function car(kind: 'saloon' | 'tall' | 'pickup'): Form {
   const s = new Shape()
-  const [long, wide, sill, waist, roof] = kind === 'saloon' ? [4.5, 1.8, 0.3, 0.86, 1.42] : kind === 'tall' ? [4.7, 1.9, 0.34, 1.0, 1.72] : [5.3, 1.95, 0.38, 1.05, 1.78]
+  const long = carLong[kind]
+  const [wide, sill, waist, roof] = kind === 'saloon' ? [1.8, 0.3, 0.86, 1.42] : kind === 'tall' ? [1.9, 0.34, 1.0, 1.72] : [1.95, 0.38, 1.05, 1.78]
   const h = long / 2,
     w = wide / 2
   s.block(-h, h, w, sill, -h, h - 0.06, w - 0.03, waist, white, white, { sides: true, top: true })

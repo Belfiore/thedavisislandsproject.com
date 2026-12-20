@@ -12,14 +12,19 @@
 // they keep their distance without any car knowing of another, and the whole island is a pure
 // function of the time.
 //
-// Pure: no three.js and no clock of its own.
+// The Village has its own: people on its two pavements and cars standing in its marked spaces,
+// both laid on the street model's measured ground (village.ts) and numbered by the Village's hours.
+//
+// Pure: it draws nothing and has no clock of its own.
 import { wallOf } from '../clock'
 import { activity, lampsOn, threshold } from '../day-rhythm'
 import type { AtlasData } from '../geo'
-import { along, place, pose, speedAt, type Track } from '../paths'
+import { along, place, pose, speedAt, type Path, type Track } from '../paths'
 import { sunAt } from '../sky'
+import { carLong } from './models'
 import { drive, driven, gates, legs, network, reach, travelled, walked, widths, type Edge, type Tree } from './roads'
 import { ends, MINUTE, SECOND, timetable, weighted, type Census, type Model, type Sort, type Stream, type Trip } from './schedule'
+import { parked, pavements, stalls } from './village'
 
 type RGB = [number, number, number]
 /** Paint, and how common each is: ordinary colours of ordinary cars, no make and no fleet. */
@@ -88,6 +93,12 @@ export const rates = {
   cart: { every: 20 * SECOND, full: 0.85 },
   foot: { every: 4 * SECOND, full: 0.55 },
   cycle: { every: 16 * SECOND, full: 0.7 },
+  // The Village's own, by the Village's hours and not the walkers'. People on its pavements: how far one walks, in metres,
+  // and the level the Village keeps through the night (day-rhythm.ts, the night's base), at which its doors are shut and
+  // nobody is strolling: people are numbered by what the hour adds to that.
+  stroll: { every: 2.5 * SECOND, full: 0.55, shut: 0.05, least: 40, most: 200 },
+  // Cars in its marked spaces: how often a space has its turn, and how long a car stands in it.
+  park: { turn: 44 * MINUTE, least: 20 * MINUTE, most: 41 * MINUTE, full: 0.95 },
 }
 /** A golf cart's top speed, in metres a second: about 23 km/h. */
 export const cartTop = 6.5
@@ -111,6 +122,11 @@ type Ride = Trip & {
   dog?: RGB
   size: number
 }
+
+/** Someone on a pavement of the Village: so far along its line at the start, and which way and how fast from there. */
+type Stroll = Trip & { path: Path; start: number; way: 1 | -1; pace: number; id: number; tone: RGB; size: number }
+/** A car standing in a marked space of the Village. */
+type Stand = Trip & { x: number; y: number; z: number; turn: number; model: keyof typeof carLong; id: number; tone: RGB }
 
 const P = pose()
 function show(ride: Ride, sim: number, out: Census) {
@@ -456,6 +472,88 @@ export function streetLife(data: AtlasData, dry?: (x: number, z: number) => bool
     }
   }
   const people = timetable<Ride>(rates.foot.every, 0, longest, onFoot)
+  // ------------------------------------------------------------------------------------------
+  // The Village: people on its two pavements and cars standing in its marked spaces. How many
+  // follows the Village's own hours (day-rhythm.ts), not the walkers': a walk on the trail is for
+  // the morning, and the Village is busiest at lunch and in the evening.
+  // ------------------------------------------------------------------------------------------
+  const walksOf = pavements()
+  const strolling = (n: number, at: number): Stroll | undefined => {
+    const open = Math.max(0, activity('village', at) - rates.stroll.shut) / (1 - rates.stroll.shut)
+    if (!walksOf.length || threshold(n, 60) >= rates.stroll.full * open) return undefined
+    const { path } = walksOf[Math.floor(threshold(n, 61) * walksOf.length)]
+    // From one door to another, either way: somewhere along the pavement to somewhere farther along it.
+    const far = Math.min(path.length, rates.stroll.least + threshold(n, 62) * (rates.stroll.most - rates.stroll.least))
+    const start = threshold(n, 63) * (path.length - far)
+    const way = threshold(n, 64) < 0.5 ? 1 : -1
+    const pace = 1.05 + 0.3 * threshold(n, 65)
+    return {
+      from: at,
+      to: at + (far / pace) * 1000,
+      path,
+      start: way > 0 ? start : start + far,
+      way,
+      pace,
+      id: 2.5e6 + n,
+      tone: shirts[Math.floor(threshold(n, 66) * shirts.length)],
+      size: 0.94 + 0.12 * threshold(n, 67),
+    }
+  }
+  const strollers = timetable<Stroll>(rates.stroll.every, 0, (rates.stroll.most / 1.05) * 1000 + SECOND, strolling)
+  const stroll = (one: Stroll, sim: number, out: Census) => {
+    const seen = out.next()
+    if (!seen) return
+    place(one.path, one.start + (one.way * one.pace * (sim - one.from)) / 1000, P, 1)
+    seen.model = 'person'
+    seen.sort = 'walker'
+    seen.id = one.id
+    seen.x = P.x
+    seen.y = P.y
+    seen.z = P.z
+    seen.turn = one.way > 0 ? P.turn : P.turn + Math.PI
+    seen.size = one.size
+    seen.r = one.tone[0]
+    seen.g = one.tone[1]
+    seen.b = one.tone[2]
+    seen.fade = ends(one, sim, 2500, 2500)
+    seen.floor = P.y - 0.03
+    seen.speed = one.pace
+    seen.small = true
+  }
+  // Each marked space has its turn once in `rates.park.turn`: a car stands in it for a while, or it stays empty.
+  // A stay is shorter than a turn, so no space ever holds two cars; the spaces take their turns in a shuffled order,
+  // so neighbours do not fill one after another.
+  const spaces = stalls()
+  const turns = spaces.map((_, i) => i).sort((a, b) => threshold(a, 80) - threshold(b, 80))
+  const standing = (n: number, at: number): Stand | undefined => {
+    const stay = rates.park.least + threshold(n, 81) * (rates.park.most - rates.park.least)
+    const from = at + threshold(n, 82) * MINUTE
+    if (threshold(n, 83) >= rates.park.full * activity('village', from + stay / 2)) return undefined
+    const stall = spaces[turns[((n % spaces.length) + spaces.length) % spaces.length]]
+    const model = carModel(n + 7e5) as keyof typeof carLong
+    const [x, z] = parked(stall, carLong[model])
+    return { from, to: from + stay, x, y: stall.y, z, turn: stall.turn, model, id: 5e6 + n, tone: paint(n + 7e5) }
+  }
+  const stands = spaces.length ? timetable<Stand>(rates.park.turn / spaces.length, 0, rates.park.most + MINUTE, standing) : undefined
+  const stand = (one: Stand, sim: number, out: Census) => {
+    const seen = out.next()
+    if (!seen) return
+    seen.model = one.model
+    seen.sort = 'parked'
+    seen.id = one.id
+    seen.x = one.x
+    seen.y = one.y
+    seen.z = one.z
+    seen.turn = one.turn
+    seen.r = one.tone[0]
+    seen.g = one.tone[1]
+    seen.b = one.tone[2]
+    seen.fade = ends(one, sim, 3000, 3000)
+    seen.floor = one.y - 0.03
+    // Among stalls drawn at their true size, a car is its true size at any distance.
+    seen.grow = 0
+    seen.still = true
+  }
   // A cyclist rides in the road, with the traffic, and on the trail.
   const rides: { place: Place; weight: (at: number) => number }[] = [
     { place: 'trailTop', weight: () => 0.7 },
@@ -494,6 +592,8 @@ export function streetLife(data: AtlasData, dry?: (x: number, z: number) => bool
   }
   const cyclists = timetable<Ride>(rates.cycle.every, 0, longest + 4000, cycling)
   streams.push({ name: 'people on foot', each: (sim, out) => people.each(sim, (ride) => show(ride, sim, out)) })
+  streams.push({ name: 'people in the Village', each: (sim, out) => strollers.each(sim, (one) => stroll(one, sim, out)) })
+  if (stands) streams.push({ name: 'cars parked in the Village', each: (sim, out) => stands.each(sim, (one) => stand(one, sim, out)) })
   streams.push({ name: 'cyclists', each: (sim, out) => cyclists.each(sim, (ride) => show(ride, sim, out)) })
 
   return {
