@@ -85,8 +85,8 @@ test('sun times: sunrise and sunset agree with NOAA’s method within two minute
   for (const date of [day(2026, 3, 20), day(2026, 9, 22), day(2026, 12, 19), day(2026, 1, 31), day(2027, 1, 30)]) {
     const ours = sunDay(date)
     const reference = noaa(date.year, date.month, date.day, island.lat, island.lon)
-    assert.ok(Math.abs(ours.sunrise! - reference.sunrise) < 10000)
-    assert.ok(Math.abs(ours.sunset! - reference.sunset) < 10000)
+    assert.ok(Math.abs(ours.sunrise! - reference.sunrise) < 3000, `sunrise on ${date.year}-${date.month}-${date.day}: ${ours.sunrise! - reference.sunrise} ms`)
+    assert.ok(Math.abs(ours.sunset! - reference.sunset) < 3000, `sunset on ${date.year}-${date.month}-${date.day}: ${ours.sunset! - reference.sunset} ms`)
   }
 })
 
