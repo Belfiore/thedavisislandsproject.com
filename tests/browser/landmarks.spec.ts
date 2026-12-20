@@ -153,8 +153,9 @@ test('copy link gives the landmark’s address on the map', async ({ page, conte
   await page.goto('/explore?landmark=hotel-mirasol')
   await expect(page.locator('[data-lm-pin="hotel-mirasol"]')).toBeVisible()
   const drawer = page.locator('[data-landmark-drawer="hotel-mirasol"]')
-  await drawer.getByRole('button', { name: 'Copy link' }).click()
-  await expect(drawer.getByRole('button', { name: 'Link copied' })).toBeVisible()
+  // The share icon keeps its name; the copied state is shown and announced beside it.
+  await drawer.getByRole('button', { name: 'Copy link to this record' }).click()
+  await expect(drawer.locator('.rdShareState')).toHaveText('Link copied')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(baseURL + '/explore?landmark=hotel-mirasol')
 })
 
@@ -231,10 +232,10 @@ test('on a phone the story is a bottom sheet that leaves the map above it free',
   const sheet = (await drawer.boundingBox())!
   const stage = (await page.locator('canvas').boundingBox())!
   expect(sheet.y).toBeGreaterThan(stage.y + 150)
-  const handle = drawer.getByRole('button', { name: 'Show more of the story' })
+  const handle = drawer.getByRole('button', { name: 'Show more of the record' })
   await expect(handle).toHaveAttribute('aria-expanded', 'false')
   await handle.click()
-  await expect(drawer.getByRole('button', { name: 'Show less of the story' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(drawer.getByRole('button', { name: 'Show less of the record' })).toHaveAttribute('aria-expanded', 'true')
   await drawer.getByRole('button', { name: 'Close landmark story' }).click()
   await expect(page).toHaveURL(/\/explore\?year=1926$/)
   await expect(page.locator('.lmDirectory.floating').getByRole('button', { name: '24 Landmarks' })).toBeVisible()

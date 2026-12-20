@@ -44,7 +44,7 @@ test('the Village timeline shows each year as the record holds it', async ({ pag
 
 test('a storefront shows how it is drawn, who was there and what is missing', async ({ page }) => {
   await page.goto('/village?year=2025&building=522963672')
-  const panel = page.locator('.panel')
+  const panel = page.locator('.recordDrawer')
   await expect(panel.getByRole('heading', { level: 2 })).toContainText('Village Shops')
   await expect(panel.locator('.drawnAs')).toHaveText('As seen December 2025')
   await expect(panel.locator('.levels')).toContainText('Height3.8 m · measured')
@@ -77,7 +77,10 @@ test('a storefront shows how it is drawn, who was there and what is missing', as
   // Businesses seen in the year shown come first, each with its dates and sources.
   const first = panel.locator('.stay').first()
   await expect(first).toContainText('seen this year')
-  await expect(first.locator('.sourceLinks a').first()).toHaveAttribute('href', /^https:/)
+  // Its sources are numbered notes at the foot of the record, each linking to the source itself.
+  await expect(first.locator('.rdCite a').first()).toHaveAttribute('href', /^#village-bld-\d+-ref-\d+$/)
+  await first.locator('.rdCite a').first().click()
+  await expect(panel.locator('.rdNotes li.active a').first()).toHaveAttribute('href', /^https:/)
   // One quiet line asks for photographs, not a mark on every business.
   await expect(panel.getByText('Have an old photo of a business here?')).toHaveCount(1)
   await expect(panel.locator('.stayEntry .photoWanted')).toHaveCount(0)
@@ -100,7 +103,7 @@ test('a storefront shows how it is drawn, who was there and what is missing', as
 test('the Village record fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 815 })
   await page.goto('/village?year=2024&building=522962334')
-  await expect(page.locator('.panel .drawnAs')).toBeVisible()
+  await expect(page.locator('.recordDrawer .drawnAs')).toBeVisible()
   await expect(page.getByRole('slider', { name: 'Year' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   for (const button of await page.locator('.dockSteps button').all())

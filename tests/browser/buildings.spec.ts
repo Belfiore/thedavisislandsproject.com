@@ -11,8 +11,10 @@ test('the home page strip opens a building in the Village', async ({ page }) => 
   await expect(strip).toContainText('Now: Davis Islands Pharmacy')
   await strip.getByRole('link', { name: /238 E Davis Blvd · Bay Isle Building/ }).click()
   await expect(page).toHaveURL(/\/village\?building=bld-0005$/)
-  await expect(page.locator('.panel h2')).toHaveText('238 E Davis Blvd · Bay Isle Building')
-  await expect(page.locator('.panel .otherNames')).toContainText('Bay Isle Commercial Building')
+  const record = page.locator('.recordDrawer[data-building="bld-0005"]')
+  await expect(record.locator('h2')).toHaveText('Bay Isle Building')
+  await expect(record.locator('.rdMeta')).toContainText('238 E Davis Blvd')
+  await expect(record.locator('.otherNames')).toContainText('Bay Isle Commercial Building')
 })
 
 test('the list leads to a building’s story and back', async ({ page }) => {
@@ -33,7 +35,7 @@ test('the list leads to a building’s story and back', async ({ page }) => {
   await expect(rows).toContainText('Matches Yeoman')
   await rows.click()
   await expect(page).toHaveURL(/building=bld-0029$/)
-  const panel = page.locator('.panel')
+  const panel = page.locator('.recordDrawer')
   await expect(panel.locator('.stayEntry')).toHaveCount(4)
   const share = (await page.locator('.legend').boundingBox())!.width / 1440
   expect(share).toBeGreaterThan(0.45)
@@ -68,13 +70,13 @@ test('the list leads to a building’s story and back', async ({ page }) => {
 
 test('a past year never borrows from today', async ({ page }) => {
   await page.goto('/village?year=1930&building=bld-0005')
-  const panel = page.locator('.panel')
+  const panel = page.locator('.recordDrawer')
   await expect(panel.getByRole('heading', { name: 'In the building in 1930' })).toBeVisible()
-  await expect(panel.locator('.leadPhoto .photoDate')).toHaveText('June 16, 1926')
-  // 304 was photographed about 1960, so 1957 shows the plain address plate.
+  await expect(panel.locator('.pcLead .pcDate')).toHaveText('June 16, 1926')
+  // 304 was first photographed about 1960, so in 1957 its record says the photographs are later.
   await page.goto('/village?year=1957&building=bld-0031')
-  await expect(panel.locator('.leadPhoto .addressPlate')).toBeVisible()
-  await expect(panel.locator('.leadPhoto')).toContainText('later than 1957')
+  await expect(panel.locator('.pcLead')).toContainText('later than 1957')
+  await expect(panel.locator('.pcLead .pcDate')).not.toHaveText(/19[0-5]\d/)
   // Changing the period keeps the building open.
   await page.getByRole('button', { name: 'Present', exact: true }).click()
   await expect(page).toHaveURL(/\/village\?building=bld-0031$/)
@@ -116,7 +118,7 @@ test('on a phone the map sits above a full-height sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/village')
   await page.locator('.buildingRow[data-building="bld-0028"]').click()
-  await expect(page.locator('.panel h2')).toHaveText('232 E Davis Blvd · Davis Islands Pharmacy')
+  await expect(page.locator('.recordDrawer h2')).toHaveText('Davis Islands Pharmacy')
   const map = (await page.locator('.mapWrap').boundingBox())!
   const sheet = (await page.locator('.legend').boundingBox())!
   expect(map.y).toBeLessThan(sheet.y)
@@ -189,6 +191,8 @@ test('a photograph on a business card opens the gallery, and Escape closes only 
 
 test('a building page shows its photographs over time, and never an FDOT frame', async ({ page }) => {
   await page.goto('/village?building=bld-0005')
+  // Folded in the compact record, under its own heading.
+  await page.locator('.villagePhotos summary').click()
   const timeline = page.locator('.photoTimeline')
   await expect(timeline.getByRole('heading', { name: '1920s' })).toBeVisible()
   await expect(timeline.locator('[data-display="restricted_reference"]').first()).toContainText('1965 aerial')
