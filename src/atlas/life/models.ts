@@ -1,0 +1,244 @@
+// The models of things that move: a few plain shapes each, in the manner of the atlas's boats and
+// street furniture. Each faces +x and stands on y = 0, a metre to a metre. They are generic: no
+// make of car, no type of aircraft and no operator's livery is drawn.
+//
+// Boats are the marina's own models (marina.ts), so a boat under way is the boat that lay at the
+// dock. The sailing ones are given their sails here.
+import * as T from 'three'
+import { craft, type Craft } from '../marina'
+import type { Form } from './batch'
+
+type V = [number, number, number]
+const tone = (hex: string) => {
+  const c = new T.Color(hex)
+  return [c.r, c.g, c.b] as V
+}
+
+/** Flat-faced triangles, each corner knowing whether the mover's own colour is laid over it. */
+class Shape {
+  positions: number[] = []
+  normals: number[] = []
+  colours: number[] = []
+  paint: number[] = []
+  shade: Form['shade'] = []
+  tri(a: V, b: V, c: V, colour: V, painted = false) {
+    const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+      [vx, vy, vz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+    const n: V = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]
+    const l = Math.hypot(...n) || 1
+    this.positions.push(...a, ...b, ...c)
+    for (let i = 0; i < 3; i++) {
+      this.normals.push(n[0] / l, n[1] / l, n[2] / l)
+      this.colours.push(...colour)
+      this.paint.push(painted ? 1 : 0)
+    }
+  }
+  /** Four corners in order round the face, seen from outside. */
+  quad(a: V, b: V, c: V, d: V, colour: V, painted = false) {
+    this.tri(a, b, c, colour, painted)
+    this.tri(a, c, d, colour, painted)
+  }
+  /**
+   * A block with a level foot and a level top, each a rectangle about the middle line: the foot
+   * from `x0` to `x1` and `w0` to each side at height `y0`, the top from `x2` to `x3` and `w1` to
+   * each side at `y1`. With the same numbers top and foot it is a box; with a smaller top it is a
+   * cabin, a nose or a tail. `sides` and `top` are colours; `painted` says which take the mover's own.
+   */
+  block(x0: number, x1: number, w0: number, y0: number, x2: number, x3: number, w1: number, y1: number, sides: V, top: V = sides, painted: { sides?: boolean; top?: boolean } = {}, floor = false) {
+    const f = (x: number, w: number): V => [x, y0, w],
+      t = (x: number, w: number): V => [x, y1, w]
+    this.quad(t(x2, -w1), t(x2, w1), t(x3, w1), t(x3, -w1), top, painted.top)
+    this.quad(f(x1, -w0), t(x3, -w1), t(x3, w1), f(x1, w0), sides, painted.sides)
+    this.quad(f(x0, w0), t(x2, w1), t(x2, -w1), f(x0, -w0), sides, painted.sides)
+    this.quad(f(x0, -w0), t(x2, -w1), t(x3, -w1), f(x1, -w0), sides, painted.sides)
+    this.quad(f(x1, w0), t(x3, w1), t(x2, w1), f(x0, w0), sides, painted.sides)
+    if (floor) this.quad(f(x0, -w0), f(x1, -w0), f(x1, w0), f(x0, w0), sides, painted.sides)
+  }
+  box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, colour: V, painted = false) {
+    const w = (z1 - z0) / 2,
+      mid = (z0 + z1) / 2
+    const from = this.positions.length
+    this.block(x0, x1, w, y0, x0, x1, w, y1, colour, colour, { sides: painted, top: painted }, true)
+    for (let i = from + 2; i < this.positions.length; i += 3) this.positions[i] += mid
+  }
+  form(): Form {
+    return { positions: this.positions, normals: this.normals, colours: this.colours, paint: this.paint, shade: this.shade }
+  }
+}
+
+const glass = tone('#2b3a44'),
+  tyre = tone('#23272a'),
+  white = tone('#f2f0ea'),
+  trim = tone('#c9cdcd')
+
+/** A car: a body, a cabin with dark glass, and its wheels showing under the sills. `kind` picks the proportions. */
+export function car(kind: 'saloon' | 'tall' | 'pickup'): Form {
+  const s = new Shape()
+  const [long, wide, sill, waist, roof] = kind === 'saloon' ? [4.5, 1.8, 0.3, 0.86, 1.42] : kind === 'tall' ? [4.7, 1.9, 0.34, 1.0, 1.72] : [5.3, 1.95, 0.38, 1.05, 1.78]
+  const h = long / 2,
+    w = wide / 2
+  s.block(-h, h, w, sill, -h, h - 0.06, w - 0.03, waist, white, white, { sides: true, top: true })
+  if (kind === 'pickup') {
+    // The cab forward of the middle, and a dark bed behind it.
+    s.block(-0.1, h - 1.25, w - 0.04, waist, 0.05, h - 1.75, w - 0.16, roof, glass, white, { top: true })
+    s.quad([-h + 0.12, waist + 0.01, -w + 0.14], [-h + 0.12, waist + 0.01, w - 0.14], [-0.22, waist + 0.01, w - 0.14], [-0.22, waist + 0.01, -w + 0.14], tone('#3a3d3f'))
+  } else if (kind === 'tall') s.block(-h + 0.12, h - 1.2, w - 0.04, waist, -h + 0.3, h - 1.75, w - 0.17, roof, glass, white, { top: true })
+  else s.block(-h + 0.75, h - 1.15, w - 0.04, waist, -h + 1.3, h - 1.9, w - 0.2, roof, glass, white, { top: true })
+  for (const x of [-h + 0.82, h - 0.86]) for (const z of [-1, 1]) s.box(x - 0.33, x + 0.33, 0, 0.66, z * w - 0.1 + (z > 0 ? -0.1 : 0.1), z * w + 0.1 + (z > 0 ? -0.07 : 0.07), tyre)
+  s.shade = [[0, roof * 0.42, 0, long, roof * 0.84, wide]]
+  return s.form()
+}
+
+/** A golf cart: a low deck, a bench, a cowl, a roof on four posts, and someone driving. */
+export function cart(): Form {
+  const s = new Shape()
+  const seat = tone('#d9cfb8'),
+    post = tone('#3d4245')
+  s.box(-1.15, 1.15, 0.2, 0.46, -0.58, 0.58, white, true)
+  s.box(0.62, 1.15, 0.46, 0.82, -0.56, 0.56, white, true)
+  s.box(-0.6, -0.42, 0.46, 1.02, -0.52, 0.52, seat)
+  s.box(-0.42, 0.05, 0.46, 0.62, -0.52, 0.52, seat)
+  s.box(-1.12, 0.98, 1.74, 1.8, -0.6, 0.6, white)
+  for (const x of [-1.05, 0.9]) for (const z of [-0.54, 0.54]) s.box(x - 0.025, x + 0.025, 0.46, 1.74, z - 0.025, z + 0.025, post)
+  // The driver: on the left of the bench, as carts are driven.
+  s.box(-0.36, -0.08, 0.62, 1.2, -0.44, -0.06, tone('#4b6177'))
+  s.box(-0.32, -0.1, 1.22, 1.44, -0.36, -0.14, tone('#c39c7c'))
+  for (const x of [-0.8, 0.82]) for (const z of [-1, 1]) s.box(x - 0.2, x + 0.2, 0, 0.4, z * 0.5 - 0.07, z * 0.5 + 0.07, tyre)
+  s.shade = [[0, 0.9, 0, 2.3, 1.8, 1.2]]
+  return s.form()
+}
+
+/** Someone on foot: legs, a body in the mover's colour, and a head. */
+export function person(): Form {
+  const s = new Shape()
+  s.box(-0.1, 0.1, 0, 0.84, -0.17, 0.17, tone('#3e4450'))
+  s.box(-0.12, 0.12, 0.84, 1.46, -0.21, 0.21, white, true)
+  s.box(-0.1, 0.1, 1.5, 1.72, -0.095, 0.095, tone('#c39c7c'))
+  s.shade = [[0, 0.86, 0, 0.3, 1.72, 0.42]]
+  return s.form()
+}
+
+/** A dog on a lead: a body, a head and a tail. */
+export function dog(): Form {
+  const s = new Shape()
+  s.box(-0.3, 0.26, 0.2, 0.46, -0.1, 0.1, white, true)
+  s.box(0.2, 0.42, 0.36, 0.58, -0.085, 0.085, white, true)
+  s.box(-0.4, -0.3, 0.4, 0.56, -0.03, 0.03, white, true)
+  for (const x of [-0.24, 0.2]) s.box(x - 0.04, x + 0.04, 0, 0.2, -0.09, 0.09, white, true)
+  s.shade = [[0, 0.28, 0, 0.72, 0.56, 0.2]]
+  return s.form()
+}
+
+/** Someone on a bicycle: two wheels, a frame in the mover's colour, and a rider leaning to the bars. */
+export function cyclist(): Form {
+  const s = new Shape()
+  for (const x of [-0.52, 0.52]) s.box(x - 0.33, x + 0.33, 0, 0.66, -0.025, 0.025, tyre)
+  s.box(-0.5, 0.5, 0.5, 0.57, -0.025, 0.025, white, true)
+  s.box(-0.24, -0.16, 0.5, 0.92, -0.025, 0.025, white, true)
+  s.box(0.4, 0.46, 0.5, 1.02, -0.2, 0.2, trim)
+  s.box(-0.3, 0.02, 0.5, 0.95, -0.13, 0.13, tone('#3e4450'))
+  s.block(-0.34, -0.02, 0.19, 0.93, -0.04, 0.34, 0.19, 1.42, tone('#b9553c'), tone('#b9553c'))
+  s.box(0.2, 0.4, 1.4, 1.62, -0.095, 0.095, tone('#e9e6dc'))
+  s.shade = [[0, 0.8, 0, 1.7, 1.6, 0.4]]
+  return s.form()
+}
+
+/**
+ * A light aeroplane: a cabin under a high wing, a nose, a tapering tail with its plane and fin,
+ * and three wheels. About 7.3 m long and 10.9 m across the wing: the size of the single-engine
+ * aircraft that use the field, and no particular type.
+ */
+export function aeroplane(): Form {
+  const s = new Shape()
+  const belly = 0.62
+  s.block(-0.7, 1.5, 0.6, belly, -0.7, 1.3, 0.56, 1.95, white, white, {}, true)
+  s.block(1.5, 3.25, 0.5, belly + 0.12, 1.3, 3.25, 0.36, 1.55, white, white, { sides: true, top: true }, true)
+  s.block(-4.1, -0.7, 0.5, belly + 0.38, -4.1, -0.7, 0.5, 1.8, white, white)
+  // The tail narrows aft: the block above is squared, so its far end is drawn in.
+  for (let i = s.positions.length - 30 * 3; i < s.positions.length; i += 3)
+    if (s.positions[i] < -4) {
+      s.positions[i + 2] *= 0.2
+      s.positions[i + 1] = 1.2 + (s.positions[i + 1] - 1.2) * 0.42 + 0.2
+    }
+  for (const z of [-1, 1]) s.quad([-0.5, 1.3, z * 0.61], [1.2, 1.3, z * 0.61], [1.1, 1.82, z * 0.585], [-0.5, 1.82, z * 0.585], glass)
+  s.quad([1.31, 1.4, -0.5], [1.31, 1.4, 0.5], [1.31, 1.9, 0.5], [1.31, 1.9, -0.5], glass)
+  s.box(0.0, 1.55, 1.95, 2.08, -5.45, 5.45, white)
+  for (const z of [-1, 1]) s.box(0.0, 1.55, 1.955, 2.085, z * 5.45 - (z > 0 ? 0.7 : 0), z * 5.45 + (z > 0 ? 0 : 0.7), white, true)
+  s.box(-4.15, -3.3, 1.52, 1.6, -1.7, 1.7, white)
+  s.block(-4.15, -3.15, 0.04, 1.6, -4.2, -3.75, 0.03, 2.75, white, white, { sides: true, top: true })
+  for (const [x, z] of [[0.35, -1.15], [0.35, 1.15], [2.7, 0]]) {
+    s.box(x - 0.2, x + 0.2, 0, 0.4, z - 0.07, z + 0.07, tyre)
+    s.box(x - 0.03, x + 0.03, 0.4, belly + 0.1, z - 0.03, z + 0.03, trim)
+  }
+  s.shade = [
+    [-0.4, 1.3, 0, 7.3, 1.3, 1.0],
+    [0.78, 2.0, 0, 1.5, 0.14, 10.9],
+  ]
+  return s.form()
+}
+
+/** A helicopter without its rotor: a cabin with a glazed nose, a boom, a fin and two skids. Generic, in no operator's colours. */
+export function helicopter(): Form {
+  const s = new Shape()
+  s.block(-1.7, 1.5, 0.85, 0.75, -1.5, 1.3, 0.78, 2.35, white, white, { sides: true }, true)
+  s.block(1.5, 2.75, 0.8, 0.85, 1.3, 2.2, 0.55, 2.0, glass, glass, {}, true)
+  s.block(-6.4, -1.7, 0.2, 1.55, -6.4, -1.5, 0.16, 1.95, white, white, {}, true)
+  s.block(-6.6, -5.7, 0.05, 1.5, -6.9, -6.3, 0.04, 2.9, white, white, { sides: true, top: true })
+  s.box(-0.3, 0.3, 2.35, 2.72, -0.22, 0.22, trim)
+  for (const z of [-1, 1]) {
+    s.box(-1.6, 2.1, 0, 0.1, z * 1.05 - 0.05, z * 1.05 + 0.05, trim)
+    for (const x of [-0.9, 1.2]) s.box(x - 0.04, x + 0.04, 0.1, 0.8, z * 1.0 - 0.04, z * 1.0 + 0.04, trim)
+  }
+  s.shade = [
+    [0.4, 1.4, 0, 4.4, 1.9, 1.7],
+    [-4.2, 1.75, 0, 4.6, 0.4, 0.4],
+  ]
+  return s.form()
+}
+
+/** Its rotor: two blades crossed, turned by the mover a little each frame. */
+export function rotor(): Form {
+  const s = new Shape()
+  const blade = tone('#3a3f43')
+  s.box(-5.4, 5.4, 0, 0.05, -0.14, 0.14, blade)
+  s.box(-0.14, 0.14, 0.001, 0.051, -5.4, 5.4, blade)
+  s.shade = []
+  return s.form()
+}
+
+export type Rig = 'bare' | 'sail'
+/**
+ * One of the marina's boats as a mover: the same model the dock shows, drawn close to. Under sail
+ * a sloop or a racing keelboat is given a mainsail and a jib on the spars it already has; the
+ * dinghy already carries hers.
+ */
+export function boat(kind: Craft, rig: Rig = 'bare'): Form {
+  const made = craft[kind].form({ fine: true, afloat: true })
+  const positions = made.positions.slice(),
+    normals = made.normals!.slice(),
+    colours = made.colours.slice()
+  // The dock tints every part of a boat but a kayak's dark seat: so does the mover.
+  const paint: number[] = []
+  for (let i = 0; i < colours.length; i += 3) paint.push(kind !== 'kayak' || colours[i] > 0.5 ? 1 : 0)
+  const s = new Shape()
+  if (rig === 'sail' && (kind === 'sloop' || kind === 'racer')) {
+    const sail = tone('#fbfaf5')
+    // Where the mast stands, the height of its foot and of its head, the boom's height and length, and the stem.
+    const [step, foot, head, boom, back, stem, tack] = kind === 'sloop' ? [1.1, 0.95, 0.95 + 12.4, 2.3, 4.2, 4.75, 1.3] : [0.75, 0.68, 0.68 + 9.4, 1.55, 2.9, 3.35, 0.84]
+    // The mainsail, let out a little to leeward, and the jib ahead of the mast: flat panels, seen from both sides.
+    s.tri([step - 0.05, head - 0.3, 0], [step - 0.05, boom, 0], [step - back, boom + 0.05, 0.75], sail)
+    s.tri([step + 0.05, foot + (head - foot) * 0.9, 0], [stem, tack, 0], [step - 0.4, boom - 0.1, 0.62], sail)
+  }
+  const { long, beam } = craft[kind]
+  const high = kind === 'kayak' ? 0.4 : kind === 'cruiser' ? 2.6 : 1.1
+  const shade: Form['shade'] = [[0, high / 2, 0, long * 0.92, high, beam * 0.82]]
+  const tall = kind === 'sloop' ? 13 : kind === 'racer' ? 10 : kind === 'dinghy' ? 5 : kind === 'catamaran' ? 9 : 0
+  if (tall) shade.push([0.2, tall / 2, 0, rig === 'sail' || kind === 'dinghy' ? long * 0.4 : 0.2, tall, 0.2])
+  return {
+    positions: positions.concat(s.positions),
+    normals: normals.concat(s.normals),
+    colours: colours.concat(s.colours),
+    paint: paint.concat(s.paint),
+    shade,
+  }
+}
