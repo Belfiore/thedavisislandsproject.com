@@ -2,8 +2,13 @@
 // The island atlas through time: the timeline along the bottom of the map, the note over the map
 // that says what kind of land is drawn, and the year panel in the sidebar that says what it rests on.
 // All three read src/content/island-state.ts, so they can never disagree with the map.
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, Clock3 } from 'lucide-react'
+import { atMinutes, instantOf, shiftDays, wallOf, yearAround } from './clock'
+import { reading, sliderStep, spoken } from './day-clock'
+import { illustrative } from './day-rhythm'
+import { eventLine, eventsAt } from './calendar'
+import { quickPicks } from './sun-times'
 import {
   documentedYears,
   firstYear,
@@ -541,5 +546,209 @@ export function YearPanel({ year, compare, children }: { year: number; compare: 
         {sourceIds.length > 0 && <GeoSources ids={sourceIds} />}
       </details>
     </section>
+  )
+}
+
+/**
+ * The time of day, apart from the years: a small clock over the map that opens into a slider
+ * from 12:00 AM to 11:59 PM, six quick times, a step to the day before and after, and "Now".
+ * It is shown only while the year is today's, and it is a different shape in a different place
+ * from the timeline of years so that the two are not mistaken for each other.
+ *
+ * It changes only what time the map is drawn at: `onTime` holds the clock at an instant and
+ * `onNow` lets it follow the real time in Tampa again. Every time shown is the island's own
+ * clock, and sunrise, sunset and the part of the day are worked out for the date (sun-times.ts).
+ * On the slider, left and right move five minutes, Page Up and Page Down an hour, Home and End
+ * go to the ends of the day. With `still` there is no map to light, and it is a line of text.
+ */
+export function DayClock({
+  at,
+  now,
+  live,
+  fixed,
+  still,
+  onTime,
+  onNow,
+}: {
+  /** The instant the map is drawn at. */
+  at: number
+  /** The real instant: where "today" is, and the twelve months either side that may be chosen. */
+  now: number
+  live: boolean
+  /** The map is under the fixed sun, with no time of day (`?at=fixed`). */
+  fixed: boolean
+  still?: boolean
+  onTime: (ms: number) => void
+  onNow: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [said, setSaid] = useState('')
+  const panel = useId()
+  const chip = useRef<HTMLButtonElement>(null)
+  const read = reading(at)
+  const wall = wallOf(at)
+  const today = wallOf(now)
+  const bounds = yearAround(now)
+  const hold = (ms: number) => onTime(Math.min(bounds.to, Math.max(bounds.from, ms)))
+  const on = eventsAt(at)
+  // The time is read out when it settles, and once when the map goes live: not every minute after.
+  const settled = live ? -1 : Math.floor(at / 60000)
+  useEffect(() => {
+    if (fixed) return
+    const timer = setTimeout(() => setSaid(spoken(at, live)), 350)
+    return () => clearTimeout(timer)
+    // `at` moves every minute while live; `settled` does not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settled, live, fixed])
+  if (still)
+    return (
+      <div className="dayClock dayStill" role="group" aria-label="Time of day in Tampa">
+        <p>
+          <Clock3 size={16} aria-hidden="true" /> {read.time} in Tampa · {read.phase}
+        </p>
+        {on.map((event) => (
+          <p key={event.id} className="dayEvent">
+            {eventLine(event)}
+          </p>
+        ))}
+      </div>
+    )
+  const day = (by: number) => instantOf(shiftDays(wall, by))
+  function key(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key === 'Escape' && open) {
+      // Escape closes the clock and nothing else: the Village's own Escape leaves the building open.
+      e.preventDefault()
+      e.stopPropagation()
+      setOpen(false)
+      chip.current?.focus()
+      return
+    }
+    if (!(e.target as HTMLElement).matches('input[type=range]') || e.altKey || e.ctrlKey || e.metaKey) return
+    const m = read.minutes
+    const snap = (to: number) => Math.round(to / sliderStep) * sliderStep
+    const to =
+      e.key === 'ArrowLeft' || e.key === 'ArrowDown'
+        ? snap(m - sliderStep)
+        : e.key === 'ArrowRight' || e.key === 'ArrowUp'
+          ? snap(m + sliderStep)
+          : e.key === 'PageDown'
+            ? m - 60
+            : e.key === 'PageUp'
+              ? m + 60
+              : e.key === 'Home'
+                ? 0
+                : e.key === 'End'
+                  ? 1439
+                  : undefined
+    if (to === undefined) return
+    e.preventDefault()
+    hold(instantOf(atMinutes(wall, to)))
+  }
+  const state = fixed ? 'Fixed light' : live ? 'Live' : 'Chosen time'
+  // The note in full on a wide screen; on a phone, as far as its colon.
+  const [lead, rest = ''] = illustrative.split(': ')
+  return (
+    <div className="dayClock" role="group" aria-label="Time of day in Tampa" data-open={open} data-mode={fixed ? 'fixed' : live ? 'live' : 'held'} onKeyDown={key}>
+      <div className="dayBar">
+        <button ref={chip} className="dayChip" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)} title="Time of day">
+          <Clock3 size={18} aria-hidden="true" />
+          <span className="dayRead">
+            <span className="dayTime">{fixed ? 'Fixed light' : read.time}</span>
+            {!fixed && (
+              <span className="dayPhase">
+                {read.phase}
+                {/* On a phone the badge is this one word, under the time. */}
+                <span className="dayWord"> · {live ? 'live' : 'chosen'}</span>
+              </span>
+            )}
+          </span>
+          <span className="dayMode">
+            <span className="srOnly">, </span>
+            {fixed ? 'No time of day' : state}
+          </span>
+        </button>
+        {!live && (
+          <button className="dayNow" onClick={onNow} aria-label="Now: follow the time in Tampa">
+            Now
+          </button>
+        )}
+      </div>
+      {on.map((event) => (
+        <p key={event.id} className="dayEvent" role="status">
+          {eventLine(event)}
+        </p>
+      ))}
+      {open && (
+        <div className="dayPanel" id={panel}>
+          <p className="dayHead">
+            <b>Time of day in Tampa</b>
+            <span>{live ? 'Live: following the real time' : fixed ? 'Fixed light: no time of day is drawn' : 'Showing a chosen time'}</span>
+          </p>
+          <div className="dayTrack">
+            <div className="dayMarks" aria-hidden="true">
+              {read.rises !== undefined && <i style={{ left: (read.rises / 1439) * 100 + '%' }} title={'Sunrise ' + read.sunrise} />}
+              {read.sets !== undefined && <i style={{ left: (read.sets / 1439) * 100 + '%' }} title={'Sunset ' + read.sunset} />}
+            </div>
+            <input
+              type="range"
+              aria-label="Time of day"
+              aria-valuetext={`${read.time}, ${read.phase}`}
+              min={0}
+              max={1439}
+              step={1}
+              value={read.minutes}
+              onChange={(e) => hold(instantOf(atMinutes(wall, Number(e.target.value))))}
+            />
+            <div className="dayScale" aria-hidden="true">
+              {['12 AM', '6 AM', 'Noon', '6 PM', '12 AM'].map((text, i) => (
+                <span key={i} style={{ left: i * 25 + '%' }}>
+                  {text}
+                </span>
+              ))}
+            </div>
+          </div>
+          {read.sunrise && read.sunset && (
+            <p className="daySun">
+              Sunrise {read.sunrise} · Sunset {read.sunset}
+            </p>
+          )}
+          <div className="dayPicks" role="group" aria-label="Quick times">
+            {quickPicks(wall).map((pick) => (
+              <button key={pick.key} aria-pressed={!live && !fixed && Math.floor(pick.at / 60000) === Math.floor(at / 60000)} onClick={() => hold(pick.at)}>
+                {pick.label}
+              </button>
+            ))}
+          </div>
+          <div className="dayDate" role="group" aria-label="Date">
+            <button aria-label="Previous day" title="Previous day" disabled={day(-1) < bounds.from} onClick={() => hold(day(-1))}>
+              <ChevronLeft size={19} />
+            </button>
+            <output>{read.day}</output>
+            <button aria-label="Next day" title="Next day" disabled={day(1) > bounds.to} onClick={() => hold(day(1))}>
+              <ChevronRight size={19} />
+            </button>
+            <button
+              className="dayToday"
+              disabled={wall.year === today.year && wall.month === today.month && wall.day === today.day}
+              onClick={() => hold(instantOf({ year: today.year, month: today.month, day: today.day, hour: wall.hour, minute: wall.minute }))}
+            >
+              Today
+            </button>
+          </div>
+          <div className="dayFoot">
+            <button className="dayLive" aria-pressed={live} onClick={onNow}>
+              Now
+            </button>
+            <p className="dayNote">
+              The buildings are today’s on every date. {lead}
+              <span className="dayMore">: {rest.replace(/\.$/, '')}</span>.
+            </p>
+          </div>
+        </div>
+      )}
+      <p className="srOnly" aria-live="polite">
+        {said}
+      </p>
+    </div>
   )
 }

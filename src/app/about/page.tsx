@@ -7,6 +7,7 @@ import { airport, places, pool } from '@/content/records'
 import { Evidence, Observation } from '@/components/evidence'
 import { claim, dateText, source } from '@/content/evidence'
 import { stories } from '@/content/stories'
+import { illustrative } from '@/atlas/day-rhythm'
 
 export const metadata = {
   title: 'About',
@@ -559,6 +560,12 @@ export default function About() {
             waterfront landmark research, which each{' '}
             <Link href="/explore?landmark=tgh">landmark card</Link> cites. They are not records,
             and no boat is a dated historical vessel.
+          </p>
+          <p>
+            On today’s map the light follows the time of day in Tampa, or a time you choose. The
+            sun’s height and direction, sunrise and sunset are computed for the date. {illustrative}{' '}
+            Only the street lamps the Village survey records as lanterns or cobra heads glow after
+            dark. No other lamp on the island is mapped, so none is lit.
           </p>
           <p>
             The earliest views use approximate chart traces. The{' '}

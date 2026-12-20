@@ -2287,3 +2287,354 @@ canvas:focus-visible {
     display: none;
   }
 }
+
+/* The time of day (island-time.tsx, DayClock): a small clock over the map, in another place and
+   another shape from the timeline of years along the bottom, so that the two are not mistaken
+   for each other. Closed it is one chip; open, a slider through the day, six quick times, the
+   date and "Now". Every control is at least 44 px high. */
+.dayClock {
+  position: absolute;
+  z-index: 3;
+  left: 20px;
+  top: 96px;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  width: min(352px, calc(100% - 100px));
+  /* The gaps between its parts let the map through. */
+  pointer-events: none;
+}
+.dayClock > * {
+  pointer-events: auto;
+}
+.village .dayClock {
+  left: 21px;
+  top: 116px;
+}
+.atlas:has(.walkBar) .dayClock {
+  top: 78px;
+}
+.dayBar {
+  display: flex;
+  gap: 6px;
+  max-width: 100%;
+}
+.dayChip,
+.dayNow,
+.dayEvent,
+.dayPanel {
+  background: var(--paper);
+  box-shadow: 0 3px 15px #20464030;
+}
+.dayChip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px 0 12px;
+  border-radius: 22px;
+  color: var(--ink);
+  font: 500 13px var(--sans);
+  white-space: nowrap;
+}
+.dayChip svg {
+  flex: none;
+}
+/* The time and the part of the day: side by side, and on a phone one over the other. */
+.dayRead {
+  display: contents;
+}
+.dayWord {
+  display: none;
+}
+.dayTime {
+  font: 500 19px/1 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.dayPhase {
+  color: var(--muted);
+}
+.dayMode {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font: 650 10px/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dayClock[data-mode='live'] .dayMode {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.dayNow,
+.dayLive {
+  flex: none;
+  min-width: 58px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 14px var(--sans);
+}
+.dayLive[aria-pressed='true'] {
+  background: var(--accent);
+}
+.dayNow:hover,
+.dayLive:hover,
+.dayPicks button[aria-pressed='true']:hover {
+  color: #fff;
+}
+.dayEvent {
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px 12px 12px 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.dayPanel {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+.dayHead {
+  display: grid;
+  margin: 0;
+}
+.dayHead b {
+  color: var(--accent);
+  font: 650 11px var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dayHead span,
+.daySun {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.daySun {
+  margin: 0;
+}
+.dayTrack {
+  position: relative;
+  padding-bottom: 15px;
+}
+.dayTrack input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: ew-resize;
+}
+/* Sunrise and sunset, computed for the date, as two marks over the track. */
+.dayMarks {
+  position: absolute;
+  inset: 5px 8px auto;
+  height: 8px;
+}
+.dayMarks i {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 8px;
+  background: var(--accent);
+  transform: translateX(-1px);
+}
+.dayScale {
+  position: absolute;
+  inset: auto 8px 0;
+  height: 14px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 14px;
+}
+.dayScale span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.dayScale span:first-child {
+  transform: translateX(-8px);
+}
+.dayScale span:last-child {
+  transform: translateX(calc(-100% + 8px));
+}
+.dayPicks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.dayPicks button,
+.dayToday {
+  min-height: 44px;
+  border-radius: 10px;
+  background: #e7ebdf;
+  color: var(--ink);
+  font: 550 13px var(--sans);
+}
+.dayPicks button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+.dayDate {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.dayDate button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  color: var(--ink);
+}
+.dayDate button:disabled {
+  opacity: 0.35;
+}
+.dayDate output {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font: 500 14px var(--sans);
+}
+.dayDate .dayToday {
+  padding: 0 12px;
+  border-radius: 10px;
+}
+.dayFoot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dayNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.dayStill {
+  top: 24px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 13px;
+}
+.dayStill p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.dayClock :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (max-width: 740px) {
+  /* On a phone the island's clock sits low on the left, over the years with a record, clear of
+     the pins and of the notes at the top; it opens upward. */
+  .islandTime .dayClock {
+    top: auto;
+    left: 8px;
+    bottom: calc(var(--dock) + 60px);
+    width: calc(100% - 16px);
+    align-content: end;
+  }
+  .islandTime .dayClock .dayPanel {
+    order: -1;
+  }
+  .islandTime .dayClock .dayEvent {
+    order: -2;
+  }
+  .village .dayClock {
+    left: 10px;
+    top: 96px;
+    width: calc(100% - 74px);
+  }
+  .atlas:has(.walkBar) .dayClock {
+    top: 58px;
+    width: calc(100% - 110px);
+  }
+  .dayChip {
+    padding: 0 12px 0 10px;
+    gap: 7px;
+  }
+  /* The closed clock is as narrow as it can be made, so that it stands clear of the pins: the
+     time over the part of the day, with the badge as one word beside the part. */
+  .dayRead {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+  }
+  .dayTime {
+    font-size: 17px;
+  }
+  .dayPhase {
+    font-size: 10.5px;
+    line-height: 1.1;
+  }
+  .dayWord {
+    display: inline;
+  }
+  .dayClock[data-mode='live'] .dayWord {
+    color: var(--accent);
+    font-weight: 650;
+  }
+  .dayClock:not([data-mode='fixed']) .dayMode {
+    display: none;
+  }
+  /* With a chosen time "Now" stands beside the chip, and the pair has to end short of the pins
+     at the island's south end: the chip gives up its icon, and "Now" some of its width. */
+  .dayClock[data-mode='held'] .dayChip svg {
+    display: none;
+  }
+  .dayClock[data-mode='held'] .dayChip {
+    padding-left: 14px;
+  }
+  .dayNow {
+    min-width: 48px;
+    padding: 0 10px;
+  }
+  .dayEvent {
+    max-width: 210px;
+  }
+  /* Open, it is kept short, because it lies over the map it changes: no heading (the chip under it
+     says which mode it is in), no scale under the track, no second "Now", and the note as far as
+     its colon. */
+  .dayPanel {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  .dayHead,
+  .dayScale,
+  .dayFoot .dayLive,
+  .dayMore {
+    display: none;
+  }
+  .dayTrack {
+    padding-bottom: 0;
+  }
+  .dayPicks {
+    display: flex;
+    gap: 4px;
+  }
+  .dayPicks button {
+    flex: 1 1 auto;
+    min-width: 44px;
+    padding: 0 4px;
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+  }
+  .daySun {
+    font-size: 12px;
+  }
+}
