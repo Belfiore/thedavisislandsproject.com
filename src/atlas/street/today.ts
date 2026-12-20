@@ -375,6 +375,16 @@ export const umbrellas: Record<string, { row: string; cloths: string[]; more?: [
 export type Today = { look: Look; note: string; rows: string[] }
 /** The newest look of a building with the present-day survey laid over it. */
 export function today(id: string, look: Look): Today | undefined {
+  // Asked for on every frame of a close view, and the answer for a look never changes: the
+  // repainting below copies the whole look, so it is done once.
+  const done = laid.get(look)
+  if (done && done.id === id) return done.today
+  const made = overlay(id, look)
+  laid.set(look, { id, today: made })
+  return made
+}
+const laid = new WeakMap<Look, { id: string; today: Today | undefined }>()
+function overlay(id: string, look: Look): Today | undefined {
   const patch = patches[id]
   if (!patch) return undefined
   const swap = patch.swap ?? {}

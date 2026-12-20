@@ -11,6 +11,7 @@ import { pacer } from './pace'
 import { fixedSun, rig, type Rig } from './light'
 import { sunVector, type Sun } from './sky'
 import { governor, levels, startLevel } from './quality'
+import { covers, extentFor, type Cast } from './shadow-frame'
 import { shoulderGLSL } from './tone'
 import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
@@ -138,6 +139,36 @@ export function start(
     if (!street) scene.add((street = streetMesh(data)).group)
     street.show(year, inPeriod(release.geometry, year))
   }
+  // The surveyed street is the heaviest thing the map makes, and it was made inside the frame
+  // that first came close to the Village: a tenth of a second in which a drag stood still. It is
+  // now made ready ahead of that, a step at a time while the page has nothing else to do, with
+  // its lettering sent to the card and its shaders compiled. A view that gets there first still
+  // makes what is missing on the spot.
+  const idle: (run: () => void) => number =
+    typeof requestIdleCallback === 'function' ? (run) => requestIdleCallback(run, { timeout: 3000 }) : (run) => window.setTimeout(run, 180)
+  const settle: (handle: number) => void = typeof cancelIdleCallback === 'function' ? cancelIdleCallback : clearTimeout
+  let warming = 0,
+    warmed = false
+  function warm() {
+    warming = 0
+    if (warmed || !view || view.village || !town.visible) return
+    if (!street) {
+      scene.add((street = streetMesh(data)).group)
+      street.group.visible = false
+    } else if (!street.prepare(view.year)) {
+      warmed = true
+      street.group.traverse((o) => {
+        const material = (o as T.Mesh).material
+        for (const one of Array.isArray(material) ? material : material ? [material] : []) {
+          const map = (one as T.MeshBasicMaterial).map
+          if (map) renderer.initTexture(map)
+        }
+      })
+      void renderer.compileAsync(street.group, camera, scene).catch(() => {})
+      return
+    }
+    warming = idle(warm)
+  }
   const walker = streetCamera(canvas, request, stride)
   const mid = new T.Vector3(...world(173, 0))
   // The land of an earlier year, from dated maps, in place of today's ground.
@@ -224,7 +255,7 @@ export function start(
     canvas,
     limits,
     { x: 0, z: 0, y: 0, zoom: 1, ...toward(new T.Vector3(4900, 4100, 3200)) },
-    request,
+    glide,
     () => (flight = undefined),
   )
   const target = new T.Vector3()
@@ -261,6 +292,9 @@ export function start(
   // A place that is one of the 24 landmarks is shown by the landmark's pin on the island map.
   const asLandmark = new Set(catalog.flatMap((l) => placeOf(l) ?? []))
   // The water moves while the map is on screen and the machine keeps up. `tide` is its clock.
+  // The shadow map as last drawn, and whether the map is being moved (shadow-frame.ts).
+  let shadowed: Cast | undefined,
+    gliding = false
   let fresh = true,
     flow = 0,
     tide = 0,
@@ -312,9 +346,10 @@ export function start(
       const u = reduced.matches ? 1 : ratio * ratio * (3 - 2 * ratio)
       controls.set(between(flight.from, flight.to, u))
       if (u === 1) flight = undefined
-      else request()
+      else glide()
     }
-    if (!walk && controls.step(time, reduced.matches)) request()
+    const easing = !walk && controls.step(time, reduced.matches)
+    if (easing) glide()
     const pose = controls.pose
     stand(pose)
     if (flowing()) tide += Math.min(0.1, Math.max(0, time - painted) / 1000)
@@ -354,7 +389,11 @@ export function start(
     // A level for a slow machine keeps the plain trees (quality.ts).
     const fine = level.leaves && (!!walk || camera.zoom >= leafy)
     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
-    if (isle?.group.visible) isle.detail(!walk && camera.zoom >= 3, target, span)
+    // The island's roofs are built a square a frame: while some wait, another frame is asked for.
+    if (isle?.group.visible && isle.detail(!walk && camera.zoom >= 3, target, span)) {
+      fresh = true
+      request()
+    }
     if (greenery.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
@@ -366,22 +405,29 @@ export function start(
     streetOverview.visible = !close
     const shadow = sun.shadow.camera
     // The shadow map covers the ground in view, in steps, so that zooming does not make its edges swim.
-    const wanted = walk ? 43 : Math.min(3300, span * 1.08)
-    const extent = walk ? wanted : Math.pow(2, Math.ceil(Math.log2(wanted) * 3) / 3)
-    const texel = (2 * extent) / sun.shadow.mapSize.x
-    const lit = aim.clone()
-    if (!walk) {
-      const a = lit.dot(across),
-        u = lit.dot(upward)
-      lit.addScaledVector(across, Math.round(a / texel) * texel - a).addScaledVector(upward, Math.round(u / texel) * texel - u)
+    // While the map is moving, the one last drawn is kept for as long as the view stays inside it (shadow-frame.ts).
+    const kept = !walk && !fresh && covers(shadowed, aim.dot(across), aim.dot(upward), span)
+    if (!kept) {
+      const extent = walk ? 43 : extentFor(span, gliding)
+      const texel = (2 * extent) / sun.shadow.mapSize.x
+      const lit = aim.clone()
+      if (!walk) {
+        const a = lit.dot(across),
+          u = lit.dot(upward)
+        lit.addScaledVector(across, Math.round(a / texel) * texel - a).addScaledVector(upward, Math.round(u / texel) * texel - u)
+      }
+      if (shadow.right !== extent) {
+        shadow.left = shadow.bottom = -extent
+        shadow.top = shadow.right = extent
+        shadow.updateProjectionMatrix()
+      }
+      sun.target.position.copy(lit)
+      sun.position.copy(lit).addScaledVector(sunway, 4600)
+      // A walk's map is drawn round the eye and is never kept for another frame.
+      shadowed = walk ? undefined : { across: lit.dot(across), upward: lit.dot(upward), extent }
+      fresh = true
     }
-    if (shadow.right !== extent) {
-      shadow.left = shadow.bottom = -extent
-      shadow.top = shadow.right = extent
-      shadow.updateProjectionMatrix()
-    }
-    sun.target.position.copy(lit)
-    sun.position.copy(lit).addScaledVector(sunway, 4600)
+    const texel = (2 * shadow.right) / sun.shadow.mapSize.x
     // The light, from the rig: on the street a warmer sun, a cooler sky and light bounced up from pale paving.
     const by = walk ? light.walk : light.map
     daylight.intensity = by.sky.strength
@@ -417,6 +463,12 @@ export function start(
       shade.render()
     } else renderer.render(scene, walk ? walker.camera : camera)
     pace.drawn()
+    if (gliding && !easing && !flight) {
+      // The map has come to rest: if its shadows were drawn wide for the move, they are drawn once more, tight.
+      gliding = false
+      if (shadowed && shadowed.extent > extentFor(span, false)) request()
+    }
+    if (!warmed && !warming && !walk) warming = idle(warm)
     if (!flow && afloat()) {
       // Two slow frames in a row still the water. They may have been a hitch and not the machine,
       // so one frame is tried again after a pause, and the pause doubles each time up to a minute.
@@ -625,6 +677,11 @@ export function start(
   /** Asks for a frame, with its shadows drawn afresh. */
   function request() {
     fresh = true
+    if (!frame) frame = requestAnimationFrame(paint)
+  }
+  /** Asks for a frame because the map is moving: its shadows are drawn again only if the view has left the map that holds them. */
+  function glide() {
+    gliding = true
     if (!frame) frame = requestAnimationFrame(paint)
   }
   /** Carries the camera to a pose, or puts it there at once. */
@@ -1083,6 +1140,8 @@ export function start(
       docks?.dispose()
       sun.shadow.dispose()
       shade?.dispose()
+      if (warming) settle(warming)
+      warmed = true
       pace.dispose()
       renderer.dispose()
     },

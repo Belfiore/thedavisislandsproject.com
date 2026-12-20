@@ -411,3 +411,21 @@ The scene had three separate ways of drawing less on a slow machine: plain trees
 The level starts from the kind of graphics card the browser names (the storm replay's test: software, integrated, a phone's, discrete) and is then moved by a governor that reads what the frames cost, timed with the fences `pace.ts` already used. Two frames in a row slower than the level allows, and it steps down; a dozen quick ones, and it tries the level above; a step up that proves too slow is undone and that level is left alone for twice as long each time. The first frames after any change are not counted. `?atlaslevel=0` to `3` holds one level for measuring it, and nothing links to it. Sending a slow machine one frame at a time (the entry of 2026-12-17) is unchanged; its shading rule is gone, because the ladder decides that now.
 
 Considered and rejected: choosing the level from the card's name alone. The name says what kind of card it is, not how fast it is with this scene on this screen, and the measurement is free.
+
+## What a new part of the map costs is paid outside the frame
+
+Dragging toward the Village stood still for a tenth of a second when the surveyed street was first needed, and again each time a new square of the island's roofs came into view. Profiled on the base build during a scripted pan, the longest single piece of script was 107 ms at the Village, 103 ms at the marina and 74 ms on a residential street. Three causes, and what was done:
+
+- **The street was made inside the frame that first needed it.** It is now made ready ahead of that, a step at a time while the page has nothing else to do: the buildings' parts, their mesh, the roadway, then its lettering sent to the card and its shaders compiled (`warm()` in `scene.ts`, `prepare()` in `street/mesh.ts`). A view that gets there first still makes what is missing on the spot.
+- **Every frame of a close view copied the surveyed fronts again** to ask whether the street had changed (`today()` copied each look through JSON). The answer for a look never changes, so it is kept, as is the street's key for a year, and `show()` does nothing when the year and the town are as they were.
+- **Geometry was gathered in growing lists and then copied into the buffers.** `triangles()` now counts the model and writes each corner once, with the face's normal beside it.
+
+The island's roofs are built one square a frame, the nearest first, and the others keep their plain form for a frame more. After the change the same pans measure 45 to 55 ms at the Village, 35 to 55 ms at the marina and 28 to 34 ms on the residential street. The whole-island view pays for it once: a garbage collection of about 20 ms after the street is made ready, where the base build's longest piece there was 3 ms. That is under the 50 ms a browser counts as a long task, and it is said here because it is worse than it was.
+
+## A moving map keeps its shadows, and draws them again when it stops
+
+Every frame of a drag drew every building and tree twice: once from the sun, for the shadow map, and once for the screen. While the map moves, the shadow map is now drawn 1.6 times wider than the view needs and kept for as long as the view stays inside it (`src/atlas/shadow-frame.ts`); it is let go when the view leaves it, when anything that casts a shadow changes, or when zooming in has made it more than 3.3 times too wide. When the map comes to rest it is drawn once more, as tight as it always was, so a still picture is unchanged: the six bookmarks compare with the base build exactly as before this change.
+
+Measured during the scripted pan at the full level of the picture, on a processor: the median frame fell from 397 to 288 ms at the Village, 249 to 181 ms on the residential street, 165 to 149 ms at the marina and 190 to 163 ms over the whole island, and the shadow pass is drawn in about a third of the frames it was. A shadow's edge is a little softer while the map is moving.
+
+Considered and not kept: drawing fewer pixels while the map moves. The ladder already draws fewer pixels on a machine that cannot keep up, and on one that can it would soften every moving frame for nothing.
