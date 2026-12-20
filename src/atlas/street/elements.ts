@@ -33,7 +33,11 @@ export function door(t: Tools, x: number, y = 0.31, wood = false, paint = dark, 
   t.rod(dark, [x - 0.45, y + 0.2, 0.88], [x - 0.45, y + 0.2, 1.38], 0.024)
   for (const z of [0.88, 1.38]) t.rod(dark, [x - 0.45, y + 0.12, z], [x - 0.45, y + 0.21, z], 0.02)
 }
-/** A sloped band out from the wall: fabric awning, pent roof or metal roof band. */
+/**
+ * A sloped band out from the wall: fabric awning, pent roof or metal roof band.
+ * `valance` is the depth of a fabric valance hanging from the front edge, in metres. It is given
+ * only where the street survey records one, so it is never drawn for an earlier year.
+ */
 export function slope(
   t: Tools,
   from: number,
@@ -44,9 +48,13 @@ export function slope(
   depth = 1.65,
   y = 0.3,
   seams = 0.52,
+  valance = 0,
 ) {
   t.quad(paint, [from, y, base + rise], [to, y, base + rise], [to, y + depth, base], [from, y + depth, base])
-  t.box(paint, (from + to) / 2, y + depth, base - 0.18, to - from, 0.08, 0.19)
+  if (valance > 0) {
+    // Fabric: the cloth turns down over the front bar and hangs as a flat strip, thin as cloth.
+    t.box(paint, (from + to) / 2, y + depth, base - valance, to - from, 0.04, valance + 0.01)
+  } else t.box(paint, (from + to) / 2, y + depth, base - 0.18, to - from, 0.08, 0.19)
   for (const u of [from, to]) t.quad(paint, [u, y, base], [u, y, base + rise], [u, y + depth, base])
   if (seams)
     for (let i = from + 0.04; i < to; i += seams)
