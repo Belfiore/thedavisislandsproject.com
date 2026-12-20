@@ -258,32 +258,37 @@ declare global {
       flashSoon: () => void
       feed: (ms: number | number[], count: number) => number
     }
-    __glContexts?: { made: number; lost: number }
+    __glContexts?: { made: number; live: () => number }
   }
 }
 
-/** Counts the WebGL contexts the page makes and gives up. */
+/**
+ * Counts the WebGL contexts the page makes, and how many of them are still alive. Each context is
+ * asked whether it is lost: the loss event arrives later, and not at all for a canvas let go first.
+ */
 async function countContexts(page: Page) {
   await page.addInitScript(() => {
     const real = HTMLCanvasElement.prototype.getContext
-    const seen = new WeakSet<object>()
-    const count = { made: 0, lost: 0 }
-    window.__glContexts = count
+    const made: WebGLRenderingContext[] = []
+    window.__glContexts = {
+      get made() {
+        return made.length
+      },
+      live: () => made.filter((gl) => !gl.isContextLost()).length,
+    }
     HTMLCanvasElement.prototype.getContext = function (
       this: HTMLCanvasElement,
       kind: string,
       ...rest: unknown[]
     ) {
-      const made = (real as (...a: unknown[]) => unknown).call(this, kind, ...rest)
-      if (made && /webgl/.test(kind) && !seen.has(made as object)) {
-        seen.add(made as object)
-        count.made++
-        this.addEventListener('webglcontextlost', () => count.lost++)
-      }
-      return made
+      const context = (real as (...a: unknown[]) => unknown).call(this, kind, ...rest)
+      if (context && /webgl/.test(kind) && !made.includes(context as WebGLRenderingContext))
+        made.push(context as WebGLRenderingContext)
+      return context
     } as typeof real
   })
 }
+const liveContexts = (page: Page) => page.evaluate(() => window.__glContexts!.live())
 
 test('both storms play through lightning on one loop, keep their context and do not grow', async ({
   page,
@@ -305,7 +310,7 @@ test('both storms play through lightning on one loop, keep their context and do 
     theatre.locator('.theatreChapters').getByRole('button', { name })
   const storm = (name: RegExp) => theatre.locator('.theatreSwitch').getByRole('button', { name })
   // The check for WebGL lets its context go at once: one context is kept, the replay's own.
-  expect(await page.evaluate(() => window.__glContexts!.made - window.__glContexts!.lost)).toBe(1)
+  expect(await liveContexts(page)).toBe(1)
   await stats(true)
 
   /** Every chapter of both storms, each held with lightning brought forward, then a little play. */
@@ -355,7 +360,7 @@ test('both storms play through lightning on one loop, keep their context and do 
   expect(second.geometries).toBeLessThanOrEqual(first.geometries)
   expect(second.textures).toBeLessThanOrEqual(first.textures)
   expect(secondHeap - firstHeap).toBeLessThan(8)
-  expect(await page.evaluate(() => window.__glContexts!.made - window.__glContexts!.lost)).toBe(1)
+  expect(await liveContexts(page)).toBe(1)
 
   // Playing, then scrolled out of sight: the replay pauses and the picture stops drawing.
   await theatre.getByRole('button', { name: 'Play the replay' }).click()
@@ -370,13 +375,11 @@ test('both storms play through lightning on one loop, keep their context and do 
   // Leaving the page lets the context go; coming back makes one, and only one.
   await page.getByRole('link', { name: 'Saved items' }).click()
   await expect(page).not.toHaveURL(/\/storms/)
-  await expect
-    .poll(() => page.evaluate(() => window.__glContexts!.made - window.__glContexts!.lost))
-    .toBe(0)
+  await expect.poll(() => liveContexts(page)).toBe(0)
   await page.goBack()
   await page.locator('.theatre .theatreView').scrollIntoViewIfNeeded()
   await expect(page.locator('.theatre')).toHaveAttribute('data-state', 'ready', { timeout: 60000 })
-  expect(await page.evaluate(() => window.__glContexts!.made - window.__glContexts!.lost)).toBe(1)
+  expect(await liveContexts(page)).toBe(1)
 })
 
 test('the picture draws less when frames run slow, and more again when there is room', async ({
