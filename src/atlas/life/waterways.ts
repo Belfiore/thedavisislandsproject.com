@@ -1,0 +1,728 @@
+// Life on the water: boats that leave their berths and come home, boats passing in the channel,
+// the water taxi off the northern tip, boats at anchor off the beach toward sunset, and the yacht
+// club's race fleets in the windows the owner's brief gives.
+//
+// AN ILLUSTRATION, NOT A LOG. No boat here is a real boat and no passage a recorded one. A boat
+// that leaves a berth is the boat the marina draws there (marina.ts): `boatTrip` (day-rhythm.ts)
+// says when she leaves and when she is home, the same numbers that empty and fill her berth, so
+// she is never at her dock and under way at once.
+//
+// Where a boat may go is worked out from the atlas's own shore, docks and berths: a lane round
+// the island well off the shore, and for every berth the way out to it that keeps clear of the
+// land, the decks and the other boats. Only Davis Islands' own shore is drawn, so the lane is
+// held near it on the Seddon Channel side, where Harbour Island (not drawn) is the far bank.
+//
+// Pure: no three.js and no clock of its own.
+import { wallOf } from '../clock'
+import { activity, boatTrip, presence, threshold } from '../day-rhythm'
+import { craft, type Boat, type Craft, type Harbour } from '../marina'
+import { along, dense, fillet, pathOf, place, pose, speedAt, trackOf, type Track, type XZ } from '../paths'
+import { sunAt } from '../sky'
+import { waterLevel, type ShoreField } from '../water'
+import { ends, MINUTE, SECOND, timetable, weighted, type Census, type Model, type Seen, type Sort, type Stream, type Trip } from './schedule'
+
+/** How fast each kind of boat goes in open water, in metres a second, and near the docks. Illustrative. */
+export const knots: Record<Craft, number> = { runabout: 7.5, skiff: 6.5, cruiser: 5.5, tender: 3.5, sloop: 3.1, racer: 3.4, dinghy: 2.6, catamaran: 3.6, kayak: 1.4 }
+export const idle = 2.1
+/** How far off the shore the lane round the island runs, in metres, and how far on the Seddon Channel side. */
+export const offing = { open: 170, channel: 100 }
+/**
+ * How full the places for passing boats are at a time: some through the daylight, more at the
+ * weekend, and more in the hours the island's own boats go out and come home. A plausible
+ * assumption, like the rest of the water's traffic: no count of boats was read.
+ */
+export function passingLevel(ms: number) {
+  const day = smooth(-3, 6, sunAt(ms).elevation)
+  const weekday = wallOf(ms).weekday
+  return Math.min(0.9, (weekday === 0 || weekday === 6 ? 0.2 : 0.11) * day + 0.5 * activity('boat', ms))
+}
+/** The race course: the compass bearing from the near mark to the far one, and how far apart they are, in metres. Illustrative. */
+export const race = { bearing: 245, long: 880 }
+/** The middle the lane is measured round, in scene metres. */
+const middle: XZ = [400, -170]
+/** Compass bearings from the middle: where boats leave the map, and the sector the bridges stand in, which the lane does not cross. */
+export const exits = { north: 8, south: 172, west: 245 }
+const bridges: [number, number] = [328, 342]
+const cell = 6
+const fine = 144
+
+type RGB = [number, number, number]
+const tint = (tone: number): RGB => [0.93 + 0.07 * tone, 0.93 + 0.06 * tone, 0.9 + 0.1 * (1 - tone)]
+const modelOf = (kind: Craft, sailing: boolean): Model | undefined =>
+  kind === 'catamaran' ? undefined : kind === 'sloop' ? (sailing ? 'sloop-sail' : 'sloop') : kind === 'racer' ? (sailing ? 'racer-sail' : 'racer') : kind
+const sortOf = (kind: Craft): Sort => (kind === 'kayak' ? 'kayak' : kind === 'sloop' || kind === 'racer' || kind === 'dinghy' ? 'sailboat' : 'boat')
+const smooth = (from: number, to: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - from) / (to - from)))
+  return t * t * (3 - 2 * t)
+}
+/** From one heading to another the short way round. */
+const swing = (from: number, to: number, share: number) => {
+  let by = (to - from) % (2 * Math.PI)
+  if (by > Math.PI) by -= 2 * Math.PI
+  if (by < -Math.PI) by += 2 * Math.PI
+  return from + by * share
+}
+
+/** The yacht club's race windows on a day, as the owner's brief of 2026-12-20 gives them: minutes of the island's clock. */
+export function raceWindow(ms: number): { from: number; to: number; night: boolean } | undefined {
+  const wall = wallOf(ms)
+  const date = wall.year * 10000 + wall.month * 100 + wall.day
+  // Thursday evening fleets in the summer series: in 2026, April 16 to October 8.
+  if (wall.weekday === 4 && date >= 20260416 && date <= 20261008) return { from: 18 * 60 + 15, to: 20 * 60, night: false }
+  // The Full Moon series: the four dates the brief gives, about the 7 PM first warning.
+  if ([20261217, 20270121, 20270218, 20270318].includes(date)) return { from: 18 * 60 + 50, to: 20 * 60 + 40, night: true }
+  // An occasional Sunday afternoon fleet: which Sundays is the atlas's own choice, about one in three.
+  if (wall.weekday === 0 && threshold(Math.floor(date), 555) < 0.34) return { from: 13 * 60, to: 15 * 60 + 45, night: false }
+  return undefined
+}
+
+/** The water taxi's hours, as the owner's brief gives them: Monday to Thursday 11:30 AM to 6:30 PM, Friday to Sunday to 9:30 PM. */
+export function taxiRuns(ms: number): boolean {
+  const wall = wallOf(ms)
+  const minutes = wall.hour * 60 + wall.minute
+  const late = wall.weekday === 0 || wall.weekday >= 5
+  return minutes >= 11 * 60 + 30 && minutes < (late ? 21 : 18) * 60 + 30
+}
+
+/**
+ * Everything that moves on the water, as streams. `land` is the shore's outline, `shore` the
+ * distance field made from it, and `plan` the harbour the marina draws.
+ */
+export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour) {
+  // ------------------------------------------------------------------------------------------
+  // The chart: a grid of the water near the island, and what stands in it.
+  // ------------------------------------------------------------------------------------------
+  let west = Infinity,
+    east = -Infinity,
+    north = Infinity,
+    south = -Infinity
+  for (const ring of land)
+    for (const [x, z] of ring) {
+      west = Math.min(west, x)
+      east = Math.max(east, x)
+      north = Math.min(north, z)
+      south = Math.max(south, z)
+    }
+  const margin = 330
+  west -= margin
+  north -= margin
+  const wide = Math.ceil((east + margin - west) / cell),
+    high = Math.ceil((south + margin - north) / cell)
+  const col = (x: number) => Math.floor((x - west) / cell),
+    row = (z: number) => Math.floor((z - north) / cell)
+  const at = (x: number, z: number) => {
+    const c = col(x),
+      r = row(z)
+    return c < 0 || r < 0 || c >= wide || r >= high ? -1 : r * wide + c
+  }
+  const xOf = (i: number) => west + ((i % wide) + 0.5) * cell,
+    zOf = (i: number) => north + (Math.floor(i / wide) + 0.5) * cell
+  // 0 open water, 1 a berth with a boat in it, 2 land, shallows or a deck.
+  const block = new Uint8Array(wide * high)
+  const clear = new Float32Array(wide * high)
+  for (let i = 0; i < block.length; i++) {
+    clear[i] = shore.toLand(xOf(i), zOf(i))
+    if (clear[i] < 2.5) block[i] = 2
+  }
+  const inRing = (x: number, z: number, ring: XZ[]) => {
+    let hit = false
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, az] = ring[i],
+        [bx, bz] = ring[j]
+      if (az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax)) hit = !hit
+    }
+    return hit
+  }
+  const toRing = (x: number, z: number, ring: XZ[]) => {
+    let least = Infinity
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, az] = ring[j],
+        [bx, bz] = ring[i]
+      const l2 = (bx - ax) ** 2 + (bz - az) ** 2
+      const t = l2 ? Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l2)) : 0
+      least = Math.min(least, Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t))
+    }
+    return least
+  }
+  for (const deck of plan.decks) {
+    const xs = deck.ring.map((p) => p[0]),
+      zs = deck.ring.map((p) => p[1])
+    for (let r = row(Math.min(...zs) - 4); r <= row(Math.max(...zs) + 4); r++)
+      for (let c = col(Math.min(...xs) - 4); c <= col(Math.max(...xs) + 4); c++) {
+        if (c < 0 || r < 0 || c >= wide || r >= high) continue
+        const i = r * wide + c
+        if (block[i] < 2 && (inRing(xOf(i), zOf(i), deck.ring) || toRing(xOf(i), zOf(i), deck.ring) < 3.2)) block[i] = 2
+      }
+  }
+  const afloat = (b: Boat) => !b.ashore
+  plan.boats.forEach((b) => {
+    if (!afloat(b)) return
+    const reach = Math.max(2.5, b.length * 0.5)
+    for (let r = row(b.z - reach); r <= row(b.z + reach); r++)
+      for (let c = col(b.x - reach); c <= col(b.x + reach); c++) {
+        if (c < 0 || r < 0 || c >= wide || r >= high) continue
+        const i = r * wide + c
+        if (!block[i] && Math.hypot(xOf(i) - b.x, zOf(i) - b.z) <= reach) block[i] = 1
+      }
+  })
+
+  // ------------------------------------------------------------------------------------------
+  // The lane round the island.
+  // ------------------------------------------------------------------------------------------
+  const bearing = (k: number) => (k * 360) / fine
+  const way = (degrees: number): XZ => [Math.sin((degrees * Math.PI) / 180), -Math.cos((degrees * Math.PI) / 180)]
+  const reachOf = (degrees: number) => offing.open - (offing.open - offing.channel) * smooth(-10, 10, degrees) * (1 - smooth(60, 85, degrees))
+  let radii: number[] = []
+  for (let k = 0; k < fine; k++) {
+    const [dx, dz] = way(bearing(k))
+    const off = reachOf(bearing(k))
+    let r = 2700
+    while (r > 0 && shore.toLand(middle[0] + dx * r, middle[1] + dz * r) > off) r -= cell
+    radii.push(r + cell)
+  }
+  for (let pass = 0; pass < 3; pass++) radii = radii.map((r, k) => (radii[(k + fine - 1) % fine] + 2 * r + radii[(k + 1) % fine]) / 4)
+  const laneAt = (k: number, out = 0): XZ => {
+    const i = ((k % fine) + fine) % fine
+    const [dx, dz] = way(bearing(i))
+    return [middle[0] + dx * (radii[i] + out), middle[1] + dz * (radii[i] + out)]
+  }
+  const indexOf = (degrees: number) => Math.round((degrees / 360) * fine) % fine
+  const barred = (k: number) => {
+    const b = bearing(((k % fine) + fine) % fine)
+    return b > bridges[0] && b < bridges[1]
+  }
+  /** The lane from one of its points to another, the way that does not pass the bridges: the indices in order. */
+  const arc = (from: number, to: number): number[] => {
+    // A boat that begins beside the bridges leaves them behind her: she never passes under them.
+    const beside = barred(from)
+    const walk = (step: number) => {
+      if (beside && step > 0 !== bearing(((from % fine) + fine) % fine) >= (bridges[0] + bridges[1]) / 2) return undefined
+      const out: number[] = []
+      let clear = !beside
+      for (let k = ((from % fine) + fine) % fine; ; k = (k + step + fine) % fine) {
+        if (!barred(k)) clear = true
+        else if (clear) return undefined
+        out.push(k)
+        if (k === to) return out
+        if (out.length > fine) return undefined
+      }
+    }
+    const a = walk(1),
+      b = walk(-1)
+    return !a ? (b ?? [from]) : !b ? a : a.length <= b.length ? a : b
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // The way from every stretch of water to the lane: a flood inward from it.
+  // ------------------------------------------------------------------------------------------
+  const cost = new Float32Array(wide * high).fill(Infinity)
+  {
+    const heap: number[] = []
+    const keys = cost
+    const push = (i: number) => {
+      heap.push(i)
+      let n = heap.length - 1
+      while (n > 0) {
+        const up = (n - 1) >> 1
+        if (keys[heap[up]] <= keys[heap[n]]) break
+        ;[heap[up], heap[n]] = [heap[n], heap[up]]
+        n = up
+      }
+    }
+    const pop = () => {
+      const top = heap[0]
+      const last = heap.pop()!
+      if (heap.length) {
+        heap[0] = last
+        let n = 0
+        for (;;) {
+          const l = n * 2 + 1,
+            r = l + 1
+          let least = n
+          if (l < heap.length && keys[heap[l]] < keys[heap[least]]) least = l
+          if (r < heap.length && keys[heap[r]] < keys[heap[least]]) least = r
+          if (least === n) break
+          ;[heap[least], heap[n]] = [heap[n], heap[least]]
+          n = least
+        }
+      }
+      return top
+    }
+    for (let k = 0; k < fine; k++) {
+      // The lane drawn onto the grid, a cell at a time.
+      const a = laneAt(k),
+        b = laneAt(k + 1)
+      const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (cell / 2))
+      for (let s = 0; s <= steps; s++) {
+        const i = at(a[0] + ((b[0] - a[0]) * s) / steps, a[1] + ((b[1] - a[1]) * s) / steps)
+        if (i >= 0 && !block[i] && cost[i] !== 0) {
+          cost[i] = 0
+          push(i)
+        }
+      }
+    }
+    const done = new Uint8Array(wide * high)
+    while (heap.length) {
+      const i = pop()
+      if (done[i]) continue
+      done[i] = 1
+      const c = i % wide,
+        r = Math.floor(i / wide)
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue
+          const nc = c + dc,
+            nr = r + dr
+          if (nc < 0 || nr < 0 || nc >= wide || nr >= high) continue
+          const j = nr * wide + nc
+          if (block[j] || done[j]) continue
+          // A boat keeps to the middle of a fairway: water close under a wall counts for more.
+          const next = cost[i] + Math.hypot(dr, dc) * cell * (clear[j] < 9 ? 2 : clear[j] < 20 ? 1.2 : 1)
+          if (next < cost[j]) {
+            cost[j] = next
+            push(j)
+          }
+        }
+    }
+  }
+  /** The way from a cell of open water out to the lane, and the point of the lane it meets. */
+  const outward = (start: number): { line: XZ[]; lane: number } | undefined => {
+    if (start < 0 || !Number.isFinite(cost[start])) return undefined
+    const line: XZ[] = []
+    let i = start
+    for (let guard = 0; guard < 4000 && cost[i] > 0; guard++) {
+      line.push([xOf(i), zOf(i)])
+      const c = i % wide,
+        r = Math.floor(i / wide)
+      let best = i
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          const nc = c + dc,
+            nr = r + dr
+          if (nc < 0 || nr < 0 || nc >= wide || nr >= high) continue
+          const j = nr * wide + nc
+          if (cost[j] < cost[best]) best = j
+        }
+      if (best === i) return undefined
+      i = best
+    }
+    const end: XZ = [xOf(i), zOf(i)]
+    let lane = 0,
+      least = Infinity
+    for (let k = 0; k < fine; k++) {
+      const p = laneAt(k)
+      const d = Math.hypot(p[0] - end[0], p[1] - end[1])
+      if (d < least) {
+        least = d
+        lane = k
+      }
+    }
+    return { line, lane }
+  }
+  /** A line with the points that add nothing taken out: none is left more than `slack` metres off. */
+  const thin = (line: XZ[], slack: number): XZ[] => {
+    if (line.length < 3) return line
+    const keep = new Uint8Array(line.length)
+    keep[0] = keep[line.length - 1] = 1
+    const split = (a: number, b: number) => {
+      let far = -1,
+        most = slack
+      const [ax, az] = line[a],
+        [bx, bz] = line[b]
+      const l = Math.hypot(bx - ax, bz - az) || 1
+      for (let i = a + 1; i < b; i++) {
+        const d = Math.abs((line[i][0] - ax) * (bz - az) - (line[i][1] - az) * (bx - ax)) / l
+        if (d > most) {
+          most = d
+          far = i
+        }
+      }
+      if (far < 0) return
+      keep[far] = 1
+      split(a, far)
+      split(far, b)
+    }
+    split(0, line.length - 1)
+    return line.filter((_, i) => keep[i])
+  }
+
+  /** How a boat gets from where she lies out to the lane: clear of her berth first, then by the chart. */
+  const leaving = (b: Boat): { line: XZ[]; lane: number } | undefined => {
+    const open = (x: number, z: number) => {
+      const i = at(x, z)
+      return i >= 0 && !block[i] && Number.isFinite(cost[i]) ? i : -1
+    }
+    if (b.ashore) {
+      // Launched from the sand or a dolly: she is first seen at the nearest open water.
+      let best = -1,
+        least = 90
+      for (let r = row(b.z - 90); r <= row(b.z + 90); r++)
+        for (let c = col(b.x - 90); c <= col(b.x + 90); c++) {
+          if (c < 0 || r < 0 || c >= wide || r >= high) continue
+          const i = r * wide + c
+          const d = Math.hypot(xOf(i) - b.x, zOf(i) - b.z)
+          if (!block[i] && clear[i] > 9 && Number.isFinite(cost[i]) && d < least) {
+            least = d
+            best = i
+          }
+        }
+      const found = outward(best)
+      return found && { line: found.line, lane: found.lane }
+    }
+    // Out of a berth along her own length, bow first or stern first, whichever way is open: never across a deck
+    // or the land. The chart is too coarse for a slip, so the way out of one is tried against the decks themselves.
+    const close = plan.decks.filter((d) => d.ring.some((p) => Math.hypot(p[0] - b.x, p[1] - b.z) < 70))
+    const solid = (x: number, z: number) => shore.toLand(x, z) < 1.5 || close.some((d) => inRing(x, z, d.ring) || toRing(x, z, d.ring) < 0.8)
+    const ax = Math.cos(b.turn),
+      az = -Math.sin(b.turn)
+    let best: { i: number; d: number } | undefined
+    for (const [dx, dz] of [[ax, az], [-ax, -az], [az, -ax], [-az, ax]] as XZ[]) {
+      for (let d = 2; d <= 60; d += 2) {
+        if (solid(b.x + dx * d, b.z + dz * d)) break
+        const i = d >= Math.max(6, b.length * 0.6) ? open(b.x + dx * d, b.z + dz * d) : -1
+        if (i >= 0) {
+          if (!best || d < best.d - 6) best = { i, d }
+          break
+        }
+      }
+      if (best && best.d < 16) break
+    }
+    if (!best) return undefined
+    const found = outward(best.i)
+    return found && { line: [[b.x, b.z], ...found.line], lane: found.lane }
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Passages: a line of points as a track, slow near the land and at a boat's own speed beyond.
+  // ------------------------------------------------------------------------------------------
+  const passage = (points: XZ[], speed: number, how: { from?: number; to?: number; round?: number } = {}) => {
+    const line = dense(fillet(points, how.round ?? 14, 3), 12)
+    const caps = new Float32Array(line.length)
+    for (let i = 0; i < line.length; i++) caps[i] = shore.toLand(line[i][0], line[i][1]) < 45 ? Math.min(speed, idle) : speed
+    return trackOf(pathOf(line, waterLevel), { cruise: speed, caps, from: how.from, to: how.to, gain: 0.45, brake: 0.6, grip: 0.9, least: 0.3 })
+  }
+  const gateLine = (k: number): XZ[] => [laneAt(k, 140), laneAt(k, 290), laneAt(k, 430)]
+  const gates = { north: indexOf(exits.north), south: indexOf(exits.south), west: indexOf(exits.west) }
+
+  type Voyage = {
+    boat: Boat
+    index: number
+    /** Out to sea and home again; for a boat that stays in sight, out to the lane, round a circuit of it, and home. */
+    out: Track
+    home: Track
+    circuit?: Track
+    /** Metres from her berth at which she is in open water: where a sail is set and the far view may enlarge her. */
+    port: number
+    model: Model
+    sailing?: Model
+  }
+  const voyages = new Map<number, Voyage | null>()
+  const voyageOf = (index: number): Voyage | null => {
+    let v = voyages.get(index)
+    if (v !== undefined) return v
+    v = null
+    const b = plan.boats[index]
+    const model = modelOf(b.kind, b.kind === 'dinghy')
+    const way = b.ashore === 'trailer' || !model ? undefined : leaving(b)
+    if (way && model) {
+      const inner = thin(way.line, 3.5)
+      const port = inner.reduce((n, p, i) => (i ? n + Math.hypot(p[0] - inner[i - 1][0], p[1] - inner[i - 1][1]) : 0), 0)
+      const speed = knots[b.kind]
+      // Sailing boats, kayaks and dinghies stay in sight, on a circuit of the lane; the rest go out by the nearest way off the map.
+      const stays = b.kind === 'kayak' || b.kind === 'dinghy' || ((b.kind === 'sloop' || b.kind === 'racer') && threshold(index, 61) < 0.6)
+      const sailing = b.kind === 'sloop' || b.kind === 'racer' ? modelOf(b.kind, true) : undefined
+      if (stays) {
+        // A circuit: along the lane one way, and back a little farther off.
+        const far = b.kind === 'kayak' ? 3 + Math.floor(threshold(index, 62) * 3) : 7 + Math.floor(threshold(index, 62) * 9)
+        const turn = threshold(index, 63) < 0.5 ? 1 : -1
+        let reach = 0
+        while (reach < far && !barred(way.lane + turn * (reach + 1))) reach++
+        if (reach >= 2) {
+          const there = Array.from({ length: reach + 1 }, (_, k) => laneAt(way.lane + turn * k)),
+            back = Array.from({ length: reach + 1 }, (_, k) => laneAt(way.lane + turn * (reach - k), b.kind === 'kayak' ? 22 : 45))
+          const loop = [...there, ...back, there[0]]
+          v = {
+            boat: b,
+            index,
+            out: passage([...inner, there[0]], speed, { from: 0 }),
+            home: passage([there[0], ...inner.slice().reverse()], speed, { to: 0 }),
+            circuit: passage(loop, speed, { round: 30 }),
+            port,
+            model,
+            sailing,
+          }
+        }
+      } else {
+        const bearingAt = bearing(way.lane)
+        // East of the island, north or south by the channel; elsewhere south or west into the bay.
+        const eastward = bearingAt >= bridges[1] || bearingAt < 150
+        const gate = eastward ? (threshold(index, 64) < 0.35 ? gates.north : gates.south) : threshold(index, 64) < 0.6 ? gates.south : gates.west
+        const along2 = arc(way.lane, gate).map((k) => laneAt(k))
+        const line = [...inner, ...along2, ...gateLine(gate)]
+        v = { boat: b, index, out: passage(line, speed, { from: 0 }), home: passage(line.slice().reverse(), speed, { to: 0 }), port, model, sailing }
+      }
+    }
+    voyages.set(index, v)
+    return v
+  }
+
+  const P = pose()
+  const put = (out: Census, model: Model, sort: Sort, id: number, track: Track, seconds: number, size: number, tone: RGB): Seen | undefined => {
+    const seen = out.next()
+    if (!seen) return undefined
+    const d = along(track, seconds)
+    place(track.path, d, P, 8)
+    seen.model = model
+    seen.sort = sort
+    seen.id = id
+    seen.x = P.x
+    seen.y = waterLevel
+    seen.z = P.z
+    seen.turn = P.turn
+    seen.size = size
+    seen.r = tone[0]
+    seen.g = tone[1]
+    seen.b = tone[2]
+    seen.floor = waterLevel + 0.02
+    seen.speed = seconds <= 0 || seconds >= track.duration ? 0 : speedAt(track, seconds)
+    seen.lights = 3
+    return seen
+  }
+  const heel = (seen: Seen, id: number) => {
+    if (seen.model === 'sloop-sail' || seen.model === 'racer-sail' || seen.model === 'dinghy') seen.roll = (threshold(id, 71) < 0.5 ? 1 : -1) * (0.1 + 0.08 * threshold(id, 72))
+    else if (seen.speed > 4) seen.pitch = 0.04
+  }
+
+  const streams: Stream[] = []
+  // ------------------------------------------------------------------------------------------
+  // Boats from the berths.
+  // ------------------------------------------------------------------------------------------
+  const settle = 8 * SECOND
+  streams.push({
+    name: 'boats from their berths',
+    each(sim, out) {
+      for (let index = 0; index < plan.boats.length; index++) {
+        const trip = boatTrip(index, sim)
+        if (!trip || sim < trip.leave + settle / 2 || sim > trip.back - settle / 2) continue
+        const v = voyageOf(index)
+        if (!v) continue
+        const b = v.boat
+        const size = b.length / craft[b.kind].long
+        const tone = tint(b.tone)
+        const begin = trip.leave + settle,
+          end = trip.back - settle
+        const whole = (end - begin) / 1000
+        // In her berth for the moment the marina's own boat is gone and she has not yet moved: there, and then under way.
+        const there = Math.min(smooth(trip.leave + settle / 2, begin, sim), 1 - smooth(end, trip.back - settle / 2, sim))
+        let track = v.out,
+          seconds = (sim - begin) / 1000,
+          fromBerth: number,
+          fade = there
+        if (v.circuit) {
+          const laps = Math.max(1, Math.floor((whole - v.out.duration - v.home.duration) / v.circuit.duration))
+          const pace = (v.out.duration + laps * v.circuit.duration + v.home.duration) / Math.max(1, whole)
+          const t = Math.max(0, seconds) * pace
+          if (t < v.out.duration) seconds = t
+          else if (t < v.out.duration + laps * v.circuit.duration) {
+            track = v.circuit
+            seconds = (t - v.out.duration) % v.circuit.duration
+          } else {
+            track = v.home
+            seconds = t - v.out.duration - laps * v.circuit.duration
+          }
+          fromBerth = track === v.out ? along(track, seconds) : track === v.home ? track.path.length - along(track, seconds) : Infinity
+        } else {
+          if (whole < v.out.duration + v.home.duration + 30) continue
+          if (seconds > v.out.duration) {
+            track = v.home
+            seconds = v.home.duration - (end - sim) / 1000
+            if (seconds < 0) continue
+            // Out past the edge of the map and back in from it: she goes and comes over the last stretch.
+            fade = Math.min(fade, smooth(0, 14, seconds))
+            fromBerth = track.path.length - along(track, seconds)
+          } else {
+            fade = Math.min(fade, 1 - smooth(v.out.duration - 14, v.out.duration, seconds))
+            fromBerth = along(track, seconds)
+          }
+        }
+        const open = fromBerth > v.port
+        const seen = put(out, open && v.sailing ? v.sailing : v.model, sortOf(b.kind), 4e6 + index, track, seconds, size, tone)
+        if (!seen) return
+        seen.fade = fade
+        // Out of her berth as she lay, and round to her course over the next boat's length or two.
+        if (!b.ashore && fromBerth < b.length + 20) seen.turn = swing(b.turn, seen.turn, smooth(b.length * 0.7, b.length + 20, fromBerth))
+        seen.grow = smooth(v.port * 0.6, v.port + 120, fromBerth)
+        if (open) heel(seen, index)
+      }
+    },
+  })
+
+  // ------------------------------------------------------------------------------------------
+  // Boats passing: up and down the channel east of the island, and round its southern end.
+  // ------------------------------------------------------------------------------------------
+  const through: { from: number; to: number; weight: number }[] = [
+    { from: gates.north, to: gates.south, weight: 3 },
+    { from: gates.south, to: gates.north, weight: 3 },
+    { from: gates.south, to: gates.west, weight: 1 },
+    { from: gates.west, to: gates.south, weight: 1 },
+  ]
+  const callers: { kind: Craft; weight: number }[] = [
+    { kind: 'runabout', weight: 4 },
+    { kind: 'skiff', weight: 2 },
+    { kind: 'cruiser', weight: 2 },
+    { kind: 'sloop', weight: 2 },
+  ]
+  const lanes = new Map<string, Track>()
+  type Pass = Trip & { track: Track; kind: Craft; id: number; tone: RGB; size: number }
+  const passing = timetable<Pass>(45 * SECOND, 0, 40 * MINUTE, (n, at0) => {
+    if (threshold(n, 80) >= passingLevel(at0)) return undefined
+    const r = through[Math.max(0, weighted(through.map((t) => t.weight), threshold(n, 81)))]
+    const kind = callers[Math.max(0, weighted(callers.map((c) => c.weight), threshold(n, 82)))].kind
+    const side = Math.floor(threshold(n, 83) * 3)
+    const key = `${r.from}>${r.to}:${kind}:${side}`
+    let track = lanes.get(key)
+    if (!track) {
+      const off = (side - 1) * 26
+      const line = [...gateLine(r.from).reverse(), ...arc(r.from, r.to).map((k) => laneAt(k, off)), ...gateLine(r.to)]
+      lanes.set(key, (track = passage(line, knots[kind], { round: 40 })))
+    }
+    const [short, long] = [craft[kind].long * 0.8, craft[kind].long * 1.15]
+    return { from: at0, to: at0 + track.duration * 1000, track, kind, id: 5e6 + n, tone: tint(threshold(n, 84)), size: (short + (long - short) * threshold(n, 85)) / craft[kind].long }
+  })
+  streams.push({
+    name: 'boats passing',
+    each: (sim, out) =>
+      passing.each(sim, (trip) => {
+        const seen = put(out, modelOf(trip.kind, true)!, sortOf(trip.kind), trip.id, trip.track, (sim - trip.from) / 1000, trip.size, trip.tone)
+        if (!seen) return
+        seen.fade = ends(trip, sim, 14000, 14000)
+        heel(seen, trip.id)
+      }),
+  })
+
+  // ------------------------------------------------------------------------------------------
+  // The water taxi, off the northern tip, in its hours.
+  // ------------------------------------------------------------------------------------------
+  const tip = Math.min(...land.flatMap((ring) => ring.map((p) => p[1])))
+  const crossing: XZ[] = [
+    [-230, tip - 150],
+    [10, tip - 175],
+    [300, tip - 150],
+    [640, tip - 40],
+    [900, tip + 60],
+  ]
+  const ferry = [passage(crossing, 5, { round: 60 }), passage(crossing.slice().reverse(), 5, { round: 60 })]
+  type Run = Trip & { way: number; id: number }
+  const taxi = timetable<Run>(15 * MINUTE, 0, 10 * MINUTE, (n, at0) => (taxiRuns(at0) && threshold(n, 90) < 0.85 ? { from: at0, to: at0 + ferry[n & 1].duration * 1000, way: n & 1, id: 6e6 + n } : undefined))
+  streams.push({
+    name: 'the water taxi',
+    each: (sim, out) =>
+      taxi.each(sim, (trip) => {
+        const seen = put(out, 'cruiser', 'water-taxi', trip.id, ferry[trip.way], (sim - trip.from) / 1000, 1.25, [1, 0.8, 0.22])
+        if (seen) seen.fade = ends(trip, sim, 12000, 12000)
+      }),
+  })
+
+  // ------------------------------------------------------------------------------------------
+  // Boats at anchor off the beach toward sunset.
+  // ------------------------------------------------------------------------------------------
+  const anchorage = Array.from({ length: 9 }, (_, i) => {
+    const k = indexOf(151 + (i * 20) / 8)
+    const kind: Craft = (['cruiser', 'runabout', 'sloop', 'runabout', 'skiff', 'cruiser', 'runabout', 'sloop', 'skiff'] as const)[i]
+    const [x, z] = laneAt(k, -70 + (i % 3) * 28 - 14)
+    return { x, z, kind, turn: 2.6 + 0.5 * (threshold(i, 95) - 0.5), size: 0.85 + 0.3 * threshold(i, 96), tone: tint(threshold(i, 97)) }
+  })
+  streams.push({
+    name: 'boats at anchor',
+    each(sim, out) {
+      anchorage.forEach((a, i) => {
+        const there = presence(7000 + i, 'anchored', sim)
+        if (there <= 0) return
+        const seen = out.next()
+        if (!seen) return
+        seen.model = modelOf(a.kind, false)!
+        seen.sort = 'anchored'
+        seen.id = 7e6 + i
+        seen.x = a.x
+        seen.y = waterLevel
+        seen.z = a.z
+        seen.turn = a.turn
+        seen.size = a.size
+        seen.r = a.tone[0]
+        seen.g = a.tone[1]
+        seen.b = a.tone[2]
+        seen.fade = there
+        seen.floor = waterLevel + 0.02
+        seen.lights = 3
+      })
+    },
+  })
+
+  // ------------------------------------------------------------------------------------------
+  // The race fleet, in the club's windows only.
+  // ------------------------------------------------------------------------------------------
+  // The course is laid in the open bay south-west of the island's southern shore: a mark off the
+  // Seaplane Basin's mouth and one upwind of it, wherever that is taken to be. Illustrative.
+  const markA = laneAt(indexOf(187), 130)
+  const markB: XZ = [markA[0] + Math.sin((race.bearing * Math.PI) / 180) * race.long, markA[1] - Math.cos((race.bearing * Math.PI) / 180) * race.long]
+  const course = [0, 1, 2].map((variant) => {
+    // Up to the far mark tack on tack, and straight back down.
+    const ux = markB[0] - markA[0],
+      uz = markB[1] - markA[1]
+    const l = Math.hypot(ux, uz)
+    const nx = -uz / l,
+      nz = ux / l
+    const tacks = 4 + variant
+    const beat: XZ[] = Array.from({ length: tacks + 1 }, (_, k) => {
+      const f = k / tacks
+      const off = k === 0 || k === tacks ? 0 : (k % 2 ? 1 : -1) * (70 + 25 * variant)
+      return [markA[0] + ux * f + nx * off, markA[1] + uz * f + nz * off] as XZ
+    })
+    const round: XZ[] = [[markB[0] - nx * 40 + (ux / l) * 30, markB[1] - nz * 40 + (uz / l) * 30], [markA[0] + ux * 0.5 - nx * (50 + 20 * variant), markA[1] + uz * 0.5 - nz * (50 + 20 * variant)], [markA[0] - nx * 35 - (ux / l) * 30, markA[1] - nz * 35 - (uz / l) * 30], markA]
+    return passage([...beat, ...round], 3.1 + 0.25 * variant, { round: 16 })
+  })
+  const fleet = Array.from({ length: 11 }, (_, i) => ({ model: (i % 4 === 3 ? 'sloop-sail' : 'racer-sail') as Model, variant: i % 3, lag: i * 21 + 40 * threshold(i, 98), tone: tint(threshold(i, 99)), size: 0.9 + 0.2 * threshold(i, 100) }))
+  streams.push({
+    name: 'the race fleet',
+    each(sim, out) {
+      const window = raceWindow(sim)
+      if (!window) return
+      const wall = wallOf(sim)
+      const minutes = wall.hour * 60 + wall.minute + wall.second / 60 + (((sim % 1000) + 1000) % 1000) / 60000
+      if (minutes < window.from || minutes >= window.to) return
+      const since = (minutes - window.from) * 60
+      const left = (window.to - minutes) * 60
+      fleet.forEach((f, i) => {
+        const track = course[f.variant]
+        const sailed = since - f.lag
+        if (sailed < 0) return
+        const seen = put(out, f.model, 'sailboat', 8e6 + i, track, sailed % track.duration, f.size, f.tone)
+        if (!seen) return
+        seen.fade = Math.min(smooth(0, 25, sailed), smooth(0, 60, left - i * 4))
+        heel(seen, 8e6 + i)
+      })
+    },
+  })
+
+  return {
+    streams,
+    /** For tests and for the notes: the lane, the voyage of a berth, the water taxi's line and the chart's answers. */
+    lane: Array.from({ length: fine }, (_, k) => laneAt(k)),
+    voyageOf,
+    crossing,
+    course: [markA, markB],
+    /** The lines the race fleet sails, for tests. */
+    beats: course,
+    anchorage,
+    blocked: (x: number, z: number) => {
+      const i = at(x, z)
+      return i < 0 ? 0 : block[i]
+    },
+    /** How far a stretch of water is from the lane by the way a boat would go, in metres: Infinity where no way leads. */
+    toLane: (x: number, z: number) => {
+      const i = at(x, z)
+      return i < 0 ? Infinity : cost[i]
+    },
+  }
+}
+export type WaterLife = ReturnType<typeof waterLife>

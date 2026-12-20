@@ -105,7 +105,12 @@ export function census(room: number): Census {
 }
 
 /** Something that puts movers on the list for a time. */
-export type Stream = { name: string; each(sim: number, out: Census): void }
+export type Stream = {
+  name: string
+  each(sim: number, out: Census): void
+  /** Lights that stand where they are and are lit after dark: each is laid with `add`, as a glow is (batch.ts). */
+  lamps?(sim: number, add: (x: number, y: number, z: number, turn: number, long: number, across: number, r: number, g: number, b: number) => void): void
+}
 
 export type Trip = {
   /** When it comes into being and when it is gone, in milliseconds of the movers' clock. */

@@ -8,6 +8,7 @@ import * as T from 'three'
 import { threshold } from '../day-rhythm'
 import type { AtlasData } from '../geo'
 import { craft, type Craft } from '../marina'
+import { waterLevel } from '../water'
 import { batches, type Berth } from './batch'
 import { aeroplane, boat, car, cart, cyclist, dog, helicopter, person, rotor } from './models'
 import { census, type Model, type Sort, type Stream } from './schedule'
@@ -25,16 +26,16 @@ export const room: Record<Model, number> = {
   aeroplane: 5,
   helicopter: 2,
   rotor: 2,
-  sloop: 5,
+  sloop: 4,
   'sloop-sail': 6,
-  racer: 4,
-  'racer-sail': 12,
-  cruiser: 6,
-  runabout: 12,
-  skiff: 6,
-  tender: 3,
-  kayak: 8,
-  dinghy: 8,
+  racer: 3,
+  'racer-sail': 11,
+  cruiser: 5,
+  runabout: 10,
+  skiff: 5,
+  tender: 2,
+  kayak: 5,
+  dinghy: 6,
 }
 /** How long each model is, in metres: what the far view enlarges it by. */
 const lengths: Record<Model, number> = {
@@ -123,6 +124,11 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
     drawn = 0,
     lit = 0,
     digest = 0
+  // The lights that stand where they are (the airfield's) are laid through one function, made once, at the night's strength.
+  let glowing = 0,
+    least = 0
+  const lamp = (x: number, y: number, z: number, turn: number, long: number, across: number, r: number, g: number, b: number) =>
+    batch.glow(x, y, z, turn, Math.max(long, least), Math.max(across, least), r * glowing, g * glowing, b * glowing)
 
   return {
     group: batch.group,
@@ -154,21 +160,45 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
         const grow = Math.min(most.most, Math.max(1, most.pixels / (lengths[s.model] * s.size * look.scale)))
         const size = s.size * (1 + (grow - 1) * s.grow)
         const fade = s.fade * look.arrive
-        batch.set(slot, s.x, s.y, s.z, s.turn, s.pitch, s.roll, size, s.r, s.g, s.b, fade, s.floor, s.model === 'rotor' ? 0 : 1)
+        // A shadow on the water is a faint thing: the water gives back the sky, not the sun.
+        batch.set(slot, s.x, s.y, s.z, s.turn, s.pitch, s.roll, size, s.r, s.g, s.b, fade, s.floor, s.model === 'rotor' ? 0 : s.floor < 0 ? 0.3 : 1)
         drawn++
-        if (night > 0 && s.lights && fade > 0.2) {
+        const afloat = s.lights === 3
+        if (afloat && s.speed > 1.2 && fade > 0.2) {
+          // A wake: a pale streak astern, longer the faster she goes, and faint after dark.
+          const c = Math.cos(s.turn),
+            sn = Math.sin(s.turn)
+          const long = lengths[s.model] * size
+          const k = (1 - 0.82 * look.dark) * fade * Math.min(1, s.speed / 5) * 0.2
+          batch.glow(s.x - c * long * (0.55 + s.speed * 0.09), waterLevel + 0.07, s.z + sn * long * (0.55 + s.speed * 0.09), s.turn, long * (0.7 + s.speed * 0.2), long * 0.3 + 0.7, k, k * 1.08, k * 1.06)
+        }
+        if (afloat && night > 0 && fade > 0.2) {
+          // A white light, as a boat under way or at anchor shows after dark.
+          const k = night * fade * 0.6
+          batch.glow(s.x, s.y + 1.6 * size, s.z, 0, 2.6, 2.6, k, k * 0.96, k * 0.85)
+        } else if (night > 0 && s.lights && fade > 0.2) {
           const c = Math.cos(s.turn),
             sn = Math.sin(s.turn)
           const k = night * fade
-          if (s.lights === 1 || s.lights === 2) {
+          if (s.lights === 4) {
+            // An aircraft's lights: a white one that shows steadily, and a red one that flashes about once a second.
+            batch.glow(s.x, s.y + 1.2 * size, s.z, 0, 3.4 * size, 3.4 * size, 0.5 * k, 0.5 * k, 0.46 * k)
+            if (Math.floor(sim / 550 + (s.id % 7)) % 2 === 0) batch.glow(s.x - c * 3 * size, s.y + 2.2 * size, s.z + sn * 3 * size, 0, 4.6 * size, 4.6 * size, 0.75 * k, 0.06 * k, 0.04 * k)
+          } else if (s.lights === 1 || s.lights === 2) {
             // A pool of light on the road ahead, and for a car a red glow behind.
             const reach = (s.lights === 1 ? 7 : 4) * size,
               ahead = (lengths[s.model] / 2 + (s.lights === 1 ? 3.2 : 1.6)) * size
-            const warm = s.lights === 1 ? 0.5 : 0.28
+            const warm = s.lights === 1 ? 0.8 : 0.42
             batch.glow(s.x + c * ahead, s.floor + 0.08, s.z - sn * ahead, s.turn, reach, 3.4 * size, warm * k, warm * 0.9 * k, warm * 0.68 * k)
-            if (s.lights === 1) batch.glow(s.x - (c * lengths[s.model] * size) / 2, s.y + 0.7 * size, s.z + (sn * lengths[s.model] * size) / 2, s.turn, 1.5 * size, 2.3 * size, 0.55 * k, 0.05 * k, 0.03 * k)
+            if (s.lights === 1) batch.glow(s.x - (c * lengths[s.model] * size) / 2, s.y + 0.7 * size, s.z + (sn * lengths[s.model] * size) / 2, s.turn, 1.8 * size, 2.6 * size, 0.85 * k, 0.07 * k, 0.04 * k)
           }
         }
+      }
+      if (night > 0) {
+        glowing = night
+        // A lamp is a point of light: from far off it is still drawn a few pixels across, or it would not be seen at all.
+        least = 3.4 / look.scale
+        for (const stream of streams) stream.lamps?.(sim, lamp)
       }
       lit = batch.end()
       batch.sun(look.sun, look.shade)

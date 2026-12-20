@@ -419,6 +419,17 @@ export const boatsOut = { weekday: 0.1, weekend: 0.22 }
 /** How long a boat takes to fade from its dock, or back on to it, in milliseconds of the atlas's time. */
 export const boatFade = 8000
 
+/** When a docked boat leaves and when she is back, in minutes of the island's clock on the day of a moment: undefined on a day she stays in. */
+function outing(seed: number, at: Moment): { leave: number; back: number } | undefined {
+  if (threshold(seed, at.day * 4 + 1) >= (at.weekend ? boatsOut.weekend : boatsOut.weekday)) return undefined
+  const early = threshold(seed, at.day * 4 + 2) < 0.5
+  const when = threshold(seed, at.day * 4 + 3),
+    long = threshold(seed, at.day * 4 + 4)
+  const leave = early ? h(6, 0) + when * 210 : h(12, 45) + when * 225
+  // Back before dark: no later than half an hour after sunset.
+  return { leave, back: Math.min(leave + (early ? 150 : 90) + long * 210, at.sunset + 30) }
+}
+
 /**
  * Whether a docked boat is at its dock (0) or away (1) at an instant, with a short fade between.
  * Illustrative. On any day a modest share of the boats go out, more at a weekend: some leave in
@@ -428,13 +439,20 @@ export const boatFade = 8000
  */
 export function boatAway(seed: number, ms: number): number {
   const at = moment(ms)
-  if (threshold(seed, at.day * 4 + 1) >= (at.weekend ? boatsOut.weekend : boatsOut.weekday)) return 0
-  const early = threshold(seed, at.day * 4 + 2) < 0.5
-  const when = threshold(seed, at.day * 4 + 3),
-    long = threshold(seed, at.day * 4 + 4)
-  const leave = early ? h(6, 0) + when * 210 : h(12, 45) + when * 225
-  // Back before dark: no later than half an hour after sunset.
-  const back = Math.min(leave + (early ? 150 : 90) + long * 210, at.sunset + 30)
+  const out = outing(seed, at)
+  if (!out) return 0
   const step = boatFade / MINUTE
-  return smooth(leave, leave + step, at.minutes) * (1 - smooth(back - step, back, at.minutes))
+  return smooth(out.leave, out.leave + step, at.minutes) * (1 - smooth(out.back - step, out.back, at.minutes))
+}
+
+/**
+ * The same outing as instants: when the boat with this seed begins to leave her berth on the day
+ * of `ms`, and when she is home again. Undefined on a day she stays in. Map life draws her under
+ * way between the two from this, and `boatAway` empties her berth from the same numbers, so she
+ * is never at her dock and under way at once.
+ */
+export function boatTrip(seed: number, ms: number): { leave: number; back: number } | undefined {
+  const at = moment(ms)
+  const out = outing(seed, at)
+  return out && { leave: ms + (out.leave - at.minutes) * MINUTE, back: ms + (out.back - at.minutes) * MINUTE }
 }

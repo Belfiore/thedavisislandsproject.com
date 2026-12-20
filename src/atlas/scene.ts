@@ -17,6 +17,7 @@ import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
 import { islandLife, type IslandLife } from './life'
 import { simClock } from './life/schedule'
+import { waterLife } from './life/waterways'
 import { governor, levels, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
@@ -358,7 +359,8 @@ export function start(
   function enliven() {
     making = 0
     if (life || !lifeWanted()) return
-    life = islandLife(data, undefined)
+    const shore = water.shore
+    life = islandLife(data, undefined, shore && docks ? [waterLife(shoreline, shore, docks.plan)] : [])
     town.add(life.group)
     request()
   }
