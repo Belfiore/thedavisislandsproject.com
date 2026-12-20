@@ -84,3 +84,17 @@ test('awnings: a recorded valance hangs from the front edge, and an awning witho
   const front = (awning.out ?? 0.3) + awning.depth + 0.02
   assert.ok(sign.out! + 0.06 > front && sign.out! + 0.06 - front < 0.03, `${sign.out! + 0.06} against ${front}`)
 })
+
+test('304: storefront frames follow the survey, white on the yellow units and green at 304 E', () => {
+  const row = coloursOf('bld-0031')!
+  assert.match(row.frame.text, /white or silver frames; green at 304 E/)
+  const items = itemsOf('bld-0031', present)
+  const units = items.filter((i) => i.kind === 'units')
+  const shops = items.filter((i) => i.kind === 'shop')
+  assert.ok(units.length === 1 && shops.length === 2)
+  for (const i of units) assert.ok(i.kind === 'units' && i.trim === '#f4f4f2')
+  // The green is the survey's own for the 304 E front, softened like every survey colour: the frame is the wall's colour.
+  for (const i of shops) assert.ok(i.kind === 'shop' && i.trim === i.wall, `${i.kind === 'shop' && i.trim}`)
+  // An earlier year keeps the frames it had.
+  for (const i of itemsOf('bld-0031', present - 1)) assert.ok((i.kind !== 'units' && i.kind !== 'shop') || i.trim === undefined)
+})

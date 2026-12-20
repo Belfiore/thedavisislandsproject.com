@@ -69,6 +69,8 @@ const bronze = '#3b342e',
   white = '#f4f4f2',
   ink = '#2b2b2b',
   gold = '#c9a54a'
+/** 304: the survey's storefront frames. White or silver on the yellow units, green on the green front at 304 E. */
+const framed304 = (i: Item): Item => (i.kind === 'units' ? { ...i, trim: white } : i.kind === 'shop' ? { ...i, trim: soft('#3FA34D') } : i)
 /** Height of the sign band on the Village Shops arcade: the canopy edge is 0.55 m deep. */
 const fascia = { z: 3.03, out: 2.4, height: 0.48 }
 
@@ -318,12 +320,13 @@ const patches: Record<string, Patch> = {
   },
   // 304 · pale yellow stucco under light blue tile pent roofs, a green pub front at the south end.
   'bld-0031': {
-    note: 'Pale yellow stucco under light blue tile pent roofs, with a green front at 304 E. A blue fabric awning at 304 A is lettered in gold. Signs are as read in July 2024.',
+    note: 'Pale yellow stucco under light blue tile pent roofs, with a green front at 304 E. Window and door frames are white on the yellow units and green at 304 E. A blue fabric awning at 304 A is lettered in gold. Signs are as read in July 2024.',
     paint: soft('#EED98A'),
     swap: { '#efd696': soft('#EED98A'), '#387851': soft('#3FA34D'), '#5f8fb8': soft('#7FB2D6') },
     faces: ([front, south, ...rest]) => [
       add(
-        drop(front, lettered),
+        // Frames are white or silver on the yellow units and green at 304 E (clr-6215).
+        each(drop(front, lettered), framed304),
         // The awning is recorded at 304 A. Its width is estimated.
         { kind: 'slope', from: 224.5, to: 228.3, paint: soft('#1F3F8F'), base: 2.55, rise: 0.6, depth: 1.2, seams: 0 },
         { kind: 'survey', sign: 'sgn-6238', lines: ['ANCHOR TAVERN'], at: 226.4, z: 2.86, out: 0.93, width: 3.4, height: 0.28, lean: 0.56, ink: gold, letter: 0.28 },
@@ -332,7 +335,7 @@ const patches: Record<string, Patch> = {
         { kind: 'survey', sign: 'sgn-6240', lines: ['T&L NAILS'], units: ['unt-3234'], z: 3.5, out: 0.3, width: 3.6, ink: soft('#D2232A'), letter: 0.36 },
         { kind: 'survey', sign: 'sgn-6241', lines: ['Molly Malone\'s'], at: 253.3, z: 3.4, out: 0.3, width: 3.2, ink: gold, letter: 0.34 },
       ),
-      add(south, { kind: 'survey', sign: 'sgn-6241', lines: ['BEER WINE SPIRITS'], at: 259.05, z: 1.9, out: 0.5, width: 2.4, ink: gold, letter: 0.16 }),
+      add(each(south, framed304), { kind: 'survey', sign: 'sgn-6241', lines: ['BEER WINE SPIRITS'], at: 259.05, z: 1.9, out: 0.5, width: 2.4, ink: gold, letter: 0.16 }),
       ...rest,
     ],
   },
