@@ -1,0 +1,123 @@
+// The island's streets as a graph for map life (src/atlas/life/roads.ts), from the atlas's own
+// lines: which stretches are bridge spans, which way the one-way stretches run, and routes that
+// keep to the right.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { local, type AtlasData } from '../src/atlas/geo'
+import { drive, driven, gates, lane, legs, network, reach, travelled, type Edge } from '../src/atlas/life/roads'
+
+const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
+const net = network(atlas, travelled)
+const land = atlas.land.map((ring) => ring.map((p) => local(p) as [number, number]))
+const onLand = (x: number, z: number) =>
+  land.some((ring) => {
+    let hit = false
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, az] = ring[i],
+        [bx, bz] = ring[j]
+      if (az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax)) hit = !hit
+    }
+    return hit
+  })
+const isDriven = (e: Edge) => (driven as string[]).includes(e.kind)
+
+test('the graph joins every way at the points they share', () => {
+  assert.ok(net.x.length > 900 && net.edges.length > 1200)
+  for (const e of net.edges) {
+    assert.ok(e.length > 0)
+    assert.ok(Math.hypot(e.line[0][0] - net.x[e.a], e.line[0][1] - net.z[e.a]) < 0.01)
+    assert.ok(Math.hypot(e.line.at(-1)![0] - net.x[e.b], e.line.at(-1)![1] - net.z[e.b]) < 0.01)
+  }
+})
+
+test('the two bridge spans are one-way and run opposite ways, and nothing else on the land is a bridge', () => {
+  const spans = net.edges.filter((e) => e.bridge && isDriven(e) && e.kind !== 'service')
+  assert.ok(spans.length >= 2)
+  assert.ok(spans.every((e) => e.oneway))
+  const gate = gates(net)
+  assert.equal(gate.on.length, 1)
+  assert.equal(gate.off.length, 1)
+  // The two gates are the ends of the spans out over the water, side by side.
+  for (const j of [...gate.on, ...gate.off]) assert.ok(!onLand(net.x[j], net.z[j]))
+  assert.ok(Math.hypot(net.x[gate.on[0]] - net.x[gate.off[0]], net.z[gate.on[0]] - net.z[gate.off[0]]) < 150)
+  // A stretch with every point on the land is never called a bridge.
+  for (const e of net.edges) if (e.line.every(([x, z]) => onLand(x, z))) assert.ok(!e.bridge)
+})
+
+test('every street junction can be driven to from the bridge and back to it', () => {
+  const gate = gates(net)
+  const inward = reach(net, gate.on[0], true, isDriven),
+    outward = reach(net, gate.off[0], false, isDriven)
+  let streets = 0,
+    reached = 0
+  net.at.forEach((edges, j) => {
+    if (!edges.some((i) => net.edges[i].kind === 'residential')) return
+    streets++
+    if (Number.isFinite(inward.cost[j]) && Number.isFinite(outward.cost[j])) reached++
+  })
+  assert.ok(streets > 300)
+  assert.equal(reached, streets)
+})
+
+test('a route follows its stretches end to end and never runs a one-way stretch backwards', () => {
+  const gate = gates(net)
+  const inward = reach(net, gate.on[0], true, isDriven),
+    outward = reach(net, gate.off[0], false, isDriven)
+  for (const j of [40, 180, 333, 512, 700, 880]) {
+    for (const tree of [inward, outward]) {
+      const run = legs(net, tree, j)
+      if (!run?.length) continue
+      for (const { edge, forward } of run) assert.ok(forward || !edge.oneway, 'a one-way stretch is driven its own way')
+      for (let i = 1; i < run.length; i++) {
+        const reached: number = run[i - 1].forward ? run[i - 1].edge.b : run[i - 1].edge.a
+        const left: number = run[i].forward ? run[i].edge.a : run[i].edge.b
+        assert.equal(reached, left)
+      }
+      const first = run[0].forward ? run[0].edge.a : run[0].edge.b
+      const last = run.at(-1)!.forward ? run.at(-1)!.edge.b : run.at(-1)!.edge.a
+      assert.equal(first, tree.outward ? gate.on[0] : j)
+      assert.equal(last, tree.outward ? j : gate.off[0])
+    }
+  }
+})
+
+test('traffic keeps to the right of a two-way street', () => {
+  const edge = net.edges.find((e) => e.kind === 'residential' && !e.oneway && e.length > 60 && e.line.length === 2)!
+  const { line } = lane([{ edge, forward: true }], () => 2)
+  const [ax, az] = edge.line[0],
+    [bx, bz] = edge.line[1]
+  const l = Math.hypot(bx - ax, bz - az)
+  // To the right of the way it runs: north-bound, east.
+  const side = ((line[0][0] - ax) * -(bz - az) + (line[0][1] - az) * (bx - ax)) / l
+  assert.ok(Math.abs(side - 2) < 0.01)
+})
+
+test('a driven route is timed, starts from rest when asked to, and is the same every time it is made', () => {
+  const gate = gates(net)
+  const outward = reach(net, gate.off[0], false, isDriven)
+  const run = legs(net, outward, 512)!
+  const a = drive(run, { from: 0, pull: { from: 1.3 }, step: 10 }),
+    b = drive(run, { from: 0, pull: { from: 1.3 }, step: 10 })
+  assert.ok(a.duration > 30 && a.duration < 1200)
+  assert.ok(a.v[0] < 1)
+  assert.ok(Math.max(...a.v) <= 11.001)
+  assert.deepEqual(Array.from(a.t), Array.from(b.t))
+  assert.deepEqual(Array.from(a.path.x), Array.from(b.path.x))
+})
+
+test('a route that leaves out the bridges never touches a span', () => {
+  const island = (e: Edge) => isDriven(e) && !e.bridge
+  const hub = net.at.findIndex((edges, j) => edges.some((i) => net.edges[i].kind === 'tertiary') && Math.hypot(net.x[j] - 414, net.z[j] + 498) < 120)
+  const tree = reach(net, hub, true, island)
+  const gate = gates(net)
+  assert.ok(!Number.isFinite(tree.cost[gate.on[0]]) && !Number.isFinite(tree.cost[gate.off[0]]))
+  let routes = 0
+  for (let j = 0; j < net.x.length; j += 17) {
+    const run = legs(net, tree, j)
+    if (!run) continue
+    routes++
+    assert.ok(run.every((leg) => !leg.edge.bridge))
+  }
+  assert.ok(routes > 30)
+})
