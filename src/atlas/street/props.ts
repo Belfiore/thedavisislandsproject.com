@@ -160,6 +160,58 @@ export function palmCrown(t: Tools, h: number, ox = 0, oy = 0, base = 0, seed = 
   for (let i = 0; i < 4; i++) frond(i * 1.7 + rand(), -1.05 - rand() * 0.2, 2.1, i % 2 ? '#a3946a' : '#958760', 0.2)
 }
 
+/** The City's inventory gives the trunk of its Canary Island date palm (37224) as 18 to 23 inches through at breast height. The middle is drawn. */
+export const dateTrunk = { low: 0.457, high: 0.584, drawn: 0.52 }
+/**
+ * A Canary Island date palm (Phoenix canariensis): a stout straight trunk under a full round head
+ * of long feather leaves, the young ones upright, the old ones arching over and down. `h` is the
+ * top of the head, `radius` how far the leaves reach, `girth` the trunk's radius. Only a palm the
+ * City's inventory names as one is drawn this way: every other palm is the cabbage palm above.
+ */
+export function datePalm(t: Tools, h: number, radius: number, girth: number, seed = 733) {
+  let state = seed
+  const rand = () => ((state = Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296
+  const greens = ['#4f6a38', '#5b7440', '#476133', '#667c45']
+  const count = 64,
+    steps = 5
+  // A leaf is as long as the reach of the level ones, which arch a little short of their length.
+  const long = radius / 0.93
+  // The spine of each leaf from the head, as offsets, so the head can be set under the highest tip.
+  const leaves = Array.from({ length: count }, (_, i) => {
+    const az = i * 2.39996 + rand() * 0.25
+    const start = 1.3 - (i / (count - 1)) * 1.75 + (rand() - 0.5) * 0.12
+    const length = long * (0.86 + 0.14 * rand())
+    const bend = start < 0 ? 0.6 : 1
+    const spine: { p: V; up: V; wide: number }[] = []
+    let p: V = [0, 0, 0]
+    for (let k = 0; k <= steps; k++) {
+      const f = k / steps
+      const pitch = Math.max(-1.35, start - bend * Math.pow(f, 1.3))
+      // Square to the leaf and to the ground line across it: the way its two rows of leaflets lift.
+      const up: V = [-Math.cos(az) * Math.sin(pitch), -Math.sin(az) * Math.sin(pitch), Math.cos(pitch)]
+      // No leaflets on the stalk, the longest a third of the way out, none at the tip.
+      spine.push({ p, up, wide: 0.5 * Math.sin(Math.PI * Math.pow(f, 0.75)) })
+      const mid = Math.max(-1.35, start - bend * Math.pow(f + 0.5 / steps, 1.3))
+      p = [p[0] + (Math.cos(az) * Math.cos(mid) * length) / steps, p[1] + (Math.sin(az) * Math.cos(mid) * length) / steps, p[2] + (Math.sin(mid) * length) / steps]
+    }
+    return { az, spine, paint: greens[i % 4] }
+  })
+  const peak = Math.max(...leaves.flatMap((l) => l.spine.map((q) => q.p[2])))
+  const head = h - peak
+  t.rod('#7d6b55', [0, 0, 0], [0, 0, head - 1], girth * 1.06, girth, 10)
+  // The old leaf bases swell the trunk under the head.
+  t.rod('#6f6048', [0, 0, head - 1], [0, 0, head + 0.1], girth, girth * 1.45, 10)
+  for (const { az, spine, paint } of leaves) {
+    const across: V = [-Math.sin(az), Math.cos(az), 0]
+    const at = (k: number, side: number): V => {
+      const { p, up, wide } = spine[k]
+      return [p[0] + across[0] * wide * side + up[0] * wide * 0.4 * Math.abs(side), p[1] + across[1] * wide * side + up[1] * wide * 0.4 * Math.abs(side), head + p[2] + up[2] * wide * 0.4 * Math.abs(side)]
+    }
+    for (let k = 0; k < steps; k++)
+      for (const side of [-1, 1]) t.quad(paint, at(k, 0), at(k + 1, 0), at(k + 1, side), at(k, side))
+  }
+}
+
 const hash = (text: string) => [...text].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7)
 /** Station and offset of a surveyed point. */
 export const placeOf = (at: [number, number]) => street(...(local(at) as [number, number])) as [number, number]
@@ -221,7 +273,9 @@ const treeSource = (p: Planted): Provenance => ({
   refs: p.tree.sources,
 })
 
-/** Adds the surveyed trees as instances of four prototypes. Returns what was placed. */
+/** A palm the City's inventory names as a Canary Island date palm, with a height and a crown from the lidar. */
+export const isDatePalm = (p: Planted) => p.tree.kind === 'palm' && /Phoenix canariensis/i.test(p.tree.species) && p.tree.height != null && p.tree.crown != null
+/** Adds the surveyed trees as instances of their prototypes. Returns what was placed. */
 export function planting(model: Model) {
   const large = prototype(model, 'Broadleaf tree • large crown'),
     small = prototype(model, 'Broadleaf tree • small crown'),
@@ -233,6 +287,20 @@ export function planting(model: Model) {
   const trees = planted()
   for (const p of trees) {
     if (!p.drawn) continue
+    if (isDatePalm(p)) {
+      // The one palm with a name and a measured size has its own form, at that size.
+      const date = prototype(model, 'Palm • Canary Island date palm • ' + p.tree.id)
+      datePalm(date, p.height, p.crown / 2, dateTrunk.drawn / 2)
+      // The lidar's crown is as wide as the leaves reach: the longest leaf ends at its edge.
+      const { top } = extent(date.part, p.height * 0.5)
+      const reach = Math.max(...date.part.faces.flatMap((f) => (f.slice(1) as V[]).map(([x, , z]) => Math.hypot(x, z))))
+      // Drawn again so that the leaves reach the measured crown with the trunk at its recorded girth.
+      date.part.faces.length = 0
+      const k = p.crown / 2 / reach
+      datePalm(date, p.height, p.crown / 2, dateTrunk.drawn / 2 / k)
+      date.part.instances!.push({ at: world(p.station, p.offset, 0.15), scale: [k, p.height / top, k], turn: ((hash(p.tree.id) % 360) * Math.PI) / 180, from: treeSource(p) })
+      continue
+    }
     const kind = p.tree.kind === 'palm' ? 'palm' : p.crown >= 7 ? 'large' : 'small'
     const proto = { large, small, palm }[kind]
     // A palm's crown reads wider on the ground than its lidar segment.
