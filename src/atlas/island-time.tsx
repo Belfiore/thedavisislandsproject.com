@@ -567,6 +567,8 @@ export function DayClock({
   live,
   fixed,
   still,
+  life,
+  onLife,
   onTime,
   onNow,
 }: {
@@ -578,6 +580,9 @@ export function DayClock({
   /** The map is under the fixed sun, with no time of day (`?at=fixed`). */
   fixed: boolean
   still?: boolean
+  /** Whether map life is drawn: the cars, boats, people and aircraft that move on today's island. */
+  life?: boolean
+  onLife?: (on: boolean) => void
   onTime: (ms: number) => void
   onNow: () => void
 }) {
@@ -735,6 +740,16 @@ export function DayClock({
               Today
             </button>
           </div>
+          {!fixed && onLife && (
+            <label className="dayLife">
+              <span className="dayLifeText">
+                <b id={panel + 'life'}>Map life</b>
+                <small id={panel + 'lifeNote'}>Cars, boats, people and aircraft, as an illustration</small>
+              </span>
+              <input type="checkbox" role="switch" checked={life !== false} aria-labelledby={panel + 'life'} aria-describedby={panel + 'lifeNote'} onChange={(e) => onLife(e.target.checked)} />
+              <span className="switchTrack" aria-hidden="true" />
+            </label>
+          )}
           <div className="dayFoot">
             <button className="dayLive" aria-pressed={live} onClick={onNow}>
               Now

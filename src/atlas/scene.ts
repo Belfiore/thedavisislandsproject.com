@@ -15,6 +15,8 @@ import { atlasLoop } from './loop'
 import { boatAway } from './day-rhythm'
 import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
+import { islandLife, type IslandLife } from './life'
+import { simClock } from './life/schedule'
 import { governor, levels, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
@@ -125,6 +127,7 @@ export function start(
     landed = true
     // What is made ready ahead of need waits for the first picture to be finished, and is not made beside it.
     if (!warmed && !warming && view && !view.walk) warming = idle(warm)
+    if (!life && !making && lifeWanted()) making = idle(enliven)
     // The first frame is drawn plain, and the next adds the surfaces, the leaves of the crowns and the shading of
     // the street's corners: their shaders are not compiled in front of the first picture.
     if (first) bared(false)
@@ -341,6 +344,24 @@ export function start(
     painted = 0,
     seen = true,
     lull = 2000
+  // Map life (life/index.ts): everything that moves on today's island. It is made once, after the
+  // first picture, and drawn only for today's island at a time of day, on the map. It has no loop
+  // and no timer of its own: it is stood for each frame the one loop draws, and it keeps the loop
+  // drawing through the water's own timer below, under the water's own rules.
+  let life: IslandLife | undefined,
+    lively = true,
+    stirring = false,
+    making = 0,
+    told = ''
+  const motion = simClock()
+  const lifeWanted = () => lively && timed && town.visible && !!view && !view.walk
+  function enliven() {
+    making = 0
+    if (life || !lifeWanted()) return
+    life = islandLife(data, undefined)
+    town.add(life.group)
+    request()
+  }
   illuminate(fixedSun)
   const watcher = new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting
@@ -363,6 +384,8 @@ export function start(
     // The pool and the basins lie inside the shore: anything within the view's reach of water counts.
     return water.shore.toWater(p.x, p.z) < span * 1.15 + 30
   }
+  /** True when something on the map is moving and may be seen to: map life is on and about, the page is in sight, and motion is not reduced. */
+  const astir = () => stirring && level.flow && !!view && !view.walk && !reduced.matches && !document.hidden && seen
   /** True when the last two frames each took too long for the water to be worth moving. */
   const labouring = () => {
     const costs = pace.recent()
@@ -392,13 +415,52 @@ export function start(
     surfaces.atlasLit.value = night.lit
     surfaces.atlasGlow.value = night.glow
     surfaces.atlasHomes.value = night.homes
-    // Docked boats come and go by the minute; the marina is asked only when the minute or the mode changes.
-    const minute = timed ? Math.floor(at / 60000) : -1
-    if (minute !== boatsFor) {
-      boatsFor = minute
-      if (harbour?.away?.(timed ? (index) => boatAway(index, at) > 0.5 : () => false)) fresh = true
-    }
     harbour?.lights?.(night.boats)
+  }
+  /**
+   * Which docked boats are out, for an instant. They come and go by the minute, so the marina is
+   * asked only when the minute or the mode changes; with map life drawn a boat that leaves her
+   * berth is seen to, so the marina is asked every frame, and her berth empties in the frame she
+   * sets out.
+   */
+  function dock(when: number | undefined, exact: boolean) {
+    const minute = when === undefined ? -1 : exact ? when : Math.floor(when / 60000)
+    if (minute === boatsFor) return
+    boatsFor = minute
+    if (harbour?.away?.(when === undefined ? () => false : (index) => boatAway(index, when) > 0.5)) fresh = true
+  }
+  /** Stands everything that moves for a frame, or clears it away. Returns the instant the docked boats are away at. */
+  function stir(time: number, at: number, pose: Pose) {
+    const alive = !!life && lifeWanted()
+    if (life) life.group.visible = alive
+    if (!life || !alive) {
+      stirring = false
+      tell(life && lively ? 'idle' : lively ? 'unmade' : 'off')
+      return dock(timed ? at : undefined, false)
+    }
+    // Things move in a frame the same way the water does: where the level draws motion, the page is in sight and the machine keeps up.
+    const moving = level.flow && !reduced.matches && !document.hidden && seen && !labouring()
+    const sim = motion.step(at, hours.live, moving, time)
+    dock(sim, true)
+    const rigged = light.map
+    stirring =
+      life.update(sim, {
+        scale: (height * pose.zoom) / (2 * half),
+        dark: rigged.lamps,
+        sun: sunway,
+        // A shadow takes the sun's own light from the ground and leaves the sky's: so much of what lit it is lost.
+        shade: rigged.casts ? (rigged.sun.strength * sunway.y) / (rigged.sun.strength * sunway.y + rigged.sky.strength) : 0,
+        share: [1, 0.85, 0.65, 0.5][quality.level] ?? 1,
+        arrive: motion.arrive(moving, time),
+      }) > 0
+    const c = life.census()
+    tell(JSON.stringify({ state: moving ? 'moving' : 'still', second: Math.floor(sim / 1000), run: Math.floor(motion.run / 1000), ...c }))
+  }
+  /** What map life is doing, on the canvas for the page's tests. Written only when it changes: at most once a second. */
+  function tell(what: string) {
+    if (what === told) return
+    told = what
+    canvas.dataset.life = what
   }
   function paint(time: number, at: number) {
     if (!view) return
@@ -418,6 +480,7 @@ export function start(
     const pose = controls.pose
     stand(pose)
     shine(at)
+    stir(time, at, pose)
     if (flowing()) tide += Math.min(0.1, Math.max(0, time - painted) / 1000)
     painted = time
     water.tick(tide)
@@ -550,8 +613,8 @@ export function start(
       gliding = false
       if (shadowed && shadowed.extent > extentFor(span, false)) request()
     }
-    if (!flow && afloat()) {
-      // Two slow frames in a row still the water. They may have been a hitch and not the machine,
+    if (!flow && (afloat() || astir())) {
+      // Two slow frames in a row still the water, and with it everything else that moves. They may have been a hitch and not the machine,
       // so one frame is tried again after a pause, and the pause doubles each time up to a minute.
       if (labouring()) flow = window.setTimeout(drift, (lull = Math.min(60000, lull * 2)))
       else {
@@ -1179,6 +1242,12 @@ export function start(
       else hours.hold(at ?? hours.time())
       loop.request()
     },
+    /** Map life on or off. Off, nothing that moves is drawn or worked out, and nothing asks for a frame on its account. */
+    life(on: boolean) {
+      if (lively === on) return
+      lively = on
+      loop.request()
+    },
     island,
     /** The lot readings, once fetched. */
     lots(data: LotData) {
@@ -1232,6 +1301,8 @@ export function start(
       greenery.dispose()
       around.dispose()
       docks?.dispose()
+      life?.dispose()
+      if (making) settle(making)
       lamps?.dispose()
       sun.shadow.dispose()
       shade?.dispose()

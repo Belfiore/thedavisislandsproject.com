@@ -100,11 +100,13 @@ export default function Atlas({ village = false, memories }: { village?: boolean
   // Today's coast drawn over an earlier year (`?compare=1`), the landmark pins (`?pins=0` hides them),
   // the event pins (`?events=0`) and the lots (`?lots=0`). A switch answers at once; the address
   // follows, and once it has, it decides again.
-  const [flags, setFlags] = useState<{ compare?: boolean; pins?: boolean; lots?: boolean; events?: boolean }>({})
+  const [flags, setFlags] = useState<{ compare?: boolean; pins?: boolean; lots?: boolean; events?: boolean; life?: boolean }>({})
   const address = params.toString()
   useEffect(() => setFlags({}), [address])
   const compare = !village && (flags.compare ?? params.get('compare') === '1')
   const pinsOn = village || (flags.pins ?? params.get('pins') !== '0')
+  // Map life: the cars, boats, people and aircraft that move on today's island. `?life=0` turns it off.
+  const lifeOn = flags.life ?? params.get('life') !== '0'
   const eventsOn = !village && (flags.events ?? params.get('events') !== '0')
   // The lots of an earlier year (`?lots=0` hides them): the reading of the year, or between two
   // readings the earlier with the lots the next shows built hatched (src/content/buildout.ts).
@@ -228,7 +230,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     setHelp(false)
   }
   /** Turns one of the island map's switches on or off, in the address, without a history entry. */
-  function setSwitch(key: 'compare' | 'pins' | 'lots' | 'events', on: boolean) {
+  function setSwitch(key: 'compare' | 'pins' | 'lots' | 'events' | 'life', on: boolean) {
     setFlags((f) => ({ ...f, [key]: on }))
     const query = new URLSearchParams(location.search)
     if (key === 'compare' ? on : !on) query.set(key, key === 'compare' ? '1' : '0')
@@ -242,7 +244,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     else setSwitch(key, on)
   }
   // The switches kept across a change of year, place or landmark.
-  const kept = ['compare', 'pins', 'lots', 'events', 'layer', 'tier3', 'at']
+  const kept = ['compare', 'pins', 'lots', 'events', 'layer', 'tier3', 'at', 'life']
   /** A year with a dated record, chosen on the timeline: kept in the history, like opening a record. */
   function toRecord(y: number) {
     if (mark) visit(mark.slug, y)
@@ -472,6 +474,9 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     // `now` only has to be known: it moves each minute and the scene keeps its own time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, drawnAt, now === undefined])
+  useEffect(() => {
+    if (status === 'ready') engine.current?.life(lifeOn)
+  }, [status, lifeOn])
   useEffect(() => {
     if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: aim, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots })
     // `aim` follows `mark`, and `lots` follows `lotsAt` and `lotsNext`.
@@ -1004,6 +1009,8 @@ export default function Atlas({ village = false, memories }: { village?: boolean
             live={showing.mode === 'live'}
             fixed={showing.mode === 'fixed'}
             still={status === 'failed'}
+            life={lifeOn}
+            onLife={(on) => setSwitch('life', on)}
             onTime={(ms) => setClock({ mode: 'held', at: ms })}
             onNow={() => setClock({ mode: 'live' })}
           />
