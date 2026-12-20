@@ -53,17 +53,16 @@ export const sliderStep = 5
  * night, is in the schedule but cannot be drawn apart: its panes share a mesh with the rest.
  */
 export const modelledLit = (at: number) => (litShare(at, 'shop') + litShare(at, 'home')) / 2
-/** The share of docked boats that show a light after dark: docked boats are mostly dark. Illustrative, not a count. */
-export const dockLights = 0.12
-
 /**
  * What is lit for an instant and the light rig's `lamps` (0 by day, 1 at night): the share of
- * modelled windows lit, how strongly lit windows and lamps glow, and the share of docked boats
- * showing a light. With no time of day nothing is lit.
+ * modelled windows lit, the share of a home's windows lit (for the walls whose windows the
+ * shader draws), how strongly lit windows and lamps glow, and how lit the lights of the boats
+ * are. Which boats carry a light is the marina's own choice (marina.ts): docked boats are mostly
+ * dark. With no time of day nothing is lit.
  */
 export function nightOf(at: number | undefined, lamps: number) {
-  if (at === undefined || lamps <= 0) return { lit: 0, glow: 0, boats: 0 }
-  return { lit: modelledLit(at), glow: lamps, boats: lamps * dockLights }
+  if (at === undefined || lamps <= 0) return { lit: 0, homes: 0, glow: 0, boats: 0 }
+  return { lit: modelledLit(at), homes: litShare(at, 'home'), glow: lamps, boats: lamps }
 }
 
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']

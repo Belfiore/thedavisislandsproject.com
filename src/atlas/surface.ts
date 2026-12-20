@@ -112,6 +112,8 @@ export const shared = {
   /** The share of windows lit, 0 to 1, and how strongly they glow: both 0 by day. */
   atlasLit: { value: 0 },
   atlasGlow: { value: 0 },
+  /** The share of a home's windows lit, 0 to 1: for walls whose windows are not modelled (`baysOf`). */
+  atlasHomes: { value: 0 },
   atlasGround: { value: groundLevel },
 }
 function grainTexture() {
@@ -131,12 +133,40 @@ function grainTexture() {
   return (shared.atlasGrain.value = map)
 }
 
+/**
+ * Windows that are not modelled, on the plain walls of the island's smaller buildings: drawn by
+ * the wall's shader, after dark only, as lit panes. Scene dressing: no window of any house is
+ * surveyed. A wall is cut into bays of about `wide` metres, clear of its corners by `margin`,
+ * and storeys of about `storey`; each bay of each storey holds one pane (`pane`: where it
+ * starts and ends within the bay, across and up). A corner of the wall carries how far along it
+ * is in bays and how far up in storeys, as bytes (`across` and `up` steps to one, moved by
+ * `shift` so a corner just outside the first bay still has a place).
+ */
+export const bay = { wide: 3.4, margin: 0.5, storey: 3, least: 2.3, most: [20, 8], across: 12, up: 30, shift: 0.25, pane: [0.3, 0.3, 0.7, 0.7] }
+/** The bays and storeys of a wall `long` metres along and `high` above its floor, or nothing if it has no room for a window. */
+export function baysOf(long: number, high: number) {
+  const bays = Math.min(bay.most[0], Math.floor((long - 2 * bay.margin) / bay.wide))
+  const storeys = high < bay.least ? 0 : Math.min(bay.most[1], Math.max(1, Math.floor(high / bay.storey)))
+  return bays >= 1 && storeys >= 1 ? { bays, storeys } : undefined
+}
+/** The bytes for a place `along` a wall in bays and `up` it in storeys. The first is never 0, which means no such wall. */
+export const bayBytes = (along: number, up: number): [number, number] => [
+  1 + Math.round((Math.max(-bay.shift, along) + bay.shift) * bay.across),
+  Math.round((Math.max(-bay.shift, up) + bay.shift) * bay.up),
+]
+/** Reads the bytes back, as the shader does. */
+export const bayAt = (bytes: readonly [number, number]): [number, number] => [(bytes[0] - 1) / bay.across - bay.shift, bytes[1] / bay.up - bay.shift]
+
 const vertexHead = /* glsl */ `
 #ifdef ATLAS_GRAIN
 varying vec3 atlasWorld;
 varying vec3 atlasNormal;
 #endif
-#ifdef ATLAS_GLASS
+#ifdef ATLAS_LIT
+attribute vec3 bay;
+varying vec3 atlasBay;
+#endif
+#if defined(ATLAS_GLASS) || defined(ATLAS_LIT)
 attribute float glow;
 varying float atlasPane;
 #endif
@@ -154,7 +184,10 @@ const vertexBody = /* glsl */ `
     atlasNormal = mat3(modelMatrix) * atlasUp;
   }
   #endif
-  #ifdef ATLAS_GLASS
+  #ifdef ATLAS_LIT
+    atlasBay = bay;
+  #endif
+  #if defined(ATLAS_GLASS) || defined(ATLAS_LIT)
     atlasPane = glow;
   #endif
 `
@@ -165,7 +198,11 @@ varying vec3 atlasNormal;
 uniform sampler2D atlasGrain;
 uniform float atlasGround;
 #endif
-#ifdef ATLAS_GLASS
+#ifdef ATLAS_LIT
+varying vec3 atlasBay;
+uniform float atlasHomes;
+#endif
+#if defined(ATLAS_GLASS) || defined(ATLAS_LIT)
 varying float atlasPane;
 uniform vec3 atlasSky;
 uniform float atlasLit;
@@ -202,6 +239,29 @@ const fragmentBody = /* glsl */ `
       diffuseColor.rgb *= tone;
     }
     #endif
+    #ifdef ATLAS_LIT
+    // After dark only. By day nothing here is read, and the wall is the wall it was.
+    if (atlasGlow > 0.0) {
+      vec3 lamplight = vec3(1.0, 0.74, 0.42) * atlasGlow;
+      if (atlasPane > 0.002) {
+        // A modelled pane drawn with the walls (the island's larger blocks): lit whole, or not.
+        totalEmissiveRadiance += lamplight * step(atlasPane, atlasLit) * (0.55 + 0.6 * fract(atlasPane * 7.31));
+      } else if (atlasBay.x > 0.5) {
+        // A wall whose windows are not modelled: one to a bay and a storey, lit by its place in the wall.
+        vec2 at = vec2((atlasBay.x - 1.0) / ${bay.across.toFixed(1)}, atlasBay.y / ${bay.up.toFixed(1)}) - ${bay.shift.toFixed(2)};
+        vec2 cell = floor(at);
+        vec2 within = at - cell;
+        vec2 soft = fwidth(at);
+        vec2 open = smoothstep(vec2(${bay.pane[0].toFixed(2)}, ${bay.pane[1].toFixed(2)}) - soft, vec2(${bay.pane[0].toFixed(2)}, ${bay.pane[1].toFixed(2)}) + soft, within)
+          * (1.0 - smoothstep(vec2(${bay.pane[2].toFixed(2)}, ${bay.pane[3].toFixed(2)}) - soft, vec2(${bay.pane[2].toFixed(2)}, ${bay.pane[3].toFixed(2)}) + soft, within));
+        float chance = fract(sin(dot(cell, vec2(12.9898, 78.233)) + atlasBay.z * 0.731) * 43758.5453);
+        // From far off a window is less than a pixel: the wall takes the light of its lit share instead, and nothing glitters.
+        float far = smoothstep(0.3, 0.9, max(soft.x, soft.y));
+        float lamp = mix(open.x * open.y * step(chance, atlasHomes), ${((bay.pane[2] - bay.pane[0]) * (bay.pane[3] - bay.pane[1])).toFixed(3)} * atlasHomes, far);
+        totalEmissiveRadiance += lamplight * lamp * (0.5 + 0.5 * fract(chance * 7.31));
+      }
+    }
+    #endif
     #ifdef ATLAS_GLASS
     if (atlasPane > 0.002) {
       // Glass: a dim interior, the sky mirrored where the eye glances off the pane, and a lamp behind it after dark.
@@ -229,6 +289,8 @@ let grainy = true
 export function surfaced<M extends T.MeshLambertMaterial | T.MeshPhongMaterial>(material: M, { grain = true, glass = false } = {}): M {
   material.defines = { ...(material.defines ?? {}) }
   if (grain && grainy) material.defines.ATLAS_GRAIN = ''
+  // A wall keeps its lit windows on a machine too slow for the grain: they cost less than it does.
+  if (grain) material.defines.ATLAS_LIT = ''
   if (glass) material.defines.ATLAS_GLASS = ''
   material.userData.atlasGrain = grain
   material.onBeforeCompile = (shader) => {
@@ -236,6 +298,7 @@ export function surfaced<M extends T.MeshLambertMaterial | T.MeshPhongMaterial>(
     shader.uniforms.atlasSky = shared.atlasSky
     shader.uniforms.atlasLit = shared.atlasLit
     shader.uniforms.atlasGlow = shared.atlasGlow
+    shader.uniforms.atlasHomes = shared.atlasHomes
     shader.uniforms.atlasGround = shared.atlasGround
     if (grain) grainTexture()
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>' + vertexHead).replace('#include <project_vertex>', '#include <project_vertex>' + vertexBody)

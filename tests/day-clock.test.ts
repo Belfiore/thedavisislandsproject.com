@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DAY, formatAt, instantOf, wallOf, yearAround, type Wall } from '../src/atlas/clock'
-import { addressOf, dockLights, fixedWord, modelledLit, nightOf, opensLive, reading, sameDate, showingOf, sliderStep, spoken } from '../src/atlas/day-clock'
+import { addressOf, fixedWord, modelledLit, nightOf, opensLive, reading, sameDate, showingOf, sliderStep, spoken } from '../src/atlas/day-clock'
 import { eventLine, eventsAt } from '../src/atlas/calendar'
 import { litShare } from '../src/atlas/day-rhythm'
 import { daylight, fixedSun, rig } from '../src/atlas/light'
@@ -90,15 +90,18 @@ test('time of day: which windows are lit follows the hour, and each window keeps
   const lamps = (ms: number) => rig(sunAt(ms)).lamps
   const night = (ms: number) => nightOf(ms, lamps(ms))
   // No time of day, or daylight: nothing is lit.
-  assert.deepEqual(nightOf(undefined, 1), { lit: 0, glow: 0, boats: 0 })
-  assert.deepEqual(night(at(2026, 12, 19, 12, 30)), { lit: 0, glow: 0, boats: 0 })
-  assert.deepEqual(nightOf(at(2026, 12, 19, 21, 0), 0), { lit: 0, glow: 0, boats: 0 })
-  // 9 PM: most windows lit, the lamps full on, and docked boats mostly dark.
+  const none = { lit: 0, homes: 0, glow: 0, boats: 0 }
+  assert.deepEqual(nightOf(undefined, 1), none)
+  assert.deepEqual(night(at(2026, 12, 19, 12, 30)), none)
+  assert.deepEqual(nightOf(at(2026, 12, 19, 21, 0), 0), none)
+  // 9 PM: most windows lit, the lamps and the boats' own lights full on.
   const evening = night(at(2026, 12, 19, 21, 0))
   assert.ok(evening.lit > 0.6 && evening.lit < 0.9, `${evening.lit}`)
   assert.equal(evening.glow, 1)
-  assert.equal(evening.boats, dockLights)
-  assert.ok(dockLights > 0 && dockLights < 0.25)
+  assert.equal(evening.boats, 1)
+  // The walls whose windows the shader draws follow the homes' habit alone: fewer at 3 AM than at 9 PM.
+  assert.equal(evening.homes, litShare(at(2026, 12, 19, 21, 0), 'home'))
+  assert.ok(night(at(2026, 12, 19, 3, 0)).homes < evening.homes / 3)
   // The one share the scene has is the mean of the shop and home habits.
   const nine = at(2026, 12, 19, 21, 0)
   assert.equal(modelledLit(nine), (litShare(nine, 'shop') + litShare(nine, 'home')) / 2)

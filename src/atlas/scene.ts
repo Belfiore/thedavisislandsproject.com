@@ -20,7 +20,7 @@ import { covers, extentFor, type Cast } from './shadow-frame'
 import { disposeSurfaces, grained, shared as surfaces } from './surface'
 import { breeze, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
-import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
+import { figureMesh, islandMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
 import { isFront, facing, lotBlock, walls } from './street/outline'
@@ -373,8 +373,7 @@ export function start(
   }
   // What was last lit: the second of the clock, or -1 for the fixed sun.
   let litFor = NaN,
-    boatsFor = NaN,
-    tinted = 1
+    boatsFor = NaN
   /**
    * Sets everything that follows the time of day, for the instant a frame is drawn at: the sun
    * and with it the light, the share of windows lit, the lamps, and which docked boats are out.
@@ -389,6 +388,7 @@ export function start(
     const night = nightOf(timed ? at : undefined, light.map.lamps)
     surfaces.atlasLit.value = night.lit
     surfaces.atlasGlow.value = night.glow
+    surfaces.atlasHomes.value = night.homes
     // Docked boats come and go by the minute; the marina is asked only when the minute or the mode changes.
     const minute = timed ? Math.floor(at / 60000) : -1
     if (minute !== boatsFor) {
@@ -525,13 +525,7 @@ export function start(
     // What glass mirrors is the sky behind the eye.
     surfaces.atlasSky.value.setRGB(...by.backdrop)
     // Lettering takes no light of its own, so it is dimmed with the day: a sign does not shine after dark.
-    if (street && (by.unlit[1] < 1 || tinted < 1)) {
-      tinted = by.unlit[1]
-      street.group.traverse((o) => {
-        const material = (o as T.Mesh).material as T.MeshBasicMaterial | undefined
-        if (material?.isMeshBasicMaterial && material.map) material.color.setRGB(...by.unlit)
-      })
-    }
+    signLight.setRGB(...by.unlit)
     renderer.toneMappingExposure = by.exposure
     if (walk) water.eye(walker.camera.position)
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
