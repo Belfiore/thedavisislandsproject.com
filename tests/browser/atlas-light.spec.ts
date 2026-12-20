@@ -30,8 +30,12 @@ test('The Village is drawn in the same light as the kept picture', async ({ page
   const canvas = page.locator('canvas').first()
   await expect(canvas).toBeVisible()
   // Only the drawing is compared: names and pins over it are set in type, which differs by machine.
+  // A rule, not a pass over what is there now: a pin that arrives after this is hidden as well.
   await canvas.evaluate((el) => {
-    for (const other of el.parentElement!.children) if (other !== el) (other as HTMLElement).style.visibility = 'hidden'
+    el.parentElement!.setAttribute('data-kept-picture', '')
+    const rule = document.createElement('style')
+    rule.textContent = '[data-kept-picture] > :not(canvas) { visibility: hidden !important }'
+    document.head.append(rule)
   })
   const box = (await canvas.boundingBox())!
   const clip = { x: Math.round(box.x + box.width / 2 - 300), y: Math.round(box.y + box.height / 2 - 200), width: 600, height: 400 }

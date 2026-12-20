@@ -69,8 +69,27 @@ const bronze = '#3b342e',
   white = '#f4f4f2',
   ink = '#2b2b2b',
   gold = '#c9a54a'
+/** 304: the survey's storefront frames. White or silver on the yellow units, green on the green front at 304 E. */
+const framed304 = (i: Item): Item => (i.kind === 'units' ? { ...i, trim: white } : i.kind === 'shop' ? { ...i, trim: soft('#3FA34D') } : i)
 /** Height of the sign band on the Village Shops arcade: the canopy edge is 0.55 m deep. */
 const fascia = { z: 3.03, out: 2.4, height: 0.48 }
+
+/**
+ * The cover over the patio front of 220. What the record gives: "dark canopy over a front patio"
+ * and its colour in the April 2022 view (unt-3215, clr-6208, fur-6220), and "install awning for
+ * 220 East restaurant" in the City permit of 24 May 2011 (evt-3215). What no source gives: whether
+ * it is cloth or a solid roof, its pitch, how far it reaches, and whether posts carry it. So it is
+ * drawn as the plainest awning the kit has, in the recorded colour: one sloped plane off the wall,
+ * no valance, no posts, and short of the umbrellas the same view saw standing in the open.
+ */
+export const patioCover: Item = { kind: 'slope', from: 80.3, to: 89.2, paint: '#2b2b2b', base: 2.6, rise: 0.4, depth: 2, seams: 0 }
+/** The rows the patio cover rests on, and what they leave open. */
+export const patioCoverRecord = {
+  building: 'bld-0025',
+  rows: ['unt-3215', 'clr-6208', 'fur-6220', 'evt-3215'],
+  seen: '2022-04',
+  open: ['cloth or a solid roof', 'pitch', 'reach from the wall', 'posts or brackets', 'whether it stands after the 2024 storms and the 2025 repair permit'],
+}
 
 const patches: Record<string, Patch> = {
   // 201 · beige front under a dark brown mansard band, with a fascia sign over the entry.
@@ -172,18 +191,18 @@ const patches: Record<string, Patch> = {
       ),
     ],
   },
-  // 218–220 · white awning with a valance at 218. Dark patio canopy and a raised parapet sign at 220.
+  // 218–220 · white awning with a valance at 218. A dark cover over the patio front and a raised parapet sign at 220.
   'bld-0025': {
-    note: 'A white fabric awning with a valance at 218, drawn plain because its words were last read in April 2022. A dark canopy over the patio at 220, with the name on a raised parapet.',
+    note: 'A white fabric awning with a valance at 218, drawn plain because its words were last read in April 2022. A dark awning over the patio front at 220, drawn plain: the April 2022 view records a dark canopy there and the City permit of May 2011 an awning, and neither records its pitch, its reach or what holds it up. The name is on a raised parapet.',
     paint: soft('#EDEAE0'),
     swap: { '#e8e1d2': soft('#EDEAE0') },
     faces: ([front, ...rest]) => [
       add(
         drop(front, lettered),
-        // The awning is recorded. Its width is estimated: it is drawn over the door.
-        { kind: 'slope', from: 69.2, to: 74.2, paint: '#f2f2f0', base: 2.5, rise: 0.5, depth: 1.2, seams: 0 },
-        { kind: 'survey', sign: 'sgn-6204', lines: ['OGGI', 'WOOD FIRED'], business: 'biz-0042', at: 71.7, z: 2.33, out: 1.56, width: 3.5, height: 0.34, board: '#f2f2f0', ink },
-        { kind: 'canopy', from: 80.3, to: 89.2, depth: 2.6, height: 3, paint: '#2b2b2b', posts: { shape: 'thin', spacing: 2.9, paint: '#2b2b2b' } },
+        // The awning and its valance are recorded. Its width is estimated: it is drawn over the door.
+        { kind: 'slope', from: 69.2, to: 74.2, paint: '#f2f2f0', base: 2.5, rise: 0.5, depth: 1.2, seams: 0, valance: 0.34 },
+        { kind: 'survey', sign: 'sgn-6204', lines: ['OGGI', 'WOOD FIRED'], business: 'biz-0042', at: 71.7, z: 2.33, out: 1.47, width: 3.5, height: 0.34, board: '#f2f2f0', ink },
+        patioCover,
         // The parapet is raised behind the sign. Its height is estimated.
         { kind: 'block', from: 82.2, to: 87.2, back: 0, depth: 0.3, base: 3.98, top: 4.62, paint: soft('#EDEAE0') },
         { kind: 'survey', sign: 'sgn-6205', lines: ['220 East'], at: 84.7, z: 4.3, out: 0.08, width: 2.4, height: 0.5, board: soft('#D9C27A'), ink },
@@ -301,12 +320,13 @@ const patches: Record<string, Patch> = {
   },
   // 304 · pale yellow stucco under light blue tile pent roofs, a green pub front at the south end.
   'bld-0031': {
-    note: 'Pale yellow stucco under light blue tile pent roofs, with a green front at 304 E. A blue fabric awning at 304 A is lettered in gold. Signs are as read in July 2024.',
+    note: 'Pale yellow stucco under light blue tile pent roofs, with a green front at 304 E. Window and door frames are white on the yellow units and green at 304 E. A blue fabric awning at 304 A is lettered in gold. Signs are as read in July 2024.',
     paint: soft('#EED98A'),
     swap: { '#efd696': soft('#EED98A'), '#387851': soft('#3FA34D'), '#5f8fb8': soft('#7FB2D6') },
     faces: ([front, south, ...rest]) => [
       add(
-        drop(front, lettered),
+        // Frames are white or silver on the yellow units and green at 304 E (clr-6215).
+        each(drop(front, lettered), framed304),
         // The awning is recorded at 304 A. Its width is estimated.
         { kind: 'slope', from: 224.5, to: 228.3, paint: soft('#1F3F8F'), base: 2.55, rise: 0.6, depth: 1.2, seams: 0 },
         { kind: 'survey', sign: 'sgn-6238', lines: ['ANCHOR TAVERN'], at: 226.4, z: 2.86, out: 0.93, width: 3.4, height: 0.28, lean: 0.56, ink: gold, letter: 0.28 },
@@ -315,7 +335,7 @@ const patches: Record<string, Patch> = {
         { kind: 'survey', sign: 'sgn-6240', lines: ['T&L NAILS'], units: ['unt-3234'], z: 3.5, out: 0.3, width: 3.6, ink: soft('#D2232A'), letter: 0.36 },
         { kind: 'survey', sign: 'sgn-6241', lines: ['Molly Malone\'s'], at: 253.3, z: 3.4, out: 0.3, width: 3.2, ink: gold, letter: 0.34 },
       ),
-      add(south, { kind: 'survey', sign: 'sgn-6241', lines: ['BEER WINE SPIRITS'], at: 259.05, z: 1.9, out: 0.5, width: 2.4, ink: gold, letter: 0.16 }),
+      add(each(south, framed304), { kind: 'survey', sign: 'sgn-6241', lines: ['BEER WINE SPIRITS'], at: 259.05, z: 1.9, out: 0.5, width: 2.4, ink: gold, letter: 0.16 }),
       ...rest,
     ],
   },

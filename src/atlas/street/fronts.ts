@@ -233,7 +233,7 @@ function draw(t: Tools, item: Item, c: Context) {
     case 'door':
       return door(t, item.at, 0.31, item.wood, item.paint)
     case 'slope':
-      return slope(t, item.from, item.to, item.paint, item.base, item.rise, item.depth, item.out ?? 0.3, item.seams)
+      return slope(t, item.from, item.to, item.paint, item.base, item.rise, item.depth, item.out ?? 0.3, item.seams, item.valance)
     case 'barrel':
       return barrel(t, item.at, item.width, item.depth, item.base, item.paint)
     case 'canopy':
