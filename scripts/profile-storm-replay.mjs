@@ -7,7 +7,7 @@
 //   (CHROME_CHANNEL=chrome if Playwright's own Chromium build is not installed)
 //
 // Options: --url (default http://127.0.0.1:3131), --out (default .local/storm-profile), --label,
-// --stages (holds,lightning,replays,switches,breakdown), --query (more of the address),
+// --stages (holds,lightning,replays,switches,breakdown), --query (more of the address), --headed,
 // --replays N (full replays, Helene, Milton, Helene, ...; default 3), --switches N (default 10),
 // --hold S (seconds to time each steady moment; default 8), --no-trace, --quick (one replay, two
 // moments, two switches: a smoke run).
@@ -71,7 +71,9 @@ const args = ['--enable-unsafe-swiftshader', '--enable-precise-memory-info']
 if (process.env.SOFTWARE_GL) args.push('--use-angle=swiftshader')
 // CHROME_CHANNEL=chrome runs the installed Chrome, as the browser tests do on a machine without
 // Playwright's own build; STORM_CHROME names any other binary.
+// --headed opens a visible window, which on a machine with a graphics card draws on the card.
 const browser = await chromium.launch({
+  headless: !flag('headed', false),
   args,
   channel: process.env.CHROME_CHANNEL || undefined,
   executablePath: process.env.STORM_CHROME || undefined,

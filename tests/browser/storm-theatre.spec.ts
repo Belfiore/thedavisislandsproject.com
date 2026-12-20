@@ -357,6 +357,16 @@ test('both storms play through lightning on one loop, keep their context and do 
   expect(secondHeap - firstHeap).toBeLessThan(8)
   expect(await page.evaluate(() => window.__glContexts!.made - window.__glContexts!.lost)).toBe(1)
 
+  // Playing, then scrolled out of sight: the replay pauses and the picture stops drawing.
+  await theatre.getByRole('button', { name: 'Play the replay' }).click()
+  await page.waitForTimeout(1500)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(theatre).toHaveAttribute('data-playing', 'false')
+  await page.waitForTimeout(3000)
+  const frames = await theatre.locator('canvas').getAttribute('data-frames')
+  await page.waitForTimeout(2500)
+  await expect(theatre.locator('canvas')).toHaveAttribute('data-frames', frames!)
+
   // Leaving the page lets the context go; coming back makes one, and only one.
   await page.getByRole('link', { name: 'Saved items' }).click()
   await expect(page).not.toHaveURL(/\/storms/)
