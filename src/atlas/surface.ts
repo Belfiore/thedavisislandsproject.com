@@ -278,51 +278,73 @@ const fragmentBody = /* glsl */ `
     #endif
   }
 `
-const patched = new Set<T.Material>()
+type Surfaced = T.MeshLambertMaterial | T.MeshPhongMaterial
+const patched = new Set<Surfaced>()
 let grainy = true
+// True while every patched material is drawn by the renderer's own shader, as if it were not patched.
+let bare = false
+
+/** Sets a patched material's shader to what the grain and `bare` ask for now. */
+function dress(material: Surfaced) {
+  const { atlasGrain: grain, atlasGlass: glass } = material.userData as { atlasGrain: boolean; atlasGlass: boolean }
+  const own = material as Partial<Pick<Surfaced, 'onBeforeCompile' | 'customProgramCacheKey'>>
+  material.defines = {}
+  if (bare) {
+    // The material's own hooks go, and the renderer's stand: it is then one program with every unpatched material like it.
+    delete own.onBeforeCompile
+    delete own.customProgramCacheKey
+  } else {
+    if (grain && grainy) material.defines.ATLAS_GRAIN = ''
+    // A wall keeps its lit windows on a machine too slow for the grain: they cost less than it does.
+    if (grain) material.defines.ATLAS_LIT = ''
+    if (glass) material.defines.ATLAS_GLASS = ''
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.atlasGrain = shared.atlasGrain
+      shader.uniforms.atlasSky = shared.atlasSky
+      shader.uniforms.atlasLit = shared.atlasLit
+      shader.uniforms.atlasGlow = shared.atlasGlow
+      shader.uniforms.atlasHomes = shared.atlasHomes
+      shader.uniforms.atlasGround = shared.atlasGround
+      if (grain) grainTexture()
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>' + vertexHead).replace('#include <project_vertex>', '#include <project_vertex>' + vertexBody)
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>' + fragmentHead)
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + fragmentBody)
+    }
+    // Every patched material of one kind shares one program.
+    material.customProgramCacheKey = () => 'atlas-surface'
+  }
+  material.needsUpdate = true
+}
 
 /**
  * Gives a lit material the atlas's surfaces. Returns the same material. `grain` false leaves
  * out the grain for good, for things too small or too soft to show it. `glass` is for the one
  * material that windows are drawn with: its geometry carries a pane number at each corner.
  */
-export function surfaced<M extends T.MeshLambertMaterial | T.MeshPhongMaterial>(material: M, { grain = true, glass = false } = {}): M {
-  material.defines = { ...(material.defines ?? {}) }
-  if (grain && grainy) material.defines.ATLAS_GRAIN = ''
-  // A wall keeps its lit windows on a machine too slow for the grain: they cost less than it does.
-  if (grain) material.defines.ATLAS_LIT = ''
-  if (glass) material.defines.ATLAS_GLASS = ''
+export function surfaced<M extends Surfaced>(material: M, { grain = true, glass = false } = {}): M {
   material.userData.atlasGrain = grain
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.atlasGrain = shared.atlasGrain
-    shader.uniforms.atlasSky = shared.atlasSky
-    shader.uniforms.atlasLit = shared.atlasLit
-    shader.uniforms.atlasGlow = shared.atlasGlow
-    shader.uniforms.atlasHomes = shared.atlasHomes
-    shader.uniforms.atlasGround = shared.atlasGround
-    if (grain) grainTexture()
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>' + vertexHead).replace('#include <project_vertex>', '#include <project_vertex>' + vertexBody)
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>' + fragmentHead)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>' + fragmentBody)
-  }
-  // Every patched material of one kind shares one program.
-  material.customProgramCacheKey = () => 'atlas-surface'
+  material.userData.atlasGlass = glass
   patched.add(material)
   material.addEventListener('dispose', () => patched.delete(material))
+  dress(material)
   return material
 }
 /** Turns the grain on or off for every patched material: a level of the picture for a slow machine leaves it out. */
 export function grained(on: boolean) {
   if (on === grainy) return
   grainy = on
-  for (const material of patched) {
-    if (!material.userData.atlasGrain) continue
-    const defines = (material.defines ??= {})
-    if (on) defines.ATLAS_GRAIN = ''
-    else delete defines.ATLAS_GRAIN
-    material.needsUpdate = true
-  }
+  for (const material of patched) if (material.userData.atlasGrain) dress(material)
+}
+/**
+ * `true` draws every patched material with the renderer's own shader until `false` gives the
+ * surfaces back. The scene's first picture is drawn so: a patched material needs a program of
+ * its own, and compiling it in front of the first picture made that picture later.
+ */
+export function bared(on: boolean) {
+  if (on === bare) return
+  bare = on
+  for (const material of patched) dress(material)
 }
 /** Lets go of the grain's texture on the card. It is sent again when a surface is next drawn. */
 export function disposeSurfaces() {

@@ -100,6 +100,19 @@ test('surfaces: the grain is a define that a slow machine switches off, glass is
   assert.ok('ATLAS_GLASS' in glass.defines!, 'glass stays glass without the grain')
   grained(true)
   assert.ok('ATLAS_GRAIN' in wall.defines! && !('ATLAS_GRAIN' in glass.defines!))
+  // For the first picture every patched material is drawn by the renderer's own shader, exactly as an unpatched one is.
+  const { bared } = await import('../src/atlas/surface')
+  const untouched = new T.MeshLambertMaterial()
+  bared(true)
+  assert.deepEqual(wall.defines, {})
+  assert.deepEqual(glass.defines, {})
+  assert.equal(wall.customProgramCacheKey(), untouched.customProgramCacheKey())
+  assert.equal(wall.onBeforeCompile, untouched.onBeforeCompile)
+  // Given back, the surfaces are what they were, and the material is compiled again.
+  const before = wall.version
+  bared(false)
+  assert.ok('ATLAS_GRAIN' in wall.defines! && 'ATLAS_GLASS' in glass.defines! && wall.version > before)
+  assert.equal(wall.customProgramCacheKey(), 'atlas-surface')
   // A surface is plain unless it is asked to be finished: eras.ts and lots.ts never ask.
   const land = new Surface()
   land.tri([0, 0, 0], [1, 0, 0], [0, 0, 1], new T.Color('#888888'))
