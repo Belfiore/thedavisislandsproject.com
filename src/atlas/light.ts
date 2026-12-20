@@ -31,12 +31,14 @@ export const daylight = {
 /** The water's colours by day, as written (water.ts). */
 export const waterTones = { shallow: '#63c4b4', coast: '#2f9aa3', deep: '#1c6288', sky: '#cfe6ee', glint: '#fff0cf', foam: '#e4f4ea' }
 
-/** The light of night: what is left of the sky, and the glow of the city on it. */
+/** The light of night: what is left of the sky, and the glow of the city on it. It is brighter than
+ *  a real night, because the whole island at once has to stay a map one can read: at the first
+ *  strengths (0.74 and 0.98) the roofs and streets could not be told apart from above. */
 export const nightlight = {
-  map: { sky: '#6d83ad', ground: '#343d52', ambient: 0.74 },
-  walk: { sky: '#7187b3', ground: '#3a4359', ambient: 0.98 },
+  map: { sky: '#6d83ad', ground: '#343d52', ambient: 1.2 },
+  walk: { sky: '#7187b3', ground: '#3a4359', ambient: 1.55 },
   /** What multiplies the water, and the surfaces that take no light, after dark. */
-  water: '#22304d',
+  water: '#2b3a5a',
   unlit: '#5a6788',
 }
 /** The lowest the shadow-casting light is ever aimed from: a sun on the horizon would shadow the whole island. */
