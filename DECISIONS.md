@@ -1258,3 +1258,9 @@ The view keeps the Village's dock (Past and Present, 1925 to today, the Village'
 The chip that offers the view is shown only close over East Davis (zoom 3 or closer, with the centre of the map within 420 m of the Village), so the island-wide view stays clear. A Village storefront clicked on the island opens the view on that building, so the reader never meets a building with no record.
 
 Considered and rejected: a permanent redirect (it would be cached by browsers and search engines before the owner has seen the view in use); keeping `/village` as its own page with a link to Explore (the overlap the owner asked to end); drawing the place dots in the view (the Village's businesses would be counted twice, once as dots and once as buildings).
+
+## Explore gathers the map, the Village and the list in the header
+
+The header had Explore, The Village and Places as three separate items, and the owner found that they read as overlapping pages. Explore is now a group like Stories, with three links: The 3D map, The Village, and Every place, as a list. Each link has one line saying what it is, so a reader can tell the list (which works without WebGL) from the map. The owner chose this wording and the list form on 21 December 2026. `/village` and `/places` keep their addresses.
+
+Considered and rejected: a single Explore link with the Village and the list reached only from inside the map (the list must stay reachable without the 3D map); an ARIA menu (the disclosure pattern the Stories group already uses keeps Tab working as it does everywhere else).
