@@ -8,8 +8,12 @@ import { HomeStorms } from '@/components/storms/home'
 import { IntroSplash } from '@/components/intro-splash'
 import { HeroPins, IconicPlaces, LandmarkHost } from '@/components/landmarks/home'
 import { IslandVoices } from '@/components/resident-stories/home-voices'
+import { HomeAbout, HomeWays } from '@/components/home'
+import './home.css'
 export const metadata = { alternates: { canonical: '/' } }
 // Static. Resident stories come from the shared story cache, refreshed on every publish.
+// Below the hero: what the project is, four ways in, Island Stories, Resident Stories, places,
+// the Village, storms, and (local edition only) the invitation to share a memory.
 export const revalidate = 600
 export default function Home() {
   return (
@@ -52,11 +56,13 @@ export default function Home() {
           Illustrated view <span>·</span> © OpenStreetMap contributors
         </Link>
       </section>
-      <section className="wrap featured">
+      <HomeAbout />
+      <HomeWays />
+      <section className="wrap featured" aria-labelledby="home-island-stories">
         <div className="sectionHead">
-          <h2>Island stories</h2>
-          <Link href="/stories">
-            View all stories <ArrowRight size={18} />
+          <h2 id="home-island-stories">Island Stories</h2>
+          <Link href="/stories/island">
+            All Island Stories <ArrowRight size={18} aria-hidden />
           </Link>
         </div>
         <StoryList items={stories.slice(0, 3)} />

@@ -114,7 +114,7 @@ export function ChapterNav({ chapter }: { chapter: Chapter }) {
           {next.title}
         </Link>
       ) : (
-        <Link href="/stories" className="nextChapter">
+        <Link href="/stories/island" className="nextChapter">
           <span className="eyebrow">
             More island stories <ArrowRight size={14} aria-hidden />
           </span>

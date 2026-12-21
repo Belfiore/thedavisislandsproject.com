@@ -299,10 +299,13 @@ test('the illustrated About timeline keeps the formal names and cited history', 
   const html = renderToStaticMarkup(createElement(About))
   const timeline = html.split('class="abTime"')[1].split('</section>')[0]
   audit(timeline)
-  for (const id of ['clm-0003', 'clm-0008', 'clm-0055', 'clm-0105', 'clm-0049', 'clm-0101']) {
+  // Six moments in the owner's wording (2026-12-21). The first two keep the catalog's records; the
+  // others link to the chapters that cite theirs.
+  for (const id of ['clm-0003', 'clm-0008', 'clm-0055']) {
     assert.ok(timeline.includes('data-claim-id="' + id + '"'), id)
   }
-  assert.match(timeline, /October 4, 1924/)
+  assert.match(timeline, /October 1924/)
+  assert.match(timeline, /On October 4, the first lots sold/)
   assert.match(timeline, /300 lots sold in three hours/)
   assert.doesNotMatch(timeline, /Big Grassy Key|26 business addresses|1929|Hurricane Helene/)
 })

@@ -9,6 +9,7 @@ const pages = [
   '/places',
   '/places/roy-jenkins-pool',
   '/stories',
+  '/stories/island',
   '/archive',
   '/about',
   '/village/records',
@@ -64,7 +65,7 @@ test('no page of a hosted site links into the preview', async ({ page, request }
       : page.waitForResponse((r) => r.url().includes('/api/community?scope=status'))
     await page.goto(site + path)
     if (told) expect((await told).status(), path).toBe(404)
-    await expect(page.getByRole('link', { name: 'Stories', exact: true }).first()).toBeAttached()
+    await expect(page.locator('[data-nav-group="stories"]')).toBeAttached()
   }
   for (const path of pages) {
     const source = await (await request.get(site + path)).text()
@@ -79,9 +80,10 @@ test('no page of a hosted site links into the preview', async ({ page, request }
   }
   await open('/places/roy-jenkins-pool')
   await expect(
-    page.locator('footer').getByRole('link', { name: 'About the project' }),
+    page.locator('footer.siteFooter').getByRole('link', { name: 'About', exact: true }),
   ).toBeVisible()
-  await expect(page.locator('footer a')).toHaveCount(4)
+  // The logo, fourteen links in three groups and the map credit: no share link on a host.
+  await expect(page.locator('footer.siteFooter a')).toHaveCount(16)
   await expect(page.getByRole('heading', { name: 'Research record' })).toBeVisible()
   await expect(page.getByText('Memories of this place')).toHaveCount(0)
   await expect(page.getByText('Suggest a correction')).toHaveCount(0)

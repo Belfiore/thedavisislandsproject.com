@@ -3,11 +3,14 @@ import type { ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { collection } from '@/content/photographs'
-import { airport, places, pool } from '@/content/records'
+import { places } from '@/content/records'
 import { Evidence, Observation } from '@/components/evidence'
-import { claim, dateText, source } from '@/content/evidence'
+import { claim, source } from '@/content/evidence'
+import { seriesClaim, seriesSource } from '@/content/creation'
+import { buildoutSources } from '@/content/buildout'
 import { stories } from '@/content/stories'
 import { illustrative } from '@/atlas/day-rhythm'
+import { brandHref } from '@/content/brand-identity'
 
 export const metadata = {
   title: 'About',
@@ -232,33 +235,43 @@ function Growing() {
 const losses = [
   [
     <Porch key="porch" />,
-    'The people',
+    'People’s memories',
     'Who lived on the corner? Where did everyone go to swim? A neighbor might remember details that never made it into a book. We want to give those memories a home.',
   ],
   [
     <Snapshots key="snapshots" />,
-    'The pictures',
+    'Old photographs',
     'Old photographs end up in drawers and shoeboxes. Some fade, and some are thrown out when a house is cleared. Without a name or a date on the back, even a saved picture can lose its story.',
   ],
   [
     <Books key="books" />,
-    'The pieces',
+    'Scattered records',
     'What has been saved is scattered. There’s some at the library, some in books, and a little more in clippings here and there. You have to know where to look, and then how it all fits.',
   ],
 ] as const
 
-// Each scene is drawn in a 120 × 84 box on the dark timeline band.
-const sale = claim('clm-0055')
-const channel = claim('clm-0049')
-const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][] = [
-  [
-    dateText(claim('clm-0003').start!),
-    'Two island names',
+// Each scene is drawn in a 120 × 84 box on the dark timeline band. Every line below restates what
+// the linked chapter or record says; the sources are listed at the foot of the page.
+const creation = '/stories/creation-1924-1926/'
+// The first two moments also carry the catalog's own records: the court opinion that names both
+// islands, and the first sale.
+const records: Record<string, ReactNode> = {
+  'Two muddy islands': (
     <>
       <Evidence id="clm-0003" />
       <Evidence id="clm-0008" />
-      <Link href="/stories/making-the-islands">Compare the names</Link>
-    </>,
+    </>
+  ),
+  'An island is sold before it is built': (
+    <Observation id="clm-0055">Hyde Park Section · About 300 lots sold in three hours</Observation>
+  ),
+}
+const moments: [date: string, title: string, text: string, link: [string, string], scene: ReactNode][] = [
+  [
+    'Before 1924',
+    'Two muddy islands',
+    'There was no Davis Islands yet. Two low islands, Grassy Island and Depot Key, sat in the mud flats off the mouth of the Hillsborough River.',
+    [creation + 'two-muddy-islands', 'Read about the two islands'],
     <>
       <path d="M8 62Q34 42 62 62ZM64 66Q88 50 114 66Z" fill={c.sage} />
       <path
@@ -271,12 +284,10 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
     </>,
   ],
   [
-    dateText(sale.start!),
-    'The first lots',
-    <>
-      <Observation id={sale.id}>Hyde Park Section · About 300 lots sold in three hours</Observation>
-      <Link href="/stories/first-land-sale">Why the count varies</Link>
-    </>,
+    'October 1924',
+    'An island is sold before it is built',
+    'On October 4, the first lots sold in about three hours on Franklin Street. Days later, dredges started pumping sand from the bay to make the land.',
+    [creation + 'three-hours-on-franklin-street', 'Read about the first sale'],
     <>
       <path d="M14 56H84L76 70H22Z" fill={c.clay} />
       <path d="M26 36H52V56H26Z" fill={c.wall} />
@@ -294,12 +305,10 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
     </>,
   ],
   [
-    dateText(claim('clm-0105').start!),
-    'A garage sign',
-    <>
-      <Evidence id="clm-0105" />
-      <Link href="/archive/4374">See the sign</Link>
-    </>,
+    '1925 to 1926',
+    'A neighborhood goes up',
+    'Mediterranean Revival hotels, apartments and shops rose along Davis Boulevard, reached by a wooden bridge that opened on November 8, 1924.',
+    [creation + 'stucco-arches-and-a-bridge', 'Read about the first buildings'],
     <>
       <path d="M14 42H106V76H14Z" fill={c.wall} />
       <path d="M10 36H110V43H10Z" fill={c.clay} />
@@ -308,80 +317,68 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
         fill={c.ink}
       />
       <path d="M26 30h68v6h-68z" fill={c.deep} />
-      <path d="M84 36V14M94 36V14M84 20h10M84 27h10" stroke={c.sand} strokeWidth="2.5" />
       <path d="M36 30L48 14L60 30Z" fill={c.sun} />
       <path d="M48 14V30" stroke={c.wall} strokeWidth="2" />
     </>,
   ],
   [
-    channel.value.match(/\b[0-9]{4}s\b/)?.[0] ?? 'Airport fill',
-    'Wings over the bay',
+    '1926',
+    'The boom breaks, and Davis is lost',
+    'Buyers stopped paying, and in August a Boston firm took over the unfinished island. In October, D. P. Davis went overboard from the Majestic in the North Atlantic. His body was never found, and how it happened was never settled.',
+    [creation + 'one-third-built-and-gone-at-sea', 'Read about 1926'],
     <>
-      <Evidence id={channel.id} />
-      <Link href={'/places/' + airport.slug}>Compare opening dates</Link>
-    </>,
-    <>
+      <path d="M12 54H108L98 68H22Z" fill={c.wall} />
+      <path d="M24 44H94V54H24Z" fill={c.deep} />
+      <path d="M38 26h10v18h-10zM58 26h10v18h-10zM78 26h10v18h-10z" fill={c.clay} />
+      <path d="M38 26h10v5h-10zM58 26h10v5h-10zM78 26h10v5h-10z" fill={c.ink} />
       <path
-        d="M16 24L26 38H82C94 38 100 43 100 47S92 55 82 55H38C24 53 16 42 10 24Z"
-        fill={c.clay}
-      />
-      <path d="M42 24H86V30H42ZM60 30h4v9h-4zM42 64H88L82 71H48ZM58 54h4v11h-4z" fill={c.wall} />
-      <path d="M103 33V60" stroke={c.sand} strokeWidth="3" strokeLinecap="round" />
-      <path d="M8 78h30m10 0h62" stroke={c.deep} strokeWidth="3" strokeLinecap="round" />
-    </>,
-  ],
-  [
-    dateText(claim('clm-0101').start!),
-    'On the boulevard',
-    <>
-      <Evidence id="clm-0101" />
-      <Link href="/village/records#occ-0001">Visit The Village</Link>
-    </>,
-    <>
-      <path d="M14 30H106V76H14Z" fill={c.wall} />
-      <path d="M22 50h30v18h-30zM84 50h14v18h-14z" fill={c.deep} />
-      <path d="M60 50h16v26h-16z" fill={c.ink} />
-      <path
-        d="M10 26H110V38a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.6 0a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.6 0Z"
-        fill={c.clay}
-      />
-      <path
-        d="M26.7 26h16.7v12a8.4 8 0 0 1-16.7 0ZM60 26h16.7v12a8.4 8 0 0 1-16.7 0ZM93.4 26h16.6v12a8.4 8 0 0 1-16.6 0Z"
-        fill={c.sun}
+        d="M4 76q8-6 16 0t16 0t16 0t16 0t16 0t16 0t16 0"
+        fill="none"
+        stroke={c.sage}
+        strokeWidth="3"
+        strokeLinecap="round"
       />
     </>,
   ],
   [
-    'Open question',
-    'Pool memories',
+    '1927 to 1928',
+    'The island is finished',
+    'Dredging and the main improvements were done by late 1927. The concrete Davis Islands Bridge was dedicated on May 16, 1928.',
+    [creation + 'one-third-built-and-gone-at-sea', 'Read how it was finished'],
     <>
-      <p>
-        Unknown · When was the first public swim? A dated program or family photograph could help.
-      </p>
-      <Link href={'/places/' + pool.slug}>Explore the pool</Link>
+      <path d="M6 44H114V52H6Z" fill={c.wall} />
+      <path
+        d="M14 52V70M106 52V70M22 52a16 14 0 0 1 32 0ZM66 52a16 14 0 0 1 32 0Z"
+        fill="none"
+        stroke={c.wall}
+        strokeWidth="4"
+      />
+      <path d="M10 36h4v8h-4zM58 36h4v8h-4zM106 36h4v8h-4z" fill={c.sun} />
+      <path d="M4 74h112" stroke={c.deep} strokeWidth="3" strokeLinecap="round" />
     </>,
+  ],
+  [
+    '1945 to 1961',
+    'The island fills up',
+    'After the war, hundreds of houses went up, many on the old golf course. By 1961, about three quarters of the buildings on the island were already there.',
+    ['/explore?year=1957', 'See the island in 1957'],
     <>
-      <path d="M22 48H98V76H22Z" fill={c.wall} />
-      <path
-        d="M22 48H98V55q-6.3 8-12.7 0q-6.3 8-12.6 0q-6.4 8-12.7 0q-6.3 8-12.7 0q-6.3 8-12.6 0q-6.4 8-12.7 0Z"
-        fill={c.clay}
-      />
-      <path d="M38 30h6v18h-6zM57 30h6v18h-6zM76 30h6v18h-6z" fill={c.deep} />
-      <path
-        d="M41 14q7 8 0 14q-7-6 0-14ZM60 14q7 8 0 14q-7-6 0-14ZM79 14q7 8 0 14q-7-6 0-14Z"
-        fill={c.sun}
-      />
-      <path d="M12 78H108" stroke={c.sage} strokeWidth="4" strokeLinecap="round" />
+      <path d="M10 50L26 38L42 50V72H10ZM46 46L64 32L82 46V72H46ZM86 52L100 42L114 52V72H86Z" fill={c.wall} />
+      <path d="M8 50L26 36L44 50ZM44 46L64 30L84 46ZM84 52L100 40L116 52Z" fill={c.clay} />
+      <path d="M20 58h8v14h-8zM58 56h10v16h-10zM96 60h8v12h-8z" fill={c.ink} />
+      <path d="M6 76H116" stroke={c.sage} strokeWidth="4" strokeLinecap="round" />
     </>,
   ],
 ]
-const references = Array.from(
-  new Set(
-    ['clm-0003', 'clm-0008', sale.id, 'clm-0105', channel.id, 'clm-0101'].flatMap(
-      (id) => claim(id).source_refs,
-    ),
-  ),
-).map(source)
+// The court opinion that names the two islands, the series' sources for 1924 to 1928, and the
+// 1961 share (clm-4248: the 1961 directory's 1,510 structures, about 74 percent of the island's
+// buildings when Kite-Powell wrote, src-4219).
+const timelineClaims = ['clm-0055', 'clm-0044', 'clm-2203', 'clm-9922', 'clm-9919', 'clm-9924', 'clm-9928', 'clm-9915', 'clm-9926']
+const references = [
+  ...claim('clm-0003').source_refs.map(source),
+  ...Array.from(new Set(timelineClaims.flatMap((id) => seriesClaim(id).source_refs))).map(seriesSource),
+  ...buildoutSources.filter((s) => s.id === 'src-4219'),
+].filter((s, i, all) => all.findIndex((t) => t.id === s.id) === i)
 
 // Styles stay with this page because nothing else on the site uses them.
 const css = `
@@ -390,6 +387,23 @@ const css = `
 .abHero h1 { margin: 16px 0 0; max-width: 11em; }
 .abHero .deck { max-width: 29em; margin: 22px 0 0; }
 .abScene { display: block; width: 100%; height: clamp(250px, 27vw, 480px); margin-top: clamp(4px, 1vw, 20px); }
+.abIdentity { padding: clamp(40px, 4.6vw, 80px) var(--gutter) 0; }
+.abIdentityCard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 72px); align-items: center; padding: clamp(28px, 4vw, 64px); background: var(--ink); color: #fbf7ea; border-radius: 22px; text-decoration: none; }
+.abIdentityCard:hover .abIdentityGo { text-decoration-thickness: 2px; }
+.abIdentityCard:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.abIdentity .eyebrow { color: #f0bd9c; }
+.abIdentity h2 { color: #fbf7ea; margin: 14px 0 18px; font-size: clamp(36px, 4.2vw, 64px); line-height: 1.02; }
+.abIdentityText p:not(.eyebrow) { font-size: 18px; line-height: 1.6; color: #dbe6da; max-width: 30em; text-wrap: pretty; }
+.abIdentityGo { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font: 600 17px/1.2 var(--sans); color: #fbf7ea; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.abIdentityArt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.abIdentityArt > div { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 14px; padding: 8%; }
+.abIdentityArt .light { background: #f7f3e8; }
+.abIdentityArt .dark { background: #0c3a28; border: 1px solid #3b655f; }
+.abIdentityArt img { width: 100%; height: auto; }
+.abIdentityArt ul { grid-column: 1 / -1; display: flex; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.abIdentityArt li { flex: 1; height: 34px; border-radius: 8px; border: 1px solid #3b655f; }
+@media (max-width: 900px) { .abIdentityCard { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .abIdentityArt { grid-template-columns: minmax(0, 1fr); } .abIdentityArt .dark { display: none; } }
 .abWhy { padding-bottom: clamp(56px, 6vw, 104px); }
 .abWhy > h2 { max-width: 15em; }
 .abLosses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px clamp(32px, 4.5vw, 84px); margin-top: clamp(34px, 3.6vw, 60px); }
@@ -413,6 +427,8 @@ const css = `
 .abTime li p { font-size: 15px; line-height: 1.55; color: #dbe6da; text-wrap: pretty; }
 .abTime .statement { padding: 0; border: 0; }
 .abTime .factText, .abTime li > div { font: 400 15px/1.55 var(--sans); color: #dbe6da; }
+.abTime li > div { display: grid; gap: 12px; justify-items: start; }
+.abTime li > div > p { margin: 0; }
 .abTime .sourceLinks { margin: 5px 0; gap: 4px 10px; }
 .abTime .sourceLinks a { color: #fbf7ea; }
 .abTime .claimKey { display: block; margin: 0 0 8px; color: #b7cec3; }
@@ -465,6 +481,35 @@ export default function About() {
         <IslandScene />
       </section>
 
+      <section className="abIdentity" id="identity" aria-labelledby="ab-identity">
+        <Link className="abIdentityCard" href="/about/branding">
+          <div className="abIdentityText">
+            <p className="eyebrow">Our logo, colours and type</p>
+            <h2 id="ab-identity">The Project’s Visual Identity</h2>
+            <p>
+              Our logo is lettered after the way D. P. Davis Properties lettered the island’s name in
+              1924 and 1925. See where each part comes from, and download every logo and icon.
+            </p>
+            <span className="abIdentityGo">
+              See the visual identity <ArrowRight size={18} aria-hidden />
+            </span>
+          </div>
+          <div className="abIdentityArt" aria-hidden="true">
+            <div className="light">
+              <img src={brandHref('logo-header.svg')} alt="" width={892} height={325} />
+            </div>
+            <div className="dark">
+              <img src={brandHref('logo-header-inverse.svg')} alt="" width={892} height={325} />
+            </div>
+            <ul>
+              <li style={{ background: '#f7f3e8' }} />
+              <li style={{ background: '#114933' }} />
+              <li style={{ background: '#a65032' }} />
+            </ul>
+          </div>
+        </Link>
+      </section>
+
       <section className="wrap abWhy">
         <h2>A neighborhood can forget</h2>
         <div className="abLosses">
@@ -481,7 +526,7 @@ export default function About() {
       <section className="abTogether">
         <Photo id={2390} />
         <div>
-          <h2>It makes more sense together</h2>
+          <h2>Photographs, maps and dates in one place</h2>
           <p>
             An old photograph is nice to look at on its own. Set it on a map, beside a date and the
             building that stands there today, and you begin to see how the neighborhood came to be.
@@ -501,19 +546,20 @@ export default function About() {
 
       <section className="abTime">
         <div className="abTimeHead">
-          <h2>A few moments in island history</h2>
-          <p>
-            A court opinion gives us two names. A shop sign gives us a business on a particular day.
-            Follow the sources to see what each record tells us and what remains unknown.
-          </p>
+          <h2>How Davis Islands came to be</h2>
+          <p>Six moments, from two muddy islands in the bay to the neighborhood it is today.</p>
         </div>
         <ol>
-          {moments.map(([date, title, text, scene]) => (
-            <li key={date}>
+          {moments.map(([date, title, text, [href, label], scene]) => (
+            <li key={title}>
               <Drawing box="0 0 120 84">{scene}</Drawing>
               <p className="abDate">{date}</p>
               <h3>{title}</h3>
-              <div>{text}</div>
+              <div>
+                <p>{text}</p>
+                {records[title]}
+                <Link href={href}>{label}</Link>
+              </div>
             </li>
           ))}
         </ol>
@@ -522,7 +568,7 @@ export default function About() {
       <section className="abNext">
         <Growing />
         <div>
-          <h2>This is the starting point</h2>
+          <h2>What’s here so far</h2>
           <p>
             There’s a lot more to come. Today you’ll find {collection.length} photographs,{' '}
             {places.length} places and {stories.length} stories. We’re adding to them as we track

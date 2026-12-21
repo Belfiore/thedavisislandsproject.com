@@ -38,10 +38,11 @@ async function photoWithGps() {
     .toBuffer()
 }
 
-test('the stories page has two tabs, and Resident Stories starts with a warm empty state', async ({ page }) => {
-  await page.goto('/stories')
+test('the collection switch moves between the two collections, and Resident Stories starts with a warm empty state', async ({ page }) => {
+  await page.goto('/stories/island')
   const tabs = page.getByRole('navigation', { name: 'Story collections' })
   await expect(tabs.getByRole('link', { name: 'Island Stories' })).toHaveAttribute('aria-current', 'page')
+  await expect(tabs.getByRole('link', { name: 'Stories', exact: true })).toHaveAttribute('href', '/stories')
   await tabs.getByRole('link', { name: 'Resident Stories' }).click()
   await expect(page).toHaveURL(/\/stories\/residents$/)
   await expect(page.getByRole('navigation', { name: 'Story collections' }).getByRole('link', { name: 'Resident Stories' })).toHaveAttribute('aria-current', 'page')

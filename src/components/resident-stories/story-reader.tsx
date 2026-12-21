@@ -56,7 +56,7 @@ export function ResidentStoryReader({ story, preview = false }: { story: ReaderS
         </p>
         <p className="rsDisclaimer">
           A personal recollection, in the writer’s own words. Resident stories are reviewed for privacy and respect, but
-          they are not fact-checked like our researched <Link href="/stories" className="rsLinkButton">Island Stories</Link>.
+          they are not fact-checked like our researched <Link href="/stories/island" className="rsLinkButton">Island Stories</Link>.
         </p>
       </header>
 

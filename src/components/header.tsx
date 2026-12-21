@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react'
 import { Brand } from './brand'
+import { SiteNav } from './site-nav'
 import { AccountArea, NavAccount } from './resident-stories/account'
 import { ResidentSearchResults, useResidentSearch } from './resident-stories/search-results'
 import { findPlaces, mapUrl, photos } from '@/content/records'
@@ -22,19 +23,6 @@ import { chapterHref, chapters, series } from '@/content/creation'
 import { chapterHref as interwarHref, chapters as interwarChapters, series as interwar } from '@/content/interwar'
 import { occupancies, claim } from '@/content/evidence'
 import { collection } from '@/content/photographs'
-const pages = [
-  ['Home', '/'],
-  ['Explore', '/explore'],
-  ['The Village', '/village'],
-  ['DPD Houses', '/houses'],
-  ['Values', '/values'],
-  ['Branding', '/branding'],
-  ['Stories', '/stories'],
-  ['Storms', '/storms'],
-  ['Places', '/places'],
-  ['Archive', '/archive'],
-  ['About', '/about'],
-]
 /**
  * Reports the address's `view`. A prerendered page knows its query only in the browser, so this is
  * read apart from the header, which is never redrawn from scratch for it.
@@ -98,25 +86,27 @@ export function Header() {
   useEffect(() => {
     close()
   }, [route])
+  // Escape closes the phone menu and puts focus back on its button.
+  const menu = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    function key(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || dialog.current?.open) return
+      toggle(false)
+      menu.current?.focus()
+    }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [open])
   return (
     <header className="header">
       <Suspense fallback={null}>
         <ViewOf onView={setView} />
       </Suspense>
       <Brand />
-      <nav aria-label="Main" className={open ? 'open' : ''} id="navigation">
-        {pages.map(([title, path]) => (
-          <Link
-            aria-current={route === path || route.startsWith(path + '/') ? 'page' : undefined}
-            key={path}
-            href={path}
-            onClick={close}
-          >
-            {title}
-          </Link>
-        ))}
+      <SiteNav route={route} open={open} onNavigate={close}>
         <NavAccount onNavigate={close} />
-      </nav>
+      </SiteNav>
       <button
         className="searchTrigger"
         aria-label="Search"
@@ -140,6 +130,7 @@ export function Header() {
       </Link>
       <AccountArea />
       <button
+        ref={menu}
         aria-controls="navigation"
         aria-label={open ? 'Close navigation' : 'Open navigation'}
         aria-expanded={open}

@@ -101,7 +101,7 @@ export function IconicPlaces() {
     <section className="wrap featured lmBand" aria-labelledby="iconic-places">
       <div className="sectionHead">
         <h2 id="iconic-places">Iconic Places &amp; Lost Landmarks</h2>
-        <Link href="/explore" aria-label={`All ${catalog.length} landmarks on the 3D map`}>
+        <Link href="/explore" aria-label={`See all ${catalog.length} landmarks on the 3D map`}>
           See all {catalog.length} <ArrowRight size={18} />
         </Link>
       </div>

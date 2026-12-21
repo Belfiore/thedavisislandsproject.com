@@ -14,14 +14,27 @@ test('the branding exhibit is in the nav, in three parts, with the full archive'
     .getByRole('link', { name: 'Branding' })
     .click()
   await expect(page).toHaveURL(/\/branding$/)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Branding')
-  await expect(page.getByRole('heading', { level: 2, name: 'Selling the Dream' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+    /^Historical branding, 1924 to the 1940s\s*: Selling the Dream$/,
+  )
+  await expect(page).toHaveTitle(/^Historical branding: Selling the Dream/)
   await expect(page.locator('.diptych [data-item]')).toHaveCount(2)
+  // The project's own identity is a separate page, one link away.
+  await expect(
+    page.locator('.brandAcross').getByRole('link', { name: 'The Project’s Visual Identity' }),
+  ).toHaveAttribute('href', '/about/branding')
   await expect(page.getByRole('heading', { name: 'The 1924–1925 brand system' })).toBeVisible()
   await expect(page.locator('.adRun li')).toHaveCount(5)
   await expect(page.locator('.copyText')).toHaveCount(4)
   await expect(page.getByRole('heading', { name: 'From dredge to postcard' })).toBeVisible()
+  // The rooftop sign at 502 South Franklin Street, by day and lit at dusk, then the street.
+  await expect(page.getByRole('heading', { name: 'The name on the roof' })).toBeVisible()
+  await expect(page.locator('.signPair [data-item]')).toHaveCount(2)
+  await expect(page.locator('.signPair [data-item="ast-2202"]')).toBeVisible()
+  await expect(page.locator('.signPair [data-item="ast-2204"]')).toBeVisible()
   await expect(page.locator('.streetGrid .piece')).toHaveCount(4)
+  // The page is only the historical branding: no logo files, swatches or downloads.
+  await expect(page.locator('[data-download], #logos, #downloads, #colour')).toHaveCount(0)
   await expect(page.locator('.archiveCard')).toHaveCount(73)
   // Grid cards stay quiet: no credits, rights badges or archive links.
   await expect(page.locator('.archiveGrid .rightsPill, .archiveGrid a[href^="http"]')).toHaveCount(
@@ -125,4 +138,19 @@ test('the exhibit and its lightbox fit a phone', async ({ page }) => {
   await page.goBack()
   await expect(viewer).toBeHidden()
   await expect(page).toHaveURL(/\/branding$/)
+})
+
+test('links to the identity sections that moved find them on /about/branding', async ({ page }) => {
+  for (const id of ['logos', 'colour', 'icons', 'usage', 'downloads', 'origins']) {
+    await page.goto(`/branding#${id}`)
+    await expect(page).toHaveURL(new RegExp(`/about/branding#${id}$`))
+    await expect(page.locator(`#${id}`)).toBeAttached()
+  }
+  // The exhibit's own sections stay where they are: no loop, no move.
+  await page.goto('/branding#archive')
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/\/branding#archive$/)
+  await page.goto('/about/branding#logos')
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/\/about\/branding#logos$/)
 })

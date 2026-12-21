@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://davisislandsproject.com'),
   title: { default: title, template: '%s · ' + title },
   description:
-    'An interactive atlas of Davis Islands in Tampa, Florida. Explore neighborhood landmarks, historic photographs and stories.',
+    'An atlas of Davis Islands in Tampa, Florida: historic photographs on a 3D map, researched stories, residents’ memories, property values and the storm record.',
   // The share image, favicon, Apple icon and manifest are the island identity's own files, by
   // Next's file conventions in this folder: opengraph-image.png, twitter-image.png, favicon.ico,
   // icon.svg, apple-icon.png and manifest.ts.
@@ -25,23 +25,72 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 }
 export const viewport: Viewport = { themeColor: '#114933' }
+// The footer's three groups. The share link (local edition only) and the map credit sit under them.
+const footerGroups: [string, [string, string][]][] = [
+  [
+    'Explore',
+    [
+      ['3D Map', '/explore'],
+      ['The Village', '/village'],
+      ['Places', '/places'],
+      ['D. P. Davis Houses', '/houses'],
+      ['Property Values', '/values'],
+      ['Storms', '/storms'],
+    ],
+  ],
+  [
+    'Stories and archive',
+    [
+      ['Stories', '/stories'],
+      ['Island Stories', '/stories/island'],
+      ['Resident Stories', '/stories/residents'],
+      ['Archive', '/archive'],
+    ],
+  ],
+  [
+    'The project',
+    [
+      ['About', '/about'],
+      ['Historical Branding', '/branding'],
+      ['The Project’s Visual Identity', '/about/branding'],
+      ['Sources', '/sources'],
+    ],
+  ],
+]
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
         <a className="skip" href="#main">
           Skip to content
         </a>
         <Header />
         <main id="main">{children}</main>
-        <footer>
-          <Brand inverse />
-          <FooterInvite />
-          <Link href="/about">About the project</Link>
-          <Link href="/sources">Sources</Link>
-          <a href="https://www.openstreetmap.org/copyright">
-            Map data © OpenStreetMap contributors
-          </a>
+        <footer className="siteFooter">
+          <div className="footTop">
+            <div className="footBrand">
+              <Brand inverse />
+              <p>A living atlas of the people, places, and stories that shaped Davis Islands.</p>
+            </div>
+            <nav className="footNav" aria-label="Footer">
+              {footerGroups.map(([title, links]) => (
+                <div key={title}>
+                  <h2>{title}</h2>
+                  <ul>
+                    {links.map(([label, href]) => (
+                      <li key={href}>
+                        <Link href={href}>{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </div>
+          <div className="footBase">
+            <FooterInvite />
+            <a href="https://www.openstreetmap.org/copyright">Map data © OpenStreetMap contributors</a>
+          </div>
         </footer>
       </body>
     </html>

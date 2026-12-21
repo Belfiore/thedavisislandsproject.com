@@ -59,7 +59,7 @@ export default async function ResidentStoryPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJson(story)).replace(/</g, '\\u003c') }} />
-      <StoryTabs current="residents" />
+      <StoryTabs current="residents" inside />
       <ResidentStoryReader story={story} />
       <ResearchForStory links={story.links} />
     </>

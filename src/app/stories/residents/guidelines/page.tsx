@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function Guidelines() {
   return (
     <>
-      <StoryTabs current="residents" />
+      <StoryTabs current="residents" inside />
       <section className="rsPage">
         <p className="eyebrow">Resident Stories</p>
         <h1>Guidelines, privacy and credit</h1>
