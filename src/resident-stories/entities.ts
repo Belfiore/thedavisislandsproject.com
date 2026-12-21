@@ -13,6 +13,7 @@ import { canonicalPlaceId, refsForEntry, typeOfPlaceId } from './entity-refs'
 import { timeline } from '@/content/creation'
 import { stories } from '@/content/stories'
 import { chapters, chapterHref, series } from '@/content/creation'
+import { chapters as afterChapters, chapterHref as afterHref, series as afterSeries } from '@/content/after-1945'
 import type { EntityType, LinkRef, PublicLink } from './types'
 
 export type LinkOption = {
@@ -154,6 +155,14 @@ function islandStoryOptions(): LinkOption[] {
       label: c.title,
       hint: 'Creation & Land Boom, 1924 to 1926',
       href: chapterHref(c),
+      aliases: [],
+    })),
+    ...afterChapters.map((c) => ({
+      entity_type: 'island_story' as const,
+      entity_id: `${afterSeries.slug}/${c.slug}`,
+      label: c.title,
+      hint: 'After 1945, 1945 to 2026',
+      href: afterHref(c),
       aliases: [],
     })),
   ]

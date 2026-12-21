@@ -18,6 +18,8 @@ import { AccountArea, NavAccount } from './resident-stories/account'
 import { ResidentSearchResults, useResidentSearch } from './resident-stories/search-results'
 import { findPlaces, mapUrl, photos } from '@/content/records'
 import { stories } from '@/content/stories'
+import { chapterHref as afterHref, chapters as afterChapters, series as afterSeries } from '@/content/after-1945'
+import { chapterHref, chapters, series } from '@/content/creation'
 import { occupancies, claim } from '@/content/evidence'
 import { collection } from '@/content/photographs'
 const pages = [
@@ -46,12 +48,25 @@ export function Header() {
         ),
       )
     : []
+  const needle = term.toLowerCase().replace(/[.\s]/g, '')
   const reads = stories.filter((s) =>
     (s.title + ' ' + s.topic + ' ' + s.deck)
       .toLowerCase()
       .replace(/[.\s]/g, '')
-      .includes(term.toLowerCase().replace(/[.\s]/g, '')),
+      .includes(needle),
   )
+  const seriesReads = term.trim()
+    ? [
+        { href: series.href, title: series.title + ', ' + series.years, hay: series.title + ' ' + series.deck },
+        ...chapters.map((c) => ({ href: chapterHref(c), title: c.title, hay: series.title + ' ' + c.title + ' ' + c.deck })),
+        { href: afterSeries.href, title: afterSeries.title + ', ' + afterSeries.years, hay: afterSeries.title + ' ' + afterSeries.deck },
+        ...afterChapters.map((c) => ({
+          href: afterHref(c),
+          title: c.title,
+          hay: afterSeries.title + ' ' + c.title + ' ' + c.deck,
+        })),
+      ].filter((s) => s.hay.toLowerCase().replace(/[.\s]/g, '').includes(needle))
+    : []
   const prints = term.trim()
     ? collection.filter((p) =>
         (photos[p.id].join(' ') + ' ' + p.collection + ' ' + p.print + ' ' + p.negative)
@@ -159,9 +174,16 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {!!reads.length && <p className="eyebrow">Island Stories</p>}
+            {!!(reads.length || seriesReads.length) && <p className="eyebrow">Island Stories</p>}
             {reads.map((s) => (
               <Link key={s.id} href={'/stories/' + s.slug} onClick={close}>
+                <BookOpen size={18} />
+                {s.title}
+                <ArrowUpRight />
+              </Link>
+            ))}
+            {seriesReads.map((s) => (
+              <Link key={s.href} href={s.href} onClick={close}>
                 <BookOpen size={18} />
                 {s.title}
                 <ArrowUpRight />
@@ -182,7 +204,7 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {!matches.length && !businesses.length && !reads.length && !prints.length && !residents?.stories.length && (
+            {!matches.length && !businesses.length && !reads.length && !seriesReads.length && !prints.length && !residents?.stories.length && (
               <p>No matches in this small collection yet. Try “pool” or “East Davis”.</p>
             )}
           </div>

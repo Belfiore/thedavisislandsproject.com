@@ -4,6 +4,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { chapterHref, chapters, series } from '@/content/creation'
+import { chapterHref as afterHref, chapters as afterChapters, series as afterSeries } from '@/content/after-1945'
 import { directory } from '@/content/directory'
 import { stories } from '@/content/stories'
 import { refsForEntry } from '@/resident-stories/entity-refs'
@@ -23,6 +24,9 @@ export function researchFor(links: PublicLink[]): Item[] {
     const chapter = chapters.find((c) => `${series.slug}/${c.slug}` === l.entity_id)
     if (chapter)
       add({ key: l.entity_id, href: chapterHref(chapter), title: chapter.title, topic: `${series.title} · Chapter ${chapter.n}`, deck: chapter.deck })
+    const later = afterChapters.find((c) => `${afterSeries.slug}/${c.slug}` === l.entity_id)
+    if (later)
+      add({ key: l.entity_id, href: afterHref(later), title: later.title, topic: `${afterSeries.title} · Chapter ${later.n}`, deck: later.deck })
   }
   // An essay about a place the story is linked to.
   for (const essay of stories) {

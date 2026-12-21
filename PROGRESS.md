@@ -1,3 +1,14 @@
+# After 1945 Island Stories · December 21, 2026
+
+Branch `cursor/after-1945-island-stories-dd9c`, from main at `55479ce`. Not merged and not deployed. Nothing under `research/` was edited. Notes are in `docs/pull-requests/after-1945-stories/README.md`.
+
+- Ten readable chapters at `/stories/after-1945`, modeled on Creation and Land Boom: the postwar boom, the golf course subdivision, the Country Club’s later lives, Berkeley Prep in the Biscayne hotel, the Islands Club at the Palmerin, the Venetian Apartments and the second bridge, the Cat Man, the 1975 wrestlers’ crash, the 2006 King Air crash and 2007 rebuild, and the January 2026 Mirasol rezoning denial.
+- The 1963 axe death at 51 Albemarle is not included.
+- The 1948 Betty Skelton Day film and the 2007 Extreme Makeover news video are linked, not copied. Flower of Tampa is not treated as footage of Davis Islands.
+- The stories list, search, sitemap and resident-story links include the series.
+
+Checks: `npm run typecheck` clean. `npm test` 314 of 314. `npm run build` passed. After 1945, Creation and Island Stories browser journeys passed. A full `npm run test:e2e` run was 146 of 150: the four failures were storm-theatre geometry and quality, the East Davis walk at 390, and one viewer fit check. The viewer check passed on a rerun. The storm and walk failures repeated and do not touch these stories. In this environment the county library image host returned 403 to Chrome, so series photographs fall back to their archive links.
+
 # The storm replay: the freeze found and fixed, adaptive quality, and a stormier picture · December 20, 2026
 
 Branch `claude/storm-performance`, from main at `c89c54f`. Not merged and not deployed. Nothing under `research/`, `data/` or `src/atlas/` was edited, and the record the replay reads is unchanged. The full measurements, the ranked suspects and the steps for measuring on a graphics card are in `docs/pull-requests/storm-performance/README.md`, with before and after pictures beside it.
