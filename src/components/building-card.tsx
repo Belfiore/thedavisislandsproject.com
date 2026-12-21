@@ -7,6 +7,7 @@ import {
   tally,
   titleName,
   titleOf,
+  villageHref,
   type Building,
   type Photograph,
 } from '@/content/village'
@@ -78,7 +79,7 @@ export function VillageStrip() {
     <section className="wrap featured villageStrip" aria-labelledby="village-strip">
       <div className="sectionHead">
         <h2 id="village-strip">The Village</h2>
-        <Link href="/village">
+        <Link href={villageHref()}>
           View all buildings <ArrowRight size={18} />
         </Link>
       </div>
@@ -96,7 +97,7 @@ export function VillageStrip() {
                   {!photo && street && <StreetButton sv={street} title={titleOf(site)} className="onPicture" />}
                 </div>
                 <h3>
-                  <Link href={'/village?building=' + site.id}>
+                  <Link href={villageHref(site.id)}>
                     {titleOf(site)}
                     <ArrowUpRight size={22} />
                   </Link>

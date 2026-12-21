@@ -7,16 +7,19 @@
 // - Published stories but none featured: the latest few, by title and opening lines, with no
 //   quotation marks, because no one chose a quotation.
 // - No published stories: a short invitation. No sample cards, no placeholders.
-// - Switched off or not answering: nothing, and the homepage reads as it always has.
+// - Not set up on this site: a short note on what the collection is, with the way to its page, so
+//   the homepage still says the collection exists. No cards.
+// - Set up but not answering: nothing, so the homepage never advertises an outage.
 import Link from 'next/link'
 import { ArrowRight, PenLine } from 'lucide-react'
+import { backendMode } from '@/resident-stories/config'
 import { homeStories } from '@/resident-stories/queries'
 import { VoiceCard } from './voice-card'
 import { VoicesStrip } from './voices-strip'
 
 export async function IslandVoices() {
   const { featured, recent, total, available } = await homeStories(8)
-  if (!available) return null
+  if (!available) return backendMode() === 'unconfigured' ? <VoicesOff /> : null
   const quoted = featured.length > 0
   const shown = quoted ? featured : recent.slice(0, 6)
   return (
@@ -29,7 +32,7 @@ export async function IslandVoices() {
         <div className="rsHomeActions">
           {total > 0 && (
             <Link className="rsInlineLink" href="/stories/residents">
-              Explore resident stories <ArrowRight size={17} aria-hidden />
+              All Resident Stories <ArrowRight size={17} aria-hidden />
             </Link>
           )}
           <Link className="rsButton rsSmall" href="/stories/write">
@@ -52,6 +55,28 @@ export async function IslandVoices() {
           </p>
         </div>
       )}
+    </section>
+  )
+}
+
+function VoicesOff() {
+  return (
+    <section className="wrap rsHome rsHomeOff" aria-labelledby="island-voices" data-voices="off">
+      <div className="rsHomeHead">
+        <div>
+          <p className="eyebrow">Resident stories</p>
+          <h2 id="island-voices">The island, in their own words</h2>
+        </div>
+        <div className="rsHomeActions">
+          <Link className="rsInlineLink" href="/stories/residents">
+            About Resident Stories <ArrowRight size={17} aria-hidden />
+          </Link>
+        </div>
+      </div>
+      <div className="rsHomeEmpty">
+        <p>Memories from people who live here, lived here, or grew up hearing about it.</p>
+        <p className="rsMuted">Story sharing opens soon. Reading the researched Island Stories is open now.</p>
+      </div>
     </section>
   )
 }

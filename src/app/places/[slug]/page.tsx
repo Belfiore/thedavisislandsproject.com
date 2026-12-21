@@ -16,12 +16,13 @@ import {
   type DirectoryEntry,
 } from '@/content/directory'
 import '../places.css'
-import { stories } from '@/content/stories'
+import { storiesFor } from '@/content/story-places'
 import { notFound } from 'next/navigation'
 import { Compass, ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { Share } from '@/components/share'
 import { OldTampaPhotos } from '@/components/old-tampa-photos'
+import { LinkedVideos } from '@/components/linked-videos'
 import { ResidentMemoriesSection, aboutHref } from '@/components/resident-stories/memories'
 import { refsForEntry } from '@/resident-stories/entity-refs'
 type Props = { params: Promise<{ slug: string }> }
@@ -163,13 +164,13 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
         )}
         <Share />
       </div>
-      {e.slug === 'f-4c-phantom-crash-1966' && (
-        <p>
-          <Link className="textlink" href="/stories/f-4c-phantom-crash">
-            Read the story of the crash
+      {storiesFor({ event: e.category === 'events' ? e.slug : undefined, landmark: e.landmark }).map((s) => (
+        <p key={s.id}>
+          <Link className="textlink" href={'/stories/' + s.slug} data-place-story={s.slug}>
+            Read the Island Story: {s.title}
           </Link>
         </p>
-      )}
+      ))}
       {e.slug === 'tampa-general-hospital' && (
         <p>
           <Link className="textlink" href="/stories/interwar-1927-1945/a-hospital-on-the-park">
@@ -185,6 +186,7 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
           </Link>
         </p>
       )}
+      <LinkedVideos slug={e.slug} landmark={e.landmark} embed={e.slug === 'c-17-wrong-airport-landing-2012'} />
       <DirectoryRecord e={e} heading="The record" />
       <OldTampaPhotos
         heading={e.category === 'events' ? 'Photographs and sources' : 'Old Tampa Photos'}
@@ -204,7 +206,7 @@ export default async function PlacePage(props: Props) {
   const e = await get(props)
   if (!e.place) return <GazetteerPlace e={e} />
   const p = e.place,
-    story = stories.find((s) => s.place === p)
+    told = storiesFor({ place: p.slug, landmark: e.landmark })
   const json = {
     '@context': 'https://schema.org',
     '@type': 'Place',
@@ -260,14 +262,16 @@ export default async function PlacePage(props: Props) {
       <div className="split lower">
         <PlaceHistory key={p.id} placeId={p.id} />
         <section>
-          {story && (
+          {told.length > 0 && (
             <>
-              <p className="eyebrow">Related story</p>
-              <h3>
-                <Link href={'/stories/' + story.slug}>
-                  {story.title} <ArrowUpRight />
-                </Link>
-              </h3>
+              <p className="eyebrow">{told.length > 1 ? 'Related stories' : 'Related story'}</p>
+              {told.map((s) => (
+                <h3 key={s.id}>
+                  <Link href={'/stories/' + s.slug} data-place-story={s.slug}>
+                    {s.title} <ArrowUpRight />
+                  </Link>
+                </h3>
+              ))}
             </>
           )}
           {p.slug === 'roy-jenkins-pool' && (
@@ -287,6 +291,7 @@ export default async function PlacePage(props: Props) {
           <h3>Open questions</h3>
           <p>{p.gap}</p>
           <DirectoryRecord e={e} />
+          <LinkedVideos slug={p.slug} landmark={e.landmark} />
           <OldTampaPhotos gazetteerId={e.gazetteerId} placeSlug={p.slug} landmark={e.landmark} researchId={p.researchId} />
           {p.district && (
             <Link className="textlink" href="/village/records">

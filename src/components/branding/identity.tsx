@@ -1,5 +1,5 @@
-// The project's own identity on /branding: the logos, their light and dark versions, the colours,
-// the device icons, the downloads and how to use them. Every picture is the supplied file itself,
+// The project's own identity on /about/branding: the logos, their light and dark versions, the
+// colours, the type, the device icons, the downloads and how to use them. Every picture is the supplied file itself,
 // shown at its own proportions; nothing is redrawn.
 import { Download } from 'lucide-react'
 import {
@@ -10,6 +10,7 @@ import {
   deviceIcons,
   interfaceColours,
   socialImages,
+  typefaces,
   type Asset,
 } from '@/content/brand-identity'
 
@@ -117,6 +118,39 @@ export function Palette() {
   )
 }
 
+/**
+ * The website's two typefaces, each set in itself. Both are the variable fonts the site ships from
+ * @fontsource-variable; the axes and licences are read from those packages' metadata.
+ */
+export function Typography() {
+  return (
+    <>
+      <ul className="idTypes">
+        {typefaces.map((t) => (
+          <li key={t.name} className={'idType ' + t.key}>
+            <p className="idSpecimen" aria-hidden="true">
+              {t.specimen}
+            </p>
+            <div className="idTypeText">
+              <h3>{t.name}</h3>
+              <p>{t.use}</p>
+              <p className="idTypeFacts">{t.facts}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="idNote">
+        Both are open-source typefaces under the{' '}
+        <a className="textlink" href="https://openfontlicense.org">
+          SIL Open Font License 1.1
+        </a>
+        , served from this website rather than from a font service. They are modern typefaces with no connection to the
+        1920s advertising. The logo’s lettering is drawn, not set in either of them.
+      </p>
+    </>
+  )
+}
+
 export function DeviceIcons() {
   return (
     <>
@@ -217,7 +251,7 @@ export function Usage() {
           <li>Redraw, retype or respace the lettering, or set the name in another typeface beside the emblem.</li>
           <li>Stretch, squash, rotate, outline or add shadows to the logo.</li>
           <li>Recolour it in anything but forest green or warm ivory, or put the green version on a dark or busy ground.</li>
-          <li>Present the lettering or the emblem as a 1920s logo. They are a modern reconstruction (see below).</li>
+          <li>Present the lettering or the emblem as a 1920s logo. They are a modern reconstruction (see “Where it comes from”).</li>
         </ul>
       </div>
     </div>

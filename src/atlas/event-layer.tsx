@@ -7,6 +7,7 @@ import { islandEvents, type IslandEvent } from '@/content/old-tampa-photos'
 import { eventGroundAt, landAt } from '@/content/island-state'
 import { matchesText } from '@/content/landmark-catalog'
 import type { Filter } from './landmark-layer'
+import type { Story } from '@/content/stories'
 
 /** Display offsets so an event pin does not sit on a landmark pin at the same recorded point. */
 const offsets: Record<string, [number, number]> = {
@@ -21,9 +22,9 @@ export const eventYear = (e: { years: string }) => Number(e.years.match(/\d{4}/)
 export const events = [...islandEvents].sort((a, b) => eventYear(a) - eventYear(b))
 /** Whether an event had happened by the end of a year. */
 export const happened = (e: IslandEvent, year: number) => eventYear(e) <= year
-/** Whether an event answers the directory's category and search. */
+/** Whether an event answers the list's category and search. A point chosen on the map lists only the places there. */
 export const eventWanted = (e: IslandEvent, f: Filter) =>
-  (f.group === 'all' || f.group === 'events') && matchesText([e.name, e.address, e.date_label, e.years].join(' '), f.query)
+  !f.spot && (f.group === 'all' || f.group === 'events') && matchesText([e.name, e.address, e.date_label, e.years].join(' '), f.query)
 
 const counted = ['a', 'two', 'three', 'four', 'five']
 /** What the events of a year were, from their names: "a crash and a fire", "two crashes, a fire and a landing". */
@@ -50,6 +51,7 @@ export function EventPins({
   hovered,
   onSelect,
   onHover,
+  tales,
 }: {
   year: number
   filter: Filter
@@ -57,8 +59,10 @@ export function EventPins({
   hovered?: string
   onSelect: (slug: string) => void
   onHover: (slug?: string) => void
+  /** The Island Stories set at an event, while the Stories layer is on. */
+  tales?: (slug: string) => Story[]
 }) {
-  const filtered = filter.group !== 'all' || !!filter.query.trim()
+  const filtered = filter.group !== 'all' || !!filter.query.trim() || !!filter.spot
   const land = landAt(year)
   return (
     <>
@@ -68,10 +72,11 @@ export function EventPins({
           const on = e.slug === active
           const pointed = e.slug === hovered
           const label = `${e.name} · ${eventYear(e)}`
+          const set = tales?.(e.slug) ?? []
           return (
             <button
               key={e.slug}
-              className={'lmPin eventPin' + (on ? ' active' : '') + (pointed ? ' hovered' : '')}
+              className={'lmPin eventPin' + (on ? ' active' : '') + (pointed ? ' hovered' : '') + (set.length ? ' storied' : '')}
               data-event-pin={e.slug}
               data-lon={e.point[0] + (offsets[e.slug]?.[0] ?? 0)}
               data-lat={e.point[1] + (offsets[e.slug]?.[1] ?? 0)}
@@ -82,7 +87,7 @@ export function EventPins({
               data-filtered={filtered ? '1' : '0'}
               data-active={on ? '1' : '0'}
               data-hovered={pointed ? '1' : '0'}
-              aria-label={`${label}. Event, ${e.date_label}`}
+              aria-label={`${label}. Event, ${e.date_label}` + set.map((s) => '. Island Story: ' + s.title).join('')}
               aria-pressed={on}
               onClick={() => onSelect(e.slug)}
               onPointerEnter={(ev) => ev.pointerType === 'mouse' && onHover(e.slug)}

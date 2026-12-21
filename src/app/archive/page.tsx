@@ -4,7 +4,11 @@ import { Photo } from '@/components/archive'
 import { collection } from '@/content/photographs'
 import { photos } from '@/content/records'
 import './gallery.css'
-export const metadata = { title: 'Photo archive', alternates: { canonical: '/archive' } }
+export const metadata = {
+  title: 'Photo archive',
+  description: 'Burgert Brothers photographs of Davis Islands, by subject and by date, each with its catalog record.',
+  alternates: { canonical: '/archive' },
+}
 export default async function Archive({
   searchParams,
 }: {

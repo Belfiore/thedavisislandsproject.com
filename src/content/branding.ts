@@ -114,3 +114,14 @@ export function filterItems({ group, query, featured }: ArchiveFilter, list: Bra
 
 /** The host a link-only card opens at, for its button: "oldtampaphotos.com". */
 export const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, '')
+
+/**
+ * The rooftop sign over D. P. Davis Properties' sales office at 502 South Franklin Street, Tampa,
+ * in three Burgert Brothers photographs of January 1925: by day, at dusk with the sign lit, and with
+ * the corner crowded. The project names the sign among its logo's references (/about/branding).
+ * Identified by comparing the photographs with the owner's description of the reference: a
+ * two-storey corner building, shopfronts, awnings over the upper windows and an open-frame sign.
+ */
+export const roofSign = { day: 'ast-2202', dusk: 'ast-2204', corner: 'ast-2203' } as const
+/** The Davis Islands Garage at 6 Columbia Drive and its corner sign, March 9, 1927. */
+export const garageSign = 'ast-0049'

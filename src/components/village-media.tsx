@@ -30,7 +30,7 @@ import { Lightbox, StagePlain, ZoomImage } from './viewer/lightbox'
 import { fullResolution } from './viewer/full-resolution'
 
 /** How an item may be reused, in a word or two. Never "link only" beside a picture that is shown. */
-const rightsText = (i: MediaItem) =>
+export const rightsText = (i: MediaItem) =>
   i.licence?.name ??
   {
     credited_link: 'Rights held by the source',
@@ -383,13 +383,15 @@ export function ViewAll({ id, title }: { id: string; title: string }) {
  * The building's photographs and views from oldest to newest, by decade: a dated line, a caption, a
  * kind and a credit on each. Aerials are lines of text until their crops are served.
  */
-export function PhotoTimeline({ id, title }: { id: string; title: string }) {
+export function PhotoTimeline({ id, title, bare = false }: { id: string; title: string; bare?: boolean }) {
   const { open, gallery } = useGallery(id, title)
   const items = galleryOf(id)
   if (!items.length) return null
+  // Bare, inside a record's own section: no section or heading of its own.
+  const Box = bare ? 'div' : 'section'
   return (
-    <section aria-label="Photographs over time" className="photoTimeline">
-      <h3>Photographs over time</h3>
+    <Box aria-label={bare ? undefined : 'Photographs over time'} className="photoTimeline">
+      {!bare && <h3>Photographs over time</h3>}
       <p className="summary">
         Every photograph and street view on record for this building, oldest first. Pictures that are not
         public domain are shown with credit and link to their source.
@@ -429,7 +431,7 @@ export function PhotoTimeline({ id, title }: { id: string; title: string }) {
         </div>
       ))}
       {gallery}
-    </section>
+    </Box>
   )
 }
 

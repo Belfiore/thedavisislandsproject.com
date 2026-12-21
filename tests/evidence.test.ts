@@ -129,7 +129,11 @@ test('disputed evidence retains both accounts, even when a side lives in the reg
     'cfl-8271': ['Covington', 'profits', 'second payments'],
     'cfl-8241': ['1959', '1963', 'Weiner', 'Kite-Powell'],
     'cfl-8211': ['October 12', 'October 13', 'Chirnside', 'Kite-Powell'],
-    'cfl-8212': ['Gehring', 'Zehring', 'Smith', 'Recollection', 'Unverified'],
+    'cfl-8212': ['Gehring', 'Zehring', 'Smith', 'party', 'Recollection', 'Unverified'],
+    'cfl-8213': ['splash', 'overboard', 'Recollection', 'Unverified'],
+    'cfl-8214': ['$50,000', 'hardly ever carried', 'Unverified'],
+    'cfl-8215': ['divorce', 'large party', 'Unverified', 'Interpretation'],
+    'cfl-8216': ['bathing beauty', 'do not include', 'Unverified'],
     'cfl-2207': ['Cloughton', 'Claughton', 'McNeel', 'McNeill', 'Penn Dawson', '$1,000'],
     'cfl-2201': ['300 lots', '306 lots', 'Meyer', 'Unverified'],
     'cfl-0001': ['Depot Key', 'Grassy Island', 'Big Grassy Key', 'Little Grassy Island'],
@@ -299,10 +303,13 @@ test('the illustrated About timeline keeps the formal names and cited history', 
   const html = renderToStaticMarkup(createElement(About))
   const timeline = html.split('class="abTime"')[1].split('</section>')[0]
   audit(timeline)
-  for (const id of ['clm-0003', 'clm-0008', 'clm-0055', 'clm-0105', 'clm-0049', 'clm-0101']) {
+  // Six moments in the owner's wording (2026-12-21). The first two keep the catalog's records; the
+  // others link to the chapters that cite theirs.
+  for (const id of ['clm-0003', 'clm-0008', 'clm-0055']) {
     assert.ok(timeline.includes('data-claim-id="' + id + '"'), id)
   }
-  assert.match(timeline, /October 4, 1924/)
+  assert.match(timeline, /October 1924/)
+  assert.match(timeline, /On October 4, the first lots sold/)
   assert.match(timeline, /300 lots sold in three hours/)
   assert.doesNotMatch(timeline, /Big Grassy Key|26 business addresses|1929|Hurricane Helene/)
 })

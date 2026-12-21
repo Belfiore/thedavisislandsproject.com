@@ -1,0 +1,111 @@
+.linkedVideos {
+  margin-top: 28px;
+  margin-bottom: 18px;
+}
+.linkedVideos h3 {
+  margin: 0 0 10px;
+  font: 450 24px/1.2 var(--serif);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.linkedVideosLead {
+  margin: 0 0 16px;
+  font: 400 16px/1.55 var(--sans);
+  color: var(--muted);
+  max-width: 62ch;
+}
+.linkedVideosPlayer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 16px;
+  background: #1a2a24;
+}
+.linkedVideosPlayer iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.linkedVideosPlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  color: var(--paper);
+  font: 600 16px/1.3 var(--sans);
+  text-align: center;
+  background: #1a2a24;
+}
+.linkedVideosPlayIcon {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #f7f3e8;
+  position: relative;
+}
+.linkedVideosPlayIcon:before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: 16px;
+  border-style: solid;
+  border-width: 11px 0 11px 18px;
+  border-color: transparent transparent transparent #114933;
+}
+.linkedVideosPlay:hover {
+  color: #f3d2c4;
+}
+.linkedVideos ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.linkedVideos li a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 600 16px/1.4 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #7e9990;
+}
+.linkedVideos small {
+  display: block;
+  margin-top: 3px;
+  font: 400 13px/1.4 var(--sans);
+  color: var(--muted);
+}
+.linkedVideos .textlink {
+  display: inline-block;
+  margin-top: 14px;
+}
+.linkedVideos.compact h3 {
+  font-size: 20px;
+}
+.linkedVideos.compact .linkedVideosLead {
+  font-size: 14px;
+}
+.storms .linkedVideos {
+  margin-top: 8px;
+  max-width: 760px;
+}
+.storms .linkedVideos h3 {
+  font-size: clamp(28px, 2.4vw, 36px);
+}
+.essay .linkedVideos {
+  margin: 36px 0 8px;
+}
+.placeEntry .linkedVideos,
+.record .linkedVideos {
+  margin-top: 28px;
+}

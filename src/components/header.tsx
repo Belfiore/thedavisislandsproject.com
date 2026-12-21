@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import {
   Search,
   X,
@@ -14,29 +14,30 @@ import {
   ArrowUpRight,
 } from 'lucide-react'
 import { Brand } from './brand'
+import { SiteNav } from './site-nav'
 import { AccountArea, NavAccount } from './resident-stories/account'
 import { ResidentSearchResults, useResidentSearch } from './resident-stories/search-results'
 import { findPlaces, mapUrl, photos } from '@/content/records'
 import { stories } from '@/content/stories'
 import { chapterHref, chapters, series } from '@/content/creation'
 import { chapterHref as interwarHref, chapters as interwarChapters, series as interwar } from '@/content/interwar'
+import { chapterHref as afterHref, chapters as afterChapters, series as afterSeries } from '@/content/after-1945'
 import { occupancies, claim } from '@/content/evidence'
 import { collection } from '@/content/photographs'
-const pages = [
-  ['Home', '/'],
-  ['Explore', '/explore'],
-  ['The Village', '/village'],
-  ['DPD Houses', '/houses'],
-  ['Values', '/values'],
-  ['Branding', '/branding'],
-  ['Stories', '/stories'],
-  ['Storms', '/storms'],
-  ['Places', '/places'],
-  ['Archive', '/archive'],
-  ['About', '/about'],
-]
+/**
+ * Reports the address's `view`. A prerendered page knows its query only in the browser, so this is
+ * read apart from the header, which is never redrawn from scratch for it.
+ */
+function ViewOf({ onView }: { onView: (view: string | null) => void }) {
+  const view = useSearchParams().get('view')
+  useEffect(() => onView(view), [view, onView])
+  return null
+}
 export function Header() {
-  const route = usePathname()
+  const pathname = usePathname()
+  // The Village is a view of the map (`/explore?view=village`): there the header marks The Village.
+  const [view, setView] = useState<string | null>(null)
+  const route = pathname === '/explore' && view === 'village' ? '/village' : pathname
   const [open, toggle] = useState(false),
     [term, set] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -48,28 +49,30 @@ export function Header() {
         ),
       )
     : []
+  const needle = term.toLowerCase().replace(/[.\s]/g, '')
   const reads = stories.filter((s) =>
     (s.title + ' ' + s.topic + ' ' + s.deck)
       .toLowerCase()
       .replace(/[.\s]/g, '')
-      .includes(term.toLowerCase().replace(/[.\s]/g, '')),
+      .includes(needle),
   )
   const seriesReads = term.trim()
     ? [
-        ...chapters.map((c) => ({ href: chapterHref(c), title: c.title, hay: series.title + ' ' + c.title + ' ' + c.deck })),
         { href: series.href, title: series.title + ', ' + series.years, hay: series.title + ' ' + series.deck },
+        ...chapters.map((c) => ({ href: chapterHref(c), title: c.title, hay: series.title + ' ' + c.title + ' ' + c.deck })),
+        { href: interwar.href, title: interwar.title + ', ' + interwar.years, hay: interwar.title + ' ' + interwar.deck },
         ...interwarChapters.map((c) => ({
           href: interwarHref(c),
           title: c.title,
           hay: interwar.title + ' ' + c.title + ' ' + c.deck,
         })),
-        { href: interwar.href, title: interwar.title + ', ' + interwar.years, hay: interwar.title + ' ' + interwar.deck },
-      ].filter((s) =>
-        s.hay
-          .toLowerCase()
-          .replace(/[.\s]/g, '')
-          .includes(term.toLowerCase().replace(/[.\s]/g, '')),
-      )
+        { href: afterSeries.href, title: afterSeries.title + ', ' + afterSeries.years, hay: afterSeries.title + ' ' + afterSeries.deck },
+        ...afterChapters.map((c) => ({
+          href: afterHref(c),
+          title: c.title,
+          hay: afterSeries.title + ' ' + c.title + ' ' + c.deck,
+        })),
+      ].filter((s) => s.hay.toLowerCase().replace(/[.\s]/g, '').includes(needle))
     : []
   const prints = term.trim()
     ? collection.filter((p) =>
@@ -86,22 +89,27 @@ export function Header() {
   useEffect(() => {
     close()
   }, [route])
+  // Escape closes the phone menu and puts focus back on its button.
+  const menu = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    function key(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || dialog.current?.open) return
+      toggle(false)
+      menu.current?.focus()
+    }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [open])
   return (
     <header className="header">
+      <Suspense fallback={null}>
+        <ViewOf onView={setView} />
+      </Suspense>
       <Brand />
-      <nav aria-label="Main" className={open ? 'open' : ''} id="navigation">
-        {pages.map(([title, path]) => (
-          <Link
-            aria-current={route === path || route.startsWith(path + '/') ? 'page' : undefined}
-            key={path}
-            href={path}
-            onClick={close}
-          >
-            {title}
-          </Link>
-        ))}
+      <SiteNav route={route} open={open} onNavigate={close}>
         <NavAccount onNavigate={close} />
-      </nav>
+      </SiteNav>
       <button
         className="searchTrigger"
         aria-label="Search"
@@ -125,6 +133,7 @@ export function Header() {
       </Link>
       <AccountArea />
       <button
+        ref={menu}
         aria-controls="navigation"
         aria-label={open ? 'Close navigation' : 'Open navigation'}
         aria-expanded={open}
@@ -178,7 +187,7 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {(!!reads.length || !!seriesReads.length) && <p className="eyebrow">Island Stories</p>}
+            {!!(reads.length || seriesReads.length) && <p className="eyebrow">Island Stories</p>}
             {reads.map((s) => (
               <Link key={s.id} href={'/stories/' + s.slug} onClick={close}>
                 <BookOpen size={18} />

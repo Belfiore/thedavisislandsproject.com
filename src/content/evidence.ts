@@ -16,6 +16,10 @@ export const disputes = {
   'cfl-8241': { heading: 'When did the bowling lanes go in?', include: [] },
   'cfl-8211': { heading: 'October 12 or October 13?', include: [] },
   'cfl-8212': { heading: 'Who was there, and what did they see?', include: [] },
+  'cfl-8213': { heading: 'What did the steward at the door hear?', include: [] },
+  'cfl-8214': { heading: 'Did Davis carry a large sum of cash?', include: [] },
+  'cfl-8215': { heading: 'Was the voyage meant for a divorce?', include: [] },
+  'cfl-8216': { heading: 'Was Lucille Zehring a Mack Sennett bathing beauty?', include: [] },
   // clm-8222 (the captain's suspicion and the rumors) is shown with this dispute. Research plans to
   // add it to the register group; until then it is included here, and never cited on its own.
   'cfl-9903': { heading: 'How, and on which day, was D. P. Davis lost?', include: ['clm-8222'] },

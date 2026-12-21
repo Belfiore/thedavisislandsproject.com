@@ -19,6 +19,8 @@ import { StormTheatre } from '@/components/storms/storm-theatre'
 import { ClaimsLadder, BlockGroups } from '@/components/storms/claims'
 import { DemolitionsByYear, RebuildSinceHelene } from '@/components/storms/rebuild-chart'
 import { Cite, LayerTag } from '@/components/storms/common'
+import { LinkedVideos } from '@/components/linked-videos'
+import { stormVideos } from '@/content/linked-videos'
 import { memoriesByEntity } from '@/resident-stories/queries'
 import './storms.css'
 
@@ -93,6 +95,7 @@ export default async function StormsPage() {
         <nav className="stormsToc" aria-label="On this page">
           <a href="#tracks">A century of storms</a>
           <a href="#gauges">Helene and Milton at the gauges</a>
+          <a href="#footage">The water on camera</a>
           <a href="#replay">The two storms, hour by hour</a>
           <a href="#flood">Which parts go under</a>
           <a href="#rebuild">After the water</a>
@@ -143,6 +146,19 @@ export default async function StormsPage() {
         </div>
         <GaugeChart />
         <Cite ids={['src-1207', 'src-1208', 'src-1201', 'src-1202']} />
+      </section>
+
+      <section className="stormsSection" id="footage" aria-labelledby="footageTitle">
+        <div className="stormsIntro">
+          <p className="eyebrow">Photographs of the water, in motion</p>
+          <h2 id="footageTitle">The water on camera</h2>
+          <p>
+            The gauges and the flood model say how high the bay rose. These clips show the streets.
+            Helene’s surge is the first; a FOX 13 report of the same night, and drone video of the
+            2023 flooding, follow as links.
+          </p>
+        </div>
+        <LinkedVideos slug="storms" group={stormVideos} embed />
       </section>
 
       <section className="stormsSection" id="replay" aria-labelledby="replayTitle">

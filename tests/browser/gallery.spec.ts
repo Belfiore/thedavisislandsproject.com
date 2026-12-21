@@ -152,11 +152,11 @@ test('on a phone the sheet opens over the map, expands to read and the gallery f
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore?landmark=davis-islands-coliseum')
   const legend = page.locator('.legend')
-  const handle = page.getByRole('button', { name: 'Show more of the story' })
+  const handle = page.getByRole('button', { name: 'Show more of the record' })
   await expect(handle).toHaveAttribute('aria-expanded', 'false')
   const low = (await legend.boundingBox())!.height
   await handle.click()
-  await expect(page.getByRole('button', { name: 'Show less of the story' })).toHaveAttribute(
+  await expect(page.getByRole('button', { name: 'Show less of the record' })).toHaveAttribute(
     'aria-expanded',
     'true',
   )
@@ -170,7 +170,7 @@ test('on a phone the sheet opens over the map, expands to read and the gallery f
   expect(gallery.width).toBe(390)
   expect(gallery.height).toBe(844)
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Show less of the story' }).click()
+  await page.getByRole('button', { name: 'Show less of the record' }).click()
   await expect.poll(async () => (await legend.boundingBox())!.height).toBeLessThan(low * 1.2)
 })
 

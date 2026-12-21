@@ -11,8 +11,9 @@ test('clicking the Mirasol shows the yacht-basin photograph link', async ({ page
   await page.goto('/explore?landmark=hotel-mirasol')
   const drawer = page.locator('[data-landmark-drawer="hotel-mirasol"]')
   await expect(drawer).toBeVisible()
-  await expect(drawer.locator('[data-otp-id="otp-04"]')).toContainText('Boats in the Mirasol Hotel Yacht Basin')
-  await expect(drawer.locator('[data-otp-id="otp-22"]')).toContainText('Mirasol Hotel')
+  // Link-only photographs are cards in the record that open the original at Old Tampa Photos.
+  await expect(drawer.locator('[data-external="otp-04"]')).toContainText('Boats in the Mirasol Hotel Yacht Basin')
+  await expect(drawer.locator('[data-external="otp-22"]')).toContainText('Mirasol Hotel')
   await expect(drawer.locator('img[src*="oldtampaphotos"], img[src*="squarespace"]')).toHaveCount(0)
 })
 
@@ -31,7 +32,7 @@ test('Events is a Places category and the crash pages open on the map', async ({
   await expect(page.locator('[data-place-row="f-4c-phantom-crash-1966"]')).toBeVisible()
   await page.goto('/explore?place=tampa-police-helicopter-crash-1971')
   await expect(page.getByRole('heading', { name: 'Tampa Police Department helicopter crash' })).toBeVisible()
-  await expect(page.locator('[data-otp-id="otp-29"]')).toBeVisible()
+  await expect(page.locator('[data-external="otp-29"]')).toBeVisible()
   await page.goto('/explore')
   for (const slug of [
     'f-4c-phantom-crash-1966',
@@ -92,10 +93,10 @@ test('events are a filter of the map directory, and an event opens in its own ye
   expect(Math.abs((await chip.boundingBox())!.y - before)).toBeLessThan(0.5)
   await expect(directory.locator('[data-landmark-row]')).toHaveCount(0)
   await expect(directory.locator('[data-event-row]')).toHaveCount(4)
-  await expect(directory).toContainText('4 of 28 places · 3 on the map in 1971')
+  await expect(directory).toContainText('4 of 120 places · 3 on the map in 1971')
   await expect(page.locator('[data-lm-pin][data-match="1"]')).toHaveCount(0)
   await expect(page.locator('[data-event-pin][data-match="1"]')).toHaveCount(3)
-  await directory.getByRole('searchbox', { name: 'Search landmarks and events' }).fill('helicopter')
+  await directory.getByRole('searchbox', { name: 'Search every place and event' }).fill('helicopter')
   await expect(directory.locator('[data-event-row]')).toHaveCount(1)
   await directory.locator('[data-event-row="tampa-police-helicopter-crash-1971"]').click()
   await expect(page).toHaveURL(/place=tampa-police-helicopter-crash-1971/)

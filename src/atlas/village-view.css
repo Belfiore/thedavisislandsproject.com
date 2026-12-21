@@ -1,0 +1,56 @@
+/* The Village view's ways in and out: a chip over East Davis on the island map, shown only while the
+   map is close over the Village (scene.ts sets the stage's data-village), and a way back. */
+.villageChip {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 24px;
+  transform: translateX(-50%);
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 17px;
+  min-height: 40px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: #fffef9;
+  box-shadow: 0 3px 15px #20464040;
+  font: 650 14px/1.2 var(--sans);
+  white-space: nowrap;
+}
+.villageChip span {
+  font-weight: 450;
+  opacity: 0.86;
+}
+.stage[data-village='near'] .villageChip {
+  display: inline-flex;
+}
+.villageChip:hover,
+.villageChip:focus-visible {
+  background: #0b3a28;
+}
+@media (max-width: 740px) {
+  .villageChip {
+    top: auto;
+    /* Above the record years, which sit just over the dock. */
+    bottom: calc(var(--dock, 56px) + 64px);
+    padding: 9px 15px;
+    font-size: 13px;
+  }
+  .villageChip span {
+    display: none;
+  }
+}
+.viewBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 14px -3px;
+  padding: 6px 0;
+  min-height: 32px;
+  font: 600 14px/1.2 var(--sans);
+  color: var(--ink);
+}
+.viewBack:hover {
+  text-decoration: underline;
+}

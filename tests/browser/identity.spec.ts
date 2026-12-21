@@ -65,6 +65,10 @@ test('the story panel resizes, remembers its width, goes full screen and Esc ste
   const drawer = page.locator('[data-landmark-drawer="merry-makers-club"]')
   await expect(drawer).toBeVisible()
   const handle = page.getByRole('separator', { name: 'Resize the landmark panel' })
+  // The handle reports the narrowest width until the panel has been measured, which on a busy
+  // machine can come after the drawer is shown. Read the starting width once it is the panel's own.
+  const panelWidth = async () => String(Math.round((await page.locator('.legend').boundingBox())!.width))
+  await expect.poll(async () => (await handle.getAttribute('aria-valuenow')) === (await panelWidth())).toBe(true)
   const start = await handle.getAttribute('aria-valuenow')
   await handle.focus()
   await page.keyboard.press('End')
@@ -78,7 +82,7 @@ test('the story panel resizes, remembers its width, goes full screen and Esc ste
   await handle.dblclick()
   await expect(handle).toHaveAttribute('aria-valuenow', start!)
   // Full screen is in the address; Esc shrinks, a second Esc closes.
-  await drawer.getByRole('button', { name: 'Expand the story to full screen' }).click()
+  await drawer.getByRole('button', { name: 'Expand the record to full screen' }).click()
   await expect(page).toHaveURL(/view=full/)
   await expect(handle).toHaveCount(0)
   await expect.poll(async () => Math.round((await page.locator('.legend').boundingBox())!.width)).toBe(1440)
@@ -89,7 +93,7 @@ test('the story panel resizes, remembers its width, goes full screen and Esc ste
   await expect(drawer).toHaveCount(0)
   // A full-screen link opens full screen, and X closes it at once.
   await page.goto('/explore?landmark=merry-makers-club&view=full')
-  await expect(drawer.getByRole('button', { name: 'Shrink the story to the side panel' })).toBeVisible()
+  await expect(drawer.getByRole('button', { name: 'Collapse the record to the side panel' })).toBeVisible()
   await drawer.getByRole('button', { name: 'Close landmark story' }).click()
   await expect(drawer).toHaveCount(0)
   // A phone keeps the bottom sheet, with no handle.

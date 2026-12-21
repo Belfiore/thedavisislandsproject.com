@@ -378,6 +378,17 @@ The four island events (two crashes, a fire, a landing) are pinned as diamonds f
 Research's island-wide counts from the Tampa city directories (1931 to 1961, as Kite-Powell tabulated them, src-4219) are shown in the year panel from 1931 until the 1965 reading, labelled Unverified, with their claims and sources. They count listed addresses, not standing buildings, and are never added to or compared as equal with the lot readings. The compiler fails if a count loses its claim or its class changes.
 
 
+## Every record opens in one drawer, and the record decides only its modules
+
+The map had four drawers (places and events, landmarks, houses, Village buildings), each with its own bar, header, photographs and way of listing sources. They are now one component, `src/components/record/drawer.tsx`, with the same order everywhere: bar, kind and title, date · place, photographs, a cited overview, View full record, the record's own modules, related records, Sources & references. A record chooses modules (`parts.tsx`, `media.tsx`, `citations.tsx`); it does not choose how the drawer behaves.
+
+- **Full view is in the address** (`view=full`) and in the history on `/explore` and `/village`, so Back closes it and a shared link opens it. Closing never moves the camera or changes the year, the selection or the filters, and the compact record returns where it was read to.
+- **Sources are numbered per record**, once each, in the order the reader meets them, and listed folded at the foot. Uncited sources the record lists follow the cited ones. Ids with no source are dropped rather than shown as empty notes. A landmark story's paragraphs are cited to the story's sources as a whole until research maps them paragraph by paragraph.
+- **Photographs**: reviewed and rights-cleared ones lead, historical before modern, then Street View. Link-only photographs are cards naming the holder and linking to the original. No placeholder is drawn for a record without pictures.
+- **An event's photographs** come from the research catalog through `compile-old-tampa-photos.mjs`, only with an open licence listed in the script, and the build fails on any other rights status that is not in copyright or link only.
+
+Considered and rejected: a modal for the full record (it would hide the map state behind a second layer and break Back); one shared list of sources across the whole site (numbers would change between records); showing the Village's pending aerials as "held elsewhere" cards (their terms are pending, not refused).
+
 # Decisions · 2026-12-20
 
 Branch `fable/atlas-fidelity`: how the island map and the walk are drawn. The measurements behind each entry are in `docs/pull-requests/atlas-fidelity/README.md`, and the plan they follow is `docs/atlas-fidelity-plan.md`.
@@ -1217,3 +1228,39 @@ revisit the sizes in the later graphics pass."
 - **Left for the later graphics pass,** with the rest of how large things are drawn from far off.
   Whether the cars', aircraft's and people's sizes should come down was not part of this decision
   and is still open.
+
+# Decisions · 2026-12-21
+
+## Explore's list is the directory of /places, and its other places are dots when the map is close
+
+The owner found Explore and Places overlapping: the map listed 24 landmarks and 4 events while `/places` listed over a hundred places. Explore's list now gives every place of the directory, with the categories and search of `/places`, and `/places` stays as the list that works without the map. The landmarks and events keep their pins, labels and drawers.
+
+The other places are small dots, shown only once the map is close, at the zoom from which every landmark is labelled (`camera.zoom >= 3.4`). A place that is open, pointed at or found by a search shows at any distance. The owner chose this on 21 December 2026. Places that research puts at one parcel's centre share one dot, which carries their number; choosing it lists them. A place is drawn only in the years research gives it as plain years (an interval including its first year and excluding its last). A place standing today with no first year is drawn today only, and a lost place with no years is listed but never drawn. Nothing is carried back in time.
+
+Considered and rejected: a dot for every place at every zoom (35 dots for 51 places on today's island-wide view, most of them in the Village, which buries the landmarks); labels for the dots (the landmark labels already fill the close view, so a dot's name shows when it is pointed at or focused); drawing a lost place with no end year until today (that would put a building on today's map that research says is gone); the landmark groups "Lost Landmarks", "Hotels & Apts" and the rest (two sets of categories for one directory).
+
+## An Island Story is pinned beside the one place it is set at, or not at all
+
+Island Stories were a page of their own, and the map knew of only three of them through fields on the story (`place`, `eventPlace`). Now one table, `src/content/story-places.ts`, says for each story either the landmark or event it is set at, and the other records it tells of, or why it is not pinned. The map, a landmark's drawer, the panel of a place or event and the place pages all read that table.
+
+A story is pinned only where its own telling sets it at one place the map already draws, and only in the years that place's pin is drawn. Its pin is a small book beside the place's pin, not on it, so both can be pointed at; on a phone, where pins crowd, the place's pin carries a mark and its record names the story. A story about a time, a question or the whole island is not pinned, because a pin would say it happened at one point. It is listed under the year it is set in, by the year its own record gives.
+
+The owner decided on 21 December 2026: pin the Coliseum story and the Tampa General hurricane story; do not pin the 1926 real estate bust yet; do not pin two hotel sites at the Mirasol (the hotel story asks whether the Davis Arms became the Mirasol, and one pin or two would answer it). Helen Wainwright appears only in the 1926 view, as a swimmer, once the map's moving life (#55) is in.
+
+Considered and rejected: a pin on the place's own pin (it hides the place, and the label collides); a story drawn as a route (the newspaper report of Wainwright's swim gives no surveyed course, clm-8264); pinning a story at each place it names (the East Davis story would stand at the Bay Isle building too, and a reader would count two stories).
+
+## The Village is a view of the one map, and keeps its own dock for now
+
+The owner found Explore and The Village overlapping: two pages drew the same map of East Davis, each with its own camera, timeline and list. The Village is now a view of Explore (`/explore?view=village`). The map, camera and scene are shared, and only the sidebar and the dock change. `/village` redirects to the view with its query, temporarily, and `/village/records` stays a page.
+
+The view keeps the Village's dock (Past and Present, 1925 to today, the Village's dated marks) rather than the island's. One dock for both would be better, and is the next step: it would change what about a dozen browser tests expect of the dock, and this change is already the larger part of the move. The Future period is dropped: it showed today's buildings and a note that no planned development is on record. The owner chose this on 21 December 2026.
+
+The chip that offers the view is shown only close over East Davis (zoom 3 or closer, with the centre of the map within 420 m of the Village), so the island-wide view stays clear. A Village storefront clicked on the island opens the view on that building, so the reader never meets a building with no record.
+
+Considered and rejected: a permanent redirect (it would be cached by browsers and search engines before the owner has seen the view in use); keeping `/village` as its own page with a link to Explore (the overlap the owner asked to end); drawing the place dots in the view (the Village's businesses would be counted twice, once as dots and once as buildings).
+
+## Explore gathers the map, the Village and the list in the header
+
+The header had Explore, The Village and Places as three separate items, and the owner found that they read as overlapping pages. Explore is now a group like Stories, with three links: The 3D map, The Village, and Every place, as a list. Each link has one line saying what it is, so a reader can tell the list (which works without WebGL) from the map. The owner chose this wording and the list form on 21 December 2026. `/village` and `/places` keep their addresses.
+
+Considered and rejected: a single Explore link with the Village and the list reached only from inside the map (the list must stay reachable without the 3D map); an ARIA menu (the disclosure pattern the Stories group already uses keeps Tab working as it does everywhere else).

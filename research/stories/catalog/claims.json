@@ -1222,5 +1222,299 @@
       "cfl-0014"
     ],
     "recorded_on": "2026-12-17"
+  },
+  {
+    "id": "clm-8290",
+    "subject": "per-0001",
+    "predicate": "voyage companions",
+    "value": "TampaPix, presenting Rodney Kite-Powell’s In Search of David Paul Davis and a Milwaukee Sentinel photograph, places Lucille Zehring’s mother Alice Smith, private detective Raymond C. Schindler, Gay Young, attorney Le Roy Delaney and Davis’s son George among the people traveling with Davis on the Majestic.",
+    "start": "1926-10-09",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8217",
+      "src-8215",
+      "src-8214"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, voyage companions and Milwaukee Sentinel caption. Milwaukee caption names Zehring, Smith, Schindler and Young. AP interview already places Delaney and George aboard.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8291",
+    "subject": "per-0001",
+    "predicate": "witness account",
+    "value": "TampaPix reprints Milton Davis’s retelling, from Kite-Powell’s In Search of David Paul Davis: Lucille said there had been a party, Davis was sitting in a big open porthole, it was storming, he was blown out the window, and the leg she grabbed was blown out of her hands.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-8217",
+      "src-8212"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, quoting Milton’s retelling as presented from In Search of David Paul Davis. Secondhand recollection. Compare clm-8220.",
+    "conflict_refs": [
+      "cfl-8212"
+    ],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8292",
+    "subject": "per-0001",
+    "predicate": "marriage plans",
+    "value": "In the same retelling presented by TampaPix from Kite-Powell, Milton claimed David probably intended to divorce his second wife and marry his girlfriend. This is Milton’s claim, not a documented plan.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, Milton paragraph, as presented from In Search of David Paul Davis.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8293",
+    "subject": "per-0001",
+    "predicate": "theories",
+    "value": "TampaPix, presenting Kite-Powell, reports that Jerome McLeod, who joined D. P. Davis Properties in 1925 as assistant publicity director after work at the Tampa Daily Times, thought Davis killed himself. McLeod told a later interviewer that Davis got drunk and, when drunk, got maudlin.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, McLeod paragraph, as presented from In Search of David Paul Davis. Later interview not independently located.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8294",
+    "subject": "per-0001",
+    "predicate": "steward account",
+    "value": "TampaPix, presenting Kite-Powell, records a steward’s story: standing outside Davis’s room, he overheard an argument and Davis say, “I can go on living or end it. I can make money or spend it. It all depends on you,” followed by a loud splash.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "community_recollection",
+    "confidence": "recollection",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, steward splash paragraph, as presented from In Search of David Paul Davis. Original steward statement not examined.",
+    "conflict_refs": [
+      "cfl-8213"
+    ],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8295",
+    "subject": "per-0001",
+    "predicate": "steward account",
+    "value": "In Lowry’s account as presented by TampaPix from Kite-Powell, a steward outside the cabin heard voices, stayed at the door, and had to be told that Davis had gone overboard. He then found the cabin empty.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8217",
+      "src-8212"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, Lowry investigator paragraph, as presented from In Search of David Paul Davis. Compare clm-8223. Investigator file not examined.",
+    "conflict_refs": [
+      "cfl-8213"
+    ],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8296",
+    "subject": "per-0001",
+    "predicate": "inconsistencies",
+    "value": "TampaPix, presenting Kite-Powell, notes unresolved problems with the stories: some accounts leave Davis and Zehring alone while others describe a party; it is unclear whether a small man could sit in a large Majestic porthole and be blown overboard; and it is unclear whether a steward outside a closed door could hear a splash outside the ship.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, inconsistencies paragraph, as presented from In Search of David Paul Davis. Questions, not findings.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8297",
+    "subject": "per-0001",
+    "predicate": "cash carried",
+    "value": "TampaPix, presenting Kite-Powell, reports stories that Davis had up to $50,000 in cash with him on the voyage.",
+    "start": "1926-10-09",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, murder paragraph, as presented from In Search of David Paul Davis. Amount is a reported story, not an inventoried sum.",
+    "conflict_refs": [
+      "cfl-8214"
+    ],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8298",
+    "subject": "per-0001",
+    "predicate": "cash carried",
+    "value": "TampaPix, presenting Kite-Powell, also reports the contrary claim that Davis hardly ever carried large amounts of money on him.",
+    "start": "1926-10-09",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, murder paragraph, as presented from In Search of David Paul Davis.",
+    "conflict_refs": [
+      "cfl-8214"
+    ],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8299",
+    "subject": "per-0001",
+    "predicate": "theories",
+    "value": "TampaPix, presenting Kite-Powell, treats murder as a possibility that remains unproved. Kite-Powell writes that motive and opportunity do not seem to favor murder, while noting that Davis had made enemies after heavy losses. No witness in these accounts saw a killing.",
+    "start": "1926-10-12",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "speculation",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, murder paragraph, as presented from In Search of David Paul Davis. No conclusion about cause.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8300",
+    "subject": "per-0001",
+    "predicate": "voyage purpose",
+    "value": "TampaPix reports a theory that Davis sailed to divorce Elizabeth Nelson, then reported to be in Paris; that Schindler came to investigate her there; and that Delaney came to handle the divorce.",
+    "start": "1926-10-09",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "speculation",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, paragraph on why Davis sailed with this party.",
+    "conflict_refs": [
+      "cfl-8215"
+    ],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8301",
+    "subject": "per-0001",
+    "predicate": "voyage purpose",
+    "value": "TampaPix, presenting Kite-Powell, notes that Davis booking passage with a large party, including Davis Properties employees, casts doubt on the idea that the voyage was meant for a divorce.",
+    "start": "1926-10-09",
+    "end": "1926-10-14",
+    "precision": "range",
+    "evidence_class": "interpretation",
+    "confidence": "inferred",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, inconsistencies paragraph, as presented from In Search of David Paul Davis.",
+    "conflict_refs": [
+      "cfl-8215"
+    ],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8302",
+    "subject": "per-0001",
+    "predicate": "letters",
+    "value": "TampaPix reports that in July 1927 Lucille Zehring made public letters Davis had written her in the summer of 1926. The letters themselves were not examined for this record.",
+    "start": "1927-07",
+    "end": "1927-08",
+    "precision": "month",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, July 1927 letters note, pointing to a San Antonio Light clipping. Clipping text not transcribed here.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8303",
+    "subject": "per-0001",
+    "predicate": "press billing",
+    "value": "TampaPix reports that contemporary news articles accepted the claim that Lucille Zehring was a Mack Sennett bathing beauty.",
+    "start": "1926",
+    "end": "1928",
+    "precision": "range",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, Lucille Zehring section, press acceptance of the bathing-beauty claim.",
+    "conflict_refs": [
+      "cfl-8216"
+    ],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8304",
+    "subject": "per-0001",
+    "predicate": "press billing",
+    "value": "TampaPix notes that published lists of Mack Sennett bathing beauties do not include Lucille Zehring or Lucille Smith, and that searches meant to confirm the claim had not found direct evidence.",
+    "start": null,
+    "end": null,
+    "precision": "unknown",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, Lucille Zehring section, bathing-beauty lists.",
+    "conflict_refs": [
+      "cfl-8216"
+    ],
+    "recorded_on": "2026-12-21"
+  },
+  {
+    "id": "clm-8305",
+    "subject": "per-0001",
+    "predicate": "later marriage",
+    "value": "TampaPix reports that in August 1927 Lucille Zehring married Duke Fabio Carafa D’Andria in New York City. Contemporary articles cited there give August 25, 1927.",
+    "start": "1927-08",
+    "end": "1927-09",
+    "precision": "month",
+    "evidence_class": "unverified_assertion",
+    "confidence": "unverified",
+    "source_refs": [
+      "src-8217"
+    ],
+    "citation": "TampaPix, Stories of D. P. Davis’ Death, Lucille’s second marriage section. Marriage license not examined independently.",
+    "conflict_refs": [],
+    "recorded_on": "2026-12-21"
   }
 ]

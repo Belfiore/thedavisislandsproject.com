@@ -1,6 +1,11 @@
 import { sources } from '@/content/evidence'
 import { geoSources } from '@/content/island-state'
-export const metadata = { title: 'Source register', alternates: { canonical: '/sources' } }
+export const metadata = {
+  title: 'Source register',
+  description:
+    'The sources behind the atlas: the creator, date and holding library of each record, and the maps the island’s outlines are traced from.',
+  alternates: { canonical: '/sources' },
+}
 export default function Sources() {
   return (
     <article className="wrap reading">

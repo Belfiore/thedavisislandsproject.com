@@ -1,16 +1,11 @@
+'use client'
+// A Village building in the shared record drawer (components/record): who is in it, every business
+// before them, what happened to the building, and what is not known. The building's own modules are
+// here; how the drawer behaves, cites and shows photographs is the same as every other record's.
 import type { ReactNode } from 'react'
 import { MemoriesPanel } from '@/components/resident-stories/memories-panel'
 import type { MemoryGroup } from '@/resident-stories/types'
-import Link from 'next/link'
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  CloudLightning,
-  Feather,
-} from 'lucide-react'
+import { ArrowUpRight, ChevronDown, CloudLightning, Feather } from 'lucide-react'
 import {
   beforeBuilding,
   beside,
@@ -23,7 +18,6 @@ import {
   gapsOf,
   latest,
   noteOf,
-  photographsOf,
   present,
   sourcesOf,
   spanText,
@@ -34,6 +28,7 @@ import {
   titleOf,
   village,
   villageAsset,
+  villageHref,
   villageSource,
   when,
   yearOf,
@@ -41,18 +36,48 @@ import {
   type EvidenceClass,
   type Observation,
   type Occupancy,
-  type Source,
+  titleName,
+  type Building,
   type Tenant,
 } from '@/content/village'
 import { front } from '@/atlas/street/record'
 import { places } from '@/content/records'
-import { BuildingPicture, PhotoCredit } from './building-card'
-import { HowDrawn, Refs } from './village'
-import { Share } from './share'
+import { HowDrawn } from './village'
 import { Invite } from '@/community/invite'
-import { OldTampaPhotos } from './old-tampa-photos'
-import { BusinessPhotos, HistoryPhotos, MainPhoto, PhotoTimeline, ViewAll } from './village-media'
-import { otherNames } from '@/content/village-media'
+import {
+  BusinessPhotos,
+  HistoryPhotos,
+  MainPhoto,
+  PhotoTimeline,
+  rightsText,
+  StreetButton,
+} from './village-media'
+import {
+  dateLead,
+  galleryOf,
+  mediaOf,
+  otherNames,
+  showsImage,
+  streetOf,
+  type MediaItem,
+} from '@/content/village-media'
+import { entriesFor } from '@/content/old-tampa-photos'
+import { RecordDrawer } from './record/drawer'
+import { CitationScope, Cite, SourceNotes } from './record/citations'
+import { Elsewhere, RecordMedia } from './record/media'
+import {
+  ActionLink,
+  Fold,
+  FullRecordButton,
+  Overview,
+  RecordFoot,
+  RecordLinks,
+  RecordSection,
+} from './record/parts'
+import { orderSources, type RecordSource } from './record/sources'
+import { otpCard } from './record/catalog'
+import { monthFirst } from './landmarks/photos'
+import type { GalleryItem } from './gallery/types'
 
 /** The evidence label of a statement. In a building's story every statement carries one. */
 export function Label({ of }: { of: EvidenceClass }) {
@@ -103,7 +128,7 @@ function Records({ o }: { o: Occupancy }) {
               {date && ' · ' + date} <Label of={obs.evidence_class} />
             </span>
             <span className="sourceLinks">
-              {obs.source && <Refs ids={[obs.source]} />}
+              <Cite ids={obs.source ? [obs.source] : []} />
               {picture?.href && (
                 <a href={picture.href} title={picture.title} target="_blank" rel="noreferrer">
                   See the photograph <ArrowUpRight size={12} />
@@ -121,10 +146,15 @@ const placeOf = (o: Occupancy) =>
   [o.stay.address !== building(o.building)!.address && o.stay.address, o.stay.unit]
     .filter(Boolean)
     .join(', ')
+/** Every source behind one business here: its own, then those of its dated records. */
+const sourcesOfStay = (o: Occupancy) =>
+  [...new Set([...o.sources, ...o.observations.flatMap((obs) => obs.source ?? [])])].filter((id) =>
+    villageSource(id),
+  )
 
 /**
  * One business in the building's timeline, as a card: its years, its name, what it was. Opening it
- * shows its notes, every dated record and the sources. Its photographs stand on the card itself.
+ * shows its notes, every dated record and the sources, by number. Its photographs stand on the card.
  */
 function Entry({
   o,
@@ -144,9 +174,7 @@ function Entry({
     name.categoryBasis && basis[name.categoryBasis],
     name.alternates.length > 0 && `Also recorded as ${name.alternates.join(', ')}.`,
   ].filter((text): text is string => !!text)
-  const sources = [
-    ...new Set([...o.sources, ...o.observations.flatMap((obs) => obs.source ?? [])]),
-  ].filter((id) => villageSource(id))
+  const sources = sourcesOfStay(o)
   return (
     <li
       className={'stayEntry' + (now && year !== present ? ' here' : '')}
@@ -182,8 +210,10 @@ function Entry({
           ))}
           <h5>Every record of it here</h5>
           <Records o={o} />
-          <h5>Sources</h5>
-          <Refs ids={sources} max={99} />
+          <p className="entrySources">
+            Sources
+            <Cite ids={sources} />
+          </p>
         </div>
       </details>
       {/* Research ties these pictures to this business (batch 92xx), each within its dates. */}
@@ -225,8 +255,11 @@ function Occupants({ id, year }: { id: string; year: number }) {
       })
   }
   return (
-    <section aria-label="Who is here">
-      <h3>{year === present ? 'In the building now' : `In the building in ${year}`}</h3>
+    <RecordSection
+      id={'village-now-' + id}
+      title={year === present ? 'In the building now' : `In the building in ${year}`}
+      className="villageNow"
+    >
       {summary && <p className="summary">{summary}</p>}
       {rows.length > 0 && (
         <ul className="stays">
@@ -245,11 +278,8 @@ function Occupants({ id, year }: { id: string; year: number }) {
                   .filter(Boolean)
                   .join(' · ')}{' '}
                 <Label of={o.evidence_class} />
+                <Cite ids={sourcesOfStay(o)} />
               </span>
-              <Refs
-                ids={[...o.sources, ...o.observations.flatMap((obs) => obs.source ?? [])]}
-                max={2}
-              />
             </li>
           ))}
         </ul>
@@ -257,60 +287,83 @@ function Occupants({ id, year }: { id: string; year: number }) {
       <p className="caution">
         Dates are sightings unless an opening or closing was reported. A gap is not a vacancy.
       </p>
-    </section>
+    </RecordSection>
   )
 }
 
-function Beside({
-  id,
-  open,
-  names = false,
-}: {
-  id: string
-  open: (id: string) => void
-  names?: boolean
-}) {
-  const { previous, next } = beside(id)
-  return (
-    <div
-      className={names ? 'beside named' : 'beside'}
-      role="group"
-      aria-label={names ? 'Continue along the street' : 'Along the street'}
-    >
-      <button
-        disabled={!previous}
-        aria-label={'Previous building' + (previous ? ' · ' + previous.address : '')}
-        onClick={() => previous && open(previous.id)}
-      >
-        <ChevronLeft size={18} /> {names && previous?.address}
-      </button>
-      <button
-        disabled={!next}
-        aria-label={'Next building' + (next ? ' · ' + next.address : '')}
-        onClick={() => next && open(next.id)}
-      >
-        {names && next?.address} <ChevronRight size={18} />
-      </button>
-    </div>
-  )
+/** A Village source as the numbered list shows it. */
+const asSource = (id: string): RecordSource | undefined => {
+  const s = villageSource(id)
+  return s
+    ? {
+        id: s.id,
+        title: s.title,
+        author: s.creator || undefined,
+        publisher: s.repository || undefined,
+        date: s.date || undefined,
+        url: s.href || null,
+      }
+    : undefined
 }
 
-function SourceList({ of }: { of: Source[] }) {
+/** A Village picture the site may show, for the shared photo collection. */
+const asItem = (i: MediaItem, title: string): GalleryItem => ({
+  id: i.asset_id,
+  src: i.image_url!,
+  alt: i.caption || title,
+  date: monthFirst(dateLead(i.date_label)),
+  year: yearOf(i.sort_date) ?? 0,
+  title: i.caption || title,
+  credit: i.credit,
+  rights: rightsText(i) || undefined,
+  rightsHref: i.licence?.href,
+  source: i.url ?? undefined,
+})
+
+/**
+ * The building's photographs: historical first, as research ordered them, then recent ones; Street
+ * View is offered after them. Today the chosen main photograph leads. An earlier year leads with the
+ * latest photograph taken by then, and never calls a later one a view of that year. A building with
+ * no photograph the site may show leads with the live street view today, and with nothing before.
+ */
+function BuildingMedia({ site, year, title }: { site: Building; year: number; title: string }) {
+  const id = site.id
+  const main = mediaOf(id)?.main_photo
+  const items = galleryOf(id)
+    .filter(showsImage)
+    .filter((i, n, all) => all.findIndex((x) => x.asset_id === i.asset_id) === n)
+    .map((i) => asItem(i, title))
+  const street = streetOf(id)
+  const modern = street && <StreetButton sv={street} title={titleOf(site)} />
+  const external = entriesFor({ buildingId: id }).map(otpCard)
+  if (!items.length)
+    return (
+      <div className="rdMedia villageMedia" data-media-count={0}>
+        {year === present && <MainPhoto id={id} title={titleOf(site)} />}
+        <p className="rdMediaNote">No historical photograph of this building can be shown yet.</p>
+        {year !== present && modern && <div className="rdModern">{modern}</div>}
+        <RecordMedia title={title} items={[]} external={external} />
+      </div>
+    )
+  let featured = 0
+  let note: string | undefined
+  if (year === present) {
+    const at = main?.type === 'archival_photo' ? items.findIndex((i) => i.id === main.asset_id) : -1
+    featured = Math.max(at, 0)
+  } else {
+    const by = items.map((i, n) => [i, n] as const).filter(([i]) => i.year && i.year <= year)
+    if (by.length) featured = by.at(-1)![1]
+    else note = `The photographs we can show are later than ${year}.`
+  }
   return (
-    <ul>
-      {of.map((s) => (
-        <li key={s.id}>
-          {s.href ? (
-            <a href={s.href} data-source-id={s.id} target="_blank" rel="noreferrer">
-              {s.title} <ArrowUpRight size={12} />
-            </a>
-          ) : (
-            s.title
-          )}
-          {s.repository && <small>{s.repository}</small>}
-        </li>
-      ))}
-    </ul>
+    <RecordMedia
+      title={title}
+      items={items}
+      featured={featured}
+      note={note}
+      external={external}
+      modern={modern}
+    />
   )
 }
 
@@ -335,8 +388,8 @@ export function BuildingStory({
   memories?: MemoryGroup[]
 }) {
   const site = building(id)!
+  const title = titleName(site)
   const start = built(id)
-  const lead = photographsOf(id, year)[0]
   const tenants = tenantsAt(id, year)
   const decades = byDecade(id)
   const summary = summaryOf(id)
@@ -345,201 +398,216 @@ export function BuildingStory({
   )
   const changes = buildingHistory(id)
   const gaps = gapsOf(id)
-  const sources = sourcesOf(id)
   const place = places.find((p) => p.district && front(id)?.ways.includes(p.building ?? -1))
+  const { previous, next } = beside(id)
+  const names = otherNames(id)
+  const external = entriesFor({ buildingId: id }).map(otpCard)
+  const items = galleryOf(id).filter(showsImage)
+  // Numbered as read: the building's date, the summary, who is here, every business, the building's
+  // history; then every other source on record for the building.
+  const stays = decades.flatMap((d) => d.stays.map((s) => s.occupancy))
+  const sources = orderSources(
+    [
+      start.sources,
+      summary.sources,
+      ...tenants.map((t) => sourcesOfStay(t.occupancy)),
+      ...stays.map(sourcesOfStay),
+      ...changes.main.map((c) => c.sources),
+      ...changes.other.map((c) => c.sources),
+    ],
+    asSource,
+    sourcesOf(id).map((s) => s.id),
+  )
   const change = (c: (typeof changes.main)[number], i: number) => (
     <li key={i} className="moment building">
       <span className="momentKind">{c.when}</span>
       <span>
         {c.text} <Label of={c.evidence_class} />
+        <Cite ids={c.sources} />
       </span>
-      <Refs ids={c.sources} max={2} />
     </li>
   )
+  const neighbour = (b?: Building) =>
+    b && { label: b.address + ' · ' + titleName(b), go: () => open(b.id) }
   return (
-    <section
-      className="panel buildingStory"
-      aria-label="Selected building"
-      data-building={id}
-      tabIndex={-1}
-    >
-      <div className="bar">
-        <button className="backToList" onClick={close}>
-          <ArrowLeft size={18} /> All buildings
-        </button>
-        <Beside id={id} open={open} />
-      </div>
-      <header className="storyHead">
-        <div>
-          <p className="eyebrow">Village building</p>
-          <h2>{titleOf(site)}</h2>
-          {otherNames(id).length > 0 && (
-            <p className="otherNames">Also known as {otherNames(id).join(' · ')}</p>
-          )}
-          <p className="builtLine">
-            {start.text} <Label of={start.evidence_class} />
+    <CitationScope prefix={'village-' + id} sources={sources}>
+      <RecordDrawer
+        id="village-record"
+        recordKey={id}
+        where="explore"
+        kind="Village building"
+        title={title}
+        meta={[
+          <>
+            {start.text}
+            <Cite ids={start.sources} />
+          </>,
+          site.address,
+        ]}
+        status={
+          <p className="lmState villageStatus">
+            <Label of={start.evidence_class} />
             {start.basis && <small>{start.basis}</small>}
-            <Refs ids={start.sources} />
-          </p>
-          <p className="builtLine">{tally(id).text}</p>
-        </div>
-        <div className="leadMedia">
-          {/* Today the main photo leads, live from Street View where no archival one is chosen. An
-              earlier year shows only a photograph taken by then. */}
-          {year === present ? (
-            <MainPhoto id={id} title={titleOf(site)} />
-          ) : (
-            <figure className="leadPhoto">
-              <BuildingPicture site={site} photo={lead} eager />
-              <figcaption>
-                {lead ? (
-                  <PhotoCredit photo={lead} />
-                ) : photographsOf(id).length ? (
-                  `The photographs we can show are later than ${year}.`
-                ) : (
-                  'No photograph of this building can be shown yet.'
-                )}
-              </figcaption>
-            </figure>
-          )}
-          <ViewAll id={id} title={titleOf(site)} />
-        </div>
-      </header>
-      <p className="storySummary">{summary.text}</p>
-      <Occupants id={id} year={year} />
-      {children}
-      <section aria-label="Businesses over time">
-        <h3>What came before</h3>
-        {decades.length ? (
-          <>
-            <p className="summary">
-              Every business on record here, by the decade it was last recorded, newest first. Open
-              a card for its notes and sources.
-            </p>
-            <div className="entries">
-              {decades.map(({ decade, stays }) => (
-                <div className="decade" key={decade}>
-                  <h4>{decade}</h4>
-                  <ol>
-                    {stays.map(({ occupancy, business }) => (
-                      <Entry
-                        key={occupancy.id}
-                        o={occupancy}
-                        name={business}
-                        year={year}
-                        now={tenants.find((t) => t.occupancy.id === occupancy.id)}
-                      />
-                    ))}
-                  </ol>
-                </div>
-              ))}
-            </div>
-            {unpictured && (
-              <p className="photoNote">
-                Have an old photo of a business here? Archival photos are added as we verify them.
-              </p>
+            <span>{tally(id).text}</span>
+            {names.length > 0 && (
+              <span className="otherNames">Also known as {names.join(' · ')}</span>
             )}
-          </>
-        ) : (
-          <p className="summary">Unknown · Research has found no business at this address.</p>
-        )}
-      </section>
-      {memories && (
-        <MemoriesPanel
-          key={id}
-          groups={memories}
-          from={'/village?building=' + id}
-          title="Remembered here"
-        />
-      )}
-      <section aria-label="Building history">
-        <h3>Building history</h3>
-        <HistoryPhotos id={id} title={titleOf(site)} />
-        <ul className="moments">
-          {changes.main.map(change)}
-          {site.helene?.depthFt != null && (
-            <li className="moment storm">
-              <span className="momentKind">
-                <CloudLightning size={13} /> Hurricane Helene · September 2024
-              </span>
-              <span>
-                About {site.helene.depthFt.toFixed(1)} ft of water at this building{' '}
-                <Label of="estimate" />
-              </span>
-              <span className="stayDates">
-                Modelled from the peak tide gauge and ground height. Not a measurement at this
-                address.
-              </span>
-            </li>
-          )}
-        </ul>
-        {changes.other.length > 0 && (
-          <details className="otherRecords">
-            <summary>Surveys and other permits · {changes.other.length}</summary>
-            <ul className="moments">{changes.other.map(change)}</ul>
-          </details>
-        )}
-      </section>
-      <PhotoTimeline id={id} title={titleOf(site)} />
-      <OldTampaPhotos buildingId={id} />
-      <section aria-label="Gaps in the record">
-        <h3>Gaps in the record</h3>
-        {gaps.runs.length ? (
-          <>
-            <p className="summary">
-              No business is on record here in these years. They may have been occupied.
-            </p>
-            <ul className="gaps">
-              {gaps.runs.map((g) => (
-                <li key={g.from}>{g.text}</li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="summary">
-            Every year since {gaps.since} falls between the first and last record of some business.
           </p>
-        )}
-        <p className="summary">
-          Presence between two records of one business is not verified, and other shops in the
-          building may be missing.
-        </p>
-      </section>
-      <section aria-label="On the map">
-        <h3>On the map{year === present ? ' today' : ' in ' + year}</h3>
-        <HowDrawn id={id} year={year} />
-      </section>
-      <section aria-label="Sources">
-        <h3>Sources</h3>
-        <details className="allSources">
-          <summary>
-            {summary.sources.length} sources behind the summary at the top of this page
-          </summary>
-          <SourceList of={sources.filter((s) => summary.sources.includes(s.id))} />
-        </details>
-        <details className="allSources">
-          <summary>All {sources.length} sources for this building</summary>
-          <SourceList of={sources} />
-        </details>
-        {place && (
-          <Link className="primary" href={'/places/' + place.slug}>
-            Full place record <ArrowUpRight size={18} />
-          </Link>
-        )}
-        <Invite
-          className="secondary panelMemory"
-          href={'/community' + (place ? '?place=' + place.slug : '')}
+        }
+        back="All buildings"
+        onClose={close}
+        closeLabel="Close building"
+        previous={neighbour(previous)}
+        next={neighbour(next)}
+        neighbourLabel="building"
+        className="buildingStory"
+        data={{ 'data-building': id }}
+      >
+        <BuildingMedia site={site} year={year} title={title} />
+        <Overview passages={[{ text: summary.text, cite: summary.sources, key: 'summary' }]} />
+        <Elsewhere photos={items.length} external={external} />
+        <Occupants id={id} year={year} />
+        {children}
+        <FullRecordButton rest="Every business, the building's history and its photographs, larger" />
+        <RecordSection
+          id={'village-before-' + id}
+          title="What came before"
+          className="villageBefore"
         >
-          <Feather size={16} /> Share a memory
-        </Invite>
-      </section>
-      <Beside id={id} open={open} names />
-      <div className="bar">
-        <Share />
-        <button className="secondary" onClick={close}>
-          All buildings
-        </button>
-      </div>
-    </section>
+          {decades.length ? (
+            <>
+              <p className="summary">
+                Every business on record here, by the decade it was last recorded, newest first.
+                Open a card for its notes and sources.
+              </p>
+              <div className="entries">
+                {decades.map(({ decade, stays }) => (
+                  <div className="decade" key={decade}>
+                    <h4>{decade}</h4>
+                    <ol>
+                      {stays.map(({ occupancy, business }) => (
+                        <Entry
+                          key={occupancy.id}
+                          o={occupancy}
+                          name={business}
+                          year={year}
+                          now={tenants.find((t) => t.occupancy.id === occupancy.id)}
+                        />
+                      ))}
+                    </ol>
+                  </div>
+                ))}
+              </div>
+              {unpictured && (
+                <p className="photoNote">
+                  Have an old photo of a business here? Archival photos are added as we verify
+                  them.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="summary">Unknown · Research has found no business at this address.</p>
+          )}
+        </RecordSection>
+        <RecordSection id={'village-gaps-' + id} title="Gaps in the record" className="villageGaps">
+          {gaps.runs.length ? (
+            <>
+              <p className="summary">
+                No business is on record here in these years. They may have been occupied.
+              </p>
+              <ul className="gaps">
+                {gaps.runs.map((g) => (
+                  <li key={g.from}>{g.text}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="summary">
+              Every year since {gaps.since} falls between the first and last record of some
+              business.
+            </p>
+          )}
+          <p className="summary">
+            Presence between two records of one business is not verified, and other shops in the
+            building may be missing.
+          </p>
+        </RecordSection>
+        {/* The map draws the Village from dated evidence: how this building is drawn in the year
+            shown, and what that rests on, is part of its record. */}
+        <RecordSection
+          id={'village-map-' + id}
+          title={`On the map ${year === present ? 'today' : 'in ' + year}`}
+          className="villageMap"
+        >
+          <HowDrawn id={id} year={year} />
+        </RecordSection>
+        {memories && (
+          <MemoriesPanel
+            key={id}
+            groups={memories}
+            from={villageHref(id)}
+            title="Remembered here"
+          />
+        )}
+        <Fold
+          id={'village-history-' + id}
+          title="Building history"
+          count={changes.main.length + changes.other.length + ' dated records'}
+          className="villageHistory"
+        >
+          <HistoryPhotos id={id} title={titleOf(site)} />
+          <ul className="moments">
+            {changes.main.map(change)}
+            {site.helene?.depthFt != null && (
+              <li className="moment storm">
+                <span className="momentKind">
+                  <CloudLightning size={13} /> Hurricane Helene · September 2024
+                </span>
+                <span>
+                  About {site.helene.depthFt.toFixed(1)} ft of water at this building{' '}
+                  <Label of="estimate" />
+                </span>
+                <span className="stayDates">
+                  Modelled from the peak tide gauge and ground height. Not a measurement at this
+                  address.
+                </span>
+              </li>
+            )}
+          </ul>
+          {changes.other.length > 0 && (
+            <details className="otherRecords">
+              <summary>Surveys and other permits · {changes.other.length}</summary>
+              <ul className="moments">{changes.other.map(change)}</ul>
+            </details>
+          )}
+        </Fold>
+        <Fold
+          id={'village-photos-' + id}
+          title="Photographs over time"
+          count={galleryOf(id).length + ' photographs, views and aerials'}
+          className="villagePhotos"
+        >
+          <PhotoTimeline id={id} title={titleOf(site)} bare />
+        </Fold>
+        <RecordLinks>
+          {place && <ActionLink href={'/places/' + place.slug}>Full place record</ActionLink>}
+          <Invite
+            className="secondary panelMemory"
+            href={'/community' + (place ? '?place=' + place.slug : '')}
+          >
+            <Feather size={16} /> Share a memory
+          </Invite>
+        </RecordLinks>
+        <RecordFoot>
+          <SourceNotes>
+            <p>
+              The summary rests on {summary.sources.length}{' '}
+              {summary.sources.length === 1 ? 'source' : 'sources'}; the rest are behind the dates
+              of each business and of the building.
+            </p>
+          </SourceNotes>
+        </RecordFoot>
+      </RecordDrawer>
+    </CitationScope>
   )
 }

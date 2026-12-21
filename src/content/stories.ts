@@ -49,6 +49,7 @@ export const stories: Story[] = [
     topic: 'Aviation',
     cover: 'ast-8281',
     place: airport,
+    eventPlace: 'c-17-wrong-airport-landing-2012',
     deck: 'Tampa’s airlines had decided the island was too small for their planes. Sixty-six years later, the Air Force dropped in with a C-17. Getting it out took the rest of the afternoon.',
   },
   {

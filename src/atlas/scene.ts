@@ -47,6 +47,9 @@ import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
 import type { IslandBuilding } from '@/content/island'
 import { bridgesAt, landAt } from '@/content/island-state'
+
+/** The middle of the Village's two blocks of East Davis Boulevard, where the Village view centres. */
+const villagePoint: Point = [-82.45369, 27.92647]
 export interface View {
   year: number
   place?: Place
@@ -671,6 +674,7 @@ export function start(
       for (const { el } of markers) el.hidden = true
       for (const el of host.querySelectorAll<HTMLElement>('[data-tag]')) el.hidden = true
       placeLandmarks()
+      placeDots()
       return
     }
     const shown: DOMRect[] = []
@@ -723,6 +727,7 @@ export function start(
     placeHouses()
     placeTags()
     placeLandmarks()
+    placeDots()
   }
   /**
    * The pin of a directory place that is not one of the site's own (`?place=<slug>` from /places):
@@ -749,6 +754,11 @@ export function start(
   const labelWidths = new Map<string, number>()
   /** How far apart, in pixels, an event pin stands from a pin at the same spot. */
   const eventGap = 26
+  /** The zoom from which every landmark is labelled, and the directory's other places are drawn. */
+  const placeZoom = 3.4
+  const villageAt = local(villagePoint)
+  /** Where the landmark and event pins stand on the screen, as placeLandmarks last placed them. */
+  let pinsAt: [number, number][] = []
   /**
    * Stands each landmark pin over its point and decides which carry a label. The island-wide view
    * labels only the few anchors; closer in, the featured landmarks; close up, all of them. The open,
@@ -756,17 +766,17 @@ export function start(
    * left off: the dot stays.
    */
   function placeLandmarks() {
-    const pins = [...host.querySelectorAll<HTMLElement>('[data-lm-pin], [data-event-pin]')]
+    const pins = [...host.querySelectorAll<HTMLElement>('[data-lm-pin], [data-event-pin], [data-story-pin]')]
     const p = controls.pose
     const key = [p.x, p.z, p.zoom, p.turn, p.tilt, width, height, !!view?.walk, !!view?.village, !!view?.houses, pins.map((el) => el.className + el.dataset.match).join()].join('|')
     if (key === pinned) return
     pinned = key
-    const level = camera.zoom < 1.7 ? 1 : camera.zoom < 3.4 ? 2 : 3
+    const level = camera.zoom < 1.7 ? 1 : camera.zoom < placeZoom ? 2 : 3
     const taken: [number, number, number, number][] = []
     const order = (el: HTMLElement) => (el.dataset.active === '1' ? 0 : el.dataset.hovered === '1' ? 1 : Number(el.dataset.rank) + 1)
     const placed: { el: HTMLElement; left: number; top: number }[] = []
     const hidden = (el: HTMLElement) =>
-      !view || !!view.walk || view.village || el.dataset.state === 'unbuilt' || el.dataset.ground === 'water' || el.dataset.match === '0'
+      !view || !!view.walk || el.dataset.state === 'unbuilt' || el.dataset.ground === 'water' || el.dataset.match === '0'
     const spot = new Map<HTMLElement, [number, number]>()
     for (const el of pins) {
       if (hidden(el)) continue
@@ -776,23 +786,28 @@ export function start(
     }
     // An event recorded at a landmark's spot (the Coliseum fire at the Coliseum, the landings at the
     // airport) stands just beside it on the screen, so each can be seen and pointed at; landmarks
-    // keep their places. Done before the order below, so pointing at a pin never moves it.
+    // keep their places. A story's pin then stands beside its landmark or event, up and to the left
+    // where it has the same point. Done before the order below, so pointing at a pin never moves it.
     const settled = [...spot].filter(([el]) => el.dataset.lmPin !== undefined).map(([, at]) => at)
-    for (const el of pins) {
-      const at = spot.get(el)
-      if (!at || el.dataset.eventPin === undefined) continue
-      for (let pass = 0; pass < 3; pass++) {
-        const near = settled.find(([l, t]) => Math.hypot(at[0] - l, at[1] - t) < eventGap - 0.5)
-        if (!near) break
-        const dx = at[0] - near[0],
-          dy = at[1] - near[1],
-          d = Math.hypot(dx, dy)
-        const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : [Math.SQRT1_2, -Math.SQRT1_2]
-        at[0] = near[0] + ux * eventGap
-        at[1] = near[1] + uy * eventGap
+    const beside = (kind: 'eventPin' | 'storyPin', away: [number, number]) => {
+      for (const el of pins) {
+        const at = spot.get(el)
+        if (!at || el.dataset[kind] === undefined) continue
+        for (let pass = 0; pass < 3; pass++) {
+          const near = settled.find(([l, t]) => Math.hypot(at[0] - l, at[1] - t) < eventGap - 0.5)
+          if (!near) break
+          const dx = at[0] - near[0],
+            dy = at[1] - near[1],
+            d = Math.hypot(dx, dy)
+          const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : away
+          at[0] = near[0] + ux * eventGap
+          at[1] = near[1] + uy * eventGap
+        }
+        settled.push(at)
       }
-      settled.push(at)
     }
+    beside('eventPin', [Math.SQRT1_2, -Math.SQRT1_2])
+    beside('storyPin', [-Math.SQRT1_2, -Math.SQRT1_2])
     for (const el of pins.sort((a, b) => order(a) - order(b))) {
       const [left, top] = spot.get(el) ?? [-1, -1]
       const out = !spot.has(el) || left < 6 || left > width - 6 || top < 6 || top > height - 6
@@ -803,12 +818,13 @@ export function start(
       taken.push([left - 7, top - 7, left + 7, top + 7])
       placed.push({ el, left, top })
     }
+    pinsAt = placed.map(({ left, top }) => [left, top])
     for (const { el, left, top } of placed) {
       const forced = el.dataset.active === '1' || el.dataset.hovered === '1'
       let labelled = forced || el.dataset.filtered === '1' || Number(el.dataset.rank) <= level
       if (labelled) {
         // A lost or active pin sets its label in another face, so its width is kept by class.
-        const kind = (el.dataset.lmPin ?? el.dataset.eventPin ?? '') + el.className
+        const kind = (el.dataset.lmPin ?? el.dataset.eventPin ?? el.dataset.storyPin ?? '') + el.className
         let w = labelWidths.get(kind)
         if (w === undefined) {
           const measured = el.querySelector<HTMLElement>('.lmPinLabel')?.offsetWidth ?? 0
@@ -863,6 +879,46 @@ export function start(
       el.style.top = top + 'px'
     }
   }
+  /**
+   * Stands each of the directory's small place dots over its point. They are shown only once the map
+   * is close (the zoom at which every landmark is labelled), so the island-wide view stays clear; a
+   * dot the page marks `data-always` (its place open, pointed at, or found by a search) shows at
+   * any distance. A dot the list's category or search leaves out is hidden. A place recorded at a
+   * landmark's point (a swim school at the pool) stands just beside that pin on the screen, on the
+   * side away from the events, so both can be pointed at; its recorded point is unchanged.
+   */
+  function placeDots() {
+    const close = camera.zoom >= placeZoom
+    // Over East Davis, close enough to tell its storefronts apart, the map offers the Village view
+    // (atlas.tsx shows its chip while the stage says so). From 1925, the Village's first year.
+    const p = controls.pose
+    const over = !!view && !view.village && !view.walk && view.year >= first && camera.zoom >= 3 && Math.hypot(p.x - villageAt[0], p.z - villageAt[1]) < 420
+    host.dataset.village = over ? 'near' : 'far'
+    for (const el of host.querySelectorAll<HTMLElement>('[data-place-dot]')) {
+      if (!view || view.walk || view.village || el.dataset.match === '0' || (!close && el.dataset.always !== '1')) {
+        el.style.visibility = 'hidden'
+        continue
+      }
+      const [x, z] = local([Number(el.dataset.lon), Number(el.dataset.lat)])
+      const projected = new T.Vector3(x, 2, z).project(camera)
+      let left = ((projected.x + 1) * width) / 2,
+        top = ((1 - projected.y) * height) / 2
+      const gap = eventGap - 4
+      for (let pass = 0; pass < 3; pass++) {
+        const near = pinsAt.find(([l, t]) => Math.hypot(left - l, top - t) < gap - 0.5)
+        if (!near) break
+        const dx = left - near[0],
+          dy = top - near[1],
+          d = Math.hypot(dx, dy)
+        const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : [-Math.SQRT1_2, Math.SQRT1_2]
+        left = near[0] + ux * gap
+        top = near[1] + uy * gap
+      }
+      const out = left < 6 || left > width - 6 || top < 6 || top > height - 6
+      el.style.visibility = out ? 'hidden' : 'visible'
+      el.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
+    }
+  }
   /** Asks for a frame, with its shadows drawn afresh. */
   function request() {
     fresh = true
@@ -903,7 +959,7 @@ export function start(
     const mark = !village && !place && !building ? view.landmark : undefined
     // In an earlier year there are no buildings to frame, so the view widens to show the island round it.
     if (mark) return fly(poseOf(inPeriod(release.geometry, view.year) ? mark : { ...mark, span: Math.max(mark.span * 4, 1200), tilt: 45 }, width, height), instant, flightTime)
-    let point: Point = village ? [-82.45369, 27.92647] : [-82.4551, 27.9226]
+    let point: Point = village ? villagePoint : [-82.4551, 27.9226]
     if (place) point = place.point
     if (building) point = centre(building)
     // The Village has a street model for every year from 1925. Other past years show the island.

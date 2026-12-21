@@ -154,6 +154,85 @@ nav a[aria-current]:after {
   left: 0;
   right: 0;
 }
+/* The Explore and Stories groups in the header (site-nav.tsx). On a wide screen, a button that shows
+   the group's three addresses in a panel under it; in the phone menu, a label with the links under it. */
+.navGroup {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.navGroupButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 32px;
+  font: 550 15px var(--sans);
+  white-space: nowrap;
+}
+.navGroupChevron {
+  transition: transform 0.15s ease;
+}
+.navGroup[data-open] .navGroupChevron {
+  transform: rotate(180deg);
+}
+.navGroup[data-current] .navGroupButton:after {
+  position: absolute;
+  content: '';
+  height: 2px;
+  background: var(--accent);
+  bottom: -6px;
+  left: 0;
+  right: 19px;
+}
+.navGroupLabel {
+  display: none;
+}
+.navGroupPanel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 28px);
+  left: -16px;
+  z-index: 10;
+  width: 310px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px #1638321f;
+}
+.navGroup[data-open] .navGroupPanel {
+  display: grid;
+  gap: 2px;
+}
+nav .navGroupPanel a {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px 11px;
+  border-radius: 8px;
+  white-space: normal;
+}
+nav .navGroupPanel a:hover {
+  background: #eee8d8;
+}
+.navGroupTitle {
+  font: 600 15px/1.3 var(--sans);
+  color: var(--ink);
+}
+.navGroupNote {
+  font: 400 13px/1.35 var(--sans);
+  color: var(--muted);
+}
+/* The page you are on: a bar at the edge and a tinted row, not colour alone. */
+nav .navGroupPanel a[aria-current] {
+  background: #ebe4d1;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+nav .navGroupPanel a[aria-current]:after {
+  display: none;
+}
 .searchTrigger,
 .menu {
   display: flex;
@@ -167,6 +246,7 @@ nav a[aria-current]:after {
 }
 @media (min-width: 901px) and (max-width: 1320px) {
   .header > nav a,
+  .navGroupButton,
   .searchTrigger {
     font-size: 14px;
   }
@@ -200,6 +280,86 @@ footer a:not(.brand):hover {
 footer .brand:focus-visible,
 footer a:focus-visible {
   outline-color: var(--paper);
+}
+/* The site footer: the logo and one line, three groups of links, then the share link (local
+   edition only) and the map credit. nav.footNav undoes the header's rules for every nav. */
+footer.siteFooter {
+  display: block;
+  padding: clamp(48px, 5vw, 84px) var(--gutter) 30px;
+  font-size: 15px;
+}
+.footTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 40px clamp(32px, 5vw, 96px);
+}
+.footBrand p {
+  max-width: 21em;
+  margin-top: 20px;
+  font: 400 18px/1.45 var(--serif);
+  color: #e8e4d6;
+}
+nav.footNav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  justify-content: normal;
+  gap: 32px;
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+.footNav h2 {
+  margin-bottom: 10px;
+  font: 700 12px/1.4 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c6d6cc;
+}
+.footNav ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+nav.footNav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  font: 500 15px/1.3 var(--sans);
+  white-space: normal;
+}
+.footBase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: clamp(36px, 4vw, 56px);
+  padding-top: 22px;
+  border-top: 1px solid #ffffff2e;
+  font-size: 13px;
+}
+.footBase a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+@media (max-width: 900px) {
+  .footTop {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  nav.footNav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
+  }
+}
+@media (max-width: 360px) {
+  nav.footNav {
+    grid-template-columns: 1fr;
+  }
 }
 .cover {
   position: relative;
@@ -580,7 +740,7 @@ dialog::backdrop {
     left: 46%;
   }
 }
-/* Eleven sections do not fit beside the brand below 1181 px: use the menu. */
+/* The sections do not fit beside the brand below 1181 px: use the menu. */
 @media (max-width: 1180px) {
   .menu {
     display: flex;
@@ -614,6 +774,57 @@ dialog::backdrop {
     color: var(--accent);
   }
   nav a[aria-current]:after {
+    display: none;
+  }
+  /* In the phone menu each group's links are always listed, under its label. */
+  .navGroup {
+    display: block;
+  }
+  .navGroupButton {
+    display: none;
+  }
+  .navGroupLabel {
+    display: block;
+    padding: 14px 0 4px;
+    border-top: 1px solid var(--line);
+    font: 550 15px var(--sans);
+  }
+  .navGroupPanel,
+  .navGroup[data-open] .navGroupPanel {
+    display: block;
+    position: static;
+    width: auto;
+    padding: 0 0 8px;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  nav .navGroupPanel a {
+    display: block;
+    margin-left: 2px;
+    padding: 11px 0 11px 16px;
+    border-top: 0;
+    border-left: 2px solid var(--line);
+    border-radius: 0;
+  }
+  nav .navGroupPanel a:hover {
+    background: none;
+  }
+  nav .navGroupPanel a[aria-current] {
+    background: none;
+    box-shadow: none;
+    border-left: 4px solid var(--accent);
+    padding-left: 14px;
+  }
+  nav .navGroupPanel a[aria-current] .navGroupTitle {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .navGroupTitle {
+    font-weight: 550;
+  }
+  .navGroupNote {
     display: none;
   }
 }
@@ -789,6 +1000,22 @@ dialog::backdrop {
   }
   .sectionHead h2 {
     font-size: 28px;
+  }
+}
+/* Small phones: the link goes under the heading on one line, instead of breaking word by word beside it. */
+@media (max-width: 420px) {
+  .sectionHead {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .sectionHead:before {
+    display: none;
+  }
+  .sectionHead h2 {
+    flex: 1 1 100%;
+  }
+  .sectionHead a {
+    white-space: nowrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1988,7 +2215,7 @@ dialog::backdrop {
 /* Home: the pointer to /storms, under the Village strip. */
 .homeStorms {
   padding-top: clamp(38px, 3.9vw, 80px);
-  padding-bottom: 0;
+  padding-bottom: clamp(72px, 8vw, 132px);
 }
 .homeStormsBody {
   display: grid;
@@ -2027,4 +2254,55 @@ dialog::backdrop {
   .homeStormsBody {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Where a page sits in its section: "About › Visual identity". */
+/* The header's nav rules reach every nav element (display: none in the phone layout, link rows
+   with rules between them); a breadcrumb keeps its own layout at every width. */
+nav.crumbs {
+  display: block;
+  flex: none;
+  margin: 0;
+  padding: 0;
+}
+nav.crumbs a {
+  font: inherit;
+  padding: 0;
+  border: 0;
+}
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 600 13px/1.4 var(--sans);
+  color: var(--muted);
+}
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #7e9990;
+}
+.crumbs [aria-current] {
+  color: var(--muted);
+}
+
+/* The page-not-found page. */
+.notFoundText {
+  max-width: 32em;
+  margin: -14px 0 30px;
+  font-size: 18px;
+  color: var(--muted);
 }

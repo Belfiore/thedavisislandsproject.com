@@ -10,7 +10,7 @@ import { CATEGORIES, type Category } from '@/resident-stories/types'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Resident stories',
+  title: 'Resident Stories',
   description:
     'Memories of Davis Islands in the words of people who lived, worked and grew up here. Personal recollections, reviewed for privacy, shared alongside our researched Island Stories.',
   alternates: { canonical: '/stories/residents' },
@@ -59,7 +59,7 @@ export default async function ResidentStories({ searchParams }: Props) {
         <div className="rsIntro">
           <div>
             <p className="eyebrow">Davis Islands · In their own words</p>
-            <h1>Resident stories</h1>
+            <h1>Resident Stories</h1>
             <p className="rsLede">
               Memories from people who live here, lived here, or grew up hearing about it. The corner shop, the storm,
               the summer at the pool.

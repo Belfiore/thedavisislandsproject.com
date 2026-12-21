@@ -8,13 +8,14 @@
 // stable and never renumbered.
 import { directory, type DirectoryEntry } from '@/content/directory'
 import { storms } from '@/content/storms'
-import { village } from '@/content/village'
+import { village, villageHref } from '@/content/village'
 import { canonicalPlaceId, refsForEntry, typeOfPlaceId } from './entity-refs'
 import { timeline } from '@/content/creation'
 import { timeline as interwarTimeline } from '@/content/interwar'
 import { stories } from '@/content/stories'
 import { chapters, chapterHref, series } from '@/content/creation'
 import { chapters as interwarChapters, chapterHref as interwarHref, series as interwar } from '@/content/interwar'
+import { chapters as afterChapters, chapterHref as afterHref, series as afterSeries } from '@/content/after-1945'
 import type { EntityType, LinkRef, PublicLink } from './types'
 
 export type LinkOption = {
@@ -71,7 +72,7 @@ function villageOptions(taken: Set<string>): LinkOption[] {
       entity_id: b.id,
       label: b.name,
       hint: b.address + ' · Village building',
-      href: '/village?building=' + b.id,
+      href: villageHref(b.id),
       aliases: [b.address],
     })
   }
@@ -89,7 +90,7 @@ function villageOptions(taken: Set<string>): LinkOption[] {
       entity_id: biz.id,
       label: biz.name,
       hint: [where?.address, years.length ? [...new Set(years)].join(' to ') : ''].filter(Boolean).join(' · ') || 'Village business',
-      href: where ? '/village?building=' + where.building : '/village/records',
+      href: where ? villageHref(where.building) : '/village/records',
       aliases: biz.alternates,
     })
   }
@@ -164,6 +165,14 @@ function islandStoryOptions(): LinkOption[] {
       label: c.title,
       hint: 'After the Boom, 1927 to 1945',
       href: interwarHref(c),
+      aliases: [],
+    })),
+    ...afterChapters.map((c) => ({
+      entity_type: 'island_story' as const,
+      entity_id: `${afterSeries.slug}/${c.slug}`,
+      label: c.title,
+      hint: 'After 1945, 1945 to 2026',
+      href: afterHref(c),
       aliases: [],
     })),
   ]

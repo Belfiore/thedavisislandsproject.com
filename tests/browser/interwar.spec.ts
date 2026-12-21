@@ -25,7 +25,7 @@ for (const size of [
   test(`the interwar series card leads through five chapters · ${size.name}`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height })
     await repositories(page)
-    await page.goto('/stories')
+    await page.goto('/stories/island')
     const card = page.locator('.seriesCard').filter({ has: page.getByRole('heading', { name: 'After the Boom' }) })
     await expect(card.getByRole('heading', { name: 'After the Boom' })).toBeVisible()
     await noSideScroll(page, size.width)
@@ -37,7 +37,7 @@ for (const size of [
       await noSideScroll(page, size.width)
       const nav = page.getByRole('navigation', { name: 'Previous and next chapter' })
       if (i < 4) await nav.locator('a[rel="next"]').click()
-      else await expect(nav.locator('.nextChapter')).toHaveAttribute('href', '/stories')
+      else await expect(nav.locator('.nextChapter')).toHaveAttribute('href', '/stories/island')
     }
   })
 }

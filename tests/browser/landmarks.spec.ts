@@ -145,7 +145,7 @@ test('the editorial band filters the ten featured landmarks and opens their stor
   await expect(nearby.first()).toContainText(/\d+ m · 0\.\d+ mi/)
   await drawer.locator('[data-nearby="the-village-east-davis-blvd"]').click()
   await expect(page.locator('[data-landmark-drawer="the-village-east-davis-blvd"]')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Every Village building and business' })).toHaveAttribute('href', '/village')
+  await expect(page.getByRole('link', { name: 'Every Village building and business' })).toHaveAttribute('href', '/explore?view=village')
 })
 
 test('copy link gives the landmark’s address on the map', async ({ page, context, baseURL }) => {
@@ -153,8 +153,9 @@ test('copy link gives the landmark’s address on the map', async ({ page, conte
   await page.goto('/explore?landmark=hotel-mirasol')
   await expect(page.locator('[data-lm-pin="hotel-mirasol"]')).toBeVisible()
   const drawer = page.locator('[data-landmark-drawer="hotel-mirasol"]')
-  await drawer.getByRole('button', { name: 'Copy link' }).click()
-  await expect(drawer.getByRole('button', { name: 'Link copied' })).toBeVisible()
+  // The share icon keeps its name; the copied state is shown and announced beside it.
+  await drawer.getByRole('button', { name: 'Copy link to this record' }).click()
+  await expect(drawer.locator('.rdShareState')).toHaveText('Link copied')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(baseURL + '/explore?landmark=hotel-mirasol')
 })
 
@@ -164,17 +165,18 @@ test('the directory searches and filters, and the address follows the open landm
   const directory = page.locator('.lmDirectory.panel-variant')
   const rows = directory.locator('[data-landmark-row]')
   await expect(rows).toHaveCount(24)
-  await directory.getByRole('button', { name: 'Lost Landmarks' }).click()
+  // The categories are those of /places: a landmark answers those of the directory rows that describe it.
+  await directory.getByRole('button', { name: 'Lost places', exact: true }).click()
   await expect(rows).toHaveCount(3)
   await expect(page.locator('[data-lm-pin][data-match="1"]')).toHaveCount(3)
-  await directory.getByRole('button', { name: 'Hotels & Apts' }).click()
+  await directory.getByRole('button', { name: 'Hotels & lodging', exact: true }).click()
   await expect(rows).toHaveCount(5)
-  await directory.getByRole('button', { name: 'All' }).click()
+  await directory.getByRole('button', { name: 'All', exact: true }).click()
   // Accents and case are ignored, and an address finds its landmark.
-  await directory.getByRole('searchbox', { name: 'Search landmarks' }).fill('chesapeake')
+  await directory.getByRole('searchbox', { name: 'Search every place and event' }).fill('chesapeake')
   await expect(rows).toHaveCount(1)
   await expect(rows.first()).toContainText('Davis Islands Coliseum')
-  await directory.getByRole('searchbox', { name: 'Search landmarks' }).fill('zzzz')
+  await directory.getByRole('searchbox', { name: 'Search every place and event' }).fill('zzzz')
   await expect(directory.getByText('Nothing matches')).toBeVisible()
   await directory.getByRole('button', { name: 'Clear the search' }).click()
   await expect(rows).toHaveCount(24)
@@ -231,13 +233,13 @@ test('on a phone the story is a bottom sheet that leaves the map above it free',
   const sheet = (await drawer.boundingBox())!
   const stage = (await page.locator('canvas').boundingBox())!
   expect(sheet.y).toBeGreaterThan(stage.y + 150)
-  const handle = drawer.getByRole('button', { name: 'Show more of the story' })
+  const handle = drawer.getByRole('button', { name: 'Show more of the record' })
   await expect(handle).toHaveAttribute('aria-expanded', 'false')
   await handle.click()
-  await expect(drawer.getByRole('button', { name: 'Show less of the story' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(drawer.getByRole('button', { name: 'Show less of the record' })).toHaveAttribute('aria-expanded', 'true')
   await drawer.getByRole('button', { name: 'Close landmark story' }).click()
   await expect(page).toHaveURL(/\/explore\?year=1926$/)
-  await expect(page.locator('.lmDirectory.floating').getByRole('button', { name: '24 Landmarks' })).toBeVisible()
+  await expect(page.locator('.lmDirectory.floating').getByRole('button', { name: '120 places' })).toBeVisible()
   // On the homepage, too, the story rises from the bottom.
   await page.goto('/')
   await page.locator('[data-hero-pin="peter-o-knight-airport"]').click()

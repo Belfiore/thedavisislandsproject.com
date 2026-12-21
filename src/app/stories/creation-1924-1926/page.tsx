@@ -16,9 +16,9 @@ export default function Series() {
   return (
     <article className="wrap seriesPage seriesIndex">
       <ChapterRail />
-      <Link href="/stories" className="back">
+      <Link href="/stories/island" className="back">
         <ArrowLeft size={17} />
-        Island stories
+        Island Stories
       </Link>
       <p className="eyebrow">A series in six chapters</p>
       <h1>
