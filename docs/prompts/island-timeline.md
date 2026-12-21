@@ -130,7 +130,7 @@ Decided by Seb, 21 December 2026: the legend only filters. It lets readers choos
 - Freshness: a newly published story appears within `PUBLIC_REVALIDATE` without a rebuild, as on the homepage. The rest of the page stays static. Check in the Next.js docs in `node_modules/next/dist/docs/` how this version mixes a static page with one cached read before choosing between route-level revalidation and a cached server component.
 - The copy rules in section 7 apply to the project's own words, never to a resident's. Exclude Resident Stories from the banned-word test.
 
-The page may link to the existing Resident Stories pages, as the homepage already does ("Have a photograph or a memory we are missing?" in the closing block, and the photo-wanted cards). Those are plain links to `/stories/write`, which has its own accounts and moderation. They put nothing on the timeline, and a published story reaches the timeline only through the rules above.
+Keep the links to the existing Resident Stories pages (Seb, 21 December 2026), as the homepage already does ("Have a photograph or a memory we are missing?" in the closing block, and the photo-wanted cards). Those are plain links to `/stories/write`, which has its own accounts and moderation. They put nothing on the timeline, and a published story reaches the timeline only through the rules above.
 
 ### 5. Layout and navigation
 
@@ -434,7 +434,7 @@ How to handle what Grok returns:
 
 ## Part C: Decisions for Seb
 
-1. **Decided, 21 December 2026: the legend only filters.** Readers choose which kinds of events the timeline shows. No reader submissions on the timeline. Dated Resident Stories appear read-only as the Neighbors' memories category. One thing left to you: the page links to the existing `/stories/write` from the photo-wanted cards and the closing block, as the homepage does. Say if you want those links gone too.
+1. **Decided, 21 December 2026: the legend only filters.** Readers choose which kinds of events the timeline shows. No reader submissions on the timeline. Dated Resident Stories appear read-only as the Neighbors' memories category. The page keeps its plain links to the existing `/stories/write` from the photo-wanted cards and the closing block, as the homepage does (Seb, 21 December 2026).
 2. **Photographs of the present.** Cleared photographs after 1990 are almost nonexistent in the catalogs: about 18 across 36 years, against about 70 more that are link only or in copyright. Ten of your own photographs would fix the end of the timeline faster than any research: the bridges, Davis Boulevard in the Village, Roy Jenkins Pool, the Tampa General tower, the yacht basin, the airport, a seawall, the lot at 116 West Davis Boulevard, a street of new elevated houses, the north end at dusk. They would be yours, so rights are clear.
 3. **The private aerials.** The georeferenced 1938, 1957 and 1982 images sit in the private R2 bucket. Showing them on the timeline is a publishing decision. The 1957 frame (ast-4204) is public domain and the strongest single image the project has.
 4. **The Sanborn 1931 sheets** enter the public domain on 1 January 2027. A 1931 card ("The shopping arcade that stayed on paper", from the handoff) could go in then.
