@@ -23,6 +23,7 @@ What it is not:
 - Not a fifth date browser. The site already has the Explore year slider (`src/atlas/island-time.tsx`, `src/content/island-state.ts`), the Village time dock (`src/components/time-dock.tsx`), the DPD Houses timeline (`src/components/houses/timeline.tsx`) and the 1860 to 1934 master timeline in the creation series (`src/components/creation/timeline.tsx`). The new page is the front door that sends readers into those. Reuse their date formatting and evidence labels. Do not invent parallel ones.
 - Not a 3D page. No Three.js, no WebGL, nothing from `src/atlas/` that pulls it in.
 - Not a place for the homepage illustration (`public/island.webp`). AGENTS.md keeps it separate from the record.
+- Not something readers add to. Seb decided this on 21 December 2026: the legend is a filter and nothing more. Build no form, button, API route, table or queue for readers to submit, suggest, edit, vote on or report timeline events. The only resident material on the page is published Resident Stories that already exist, shown read-only as the Neighbors' memories category (section 4).
 - Not an encyclopedia. If a reader wants the list of every aerial flight or every permit, they use the legend or follow a link.
 
 ### 2. Read these first
@@ -104,7 +105,7 @@ One small control, labelled **Show**, always within reach. It lists the kinds of
 | Sky and water | Off | Ink triangle | Airport, crashes, C-17, Tampa Sailing Squadron and Davis Island Yacht Club |
 | Land and law | Off | Muted line | 1899, 1913 and 1921 legislation, plats, contract vote, court cases, receivership, the 1934 Hurst decision, the auction sales |
 | Maps and aerial photographs | Off | Muted circle | evt-42xx and evt-52xx: the dated record of how we can see the island |
-| Neighbors' memories | Off | Hollow terracotta dot | Approved Resident Stories that carry a date, labelled Recollection |
+| Neighbors' memories | Off | Hollow terracotta dot | Published Resident Stories that carry a date, labelled Recollection. Rules below |
 
 Behaviour:
 
@@ -116,7 +117,20 @@ Behaviour:
 - Marks never rely on colour alone. Each has a shape and a word.
 - A "Reset" link returns to main events only.
 
-Interpretation note: "add and remove events" here means the reader choosing what the timeline shows. It does not mean readers adding their own events. Readers who want to add something go to Resident Stories (`/stories/write`), which already has moderation. See Part C.
+Decided by Seb, 21 December 2026: the legend only filters. It lets readers choose which kinds of events the timeline shows. It adds no way for readers to submit events. Do not build one, and do not put a "suggest an event" or "add to the timeline" control anywhere on the page.
+
+**Neighbors' memories, exactly:**
+
+- Source: the existing published-story read in `src/resident-stories/queries.ts` (`publishedStories`, which returns `stories`, `total` and `available`), under the same cache tag (`PUBLIC_TAG`) and refresh time (`PUBLIC_REVALIDATE`, 600 s) the homepage's `IslandVoices` uses. `publishedStories` takes a `limit`: read every published story, page by page if needed, and say in the PR how many the fixture and a large listing produce. Only `StorySummary` fields reach the page. No new query that reaches past what is already public, no new table, no new API route.
+- Which stories: published stories whose `datePrecision` is not `unknown`. A story with no date is left out, not guessed.
+- Where on the spine: at `dateStart`. The row shows the story's own `dateLabel` unchanged ("About 1962", "The 1960s", "1958 to 1964"). Never turn a decade or range into a single year. A decade or range story sits at its start and says it spans.
+- What the row shows: the date label, the story's title exactly as published, the byline exactly as published, the word Recollection, and the cover thumbnail with its attribution if the story has one. It links to `/stories/residents/[slug]`. No excerpt on the timeline, no quotation, no editing, shortening or retitling of a contributor's words.
+- Never on a main card. A recollection never supplies or confirms a fact in a main card's text or its evidence label.
+- When Resident Stories are switched off, not configured or not answering (`available` is false), the category stays in the legend with no checkbox and the reason in place of it: "Resident stories are not available right now." This is how the Explore sidebar treats a layer that cannot be used. With no published dated stories, it reads "No dated resident stories yet."
+- Freshness: a newly published story appears within `PUBLIC_REVALIDATE` without a rebuild, as on the homepage. The rest of the page stays static. Check in the Next.js docs in `node_modules/next/dist/docs/` how this version mixes a static page with one cached read before choosing between route-level revalidation and a cached server component.
+- The copy rules in section 7 apply to the project's own words, never to a resident's. Exclude Resident Stories from the banned-word test.
+
+The page may link to the existing Resident Stories pages, as the homepage already does ("Have a photograph or a memory we are missing?" in the closing block, and the photo-wanted cards). Those are plain links to `/stories/write`, which has its own accounts and moderation. They put nothing on the timeline, and a published story reaches the timeline only through the rules above.
 
 ### 5. Layout and navigation
 
@@ -225,6 +239,8 @@ Before and after:
 
 Era sentences and the page introduction follow the same rules. Mark every piece of copy you write as a draft in the PR description so Seb can edit it.
 
+These rules govern the project's own words only. A resident's story title and byline appear exactly as published, and the tests skip them.
+
 ### 8. Evidence, kept quiet
 
 The page must stay clean, and every card must still say how sure we are. Do both like this:
@@ -275,6 +291,8 @@ The compiler fails the build when:
 
 Category rows: draw them from what the site already publishes through its compiled content (creation timeline, landmark catalog, storms, houses, old-tampa-photos events, buildout readings). An event that sits only in a raw research file is listed in the PR as "needs intake review", not shown.
 
+Neighbors' memories rows are the one exception: they are read at request time from published Resident Stories (section 4), never compiled, and never written into `timeline.generated.json`.
+
 Progressive enhancement:
 
 - Without JavaScript the page shows the main events in order, with photographs, labels and links. The legend still works: render every row in the HTML with `data-category`, hide non-main rows with CSS, and make each legend checkbox a real `<input type="checkbox">` that shows its rows through `:has()`. JavaScript then adds URL sync, counts, the live region and scroll anchoring.
@@ -322,7 +340,9 @@ Unit (`tests/timeline.test.ts`):
 - copy rules: word counts, banned words, no em or en dashes;
 - every main card has a photo, figure, link-out or wanted state;
 - category mapping: no permit records in The Village; every row has a category and a label;
-- main list length between 20 and 30.
+- main list length between 20 and 30;
+- Neighbors' memories: only published stories with a known date appear; each sits at its `dateStart` with its own `dateLabel`; titles and bylines match the published story character for character; with the store unavailable the category shows its reason and no checkbox; no recollection is cited by a main card;
+- nothing for submissions: no new route under `src/app/api/` and no new table or migration in this branch, and the page renders no form, no `textarea` and no text input other than the legend checkboxes.
 
 Browser (`tests/browser/timeline.spec.ts`, desktop 1440 x 900 and phone 390 x 844):
 
@@ -334,7 +354,8 @@ Browser (`tests/browser/timeline.spec.ts`, desktop 1440 x 900 and phone 390 x 84
 - the lightbox opens from a card photograph and closes with Escape;
 - with JavaScript disabled, main events render and a legend checkbox still reveals its rows;
 - reduced motion: no transitions run;
-- axe-core scan (WCAG 2.1 A and AA) in default, all-categories-on and legend-open states.
+- axe-core scan (WCAG 2.1 A and AA) in default, all-categories-on and legend-open states;
+- Neighbors' memories against the local fixture repository (`src/resident-stories/fixture-repository.ts`): a published dated story appears when the category is on and links to its page; an undated story and an unpublished one never appear; with Resident Stories switched off the legend shows the reason.
 
 Run `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e`. Images may not load in the sandbox; say so and do not loop on it.
 
@@ -343,7 +364,7 @@ Run `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e`. Ima
 - The pull request, not merged. Description: what was built, every draft line of copy for Seb to edit, the list of photo gaps, the events held for intake review, and anything not done with the reason.
 - Screenshots in `docs/pull-requests/island-timeline/`: desktop top, a 1920s run, an era break, a card with "How we know" open, legend open with two categories on, a photo-wanted card, the end of the page; phone top, a card, the legend sheet, the era sheet.
 - A `PROGRESS.md` entry in the house format, with the honest limits.
-- A `DECISIONS.md` entry for: two tiers of events, one column, main events always on, how the legend writes the address, the photo states.
+- A `DECISIONS.md` entry for: two tiers of events, one column, main events always on, the legend as a filter only with no reader submissions (Seb, 21 December 2026), how the legend writes the address, how Neighbors' memories are chosen and placed, the photo states.
 
 ---
 
@@ -413,7 +434,7 @@ How to handle what Grok returns:
 
 ## Part C: Decisions for Seb
 
-1. **What "add and remove" means.** Part A reads it as the reader choosing which kinds of events to see. If you meant readers submitting their own events, that is a different feature with accounts, moderation and rights review; Resident Stories already does most of it, and its dated stories can appear as the "Neighbors' memories" category.
+1. **Decided, 21 December 2026: the legend only filters.** Readers choose which kinds of events the timeline shows. No reader submissions on the timeline. Dated Resident Stories appear read-only as the Neighbors' memories category. One thing left to you: the page links to the existing `/stories/write` from the photo-wanted cards and the closing block, as the homepage does. Say if you want those links gone too.
 2. **Photographs of the present.** Cleared photographs after 1990 are almost nonexistent in the catalogs: about 18 across 36 years, against about 70 more that are link only or in copyright. Ten of your own photographs would fix the end of the timeline faster than any research: the bridges, Davis Boulevard in the Village, Roy Jenkins Pool, the Tampa General tower, the yacht basin, the airport, a seawall, the lot at 116 West Davis Boulevard, a street of new elevated houses, the north end at dusk. They would be yours, so rights are clear.
 3. **The private aerials.** The georeferenced 1938, 1957 and 1982 images sit in the private R2 bucket. Showing them on the timeline is a publishing decision. The 1957 frame (ast-4204) is public domain and the strongest single image the project has.
 4. **The Sanborn 1931 sheets** enter the public domain on 1 January 2027. A 1931 card ("The shopping arcade that stayed on paper", from the handoff) could go in then.
