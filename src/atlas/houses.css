@@ -227,91 +227,24 @@
 }
 
 
-/* The preview card */
-.houseDrawer {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.houseDrawer .bar button {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-}
-.houseDrawer h2 {
-  font-size: clamp(32px, 2.6vw, 46px);
-  margin: 4px 0 0;
-}
-.drawerFigure .houseImage {
-  aspect-ratio: 3 / 2;
-}
-.drawerFigure figcaption {
-  font-size: 12px;
-}
-.houseDrawer .specPlate {
-  aspect-ratio: auto;
-  min-height: 190px;
-}
-.drawerName {
-  font-size: 14px;
-  color: var(--muted);
-  margin-top: -6px;
-}
-.drawerStatus {
+/* The house in the record drawer (components/record): its tier and status line, and its notes. */
+.houseDrawer .drawerStatus {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
+  margin-top: 10px;
   font-size: 13px;
   color: var(--muted);
 }
-.drawerFacts {
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-top: 1px solid var(--ink);
-}
-.drawerFacts div {
-  padding: 9px 10px 9px 0;
-  border-bottom: 1px solid var(--line);
-}
-.drawerFacts dt {
-  font: 700 10px var(--sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.drawerFacts dd {
-  margin: 2px 0 0;
-  font-weight: 600;
-  font-size: 15px;
-  line-height: 1.3;
-}
-.drawerFacts small {
-  display: block;
-  font-weight: 400;
-  font-size: 11.5px;
-  color: var(--muted);
-  margin-top: 2px;
-}
-.drawerNote {
+.houseDrawer .drawerNote {
+  margin: 14px 0 0;
   font-size: 13.5px;
   padding: 9px 12px;
   border: 1.5px dashed #9aa19c;
   border-radius: 6px;
 }
-.houseDrawer .primary {
-  width: 100%;
+.houseDrawer .rdLinks .primary {
+  width: auto;
 }
 
-@media (max-width: 740px) {
-  .houseDrawer h2 {
-    font-size: 30px;
-  }
-  .drawerFigure .houseImage {
-    aspect-ratio: 16 / 9;
-  }
-}

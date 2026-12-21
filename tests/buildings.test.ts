@@ -53,6 +53,21 @@ const entry = (html: string, id: string) =>
     // The last card of a decade runs on past its list. A card holds no ordered list of its own.
     ?.split('</ol>')[0]
 const occupancy = (id: string) => village.occupancies.find((o) => o.id === id)!
+/** The note number of each source in a panel's numbered list of sources. */
+const noteNumbers = (html: string) =>
+  new Map(
+    [...html.matchAll(/id="[^"]*-ref-(\d+)"[^>]*data-source-id="([^"]+)"/g)].map((m) => [m[2], Number(m[1])]),
+  )
+/** Every note number a piece of a panel cites, ranges ("2–5, 8") written out. */
+const cited = (part: string) =>
+  [...part.matchAll(/data-cite-text="([^"]+)"/g)].flatMap((m) =>
+    m[1].split(', ').flatMap((run) => {
+      const [a, b = a] = run.split('–').map(Number)
+      return Array.from({ length: b - a + 1 }, (_, i) => a + i)
+    }),
+  )
+/** A section's heading, whatever its attributes. */
+const heading = (title: string) => new RegExp(`<h3[^>]*>${title}</h3>`)
 // Two rows belong to buildings that are not on the Village stretch of East Davis Boulevard.
 const outside = { 'occ-0091': 'bld-0015', 'occ-0056': 'bld-0035' } as Record<string, string>
 // The research name says a name is unknown, or describes the business. These are shown in plain words.
@@ -79,10 +94,11 @@ test('every row of the occupancy timeline appears in its building’s panel', ()
     assert.ok(part.includes(`>${escape(spanText(occupancy(row.occ_id)))}</span>`), row.occ_id)
     const label = evidenceLabel[row.evidence_class as keyof typeof evidenceLabel]
     assert.ok(label && part.includes(`>${label}</span>`), row.occ_id + ' shows its evidence label')
+    // Its card cites at least one of its sources by number, and the number is that source's note.
     const sources = occupancy(row.occ_id).sources
+    const notes = noteNumbers(panels.get(row.building_id)!)
     assert.ok(
-      sources.length &&
-        sources.some((s) => part.includes(`data-source-id="${s}"`) || s === 'src-0163'),
+      sources.length && sources.some((s) => cited(part).includes(notes.get(s)!) || s === 'src-0163'),
       row.occ_id + ' cites a source',
     )
   }
@@ -209,13 +225,19 @@ test('each building opens with a sourced account of itself', () => {
   for (const b of alongStreet) {
     const { text, sources } = summaryOf(b.id)
     const html = story(b.id)
-    assert.ok(html.includes(`<p class="storySummary">${escape(text)}</p>`), b.id)
+    // The summary is the record's overview, cited by number to every source behind it.
+    const overview = /<p class="lmIntro">([\s\S]*?)<\/p>/.exec(html)![1]
+    assert.ok(overview.startsWith(escape(text) + '<sup'), b.id)
     assert.ok(text.split(' ').length >= 40 && text.split(' ').length <= 130, b.id)
     assert.ok(sources.length, b.id)
-    // Every source behind it is listed in the Sources section.
-    const listed = html.slice(html.indexOf('<h3>Sources</h3>'))
-    for (const id of sources)
-      assert.ok(listed.includes(`data-source-id="${id}"`) || id === 'src-0163', b.id + ' ' + id)
+    // Every source behind it is listed in the numbered sources, under the number it is cited by.
+    const listed = html.slice(html.indexOf('data-sources='))
+    const notes = noteNumbers(html)
+    for (const id of sources) {
+      if (id === 'src-0163') continue
+      assert.ok(listed.includes(`data-source-id="${id}"`), b.id + ' ' + id)
+      assert.ok(cited(overview).includes(notes.get(id)!), b.id + ' cites ' + id)
+    }
     // The county's year is said to be an estimate wherever it is used.
     if (/assessor/.test(text)) assert.match(text, /estimate|assessor dates|assessor’s record/, b.id)
   }
@@ -256,18 +278,27 @@ test('a photograph is dated, credited, free to reuse and never later than the ye
     if (main.type === 'archival_photo') served.add(escape(main.image_url))
     for (const src of shown) assert.ok(served.has(src), b.id + ' ' + src)
     assert.doesNotMatch(html, /maps\/api\/streetview|streetviewpixels|googleusercontent/, b.id)
-    // Every picture is credited and dated where it stands.
-    assert.ok((html.match(/class="photoCredit/g)?.length ?? 0) >= shown.length, b.id + ' credits each picture')
+    // Every picture is credited and dated where it stands: the lead photograph with its own credit,
+    // the previews under one line of credits, and every other picture with its own.
+    const set = /<section class="pcSet"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
+    const rest = html.replace(set, '')
+    const elsewhere = [...rest.matchAll(/<img /g)].length
+    assert.ok((rest.match(/class="photoCredit/g)?.length ?? 0) >= elsewhere, b.id + ' credits each picture')
+    if (set) assert.ok(set.includes('class="pcCredit"') && (!set.includes('pcPreviews') || set.includes('pcPreviewCredit')), b.id)
     for (const item of galleryOf(b.id)) assert.ok(html.includes(`data-asset-id="${item.asset_id}"`), b.id + ' lists ' + item.asset_id)
-    // The present header leads with the main photo, or a live street view of the building.
-    const [head] = html.split('</header>')
-    assert.ok(head.includes('class="leadPhoto mainPhoto'), b.id)
-    assert.ok(main.type === 'archival_photo' ? head.includes(escape(main.image_url)) : head.includes(main.pano_id), b.id)
+    // Today the record leads with its main photograph when that is archival, then with the photographs
+    // the site may show, with Street View offered after them; with none, with a live street view.
+    const lead = html.slice(html.indexOf('</header>'), html.indexOf('data-overview'))
+    if (main.type === 'archival_photo') assert.match(lead, new RegExp(`<figure class="pcLead" data-asset="${main.asset_id}"`), b.id)
+    else if (galleryOf(b.id).some(showsImage)) {
+      assert.ok(lead.indexOf('class="pcSet"') < lead.indexOf('streetButton'), b.id + ' photographs before Street View')
+      assert.ok(!lead.includes('leadPhoto mainPhoto'), b.id)
+    } else assert.ok(lead.includes('class="leadPhoto mainPhoto') && lead.includes(main.pano_id), b.id)
   }
-  // In 1930 the header may show the 1926 view, and never a later one.
-  const [head] = story('bld-0005', 1930).split('</header>')
-  assert.ok(/1926<\/span>/.test(head))
-  assert.ok(!/1935|1952|1973/.test(head))
+  // In 1930 the record may lead with the 1926 view, and never a later one.
+  const lead = /<figure class="pcLead"[\s\S]*?<\/figure>/.exec(story('bld-0005', 1930))![0]
+  assert.ok(/1926<\/span>/.test(lead))
+  assert.ok(!/1935|1952|1973/.test(lead))
 })
 
 test('each panel has every section, its evidence and its gaps, and no placeholder', () => {
@@ -278,9 +309,9 @@ test('each panel has every section, its evidence and its gaps, and no placeholde
       'What came before',
       'Building history',
       'Gaps in the record',
-      'Sources',
     ])
-      assert.ok(html.includes(`<h3>${title}</h3>`), b.id + ' · ' + title)
+      assert.match(html, heading(title), b.id + ' · ' + title)
+    assert.match(html, /Sources &amp; references \(\d+\)/, b.id)
     assert.ok(
       !/undefined|null|\bNaN\b|lorem|todo|placeholder|>occ-\d{4}/i.test(html),
       b.id +

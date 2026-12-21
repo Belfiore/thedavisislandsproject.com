@@ -78,7 +78,7 @@ test('the story panel resizes, remembers its width, goes full screen and Esc ste
   await handle.dblclick()
   await expect(handle).toHaveAttribute('aria-valuenow', start!)
   // Full screen is in the address; Esc shrinks, a second Esc closes.
-  await drawer.getByRole('button', { name: 'Expand the story to full screen' }).click()
+  await drawer.getByRole('button', { name: 'Expand the record to full screen' }).click()
   await expect(page).toHaveURL(/view=full/)
   await expect(handle).toHaveCount(0)
   await expect.poll(async () => Math.round((await page.locator('.legend').boundingBox())!.width)).toBe(1440)
@@ -89,7 +89,7 @@ test('the story panel resizes, remembers its width, goes full screen and Esc ste
   await expect(drawer).toHaveCount(0)
   // A full-screen link opens full screen, and X closes it at once.
   await page.goto('/explore?landmark=merry-makers-club&view=full')
-  await expect(drawer.getByRole('button', { name: 'Shrink the story to the side panel' })).toBeVisible()
+  await expect(drawer.getByRole('button', { name: 'Collapse the record to the side panel' })).toBeVisible()
   await drawer.getByRole('button', { name: 'Close landmark story' }).click()
   await expect(drawer).toHaveCount(0)
   // A phone keeps the bottom sheet, with no handle.
