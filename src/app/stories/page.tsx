@@ -4,6 +4,7 @@ import { ArrowRight, MessageSquareQuote, PenLine } from 'lucide-react'
 import { stories } from '@/content/stories'
 import { series } from '@/content/creation'
 import { series as interwar } from '@/content/interwar'
+import { series as after1945 } from '@/content/after-1945'
 import { StoryList } from '@/components/archive'
 import { VoiceCard } from '@/components/resident-stories/voice-card'
 import { VoicesStrip } from '@/components/resident-stories/voices-strip'
@@ -43,9 +44,10 @@ export default function StoriesOverview() {
           </p>
           <p className="shSeries">
             Also in this collection:{' '}
-            <Link href={series.href}>{series.title}, a series in six chapters</Link>
+            <Link href={series.href}>{series.title}, a series in six chapters</Link>,{' '}
+            <Link href={interwar.href}>{interwar.title}, a series in five chapters</Link>
             {' and '}
-            <Link href={interwar.href}>{interwar.title}, a series in five chapters</Link>.
+            <Link href={after1945.href}>{after1945.title}, a series in ten chapters</Link>.
           </p>
           <Link className="shMore" href="/stories/island">
             All {stories.length} Island Stories <ArrowRight size={18} aria-hidden />

@@ -3,6 +3,8 @@ import { stories } from '@/content/stories'
 import { StoryList } from '@/components/archive'
 import { SeriesCard } from '@/components/creation/series'
 import { SeriesCard as InterwarCard } from '@/components/interwar/series'
+import { SeriesCard as After1945Card } from '@/components/after-1945/series'
+import '@/components/after-1945/after-1945.css'
 import '@/components/creation/creation.css'
 import '../stories.css'
 import { StoryTabs } from '@/components/resident-stories/story-tabs'
@@ -29,6 +31,7 @@ export default function IslandStories() {
         </p>
         <SeriesCard />
         <InterwarCard />
+        <After1945Card />
         <StoryList items={stories} collection />
       </section>
     </>

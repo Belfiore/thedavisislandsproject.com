@@ -15,6 +15,7 @@ import { timeline as interwarTimeline } from '@/content/interwar'
 import { stories } from '@/content/stories'
 import { chapters, chapterHref, series } from '@/content/creation'
 import { chapters as interwarChapters, chapterHref as interwarHref, series as interwar } from '@/content/interwar'
+import { chapters as afterChapters, chapterHref as afterHref, series as afterSeries } from '@/content/after-1945'
 import type { EntityType, LinkRef, PublicLink } from './types'
 
 export type LinkOption = {
@@ -164,6 +165,14 @@ function islandStoryOptions(): LinkOption[] {
       label: c.title,
       hint: 'After the Boom, 1927 to 1945',
       href: interwarHref(c),
+      aliases: [],
+    })),
+    ...afterChapters.map((c) => ({
+      entity_type: 'island_story' as const,
+      entity_id: `${afterSeries.slug}/${c.slug}`,
+      label: c.title,
+      hint: 'After 1945, 1945 to 2026',
+      href: afterHref(c),
       aliases: [],
     })),
   ]

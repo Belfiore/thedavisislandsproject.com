@@ -4,6 +4,7 @@ import { stories } from '@/content/stories'
 import { houses } from '@/content/houses'
 import { chapterHref, chapters, series } from '@/content/creation'
 import { chapterHref as interwarHref, chapters as interwarChapters, series as interwar } from '@/content/interwar'
+import { chapterHref as afterHref, chapters as afterChapters, series as afterSeries } from '@/content/after-1945'
 import { sitemapStories } from '@/resident-stories/queries'
 
 // Resident stories join as editors publish them (the cache is cleared on every change).
@@ -35,6 +36,8 @@ export default async function sitemap() {
     ...chapters.map(chapterHref),
     interwar.href,
     ...interwarChapters.map(interwarHref),
+    afterSeries.href,
+    ...afterChapters.map(afterHref),
     ...houses.map((h) => '/houses/' + h.slug),
   ].map((path) => ({ url: new URL(path, origin).href }))
   return [

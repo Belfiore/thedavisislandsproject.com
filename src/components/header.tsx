@@ -21,6 +21,7 @@ import { findPlaces, mapUrl, photos } from '@/content/records'
 import { stories } from '@/content/stories'
 import { chapterHref, chapters, series } from '@/content/creation'
 import { chapterHref as interwarHref, chapters as interwarChapters, series as interwar } from '@/content/interwar'
+import { chapterHref as afterHref, chapters as afterChapters, series as afterSeries } from '@/content/after-1945'
 import { occupancies, claim } from '@/content/evidence'
 import { collection } from '@/content/photographs'
 /**
@@ -48,28 +49,30 @@ export function Header() {
         ),
       )
     : []
+  const needle = term.toLowerCase().replace(/[.\s]/g, '')
   const reads = stories.filter((s) =>
     (s.title + ' ' + s.topic + ' ' + s.deck)
       .toLowerCase()
       .replace(/[.\s]/g, '')
-      .includes(term.toLowerCase().replace(/[.\s]/g, '')),
+      .includes(needle),
   )
   const seriesReads = term.trim()
     ? [
-        ...chapters.map((c) => ({ href: chapterHref(c), title: c.title, hay: series.title + ' ' + c.title + ' ' + c.deck })),
         { href: series.href, title: series.title + ', ' + series.years, hay: series.title + ' ' + series.deck },
+        ...chapters.map((c) => ({ href: chapterHref(c), title: c.title, hay: series.title + ' ' + c.title + ' ' + c.deck })),
+        { href: interwar.href, title: interwar.title + ', ' + interwar.years, hay: interwar.title + ' ' + interwar.deck },
         ...interwarChapters.map((c) => ({
           href: interwarHref(c),
           title: c.title,
           hay: interwar.title + ' ' + c.title + ' ' + c.deck,
         })),
-        { href: interwar.href, title: interwar.title + ', ' + interwar.years, hay: interwar.title + ' ' + interwar.deck },
-      ].filter((s) =>
-        s.hay
-          .toLowerCase()
-          .replace(/[.\s]/g, '')
-          .includes(term.toLowerCase().replace(/[.\s]/g, '')),
-      )
+        { href: afterSeries.href, title: afterSeries.title + ', ' + afterSeries.years, hay: afterSeries.title + ' ' + afterSeries.deck },
+        ...afterChapters.map((c) => ({
+          href: afterHref(c),
+          title: c.title,
+          hay: afterSeries.title + ' ' + c.title + ' ' + c.deck,
+        })),
+      ].filter((s) => s.hay.toLowerCase().replace(/[.\s]/g, '').includes(needle))
     : []
   const prints = term.trim()
     ? collection.filter((p) =>
@@ -184,7 +187,7 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {(!!reads.length || !!seriesReads.length) && <p className="eyebrow">Island Stories</p>}
+            {!!(reads.length || seriesReads.length) && <p className="eyebrow">Island Stories</p>}
             {reads.map((s) => (
               <Link key={s.id} href={'/stories/' + s.slug} onClick={close}>
                 <BookOpen size={18} />
