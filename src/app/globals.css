@@ -2282,3 +2282,11 @@ nav.crumbs a {
 .crumbs [aria-current] {
   color: var(--muted);
 }
+
+/* The page-not-found page. */
+.notFoundText {
+  max-width: 32em;
+  margin: -14px 0 30px;
+  font-size: 18px;
+  color: var(--muted);
+}

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://davisislandsproject.com'),
   title: { default: title, template: '%s · ' + title },
   description:
-    'An interactive atlas of Davis Islands in Tampa, Florida. Explore neighborhood landmarks, historic photographs and stories.',
+    'An atlas of Davis Islands in Tampa, Florida: historic photographs on a 3D map, researched stories, residents’ memories, property values and the storm record.',
   // The share image, favicon, Apple icon and manifest are the island identity's own files, by
   // Next's file conventions in this folder: opengraph-image.png, twitter-image.png, favicon.ico,
   // icon.svg, apple-icon.png and manifest.ts.

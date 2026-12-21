@@ -32,7 +32,7 @@ export async function IslandVoices() {
         <div className="rsHomeActions">
           {total > 0 && (
             <Link className="rsInlineLink" href="/stories/residents">
-              Explore resident stories <ArrowRight size={17} aria-hidden />
+              All Resident Stories <ArrowRight size={17} aria-hidden />
             </Link>
           )}
           <Link className="rsButton rsSmall" href="/stories/write">
