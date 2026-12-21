@@ -21,7 +21,9 @@ import { TimeDock, type Period } from '@/components/time-dock'
 import { building as villageBuilding, first, lotAt, surge, titleOf, village as villageRecord } from '@/content/village'
 import { appearances, streetscape, monthText } from './street/looks'
 import { PeriodRecord } from './period'
-import { IslandDock, LandNote, RecordYears, YearPanel } from './island-time'
+import { pinnedFlow, pinnedLevel } from './quality'
+import { DayClock, IslandDock, LandNote, RecordYears, YearPanel } from './island-time'
+import { addressOf, showingOf, type Showing } from './day-clock'
 import { lotSpanAt } from '@/content/buildout'
 import { firstYear as islandFirst } from '@/content/island-state'
 import { Panel } from '@/components/panel'
@@ -74,6 +76,14 @@ export default function Atlas({ village = false, memories }: { village?: boolean
   const [hour, setHour] = useState<number>()
   const [dial, setDial] = useState<number>()
   const turning = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // The time of day (island-time.tsx, DayClock). `now` is the real instant, known once the page is
+  // on screen and moved on by the scene each minute while the map is live. `ahead` is the time the
+  // reader has just chosen, ahead of the address, which follows after a pause like the year's.
+  const [now, setNow] = useState<number>()
+  const [ahead, setAhead] = useState<Showing>()
+  const clocking = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const ticked = useRef<(at: number, live: boolean) => void>(() => {})
+  useEffect(() => setNow(Date.now()), [])
   // A year being dragged on the time dock leaves the future at once, ahead of the address.
   const future = village && dial === undefined && params.get('mode') === 'future'
   const value = Number(params.get('year'))
@@ -90,11 +100,13 @@ export default function Atlas({ village = false, memories }: { village?: boolean
   // Today's coast drawn over an earlier year (`?compare=1`), the landmark pins (`?pins=0` hides them),
   // the event pins (`?events=0`) and the lots (`?lots=0`). A switch answers at once; the address
   // follows, and once it has, it decides again.
-  const [flags, setFlags] = useState<{ compare?: boolean; pins?: boolean; lots?: boolean; events?: boolean }>({})
+  const [flags, setFlags] = useState<{ compare?: boolean; pins?: boolean; lots?: boolean; events?: boolean; life?: boolean }>({})
   const address = params.toString()
   useEffect(() => setFlags({}), [address])
   const compare = !village && (flags.compare ?? params.get('compare') === '1')
   const pinsOn = village || (flags.pins ?? params.get('pins') !== '0')
+  // Map life: the cars, boats, people and aircraft that move on today's island. `?life=0` turns it off.
+  const lifeOn = flags.life ?? params.get('life') !== '0'
   const eventsOn = !village && (flags.events ?? params.get('events') !== '0')
   // The lots of an earlier year (`?lots=0` hides them): the reading of the year, or between two
   // readings the earlier with the lots the next shows built hatched (src/content/buildout.ts).
@@ -144,6 +156,28 @@ export default function Atlas({ village = false, memories }: { village?: boolean
   const camera = params.get('cam')?.split(',').map(Number)
   const aim = mark ? { id: mark.slug, ...viewOf(mark) } : undefined
   const view: View = { place, building, landmark: aim, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots }
+  // The time of day is drawn for today's island only: an earlier year keeps its own still light.
+  // `?at=2026-12-19T19:00` is a chosen time on Tampa's clock; with none the map follows the real time.
+  const timed = !future && year === present
+  const showing = now === undefined ? undefined : (ahead ?? showingOf(params.get('at'), now))
+  const drawnAt = !timed || !showing || showing.mode === 'fixed' ? undefined : showing.mode === 'live' ? 'live' : showing.at
+  ticked.current = (at, live) => {
+    if (live) setNow(at)
+  }
+  /** Shows a time of day at once, and saves it in the address after a pause, without a history entry. */
+  function setClock(next: Showing) {
+    setAhead(next)
+    clearTimeout(clocking.current)
+    clocking.current = setTimeout(() => {
+      clocking.current = undefined
+      const query = new URLSearchParams(location.search)
+      const value = addressOf(next)
+      if (value) query.set('at', value)
+      else query.delete('at')
+      const search = query.toString()
+      window.history.replaceState(null, '', location.pathname + (search ? '?' + search : ''))
+    }, 200)
+  }
   // The compass needle is turned by the scene itself, so turning the map redraws nothing else.
   const needle = useRef<SVGSVGElement>(null)
   const bearing = useRef(0)
@@ -196,7 +230,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     setHelp(false)
   }
   /** Turns one of the island map's switches on or off, in the address, without a history entry. */
-  function setSwitch(key: 'compare' | 'pins' | 'lots' | 'events', on: boolean) {
+  function setSwitch(key: 'compare' | 'pins' | 'lots' | 'events' | 'life', on: boolean) {
     setFlags((f) => ({ ...f, [key]: on }))
     const query = new URLSearchParams(location.search)
     if (key === 'compare' ? on : !on) query.set(key, key === 'compare' ? '1' : '0')
@@ -210,7 +244,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     else setSwitch(key, on)
   }
   // The switches kept across a change of year, place or landmark.
-  const kept = ['compare', 'pins', 'lots', 'events', 'layer', 'tier3']
+  const kept = ['compare', 'pins', 'lots', 'events', 'layer', 'tier3', 'at', 'life']
   /** A year with a dated record, chosen on the timeline: kept in the history, like opening a record. */
   function toRecord(y: number) {
     if (mark) visit(mark.slug, y)
@@ -367,11 +401,13 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     // The address has caught up, unless the slider has moved again since.
     if (!saving.current) setSlide(undefined)
     if (!turning.current) setDial(undefined)
+    if (!clocking.current) setAhead(undefined)
   }, [params])
   useEffect(
     () => () => {
       clearTimeout(saving.current)
       clearTimeout(turning.current)
+      clearTimeout(clocking.current)
     },
     [],
   )
@@ -413,6 +449,10 @@ export default function Atlas({ village = false, memories }: { village?: boolean
           (metres) => stride.current(metres),
           (slug) => landmarked.current(slug),
           land,
+          // ?atlaslevel=0 to 3 holds the picture at one level of the ladder (quality.ts), for measuring it,
+          // and ?atlasflow=1 keeps what moves moving on a machine that would still it, for checking the rules of motion.
+          // The scene tells the minute when a live map is drawn in a new one: the time beside the slider.
+          { level: pinnedLevel(location.search), flow: pinnedFlow(location.search), minute: (at, live) => ticked.current(at, live) },
         )
         setStatus('ready')
         return isle.then((m) => {
@@ -429,6 +469,15 @@ export default function Atlas({ village = false, memories }: { village?: boolean
       engine.current = null
     }
   }, [])
+  // The time of day is given to the scene before its first view, so the first picture is already of that time.
+  useEffect(() => {
+    if (status === 'ready' && now !== undefined) engine.current?.time(drawnAt)
+    // `now` only has to be known: it moves each minute and the scene keeps its own time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, drawnAt, now === undefined])
+  useEffect(() => {
+    if (status === 'ready') engine.current?.life(lifeOn)
+  }, [status, lifeOn])
   useEffect(() => {
     if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: aim, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots })
     // `aim` follows `mark`, and `lots` follows `lotsAt` and `lotsNext`.
@@ -444,6 +493,23 @@ export default function Atlas({ village = false, memories }: { village?: boolean
       .then((data) => engine.current?.lots(data))
       .catch(() => (lotsFetched.current = false))
   }, [status, lotsAt])
+  // The port beyond the island is fetched once the map is up: Harbour Island, the far shores and the ships
+  // in the channel are today's, and the map waits for none of them. Without the file the island is as it was.
+  useEffect(() => {
+    if (status !== 'ready') return
+    let live = true
+    fetch('/port.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(Error('No port'))))
+      .then((data) => {
+        if (live) engine.current?.port(data)
+      })
+      .catch(() => {
+        if (live) engine.current?.port()
+      })
+    return () => {
+      live = false
+    }
+  }, [status])
   useEffect(() => {
     if (status === 'ready') engine.current?.pins()
   }, [status, year, filter, pointedAt, mark, place, layer, village, pinsOn, eventsOn])
@@ -953,6 +1019,19 @@ export default function Atlas({ village = false, memories }: { village?: boolean
           <div className="mapNote">Modern map · Surveyed building outlines</div>
         ) : (
           <LandNote year={year} compare={compare} />
+        )}
+        {timed && showing && now !== undefined && status !== 'loading' && (
+          <DayClock
+            at={showing.mode === 'held' ? showing.at : now}
+            now={now}
+            live={showing.mode === 'live'}
+            fixed={showing.mode === 'fixed'}
+            still={status === 'failed'}
+            life={lifeOn}
+            onLife={(on) => setSwitch('life', on)}
+            onTime={(ms) => setClock({ mode: 'held', at: ms })}
+            onNow={() => setClock({ mode: 'live' })}
+          />
         )}
         {village && (
           <TimeDock

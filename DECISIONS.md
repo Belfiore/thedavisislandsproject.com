@@ -377,3 +377,843 @@ The four island events (two crashes, a fire, a landing) are pinned as diamonds f
 
 Research's island-wide counts from the Tampa city directories (1931 to 1961, as Kite-Powell tabulated them, src-4219) are shown in the year panel from 1931 until the 1965 reading, labelled Unverified, with their claims and sources. They count listed addresses, not standing buildings, and are never added to or compared as equal with the lot readings. The compiler fails if a count loses its claim or its class changes.
 
+
+# Decisions · 2026-12-20
+
+Branch `fable/atlas-fidelity`: how the island map and the walk are drawn. The measurements behind each entry are in `docs/pull-requests/atlas-fidelity/README.md`, and the plan they follow is `docs/atlas-fidelity-plan.md`.
+
+## The light is worked out from a sun, and the fixed sun gives the picture the atlas had
+
+The scene set its sun, sky light, haze and water colours as constants in a dozen places. They now come from one pure function, `rig(sun, stage)` in `src/atlas/light.ts`: a sun's azimuth and elevation go in, and the direction of the light, its colour and strength, the sky's light, the haze, the backdrop, the water's colours and the softness of a shadow come out. The colours of the sky are the storm replay's, moved to `src/atlas/sky.ts` with the replay's `sunAt()`, so the two scenes share one sky and one sun.
+
+Given no time of day, the atlas is drawn under `fixedSun`, the east-north-east sun 48 degrees up it always had. For any sun 24 degrees up or higher the rig returns the old constants exactly and only the direction changes; a test holds the numbers equal on the map and on the walk, and another compares the Village close-up with a picture kept from before the change (`tests/browser/atlas-light.spec.ts`). Measured on the six bookmarks with the water stilled: the Village differs from the old build by at most 4 of 255 on 0.007% of pixels, the overview by at most 8 on 0.001%, the 1952 view not at all. The pixels that moved are the brightest whites in full sun, which the next entry explains.
+
+The shadows follow the light. The shadow map's own axes are worked out again when the sun has moved a fifth of a degree, and not before, so a clock that ticks does not redraw the shadow map each time. A sun below the horizon casts none and the pass is not drawn. A shadow's edge widens as the sun gets low. The light that casts shadows is never aimed from lower than 5 degrees: from the horizon one house would shadow the island.
+
+## Highlights are eased by the atlas's own curve, because the standard ones move the survey's colours
+
+A wall colour read from a photograph has to reach the screen as that colour. The scene drew with no tone mapping, so it did, but anything brighter than white was cut off, and a sun that changes with the hour needs room above white.
+
+Both standard curves were measured against the untouched picture over the 164 surveyed and dressed colours of the present scene, each in sun, in shade and facing away, as CIEDE2000 colour difference (`tests/tone.test.ts`):
+
+| Curve | Mean difference | Worst |
+|---|---|---|
+| three.js Neutral (Khronos PBR Neutral) | 3.6 to 4.5 | 9.5 |
+| ACES Filmic | 4.4 to 4.5 | 7.3 |
+| The atlas's shoulder (`src/atlas/tone.ts`) | 0.00 | 0.03 |
+
+A difference of 1 is about the least the eye can see; over 2 is plain side by side. Neutral darkens everything a little by design (its toe), and ACES desaturates. Neither is kept. The atlas uses Neutral's highlight shoulder without its toe: every value up to 0.9 passes through unchanged, and above it the brightest channel is compressed toward white with the colour's hue kept. The brightest surveyed colour in full sun reaches 0.911, so the survey's colours are untouched by day, and white road paint in full sun, which used to clip, now keeps a trace of the sun's warmth.
+
+## One ladder of quality in place of three fallbacks
+
+The scene had three separate ways of drawing less on a slow machine: plain trees after two slow close frames, no shading of the street's corners until a plain frame was quick, and still water on a machine that laboured. Each watched the frame time by its own rule and none could step back up. They are replaced by one ladder of four levels (`src/atlas/quality.ts`): how many device pixels are drawn, the size of the shadow map, leaf crowns or plain masses, the surface grain, the street's corner shading and the moving water.
+
+The level starts from the kind of graphics card the browser names (the storm replay's test: software, integrated, a phone's, discrete) and is then moved by a governor that reads what the frames cost, timed with the fences `pace.ts` already used. Two frames in a row slower than the level allows, and it steps down; a dozen quick ones, and it tries the level above; a step up that proves too slow is undone and that level is left alone for twice as long each time. The first frames after any change are not counted. `?atlaslevel=0` to `3` holds one level for measuring it, and nothing links to it. Sending a slow machine one frame at a time (the entry of 2026-12-17) is unchanged; its shading rule is gone, because the ladder decides that now.
+
+Considered and rejected: choosing the level from the card's name alone. The name says what kind of card it is, not how fast it is with this scene on this screen, and the measurement is free.
+
+## What a new part of the map costs is paid outside the frame
+
+Dragging toward the Village stood still for a tenth of a second when the surveyed street was first needed, and again each time a new square of the island's roofs came into view. Profiled on the base build during a scripted pan, the longest single piece of script was 107 ms at the Village, 103 ms at the marina and 74 ms on a residential street. Three causes, and what was done:
+
+- **The street was made inside the frame that first needed it.** It is now made ready ahead of that, a step at a time while the page has nothing else to do: the buildings' parts, their mesh, the roadway, then its lettering sent to the card and its shaders compiled (`warm()` in `scene.ts`, `prepare()` in `street/mesh.ts`). A view that gets there first still makes what is missing on the spot.
+- **Every frame of a close view copied the surveyed fronts again** to ask whether the street had changed (`today()` copied each look through JSON). The answer for a look never changes, so it is kept, as is the street's key for a year, and `show()` does nothing when the year and the town are as they were.
+- **Geometry was gathered in growing lists and then copied into the buffers.** `triangles()` now counts the model and writes each corner once, with the face's normal beside it.
+
+The island's roofs are built one square a frame, the nearest first, and the others keep their plain form for a frame more. After the change the same pans measure 45 to 55 ms at the Village, 35 to 55 ms at the marina and 28 to 34 ms on the residential street. The whole-island view pays for it once: a garbage collection of about 20 ms after the street is made ready, where the base build's longest piece there was 3 ms. That is under the 50 ms a browser counts as a long task, and it is said here because it is worse than it was.
+
+## A moving map keeps its shadows, and draws them again when it stops
+
+Every frame of a drag drew every building and tree twice: once from the sun, for the shadow map, and once for the screen. While the map moves, the shadow map is now drawn 1.6 times wider than the view needs and kept for as long as the view stays inside it (`src/atlas/shadow-frame.ts`); it is let go when the view leaves it, when anything that casts a shadow changes, or when zooming in has made it more than 3.3 times too wide. When the map comes to rest it is drawn once more, as tight as it always was, so a still picture is unchanged: the six bookmarks compare with the base build exactly as before this change.
+
+Measured during the scripted pan at the full level of the picture, on a processor: the median frame fell from 397 to 288 ms at the Village, 249 to 181 ms on the residential street, 165 to 149 ms at the marina and 190 to 163 ms over the whole island, and the shadow pass is drawn in about a third of the frames it was. A shadow's edge is a little softer while the map is moving.
+
+Considered and not kept: drawing fewer pixels while the map moves. The ladder already draws fewer pixels on a machine that cannot keep up, and on one that can it would soften every moving frame for nothing.
+
+## Surfaces are a screen effect, and no roof is drawn as tile
+
+Walls, roofs and paving were one flat colour a face. One shader patch, shared by every surface of the present-day scene (`src/atlas/surface.ts`), now adds a fine grain, broad faint patches on level ground and roofs, faint streaks and a little shade at the foot of a wall, and courses down the fall of a pitched roof. Glass mirrors the sky where the eye glances off it, over a dim interior.
+
+None of it is a record, and it is the same for a surveyed front and a dressed block. It is a screen effect in the sense of "Screen effects are not records": it says nothing of what a wall is made of. What kind of surface a face is, the shader reads from the face's own slope, so no building carries a label that could be mistaken for one.
+
+- **No tile.** No source in the repository says what any roof on the island is covered with: the lidar gives a roof's shape and the City gives its outline. A barrel-tile pattern on the terracotta roofs would be an invented material, however likely. Pitched roofs take the same plain courses whatever their colour.
+- **A colour stays its own.** The grain is centred, so a wall's colour averaged over the wall is the colour that was read. At its strongest it moves a wall by less than the eye tells apart side by side (`tests/surface.test.ts` checks this on every colour of the survey and of today's fronts).
+- **Past years are untouched.** The land of an earlier year and its lots are drawn by the plain material they always had. The 1952 view compares with the base build with no pixel changed.
+- **Brick, metal and small props go without.** Brick has a pattern of its own. Each surface a material takes is one more shader to compile before the first picture, so they are given only where they show.
+
+## The grain is read the cheap way, because the fine way cost a fifth of the frame
+
+The grain is a repeating tile read twice a pixel. Read smoothly between two sizes of the tile and along a slope (trilinear, anisotropy 4), it was the most expensive thing added: measured on a processor at the full level of the picture, the whole island went from 227 to 274 ms a frame, the Village from 483 to 491 and the residential street from 299 to 318, where the same build without the grain measured 233, 384 and 242. Read from the nearest size of the tile with no smoothing along a slope, it measured 238, 428 and 270. That is what is drawn. On the map every flat surface is one distance from the eye, so the two readings look the same there; on the walk the grain is a little softer down the length of the road.
+
+Considered and not kept: one reading in place of two (it saved 5 to 20 ms more and lost the broad patches, which are what shows from the map's height), and the finer reading on machines with a graphics card (it could not be measured here, and the atlas ships what was measured).
+
+## A crown is a solid heart under a shell of leaf cards
+
+This replaces the close form in "Trees come in two forms" and "One oak". Near the eye an oak is a trunk, limbs and seven rounded hearts, and over each heart nine flat cards cut to the shape of a bough of leaves (`oak()` and `leafBytes()` in `src/atlas/flora.ts`). A card's corners are lit as part of the whole crown, so the crown shades as one soft volume and its outline breaks into leaves. The leaf sheet is worked out in the page from a fixed scramble: no picture of a tree is stored. Each bough is sprays filled with small leaves, so a card shows leaves the length of a hand from the street and runs together into sprays from the map's height, with no speckle.
+
+- **The surveyed street trees and the rule-planted and lidar trees are now one drawing.** A surveyed broadleaf keeps its surveyed place, crown width and height, and is drawn as this oak.
+- **362 triangles an oak near the eye, where it was 1,048,** and 72 from afar as before. The Village close up draws 1.3 million triangles where it drew 2.2 million.
+- **Each oak leans its own way,** two to seven degrees, worked into its matrix so it costs nothing to draw. Its crown stays as wide and as tall as measured (`tests/leaves.test.ts`). Near the eye the outline also swells and narrows in two and three lobes about the measured radius, which stays the mean, so neighbours drawn from one model differ.
+- **The wind** moves the near crowns by a few centimetres on the same clock as the water, so it asks for no frame of its own, and stands still with reduced motion or on a level of the picture where the water is still.
+- **The shadow is cast by the hearts, trunk and limbs alone.** The cards would only fray its edge, and they are a third of the triangles.
+
+Not kept, each for its cost:
+
+- **A shape and wind for the far form.** Worked out in the vertex shader for every tree on the island it cost 16 ms of a 233 ms frame of the whole island, for an outline too small to tell. The far form is drawn by the plain shader.
+- **Several modelled crown shapes, and a middle form between near and far.** Each is one more draw call for each kind of tree in each of three sets of greenery. The lean, the lobes, the turn and the measured sizes carry the variety.
+- **A second, inner shell of cards.** It hid the heart between the outer leaves, and with it the leaves cost 116 ms of the Village's frame. A fuller heart does the same for nothing.
+- **Other kinds of tree, and Spanish moss.** The only species on record are in the Village street survey (`village-trees-2026.csv`): 59 broadleaf crowns read as probably live oak, 19 palms of no identified species, 3 unclear, and six City inventory points with a name, five pink trumpet trees (Tabebuia heptaphylla) and one Canary Island date palm. The date palm has a lidar height and crown and now has a form of its own (see "The one named palm is drawn as what it is"). The five trumpet trees have no measured size and stay as they were, a small tree at an estimated size, each carrying its species on its part: a form of their own would be a draw call, in the picture and again in the shadow, for five young trees, and a trumpet tree is known by a bloom the atlas has no season for. Everywhere else a crown's kind is still chosen from its measured shape. Moss is not drawn.
+- **Lidar crowns beyond the Village.** The lidar summary in the repository covers the Village only. Reading the survey again for the whole island is a new import, staged and reviewed outside the public site, and was not run here. The gap in `PROGRESS.md` stands.
+
+## The first picture is drawn plain, and the next adds the leaves and the corner shading
+
+Every shader a view needs is compiled in front of its first picture. The leaf crowns and the walk's corner shading each bring shaders of their own, and with them the first picture of the Village and of the walk came 160 to 400 ms later than the base build's. So the first frame is drawn with plain crowns and no corner shading, as the base build's was, and the frame after it adds both. The leaf sheet is drawn then too, or while the page is idle if no close view has asked for it. Making the street ready ahead of need (see "What a new part of the map costs is paid outside the frame") now waits for the first picture to be finished, where it used to start beside it and slow it.
+
+The surfaces follow the same rule. A patched material needs a program of its own, and at the full level of the picture the whole island's first picture came 200 to 240 ms later than the base build's with it (13 and 18 per cent, over three alternations of base and branch). For the first picture every patched material is drawn by the renderer's own shader, exactly as an unpatched one is (`bared()` in `src/atlas/surface.ts`), and the frame after it gives the surfaces back. Measured after that over four alternations, the first picture is within the spread of the base build's own readings at both sizes. A reader on a fast machine may see the grain arrive.
+
+## A scene that asks once is given everything at once
+
+Two of the changes above suit a map that is drawn again every frame while it moves, and broke the storm replay, which asks for a view's detail once and counts what it holds on the card. The island's roofs built one square a call, so the replay's roofs arrived a square at a time across a tour; and a form of tree with no tree to draw was not sent to the card until it had one, so the count crept up on a second tour. The replay's own test caught both (`storm-theatre.spec.ts`, "do not grow": 101 geometries against 93). The base build passes that test and this branch failed it until `detail(..., all)` in `src/atlas/street/mesh.ts` and `steady()` in `src/atlas/flora.ts` were added, which the replay now calls. The atlas keeps both savings.
+
+## Sign lettering is a distance from the letter's edge, not a picture of it
+
+A sign's words were drawn once into a picture 1,024 texels wide and 64 high, in colour, and the picture was stretched over the sign. Close to, the letters went soft and stood in a grey smudge of their own blur. Forty signs took sixteen megabytes of the card's memory before the smaller copies the card keeps of every picture.
+
+The words are now kept as a field (`src/atlas/street/letters.ts`): for every texel, how far it lies from the edge of a letter, in one byte. The shader finds the edge again at whatever size the sign is seen and eases it over one pixel, so a letter is as sharp from the kerb as from across the street. Seen small, where one pixel covers a whole letter stroke and more, the value is used as it stands, which keeps the weight of the words and does not break them into the strokes that happen to pass the middle. Each sign has a cell as wide for its height as the sign, so no memory is spent on blank picture, and the colour is the sign's own, carried on its corners.
+
+The brief asked for a field of several channels, which holds sharp corners at a letter's joints. That needs the outlines of the typeface, and the atlas draws its signs with whatever face the reader's machine gives for Arial, through the canvas. A field of one channel is made from that same drawing on the reader's machine in about the time the picture took. Its corners round off below about a texel, which at 48 texels to a line of letters is finer than a pixel at any distance the walk reaches. No font file was added to the repository.
+
+What is on a sign is unchanged: the words, their colour, their size on the sign and the rule that a sign appears only where its business was seen that year. Measured on the software renderer at 1440 by 900: the card's textures at the Village close up take 36.1 MB where the base build's took 63.6, and on the walk 73.2 MB where it took 99.5. The lettering is one draw call and one shader, as it was.
+
+Worse in one way: in the base build the blur gave small lettering a dark surround that read as heavier type. Without it the smallest signs across the street are a little lighter, and truer to the sign.
+
+## A kept picture of the still scene was not built, because nothing here could measure it
+
+The plan was to try keeping the still scene as a picture with its depths, and to draw only the water and what moves over it each frame. It was not built. The atlas draws a frame only when something changes, and it moves the water only on a machine whose last two frames each took under 50 ms. A kept picture saves nothing on a slower machine, which is already holding still, and on this machine, which has no graphics card and takes 200 ms and more a frame, the water never moves, so there is no frame it would have made cheaper to measure. On a machine with a card it would save work, at a cost to the picture that is known in advance: the kept depths are one a pixel, not one a sample, so everything that moves would meet the still scene along a stepped edge, the shoreline included, unless the water were drawn first and the kept picture laid over it by its coverage. That is a real piece of work with a visible risk and no figure behind it. The budget's rule is to ship what was measured.
+
+It stays open in `PROGRESS.md`, to be tried on a machine with a graphics card.
+
+## Shade in a corner comes from three cheap things, and none of it is baked into the corners of the model
+
+The plan was to work out for every corner of every building how much of the sky it sees, once, and to carry that figure on the model. A building here is a few flat faces: a wall is two triangles from end to end, a flat roof a handful, and every corner of a flat roof lies on its edge. A figure carried only at those corners is blended evenly across the face between them, which shades a whole wall a little and puts nothing at its foot. To show at all, the faces would have to be cut much finer, and the whole island is already 870,000 triangles a frame.
+
+What gives the map view its contact shade instead:
+
+- **The band on the ground at a building's foot** (`skirts`, `src/atlas/street/mesh.ts`), which the close view always had and which now falls fast in the first half metre and slowly from there. Same draw call.
+- **Shade toward the foot of a wall**, in the surface shader, by the height of the pixel above the ground.
+- **The sun's own shadow**, which draws the line under a roof's rim, an awning and a tree.
+
+All three are a screen effect and record nothing. The walk keeps its measured corner shading (GTAO) where the machine has room for it. In the map view that pass is one more picture of the whole scene and is not drawn: on this machine it could not be shown to fit.
+
+## Roofs keep the tone they had, and the boxes on them stay where the rule put them
+
+No source in the repository says what a roof on the island is covered with or what colour it is. The lidar summary gives a roof's shape, its deck and its highest return. The tones a roof is drawn in come from `dress` (`src/atlas/street/surround.ts`), chosen from the building's id, and that file says of them that no tone is a claim about the building. That stays as it is.
+
+- **No colour from the air.** The plan allowed colour from a public-domain photograph from the air. None is in the repository, and bringing one in is a new import for the owner to review.
+- **No named covering.** Membrane seams, ballast, tile ridges, shingle tabs and metal seams each say what a roof is made of. The shader draws plain courses down a pitched roof and broad faint patches on a flat one, the same on every building.
+- **The boxes on flat roofs are placed by rule, and say so.** `adorn` puts one to four housings on a flat roof of 120 square metres or more where the lidar found something at least 0.6 m above the deck, no taller than what it found, at places chosen from the building's id. That the roof carries something is from the survey. How many, where and how big is not, and the part is labelled "Illustrative. Windows and rooftop plant are placed by rule and record nothing about the building." Finding each unit as a bump in the survey needs the survey's points, and the repository holds only a summary of each building. The boxes stay, labelled as they were.
+- **A flat roof already has its rim.** The dressing gives it a low parapet no higher than the roof's highest return, and the sun's shadow draws the line inside it.
+
+## The street's paving is left as surveyed, and nothing is drawn worn
+
+The street already draws what the plan asked to keep: paint fitted to the lidar's lines, gutter and kerb lines from the lidar's ground heights, an apron from gutter to kerb, and the walk scored every 1.5 m, with the part saying that the joints are not surveyed. Paint is drawn as shapes, not as a picture, so its edge is as sharp as the screen at every zoom, and drawing it again as a field in the shader would change nothing a reader could see.
+
+Not drawn:
+
+- **Wheel paths, an oil line in each parking bay, and patches in the asphalt.** Each is a claim about wear at a place, and no survey gives it. Drawn by rule they would also need every piece of road to know where its lanes run, which the model does not carry.
+- **Worn paint.** The lidar read each line where it is bright enough to find. How worn it is was not read.
+- **Corners rounded to the City's kerb lines.** The repository has no kerb line from the City. The kerb is the lidar's, every 2 m along East Davis Boulevard, and a corner is as round as those readings make it.
+- **Manholes, drains and utilities.** No dataset in the repository maps them.
+
+The asphalt takes the surface shader's grain and broad patches like every other level surface.
+
+## What was already cheap was left alone
+
+The plan listed four ways of making the existing scene cheaper. Measured at the start (`docs/atlas-fidelity-plan.md`), a frame's time on this machine went on trees, on the shadow pass and on water shaded where it could not be seen, not on the number of things drawn.
+
+- **Merging by material, a tile at a time.** The island is already one mesh a 400 m square, and the Village one mesh drawn once a finish. A view draws between 55 and 140 things.
+- **`BatchedMesh` for buildings that must stay selectable.** Selection already survives merging: every triangle carries the id of its building.
+- **Compressed textures.** The scene's own textures are small and made on the reader's machine: a grain of 128 by 128, a leaf sheet of 512 by 512, and the lettering, which went from pictures to a field at about a tenth of the size. There is no large picture to compress, and a decoder would be more to download than all of them.
+- **Geometry built ahead in the catalog step.** What a new part of the map costs was moved out of the frame instead, into idle time (see "What a new part of the map costs is paid outside the frame"). Shipping it built would add to the download what is now worked out while the page is idle.
+
+## 220 East's patio cover is the plainest awning the record allows
+
+It was drawn as a flat dark roof on thin posts. No source records posts or a solid roof. The April 2022 view gives a dark canopy over a front patio and its colour (unt-3215, clr-6208, fur-6220), and the City's permit of 24 May 2011 an awning for the restaurant (evt-3215). So it is one sloped plane off the wall in the recorded colour, with no posts, no valance and no seams, ending short of the umbrellas the same view saw standing in the open. Its pitch and its reach are ours, and the building's note says so. Whether it is cloth or a solid roof, what carries it, and whether it stood through the 2024 storms and the 2025 repair permit are not recorded. A photograph settles it, and the shots are listed in `docs/pull-requests/atlas-fidelity/fronts-audit.md`.
+
+Every other front of the Village was read against its survey rows in the same pass, and the table is in that file.
+
+- **A valance is drawn only where the survey records one.** That is 218, where the sign is on it. Only today's overlay can set one, so no earlier year is given a valance it was not seen with.
+- **304's frames follow the survey:** white on the yellow units and green at 304 E, where they were drawn dark throughout.
+- **Two fronts where the record disagrees with itself are left as they were.** At 211 to 213 the look reads a flat canopy and the survey none, from the same April 2022 view. At 215 the survey runs the red awning across three units and the look across two. Both conflicts stand in the record and both are on the shot list.
+- **Glass is not set back in a reveal.** The glazing stands a little proud of the wall. Setting it back means cutting the wall around every opening and moving every sign lettered on glass, for a gain barely seen from the walk.
+- **No scalloped valance, striped cloth beyond the one recorded, pergola or louvred canopy was added to the kit,** because no front is recorded with one that is not already drawn.
+- **No prop was added.** Every row of the furniture survey is already drawn or left out with its reason, and no source in the repository maps a bench or a planter.
+
+## The one named palm is drawn as what it is
+
+`tre-6240` is the only tree in the Village the City's inventory names as a Canary Island date palm (Phoenix canariensis, inventory 37224), and the lidar gives it a height of 12.7 m and a crown 13.3 m across. Every surveyed palm was drawn as one cabbage palm scaled to its crown, so this one came out as a head of fan leaves each several metres wide: the largest shapeless thing in the Village. It now has its own form (`datePalm`, `src/atlas/street/props.ts`): a straight trunk as thick as the inventory's 18 to 23 inches, and a head of 64 long feather leaves, the longest ending at the edge of the measured crown and the highest at the measured height.
+
+The species, the height, the crown and the girth are the record's. How many leaves, how they arch and their greens are the drawing's. The other 19 palms have no species on record and stay the cabbage palm. It is one more draw call in the Village views, in the picture and in the shadow, and those views still draw fewer than the base build did.
+
+## Boats are lofted, and still record nothing
+
+Every boat is scene dressing, as before: its kind, its place, its length and its paint are the harbour's rule, unchanged. What changed is the drawing. A hull is faired through the stations it already had and shaded as a curve, darker toward the water, and stands in a faint ring at the waterline. Cabins taper and masts are round. The fleet holds each boat in a fine form and a plain one in the same mesh and draws one run of it by the boat's size on screen, so it is still one draw call with the decks' material, and the shadow always takes the plain form. From across the island a boat is now fewer triangles than it was.
+
+- **No rocking.** A slow bob and roll needs a shader of its own, compiled before the first picture. Cut for that cost.
+- **Berths can empty and lamps can be lit, and neither is used here.** `away` and `lights` on the harbour are for the clock (see the time of day work). With neither called, the picture is the one above. Which cabins would be lit, three in ten, is the drawing's and not a count.
+- **Trailers stand on the ground.** They were drawn 0.42 of a hull's length above it.
+
+## The atlas has one clock, and today's map is drawn at the time in Tampa
+
+Today's island and today's Village are drawn at a time of day: the real time in Tampa unless the
+reader chooses one. The time is held by one clock (`src/atlas/clock.ts`) and read once a frame by
+the one drawing loop (`src/atlas/loop.ts`), which `src/atlas/scene.ts` now uses in place of its own
+frame handle. Tampa's wall time and the instant are converted through `Intl` for America/New_York,
+never by a fixed offset.
+
+- **One timer.** A live map with nothing moving draws no frames, so the clock sets one timeout for
+  the next minute. Only a paint re-arms it, and it is stopped while the page is hidden. There is no
+  second animation frame, no interval and no clock for a layer.
+- **Everything is worked out from the time, never added up frame by frame.** The same time always
+  gives the same picture, so a scrub backward, a link and a screenshot all agree.
+- **A change of time rebuilds nothing.** It sets light values, three numbers on the shared surface
+  shader, one on the lamp mesh, one tint for all the sign lettering and, when the minute changes,
+  the corners of the boats that have left or come back.
+- **A past year has no time of day.** It keeps the fixed sun and its still look. The year control
+  decides, and the clock is not shown.
+- **The time is never eased,** so reduced motion needs no case of its own: a change of time is one
+  new picture.
+
+## The page opens live, and the fixed sun has an address of its own
+
+The owner's brief asks for a live default. The pictures and measurements of the fidelity work were
+all made under one fixed sun, and a page that opens at the real time would make every one of them a
+different picture. So there are three states, not two: live (no `at` in the address), a chosen time
+(`?at=2026-12-19T21:00`, Tampa time) and the fixed sun (`?at=fixed`).
+
+- **The scene given no time draws the fixed sun.** That is what a past year gets and what
+  `?at=fixed` asks for. Checked against a build of the commit this branch started from: the same
+  view is the same in every pixel.
+- **The page's choice is one constant,** `opensLive` in `src/atlas/day-clock.ts`.
+- **The harness asks for the fixed sun by default.** `address()` in `scripts/atlas-bookmarks.mjs`
+  adds `at=fixed` unless a time is asked for, and the kept-picture test asks for it too.
+- **A chosen time is kept within twelve months of today,** because the buildings are today's on
+  every date and the label says so. A time in the hour the spring skips moves forward to the first
+  real time; a time in the repeated autumn hour means its first occurrence.
+
+Considered and not kept: opening under the fixed sun with "Now" one press away. It keeps every old
+link's picture, and it is not what was asked for.
+
+## The time control is a chip that opens, apart from the years
+
+The years run along the bottom of the map. The time of day is a chip at the map's top left, under
+the note about the land (on a phone at the lower left, above the years with a record), so the two
+cannot be taken for one another. Closed it shows the time, the part of the day and whether the map
+is live. Open it has the slider, sunrise and sunset for the date, six quick times, the day stepper
+and "Now".
+
+- **Every control is at least 44 px each way,** a button or a range input, with the time as text.
+- **On a phone the open panel is cut down,** because it lies over the map it changes: no heading,
+  no scale under the track, the note as far as its colon. It still covers the middle of the map
+  while it is open. Closed, it gives up its icon when "Now" stands beside it, so the pair ends
+  short of the pins at the island's south end.
+- **The time is announced when it settles, and live mode once,** not every minute.
+- **Without WebGL** the time, the part of the day and any event are a line of text.
+
+## Night is brighter than night, so the map can still be read
+
+Under the horizon the light rig falls to a night of its own (`nightlight` in `src/atlas/light.ts`).
+At its first strengths the whole island at 9 PM was a dark shape on black water. The night sky
+light was raised from 0.74 to 1.2 on the map and from 0.98 to 1.55 on the walk, and the water's
+night tone from `#22304d` to `#2b3a5a`. That is under a fifth of the day's sky light. The whole
+island at night is still the weakest picture of the set.
+
+- **Midday is untouched.** For a sun 24 degrees up or more the rig returns the fixed-sun day's
+  values, with only the direction moving, so survey colours hold through the middle of the day.
+- **Shadows are drawn again when the sun has moved 0.2 degrees,** and not at all once it casts
+  nothing.
+
+Not built: moonlight, and lights reflected in the water.
+
+## Only the lamps the survey shows are lit, and nothing else on the island
+
+After dark the Village's street lamps glow: a halo at the head and a warm pool on the ground, one
+mesh and one draw call, with no real light added to the scene (`src/atlas/lamps.ts`). It is in the
+scene only at night, in the Village close-up, on today's map.
+
+- **Three of the survey's thirteen lights are lit:** the two lanterns and the cobra head, the
+  forms a dated street view shows carrying a lamp. The nine poles that only the lidar found may be
+  utility poles, signals or sign posts, and the plain shaft carries no lamp in the record, so they
+  stay dark.
+- **No lamp is lit anywhere else,** because no lamp is mapped anywhere else. A dark street on the
+  rest of the island is a gap in the record, not a finding that it is unlit.
+- **That the lamps are on, their colour, their brightness and the width of the pool are
+  illustrative.** No lighting survey stands behind them.
+
+## Lit windows are dressing, the same pane every night, and never a count
+
+A share of the windows is lit after dark. Each has a fixed place in the order windows come on and
+go off, so the same windows are lit at the same time on any visit, and one lit at a small share
+stays lit as the share grows. The share follows the hour: none by day, most in the evening, few
+after midnight (`nightOf()` in `src/atlas/day-clock.ts`, from the habits in
+`src/atlas/day-rhythm.ts`).
+
+- **Modelled panes** (the Village's shopfronts, the rows of windows on the larger blocks, the
+  hospital's ribbons) are lit whole or not at all, by the mean of the shop and home habits. Around
+  the island they are drawn with the walls, so the walls' shader lights them.
+- **Houses have no modelled windows, so the wall's shader draws lit ones after dark**
+  (`baysOf()` in `src/atlas/surface.ts`, `lamplit()` in `src/atlas/street/surround.ts`). A plain
+  wall standing on the ground is cut into bays of about 3.4 m and storeys of about 3 m, clear of
+  its corners, with one pane to a bay and a storey; the share lit follows the homes' habit. Three
+  bytes a corner carry the wall's bays, storeys and its own number. By day nothing of it is read:
+  a house by day is the plain mass it was, in every pixel. From far off, where a pane is less than
+  a pixel, the wall takes the light of its lit share and nothing glitters.
+- **These windows record nothing.** No house's windows are surveyed: their number, their place and
+  which are lit are scene dressing, and the note beside the control and the About page say night
+  lights are illustrative. Buildings under 45 square metres, garages, hangars and the hospital's
+  main complex are not given them.
+- **It is not a count of anything,** and no window is a real light: nothing is added to the
+  scene's lights.
+- **One share for every modelled pane.** Tampa General has a habit of its own in the data, but its
+  panes share a mesh and a shader value with the rest, so it is not yet drawn apart.
+
+## The day's rhythm and the events are data, and no traffic is drawn
+
+Map life has not landed, so nothing moves by the hour. The day's twelve patterns
+(`src/atlas/day-rhythm.ts`) and the dated events (`src/atlas/calendar.ts`) are data and pure
+functions with tests. Building cars and people here would have put uncounted activity on the map
+with nothing reviewed behind it.
+
+- **Each pattern carries the basis the brief gives it:** described by the owner, from research, or
+  a plausible assumption. The three the brief gives no basis (Afternoon, Cruise departures, Tampa
+  General) and "Ordinary daytime" stay marked illustrative.
+- **Every event is a label only.** When the chosen time falls inside a listed event its name and
+  date appear by the clock; nothing is animated for it. The Holiday Lighted Boat Parade is marked
+  as listed, not as held, and its two sources' disagreement about the end is kept.
+- **The events' sources were not read again** in the sessions that wrote this. Their pages cannot
+  be reached from the machine it was written on, and each record says so.
+- **Yacht club racing is not listed.** Its dates are to come from the club's published calendar,
+  which was not available, and are not to be worked out from the moon.
+- **The one thing that follows the rhythm is what was already there: the boats at their docks.**
+  On any day a modest share of them is out (a tenth on a weekday, about a fifth at a weekend, as
+  illustrative shares and not a count from any marina), some in the morning and some in the
+  afternoon, and every boat is home by half an hour after that date's sunset. A boat that is out
+  leaves an empty berth; none is drawn under way. After dark the cabins of a few of the boats
+  afloat and the masthead lamps of the moored ones are lit; which boats is the marina's own fixed
+  choice (`lampShare` in `src/atlas/marina.ts`), and docked boats are mostly dark.
+
+## A moving sun is allowed a few more draws in the shadow pass, and night pays more back
+
+Under the fixed sun the shadow pass always took in the same squares of roofs and trees. With a
+sun that moves, which squares fall inside the light's box depends on where it stands, and at some
+hours that is more than `main` ever drew: 13 more draw calls at the marina at 12:30 PM in
+December, 7 more on a residential street at 5 PM, 2 or 3 more in the Village and on the walk
+(software rendering, full level, `docs/pull-requests/atlas-time-of-day/README.md`).
+
+- **It is allowed, because it could not be measured as time.** In every map view the daytime
+  frame is within 5% of the fixed sun's and under `main`'s. The budget's rule on draw calls asks
+  for a documented, measured allowance; this is it.
+- **A low sun costs real time on the walk, and it is inside what the fidelity work saved.** At
+  8 AM in December the walk's frame is 11% longer than under the fixed sun on a desktop and 17%
+  on a phone, level with `main` and under it. The night frame, with no shadow pass, says the
+  extra is in the shadow pass.
+- **The light's box was not shortened.** Ending the box where the tallest thing's shadow could
+  begin, in place of the length of the island, was built and measured: the same draw calls, the
+  same time, and a few pixels moved on the walk. It was taken out.
+- **Night is cheaper than day everywhere,** by 15 to 37% of the frame and 23 to 45 draw calls,
+  because once the sun casts nothing the shadow pass is not drawn. The lit windows and the lamp
+  glow are paid for out of that.
+
+## On a phone the open clock lies over the map, and that is not what was asked
+
+Closed, the clock is a chip low on the left that stands clear of the years, the layer switch, the
+pins and the names. Open, on a 390 px screen, its panel covers about half the map's height, pins
+and names with it, until it is closed. The brief says the control must not cover them. The panel
+was kept as short as its contents allow, and that is not enough: the fix is to dock the open
+panel under the map on a phone, which moves where the panel is rendered and was left for a change
+of its own. It is recorded here and in the pull request so that it is not read as done.
+
+## Things move on today's map, as an illustration, and this replaces "no traffic is drawn"
+
+The time-of-day work recorded the island's day as data and drew none of it. The owner's brief of
+2026-12-20 for map life asks for the island to be seen living: cars, golf carts, people, boats,
+light aircraft and the hospital's helicopters, changing with the hour, the day of the week and
+the season. That brief is the authority for this entry, and where it differs from the entries
+above ("no traffic is drawn", "yacht club racing is not listed") it replaces them.
+
+- **Nothing that moves is real.** No car, boat, aircraft or person is a record of one, none is
+  labelled, none can be selected, and no trip begins or ends at an address: homes are junctions
+  of the street graph. The notice beside the time control and the About page say so in words.
+- **Today only.** The movers are made for today's island at a time of day. They are not drawn
+  for any earlier year, under the fixed sun (`?at=fixed`), or on the walk, whose close view
+  needs better models than a miniature does.
+- **The patterns are described or assumed, never counted.** Each keeps its basis label in
+  `src/atlas/day-rhythm.ts`, and the research note says which is which.
+
+## The movers have a clock of their own, and a held hour is played for thirty minutes
+
+Where anything is, is a pure function of one number, the movers' time `sim`, and of fixed seeds.
+Nothing is stepped from one frame to the next, so the same `sim` gives the same island whether
+the clock ran there, was dragged there or was opened from a link.
+
+| Mode | The movers' time |
+| --- | --- |
+| Live | `sim` is the atlas's time. Two browsers show the same island. |
+| Held at a chosen time | `sim` is the held time plus `run`, the display time since the clock was last set, at most a quarter of a second a frame. After thirty minutes `run` starts again from nothing. |
+| The slider, a quick time, a day step, "Now" | The clock is set, so `run` is nothing and the island is that of the new time. A move of more than two seconds is a jump: everything is drawn faint and comes back over 0.6 s, so nothing is seen to leap. |
+| Reduced motion, the lowest level, a machine that cannot keep up | `run` stays at nothing. The movers stand where the time puts them and no frame is asked for. |
+| Map life off, the fixed sun, an earlier year, the walk | No movers are stood and nothing is worked out. |
+
+- **Why a held hour moves at all.** The brief recommends that light and activity stay at the
+  chosen time while things carry on moving. A frozen street reads as a fault.
+- **Why it starts again.** Left to run, a held five o'clock would become six with the light still
+  at five. Thirty minutes is long enough that the restart is rarely seen and short enough that the
+  hour's traffic is still the hour's. The restart is a jump, so it fades.
+- **How a picture is reproduced.** With reduced motion a held time `T` draws exactly the state
+  of `T`: this is what the screenshots and the determinism tests use. Without it, the canvas
+  carries the second being drawn and `run` (`data-life`), so a test can read which instant it has.
+- **What it costs.** A boat's leaving is on the movers' clock, so in a held scene a berth can
+  empty up to thirty minutes "after" the held time. Light, lit windows and lamps stay at the held
+  time exactly.
+
+## What moves is drawn by the atlas's one loop, under the water's rules
+
+No loop, timer or animation frame was added. `atlasLoop` calls the scene's `paint`, which works
+out `sim` once and stands the movers; the frame-end rule that keeps the water moving now reads
+"the water may move, or something on the map may". It is the same timer, the same pause that
+doubles to a minute on a machine that cannot keep up, and the same things stop it: reduced
+motion, a hidden page, a canvas out of sight, the lowest level, two slow frames in a row. With
+nothing astir and no water in sight the atlas draws on demand, as before.
+
+- **A slow machine shows a still island, not an empty one.** At the lowest level, and wherever
+  the water is stilled, the movers stand where the time puts them.
+- **`?atlasflow=1` exists for the tests.** The test machine has no graphics card and would still
+  everything after two frames, so the rules of motion could not be seen at work. The flag keeps
+  things moving there, as `?atlaslevel` holds a level; nothing in the atlas links to either.
+
+## Three draws for everything that moves, and none of it lights or shadows the scene
+
+- **Solids.** One mesh holds a fixed number of copies of each of twenty models. A small float
+  texture holds each copy's place, turn, size, colour and how much of it is there, and the
+  scene's Lambert shader is patched to read it. An `InstancedMesh` for each model would be
+  twenty draws; this is one. A copy not in use has no size.
+- **Shadows.** One mesh of flattened boxes laid along the sun's direction on the ground or the
+  water. Movers take the scene's shadows and cast none into its shadow map, so the map is not
+  drawn again in every frame that something moves. On the water the shadow is faint.
+- **Lights.** One additive instanced mesh of soft quads: headlights and tail lights, boats'
+  white lights, wakes, an aircraft's lights, the runway's edge lights and the airport's beacon.
+  There are no light sources.
+- **Room.** 36 saloons, 32 taller cars, 18 pickups, 16 carts, 110 people, 28 dogs, 16 bicycles,
+  5 aeroplanes, 2 helicopters and 57 boats of eight kinds. A mover with no room is not drawn.
+  Lower levels draw a share: all, 85%, 65%, half.
+- **Far off, things are drawn larger.** At the whole-island view a car is a pixel. Vehicles,
+  boats and aircraft are enlarged up to three times, people up to 2.2 times, and never beyond a
+  few pixels; from the middle zooms in everything is its true size. People are left out where
+  even an enlarged person would be under a pixel and a half.
+
+## One-way streets are read from the map's shape, and carts have a map without bridges
+
+The atlas's extract of OpenStreetMap kept each way's points and kind and dropped its tags. A way
+with a point off the land is a bridge span, one-way in the order of its points; that direction
+carries on until the first real junction; a closed way is a roundabout; two short ways sharing
+both ends are the sides of a median. Everything else is two-way with traffic on the right. These
+are inferences, not a survey of signs (`DATA_SOURCES.md`, M01, R24).
+
+- **Golf carts are routed on the same graph with the bridge spans taken out,** so no cart route
+  can cross one, and a test holds every cart more than 8 m from a span at every hour of a week.
+- **The map ends a short way out on each span.** Cars come into being at the end of the inbound
+  span and go at the end of the outbound one, fading over a few seconds.
+- **There is no give-way.** Cars of one timetable keep their distance by leaving at different
+  times; where streets cross, two can pass through each other. It is rare enough at this size
+  to be left, and it is listed as a weakness.
+
+## Weekday traffic has the described shape as cars setting out, not as cars present
+
+The brief describes the Davis Boulevard count pattern: quiet from about 2 to 5 AM, a morning
+peak about 7:15, midday at 60 to 70% of the evening peak, the evening peak from about 4 to 6 PM,
+activity until about 8 PM and quiet after about 9. The count itself is not in this repository
+and was not read (R23), so the levels are the atlas's own drawing of that description, and the
+pattern is marked "described by Seb" with the levels as an assumption.
+
+- **The shape is held in trips.** The number of cars setting out in an hour at midday is 60 to
+  70% of the evening peak's, and a test holds it. The number of cars on the island at once is a
+  different thing: in December about 45% at midday, because trips to the beach for the sunset are
+  long and overlap the evening peak.
+- **The weekend is an assumption** and is labelled one: a later, flatter day.
+- **Changed together:** the levels, the basis labels, `tests/day-rhythm.test.ts` and
+  `docs/3d-atlas-animation-research.md`.
+
+## A boat under way is the boat that lay at the dock
+
+`boatTrip(seed, ms)` gives, for each docked boat, when she leaves and when she is home, and
+`boatAway` is the same numbers: her berth empties in the frame she sets out and fills in the frame
+she ties up. A test steps a day at quarter-second intervals round every departure and return and
+never finds a boat in both places.
+
+- **Where boats may go is worked out from the atlas's own shore and docks.** There is a lane
+  round the island well off the shore, and for every berth a way out to it that keeps off the
+  land and the decks. It is not a charted channel, and no chart was used (M04, R25). Harbour
+  Island is not drawn, so on the Seddon Channel side the lane is held near Davis Islands.
+- **Boats do not pass under the bridges.** The map has no water beyond them.
+- **Racing is drawn in the windows the brief gives and no others:** Thursday evenings from April
+  16 to October 8, 2026; the Full Moon series on December 17, 2026 and January 21, February 18
+  and March 18, 2027, about a 7 PM first warning; and an occasional Sunday afternoon. Which
+  Sundays, the hours a fleet is out and where the course lies are the atlas's choices. No race
+  day is computed from the moon, and the club's calendar is still to be cited (R21).
+- **The water taxi** passes the northern tip in the hours the brief gives. The Cross Bay Ferry,
+  which stopped on April 30, 2025, is not drawn. The public ramp was not moved.
+- **Sails go up when a boat reaches open water,** not gradually: the sailing model replaces the
+  bare one.
+
+## Aircraft fly small circuits on the brief's sides, and helicopters use the scene's two roof pads
+
+- **The runways and taxiways are the atlas's own** (OpenStreetMap). Each runway's centreline is
+  the long axis of its mapped outline. Circuits are flown on the side the brief gives: 04 right,
+  36 right, 22 left, 18 left. All four fall over the water east and south-east of the field.
+- **The circuits are smaller and quicker than real ones:** about 700 m wide and 240 m high, so
+  that a whole circuit can be seen on the map. One runway is in use for three hours at a time.
+- **Mostly daylight.** Most movements fall between 7 AM and 7 PM, the hours the brief gives for
+  staffing, with an occasional one in the evening and almost none overnight. After dark the
+  runway's edge lights and a white and green beacon are drawn, as lights only.
+- **The helicopters are generic and follow no schedule.** They stand for the air ambulances that
+  use Tampa General, in no operator's colours, about a dozen visits a day and a few at night.
+  They land on the two rooftop pads the scene's dressing already draws on the Bayshore Pavilion
+  (`src/atlas/street/surround.ts`). Where those pads stand on the roof is illustrative, not
+  surveyed (M10, R27). OpenStreetMap's ground helipad points and the airport's helipads are not
+  used.
+- **Shadows from the air fall on ground level,** straight through any building under them.
+
+## Left out of map life: construction, school traffic, commercial shipping, earlier years
+
+- **Construction.** The brief allows crews only at a lot the scene already identifies as cleared
+  or rebuilding. The scene identifies none, and no building may be added, removed or changed to
+  make one.
+- **School buses and drop-off.** Excluded by the brief.
+- **Commercial shipping (stretch milestone 5).** It needs Harbour Island, the mainland and port
+  shorelines and the charted channels, none of which the atlas has. Drawing a ship past an island
+  with no far bank would put it in the wrong water. The Gasparilla invasion stays a named event
+  with no route.
+- **Life in earlier years (stretch milestone 6).** Nothing modern is drawn in an earlier year, and
+  nothing of the period was built: there is no dated record here of what moved, where.
+
+## The map life switch stands in the clock, on the sunrise line
+
+One switch, on by default, kept in the address as `life=0` when off. It is in the open time
+panel because the panel is the one control present wherever the movers are drawn, on the island
+and in the Village, and because the notice that they are illustrative is there.
+
+- **It adds no height.** It first had a row of its own, 50 px tall. On a phone that pushed the
+  panel's slider under the landmarks' bar, and in the Village it put the switch under the
+  timeline where it could not be reached. It now shares the line of the sunrise and sunset.
+- **What takes the finger is 44 px high,** as every part of the clock is on a phone. It reaches
+  up over the foot of the slider's row, below the thumb, and stops short of the quick times.
+- **The open panel still covers half a phone's map.** That is the weakness recorded above for the
+  time-of-day work; this change does not make it larger and does not fix it.
+
+## With nothing that moves in sight, the view is looked at five times a second
+
+Map life first kept the loop drawing thirty times a second whenever anything was in being
+anywhere on the island, which is nearly always. A view of dry streets with no car in it was
+drawn as often as one full of them.
+
+- **What counts is what is in or near the view.** Each frame counts the movers within the view's
+  reach and a little more. With none, and no water in sight, the water's one timer waits 200 ms
+  in place of 30 (`paceFor` in `src/atlas/quality.ts`).
+- **It is a compromise, not a return to rest.** The view is still drawn five times a second so
+  that a car coming into it is met at the edge. Coming fully to rest needs the movers to say when
+  the next of them will arrive, which they do not yet do.
+- **A held hour keeps its pace.** The movers' clock advances by at most 250 ms a frame, so a
+  200 ms wait and a frame still add up to less than a stride, and a test holds that.
+- **A thing that stands where it is does not count** once it has come: a parked car asks for no
+  frame.
+
+## The Village has its own people and its own parked cars, laid on the street model's ground
+
+Looked at closely at a weekday lunch, the Village read as deserted: about one moving car in the
+block, nobody on foot and every painted stall empty. The brief asks for more in the Village at
+lunch, and says to improve what looks wrong.
+
+- **People walk the two pavements,** not the street graph. The graph has no pavements: it sent
+  people down the alley and through the car parks behind the shops. The lines they keep are laid
+  on the street model's own ground (`src/atlas/life/village.ts`): 13.1 to 14.1 m from the
+  centreline, behind the kerb line where it stands farthest out and clear of the nearest shop
+  front, at the walk's height, and down to the carriageway where a line crosses Biscayne Avenue.
+- **Cars stand in the marked spaces the lidar shows:** one between each two stripes of a bay that
+  a car drives into nose first from its own side of the street, with stripes a car's width apart
+  that stop short of the travel lanes. That is 41 spaces in five bays. Three bays are left empty
+  because what they mark is not known: their stripes are closer than a car is wide, or slant the
+  other way, or reach into the lanes. The City's 85 parking points are not used: they say a space
+  exists, not where its stripes are, and a car must stand between stripes that are drawn.
+- **Both are numbered by the Village's own pattern** (`activity('village')`), which the day's
+  rhythm already described as "cars and people in the Village". About nineteen people at lunch
+  and fifteen in the evening, five or six between, and nobody at the level the Village keeps
+  overnight, when its doors are shut. About half the spaces at lunch and in the evening, a fifth
+  between, one or two cars overnight. Every number is illustrative.
+- **A parked car is not traffic.** It has its own kind, so the weekday shape, which is a rule
+  about cars on the move, does not count it. It carries no lights, is its true size at any
+  distance, and comes and goes by fading over three seconds: it is not seen to drive in.
+- **What was tried and dropped:** a stream of extra car trips to the Village. It made midday 85%
+  of the evening peak, outside the 60 to 70% the brief gives, so it was removed and the test was
+  left as it was.
+- **Much of the east pavement is under the Village Shops' canopy,** and people under it cannot
+  be seen from above. That is the street as it is built.
+
+## People are drawn up to half as large again, until they stand twelve pixels tall
+
+At true size a person over the Village is seven pixels tall and the pavements read as empty
+however many are on them. People are drawn up to 1.5 times their size until they stand twelve
+pixels tall, which is close in over a single block; a dog is enlarged as its walker is. Nobody is
+ever drawn taller than a car is long. Cars and boats are unchanged: their true size from the
+middle zooms in.
+
+## There is room for the most of every model there ever is at once
+
+A mover with no slot is not drawn, and one that lost its slot for a moment would blink. At the
+weekday evening peak there were, for a few seconds at a time, more saloons than slots. Room for
+cars and carts now covers the most there are at once through a weekday, a Saturday and a summer
+Thursday with a tenth to spare, and a test counts them. Room for people and dogs, which was far
+above the most ever seen, was trimmed to pay for it. Net, about 1,900 more triangles.
+
+## The owner saw the preview and asked for more, so being seen now outranks restraint
+
+On 2026-12-21 the owner looked at the preview of map life and wrote: "I don't see cruise ships,
+planes or helicopters. It should be busier, with more cars and more going on around the island.
+Make the planes at Peter O. Knight easy to see. There should always be Cessnas taking off and
+flying loops. Helicopters should land on the Tampa General building and take off again, and they
+should also do sunset tours from the airport."
+
+The brief asked for restraint: fewer believable movements over many, nothing disproportionately
+large from above, occasional helicopters, aircraft mostly by day. The first version kept to that
+and the owner could not find what it drew. Where the two disagree, the later request wins. What
+stays from the brief: geography (roads, bridges, runways, pads and water are the atlas's own),
+the weekday shape of traffic, golf carts off the bridges, the circuit sides, no schedule, no
+operator, no real vehicle, and the one loop with its rules. What gives way: numbers and size.
+
+Each entry below records what was chosen and what it costs.
+
+## From far off, what moves is drawn larger than life
+
+At the whole-island view a metre is about a fifth of a pixel. A car at its true size is under a
+pixel long and an aircraft under two, which is why nothing could be found. Each kind is now
+drawn at least so many pixels long, up to a ceiling, and at its true size once the view is close
+enough that its true size is larger:
+
+| Kind | Least length on screen | Ceiling | True size from about (at 1440 by 900) |
+|---|---|---|---|
+| Cars, carts, cyclists | 8.5 px | 11 times | zoom 10 |
+| Boats | 13 px | 7 times | zoom 7 for a 10 m boat |
+| Aircraft and helicopters in the air | 27 px | 16 times | zoom 16 |
+| Aircraft on the ground | half the enlargement of one in the air | | |
+| People | 12 px tall, 1.5 times, as before | | |
+
+The cost is plain: at the whole-island view a car is drawn about 45 m long on a road 7 m wide,
+and an aircraft in the air about 140 m long. Positions are still true: only the size is not.
+Aircraft on the ground take half the enlargement so that two on neighbouring taxiways do not
+cover each other. A rotor is carried up with the helicopter it belongs to (`Seen.above`).
+The brief's "without appearing disproportionately large from above" is not met at far zooms.
+It is met from the middle zooms in.
+
+## An aircraft is always in the circuit, on one runway a day
+
+- **A circuit is flown every 160 seconds at every hour, night included.** The timetable has a
+  place every 80 seconds. Every other place is a circuit. The places between hold an arrival, a
+  departure or another circuit: three in four of them from 7 AM to 7 PM, about a third at dawn
+  and in the evening, none at night. So one aircraft or two are always in the air and one is
+  usually rolling or taxiing. A test looks once a minute through four days and finds one in the
+  air every time, but for the pause below.
+- **This is far more than the real field flies, and circuits are not flown there all night.**
+  No count of movements was read. "Always" is the owner's word and is taken literally.
+- **One runway for a whole day,** as if by the wind, changing at about 4 AM Eastern, with no new
+  flight in the seven minutes before the change. Before, the runway changed every three hours
+  and a circuit could be flown two ways at once. Which runway a day gets is the atlas's choice,
+  the longer pair more often.
+- **A landing follows a take-off by 24 seconds and never meets one.** Each circuit is trimmed in
+  speed so that it is in the air for 184 seconds on every runway, which puts every touchdown 24
+  seconds after a lift-off at the far end of the timetable. A landing aircraft turns off at the
+  first taxiway at least 200 m past its touchdown.
+- **Aircraft on the ground keep clear of one another.** Each keeps 5.5 m to the right of the
+  taxiway's line, and each runway has one stand that aircraft leave from and another that they
+  come back to, so the way out and the way home are not the same line. A test finds no two
+  within 9 m through the busy hours of four days. Before, taxiing aircraft could pass through
+  each other, and the README said so.
+- **Cessnas.** The model is a generic high-wing single, the kind the owner names. It is not a
+  model of a Cessna and carries no type, registration or operator.
+
+## A helicopter lands at Tampa General every few minutes
+
+A place every six minutes. By day (about 7:30 AM to 8:30 PM) 85 in 100 hold a visit, at night
+35 in 100. A visit comes in over 80 seconds, stands 110 to 200 seconds with its rotor run down,
+lifts and leaves. Alternate places use alternate pads, so a pad is clear before the next arrives.
+By day a helicopter is on the roof or in sight of it most of the time.
+
+The brief asked for occasional flights, and the first version drew about a dozen a day. The
+owner asked to see them land and take off again. This is far more often than air ambulances
+fly, and no figure for the hospital was read. The About page says so. The pads are still the
+two the scene's dressing draws (M10, R27), the helicopter is still generic and red, and nothing
+is a schedule.
+
+## Helicopter tours circle the island toward sunset, from the middle of an apron
+
+- **New pattern in the day's rhythm:** "Sunset helicopter tours", described by Seb (that there
+  are tours from the airport at sunset), with a second basis of plausible assumption for
+  everything else. The research note and its test carry the row.
+- **When:** from 100 minutes before the computed sunset to 30 minutes after it, rising and
+  falling over 40 minutes at each end. A place every four minutes, nine in ten filled at the
+  full level. On 2026-12-21, when the sun sets at 5:39 PM, the first lifts at 4:16 PM and the
+  last at 5:52 PM, and from 4:48 to 5:36 PM one lifts nearly every four minutes.
+- **Where:** up from the middle of the mapped apron with the most room, out over the airfield,
+  once round the island 320 m off its outline at 150 m, the island on the left, and down where
+  it lifted. A round takes a little over seven minutes. It is over water from the airport's
+  shore out and back.
+- **Why an apron:** the atlas holds no helipad at the airport. If OpenStreetMap or the FAA
+  record one, the tours should lift from it (R28).
+- **What it is not:** no operator, route, timetable or price was read, and the yellow
+  helicopter is generic. Two tours can be in the air at once on the same line, four minutes
+  apart.
+
+## Four times the cars, about twice the people, and boats passing all day
+
+| Timetable | Before | Now |
+|---|---|---|
+| Cars over the bridges | a place every 7 s, 62% full at the peak | every 2.2 s, 70% |
+| Cars about the island | every 30 s, 50% | every 6 s, 55% |
+| Golf carts | every 20 s | every 9 s |
+| People on foot | every 4 s, 55% | every 2.5 s, 60% |
+| Cyclists | every 16 s, 70% | every 7 s, 75% |
+| Boats passing | every 45 s; 11% by day on a weekday, 20% at a weekend | every 20 s; 28% and 42% |
+
+On Monday 2026-12-21 that gives, as the mean over ten minutes, about 90 cars on the move at
+12:30 PM and about 260 at 5:30 PM, against 23 and 57 before, and 16 at 3 AM against 2. At 9 PM
+there are about nine: the night stays quiet, because the owner's own description of the day
+says it is. The weekday shape is unchanged, since every hour was raised alike, and its test
+passes as it was.
+
+Is it believable? At the evening peak a place every 2.2 seconds, 70% full at a level of 0.92,
+each way, is about 2,100 cars an hour over the bridges, both ways together. That is the order
+of a busy two-lane approach and no more.
+The count on Davis Boulevard that the brief describes is not in the repository (R23), so this is
+a judgement and not a comparison.
+
+Room for every model was raised to match, with a tenth to spare, and the test that counts the
+most at once still passes. Cars' wheels became one quad each instead of a box, which pays for
+part of it.
+
+## A walker's pace is part of the route's name
+
+With twice the people a test failed: the same time gave a slightly different island depending
+on what had been asked before. A route is kept once made, under a name. A walker's speed shaped
+the route but was not in the name, so two walkers with the same way shared whichever speed was
+asked for first. The pace is now one of four steps and is in the name. The fault was there
+before and was rare enough not to show. No other kept route had the same gap: each was checked.
+
+## Cruise ships are still not drawn
+
+The owner looked for cruise ships. They were left out with the rest of commercial shipping, and
+still are. A cruise ship leaving Tampa goes down Sparkman Channel and the main ship channel,
+east of Davis Islands, past Harbour Island and the port. The atlas draws only Davis Islands: no
+Harbour Island, no port shore, no mainland, and no charted channel. A ship drawn without them
+would cross open water where there is land, or sit in Seddon Channel where the day's rhythm
+says no big ship is ever drawn. Adding them needs new derived geography (the far shores and the
+channel line, from OpenStreetMap and NOAA charts, neither reachable from this machine), a ship
+model, and a view that reaches far enough east to show them. It is the owner's to decide and is
+asked in the pull request.
+
+## Cruise ships are drawn, with the harbour beyond the island
+
+This replaces the entry above that left them out. The owner asked for cruise ships, and later
+said where they go: "only in Sparkman Channel and the main ship channel east of Harbour Island.
+Never put a big ship in Seddon Channel." The atlas now draws the land beyond the island and the
+dredged channel, and sails ships in it. Each choice below is the atlas's own unless it says
+otherwise.
+
+- **The far shores are the chart's land, not OpenStreetMap's.** The plan was OpenStreetMap's
+  coastline. Every connection to the Overpass service was reset during the handshake, about eight
+  times, including after the host was allowed, so the land is taken from two NOAA charts
+  (US5TPAHI and US5TPAGI) instead. NOAA says their shoreline may be more than twenty years old.
+  Nothing was drawn by hand. The derivation is `scripts/port/build.py`, documented in
+  `data/port/README.md` and `DATA_SOURCES.md` (G09).
+- **The channel is the chart's, and the line in it is mine.** A ship keeps to a line between the
+  inner quarters of each dredged area, from the bay up Cut D and Sparkman Channel to the head of
+  Ybor Channel. Seddon Channel, its turning basin and Garrison Channel are carried as barred, and
+  the tests fail if any hull, drawn at any size, is over one of them or over land.
+- **The six berths are placed by me against the charted wall.** The chart gives no berths. Three
+  are for cruise ships (two in Ybor Channel, one on the turning channel) and three are working
+  berths at Hookers Point. They name places, not terminals or operators.
+- **Every ship is turned in the basin at the head of Sparkman Channel and nowhere else.** She comes
+  up bow first and leaves bow first. For the Ybor terminals she goes stern first up the channel
+  after the turn; for the turning-channel berth she is eased across square; for Hookers Point she
+  comes back down bow first. At the Ybor terminals and at Hookers Point the last few metres to
+  and from the quay are square to it, as tugs and thrusters put a ship alongside.
+- **The hours follow the brief's words, not a sailing list.** Cruise ships alongside at 6:15,
+  6:40 and 7:05 AM and away at 3:10, 3:30 and 3:50 PM; one calls every day and three at the
+  weekend. A freighter, a tanker and a barge with her tug keep their own hours. The day is laid
+  out so that no two ships are under way in the cut at once going opposite ways. No port or line
+  schedule was read.
+- **Out in the cut a ship is drawn up to 1.5 times her size,** until a cruise ship is 44 pixels
+  long, and never in the harbour. The narrowest bend has room for no more.
+- **The island's boats and aircraft give way to the port.** Where the far shores or the ships'
+  line come near, the boats' lane is brought in toward the island. Boats bound north leave by
+  Seddon and Garrison Channels, and the water taxi goes up Garrison Channel. Landings on runway
+  22 touch down 520 m further along, as a displaced threshold would put them, so that they cross
+  the ship channel at about 70 m, above the tallest funnel. The airport's real thresholds were not
+  read.
+
+## A modest pass on the cruise ship, and an escort
+
+The owner looked at the first ship close up and asked for a proper cruise ship's shape, separate
+windows, balconies, lifeboats on davits, a shaped funnel, a bridge, a wake, and an escort of a tug
+and a police boat. They asked for a modest pass in the atlas's low-poly manner, not a rebuild,
+and no line's name or livery.
+
+- **The ship.** A rounded, raked bow, sides that swell a little toward her middle, a rounded
+  stern and a dark band at the waterline. Separate windows on five cabin decks, each with a
+  balcony rail. Deck fronts that step back from the bow and are rounded. Eight lifeboats a side
+  on davits along the boat deck. A bridge with wings and a dark band of glass across its front, a
+  mast, and an oval funnel raked aft with a dark top. The pool stays on the top deck. A white
+  streak astern and a V from her quarters while she moves, drawn with the glows the scene already
+  has. The ship's mesh went from 963 corners to 7,092, and the one mesh every mover is drawn from
+  from 146,952 corners to 173,475 (18%), still one draw.
+- **The tug was already there.** The small dark boat the owner saw by the stern was the harbour
+  tug the first version gave a cruise ship. It was reshaped, not doubled: a short, stubby hull in
+  brick red, a black fender band round the sheer, a raised wheelhouse with glass all round, a
+  funnel and a mast. Brick red because a dark hull did not show on dark water.
+- **The police boat is new.** White, with a blue band, a cabin with dark glass, a light bar blue to
+  port and red to starboard, and two outboards. Police colours and no force's name or crest. After
+  dark the light bar flashes blue and red as a function of the time.
+- **Alongside in the harbour, in line in the cut.** At first both kept alongside the whole way. In
+  the whole-island view they could not be seen: the default wide view looks across the harbour
+  from low in the east-southeast, and a cruise ship's upper decks hide anything within about 85 m
+  of her far side. She comes in northbound and leaves southbound, so for half of every call the
+  escort was on that side. Drawn larger, they also ran out of room beside her in the bends. Now,
+  in the harbour, both keep alongside on the side away from her berth's wall, the tug forward of
+  her middle and the police boat aft. Out in the cut the tug leads 150 m ahead of her bow and the
+  police boat follows 150 m astern of her stern, on her own track, where they show from any side
+  and a bend takes them as it takes her. The brief's words allow both: "ahead of or alongside" for
+  the tug, "alongside or behind" for the police boat.
+- **The move between the two takes five minutes.** Leaving, the tug runs up her side and round her
+  bow and the police boat drops back round her stern; arriving, the reverse. It is finished before
+  the far view starts drawing them larger and begins only after it has stopped. Beside her each
+  keeps its place by her hull, so it cannot come closer to her side in a bend, and it moves onto
+  her track only once it is past her bow or stern. The fastest either goes is 7.1 m a second,
+  about 14 knots, the police boat catching up on the way in.
+- **Drawn larger out in the cut by their own length,** until each is 12 pixels long, as the
+  island's own boats nearly are, or the tug four times and the police boat nine times its size.
+  Neither is then wider than the ship is drawn. At their largest they keep at least 23.8 m from
+  her. They come onto the map and go off it at its edge as she does, leave her five minutes after
+  she is alongside, and come back four minutes before she sails.
+- **The routes, the harbour data and the timetable were not changed.**
+
+## The escort's far-off sizes stay as they are, for now
+
+The owner looked at the cruise ship and her escort and decided, on 2026-12-21: "Keep the escort's
+far-off sizes as they are, so the tug and police boat stay easy to spot from the overview. We can
+revisit the sizes in the later graphics pass."
+
+- **Kept:** out in the cut, the tug and the police boat are drawn until each is 12 pixels long, at
+  most four times (the tug) and nine times (the police boat) their size, and the cruise ship up to
+  1.5 times hers (`enlarge` in `src/atlas/life/index.ts`). In the harbour none is enlarged.
+- **Known to be out of proportion,** and against the brief's "without appearing
+  disproportionately large from above". Being easy to spot from the overview was put first.
+- **Left for the later graphics pass,** with the rest of how large things are drawn from far off.
+  Whether the cars', aircraft's and people's sizes should come down was not part of this decision
+  and is still open.

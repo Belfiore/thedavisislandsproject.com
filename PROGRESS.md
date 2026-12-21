@@ -15,6 +15,176 @@ Branch `cursor/interwar-1927-1945-story-pack-3bb1`. Research pack for the series
 - Photos, maps, and video leads are catalogued as links with source, date, and rights. No image or film files were committed.
 - Open questions remain on the hospital dedication day, airport opening year, and any surviving 1927-1945 film.
 
+# The atlas: cruise ships, the harbour and an escort · December 21, 2026
+
+Branch `fable/atlas-map-life`, still stacked on `fable/atlas-time-of-day` at `5d32388`, still not merged and not deployed. The owner asked: "Add cruise ships", and set where they go: "Cruise ships and other big ships go only in Sparkman Channel and the main ship channel east of Harbour Island. Never put a big ship in Seddon Channel." Having seen the first ship close up, they asked for "a modest pass, not a full rebuild of the model", and for a tug and a police boat "travelling with the ship". This entry covers both, the four commits pushed to the preview earlier today (`06a75d7` to `89f8125`) and the ship and escort after them. The account, with where and when to look, is the section "Cruise ships and the harbour" at the top of `docs/pull-requests/atlas-map-life/README.md`; the reasoning is the last two entries of `DECISIONS.md`; the derived data is G09 in `DATA_SOURCES.md` and `data/port/README.md`. Nothing under `research/` was edited.
+
+- **The harbour beyond the island is drawn,** flat, from two NOAA charts (US5TPAHI and US5TPAGI, downloaded 2026-12-21): Harbour Island, the mainland, Hookers Point, the dredged channel by its charted names and 22 lit marks. The downloads stay out of Git; `scripts/port/build.py` derives `data/port/port.json` and `scripts/compile-port.mjs` writes the ignored `public/port.json`.
+- **Ships sail in the charted channel and nowhere else.** Cruise ships come up Cut D and Sparkman Channel in the early morning, are turned in the basin at its head, lie in Ybor Channel or on the turning channel through the day and sail between 3:10 and 3:50 PM. A freighter, a tanker and a barge with her tug come and go at Hookers Point on their own hours. The tests fail if any hull, at any size it is drawn, is over Seddon Channel, its basin, Garrison Channel or land, and no two ships are under way in the cut at once going opposite ways.
+- **A modest pass on the cruise ship:** a rounded raked bow, a dark band at the waterline, separate windows and balcony rails on five decks, stepped deck fronts, eight lifeboats a side on davits, a bridge with a band of glass, an oval funnel raked aft, the pool, and a white wake and V while she moves. No line's name or livery.
+- **Her escort.** The small dark boat the owner saw was the first version's harbour tug; it was reshaped as a stubby brick-red tug with a fender band and a raised wheelhouse. A police boat is new: white, a blue band, a light bar that flashes blue and red after dark, no force's name. Alongside her in the harbour, the tug forward and the police boat aft; out in the cut, the tug 150 m ahead of her bow and the police boat 150 m astern, on her track, so that both show from the whole-island view. They appear only with her.
+- **From far off, ships are drawn larger in the cut and never in the harbour:** a cruise ship up to 1.5 times her size, her tug and police boat until each is 12 pixels long, at most four and nine times their size.
+- **The island's boats and aircraft give way to the port.** The boats' lane is brought in where the far shores or the ships' line come near; boats bound north leave by Seddon and Garrison Channels; landings on runway 22 touch down 520 m further along, so that they cross the ship channel above the tallest funnel.
+- **The day's rhythm** has cruise arrivals, cruise departures and port traffic applied, each a plausible assumption, with their tests and the research note's rows. **The About page** says the ships are illustrative and the far shores and channel are drawn from NOAA's charts and are not for navigation.
+
+**Measured (software rendering, full level, three builds in a rotating order, three passes: the base, the last push `89f8125` and this code).** A fresh frame of the whole island at 12:30 PM and 3:48 PM: at 1440 by 900 this code measured 7.0% and 3.7% faster than the base and 2.8% and 1.7% faster than the last push; at phone size 3.4% slower than the base and level with the last push at 12:30 PM, and **12.0% slower than the base and 11.2% slower than the last push at 3:48 PM, with the ship under way, in all three passes.** Seven more passes of that cell, the last push and this code alternating, did not repeat it (median 166.7 ms against 171.6; this code the slower in two of seven), and two runs of one build half a minute apart differed by 14 ms. I read it as this machine's noise, with moderate confidence. Draw calls 102, +4 on the base, none added by the ship or the escort (the far shores added one). Triangles 913,789, +8,937 on the last push and +72,721 on the base. Memory 91.5 MB, +1.1 MB on the last push and +8.7 on the base. Script in a fresh frame 2.6 to 4.2 ms, against 2.0 to 3.4 for the base. A frame while things move was not measured again.
+
+What is honest to say about it:
+
+- **The far shores are the chart's, not OpenStreetMap's.** Every connection to the Overpass service was reset. NOAA says the shoreline may be more than twenty years old. No building, quay or terminal is drawn on them.
+- **No sailing list, port schedule or escort rule was read.** The hours, the calls per day, the six berths, the line a ship keeps to, the turns, the speeds and where the escort keeps are the atlas's own.
+- **From far off the ships are out of proportion,** the police boat nine times its size. In the harbour nothing is enlarged, so at phone size a ship alongside is about 26 pixels long.
+- **The escort's move round her bow and stern is quick for a tug,** up to 7.1 m a second for a minute or two.
+- **Runway 22's displaced landing is mine.** The airport's real thresholds were not read.
+- **Motion was still not seen running smoothly:** no graphics card here.
+
+**Checks (2026-12-21, on `f6aa40c`, the last commit of code).** `npm run typecheck` clean. `npm test` 465 of 465 (457 before the ships). `npm run build` succeeds. `npm run test:e2e` with `CHROME_CHANNEL=chrome SOFTWARE_GL=1`: 160 of 160 in 12.3 minutes, the photograph test and the storm replay test included. `python research/tools/validate.py`: 0 errors, 0 warnings. `research/` is byte for byte the base's. The counts of `requestAnimationFrame`, `setInterval` and `setTimeout` in `src` are still the base's (16, 2, 36). No test was skipped, loosened or edited to pass.
+
+### Not done, and why
+
+- **OpenStreetMap's coastline** for the far shores: the Overpass service could not be reached. The chart's land is used instead.
+- **Buildings, quays and terminals on the far shores.** Not asked for, and no rights-cleared source was fetched.
+- **A fuller graphics pass on the ship and the atlas.** Left for later, as the owner asked.
+- **The Gasparilla invasion's route (stretch).** The channel is now drawn, but no route or date was read.
+- **A look on a real graphics card and a real phone.** Not available here.
+
+# The atlas: map life, busier and easier to see · December 21, 2026
+
+Branch `fable/atlas-map-life`, still stacked on `fable/atlas-time-of-day` at `5d32388`, still not merged and not deployed. The owner looked at the preview and wrote: "I don't see cruise ships, planes or helicopters. It should be busier, with more cars and more going on around the island. Make the planes at Peter O. Knight easy to see. There should always be Cessnas taking off and flying loops. Helicopters should land on the Tampa General building and take off again, and they should also do sunset tours from the airport." This entry is what was done about it. The account, with where and when to look, is section 0 of `docs/pull-requests/atlas-map-life/README.md`; the reasoning is the last eight entries of `DECISIONS.md`; the derived data is M02, M08, M09, M10 and the new M13 in `DATA_SOURCES.md`, with open questions R28 and R29. Nothing under `research/` was edited.
+
+- **From far off, what moves is drawn larger than life.** A car is at least 8.5 pixels long, a boat 13, an aircraft or helicopter in the air 27, and each is its true size once the view is close enough. Before, nothing was drawn above three times its size.
+- **An aircraft is always in the circuit.** A circuit every 160 seconds at every hour, night included, and arrivals, departures and more circuits between them by day. One runway is in use for a whole day. A landing follows a take-off by 24 seconds and turns off at the first taxiway. Aircraft taxi out from one stand and home to another, keeping right of the taxiway's line, and no longer pass through each other.
+- **A helicopter lands on Tampa General every few minutes:** a place every six minutes, 85 in 100 filled by day and 35 at night, standing two to three minutes.
+- **Helicopter tours toward sunset,** a new pattern in `src/atlas/day-rhythm.ts` with its row in `docs/3d-atlas-animation-research.md` and its tests: a yellow helicopter lifts from the middle of an apron at the airport, flies once round the island over the water and lands, from 100 minutes before the computed sunset to 30 after it.
+- **About four times the cars, about twice the people, and boats passing all day.** On a December Monday about 90 cars on the move at 12:30 PM and 260 at 5:30 PM, against 23 and 57. Nights stay quiet, as the owner's description of the day has them.
+- **A fault fixed on the way:** two walkers on one route shared whichever walking speed was asked for first, so the same time did not always give the same island. The pace is now part of the route's name.
+- **The About page** now says in plain words that aircraft and helicopters are drawn far more often than they fly, that the tours lift from an apron because the atlas holds no helipad at the airport, and that from far off everything that moves is drawn larger than life.
+
+**Measured (software rendering, full level, base and branch alternately, three passes).** A fresh frame of the whole island is 5.0% and 7.0% slower than the base at 1440 by 900 (12:30 PM and 5:25 PM) and 6.2% and 7.3% slower at phone size; the branch was the slower in all twelve passes. The Village is within 3%. Draw calls +3, as before. Triangles +55,646 where they were +35,500. Memory +6.7 MB where it was +4.3. Script in a fresh frame +0.7 ms at midday and +1.1 ms at the evening peak. While things move, map life costs 3 to 7% at 1440 by 900 and 10 to 12% at phone size (one window each). After the page opens the picture takes 0.4 to 1.0 seconds longer to stop changing, as it did in the first version.
+
+What is honest to say about it:
+
+- **Every budget in the plan is now exceeded but the draw calls,** and each overrun grew with this update: triangles by 85%, memory by more than double, script at the evening peak. I did not cut movers to get back under, because the owner asked for more of them. That was decided without a real graphics card to check it on.
+- **Things are far too big from far off.** At the whole-island view a car is drawn about 45 m long and an aircraft about 140 m. The brief's "without appearing disproportionately large from above" is not met at far zooms.
+- **The airport and the hospital are far busier than the real ones,** and circuits are flown all night. No count of either was read (R29).
+- **Nothing about the tours was read:** no operator, pad, route or timetable (R28).
+- **Two aircraft can be on the runway at once** on runways 22 and 18, well apart. For about ten minutes round 4 AM on a day the runway changes, nothing flies.
+- **With four times the cars, two pass through each other at a junction more often.** There is still no give-way.
+- **Motion was still not seen running smoothly:** no graphics card here.
+
+**Checks (2026-12-21, on the final code).** `npm run typecheck` clean. `npm test` 457 of 457 (base 407). `npm run build` succeeds. `python research/tools/validate.py`: 0 errors, 0 warnings. `research/` is byte for byte the base's. The counts of `requestAnimationFrame`, `setInterval` and `setTimeout` in `src` are still the base's (16, 2, 36). `npm run test:e2e` with `CHROME_CHANNEL=chrome SOFTWARE_GL=1`, three full runs that day: 158 of 160 on the update one phrase of the About page short of final (the photograph test, on a host the network refuses, and `storm-theatre.spec.ts:293`, 99 against 95); then on the final build **146 of 160, and fifteen minutes later 160 of 160.** The run of 146 failed ten tests of the home page that need its scripts to have started, with `production.spec.ts:54`, `viewer.spec.ts:93`, the photograph test and the storm test. Six of the ten were run alone five minutes later and passed, and the next full run passed everything. That run began seconds after a preview server left running through the rebuild was stopped, and the home page imports nothing this branch touches, but the mechanism was not found and it could not be made to happen again. No test was skipped, loosened or edited.
+
+### Not done, and why
+
+- **Cruise ships.** Still not drawn and not started. They sail down Sparkman Channel and the ship channel east of the island, past Harbour Island and the port, and the atlas draws only Davis Islands: no far shore, no channel line. A ship drawn without them would be in the wrong water, and the day's rhythm rules out a big ship in Seddon Channel. It needs new derived geography that this machine could not fetch, a ship model and a wider default view. Asked of the owner in the pull request.
+- **A frame while things move at phone size, on a real phone.** Not available here.
+- **The motion frames of the bridges, the Village and the marina** were not taken again; they show the first version's numbers.
+
+# The atlas: map life · December 20, 2026
+
+Branch `fable/atlas-map-life`, stacked on `fable/atlas-time-of-day` at `5d32388`. Not merged and not deployed. No building, lot, business or past-year data was added or changed, and nothing under `research/` was edited. The write-up, the measurements and the pictures are in `docs/pull-requests/atlas-map-life/README.md`; the plan is beside it; the reasoning is in `DECISIONS.md` and the derived data in `DATA_SOURCES.md` (M01 to M12).
+
+- **Things move on today's island, as an illustration.** Cars over the bridges and about the island, golf carts on island streets only, walkers, joggers, dog walkers and cyclists, boats that leave their berths and come home, boats passing, a water taxi, a race fleet in the brief's windows, light aircraft at Peter O. Knight, and an occasional helicopter on Tampa General's roof. How many follows `src/atlas/day-rhythm.ts`. None of it is a count, a log or a schedule, and nothing is drawn for an earlier year.
+- **The Village has its own.** People on its two pavements and cars standing in its marked spaces, laid on the street model's measured ground and numbered by the Village's hours (`src/atlas/life/village.ts`).
+- **One loop.** No `requestAnimationFrame`, interval or timer was added. Movers keep the atlas's one loop drawing through the water's existing timer and stop under the water's rules: reduced motion, a hidden page, a canvas out of sight, the lowest level, two slow frames. With nothing that moves in or near the view, the view is looked at five times a second.
+- **A pure function of one time** (`src/atlas/paths.ts`, `src/atlas/life/`): where anything is depends only on the movers' time and fixed seeds, so the same time gives the same island. Live, that time is the atlas's. Held, it is the held time plus up to 30 minutes of play, then it starts again.
+- **Three draws** for everything: one mesh of slots for the solids, one of flattened boxes for the shadows, one of additive quads for the lights. Nothing is allocated in a frame and nothing lights or shadows the scene.
+- **One switch,** "Map life", on the sunrise line of the open clock, kept in the address as `life=0`. The notice beside the clock and the About page say the movement is illustrative.
+
+**Measured (software rendering, full level, both sizes, base and branch alternately).** A fresh frame: 31 of 40 cells within 5%, 7 slower by more than 5%, 2 faster. At phone size 11 of the 16 map cells are slower by 2 to 8%. Measured again after the Village work, the whole island at 12:30 PM at 1440 by 900 is 7.8% slower at the median of eight passes. Draw calls +1 to +3. Triangles +31,300 at night and +35,500 by day; memory on the card +4.0 to +4.3 MB. A moving frame is 2 to 6% slower at 1440 by 900 and up to 15% slower for the whole island at phone size.
+
+What is honest to say about it:
+
+- Every number is software rendering on a machine with no graphics card, and motion was judged from frame sequences at a few frames a second. Nothing was seen moving smoothly.
+- Triangles and memory are over the plan's own budget (30,000 and 3 MB).
+- With map life on, a dry view with nothing moving in it is drawn five times a second. The base drew it only when the reader moved the map.
+- No give-way at junctions; cars pass through slower carts; taxiing aircraft can pass through each other. A parked car fades in and out where it stands.
+- At the whole-island view only boats and aircraft read as moving. The Village's moving traffic is about one car in the block at a time.
+- One-way streets, the lane round the island, the race course, the taxi's line, the circuits and the helicopter's approaches are the atlas's own, not surveyed or charted. Harbour Island is not drawn.
+- The facts the brief gives (the Davis Boulevard count, Sec. 14-55, the water taxi's hours, the race calendar, the airport's hours and circuit sides) were not read at their sources from this machine (R21, R23 to R27).
+
+**Checks (2026-12-20).** `npm run typecheck` clean. `npm test` 455 of 455 (base 407). `npm run build` succeeds. `npm run test:e2e` with `CHROME_CHANNEL=chrome SOFTWARE_GL=1`: 158 of 160 on the final code (base 152 of 152); an earlier run of this branch gave 158 of 159. `buildings.spec.ts:168` failed in both of this branch's full runs on a photograph host the network refuses, and fails the same way alone on the base build. `storm-theatre.spec.ts:293` failed in the final full run (99 geometries against 95) and passed in the earlier one; alone it failed two runs in three on the base build and two in three on this branch, and nothing in the replay imports map life. Neither test was edited. `python research/tools/validate.py`: 0 errors, 0 warnings. `research/` is byte for byte the base's.
+
+### Not done, and why
+
+- **Construction crews.** Allowed only at a lot the scene marks as cleared or rebuilding; it marks none.
+- **Commercial shipping and the Gasparilla invasion's route (stretch).** The far shores and the charted channels are not in the atlas and could not be fetched from this machine.
+- **Life in earlier years (stretch).** No dated record of what moved, where.
+- **Movers on the walk.** The models are made to be seen from above.
+- **Give-way, following distance, cars seen to park, pavements outside the Village.** Each is a follow-up in the README.
+- **A look on a real graphics card and a real phone.** Not available here.
+- **The storm replay's geometry test.** Investigated, found to fail on the unmodified base at the same rate, and left unchanged; suggested as a task of its own.
+
+# The atlas: time of day · December 20, 2026
+
+Branch `fable/atlas-time-of-day`, stacked on `fable/atlas-fidelity`. Not merged and not deployed. No building, lot, business or past-year data was added or changed. The write-up, the day and night figures and the pictures are in `docs/pull-requests/atlas-time-of-day/README.md`; the reasoning is in `DECISIONS.md`.
+
+- **One clock and one loop** (`src/atlas/clock.ts`, `src/atlas/loop.ts`). Today's map opens at the real time in Tampa and is drawn again once a minute. `?at=2026-12-19T21:00` holds a time; `?at=fixed` gives the fixed sun the atlas had, which is what every picture and measurement of the fidelity work asks for.
+- **The control** (`DayClock` in `src/atlas/island-time.tsx`): a chip that opens to a slider in five-minute steps, sunrise and sunset for the date, six quick times, a day stepper within twelve months, and "Now". Buttons and a range input, 44 px, announced in words, text only without WebGL, absent in a past year.
+- **The light** follows `sunAt()` through the fidelity rig: day values unchanged while the sun is 24 degrees up or more, warmer and weaker below, a night brighter than night so the map still reads. Shadows are drawn again when the sun has moved 0.2 degrees and not at all once it casts nothing.
+- **Night.** Three surveyed lamps glow (the lanterns and the cobra head; no other lamp is mapped). Modelled panes light by a fixed order. Houses and small blocks have no modelled windows, so the wall shader draws lit ones on plain walls after dark, by rule. A few cabins and the moored boats' masthead lamps are lit. All of it is dressing and the note by the control and on `/about` says so.
+- **The day's rhythm and the events are data and pure functions** (`src/atlas/day-rhythm.ts`, `src/atlas/calendar.ts`) with tests. They are applied only to what was already drawn: lit windows, and the boats at their docks, which are in their berths or away. **No traffic system was built**: map life has not landed, and nothing moves along a street, a channel or a flight path.
+- **A change of time rebuilds nothing.** Light values, three shader numbers, one shared colour for lettering, one number on the lamp mesh; a boat that leaves or returns has its corners rewritten in the buffer it already has.
+
+**Measured (software rendering, full level, both sizes).** Under the fixed sun this branch draws what the fidelity branch draws: same draw calls and triangles, frame times within 3%. Night costs less than day at every bookmark, 15 to 37% of the frame and 23 to 45 draw calls, because the shadow pass is not drawn. No full-screen pass was added. Script on the page grew 14,770 bytes gzipped (1.3%).
+
+What is honest to say about it:
+
+- Every number is software rendering. Nothing was measured on a graphics card, and a night pan was not measured.
+- A moving sun takes more into the shadow pass at some hours than `main` drew: up to 13 draw calls (marina, 12:30 PM in December). In the map views that costs no measurable time. On the walk a low morning sun costs 11% of the frame on a desktop and 17% on a phone against the fixed sun, level with `main` or under it.
+- **On a phone the open panel covers about half the map**, pins and names with it, until it is closed. The brief says it must not. Closed, it covers none of them. Not fixed here.
+- The three events' dates and hours are the brief's. Their sources could not be reached from this machine, so they are not verified by this work.
+- At the computed sunset the picture is flat and brown: the rig lets almost no direct light through with the sun on the horizon. Half an hour earlier it is warm with long shadows. The "Sunset" quick time goes to the computed sunset.
+- At night the leaf cards' edges show as a pale speckle on every crown, and the whole island is a dark shape with readable pins: the weakest of the night pictures.
+- Weekday and weekend differ only at the docks.
+
+**Checks (2026-12-20).** `npm run typecheck` clean. `npm test` 407 of 407. `npm run build` succeeds. `npm run test:e2e` with `SOFTWARE_GL=1`: 150 of 152, then 151 of 152 on a second run (`main` 146 of 146). `storm-theatre.spec.ts:293` failed in both full runs (geometry count 95 then 99); it passes alone, with its file and under load, and `main` fails it alone when the machine is loaded. The first count is taken after four seconds of play and depends on how far a slow renderer gets. Listed as this work's failure, not edited. `buildings.spec.ts:168` failed once on a photograph host the network refuses, and fails the same way on `main`.
+
+### Not done, and why
+
+- **Traffic, people, boats under way, aircraft.** Out of scope until map life lands.
+- **The phone panel docked under the map.** A change to where the panel is rendered; left for its own change.
+- **Moonlight, reflections of lights in the water, navigation lights.** Optional or dependent on movers.
+- **Tampa General's own window habit.** Its panes share one mesh and one shader value with the rest.
+- **Yacht club racing.** The club's calendar was not available.
+- **Events read again at their sources.** The pages cannot be reached from this machine.
+
+# The atlas: a step up in fidelity inside a measured budget · December 20, 2026
+
+Branch `fable/atlas-fidelity`, from main at `55479ce`. Not merged and not deployed. No past-year data, no building, lot or business was added or changed, and nothing under `research/` or `data/` was edited. The before and after tables, the pictures and what each thing cost are in `docs/pull-requests/atlas-fidelity/README.md`; the plan and the baseline are in `docs/atlas-fidelity-plan.md`; the reasoning is in `DECISIONS.md` from "The light is worked out from a sun" to "Boats are lofted, and still record nothing".
+
+- **Measured first.** `scripts/profile-atlas.mjs` and `scripts/atlas-bookmarks.mjs` draw six fixed views (whole island, Village close-up, walk on East Davis, marina, a residential street, 1952) at 1440 by 900 and 390 by 844 and record the frame's time on the card, the pan, the longest script, draw calls, triangles, programs, textures, memory and the first frame. A frame's time went on trees, the shadow pass and water shaded where it could not be seen, so those were made cheaper before anything was added.
+- **One light rig** (`src/atlas/light.ts`): every light value is a function of a sun, and the fixed sun gives the constants the atlas had. Highlights are eased by a shoulder that leaves every survey colour where it was (`src/atlas/tone.ts`).
+- **One ladder of quality** (`src/atlas/quality.ts`) in place of three separate fallbacks, moved by a governor that reads what frames cost. `?atlaslevel=0` to `3` holds a level for measuring.
+- **Hitches.** The surveyed street is made ready while the page is idle; the per-frame copy of every front is gone; the island's roofs are built one square a frame. While the map moves the shadow map is kept until the view leaves it.
+- **Surfaces** (`src/atlas/surface.ts`): grain, broad patches, courses down a pitched roof, shade at a wall's foot, glass that mirrors the sky. A screen effect that records nothing; no roof is drawn as tile.
+- **Trees.** A crown is a solid heart under a shell of leaf cards, 362 triangles an oak where it was 1,048, each with its own lean and lobes. The one named Canary Island date palm has its own form at its lidar size.
+- **Village fronts** audited against the survey (`docs/pull-requests/atlas-fidelity/fronts-audit.md`). 220 East's patio cover is one dark sloped awning with no posts; 218 has its valance; 304's frames follow the survey.
+- **Boats** are lofted hulls in a fine and a plain form in one mesh. Still scene dressing.
+- **Lettering** is a distance from each letter's edge (`src/atlas/street/letters.ts`): sharp at any size, about a tenth of the memory.
+- **Contact shade** from the band at a building's foot, the shader's shade toward the ground and the sun's own shadow. No new full-screen pass.
+- **The first picture is drawn plain.** The surfaces, the leaves and the walk's corner shading are added in the frame after it, so their shaders are not compiled in front of it.
+
+**Measured (software rendering, base and branch back to back, both sizes).** Frame time on the card as shipped to a machine with no card: whole island 220 to 209 ms, Village close-up 355 to 203, walk 375 to 161, marina 174 to 149, residential street 233 to 157, 1952 117 to 111 (1440 by 900; the phone size falls 31 to 65%). Held at the full level: Village 447 to 370, walk 837 to 761, marina 197 to 184, residential 296 to 247, 1952 126 to 106, whole island the same within noise (221 against 215 over three alternations). Draw calls are never higher (Village 98 to 97, walk 140 to 137). Triangles at the Village 2.19 million to 1.31 million. The pan's longest script at the marina 96 to 30 ms. The first picture is no later, after the surfaces were moved out of it. Script sent +1.0% gzipped. No new full-screen pass.
+
+What is honest to say about it:
+
+- Every number is software rendering (SwiftShader). Nothing was measured on a graphics card.
+- The pan's longest script is longer in a few views where it had almost none (whole island on a phone 4 to 26 ms, 1952 8 to 29), all under 50 ms. Card memory at the full level is 6 to 9 MB higher away from the Village.
+- On the walk the leaf cards streak overhead, the smallest signs across the street are a little lighter, and flat roofs and the road surface are close to unchanged.
+- This branch broke the storm replay's "do not grow" test (roofs built a square a call, tree forms sent to the card late) and then fixed it; the base build passes that test.
+
+**Checks (2026-12-20).** `npm run typecheck` clean. `npm test` 356 of 356. `npm run build` succeeds. `npm run test:e2e` with `SOFTWARE_GL=1`: 146 of 147 before the storm replay fix, the one failure being the test above; it passes alone after the fix, as does the kept-picture test. The full suite on the final code was run on the time-of-day branch, which contains this one.
+
+### Not done, and why
+
+- **No graphics card.** Every figure is software rendering. What a card does with the grain, the leaf cards and the shadow map is unverified, and the level each kind of card starts at is a guess until it is measured. The README gives the steps.
+- **A kept picture of the still scene** was not built: its saving cannot be measured on a machine that never moves the water. First thing to try on a card.
+- **Lidar crowns and roof plant beyond the Village** need the island-wide lidar import, staged and reviewed outside the public site. The tiles cannot be fetched from this machine.
+- **Roof coverings, colour from the air, worn paving, rounded kerbs, manholes** have no source in the repository and were not invented.
+- **On the walk, crowns overhead streak**: the leaf cards are cut for the map's height. Open.
+- **Storefront conflicts at 211 to 213 and 215** stand in the record, and the shot list in the README says what would settle them.
+
 # The storm replay: the freeze found and fixed, adaptive quality, and a stormier picture · December 20, 2026
 
 Branch `claude/storm-performance`, from main at `c89c54f`. Not merged and not deployed. Nothing under `research/`, `data/` or `src/atlas/` was edited, and the record the replay reads is unchanged. The full measurements, the ranked suspects and the steps for measuring on a graphics card are in `docs/pull-requests/storm-performance/README.md`, with before and after pictures beside it.

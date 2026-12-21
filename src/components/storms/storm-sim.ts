@@ -19,6 +19,8 @@ import {
   type OutageReport,
 } from '@/content/storm-theatre'
 
+import { sunAt } from '@/atlas/sky'
+
 export type { StormKey }
 export const HOUR = 3600000
 export const DAY = 86400000
@@ -268,27 +270,8 @@ export function outageAt(storm: StormKey, time: number): Outage {
 }
 
 // ── The sun ──────────────────────────────────────────────────────────────────
-/** The sun over the island: degrees above the horizon and its compass bearing. Good to a fraction of a degree. */
-export function sunAt(time: number, at = island) {
-  const d = time / DAY + 2440587.5 - 2451545
-  const g = (357.529 + 0.98560028 * d) * rad
-  const q = 280.459 + 0.98564736 * d
-  const l = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad
-  const e = (23.439 - 0.00000036 * d) * rad
-  const ascension = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l))
-  const declination = Math.asin(Math.sin(e) * Math.sin(l))
-  const sidereal = ((18.697374558 + 24.06570982441908 * d) % 24) * 15 + at.lon
-  const hour = sidereal * rad - ascension
-  const lat = at.lat * rad
-  const elevation = Math.asin(
-    Math.sin(lat) * Math.sin(declination) + Math.cos(lat) * Math.cos(declination) * Math.cos(hour),
-  )
-  const azimuth = Math.atan2(
-    -Math.sin(hour),
-    Math.tan(declination) * Math.cos(lat) - Math.sin(lat) * Math.cos(hour),
-  )
-  return { elevation: elevation / rad, azimuth: (azimuth / rad + 360) % 360 }
-}
+// Worked out in src/atlas/sky.ts, which the atlas reads too.
+export { sunAt }
 
 // ── The timeline ─────────────────────────────────────────────────────────────
 const demolitionsFrom = Date.parse(theatre.demolitions.from + 'T00:00:00Z')

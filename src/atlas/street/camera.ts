@@ -100,6 +100,8 @@ export function streetCamera(canvas: HTMLCanvasElement, request: () => void, str
   return {
     sky,
     fog,
+    /** How far the eye sees along the street on a clear day, in metres: where the haze closes. */
+    reach: fog.far,
     camera,
     reset,
     adjust,

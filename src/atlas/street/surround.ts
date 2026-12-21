@@ -583,6 +583,17 @@ export function dress(b: SceneBuilding): Tones {
 }
 /** Whether a building is large enough for its storeys to read: three or more, or tall and broad. */
 export const glazed = (b: SceneBuilding) => b.storeys >= 3 || (b.height.value >= 9 && b.area >= 300)
+/**
+ * Whether a building's plain walls show lit windows after dark, drawn by the wall's shader: the
+ * buildings whose windows are not modelled, large enough to be lived or worked in. A garage, a
+ * hangar and the hospital show what they are instead, and a shed stays dark. Scene dressing: it
+ * records nothing about any building, and nothing of it is drawn by day.
+ */
+export const lamplit = (b: SceneBuilding) => !glazed(b) && !garages.has(b.id) && !hangars.has(b.id) && b.id !== mainComplex.id && b.area >= 45
+/** Marks a building's part so. */
+const windows = (t: Tools, b: SceneBuilding) => {
+  if (lamplit(b)) t.part.bays = { floor: t.point(0, 0, floor)[1] }
+}
 /** Rows of windows along one wall, a row a storey, standing just proud of it. */
 function glaze(t: Tools, a: XY, b: XY, out: XY, low: number, high: number) {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -637,6 +648,20 @@ export function pads(ring: XY[], count = 2, radius = 9): XY[] {
   }
   return out
 }
+/** The wing the helipads stand on: the largest open roof, the one research labels West/Bayshore. */
+const padHost = (plan: Campus) => plan.wings.reduce((a, w) => (!w.crown.length && area(w.ring) > area(a.ring) ? w : a), plan.wings.find((w) => !w.crown.length)!)
+/**
+ * Where the hospital's two rooftop helipads are drawn, in scene metres [x, y, z], at the height
+ * of their decks: for the helicopters that use them (life/airways.ts). The same places the
+ * dressing puts them, which are illustrative: where on the roof they stand is not recorded.
+ */
+export function helipads(buildings: SceneBuilding[]): V[] {
+  const b = buildings.find((one) => one.id === mainComplex.id)
+  const plan = b && campus(b)
+  if (!plan) return []
+  const host = padHost(plan)
+  return pads(host.ring).map(([s, d]) => world(s, d, floor + host.level + 0.7))
+}
 const padTones = { deck: '#9da3a0', line: '#f4f1e6', cross: '#f4f1e6', mark: '#b5483a', net: steel }
 /**
  * The dressing of Tampa General's main complex: ribbon windows on every wing, a glazed front on
@@ -668,8 +693,7 @@ function adornCampus(model: Model, b: SceneBuilding, id: number) {
       t.slab(plant, [at(-wide / 2, -deep / 2), at(wide / 2, -deep / 2), at(wide / 2, deep / 2), at(-wide / 2, deep / 2)], floor + w.level, Math.min(top, floor + w.level + 2.4))
     }
   }
-  // The helipads stand on the largest wing, the one research labels West/Bayshore.
-  const host = plan.wings.reduce((a, w) => (!w.crown.length && area(w.ring) > area(a.ring) ? w : a), plan.wings.find((w) => !w.crown.length)!)
+  const host = padHost(plan)
   const h = new Tools(model, 'Helipads • ' + b.id, id)
   h.part.from = {
     source: 'Scene dressing',
@@ -880,6 +904,7 @@ export function island(model: Model, buildings: (SceneBuilding & { mapped?: numb
     const t = new Tools(model, 'Building • ' + b.id, b.mapped ?? 0)
     t.part.from = sourceOf(b)
     const massing = mass(t, b, far, distant, dressed ? dress(b) : plain)
+    if (dressed) windows(t, b)
     if (dressed && !far) adorn(model, b, massing, b.mapped ?? 0)
     return { building: b, massing }
   })
@@ -907,6 +932,7 @@ export function surroundings(model: Model, detail: Detail = 'all', dressed = fal
     t.part.from = sourceOf(b)
     const far = detail === 'far, plain'
     const massing = mass(t, b, far, undefined, dressed ? dress(b) : plain)
+    if (dressed) windows(t, b)
     if (dressed && !far) adorn(model, b, massing)
     return { building: b, massing }
   })

@@ -1,0 +1,130 @@
+// The light the atlas is drawn in, for a sun anywhere in the sky. Pure: a sun goes in, numbers
+// come out, and the scene sets its lights, fog, water and exposure from them. Nothing here
+// draws, keeps time or remembers the last answer, so the same sun always gives the same light.
+//
+// The light of a clear day is the light the atlas has always had: the colours and strengths
+// below are the ones the scene used when its sun was fixed, and for a sun 24 degrees up or
+// higher the rig returns exactly those. Only the direction changes with the hour. Lower than
+// that the sun warms and weakens, the sky's light gives way to dusk and then to night, and the
+// lamps come on. Every value moves smoothly with the sun's height: there is no step at sunrise,
+// sunset or anywhere else (tests/light.test.ts).
+//
+// The colours of the sky are the storm replay's, from sky.ts. Night is not a record of how dark
+// the island is: it is drawn light enough to read the map by.
+import { blend, clearSky, linear, mix, scaled, smooth, sunOf, sunVector, toLinear, type RGB, type Sun } from './sky'
+
+/** The island map from above, or the walk along East Davis. Each has its own daylight. */
+export type Stage = 'map' | 'walk'
+
+/**
+ * The sun the atlas is drawn under when it is given no time of day: mid-morning, in the
+ * east-north-east, 48 degrees up. It lights the east and north walls and the west side of East
+ * Davis, and leaves the faces turned from it in shade, so every block reads as a solid.
+ */
+export const fixedSun: Sun = sunOf(0.649, 0.743, -0.162)
+
+/** The light of a clear day on each stage, as written: the atlas's own, from before it had a clock. */
+export const daylight = {
+  map: { sun: '#ffeed3', direct: 2.45, sky: '#f3f7fb', ground: '#e8dcc3', ambient: 1.5, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.5 },
+  walk: { sun: '#ffe6bf', direct: 2.3, sky: '#eef4ff', ground: '#f6ead4', ambient: 2.2, haze: '#d5e7e6', backdrop: '#adcfe4', blur: 2.6 },
+}
+/** The water's colours by day, as written (water.ts). */
+export const waterTones = { shallow: '#63c4b4', coast: '#2f9aa3', deep: '#1c6288', sky: '#cfe6ee', glint: '#fff0cf', foam: '#e4f4ea' }
+
+/** The light of night: what is left of the sky, and the glow of the city on it. It is brighter than
+ *  a real night, because the whole island at once has to stay a map one can read: at the first
+ *  strengths (0.74 and 0.98) the roofs and streets could not be told apart from above. */
+export const nightlight = {
+  map: { sky: '#6d83ad', ground: '#343d52', ambient: 1.2 },
+  walk: { sky: '#7187b3', ground: '#3a4359', ambient: 1.55 },
+  /** What multiplies the water, and the surfaces that take no light, after dark. */
+  water: '#2b3a5a',
+  unlit: '#5a6788',
+}
+/** The lowest the shadow-casting light is ever aimed from: a sun on the horizon would shadow the whole island. */
+export const lowestLight = 5
+
+export type Rig = {
+  /** The way to the light that casts the shadows, as a unit vector: x east, y up, z south. */
+  toward: [number, number, number]
+  /** The sun's own light: its colour, and its strength, which is 0 once it has set. */
+  sun: { colour: RGB; strength: number }
+  /** The light of the whole sky from above and of the ground from below. */
+  sky: { colour: RGB; ground: RGB; strength: number }
+  /** The colour distance fades to, and how far one sees: 1 on a clear day, less in the haze of a low sun. */
+  haze: RGB
+  reach: number
+  /** What is behind everything. */
+  backdrop: RGB
+  /** The water's colours, shallow to deep, the sky mirrored in it, the sun's glint and the foam at the wall. */
+  water: { shallow: RGB; shore: RGB; deep: RGB; sky: RGB; glint: RGB; foam: RGB }
+  /** What multiplies the picture before it is shown. */
+  exposure: number
+  /** 0 by day, 1 at night: how strongly lit windows and lamps show. */
+  lamps: number
+  /** True while the sun casts shadows worth drawing. */
+  casts: boolean
+  /** How soft a shadow's edge is: wider when the sun is low. */
+  blur: number
+  /** What multiplies surfaces that take no light: lettering, painted lines, markers. */
+  unlit: RGB
+}
+
+const white: RGB = [1, 1, 1]
+const times = (a: RGB, b: RGB): RGB => [a[0] * b[0], a[1] * b[1], a[2] * b[2]]
+/** The water's uniforms have always been given their colours decoded twice; the picture is tuned to that. */
+const twice = (hex: string): RGB => linear(hex).map(toLinear) as RGB
+const sea = {
+  shallow: twice(waterTones.shallow),
+  shore: twice(waterTones.coast),
+  deep: twice(waterTones.deep),
+  sky: twice(waterTones.sky),
+  glint: twice(waterTones.glint),
+  foam: twice(waterTones.foam),
+}
+const lowSun = linear('#ff9a5a')
+
+/** The light for a sun, on the map or on the walk. */
+export function rig(sun: Sun, stage: Stage = 'map'): Rig {
+  const e = sun.elevation
+  const noon = daylight[stage],
+    night = nightlight[stage]
+  const air = clearSky(e)
+  // How much of the sun's own light arrives, and how much of the day's sky light.
+  const direct = smooth(-1.5, 12, e)
+  const day = smooth(-6, 8, e)
+  // The sun's colour: the stage's own once it is well up, the storm replay's orange at the horizon.
+  const high = smooth(0, 24, e)
+  const sunColour = blend(lowSun, linear(noon.sun), high)
+  // The sky's light warms a little while the sun is low, on either side of the horizon.
+  const warm = air.low * 0.35
+  const skyColour = blend(blend(linear(night.sky), linear(noon.sky), day), air.horizon, warm)
+  // Far things fade to the storm replay's horizon until the sun is up, then to the atlas's own pale haze.
+  const clear = smooth(1, 14, e)
+  const haze = blend(air.horizon, linear(noon.haze), clear)
+  const backdrop = blend(stage === 'walk' ? blend(air.zenith, air.horizon, 0.55) : air.horizon, linear(noon.backdrop), clear)
+  // The water takes the day's light as a whole, warmed by a low sun; the sky in it is the haze's.
+  const wash = blend(blend(linear(nightlight.water), white, day), scaled(sunColour, 1.15), warm * 0.5)
+  const glow = direct > 0 ? scaled(times(sea.glint, [1, mix(sunColour[1] / linear(noon.sun)[1], 1, high), mix(sunColour[2] / linear(noon.sun)[2], 1, high)]), direct) : ([0, 0, 0] as RGB)
+  return {
+    toward: sunVector({ azimuth: sun.azimuth, elevation: Math.max(e, lowestLight) }),
+    sun: { colour: sunColour, strength: noon.direct * direct },
+    sky: { colour: skyColour, ground: blend(linear(night.ground), linear(noon.ground), day), strength: mix(night.ambient, noon.ambient, day) },
+    haze,
+    reach: 1 - 0.22 * air.low,
+    backdrop,
+    water: {
+      shallow: times(sea.shallow, wash),
+      shore: times(sea.shore, wash),
+      deep: times(sea.deep, wash),
+      sky: blend(scaled(air.horizon, 0.8), sea.sky, clear),
+      glint: glow,
+      foam: times(sea.foam, wash),
+    },
+    exposure: 1,
+    lamps: 1 - smooth(-5, 0.5, e),
+    casts: direct > 0.02,
+    blur: noon.blur * (1 + 1.6 * (1 - smooth(6, 30, e))),
+    unlit: blend(linear(nightlight.unlit), white, day),
+  }
+}
