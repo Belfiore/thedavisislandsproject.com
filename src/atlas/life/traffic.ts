@@ -85,14 +85,16 @@ type Place = keyof typeof places
 /**
  * How full the timetables are when the island is at its busiest, as the share of places that hold
  * a trip, and how far apart the places are. Illustrative: chosen so the map reads as a living
- * island and not as a traffic count. At the weekday evening peak about fifty to sixty cars are moving.
+ * island and not as a traffic count. The owner looked at it on 2026-12-21 and asked for a busier
+ * island, with more cars and more going on: cars are about four times what they were, and the
+ * rest about twice.
  */
 export const rates = {
-  bridge: { every: 7 * SECOND, full: 0.62 },
-  local: { every: 30 * SECOND, full: 0.5 },
-  cart: { every: 20 * SECOND, full: 0.85 },
-  foot: { every: 4 * SECOND, full: 0.55 },
-  cycle: { every: 16 * SECOND, full: 0.7 },
+  bridge: { every: 2.2 * SECOND, full: 0.7 },
+  local: { every: 6 * SECOND, full: 0.55 },
+  cart: { every: 9 * SECOND, full: 0.85 },
+  foot: { every: 2.5 * SECOND, full: 0.6 },
+  cycle: { every: 7 * SECOND, full: 0.75 },
   // The Village's own, by the Village's hours and not the walkers'. People on its pavements: how far one walks, in metres,
   // and the level the Village keeps through the night (day-rhythm.ts, the night's base), at which its doors are shut and
   // nobody is strolling: people are numbered by what the hour adds to that.
@@ -433,8 +435,11 @@ export function streetLife(data: AtlasData, dry?: (x: number, z: number) => bool
     // How far toward the place they go before turning for home, and where on the kerb they keep.
     const far = jog ? 3 : 1 + Math.floor(threshold(n, 34) * 3),
       kerb = Math.floor(threshold(n, 35) * 3)
-    const speed = jog ? 2.7 + 0.5 * threshold(n, 36) : sort === 'walker' ? 1.25 + 0.2 * threshold(n, 36) : 1.15 + 0.15 * threshold(n, 36)
-    const track = route(`foot:${h}:${home}:${far}:${kerb}:${sort}`, () => {
+    // One of four paces, and the pace is part of the route's name: a route is kept once it is made, so two people
+    // who share one must share everything that shaped it, or which of them was asked about first would show.
+    const pace = Math.floor(threshold(n, 36) * 4)
+    const speed = jog ? 2.7 + 0.125 * (pace + 0.5) : sort === 'walker' ? 1.25 + 0.05 * (pace + 0.5) : 1.15 + 0.0375 * (pace + 0.5)
+    const track = route(`foot:${h}:${home}:${far}:${kerb}:${sort}:${pace}`, () => {
       const back = legs(net, round[h]!.tree, home)
       if (!back?.length) return null
       // The way there is the way back reversed; they turn round part of the way, or at the place itself.

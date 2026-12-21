@@ -29,13 +29,17 @@ export const offing = { open: 170, channel: 100 }
 /**
  * How full the places for passing boats are at a time: some through the daylight, more at the
  * weekend, and more in the hours the island's own boats go out and come home. A plausible
- * assumption, like the rest of the water's traffic: no count of boats was read.
+ * assumption, like the rest of the water's traffic: no count of boats was read. The daylight's
+ * share was 0.11 on a weekday and 0.2 at the weekend until 2026-12-21, when the owner asked for
+ * more going on round the island.
  */
 export function passingLevel(ms: number) {
   const day = smooth(-3, 6, sunAt(ms).elevation)
   const weekday = wallOf(ms).weekday
-  return Math.min(0.9, (weekday === 0 || weekday === 6 ? 0.2 : 0.11) * day + 0.5 * activity('boat', ms))
+  return Math.min(0.9, (weekday === 0 || weekday === 6 ? 0.42 : 0.28) * day + 0.5 * activity('boat', ms))
 }
+/** How often a passing boat is offered a place. Twenty seconds since 2026-12-21, when the owner asked for more going on round the island; forty-five before. */
+export const passEvery = 20 * SECOND
 /** The race course: the compass bearing from the near mark to the far one, and how far apart they are, in metres. Illustrative. */
 export const race = { bearing: 245, long: 880 }
 /** The middle the lane is measured round, in scene metres. */
@@ -574,7 +578,7 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour) {
   ]
   const lanes = new Map<string, Track>()
   type Pass = Trip & { track: Track; kind: Craft; id: number; tone: RGB; size: number }
-  const passing = timetable<Pass>(45 * SECOND, 0, 40 * MINUTE, (n, at0) => {
+  const passing = timetable<Pass>(passEvery, 0, 40 * MINUTE, (n, at0) => {
     if (threshold(n, 80) >= passingLevel(at0)) return undefined
     const r = through[Math.max(0, weighted(through.map((t) => t.weight), threshold(n, 81)))]
     const kind = callers[Math.max(0, weighted(callers.map((c) => c.weight), threshold(n, 82)))].kind
