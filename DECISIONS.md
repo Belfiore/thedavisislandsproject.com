@@ -1202,3 +1202,18 @@ and no line's name or livery.
   her. They come onto the map and go off it at its edge as she does, leave her five minutes after
   she is alongside, and come back four minutes before she sails.
 - **The routes, the harbour data and the timetable were not changed.**
+
+## The escort's far-off sizes stay as they are, for now
+
+The owner looked at the cruise ship and her escort and decided, on 2026-12-21: "Keep the escort's
+far-off sizes as they are, so the tug and police boat stay easy to spot from the overview. We can
+revisit the sizes in the later graphics pass."
+
+- **Kept:** out in the cut, the tug and the police boat are drawn until each is 12 pixels long, at
+  most four times (the tug) and nine times (the police boat) their size, and the cruise ship up to
+  1.5 times hers (`enlarge` in `src/atlas/life/index.ts`). In the harbour none is enlarged.
+- **Known to be out of proportion,** and against the brief's "without appearing
+  disproportionately large from above". Being easy to spot from the overview was put first.
+- **Left for the later graphics pass,** with the rest of how large things are drawn from far off.
+  Whether the cars', aircraft's and people's sizes should come down was not part of this decision
+  and is still open.

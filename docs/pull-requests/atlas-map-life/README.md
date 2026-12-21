@@ -176,7 +176,9 @@ again for this change.
 - **From far off the ships are out of proportion.** A cruise ship is drawn up to half as large
   again, and her tug up to four times and her police boat up to nine times their size, so that
   they can be found. In the harbour nothing is enlarged, so at the phone's whole-island view a
-  ship there is about 26 pixels long and her police boat a speck.
+  ship there is about 26 pixels long and her police boat a speck. The owner chose on 2026-12-21
+  to keep the escort's sizes, so that it stays easy to spot, and to revisit them in the later
+  graphics pass.
 - **The police boat follows in her wake,** and the white of the wake partly washes it out from
   far off.
 - **The escort's move up her side and round her bow is quick for a tug:** up to about 14 knots
@@ -1013,7 +1015,9 @@ a task of its own.
 7. **Far off, things are drawn far larger than life** (a car at least 8.5 pixels, an aircraft
    27), **and people up to half as large again until they stand twelve pixels tall.** This is
    what makes the whole-island view read as busy, and it is against the brief's "without
-   appearing disproportionately large from above". Say if the sizes should come down.
+   appearing disproportionately large from above". Say if the sizes should come down. For the
+   cruise ship's tug and police boat you chose on 2026-12-21 to keep them as they are and to
+   revisit them in the later graphics pass; the rest is still open.
 8. **Parked cars in the Village.** They were not in your brief. They are there because the
    Village with every stall empty at lunch looked shut. About half the 41 spaces at lunch and in
    the evening; the share is mine. Say if they should go, or if the share is wrong.
