@@ -1,3 +1,35 @@
+# The atlas: map life, busier and easier to see · December 21, 2026
+
+Branch `fable/atlas-map-life`, still stacked on `fable/atlas-time-of-day` at `5d32388`, still not merged and not deployed. The owner looked at the preview and wrote: "I don't see cruise ships, planes or helicopters. It should be busier, with more cars and more going on around the island. Make the planes at Peter O. Knight easy to see. There should always be Cessnas taking off and flying loops. Helicopters should land on the Tampa General building and take off again, and they should also do sunset tours from the airport." This entry is what was done about it. The account, with where and when to look, is section 0 of `docs/pull-requests/atlas-map-life/README.md`; the reasoning is the last eight entries of `DECISIONS.md`; the derived data is M02, M08, M09, M10 and the new M13 in `DATA_SOURCES.md`, with open questions R28 and R29. Nothing under `research/` was edited.
+
+- **From far off, what moves is drawn larger than life.** A car is at least 8.5 pixels long, a boat 13, an aircraft or helicopter in the air 27, and each is its true size once the view is close enough. Before, nothing was drawn above three times its size.
+- **An aircraft is always in the circuit.** A circuit every 160 seconds at every hour, night included, and arrivals, departures and more circuits between them by day. One runway is in use for a whole day. A landing follows a take-off by 24 seconds and turns off at the first taxiway. Aircraft taxi out from one stand and home to another, keeping right of the taxiway's line, and no longer pass through each other.
+- **A helicopter lands on Tampa General every few minutes:** a place every six minutes, 85 in 100 filled by day and 35 at night, standing two to three minutes.
+- **Helicopter tours toward sunset,** a new pattern in `src/atlas/day-rhythm.ts` with its row in `docs/3d-atlas-animation-research.md` and its tests: a yellow helicopter lifts from the middle of an apron at the airport, flies once round the island over the water and lands, from 100 minutes before the computed sunset to 30 after it.
+- **About four times the cars, about twice the people, and boats passing all day.** On a December Monday about 90 cars on the move at 12:30 PM and 260 at 5:30 PM, against 23 and 57. Nights stay quiet, as the owner's description of the day has them.
+- **A fault fixed on the way:** two walkers on one route shared whichever walking speed was asked for first, so the same time did not always give the same island. The pace is now part of the route's name.
+- **The About page** now says in plain words that aircraft and helicopters are drawn far more often than they fly, that the tours lift from an apron because the atlas holds no helipad at the airport, and that from far off everything that moves is drawn larger than life.
+
+**Measured (software rendering, full level, base and branch alternately, three passes).** A fresh frame of the whole island is 5.0% and 7.0% slower than the base at 1440 by 900 (12:30 PM and 5:25 PM) and 6.2% and 7.3% slower at phone size; the branch was the slower in all twelve passes. The Village is within 3%. Draw calls +3, as before. Triangles +55,646 where they were +35,500. Memory +6.7 MB where it was +4.3. Script in a fresh frame +0.7 ms at midday and +1.1 ms at the evening peak. While things move, map life costs 3 to 7% at 1440 by 900 and 10 to 12% at phone size (one window each). After the page opens the picture takes 0.4 to 1.0 seconds longer to stop changing, as it did in the first version.
+
+What is honest to say about it:
+
+- **Every budget in the plan is now exceeded but the draw calls,** and each overrun grew with this update: triangles by 85%, memory by more than double, script at the evening peak. I did not cut movers to get back under, because the owner asked for more of them. That was decided without a real graphics card to check it on.
+- **Things are far too big from far off.** At the whole-island view a car is drawn about 45 m long and an aircraft about 140 m. The brief's "without appearing disproportionately large from above" is not met at far zooms.
+- **The airport and the hospital are far busier than the real ones,** and circuits are flown all night. No count of either was read (R29).
+- **Nothing about the tours was read:** no operator, pad, route or timetable (R28).
+- **Two aircraft can be on the runway at once** on runways 22 and 18, well apart. For about ten minutes round 4 AM on a day the runway changes, nothing flies.
+- **With four times the cars, two pass through each other at a junction more often.** There is still no give-way.
+- **Motion was still not seen running smoothly:** no graphics card here.
+
+**Checks (2026-12-21, on the final code).** `npm run typecheck` clean. `npm test` 457 of 457 (base 407). `npm run build` succeeds. `python research/tools/validate.py`: 0 errors, 0 warnings. `research/` is byte for byte the base's. The counts of `requestAnimationFrame`, `setInterval` and `setTimeout` in `src` are still the base's (16, 2, 36). `npm run test:e2e` with `CHROME_CHANNEL=chrome SOFTWARE_GL=1`, three full runs that day: 158 of 160 on the update one phrase of the About page short of final (the photograph test, on a host the network refuses, and `storm-theatre.spec.ts:293`, 99 against 95); then on the final build **146 of 160, and fifteen minutes later 160 of 160.** The run of 146 failed ten tests of the home page that need its scripts to have started, with `production.spec.ts:54`, `viewer.spec.ts:93`, the photograph test and the storm test. Six of the ten were run alone five minutes later and passed, and the next full run passed everything. That run began seconds after a preview server left running through the rebuild was stopped, and the home page imports nothing this branch touches, but the mechanism was not found and it could not be made to happen again. No test was skipped, loosened or edited.
+
+### Not done, and why
+
+- **Cruise ships.** Still not drawn and not started. They sail down Sparkman Channel and the ship channel east of the island, past Harbour Island and the port, and the atlas draws only Davis Islands: no far shore, no channel line. A ship drawn without them would be in the wrong water, and the day's rhythm rules out a big ship in Seddon Channel. It needs new derived geography that this machine could not fetch, a ship model and a wider default view. Asked of the owner in the pull request.
+- **A frame while things move at phone size, on a real phone.** Not available here.
+- **The motion frames of the bridges, the Village and the marina** were not taken again; they show the first version's numbers.
+
 # The atlas: map life · December 20, 2026
 
 Branch `fable/atlas-map-life`, stacked on `fable/atlas-time-of-day` at `5d32388`. Not merged and not deployed. No building, lot, business or past-year data was added or changed, and nothing under `research/` was edited. The write-up, the measurements and the pictures are in `docs/pull-requests/atlas-map-life/README.md`; the plan is beside it; the reasoning is in `DECISIONS.md` and the derived data in `DATA_SOURCES.md` (M01 to M12).
