@@ -22,7 +22,8 @@ import {
   type IslandEvent,
   type OtpEntry,
 } from './old-tampa-photos'
-import { stories, type Story } from './stories'
+import type { Story } from './stories'
+import { storiesFor } from './story-places'
 
 /**
  * The claims an event's overview opens with, where the Island Story about it chose them for its own
@@ -81,7 +82,7 @@ export function eventRecord(slug: string): EventRecord | undefined {
     disputes: disputesOf,
     photos: photosOfEvent(event.id),
     elsewhere: entriesFor({ eventId: event.id }),
-    stories: stories.filter((s) => s.eventPlace === slug),
+    stories: storiesFor({ event: slug }),
   }
 }
 

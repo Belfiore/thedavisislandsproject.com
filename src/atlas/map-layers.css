@@ -30,6 +30,9 @@
   background: #fff;
 }
 .layerHead {
+  /* The switch's hidden checkbox is placed within its own row, so it scrolls with the sidebar and
+     never lengthens the page below it. */
+  position: relative;
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr) auto;
   gap: 10px;
@@ -82,11 +85,16 @@
 /* The switch: a native checkbox read as a switch, drawn as a track. */
 .layerHead input {
   position: absolute;
+  right: 12px;
+  top: 50%;
+  margin: 0;
   opacity: 0;
   width: 1px;
   height: 1px;
 }
 .switchTrack {
+  /* Drawn only: a press on it is a press on its row, which toggles the checkbox under it. */
+  pointer-events: none;
   position: relative;
   flex: none;
   width: 40px;

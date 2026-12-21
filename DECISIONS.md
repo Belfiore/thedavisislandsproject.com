@@ -1239,3 +1239,13 @@ The other places are small dots, shown only once the map is close, at the zoom f
 
 Considered and rejected: a dot for every place at every zoom (35 dots for 51 places on today's island-wide view, most of them in the Village, which buries the landmarks); labels for the dots (the landmark labels already fill the close view, so a dot's name shows when it is pointed at or focused); drawing a lost place with no end year until today (that would put a building on today's map that research says is gone); the landmark groups "Lost Landmarks", "Hotels & Apts" and the rest (two sets of categories for one directory).
 
+## An Island Story is pinned beside the one place it is set at, or not at all
+
+Island Stories were a page of their own, and the map knew of only three of them through fields on the story (`place`, `eventPlace`). Now one table, `src/content/story-places.ts`, says for each story either the landmark or event it is set at, and the other records it tells of, or why it is not pinned. The map, a landmark's drawer, the panel of a place or event and the place pages all read that table.
+
+A story is pinned only where its own telling sets it at one place the map already draws, and only in the years that place's pin is drawn. Its pin is a small book beside the place's pin, not on it, so both can be pointed at; on a phone, where pins crowd, the place's pin carries a mark and its record names the story. A story about a time, a question or the whole island is not pinned, because a pin would say it happened at one point. It is listed under the year it is set in, by the year its own record gives.
+
+The owner decided on 21 December 2026: pin the Coliseum story and the Tampa General hurricane story; do not pin the 1926 real estate bust yet; do not pin two hotel sites at the Mirasol (the hotel story asks whether the Davis Arms became the Mirasol, and one pin or two would answer it). Helen Wainwright appears only in the 1926 view, as a swimmer, once the map's moving life (#55) is in.
+
+Considered and rejected: a pin on the place's own pin (it hides the place, and the label collides); a story drawn as a route (the newspaper report of Wainwright's swim gives no surveyed course, clm-8264); pinning a story at each place it names (the East Davis story would stand at the Bay Isle building too, and a reader would count two stories).
+

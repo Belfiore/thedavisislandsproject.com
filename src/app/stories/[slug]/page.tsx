@@ -3,6 +3,7 @@ import { stories, type StoryId } from '@/content/stories'
 import { mapUrl } from '@/content/records'
 import { source } from '@/content/evidence'
 import { essays } from '@/content/essays'
+import { siteOf } from '@/content/story-places'
 import { Photo, StoryCover, StoryFigure } from '@/components/archive'
 import { CrashPhotos } from '@/components/crash-photos'
 import { Evidence } from '@/components/evidence'
@@ -30,6 +31,8 @@ export default async function Read(props: Props) {
   const s = await get(props)
   const passages = essays[s.id]
   const next = stories[(stories.indexOf(s) + 1) % stories.length]
+  // A story pinned on the map opens there, beside its place, in its card (story-places.ts).
+  const pinned = siteOf(s)
   return (
     <article className="reading wrap essay">
       <Link href="/stories" className="back">
@@ -101,13 +104,22 @@ export default async function Read(props: Props) {
                 ? '/explore?place=' + s.eventPlace
                 : s.place
                   ? mapUrl(s.place, s.year)
-                  : s.year
-                    ? '/explore?year=' + s.year
-                    : '/explore'
+                  : pinned
+                    ? '/explore?story=' + s.slug + (s.year ? '&year=' + s.year : '')
+                    : s.year
+                      ? '/explore?year=' + s.year
+                      : '/explore'
             }
+            data-story-map={s.slug}
           >
             <Compass size={20} />
-            {s.eventPlace ? 'See the crash site on the map' : s.year ? 'Open ' + s.year + ' in the atlas' : 'Explore the island today'}
+            {s.eventPlace
+              ? 'See the crash site on the map'
+              : s.year
+                ? 'Open ' + s.year + ' in the atlas'
+                : s.place || pinned
+                  ? 'See it on the map'
+                  : 'Explore the island today'}
           </Link>
           <Save id={s.id} />
           <Share />
