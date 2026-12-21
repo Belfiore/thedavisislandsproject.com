@@ -359,7 +359,7 @@ const moments: [date: string, title: string, text: string, link: [string, string
   [
     '1945 to 1961',
     'The island fills up',
-    'After the war, hundreds of houses went up, many on the old golf course. By 1961 the city directory listed 1,510 structures on the island.',
+    'After the war, hundreds of houses went up, many on the old golf course. By 1961, about three quarters of the buildings on the island were already there.',
     ['/explore?year=1957', 'See the island in 1957'],
     <>
       <path d="M10 50L26 38L42 50V72H10ZM46 46L64 32L82 46V72H46ZM86 52L100 42L114 52V72H86Z" fill={c.wall} />
@@ -370,7 +370,8 @@ const moments: [date: string, title: string, text: string, link: [string, string
   ],
 ]
 // The court opinion that names the two islands, the series' sources for 1924 to 1928, and the
-// city directory count for 1961.
+// 1961 share (clm-4248: the 1961 directory's 1,510 structures, about 74 percent of the island's
+// buildings when Kite-Powell wrote, src-4219).
 const timelineClaims = ['clm-0055', 'clm-0044', 'clm-2203', 'clm-9922', 'clm-9919', 'clm-9924', 'clm-9928', 'clm-9915', 'clm-9926']
 const references = [
   ...claim('clm-0003').source_refs.map(source),
