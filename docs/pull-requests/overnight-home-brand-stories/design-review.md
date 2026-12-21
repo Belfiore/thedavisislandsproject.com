@@ -9,6 +9,18 @@ A second pass over the finished pages, on a production build, at 320, 390, 768, 
 | `/about/branding`, phones up to about 360 px | The device icon list was two columns of `1fr`, whose minimum is the width of the download buttons, so the page was 46 px wider than a 320 px screen. | Columns are `minmax(0, 1fr)`, and below 420 px the icons and sharing images go one to a row. A test now checks the page width at 320, 768, 1024 and 1920. |
 | Homepage section headings, phones up to 420 px | "See all 24" broke onto three lines and "All Island Stories" onto two, squeezed beside the heading. | Below 420 px the link sits under the heading on one line, and the rule between them is dropped. A test checks the Island Stories link stays on one line at every width. |
 | Tests | Two locators written before the footer existed matched the new footer links as well. | Scoped to the page body. |
+| Homepage, Iconic Places cards (from `main`) | Photo credits at 10.5 px were #6c7a74 on ivory, 4.05:1, under the 4.5:1 small text needs. | `var(--muted)`, 6.54:1. |
+| Homepage, "See all 24" (from `main`) | Its accessible name, "All 24 landmarks on the 3D map", did not contain the words on screen (WCAG 2.5.3, label in name). | "See all 24 landmarks on the 3D map". |
+| `/branding`, archive filter counts (from `main`) | The count in each filter pill was ink at 62% opacity, 3.6:1. | 78%: 5.5:1 on the pale pill, 7:1 on the pressed one. |
+
+## Automated scan
+
+axe-core 4 (WCAG 2.0, 2.1 and 2.2 A and AA rules), run from outside the project so nothing was added to it, on a production build at 1440 and 390: `/`, `/stories`, `/stories/island`, `/stories/residents`, `/branding`, `/about/branding`, `/about` and the 404 page, plus the open Stories menu at 1440 and the open phone menu at 390.
+
+- **No violations** on `/stories`, `/stories/island`, `/stories/residents`, the 404 page, the open Stories menu or the phone menu.
+- **Fixed** (above): the three contrast and naming problems on the homepage and `/branding`, all from `main`.
+- **Left, from `main`:** the hero's Coliseum pin has an accessible name that does not include its visible label. The brief keeps the hero as it is, so it is listed here for a later change.
+- **Left, from `main`, and only when a picture fails to load:** on `/branding`, `/about/branding` and `/about`, a link whose photograph could not be fetched shows the fallback plate's words ("Preview unavailable…") inside a link named "Open …", which axe reports as a label mismatch. Here that happens because this machine cannot reach the image hosts; on the live site the pictures load and the link holds only the image. It would still happen to a visitor whose network blocks those hosts.
 
 ## Checked and left as they are
 
