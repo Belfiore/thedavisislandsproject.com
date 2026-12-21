@@ -87,7 +87,14 @@ export function car(kind: 'saloon' | 'tall' | 'pickup'): Form {
     s.quad([-h + 0.12, waist + 0.01, -w + 0.14], [-h + 0.12, waist + 0.01, w - 0.14], [-0.22, waist + 0.01, w - 0.14], [-0.22, waist + 0.01, -w + 0.14], tone('#3a3d3f'))
   } else if (kind === 'tall') s.block(-h + 0.12, h - 1.2, w - 0.04, waist, -h + 0.3, h - 1.75, w - 0.17, roof, glass, white, { top: true })
   else s.block(-h + 0.75, h - 1.15, w - 0.04, waist, -h + 1.3, h - 1.9, w - 0.2, roof, glass, white, { top: true })
-  for (const x of [-h + 0.82, h - 0.86]) for (const z of [-1, 1]) s.box(x - 0.33, x + 0.33, 0, 0.66, z * w - 0.1 + (z > 0 ? -0.1 : 0.1), z * w + 0.1 + (z > 0 ? -0.07 : 0.07), tyre)
+  // Each wheel is the one face of it that shows: there are a couple of hundred cars, and a wheel's other five faces are never seen.
+  for (const x of [-h + 0.82, h - 0.86])
+    for (const z of [-1, 1]) {
+      const out = z * (w + 0.02)
+      const face: V[] = [[x - 0.33, 0, out], [x + 0.33, 0, out], [x + 0.33, 0.66, out], [x - 0.33, 0.66, out]]
+      if (z > 0) s.quad(face[0], face[1], face[2], face[3], tyre)
+      else s.quad(face[3], face[2], face[1], face[0], tyre)
+    }
   s.shade = [[0, roof * 0.42, 0, long, roof * 0.84, wide]]
   return s.form()
 }

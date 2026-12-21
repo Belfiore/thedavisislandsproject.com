@@ -72,9 +72,11 @@ export type Seen = {
   span: boolean
   /** True for a thing that stands where it is for as long as it is there: a parked car. Once it has come, it asks for no frame. */
   still: boolean
+  /** For a part carried on another thing, a rotor on its mast: how far above that thing's foot it sits, in metres at true size. Drawn larger, it rises with it. */
+  above: number
 }
 
-const blank = (): Seen => ({ model: 'saloon', sort: 'car', id: 0, x: 0, y: 0, z: 0, turn: 0, pitch: 0, roll: 0, size: 1, r: 1, g: 1, b: 1, fade: 1, floor: 0, speed: 0, grow: 1, lights: 0, small: false, span: false, still: false })
+const blank = (): Seen => ({ model: 'saloon', sort: 'car', id: 0, x: 0, y: 0, z: 0, turn: 0, pitch: 0, roll: 0, size: 1, r: 1, g: 1, b: 1, fade: 1, floor: 0, speed: 0, grow: 1, lights: 0, small: false, span: false, still: false, above: 0 })
 
 /** The list a frame fills. It is made once and written over, so a frame makes nothing. */
 export type Census = {
@@ -96,7 +98,7 @@ export function census(room: number): Census {
       one.size = one.fade = one.grow = 1
       one.lights = 0
       one.small = one.span = one.still = false
-      one.speed = 0
+      one.speed = one.above = 0
       return one
     },
     clear() {

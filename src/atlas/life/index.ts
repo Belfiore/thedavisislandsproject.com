@@ -20,23 +20,23 @@ import { streetLife } from './traffic'
  * (tests/atlas-life-traffic.test.ts counts them through three days) and some to spare.
  */
 export const room: Record<Model, number> = {
-  saloon: 52,
-  tall: 46,
-  pickup: 24,
-  cart: 20,
-  person: 80,
-  dog: 24,
-  cyclist: 16,
-  aeroplane: 5,
-  helicopter: 2,
-  rotor: 2,
+  saloon: 190,
+  tall: 135,
+  pickup: 60,
+  cart: 34,
+  person: 130,
+  dog: 36,
+  cyclist: 30,
+  aeroplane: 10,
+  helicopter: 6,
+  rotor: 6,
   sloop: 4,
-  'sloop-sail': 6,
+  'sloop-sail': 10,
   racer: 3,
   'racer-sail': 11,
-  cruiser: 5,
-  runabout: 10,
-  skiff: 5,
+  cruiser: 9,
+  runabout: 18,
+  skiff: 9,
   tender: 2,
   kayak: 5,
   dinghy: 6,
@@ -63,9 +63,13 @@ const lengths: Record<Model, number> = {
   dinghy: craft.dinghy.long,
 }
 /**
- * In the far view a car is a pixel and a person is less. Things are drawn larger there so the
- * island can be seen to be alive: up to `most` times their size, and no larger than `pixels` on
- * the screen. From the middle zooms inward a car or a boat is its true size.
+ * In the far view a car is less than a pixel and an aircraft is two. Things are drawn larger
+ * there so the island can be seen to be alive, in the manner of the pieces on a model of a
+ * town: up to `most` times their size, and no larger than `pixels` long on the screen. The owner
+ * looked at the whole island on 2026-12-21 and saw nothing moving, at up to three times and six
+ * pixels: so what is on the road is now drawn at least eight and a half pixels long, a boat
+ * thirteen, and what flies, which has the sky to itself, twenty-seven. Close in, each is its true
+ * size. From far off this is much larger than life: a car is drawn longer than a house.
  *
  * A person is still only seven pixels tall over the Village, and at true size the pavements read
  * as empty however many are on them. So people are drawn up to half as large again until they
@@ -73,7 +77,14 @@ const lengths: Record<Model, number> = {
  * taller than a car is long. A dog is enlarged as its walker is. Below `least` pixels people are
  * not drawn at all.
  */
-export const enlarge = { pixels: 6, most: 3, people: { pixels: 12, most: 1.5, least: 1.5 } }
+export const enlarge = {
+  road: { pixels: 8.5, most: 11 },
+  water: { pixels: 13, most: 7 },
+  air: { pixels: 27, most: 16 },
+  people: { pixels: 12, most: 1.5, least: 1.5 },
+}
+const flies = (model: Model) => model === 'aeroplane' || model === 'helicopter' || model === 'rotor'
+const rolls = (model: Model) => model === 'saloon' || model === 'tall' || model === 'pickup' || model === 'cart' || model === 'cyclist'
 
 /** What a frame is drawn for. */
 export type Look = {
@@ -103,7 +114,7 @@ export type Extra = { streams: Stream[]; dispose?: () => void }
 export function islandLife(data: AtlasData, dry: ((x: number, z: number) => boolean) | undefined, more: Extra[] = []) {
   const streets = streetLife(data, dry)
   const streams = [...streets.streams, ...more.flatMap((m) => m.streams)]
-  const list = census(460)
+  const list = census(960)
   const forms = (kind: Craft, rig: 'bare' | 'sail' = 'bare') => boat(kind, rig)
   const fleet: Berth[] = (
     [
@@ -129,7 +140,7 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
       ['dinghy', forms('dinghy')],
     ] as const
   ).map(([key, form]) => ({ key, form, capacity: room[key] }))
-  const batch = batches(fleet, 420)
+  const batch = batches(fleet, 960)
   const used = Object.fromEntries(fleet.map((b) => [b.key, 0])) as Record<Model, number>
   const counts = {} as Record<Sort, number>
   let total = 0,
@@ -170,13 +181,15 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
         if (look.share < 1 && threshold(s.id, 900) >= look.share) continue
         if (used[s.model] >= room[s.model]) continue
         const slot = batch.first[s.model] + used[s.model]++
-        const most = s.small ? enlarge.people : enlarge
+        const most = s.small ? enlarge.people : flies(s.model) ? enlarge.air : rolls(s.model) ? enlarge.road : enlarge.water
         const long = s.small ? lengths.person : lengths[s.model]
         const grow = Math.min(most.most, Math.max(1, most.pixels / (long * s.size * look.scale)))
-        const size = s.size * (1 + (grow - 1) * s.grow)
+        const larger = 1 + (grow - 1) * s.grow
+        const size = s.size * larger
         const fade = s.fade * look.arrive
-        // A shadow on the water is a faint thing: the water gives back the sky, not the sun.
-        batch.set(slot, s.x, s.y, s.z, s.turn, s.pitch, s.roll, size, s.r, s.g, s.b, fade, s.floor, s.model === 'rotor' ? 0 : s.floor < 0 ? 0.3 : 1)
+        // A shadow on the water is a faint thing: the water gives back the sky, not the sun. A part carried on
+        // something drawn larger rises with it.
+        batch.set(slot, s.x, s.y + s.above * (larger - 1), s.z, s.turn, s.pitch, s.roll, size, s.r, s.g, s.b, fade, s.floor, s.model === 'rotor' ? 0 : s.floor < 0 ? 0.3 : 1)
         drawn++
         // In or near the view: what is high up is seen further off than what is on the ground under it. A thing that
         // stands where it is counts only while it is coming or going.
