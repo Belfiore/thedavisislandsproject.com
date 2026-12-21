@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import {
   Search,
   X,
@@ -35,8 +35,20 @@ const pages = [
   ['Archive', '/archive'],
   ['About', '/about'],
 ]
+/**
+ * Reports the address's `view`. A prerendered page knows its query only in the browser, so this is
+ * read apart from the header, which is never redrawn from scratch for it.
+ */
+function ViewOf({ onView }: { onView: (view: string | null) => void }) {
+  const view = useSearchParams().get('view')
+  useEffect(() => onView(view), [view, onView])
+  return null
+}
 export function Header() {
-  const route = usePathname()
+  const pathname = usePathname()
+  // The Village is a view of the map (`/explore?view=village`): there the header marks The Village.
+  const [view, setView] = useState<string | null>(null)
+  const route = pathname === '/explore' && view === 'village' ? '/village' : pathname
   const [open, toggle] = useState(false),
     [term, set] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -88,6 +100,9 @@ export function Header() {
   }, [route])
   return (
     <header className="header">
+      <Suspense fallback={null}>
+        <ViewOf onView={setView} />
+      </Suspense>
       <Brand />
       <nav aria-label="Main" className={open ? 'open' : ''} id="navigation">
         {pages.map(([title, path]) => (

@@ -16,6 +16,7 @@ import { standingYear } from '@/content/island-state'
 import { entriesFor, eventsForLandmark } from '@/content/old-tampa-photos'
 import { eventDate } from '@/content/event-records'
 import { storiesFor } from '@/content/story-places'
+import { villageHref } from '@/content/village'
 import { useLocalEdition } from '@/community/client'
 import { StatusDot } from './parts'
 import { MemoriesPanel } from '@/components/resident-stories/memories-panel'
@@ -364,7 +365,7 @@ export default function StoryDrawer({
                     <ActionLink href={'/places/' + place.slug}>Read the place record</ActionLink>
                   ))}
                 {l.slug === 'the-village-east-davis-blvd' && (
-                  <ActionLink href="/village">Every Village building and business</ActionLink>
+                  <ActionLink href={villageHref()}>Every Village building and business</ActionLink>
                 )}
                 {where === 'home' && <ActionLink href={exploreHref(l.slug)}>See it on the 3D map</ActionLink>}
               </RecordLinks>

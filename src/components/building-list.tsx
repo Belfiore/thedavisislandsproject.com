@@ -107,7 +107,6 @@ function useLeaving(rows: Building[]) {
 /** Every Village building standing in the year, in street order, with a filter over all its businesses. */
 export function BuildingList({
   year,
-  future = false,
   query,
   onQuery,
   hovered,
@@ -115,8 +114,6 @@ export function BuildingList({
   open,
 }: {
   year: number
-  /** The future: today's buildings, and any development proposed on record. */
-  future?: boolean
   query: string
   onQuery: (text: string) => void
   /** The building under the pointer, and whether the pointer is on the map. */
@@ -249,15 +246,6 @@ export function BuildingList({
       </ul>
       {standing.length > 0 && !found.length && (
         <p className="summary">No building matches. Try a shop name, a street number or a trade such as “bank”.</p>
-      )}
-      {future && (
-        <section className="proposedList" aria-label="Proposed development">
-          <p className="proposedTag">Proposed</p>
-          <p>
-            No planned development for the Village is on record. A proposal will be listed here only with a source,
-            and marked as proposed, not built.
-          </p>
-        </section>
       )}
       {credited.length + credits.length > 0 && (
         <details className="listCredits">

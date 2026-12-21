@@ -1183,21 +1183,6 @@ canvas:focus-visible {
     animation: none;
   }
 }
-.proposedList {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border: 1px dashed var(--accent);
-  border-radius: 10px;
-  font-size: 14px;
-  color: var(--muted);
-}
-.proposedTag {
-  margin: 0 0 4px;
-  font: 650 11px var(--sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
 .rowText {
   display: grid;
   gap: 2px;
@@ -1694,10 +1679,6 @@ canvas:focus-visible {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.timeDock[data-period='future'] .dockYear {
-  font-size: 18px;
-  color: var(--accent);
-}
 .dockTrack {
   position: relative;
   flex: 1;
@@ -1711,9 +1692,6 @@ canvas:focus-visible {
   margin: 0;
   accent-color: var(--ink);
   cursor: ew-resize;
-}
-.timeDock[data-period='future'] .dockTrack input {
-  opacity: 0.55;
 }
 .ticks {
   position: absolute;

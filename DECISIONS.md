@@ -1249,3 +1249,12 @@ The owner decided on 21 December 2026: pin the Coliseum story and the Tampa Gene
 
 Considered and rejected: a pin on the place's own pin (it hides the place, and the label collides); a story drawn as a route (the newspaper report of Wainwright's swim gives no surveyed course, clm-8264); pinning a story at each place it names (the East Davis story would stand at the Bay Isle building too, and a reader would count two stories).
 
+## The Village is a view of the one map, and keeps its own dock for now
+
+The owner found Explore and The Village overlapping: two pages drew the same map of East Davis, each with its own camera, timeline and list. The Village is now a view of Explore (`/explore?view=village`). The map, camera and scene are shared, and only the sidebar and the dock change. `/village` redirects to the view with its query, temporarily, and `/village/records` stays a page.
+
+The view keeps the Village's dock (Past and Present, 1925 to today, the Village's dated marks) rather than the island's. One dock for both would be better, and is the next step: it would change what about a dozen browser tests expect of the dock, and this change is already the larger part of the move. The Future period is dropped: it showed today's buildings and a note that no planned development is on record. The owner chose this on 21 December 2026.
+
+The chip that offers the view is shown only close over East Davis (zoom 3 or closer, with the centre of the map within 420 m of the Village), so the island-wide view stays clear. A Village storefront clicked on the island opens the view on that building, so the reader never meets a building with no record.
+
+Considered and rejected: a permanent redirect (it would be cached by browsers and search engines before the owner has seen the view in use); keeping `/village` as its own page with a link to Explore (the overlap the owner asked to end); drawing the place dots in the view (the Village's businesses would be counted twice, once as dots and once as buildings).

@@ -28,6 +28,7 @@ import {
   titleOf,
   village,
   villageAsset,
+  villageHref,
   villageSource,
   when,
   yearOf,
@@ -544,7 +545,7 @@ export function BuildingStory({
           <MemoriesPanel
             key={id}
             groups={memories}
-            from={'/village?building=' + id}
+            from={villageHref(id)}
             title="Remembered here"
           />
         )}

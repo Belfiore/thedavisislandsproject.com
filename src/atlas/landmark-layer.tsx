@@ -70,6 +70,7 @@ export function LandmarkPins({
   onHover,
   memories,
   tales,
+  without,
 }: {
   year: number
   filter: Filter
@@ -81,6 +82,8 @@ export function LandmarkPins({
   memories?: Memories
   /** The Island Stories set at a landmark, while the Stories layer is on: named on the pin, and marked on it on a phone. */
   tales?: (slug: string) => Story[]
+  /** A landmark not pinned: the Village's own, in the Village view. */
+  without?: string
 }) {
   const filtered = filter.group !== 'all' || searching(filter) || !!filter.spot
   // A landmark dated to a year whose land has water at its point is not pinned on the water.
@@ -88,6 +91,7 @@ export function LandmarkPins({
   return (
     <>
       {catalog.map((l) => {
+        if (l.slug === without) return null
         const state = stateAt(l, year)
         const on = l.slug === active
         const told = storiesAt(l, memories)

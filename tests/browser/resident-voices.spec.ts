@@ -189,7 +189,7 @@ test('a Village building asks whether a memory is about the building or a busine
   await expect(panel.locator('[data-share-link]')).toHaveAttribute('data-share-link', 'building:bld-0005')
   await choose.selectOption({ label: 'Island Bistro' })
   await expect(panel.locator('[data-share-link]')).toHaveAttribute('data-share-link', 'business:biz-0016')
-  await expect(panel.locator('[data-share-link]')).toHaveAttribute('href', /business=biz-0016&from=%2Fvillage%3Fbuilding%3Dbld-0005/)
+  await expect(panel.locator('[data-share-link]')).toHaveAttribute('href', /business=biz-0016&from=%2Fexplore%3Fview%3Dvillage%26building%3Dbld-0005/)
 })
 
 test('the homepage strip shows the editors’ order and the approved quotation, and the search finds stories', async ({ page }) => {

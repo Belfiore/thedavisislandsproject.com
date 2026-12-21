@@ -80,28 +80,15 @@ function Event({ m }: { m: Moment }) {
 /** What the record holds for the Village in one year: what is drawn, what happened, who was seen. */
 export function VillageYear({
   year,
-  future,
   onYear,
   open,
   children,
 }: {
   year: number
-  future: boolean
   onYear: (y: number) => void
   open: (building: string) => void
   children?: ReactNode
 }) {
-  if (future)
-    return (
-      <section className="villageSnapshot">
-        <p>
-          <strong>Unknown</strong> · No upcoming openings or projects have catalog evidence.
-        </p>
-        <Link className="more" href="/village/records">
-          Business &amp; unit records <ArrowUpRight size={16} />
-        </Link>
-      </section>
-    )
   const drawn = appearances(year)
   const count = (...shown: string[]) => drawn.filter((a) => shown.includes(a.shown)).length
   const dated = count('observed', 'carried'),

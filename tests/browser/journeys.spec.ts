@@ -68,7 +68,7 @@ test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
   await expect(chosen).toBeVisible()
   await expect(page).toHaveURL(/building=/)
 })
-test('Village distinguishes historical addresses and unknown future activity', async ({ page }) => {
+test('Village distinguishes historical addresses and dated sightings', async ({ page }) => {
   await page.goto('/village')
   const legend = page.locator('.legend')
   await expect(legend.getByText(/A sighting does not establish continuous operation/)).toBeVisible()
@@ -83,8 +83,7 @@ test('Village distinguishes historical addresses and unknown future activity', a
   await expect(snapshot.getByText('Davis Island Super Market')).toHaveCount(0)
   await expect(snapshot.getByText('Davis Islands Pharmacy')).toHaveCount(0)
   await expect(legend.locator('.rowNow', { hasText: 'Davis Islands Pharmacy' })).toHaveCount(0)
-  await dock.getByRole('button', { name: 'Future' }).click()
-  await expect(legend.getByText(/No upcoming openings/)).toBeVisible()
+  await dock.getByRole('button', { name: 'Present' }).click()
   await page.goBack()
   await expect(dock.getByRole('button', { name: 'Past' })).toHaveAttribute('aria-pressed', 'true')
 })

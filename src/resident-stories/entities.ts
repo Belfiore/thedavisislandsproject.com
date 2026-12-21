@@ -8,7 +8,7 @@
 // stable and never renumbered.
 import { directory, type DirectoryEntry } from '@/content/directory'
 import { storms } from '@/content/storms'
-import { village } from '@/content/village'
+import { village, villageHref } from '@/content/village'
 import { canonicalPlaceId, refsForEntry, typeOfPlaceId } from './entity-refs'
 import { timeline } from '@/content/creation'
 import { timeline as interwarTimeline } from '@/content/interwar'
@@ -71,7 +71,7 @@ function villageOptions(taken: Set<string>): LinkOption[] {
       entity_id: b.id,
       label: b.name,
       hint: b.address + ' · Village building',
-      href: '/village?building=' + b.id,
+      href: villageHref(b.id),
       aliases: [b.address],
     })
   }
@@ -89,7 +89,7 @@ function villageOptions(taken: Set<string>): LinkOption[] {
       entity_id: biz.id,
       label: biz.name,
       hint: [where?.address, years.length ? [...new Set(years)].join(' to ') : ''].filter(Boolean).join(' · ') || 'Village business',
-      href: where ? '/village?building=' + where.building : '/village/records',
+      href: where ? villageHref(where.building) : '/village/records',
       aliases: biz.alternates,
     })
   }
