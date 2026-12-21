@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { baySurface, type XY } from './water'
+import { baySurface, shoreField, waterLevel, type XY } from './water'
 import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
 import { waterfront } from './waterfront'
@@ -15,7 +15,15 @@ import { atlasLoop } from './loop'
 import { boatAway } from './day-rhythm'
 import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
-import { governor, levels, startLevel } from './quality'
+import { islandLife, type IslandLife } from './life'
+import { simClock } from './life/schedule'
+import { waterLife, type FarWater } from './life/waterways'
+import { airLife } from './life/airways'
+import { shipLife } from './life/shipping'
+import { boatExits, portScene, type Port, type PortData } from './port'
+import { farShore, farTop, type FarShore } from './far-shore'
+import { helipads } from './street/surround'
+import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
 import { breeze, leavesReady } from './flora'
@@ -100,11 +108,12 @@ export function start(
   /** The dated land of every year (public/geography.json). Without it, earlier years keep the modern ground. */
   geography?: Geography,
   /**
-   * Debug: `level` holds one level of the quality ladder (`?atlaslevel=N`), for measuring it.
+   * Debug: `level` holds one level of the quality ladder (`?atlaslevel=N`), for measuring it, and
+   * `flow` keeps what moves moving on a machine too slow for it (`?atlasflow=1`), for checking the rules of motion.
    * `minute` is told the instant whenever a frame drawn for a time of day shows another minute
    * from the last, and whether the clock is following the real time: the time beside the slider.
    */
-  options: { level?: number; minute?: (at: number, live: boolean) => void } = {},
+  options: { level?: number; flow?: boolean; minute?: (at: number, live: boolean) => void } = {},
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   renderer.toneMapping = T.CustomToneMapping
@@ -125,6 +134,7 @@ export function start(
     landed = true
     // What is made ready ahead of need waits for the first picture to be finished, and is not made beside it.
     if (!warmed && !warming && view && !view.walk) warming = idle(warm)
+    if (!life && !making && lifeWanted()) making = idle(enliven)
     // The first frame is drawn plain, and the next adds the surfaces, the leaves of the crowns and the shading of
     // the street's corners: their shaders are not compiled in front of the first picture.
     if (first) bared(false)
@@ -341,6 +351,55 @@ export function start(
     painted = 0,
     seen = true,
     lull = 2000
+  // Map life (life/index.ts): everything that moves on today's island. It is made once, after the
+  // first picture, and drawn only for today's island at a time of day, on the map. It has no loop
+  // and no timer of its own: it is stood for each frame the one loop draws, and it keeps the loop
+  // drawing through the water's own timer below, under the water's own rules.
+  let life: IslandLife | undefined,
+    lively = true,
+    stirring = false,
+    nearby = false,
+    making = 0,
+    told = ''
+  const motion = simClock()
+  // The hospital's rooftop helipads, known once the island's buildings arrive: where the helicopters land.
+  let roofPads: [number, number, number][] = []
+  // The port beyond the island, once fetched: the far shores, and the channel the ships keep to.
+  // Life waits for the answer, found or not, so that the boats are laid out once, round what is there.
+  let beyond: Port | undefined,
+    far: FarShore | undefined,
+    answered = false
+  const lifeWanted = () => lively && timed && answered && town.visible && !!view && !view.walk
+  function enliven() {
+    making = 0
+    if (life || !lifeWanted()) return
+    const shore = water.shore
+    // The far shores as the boats need them, on a grid kept to the water round the island: its
+    // reach is the lane's offing, the ways off the map and the field's own reach of 520 m.
+    let farWater: FarWater | undefined
+    if (beyond && shore) {
+      const xs = shoreline.flatMap((ring) => ring.map((p) => p[0])),
+        zs = shoreline.flatMap((ring) => ring.map((p) => p[1]))
+      const around = 1150
+      const field = shoreField(beyond.shores.flatMap((s) => s.rings), undefined, {
+        west: Math.min(...xs) - around,
+        north: Math.min(...zs) - around,
+        east: Math.max(...xs) + around,
+        south: Math.max(...zs) + around,
+      })
+      farWater = { field, exits: boatExits(beyond), ships: beyond.line }
+    }
+    // A shadow from the air falls on the land where there is land under it, and on the water where there is not.
+    const ground = (x: number, z: number) =>
+      shore && shore.toLand(x, z) > 0 ? (farWater && farWater.field.toLand(x, z) <= 0 ? farTop + 0.05 : waterLevel + 0.05) : 0.72
+    life = islandLife(data, undefined, [
+      ...(shore && docks ? [waterLife(shoreline, shore, docks.plan, farWater)] : []),
+      airLife(data, ground, () => roofPads),
+      ...(beyond ? [shipLife(beyond)] : []),
+    ])
+    town.add(life.group)
+    request()
+  }
   illuminate(fixedSun)
   const watcher = new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting
@@ -363,8 +422,11 @@ export function start(
     // The pool and the basins lie inside the shore: anything within the view's reach of water counts.
     return water.shore.toWater(p.x, p.z) < span * 1.15 + 30
   }
+  /** True when something on the map is moving and may be seen to: map life is on and about, the page is in sight, and motion is not reduced. */
+  const astir = () => stirring && level.flow && !!view && !view.walk && !reduced.matches && !document.hidden && seen
   /** True when the last two frames each took too long for the water to be worth moving. */
   const labouring = () => {
+    if (options.flow) return false
     const costs = pace.recent()
     return costs.length >= 2 && Math.min(...costs) > 50
   }
@@ -392,13 +454,57 @@ export function start(
     surfaces.atlasLit.value = night.lit
     surfaces.atlasGlow.value = night.glow
     surfaces.atlasHomes.value = night.homes
-    // Docked boats come and go by the minute; the marina is asked only when the minute or the mode changes.
-    const minute = timed ? Math.floor(at / 60000) : -1
-    if (minute !== boatsFor) {
-      boatsFor = minute
-      if (harbour?.away?.(timed ? (index) => boatAway(index, at) > 0.5 : () => false)) fresh = true
-    }
     harbour?.lights?.(night.boats)
+  }
+  /**
+   * Which docked boats are out, for an instant. They come and go by the minute, so the marina is
+   * asked only when the minute or the mode changes; with map life drawn a boat that leaves her
+   * berth is seen to, so the marina is asked every frame, and her berth empties in the frame she
+   * sets out.
+   */
+  function dock(when: number | undefined, exact: boolean) {
+    const minute = when === undefined ? -1 : exact ? when : Math.floor(when / 60000)
+    if (minute === boatsFor) return
+    boatsFor = minute
+    if (harbour?.away?.(when === undefined ? () => false : (index) => boatAway(index, when) > 0.5)) fresh = true
+  }
+  /** Stands everything that moves for a frame, or clears it away. Returns the instant the docked boats are away at. */
+  function stir(time: number, at: number, pose: Pose) {
+    const alive = !!life && lifeWanted()
+    if (life) life.group.visible = alive
+    if (!life || !alive) {
+      stirring = nearby = false
+      tell(life && lively ? 'idle' : lively ? 'unmade' : 'off')
+      return dock(timed ? at : undefined, false)
+    }
+    // Things move in a frame the same way the water does: where the level draws motion, the page is in sight and the machine keeps up.
+    const moving = level.flow && !reduced.matches && !document.hidden && seen && !labouring()
+    const sim = motion.step(at, hours.live, moving, time)
+    dock(sim, true)
+    const rigged = light.map
+    stirring =
+      life.update(sim, {
+        scale: (height * pose.zoom) / (2 * half),
+        dark: rigged.lamps,
+        sun: sunway,
+        // A shadow takes the sun's own light from the ground and leaves the sky's: so much of what lit it is lost.
+        shade: rigged.casts ? (rigged.sun.strength * sunway.y) / (rigged.sun.strength * sunway.y + rigged.sky.strength) : 0,
+        share: [1, 0.85, 0.65, 0.5][quality.level] ?? 1,
+        arrive: motion.arrive(moving, time),
+        x: pose.x,
+        z: pose.z,
+        // A little more than the view holds, so that what is about to come into it counts.
+        reach: (Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(pose.tilt))) / pose.zoom) * 1.15 + 40,
+      }) > 0
+    const c = life.census()
+    nearby = c.near > 0
+    tell(JSON.stringify({ state: moving ? 'moving' : 'still', second: Math.floor(sim / 1000), run: Math.floor(motion.run / 1000), ...c }))
+  }
+  /** What map life is doing, on the canvas for the page's tests. Written only when it changes: at most once a second. */
+  function tell(what: string) {
+    if (what === told) return
+    told = what
+    canvas.dataset.life = what
   }
   function paint(time: number, at: number) {
     if (!view) return
@@ -418,6 +524,7 @@ export function start(
     const pose = controls.pose
     stand(pose)
     shine(at)
+    stir(time, at, pose)
     if (flowing()) tide += Math.min(0.1, Math.max(0, time - painted) / 1000)
     painted = time
     water.tick(tide)
@@ -550,13 +657,14 @@ export function start(
       gliding = false
       if (shadowed && shadowed.extent > extentFor(span, false)) request()
     }
-    if (!flow && afloat()) {
-      // Two slow frames in a row still the water. They may have been a hitch and not the machine,
+    if (!flow && (afloat() || astir())) {
+      // Two slow frames in a row still the water, and with it everything else that moves. They may have been a hitch and not the machine,
       // so one frame is tried again after a pause, and the pause doubles each time up to a minute.
       if (labouring()) flow = window.setTimeout(drift, (lull = Math.min(60000, lull * 2)))
       else {
         lull = 2000
-        flow = window.setTimeout(drift, 30)
+        // Moving water or a mover in the view is drawn at once; with everything that moves out of sight the view is only looked at again.
+        flow = window.setTimeout(drift, paceFor(afloat() || nearby))
       }
     }
     if (walk) {
@@ -1075,11 +1183,28 @@ export function start(
   function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[]) {
     if (isle) return
     isle = islandMesh(buildings)
+    roofPads = helipads(buildings)
     measured = find
     town.add(isle.group)
     if (!view) return
     isle.show(view.year)
     pickOut()
+    request()
+  }
+  /**
+   * The port beyond the island, once fetched: Harbour Island and the mainland and port shores,
+   * and the ships that come and go in the channel between them. Today's, and added to what an
+   * earlier year hides. Called without it when it could not be had: life then goes on as it did
+   * before the port was drawn.
+   */
+  function port(found?: PortData) {
+    if (answered) return
+    answered = true
+    if (found) {
+      beyond = portScene(found)
+      far = farShore(beyond)
+      town.add(far.group)
+    }
     request()
   }
   let down: PointerEvent | undefined
@@ -1179,7 +1304,14 @@ export function start(
       else hours.hold(at ?? hours.time())
       loop.request()
     },
+    /** Map life on or off. Off, nothing that moves is drawn or worked out, and nothing asks for a frame on its account. */
+    life(on: boolean) {
+      if (lively === on) return
+      lively = on
+      loop.request()
+    },
     island,
+    port,
     /** The lot readings, once fetched. */
     lots(data: LotData) {
       if (lotView) return
@@ -1232,6 +1364,9 @@ export function start(
       greenery.dispose()
       around.dispose()
       docks?.dispose()
+      life?.dispose()
+      far?.dispose()
+      if (making) settle(making)
       lamps?.dispose()
       sun.shadow.dispose()
       shade?.dispose()

@@ -76,16 +76,18 @@ export type ShoreField = {
 }
 /**
  * The land drawn onto a grid, and for every cell its distance from the shore. `land` holds the
- * shore rings in scene metres, x east and z south.
+ * shore rings in scene metres, x east and z south. `within`, when given, keeps the grid to that
+ * stretch of the scene, for land far larger than the water it is wanted for. Land beyond its
+ * edges is not seen, so give it `reach` more on every side than the water asked about.
  */
-export function shoreField(land: XY[][], size = cell): ShoreField {
+export function shoreField(land: XY[][], size = cell, within?: { west: number; north: number; east: number; south: number }): ShoreField {
   const xs = land.flatMap((ring) => ring.map((p) => p[0])),
     zs = land.flatMap((ring) => ring.map((p) => p[1]))
   const margin = reach + 6 * size
-  const west = Math.min(...xs) - margin,
-    north = Math.min(...zs) - margin
-  const width = Math.ceil((Math.max(...xs) + margin - west) / size),
-    height = Math.ceil((Math.max(...zs) + margin - north) / size)
+  const west = Math.max(Math.min(...xs) - margin, within?.west ?? -Infinity),
+    north = Math.max(Math.min(...zs) - margin, within?.north ?? -Infinity)
+  const width = Math.max(1, Math.ceil((Math.min(Math.max(...xs) + margin, within?.east ?? Infinity) - west) / size)),
+    height = Math.max(1, Math.ceil((Math.min(Math.max(...zs) + margin, within?.south ?? Infinity) - north) / size))
   const dry = new Uint8Array(width * height)
   // Each row is filled between the pairs of shore edges it crosses.
   for (let row = 0; row < height; row++) {

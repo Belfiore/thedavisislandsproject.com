@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { defaults, governor, levels, lowest, startFor, startLevel, tierOf, pinnedLevel } from '../src/atlas/quality'
+import { defaults, governor, levels, lowest, startFor, startLevel, tierOf, paceFor, pinnedFlow, pinnedLevel } from '../src/atlas/quality'
+import { stride } from '../src/atlas/life/schedule'
 
 const feed = (g: ReturnType<typeof governor>, costs: number[]) => costs.map((ms) => g.sample(ms))
 
@@ -99,4 +100,21 @@ test('quality: a page address can hold one level, and nothing else in it can', (
   assert.equal(pinnedLevel('?atlaslevel=-1'), undefined)
   assert.equal(pinnedLevel('?atlaslevel=1.5'), undefined)
   assert.equal(pinnedLevel('?atlaslevel=high'), undefined)
+})
+
+test('quality: a page address can keep things moving on a slow machine, only by asking in so many words', () => {
+  assert.equal(pinnedFlow(''), false)
+  assert.equal(pinnedFlow('?atlaslevel=0'), false)
+  assert.equal(pinnedFlow('?atlasflow=0'), false)
+  assert.equal(pinnedFlow('?atlasflow=true'), false)
+  assert.equal(pinnedFlow('?atlaslevel=2&atlasflow=1'), true)
+})
+
+test('quality: with nothing that moves in sight the view is looked at a few times a second, and a held hour keeps its pace', () => {
+  // Water or a mover in the view: the next frame follows at once, as the water's always did.
+  assert.equal(paceFor(true), 30)
+  // Everything that moves is out of sight: at most five looks a second.
+  assert.ok(paceFor(false) >= 200)
+  // The movers' clock runs on by the time a frame took, up to its stride. A look and the display's own frame fit inside it.
+  assert.ok(paceFor(false) + 2 * (1000 / 60) < stride)
 })

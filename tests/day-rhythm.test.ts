@@ -43,28 +43,44 @@ test('day rhythm: every pattern in the brief is in the schedule with the basis t
   const basis = Object.fromEntries(patterns.map((p) => [p.name, p.basis]))
   assert.deepEqual(basis, {
     'Early morning': 'plausible assumption',
-    'Weekday morning commute and school run': 'plausible assumption',
+    'Weekday traffic': 'described by Seb',
     Lunch: 'described by Seb',
     'Working hours': 'plausible assumption',
     'Older residents': 'described by Seb',
     Afternoon: 'plausible assumption',
     'Cruise departures': 'plausible assumption',
+    // Not in the brief's list of patterns: what its port milestone describes, cruise arrivals around 7 AM and
+    // the port's working vessels, with no basis given.
+    'Cruise arrivals': 'plausible assumption',
+    'Port traffic': 'plausible assumption',
     Sunset: 'from research',
+    'Sunset helicopter tours': 'described by Seb',
     Evening: 'plausible assumption',
     Night: 'plausible assumption',
     'Tampa General': 'plausible assumption',
     'Ordinary daytime': 'plausible assumption',
+    'Yacht club racing': 'described by Seb',
   })
   const of = (name: string) => patterns.find((p) => p.name === name)!
   // The two patterns the brief gives two bases.
   assert.deepEqual(of('Sunset').also, { basis: 'described by Seb', of: 'the same pattern' })
   assert.equal(of('Older residents').also?.basis, 'plausible assumption')
   assert.match(of('Older residents').also!.of, /timing/)
+  // The two the owner asked for after seeing the map, on 2026-12-21: what he described is his, and how it is drawn is a choice.
+  assert.equal(of('Sunset helicopter tours').also?.basis, 'plausible assumption')
+  assert.match(of('Sunset helicopter tours').also!.of, /the hours, the route/)
+  assert.match(of('Sunset helicopter tours').note, /No operator, timetable or route was read/)
+  assert.deepEqual(of('Tampa General').also, { basis: 'described by Seb', of: 'that helicopters land on the building and take off again' })
+  assert.match(of('Tampa General').note, /far more often than air ambulances fly/)
+  // Weekday traffic has the shape the brief describes for a count that is not in the repository: the levels are a choice.
+  assert.equal(of('Weekday traffic').also?.basis, 'plausible assumption')
+  assert.match(of('Weekday traffic').note, /not in this repository/)
+  assert.match(of('Weekday traffic').note, /No school bus/)
   // Where the brief gives none, the pattern says so and is held as the weakest.
   for (const p of patterns) if (p.unstated) assert.equal(p.basis, 'plausible assumption', p.name)
   assert.deepEqual(
     patterns.filter((p) => p.unstated).map((p) => p.name),
-    ['Afternoon', 'Cruise departures', 'Tampa General', 'Ordinary daytime'],
+    ['Afternoon', 'Cruise departures', 'Cruise arrivals', 'Port traffic', 'Tampa General', 'Ordinary daytime'],
   )
   for (const p of patterns) {
     assert.ok(bases.includes(p.basis), p.name)
@@ -81,17 +97,29 @@ test('day rhythm: every pattern in the brief is in the schedule with the basis t
     }
   }
   assert.equal(new Set(patterns.map((p) => p.key)).size, patterns.length)
-  // Cruise ships are data only, and say why; racing is left out until the club's calendar is cited.
-  assert.equal(of('Cruise departures').applied, 'not drawn')
-  assert.equal(of('Cruise departures').bumps.length, 0)
-  assert.match(of('Cruise departures').note, /Sparkman Channel/)
-  assert.ok(!patterns.some((p) => /rac(e|ing)/i.test(p.name)))
+  // The port's ships are drawn, by their own timetable (life/shipping.ts) and not as levels, and say what is a choice.
+  for (const name of ['Cruise departures', 'Cruise arrivals', 'Port traffic']) {
+    assert.equal(of(name).applied, 'applied today', name)
+    assert.equal(of(name).bumps.length, 0, name)
+    assert.match(of(name).note, /No (sailing|arrival|port) schedule was read/, name)
+  }
+  assert.match(of('Cruise departures').note, /3 to 4 PM/)
+  assert.match(of('Cruise arrivals').note, /around 7 AM/)
+  assert.match(of('Cruise departures').rule!, /ever drawn in Seddon or Garrison Channel/)
+  // Racing is drawn in the windows the brief gives, which are kept with the boats and not as levels; never from the moon.
+  assert.equal(of('Yacht club racing').bumps.length, 0)
+  assert.match(of('Yacht club racing').note, /calendar was not read/)
+  assert.match(of('Yacht club racing').rule!, /never computed from the moon/)
+  // What is left off the map is named, with the reason.
   assert.deepEqual(
     omitted.map((o) => o.name),
-    ['Yacht club racing'],
+    ['Construction activity', 'School buses and school drop-off', 'The Gasparilla invasion'],
   )
-  assert.match(omitted[0].why, /calendar/)
-  assert.match(omitted[0].why, /not computed from the moon/)
+  assert.match(omitted[0].why, /no such lot/)
+  assert.match(omitted[2].why, /Seddon Channel/)
+  assert.match(omitted[2].why, /January 30, 2027/)
+  for (const o of omitted) assert.ok(!o.why.includes('\u2014'), 'no em dash')
+  assert.equal(of('Working hours').applied, 'data only')
   // Golf carts never on the bridges: the rule is carried with the pattern that has carts.
   assert.match(of('Afternoon').rule!, /never drawn on the bridges/)
   for (const kind of kinds) assert.ok(kindNotes[kind].length > 10)
@@ -103,7 +131,7 @@ test('day rhythm: every pattern in the brief is in the schedule with the basis t
 test('day rhythm: the research note lists the same patterns, bases and uses as the schedule', () => {
   const doc = readFileSync(join(__dirname, '..', 'docs', '3d-atlas-animation-research.md'), 'utf8')
   assert.ok(!doc.includes('\u2014'), 'no em dash')
-  const section = doc.slice(doc.indexOf('## The daily patterns'), doc.indexOf('### Left out: yacht club racing'))
+  const section = doc.slice(doc.indexOf('## The daily patterns'), doc.indexOf('### Left out'))
   const rows = section
     .split('\n')
     .filter((line) => line.startsWith('| ') && !line.startsWith('| Pattern') && !line.startsWith('|---'))
@@ -117,9 +145,11 @@ test('day rhythm: the research note lists the same patterns, bases and uses as t
     assert.equal(cells[4], p.applied, p.name)
   })
   // What is left out is named in both, and the page's own line is quoted word for word.
-  for (const o of omitted) assert.ok(doc.includes(o.name.toLowerCase()), o.name)
+  for (const o of omitted) assert.ok(doc.toLowerCase().includes(o.name.toLowerCase()), o.name)
   assert.ok(doc.includes(illustrative))
-  assert.match(doc, /has not been built/)
+  // Map life is built: the note no longer says otherwise.
+  assert.doesNotMatch(doc, /has not been built/)
+  assert.match(doc, /src\/atlas\/life/)
   // The shares the note quotes are the schedule's.
   assert.equal(boatsOut.weekday, 0.1)
   assert.equal(boatsOut.weekend, 0.22)
@@ -165,10 +195,22 @@ test('day rhythm: activity is a share from 0 to 1 that moves smoothly through a 
 test('day rhythm: the hours follow the patterns, and a weekday differs from a weekend', () => {
   const wed = (hour: number, minute = 0) => at(2026, 12, 16, hour, minute),
     sat = (hour: number, minute = 0) => at(2026, 12, 19, hour, minute)
-  // The commute and school run is a weekday's.
-  assert.ok(activity('car', wed(8)) > 0.75)
+  // Weekday traffic, in the shape the brief describes: a morning peak around 7:15, an evening
+  // peak from 4 to 6 PM that is the day's highest, midday at 60 to 70 percent of it, still going
+  // at 8 PM, quiet after 9 PM and from 2 to 5 AM.
+  assert.ok(activity('car', wed(7, 15)) > 0.75)
+  assert.ok(activity('car', wed(7, 15)) > activity('car', wed(6, 30)) && activity('car', wed(7, 15)) > activity('car', wed(8, 15)))
+  for (const hour of [16, 17]) assert.ok(activity('car', wed(hour, 30)) > 0.88 && activity('car', wed(hour, 30)) > activity('car', wed(7, 15)))
+  for (const hour of [10, 11, 12, 13, 14]) {
+    const share = activity('car', wed(hour, 30)) / activity('car', wed(17))
+    assert.ok(share >= 0.6 && share <= 0.7, `${hour}:30 is ${(share * 100).toFixed(0)}% of the evening peak`)
+  }
+  assert.ok(activity('car', wed(20)) > 0.35)
+  for (const hour of [2, 3, 4]) assert.ok(activity('car', wed(hour, 30)) < 0.08)
+  // A weekend has no commute, starts later and peaks lower. That is an assumption, not the described count.
+  assert.ok(activity('car', sat(7, 15)) < 0.1)
   assert.ok(activity('car', sat(8)) < 0.4)
-  assert.ok(activity('car', wed(8)) > activity('car', wed(10, 15)))
+  assert.ok(activity('car', sat(17, 30)) < activity('car', wed(17, 30)) && activity('car', sat(17, 30)) > activity('car', sat(10)))
   // Lunch fills the Village on any day, and sends more to the hospital than the mid-afternoon does.
   for (const day of [wed, sat]) {
     assert.ok(activity('village', day(12, 30)) > 0.8)
@@ -202,8 +244,18 @@ test('day rhythm: the hours follow the patterns, and a weekday differs from a we
     assert.ok(activity('car', day(3)) < 0.1)
     assert.equal(activity('beachgoer', day(3)), 0)
   }
-  // An occasional helicopter at any hour, never a schedule.
-  for (let hour = 0; hour < 24; hour++) assert.equal(activity('helicopter', wed(hour)), 0.05)
+  // Helicopters at the hospital at any hour, most by day, and never a schedule.
+  for (let hour = 0; hour < 24; hour++) {
+    const level = activity('helicopter', wed(hour))
+    if (hour < 6 || hour >= 22) assert.equal(level, 0.35)
+    else if (hour >= 8 && hour <= 20) assert.ok(level > 0.84 && level < 0.86, `${hour}: ${level}`)
+    else assert.ok(level >= 0.35 && level < 0.86)
+  }
+  // Tours only about the sunset: none at noon or at night, most of the places in the hour before it.
+  for (const day of [wed, sat]) {
+    for (const hour of [0, 6, 9, 12, 14, 19, 22]) assert.equal(activity('tour', day(hour)), 0)
+    assert.ok(activity('tour', day(17)) > 0.85)
+  }
 })
 
 test('day rhythm: the sunset pattern follows the computed sunset of the date, not a clock time', () => {
