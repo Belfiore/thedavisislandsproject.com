@@ -1945,6 +1945,23 @@ textarea.rsTitleInput {
 .rsHomeEmpty .rsMuted {
   max-width: 40em;
 }
+/* Straight after the Island Stories on the homepage, the two sections share one gap. */
+.featured + .rsHome {
+  margin-top: 0;
+  padding-top: 0;
+}
+.rsHome.rsHomeOff {
+  margin-bottom: 0;
+}
+/* Not set up on this site: a quiet note, not a panel. */
+.rsHomeOff .rsHomeEmpty {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.rsHomeOff .rsHomeEmpty p:first-child {
+  font-size: clamp(21px, 1.8vw, 27px);
+}
 .rsVoices {
   position: relative;
 }

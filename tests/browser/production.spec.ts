@@ -80,9 +80,10 @@ test('no page of a hosted site links into the preview', async ({ page, request }
   }
   await open('/places/roy-jenkins-pool')
   await expect(
-    page.locator('footer').getByRole('link', { name: 'About the project' }),
+    page.locator('footer.siteFooter').getByRole('link', { name: 'About', exact: true }),
   ).toBeVisible()
-  await expect(page.locator('footer a')).toHaveCount(4)
+  // The logo, fourteen links in three groups and the map credit: no share link on a host.
+  await expect(page.locator('footer.siteFooter a')).toHaveCount(16)
   await expect(page.getByRole('heading', { name: 'Research record' })).toBeVisible()
   await expect(page.getByText('Memories of this place')).toHaveCount(0)
   await expect(page.getByText('Suggest a correction')).toHaveCount(0)
