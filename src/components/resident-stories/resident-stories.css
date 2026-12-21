@@ -388,29 +388,67 @@
   }
 }
 
-/* ---- Story collections tabs --------------------------------------------------------------- */
-.storyTabs {
+/* ---- Story collections switch ------------------------------------------------------------- */
+/* nav.storyTabs: the header's nav rules reach every nav element, so this one sets its own layout. */
+nav.storyTabs {
   display: flex;
-  gap: 6px;
-  padding: 18px var(--gutter) 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px 10px;
+  margin: 0;
+  padding: 14px var(--gutter);
   border-bottom: 1px solid var(--line);
 }
-.storyTabs a {
+nav.storyTabs a {
+  border: 0;
+  white-space: nowrap;
+}
+nav.storyTabs a[aria-current]:after {
+  display: none;
+}
+nav.storyTabs .storyTabsHome {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 10px 18px 12px;
-  font: 600 16px var(--sans);
+  min-height: 40px;
+  padding: 0;
+  font: 600 15px var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #7e9990;
+}
+.storyTabsSep {
   color: var(--muted);
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
 }
-.storyTabs a[aria-current='page'] {
-  color: var(--ink);
-  border-bottom-color: var(--accent);
+.storyTabs ul {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: #ece6d6;
+  border-radius: 10px;
 }
-.storyTabs a:hover {
+nav.storyTabs ul a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 7px;
+  font: 600 15px var(--sans);
+  color: var(--muted);
+}
+nav.storyTabs ul a:hover {
   color: var(--ink);
+  background: var(--paper);
+}
+nav.storyTabs ul a[aria-current] {
+  padding-left: 12px;
+  color: var(--paper);
+  background: var(--ink);
+  font-weight: 700;
 }
 
 /* ---- Resident stories collection ---------------------------------------------------------- */
@@ -1377,9 +1415,6 @@
   }
   .rsEditorSurface {
     font-size: 18.5px;
-  }
-  .storyTabs a {
-    padding-inline: 12px;
   }
   .rsTable thead {
     display: none;

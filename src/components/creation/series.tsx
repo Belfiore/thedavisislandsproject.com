@@ -22,7 +22,7 @@ import {
 } from '@/content/creation'
 import { SeriesFigure } from './photos'
 
-/** The featured card at the top of /stories. */
+/** The featured card at the top of /stories/island. */
 export function SeriesCard() {
   const lead = photo('ast-9901')
   return (
@@ -117,11 +117,11 @@ export function ChapterNav({ chapter }: { chapter: Chapter }) {
           {next.title}
         </Link>
       ) : (
-        <Link href="/stories" className="nextChapter">
+        <Link href="/stories/island" className="nextChapter">
           <span className="eyebrow">
             More island stories <ArrowRight size={14} aria-hidden />
           </span>
-          Island stories
+          Island Stories
         </Link>
       )}
     </nav>

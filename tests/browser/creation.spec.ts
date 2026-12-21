@@ -32,7 +32,7 @@ for (const size of [
   test(`the series card leads to six chapters read in order with the rail and prev/next · ${size.name}`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height })
     await repositories(page)
-    await page.goto('/stories')
+    await page.goto('/stories/island')
     // The island stories keep their place under the featured series.
     await expect(page.locator('.stories h2 a')).toHaveCount(13)
     const card = page.locator('.seriesCard')
@@ -50,7 +50,7 @@ for (const size of [
       await noSideScroll(page, size.width)
       const nav = page.getByRole('navigation', { name: 'Previous and next chapter' })
       if (i < 5) await nav.locator('a[rel="next"]').click()
-      else await expect(nav.locator('.nextChapter')).toHaveAttribute('href', '/stories')
+      else await expect(nav.locator('.nextChapter')).toHaveAttribute('href', '/stories/island')
     }
     await page.getByRole('navigation', { name: 'Previous and next chapter' }).locator('a[rel="prev"]').click()
     await expect(page).toHaveURL(new RegExp(`${slugs[4]}$`))

@@ -32,9 +32,9 @@ export default async function Read(props: Props) {
   const next = stories[(stories.indexOf(s) + 1) % stories.length]
   return (
     <article className="reading wrap essay">
-      <Link href="/stories" className="back">
+      <Link href="/stories/island" className="back">
         <ArrowLeft size={17} />
-        Island stories
+        Island Stories
       </Link>
       <p className="eyebrow">{s.topic}</p>
       <h1>{s.title}</h1>

@@ -191,6 +191,22 @@ a:focus-visible {
   margin-top: 30px;
   font-size: 15px;
 }
+/* Undo the header's nav rules, which reach every nav element. */
+nav.brandHeroLinks {
+  flex: none;
+  justify-content: flex-start;
+  margin: 30px 0 0;
+  padding: 0;
+}
+@media (max-width: 1180px) {
+  nav.brandHeroLinks a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0;
+    border-top: 0;
+  }
+}
 /* The way across to the project's own identity, under the exhibition's introduction. */
 .brandAcross {
   margin-top: 28px;

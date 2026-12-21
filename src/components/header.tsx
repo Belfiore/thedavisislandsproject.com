@@ -14,25 +14,13 @@ import {
   ArrowUpRight,
 } from 'lucide-react'
 import { Brand } from './brand'
+import { SiteNav } from './site-nav'
 import { AccountArea, NavAccount } from './resident-stories/account'
 import { ResidentSearchResults, useResidentSearch } from './resident-stories/search-results'
 import { findPlaces, mapUrl, photos } from '@/content/records'
 import { stories } from '@/content/stories'
 import { occupancies, claim } from '@/content/evidence'
 import { collection } from '@/content/photographs'
-const pages = [
-  ['Home', '/'],
-  ['Explore', '/explore'],
-  ['The Village', '/village'],
-  ['DPD Houses', '/houses'],
-  ['Values', '/values'],
-  ['Branding', '/branding'],
-  ['Stories', '/stories'],
-  ['Storms', '/storms'],
-  ['Places', '/places'],
-  ['Archive', '/archive'],
-  ['About', '/about'],
-]
 export function Header() {
   const route = usePathname()
   const [open, toggle] = useState(false),
@@ -67,22 +55,24 @@ export function Header() {
   useEffect(() => {
     close()
   }, [route])
+  // Escape closes the phone menu and puts focus back on its button.
+  const menu = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    function key(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || dialog.current?.open) return
+      toggle(false)
+      menu.current?.focus()
+    }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [open])
   return (
     <header className="header">
       <Brand />
-      <nav aria-label="Main" className={open ? 'open' : ''} id="navigation">
-        {pages.map(([title, path]) => (
-          <Link
-            aria-current={route === path || route.startsWith(path + '/') ? 'page' : undefined}
-            key={path}
-            href={path}
-            onClick={close}
-          >
-            {title}
-          </Link>
-        ))}
+      <SiteNav route={route} open={open} onNavigate={close}>
         <NavAccount onNavigate={close} />
-      </nav>
+      </SiteNav>
       <button
         className="searchTrigger"
         aria-label="Search"
@@ -106,6 +96,7 @@ export function Header() {
       </Link>
       <AccountArea />
       <button
+        ref={menu}
         aria-controls="navigation"
         aria-label={open ? 'Close navigation' : 'Open navigation'}
         aria-expanded={open}

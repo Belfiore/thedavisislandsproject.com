@@ -9,6 +9,7 @@ const pages = [
   '/places',
   '/places/roy-jenkins-pool',
   '/stories',
+  '/stories/island',
   '/archive',
   '/about',
   '/village/records',
@@ -64,7 +65,7 @@ test('no page of a hosted site links into the preview', async ({ page, request }
       : page.waitForResponse((r) => r.url().includes('/api/community?scope=status'))
     await page.goto(site + path)
     if (told) expect((await told).status(), path).toBe(404)
-    await expect(page.getByRole('link', { name: 'Stories', exact: true }).first()).toBeAttached()
+    await expect(page.locator('[data-nav-group="stories"]')).toBeAttached()
   }
   for (const path of pages) {
     const source = await (await request.get(site + path)).text()
