@@ -3,9 +3,11 @@ import type { ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { collection } from '@/content/photographs'
-import { airport, places, pool } from '@/content/records'
+import { places } from '@/content/records'
 import { Evidence, Observation } from '@/components/evidence'
-import { claim, dateText, source } from '@/content/evidence'
+import { claim, source } from '@/content/evidence'
+import { seriesClaim, seriesSource } from '@/content/creation'
+import { buildoutSources } from '@/content/buildout'
 import { stories } from '@/content/stories'
 import { brandHref } from '@/content/brand-identity'
 
@@ -247,18 +249,28 @@ const losses = [
   ],
 ] as const
 
-// Each scene is drawn in a 120 × 84 box on the dark timeline band.
-const sale = claim('clm-0055')
-const channel = claim('clm-0049')
-const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][] = [
-  [
-    dateText(claim('clm-0003').start!),
-    'A court case names Depot Key and Grassy Island',
+// Each scene is drawn in a 120 × 84 box on the dark timeline band. Every line below restates what
+// the linked chapter or record says; the sources are listed at the foot of the page.
+const creation = '/stories/creation-1924-1926/'
+// The first two moments also carry the catalog's own records: the court opinion that names both
+// islands, and the first sale.
+const records: Record<string, ReactNode> = {
+  'Two muddy islands': (
     <>
       <Evidence id="clm-0003" />
       <Evidence id="clm-0008" />
-      <Link href="/stories/making-the-islands">Compare the names</Link>
-    </>,
+    </>
+  ),
+  'An island is sold before it is built': (
+    <Observation id="clm-0055">Hyde Park Section · About 300 lots sold in three hours</Observation>
+  ),
+}
+const moments: [date: string, title: string, text: string, link: [string, string], scene: ReactNode][] = [
+  [
+    'Before 1924',
+    'Two muddy islands',
+    'There was no Davis Islands yet. Two low islands, Grassy Island and Depot Key, sat in the mud flats off the mouth of the Hillsborough River.',
+    [creation + 'two-muddy-islands', 'Read about the two islands'],
     <>
       <path d="M8 62Q34 42 62 62ZM64 66Q88 50 114 66Z" fill={c.sage} />
       <path
@@ -271,12 +283,10 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
     </>,
   ],
   [
-    dateText(sale.start!),
-    'The first land sale',
-    <>
-      <Observation id={sale.id}>Hyde Park Section · About 300 lots sold in three hours</Observation>
-      <Link href="/stories/first-land-sale">Why the count varies</Link>
-    </>,
+    'October 1924',
+    'An island is sold before it is built',
+    'On October 4, the first lots sold in about three hours on Franklin Street. Days later, dredges started pumping sand from the bay to make the land.',
+    [creation + 'three-hours-on-franklin-street', 'Read about the first sale'],
     <>
       <path d="M14 56H84L76 70H22Z" fill={c.clay} />
       <path d="M26 36H52V56H26Z" fill={c.wall} />
@@ -294,12 +304,10 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
     </>,
   ],
   [
-    dateText(claim('clm-0105').start!),
-    'A photograph of the Davis Islands Garage',
-    <>
-      <Evidence id="clm-0105" />
-      <Link href="/archive/4374">See the sign</Link>
-    </>,
+    '1925 to 1926',
+    'A neighborhood goes up',
+    'Mediterranean Revival hotels, apartments and shops rose along Davis Boulevard, reached by a wooden bridge that opened on November 8, 1924.',
+    [creation + 'stucco-arches-and-a-bridge', 'Read about the first buildings'],
     <>
       <path d="M14 42H106V76H14Z" fill={c.wall} />
       <path d="M10 36H110V43H10Z" fill={c.clay} />
@@ -308,80 +316,67 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
         fill={c.ink}
       />
       <path d="M26 30h68v6h-68z" fill={c.deep} />
-      <path d="M84 36V14M94 36V14M84 20h10M84 27h10" stroke={c.sand} strokeWidth="2.5" />
       <path d="M36 30L48 14L60 30Z" fill={c.sun} />
       <path d="M48 14V30" stroke={c.wall} strokeWidth="2" />
     </>,
   ],
   [
-    channel.value.match(/\b[0-9]{4}s\b/)?.[0] ?? 'Airport fill',
-    'Airport fill joins two islands',
+    '1926',
+    'The boom breaks, and Davis is lost',
+    'Buyers stopped paying, and in August a Boston firm took over the unfinished island. In October, D. P. Davis went overboard from the Majestic in the North Atlantic. His body was never found, and how it happened was never settled.',
+    [creation + 'one-third-built-and-gone-at-sea', 'Read about 1926'],
     <>
-      <Evidence id={channel.id} />
-      <Link href={'/places/' + airport.slug}>Compare opening dates</Link>
-    </>,
-    <>
+      <path d="M12 54H108L98 68H22Z" fill={c.wall} />
+      <path d="M24 44H94V54H24Z" fill={c.deep} />
+      <path d="M38 26h10v18h-10zM58 26h10v18h-10zM78 26h10v18h-10z" fill={c.clay} />
+      <path d="M38 26h10v5h-10zM58 26h10v5h-10zM78 26h10v5h-10z" fill={c.ink} />
       <path
-        d="M16 24L26 38H82C94 38 100 43 100 47S92 55 82 55H38C24 53 16 42 10 24Z"
-        fill={c.clay}
-      />
-      <path d="M42 24H86V30H42ZM60 30h4v9h-4zM42 64H88L82 71H48ZM58 54h4v11h-4z" fill={c.wall} />
-      <path d="M103 33V60" stroke={c.sand} strokeWidth="3" strokeLinecap="round" />
-      <path d="M8 78h30m10 0h62" stroke={c.deep} strokeWidth="3" strokeLinecap="round" />
-    </>,
-  ],
-  [
-    dateText(claim('clm-0101').start!),
-    'A supermarket sign on the Bay Isle Building',
-    <>
-      <Evidence id="clm-0101" />
-      <Link href="/village/records#occ-0001">Visit The Village</Link>
-    </>,
-    <>
-      <path d="M14 30H106V76H14Z" fill={c.wall} />
-      <path d="M22 50h30v18h-30zM84 50h14v18h-14z" fill={c.deep} />
-      <path d="M60 50h16v26h-16z" fill={c.ink} />
-      <path
-        d="M10 26H110V38a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.6 0a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.7 0a8.4 8 0 0 1-16.6 0Z"
-        fill={c.clay}
-      />
-      <path
-        d="M26.7 26h16.7v12a8.4 8 0 0 1-16.7 0ZM60 26h16.7v12a8.4 8 0 0 1-16.7 0ZM93.4 26h16.6v12a8.4 8 0 0 1-16.6 0Z"
-        fill={c.sun}
+        d="M4 76q8-6 16 0t16 0t16 0t16 0t16 0t16 0t16 0"
+        fill="none"
+        stroke={c.sage}
+        strokeWidth="3"
+        strokeLinecap="round"
       />
     </>,
   ],
   [
-    'Open question',
-    'When was the pool’s first public swim?',
+    '1927 to 1928',
+    'The island is finished',
+    'Dredging and the main improvements were done by late 1927. The concrete Davis Islands Bridge was dedicated on May 16, 1928.',
+    [creation + 'one-third-built-and-gone-at-sea', 'Read how it was finished'],
     <>
-      <p>
-        Unknown · When was the first public swim? A dated program or family photograph could help.
-      </p>
-      <Link href={'/places/' + pool.slug}>Explore the pool</Link>
+      <path d="M6 44H114V52H6Z" fill={c.wall} />
+      <path
+        d="M14 52V70M106 52V70M22 52a16 14 0 0 1 32 0ZM66 52a16 14 0 0 1 32 0Z"
+        fill="none"
+        stroke={c.wall}
+        strokeWidth="4"
+      />
+      <path d="M10 36h4v8h-4zM58 36h4v8h-4zM106 36h4v8h-4z" fill={c.sun} />
+      <path d="M4 74h112" stroke={c.deep} strokeWidth="3" strokeLinecap="round" />
     </>,
+  ],
+  [
+    '1945 to 1961',
+    'The island fills up',
+    'After the war, hundreds of houses went up, many on the old golf course. By 1961 the city directory listed 1,510 structures on the island.',
+    ['/explore?year=1957', 'See the island in 1957'],
     <>
-      <path d="M22 48H98V76H22Z" fill={c.wall} />
-      <path
-        d="M22 48H98V55q-6.3 8-12.7 0q-6.3 8-12.6 0q-6.4 8-12.7 0q-6.3 8-12.7 0q-6.3 8-12.6 0q-6.4 8-12.7 0Z"
-        fill={c.clay}
-      />
-      <path d="M38 30h6v18h-6zM57 30h6v18h-6zM76 30h6v18h-6z" fill={c.deep} />
-      <path
-        d="M41 14q7 8 0 14q-7-6 0-14ZM60 14q7 8 0 14q-7-6 0-14ZM79 14q7 8 0 14q-7-6 0-14Z"
-        fill={c.sun}
-      />
-      <path d="M12 78H108" stroke={c.sage} strokeWidth="4" strokeLinecap="round" />
+      <path d="M10 50L26 38L42 50V72H10ZM46 46L64 32L82 46V72H46ZM86 52L100 42L114 52V72H86Z" fill={c.wall} />
+      <path d="M8 50L26 36L44 50ZM44 46L64 30L84 46ZM84 52L100 40L116 52Z" fill={c.clay} />
+      <path d="M20 58h8v14h-8zM58 56h10v16h-10zM96 60h8v12h-8z" fill={c.ink} />
+      <path d="M6 76H116" stroke={c.sage} strokeWidth="4" strokeLinecap="round" />
     </>,
   ],
 ]
-const references = Array.from(
-  new Set(
-    ['clm-0003', 'clm-0008', sale.id, 'clm-0105', channel.id, 'clm-0101'].flatMap(
-      (id) => claim(id).source_refs,
-    ),
-  ),
-).map(source)
+// The court opinion that names the two islands, the series' sources for 1924 to 1928, and the
+// city directory count for 1961.
+const timelineClaims = ['clm-0055', 'clm-0044', 'clm-2203', 'clm-9922', 'clm-9919', 'clm-9924', 'clm-9928', 'clm-9915', 'clm-9926']
+const references = [
+  ...claim('clm-0003').source_refs.map(source),
+  ...Array.from(new Set(timelineClaims.flatMap((id) => seriesClaim(id).source_refs))).map(seriesSource),
+  ...buildoutSources.filter((s) => s.id === 'src-4219'),
+].filter((s, i, all) => all.findIndex((t) => t.id === s.id) === i)
 
 // Styles stay with this page because nothing else on the site uses them.
 const css = `
@@ -430,6 +425,8 @@ const css = `
 .abTime li p { font-size: 15px; line-height: 1.55; color: #dbe6da; text-wrap: pretty; }
 .abTime .statement { padding: 0; border: 0; }
 .abTime .factText, .abTime li > div { font: 400 15px/1.55 var(--sans); color: #dbe6da; }
+.abTime li > div { display: grid; gap: 12px; justify-items: start; }
+.abTime li > div > p { margin: 0; }
 .abTime .sourceLinks { margin: 5px 0; gap: 4px 10px; }
 .abTime .sourceLinks a { color: #fbf7ea; }
 .abTime .claimKey { display: block; margin: 0 0 8px; color: #b7cec3; }
@@ -547,19 +544,20 @@ export default function About() {
 
       <section className="abTime">
         <div className="abTimeHead">
-          <h2>Six dates in island history</h2>
-          <p>
-            Each date comes from a record: a court case, a land sale, a photograph. The last is a
-            question we can’t answer yet. Follow the sources to see what each record says.
-          </p>
+          <h2>How Davis Islands came to be</h2>
+          <p>Six moments, from two muddy islands in the bay to the neighborhood it is today.</p>
         </div>
         <ol>
-          {moments.map(([date, title, text, scene]) => (
-            <li key={date}>
+          {moments.map(([date, title, text, [href, label], scene]) => (
+            <li key={title}>
               <Drawing box="0 0 120 84">{scene}</Drawing>
               <p className="abDate">{date}</p>
               <h3>{title}</h3>
-              <div>{text}</div>
+              <div>
+                <p>{text}</p>
+                {records[title]}
+                <Link href={href}>{label}</Link>
+              </div>
             </li>
           ))}
         </ol>
