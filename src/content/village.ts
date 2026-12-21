@@ -272,6 +272,8 @@ export type Village = {
 
 export const village = data as unknown as Village
 export const first = 1925
+/** The Village view of the 3D map, on a building's record if one is given. /village redirects here. */
+export const villageHref = (building?: string) => '/explore?view=village' + (building ? '&building=' + encodeURIComponent(building) : '')
 export const present = Number(village.asOf.slice(0, 4))
 
 const by = <T extends { id: string }>(rows: T[]) => new Map(rows.map((row) => [row.id, row]))

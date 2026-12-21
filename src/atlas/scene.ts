@@ -27,6 +27,9 @@ import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
 import type { IslandBuilding } from '@/content/island'
 import { bridgesAt, landAt } from '@/content/island-state'
+
+/** The middle of the Village's two blocks of East Davis Boulevard, where the Village view centres. */
+const villagePoint: Point = [-82.45369, 27.92647]
 export interface View {
   year: number
   place?: Place
@@ -454,6 +457,7 @@ export function start(
   const eventGap = 26
   /** The zoom from which every landmark is labelled, and the directory's other places are drawn. */
   const placeZoom = 3.4
+  const villageAt = local(villagePoint)
   /** Where the landmark and event pins stand on the screen, as placeLandmarks last placed them. */
   let pinsAt: [number, number][] = []
   /**
@@ -473,7 +477,7 @@ export function start(
     const order = (el: HTMLElement) => (el.dataset.active === '1' ? 0 : el.dataset.hovered === '1' ? 1 : Number(el.dataset.rank) + 1)
     const placed: { el: HTMLElement; left: number; top: number }[] = []
     const hidden = (el: HTMLElement) =>
-      !view || !!view.walk || view.village || el.dataset.state === 'unbuilt' || el.dataset.ground === 'water' || el.dataset.match === '0'
+      !view || !!view.walk || el.dataset.state === 'unbuilt' || el.dataset.ground === 'water' || el.dataset.match === '0'
     const spot = new Map<HTMLElement, [number, number]>()
     for (const el of pins) {
       if (hidden(el)) continue
@@ -586,6 +590,11 @@ export function start(
    */
   function placeDots() {
     const close = camera.zoom >= placeZoom
+    // Over East Davis, close enough to tell its storefronts apart, the map offers the Village view
+    // (atlas.tsx shows its chip while the stage says so). From 1925, the Village's first year.
+    const p = controls.pose
+    const over = !!view && !view.village && !view.walk && view.year >= first && camera.zoom >= 3 && Math.hypot(p.x - villageAt[0], p.z - villageAt[1]) < 420
+    host.dataset.village = over ? 'near' : 'far'
     for (const el of host.querySelectorAll<HTMLElement>('[data-place-dot]')) {
       if (!view || view.walk || view.village || el.dataset.match === '0' || (!close && el.dataset.always !== '1')) {
         el.style.visibility = 'hidden'
@@ -646,7 +655,7 @@ export function start(
     const mark = !village && !place && !building ? view.landmark : undefined
     // In an earlier year there are no buildings to frame, so the view widens to show the island round it.
     if (mark) return fly(poseOf(inPeriod(release.geometry, view.year) ? mark : { ...mark, span: Math.max(mark.span * 4, 1200), tilt: 45 }, width, height), instant, flightTime)
-    let point: Point = village ? [-82.45369, 27.92647] : [-82.4551, 27.9226]
+    let point: Point = village ? villagePoint : [-82.4551, 27.9226]
     if (place) point = place.point
     if (building) point = centre(building)
     // The Village has a street model for every year from 1925. Other past years show the island.

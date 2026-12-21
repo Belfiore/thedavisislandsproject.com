@@ -1,6 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
 
 const dock = (page: Page) => page.locator('.timeDock')
+// The address's query, whatever its order: /village's redirect puts its own query first.
+const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams)
 const rows = (page: Page) => page.locator('.buildingList li.buildingRow')
 
 test('one slim time dock runs along the bottom of the map', async ({ page }) => {
@@ -52,7 +54,7 @@ test('the dock steps by keyboard, keeps the year in the address and says it alou
   await expect(page).toHaveURL(/year=1925/)
   await page.keyboard.press('End')
   await expect(bar.locator('.dockYear')).toHaveText('Today')
-  await expect(page).toHaveURL(/\/village$/)
+  await expect(page).toHaveURL(/\/explore\?view=village$/)
   // Elsewhere in the dock the same keys move the year.
   await bar.getByRole('button', { name: 'Previous year' }).click()
   await expect(bar.locator('.dockYear')).toHaveText('2025')
@@ -70,9 +72,9 @@ test('the dock steps by keyboard, keeps the year in the address and says it alou
   // The period buttons keep the building that is open.
   await page.goto('/village?year=1975&building=bld-0029')
   await bar.getByRole('button', { name: 'Present' }).click()
-  await expect(page).toHaveURL(/\/village\?building=bld-0029$/)
+  await expect.poll(() => query(page)).toEqual({ view: 'village', building: 'bld-0029' })
   await bar.getByRole('button', { name: 'Past' }).click()
-  await expect(page).toHaveURL(/year=1952&building=bld-0029|building=bld-0029&year=1952/)
+  await expect.poll(() => query(page)).toEqual({ view: 'village', building: 'bld-0029', year: '1952' })
 })
 
 test('the list shows only the buildings that stood in the year', async ({ page }) => {
@@ -137,21 +139,16 @@ test('a business older than the county’s year built shows an earlier building,
   await expect(page.locator('.buildingRow[data-building="bld-0033"]')).toHaveAttribute('data-lot', 'standing')
 })
 
-test('future shows today’s buildings and what is proposed, labelled as such', async ({ page }) => {
+test('the dock has a past and a present, and no future: nothing proposed is on record', async ({ page }) => {
   await page.goto('/village')
   const bar = dock(page)
-  await bar.getByRole('button', { name: 'Future' }).click()
-  await expect(page).toHaveURL(/mode=future/)
-  await expect(bar.locator('.dockYear')).toHaveText('Proposed')
+  await expect(bar.locator('.dockModes button')).toHaveText(['Past', 'Present'])
+  await expect(bar.getByRole('button', { name: 'Future' })).toHaveCount(0)
+  // An old link to the future opens today.
+  await page.goto('/village?mode=future')
+  await expect(bar.locator('.dockYear')).toHaveText('Today')
+  await expect(bar.getByRole('button', { name: 'Present' })).toHaveAttribute('aria-pressed', 'true')
   await expect(rows(page)).toHaveCount(18)
-  await expect(page.locator('.proposedList')).toContainText('Proposed')
-  await expect(page.locator('.proposedList')).toContainText('No planned development for the Village is on record')
-  // Moving the scrubber comes back from the future.
-  await bar.getByRole('slider', { name: 'Year' }).focus()
-  await page.keyboard.press('ArrowLeft')
-  await expect(bar.locator('.dockYear')).toHaveText('2025')
-  await expect(page).toHaveURL(/year=2025/)
-  await expect(page).not.toHaveURL(/mode=future/)
   await expect(page.locator('.proposedList')).toHaveCount(0)
 })
 

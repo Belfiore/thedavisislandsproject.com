@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { BusinessRecord, UnitRegister } from '@/components/commercial'
 import { observationsIn } from '@/content/evidence'
+import { villageHref } from '@/content/village'
 export const metadata = {
   title: 'Business & unit records',
   alternates: { canonical: '/village/records' },
@@ -9,7 +10,7 @@ export const metadata = {
 export default function Records() {
   return (
     <article className="wrap commercial">
-      <Link href="/village" className="back">
+      <Link href={villageHref()} className="back">
         <ArrowLeft size={17} /> The Village
       </Link>
       <p className="eyebrow">The Village · Commercial archive</p>

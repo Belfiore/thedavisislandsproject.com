@@ -145,7 +145,7 @@ test('the editorial band filters the ten featured landmarks and opens their stor
   await expect(nearby.first()).toContainText(/\d+ m · 0\.\d+ mi/)
   await drawer.locator('[data-nearby="the-village-east-davis-blvd"]').click()
   await expect(page.locator('[data-landmark-drawer="the-village-east-davis-blvd"]')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Every Village building and business' })).toHaveAttribute('href', '/village')
+  await expect(page.getByRole('link', { name: 'Every Village building and business' })).toHaveAttribute('href', '/explore?view=village')
 })
 
 test('copy link gives the landmark’s address on the map', async ({ page, context, baseURL }) => {

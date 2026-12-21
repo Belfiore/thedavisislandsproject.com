@@ -3,11 +3,10 @@ import { useEffect, useState, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { first, moments, present } from '@/content/village'
 
-export type Period = 'past' | 'present' | 'future'
+export type Period = 'past' | 'present'
 const periods: [Period, string][] = [
   ['past', 'Past'],
   ['present', 'Present'],
-  ['future', 'Future'],
 ]
 const marks = moments.filter((m) => m.year >= first && m.year <= present)
 const place = (y: number) => ((y - first) / (present - first)) * 100 + '%'
@@ -32,13 +31,10 @@ export function TimeDock({
   onYear: (year: number) => void
   onPeriod: (period: Period) => void
 }) {
-  const future = period === 'future'
-  const label = future ? 'Proposed' : year === present ? 'Today' : String(year)
+  const label = year === present ? 'Today' : String(year)
   // Spoken once the year settles, so a drag is not read out year by year.
   const [spoken, setSpoken] = useState('')
-  const summary = future
-    ? 'Future. Today’s buildings and any development proposed on record.'
-    : `${year === present ? `Today, ${year}` : year}. ${count ? `${count} ${count === 1 ? 'building' : 'buildings'}` : 'No buildings yet'}.`
+  const summary = `${year === present ? `Today, ${year}` : year}. ${count ? `${count} ${count === 1 ? 'building' : 'buildings'}` : 'No buildings yet'}.`
   useEffect(() => {
     const timer = setTimeout(() => setSpoken(summary), 350)
     return () => clearTimeout(timer)
@@ -50,7 +46,7 @@ export function TimeDock({
       e.key === 'ArrowLeft' ? year - 1 : e.key === 'ArrowRight' ? year + 1 : e.key === 'Home' ? first : e.key === 'End' ? present : undefined
     if (to === undefined) return
     e.preventDefault()
-    if (clamp(to) !== year || future) onYear(clamp(to))
+    if (clamp(to) !== year) onYear(clamp(to))
   }
   return (
     <div className="timeDock" role="group" aria-label="The Village through time" onKeyDown={key} data-period={period}>
@@ -74,7 +70,7 @@ export function TimeDock({
           id="village-year"
           type="range"
           aria-label="Year"
-          aria-valuetext={future ? 'Future, proposed' : year === present ? `Today, ${year}` : String(year)}
+          aria-valuetext={year === present ? `Today, ${year}` : String(year)}
           min={first}
           max={present}
           step={1}

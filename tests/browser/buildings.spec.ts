@@ -1,16 +1,19 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+// The address's query, whatever its order: /village's redirect puts its own query first.
+const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams)
 
 test('the home page strip opens a building in the Village', async ({ page }) => {
   await page.goto('/')
   const strip = page.locator('.villageStrip')
   await expect(strip.getByRole('link', { name: 'View all buildings' })).toHaveAttribute(
     'href',
-    '/village',
+    '/explore?view=village',
   )
   await expect(strip.locator('article')).toHaveCount(18)
   await expect(strip).toContainText('Now: Davis Islands Pharmacy')
   await strip.getByRole('link', { name: /238 E Davis Blvd · Bay Isle Building/ }).click()
-  await expect(page).toHaveURL(/\/village\?building=bld-0005$/)
+  await expect(page).toHaveURL(/\/explore\?view=village&building=bld-0005$/)
   const record = page.locator('.recordDrawer[data-building="bld-0005"]')
   await expect(record.locator('h2')).toHaveText('Bay Isle Building')
   await expect(record.locator('.rdMeta')).toContainText('238 E Davis Blvd')
@@ -55,7 +58,7 @@ test('the list leads to a building’s story and back', async ({ page }) => {
   await expect(page).toHaveURL(/building=bld-0005$/)
   await expect(panel.locator('.stayEntry')).toHaveCount(15)
   await page.keyboard.press('Escape')
-  await expect(page).toHaveURL(/\/village$/)
+  await expect(page).toHaveURL(/\/explore\?view=village$/)
   // The filter is as it was, and the map has its width back.
   await expect(filter).toHaveValue("yeoman's")
   expect((await map.boundingBox())!.width).toBe(wide)
@@ -79,7 +82,8 @@ test('a past year never borrows from today', async ({ page }) => {
   await expect(panel.locator('.pcLead .pcDate')).not.toHaveText(/19[0-5]\d/)
   // Changing the period keeps the building open.
   await page.getByRole('button', { name: 'Present', exact: true }).click()
-  await expect(page).toHaveURL(/\/village\?building=bld-0031$/)
+  await expect(page).toHaveURL(/\/explore\?/)
+  await expect.poll(() => query(page)).toEqual({ view: 'village', building: 'bld-0031' })
   await expect(panel.getByRole('heading', { name: 'In the building now' })).toBeVisible()
 })
 
@@ -186,7 +190,7 @@ test('a photograph on a business card opens the gallery, and Escape closes only 
   await expect(view.locator('.slideMeta .photoCredit')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(view).toHaveCount(0)
-  await expect(page).toHaveURL(/building=bld-0005$/)
+  await expect.poll(() => query(page)).toEqual({ view: 'village', building: 'bld-0005' })
 })
 
 test('a building page shows its photographs over time, and never an FDOT frame', async ({ page }) => {

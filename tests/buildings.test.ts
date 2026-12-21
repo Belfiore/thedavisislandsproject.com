@@ -357,9 +357,9 @@ test('the filter finds a business, an address or a category in street order', ()
 
 test('the home page strip links each card to its building and counts its businesses', () => {
   const html = renderToStaticMarkup(createElement(VillageStrip))
-  assert.match(html, /href="\/village">View all buildings/)
+  assert.match(html, /href="\/explore\?view=village">View all buildings/)
   // All eighteen, in street order.
-  const linked = [...html.matchAll(/href="\/village\?building=(bld-\d+)"/g)].map((m) => m[1])
+  const linked = [...html.matchAll(/href="\/explore\?view=village&amp;building=(bld-\d+)"/g)].map((m) => m[1])
   assert.deepEqual(
     linked,
     alongStreet.map((b) => b.id),
