@@ -167,8 +167,9 @@ test('no archival picture is copied into public/ or Git', () => {
 })
 
 // The project's own pictures, which only share a word with the guard above: the island identity's
-// PNG exports and the screenshots of pull request 42. Each is named exactly, so a new file in the
-// same folders is still caught until it is listed here.
+// PNG exports, the screenshots of pull request 42, and the screenshots of the homepage, Stories and
+// branding pull request (pages as rendered; no archival file is copied). Each is named exactly, so
+// a new file in the same folders is still caught until it is listed here.
 const ownPictures = new Set([
   ...[
     'android-chrome-192x192',
@@ -204,6 +205,45 @@ const ownPictures = new Set([
     'places-1440',
     'places-390',
   ].map((name) => `docs/pull-requests/island-brand-and-explore/${name}.jpg`),
+  ...[
+    'after-404-390',
+    'after-branding-1440',
+    'after-branding-390',
+    'after-branding-roof-1440',
+    'after-focus-card-1440',
+    'after-focus-footer-1440',
+    'after-focus-stories-button-1440',
+    'after-focus-switch-390',
+    'after-footer-1440',
+    'after-footer-390',
+    'after-home-1440-full',
+    'after-home-390-full',
+    'after-home-cards-390',
+    'after-home-intro-cards-1440',
+    'after-home-intro-cards-390',
+    'after-identity-1440',
+    'after-identity-390',
+    'after-identity-origins-1440',
+    'after-island-1440',
+    'after-island-390',
+    'after-nav-dropdown-1440',
+    'after-nav-mobile-390',
+    'after-residents-1440',
+    'after-residents-390',
+    'after-stories-1440',
+    'after-stories-390',
+    'before-branding-1440',
+    'before-branding-390',
+    'before-footer-1440',
+    'before-footer-390',
+    'before-home-1440',
+    'before-home-390',
+    'before-home-menu-390',
+    'before-residents-1440',
+    'before-residents-390',
+    'before-stories-1440',
+    'before-stories-390',
+  ].map((name) => `docs/pull-requests/overnight-home-brand-stories/screenshots/${name}.jpg`),
 ])
 
 test('the exhibit quotes only words research read on the item', () => {
