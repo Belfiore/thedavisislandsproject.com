@@ -76,7 +76,7 @@ Nothing in `research/` was edited. No quotation, credit line, catalog caption, e
 
 ## Changes after Sebastian's first review
 
-He asked for titles that say what they are about, and for a plainer heading in place of "It makes more sense together". No date, name or claim changed; each title restates the record beneath it.
+Sebastian asked for titles that say what they are about, and for a plainer heading in place of "It makes more sense together". No date, name or claim changed; each title restates the record beneath it.
 
 | Page or component | Original wording | Revised wording | Reason |
 |---|---|---|---|
