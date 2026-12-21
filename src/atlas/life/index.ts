@@ -239,10 +239,18 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
           const long = shipSize[s.model as keyof typeof shipSize].long * size,
             beam = shipSize[s.model as keyof typeof shipSize].beam * size
           if (s.speed > 1.5 && s.model !== 'barge') {
-            // A ship's wake: as wide as she is and about as long, astern of her. None while she is brought alongside, and a barge's is her tug's.
-            const k = (1 - 0.82 * look.dark) * fade * Math.min(1, s.speed / 4) * 0.16
-            const back = long * 0.5 + long * 0.42
-            batch.glow(x - c * back, waterLevel + 0.07, z + sn * back, s.turn, long * 0.84, beam * 1.25, k, k * 1.08, k * 1.06)
+            // A ship's wake: a white streak astern of her, as wide as she is and about as long, and the two arms of
+            // the V spreading from her quarters. None while she is brought alongside, and a barge's is her tug's.
+            const k = (1 - 0.82 * look.dark) * fade * Math.min(1, s.speed / 4) * 0.24
+            const back = long * 0.92
+            batch.glow(x - c * back, waterLevel + 0.07, z + sn * back, s.turn, long * 0.84, beam * 1.25, k, k * 1.04, k * 1.03)
+            for (const side of [-1, 1]) {
+              const heading = s.turn + side * 0.2,
+                arm = long * 0.9
+              const qx = x - c * long * 0.45 + sn * side * beam * 0.5,
+                qz = z + sn * long * 0.45 + c * side * beam * 0.5
+              batch.glow(qx - (Math.cos(heading) * arm) / 2, waterLevel + 0.07, qz + (Math.sin(heading) * arm) / 2, heading, arm, beam * 0.35, k * 0.7, k * 0.73, k * 0.72)
+            }
           }
           if (night > 0) {
             const k = night * fade
