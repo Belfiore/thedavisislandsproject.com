@@ -13,7 +13,7 @@ Branch `claude/overnight-home-brand-stories`, from `origin/main` at `55479ce` (2
 
 The project's Playwright (1.66) expects Chromium build 1259 and this container has build 1243, so browser checks run against `/opt/pw-browsers/chromium` through a wrapper config, as on earlier branches. Images from archive.org, Digital Commonwealth and some library hosts are refused by this session's network, so those pictures show their fallbacks in screenshots.
 
-Before screenshots at 1440 and 390 px: `before-*.png` in this folder.
+Before screenshots at 1440 and 390 px: `screenshots/before-*.jpg` (long pages cropped to their opening screens).
 
 ## Open pull requests that touch the same files
 

@@ -38,23 +38,41 @@ test('the overview shows both collections and links to each in full', async ({ p
   await expect(page.locator('a.back')).toHaveText('Island Stories')
 })
 
-test('with the service on and nothing published, Resident Stories invites the first story', async ({ page }) => {
+// The fixture is shared by the whole run, and resident-stories.spec.ts publishes into it, so in a
+// full run this sees the list; run alone it sees the invitation. Each state is checked.
+// Both test servers serve pages from one build, and Next keeps regenerated pages in
+// .next/server/route-cache, which they share. Once this test has regenerated the overview on the
+// fixture server, the hosted check above sees that copy until the next build, so rebuild before
+// running this file again.
+test('with the service on, Resident Stories shows what is published or invites the first story', async ({ page }) => {
   test.skip(!!process.env.TEST_URL, 'Requires the disposable, test-only Resident Stories fixture.')
   await offline(page)
   const r = await page.request.post('/api/resident-stories/fixture-storage?refresh=1')
   expect(r.status()).toBe(204)
   const residents = page.locator('section[aria-labelledby="sh-residents"]')
+  const state = residents.locator('[data-residents="none"], [data-residents="recent"], [data-residents="featured"]')
   await expect(async () => {
     await page.goto('/stories')
-    await expect(residents.locator('[data-residents="none"]')).toBeVisible({ timeout: 2000 })
+    await expect(state).toBeVisible({ timeout: 2000 })
   }).toPass({ timeout: 30000, intervals: [500, 1000, 2000] })
-  await expect(residents).toContainText('No resident stories are published yet')
   await expect(residents.getByRole('link', { name: 'Share your story' })).toHaveAttribute('href', '/stories/write')
-  await expect(residents.getByRole('link', { name: /Read the guidelines/ })).toHaveAttribute(
-    'href',
-    '/stories/residents/guidelines',
-  )
-  await expect(residents.locator('.rsVoice')).toHaveCount(0)
+  if ((await state.getAttribute('data-residents')) === 'none') {
+    await expect(residents).toContainText('No resident stories are published yet')
+    await expect(residents.getByRole('link', { name: /Read the guidelines/ })).toHaveAttribute(
+      'href',
+      '/stories/residents/guidelines',
+    )
+    await expect(residents.locator('.rsVoice')).toHaveCount(0)
+  } else {
+    // At most three stories, and a link to the whole collection with its count.
+    const cards = await residents.locator('.rsVoice').count()
+    expect(cards).toBeGreaterThan(0)
+    expect(cards).toBeLessThanOrEqual(3)
+    await expect(residents.getByRole('link', { name: /^All \d+ Resident Stor(y|ies)$/ })).toHaveAttribute(
+      'href',
+      '/stories/residents',
+    )
+  }
 })
 
 for (const width of [1440, 768, 390, 320]) {

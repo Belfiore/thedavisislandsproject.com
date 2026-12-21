@@ -47,6 +47,7 @@ Nothing in `research/` was edited. No quotation, credit line, catalog caption, e
 ## Copy left unchanged, and why
 
 - **The homepage hero** (heading, introduction, buttons, illustration credit). The brief says to preserve it entirely.
+- **"A living atlas"** (the hero's line, reused once in the footer) and **"the people behind Tampa’s island neighborhood"** (the Island Stories description, moved from `/stories` to `/stories/island`). The plan flagged both as soft. The first is hero copy, which the brief preserves, and repeating it keeps the footer from inventing a second tagline. The second names what the stories are about and is not a claim. Both are easy to change if Sebastian wants plainer wording.
 - **Header short labels** "DPD Houses", "Values" and "Branding". The full names would not fit the header at 1080 to 1320 pixels. The footer, which has room, uses "D. P. Davis Houses", "Property Values" and "Historical Branding". The `/houses` h1 "DPD Houses" is left as it is; renaming a page is Sebastian's call.
 - **"Iconic Places & Lost Landmarks"**, the homepage section name the brief uses.
 - **Labels set in capitals** ("Resident stories" eyebrows, the memories label on place pages, the search results group). They render in capitals, so the case of the source text is invisible, and the search code is shared with another open pull request.

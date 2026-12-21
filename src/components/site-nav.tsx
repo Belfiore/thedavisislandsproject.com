@@ -35,6 +35,21 @@ const items: Item[] = [
 
 const within = (route: string, path: string) => route === path || route.startsWith(path + '/')
 
+/**
+ * Which Stories link a page belongs to: "page" on the link's own address, "true" on a page inside
+ * its collection (an Island Story or chapter, a resident story or the writing pages).
+ */
+function storyCurrent(route: string, href: string): 'page' | 'true' | undefined {
+  if (route === href) return 'page'
+  if (href === '/stories/residents')
+    return within(route, '/stories/residents') || within(route, '/stories/write') ? 'true' : undefined
+  if (href === '/stories/island')
+    return route.startsWith('/stories/') && !within(route, '/stories/residents') && !within(route, '/stories/write')
+      ? 'true'
+      : undefined
+  return undefined
+}
+
 export function SiteNav({
   route,
   open,
@@ -135,7 +150,7 @@ function StoriesGroup({ route, onNavigate }: { route: string; onNavigate: () => 
           <li key={l.href}>
             <Link
               href={l.href}
-              aria-current={route === l.href || (l.href !== '/stories' && within(route, l.href)) ? 'page' : undefined}
+              aria-current={storyCurrent(route, l.href)}
               onClick={() => {
                 setExpanded(false)
                 onNavigate()

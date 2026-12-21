@@ -71,6 +71,12 @@ test('on a wide screen Stories opens a list of three ordinary links, by mouse or
   await button.click()
   await expect(panel.getByRole('link', { name: /Island Stories/ })).toHaveAttribute('aria-current', 'page')
   await expect(panel.getByRole('link', { name: /Stories overview/ })).not.toHaveAttribute('aria-current', /.+/)
+
+  // On one story's page, its collection is marked as the section you are in, not as this page.
+  await page.goto('/stories/disappearance-of-d-p-davis')
+  await button.click()
+  await expect(panel.getByRole('link', { name: /Island Stories/ })).toHaveAttribute('aria-current', 'true')
+  await expect(panel.getByRole('link', { name: /Resident Stories/ })).not.toHaveAttribute('aria-current', /.+/)
 })
 
 test('the header still fits in one row wherever the row is shown', async ({ page }) => {
