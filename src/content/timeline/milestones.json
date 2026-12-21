@@ -119,7 +119,7 @@
       "precision": "day"
     },
     "title": "300 lots in three hours",
-    "text": "The first sale opened at the Davis office on Franklin Street. Buyers took 300 lots in the Hyde Park Section for $1,683,582. The dredges had not started.",
+    "text": "The first sale opened at the Davis office on Franklin Street before the dredges had started. Buyers took 300 lots in the Hyde Park Section for $1,683,582.",
     "claim_refs": [
       "clm-2230",
       "clm-2232",
@@ -580,7 +580,7 @@
       "either": true
     },
     "title": "D. P. Davis lost at sea",
-    "text": "Davis sailed from New York on the Majestic on October 9, 1926, with his son George. He was lost from the ship days later. Accounts of how still differ.",
+    "text": "Davis sailed from New York on the Majestic on October 9, 1926, with his son George. He was lost from the ship days later, and accounts of how still differ.",
     "claim_refs": [
       "clm-8212",
       "clm-8213",

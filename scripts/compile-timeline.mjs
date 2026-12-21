@@ -173,6 +173,19 @@ export function bannedHits(text, rules) {
   return hits
 }
 export const words = (text) => text.trim().split(/\s+/).filter(Boolean)
+/**
+ * Sentences in a card's text. Initials ("D. P.", "U.S."), times ("a.m.") and the abbreviations the
+ * cards use ("Inc.", "Co.", "St.", "Jr.", "No.") do not end a sentence; a full stop, question mark or
+ * exclamation mark followed by a space and a capital or a digit does.
+ */
+export function sentences(text) {
+  const masked = String(text ?? '')
+    .trim()
+    .replace(/\b(?:a\.m|p\.m|Inc|Co|St|Jr|Sr|No|Dr|Mr|Mrs|Ms|Ave|Blvd|Ft)\./g, (m) => m.replace(/\./g, '\u0000'))
+    .replace(/\b([A-Z])\./g, '$1\u0000')
+  if (!masked) return 0
+  return masked.split(/[.!?]["\u201d]?\s+(?=["\u201c]?[A-Z0-9$])/).filter((x) => x.trim()).length
+}
 const allNumbers = (text) => (text.match(/\d[\d,]*(?:[.:]\d+)*/g) ?? []).map((t) => t.replace(/,/g, ''))
 /** The numbers a reader would check: commas removed, 10 or more, or with a decimal point or colon. */
 export const numberTokens = (text) => allNumbers(text).filter((t) => /[.:]/.test(t) || Number(t) >= 10)
@@ -502,6 +515,8 @@ export function checkMilestone(m, ctx) {
   need(!/[:?!]/.test(m.title), 'title contains a colon, question mark or exclamation mark')
   const textWords = words(m.text ?? '').length
   need(textWords > 0 && textWords <= 45, `text has ${textWords} words (45 at most)`)
+  const textSentences = sentences(m.text)
+  need(textSentences >= 1 && textSentences <= 2, `text has ${textSentences} sentences (one or two)`)
   const page = m.links?.page ?? null
   const copy = [
     ['title', m.title],

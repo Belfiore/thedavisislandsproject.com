@@ -34,7 +34,7 @@ import { moments } from '../src/content/village'
 import { memoryEra, readTimelineMemories, type MemoryDeps } from '../src/components/timeline/memories'
 import type { StorySummary } from '../src/resident-stories/types'
 // @ts-expect-error: a plain ES module without types
-import { agreesWithEvent, attachedConflicts, bannedHits, checkMilestone, cleanTitle, compileTimeline, contextOf, eventDate as compilerEventDate, evidenceText as compilerEvidenceText, isCleared, labelOf, loadInputs, numberTokens, parseRegister, placeholderDate, sortKey as compilerSortKey } from '../scripts/compile-timeline.mjs'
+import { agreesWithEvent, attachedConflicts, bannedHits, checkMilestone, cleanTitle, compileTimeline, contextOf, sentences, eventDate as compilerEventDate, evidenceText as compilerEvidenceText, isCleared, labelOf, loadInputs, numberTokens, parseRegister, placeholderDate, sortKey as compilerSortKey } from '../scripts/compile-timeline.mjs'
 
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 const rules = json('src/content/timeline/copy-rules.json') as { banned: string[]; dashes: string[] }
@@ -406,6 +406,13 @@ test('the compiler stops on a card that breaks a rule', () => {
   rejects({ ...pool, date: { start: '1929', end: '1929', precision: 'year' } }, /before it starts/)
   rejects({ ...pool, era: 'filling' }, /falls in era bust/)
 
+  // One or two sentences. Initials, times and abbreviations do not end one.
+  rejects({ ...pool, text: 'The pool was built in 1929 for $75,000. Today it is Roy Jenkins Pool. It is upstairs.' }, /text has 3 sentences/)
+  assert.equal(sentences('W. Howard Frankland and three partners bought Davis Islands, Inc.'), 1)
+  assert.equal(sentences('At 12:42 a.m. on September 27, 2024, the bay stood high. A U.S. flight saw it.'), 2)
+  assert.equal(sentences('Mayor D. B. McKay dedicated the permanent Davis Islands Bridge.'), 1)
+  for (const m of milestones) assert.ok(sentences(m.text) <= 2, m.slug)
+
   // An end comes from the record: an event's or a cited claim's end, or the unit after the latest event.
   rejects({ ...pool, date: { start: '1929', end: '1931', precision: 'year' } }, /ends 1931, which is neither/)
   assert.doesNotThrow(() => checkMilestone({ ...pool, date: { start: '1929', end: '1930', precision: 'year' } }, ctx))
@@ -475,9 +482,11 @@ test('the compiler stops on a card that breaks a rule', () => {
   rejects({ ...pool, text: 'It\u2019s worth noting that the pool opened.' }, /it's worth noting/)
   rejects({ ...pool, links: { ...pool.links, page: { href: '/storms', text: 'A hidden gem' } } }, /page link text/)
 
-  rejects({ ...pool, text: pool.text + ' It cost 4,321 dollars.' }, /the number 4321/)
-  assert.doesNotThrow(() => checkMilestone({ ...pool, text: pool.text + ' It cost 4,321 dollars.', number_notes: { 4321: 'A test note.' } }, ctx))
-  rejects({ ...pool, text: pool.text + ' The water stood 3.75 feet deep.' }, /the number 3.75/)
+  // Added inside the last sentence, so the sentence count stays two.
+  const extend = (tail: string) => pool.text.replace(/\.$/, tail)
+  rejects({ ...pool, text: extend(', and it cost 4,321 dollars.') }, /the number 4321/)
+  assert.doesNotThrow(() => checkMilestone({ ...pool, text: extend(', and it cost 4,321 dollars.'), number_notes: { 4321: 'A test note.' } }, ctx))
+  rejects({ ...pool, text: extend(', where the water stood 3.75 feet deep.') }, /the number 3.75/)
 
   // A postcard whose catalogue date is a placeholder (1900) never shows that date.
   const postcard = (credit: object, photo: object = {}) => ({
