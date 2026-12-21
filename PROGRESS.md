@@ -1,3 +1,20 @@
+# The disappearance of D. P. Davis, with the TampaPix death stories · December 21, 2026
+
+Branch `cursor/dp-davis-tampapix-disappearance-b98d`, from main at `55479ce`. Not merged and not deployed. The existing Island Story `disappearance-of-d-p-davis` (S008) is unchanged in slug and title. No second story was added.
+
+The essay already had the porthole, Lucille Zehring, the captain’s suicide suspicion, Milton’s shorter accident account, the faked-death talk, Sumter Lowry’s $300,000 investigation and the steward at the door, George on the Berengaria, and citations to TampaPix and Rodney Kite-Powell. It now also carries the TampaPix page’s remaining disappearance material, rewritten in the same voice and cited through new catalog claims `clm-8290`–`clm-8305`:
+
+- Voyage companions Alice Smith, Raymond C. Schindler, Gay Young, Le Roy Delaney and George, and the disputed divorce theory of the trip.
+- Milton’s fuller retelling: a party, a big open porthole, a storm, and a leg blown out of Lucille’s hands; plus Milton’s claim that Davis meant to divorce his second wife.
+- Jerome McLeod’s suicide belief, and the steward who overheard “I can go on living or end it…” and a splash, kept in conflict with Lowry’s steward who had to be told of the fall.
+- Kite-Powell’s questions about a party versus two people alone, a man sitting in a large porthole, and a splash heard through a closed door.
+- The murder theory and the disputed claim that Davis carried up to $50,000.
+- July 1927 letters, the disputed Mack Sennett billing, and Lucille’s August 1927 marriage, kept short.
+
+Disputed accounts stay disputed. Family genealogy from the same TampaPix page was left out. Kite-Powell’s material is attributed as TampaPix presents it, from *In Search of David Paul Davis*.
+
+**Checks (2026-12-21).** `npm run typecheck` clean. `npm test` 308 of 308. `python3 research/tools/validate.py` 0 errors. `npm run build` passes. `npm run test:e2e` with `CHROME_CHANNEL=chrome SOFTWARE_GL=1`: 144 of 146. The two failures are both in `tests/browser/storm-theatre.spec.ts` (geometry count after a second storm tour, and the quality governor settling at level 4). The same two tests fail on main at `55479ce` with the same assertions, so they are not caused by this story change. The stories journeys at 1440, 390 and 320 passed, including the updated disappearance page.
+
 # The Explore group in the header · December 21, 2026
 
 Branch `claude/tender-goldberg-thhxgt`, stacked on `claude/overnight-home-brand-stories` (the homepage and navigation pull request) at `b56c7bc`. The first of four steps that make Explore the place where the island's places and stories meet. Not merged and not deployed. Only the header and its tests changed: nothing under `research/` or `data/`, and no atlas code.

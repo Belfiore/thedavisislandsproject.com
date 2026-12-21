@@ -32,6 +32,11 @@ Reviewed December 17, 2026. Local editorial review only. Numbers below are sourc
 | Milton’s interview and account of a leg rather than an arm, accident, captain’s suspicion of suicide, rumors of push or staged disappearance, no body | 8212 pp. 104–107, particularly p. 105 note 120. Compare 8211, 8214 and 8217 opening. All theories unconfirmed. |
 | Sumter Lowry, Victory National Life, $300,000, investigation in England, steward at door, conclusion and payment | 8212 pp. 104–105 quoting Lowry. Policy, investigator file and settlement date unconfirmed. Door argument is interpretation. |
 | George awakened, France, Paris and homeward trip | Documents and TampaPix passage above. |
+| Voyage companions Alice Smith, Raymond C. Schindler, Gay Young, Delaney and George; divorce theory of the trip | 8217 voyage companions and Milwaukee caption. Purpose of the voyage unresolved (cfl-8215). |
+| Milton’s fuller retelling: party, big open porthole, storm, leg blown from Lucille’s hands; claimed divorce and remarriage plans | 8217, presenting Kite-Powell, In Search of David Paul Davis. Secondhand. Compare 8212 and cfl-8212. |
+| Jerome McLeod’s suicide belief; steward splash story versus Lowry’s steward who had to be told of the fall | 8217, presenting Kite-Powell. Steward accounts unresolved (cfl-8213). |
+| Alone versus a party; porthole and splash questions; murder theory; $50,000 cash disputed | 8217, presenting Kite-Powell. Cash unresolved (cfl-8214). Murder remains speculation. |
+| July 1927 letters; Mack Sennett billing disputed; August 1927 marriage to Duke Fabio Carafa D’Andria | 8217 Lucille sections. Bathing-beauty billing unresolved (cfl-8216). Genealogy on the same page unused. |
 
 ## The last crowd at the Davis Islands Coliseum
 

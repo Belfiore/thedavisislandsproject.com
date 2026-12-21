@@ -39,9 +39,11 @@ export const essays: Record<StoryId, Passage[]> = {
       paragraphs: [
         'The Majestic sailed from New York for Europe.',
         'Davis was traveling first class on the White Star liner. He had brought George and his lawyer, Le Roy Delaney. For a lawyer hoping to get a few uninterrupted hours with a busy client, an Atlantic crossing had its advantages.',
+        'They were not the only people in his party. TampaPix, drawing on a Milwaukee Sentinel photograph and the later passenger lists, also places Lucille Zehring’s mother, Alice Smith, aboard, with private detective Raymond C. Schindler and Gay Young.',
+        'One theory of the trip is that Davis meant to divorce Elizabeth Nelson, who was reported to be in Paris; that Schindler came to look into her doings there; and that Delaney came to handle the divorce. Kite-Powell, as TampaPix reprints him from In Search of David Paul Davis, doubts that reading. A large party, including people from Davis Properties, is a strange arrangement for a quiet divorce. The purpose of the voyage is still a theory.',
         'Just before midnight on Tuesday, Delaney would later tell the Associated Press, he and Davis broke off a discussion about business. They agreed to pick it up at ten the next morning.',
       ],
-      references: ['clm-8229', 'clm-8213', 'clm-8211'],
+      references: ['clm-8229', 'clm-8213', 'clm-8211', 'clm-8290', 'cfl-8215'],
     },
     {
       figure: 'ast-8221',
@@ -86,14 +88,44 @@ export const essays: Record<StoryId, Passage[]> = {
       figure: 'ast-8214',
       heading: 'What the insurance money settled',
       paragraphs: [
-        'Zehring believed Davis had slipped. His brother Milton, who went to speak to her afterward, also believed it was an accident. In the version Milton passed on, she’d tried to catch Davis by the leg.',
+        'Zehring believed Davis had slipped. His brother Milton, who went to New York to speak to her afterward, also believed it was an accident. Milton acknowledged that Davis drank. He also said he thought David probably meant to divorce his second wife and marry his girlfriend. That last part is Milton’s claim, not a finding.',
+        'In the fuller version TampaPix reprints from Kite-Powell, Lucille had described a party. Davis was sitting in an open porthole, one of the big ones. It was storming. He was blown out the window. She started to scream and grabbed his leg, and the leg was blown out of her hands. Chirnside’s reconstruction has her catching an arm, and no party. Delaney put her mother in the room. The accounts do not agree on who was there, or on what she caught.',
         'The captain suspected suicide, according to Kite-Powell. That warning at the porthole and the money left on the table read differently if you take the threat seriously. Delaney, for his part, remembered a man who had every intention of keeping a ten o’clock appointment.',
         'There was talk of a push. The accounts we found offer no witness who saw one. And because no one ever recovered a body, another possibility had a long life in Florida. Could Davis have arranged to disappear?',
         'For Sumter Lowry, that was a $300,000 question. His company, Victory National Life, had insured Davis for that amount. Lowry sent an investigator to England.',
         'The detail that mattered in Lowry’s telling was the door. A steward had seen Davis go in. He’d stayed outside until someone raised the alarm. He hadn’t seen Davis come out. When he went in to look for him, Davis was gone.',
         'The investigator concluded Davis was dead. Lowry paid the claim. That answered the question of whether Davis had walked out. It left the question of the porthole wide open.',
       ],
-      references: ['cfl-8212', 'cfl-9903', 'clm-8211', 'clm-8223'],
+      references: ['cfl-8212', 'cfl-9903', 'clm-8211', 'clm-8223', 'clm-8292'],
+    },
+    {
+      heading: 'Other people who thought they knew',
+      paragraphs: [
+        'The captain was not the only person who suspected suicide. Jerome McLeod had joined D. P. Davis Properties in 1925 as assistant publicity director, after a stint at the Tampa Daily Times. In a later interview, as TampaPix presents Kite-Powell’s In Search of David Paul Davis, McLeod said Davis got drunk, and when he got drunk he got maudlin. McLeod thought Davis had killed himself.',
+        'A steward’s story went further. In that account, a steward outside the room overheard an argument. Davis said, “I can go on living or end it. I can make money or spend it. It all depends on you.” Then came a loud splash.',
+        'That is hard to square with the steward Lowry’s investigator described. In Lowry’s telling, the man at the door heard voices, stayed put, and had to be told that Davis had gone overboard. One steward hears a splash. The other waits for the alarm. Both stories cannot be a complete record of the same door.',
+      ],
+      references: ['clm-8293', 'cfl-8213', 'cfl-9903'],
+    },
+    {
+      heading: 'The questions the stories leave',
+      paragraphs: [
+        'Kite-Powell, as TampaPix presents him, does not try to pick a winner. Some accounts leave Davis and Zehring alone. Others put a party in the room. The Majestic was among the largest liners afloat, and Davis was a small man, but could he really sit in one of those portholes and be blown overboard? Could a steward outside a closed door hear a splash that happened outside the ship, dozens of yards below an open window?',
+        'Murder, too, stayed in circulation. Some stories said Davis had as much as $50,000 in cash with him. Others said he hardly ever carried large amounts of money. Kite-Powell writes that motive and opportunity do not seem to favor murder, and also that a man who had lost so much money so quickly would have made enemies. No witness in these accounts saw a killing. Until new evidence turns up, the cash, the push and the rest remain stories.',
+      ],
+      references: ['clm-8296', 'cfl-8214', 'clm-8299', 'cfl-9903'],
+    },
+    {
+      heading: 'What followed her home',
+      paragraphs: [
+        'In July 1927, TampaPix reports, Lucille made public letters Davis had written her in the summer of 1926. The letters themselves are not in our files. The report is that she published them, and that they added to a story that was already hard to close.',
+        'The papers called her a Mack Sennett bathing beauty. TampaPix notes that lists of those bathing beauties do not include her, and that the press still accepted the billing. In August 1927 she married Duke Fabio Carafa D’Andria in New York. That is as far as this story needs to follow her.',
+      ],
+      references: ['clm-8302', 'cfl-8216', 'clm-8305'],
+      furtherReading: {
+        id: 'src-8217',
+        label: 'Read TampaPix on the death stories and Lucille Zehring',
+      },
     },
     {
       heading: 'Line 24',

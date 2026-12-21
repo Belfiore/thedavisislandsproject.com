@@ -1,4 +1,8 @@
-# Changelog
+## 2026-12-21 (Stories: TampaPix disappearance details for S008)
+
+- Added claims `clm-8290`–`clm-8305` from TampaPix `src-8217` (https://www.tampapix.com/dpdavis3.htm), attributing Kite-Powell material as that page presents it from *In Search of David Paul Davis*.
+- Added conflicts `cfl-8213` (steward accounts), `cfl-8214` (cash), `cfl-8215` (divorce purpose of the voyage) and `cfl-8216` (bathing-beauty billing). `cfl-8212` now includes Milton’s fuller TampaPix retelling (`clm-8291`).
+- Family genealogy on the TampaPix page was not catalogued.
 
 ## 2026-12-20 (Batch 120xx: Interwar Island story pack, 1927-1945)
 
