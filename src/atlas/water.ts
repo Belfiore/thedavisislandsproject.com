@@ -341,6 +341,20 @@ export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.
     eye(at: T.Vector3) {
       material.uniforms.eyeAt.value.copy(at)
     },
+    /**
+     * The light on the water: its colours as the light rig gives them (light.ts) and the way to
+     * the sun. Called every frame; by day under the fixed sun these are the colours written above.
+     */
+    light(by: Record<'shallow' | 'shore' | 'deep' | 'sky' | 'glint' | 'foam', readonly [number, number, number]>, toward: T.Vector3) {
+      const u = material.uniforms
+      u.shallow.value.setRGB(...by.shallow)
+      u.shore.value.setRGB(...by.shore)
+      u.deep.value.setRGB(...by.deep)
+      u.sky.value.setRGB(...by.sky)
+      u.glint.value.setRGB(...by.glint)
+      u.foam.value.setRGB(...by.foam)
+      u.sun.value.copy(toward)
+    },
     /** 1 draws the depth from today's shore. 0 draws open water throughout, for a year with another shore. */
     coast(on: boolean) {
       material.uniforms.coast.value = on ? 1 : 0

@@ -17,7 +17,18 @@ export type Provenance = {
   refs?: string[]
 }
 /** One placed copy of a part whose faces are drawn once, in its own frame, base at the origin. */
-export type Instance = { at: V; scale: V; turn: number; from: Provenance }
+export type Instance = {
+  at: V
+  scale: V
+  turn: number
+  from: Provenance
+  /**
+   * A broadleaf tree's crown radius and height in metres, as placed. The web map draws such a
+   * tree as the island's one oak (flora.ts) at these sizes, in place of the prototype's own
+   * faces, which the exchange still receives.
+   */
+  plant?: { radius: number; height: number }
+}
 // `ref` is the research building. `ghost` marks a mass whose form is unknown for the year drawn.
 // A part with `instances` is a prototype: its faces are local, and each instance places a copy.
 export type Part = {

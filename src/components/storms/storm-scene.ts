@@ -20,6 +20,7 @@ import { marina } from '@/atlas/marina'
 import { waterfront } from '@/atlas/waterfront'
 import { islandMesh, surroundMesh } from '@/atlas/street/mesh'
 import { local, type AtlasData } from '@/atlas/geo'
+import { skyPalette } from '@/atlas/sky'
 import { wings } from '@/content/landmarks'
 import { sceneBuildings } from '@/content/scene'
 import type { IslandBuilding } from '@/content/island'
@@ -320,16 +321,17 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 /** The sky's colours, read once from the hex values: the sky is worked out every frame. */
 const P = (hex: string) => new T.Color(hex)
+// The colours themselves are in src/atlas/sky.ts, shared with the atlas.
 const palette = {
-  zenith: [P('#050a16'), P('#1c2c58'), P('#2f6cb6')],
-  horizon: [P('#0c1422'), P('#705a74'), P('#a3c9e6')],
-  warmHorizon: P('#e8b088'),
-  grey: [P('#0a0d13'), P('#222a36'), P('#6d7880'), P('#3f484f')],
-  greyLow: [P('#0d1118'), P('#39414d'), P('#919ba1'), P('#59636a')],
-  twilight: P('#ff8a48'),
-  sun: [P('#ff9a5a'), P('#fff2df')],
-  cloudLit: [P('#10141b'), P('#414b59'), P('#f3f5f6'), P('#98a2a8'), P('#ffc79a')],
-  cloudDark: [P('#07090d'), P('#1c222b'), P('#8a949c'), P('#353e45')],
+  zenith: skyPalette.zenith.map(P),
+  horizon: skyPalette.horizon.map(P),
+  warmHorizon: P(skyPalette.warmHorizon),
+  grey: skyPalette.grey.map(P),
+  greyLow: skyPalette.greyLow.map(P),
+  twilight: P(skyPalette.twilight),
+  sun: skyPalette.sun.map(P),
+  cloudLit: skyPalette.cloudLit.map(P),
+  cloudDark: skyPalette.cloudDark.map(P),
 }
 const sky = { grey: new T.Color(), greyLow: new T.Color(), by: new T.Color() }
 export type Sky = ReturnType<typeof emptySky>
@@ -796,6 +798,9 @@ export function start(
       soak(fleet.material as T.Material, false, true)
     }
   }
+  // What is held on the card stands still once every view has been seen: no form of plant waits for its first plant.
+  greenery.steady()
+  around.steady()
   greenery.detail(false, new T.Vector3(), 0)
   around.detail(false, false)
   adopt()
@@ -1612,7 +1617,8 @@ export function start(
       detailWas.distance = pose.distance
       changed = greenery.detail(pose.distance < 900, target, span)
       if (around.detail(pose.distance < 1500, pose.distance < 900, target, span)) changed = true
-      isle.detail(close, target, span)
+      // Asked once for a view, so every square of roofs the view wants is built now.
+      isle.detail(close, target, span, true)
       if (adopt()) changed = true
     }
     if (changed) probe?.detail()

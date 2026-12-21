@@ -377,3 +377,188 @@ The four island events (two crashes, a fire, a landing) are pinned as diamonds f
 
 Research's island-wide counts from the Tampa city directories (1931 to 1961, as Kite-Powell tabulated them, src-4219) are shown in the year panel from 1931 until the 1965 reading, labelled Unverified, with their claims and sources. They count listed addresses, not standing buildings, and are never added to or compared as equal with the lot readings. The compiler fails if a count loses its claim or its class changes.
 
+
+# Decisions · 2026-12-20
+
+Branch `fable/atlas-fidelity`: how the island map and the walk are drawn. The measurements behind each entry are in `docs/pull-requests/atlas-fidelity/README.md`, and the plan they follow is `docs/atlas-fidelity-plan.md`.
+
+## The light is worked out from a sun, and the fixed sun gives the picture the atlas had
+
+The scene set its sun, sky light, haze and water colours as constants in a dozen places. They now come from one pure function, `rig(sun, stage)` in `src/atlas/light.ts`: a sun's azimuth and elevation go in, and the direction of the light, its colour and strength, the sky's light, the haze, the backdrop, the water's colours and the softness of a shadow come out. The colours of the sky are the storm replay's, moved to `src/atlas/sky.ts` with the replay's `sunAt()`, so the two scenes share one sky and one sun.
+
+Given no time of day, the atlas is drawn under `fixedSun`, the east-north-east sun 48 degrees up it always had. For any sun 24 degrees up or higher the rig returns the old constants exactly and only the direction changes; a test holds the numbers equal on the map and on the walk, and another compares the Village close-up with a picture kept from before the change (`tests/browser/atlas-light.spec.ts`). Measured on the six bookmarks with the water stilled: the Village differs from the old build by at most 4 of 255 on 0.007% of pixels, the overview by at most 8 on 0.001%, the 1952 view not at all. The pixels that moved are the brightest whites in full sun, which the next entry explains.
+
+The shadows follow the light. The shadow map's own axes are worked out again when the sun has moved a fifth of a degree, and not before, so a clock that ticks does not redraw the shadow map each time. A sun below the horizon casts none and the pass is not drawn. A shadow's edge widens as the sun gets low. The light that casts shadows is never aimed from lower than 5 degrees: from the horizon one house would shadow the island.
+
+## Highlights are eased by the atlas's own curve, because the standard ones move the survey's colours
+
+A wall colour read from a photograph has to reach the screen as that colour. The scene drew with no tone mapping, so it did, but anything brighter than white was cut off, and a sun that changes with the hour needs room above white.
+
+Both standard curves were measured against the untouched picture over the 164 surveyed and dressed colours of the present scene, each in sun, in shade and facing away, as CIEDE2000 colour difference (`tests/tone.test.ts`):
+
+| Curve | Mean difference | Worst |
+|---|---|---|
+| three.js Neutral (Khronos PBR Neutral) | 3.6 to 4.5 | 9.5 |
+| ACES Filmic | 4.4 to 4.5 | 7.3 |
+| The atlas's shoulder (`src/atlas/tone.ts`) | 0.00 | 0.03 |
+
+A difference of 1 is about the least the eye can see; over 2 is plain side by side. Neutral darkens everything a little by design (its toe), and ACES desaturates. Neither is kept. The atlas uses Neutral's highlight shoulder without its toe: every value up to 0.9 passes through unchanged, and above it the brightest channel is compressed toward white with the colour's hue kept. The brightest surveyed colour in full sun reaches 0.911, so the survey's colours are untouched by day, and white road paint in full sun, which used to clip, now keeps a trace of the sun's warmth.
+
+## One ladder of quality in place of three fallbacks
+
+The scene had three separate ways of drawing less on a slow machine: plain trees after two slow close frames, no shading of the street's corners until a plain frame was quick, and still water on a machine that laboured. Each watched the frame time by its own rule and none could step back up. They are replaced by one ladder of four levels (`src/atlas/quality.ts`): how many device pixels are drawn, the size of the shadow map, leaf crowns or plain masses, the surface grain, the street's corner shading and the moving water.
+
+The level starts from the kind of graphics card the browser names (the storm replay's test: software, integrated, a phone's, discrete) and is then moved by a governor that reads what the frames cost, timed with the fences `pace.ts` already used. Two frames in a row slower than the level allows, and it steps down; a dozen quick ones, and it tries the level above; a step up that proves too slow is undone and that level is left alone for twice as long each time. The first frames after any change are not counted. `?atlaslevel=0` to `3` holds one level for measuring it, and nothing links to it. Sending a slow machine one frame at a time (the entry of 2026-12-17) is unchanged; its shading rule is gone, because the ladder decides that now.
+
+Considered and rejected: choosing the level from the card's name alone. The name says what kind of card it is, not how fast it is with this scene on this screen, and the measurement is free.
+
+## What a new part of the map costs is paid outside the frame
+
+Dragging toward the Village stood still for a tenth of a second when the surveyed street was first needed, and again each time a new square of the island's roofs came into view. Profiled on the base build during a scripted pan, the longest single piece of script was 107 ms at the Village, 103 ms at the marina and 74 ms on a residential street. Three causes, and what was done:
+
+- **The street was made inside the frame that first needed it.** It is now made ready ahead of that, a step at a time while the page has nothing else to do: the buildings' parts, their mesh, the roadway, then its lettering sent to the card and its shaders compiled (`warm()` in `scene.ts`, `prepare()` in `street/mesh.ts`). A view that gets there first still makes what is missing on the spot.
+- **Every frame of a close view copied the surveyed fronts again** to ask whether the street had changed (`today()` copied each look through JSON). The answer for a look never changes, so it is kept, as is the street's key for a year, and `show()` does nothing when the year and the town are as they were.
+- **Geometry was gathered in growing lists and then copied into the buffers.** `triangles()` now counts the model and writes each corner once, with the face's normal beside it.
+
+The island's roofs are built one square a frame, the nearest first, and the others keep their plain form for a frame more. After the change the same pans measure 45 to 55 ms at the Village, 35 to 55 ms at the marina and 28 to 34 ms on the residential street. The whole-island view pays for it once: a garbage collection of about 20 ms after the street is made ready, where the base build's longest piece there was 3 ms. That is under the 50 ms a browser counts as a long task, and it is said here because it is worse than it was.
+
+## A moving map keeps its shadows, and draws them again when it stops
+
+Every frame of a drag drew every building and tree twice: once from the sun, for the shadow map, and once for the screen. While the map moves, the shadow map is now drawn 1.6 times wider than the view needs and kept for as long as the view stays inside it (`src/atlas/shadow-frame.ts`); it is let go when the view leaves it, when anything that casts a shadow changes, or when zooming in has made it more than 3.3 times too wide. When the map comes to rest it is drawn once more, as tight as it always was, so a still picture is unchanged: the six bookmarks compare with the base build exactly as before this change.
+
+Measured during the scripted pan at the full level of the picture, on a processor: the median frame fell from 397 to 288 ms at the Village, 249 to 181 ms on the residential street, 165 to 149 ms at the marina and 190 to 163 ms over the whole island, and the shadow pass is drawn in about a third of the frames it was. A shadow's edge is a little softer while the map is moving.
+
+Considered and not kept: drawing fewer pixels while the map moves. The ladder already draws fewer pixels on a machine that cannot keep up, and on one that can it would soften every moving frame for nothing.
+
+## Surfaces are a screen effect, and no roof is drawn as tile
+
+Walls, roofs and paving were one flat colour a face. One shader patch, shared by every surface of the present-day scene (`src/atlas/surface.ts`), now adds a fine grain, broad faint patches on level ground and roofs, faint streaks and a little shade at the foot of a wall, and courses down the fall of a pitched roof. Glass mirrors the sky where the eye glances off it, over a dim interior.
+
+None of it is a record, and it is the same for a surveyed front and a dressed block. It is a screen effect in the sense of "Screen effects are not records": it says nothing of what a wall is made of. What kind of surface a face is, the shader reads from the face's own slope, so no building carries a label that could be mistaken for one.
+
+- **No tile.** No source in the repository says what any roof on the island is covered with: the lidar gives a roof's shape and the City gives its outline. A barrel-tile pattern on the terracotta roofs would be an invented material, however likely. Pitched roofs take the same plain courses whatever their colour.
+- **A colour stays its own.** The grain is centred, so a wall's colour averaged over the wall is the colour that was read. At its strongest it moves a wall by less than the eye tells apart side by side (`tests/surface.test.ts` checks this on every colour of the survey and of today's fronts).
+- **Past years are untouched.** The land of an earlier year and its lots are drawn by the plain material they always had. The 1952 view compares with the base build with no pixel changed.
+- **Brick, metal and small props go without.** Brick has a pattern of its own. Each surface a material takes is one more shader to compile before the first picture, so they are given only where they show.
+
+## The grain is read the cheap way, because the fine way cost a fifth of the frame
+
+The grain is a repeating tile read twice a pixel. Read smoothly between two sizes of the tile and along a slope (trilinear, anisotropy 4), it was the most expensive thing added: measured on a processor at the full level of the picture, the whole island went from 227 to 274 ms a frame, the Village from 483 to 491 and the residential street from 299 to 318, where the same build without the grain measured 233, 384 and 242. Read from the nearest size of the tile with no smoothing along a slope, it measured 238, 428 and 270. That is what is drawn. On the map every flat surface is one distance from the eye, so the two readings look the same there; on the walk the grain is a little softer down the length of the road.
+
+Considered and not kept: one reading in place of two (it saved 5 to 20 ms more and lost the broad patches, which are what shows from the map's height), and the finer reading on machines with a graphics card (it could not be measured here, and the atlas ships what was measured).
+
+## A crown is a solid heart under a shell of leaf cards
+
+This replaces the close form in "Trees come in two forms" and "One oak". Near the eye an oak is a trunk, limbs and seven rounded hearts, and over each heart nine flat cards cut to the shape of a bough of leaves (`oak()` and `leafBytes()` in `src/atlas/flora.ts`). A card's corners are lit as part of the whole crown, so the crown shades as one soft volume and its outline breaks into leaves. The leaf sheet is worked out in the page from a fixed scramble: no picture of a tree is stored. Each bough is sprays filled with small leaves, so a card shows leaves the length of a hand from the street and runs together into sprays from the map's height, with no speckle.
+
+- **The surveyed street trees and the rule-planted and lidar trees are now one drawing.** A surveyed broadleaf keeps its surveyed place, crown width and height, and is drawn as this oak.
+- **362 triangles an oak near the eye, where it was 1,048,** and 72 from afar as before. The Village close up draws 1.3 million triangles where it drew 2.2 million.
+- **Each oak leans its own way,** two to seven degrees, worked into its matrix so it costs nothing to draw. Its crown stays as wide and as tall as measured (`tests/leaves.test.ts`). Near the eye the outline also swells and narrows in two and three lobes about the measured radius, which stays the mean, so neighbours drawn from one model differ.
+- **The wind** moves the near crowns by a few centimetres on the same clock as the water, so it asks for no frame of its own, and stands still with reduced motion or on a level of the picture where the water is still.
+- **The shadow is cast by the hearts, trunk and limbs alone.** The cards would only fray its edge, and they are a third of the triangles.
+
+Not kept, each for its cost:
+
+- **A shape and wind for the far form.** Worked out in the vertex shader for every tree on the island it cost 16 ms of a 233 ms frame of the whole island, for an outline too small to tell. The far form is drawn by the plain shader.
+- **Several modelled crown shapes, and a middle form between near and far.** Each is one more draw call for each kind of tree in each of three sets of greenery. The lean, the lobes, the turn and the measured sizes carry the variety.
+- **A second, inner shell of cards.** It hid the heart between the outer leaves, and with it the leaves cost 116 ms of the Village's frame. A fuller heart does the same for nothing.
+- **Other kinds of tree, and Spanish moss.** The only species on record are in the Village street survey (`village-trees-2026.csv`): 59 broadleaf crowns read as probably live oak, 19 palms of no identified species, 3 unclear, and six City inventory points with a name, five pink trumpet trees (Tabebuia heptaphylla) and one Canary Island date palm. The date palm has a lidar height and crown and now has a form of its own (see "The one named palm is drawn as what it is"). The five trumpet trees have no measured size and stay as they were, a small tree at an estimated size, each carrying its species on its part: a form of their own would be a draw call, in the picture and again in the shadow, for five young trees, and a trumpet tree is known by a bloom the atlas has no season for. Everywhere else a crown's kind is still chosen from its measured shape. Moss is not drawn.
+- **Lidar crowns beyond the Village.** The lidar summary in the repository covers the Village only. Reading the survey again for the whole island is a new import, staged and reviewed outside the public site, and was not run here. The gap in `PROGRESS.md` stands.
+
+## The first picture is drawn plain, and the next adds the leaves and the corner shading
+
+Every shader a view needs is compiled in front of its first picture. The leaf crowns and the walk's corner shading each bring shaders of their own, and with them the first picture of the Village and of the walk came 160 to 400 ms later than the base build's. So the first frame is drawn with plain crowns and no corner shading, as the base build's was, and the frame after it adds both. The leaf sheet is drawn then too, or while the page is idle if no close view has asked for it. Making the street ready ahead of need (see "What a new part of the map costs is paid outside the frame") now waits for the first picture to be finished, where it used to start beside it and slow it.
+
+The surfaces follow the same rule. A patched material needs a program of its own, and at the full level of the picture the whole island's first picture came 200 to 240 ms later than the base build's with it (13 and 18 per cent, over three alternations of base and branch). For the first picture every patched material is drawn by the renderer's own shader, exactly as an unpatched one is (`bared()` in `src/atlas/surface.ts`), and the frame after it gives the surfaces back. Measured after that over four alternations, the first picture is within the spread of the base build's own readings at both sizes. A reader on a fast machine may see the grain arrive.
+
+## A scene that asks once is given everything at once
+
+Two of the changes above suit a map that is drawn again every frame while it moves, and broke the storm replay, which asks for a view's detail once and counts what it holds on the card. The island's roofs built one square a call, so the replay's roofs arrived a square at a time across a tour; and a form of tree with no tree to draw was not sent to the card until it had one, so the count crept up on a second tour. The replay's own test caught both (`storm-theatre.spec.ts`, "do not grow": 101 geometries against 93). The base build passes that test and this branch failed it until `detail(..., all)` in `src/atlas/street/mesh.ts` and `steady()` in `src/atlas/flora.ts` were added, which the replay now calls. The atlas keeps both savings.
+
+## Sign lettering is a distance from the letter's edge, not a picture of it
+
+A sign's words were drawn once into a picture 1,024 texels wide and 64 high, in colour, and the picture was stretched over the sign. Close to, the letters went soft and stood in a grey smudge of their own blur. Forty signs took sixteen megabytes of the card's memory before the smaller copies the card keeps of every picture.
+
+The words are now kept as a field (`src/atlas/street/letters.ts`): for every texel, how far it lies from the edge of a letter, in one byte. The shader finds the edge again at whatever size the sign is seen and eases it over one pixel, so a letter is as sharp from the kerb as from across the street. Seen small, where one pixel covers a whole letter stroke and more, the value is used as it stands, which keeps the weight of the words and does not break them into the strokes that happen to pass the middle. Each sign has a cell as wide for its height as the sign, so no memory is spent on blank picture, and the colour is the sign's own, carried on its corners.
+
+The brief asked for a field of several channels, which holds sharp corners at a letter's joints. That needs the outlines of the typeface, and the atlas draws its signs with whatever face the reader's machine gives for Arial, through the canvas. A field of one channel is made from that same drawing on the reader's machine in about the time the picture took. Its corners round off below about a texel, which at 48 texels to a line of letters is finer than a pixel at any distance the walk reaches. No font file was added to the repository.
+
+What is on a sign is unchanged: the words, their colour, their size on the sign and the rule that a sign appears only where its business was seen that year. Measured on the software renderer at 1440 by 900: the card's textures at the Village close up take 36.1 MB where the base build's took 63.6, and on the walk 73.2 MB where it took 99.5. The lettering is one draw call and one shader, as it was.
+
+Worse in one way: in the base build the blur gave small lettering a dark surround that read as heavier type. Without it the smallest signs across the street are a little lighter, and truer to the sign.
+
+## A kept picture of the still scene was not built, because nothing here could measure it
+
+The plan was to try keeping the still scene as a picture with its depths, and to draw only the water and what moves over it each frame. It was not built. The atlas draws a frame only when something changes, and it moves the water only on a machine whose last two frames each took under 50 ms. A kept picture saves nothing on a slower machine, which is already holding still, and on this machine, which has no graphics card and takes 200 ms and more a frame, the water never moves, so there is no frame it would have made cheaper to measure. On a machine with a card it would save work, at a cost to the picture that is known in advance: the kept depths are one a pixel, not one a sample, so everything that moves would meet the still scene along a stepped edge, the shoreline included, unless the water were drawn first and the kept picture laid over it by its coverage. That is a real piece of work with a visible risk and no figure behind it. The budget's rule is to ship what was measured.
+
+It stays open in `PROGRESS.md`, to be tried on a machine with a graphics card.
+
+## Shade in a corner comes from three cheap things, and none of it is baked into the corners of the model
+
+The plan was to work out for every corner of every building how much of the sky it sees, once, and to carry that figure on the model. A building here is a few flat faces: a wall is two triangles from end to end, a flat roof a handful, and every corner of a flat roof lies on its edge. A figure carried only at those corners is blended evenly across the face between them, which shades a whole wall a little and puts nothing at its foot. To show at all, the faces would have to be cut much finer, and the whole island is already 870,000 triangles a frame.
+
+What gives the map view its contact shade instead:
+
+- **The band on the ground at a building's foot** (`skirts`, `src/atlas/street/mesh.ts`), which the close view always had and which now falls fast in the first half metre and slowly from there. Same draw call.
+- **Shade toward the foot of a wall**, in the surface shader, by the height of the pixel above the ground.
+- **The sun's own shadow**, which draws the line under a roof's rim, an awning and a tree.
+
+All three are a screen effect and record nothing. The walk keeps its measured corner shading (GTAO) where the machine has room for it. In the map view that pass is one more picture of the whole scene and is not drawn: on this machine it could not be shown to fit.
+
+## Roofs keep the tone they had, and the boxes on them stay where the rule put them
+
+No source in the repository says what a roof on the island is covered with or what colour it is. The lidar summary gives a roof's shape, its deck and its highest return. The tones a roof is drawn in come from `dress` (`src/atlas/street/surround.ts`), chosen from the building's id, and that file says of them that no tone is a claim about the building. That stays as it is.
+
+- **No colour from the air.** The plan allowed colour from a public-domain photograph from the air. None is in the repository, and bringing one in is a new import for the owner to review.
+- **No named covering.** Membrane seams, ballast, tile ridges, shingle tabs and metal seams each say what a roof is made of. The shader draws plain courses down a pitched roof and broad faint patches on a flat one, the same on every building.
+- **The boxes on flat roofs are placed by rule, and say so.** `adorn` puts one to four housings on a flat roof of 120 square metres or more where the lidar found something at least 0.6 m above the deck, no taller than what it found, at places chosen from the building's id. That the roof carries something is from the survey. How many, where and how big is not, and the part is labelled "Illustrative. Windows and rooftop plant are placed by rule and record nothing about the building." Finding each unit as a bump in the survey needs the survey's points, and the repository holds only a summary of each building. The boxes stay, labelled as they were.
+- **A flat roof already has its rim.** The dressing gives it a low parapet no higher than the roof's highest return, and the sun's shadow draws the line inside it.
+
+## The street's paving is left as surveyed, and nothing is drawn worn
+
+The street already draws what the plan asked to keep: paint fitted to the lidar's lines, gutter and kerb lines from the lidar's ground heights, an apron from gutter to kerb, and the walk scored every 1.5 m, with the part saying that the joints are not surveyed. Paint is drawn as shapes, not as a picture, so its edge is as sharp as the screen at every zoom, and drawing it again as a field in the shader would change nothing a reader could see.
+
+Not drawn:
+
+- **Wheel paths, an oil line in each parking bay, and patches in the asphalt.** Each is a claim about wear at a place, and no survey gives it. Drawn by rule they would also need every piece of road to know where its lanes run, which the model does not carry.
+- **Worn paint.** The lidar read each line where it is bright enough to find. How worn it is was not read.
+- **Corners rounded to the City's kerb lines.** The repository has no kerb line from the City. The kerb is the lidar's, every 2 m along East Davis Boulevard, and a corner is as round as those readings make it.
+- **Manholes, drains and utilities.** No dataset in the repository maps them.
+
+The asphalt takes the surface shader's grain and broad patches like every other level surface.
+
+## What was already cheap was left alone
+
+The plan listed four ways of making the existing scene cheaper. Measured at the start (`docs/atlas-fidelity-plan.md`), a frame's time on this machine went on trees, on the shadow pass and on water shaded where it could not be seen, not on the number of things drawn.
+
+- **Merging by material, a tile at a time.** The island is already one mesh a 400 m square, and the Village one mesh drawn once a finish. A view draws between 55 and 140 things.
+- **`BatchedMesh` for buildings that must stay selectable.** Selection already survives merging: every triangle carries the id of its building.
+- **Compressed textures.** The scene's own textures are small and made on the reader's machine: a grain of 128 by 128, a leaf sheet of 512 by 512, and the lettering, which went from pictures to a field at about a tenth of the size. There is no large picture to compress, and a decoder would be more to download than all of them.
+- **Geometry built ahead in the catalog step.** What a new part of the map costs was moved out of the frame instead, into idle time (see "What a new part of the map costs is paid outside the frame"). Shipping it built would add to the download what is now worked out while the page is idle.
+
+## 220 East's patio cover is the plainest awning the record allows
+
+It was drawn as a flat dark roof on thin posts. No source records posts or a solid roof. The April 2022 view gives a dark canopy over a front patio and its colour (unt-3215, clr-6208, fur-6220), and the City's permit of 24 May 2011 an awning for the restaurant (evt-3215). So it is one sloped plane off the wall in the recorded colour, with no posts, no valance and no seams, ending short of the umbrellas the same view saw standing in the open. Its pitch and its reach are ours, and the building's note says so. Whether it is cloth or a solid roof, what carries it, and whether it stood through the 2024 storms and the 2025 repair permit are not recorded. A photograph settles it, and the shots are listed in `docs/pull-requests/atlas-fidelity/fronts-audit.md`.
+
+Every other front of the Village was read against its survey rows in the same pass, and the table is in that file.
+
+- **A valance is drawn only where the survey records one.** That is 218, where the sign is on it. Only today's overlay can set one, so no earlier year is given a valance it was not seen with.
+- **304's frames follow the survey:** white on the yellow units and green at 304 E, where they were drawn dark throughout.
+- **Two fronts where the record disagrees with itself are left as they were.** At 211 to 213 the look reads a flat canopy and the survey none, from the same April 2022 view. At 215 the survey runs the red awning across three units and the look across two. Both conflicts stand in the record and both are on the shot list.
+- **Glass is not set back in a reveal.** The glazing stands a little proud of the wall. Setting it back means cutting the wall around every opening and moving every sign lettered on glass, for a gain barely seen from the walk.
+- **No scalloped valance, striped cloth beyond the one recorded, pergola or louvred canopy was added to the kit,** because no front is recorded with one that is not already drawn.
+- **No prop was added.** Every row of the furniture survey is already drawn or left out with its reason, and no source in the repository maps a bench or a planter.
+
+## The one named palm is drawn as what it is
+
+`tre-6240` is the only tree in the Village the City's inventory names as a Canary Island date palm (Phoenix canariensis, inventory 37224), and the lidar gives it a height of 12.7 m and a crown 13.3 m across. Every surveyed palm was drawn as one cabbage palm scaled to its crown, so this one came out as a head of fan leaves each several metres wide: the largest shapeless thing in the Village. It now has its own form (`datePalm`, `src/atlas/street/props.ts`): a straight trunk as thick as the inventory's 18 to 23 inches, and a head of 64 long feather leaves, the longest ending at the edge of the measured crown and the highest at the measured height.
+
+The species, the height, the crown and the girth are the record's. How many leaves, how they arch and their greens are the drawing's. The other 19 palms have no species on record and stay the cabbage palm. It is one more draw call in the Village views, in the picture and in the shadow, and those views still draw fewer than the base build did.
+
+## Boats are lofted, and still record nothing
+
+Every boat is scene dressing, as before: its kind, its place, its length and its paint are the harbour's rule, unchanged. What changed is the drawing. A hull is faired through the stations it already had and shaded as a curve, darker toward the water, and stands in a faint ring at the waterline. Cabins taper and masts are round. The fleet holds each boat in a fine form and a plain one in the same mesh and draws one run of it by the boat's size on screen, so it is still one draw call with the decks' material, and the shadow always takes the plain form. From across the island a boat is now fewer triangles than it was.
+
+- **No rocking.** A slow bob and roll needs a shader of its own, compiled before the first picture. Cut for that cost.
+- **Berths can empty and lamps can be lit, and neither is used here.** `away` and `lights` on the harbour are for the clock (see the time of day work). With neither called, the picture is the one above. Which cabins would be lit, three in ten, is the drawing's and not a count.
+- **Trailers stand on the ground.** They were drawn 0.42 of a hull's length above it.

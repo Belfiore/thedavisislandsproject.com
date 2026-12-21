@@ -1,0 +1,329 @@
+// The boats of the harbour as drawn: hulls lofted from a few stations and shaded as curves, a
+// plainer form of each for far off, and the two things the time of day will ask of them later
+// (a boat away from her berth, and her lights). Every boat is scene dressing: none is a record,
+// and these tests hold the drawing to the kinds, places, sizes and colours the harbour already had.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import * as T from 'three'
+import { local, type AtlasData } from '../src/atlas/geo'
+import { across, closeTo, craft, curve, drawnFine, fair, lampGain, lengths, marina, thin, type Craft, type Station } from '../src/atlas/marina'
+import { shoreField } from '../src/atlas/water'
+
+const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
+const shore = shoreField(atlas.land.map((ring) => ring.map((p) => local(p) as [number, number])))
+const kinds = Object.keys(craft) as Craft[]
+const sloopStations: Station[] = [[0, 0.62, 0.95], [0.18, 0.86, 0.9], [0.42, 1, 0.9], [0.66, 0.84, 0.98], [0.86, 0.46, 1.1], [1, 0.04, 1.22]]
+
+type Form = ReturnType<(typeof craft)[Craft]['form']>
+const corners = (f: Form) => f.positions.length / 3
+const corner = (list: number[], i: number): [number, number, number] => [list[i * 3], list[i * 3 + 1], list[i * 3 + 2]]
+const most = (f: Form, pick: (p: [number, number, number]) => number, where: (p: [number, number, number]) => boolean = () => true) => {
+  let best = -Infinity
+  for (let i = 0; i < corners(f); i++) {
+    const p = corner(f.positions, i)
+    if (where(p)) best = Math.max(best, pick(p))
+  }
+  return best
+}
+
+test('boats: a faired curve runs through its points and never leaves the two it runs between', () => {
+  const xs = [0, 0.18, 0.42, 0.66, 0.86, 1],
+    ys = [0.62, 0.86, 1, 0.84, 0.46, 0.04]
+  const at = curve(xs, ys)
+  xs.forEach((x, i) => assert.ok(Math.abs(at(x) - ys[i]) < 1e-12, `at ${x}`))
+  for (let i = 0; i + 1 < xs.length; i++)
+    for (let k = 1; k < 40; k++) {
+      const y = at(xs[i] + ((xs[i + 1] - xs[i]) * k) / 40)
+      assert.ok(y >= Math.min(ys[i], ys[i + 1]) - 1e-12 && y <= Math.max(ys[i], ys[i + 1]) + 1e-12, `span ${i}, step ${k}: ${y}`)
+    }
+  // Smooth at a station: the curve arrives and leaves at one slope, where straight runs between stations made a corner.
+  const slope = (x: number, way: number) => (at(x + way * 1e-5) - at(x)) / (way * 1e-5)
+  for (const x of xs.slice(1, -1)) assert.ok(Math.abs(slope(x, 1) - slope(x, -1)) < 1e-3, `a corner at ${x}`)
+  // The widest station is the widest point: nothing bulges past it.
+  assert.ok(Math.abs(slope(0.42, 1)) < 1e-3)
+})
+
+test('boats: a hull keeps its stations, has more sections between them close to and four from far off', () => {
+  const fine = fair(sloopStations, 2)
+  // Each span in two, the span at the bow in three.
+  assert.equal(fine.length, (sloopStations.length - 1) * 2 + 1 + 1)
+  for (const s of sloopStations) assert.ok(fine.some((f) => f[0] === s[0] && f[1] === s[1] && f[2] === s[2]), `station ${s[0]} was moved`)
+  for (let i = 1; i < fine.length; i++) assert.ok(fine[i][0] > fine[i - 1][0])
+  for (const [, breadth, sheer] of fine) assert.ok(breadth > 0 && breadth <= 1 && sheer > 0.85 && sheer <= 1.22)
+  assert.deepEqual(fair(sloopStations, 1), sloopStations)
+  const far = thin(sloopStations)
+  assert.equal(far.length, 4)
+  assert.deepEqual(far[0], sloopStations[0])
+  assert.deepEqual(far[3], sloopStations[5])
+  assert.ok(far.some((s) => s[1] === 1), 'the widest section was dropped')
+  assert.deepEqual(thin(sloopStations.slice(0, 4)), sloopStations.slice(0, 4))
+})
+
+// The paint each kind already had: the hull and the stripe at its boot top.
+const paints: Record<Craft, [side: string, stripe: string]> = {
+  sloop: ['#f4f2ec', '#274a68'],
+  cruiser: ['#f5f3ee', '#7f3327'],
+  runabout: ['#f6f5f0', '#27506a'],
+  skiff: ['#e9e6da', '#55606a'],
+  racer: ['#f5f3ed', '#1f2a33'],
+  dinghy: ['#f6f4ee', '#6b7780'],
+  catamaran: ['#f5f4ef', '#3a5c74'],
+  tender: ['#8d969a', '#3b4348'],
+  kayak: ['#ffffff', '#ffffff'],
+}
+
+test('boats: every kind is its recorded length and beam, stands clear of the water, and faces the way it is lit', () => {
+  for (const kind of kinds) {
+    const { long, beam, form } = craft[kind]
+    assert.ok(long >= lengths[kind][0] - 1e-9 && long <= lengths[kind][1] + 1e-9, `${kind} is modelled outside the lengths it is drawn at`)
+    for (const afloat of [true, false])
+      for (const fine of [true, false]) {
+        const f = form({ fine, afloat })
+        const name = `${kind}, ${fine ? 'close to' : 'far off'}, ${afloat ? 'afloat' : 'ashore'}`
+        assert.ok(f.normals && f.normals.length === f.positions.length && f.colours.length === f.positions.length, name)
+        // The bow is at half the length forward and the stern at half aft, and the hull is exactly its beam.
+        assert.ok(Math.abs(most(f, (p) => p[0]) - long / 2) < 1e-9, `${name}: bow at ${most(f, (p) => p[0])}`)
+        let stern = false
+        for (let i = 0; i < corners(f); i++) if (Math.abs(f.positions[i * 3] + long / 2) < 1e-9) stern = true
+        assert.ok(stern, `${name}: no stern at half the length`)
+        assert.ok(Math.abs(most(f, (p) => Math.abs(p[2]), (p) => p[1] > 0.1) * 2 - beam) < 1e-9, `${name}: ${most(f, (p) => Math.abs(p[2]), (p) => p[1] > 0.1) * 2} wide, not ${beam}`)
+        for (let i = 0; i < corners(f); i++) {
+          const n = corner(f.normals!, i),
+            p = corner(f.positions, i)
+          assert.ok(Math.abs(Math.hypot(...n) - 1) < 1e-6, `${name}: a facing of length ${Math.hypot(...n)}`)
+          // Whatever looks straight up, the ring of water apart, is a deck, a sole or a roof: above the water.
+          if (n[1] > 0.95 && p[1] > 0.03) assert.ok(p[1] > 0.15, `${name}: a deck at ${p[1]}`)
+        }
+        // A triangle's front is the side its corners face, or the scene would light it from behind.
+        for (let t = 0; t < f.triangles; t++) {
+          const [a, b, c] = [corner(f.positions, t * 3), corner(f.positions, t * 3 + 1), corner(f.positions, t * 3 + 2)]
+          const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+            v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+          const g = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+          let facing = 0
+          for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) facing += g[j] * f.normals![(t * 3 + k) * 3 + j]
+          assert.ok(facing >= -1e-9, `${name}: triangle ${t} is wound against its facing`)
+        }
+        // Ashore the bottom shows, down to 0.3 m below the waterline. Afloat and far off it is not drawn.
+        const lowest = -most(f, (p) => -p[1], (p) => Math.abs(p[0]) < long * 0.3)
+        if (!afloat) assert.ok(lowest <= -0.3 + 1e-9, `${name}: no bottom`)
+        if (afloat && !fine) assert.ok(lowest >= 0, `${name}: a bottom drawn under the water`)
+        // The paint is the paint it had.
+        const [side, stripe] = paints[kind].map((hex) => new T.Color(hex))
+        const has = (c: T.Color) => {
+          for (let i = 0; i < corners(f); i++) if (Math.abs(f.colours[i * 3] - c.r) < 1e-9 && Math.abs(f.colours[i * 3 + 1] - c.g) < 1e-9 && Math.abs(f.colours[i * 3 + 2] - c.b) < 1e-9) return true
+          return false
+        }
+        assert.ok(has(side), `${name}: the hull colour is gone`)
+        if (fine) assert.ok(has(stripe), `${name}: the boot stripe is gone`)
+      }
+  }
+})
+
+test('boats: a hull is shaded as a curve, darker toward the water, and creased where it should be', () => {
+  for (const kind of kinds) {
+    const f = craft[kind].form()
+    const low = new T.Color(paints[kind][0]).multiplyScalar(0.84)
+    // The lower edge of the topsides: the hull colour, darkened where it meets the water.
+    const at = new Map<string, [number, number, number][]>()
+    for (let i = 0; i < corners(f); i++) {
+      if (Math.abs(f.colours[i * 3] - low.r) > 1e-9 || Math.abs(f.colours[i * 3 + 1] - low.g) > 1e-9 || Math.abs(f.colours[i * 3 + 2] - low.b) > 1e-9) continue
+      const p = corner(f.positions, i)
+      if (Math.abs(p[1] - 0.13) > 1e-9) continue
+      const key = p.map((v) => v.toFixed(6)).join()
+      at.set(key, [...(at.get(key) ?? []), corner(f.normals!, i)])
+    }
+    // One facing where two panels of a side meet: no crease along the length. The transom and the stem keep theirs.
+    let shared = 0
+    for (const [key, facings] of at) {
+      const sides = facings.filter((n) => Math.abs(n[0]) < 0.99)
+      for (const n of sides) assert.ok(n[0] * sides[0][0] + n[1] * sides[0][1] + n[2] * sides[0][2] > 0.9999, `${kind}: a crease along the side at ${key}`)
+      if (sides.length > 1) shared++
+      // Leaning down toward the water, as a rounded bilge does.
+      for (const n of sides) assert.ok(n[1] < 0, `${kind}: the lower topside does not turn under`)
+    }
+    assert.ok(shared >= 8, `${kind}: ${shared} shared corners along the sides`)
+  }
+})
+
+test('boats: a few hundred triangles close to, a few dozen from far off, and the same outline', () => {
+  for (const kind of kinds)
+    for (const afloat of [true, false]) {
+      const near = craft[kind].form({ fine: true, afloat }),
+        far = craft[kind].form({ fine: false, afloat })
+      assert.ok(near.triangles >= 120 && near.triangles <= 300, `${kind} close to: ${near.triangles}`)
+      assert.ok(far.triangles >= 20 && far.triangles <= 90, `${kind} far off: ${far.triangles}`)
+      assert.ok(far.triangles * 3 <= near.triangles, `${kind}: ${far.triangles} far off against ${near.triangles}`)
+      // Changing from one to the other moves nothing that shows from far off: the same length, beam and height.
+      for (const pick of [(p: number[]) => p[0], (p: number[]) => p[1]]) assert.ok(Math.abs(most(near, pick) - most(far, pick)) < 0.02, kind)
+      assert.ok(Math.abs(most(near, (p) => Math.abs(p[2]), (p) => p[1] > 0.1) - most(far, (p) => Math.abs(p[2]), (p) => p[1] > 0.1)) < 1e-9, kind)
+    }
+  // A keelboat's mast is still the tallest thing afloat, and a boat at a mooring carries a lamp at its head.
+  const top = (f: Form) => most(f, (p) => p[1])
+  assert.ok(top(craft.sloop.form()) > 13 && top(craft.racer.form()) > 9.5 && top(craft.cruiser.form()) < 4.2)
+  for (const kind of ['sloop', 'racer'] as const)
+    for (const fine of [true, false]) {
+      const plain = craft[kind].form({ fine }),
+        moored = craft[kind].form({ fine, moored: true })
+      assert.equal(plain.lamps.filter((l) => l.of === 'anchor').length, 0)
+      assert.equal(moored.lamps.filter((l) => l.of === 'anchor').length, 1)
+      assert.ok(top(moored) > top(plain) && top(moored) < top(plain) + 0.2)
+    }
+  // The cabins that can show a light have their windows marked, close to and far off.
+  for (const kind of ['sloop', 'cruiser'] as const) for (const fine of [true, false]) assert.ok(craft[kind].form({ fine }).lamps.some((l) => l.of === 'cabin' && l.count >= 12), kind)
+})
+
+test('boats: close to or far off is decided by how large a boat stands on the screen, with a margin', () => {
+  // The map: 2,400 m top to bottom at zoom 1, in a view 760 pixels tall.
+  const map = new T.OrthographicCamera(-2000, 2000, 1200, -1200, 1, 9000)
+  const at = (zoom: number) => {
+    map.zoom = zoom
+    return across(map, 760, [])
+  }
+  assert.ok(Math.abs(at(1) - 760 / 2400) < 1e-9)
+  assert.ok(!drawnFine(at(1), true), 'the whole island draws its boats close to')
+  assert.ok(!drawnFine(at(6), false))
+  for (const zoom of [11, 17, 20]) assert.ok(drawnFine(at(zoom), false), `zoom ${zoom}`)
+  // Between the two figures the form stays what it was: no flicker at the threshold.
+  const between = (closeTo.near + closeTo.far) / 2
+  assert.ok(drawnFine(between, true) && !drawnFine(between, false) && closeTo.far < closeTo.near)
+  // The walk: by the boat nearest to the eye.
+  const eye = new T.PerspectiveCamera(55, 1.6, 0.2, 690)
+  eye.position.set(0, 2, 0)
+  eye.updateMatrixWorld()
+  const far = across(eye, 760, [{ x: 400, z: 0 }, { x: 900, z: 300 }]),
+    near = across(eye, 760, [{ x: 400, z: 0 }, { x: 0, z: 60 }])
+  assert.ok(Math.abs(far - 760 / (2 * Math.hypot(400, 2) * Math.tan((55 * Math.PI) / 360))) < 1e-9)
+  assert.ok(!drawnFine(far, false) && drawnFine(near, false))
+})
+
+test('boats: the harbour is the harbour it was, in one draw, within its budget', () => {
+  const docks = marina(atlas, shore)
+  const boats = docks.plan.boats
+  // The same boats in the same places: their number by kind, and the sums of where and how they lie.
+  const count: Record<string, number> = {}
+  for (const b of boats) count[b.kind] = (count[b.kind] ?? 0) + 1
+  assert.deepEqual(count, { sloop: 41, racer: 33, tender: 4, cruiser: 14, runabout: 75, skiff: 18, kayak: 12, catamaran: 6, dinghy: 18 })
+  const sum = (pick: (b: (typeof boats)[number]) => number) => boats.reduce((n, b) => n + pick(b), 0)
+  for (const [got, was] of [[sum((b) => b.x), 98726.7279], [sum((b) => b.z), 171192.5532], [sum((b) => b.length), 1578.2699], [sum((b) => b.tone), 104.0242], [sum((b) => b.turn), 206.3176]])
+    assert.ok(Math.abs(got - was) < 1e-3, `${got} was ${was}`)
+  // The boats at moorings are the ones with a buoy, and none of them is ashore or in a slip.
+  const moored = boats.filter((b) => b.moored)
+  assert.equal(moored.length, docks.plan.buoys.length)
+  assert.ok(moored.length >= 4 && moored.every((b) => !b.ashore && (b.kind === 'sloop' || b.kind === 'racer')))
+  // One mesh and one draw for every boat, close to or far off: the two forms are two runs of it.
+  const fleet = docks.group.getObjectByName('fleet') as T.Mesh
+  const position = fleet.geometry.getAttribute('position')
+  assert.equal(docks.cost.draws, 4)
+  assert.equal(position.count, (docks.cost.fleet + docks.cost.far) * 3)
+  assert.deepEqual(fleet.geometry.drawRange, { start: 0, count: docks.cost.fleet * 3 })
+  assert.ok(docks.cost.fleet < 56000, `${docks.cost.fleet} triangles of boats close to`)
+  assert.ok(docks.cost.far < 14000 && docks.cost.far < 30270 / 2, `${docks.cost.far} triangles of boats far off, where 30,270 were drawn at every distance`)
+  for (const name of ['normal', 'color']) assert.equal(fleet.geometry.getAttribute(name).count, position.count)
+  // The same material as the decks and the piles: no shader of its own.
+  assert.equal(fleet.material, (docks.group.getObjectByName('decks') as T.Mesh).material)
+  docks.dispose()
+})
+
+/** How many triangles of a mesh have any area. */
+const drawn = (position: T.BufferAttribute | T.InterleavedBufferAttribute) => {
+  const a = position.array as Float32Array
+  let n = 0
+  for (let t = 0; t < position.count / 3; t++) {
+    const o = t * 9
+    const u = [a[o + 3] - a[o], a[o + 4] - a[o + 1], a[o + 5] - a[o + 2]],
+      v = [a[o + 6] - a[o], a[o + 7] - a[o + 1], a[o + 8] - a[o + 2]]
+    if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) > 1e-12) n++
+  }
+  return n
+}
+
+test('boats: a boat that is away leaves her berth empty, and comes back exactly as she was', () => {
+  const docks = marina(atlas, shore)
+  const boats = docks.plan.boats
+  const fleet = docks.group.getObjectByName('fleet') as T.Mesh
+  const position = fleet.geometry.getAttribute('position') as T.BufferAttribute
+  const before = Float32Array.from(position.array as Float32Array)
+  const all = drawn(position),
+    version = position.version
+  // Nothing is away until something says so.
+  assert.equal(docks.away(() => false), false)
+  assert.equal(position.version, version)
+  // A cruiser in a slip goes out: both her forms are gone, and nothing else moves.
+  const out = boats.findIndex((b) => b.kind === 'cruiser' && !b.ashore)
+  const hers = craft.cruiser.form({ fine: true }).triangles + craft.cruiser.form({ fine: false }).triangles
+  assert.equal(docks.away((i) => i === out), true)
+  assert.ok(position.version > version)
+  // A model has a few slivers of no area of its own, so the count falls by all of her that drew.
+  const left = drawn(position)
+  assert.ok(all - left > hers - 12 && all - left <= hers, `${all - left} triangles gone of ${hers}`)
+  let moved = 0
+  const now = position.array as Float32Array
+  for (let i = 0; i < now.length; i++) if (now[i] !== before[i]) moved++
+  assert.ok(moved > 0 && moved <= hers * 9)
+  // Asking again changes nothing, and says so.
+  assert.equal(docks.away((i) => i === out), false)
+  // She comes back to the same corners, to the last bit.
+  assert.equal(docks.away(() => false), true)
+  assert.deepEqual(Float32Array.from(position.array as Float32Array), before)
+  // The whole fleet away: only the trailers of the boats that were ashore are left, in both forms.
+  assert.equal(docks.away(() => true), true)
+  const trailers = boats.filter((b) => b.ashore === 'trailer').length
+  assert.equal(drawn(position), trailers * 72 * 2)
+  assert.equal(docks.away(() => false), true)
+  assert.deepEqual(Float32Array.from(position.array as Float32Array), before)
+  docks.dispose()
+})
+
+test('boats: the lights are off by day to the last bit, and at night only windows and masthead lamps glow', () => {
+  const docks = marina(atlas, shore)
+  const boats = docks.plan.boats
+  const fleet = docks.group.getObjectByName('fleet') as T.Mesh
+  const colour = fleet.geometry.getAttribute('color') as T.BufferAttribute
+  const position = fleet.geometry.getAttribute('position') as T.BufferAttribute
+  const day = Float32Array.from(colour.array as Float32Array)
+  const version = colour.version
+  docks.lights(0)
+  assert.equal(colour.version, version)
+  assert.deepEqual(Float32Array.from(colour.array as Float32Array), day)
+  docks.lights(1)
+  const night = Float32Array.from(colour.array as Float32Array)
+  assert.ok(colour.version > version)
+  const lit: number[] = []
+  for (let v = 0; v < colour.count; v++) if (night[v * 3] !== day[v * 3] || night[v * 3 + 1] !== day[v * 3 + 1] || night[v * 3 + 2] !== day[v * 3 + 2]) lit.push(v)
+  // A small part of the fleet, warm, and brighter than any paint: it has to read under a night's light.
+  assert.ok(lit.length > 200 && lit.length < colour.count * 0.03, `${lit.length} lit corners of ${colour.count}`)
+  for (const v of lit) {
+    const [r, g, b] = [night[v * 3], night[v * 3 + 1], night[v * 3 + 2]]
+    assert.ok(r > 1 && r <= lampGain && r >= g && g >= b, `a light of ${r}, ${g}, ${b}`)
+  }
+  // Every lit corner belongs to a boat afloat: a cruiser or a sloop with someone aboard, or a boat at a mooring.
+  const where = position.array as Float32Array
+  const mayLight = boats.filter((b) => !b.ashore && (b.moored || b.kind === 'cruiser' || b.kind === 'sloop'))
+  for (const v of lit) assert.ok(mayLight.some((b) => Math.hypot(b.x - where[v * 3], b.z - where[v * 3 + 2]) < b.length), 'a light on a boat that shows none')
+  // Each boat at a mooring shows hers, high up.
+  for (const b of boats.filter((o) => o.moored)) assert.ok(lit.some((v) => Math.hypot(b.x - where[v * 3], b.z - where[v * 3 + 2]) < 3 && where[v * 3 + 1] > 6), 'a moored boat without a lamp')
+  // Not every cabin: some of the boats in slips are dark.
+  const cabins = boats.filter((b) => !b.ashore && !b.moored && (b.kind === 'cruiser' || b.kind === 'sloop'))
+  /** Whether a point lies over a boat's own deck: no two boats share a berth. */
+  const over = (b: (typeof boats)[number], x: number, z: number) => {
+    const [dx, dz] = [x - b.x, z - b.z]
+    const k = b.length / craft[b.kind].long
+    return Math.abs(dx * Math.cos(b.turn) - dz * Math.sin(b.turn)) <= b.length / 2 + 0.05 && Math.abs(dx * Math.sin(b.turn) + dz * Math.cos(b.turn)) <= (craft[b.kind].beam * k) / 2 + 0.05
+  }
+  const aboard = cabins.filter((b) => lit.some((v) => over(b, where[v * 3], where[v * 3 + 2]) && where[v * 3 + 1] < 4))
+  assert.ok(aboard.length >= 5 && aboard.length < cabins.length * 0.6, `${aboard.length} of ${cabins.length} cabins lit`)
+  // Dusk is half way, and day comes back exactly.
+  docks.lights(0.5)
+  const dusk = colour.array as Float32Array
+  for (const v of lit.slice(0, 50)) assert.ok(Math.abs(dusk[v * 3] - (day[v * 3] + night[v * 3]) / 2) < 1e-5)
+  docks.lights(0)
+  assert.deepEqual(Float32Array.from(colour.array as Float32Array), day)
+  // Out of range is held to the range.
+  docks.lights(7)
+  assert.deepEqual(Float32Array.from(colour.array as Float32Array), night)
+  docks.lights(-1)
+  assert.deepEqual(Float32Array.from(colour.array as Float32Array), day)
+  docks.dispose()
+})

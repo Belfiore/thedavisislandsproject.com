@@ -21,6 +21,7 @@ import { TimeDock, type Period } from '@/components/time-dock'
 import { building as villageBuilding, first, lotAt, surge, titleOf, village as villageRecord } from '@/content/village'
 import { appearances, streetscape, monthText } from './street/looks'
 import { PeriodRecord } from './period'
+import { pinnedLevel } from './quality'
 import { IslandDock, LandNote, RecordYears, YearPanel } from './island-time'
 import { lotSpanAt } from '@/content/buildout'
 import { firstYear as islandFirst } from '@/content/island-state'
@@ -413,6 +414,8 @@ export default function Atlas({ village = false, memories }: { village?: boolean
           (metres) => stride.current(metres),
           (slug) => landmarked.current(slug),
           land,
+          // ?atlaslevel=0 to 3 holds the picture at one level of the ladder (quality.ts), for measuring it.
+          { level: pinnedLevel(location.search) },
         )
         setStatus('ready')
         return isle.then((m) => {

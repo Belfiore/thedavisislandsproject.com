@@ -1,3 +1,39 @@
+# The atlas: a step up in fidelity inside a measured budget · December 20, 2026
+
+Branch `fable/atlas-fidelity`, from main at `55479ce`. Not merged and not deployed. No past-year data, no building, lot or business was added or changed, and nothing under `research/` or `data/` was edited. The before and after tables, the pictures and what each thing cost are in `docs/pull-requests/atlas-fidelity/README.md`; the plan and the baseline are in `docs/atlas-fidelity-plan.md`; the reasoning is in `DECISIONS.md` from "The light is worked out from a sun" to "Boats are lofted, and still record nothing".
+
+- **Measured first.** `scripts/profile-atlas.mjs` and `scripts/atlas-bookmarks.mjs` draw six fixed views (whole island, Village close-up, walk on East Davis, marina, a residential street, 1952) at 1440 by 900 and 390 by 844 and record the frame's time on the card, the pan, the longest script, draw calls, triangles, programs, textures, memory and the first frame. A frame's time went on trees, the shadow pass and water shaded where it could not be seen, so those were made cheaper before anything was added.
+- **One light rig** (`src/atlas/light.ts`): every light value is a function of a sun, and the fixed sun gives the constants the atlas had. Highlights are eased by a shoulder that leaves every survey colour where it was (`src/atlas/tone.ts`).
+- **One ladder of quality** (`src/atlas/quality.ts`) in place of three separate fallbacks, moved by a governor that reads what frames cost. `?atlaslevel=0` to `3` holds a level for measuring.
+- **Hitches.** The surveyed street is made ready while the page is idle; the per-frame copy of every front is gone; the island's roofs are built one square a frame. While the map moves the shadow map is kept until the view leaves it.
+- **Surfaces** (`src/atlas/surface.ts`): grain, broad patches, courses down a pitched roof, shade at a wall's foot, glass that mirrors the sky. A screen effect that records nothing; no roof is drawn as tile.
+- **Trees.** A crown is a solid heart under a shell of leaf cards, 362 triangles an oak where it was 1,048, each with its own lean and lobes. The one named Canary Island date palm has its own form at its lidar size.
+- **Village fronts** audited against the survey (`docs/pull-requests/atlas-fidelity/fronts-audit.md`). 220 East's patio cover is one dark sloped awning with no posts; 218 has its valance; 304's frames follow the survey.
+- **Boats** are lofted hulls in a fine and a plain form in one mesh. Still scene dressing.
+- **Lettering** is a distance from each letter's edge (`src/atlas/street/letters.ts`): sharp at any size, about a tenth of the memory.
+- **Contact shade** from the band at a building's foot, the shader's shade toward the ground and the sun's own shadow. No new full-screen pass.
+- **The first picture is drawn plain.** The surfaces, the leaves and the walk's corner shading are added in the frame after it, so their shaders are not compiled in front of it.
+
+**Measured (software rendering, base and branch back to back, both sizes).** Frame time on the card as shipped to a machine with no card: whole island 220 to 209 ms, Village close-up 355 to 203, walk 375 to 161, marina 174 to 149, residential street 233 to 157, 1952 117 to 111 (1440 by 900; the phone size falls 31 to 65%). Held at the full level: Village 447 to 370, walk 837 to 761, marina 197 to 184, residential 296 to 247, 1952 126 to 106, whole island the same within noise (221 against 215 over three alternations). Draw calls are never higher (Village 98 to 97, walk 140 to 137). Triangles at the Village 2.19 million to 1.31 million. The pan's longest script at the marina 96 to 30 ms. The first picture is no later, after the surfaces were moved out of it. Script sent +1.0% gzipped. No new full-screen pass.
+
+What is honest to say about it:
+
+- Every number is software rendering (SwiftShader). Nothing was measured on a graphics card.
+- The pan's longest script is longer in a few views where it had almost none (whole island on a phone 4 to 26 ms, 1952 8 to 29), all under 50 ms. Card memory at the full level is 6 to 9 MB higher away from the Village.
+- On the walk the leaf cards streak overhead, the smallest signs across the street are a little lighter, and flat roofs and the road surface are close to unchanged.
+- This branch broke the storm replay's "do not grow" test (roofs built a square a call, tree forms sent to the card late) and then fixed it; the base build passes that test.
+
+**Checks (2026-12-20).** `npm run typecheck` clean. `npm test` 356 of 356. `npm run build` succeeds. `npm run test:e2e` with `SOFTWARE_GL=1`: 146 of 147 before the storm replay fix, the one failure being the test above; it passes alone after the fix, as does the kept-picture test. The full suite on the final code was run on the time-of-day branch, which contains this one.
+
+### Not done, and why
+
+- **No graphics card.** Every figure is software rendering. What a card does with the grain, the leaf cards and the shadow map is unverified, and the level each kind of card starts at is a guess until it is measured. The README gives the steps.
+- **A kept picture of the still scene** was not built: its saving cannot be measured on a machine that never moves the water. First thing to try on a card.
+- **Lidar crowns and roof plant beyond the Village** need the island-wide lidar import, staged and reviewed outside the public site. The tiles cannot be fetched from this machine.
+- **Roof coverings, colour from the air, worn paving, rounded kerbs, manholes** have no source in the repository and were not invented.
+- **On the walk, crowns overhead streak**: the leaf cards are cut for the map's height. Open.
+- **Storefront conflicts at 211 to 213 and 215** stand in the record, and the shot list in the README says what would settle them.
+
 # The storm replay: the freeze found and fixed, adaptive quality, and a stormier picture · December 20, 2026
 
 Branch `claude/storm-performance`, from main at `c89c54f`. Not merged and not deployed. Nothing under `research/`, `data/` or `src/atlas/` was edited, and the record the replay reads is unchanged. The full measurements, the ranked suspects and the steps for measuring on a graphics card are in `docs/pull-requests/storm-performance/README.md`, with before and after pictures beside it.

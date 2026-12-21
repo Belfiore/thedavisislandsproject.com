@@ -22,6 +22,8 @@ export type Plant = {
   turn: number
   /** 0 to 1: where in its kind's range of greens this plant falls. */
   tone: number
+  /** An oak whose height was surveyed for this very tree: it is drawn at that height, however slender that makes it. */
+  exact?: boolean
 }
 
 /** A number from 0 to 1 that depends only on its arguments. */
@@ -37,10 +39,52 @@ class Form {
   positions: number[] = []
   normals: number[] = []
   colours: number[] = []
-  private put(p: V, n: V, c: T.Color) {
+  /** Where each corner reads the leaf sheet (leafBytes). Anything that is not a card of leaves reads its solid corner. */
+  uvs: number[] = []
+  /** How many corners come before the first card of leaves: the trunk, limbs and hearts, which alone cast the shadow. */
+  solid?: number
+  private put(p: V, n: V, c: T.Color, u = 0.75, v = 0.75) {
     this.positions.push(...p)
     this.normals.push(...n)
     this.colours.push(c.r, c.g, c.b)
+    this.uvs.push(u, v)
+  }
+  /**
+   * A card of leaves: one flat square lying on a crown's surface at `c`, facing along `n`, that
+   * shows one of the three clusters of the leaf sheet. Its corners are lit as part of the whole
+   * crown, not each its own way: the normal at a corner points from the crown's middle `heart`
+   * out through it, so a crown shades as one rounded mass with leaves at its edge.
+   */
+  card(c: V, n: V, size: number, spin: number, cluster: number, low: T.Color, high: T.Color, heart: V, girth: V) {
+    if (this.solid === undefined) this.solid = this.positions.length / 3
+    const flat = Math.hypot(n[0], n[2])
+    const e1: V = flat > 0.05 ? [-n[2] / flat, 0, n[0] / flat] : [1, 0, 0]
+    const e2: V = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]]
+    const cos = Math.cos(spin) * size,
+      sin = Math.sin(spin) * size
+    // The cluster's square of the sheet, a texel in from its edges so its neighbours do not bleed in.
+    const u0 = (cluster % 2) * 0.5 + 0.012,
+      v0 = Math.floor(cluster / 2) * 0.5 + 0.012,
+      span = 0.476
+    const corners = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([a, b]) => {
+      const x = a * cos - b * sin,
+        y = a * sin + b * cos
+      const at: V = [c[0] + e1[0] * x + e2[0] * y, c[1] + e1[1] * x + e2[1] * y, c[2] + e1[2] * x + e2[2] * y]
+      const out = normal((at[0] - heart[0]) / girth[0], (at[1] - heart[1]) / girth[1] + 0.25, (at[2] - heart[2]) / girth[2])
+      return { at, out, u: u0 + (a * 0.5 + 0.5) * span, v: v0 + (b * 0.5 + 0.5) * span }
+    })
+    const lowest = Math.min(...corners.map((k) => k.at[1])),
+      highest = Math.max(...corners.map((k) => k.at[1]))
+    const tone = new T.Color()
+    for (const k of [0, 1, 2, 0, 2, 3]) {
+      const q = corners[k]
+      this.put(q.at, q.out, tone.copy(low).lerp(high, highest > lowest ? (q.at[1] - lowest) / (highest - lowest) : 1), q.u, q.v)
+    }
   }
   /**
    * A rounded mass of leaves: a ball pulled out of shape, lit from above and dark underneath.
@@ -61,28 +105,6 @@ class Form {
         colour.copy(dark).lerp(light, T.MathUtils.smoothstep(u[1], -0.55, 0.85)),
       )
     }
-  }
-  /**
-   * A spray of leaves: one small folded quad lying on a crown's surface at `c`, facing along `n`.
-   * `spin` turns it about `n`, and `fold` lifts two of its corners so it catches the light unevenly.
-   */
-  spray(c: V, n: V, size: number, spin: number, fold: number, colour: T.Color) {
-    const flat = Math.hypot(n[0], n[2])
-    const e1: V = flat > 0.05 ? [-n[2] / flat, 0, n[0] / flat] : [1, 0, 0]
-    const e2: V = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]]
-    const corner = (q: number, lift: number): V => {
-      const u = Math.cos(q + spin) * size,
-        v = Math.sin(q + spin) * size * 0.8
-      return [c[0] + e1[0] * u + e2[0] * v + n[0] * lift, c[1] + e1[1] * u + e2[1] * v + n[1] * lift, c[2] + e1[2] * u + e2[2] * v + n[2] * lift]
-    }
-    const q = [corner(0, fold), corner(1.57, -fold * 0.4), corner(3.14, fold), corner(4.71, -fold * 0.4)]
-    // Wound so that the face turned away from the crown is the front.
-    const out = (a: V, b: V, d: V) => {
-      const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
-        [vx, vy, vz] = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]
-      return (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] > 0
-    }
-    for (const [i, j, k] of out(q[0], q[1], q[2]) ? [[0, 1, 2], [0, 2, 3]] : [[0, 2, 1], [0, 3, 2]]) for (const m of [i, j, k]) this.put(q[m], n, colour)
   }
   /** A round stem through a run of points, as wide at each as `radii` says. */
   stem(points: V[], radii: number[], sides: number, colours: T.Color[]) {
@@ -173,6 +195,8 @@ class Form {
     g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
     g.setAttribute('normal', new T.Float32BufferAttribute(this.normals, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(this.colours, 3))
+    g.setAttribute('uv', new T.Float32BufferAttribute(this.uvs, 2))
+    if (this.solid !== undefined) g.userData.solid = this.solid
     return g
   }
   get triangles() {
@@ -203,9 +227,12 @@ const hex = (h: string) => new T.Color(h)
 
 /**
  * A live oak, drawn for a crown one metre in radius: a short thick trunk, limbs reaching out, and
- * a broad low crown of leaf clusters. Each cluster is a dark heart under a shell of small leaf
- * sprays, lighter toward the sky: the street tree's own vocabulary. From afar the sprays are too
- * small to see, and each cluster is one mass shaded through the same tones.
+ * a broad low crown of leaf clusters. Near the eye each cluster is a dark heart under a shell of
+ * leaf cards, lighter toward the sky, each card a spray of leaves cut out of the leaf sheet. From
+ * afar the leaves are too small to see, and each cluster is one mass shaded through the same tones.
+ *
+ * The trunk, limbs and hearts come first in the model and the cards after them: the shadow is cast
+ * by the first part alone, which is a third of the triangles and the same shape on the ground.
  */
 export function oak(near: boolean) {
   const form = new Form()
@@ -213,8 +240,11 @@ export function oak(near: boolean) {
   const tones = oakLeaves.map(hex)
   const wood = hex(bark.oak)
   const lobes = near ? 7 : 3
-  const sprays = 58
+  const cards = 9
   const trunk = 0.46
+  // The middle of the whole crown, and its half-widths: what a card's corners are lit by.
+  const heart: V = [0, 0.82, 0],
+    girth: V = [1, 0.72, 1]
   form.stem(
     [
       [0, 0, 0],
@@ -226,32 +256,22 @@ export function oak(near: boolean) {
     [wood.clone().multiplyScalar(0.86), wood, wood],
   )
   // The clusters of the crown: one over the trunk, the rest in a ring about it at uneven heights.
-  for (let i = 0; i < lobes; i++) {
+  const clusters = Array.from({ length: lobes }, (_, i) => {
     const middle = i === 0
     const angle = (i / Math.max(1, lobes - 1)) * Math.PI * 2 + 0.4
     const out = middle ? 0 : 0.5 + 0.12 * chance(i, 11)
-    const at: V = [Math.cos(angle) * out, (middle ? 1.02 : 0.74 + 0.2 * chance(i, 12)) * 1, Math.sin(angle) * out]
+    const at: V = [Math.cos(angle) * out, middle ? 1.02 : 0.74 + 0.2 * chance(i, 12), Math.sin(angle) * out]
     const r = middle ? 0.66 : 0.46 + 0.1 * chance(i, 13)
-    const radii: V = [r, r * (middle ? 0.58 : 0.62), r]
+    return { middle, at, r, radii: [r, r * (middle ? 0.58 : 0.62), r] as V }
+  })
+  for (const [i, { middle, at, r, radii }] of clusters.entries()) {
     if (!near) {
       // One mass, from the shade under the crown to the lit leaves on top of it.
       form.blob(at, radii, 0, tones[0], tones[4], i + 1, 0.12)
       continue
     }
-    // The heart, a little inside the shell.
-    form.blob(at, [radii[0] * 0.86, radii[1] * 0.86, radii[2] * 0.86], 0, dark, light, i + 1, 0.1)
-    for (let k = 0; k < sprays; k++) {
-      // Over the top and sides of the cluster, thinning out underneath.
-      const ny = 1 - chance(i, k, 21) * 1.5,
-        az = chance(i, k, 22) * Math.PI * 2,
-        flat = Math.sqrt(1 - ny * ny)
-      const n: V = [flat * Math.cos(az), ny, flat * Math.sin(az)]
-      const reach = 0.96 + chance(i, k, 23) * 0.18
-      const c: V = [at[0] + n[0] * radii[0] * reach, at[1] + n[1] * radii[1] * (ny < 0 ? 0.62 : 1) * reach, at[2] + n[2] * radii[2] * reach]
-      const size = r * (0.25 + 0.15 * chance(i, k, 24))
-      const tone = tones[Math.max(0, Math.min(5, Math.floor((ny * 0.5 + 0.5) * 3.7 + chance(i, k, 25) * 2.3)))]
-      form.spray(c, n, size, chance(i, k, 26) * Math.PI * 2, (chance(i, k, 27) - 0.5) * 0.5 * size, tone)
-    }
+    // The heart, well inside the shell: no sky shows through the crown, and it casts the shadow.
+    form.blob(at, [radii[0] * 0.86, radii[1] * 0.86, radii[2] * 0.86], 0, dark, tones[2], i + 1, 0.1)
     // A limb from the head of the trunk into each outer cluster.
     if (!middle)
       form.stem(
@@ -265,6 +285,25 @@ export function oak(near: boolean) {
         [wood],
       )
   }
+  if (near)
+    for (const [i, { at, r, radii }] of clusters.entries()) {
+      // One shell of cards close over the heart: the heart fills the crown, and the cards break its outline into leaves.
+      for (let k = 0; k < cards; k++) {
+        const top = k === 0
+        // One on top, the rest in a ring that winds down the cluster's side.
+        const ny = top ? 0.97 : 0.66 + ((k - 1) / (cards - 2)) * -0.9 + 0.16 * (chance(i, k, 21) - 0.5),
+          az = (k / cards) * Math.PI * 2 * 1.618 + chance(i, k, 22) * 0.6 + i,
+          flat = Math.sqrt(Math.max(0, 1 - ny * ny))
+        const n: V = [flat * Math.cos(az), ny, flat * Math.sin(az)]
+        const reach = 0.9 + chance(i, k, 23) * 0.14
+        const c: V = [at[0] + n[0] * radii[0] * reach, at[1] + n[1] * radii[1] * (ny < 0 ? 0.62 : 1) * reach, at[2] + n[2] * radii[2] * reach]
+        const size = r * (0.6 + 0.16 * chance(i, k, 24))
+        // Where the card sits in the whole crown decides its greens: the shade under it, the lit leaves over it.
+        const height = T.MathUtils.clamp((c[1] - 0.45) / 0.9, 0, 1)
+        const step = Math.min(4, Math.floor(height * 3.2 + chance(i, k, 25) * 1.6))
+        form.card(c, n, size, chance(i, k, 26) * Math.PI * 2, Math.floor(chance(i, k, 27) * 3), tones[step], tones[step + 1], heart, girth)
+      }
+    }
   return form
 }
 
@@ -390,8 +429,17 @@ export function placing(p: Plant, ground = 0.5) {
   const at = new T.Vector3(p.x, ground, p.z)
   if (p.kind === 'oak') {
     // The modelled oak stands 1.62 high for a crown of 1. A measured height stretches or squats it, within reason.
-    const high = p.tall ? T.MathUtils.clamp(p.tall / (1.62 * p.size), 0.6, 1.9) : 1
-    return m.compose(at, turn, new T.Vector3(p.size, p.size * high, p.size))
+    const high = p.tall ? T.MathUtils.clamp(p.tall / (1.62 * p.size), p.exact ? 0.4 : 0.6, p.exact ? 3.2 : 1.9) : 1
+    m.compose(at, turn, new T.Vector3(p.size, p.size * high, p.size))
+    // Each oak leans its own way, by two to seven degrees: the crown is carried off the foot of the
+    // trunk, and its width and height stay as measured. Worked into the matrix, so it costs nothing to draw.
+    const a = Math.round(p.x * 10),
+      b = Math.round(p.z * 10)
+    const lean = (0.03 + 0.09 * chance(a, b, 31)) * p.size * high,
+      toward = chance(a, b, 32) * Math.PI * 2
+    m.elements[4] += Math.cos(toward) * lean
+    m.elements[6] += Math.sin(toward) * lean
+    return m
   }
   if (p.kind === 'hedge') return m.compose(at, turn, new T.Vector3(p.size, p.tall ?? 1.1, 0.9))
   if (p.kind === 'shrub') return m.compose(at, turn, new T.Vector3(p.size, p.size * (0.8 + 0.5 * p.tone), p.size))
@@ -408,6 +456,179 @@ export function tint(p: Plant) {
   return new T.Color(1 + k * (-0.16 + 0.24 * t + 0.06 * warm), 1 + k * (-0.12 + 0.2 * t), 1 + k * (-0.2 + 0.22 * (1 - warm) * t))
 }
 
+const sheet = 512
+/**
+ * The leaf sheet, as bytes: three boughs of leaves and a fourth square that is solid, for trunks
+ * and anything else that is not leaves. A bough is a handful of sprays, each filled with small
+ * leaves that overlap, with the shade between them where the spray is thick and clear air between
+ * the sprays. Seen close, a card shows leaves about the length of a hand; from the map's height
+ * the leaves run together and the card shows the sprays, with no speckle. The colour is a tone
+ * laid over the card's own green, and the fourth byte says where there is a leaf. Worked out from
+ * a fixed scramble, so every visit sees the same leaves, and no picture of a tree is kept in the
+ * repository.
+ */
+export function leafBytes() {
+  const data = new Uint8Array(sheet * sheet * 4)
+  const half = sheet / 2
+  const ease = (v: number) => Math.min(1, Math.max(0, v))
+  /** Draws an oval into the square: `paint` is given each texel it touches and how far inside the oval that texel is, 0 to 1. */
+  const oval = (x: number, y: number, long: number, wide: number, lie: number, edge: number, paint: (at: number, inside: number, across: number) => void) => {
+    const cos = Math.cos(lie),
+      sin = Math.sin(lie)
+    const i0 = Math.max(0, Math.floor((x - long) * half)),
+      i1 = Math.min(half - 1, Math.ceil((x + long) * half)),
+      j0 = Math.max(0, Math.floor((y - long) * half)),
+      j1 = Math.min(half - 1, Math.ceil((y + long) * half))
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) {
+        const dx = (i + 0.5) / half - x,
+          dy = (j + 0.5) / half - y
+        const along = (dx * cos + dy * sin) / long,
+          across = (dy * cos - dx * sin) / wide
+        const far = along * along + across * across
+        if (far < 1) paint(j * half + i, Math.min(1, (1 - Math.sqrt(far)) / edge), Math.abs(across))
+      }
+  }
+  for (let cluster = 0; cluster < 4; cluster++) {
+    const ox = (cluster % 2) * half,
+      oy = Math.floor(cluster / 2) * half
+    if (cluster === 3) {
+      for (let j = 0; j < half; j++) data.fill(255, ((oy + j) * sheet + ox) * 4, ((oy + j) * sheet + ox + half) * 4)
+      continue
+    }
+    // The sprays: where the bough is, how thick, and how light each spray is.
+    const mass = new Float32Array(half * half),
+      shade = new Float32Array(half * half).fill(0.86)
+    for (let k = 0; k < 22; k++) {
+      const out = 0.33 * Math.sqrt(chance(cluster, k, 61)),
+        turn = chance(cluster, k, 62) * Math.PI * 2,
+        light = 0.78 + 0.22 * chance(cluster, k, 66)
+      oval(0.5 + out * Math.cos(turn), 0.5 + out * Math.sin(turn), 0.125 + 0.05 * chance(cluster, k, 64), 0.07 + 0.035 * chance(cluster, k, 65), chance(cluster, k, 63) * Math.PI, 0.45, (at, inside) => {
+        if (inside <= mass[at]) return
+        mass[at] = inside
+        shade[at] = light
+      })
+    }
+    // The leaves: small ovals that stand only where a spray is, and reach a little past its edge.
+    const cover = new Float32Array(half * half),
+      tone = new Float32Array(half * half)
+    for (let k = 0; k < 1700; k++) {
+      const out = 0.47 * Math.sqrt(chance(cluster, k, 71)),
+        turn = chance(cluster, k, 72) * Math.PI * 2
+      const x = 0.5 + out * Math.cos(turn),
+        y = 0.5 + out * Math.sin(turn)
+      const seat = Math.min(half - 1, Math.floor(y * half)) * half + Math.min(half - 1, Math.floor(x * half))
+      if (mass[seat] < 0.2) continue
+      const light = shade[seat] * (0.8 + 0.2 * chance(cluster, k, 76))
+      oval(x, y, 0.024 + 0.012 * chance(cluster, k, 74), 0.0105 + 0.005 * chance(cluster, k, 75), chance(cluster, k, 73) * Math.PI, 0.3, (at, inside, across) => {
+        if (inside <= cover[at]) return
+        cover[at] = inside
+        // A leaf is a little darker along its midrib.
+        tone[at] = light * (0.88 + 0.12 * Math.min(1, across * 2))
+      })
+    }
+    let sum = 0,
+      count = 0
+    for (let at = 0; at < half * half; at++) {
+      // Deep inside a spray there is no air between the leaves, only shade.
+      const thick = ease((mass[at] - 0.55) / 0.3)
+      if (thick > cover[at]) {
+        tone[at] = tone[at] * cover[at] + shade[at] * 0.7 * (1 - cover[at])
+        cover[at] = thick
+      }
+      if (cover[at] > 0.5) {
+        sum += tone[at]
+        count++
+      }
+    }
+    // Clear air is given the leaves' own mean tone: seen small, a card's edge then takes no pale fringe from it.
+    const mean = count ? sum / count : 0.85
+    for (let j = 0; j < half; j++)
+      for (let i = 0; i < half; i++) {
+        const from = j * half + i,
+          at = ((oy + j) * sheet + ox + i) * 4
+        data[at] = data[at + 1] = data[at + 2] = Math.round(255 * (cover[from] > 0 ? tone[from] : mean))
+        data[at + 3] = Math.round(255 * cover[from])
+      }
+  }
+  return { data, size: sheet }
+}
+
+// One leaf sheet serves every set of greenery on the page. It is drawn when a crown of leaves is
+// first wanted, or ahead of that while the page is idle (leavesReady), and not in front of the
+// first picture, which shows no tree close enough to have leaves. It is let go of on the card
+// when the last set that used it is.
+let sheetMap: T.DataTexture | undefined
+let sheetDrawn = false
+let sheetUsers = 0
+function leafSheet() {
+  if (!sheetMap) {
+    sheetMap = new T.DataTexture(new Uint8Array(sheet * sheet * 4), sheet, sheet, T.RGBAFormat, T.UnsignedByteType)
+    sheetMap.magFilter = T.LinearFilter
+    sheetMap.minFilter = T.LinearMipmapLinearFilter
+    sheetMap.generateMipmaps = true
+  }
+  sheetUsers++
+  return sheetMap
+}
+/** Draws the leaf sheet if it has not been drawn. True when this call drew it. */
+export function leavesReady() {
+  if (sheetDrawn || !sheetMap) return false
+  ;(sheetMap.image.data as Uint8Array).set(leafBytes().data)
+  sheetMap.needsUpdate = true
+  return (sheetDrawn = true)
+}
+function leaveSheet() {
+  if (--sheetUsers <= 0) {
+    sheetUsers = 0
+    sheetMap?.dispose()
+  }
+}
+
+/** What moves the leaves: a clock in seconds and how strongly the air stirs, 0 for none. Set by the scene. */
+export const breeze = { leafTime: { value: 0 }, leafWind: { value: 0 } }
+
+// A crown near the eye is given an outline of its own and stirs in the air, in the vertex shader:
+// two and three lobes about the trunk, turned by where the tree stands, so that neighbours drawn
+// from one model differ. The outline swells and narrows about the crown's own radius, which stays
+// the mean. Only the detailed crowns pay for it: from afar the outline cannot be told, and the
+// plain form is drawn by the plain shader. The lean is in each tree's matrix (placing).
+const sway = /* glsl */ `
+  #ifdef USE_INSTANCING
+  {
+    // Two numbers from where the tree stands, without a sine.
+    vec3 seat = fract(instanceMatrix[3].xzx * vec3(0.1031, 0.1030, 0.0973));
+    seat += dot(seat, seat.yzx + 33.33);
+    vec2 own = fract((seat.xx + seat.yz) * seat.zy);
+    float crown = smoothstep(0.32, 0.8, transformed.y);
+    vec2 axis = normalize(own - 0.5 + 0.001);
+    float reach = length(transformed.xz) + 0.0001;
+    float c = dot(transformed.xz, axis) / reach;
+    float s = (transformed.x * axis.y - transformed.z * axis.x) / reach;
+    transformed.xz *= 1.0 + crown * (0.1 * (2.0 * c * c - 1.0) + 0.07 * (3.0 * s - 4.0 * s * s * s));
+    float air = leafWind * crown;
+    transformed.xz += air * (vec2(0.016, 0.009) * sin(leafTime * 1.1 + own.x * 6.2831) + 0.007 * sin(leafTime * 2.9 + transformed.y * 5.0 + own.y * 6.2831));
+  }
+  #endif
+`
+/** Gives the material of the leaf cards its sway, and lights a card from both sides as part of its crown. */
+function swaying<M extends T.MeshLambertMaterial>(material: M): M {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.leafTime = breeze.leafTime
+    shader.uniforms.leafWind = breeze.leafWind
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float leafTime;\nuniform float leafWind;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>' + sway)
+    // A card is seen from both sides and lit as part of its crown from either: its normal is not turned to face the eye.
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <normal_fragment_begin>',
+      'float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;',
+    )
+  }
+  material.customProgramCacheKey = () => 'atlas-leaf-cards'
+  return material
+}
+
 /**
  * The greenery as drawn: for each kind one mesh of detailed plants near the middle of the view
  * and one of plain ones for the rest. Plants are moved between the two as the view moves.
@@ -418,6 +639,10 @@ export function flora(plants: Plant[], ground = 0.5) {
   const kinds = Object.keys(forms) as Kind[]
   const material = new T.MeshLambertMaterial({ vertexColors: true })
   const blades = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  // The leaf sheet, and the material that cuts leaves out of it. Where the picture is smoothed
+  // over several samples a pixel, a leaf's edge is smoothed with it (alpha to coverage).
+  const leaves = leafSheet()
+  const leafy = swaying(new T.MeshLambertMaterial({ vertexColors: true, map: leaves, side: T.DoubleSide, alphaTest: 0.42, alphaToCoverage: true }))
   const sets = kinds.flatMap((kind) => {
     const of = plants.filter((p) => p.kind === kind)
     if (!of.length) return []
@@ -430,9 +655,17 @@ export function flora(plants: Plant[], ground = 0.5) {
     const mesh = (form?: Form) => {
       if (!form) return
       const palm = kind === 'sabal' || kind === 'royal'
-      const m = new T.InstancedMesh(form.geometry(), palm ? blades : material, of.length)
+      const geometry = form.geometry()
+      const solid: number | undefined = geometry.userData.solid
+      const m = new T.InstancedMesh(geometry, palm ? blades : solid !== undefined ? leafy : material, of.length)
+      if (solid !== undefined) {
+        // The shadow is cast by the trunk, limbs and hearts alone: the cards would only fray its edge.
+        m.onBeforeShadow = () => geometry.setDrawRange(0, solid)
+        m.onAfterShadow = () => geometry.setDrawRange(0, Infinity)
+      }
       m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(of.length * 3), 3)
       m.count = 0
+      m.visible = false
       m.castShadow = true
       // Leaves take no shadows: at this size a shadow map only speckles them.
       m.receiveShadow = false
@@ -447,6 +680,8 @@ export function flora(plants: Plant[], ground = 0.5) {
   let state = ''
   const last = new T.Vector3(Infinity, 0, 0)
   let reach = 0
+  // True when every form is sent to the card whether or not it has a plant to draw (`steady`, below).
+  let steady = false
   function fill(mesh: T.InstancedMesh | undefined, set: (typeof sets)[number], keep: (i: number) => boolean) {
     if (!mesh) return
     let n = 0
@@ -459,6 +694,8 @@ export function flora(plants: Plant[], ground = 0.5) {
       n++
     }
     mesh.count = n
+    // An empty mesh is not sent at all: its shader is then not compiled until there is something to draw with it.
+    mesh.visible = steady || n > 0
     mesh.instanceMatrix.needsUpdate = true
     mesh.instanceColor!.needsUpdate = true
   }
@@ -476,6 +713,7 @@ export function flora(plants: Plant[], ground = 0.5) {
       const next = on ? 'near' : 'far'
       if (next === state && (!on || (last.distanceTo(centre) < wanted * 0.12 && Math.abs(wanted - reach) < reach * 0.15))) return false
       state = next
+      if (on) leavesReady()
       last.copy(centre)
       reach = wanted
       for (const set of sets) {
@@ -485,6 +723,16 @@ export function flora(plants: Plant[], ground = 0.5) {
       }
       return true
     },
+    /**
+     * Sends every form to the card from the first frame, with or without a plant to draw. A scene
+     * that counts what it holds on the card, and expects the count to stand still once its views
+     * have all been seen, asks for this (the storm replay). The atlas does not: it keeps a form's
+     * shader out of the first picture until there is something to draw with it.
+     */
+    steady() {
+      steady = true
+      for (const set of sets) for (const mesh of [set.near, set.far]) if (mesh) mesh.visible = true
+    },
     dispose() {
       for (const set of sets)
         for (const mesh of [set.near, set.far]) {
@@ -493,6 +741,8 @@ export function flora(plants: Plant[], ground = 0.5) {
         }
       material.dispose()
       blades.dispose()
+      leafy.dispose()
+      leaveSheet()
     },
   }
 }

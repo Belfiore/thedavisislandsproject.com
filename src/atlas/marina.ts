@@ -9,6 +9,11 @@
 // centre consoles at the City marina, sail at the club, trailered boats and kayaks at the basin.
 // No vessel is a real one, and none is dated. They are placed by rule from the map, so the
 // harbour looks the same on every visit, and they are drawn for the present day only.
+//
+// A hull is lofted from a few stations into a faired shape and shaded as a curve, in a fine form
+// for a close view and a plain one for far off. After dark a boat may show a cabin's windows or a
+// lamp at her masthead, and by day she may be away from her berth: which boats do is the
+// drawing's rule or the caller's, and no count of anything.
 import * as T from 'three'
 import { chance } from './flora'
 import { local, type AtlasData } from './geo'
@@ -29,6 +34,8 @@ export type Boat = {
   ashore?: 'trailer' | 'dolly' | 'sand'
   /** Under sail. Only a dinghy afloat is. */
   sailing?: boolean
+  /** Lying to a mooring buoy, not at a dock: the boats that show a lamp at the masthead at night. */
+  moored?: boolean
 }
 /** Things that stand on a dock or a quay: a jib hoist, a fuel pump, a pumpout stand. `turn` is where it faces. */
 export type Gear = { kind: 'hoist' | 'pump' | 'pumpout'; x: number; z: number; turn: number; top: number }
@@ -274,7 +281,7 @@ export function harbour(
         z = gz + 44 * chance(i, j, 63)
       if (shore.toLand(x, z) < 40 || !clear(x, z, 30)) continue
       const turn = 0.35 + (chance(i, j, 64) - 0.5) * 0.4
-      boat(chance(i, j, 65) < 0.7 ? 'sloop' : 'racer', x, z, turn, 7000 + i * 97 + j)
+      boat(chance(i, j, 65) < 0.7 ? 'sloop' : 'racer', x, z, turn, 7000 + i * 97 + j, Infinity, { moored: true })
       const length = boats[boats.length - 1].length
       buoys.push([x + Math.cos(turn) * (length / 2 + 2.2), z - Math.sin(turn) * (length / 2 + 2.2)])
     }
@@ -440,17 +447,106 @@ export function harbour(
 }
 
 type V = [number, number, number]
-/** Flat-faced triangles in plain colours: boats are small and want crisp edges. */
+/** A run of corners that is a light: a cabin's windows, or the lamp at a masthead. */
+type Lamp = { start: number; count: number; of: 'cabin' | 'anchor' }
+/**
+ * Triangles in plain colours. Decks and dockside gear are flat-faced, and leave their shading to
+ * the geometry. A boat is `shaped`: every corner carries the way its surface faces, so a hull
+ * lofted from a few sections is shaded as the curve it stands for, and is still creased at its
+ * chine, its rail and its transom.
+ */
 class Faces {
   positions: number[] = []
   colours: number[] = []
+  /** The way each corner faces. Kept for boats only. */
+  normals: number[] | undefined
+  lamps: Lamp[] = []
+  constructor(shaped = false) {
+    this.normals = shaped ? [] : undefined
+  }
   tri(a: V, b: V, c: V, colour: T.Color) {
     this.positions.push(...a, ...b, ...c)
     for (let i = 0; i < 3; i++) this.colours.push(colour.r, colour.g, colour.b)
+    if (!this.normals) return
+    // The way a flat face looks: what the geometry would answer for it.
+    const [ux, uy, uz] = [c[0] - b[0], c[1] - b[1], c[2] - b[2]],
+      [vx, vy, vz] = [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+    const [nx, ny, nz] = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]
+    const l = Math.hypot(nx, ny, nz) || 1
+    for (let i = 0; i < 3; i++) this.normals.push(nx / l, ny / l, nz / l)
   }
   quad(a: V, b: V, c: V, d: V, colour: T.Color) {
     this.tri(a, b, c, colour)
     this.tri(a, c, d, colour)
+  }
+  /**
+   * A triangle of a curved surface: each corner has its own facing and its own colour. It is wound
+   * so that its front is the side its corners face, since the scene lights a face by its front.
+   */
+  curved(a: V, b: V, c: V, na: V, nb: V, nc: V, ca: T.Color, cb: T.Color, cc: T.Color): void {
+    const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
+      [vx, vy, vz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+    const front = (uy * vz - uz * vy) * (na[0] + nb[0] + nc[0]) + (uz * vx - ux * vz) * (na[1] + nb[1] + nc[1]) + (ux * vy - uy * vx) * (na[2] + nb[2] + nc[2])
+    if (front < 0) return this.curved(a, c, b, na, nc, nb, ca, cc, cb)
+    this.positions.push(...a, ...b, ...c)
+    this.colours.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b)
+    this.normals!.push(...na, ...nb, ...nc)
+  }
+  /**
+   * A curved sheet through rows of points, each row a section across it. `tones` colours each
+   * point of a row and `lift` leans its facing up or down, which is how a flat strip of topside
+   * is shaded as a rounded one. `out` is roughly the way the sheet faces.
+   */
+  sheet(rows: V[][], tones: T.Color[], out: V, lift: number[] = []) {
+    const wide = rows[0].length
+    const faced: V[][] = rows.map((row) => row.map((): V => [0, 0, 0]))
+    for (let i = 0; i + 1 < rows.length; i++)
+      for (let j = 0; j + 1 < wide; j++) {
+        const [p, q, r, s] = [rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]]
+        // The facing of this patch, from its two diagonals, turned to the side the sheet faces.
+        const [ux, uy, uz] = [r[0] - p[0], r[1] - p[1], r[2] - p[2]],
+          [vx, vy, vz] = [s[0] - q[0], s[1] - q[1], s[2] - q[2]]
+        let n: V = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]
+        if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) n = [-n[0], -n[1], -n[2]]
+        const l = Math.hypot(...n) || 1
+        for (const at of [faced[i][j], faced[i + 1][j], faced[i + 1][j + 1], faced[i][j + 1]]) {
+          at[0] += n[0] / l
+          at[1] += n[1] / l
+          at[2] += n[2] / l
+        }
+      }
+    for (const row of faced)
+      row.forEach((n, j) => {
+        const l = Math.hypot(...n) || 1
+        n[0] /= l
+        n[1] = n[1] / l + (lift[j] ?? 0)
+        n[2] /= l
+        const m = Math.hypot(...n) || 1
+        n[0] /= m
+        n[1] /= m
+        n[2] /= m
+      })
+    for (let i = 0; i + 1 < rows.length; i++)
+      for (let j = 0; j + 1 < wide; j++) {
+        this.curved(rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], faced[i][j], faced[i + 1][j], faced[i + 1][j + 1], tones[j], tones[j], tones[j + 1])
+        this.curved(rows[i][j], rows[i + 1][j + 1], rows[i][j + 1], faced[i][j], faced[i + 1][j + 1], faced[i][j + 1], tones[j], tones[j + 1], tones[j + 1])
+      }
+  }
+  /** A round pole from one point to another, `from` thick at its start and `to` at its end, with no ends drawn. */
+  spar(a: V, b: V, from: number, to: number, colour: T.Color, sides = 4) {
+    const axis = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize()
+    const u = new T.Vector3().crossVectors(axis, Math.abs(axis.y) > 0.9 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0)).normalize()
+    const v = new T.Vector3().crossVectors(axis, u)
+    const round = (i: number): V => {
+      const turn = (i / sides) * Math.PI * 2
+      return [u.x * Math.cos(turn) + v.x * Math.sin(turn), u.y * Math.cos(turn) + v.y * Math.sin(turn), u.z * Math.cos(turn) + v.z * Math.sin(turn)]
+    }
+    for (let i = 0; i < sides; i++) {
+      const [m, n] = [round(i), round(i + 1)]
+      const at = (p: V, r: number, d: V): V => [p[0] + d[0] * r, p[1] + d[1] * r, p[2] + d[2] * r]
+      this.curved(at(a, from, m), at(a, from, n), at(b, to, n), m, n, n, colour, colour, colour)
+      this.curved(at(a, from, m), at(b, to, n), at(b, to, m), m, n, m, colour, colour, colour)
+    }
   }
   /** A box by its middle, its size, and how far it leans back along its length for each metre of height. */
   box(x: number, y: number, z: number, long: number, high: number, wide: number, colour: T.Color, rake = 0) {
@@ -466,23 +562,84 @@ class Faces {
       this.quad(at(-1, -1), at(1, -1), at(1, 1), at(-1, 1), colour)
     }
   }
+  /**
+   * A cabin, a console or a slab standing on a deck: four walls and a top, and no floor. `foot` is
+   * the height it stands on. It leans back by `rake` for each metre of height, and its top is
+   * `taper` narrower each side than its foot, so it is not a box. `glass` puts a band of windows
+   * along both sides, between two shares of its height and over a share of its length, and across
+   * its front too with `screen`: those are the lights a cabin shows at night.
+   */
+  house(
+    x: number,
+    foot: number,
+    z: number,
+    long: number,
+    high: number,
+    wide: number,
+    colour: T.Color,
+    rake = 0,
+    taper = 0,
+    glass?: { colour: T.Color; from: number; to: number; along: number; screen?: boolean },
+  ) {
+    const at = (i: number, j: number, k: number): V => [x + (i * long) / 2 - j * rake * high - (i > 0 ? j * taper : 0), foot + j * high, z + k * (wide / 2 - j * taper)]
+    this.quad(at(-1, 1, -1), at(1, 1, -1), at(1, 1, 1), at(-1, 1, 1), colour)
+    this.quad(at(-1, 0, -1), at(1, 0, -1), at(1, 1, -1), at(-1, 1, -1), colour)
+    this.quad(at(-1, 0, 1), at(1, 0, 1), at(1, 1, 1), at(-1, 1, 1), colour)
+    this.quad(at(1, 0, -1), at(1, 0, 1), at(1, 1, 1), at(1, 1, -1), colour)
+    this.quad(at(-1, 0, -1), at(-1, 0, 1), at(-1, 1, 1), at(-1, 1, -1), colour)
+    if (!glass) return
+    const start = this.positions.length / 3
+    // The panes stand a finger's width proud of the wall they are in.
+    const proud = 0.02
+    for (const k of [-1, 1]) {
+      const pane = (i: number, j: number): V => {
+        const p = at(i * glass.along, j, k)
+        return [p[0], p[1], p[2] + k * proud]
+      }
+      this.quad(pane(-1, glass.from), pane(1, glass.from), pane(1, glass.to), pane(-1, glass.to), glass.colour)
+    }
+    if (glass.screen) {
+      const pane = (j: number, k: number): V => {
+        const p = at(1, j, k * 0.86)
+        return [p[0] + proud, p[1], p[2]]
+      }
+      this.quad(pane(glass.from, -1), pane(glass.from, 1), pane(glass.to, 1), pane(glass.to, -1), glass.colour)
+    }
+    this.lamps.push({ start, count: this.positions.length / 3 - start, of: 'cabin' })
+  }
+  /** A lamp at a masthead: too small to see by day, and the one light a boat at a mooring shows at night. */
+  lamp(x: number, y: number, z: number, colour: T.Color, size = 0.14) {
+    const start = this.positions.length / 3
+    this.house(x, y, z, size, size, size, colour)
+    this.lamps.push({ start, count: this.positions.length / 3 - start, of: 'anchor' })
+  }
   /** Another set of faces laid into this one, moved by `m` and tinted by `tint`. */
   add(other: Faces, m: T.Matrix4, tint?: (r: number, g: number, b: number) => [number, number, number]) {
     const e = m.elements
     const from = other.positions,
-      shades = other.colours
+      shades = other.colours,
+      faced = other.normals
+    const first = this.positions.length / 3
+    // The matrix turns and sizes evenly, so a facing is turned by it and brought back to length.
+    const size = Math.hypot(e[0], e[1], e[2]) || 1
     for (let i = 0; i < from.length; i += 3) {
       const [x, y, z] = [from[i], from[i + 1], from[i + 2]]
       this.positions.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14])
       if (tint) this.colours.push(...tint(shades[i], shades[i + 1], shades[i + 2]))
       else this.colours.push(shades[i], shades[i + 1], shades[i + 2])
+      if (this.normals && faced) {
+        const [nx, ny, nz] = [faced[i], faced[i + 1], faced[i + 2]]
+        this.normals.push((e[0] * nx + e[4] * ny + e[8] * nz) / size, (e[1] * nx + e[5] * ny + e[9] * nz) / size, (e[2] * nx + e[6] * ny + e[10] * nz) / size)
+      }
     }
+    for (const lamp of other.lamps) this.lamps.push({ ...lamp, start: lamp.start + first })
   }
   geometry() {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(this.colours, 3))
-    g.computeVertexNormals()
+    if (this.normals) g.setAttribute('normal', new T.Float32BufferAttribute(this.normals, 3))
+    else g.computeVertexNormals()
     return g
   }
   get triangles() {
@@ -490,30 +647,172 @@ class Faces {
   }
 }
 const paint = (h: string) => new T.Color(h)
+const shade = (colour: T.Color, by: number) => colour.clone().multiplyScalar(by)
+
 /**
- * A hull from stern to bow, drawn for a given length and beam. Each station is how far along,
- * how much of the beam, and the height of the deck edge there. The water hides everything below it.
+ * A smooth curve through the points given, which never rises above nor falls below the two
+ * points it runs between (Fritsch and Carlson's monotone cubic). A hull faired with it is never
+ * wider than its widest section, and never dips between two stations.
  */
-function hull(f: Faces, long: number, beam: number, stations: [number, number, number][], side: T.Color, stripe: T.Color, deck: T.Color) {
-  const at = (i: number, edge: number, y: number, way: number): V => {
-    const [t, b] = stations[i]
-    return [(t - 0.5) * long, y, (way * b * beam * edge) / 2]
+export function curve(xs: number[], ys: number[]): (x: number) => number {
+  const n = xs.length
+  if (n < 2) return () => ys[0] ?? 0
+  const h: number[] = [],
+    d: number[] = []
+  for (let i = 0; i + 1 < n; i++) {
+    h.push(xs[i + 1] - xs[i])
+    d.push((ys[i + 1] - ys[i]) / h[i])
   }
-  for (let i = 0; i + 1 < stations.length; i++) {
-    const s0 = stations[i][2],
-      s1 = stations[i + 1][2]
-    for (const way of [-1, 1]) {
-      f.quad(at(i, 0.8, -0.3, way), at(i + 1, 0.8, -0.3, way), at(i + 1, 0.9, 0.13, way), at(i, 0.9, 0.13, way), stripe)
-      f.quad(at(i, 0.9, 0.13, way), at(i + 1, 0.9, 0.13, way), at(i + 1, 1, s1, way), at(i, 1, s0, way), side)
+  const m: number[] = new Array(n).fill(d[0])
+  if (n > 2) {
+    for (let i = 1; i + 1 < n; i++) {
+      if (d[i - 1] * d[i] <= 0) m[i] = 0
+      else {
+        const [a, b] = [2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]]
+        m[i] = (a + b) / (a / d[i - 1] + b / d[i])
+      }
     }
-    f.quad(at(i, 1, s0, -1), at(i + 1, 1, s1, -1), at(i + 1, 1, s1, 1), at(i, 1, s0, 1), deck)
+    const end = (h0: number, h1: number, d0: number, d1: number) => {
+      const slope = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1)
+      if (slope * d0 <= 0) return 0
+      return d0 * d1 <= 0 && Math.abs(slope) > 3 * Math.abs(d0) ? 3 * d0 : slope
+    }
+    m[0] = end(h[0], h[1], d[0], d[1])
+    m[n - 1] = end(h[n - 2], h[n - 3], d[n - 2], d[n - 3])
   }
-  // The transom.
-  f.quad(at(0, 0.8, -0.3, -1), at(0, 0.8, -0.3, 1), at(0, 1, stations[0][2], 1), at(0, 1, stations[0][2], -1), side)
+  return (x) => {
+    let i = 0
+    while (i + 2 < n && x > xs[i + 1]) i++
+    const t = Math.min(1, Math.max(0, (x - xs[i]) / h[i]))
+    const [t2, t3] = [t * t, t * t * t]
+    return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h[i] * m[i + 1]
+  }
 }
+/** One section across a hull: how far along it stands (0 the stern, 1 the bow), its share of the beam, and the height of the deck edge there. */
+export type Station = [along: number, breadth: number, sheer: number]
+/**
+ * The sections of a hull between the stations it is drawn from: each span is cut into `cuts`
+ * pieces along a smooth curve through the stations, and the span at the bow, which turns in
+ * fastest, into one more. The stations themselves are kept as they are.
+ */
+export function fair(stations: Station[], cuts = 1): Station[] {
+  if (cuts <= 1) return stations.map((s): Station => [...s])
+  const along = stations.map((s) => s[0])
+  const breadth = curve(along, stations.map((s) => s[1])),
+    sheer = curve(along, stations.map((s) => s[2]))
+  const out: Station[] = []
+  for (let i = 0; i + 1 < stations.length; i++) {
+    const pieces = i + 2 === stations.length ? cuts + 1 : cuts
+    for (let k = 0; k < pieces; k++) {
+      const t = along[i] + ((along[i + 1] - along[i]) * k) / pieces
+      out.push(k ? [t, breadth(t), sheer(t)] : [...stations[i]])
+    }
+  }
+  out.push([...stations[stations.length - 1]])
+  return out
+}
+/** The fewest sections that still give a hull its outline from far off: the stern, the widest, the shoulder and the bow. */
+export function thin(stations: Station[]): Station[] {
+  if (stations.length <= 4) return stations.map((s): Station => [...s])
+  const widest = stations.reduce((best, s, i) => (s[1] > stations[best][1] ? i : best), 0)
+  const keep = new Set([0, widest, stations.length - 2, stations.length - 1])
+  return stations.filter((_, i) => keep.has(i)).map((s): Station => [...s])
+}
+/** How far a rail leans in from the hull's side to the deck, as a share of the half-beam. */
+const railIn = 0.1
+/** The band of water a boat afloat stands in: a pale ring at her waterline, this wide at most. */
+export const ring = { wide: 0.16, of: '#a9d6cf' }
+type Hull = {
+  long: number
+  beam: number
+  stations: Station[]
+  side: T.Color
+  stripe: T.Color
+  deck: T.Color
+  /** Drawn close to: faired sections, a cambered deck, the rail and the well. From far off, the bare outline. */
+  fine: boolean
+  /** In the water, where the bottom is hidden and the hull stands in a ring of paler water. */
+  afloat: boolean
+  /** A rail round the deck edge, in its own colour: a rub rail or a toe rail. `high` is how far below the deck edge it starts. */
+  rail?: { of: T.Color; high: number }
+  /** An open boat's well: where it starts and ends along the hull, how deep, the share of the half-beam left as gunwale, and its colour. */
+  well?: { from: number; to: number; deep: number; gunwale: number; of: T.Color }
+  /** How much the deck rises to its middle, as a share of the beam. */
+  camber?: number
+  /** How rounded the topsides are shaded: more for an inflatable's tubes. */
+  round?: number
+  /** Where the middle of the hull lies across, for one hull of two. */
+  off?: number
+}
+/**
+ * A hull lofted from its stations, stern to bow: the bottom band up to the boot top, the topsides
+ * shaded as a curve and darker toward the water, a rail, the deck or the well, the transom and
+ * the stem. Afloat, the water hides everything below it. From far off it is the sides, a flat deck
+ * and the two ends. Returns the sections it was drawn from.
+ */
+function loft(f: Faces, h: Hull) {
+  const sections = h.fine ? fair(h.stations, 2) : thin(h.stations)
+  const off = h.off ?? 0
+  const at = (s: Station, edge: number, y: number, way: number): V => [(s[0] - 0.5) * h.long, y, off + (way * s[1] * h.beam * edge) / 2]
+  const rail = h.fine && h.rail ? h.rail : undefined
+  const round = h.round ?? 0.35
+  // The rail is the corner between topside and deck, cut off: wide enough, seen from above or from
+  // the side, to draw as a line and not as a row of dots. The deck starts inside it.
+  const rim = rail ? 1 - railIn : 1
+  // Where the side starts: its height, and its share of the beam there.
+  const low = h.fine ? 0.13 : h.afloat ? 0 : -0.3
+  const turn = h.fine ? 0.9 : h.afloat ? 0.87 : 0.8
+  for (const way of [-1, 1]) {
+    const out: V = [0, 0, way]
+    // Close to, the bottom band runs up to the boot top and the topsides start there. From far off the
+    // side is one strip: from the water for a boat afloat, from her bottom for one ashore.
+    if (h.fine) f.sheet(sections.map((s) => [at(s, 0.8, -0.3, way), at(s, 0.9, 0.13, way)]), [shade(h.stripe, 0.72), h.stripe], out, [-0.5, -0.15])
+    const topside = (s: Station) => s[2] - (rail ? Math.min(rail.high, (s[2] - low) * 0.4) : 0)
+    f.sheet(sections.map((s) => [at(s, turn, low, way), at(s, 1, topside(s), way)]), [shade(h.side, 0.84), h.side], out, [-round, round * 0.5])
+    if (rail) f.sheet(sections.map((s) => [at(s, 1, topside(s), way), at(s, rim, s[2], way)]), [rail.of, rail.of], [0, 1, way])
+  }
+  // The deck. Close to it is cambered, or dished into a well with a gunwale left each side.
+  const up: V = [0, 1, 0]
+  const well = h.fine ? h.well : undefined
+  const camber = (h.camber ?? 0) * h.beam
+  if (!h.fine) f.sheet(sections.map((s) => [at(s, 1, s[2], -1), at(s, 1, s[2], 1)]), [h.deck, h.deck], up)
+  else if (!well) f.sheet(sections.map((s) => [at(s, rim, s[2], -1), at(s, 0, s[2] + camber * s[1], 1), at(s, rim, s[2], 1)]), [h.deck, h.deck, h.deck], up)
+  else {
+    // The well opens over a short run at each end, so that it has a bow and a stern of its own.
+    const open = (t: number) => Math.min(1, Math.max(0, (t - well.from) / 0.07), Math.max(0, (well.to - t) / 0.07))
+    f.sheet(
+      sections.map((s) => {
+        const w = open(s[0])
+        const inner = rim - well.gunwale
+        return [at(s, rim, s[2], -1), at(s, inner, s[2], -1), at(s, 0, s[2] + camber * s[1] * (1 - w) - well.deep * w, 1), at(s, inner, s[2], 1), at(s, rim, s[2], 1)]
+      }),
+      [h.deck, h.deck, well.of, h.deck, h.deck],
+      up,
+    )
+  }
+  // The transom and the stem: flat, and creased against the sides.
+  for (const s of [sections[0], sections[sections.length - 1]]) {
+    if (h.fine) f.quad(at(s, 0.8, -0.3, -1), at(s, 0.8, -0.3, 1), at(s, 0.9, 0.13, 1), at(s, 0.9, 0.13, -1), h.stripe)
+    f.quad(at(s, turn, low, -1), at(s, turn, low, 1), at(s, rim, s[2], 1), at(s, rim, s[2], -1), h.side)
+  }
+  // The ring of paler water she stands in: flat on the water, from under her bilge to just clear of it.
+  if (h.afloat && h.fine) {
+    const tone = paint(ring.of)
+    const wide = Math.min(ring.wide, h.beam * 0.07)
+    const y = 0.025
+    const edge = (s: Station, way: number): V => [(s[0] - 0.5) * h.long, y, off + way * ((s[1] * h.beam * 0.87) / 2 + wide)]
+    for (const way of [-1, 1]) f.sheet(h.stations.map((s) => [at(s, 0.7, y, way), edge(s, way)]), [tone, tone], up)
+    const stern = h.stations[0]
+    const aft = (p: V): V => [p[0] - wide, p[1], p[2]]
+    f.quad(edge(stern, -1), edge(stern, 1), aft(edge(stern, 1)), aft(edge(stern, -1)), tone)
+  }
+  return sections
+}
+/** How a boat is drawn: close to or from far off, afloat or ashore, and at a mooring with her lamp at the masthead. */
+export type Drawn = { fine?: boolean; afloat?: boolean; moored?: boolean }
 /** A cruising sailboat lying to her lines: sails furled, the mainsail under its cover on the boom. */
-export function sloop() {
-  const f = new Faces()
+export function sloop({ fine = true, afloat = true, moored = false }: Drawn = {}) {
+  const f = new Faces(true)
   const long = 10,
     beam = 3.1
   const white = paint('#f4f2ec'),
@@ -521,72 +820,129 @@ export function sloop() {
     teak = paint('#b08d62'),
     spar = paint('#d9dcdc'),
     cover = paint('#35648a')
-  hull(f, long, beam, [[0, 0.62, 0.95], [0.18, 0.86, 0.9], [0.42, 1, 0.9], [0.66, 0.84, 0.98], [0.86, 0.46, 1.1], [1, 0.04, 1.22]], white, paint('#274a68'), deck)
-  // The coachroof, the cockpit behind it, and a toe rail of teak.
-  f.box(0.4, 1.17, 0, 3.6, 0.5, 1.75, white, 0.25)
-  f.box(0.4, 1.3, 0, 2.6, 0.12, 1.8, paint('#39474f'))
-  f.box(-2.9, 0.98, 0, 2.3, 0.1, 1.5, teak)
-  f.box(-4.15, 1.45, 0, 0.08, 0.9, 0.9, spar)
-  // The mast, its spreaders and the boom with the furled sail.
+  loft(f, {
+    long,
+    beam,
+    stations: [[0, 0.62, 0.95], [0.18, 0.86, 0.9], [0.42, 1, 0.9], [0.66, 0.84, 0.98], [0.86, 0.46, 1.1], [1, 0.04, 1.22]],
+    side: white,
+    stripe: paint('#274a68'),
+    deck,
+    fine,
+    afloat,
+    rail: { of: teak, high: 0.06 },
+    camber: 0.03,
+  })
+  // The coachroof with its ports, the cockpit behind it, and the wheel.
+  f.house(0.4, 0.92, 0, 3.6, 0.5, 1.75, white, 0.25, 0.14, { colour: paint('#39474f'), from: 0.5, to: 0.8, along: 0.72 })
   const step = 1.1,
     mast = 12.4
-  f.box(step, 0.95 + mast / 2, 0, 0.16, mast, 0.13, spar)
-  f.box(step, 0.95 + mast * 0.52, 0, 0.07, 0.05, 1.9, spar)
-  f.box(step - 2.15, 2.25, 0, 4.2, 0.1, 0.1, spar)
-  f.box(step - 2.05, 2.42, 0, 3.9, 0.3, 0.26, cover)
-  // The furled headsail on its stay, from the masthead to the bow.
-  const head: V = [step + 0.05, 0.95 + mast * 0.94, 0],
-    tack: V = [long / 2 - 0.25, 1.3, 0]
-  for (const way of [-1, 1]) f.quad([head[0], head[1], 0.02 * way], [tack[0], tack[1], 0.09 * way], [tack[0] - 0.16, tack[1], 0], [head[0] - 0.05, head[1], 0], white)
+  if (fine) {
+    f.house(-2.9, 0.93, 0, 2.3, 0.1, 1.5, teak)
+    f.house(-4.15, 1, 0, 0.08, 0.9, 0.9, spar)
+    // The mast, its spreaders and the boom, with the mainsail rolled under its cover.
+    f.spar([step, 0.95, 0], [step, 0.95 + mast, 0], 0.085, 0.06, spar)
+    f.quad([step - 0.035, 0.95 + mast * 0.52, -0.95], [step + 0.035, 0.95 + mast * 0.52, -0.95], [step + 0.035, 0.95 + mast * 0.52, 0.95], [step - 0.035, 0.95 + mast * 0.52, 0.95], spar)
+    f.spar([step - 0.05, 2.25, 0], [step - 4.25, 2.25, 0], 0.055, 0.05, spar, 3)
+    f.spar([step - 0.1, 2.45, 0], [step - 4, 2.4, 0], 0.19, 0.11, cover, 5)
+    // The furled headsail on its stay, from the masthead to the bow.
+    const head: V = [step + 0.05, 0.95 + mast * 0.94, 0],
+      tack: V = [long / 2 - 0.25, 1.3, 0]
+    for (const way of [-1, 1]) f.quad([head[0], head[1], 0.02 * way], [tack[0], tack[1], 0.09 * way], [tack[0] - 0.16, tack[1], 0], [head[0] - 0.05, head[1], 0], white)
+  } else {
+    f.spar([step, 0.95, 0], [step, 0.95 + mast, 0], 0.1, 0.08, spar, 3)
+    f.spar([step - 0.1, 2.4, 0], [step - 4, 2.36, 0], 0.19, 0.12, cover, 3)
+  }
+  if (moored) f.lamp(step, 0.95 + mast, 0, spar)
   return f
 }
 /** A cabin cruiser: a deep hull, a house with windows, and a bridge on top under a canopy. */
-export function cruiser() {
-  const f = new Faces()
+export function cruiser({ fine = true, afloat = true }: Drawn = {}) {
+  const f = new Faces(true)
   const long = 10.5,
     beam = 3.5
   const white = paint('#f5f3ee'),
     deck = paint('#e4e2da'),
     glass = paint('#3b5560'),
-    canvas = paint('#2f4f6b')
-  hull(f, long, beam, [[0, 0.9, 1.0], [0.3, 1, 1.05], [0.6, 0.94, 1.2], [0.84, 0.56, 1.4], [1, 0.05, 1.55]], white, paint('#7f3327'), deck)
-  f.box(-0.2, 1.75, 0, 4.6, 1.25, 2.6, white, 0.12)
-  f.box(-0.2, 1.95, 0, 4.3, 0.42, 2.66, glass, 0.12)
-  f.box(2.25, 1.75, 0, 0.5, 0.75, 2.2, glass, 0.6)
+    canvas = paint('#2f4f6b'),
+    stripe = paint('#7f3327')
+  loft(f, {
+    long,
+    beam,
+    stations: [[0, 0.9, 1.0], [0.3, 1, 1.05], [0.6, 0.94, 1.2], [0.84, 0.56, 1.4], [1, 0.05, 1.55]],
+    side: white,
+    stripe,
+    deck,
+    fine,
+    afloat,
+    rail: { of: stripe, high: 0.08 },
+    camber: 0.02,
+  })
+  // The house, glazed along both sides and across its raked front.
+  f.house(-0.2, 1.125, 0, 4.6, 1.25, 2.6, white, 0.12, 0.16, { colour: glass, from: 0.42, to: 0.8, along: 0.9, screen: true })
   // The bridge and its canopy, and the swim platform at the stern.
-  f.box(-0.7, 2.62, 0, 2.2, 0.5, 2.1, white)
-  f.box(-0.7, 3.75, 0, 2.5, 0.08, 2.3, canvas)
-  for (const [x, z] of [[-1.8, -1], [-1.8, 1], [0.4, -1], [0.4, 1]]) f.box(x, 3.3, z, 0.06, 0.9, 0.06, deck)
-  f.box(-long / 2 - 0.35, 0.3, 0, 0.7, 0.08, 2.6, paint('#b08d62'))
+  f.house(-0.7, 2.375, 0, 2.2, 0.5, 2.1, white, 0, 0.1)
+  f.house(-0.7, 3.71, 0, 2.5, 0.08, 2.3, canvas, 0, fine ? 0.04 : 0)
+  if (fine) {
+    for (const [x, z] of [[-1.8, -1], [-1.8, 1], [0.4, -0.95], [0.4, 0.95]]) f.spar([x, 2.85, z * 0.95], [x, 3.72, z], 0.035, 0.035, deck, 3)
+    f.house(-long / 2 - 0.35, 0.26, 0, 0.7, 0.08, 2.6, paint('#b08d62'))
+  }
   return f
 }
 /** An open boat with a steering console under a hard top, and an outboard on the transom. */
-export function runabout() {
-  const f = new Faces()
+export function runabout({ fine = true, afloat = true }: Drawn = {}) {
+  const f = new Faces(true)
   const long = 7,
     beam = 2.5
   const white = paint('#f6f5f0'),
     deck = paint('#dfe2df'),
-    dark = paint('#2b3136')
-  hull(f, long, beam, [[0, 0.9, 0.72], [0.35, 1, 0.76], [0.7, 0.84, 0.9], [0.9, 0.42, 1.02], [1, 0.05, 1.1]], white, paint('#27506a'), deck)
-  // The console, its windscreen and the top over it on four posts.
-  f.box(-0.2, 1.3, 0, 0.9, 1.0, 0.95, white)
-  f.box(0.22, 1.98, 0, 0.06, 0.42, 0.9, paint('#55737d'), 0.5)
-  f.box(-1.15, 1.02, 0, 0.6, 0.5, 1.0, paint('#e9e6dc'))
-  f.box(-0.35, 2.72, 0, 2.2, 0.07, 1.7, paint('#e9ecec'))
-  for (const [x, z] of [[-1.2, -0.7], [-1.2, 0.7], [0.5, -0.7], [0.5, 0.7]]) f.box(x, 2.2, z, 0.05, 1.0, 0.05, paint('#c9cdcd'))
-  f.box(-long / 2 - 0.28, 0.75, 0, 0.5, 1.1, 0.42, dark)
+    dark = paint('#2b3136'),
+    stripe = paint('#27506a')
+  loft(f, {
+    long,
+    beam,
+    stations: [[0, 0.9, 0.72], [0.35, 1, 0.76], [0.7, 0.84, 0.9], [0.9, 0.42, 1.02], [1, 0.05, 1.1]],
+    side: white,
+    stripe,
+    deck,
+    fine,
+    afloat,
+    rail: { of: stripe, high: 0.06 },
+    well: { from: 0.04, to: 0.8, deep: 0.3, gunwale: 0.14, of: shade(deck, 0.66) },
+  })
+  // The console and its windscreen, the leaning post behind it, and the top over them on four legs.
+  const sole = fine ? 0.5 : 0.76
+  f.house(-0.2, sole, 0, 0.9, 1.8 - sole, 0.95, white, 0, 0.06)
+  f.house(-0.35, 2.685, 0, 2.2, 0.07, 1.7, paint('#e9ecec'), 0, fine ? 0.05 : 0)
+  if (fine) {
+    f.quad([0.26, 1.8, -0.45], [0.26, 1.8, 0.45], [0.05, 2.2, 0.45], [0.05, 2.2, -0.45], paint('#55737d'))
+    f.house(-1.15, sole, 0, 0.6, 1.27 - sole, 1.0, paint('#e9e6dc'))
+    for (const [x, z] of [[-1.2, -0.7], [-1.2, 0.7], [0.5, -0.7], [0.5, 0.7]]) f.spar([x, sole, z * 0.72], [x, 2.69, z], 0.03, 0.03, paint('#c9cdcd'), 3)
+  }
+  // The outboard: its cowl over the transom and its leg down into the water.
+  f.house(-long / 2 - 0.3, 0.72, 0, 0.56, 0.56, 0.44, dark, 0, 0.06)
+  if (fine) f.house(-long / 2 - 0.3, -0.3, 0, 0.2, 1.02, 0.16, dark)
   return f
 }
 /** A skiff: an open hull, two thwarts and a small outboard. */
-export function skiff() {
-  const f = new Faces()
+export function skiff({ fine = true, afloat = true }: Drawn = {}) {
+  const f = new Faces(true)
   const long = 4.6,
     beam = 1.8
-  const hullTone = paint('#e9e6da')
-  hull(f, long, beam, [[0, 0.88, 0.5], [0.4, 1, 0.52], [0.8, 0.7, 0.6], [1, 0.08, 0.7]], hullTone, paint('#55606a'), paint('#c9c4b4'))
-  for (const x of [-0.9, 0.5]) f.box(x, 0.58, 0, 0.3, 0.06, 1.5, paint('#b08d62'))
-  f.box(-long / 2 - 0.18, 0.55, 0, 0.3, 0.7, 0.26, paint('#2b3136'))
+  const hullTone = paint('#e9e6da'),
+    inside = paint('#c9c4b4')
+  loft(f, {
+    long,
+    beam,
+    stations: [[0, 0.88, 0.5], [0.4, 1, 0.52], [0.8, 0.7, 0.6], [1, 0.08, 0.7]],
+    side: hullTone,
+    stripe: paint('#55606a'),
+    deck: fine ? hullTone : inside,
+    fine,
+    afloat,
+    well: { from: 0.03, to: 0.88, deep: 0.24, gunwale: 0.12, of: inside },
+  })
+  if (fine) for (const x of [-0.9, 0.5]) f.house(x, 0.36, 0, 0.3, 0.2, 1.36, paint('#b08d62'))
+  f.house(-long / 2 - 0.18, 0.2, 0, 0.3, 0.7, 0.26, paint('#2b3136'), 0, 0.03)
   return f
 }
 /** A thin line of rigging from one point to another: two crossed strips, so it shows from any side. */
@@ -595,114 +951,179 @@ function stay(f: Faces, a: V, b: V, colour: T.Color, wide = 0.035) {
   f.quad([a[0] - wide, a[1], a[2]], [a[0] + wide, a[1], a[2]], [b[0] + wide, b[1], b[2]], [b[0] - wide, b[1], b[2]], colour)
 }
 /** A racing keelboat: a low open hull, a small cuddy, and a tall bare rig with the mainsail rolled on the boom. */
-export function racer() {
-  const f = new Faces()
+export function racer({ fine = true, afloat = true, moored = false }: Drawn = {}) {
+  const f = new Faces(true)
   const long = 7,
     beam = 2.3
   const white = paint('#f5f3ed'),
     deck = paint('#dfe1dc'),
     spar = paint('#2e3438'),
     wire = paint('#9aa3a6')
-  hull(f, long, beam, [[0, 0.78, 0.6], [0.28, 1, 0.58], [0.6, 0.88, 0.64], [0.86, 0.42, 0.74], [1, 0.03, 0.82]], white, paint('#1f2a33'), deck)
-  f.box(0.95, 0.76, 0, 1.5, 0.2, 1.25, white, 0.3)
-  f.box(-1.5, 0.6, 0, 2.7, 0.05, 1.15, paint('#c4c9c8'))
+  loft(f, {
+    long,
+    beam,
+    stations: [[0, 0.78, 0.6], [0.28, 1, 0.58], [0.6, 0.88, 0.64], [0.86, 0.42, 0.74], [1, 0.03, 0.82]],
+    side: white,
+    stripe: paint('#1f2a33'),
+    deck,
+    fine,
+    afloat,
+    camber: 0.03,
+  })
   const step = 0.75,
     foot = 0.68,
     mast = 9.4
-  f.box(step, foot + mast / 2, 0, 0.11, mast, 0.09, spar)
-  f.box(step, foot + mast * 0.56, 0, 0.05, 0.04, 1.45, spar)
-  f.box(step - 1.5, 1.5, 0, 2.9, 0.07, 0.07, spar)
-  f.box(step - 1.45, 1.62, 0, 2.7, 0.18, 0.16, paint('#ebe9e1'))
-  const head: V = [step, foot + mast * 0.9, 0]
-  stay(f, head, [long / 2 - 0.15, 0.84, 0], wire)
-  stay(f, [step, foot + mast, 0], [-long / 2 + 0.1, 0.62, 0], wire)
-  for (const way of [-1, 1]) stay(f, [step, foot + mast * 0.56, way * 0.72], [step - 0.15, 0.6, way * beam * 0.46], wire)
+  if (fine) {
+    f.house(0.95, 0.64, 0, 1.5, 0.22, 1.25, white, 0.3, 0.1)
+    f.house(-1.5, 0.6, 0, 2.7, 0.07, 1.15, paint('#c4c9c8'))
+    f.spar([step, foot, 0], [step, foot + mast, 0], 0.06, 0.045, spar)
+    f.quad([step - 0.025, foot + mast * 0.56, -0.72], [step + 0.025, foot + mast * 0.56, -0.72], [step + 0.025, foot + mast * 0.56, 0.72], [step - 0.025, foot + mast * 0.56, 0.72], spar)
+    f.spar([step - 0.05, 1.5, 0], [step - 2.95, 1.5, 0], 0.04, 0.035, spar, 3)
+    f.spar([step - 0.1, 1.63, 0], [step - 2.8, 1.61, 0], 0.11, 0.07, paint('#ebe9e1'), 5)
+    const head: V = [step, foot + mast * 0.9, 0]
+    stay(f, head, [long / 2 - 0.15, 0.84, 0], wire)
+    stay(f, [step, foot + mast, 0], [-long / 2 + 0.1, 0.62, 0], wire)
+    for (const way of [-1, 1]) stay(f, [step, foot + mast * 0.56, way * 0.72], [step - 0.15, 0.6, way * beam * 0.46], wire)
+  } else {
+    f.spar([step, foot, 0], [step, foot + mast, 0], 0.075, 0.06, spar, 3)
+    f.spar([step - 0.1, 1.6, 0], [step - 2.8, 1.58, 0], 0.11, 0.08, paint('#ebe9e1'), 3)
+  }
+  if (moored) f.lamp(step, foot + mast, 0, spar, 0.12)
   return f
 }
 /** A sailing dinghy. `sailing` sets her sail; ashore she shows a bare mast. */
-function dinghyOf(sailing: boolean) {
-  const f = new Faces()
+function dinghyOf(sailing: boolean, { fine = true, afloat = true }: Drawn = {}) {
+  const f = new Faces(true)
   const long = 3.6,
     beam = 1.4
   const white = paint('#f6f4ee'),
     spar = paint('#c9cdcd'),
-    sail = paint('#fbfaf5')
-  hull(f, long, beam, [[0, 0.86, 0.32], [0.4, 1, 0.34], [0.8, 0.7, 0.4], [1, 0.1, 0.46]], white, paint('#6b7780'), paint('#d9d6cb'))
+    sail = paint('#fbfaf5'),
+    inside = paint('#d9d6cb')
+  loft(f, {
+    long,
+    beam,
+    stations: [[0, 0.86, 0.32], [0.4, 1, 0.34], [0.8, 0.7, 0.4], [1, 0.1, 0.46]],
+    side: white,
+    stripe: paint('#6b7780'),
+    deck: fine ? white : inside,
+    fine,
+    afloat,
+    well: { from: 0.05, to: 0.7, deep: 0.14, gunwale: 0.2, of: inside },
+  })
   const step = 0.75,
     mast = 4.9
-  f.box(step, 0.3 + mast / 2, 0, 0.07, mast, 0.07, spar)
-  f.box(step - 1.15, 0.95, sailing ? 0.28 : 0, 2.3, 0.05, 0.05, spar)
+  f.spar([step, 0.3, 0], [step, 0.3 + mast, 0], fine ? 0.04 : 0.055, fine ? 0.03 : 0.045, spar, fine ? 4 : 3)
+  if (fine) f.spar([step, 0.95, sailing ? 0.01 : 0], [step - 2.3, 0.95, sailing ? 0.55 : 0], 0.03, 0.028, spar, 3)
   // The sail, let out a little to leeward: one flat panel, seen from both sides.
   if (sailing) f.tri([step, 0.3 + mast, 0], [step, 0.98, 0], [step - 2.25, 1.0, 0.55], sail)
   return f
 }
-export const dinghy = () => dinghyOf(true)
+export const dinghy = (drawn: Drawn = {}) => dinghyOf(true, drawn)
 /** A beach catamaran: two slim hulls, the beams and trampoline between them, and a tall bare mast. */
-export function catamaran() {
-  const f = new Faces()
+export function catamaran({ fine = true, afloat = true }: Drawn = {}) {
+  const f = new Faces(true)
   const long = 5.5
   const white = paint('#f5f4ef'),
     spar = paint('#2e3438')
-  for (const way of [-1, 1]) {
-    const side = new Faces()
-    hull(side, long, 0.42, [[0, 0.8, 0.42], [0.5, 1, 0.44], [0.85, 0.6, 0.5], [1, 0.08, 0.56]], white, paint('#3a5c74'), white)
-    f.add(side, new T.Matrix4().makeTranslation(0, 0, way * 1.05))
-  }
-  f.box(0.75, 0.5, 0, 0.1, 0.09, 2.3, spar)
-  f.box(-1.55, 0.5, 0, 0.1, 0.09, 2.3, spar)
-  f.box(-0.4, 0.47, 0, 2.2, 0.03, 1.75, paint('#30383d'))
+  for (const way of [-1, 1])
+    loft(f, {
+      long,
+      beam: 0.42,
+      stations: [[0, 0.8, 0.42], [0.5, 1, 0.44], [0.85, 0.6, 0.5], [1, 0.08, 0.56]],
+      side: white,
+      stripe: paint('#3a5c74'),
+      deck: white,
+      fine,
+      afloat,
+      camber: 0.08,
+      round: 0.6,
+      off: way * 1.05,
+    })
   const mast = 8.6
-  f.box(0.75, 0.5 + mast / 2, 0, 0.1, mast, 0.14, spar)
-  f.box(-0.45, 1.05, 0, 2.4, 0.06, 0.06, spar)
+  f.quad([-1.5, 0.485, -0.875], [0.7, 0.485, -0.875], [0.7, 0.485, 0.875], [-1.5, 0.485, 0.875], paint('#30383d'))
+  if (fine) {
+    f.house(0.75, 0.455, 0, 0.1, 0.09, 2.3, spar)
+    f.house(-1.55, 0.455, 0, 0.1, 0.09, 2.3, spar)
+    f.spar([0.75, 0.5, 0], [0.75, 0.5 + mast, 0], 0.07, 0.05, spar)
+    f.spar([0.75, 1.05, 0], [-1.65, 1.05, 0], 0.035, 0.03, spar, 3)
+  } else f.spar([0.75, 0.5, 0], [0.75, 0.5 + mast, 0], 0.08, 0.06, spar, 3)
   return f
 }
 /** The club launch: a rigid inflatable with grey tubes, a console and an outboard. */
-export function tender() {
-  const f = new Faces()
+export function tender({ fine = true, afloat = true }: Drawn = {}) {
+  const f = new Faces(true)
   const long = 5.4,
     beam = 2.1
-  const tube = paint('#8d969a')
-  hull(f, long, beam, [[0, 0.92, 0.5], [0.4, 1, 0.52], [0.78, 0.8, 0.58], [1, 0.22, 0.66]], tube, paint('#3b4348'), paint('#c8ccca'))
-  for (const way of [-1, 1]) f.box(-0.2, 0.56, way * 0.86, 4.6, 0.3, 0.34, tube)
-  f.box(0.1, 0.92, 0, 0.6, 0.75, 0.6, paint('#eceae2'))
-  f.box(-0.75, 0.72, 0, 0.5, 0.36, 0.9, paint('#c8643c'))
-  f.box(-long / 2 - 0.2, 0.62, 0, 0.36, 0.86, 0.32, paint('#2b3136'))
+  const tube = paint('#8d969a'),
+    floor = paint('#c8ccca')
+  loft(f, {
+    long,
+    beam,
+    stations: [[0, 0.92, 0.5], [0.4, 1, 0.52], [0.78, 0.8, 0.58], [1, 0.22, 0.66]],
+    side: tube,
+    stripe: paint('#3b4348'),
+    deck: fine ? tube : floor,
+    fine,
+    afloat,
+    well: { from: 0.02, to: 0.86, deep: 0.2, gunwale: 0.34, of: floor },
+    round: 0.9,
+  })
+  const sole = fine ? 0.34 : 0.52
+  f.house(0.1, sole, 0, 0.6, 1.3 - sole, 0.6, paint('#eceae2'), 0, 0.04)
+  if (fine) f.house(-0.75, sole, 0, 0.5, 0.9 - sole, 0.9, paint('#c8643c'))
+  f.house(-long / 2 - 0.2, 0.19, 0, 0.36, 0.86, 0.32, paint('#2b3136'), 0, 0.03)
   return f
 }
 /** A sit-on-top kayak: one slim bright hull and its seat. The colour is given boat by boat. */
-export function kayak() {
-  const f = new Faces()
+export function kayak({ fine = true, afloat = true }: Drawn = {}) {
+  const f = new Faces(true)
   const shell = paint('#ffffff')
-  hull(f, 4.2, 0.76, [[0, 0.3, 0.2], [0.25, 0.9, 0.24], [0.55, 1, 0.24], [0.82, 0.6, 0.26], [1, 0.08, 0.3]], shell, shell, shell)
-  f.box(-0.3, 0.3, 0, 0.55, 0.14, 0.5, paint('#2f3539'))
+  loft(f, {
+    long: 4.2,
+    beam: 0.76,
+    stations: [[0, 0.3, 0.2], [0.25, 0.9, 0.24], [0.55, 1, 0.24], [0.82, 0.6, 0.26], [1, 0.08, 0.3]],
+    side: shell,
+    stripe: shell,
+    deck: shell,
+    fine,
+    afloat,
+    camber: 0.09,
+    round: 0.6,
+  })
+  f.house(-0.3, 0.24, 0, 0.55, 0.13, 0.5, paint('#2f3539'))
   return f
 }
-/** A road trailer under a boat ashore: two rails, an axle on its wheels and the tongue. Drawn for a hull a metre long. */
+/**
+ * A road trailer under a boat ashore: two rails, an axle on its wheels and the tongue. Drawn for a
+ * hull a metre long, whose bottom stands `stands.trailer` off the ground: the wheels are on the
+ * ground and the rails just under the hull. (They were drawn four times that high, above the deck.)
+ */
 function trailer() {
-  const f = new Faces()
+  const f = new Faces(true)
   const steel = paint('#565d61'),
     tyre = paint('#24282b')
   for (const way of [-1, 1]) {
-    f.box(-0.05, 0.42, way * 0.11, 0.86, 0.035, 0.022, steel)
-    f.box(-0.12, 0.27, way * 0.165, 0.11, 0.11, 0.05, tyre)
+    f.box(-0.05, 0.088, way * 0.11, 0.86, 0.03, 0.022, steel)
+    f.box(-0.12, 0.048, way * 0.165, 0.096, 0.096, 0.05, tyre)
   }
-  f.box(-0.12, 0.3, 0, 0.03, 0.03, 0.34, steel)
-  f.box(0.5, 0.42, 0, 0.36, 0.03, 0.022, steel)
+  f.box(-0.12, 0.052, 0, 0.03, 0.03, 0.34, steel)
+  f.box(0.5, 0.088, 0, 0.36, 0.03, 0.022, steel)
   return f
 }
 /** How high a boat ashore stands off the ground, as a share of its length: on a trailer, a dolly, or the sand. */
 const stands = { trailer: 0.105, dolly: 0.05, sand: 0.012 }
-/** Each kind of boat as modelled, and the length it is modelled at. */
-export const craft: Record<Craft, { form: () => Faces; long: number }> = {
-  sloop: { form: sloop, long: 10 },
-  cruiser: { form: cruiser, long: 10.5 },
-  runabout: { form: runabout, long: 7 },
-  skiff: { form: skiff, long: 4.6 },
-  racer: { form: racer, long: 7 },
-  dinghy: { form: dinghy, long: 3.6 },
-  catamaran: { form: catamaran, long: 5.5 },
-  tender: { form: tender, long: 5.4 },
-  kayak: { form: kayak, long: 4.2 },
+/** Each kind of boat as modelled, the length it is modelled at and its beam. */
+export const craft: Record<Craft, { form: (drawn?: Drawn) => Faces; long: number; beam: number }> = {
+  sloop: { form: sloop, long: 10, beam: 3.1 },
+  cruiser: { form: cruiser, long: 10.5, beam: 3.5 },
+  runabout: { form: runabout, long: 7, beam: 2.5 },
+  skiff: { form: skiff, long: 4.6, beam: 1.8 },
+  racer: { form: racer, long: 7, beam: 2.3 },
+  dinghy: { form: dinghy, long: 3.6, beam: 1.4 },
+  catamaran: { form: catamaran, long: 5.5, beam: 2.52 },
+  tender: { form: tender, long: 5.4, beam: 2.1 },
+  kayak: { form: kayak, long: 4.2, beam: 0.76 },
 }
 const kayaks = ['#c8643c', '#e0b23f', '#2f8f8a', '#d9d4c4', '#5d86a8'].map(paint)
 /** A jib hoist: a post on its plinth, the jib out over the water, and the fall hanging from its end. A metre is a metre. */
@@ -734,10 +1155,38 @@ function pump(out: boolean) {
   return f
 }
 
+/** How bright a lit window or lamp is drawn, as a multiple of its colour: the scene's light at night is a fraction of the day's. */
+export const lampGain = 5
+/** The share of the cruisers and sloops afloat that are drawn with someone aboard after dark. The drawing's, not a count. */
+export const lampShare = 0.3
+/** Boats are drawn close to once a metre of them covers `near` pixels, and from far off again below `far`. */
+export const closeTo = { near: 2.8, far: 2.4 }
+/**
+ * How many pixels a metre of boat is drawn across, in a view `high` pixels tall. The map's camera
+ * shows so many metres top to bottom. The walk's sees in perspective, so its answer is for the
+ * boat nearest to it.
+ */
+export function across(camera: T.Camera, high: number, boats: { x: number; z: number }[]) {
+  const flat = camera as T.OrthographicCamera
+  if (flat.isOrthographicCamera) return (high * flat.zoom) / Math.max(1e-6, flat.top - flat.bottom)
+  const [x, y, z] = [camera.matrixWorld.elements[12], camera.matrixWorld.elements[13], camera.matrixWorld.elements[14]]
+  let nearest = Infinity
+  for (const b of boats) nearest = Math.min(nearest, (b.x - x) ** 2 + (b.z - z) ** 2)
+  const away = Math.sqrt(nearest + y * y)
+  const fov = (camera as T.PerspectiveCamera).fov ?? 50
+  return high / Math.max(1e-6, 2 * away * Math.tan((fov * Math.PI) / 360))
+}
+/** Whether boats are drawn close to, given how large they stand and how they were drawn last: the change waits for a clear margin. */
+export const drawnFine = (pixels: number, was: boolean) => pixels >= (was ? closeTo.far : closeTo.near)
+
 /**
  * The harbour as meshes. Everything is batched: the decks, the ramp and the dockside gear are one
  * mesh, every boat is laid into a second, the piles are instances of one post and the mooring
  * buoys of one ball. Four draws for the whole waterfront, however many boats lie in it.
+ *
+ * The boats' mesh holds every boat twice, drawn close to and drawn from far off, and each frame
+ * draws one run of it or the other by how large a boat stands on the screen: still one draw.
+ * Shadows are always cast by the plain run.
  */
 export function marina(data: AtlasData, shore: ShoreField) {
   const land = data.land.map((ring) => ring.map(local) as XY[])
@@ -827,34 +1276,124 @@ export function marina(data: AtlasData, shore: ShoreField) {
   piles.raycast = () => {}
   piles.name = 'piles'
   group.add(piles)
-  // The fleet: each kind is modelled once, and every boat is a copy laid into one mesh.
-  const models = new Map<string, Faces>()
-  const model = (b: Boat) => {
-    const key = b.kind === 'dinghy' && !b.sailing ? 'dinghy, furled' : b.kind
-    if (!models.has(key)) models.set(key, key === 'dinghy, furled' ? dinghyOf(false) : craft[b.kind].form())
-    return models.get(key)!
+  // The fleet: each kind is modelled once close to and once from far off, and every boat is a copy laid into one mesh.
+  type Solid = { positions: Float32Array; colours: Float32Array; normals: Float32Array; lamps: Lamp[]; count: number }
+  const solid = (f: Faces): Solid => ({ positions: new Float32Array(f.positions), colours: new Float32Array(f.colours), normals: new Float32Array(f.normals!), lamps: f.lamps, count: f.positions.length / 3 })
+  const models = new Map<string, Solid>()
+  const model = (b: Boat, fine: boolean) => {
+    const furled = b.kind === 'dinghy' && !b.sailing
+    const key = [b.kind, fine, !b.ashore, !!b.moored, furled].join()
+    let made = models.get(key)
+    if (!made) {
+      const drawn = { fine, afloat: !b.ashore, moored: !!b.moored }
+      models.set(key, (made = solid(furled ? dinghyOf(false, drawn) : craft[b.kind].form(drawn))))
+    }
+    return made
   }
-  const rig = trailer()
-  const fleet = new Faces()
-  for (const b of plan.boats) {
+  const rig = solid(trailer())
+  const trailers = plan.boats.filter((b) => b.ashore === 'trailer').length
+  const corners = (fine: boolean) => plan.boats.reduce((n, b) => n + model(b, fine).count, 0) + trailers * rig.count
+  const close = corners(true),
+    distant = corners(false)
+  const positions = new Float32Array((close + distant) * 3),
+    colours = new Float32Array((close + distant) * 3),
+    normals = new Float32Array((close + distant) * 3)
+  /** Where a boat stands: her model turned, sized and set down. */
+  const berth = (b: Boat) => {
     const k = b.length / craft[b.kind].long
     const base = b.ashore ? ground + b.length * stands[b.ashore] + 0.3 * k : waterLevel
-    // Gelcoat weathers: a little warmer or cooler, never far from white. A kayak is one bright colour.
-    const hue = kayaks[Math.floor(b.tone * kayaks.length) % kayaks.length]
-    const tint =
-      b.kind === 'kayak'
-        ? (r: number, g: number, c: number): [number, number, number] => (r > 0.9 ? [hue.r, hue.g, hue.b] : [r, g, c])
-        : (r: number, g: number, c: number): [number, number, number] => [r * (0.93 + 0.07 * b.tone), g * (0.93 + 0.06 * b.tone), c * (0.9 + 0.1 * (1 - b.tone))]
-    spin.setFromAxisAngle(up, b.turn)
-    fleet.add(model(b), m.compose(new T.Vector3(b.x, base, b.z), spin, new T.Vector3(k, k, k)), tint)
-    if (b.ashore === 'trailer') fleet.add(rig, m.compose(new T.Vector3(b.x, ground, b.z), spin, new T.Vector3(b.length, b.length, b.length)))
+    return m.compose(new T.Vector3(b.x, base, b.z), spin.setFromAxisAngle(up, b.turn), new T.Vector3(k, k, k)).elements
   }
-  const afloat = new T.Mesh(fleet.geometry(), lit)
+  /** Writes a model's corners where its boat stands, from corner `at` on. */
+  const set = (s: Solid, e: ArrayLike<number>, at: number) => {
+    const from = s.positions
+    for (let i = 0, o = at * 3; i < from.length; i += 3, o += 3) {
+      const x = from[i],
+        y = from[i + 1],
+        z = from[i + 2]
+      positions[o] = e[0] * x + e[4] * y + e[8] * z + e[12]
+      positions[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]
+      positions[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]
+    }
+  }
+  /** The same for the way each corner faces: the matrix turns and sizes evenly. */
+  const face = (s: Solid, e: ArrayLike<number>, at: number) => {
+    const from = s.normals
+    const size = Math.hypot(e[0], e[1], e[2]) || 1
+    for (let i = 0, o = at * 3; i < from.length; i += 3, o += 3) {
+      const x = from[i] / size,
+        y = from[i + 1] / size,
+        z = from[i + 2] / size
+      normals[o] = e[0] * x + e[4] * y + e[8] * z
+      normals[o + 1] = e[1] * x + e[5] * y + e[9] * z
+      normals[o + 2] = e[2] * x + e[6] * y + e[10] * z
+    }
+  }
+  // The lights a boat shows after dark: a cabin's windows on some of the cruisers and sloops afloat, and
+  // the masthead lamp of every boat at a mooring. Which cabins are lit is the drawing's, by rule.
+  const lamps: { start: number; count: number; base: [number, number, number]; glow: [number, number, number] }[] = []
+  const glows = { cabin: paint('#ffd9a3').multiplyScalar(lampGain), anchor: paint('#fff6e5').multiplyScalar(lampGain) }
+  /** Where each boat lies in the mesh, close to and from far off: her first corner and how many she has. */
+  const runs: { near: [number, number]; far: [number, number] }[] = plan.boats.map(() => ({ near: [0, 0], far: [0, 0] }))
+  let at = 0
+  for (const fine of [true, false])
+    plan.boats.forEach((b, index) => {
+      const made = model(b, fine)
+      const e = berth(b)
+      set(made, e, at)
+      face(made, e, at)
+      // Gelcoat weathers: a little warmer or cooler, never far from white. A kayak is one bright colour.
+      const hue = kayaks[Math.floor(b.tone * kayaks.length) % kayaks.length]
+      const [wr, wg, wb] = b.kind === 'kayak' ? [hue.r, hue.g, hue.b] : [0.93 + 0.07 * b.tone, 0.93 + 0.06 * b.tone, 0.9 + 0.1 * (1 - b.tone)]
+      const shades = made.colours
+      for (let i = 0, o = at * 3; i < shades.length; i += 3, o += 3) {
+        // A kayak's shell takes its colour, in the light and shade the shell was drawn with. Its seat stays dark.
+        const tinted = b.kind !== 'kayak' || shades[i] > 0.5
+        colours[o] = tinted ? shades[i] * wr : shades[i]
+        colours[o + 1] = tinted ? shades[i + 1] * wg : shades[i + 1]
+        colours[o + 2] = tinted ? shades[i + 2] * wb : shades[i + 2]
+      }
+      const lighted = (of: Lamp['of']) => (of === 'anchor' ? !!b.moored : !b.ashore && (b.kind === 'cruiser' || b.kind === 'sloop') && chance(index, 71) < lampShare)
+      for (const lamp of made.lamps)
+        if (lighted(lamp.of)) {
+          const o = (at + lamp.start) * 3
+          const glow = glows[lamp.of]
+          lamps.push({ start: at + lamp.start, count: lamp.count, base: [colours[o], colours[o + 1], colours[o + 2]], glow: [glow.r, glow.g, glow.b] })
+        }
+      runs[index][fine ? 'near' : 'far'] = [at, made.count]
+      at += made.count
+      if (b.ashore === 'trailer') {
+        const under = m.compose(new T.Vector3(b.x, ground, b.z), spin.setFromAxisAngle(up, b.turn), new T.Vector3(b.length, b.length, b.length)).elements
+        set(rig, under, at)
+        face(rig, under, at)
+        colours.set(rig.colours, at * 3)
+        at += rig.count
+      }
+    })
+  const hulls = new T.BufferGeometry()
+  const position = new T.BufferAttribute(positions, 3),
+    colour = new T.BufferAttribute(colours, 3)
+  hulls.setAttribute('position', position)
+  hulls.setAttribute('color', colour)
+  hulls.setAttribute('normal', new T.BufferAttribute(normals, 3))
+  hulls.setDrawRange(0, close)
+  const afloat = new T.Mesh(hulls, lit)
   afloat.castShadow = true
   afloat.frustumCulled = false
   afloat.raycast = () => {}
   afloat.name = 'fleet'
+  // Close to or from far off, chosen as each frame is drawn. A shadow is cast by the plain form at
+  // any distance: it has the same outline, and nothing of a boat is fine enough to show in a shadow.
+  let fine = true
+  const size = new T.Vector2()
+  afloat.onBeforeRender = (renderer, _scene, camera) => {
+    fine = drawnFine(across(camera, renderer.getSize(size).y, plan.boats), fine)
+    hulls.setDrawRange(fine ? 0 : close, fine ? close : distant)
+  }
+  afloat.onBeforeShadow = () => hulls.setDrawRange(close, distant)
   group.add(afloat)
+  const gone = new Uint8Array(plan.boats.length)
+  let lit8 = 0
   if (plan.buoys.length) {
     const ball = new T.InstancedMesh(new T.IcosahedronGeometry(0.38, 1), new T.MeshLambertMaterial({ color: '#f1efe6' }), plan.buoys.length)
     plan.buoys.forEach(([x, z], i) => ball.setMatrixAt(i, m.makeTranslation(x, waterLevel + 0.12, z)))
@@ -866,8 +1405,45 @@ export function marina(data: AtlasData, shore: ShoreField) {
   return {
     group,
     plan,
-    /** The triangles drawn for the boats, and how many draws the whole harbour takes. */
-    cost: { fleet: fleet.triangles, draws: group.children.length },
+    /** The most triangles drawn for the boats at once, the triangles drawn for them from far off, and how many draws the whole harbour takes. */
+    cost: { fleet: close / 3, far: distant / 3, draws: group.children.length },
+    /**
+     * Takes boats out of the picture and puts them back: `isAway` answers for each boat of the
+     * plan, by its place in the list. A boat that is away leaves her berth empty, and her trailer or
+     * her mooring buoy where it was. Answers whether anything changed, so the caller knows to draw
+     * again and to cast the shadows again. Nothing here says when a boat is away: that is the caller's.
+     */
+    away(isAway: (index: number) => boolean): boolean {
+      let changed = false
+      plan.boats.forEach((b, index) => {
+        const out = isAway(index)
+        if (out === !!gone[index]) return
+        gone[index] = out ? 1 : 0
+        changed = true
+        for (const fine of [true, false]) {
+          const [start, count] = runs[index][fine ? 'near' : 'far']
+          // Away, every corner of her is one point, and a triangle with no area draws nothing and casts nothing.
+          if (out) for (let v = start; v < start + count; v++) positions.set([b.x, waterLevel, b.z], v * 3)
+          else set(model(b, fine), berth(b), start)
+          position.addUpdateRange(start * 3, count * 3)
+        }
+      })
+      if (changed) position.needsUpdate = true
+      return changed
+    },
+    /**
+     * How lit the boats' lights are, from 0 by day to 1 at night: the cabin windows of the boats
+     * drawn with someone aboard, and the masthead lamps of the boats at moorings. At 0 every corner
+     * has the colour it was built with.
+     */
+    lights(share: number): void {
+      const step = Math.round(Math.min(1, Math.max(0, share)) * 32)
+      if (step === lit8) return
+      lit8 = step
+      for (const { start, count, base, glow } of lamps)
+        for (let v = start; v < start + count; v++) for (let c = 0; c < 3; c++) colours[v * 3 + c] = base[c] + ((glow[c] - base[c]) * step) / 32
+      colour.needsUpdate = true
+    },
     dispose() {
       group.traverse((o) => {
         if (o instanceof T.Mesh) {

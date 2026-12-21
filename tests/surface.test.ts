@@ -1,0 +1,125 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { courseRun, grainBytes, groundLevel, paneOf, strength } from '../src/atlas/surface'
+import { cut, difference } from '../src/atlas/tone'
+import { linear, scaled, type RGB } from '../src/atlas/sky'
+import { survey } from '../src/content/streetscape'
+import { tints } from '../src/atlas/street/surround'
+
+test('surfaces: the grain is the same on every visit and centred, so a surface keeps its own colour on average', () => {
+  const { data, size } = grainBytes()
+  assert.equal(data.length, size * size * 4)
+  assert.deepEqual([...grainBytes().data.slice(0, 64)], [...data.slice(0, 64)], 'made the same way twice')
+  for (const [c, name] of [[0, 'fine grain'], [1, 'broad patches'], [2, 'streaks']] as const) {
+    let sum = 0,
+      low = 255,
+      high = 0
+    for (let at = 0; at < size * size; at++) {
+      const v = data[at * 4 + c]
+      sum += v
+      low = Math.min(low, v)
+      high = Math.max(high, v)
+    }
+    const mean = sum / (size * size)
+    assert.ok(Math.abs(mean - 127.5) < 0.75, `${name}: mean ${mean.toFixed(2)} of 255`)
+    assert.ok(low === 0 || high === 255, `${name} fills its range (${low} to ${high})`)
+  }
+  // The streaks run along the tile's second axis: a column changes far less than a row.
+  const at = (i: number, j: number) => data[(j * size + i) * 4 + 2]
+  let across = 0,
+    along = 0
+  for (let k = 0; k < size - 1; k++) {
+    across += Math.abs(at(k + 1, 40) - at(k, 40))
+    along += Math.abs(at(40, k + 1) - at(40, k))
+  }
+  assert.ok(across > along * 2, `across ${across}, along ${along}`)
+})
+
+test('surfaces: the grain at its strongest stays under what the eye tells apart side by side, on every colour of the present scene', () => {
+  const found = new Set<string>()
+  const read = (text: string) => {
+    for (const hex of text.match(/#[0-9a-fA-F]{6}\b/g) ?? []) found.add(hex.toLowerCase())
+  }
+  read(JSON.stringify(survey))
+  read(readFileSync(new URL('../src/atlas/street/today.ts', import.meta.url), 'utf8'))
+  read(JSON.stringify(tints))
+  assert.ok(found.size > 100)
+  // The furthest the grain and streaks together move a wall above its foot, and the grain and patches a roof.
+  const wall = (strength.grain + strength.streaks) / 2,
+    roof = (strength.grain + strength.patches + strength.course) / 2
+  let worstWall = 0,
+    worstRoof = 0,
+    sum = 0
+  for (const hex of found) {
+    // The colour in the light of a plain day, as tone.test.ts lights it: half of full white is a fair middle.
+    const base = scaled(linear(hex), 0.6) as RGB
+    for (const sign of [-1, 1]) {
+      worstWall = Math.max(worstWall, difference(cut(base), cut(scaled(base, 1 + sign * wall))))
+      worstRoof = Math.max(worstRoof, difference(cut(base), cut(scaled(base, 1 + sign * roof))))
+    }
+    // The typical move is a third of the extreme: the grain is a spread, not two values.
+    sum += difference(cut(base), cut(scaled(base, 1 + wall / 3)))
+  }
+  const typical = sum / found.size
+  // CIEDE2000: 1 is about the least the eye can see, 2 is plain side by side.
+  assert.ok(typical < 1, `typical ${typical.toFixed(2)}`)
+  assert.ok(worstWall < 3.2, `a wall's darkest and lightest speck are ${worstWall.toFixed(2)} from its colour`)
+  assert.ok(worstRoof < 6.5, `a roof's are ${worstRoof.toFixed(2)}`)
+  // The shade at a wall's foot is shade, not grain: at most a tenth, and gone a little over a metre up.
+  assert.ok(strength.foot <= 0.1 && strength.footHeight <= 1.2)
+  assert.equal(groundLevel, 0.5)
+  assert.ok(courseRun > 0.3 && courseRun < 0.6, 'a course is the size of a row of roofing, not a stripe')
+})
+
+test('surfaces: every window has a number of its own from 1 to 255, and nothing else has one', () => {
+  const seen = new Set<number>()
+  for (let part = 1; part < 400; part++)
+    for (let face = 0; face < 12; face++) {
+      const pane = paneOf(part, face)
+      assert.ok(Number.isInteger(pane) && pane >= 1 && pane <= 255)
+      assert.equal(paneOf(part, face), pane)
+      seen.add(pane)
+    }
+  assert.ok(seen.size > 250, `${seen.size} of 255 numbers in use`)
+})
+
+test('surfaces: the grain is a define that a slow machine switches off, glass is only for the material windows are drawn with, and the land of a past year takes neither', async () => {
+  const T = await import('three')
+  const { surfaced, grained } = await import('../src/atlas/surface')
+  const { Surface } = await import('../src/atlas/geometry')
+  const wall = surfaced(new T.MeshLambertMaterial()),
+    glass = surfaced(new T.MeshPhongMaterial(), { grain: false, glass: true })
+  assert.ok('ATLAS_GRAIN' in wall.defines! && !('ATLAS_GLASS' in wall.defines!))
+  assert.ok('ATLAS_GLASS' in glass.defines! && !('ATLAS_GRAIN' in glass.defines!))
+  // Every surfaced material of one kind is drawn by one program.
+  assert.equal(wall.customProgramCacheKey(), surfaced(new T.MeshLambertMaterial()).customProgramCacheKey())
+  const version = wall.version
+  grained(false)
+  assert.ok(!('ATLAS_GRAIN' in wall.defines!) && wall.version > version, 'the grain goes, and the material is compiled again')
+  assert.ok('ATLAS_GLASS' in glass.defines!, 'glass stays glass without the grain')
+  grained(true)
+  assert.ok('ATLAS_GRAIN' in wall.defines! && !('ATLAS_GRAIN' in glass.defines!))
+  // For the first picture every patched material is drawn by the renderer's own shader, exactly as an unpatched one is.
+  const { bared } = await import('../src/atlas/surface')
+  const untouched = new T.MeshLambertMaterial()
+  bared(true)
+  assert.deepEqual(wall.defines, {})
+  assert.deepEqual(glass.defines, {})
+  assert.equal(wall.customProgramCacheKey(), untouched.customProgramCacheKey())
+  assert.equal(wall.onBeforeCompile, untouched.onBeforeCompile)
+  // Given back, the surfaces are what they were, and the material is compiled again.
+  const before = wall.version
+  bared(false)
+  assert.ok('ATLAS_GRAIN' in wall.defines! && 'ATLAS_GLASS' in glass.defines! && wall.version > before)
+  assert.equal(wall.customProgramCacheKey(), 'atlas-surface')
+  // A surface is plain unless it is asked to be finished: eras.ts and lots.ts never ask.
+  const land = new Surface()
+  land.tri([0, 0, 0], [1, 0, 0], [0, 0, 1], new T.Color('#888888'))
+  assert.equal(land.mesh().material.defines?.ATLAS_GRAIN, undefined)
+  assert.equal(land.mesh(undefined, true).material.defines?.ATLAS_GRAIN, '')
+  for (const file of ['eras.ts', 'lots.ts']) {
+    const source = readFileSync(new URL('../src/atlas/' + file, import.meta.url), 'utf8')
+    assert.ok(!/\.mesh\([^)]/.test(source) && !source.includes('surfaced'), `${file} draws its land as it always did`)
+  }
+})

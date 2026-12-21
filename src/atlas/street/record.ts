@@ -31,7 +31,8 @@ export type Item =
   | ({ kind: 'units'; only?: string[] } & Shop)
   | ({ kind: 'windows'; base: number; height: number; panes: number; trim?: string } & Span)
   | { kind: 'door'; at: number; wood?: boolean; paint?: string }
-  | ({ kind: 'slope'; paint: string; base: number; rise: number; depth: number; seams?: number; out?: number } & Span)
+  /** `valance`: a fabric valance of that depth at the front edge, where the present-day survey records one. */
+  | ({ kind: 'slope'; paint: string; base: number; rise: number; depth: number; seams?: number; out?: number; valance?: number } & Span)
   | { kind: 'barrel'; at: number; width: number; depth: number; base: number; paint: string }
   | ({
       kind: 'canopy'

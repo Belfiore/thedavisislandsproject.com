@@ -310,7 +310,7 @@ export function waterfront(data: AtlasData) {
   film.material.polygonOffsetUnits = -4
   film.receiveShadow = true
   film.name = 'Waterfront paint'
-  const ground = laid.mesh()
+  const ground = laid.mesh(undefined, true)
   ground.receiveShadow = true
   ground.name = 'Waterfront ground'
   // The paint takes no clicks of its own: a click on a runway's number lands on the runway.
