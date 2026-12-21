@@ -624,10 +624,38 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 
 ## cfl-8212 Witnesses in the sitting room
 
-- Sides: Chirnside uses Gehring and reports a grip on an arm. The AP names Zehring and her mother as witnesses in Delaney’s version. Milton Davis recalled a grip on a leg.
+- Sides: Chirnside uses Gehring and reports a grip on an arm. The AP names Zehring and her mother as witnesses in Delaney’s version. Milton Davis recalled a grip on a leg. TampaPix, presenting Kite-Powell, reprints Milton’s fuller retelling: a party, a big open porthole, a storm, and a leg blown out of Lucille’s hands.
 - Status: Unresolved. Retain the spellings, distinguish eyewitness accounts from retellings and avoid inferring the absence of anyone simply omitted.
-- Claims: clm-8218, clm-8219, clm-8220.
+- Claims: clm-8218, clm-8219, clm-8220, clm-8291.
 - To resolve: original testimony and eastbound passenger list.
+
+## cfl-8213 What the steward at the door heard
+
+- Sides: In Lowry’s account, a steward outside the cabin heard voices, stayed at the door, and had to be told that Davis had gone overboard. Another steward story, as TampaPix presents Kite-Powell, has a steward overhear Davis say he could go on living or end it, followed by a loud splash.
+- Status: Unresolved. The two steward accounts cannot both be a complete record of the same door. Neither original statement has been examined.
+- Claims: clm-8294, clm-8295.
+- To resolve: shipboard inquiry testimony and Lowry’s investigator file.
+
+## cfl-8214 Did Davis carry a large sum of cash?
+
+- Sides: Some stories say Davis had up to $50,000 in cash with him. Others say he hardly ever carried large amounts of money.
+- Status: Unresolved. Both statements are reported stories. No inventory of cash on the voyage has been examined.
+- Claims: clm-8297, clm-8298.
+- To resolve: contemporary inquiry records or a documented inventory.
+
+## cfl-8215 Was the Majestic voyage meant for a divorce?
+
+- Sides: One theory says Davis sailed to divorce Elizabeth Nelson, with Schindler to investigate her in Paris and Delaney to handle the divorce. Kite-Powell, as TampaPix presents him, notes that booking passage with a large party, including Davis Properties employees, casts doubt on that purpose.
+- Status: Unresolved. Both readings are interpretations of the passenger party. No divorce filing from the voyage has been examined.
+- Claims: clm-8300, clm-8301.
+- To resolve: contemporary correspondence, a divorce filing, or a passenger list that identifies every traveler.
+
+## cfl-8216 Was Lucille Zehring a Mack Sennett bathing beauty?
+
+- Sides: Contemporary press accepted the bathing-beauty billing. TampaPix notes that published lists of Mack Sennett bathing beauties do not include Lucille Zehring or Lucille Smith.
+- Status: Unresolved. Press usage is not the same as a confirmed studio credit.
+- Claims: clm-8303, clm-8304.
+- To resolve: a studio roster, a credited film appearance, or a contemporary contract.
 
 ## cfl-8241 When did bowling replace skating at the Coliseum?
 

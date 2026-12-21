@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 (Stories: TampaPix disappearance details for S008)
+
+- Added claims `clm-8290`–`clm-8305` from TampaPix `src-8217` (https://www.tampapix.com/dpdavis3.htm), attributing Kite-Powell material as that page presents it from *In Search of David Paul Davis*.
+- Added conflicts `cfl-8213` (steward accounts), `cfl-8214` (cash), `cfl-8215` (divorce purpose of the voyage) and `cfl-8216` (bathing-beauty billing). `cfl-8212` now includes Milton’s fuller TampaPix retelling (`clm-8291`).
+- Family genealogy on the TampaPix page was not catalogued.
+
 ## 2026-12-19 (Batch 110xx: Old Tampa Photos Davis Islands index)
 
 - New topic package `research/old-tampa-photos/` with link-only sources, assets and claims for the 31 index entries, plus events for the 1966 F-4C crash, the 1971 police helicopter crash, the 2012 C-17 landing and the 1967 Coliseum fire.

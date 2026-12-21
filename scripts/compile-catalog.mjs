@@ -52,6 +52,8 @@ clm-8221 clm-8222 clm-8223 clm-8224 clm-8225 clm-8226 clm-8227 clm-8228 clm-8229
 clm-8241 clm-8242 clm-8243 clm-8244 clm-8245 clm-8246 clm-8247 clm-8248 clm-8249 clm-8250 clm-8251 clm-8252 clm-8253 clm-8254
 clm-8261 clm-8262 clm-8263 clm-8264 clm-8265 clm-8266 clm-8267 clm-8268 clm-8269
 clm-8281 clm-8282 clm-8283 clm-8284 clm-8285 clm-8286 clm-8287 clm-8288 clm-8289
+clm-8290 clm-8291 clm-8292 clm-8293 clm-8294 clm-8295 clm-8296 clm-8297 clm-8298 clm-8299
+clm-8300 clm-8301 clm-8302 clm-8303 clm-8304 clm-8305
 clm-11035 clm-11036 clm-11037 clm-11038 clm-11039 clm-11040 clm-11041 clm-11042`.split(/\s+/)
 const claims = ids.map((id) => {
   const {
