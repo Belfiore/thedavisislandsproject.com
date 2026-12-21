@@ -18,6 +18,7 @@ import { PhotoCollection } from '@/components/gallery/collection'
 import type { GalleryItem } from '@/components/gallery/types'
 import { StatusDot } from './parts'
 import { OldTampaPhotos } from '@/components/old-tampa-photos'
+import { LinkedVideos } from '@/components/linked-videos'
 import { SheetBar, useScrolledPast } from '@/components/sheet-bar'
 import { ResizeHandle, usePanelWidth, useWide } from './resize'
 import { MemoriesPanel } from '@/components/resident-stories/memories-panel'
@@ -430,6 +431,8 @@ export default function StoryDrawer({
             </ol>
           </section>
         )}
+
+        <LinkedVideos slug={l.slug} compact />
 
         <OldTampaPhotos landmark={l.slug} />
 

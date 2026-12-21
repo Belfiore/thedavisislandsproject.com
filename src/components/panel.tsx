@@ -13,6 +13,8 @@ import type { IslandBuilding } from '@/content/island'
 import { Invite } from '@/community/invite'
 import { OldTampaPhotos } from './old-tampa-photos'
 import { entryBySlug } from '@/content/directory'
+import { stories } from '@/content/stories'
+import { LinkedVideos } from './linked-videos'
 import { PhotoCollection } from './gallery/collection'
 import { SheetBar, useScrolledPast } from './sheet-bar'
 import type { GalleryItem } from './gallery/types'
@@ -219,6 +221,16 @@ export function Panel({
               </Link>
               <Share />
             </div>
+            <LinkedVideos slug={p.slug} embed compact />
+            {stories
+              .filter((s) => s.eventPlace === p.slug)
+              .map((s) => (
+                <p key={s.id}>
+                  <Link className="textlink" href={'/stories/' + s.slug}>
+                    Read the story: {s.title}
+                  </Link>
+                </p>
+              ))}
             <OldTampaPhotos
               placeSlug={p.slug}
               gazetteerId={entryBySlug(p.slug)?.gazetteerId}

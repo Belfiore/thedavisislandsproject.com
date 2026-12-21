@@ -1,3 +1,12 @@
+# Linked videos on the C-17 event, the storm page and Peter O. Knight · December 21, 2026
+
+Branch `cursor/link-researched-videos-d128`, from main at `55479ce`. Not merged and not deployed. No new stories. Flower of Tampa (1958) is not presented as Davis Islands. Video files are not copied: every clip stays on YouTube, FOX 13 or Florida Memory.
+
+- **C-17 landing.** The existing story `/stories/an-airport-on-the-bay` is unchanged in its essay. It now points at the map event `c-17-wrong-airport-landing-2012`. Clicking that event on the 3D map opens the record with a Play control for the news report, watch links for the airplane on the ground and the departure, and a link to the story. The story still cites The Aviationist for the departure, and now also shows the same three clips. The YouTube player loads only after Play, so the map panel stays light.
+- **Storm page.** After the Helene and Milton gauges, a short “water on camera” section offers Play for the Helene surge clip and links the catalogued FOX 13 fire video and one 2023 drone flood clip. The second 2023 drone clip is left off so the page is not crowded.
+- **Peter O. Knight pin.** The landmark drawer links the 1:29 Betty Skelton Day excerpt (July 11, 1948) and the full Florida Memory film.
+- **Mirasol pin.** A 2009 promotional tour is linked, because that landmark already exists.
+
 # The storm replay: the freeze found and fixed, adaptive quality, and a stormier picture · December 20, 2026
 
 Branch `claude/storm-performance`, from main at `c89c54f`. Not merged and not deployed. Nothing under `research/`, `data/` or `src/atlas/` was edited, and the record the replay reads is unchanged. The full measurements, the ranked suspects and the steps for measuring on a graphics card are in `docs/pull-requests/storm-performance/README.md`, with before and after pictures beside it.
