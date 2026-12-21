@@ -1,0 +1,1036 @@
+// The island timeline (/timeline): the compiled cards and rows, the checks the compiler runs on the
+// editors' cards, the copy rules, the client index and Neighbors' memories.
+import assert from 'node:assert/strict'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import test from 'node:test'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import ts from 'typescript'
+import { MasterTimeline } from '../src/components/creation/timeline'
+import catalog from '../src/content/catalog.generated.json'
+import { chapters, evidenceText } from '../src/content/creation'
+import { eitherDate, eventDate, sortKey } from '../src/content/dates'
+import { essays } from '../src/content/essays'
+import { group } from '../src/content/evidence'
+import { collection } from '../src/content/photographs'
+import { stories } from '../src/content/stories'
+import {
+  categories,
+  categoryOrder,
+  claimById,
+  conflictById,
+  eraOfSortKey,
+  milestoneBySlug,
+  milestones,
+  rows,
+  sourceById,
+  storyLink,
+  timelineData,
+  timelineEras,
+} from '../src/content/timeline'
+import { cardsInYear, dateOf, timelineHref, timelineIndex } from '../src/content/timeline-index'
+import { moments } from '../src/content/village'
+import { memoryEra, readTimelineMemories, type MemoryDeps } from '../src/components/timeline/memories'
+import type { StorySummary } from '../src/resident-stories/types'
+// @ts-expect-error: a plain ES module without types
+import { agreesWithEvent, attachedConflicts, bannedHits, checkMilestone, cleanTitle, compileTimeline, contextOf, eventDate as compilerEventDate, evidenceText as compilerEvidenceText, isCleared, labelOf, loadInputs, numberTokens, parseRegister, placeholderDate, sortKey as compilerSortKey } from '../scripts/compile-timeline.mjs'
+
+const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
+const rules = json('src/content/timeline/copy-rules.json') as { banned: string[]; dashes: string[] }
+const inputs = loadInputs()
+const ctx = contextOf(inputs)
+const raw = (slug: string) => structuredClone(inputs.milestones.find((m: { slug: string }) => m.slug === slug))
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const landmarkSlugs = new Set((json('src/content/landmark-index.generated.json').landmarks as { slug: string }[]).map((l) => l.slug))
+const otp = json('src/content/old-tampa-photos.generated.json') as { events: { id: string; slug: string }[] }
+const houses = json('src/content/dp-davis-houses-compiled.json') as { houses: { slug: string }[]; timeline: { id: string }[] }
+const storms = json('src/content/storms-compiled.json') as { storms: { id: string }[] }
+const creationTimeline = json('src/content/creation.generated.json').timeline as { id: string }[]
+
+test('the published files are exactly what the compiler makes from research', () => {
+  assert.ok(existsSync('src/content/timeline.generated.json'), 'run npm run catalog')
+  const { generated, index } = compileTimeline(inputs)
+  assert.deepEqual(json('src/content/timeline.generated.json'), generated)
+  assert.deepEqual(json('src/content/timeline-index.generated.json'), index)
+})
+
+test('25 cards in date order, each in its era, with unique slugs', () => {
+  assert.equal(milestones.length, 25)
+  assert.equal(new Set(milestones.map((m) => m.slug)).size, 25)
+  milestones.forEach((m, i) => {
+    if (i) assert.ok(milestones[i - 1].when.sortKey <= m.when.sortKey, m.slug + ' is out of order')
+    assert.equal(m.era, eraOfSortKey(m.when.sortKey), m.slug)
+    assert.equal(m.when.sortKey, sortKey(m.when.start))
+    assert.equal(
+      m.when.text,
+      m.when.either ? eitherDate(m.when.start, m.when.end!) : eventDate(m.when.start, m.when.end, m.when.precision),
+      m.slug,
+    )
+    assert.equal(milestoneBySlug(m.slug), m)
+  })
+  assert.deepEqual(
+    milestones.filter((m) => m.when.either).map((m) => [m.slug, m.when.text, m.accountsDiffer]),
+    [
+      ['1924-10-06-dredges-start', 'October 6 or 10, 1924', true],
+      ['1926-10-12-davis-lost-at-sea', 'October 12 or 13, 1926', true],
+    ],
+  )
+  assert.deepEqual(
+    timelineEras.map((e) => e.key),
+    ['before', 'making', 'bust', 'filling', 'settled', 'storms'],
+  )
+  for (const e of timelineEras) assert.equal(e.firstYear, Number(milestones.find((m) => m.era === e.key)!.when.start.slice(0, 4)))
+  assert.equal(timelineData.intro.h1, 'Davis Islands, 1874 to today')
+  assert.equal(
+    timelineData.intro.lede,
+    "The island's story in 25 moments, from two small islands in Hillsborough Bay to today.",
+  )
+  assert.match(timelineData.asOf, /^\d{4}-\d{2}-\d{2}$/)
+})
+
+test('each card carries the label of its most cautious cited claim, and Accounts differ only for an open conflict', () => {
+  const expected: Record<string, [string, boolean]> = {
+    '1874-two-islands': ['Primary record', true],
+    '1924-03-04-city-takes-the-deal': ['Corroborated', false],
+    '1924-10-04-first-sale': ['Corroborated', true],
+    '1924-10-06-dredges-start': ['Unverified', true],
+    '1924-11-08-wooden-bridge': ['Corroborated', false],
+    '1925-mediterranean-revival': ['Corroborated', false],
+    '1925-10-24-every-lot-sold': ['Unverified', true],
+    '1925-12-15-coliseum-opens': ['Corroborated', false],
+    '1926-06-boom-ends': ['Primary record', false],
+    '1926-08-stone-and-webster': ['Corroborated', false],
+    '1926-10-12-davis-lost-at-sea': ['Corroborated', true],
+    '1927-hospital': ['Primary record', true],
+    '1928-05-16-permanent-bridge': ['Corroborated', true],
+    '1929-pool': ['Corroborated', false],
+    '1934-06-airport': ['Unverified', true],
+    '1945-10-22-new-owners': ['Unverified', false],
+    '1954-08-10-park-auction': ['Unverified', false],
+    '1957-03-23-island-fills-in': ['Interpretation', true],
+    '1966-twin-bridges': ['Corroborated', true],
+    '1966-05-26-phantom-crash': ['Unverified', false],
+    '1967-01-26-coliseum-burns': ['Corroborated', false],
+    '2012-07-20-wrong-airport': ['Corroborated', false],
+    '2024-09-26-helene': ['Estimate', false],
+    '2024-11-teardowns': ['Corroborated', false],
+    today: ['Corroborated', false],
+  }
+  assert.deepEqual(milestones.map((m) => m.slug).sort(), Object.keys(expected).sort())
+  for (const m of milestones) {
+    const [word, differ] = expected[m.slug]
+    assert.equal(m.evidence, word, m.slug)
+    assert.equal(m.evidence, evidenceText[m.evidence_class])
+    assert.equal(m.evidence_class, labelOf(m.claims.map((id) => claimById(id).evidence_class)), m.slug)
+    assert.equal(m.accountsDiffer, differ, m.slug)
+    assert.equal(m.accountsDiffer, m.conflicts.some((id) => conflictById(id).open), m.slug)
+  }
+  // A resolved conflict is still shown in How we know, without Accounts differ.
+  const burns = milestoneBySlug('1967-01-26-coliseum-burns')!
+  assert.ok(burns.conflicts.includes('cfl-0040'))
+  assert.equal(conflictById('cfl-0040').open, false)
+})
+
+test('the main events are the cards and what rows.json marks as covered by them', () => {
+  const main = new Set([
+    ...milestones.flatMap((m) => m.events),
+    ...inputs.rows.covered.map((c: { id: string }) => c.id).filter((id: string) => id.startsWith('evt-')),
+  ])
+  const contract = [
+    '0001', '0009', '0016', '0017', '0019', '0022', '0024', '0026', '0027', '0028', '1222', '2208', '4203',
+    '7201', '9302', '9305', '9314', '9406', '9408', '9413', '9414', '9501', '9507', '9514', '9515', '9518',
+    '9906', '9907', '9909', '11001', '11003', '2201',
+  ].map((n) => 'evt-' + n)
+  assert.deepEqual([...main].sort(), contract.sort())
+  for (const id of main) assert.ok(!rows.some((r) => r.id === id || r.events.includes(id)), id + ' is also a row')
+})
+
+test('held events and intake are listed with their reasons, never as rows', () => {
+  assert.deepEqual(
+    timelineData.held.map((h) => h.id),
+    ['evt-9516', 'evt-9411', 'evt-9517', 'evt-9512', 'evt-9514', 'evt-9510'],
+  )
+  for (const h of timelineData.held) {
+    assert.ok(h.title.trim() && h.reason.trim(), h.id)
+    assert.ok(!rows.some((r) => r.id === h.id), h.id + ' is a row')
+  }
+  // evt-9514 is a card (the twin bridges); only its other half, the clubhouse, is held.
+  assert.equal(timelineData.held.find((h) => h.id === 'evt-9514')!.title, 'Davis Islands Country Club clubhouse demolished')
+  const refs = timelineData.intake.map((i) => i.ref)
+  assert.equal(new Set(refs).size, refs.length)
+  for (const id of inputs.rows.waterfront.intake) assert.ok(refs.includes(id), id)
+  for (const id of inputs.rows.intake.events) assert.ok(refs.includes(id), id)
+  for (const ref of refs.filter((r) => r.startsWith('landmark-index:'))) assert.ok(landmarkSlugs.has(ref.slice(15)), ref)
+  for (const i of timelineData.intake) assert.match(i.reason, /Needs intake review\.$/, i.ref)
+
+  // Every research event is on a card, a row, held, suppressed or listed for intake review (an event
+  // that sits only in a raw research file is listed, never shown), unless rows.json leaves its range
+  // out with a reason. Nothing is listed twice.
+  const num = (id: string) => Number(id.slice(4))
+  const excluded = inputs.rows.intake.excluded as { from: string; to: string; reason: string }[]
+  for (const x of excluded) assert.ok(x.reason.trim(), x.from)
+  const leftOut = (id: string) => excluded.some((x) => num(id) >= num(x.from) && num(id) <= num(x.to))
+  const main = new Set([...milestones.flatMap((m) => m.events), ...inputs.rows.covered.map((c: { id: string }) => c.id)])
+  const onRows = new Set(rows.flatMap((r) => [r.id, ...r.events]))
+  for (const id of inputs.research.events.keys() as Iterable<string>) {
+    if (!/^evt-\d+$/.test(id)) continue
+    const places = [main.has(id), onRows.has(id), refs.includes(id), leftOut(id)].filter(Boolean).length
+    const aside = timelineData.held.some((h) => h.id === id) || timelineData.suppressed.some((s) => s.id === id)
+    assert.ok(places === 1 || (aside && places === 0), `${id} is shown, listed or left out ${places} times`)
+  }
+  // The Helene and Milton events storms-compiled.json does not publish, and the flights no reading uses.
+  for (let n = 1224; n <= 1233; n++) assert.ok(refs.includes('evt-' + n), 'evt-' + n)
+  for (const id of ['evt-4201', 'evt-4202', 'evt-5202', 'evt-5208', 'evt-7202']) assert.ok(refs.includes(id), id)
+  const peak = timelineData.intake.find((i) => i.ref === 'evt-1225')!
+  assert.match(peak.reason, /A card already cites its claims: 2024-09-26-helene \(clm-1242\)\./)
+  assert.ok(!refs.includes('evt-3215'), 'permit records are left out')
+  // Each buildout reading names the flight it was read from, when research has that flight.
+  const flights = Object.fromEntries(rows.filter((r) => r.source === 'buildout').map((r) => [r.id, r.events]))
+  assert.deepEqual(flights, {
+    'snap-1938-39': [],
+    'snap-1965': ['evt-5201'],
+    'snap-1976': ['evt-5204'],
+    'snap-1981-82': ['evt-4206'],
+    'snap-1984': ['evt-5206'],
+    'snap-1995': ['evt-5209'],
+  })
+})
+
+test('every cited claim, conflict and source is in the file, and every card link resolves', () => {
+  const archive = new Set(collection.map((p) => '/archive/' + p.id))
+  for (const m of milestones) {
+    for (const id of m.claims) for (const s of claimById(id).sources) assert.ok(sourceById(s), s)
+    for (const id of m.conflicts)
+      for (const member of conflictById(id).members) for (const s of claimById(member).sources) assert.ok(sourceById(s), s)
+    for (const w of m.waived) assert.ok(w.reason.trim(), m.slug + ' ' + w.id)
+    const story = m.links.story
+    if (story?.kind === 'chapter') assert.ok(chapters.some((c) => c.slug === story.slug), story.slug)
+    if (story?.kind === 'story') assert.ok(stories.some((s) => s.slug === story.slug), story.slug)
+    if (story) assert.equal(storyLink(m)!.href, story.href)
+    else assert.equal(storyLink(m), null)
+    if (m.photo?.archive) assert.ok(archive.has(m.photo.archive), m.photo.archive)
+    if (m.links.page) assert.ok(m.links.page.href.startsWith('/'))
+    const url = new URL(m.links.map, 'https://example.test')
+    assert.equal(url.pathname, '/explore')
+    const keys = [...url.searchParams.keys()]
+    if (keys.length) assert.equal(keys[0], 'year', m.slug + ': year comes first')
+    const year = url.searchParams.get('year')
+    if (year) assert.ok(+year >= 1879 && +year <= 2026, m.slug)
+    const landmark = url.searchParams.get('landmark')
+    if (landmark) assert.ok(landmarkSlugs.has(landmark), landmark)
+    const place = url.searchParams.get('place')
+    if (place) assert.ok(otp.events.some((e) => e.slug === place), place)
+    const house = url.searchParams.get('house')
+    if (house) {
+      assert.equal(url.searchParams.get('layer'), 'houses')
+      assert.ok(houses.houses.some((h) => h.slug === house), house)
+    }
+  }
+  assert.equal(milestoneBySlug('today')!.links.map, '/explore')
+  assert.equal(milestoneBySlug('2024-11-teardowns')!.links.map, '/explore?year=2024&layer=houses&house=32-aegean-ave')
+  assert.equal(milestoneBySlug('1934-06-airport')!.photo!.archive, null)
+  assert.equal(milestoneBySlug('1925-mediterranean-revival')!.photo!.archive, '/archive/4242')
+  // The file carries exactly the claims How we know shows (cited, or members of a shown conflict) and
+  // the sources those claims cite, nothing more.
+  const shown = new Set([
+    ...milestones.flatMap((m) => m.claims),
+    ...milestones.flatMap((m) => m.conflicts.flatMap((id) => conflictById(id).members)),
+  ])
+  assert.deepEqual(Object.keys(timelineData.claims).sort(), [...shown].sort())
+  const cited = new Set(Object.values(timelineData.claims).flatMap((c) => c.sources))
+  assert.deepEqual(Object.keys(timelineData.sources).sort(), [...cited].sort())
+  assert.deepEqual(Object.keys(timelineData.conflicts).sort(), [...new Set(milestones.flatMap((m) => m.conflicts))].sort())
+})
+
+test('a conflict shows every claim that names it as one of its sides', () => {
+  for (const id of Object.keys(timelineData.conflicts)) {
+    const members = conflictById(id).members
+    for (const [claim, c] of inputs.research.claims as Map<string, { conflict_refs?: string[] }>)
+      if ((c.conflict_refs ?? []).includes(id)) assert.ok(members.includes(claim), `${claim} names ${id} but is not among its sides`)
+    for (const m of members) assert.ok(claimById(m), `${id} member ${m} is not in the file`)
+    assert.equal(new Set(members).size, members.length, id)
+  }
+  // The register's own lists come first: the Claims line, then a story pack's claims.
+  assert.deepEqual(conflictById('cfl-8211').members, ['clm-8215', 'clm-8216', 'clm-0083'])
+  assert.deepEqual(conflictById('cfl-9903').members, ['clm-8215', 'clm-8216', 'clm-8218', 'clm-8219', 'clm-9928', 'clm-9929'])
+  assert.equal(claimById('clm-0083').evidence, 'Unverified')
+  // The register keeps clm-8222 outside the cfl-9903 group, so it is not a side.
+  assert.ok(!conflictById('cfl-9903').members.includes('clm-8222'))
+})
+
+test('the figures come from the compiled records', () => {
+  const fills = milestoneBySlug('1957-03-23-island-fills-in')!
+  assert.equal(fills.photoState, 'figure')
+  assert.deepEqual(fills.figure!.data, { total: 1986, built: 1311, unclear: 393, vacant: 282, notRead: 28, claim: 'clm-5202' })
+  const helene = milestoneBySlug('2024-09-26-helene')!
+  assert.equal(helene.figure!.kind, 'gauge-helene')
+  if (helene.figure!.kind !== 'gauge-helene') return
+  const { points, peak, unit, claim } = helene.figure!.data
+  assert.equal(unit, 'ft MHHW')
+  assert.equal(claim, 'clm-1242')
+  assert.deepEqual(peak, { time: '2024-09-27T04:42:00Z', value: 7.2, navd88: 8.05 })
+  assert.equal(points.length, 72)
+  assert.equal(points[0][0], '2024-09-26T04:00:00Z')
+  for (const [, v] of points) assert.ok(Number.isFinite(v) && Number(v.toFixed(2)) === v, `${v} has more than 2 decimals`)
+  assert.ok(Math.max(...points.map(([, v]) => v)) <= peak.value, 'no hourly reading above the peak')
+})
+
+test('rows: counts, ids, links, labels and the titles the Village page uses', () => {
+  const count = (k: string) => rows.filter((r) => r.category === k).length
+  assert.deepEqual(
+    Object.fromEntries(categoryOrder.filter((k) => k !== 'memories').map((k) => [k, count(k)])),
+    { storms: 22, landmarks: 9, village: 22, davis: 10, sky: 6, law: 23, maps: 9 },
+  )
+  for (const c of categories)
+    assert.equal(c.count, c.key === 'main' ? 25 : c.key === 'memories' ? null : count(c.key), c.key)
+  assert.equal(new Set(rows.map((r) => r.id)).size, rows.length)
+  const order = (r: (typeof rows)[number]) => categoryOrder.indexOf(r.category)
+  rows.forEach((r, i) => {
+    assert.ok(r.href.startsWith('/'), r.id)
+    assert.ok(r.evidence.trim(), r.id)
+    assert.equal(r.era, eraOfSortKey(r.when.sortKey), r.id)
+    assert.equal(r.when.text, eventDate(r.when.start, r.when.end, r.when.precision), r.id)
+    for (const d of rules.dashes) assert.ok(!r.title.includes(d), r.id + ' title has a dash')
+    assert.ok(!/\b(?:cfl|clm|evt|src|ast)-\d{4,}\b/.test(r.title), r.id + ' title names a research id')
+    if (i) {
+      const p = rows[i - 1]
+      assert.ok(p.when.sortKey < r.when.sortKey || (p.when.sortKey === r.when.sortKey && (order(p) < order(r) || (order(p) === order(r) && p.id < r.id))), r.id)
+    }
+    if (r.source === 'storms' && r.evidence_class === 'unknown') assert.equal(r.evidence, 'No island record found')
+    else assert.equal(r.evidence, evidenceText[r.evidence_class!], r.id)
+    if (r.thumb) {
+      assert.ok(['evt-0021', 'evt-9908', 'evt-0031', 'evt-0030', 'evt-0032'].includes(r.id))
+      assert.ok(Number.isInteger(r.thumb.width) && r.thumb.width > 0 && Number.isInteger(r.thumb.height) && r.thumb.height > 0)
+      assert.match(r.thumb.credit, /^Burgert Brothers, .+\. Tampa-Hillsborough County Public Library System\. Public domain \(NoC-US\)\.$/)
+    }
+  })
+  assert.ok(rows.some((r) => r.source === 'storms' && r.evidence === 'No island record found'))
+  const row = (id: string) => rows.find((r) => r.id === id)!
+  assert.equal(row('evt-9410').when.text, '1927 to 1929')
+  assert.equal(row('evt-1202').when.text, 'September 18 to 19, 1926')
+  assert.equal(row('evt-0017'), undefined, 'a main event is never a row')
+  assert.equal(row('evt-0018').title, 'Bay Circle Section sale ($1,028,200; cumulative $2,711,782)')
+  assert.equal(row('evt-0020').title, 'First Davis Islands plats recorded (PB 10 pp. 52, 54)')
+  assert.equal(row('evt-0030').title, 'Bay Isle Commercial Building complete and photographed')
+  assert.equal(row('evt-11002').evidence, 'Unverified')
+  assert.equal(row('snap-1938-39').when.text, 'November 1938 to January 1939')
+  assert.equal(row('snap-1938-39').title, 'Between 286 and 814 of 1,986 parcels built')
+  assert.deepEqual(row('wf-tgh-2024').events, ['evt-9312', 'evt-9313'])
+  assert.equal(row('wf-tgh-2024').when.text, '2024')
+  assert.equal(row('vlg-bld-0005-1925-08/1926-04-construction').when.text, 'August 1925 to April 1926')
+  for (const s of timelineData.suppressed) assert.equal(rows.some((r) => r.id === s.id), false, s.id)
+
+  // Every village-change row is titled exactly as the Village page titles the same change.
+  const village = rows.filter((r) => r.source === 'village-changes')
+  assert.equal(village.length, 21)
+  for (const r of village) {
+    const [, building, date] = /^vlg-(bld-\d+)-(\d{4}(?:-\d{2}){0,2}(?:\/\d{4}(?:-\d{2}){0,2})?)-[a-z0-9-]+$/.exec(r.id)!
+    const twin = moments.filter((m) => m.kind === 'building' && m.building === building && m.date === date)
+    assert.ok(twin.some((m) => m.title === r.title), `${r.id}: "${r.title}" is not the Village title`)
+  }
+})
+
+test('every row links to a page that shows it', () => {
+  const rendered = new Map<string, Set<string>>()
+  const claimEvents = new Map(catalog.claims.map((c) => [c.id, c.eventIds as string[]]))
+  for (const s of stories) {
+    const events = new Set<string>()
+    for (const ref of essays[s.id].flatMap((p) => p.references))
+      for (const c of ref.startsWith('cfl-') ? group(ref).map((x) => x.id) : [ref])
+        for (const e of claimEvents.get(c) ?? []) events.add(e)
+    rendered.set(s.slug, events)
+  }
+  const preferred = ['first-land-sale', '1954-city-auction', '1926-real-estate-bust']
+  for (const r of rows) {
+    const url = new URL(r.href, 'https://example.test')
+    if (r.source === 'creation')
+      assert.ok(creationTimeline.some((e) => e.id === r.id) && r.href === '/stories/creation-1924-1926#timeline-' + r.id, r.id)
+    else if (r.source === 'storms') assert.ok(storms.storms.some((s) => s.id === r.id) && url.searchParams.get('event') === r.id, r.id)
+    else if (r.source === 'houses') assert.ok(houses.timeline.some((e) => e.id === r.id) && url.hash === '#event-' + r.id, r.id)
+    else if (r.source === 'old-tampa-photos') assert.ok(otp.events.some((e) => e.id === r.id && url.pathname === '/places/' + e.slug), r.id)
+    else if (r.source === 'waterfront') {
+      assert.equal(url.pathname, '/explore', r.id)
+      assert.ok(landmarkSlugs.has(url.searchParams.get('landmark')!), r.id)
+      assert.equal(url.searchParams.get('year'), r.when.start.slice(0, 4), r.id)
+    } else if (r.source === 'buildout') assert.equal(url.pathname + url.search, '/explore?year=' + r.when.start.slice(0, 4), r.id)
+    else if (r.source === 'village-changes') {
+      assert.equal(url.pathname + url.search, '/village?year=' + r.when.start.slice(0, 4), r.id)
+      assert.ok(+r.when.start.slice(0, 4) >= 1925, r.id)
+    }
+    else {
+      // A village sale links to the first story that shows it, else to the Village in its year.
+      const first = preferred.find((slug) => rendered.get(slug)!.has(r.id))
+      if (first) assert.equal(r.href, '/stories/' + first, r.id)
+      else assert.equal(r.href, '/village?year=' + r.when.start.slice(0, 4), r.id)
+    }
+  }
+})
+
+test('every creation row lands on its own row of the master timeline', (t) => {
+  // The story page shows the whole list (no starting era), so every row is on it.
+  assert.match(readFileSync('src/app/stories/creation-1924-1926/page.tsx', 'utf8'), /<MasterTimeline\s*\/>/)
+  const html = renderToStaticMarkup(createElement(MasterTimeline))
+  const list = html.slice(html.indexOf('<ol'))
+  // Until the list items carry any id, the anchors are still to come (contract 6.4 gives them to the
+  // integration agent): report it as to do. Once they carry one, every link must find its row.
+  if (!/<li\b[^>]*\sid="/.test(list))
+    t.todo("src/components/creation/timeline.tsx needs id={'timeline-' + e.id} on each row (contract 6.4)")
+  const creation = rows.filter((r) => r.source === 'creation')
+  assert.ok(creation.length > 0)
+  for (const r of creation) {
+    const target = decodeURIComponent(new URL(r.href, 'https://example.test').hash.slice(1))
+    assert.ok(list.includes(` id="${target}"`), `${r.href} has no row with id "${target}" on the creation page`)
+  }
+})
+
+test('the compiler stops on a card that breaks a rule', () => {
+  const rejects = (m: object, pattern: RegExp, c = ctx) => assert.throws(() => checkMilestone(m, c), pattern)
+  const pool = raw('1929-pool')
+  assert.equal(checkMilestone(pool, ctx).slug, '1929-pool')
+
+  rejects({ ...pool, claim_refs: [...pool.claim_refs, 'clm-99999'] }, /unknown claim clm-99999/)
+  rejects({ ...pool, event_refs: ['evt-99999'] }, /unknown event evt-99999/)
+  rejects({ ...pool, photo: { ...pool.photo, asset_ref: 'ast-99999' } }, /unknown asset ast-99999/)
+  const regraded = new Map(ctx.claims)
+  const sale = raw('1924-10-04-first-sale')
+  const cited = sale.claim_refs[0]
+  regraded.set(cited, { ...ctx.claims.get(cited), evidence_class: 'speculation' })
+  rejects(sale, new RegExp(`claim ${cited} is graded speculation`), { ...ctx, claims: regraded })
+  rejects({ ...pool, expected_classes: { ...pool.expected_classes, 'clm-0001': 'estimate' } }, /does not cite/)
+
+  rejects({ ...pool, date: { ...pool.date, start: '1930' } }, /disagrees with its first event/)
+  const med = raw('1925-mediterranean-revival')
+  rejects({ ...med, date: { start: '1925-06', end: null, precision: 'month' } }, /disagrees with its first event/)
+  rejects({ ...raw('1924-03-04-city-takes-the-deal'), date: { start: '1924-03-05', end: '1924-03-06', precision: 'day' } }, /disagrees/)
+  rejects({ ...pool, date: { start: '1929', end: '1929', precision: 'year' } }, /before it starts/)
+  rejects({ ...pool, era: 'filling' }, /falls in era bust/)
+
+  // An end comes from the record: an event's or a cited claim's end, or the unit after the latest event.
+  rejects({ ...pool, date: { start: '1929', end: '1931', precision: 'year' } }, /ends 1931, which is neither/)
+  assert.doesNotThrow(() => checkMilestone({ ...pool, date: { start: '1929', end: '1930', precision: 'year' } }, ctx))
+  assert.equal(checkMilestone(med, ctx).when.text, '1925 to 1926') // clm-9919 runs 1925 to 1926
+  rejects({ ...med, date: { ...med.date, end: '1928' } }, /ends 1928, which is neither/)
+  const teardowns = raw('2024-11-teardowns') // events on 2024-11-21 and 2025-08-15
+  assert.equal(checkMilestone(teardowns, ctx).when.text, 'November 2024 to August 2025')
+  rejects({ ...teardowns, date: { ...teardowns.date, end: '2025-10' } }, /month after its latest event \(2025-09\)/)
+  const webster = raw('1926-08-stone-and-webster') // ends with evt-9909, November to December 1927
+  assert.equal(checkMilestone(webster, ctx).when.text, 'August 1926 to December 1927')
+
+  // A day the accounts dispute reads "6 or 10", and only on a card that shows the open conflict.
+  const dredges = raw('1924-10-06-dredges-start')
+  assert.equal(checkMilestone(dredges, ctx).when.text, 'October 6 or 10, 1924')
+  assert.equal(checkMilestone({ ...dredges, date: { ...dredges.date, either: undefined } }, ctx).when.text, 'October 6 to 10, 1924')
+  assert.equal(checkMilestone(raw('1926-10-12-davis-lost-at-sea'), ctx).when.text, 'October 12 or 13, 1926')
+  const auction = raw('1954-08-10-park-auction') // a day range with no conflict on the card
+  rejects({ ...auction, date: { ...auction.date, either: true } }, /shows no open conflict/)
+  rejects({ ...dredges, date: { ...dredges.date, either: 'yes' } }, /must be true or left out/)
+  const boom = raw('1926-06-boom-ends')
+  rejects({ ...boom, conflict_refs: dredges.conflict_refs, date: { ...boom.date, either: true } }, /needs a range from one day/)
+
+  const assets = (status: string) => {
+    const map = new Map(ctx.assets)
+    map.set(pool.photo.asset_ref, { ...ctx.assets.get(pool.photo.asset_ref), rights_status: status })
+    return { ...ctx, assets: map }
+  }
+  for (const status of ['CC BY-NC 3.0', 'CC BY-ND 4.0', 'public_domain_candidate', 'credited_link', 'link only', 'in_copyright', 'Google ToS', 'not_checked'])
+    rejects(pool, /not cleared/, assets(status))
+  const burns = raw('1967-01-26-coliseum-burns')
+  // The Coliseum fire photograph is CC BY 3.0: it needs the licence, its URL, a title and a page.
+  rejects({ ...burns, photo: { ...burns.photo, credit: { ...burns.photo.credit, licence_url: null } } }, /needs credit\.licence_url/)
+  rejects({ ...burns, photo: { ...burns.photo, credit: { ...burns.photo.credit, title: null } } }, /needs credit\.title/)
+  rejects({ ...burns, photo: { ...burns.photo, credit: { ...burns.photo.credit, licence: 'CC BY 4.0' } } }, /"CC BY 4\.0" is not the asset's "CC BY 3\.0"/)
+  rejects({ ...pool, photo: { ...pool.photo, credit: { ...pool.photo.credit, licence: 'Free to use' } } }, /Public domain/)
+  // Every credit gives creator, date as catalogued, repository and the record page, for any licence.
+  for (const k of ['creator', 'date', 'repository', 'page_url']) {
+    rejects({ ...pool, photo: { ...pool.photo, credit: { ...pool.photo.credit, [k]: undefined } } }, new RegExp(`needs credit\\.${k}`))
+    rejects({ ...pool, photo: { ...pool.photo, credit: { ...pool.photo.credit, [k]: ' ' } } }, new RegExp(`needs credit\\.${k}`))
+  }
+  rejects(
+    { ...pool, photo: { ...pool.photo, credit: { ...pool.photo.credit, page_url: 'http://digitalcollections.hcplc.org/x' } } },
+    /https address/,
+  )
+  rejects(
+    { ...pool, photo: { ...pool.photo, credit: { ...pool.photo.credit, date: '1930' } } },
+    /does not give the date as catalogued, October 10, 1930/,
+  )
+  rejects({ ...pool, photo: { ...pool.photo, alt: 'Photo of the pool entrance.' } }, /Photo of/)
+  rejects({ ...pool, photo: { ...pool.photo, alt: 'image of the pool entrance.' } }, /Photo of/)
+  rejects({ ...pool, photo: { ...pool.photo, width: 0 } }, /positive integers/)
+  rejects({ ...pool, photo_state: 'wanted' }, /photo_state/)
+  rejects({ ...pool, photo: null }, /photo_state/)
+
+  rejects({ ...pool, title: 'One two three four five six seven' }, /title has 7 words/)
+  rejects({ ...pool, title: 'Pool' }, /title has 1 words/)
+  rejects({ ...pool, title: 'A pool: on the island' }, /colon/)
+  rejects({ ...pool, title: 'A pool opens?' }, /question mark/)
+  rejects({ ...pool, text: Array(46).fill('word').join(' ') }, /text has 46 words/)
+  rejects({ ...pool, text: 'The pool opened \u2014 on the island.' }, /an em dash/)
+  rejects({ ...pool, title: 'Pool \u2013 opens' }, /an en dash/)
+  rejects({ ...pool, photo: { ...pool.photo, caption: 'The pool \u2014 in 1930.' } }, /photo caption uses an em dash/)
+  for (const phrase of rules.banned) {
+    rejects({ ...pool, text: `Plain words, then ${phrase} here.` }, new RegExp(escape(phrase), 'i'))
+    rejects({ ...pool, text: `${phrase[0].toUpperCase() + phrase.slice(1)} at the start.` }, new RegExp(escape(phrase), 'i'))
+  }
+  rejects({ ...pool, text: 'It\u2019s worth noting that the pool opened.' }, /it's worth noting/)
+  rejects({ ...pool, links: { ...pool.links, page: { href: '/storms', text: 'A hidden gem' } } }, /page link text/)
+
+  rejects({ ...pool, text: pool.text + ' It cost 4,321 dollars.' }, /the number 4321/)
+  assert.doesNotThrow(() => checkMilestone({ ...pool, text: pool.text + ' It cost 4,321 dollars.', number_notes: { 4321: 'A test note.' } }, ctx))
+  rejects({ ...pool, text: pool.text + ' The water stood 3.75 feet deep.' }, /the number 3.75/)
+
+  // A postcard whose catalogue date is a placeholder (1900) never shows that date.
+  const postcard = (credit: object, photo: object = {}) => ({
+    ...pool,
+    photo: { ...pool.photo, asset_ref: 'ast-9701', ...photo, credit: { ...pool.photo.credit, ...credit } },
+  })
+  rejects(postcard({ date: '1900' }), /placeholder catalogue date 1900, which its credit\.date must not show/)
+  rejects(postcard({ date: 'Postcard, 1900' }), /credit\.date must not show/)
+  rejects(postcard({ date: 'Postcard, undated' }, { caption: 'A postcard of the island, 1900.' }), /its caption must not show/)
+  rejects(postcard({ date: 'Postcard, undated' }, { alt: 'A 1900 postcard of the bay.' }), /its alt must not show/)
+  rejects(postcard({ date: 'Postcard' }), /must say "Postcard, undated" or give the period "circa 1900s"/)
+  assert.doesNotThrow(() => checkMilestone(postcard({ date: 'Postcard, undated' }), ctx))
+  assert.doesNotThrow(() => checkMilestone(postcard({ date: 'Circa 1900s' }), ctx))
+
+  const islands = raw('1874-two-islands')
+  rejects({ ...islands, conflict_refs: [] }, /open conflict cfl-0001 is attached/)
+  rejects({ ...pool, conflicts_waived: { 'cfl-0040': 'A reason.' } }, /waives conflict cfl-0040/)
+  rejects({ ...pool, conflict_refs: ['cfl-0040'] }, /shows conflict cfl-0040/)
+  rejects({ ...pool, conflict_refs: ['cfl-9999'] }, /unknown conflict cfl-9999/)
+  const bridge = raw('1924-11-08-wooden-bridge')
+  rejects({ ...bridge, conflicts_waived: { ...bridge.conflicts_waived, 'cfl-0006': ' ' } }, /no reason/)
+  // A claim tied to a level-three register entry (the waterfront batch) meets its open conflict.
+  const airport = raw('1934-06-airport')
+  const runway = {
+    ...airport,
+    claim_refs: [...airport.claim_refs, 'clm-9320'],
+    expected_classes: { ...airport.expected_classes, 'clm-9320': ctx.claims.get('clm-9320').evidence_class },
+  }
+  rejects(runway, /open conflict cfl-9302 is attached to a cited claim but neither shown nor waived/)
+  assert.equal(checkMilestone({ ...runway, conflict_refs: [...runway.conflict_refs, 'cfl-9302'] }, ctx).accountsDiffer, true)
+
+  rejects({ ...pool, links: { ...pool.links, map: { year: 1929, landmark: 'nowhere' } } }, /unknown landmark nowhere/)
+  rejects({ ...pool, links: { ...pool.links, map: { year: 1870 } } }, /outside/)
+  rejects({ ...pool, links: { ...pool.links, map: { place: 'nowhere' } } }, /unknown place nowhere/)
+  rejects({ ...pool, links: { ...pool.links, map: { layer: 'houses', house: 'nowhere' } } }, /unknown house nowhere/)
+  rejects({ ...pool, links: { ...pool.links, story: 'Not A Slug' } }, /bad story link/)
+})
+
+test('the compiler stops when the list of cards or the rows break a rule', () => {
+  const variant = (change: (i: typeof inputs) => void) => {
+    const copy = { ...inputs, milestones: structuredClone(inputs.milestones), rows: structuredClone(inputs.rows) }
+    change(copy)
+    return () => compileTimeline(copy)
+  }
+  assert.throws(
+    variant((i) => ([i.milestones[0], i.milestones[1]] = [i.milestones[1], i.milestones[0]])),
+    /date order/,
+  )
+  assert.throws(variant((i) => (i.milestones[3].slug = i.milestones[2].slug)), /repeats/)
+  assert.throws(variant((i) => (i.milestones = i.milestones.slice(0, 19))), /between 20 and 30/)
+  // A row from an event no compiled page publishes.
+  assert.throws(variant((i) => i.rows.categories.law.push('evt-9516')), /evt-9516 is given a category, but no compiled page publishes it/)
+  // A published event that is neither a card, suppressed nor categorized.
+  assert.throws(
+    variant((i) => (i.rows.categories.law = i.rows.categories.law.filter((id: string) => id !== 'evt-0002'))),
+    /evt-0002 \(published by creation\) is neither on a card, suppressed with a reason, nor in a category/,
+  )
+  // One event in two categories.
+  assert.throws(variant((i) => i.rows.categories.maps.push('evt-0002')), /evt-0002 is in two categories/)
+  // Suppressions need a reason and must match something.
+  assert.throws(variant((i) => (i.rows.suppressed[0].reason = '')), /no reason/)
+  assert.throws(variant((i) => i.rows.suppressed.push({ id: 'vlg-bld-9999-1950-fire', reason: 'A test.' })), /matches no row/)
+  assert.throws(variant((i) => i.rows.suppressed.push({ id: 'evt-9516', reason: 'A test.' })), /no compiled page publishes it/)
+  // A main event cannot also be a row.
+  assert.throws(variant((i) => i.rows.categories.law.push('evt-0016')), /on a card and also/)
+  // Every waterfront milestone is a row, a suppression or intake.
+  assert.throws(
+    variant((i) => (i.rows.waterfront.intake = i.rows.waterfront.intake.filter((id: string) => id !== 'wf-yacht-club-2004'))),
+    /wf-yacht-club-2004 .* is neither a row, suppressed nor intake/,
+  )
+  // A waterfront row joins an event of its own year.
+  assert.throws(variant((i) => (i.rows.waterfront.rows[0].events = ['evt-9302'])), /dated 1927, not 1925/)
+  // Every buildout reading is a row or covered by a card.
+  assert.throws(variant((i) => i.rows.buildout.rows.pop()), /snap-1995 is neither a row nor covered/)
+  // A thumbnail must be cleared (ast-0029 is in copyright).
+  assert.throws(variant((i) => (i.rows.thumbs[0].asset = 'ast-0029')), /ast-0029 has rights .* which are not cleared/)
+  // Its one-line credit prints the catalogue date, so a placeholder date stops the build.
+  assert.throws(variant((i) => (i.rows.thumbs[0].asset = 'ast-9701')), /thumbnail ast-9701 has a placeholder catalogue date \(1900\)/)
+  // A buildout reading names its own flight: the same day and the same flight number.
+  assert.throws(variant((i) => (i.rows.buildout.rows[1].events = ['evt-5202'])), /snap-1965 \(1965-10-27\) names evt-5202, dated 1973-09-13/)
+  assert.throws(variant((i) => (i.rows.buildout.rows[1].events = ['evt-9999'])), /snap-1965 names unknown event evt-9999/)
+  // A range left out of intake review needs a reason.
+  assert.throws(variant((i) => (i.rows.intake.excluded[0].reason = ' ')), /excluded range evt-3201 to evt-3231 has no reason/)
+  // Without the exclusion, the permit records are listed for intake review like any other event.
+  const permits = compileTimeline({ ...inputs, rows: { ...inputs.rows, intake: { ...inputs.rows.intake, excluded: [] } } })
+  assert.equal(permits.generated.intake.filter((i: { ref: string }) => /^evt-32\d\d$/.test(i.ref)).length, 31)
+  // A record with nothing to grade it fails by name (F8): a village sale with no claims.
+  const village = structuredClone(inputs.compiled.village)
+  village.sales.find((s: { id: string }) => s.id === 'evt-2203').claims = []
+  assert.throws(() => compileTimeline({ ...inputs, compiled: { ...inputs.compiled, village } }), /village sale evt-2203 has no claims to grade it/)
+  // Era copy follows the copy rules.
+  assert.throws(
+    () => compileTimeline({ ...inputs, eras: inputs.eras.map((e: { key: string }) => (e.key === 'bust' ? { ...e, sentence: 'A pivotal time.' } : e)) }),
+    /pivotal/,
+  )
+})
+
+test('compiler helpers', () => {
+  assert.equal(cleanTitle('Dredging begins (Oct. 6 or Oct. 10, 1924; cfl-0008)'), 'Dredging begins (Oct. 6 or Oct. 10, 1924)')
+  assert.equal(cleanTitle('Temporary wooden bridge from De Leon Street opens (cfl-0006)'), 'Temporary wooden bridge from De Leon Street opens')
+  assert.equal(cleanTitle('A title with no ids (1925)'), 'A title with no ids (1925)')
+  assert.equal(cleanTitle('A sale; see clm-0055'), 'A sale')
+  assert.deepEqual(numberTokens('In 1925 a $1,683,582 sale, 129.7 acres, 12:42 a.m., 7 lots and 13-story towers.'), [
+    '1925',
+    '1683582',
+    '129.7',
+    '12:42',
+    '13',
+  ])
+  assert.equal(labelOf(['verified_primary_fact', 'corroborated_fact']), 'corroborated_fact')
+  assert.equal(labelOf(['corroborated_fact', 'estimate', 'verified_primary_fact']), 'estimate')
+  assert.equal(labelOf(['interpretation', 'estimate']), 'interpretation')
+  assert.equal(labelOf(['unverified_assertion', 'community_recollection']), 'unverified_assertion')
+  assert.throws(() => labelOf([], 'Timeline row evt-0000'), /Timeline row evt-0000 has no evidence class to grade it/)
+  assert.throws(() => labelOf(['certain'], 'Timeline row evt-0000'), /Timeline row evt-0000 has unknown evidence class certain/)
+  for (const s of ['public_domain', 'public_domain (NoC-US)', 'NoC-US', 'no_known_copyright_restrictions', 'CC BY 3.0', 'CC BY-SA 4.0'])
+    assert.equal(isCleared(s), true, s)
+  for (const s of ['CC BY-NC 3.0', 'CC BY-NC-SA 4.0', 'CC BY-ND 4.0', 'link only', 'credited_link', 'in_copyright', 'in_copyright (fair use)', 'Google ToS', 'public_domain_candidate', 'not_checked', '', undefined])
+    assert.equal(isCleared(s), false, String(s))
+  assert.ok(agreesWithEvent({ start: '1925', precision: 'year' }, { start: '1925', precision: 'year' }))
+  assert.ok(agreesWithEvent({ start: '2024-11', precision: 'month' }, { start: '2024-11-21', precision: 'day' }))
+  assert.ok(!agreesWithEvent({ start: '2024-11-21', precision: 'day' }, { start: '2024-11', precision: 'month' }))
+  assert.ok(!agreesWithEvent({ start: '1924-10-06', precision: 'day' }, { start: '1924-10-06', precision: 'range' }))
+  assert.ok(!agreesWithEvent({ start: '1925', precision: 'year' }, { start: '1926-01-01', precision: 'day' }))
+  // clm-0058 has no conflict_refs of its own, but the register lists it under cfl-2202.
+  assert.ok(attachedConflicts(['clm-0058'], ctx).includes('cfl-2202'))
+  assert.deepEqual(bannedHits('A gem of a day', rules), ['"gem"'])
+  assert.deepEqual(bannedHits('Good management', rules), [])
+  assert.deepEqual(bannedHits('It\u2019s worth noting', rules), ['"it\'s worth noting"'])
+  assert.deepEqual(bannedHits('1924\u20131926', rules), ['an en dash'])
+  // A phrase is the same phrase across a line break, a tab, two spaces or a no-break space.
+  assert.deepEqual(bannedHits('rich\nhistory', rules), ['"rich history"'])
+  assert.deepEqual(bannedHits('Rich  history', rules), ['"rich history"'])
+  assert.deepEqual(bannedHits('A\u00a0glimpse of the bay', rules), ['"a glimpse"'])
+  assert.deepEqual(bannedHits('It ushered\tin a new age', rules), ['"ushered in"'])
+  assert.deepEqual(bannedHits('This marked a turning\n   point', rules), ['"marked a turning point"'])
+  assert.deepEqual(bannedHits('rich\n\nhistory of it\u2019s\u00a0worth noting', rules), ['"rich history"', '"it\'s worth noting"'])
+
+  // The register's level-three entries (the waterfront batch: "### cfl-NNNN", a dash, the title, and
+  // Position A and B in place of Sides) parse like the others.
+  const register = parseRegister(inputs.register)
+  for (const id of ['cfl-9301', 'cfl-9302', 'cfl-9303']) {
+    const c = register.get(id)
+    assert.ok(c, id)
+    assert.ok(c.title && !/^[\u2013\u2014-]/.test(c.title), `${id} title "${c.title}"`)
+    assert.match(c.sides, /^Position A \([^)]+\): .+ Position B \([^)]+\): .+/, id)
+    assert.ok(c.status && c.open, id)
+  }
+  assert.match(register.get('cfl-9302').title, /^Peter O\. Knight Airport \(KTPF\) runway lengths/)
+  assert.match(register.get('cfl-9303').status, /^Open\./)
+  // Their fields stop at the next entry: cfl-9301 does not take cfl-9302's positions.
+  assert.ok(!register.get('cfl-9301').sides.includes('Runway'))
+  assert.equal(register.get('cfl-0001').title, 'Names of the two islands')
+  assert.ok(attachedConflicts(['clm-9320'], ctx).includes('cfl-9302'))
+  assert.deepEqual(ctx.conflicts.get('cfl-9302').members, ['clm-9320', 'clm-9321'])
+  // Every conflict a research claim names has a register entry.
+  for (const [id, c] of ctx.claims as Map<string, { conflict_refs?: string[] }>)
+    for (const ref of c.conflict_refs ?? []) assert.ok(ctx.conflicts.has(ref), `${id} names ${ref}, which the register parser does not find`)
+
+  // A catalogue date the research calls a placeholder, and the period it gives instead.
+  assert.deepEqual(placeholderDate(ctx.assets.get('ast-9701')), { date: '1900', period: 'circa 1900s' })
+  assert.equal(placeholderDate(ctx.assets.get('ast-9530')), null)
+})
+
+test('the compiler says dates and evidence words exactly as the site does', () => {
+  assert.deepEqual(compilerEvidenceText, evidenceText)
+  const all = [...milestones.map((m) => m.when), ...rows.map((r) => r.when)]
+  for (const w of all) {
+    assert.equal(compilerEventDate(w.start, w.end, w.precision), eventDate(w.start, w.end, w.precision))
+    assert.equal(compilerSortKey(w.start), sortKey(w.start))
+  }
+  for (const [start, end, precision] of [
+    ['1926-06', '1926-09', 'month'],
+    ['1950', null, 'decade'],
+    ['1924-10-30', '1924-11-03', 'range'],
+    ['2015-09-02', '2022', 'range'],
+    ['1905', null, 'approximate'],
+    // A start coarser than its end: compared at the shorter length.
+    ['1926', '1926-09', 'range'],
+    ['1926', '1927-03', 'range'],
+    ['1926-06', '1926-07-01', 'range'],
+    ['1926-06', '1926-07-15', 'range'],
+  ] as [string, string | null, string][])
+    assert.equal(compilerEventDate(start, end, precision), eventDate(start, end, precision))
+})
+
+/** Every file under a folder, or none if it does not exist. */
+function files(dir: string): string[] {
+  if (!existsSync(dir)) return []
+  return readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry)
+    return statSync(path).isDirectory() ? files(path) : [path]
+  })
+}
+
+/** A TypeScript or TSX file as a syntax tree. */
+const parse = (file: string, code = readFileSync(file, 'utf8')) =>
+  ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+/** The character references JSX turns into text: numeric ones and the named ones copy is likely to use. */
+const named: Record<string, string> = {
+  amp: '&', apos: "'", quot: '"', lt: '<', gt: '>', nbsp: '\u00a0', mdash: '\u2014', ndash: '\u2013',
+  lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201c', rdquo: '\u201d', hellip: '\u2026', middot: '\u00b7',
+}
+const decode = (text: string) =>
+  text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref: string) =>
+    ref[0] !== '#'
+      ? (named[ref.toLowerCase()] ?? whole)
+      : String.fromCodePoint(/^#x/i.test(ref) ? parseInt(ref.slice(2), 16) : Number(ref.slice(1))),
+  )
+/**
+ * Every string a component can show, read from its syntax tree: JSX text (whatever sits beside it in
+ * braces), attribute strings, string literals and the fixed parts of template literals, with JSX
+ * character references decoded. Expressions (Resident Stories data among them) are never read, and
+ * import paths are not copy.
+ */
+function uiStrings(file: string, code?: string) {
+  const out: string[] = []
+  const visit = (node: ts.Node): void => {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return
+    if (ts.isJsxText(node)) {
+      if (!node.containsOnlyTriviaWhiteSpaces) out.push(decode(node.text))
+    } else if (
+      ts.isStringLiteral(node) ||
+      ts.isNoSubstitutionTemplateLiteral(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node)
+    )
+      out.push(decode(node.text))
+    ts.forEachChild(node, visit)
+  }
+  visit(parse(file, code))
+  return out
+}
+/** Every JSX element: its tag and its attributes (a string, true when bare, null when computed). */
+function jsxElements(file: string, code?: string) {
+  const out: { tag: string; attrs: Map<string, string | true | null> }[] = []
+  const visit = (node: ts.Node): void => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const attrs = new Map<string, string | true | null>()
+      for (const a of node.attributes.properties) {
+        if (!ts.isJsxAttribute(a)) continue
+        const init = a.initializer
+        const inner = init && ts.isJsxExpression(init) ? init.expression : init
+        attrs.set(
+          a.name.getText(),
+          !init ? true : inner && (ts.isStringLiteral(inner) || ts.isNoSubstitutionTemplateLiteral(inner)) ? inner.text : null,
+        )
+      }
+      out.push({ tag: node.tagName.getText(), attrs })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(parse(file, code))
+  return out
+}
+/** The page's own source files: the timeline components and the route. */
+const pageSources = () => [...files('src/components/timeline'), ...files('src/app/timeline')].filter((f) => /\.tsx?$/.test(f))
+
+test('the copy check reads every string a component can show', () => {
+  // The fixture puts a banned phrase in each shape a pattern over the source text would miss.
+  const hits = new Set(uiStrings('tests/fixtures/timeline-copy.tsx').flatMap((text) => bannedHits(text, rules)))
+  assert.deepEqual([...hits].sort(), [
+    '"delve"',
+    '"gem"',
+    '"hidden gem"',
+    '"iconic"',
+    '"it\'s worth noting"',
+    '"marked a turning point"',
+    '"pivotal"',
+    '"rich history"',
+    '"tapestry"',
+    'an em dash',
+  ])
+  // Interpolated text is split at the braces and read on both sides; imports are skipped.
+  const strings = uiStrings('sample.tsx', "import x from 'gem'\nexport const A = () => <p>Showing {n} main events and {m} storms.</p>")
+  assert.deepEqual(strings, ['Showing ', ' main events and ', ' storms.'])
+  const elements = jsxElements('sample.tsx', 'export const A = () => <label><input type="checkbox" name="show" checked={on} /></label>')
+  assert.deepEqual(
+    elements.map((e) => [e.tag, Object.fromEntries(e.attrs)]),
+    [['label', {}], ['input', { type: 'checkbox', name: 'show', checked: null }]],
+  )
+})
+
+test('the timeline copy follows the house rules', (t) => {
+  const check = (what: string, text: string | null | undefined) => {
+    if (text == null) return
+    const hits = bannedHits(text, rules)
+    assert.deepEqual(hits, [], `${what}: "${text}"`)
+  }
+  check('h1', timelineData.intro.h1)
+  check('lede', timelineData.intro.lede)
+  for (const e of timelineEras) for (const k of ['title', 'span', 'sentence'] as const) check(`era ${e.key} ${k}`, e[k])
+  for (const c of categories) check('category ' + c.key, c.name)
+  for (const m of milestones) {
+    for (const [k, v] of [
+      ['title', m.title],
+      ['text', m.text],
+      ['alt', m.photo?.alt],
+      ['caption', m.photo?.caption],
+      ['credit creator', m.photo?.credit.creator],
+      ['credit date', m.photo?.credit.date],
+      ['credit repository', m.photo?.credit.repository],
+      ['credit licence', m.photo?.credit.licence],
+      ['figure caption', m.figure?.caption],
+      ['figure alt', m.figure?.alt],
+      ['holder', m.linkOut?.holder],
+      ['page link', m.links.page?.text],
+    ] as const)
+      check(`${m.slug} ${k}`, v)
+    for (const w of m.waived) check(`${m.slug} waiver ${w.id}`, w.reason)
+  }
+  // Row titles the compiler writes itself (the buildout readings). Other row titles are the published
+  // titles of the source pages, shown verbatim; the rows test checks those for dashes and research ids.
+  for (const r of rows) {
+    if (r.source === 'buildout') check(`row ${r.id}`, r.title)
+    check(`row ${r.id} thumb alt`, r.thumb?.alt)
+    check(`row ${r.id} thumb credit`, r.thumb?.credit)
+  }
+  for (const t of inputs.rows.thumbs) check(`thumb ${t.row} alt`, t.alt)
+  for (const s of timelineData.suppressed) check(`suppressed ${s.id}`, s.reason)
+  for (const h of timelineData.held) check(`held ${h.id}`, h.reason)
+  for (const i of timelineData.intake) check(`intake ${i.ref}`, i.reason)
+
+  // The page's own words: every string the timeline components and route can show, read from their
+  // syntax trees (see uiStrings). Resident Stories data arrives in expressions, never literals, so it
+  // is not checked here. No source file may hold a literal em or en dash, in comments either.
+  const sources = pageSources()
+  if (!sources.some((f) => f.endsWith('.tsx'))) t.diagnostic('src/components/timeline has no components yet')
+  for (const f of sources) {
+    for (const text of uiStrings(f)) check(f, text)
+    for (const d of rules.dashes) assert.ok(!readFileSync(f, 'utf8').includes(d), f + ' has a dash in its source')
+  }
+})
+
+test('nothing lets a reader submit, suggest, vote on or report a timeline event', () => {
+  for (const f of files('src/app/timeline')) {
+    assert.ok(!/(^|\/)route\.[jt]sx?$/.test(f), f + ' is a route handler')
+    assert.ok(!/['"]use server['"]/.test(readFileSync(f, 'utf8')), f + ' has a server action')
+  }
+  for (const f of files('src/components/timeline')) {
+    const code = readFileSync(f, 'utf8')
+    assert.ok(!/<form\b/i.test(code), f + ' has a form')
+    assert.ok(!/['"]use server['"]/.test(code), f + ' has a server action')
+    assert.ok(!/method:\s*['"](?:POST|PUT|PATCH|DELETE)['"]/i.test(code), f + ' sends data')
+  }
+  // The page renders no form, no textarea, no editable text and no input but the legend checkboxes.
+  for (const f of pageSources()) {
+    for (const { tag, attrs } of jsxElements(f)) {
+      assert.ok(!['form', 'textarea'].includes(tag), `${f} renders a <${tag}>`)
+      if (tag === 'input') assert.equal(attrs.get('type'), 'checkbox', `${f} renders an input that is not a legend checkbox`)
+      assert.ok(!attrs.has('contentEditable'), `${f} makes text editable`)
+    }
+    assert.ok(!/createElement\(\s*['"`](?:form|input|textarea)\b/.test(readFileSync(f, 'utf8')), f + ' creates a form control')
+  }
+  // No new route under src/app/api and no new table or migration: the lists main had when this
+  // branch began. A later change for another feature that adds a route or a migration adds it here.
+  const routes = [
+    'community/route.ts',
+    'resident-stories/admin/emails/route.ts',
+    'resident-stories/admin/items/route.ts',
+    'resident-stories/admin/route.ts',
+    'resident-stories/admin/stories/[id]/route.ts',
+    'resident-stories/auth/sign-in/route.ts',
+    'resident-stories/auth/sign-out/route.ts',
+    'resident-stories/auth/verify/route.ts',
+    'resident-stories/fixture-storage/public/[...key]/route.ts',
+    'resident-stories/fixture-storage/route.ts',
+    'resident-stories/photos/[id]/route.ts',
+    'resident-stories/profile/route.ts',
+    'resident-stories/public/memories/route.ts',
+    'resident-stories/public/search/route.ts',
+    'resident-stories/removal-requests/route.ts',
+    'resident-stories/reports/route.ts',
+    'resident-stories/session/route.ts',
+    'resident-stories/stories/[id]/[action]/route.ts',
+    'resident-stories/stories/[id]/photos/route.ts',
+    'resident-stories/stories/[id]/route.ts',
+    'resident-stories/stories/route.ts',
+    'resident-stories/suggested-places/route.ts',
+  ].map((f) => 'src/app/api/' + f)
+  assert.deepEqual(files('src/app/api').sort(), routes.sort(), 'this branch adds no API route')
+  assert.deepEqual(
+    files('supabase/migrations').sort(),
+    ['supabase/migrations/0001_resident_stories.sql', 'supabase/migrations/0002_resident_stories_connected.sql'],
+    'this branch adds no table or migration',
+  )
+  for (const f of files('src/app/api')) assert.ok(!/timeline/i.test(f), f + ' is a timeline API')
+  // The compiled file holds nothing from Resident Stories.
+  const text = readFileSync('src/content/timeline.generated.json', 'utf8')
+  assert.ok(!text.includes('/stories/residents'))
+  for (const key of ['byline', 'isFamilyStory', 'dateLabel', 'datePrecision', 'dateStart', 'excerpt'])
+    assert.ok(!text.includes(`"${key}"`), key)
+  assert.ok(!rows.some((r) => (r.category as string) === 'memories'))
+})
+
+test('the client index lists the 25 cards and nothing more', () => {
+  assert.equal(timelineIndex.length, 25)
+  timelineIndex.forEach((e, i) => {
+    assert.deepEqual(Object.keys(e).sort(), ['end', 'era', 'precision', 'slug', 'sortKey', 'start', 'text', 'title'])
+    const m = milestones[i]
+    assert.deepEqual(e, { slug: m.slug, title: m.title, start: m.when.start, end: m.when.end, precision: m.when.precision, text: m.when.text, era: m.era, sortKey: m.when.sortKey })
+    assert.equal(dateOf(e), m.when.text)
+  })
+  assert.equal(timelineHref('today'), '/timeline#today')
+  const slugs = (year: number) => cardsInYear(year).map((e) => e.slug)
+  assert.deepEqual(slugs(1879), ['1874-two-islands'])
+  assert.deepEqual(slugs(1880), [])
+  assert.ok(slugs(1926).includes('1925-mediterranean-revival') && slugs(1926).includes('1926-06-boom-ends'))
+  assert.ok(!slugs(1927).includes('1925-mediterranean-revival'))
+  assert.deepEqual(slugs(1929), ['1929-pool'])
+  assert.deepEqual(slugs(2025), ['2024-11-teardowns', 'today'])
+  assert.deepEqual(slugs(2026), ['today'])
+  assert.deepEqual(slugs(1990), [])
+})
+
+// ---- Neighbors' memories ----------------------------------------------------------------------------
+function story(n: number, over: Partial<StorySummary> = {}): StorySummary {
+  return {
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
+    slug: 'story-' + n,
+    title: 'Story ' + n,
+    excerpt: 'An excerpt that never reaches the timeline.',
+    category: null,
+    dateLabel: '1962',
+    datePrecision: 'year',
+    dateStart: '1962-01-01',
+    dateEnd: '1963-01-01',
+    isFamilyStory: false,
+    byline: 'Test W.',
+    featured: false,
+    featuredRank: null,
+    quote: null,
+    publishedAt: '2026-12-01T00:00:00Z',
+    updatedAt: '2026-12-01T00:00:00Z',
+    cover: null,
+    photoCount: 0,
+    links: [],
+    ...over,
+  }
+}
+/** A stand-in for publishedStories over a fixed list, recording every page it is asked for. */
+function stub(all: StorySummary[], total = all.length, mode: 'supabase' | 'fixture' | 'unconfigured' = 'supabase') {
+  const calls: { limit?: number; offset?: number }[] = []
+  const deps: MemoryDeps = {
+    publishedStories: async (q = {}) => {
+      calls.push({ limit: q.limit, offset: q.offset })
+      const offset = q.offset ?? 0
+      return { stories: all.slice(offset, offset + (q.limit ?? 24)), total, available: true }
+    },
+    backendMode: () => mode,
+  }
+  return { deps, calls }
+}
+const many = (n: number) => Array.from({ length: n }, (_, i) => story(i))
+
+test('memories: pages of 100 until a short page or the total, never past it', async () => {
+  let s = stub(many(250))
+  assert.equal((await readTimelineMemories(s.deps)).rows.length, 250)
+  assert.deepEqual(s.calls, [{ limit: 100, offset: 0 }, { limit: 100, offset: 100 }, { limit: 100, offset: 200 }])
+  s = stub(many(200))
+  await readTimelineMemories(s.deps)
+  assert.deepEqual(s.calls.map((c) => c.offset), [0, 100], 'never asks for offset 200 of 200')
+  s = stub(many(130), 1000)
+  assert.equal((await readTimelineMemories(s.deps)).rows.length, 130)
+  assert.deepEqual(s.calls.map((c) => c.offset), [0, 100], 'stops on a short page')
+  s = stub([])
+  assert.deepEqual(await readTimelineMemories(s.deps), { available: true, rows: [] })
+  assert.equal(s.calls.length, 1)
+  // A listing that never ends stops at 10,000 stories.
+  const endless: MemoryDeps = {
+    publishedStories: async (q = {}) => ({ stories: Array.from({ length: 100 }, (_, i) => story((q.offset ?? 0) + i)), total: 1e9, available: true }),
+    backendMode: () => 'supabase',
+  }
+  assert.equal((await readTimelineMemories(endless)).rows.length, 10000)
+})
+
+test('memories: duplicates once, undated stories left out, sorted by date then title', async () => {
+  const all = [
+    story(1, { title: 'Summers at the pool', datePrecision: 'range', dateStart: '1958-01-01', dateEnd: '1965-01-01', dateLabel: '1958 to 1964' }),
+    story(2, { title: 'A morning with no date', datePrecision: 'unknown', dateStart: null, dateEnd: null, dateLabel: 'Date not known' }),
+    story(3, { title: 'Kites over the seawall', datePrecision: 'approximate', dateStart: '1962-01-01', dateLabel: 'About 1962' }),
+    story(4, { title: 'A broken date', datePrecision: 'year', dateStart: null }),
+    story(5, { title: 'After the storm', datePrecision: 'exact', dateStart: '1962-01-01', dateEnd: '1962-01-02', dateLabel: 'January 1, 1962' }),
+  ]
+  // The second page repeats a story from the first, as a listing can when stories are published mid-read.
+  const undated = Array.from({ length: 96 }, (_, i) => story(100 + i, { datePrecision: 'unknown', dateStart: null, dateEnd: null }))
+  const pages: MemoryDeps = {
+    publishedStories: async (q = {}) =>
+      q.offset
+        ? { stories: [all[0], all[4]], total: 102, available: true }
+        : { stories: [...all.slice(0, 4), ...undated], total: 102, available: true },
+    backendMode: () => 'supabase',
+  }
+  const { rows: out } = await readTimelineMemories(pages)
+  assert.deepEqual(
+    out.map((r) => [r.sortKey, r.title]),
+    [
+      ['1958-01-01', 'Summers at the pool'],
+      ['1962-01-01', 'After the storm'],
+      ['1962-01-01', 'Kites over the seawall'],
+    ],
+  )
+  assert.deepEqual(out.map((r) => r.dateLabel), ['1958 to 1964', 'January 1, 1962', 'About 1962'])
+  assert.deepEqual(out.map(memoryEra), ['filling', 'filling', 'filling'])
+  assert.equal(memoryEra({ sortKey: '1923-12-31' }), 'before')
+  assert.equal(memoryEra({ sortKey: '2025-05-01' }), 'storms')
+})
+
+test('memories: only the fields a row shows, with the resident words unchanged', async () => {
+  const title = 'Lights on the “Coliseum” \u2014 Tom & Ann\u2019s night'
+  const s = stub([
+    story(1, { title, byline: 'Ann B.', isFamilyStory: true }),
+    story(2, {
+      cover: { id: 'p1', src: 'https://example.test/full.jpg', thumb: 'https://example.test/thumb.jpg', caption: 'A caption', alt: 'The Coliseum at night', photoDate: '1962', attribution: 'Ann B.', width: 640, height: 480 },
+    }),
+  ])
+  const { available, rows: out } = await readTimelineMemories(s.deps)
+  assert.equal(available, true)
+  for (const r of out)
+    assert.deepEqual(Object.keys(r).sort(), ['byline', 'cover', 'dateEnd', 'dateLabel', 'datePrecision', 'dateStart', 'id', 'isFamilyStory', 'slug', 'sortKey', 'title'])
+  const first = out.find((r) => r.slug === 'story-1')!
+  assert.equal(first.title, title)
+  assert.equal(first.byline, 'Ann B.')
+  assert.equal(first.isFamilyStory, true)
+  assert.equal(first.cover, null)
+  const cover = out.find((r) => r.slug === 'story-2')!.cover!
+  assert.deepEqual(cover, { thumb: 'https://example.test/thumb.jpg', alt: 'The Coliseum at night', attribution: 'Ann B.', width: 640, height: 480 })
+  assert.ok(!JSON.stringify(out).includes('excerpt'))
+})
+
+test('memories: an outage throws unless stories are not configured', async () => {
+  const down = (mode: 'supabase' | 'fixture' | 'unconfigured'): MemoryDeps => ({
+    publishedStories: async () => ({ stories: [], total: 0, available: false }),
+    backendMode: () => mode,
+  })
+  await assert.rejects(readTimelineMemories(down('supabase')), /did not answer/)
+  await assert.rejects(readTimelineMemories(down('fixture')), /did not answer/)
+  assert.deepEqual(await readTimelineMemories(down('unconfigured')), { available: false, rows: [] })
+  // A later page failing is an outage too, never a shorter list.
+  let n = 0
+  const flaky: MemoryDeps = {
+    publishedStories: async () => (n++ ? { stories: [], total: 0, available: false } : { stories: many(100), total: 300, available: true }),
+    backendMode: () => 'supabase',
+  }
+  await assert.rejects(readTimelineMemories(flaky), /did not answer/)
+  // With the real read and nothing configured, the timeline gets the unavailable state.
+  const names = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'RESIDENT_STORIES_FIXTURE']
+  const saved = names.map((k) => process.env[k])
+  for (const k of names) delete process.env[k]
+  try {
+    assert.deepEqual(await readTimelineMemories(), { available: false, rows: [] })
+  } finally {
+    names.forEach((k, i) => (saved[i] === undefined ? delete process.env[k] : (process.env[k] = saved[i])))
+  }
+})
