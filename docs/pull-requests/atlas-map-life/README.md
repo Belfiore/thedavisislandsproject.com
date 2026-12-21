@@ -3,9 +3,15 @@
 Branch `fable/atlas-map-life`, from `fable/atlas-time-of-day` at `5d32388`. Today's island now has
 cars on the bridges and the boulevard, golf carts on the island's streets, people walking, jogging,
 cycling and walking dogs, boats that leave their berths and come home, boats passing in the
-channel, a water taxi, a race fleet in the yacht club's windows, light aircraft at Peter O. Knight
-and an occasional helicopter on Tampa General's roof. How much of each is about follows the hour,
-the day of the week and the date.
+channel, a water taxi, a race fleet in the yacht club's windows, light aircraft always in the
+circuit at Peter O. Knight, a helicopter landing on Tampa General's roof every few minutes, and
+helicopter tours round the island toward sunset. How much of each is about follows the hour, the
+day of the week and the date.
+
+**Section 0 is the newest part.** The owner looked at the first preview on 2026-12-21 and asked
+for more. What changed, where to look and what it costs is there. The sections after it were
+written on 2026-12-20 and have been corrected where the update made them untrue; figures that
+were measured before the update say so.
 
 It is an illustration. Nothing that moves is a real car, boat, aircraft or person, nothing is a
 count, a log or a schedule, and nothing is drawn for an earlier year.
@@ -14,6 +20,153 @@ Every figure and picture here was made on a machine with no graphics card (Chrom
 four cores). No frame time in this document was measured on a real card. The figures say how this
 branch compares with its base on the same machine, run alternately; they do not say what a frame
 costs on a reader's phone.
+
+## 0. Changed on 2026-12-21, after the owner saw the preview
+
+The owner's words: "I looked at the preview and I don't see cruise ships, planes or helicopters.
+It should be busier, with more cars and more going on around the island. Make the planes at
+Peter O. Knight easy to see. There should always be Cessnas taking off and flying loops.
+Helicopters should land on the Tampa General building and take off again, and they should also
+do sunset tours from the airport."
+
+The first version followed the brief's restraint (occasional helicopters, aircraft mostly by
+day, nothing oversized from above) and at the whole-island view almost none of it could be
+found. Where the brief and the later request disagree, the later request was followed.
+
+### What changed
+
+- **From far off, what moves is drawn larger than life.** At the whole-island view a car is at
+  least 8.5 pixels long, a boat 13 and an aircraft or helicopter in the air 27. Each returns to
+  its true size once the view is close enough. Before, nothing was drawn above three times its
+  size or six pixels.
+- **An aircraft is always in the circuit.** A circuit is flown every 160 seconds at every hour,
+  night included. From 7 AM to 7 PM arrivals, departures and more circuits fill most of the
+  places between, so by day two are usually in the air and one or two on the ground.
+- **One runway a day.** The runway in use holds for a whole day and changes at about 4 AM
+  Eastern. A landing follows a take-off by 24 seconds, lands, and turns off at the first
+  taxiway. Aircraft taxi out from one stand and home to another and keep to the right of the
+  taxiway's line, so they no longer pass through each other.
+- **A helicopter lands on Tampa General every few minutes.** A place every six minutes: 85 in
+  100 filled by day, 35 in 100 at night. It comes in over about 80 seconds, stands two to three
+  minutes with its rotor run down, lifts and leaves. Alternate visits use alternate pads.
+- **Helicopter tours toward sunset.** A yellow helicopter lifts from the middle of an apron at
+  the airport, flies once round the island over the water at 150 m, and lands where it lifted,
+  a little over seven minutes later. A place every four minutes from 100 minutes before the
+  computed sunset to 30 minutes after it. It is a new pattern in the day's rhythm, with its row
+  in the research note.
+- **About four times the cars, about twice the people, and boats passing all day.**
+
+| On Monday December 21, 2026 | Before | Now |
+| --- | --- | --- |
+| Cars on the move, mean, 12:30 PM | 23 | 91 |
+| Cars on the move, mean, 5:30 PM | 57 | 263 |
+| Cars on the move, mean, 3 AM | 2 | 16 |
+| Everything in being at 12:26 PM (one look) | | 201: 108 cars, 4 carts, 44 people, 24 parked, 13 boats, 2 aircraft, 1 helicopter |
+| Everything in being at 5:23 PM (one look) | | 386: 238 cars, 22 carts, 75 people, 13 parked, 16 boats, 3 aircraft, 3 helicopters |
+| Everything in being at 9:00 PM (one look) | | 30: 9 cars, 6 people, 8 parked, 1 boat, 3 aircraft, 1 helicopter |
+
+- **A fault found on the way.** With twice the people, the same time no longer always gave the
+  same island: two walkers on one route shared whichever walking speed was asked for first. The
+  speed is now part of the route's name. The fault predates this update.
+
+### Where and when to look
+
+Add each address to the preview's own. `at=` holds a time: the map opens at that minute, plays
+on from it for 30 minutes and starts again. The clock on the page keeps showing the held minute.
+Without `at=` the map is live, on the time in Tampa.
+
+| To see | Address | What happens |
+| --- | --- | --- |
+| Aircraft taking off and flying the circuit | `/explore?at=2026-12-21T12:24&cam=900,750,2.4,0,50` | Two are already in the air. One lands 24 seconds in, another lifts off at 1 minute 20 seconds, one more lands at 1 minute 44 seconds, and the next lifts off at 2 minutes 40 seconds. Runway 22 is in use that day: take-offs go toward the south-west and the circuit is over the bay to the east. |
+| The same from the whole island | `/explore?at=2026-12-21T12:24` | White aircraft at the south-east end of the island, on the runway and over the water. |
+| A helicopter landing on Tampa General | `/explore?at=2026-12-21T12:24&cam=-150,-1790,9,20,55` | A red helicopter comes in from the first second, lands at 1 minute 22 seconds, stands, lifts at 4 minutes 9 seconds. The next arrives at 6 minutes on the other pad. |
+| A sunset tour lifting off | `/explore?at=2026-12-21T17:19&cam=777,886,5,0,50` | A yellow helicopter lands in the first ten seconds. The next is on the pad at 40 seconds and lifts at one minute. |
+| Tours going round the island | `/explore?at=2026-12-21T17:19` | Two yellow helicopters over the water, four minutes apart, the island on their left. Sunset that day is 5:39 PM. |
+| The evening's traffic | `/explore?at=2026-12-21T17:15` | The busiest hour: about 240 cars, most of them on Davis Boulevard and the bridges. |
+| The Village at lunch | `/explore?at=2026-12-21T12:30&cam=450,-520,10,24,52` | Cars on the boulevard, parked cars, people on the pavements. |
+| Live | `/explore` | Aircraft at any hour. A helicopter at the hospital most minutes of the day. Tours only in the hour and a half before sunset: on December 21 from about 4:15 to 5:50 PM Eastern. Cars are few after 9 PM and before 6 AM, as the owner's description of the day has it. |
+
+### What it costs
+
+Measured on 2026-12-21 as in section 6: Chrome on SwiftShader with no graphics card, production
+builds of the base and of this branch served side by side, the full level forced, a fresh frame
+at a held time, the median of ten frames, three passes with the two builds alternating.
+
+| A fresh frame, base → this branch, ms | 12:30 PM | 5:25 PM |
+| --- | --- | --- |
+| Whole island, 1440 by 900 | 221 → 232 (+5.0%) | 219 → 234 (+7.0%) |
+| Whole island, 390 by 844 | 158 → 168 (+6.2%) | 156 → 167 (+7.3%) |
+| The Village, 1440 by 900 | 382 → 382 (0.0%) | 355 → 365 (+2.8%) |
+
+- **The whole island is 5 to 7% slower than the base at both sizes,** and the branch was the
+  slower of the pair in all twelve whole-island passes. Before the update the same cells were
+  measured at +7.8% (1440 by 900, eight passes) and +2.4% (phone) at 12:30 PM, so the update
+  did not make 1440 by 900 measurably worse and made phone size about four points worse. These
+  are differences of 10 ms in frames of 160 to 230 ms on a software renderer.
+- **The Village is within 3%.** Most of what was added is elsewhere on the island.
+
+| What a frame holds, whole island, 12:30 PM | Base | Before the update | Now |
+| --- | ---: | ---: | ---: |
+| Draw calls | 98 | 101 | 101 |
+| Triangles | 841,068 | 876,600 | 896,714 |
+| Triangles added by map life | | 35,500 | 55,646 |
+| Buffers / textures / programs | 235 / 14 / 27 | 248 / 15 / 30 | 248 / 15 / 30 |
+| Memory on the card (three.js's estimate) | 82.8 MB | 87.1 MB | 89.5 MB |
+| Script in a fresh frame, 12:30 PM | 2.1 ms | | 2.8 ms |
+| Script in a fresh frame, 5:25 PM | 2.2 ms | | 3.3 ms |
+
+| Budget (the plan's) | Planned | Now |
+| --- | --- | --- |
+| Draw calls (the brief's aim: eight or fewer) | 3 by day | +3. Met. |
+| Triangles | Under 30,000 | **+55,646. Over by 85%.** |
+| Memory | Under 3 MB | **+6.7 MB. Over by more than double.** |
+| Script | Under 1 ms | +0.7 ms at midday, **+1.1 ms at the evening peak. Over at the peak.** |
+
+All three overruns grew with this update, and all three are of my own plan's figures. The
+movers are 714 slots where there were 328, and every slot is sent to the card whether or not it
+holds anything, so the cost is the same at 3 AM as at 5 PM. Cars' wheels became one quad each
+instead of a box, which took 40 triangles off each car, 15,400 in all, or the count would be
+that much higher. The brief says to cut movers before geography or accessibility if a budget is exceeded.
+I did not cut, because the owner asked for more movers the day after the budget was written,
+and 55,000 triangles in three draws is small beside the 841,000 the island already draws. That
+is a judgement made without a real graphics card to check it on, and it is the first thing to
+look at on one. The fixes are the same as before and still not done: colours and normals as
+bytes, and not sending the slots that are empty.
+
+**A frame while things move,** this branch only, kept moving by `atlasflow=1`, map life off →
+on, one 12 second window each:
+
+| Whole island | Time | ms from one frame to the next, off → on | Script ms a frame, off → on |
+| --- | --- | ---: | ---: |
+| 1440 by 900 | 12:30 PM | 199.7 → 204.8 (+2.6%) | 0.9 → 1.4 |
+| 390 by 844 | 12:30 PM | 132.4 → 146.1 (+10.3%) | 0.7 → 1.2 |
+| 1440 by 900 | 5:25 PM | 196.2 → 210.7 (+7.4%) | 0.9 → 1.7 |
+| 390 by 844 | 5:25 PM | 133.7 → 149.6 (+11.9%) | 0.8 → 1.5 |
+
+Phone size is the worst case, as it was: 10 to 12% slower with map life on. One window each is
+a thin measurement; the direction agrees with the fresh frames above.
+
+### What is worse, or not as the brief asked
+
+- **Things are far too big from far off.** At the whole-island view a car is drawn about 45 m
+  long on a road 7 m wide and an aircraft about 140 m long. Where each is stays true. The
+  brief's "without appearing disproportionately large from above" is not met at far zooms.
+- **The airport and the hospital are far busier than the real ones,** and aircraft fly circuits
+  all night. No count of either was read (R29). The About page says so in plain words.
+- **Nothing about the tours was read:** no operator, pad, route, timetable or aircraft (R28).
+  That tours fly from the airport at sunset is the owner's statement. The atlas holds no
+  helipad at the airport, so they lift from the middle of an apron.
+- **Two aircraft can be on the runway at once** on the two runways where the turn-off is far
+  from the threshold: on runway 22 about 7% of the time with at least 650 m between them, and
+  on runway 18 about 3% with at least 230 m. Never on 04 or 36.
+- **For about ten minutes round 4 AM on a day the runway changes, nothing flies.**
+- **A helicopter that lands at the hospital and one that leaves are drawn as one visit.** The
+  roof has no hangar and none is implied; the same helicopter is not followed anywhere else.
+- **Two tours fly the same line four minutes apart,** and a tour that lands fades out on the
+  pad as the next fades in.
+- **Cruise ships are still not drawn** (section 11, item 13).
+- **Motion was still not seen running smoothly.** This machine has no graphics card. The
+  timetables are tested, and stills and frame sequences were looked at.
 
 ## 1. What a reader gets
 
@@ -36,10 +189,12 @@ costs on a reader's phone.
   its hours. Kayaks keep near the shore. Toward sunset a few boats lie at anchor off the beach.
   A race fleet sails in the windows the brief gives and no others.
 - **Aircraft** taxi from a stand, take off, fly a small circuit on the side given for the runway
-  in use, land and taxi back, or leave and arrive over the bay. Mostly by day. After dark the
-  runway's edge lights and a white and green beacon are drawn.
-- **Helicopters** come to the two rooftop pads the scene already draws on Tampa General, stand a
-  few minutes with the rotor running down, and leave. A few at night.
+  in use, land and taxi back, or leave and arrive over the bay. One is always in the circuit,
+  and more come and go by day (section 0). After dark the runway's edge lights and a white and
+  green beacon are drawn.
+- **Helicopters** come to the two rooftop pads the scene already draws on Tampa General, stand
+  two to three minutes with the rotor run down, and leave: one every few minutes by day, fewer
+  at night. Toward sunset, yellow tour helicopters lift from the airport and circle the island.
 - **After dark**: headlights and tail lights, a white light on a boat, an aircraft's lights. None
   is a light source; all are soft additive quads.
 - **One switch**, "Map life", in the open time panel beside the sunrise and sunset. On by default,
@@ -129,16 +284,18 @@ every frame that something moves. Lights: one additive `InstancedMesh` of soft q
 allocated in a frame. The target was eight draws or fewer; it is three by day and one or two when
 the sun casts nothing.
 
-**Scale.** At the whole-island view a car is one pixel. Vehicles, boats and aircraft are drawn up
-to three times their size there, never beyond six pixels, and at their true size from the middle
-zooms in. People are not drawn in the far view at all. Closer in they are drawn up to half as
+**Scale.** At the whole-island view a car is one pixel. Since 2026-12-21 a car, cart or cyclist
+is drawn at least 8.5 pixels long (up to 11 times its size), a boat 13 (up to 7 times) and an
+aircraft or helicopter in the air 27 (up to 16 times, half of that enlargement on the ground),
+and each is its true size once the view is close enough: from about zoom 10 for a car and 16
+for an aircraft at 1440 by 900. People are not drawn in the far view at all. Closer in they are drawn up to half as
 large again until they stand twelve pixels tall: at true size a person over the Village is seven
 pixels and the pavements read as empty. A parked car is its true size at any distance.
 
 ## 4. Paths and where they come from
 
 Nothing was fetched and no derived file is stored. Every path is worked out when the page starts
-from what the atlas already draws, so it cannot drift from the map. `DATA_SOURCES.md` (M01 to M12)
+from what the atlas already draws, so it cannot drift from the map. `DATA_SOURCES.md` (M01 to M13)
 has the full account.
 
 - **Streets** are the lines of `public/atlas.json` (OpenStreetMap). The extract dropped the tags,
@@ -186,17 +343,22 @@ Each pattern keeps its basis label in `src/atlas/day-rhythm.ts`; the table of al
 | Yacht club racing | Described by Seb | Thursday evenings April 16 to October 8, 2026; Full Moon series December 17, 2026, January 21, February 18 and March 18, 2027; occasional Sundays. Which Sundays, the hours, the fleet and the course are the atlas's. No date is computed from the moon. The club's calendar is still to be cited (R21). |
 | Water taxi hours | Described by Seb | Monday to Thursday 11:30 AM to 6:30 PM, Friday to Sunday to 9:30 PM. Not read from the operator. |
 | Airport hours and circuit sides | Described by Seb | Staffed 7 AM to 7 PM; 04 right, 36 right, 22 left, 18 left. The FAA Chart Supplement was not read (R26). |
-| Helicopters | Plausible assumption | About a dozen visits a day, a few at night, from invented directions. Generic, in no operator's colours. |
+| Aircraft movements | Plausible assumption | A circuit every 160 seconds at every hour, and other movements between by day, at the owner's request of 2026-12-21. Far more than the real field; no count was read (R29). |
+| Helicopters at Tampa General | Plausible assumption, and described by Seb (that they land on the building and take off again) | A place every six minutes, 85 in 100 filled by day and 35 at night, from invented directions. Far more often than air ambulances fly. Generic, in no operator's colours. |
+| Sunset helicopter tours | Described by Seb, and a plausible assumption (the hours, the route, how many, where they lift from) | From 100 minutes before the computed sunset to 30 after it, a place every four minutes, once round the island. No operator or route was read (R28). |
 
 **One thing to know about the weekday shape.** It is held as cars setting out. The number of cars
 that set out in an hour at midday is 60 to 70% of the evening peak's, and a test holds that. The
-number on the island at one moment is another thing: in December about 45% at midday, because
-trips to the beach for the sunset are long and overlap the evening peak. By the hour, the mean
-number of cars about on a Monday in December is 3, 2, 3, 2, 3, 11, 29, 33, 25, 27, 26, 26, 24, 25,
-25, 32, 48, 60, 39, 25, 9, 4, 3, 3 (midnight to 11 PM), and on a Saturday 3, 4, 3, 3, 2, 3, 2, 4,
-16, 18, 19, 22, 20, 20, 19, 20, 25, 42, 29, 19, 8, 3, 3, 3.
+number on the island at one moment is another thing: in December about 42% at midday, because
+trips to the beach for the sunset are long and overlap the evening peak. By the hour, since the
+update of 2026-12-21, the mean number of cars about on a Monday in December is 10, 12, 11, 10,
+11, 40, 109, 125, 93, 97, 102, 98, 96, 103, 102, 128, 173, 239, 136, 83, 34, 10, 10, 10 (midnight
+to 11 PM), and on a Saturday 12, 11, 10, 10, 11, 10, 10, 14, 54, 72, 74, 82, 82, 78, 71, 73, 88,
+152, 105, 69, 28, 12, 10, 12. Before the update they were about a quarter of that.
 
 ## 6. What it costs to draw
+
+**Everything in this section was measured on 2026-12-20, before the update of 2026-12-21.** The figures after the update are in section 0, under "What it costs".
 
 All the tables are in [performance.md](performance.md). This section says how they were made
 and what they show.
@@ -362,6 +524,8 @@ say when the next of them will arrive, which they do not yet do.
 
 ## 7. Pictures
 
+All the stills were taken again on 2026-12-21, after the update. The motion frames of the bridges, the Village and the marina are from 2026-12-20, before it, and show fewer cars and boats than there are now; the three motion sets at the airport and the hospital are new.
+
 Every still was taken at the full level of the picture with landmark pins and events hidden, at a
 held time. On this machine a held time stands still after two frames, so a still shows exactly
 the state of that minute. The desktop stills are the map at 1440 by 900, at two device pixels;
@@ -397,9 +561,11 @@ The whole page at 12:30 PM, with the pins and the notice: [desktop](1230-weekday
 | The race fleet, Thursday July 16, 2026, 7:00 PM | [desktop](1900-thursday-july-yacht-club-race-desktop.jpg) |
 | Seddon Channel and the water taxi off the northern tip, Saturday 11:47 AM | [desktop](1147-saturday-seddon-channel-water-taxi-desktop.jpg) |
 | The bridges at 5:15 PM | [desktop](1715-weekday-bridges-desktop.jpg) |
-| Peter O. Knight: an aircraft on short final for runway 36, 12:22 PM | [desktop](1222-weekday-airport-final-desktop.jpg) |
+| Peter O. Knight at 12:26 PM: one aircraft climbing out, one rolling out | [desktop](1226-weekday-airport-circuit-desktop.jpg) |
 | The airfield's lights at 9:00 PM | [desktop](2100-weekday-airport-night-desktop.jpg) |
-| A helicopter on Tampa General's roof, 12:15 PM | [desktop](1215-weekday-hospital-pad-desktop.jpg) |
+| A helicopter on Tampa General's roof, 12:26 PM | [desktop](1226-weekday-hospital-pad-desktop.jpg) |
+| A tour helicopter on the apron it lifts from, 5:24 PM | [desktop](1724-weekday-tour-pad-desktop.jpg) |
+| The south of the island at 5:23 PM: tours, aircraft and the evening's cars | [desktop](1723-weekday-tours-from-the-south-desktop.jpg) |
 | Davis Islands Beach before sunset, 5:25 PM | [desktop](1725-weekday-beach-sunset-desktop.jpg) |
 
 ![The Village at lunch, close in](1230-weekday-village-close-desktop.jpg)
@@ -413,7 +579,9 @@ The whole page at 12:30 PM, with the pins and the notice: [desktop](1230-weekday
 | The bridges at 5:15 PM, at 0, 5 and 10 s | [1](motion-bridges-1715-1.jpg), [2](motion-bridges-1715-2.jpg), [3](motion-bridges-1715-3.jpg) |
 | The Village at 12:30 PM, at 0, 5 and 10 s: people walk on, a car turns out, the parked cars stay | [1](motion-village-1230-1.jpg), [2](motion-village-1230-2.jpg), [3](motion-village-1230-3.jpg) |
 | A cruiser comes home to Marjorie Park Marina, Saturday 11:26 AM, at 24, 40 and 57 s | [1](motion-marina-1126-saturday-1.jpg), [2](motion-marina-1126-saturday-2.jpg), [3](motion-marina-1126-saturday-3.jpg) |
-| An aircraft lands on runway 36, 12:21 PM, at 44, 51 and 59 s | [1](motion-airport-final-1221-1.jpg), [2](motion-airport-final-1221-2.jpg), [3](motion-airport-final-1221-3.jpg) |
+| An aircraft takes off on runway 22, 12:25 PM, at 18, 26 and 35 s, with another coming round the circuit | [1](motion-airport-takeoff-1225-1.jpg), [2](motion-airport-takeoff-1225-2.jpg), [3](motion-airport-takeoff-1225-3.jpg) |
+| A helicopter lands on Tampa General, 12:25 PM, at 8, 16 and 24 s | [1](motion-hospital-landing-1225-1.jpg), [2](motion-hospital-landing-1225-2.jpg), [3](motion-hospital-landing-1225-3.jpg) |
+| A sunset tour lifts off, 5:20 PM, at 0, 11 and 22 s | [1](motion-tour-liftoff-1720-1.jpg), [2](motion-tour-liftoff-1720-2.jpg), [3](motion-tour-liftoff-1720-3.jpg) |
 
 **What I looked for, and what I found**
 
@@ -440,21 +608,55 @@ The whole page at 12:30 PM, with the pins and the notice: [desktop](1230-weekday
 
 ## 8. Tests
 
-Run on 2026-12-20 on the code at `682e467`. The commits after it change documents only.
+Run on 2026-12-21 on the final code, after the update of section 0. The commits after `e555a6b`
+change documents only. On 2026-12-20 the first version (`682e467`) gave 455 of 455 unit tests and
+158 of 160 browser tests.
 
 | Check | Base (`5d32388`) | This branch |
 | --- | --- | --- |
 | `npm run typecheck` | Clean | Clean |
-| `npm test` | 407 of 407 | 455 of 455 |
+| `npm test` | 407 of 407 | 457 of 457 |
 | `npm run build` | Succeeds | Succeeds |
-| `npm run test:e2e` with `CHROME_CHANNEL=chrome SOFTWARE_GL=1` | 152 of 152 in 11.0 minutes | 158 of 160 in 12.4 minutes |
+| `npm run test:e2e` with `CHROME_CHANNEL=chrome SOFTWARE_GL=1` | 152 of 152 in 11.0 minutes | **160 of 160 in 11.6 minutes in the last full run. 146 of 160 in the one before it, on the same build** (below) |
 | `python research/tools/validate.py` | 0 errors, 0 warnings | 0 errors, 0 warnings |
 
 `research/` is unchanged: `git diff 5d32388 --name-only -- research` lists nothing, and
 `research/manifest.sha256` is the same file as on the base (its own SHA-256 begins `dadf7ee3`).
 
-**The two browser tests that failed in the final full run.** Neither was skipped, loosened or
-edited.
+**Every full run of the browser suite on this branch, in order.** No test was skipped, loosened
+or edited at any point.
+
+| When | Code | Result | What failed |
+| --- | --- | --- | --- |
+| 2026-12-20 | `49772ed`, before the last browser test was added | 158 of 159 | The photograph test |
+| 2026-12-20 | `682e467` | 158 of 160 in 12.4 minutes | The photograph test; the storm replay test (99 against 95) |
+| 2026-12-21 | The update, one phrase of the About page short of final | 158 of 160 in 11.8 minutes | The photograph test; the storm replay test (99 against 95) |
+| 2026-12-21 | Final build, first run | **146 of 160 in 14.8 minutes** | Fourteen, listed below |
+| 2026-12-21 | Final build, second run, fifteen minutes later | **160 of 160 in 11.6 minutes** | None |
+
+**The run of 146 is not explained, and it is not hidden.** Its fourteen failures were:
+
+- ten tests of the home page that need its scripts to have started (`buildings.spec.ts:132`,
+  the four of `intro.spec.ts`, `journeys.spec.ts:2` and `:99`, `landmarks.spec.ts:35`, `:114`
+  and `:225`): a button pressed and nothing happened, or the intro never cleared;
+- `production.spec.ts:54`, which timed out waiting for a response;
+- `viewer.spec.ts:93`, a zoom of 2.42 where 2.5 is expected;
+- the photograph test and the storm replay test (97 against 95), the two that fail here
+  anyway.
+
+Run on their own five minutes later on the same build, the four intro tests,
+`landmarks.spec.ts:35` and `buildings.spec.ts:132` all passed; `viewer.spec.ts:93` failed once
+more and then passed. In the second full run all 160 passed, the photograph test and the storm
+replay test among them, for the first time on this machine. What I know: that run was started
+seconds after I stopped a preview server that had been left running while the site was rebuilt
+under it; the home page does not import anything this branch adds or changes (map life is made
+only by the atlas's scene); the other tests of the home page, which only read it, passed in the
+same run. What I do not know is the mechanism. My guess, held with low confidence, is that the
+leftover server and the rebuild left the page cache in a state the next server served for its
+first ten minutes. I could not make it happen again. A reviewer who sees those ten fail on the
+repository's own check should not accept this paragraph as the reason.
+
+**The two tests that failed in the earlier full runs.**
 
 - `tests/browser/buildings.spec.ts:168`, "a photograph on a business card opens the gallery, and
   Escape closes only that": timed out after 45 seconds waiting for the enlarged photograph. The
@@ -465,10 +667,7 @@ edited.
 - `tests/browser/storm-theatre.spec.ts:293`: 99 geometries after the second tour against a limit
   of 95. This is the intermittent failure of section 9, which the unmodified base shows too.
 
-An earlier full run of this branch, at `49772ed` and before the last browser test was added, gave
-158 of 159: the photograph test failed and the storm test passed.
-
-**New unit tests: 48,** in `tests/`.
+**New unit tests: 50,** in `tests/` (48 on 2026-12-20, two more on 2026-12-21, both in the air tests).
 
 | File | Tests | What they hold |
 | --- | --- | --- |
@@ -477,12 +676,13 @@ An earlier full run of this branch, at `49772ed` and before the last browser tes
 | `atlas-life-schedule.test.ts` | 9 | Live, the movers are on the atlas clock; held, they run on and are replayed; a jump fades; a timetable gives the same trips however it is asked; a frame's list is made once |
 | `atlas-life-traffic.test.ts` | 8 | Carts never on a bridge and gone at night, the weekday shape of cars, people early and late, the same time gives the same streets, the Village's people and parked cars, room for the busiest hour |
 | `atlas-life-water.test.ts` | 8 | The lane is open water and never crosses the bridges, berths have a way out clear of land and decks, a boat is never at her dock and under way at once, the race windows, the taxi's hours, day and night and weekend, anchoring toward sunset, the same time gives the same water |
-| `atlas-life-air.test.ts` | 6 | Four runway ends, circuits on the side given for each, every movement from every stand, mostly by day, helicopters only on the scene's own pads, the airfield's lights |
+| `atlas-life-air.test.ts` | 8 | Four runway ends, circuits on the side given for each, every movement from every stand, an aircraft in the air at every look through four days and more by day, no two aircraft within 9 m on the ground and one runway a day, helicopters at the hospital only on the scene's own pads and as often as stated, tours only about the sunset from an apron and over the water, the airfield's lights |
 | `atlas-life-index.test.ts` | 1 | A parked car is drawn and is not counted as something moving |
 | `quality.test.ts` | 2 more | The test-only flag that keeps things moving must be asked for in so many words; the pace of the slow look |
 
 `day-rhythm.test.ts` keeps its nine tests; the weekday shape's expectations changed with the
-data, and its basis labels and `docs/3d-atlas-animation-research.md` changed with them.
+data, and its basis labels and `docs/3d-atlas-animation-research.md` changed with them. On
+2026-12-21 the helicopter levels and the new tour pattern changed the same three together.
 
 **New browser tests: 8,** in `tests/browser/map-life.spec.ts`. They count the frames asked of the
 browser and the timers set, so each is a test of the one loop and not of a picture.
@@ -513,7 +713,8 @@ that the second tour leaves no more geometries uploaded than the first.
 | Alone, run 1 | Failed: 97 against a limit of 95 | Failed: 99 against 97 |
 | Alone, run 2 | Passed | Failed: 101 against 95 |
 | Alone, run 3 | Failed: 99 against 97 | Passed |
-| In the full suite, final run | Not run again | Failed: 99 against 95 (at `682e467`) |
+| In the full suite, final run of 2026-12-20 | Not run again | Failed: 99 against 95 (at `682e467`) |
+| In the full suite, 2026-12-21, three runs | Not run again | Failed: 99 against 95. Failed: 97 against 95. Passed |
 | GitHub Actions, the repository's own check, on another machine | Failed: 97 against 95 (run 50636826439, on `5d32388`) | Not finished when this was written |
 
 For the runs alone, the base build was served beside this branch's and the runs were made one
@@ -521,15 +722,15 @@ after another on the same machine in the same half hour. The final full run was 
 branch only.
 
 - **It is an existing failure of the base.** It fails on the unmodified base build: two runs in
-  three alone, the same as this branch alone. Counting the full runs, the base failed 2 of 4 and
-  this branch 3 of 5. The time-of-day work's own record (`PROGRESS.md`) has it failing in both of
+  three alone, the same as this branch alone. Counting every run alone or in a suite, the base failed 2 of 4 and
+  this branch 5 of 8. The time-of-day work's own record (`PROGRESS.md`) has it failing in both of
   that branch's full runs, with counts of 95 and 99.
 - **It fails on the base in the repository's own check too.** The "Foundation checks" run on the
   base's head (`5d32388`, GitHub Actions, a different machine with a different renderer) ended
   151 passed, 1 failed, and the one was this test: 97 against 95. So the check on the pull request
   this one is stacked on is already red for this reason, before any of this branch's code.
 - **It is not an interaction between tests.** It fails when it is the only test run, and it
-  passed in two of the three full runs.
+  passed in two of this branch's five full runs.
 - **It is not a geometry leak from this branch.** Nothing under `src/components/storms` changed,
   and of the atlas files the storm scene imports (`geometry.ts`, `water.ts`, `marina.ts`,
   `waterfront.ts`, `street/mesh.ts`, `geo.ts`, `sky.ts`) none changed. `street/surround.ts`, which
@@ -543,7 +744,7 @@ branch only.
   97. That is late upload, not a leak, and it makes the comparison depend on timing.
 
 The test was not skipped, loosened or changed. The largest growth seen (six) was on this branch;
-with four and five runs a side that is not evidence of a difference, and there is no path by
+with four runs on the base and eight on this branch that is not evidence of a difference, and there is no path by
 which this branch's code runs in the replay: nothing under `src/components/storms` or
 `src/app/storms` imports `src/atlas/life` or `src/atlas/scene.ts`. I hold that conclusion with
 high confidence for "not caused by map life" and only moderate confidence for the cause named
@@ -555,13 +756,14 @@ a task of its own.
 - **This machine cannot show smooth motion, and no real graphics card was used.** Motion was
   seen at about 7 frames a second in a small window with `?atlasflow=1`, and judged from frame
   sequences. Speed, spacing and the fade at a jump need a look on a real device.
-- **A fresh frame costs a little more here:** about 3 to 8% at phone size in the views that hold
-  movers, and about 8% for the whole island at midday at 1440 by 900 (section 6). On a real card
-  the added work is three draws and about 35,000 triangles.
-- **The movers hold a little over 4 MB on the card,** where the plan allowed 3. Colours and
-  normals are stored as floats; bytes would bring it under.
-- **At the whole-island view only boats and aircraft read as moving.** A car there is a few
-  dark pixels even enlarged, and people are not drawn.
+- **A fresh frame costs more here:** 5 to 7% for the whole island at both sizes, and up to 3%
+  in the Village (section 0). On a real card the added work is three draws and about 55,600
+  triangles, where the plan allowed 30,000.
+- **The movers hold 6.7 MB on the card,** where the plan allowed 3. Colours and normals are
+  stored as floats, and every slot is sent whether it is in use or not; bytes and sending only
+  the slots in use would bring it down.
+- **At the whole-island view what moves is drawn far larger than life** (section 0), and people
+  are still not drawn there.
 - **The Village's moving traffic is thin:** about one car in the block at a time. What makes it
   read as a busy street at lunch is the parked cars and the people, not the traffic.
 - **A parked car is not seen to arrive.** It fades in over three seconds in its space and fades
@@ -574,15 +776,16 @@ a task of its own.
 - **Three of the Village's eight fitted parking bays are left empty,** and the count of spaces
   (41) is what the lidar's stripes give, not the City's count of 85.
 - **No give-way at junctions.** Two cars can pass through each other where streets cross, and a
-  car can run through a slower cart ahead of it. Taxiing aircraft can pass through each other.
+  car can run through a slower cart ahead of it. With four times the cars this happens more
+  often than it did. Aircraft on the ground now keep clear of each other (section 0).
 - **One-way streets are inferred.** A one-way residential street is drawn two-way.
 - **The lane round the island is not a channel.** Boats keep near Davis Islands on the Seddon
   Channel side because Harbour Island is not drawn, and none passes under the bridges.
 - **Some boats that are "out" are not seen to leave:** nine berths deep in the canals have no
   route that keeps clear, and catamarans and boats on trailers simply are not there.
 - **Sails appear when a boat reaches open water,** in one frame.
-- **Circuits are small and quick,** and one runway is used for three hours at a time whatever
-  the wind, which the atlas does not know.
+- **Circuits are small and quick,** and one runway is used for a whole day whatever the wind,
+  which the atlas does not know.
 - **Shadows from the air fall on ground level,** through any building under them.
 - **Nothing moves on the walk.** The street-level view has no movers.
 - **A held time's boats can run up to 30 minutes ahead of the held light,** because leaving a
@@ -594,10 +797,12 @@ a task of its own.
   pixels are whole there, and the base build shows the same band. No picture here has it.
 - **The switches on this page follow the address.** Presses faster than the address can follow
   need not each count. This is how the landmark and event switches already behaved.
-- **The browser suite is not green here: 158 of 160.** `buildings.spec.ts:168` failed in both of
-  this branch's full runs, and alone on both builds, because the photograph's host is refused by
-  this machine's network. `storm-theatre.spec.ts:293` failed in the final full run and is the
-  base's own intermittent failure (section 9). Neither was edited.
+- **The browser suite is not steady here.** On the final build it gave 146 of 160 and then,
+  fifteen minutes later, 160 of 160 (section 8). The run of 146 failed ten tests of the home
+  page's scripts that passed alone and in the next run; I did not find why. In the three full
+  runs before those, `buildings.spec.ts:168` failed each time because the photograph's host is
+  refused by this machine's network, and `storm-theatre.spec.ts:293` failed twice; it is the
+  base's own intermittent failure (section 9). No test was edited.
 - **From the time-of-day work, unchanged:** the open clock covers about half a phone's map; the
   sunset is flat and brown; 7 AM in December is before sunrise, so the "weekday morning" picture
   is taken at 8; leaf cards speckle at night. The switch adds no height to the clock.
@@ -614,12 +819,15 @@ a task of its own.
 4. **Racing is now drawn from the windows in your brief,** which replaces the earlier decision to
    draw none until the club's calendar is cited (R21). One Sunday in three has a fleet; that
    share is mine.
-5. **Helicopters: about a dozen visits a day, a few at night, generic and unmarked.** The number
-   is invented. The pads are where the dressing puts them on the roof.
+5. **Helicopters at the hospital: one every few minutes by day, generic and unmarked.** You asked
+   to see them land and take off; this is far more often than air ambulances fly, and the About
+   page says so. Say if it should be fewer. The pads are where the dressing puts them on the
+   roof.
 6. **Circuits are drawn smaller than real ones** so that one fits the map.
-7. **Far off, things are drawn up to three times their size, and people up to half as large
-   again until they stand twelve pixels tall.** Without the first the whole-island view shows
-   nothing moving; without the second the Village's pavements read as empty.
+7. **Far off, things are drawn far larger than life** (a car at least 8.5 pixels, an aircraft
+   27), **and people up to half as large again until they stand twelve pixels tall.** This is
+   what makes the whole-island view read as busy, and it is against the brief's "without
+   appearing disproportionately large from above". Say if the sizes should come down.
 8. **Parked cars in the Village.** They were not in your brief. They are there because the
    Village with every stall empty at lunch looked shut. About half the 41 spaces at lunch and in
    the evening; the share is mine. Say if they should go, or if the share is wrong.
@@ -632,6 +840,22 @@ a task of its own.
     Sec. 14-55, the water taxi's hours, the race calendar, the airport's hours and circuit sides,
     the marina's return to service. Each has an open question in `DATA_SOURCES.md` (R21, R23 to
     R27).
+
+13. **Cruise ships.** Not drawn, and not started. A cruise ship leaving Tampa goes down
+    Sparkman Channel and the ship channel east of Davis Islands, past Harbour Island and the
+    port. The atlas draws only Davis Islands, so there is no shore for a ship to pass and no
+    channel line for it to follow, and the day's rhythm rules out a big ship in Seddon Channel.
+    Drawing them needs the far shores and the channel as new derived data (OpenStreetMap and
+    NOAA charts, neither reachable from this machine), a ship model, and a default view that
+    reaches east of the island. Say if you want it.
+14. **Circuits through the night.** "Always" was taken literally: an aircraft is in the circuit
+    at 3 AM. Say if nights should be quiet.
+15. **Sunset tours: the yellow helicopter, the apron it lifts from, the way round and the
+    hours** are all mine. If there is a real operator, pad or route you have in mind, it should
+    replace them (R28).
+16. **How busy the streets are.** About four times the cars of the first version: about 90 on
+    the move at midday and 260 at the evening peak. Nights are left quiet because your
+    description of the day says they are.
 
 ## 12. What should follow
 

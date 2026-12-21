@@ -241,3 +241,81 @@ The branch only, kept moving by `atlasflow=1`, map life off → on, one 12 secon
 | Village | 1440 by 900 | 9:00 PM | none (at rest) → 48 | n/a → 2.0 | n/a → 253.9 | n/a |
 | Whole island | 390 by 844 | 9:00 PM | 84 → 88 | 1.2 → 1.4 | 144.6 → 137.5 | -4.9% |
 | Village | 390 by 844 | 9:00 PM | none (at rest) → 53 | n/a → 2.3 | n/a → 229.8 | n/a |
+
+## Measured again on 2026-12-21, after the busier island
+
+The owner asked for more of everything after seeing the first preview (section 0 of the
+README). These are the figures behind that section's tables. Base is still `5d32388`; the
+branch is as of `e555a6b`. Same machine, same method: production builds of both served side by
+side, `scripts/profile-atlas.mjs --stages still`, the full level (`atlaslevel=0`), Monday
+December 21, 2026, the median of ten frames, three passes, the two builds alternating and
+changing which goes first from cell to cell.
+
+**One fresh frame, ms, each pass, base then this branch**
+
+| Size | View | Time | Base, passes 1 to 3 | This branch, passes 1 to 3 | Median → median |
+| --- | --- | --- | --- | --- | --- |
+| 1440 by 900 | Whole island | 12:30 PM | 220.7, 224.5, 218.0 | 231.7, 247.5, 231.7 | 220.7 → 231.7 (+5.0%) |
+| 390 by 844 | Whole island | 12:30 PM | 158.1, 160.2, 156.7 | 167.9, 166.8, 170.8 | 158.1 → 167.9 (+6.2%) |
+| 1440 by 900 | Village | 12:30 PM | 379.0, 389.5, 382.0 | 372.8, 383.5, 382.1 | 382.0 → 382.1 (0.0%) |
+| 1440 by 900 | Whole island | 5:25 PM | 218.6, 229.1, 218.7 | 233.9, 240.1, 227.0 | 218.7 → 233.9 (+7.0%) |
+| 390 by 844 | Whole island | 5:25 PM | 155.9, 155.5, 152.9 | 166.8, 163.6, 168.9 | 155.5 → 166.8 (+7.3%) |
+| 1440 by 900 | Village | 5:25 PM | 353.3, 355.3, 355.1 | 365.0, 370.8, 356.9 | 355.1 → 365.0 (+2.8%) |
+
+In all twelve whole-island passes the branch was the slower of the pair, by 7 to 23 ms. In the
+six Village passes it was the faster twice, level once and the slower three times.
+
+**From the address to a picture at rest, ms, median of the three passes, base → this branch**
+
+| Size | View | 12:30 PM | 5:25 PM |
+| --- | --- | ---: | ---: |
+| 1440 by 900 | Whole island | 2,233 → 2,648 | 2,079 → 2,798 |
+| 390 by 844 | Whole island | 1,878 → 2,420 | 1,852 → 2,571 |
+| 1440 by 900 | Village | 2,875 → 3,762 | 2,817 → 3,832 |
+
+The first frame arrives no later (1,405 to 2,043 ms on the branch against 1,460 to 2,293 on the
+base). The picture takes 0.4 to 1.0 seconds longer to stop changing, because what moves fades in
+over a few frames after the first. The first version showed the same difference (for the whole
+island at 1440 by 900 at 12:30 PM, 2,246 → 3,026 and 2,588 → 3,034 on 2026-12-20), so this is
+not new with the update. It is a slow machine's figure: each of those frames takes 0.2 to 0.4
+seconds here.
+
+**What a frame holds, base → this branch**
+
+| | 12:30 PM | 5:25 PM |
+| --- | ---: | ---: |
+| Draw calls, whole island | 98 → 101 | 98 → 101 |
+| Draw calls, Village | 100 → 103 | 100 → 103 |
+| Triangles, whole island | 841,068 → 896,714 (+55,646) | 841,068 → 896,708 (+55,640) |
+| Triangles, Village, 1440 by 900 | 1,317,533 → 1,373,179 (+55,646) | 1,313,742 → 1,369,382 (+55,640) |
+| Buffers / textures / programs, whole island | 235/14/27 → 248/15/30 | |
+| Memory on the card, MB, whole island at 1440 by 900 | 82.8 → 89.5 | |
+| Script in a fresh frame, ms, whole island at 1440 by 900 | 2.1 → 2.8 | 2.2 → 3.3 |
+
+The movers' own three draws now: the solids, 46,524 triangles in one draw whatever is about
+(714 slots where there were 328); the shadows, 758 boxes or 9,096 triangles in one draw by day
+and not drawn at night; the lights, two triangles a light for up to 960 lights in one draw. The
+26 and 20 triangles left over in the table are that third draw: 13 lights lit at 12:30 PM and 10
+at 5:25 PM.
+
+**A frame while things move, on 2026-12-21**
+
+The branch only, the whole island, kept moving by `atlasflow=1`, map life off → on, one 12
+second window each.
+
+| Size | Time | ms from one frame to the next, off → on | Change | Script ms a frame, off → on |
+| --- | --- | ---: | ---: | ---: |
+| 1440 by 900 | 12:30 PM | 199.7 → 204.8 | +2.6% | 0.9 → 1.4 |
+| 390 by 844 | 12:30 PM | 132.4 → 146.1 | +10.3% | 0.7 → 1.2 |
+| 1440 by 900 | 5:25 PM | 196.2 → 210.7 | +7.4% | 0.9 → 1.7 |
+| 390 by 844 | 5:25 PM | 133.7 → 149.6 | +11.9% | 0.8 → 1.5 |
+
+The Village, the marina and the residential view were not measured again while moving. One
+window a cell is thin: on 2026-12-20 the same kind of window gave -4.9% in one cell and +6.9% in
+its neighbour.
+
+**How many there are, Monday December 21, 2026, from the timetables and not from the screen**
+
+Cars on the move, the mean of each hour from midnight: 10, 12, 11, 10, 11, 40, 109, 125, 93,
+97, 102, 98, 96, 103, 102, 128, 173, 239, 136, 83, 34, 10, 10, 10. Ten-minute means: 91 at
+12:30 PM (23 before the update), 263 at 5:30 PM (57), 16 at 3 AM (2), 65 at 8 PM.
