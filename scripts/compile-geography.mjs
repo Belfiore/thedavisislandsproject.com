@@ -211,12 +211,19 @@ const eventsFile = 'src/content/old-tampa-photos.generated.json'
 const eventGround = existsSync(eventsFile)
   ? Object.fromEntries(json(eventsFile).events.filter((e) => e.point).map((e) => [e.slug, groundOf(e.point)]))
   : {}
+// The other places of the neighbourhood directory with a sourced point (compile-gazetteer.mjs runs
+// first), by gazetteer id, so the small place dots on the map are never drawn on water either.
+const gazetteerFile = 'src/content/gazetteer.generated.json'
+const placeGround = existsSync(gazetteerFile)
+  ? Object.fromEntries(json(gazetteerFile).records.filter((r) => r.point).map((r) => [r.id, groundOf(r.point)]))
+  : {}
 const land = features.filter((f) => f.role === 'land')
 assert.ok(land.length >= 3)
 const generated = {
   features,
   landmarkGround,
   eventGround,
+  placeGround,
   claims,
   sources,
   maps: maps.map(({ id, title, map_date, url, scale, depicted_start, depicted_end_exclusive }) => ({

@@ -2,18 +2,19 @@
 // "On the map": every layer the island atlas can draw over the land of the year, as one list of
 // switches. Each row says what the layer shows in the year chosen and, while it is on, its key, so
 // what is on the map, what each mark means and how to turn it off are read in one place. The
-// switches are kept in the address (`pins=0`, `events=0`, `lots=0`, `compare=1`, `layer=houses`).
+// switches are kept in the address (`pins=0`, `events=0`, `places=0`, `lots=0`, `compare=1`, `layer=houses`).
 import { useId, type ReactNode } from 'react'
 import { islandState } from '@/content/island-state'
 import { lotSnapshots, lotSpanAt, lotStep } from '@/content/buildout'
 import { houses, stateAt as houseState, LAYER_TITLE } from '@/content/houses'
 import { present } from '@/content/records'
 import { eventKinds, events, eventYear, happened } from './event-layer'
+import { morePlaces, seenAt, spotsAt } from '@/content/place-layer'
 import { HouseLayerPanel } from './houses-layer'
 import type { House } from '@/content/houses'
 import './map-layers.css'
 
-export type LayerKey = 'pins' | 'events' | 'lots' | 'houses' | 'compare'
+export type LayerKey = 'pins' | 'events' | 'places' | 'lots' | 'houses' | 'compare'
 export type LayerState = Record<LayerKey, boolean>
 
 const n = (x: number) => x.toLocaleString('en-US')
@@ -126,6 +127,9 @@ export function MapLayers({
   const next = span && span.next >= 0 ? lotSnapshots[span.next] : null
   const step = span?.kind === 'between' ? lotStep(span.at) : null
   const houseCount = houses.filter((h) => h.tier < 3 && houseState(h, year) !== 'unbuilt').length
+  // The site's own places keep their labels; the dots are the other places with a point on this map.
+  const dotted = morePlaces.filter((e) => !e.place && e.point && seenAt(e, year).on).length
+  const points = spotsAt(year).length
   return (
     <section className="mapLayers" aria-labelledby="mapLayersTitle">
       <h2 id="mapLayersTitle" className="sideTitle">
@@ -157,6 +161,28 @@ export function MapLayers({
           onChange={(on) => onLayer('events', on)}
         >
           {happenedBy.length > 0 && <Swatches items={[['pinEvent', 'Where it happened. Point at a diamond for its name']]} />}
+        </LayerRow>
+        <LayerRow
+          id="places"
+          mark={<i className="markPlace" />}
+          title="More places"
+          detail={
+            dotted
+              ? `${dotted} ${yearText(year)} at ${points} ${points === 1 ? 'point' : 'points'}, shown once you zoom in`
+              : `None with a known place on the map ${today ? 'today' : `in ${year}`}`
+          }
+          on={layers.places}
+          filtered={filterLabel}
+          onChange={(on) => onLayer('places', on)}
+        >
+          {dotted > 0 && (
+            <Swatches
+              items={[
+                ['pinPlace', 'A place in the directory. Point at a dot for its name'],
+                ['pinPlaces', 'Several places at one point: select it to list them'],
+              ]}
+            />
+          )}
         </LayerRow>
         {today ? (
           <LayerRow

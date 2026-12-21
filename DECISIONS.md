@@ -388,3 +388,14 @@ The map had four drawers (places and events, landmarks, houses, Village building
 - **An event's photographs** come from the research catalog through `compile-old-tampa-photos.mjs`, only with an open licence listed in the script, and the build fails on any other rights status that is not in copyright or link only.
 
 Considered and rejected: a modal for the full record (it would hide the map state behind a second layer and break Back); one shared list of sources across the whole site (numbers would change between records); showing the Village's pending aerials as "held elsewhere" cards (their terms are pending, not refused).
+
+# Decisions · 2026-12-21
+
+## Explore's list is the directory of /places, and its other places are dots when the map is close
+
+The owner found Explore and Places overlapping: the map listed 24 landmarks and 4 events while `/places` listed over a hundred places. Explore's list now gives every place of the directory, with the categories and search of `/places`, and `/places` stays as the list that works without the map. The landmarks and events keep their pins, labels and drawers.
+
+The other places are small dots, shown only once the map is close, at the zoom from which every landmark is labelled (`camera.zoom >= 3.4`). A place that is open, pointed at or found by a search shows at any distance. The owner chose this on 21 December 2026. Places that research puts at one parcel's centre share one dot, which carries their number; choosing it lists them. A place is drawn only in the years research gives it as plain years (an interval including its first year and excluding its last). A place standing today with no first year is drawn today only, and a lost place with no years is listed but never drawn. Nothing is carried back in time.
+
+Considered and rejected: a dot for every place at every zoom (35 dots for 51 places on today's island-wide view, most of them in the Village, which buries the landmarks); labels for the dots (the landmark labels already fill the close view, so a dot's name shows when it is pointed at or focused); drawing a lost place with no end year until today (that would put a building on today's map that research says is gone); the landmark groups "Lost Landmarks", "Hotels & Apts" and the rest (two sets of categories for one directory).
+

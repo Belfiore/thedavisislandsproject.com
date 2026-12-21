@@ -24,6 +24,8 @@ const categoryKeys = {
   'Lost places': 'lost',
 }
 const statuses = new Set(['present', 'lost', 'never_built', 'unknown'])
+/** A four-digit year, or null for anything else. */
+const yearOf = (value) => (/^\d{4}$/.test(String(value ?? '')) ? Number(value) : null)
 
 let records = []
 let source = null
@@ -39,6 +41,8 @@ if (existsSync(path)) {
     const category = categoryKeys[r.category]
     assert.ok(category && category !== 'lost', `Unknown primary category for ${r.id}: ${r.category}`)
     assert.ok(statuses.has(r.status), `Unknown status for ${r.id}: ${r.status}`)
+    const [from, to] = [yearOf(r.years?.start), yearOf(r.years?.end)]
+    assert.ok(from === null || to === null || to > from, `${r.id} ends before it starts`)
     const located = typeof r.lon === 'number' && typeof r.lat === 'number' && r.coordinate_precision !== 'none'
     if (located) assert.ok(r.lon > -82.48 && r.lon < -82.43 && r.lat > 27.9 && r.lat < 27.95, `${r.id} lies off Davis Islands`)
     return {
@@ -52,6 +56,10 @@ if (existsSync(path)) {
       status: r.status,
       lost_note: r.lost_note ?? null,
       years: r.years?.label ?? null,
+      // The first and last year as the gazetteer gives them, for the 3D map's timeline. The interval
+      // is inclusive of the start and exclusive of the end: a place lost in 1967 is not drawn in 1967.
+      year_start: yearOf(r.years?.start),
+      year_end: yearOf(r.years?.end),
       address: r.address ?? null,
       point: located ? [r.lon, r.lat] : null,
       precision: located ? r.coordinate_precision : 'none',

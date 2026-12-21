@@ -153,6 +153,15 @@
   box-shadow: 0 0 0 1px #a6503255;
   transform: rotate(45deg);
 }
+/* A directory place: a small dot, smaller and lighter than a landmark's. */
+.markPlace {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4f7a63;
+  border: 1.5px solid #f7f3e8;
+  box-shadow: 0 0 0 1px #11493355;
+}
 .markBlock {
   width: 16px;
   height: 13px;
@@ -237,6 +246,22 @@
   margin: 0 1px;
   background: var(--accent);
   transform: rotate(45deg);
+}
+.landKey i.pinPlace,
+.landKey i.pinPlaces {
+  width: 9px;
+  height: 9px;
+  margin: 0 1px;
+  border-radius: 50%;
+  background: #4f7a63;
+  border: 1.5px solid #f7f3e8;
+  box-shadow: 0 0 0 1px #11493355;
+}
+.landKey i.pinPlaces {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  box-shadow: 0 0 0 1px #11493355, 0 0 0 3px #4f7a6333;
 }
 .landKey i.lotLater {
   border: 1px solid #c8b67c;
