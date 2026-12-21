@@ -70,6 +70,7 @@ const record = data as unknown as {
   features: GeoFeature[]
   landmarkGround: Record<string, Record<string, Ground>>
   eventGround?: Record<string, Record<string, Ground>>
+  placeGround?: Record<string, Record<string, Ground>>
   claims: GeoClaim[]
   sources: GeoSource[]
   maps: { id: string; title: string; date: string; href: string; scale: string; traced: boolean; start: string | null; end: string | null }[]
@@ -217,6 +218,19 @@ export function landmarksAt(year: number, land = landAt(year)): LandmarkView[] {
  */
 export function eventGroundAt(slug: string, year: number, land = landAt(year)): LandmarkGround {
   const table = record.eventGround?.[slug] ?? {}
+  if (table['land-2026'] === 'out') return 'water-sited'
+  if (!land) return 'water'
+  const onSolid = table[land.solid.id] !== 'out' && land.status !== 'dredging'
+  const onMaking = land.making.some((m) => table[m.id] === 'in' || table[m.id] === 'edge')
+  return onSolid ? 'land' : onMaking ? 'making' : 'water'
+}
+
+/**
+ * The ground under a directory place's point in a year (by its gazetteer id), read as a landmark's
+ * is, so a place dot is never drawn where the land of the year is water.
+ */
+export function placeGroundAt(id: string, year: number, land = landAt(year)): LandmarkGround {
+  const table = record.placeGround?.[id] ?? {}
   if (table['land-2026'] === 'out') return 'water-sited'
   if (!land) return 'water'
   const onSolid = table[land.solid.id] !== 'out' && land.status !== 'dredging'

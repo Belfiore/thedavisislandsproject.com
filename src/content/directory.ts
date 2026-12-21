@@ -39,6 +39,9 @@ export type GazetteerRecord = {
   status: string
   lost_note: string | null
   years: string | null
+  /** The gazetteer's first and last year, when it gives them as plain years. */
+  year_start?: number | null
+  year_end?: number | null
   address: string | null
   point: number[] | null
   precision: string
@@ -60,6 +63,9 @@ export type DirectoryEntry = {
   status: Status
   lostNote?: string
   years?: string
+  /** The first year and the year it ended (exclusive), when research gives them as plain years. */
+  from?: number
+  to?: number
   address?: string
   /** [longitude, latitude], WGS84, only when research cites one. */
   point?: Point
@@ -126,6 +132,8 @@ export function buildDirectory(raw: GazetteerRecord[]): DirectoryEntry[] {
       status: (r?.status as Status) ?? 'present',
       lostNote: r?.lost_note ?? undefined,
       years: r?.years ?? undefined,
+      from: r?.year_start ?? undefined,
+      to: r?.year_end ?? undefined,
       address: p.address,
       point: p.point,
       precision: r?.precision,
@@ -154,6 +162,8 @@ export function buildDirectory(raw: GazetteerRecord[]): DirectoryEntry[] {
       status: r.status as Status,
       lostNote: r.lost_note ?? undefined,
       years: r.years ?? undefined,
+      from: r.year_start ?? undefined,
+      to: r.year_end ?? undefined,
       address: r.address ?? undefined,
       point: r.point ? [r.point[0], r.point[1]] : undefined,
       precision: r.precision,
@@ -266,7 +276,9 @@ export function spotPlace(slug: string): Place | undefined {
     gap: e.description ?? 'No description is on record yet.',
     sections: [],
     // An event's record holds from the year it happened, so it opens on the map of that year or later.
-    since: e.category === 'events' ? seenIn(e) : undefined,
+    // Another place's holds from the first year research gives for it, so a lost place opens in the
+    // years it stood; with no first year it opens on today's map only.
+    since: e.category === 'events' ? seenIn(e) : e.from,
   }
 }
 

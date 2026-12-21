@@ -168,6 +168,84 @@
   }
 }
 
+/* The other places of the directory: a small dot, shown once the map is close, or at any distance
+   when the place is open, pointed at or found by a search (scene.ts, placeDots). A point several
+   places share is a larger dot with their number. The button is a 24 px target round the dot. */
+.placeDot {
+  position: absolute;
+  cursor: pointer;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  z-index: 1;
+  will-change: transform;
+}
+.placeDot i {
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4f7a63;
+  border: 1.5px solid #f7f3e8;
+  box-shadow: 0 1px 3px #0c2a2755;
+  font: 700 10px/1 var(--sans);
+  font-style: normal;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s;
+}
+.placeDot.many i {
+  left: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+}
+.placeDot:hover,
+.placeDot.hovered,
+.placeDot.active,
+.placeDot:focus-visible {
+  z-index: 3;
+}
+.placeDot:hover i,
+.placeDot.hovered i,
+.placeDot:focus-visible i {
+  transform: scale(1.25);
+}
+.placeDot.active i {
+  background: var(--ink);
+}
+/* Its name, on pointing or focus only: the dots never crowd the landmarks' labels. */
+.placeDotLabel {
+  position: absolute;
+  left: 22px;
+  top: 0;
+  display: none;
+  align-items: center;
+  height: 24px;
+  white-space: nowrap;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: #fffef9;
+  box-shadow: 0 1px 6px #10302b33;
+  font: 600 12px/1 var(--sans);
+  color: var(--ink);
+}
+.placeDot:hover .placeDotLabel,
+.placeDot.hovered .placeDotLabel,
+.placeDot:focus-visible .placeDotLabel {
+  display: flex;
+}
+@media (prefers-reduced-motion: reduce) {
+  .placeDot i {
+    transition: none;
+  }
+}
+
 /* The directory. */
 .lmDirectory {
   margin: 6px 0 10px;
@@ -275,6 +353,61 @@
 .lmStatus.event i {
   border-radius: 1px;
   transform: rotate(45deg);
+}
+/* The other places: a small dot for a thumbnail, as on the map; those not on the map of the year are
+   muted. Their rows are shorter than a landmark's, which has a photograph. */
+.lmRow.placeRow {
+  padding: 6px 2px;
+}
+.lmThumb.placeThumb {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  grid-row: auto;
+  background: none;
+}
+.placeThumb i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #4f7a63;
+  border: 1.5px solid #f7f3e8;
+  box-shadow: 0 0 0 1px #11493355;
+}
+.placeThumb.lost i {
+  background: #f6ede3;
+  border: 1.5px dashed #9b5a3a;
+  box-shadow: none;
+}
+.lmRowsSub {
+  margin: 12px 0 4px !important;
+  font: 650 12px/1.3 var(--sans) !important;
+  color: var(--muted);
+}
+.lmUnplaced {
+  margin: 12px 0 0;
+}
+.lmUnplaced summary {
+  cursor: pointer;
+  font: 650 12px/1.3 var(--sans);
+  color: var(--muted);
+  padding: 6px 0;
+}
+.lmUnplaced summary small {
+  display: block;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.lmRow.unplaced {
+  color: inherit;
+  text-decoration: none;
+}
+.lmSpot {
+  font-size: 13px;
+  margin: 6px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #eef2ea;
 }
 .lmDirectory .lmCount {
   font-size: 12px;

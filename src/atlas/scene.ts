@@ -671,6 +671,7 @@ export function start(
       for (const { el } of markers) el.hidden = true
       for (const el of host.querySelectorAll<HTMLElement>('[data-tag]')) el.hidden = true
       placeLandmarks()
+      placeDots()
       return
     }
     const shown: DOMRect[] = []
@@ -723,6 +724,7 @@ export function start(
     placeHouses()
     placeTags()
     placeLandmarks()
+    placeDots()
   }
   /**
    * The pin of a directory place that is not one of the site's own (`?place=<slug>` from /places):
@@ -749,6 +751,10 @@ export function start(
   const labelWidths = new Map<string, number>()
   /** How far apart, in pixels, an event pin stands from a pin at the same spot. */
   const eventGap = 26
+  /** The zoom from which every landmark is labelled, and the directory's other places are drawn. */
+  const placeZoom = 3.4
+  /** Where the landmark and event pins stand on the screen, as placeLandmarks last placed them. */
+  let pinsAt: [number, number][] = []
   /**
    * Stands each landmark pin over its point and decides which carry a label. The island-wide view
    * labels only the few anchors; closer in, the featured landmarks; close up, all of them. The open,
@@ -761,7 +767,7 @@ export function start(
     const key = [p.x, p.z, p.zoom, p.turn, p.tilt, width, height, !!view?.walk, !!view?.village, !!view?.houses, pins.map((el) => el.className + el.dataset.match).join()].join('|')
     if (key === pinned) return
     pinned = key
-    const level = camera.zoom < 1.7 ? 1 : camera.zoom < 3.4 ? 2 : 3
+    const level = camera.zoom < 1.7 ? 1 : camera.zoom < placeZoom ? 2 : 3
     const taken: [number, number, number, number][] = []
     const order = (el: HTMLElement) => (el.dataset.active === '1' ? 0 : el.dataset.hovered === '1' ? 1 : Number(el.dataset.rank) + 1)
     const placed: { el: HTMLElement; left: number; top: number }[] = []
@@ -803,6 +809,7 @@ export function start(
       taken.push([left - 7, top - 7, left + 7, top + 7])
       placed.push({ el, left, top })
     }
+    pinsAt = placed.map(({ left, top }) => [left, top])
     for (const { el, left, top } of placed) {
       const forced = el.dataset.active === '1' || el.dataset.hovered === '1'
       let labelled = forced || el.dataset.filtered === '1' || Number(el.dataset.rank) <= level
@@ -861,6 +868,41 @@ export function start(
       el.style.visibility = out ? 'hidden' : 'visible'
       el.style.left = left + 'px'
       el.style.top = top + 'px'
+    }
+  }
+  /**
+   * Stands each of the directory's small place dots over its point. They are shown only once the map
+   * is close (the zoom at which every landmark is labelled), so the island-wide view stays clear; a
+   * dot the page marks `data-always` (its place open, pointed at, or found by a search) shows at
+   * any distance. A dot the list's category or search leaves out is hidden. A place recorded at a
+   * landmark's point (a swim school at the pool) stands just beside that pin on the screen, on the
+   * side away from the events, so both can be pointed at; its recorded point is unchanged.
+   */
+  function placeDots() {
+    const close = camera.zoom >= placeZoom
+    for (const el of host.querySelectorAll<HTMLElement>('[data-place-dot]')) {
+      if (!view || view.walk || view.village || el.dataset.match === '0' || (!close && el.dataset.always !== '1')) {
+        el.style.visibility = 'hidden'
+        continue
+      }
+      const [x, z] = local([Number(el.dataset.lon), Number(el.dataset.lat)])
+      const projected = new T.Vector3(x, 2, z).project(camera)
+      let left = ((projected.x + 1) * width) / 2,
+        top = ((1 - projected.y) * height) / 2
+      const gap = eventGap - 4
+      for (let pass = 0; pass < 3; pass++) {
+        const near = pinsAt.find(([l, t]) => Math.hypot(left - l, top - t) < gap - 0.5)
+        if (!near) break
+        const dx = left - near[0],
+          dy = top - near[1],
+          d = Math.hypot(dx, dy)
+        const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : [-Math.SQRT1_2, Math.SQRT1_2]
+        left = near[0] + ux * gap
+        top = near[1] + uy * gap
+      }
+      const out = left < 6 || left > width - 6 || top < 6 || top > height - 6
+      el.style.visibility = out ? 'hidden' : 'visible'
+      el.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
     }
   }
   /** Asks for a frame, with its shadows drawn afresh. */

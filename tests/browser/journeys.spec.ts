@@ -104,9 +104,11 @@ test('mobile navigation and reduced motion', async ({ page }) => {
   await page.getByRole('link', { name: 'Explore', exact: true }).click()
   // The pins crowd at the island's full extent on a phone, so the folded directory finds the pool.
   const directory = page.locator('.lmDirectory.floating')
-  await directory.getByRole('button', { name: '24 Landmarks' }).click()
-  await directory.getByRole('searchbox', { name: 'Search landmarks' }).fill('pool')
-  await directory.getByRole('button', { name: /Roy Jenkins Pool/ }).click()
+  await directory.getByRole('button', { name: '120 places' }).click()
+  await directory.getByRole('searchbox', { name: 'Search every place and event' }).fill('pool')
+  // The search also finds the swim school at the pool, listed under More places.
+  await expect(directory.locator('[data-more-row]')).toHaveCount(1)
+  await directory.locator('[data-landmark-row="roy-jenkins-pool"]').click()
   await expect(page.getByRole('heading', { name: /Roy Jenkins Pool/ })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Today', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
@@ -242,7 +244,7 @@ test('on a phone the landmark directory folds to one pill', async ({ page }) => 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore')
   const directory = page.locator('.lmDirectory.floating')
-  const fold = directory.getByRole('button', { name: '24 Landmarks' })
+  const fold = directory.getByRole('button', { name: '120 places' })
   await expect(fold).toHaveAttribute('aria-expanded', 'false')
   await expect(page.locator('.lmDirectory.panel-variant')).toBeHidden()
   const folded = (await directory.boundingBox())!
@@ -251,7 +253,7 @@ test('on a phone the landmark directory folds to one pill', async ({ page }) => 
   const unfolded = (await directory.boundingBox())!
   expect([unfolded.x, unfolded.y]).toEqual([folded.x, folded.y])
   expect(unfolded.x + unfolded.width).toBeLessThan((await page.getByRole('button', { name: 'Zoom in' }).boundingBox())!.x)
-  await directory.getByRole('searchbox', { name: 'Search landmarks' }).fill('yacht')
+  await directory.getByRole('searchbox', { name: 'Search every place and event' }).fill('yacht')
   await expect(directory.locator('[data-landmark-row="davis-islands-coliseum"]')).toHaveCount(0)
   await directory.getByRole('button', { name: /Davis Island Yacht Club/ }).click()
   await expect(page).toHaveURL(/landmark=davis-island-yacht-club/)
