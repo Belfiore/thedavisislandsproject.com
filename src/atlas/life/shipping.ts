@@ -13,9 +13,11 @@
 // to the turning basin at the head of Sparkman Channel, is turned round there, and is brought to
 // her berth with her bow the way she will leave: stern first up Ybor Channel to the cruise
 // terminals there, eased across square to the berth on the turning channel, or bow first back
-// down the cut to the working berths at Hookers Point. A tug stands astern of a cruise ship in the
-// harbour. The day's hours are laid out so that two ships are never under way in the cut at once
-// going opposite ways.
+// down the cut to the working berths at Hookers Point. A cruise ship is escorted the whole way in
+// and out by a tug and a police boat: out in the cut the tug leads her up the line and the police
+// boat follows in her wake, and in the harbour both keep alongside, the tug forward of her middle
+// and the police boat aft of it, on the side away from her berth's wall. The day's hours are laid
+// out so that two ships are never under way in the cut at once going opposite ways.
 //
 // Like everything that moves here, a ship is a pure function of the time: where she is at an
 // instant is worked out from the day's calls, never from the frame before.
@@ -76,19 +78,28 @@ const basinReach = { off: 420, down: 300 }
 /** How much straight water a turn off or onto the line is given, so that it is a fair curve. */
 const straightBy = 200
 /**
- * The tug that stands by a cruise ship in the harbour, at her quarter on the side away from her
- * berth's wall: how far forward of her stern, how much water between them, over how many metres
- * of the cut short of the basin she joins her and beyond the quay she leaves her, and for how
- * many minutes she stays once the ship is alongside and comes before she sails.
+ * A cruise ship's escort. In the harbour it keeps alongside her, on the side away from her berth's
+ * wall, where it is out of the way as she is put alongside: her tug so many metres `aft` of her
+ * bow and the police boat so many `forward` of her stern, each with `gap` metres of water between
+ * it and her side. Out in the cut it keeps on her line, the tug `line` metres ahead of her bow and
+ * the police boat as many astern of her stern, where it is seen from any side: alongside, her upper
+ * decks hide whatever is on her far side from a view across the harbour. On her own track, a bend
+ * of the channel takes them as it takes her, and `line` is long enough that the far view, drawing
+ * her and them larger, never brings them together (index.ts). They move from one place to the
+ * other over `shift` seconds, before she is out in the cut and after she is back in the harbour,
+ * the tug up her side and round her bow and the police boat back along it and round her stern.
+ * They come onto the map and go off it at its edge as she does, stay by her for `stays` minutes
+ * once she is alongside, and come back `comes` minutes before she sails.
  */
-export const escort = { forward: 45, gap: 4, joins: 1300, leaves: 1100, stays: 5, comes: 4 }
+export const escort = { tug: { aft: 100, gap: 4 }, police: { forward: 90, gap: 6 }, line: 150, shift: 300, stays: 5, comes: 4 }
 /**
- * Out in the cut the far view draws a ship larger than she is, as it does everything that moves
- * (index.ts): never in the harbour. She gives it up over `ramp` seconds that end `margin` seconds
- * before her tug would join her, `escort.joins` metres short of the basin, and takes it up again
- * over as many from `margin` seconds after her tug has left her, `escort.leaves` metres beyond the
- * quay or the basin. A working ship, which has no tug, keeps the same hours.
+ * The harbour: within so many metres of the cut short of the basin on the way in, and beyond the
+ * quay or the basin on the way out. Out in the cut beyond it, the far view draws a ship and her
+ * escort larger than they are, as it does everything that moves (index.ts): never in the harbour.
+ * She gives it up over `ramp` seconds that end `margin` seconds before she is in the harbour, and
+ * takes it up again over as many from `margin` seconds after she is out of it.
  */
+export const harbourReach = { in: 1300, out: 1100 }
 export const openWater = { margin: 10, ramp: 100 }
 /** How long a ship takes to be turned round, in seconds. */
 export const swingTime = 300
@@ -193,13 +204,16 @@ export type Route = {
   /** Seconds each takes. */
   inbound: number
   outbound: number
-  /** Seconds after coming onto the map at which a cruise ship's tug joins her, and after casting off at which she leaves her. */
-  tugFrom: number
-  tugTo: number
+  /** Seconds after coming onto the map at which she is in the harbour, and after casting off at which she is out of it. */
+  harbourIn: number
+  harbourOut: number
   /** How much of the far view's enlargement she takes at so many seconds into her way in, or out: 1 in the cut, 0 in the harbour. */
   openIn(seconds: number): number
   openOut(seconds: number): number
-  /** Which side of her the tug stands by her on: 1 to starboard, -1 to port. */
+  /** How far a cruise ship's escort is from alongside her to on her line, at so many seconds into her way in, or out: 1 on it, 0 alongside. */
+  lineIn(seconds: number): number
+  lineOut(seconds: number): number
+  /** Which side of her the escort keeps: 1 to starboard, -1 to port. */
   side: 1 | -1
 }
 const stepTime = (step: Step) => ('go' in step ? step.go.duration : step.seconds)
@@ -280,27 +294,30 @@ export function shipLife(port: Port) {
       outward.push(square(berth.at, lineAt(abeam.d), berth.turn), { go: away, bow: 'ahead', ease: 200 })
     }
 
-    // The tug joins a cruise ship short of the basin and leaves her once she is away down the cut.
-    const tugFrom = arrive.t[Math.max(0, arrive.path.s.findIndex((d) => d > arrive.path.length - escort.joins))]
-    let tugTo = 0
+    // In the harbour from short of the basin, and out of it once she is away down the cut.
+    const harbourIn = arrive.t[Math.max(0, arrive.path.s.findIndex((d) => d > arrive.path.length - harbourReach.in))]
+    let harbourOut = 0
     for (const step of outward) {
       if ('go' in step && step.bow === 'ahead') {
-        const k = step.go.path.s.findIndex((d) => d > (berth.out ? 0 : 300) + escort.leaves)
-        tugTo += k < 0 ? step.go.duration : step.go.t[k]
+        const k = step.go.path.s.findIndex((d) => d > (berth.out ? 0 : 300) + harbourReach.out)
+        harbourOut += k < 0 ? step.go.duration : step.go.t[k]
         break
       }
-      tugTo += stepTime(step)
+      harbourOut += stepTime(step)
     }
     // The side away from the wall: toward the line, or toward the basin where the line is no farther.
     const toward = abeam.off > 5 ? lineAt(abeam.d) : basin
     const side = Math.sin(berth.turn) * (toward[0] - berth.at[0]) + Math.cos(berth.turn) * (toward[1] - berth.at[1]) >= 0 ? 1 : -1
 
     const sum = (steps: Step[]) => steps.reduce((n, step) => n + stepTime(step), 0)
-    const until = tugFrom - openWater.margin,
-      from = tugTo + 40 + openWater.margin
+    const until = harbourIn - openWater.margin,
+      from = harbourOut + 40 + openWater.margin
     const openIn = (t: number) => 1 - smooth(until - openWater.ramp, until, t)
     const openOut = (t: number) => smooth(from, from + openWater.ramp, t)
-    route = { inward, outward, inbound: sum(inward), outbound: sum(outward), tugFrom, tugTo, side, openIn, openOut }
+    // On her line by the time she is out in the cut, and alongside again only once she is back in the harbour.
+    const lineIn = (t: number) => 1 - smooth(until, until + escort.shift, t)
+    const lineOut = (t: number) => smooth(from - escort.shift, from, t)
+    route = { inward, outward, inbound: sum(inward), outbound: sum(outward), harbourIn, harbourOut, side, openIn, openOut, lineIn, lineOut }
     routes.set(index, route)
     return route
   }
@@ -368,11 +385,12 @@ export function shipLife(port: Port) {
   // Where a ship is.
   // ------------------------------------------------------------------------------------------
   /** Where the middle of a ship on a call is at a time, which way her bow points and how fast she moves: written into `at`. */
-  const at = { x: 0, z: 0, turn: 0, speed: 0, fade: 1, still: false, open: 0 }
+  const at = { x: 0, z: 0, turn: 0, speed: 0, fade: 1, still: false, open: 0, line: 0, track: null as Path | null, d: 0, arriving: false }
   /** Where a ship is on her way at so many seconds into it. */
   const follow = (steps: Step[], seconds: number, before: number) => {
     let t = seconds,
       last = before
+    at.track = null
     for (let n = 0; n < steps.length; n++) {
       const step = steps[n]
       const long = stepTime(step)
@@ -390,6 +408,11 @@ export function shipLife(port: Port) {
       }
       const d = along(step.go, t)
       place(step.go.path, d, P, 40)
+      // Bow first on a track, her escort can keep its place on it ahead of her or astern.
+      if (step.bow === 'ahead') {
+        at.track = step.go.path
+        at.d = d
+      }
       let turn = step.bow === 'held' ? step.held! : step.bow === 'astern' ? P.turn + Math.PI : P.turn
       if (step.ease) turn = swing(last, turn, smooth(0, step.ease, d))
       if (step.settle && step.end !== undefined) turn = swing(turn, step.end, smooth(step.go.path.length - step.settle, step.go.path.length, d))
@@ -408,6 +431,8 @@ export function shipLife(port: Port) {
       follow(route.inward, t, 0)
       at.fade = smooth(0, 25, t)
       at.open = route.openIn(t)
+      at.line = route.lineIn(t)
+      at.arriving = true
     } else if (sim < call.cast) {
       P.x = berth.at[0]
       P.z = berth.at[1]
@@ -415,41 +440,95 @@ export function shipLife(port: Port) {
       at.speed = 0
       at.still = true
       at.open = 0
+      at.line = 0
+      at.track = null
     } else {
       const t = (sim - call.cast) / 1000
       follow(route.outward, t, berth.turn)
       at.fade = 1 - smooth(route.outbound - 25, route.outbound, t)
       at.open = route.openOut(t)
+      at.line = route.lineOut(t)
+      at.arriving = false
     }
     at.x = P.x
     at.z = P.z
     return at
   }
 
-  /** How much of a cruise ship's tug is there at a time: 1 in the harbour, 0 out in the cut. */
-  const tugWith = (call: Call, sim: number) => {
-    const route = routeOf(call.berth)
-    if (sim < call.alongside) return smooth(route.tugFrom, route.tugFrom + 40, (sim - call.enter) / 1000)
-    if (sim < call.cast) {
-      const stays = call.alongside + escort.stays * MINUTE,
-        comes = call.cast - escort.comes * MINUTE
-      return sim < stays ? 1 - smooth(stays - MINUTE, stays, sim) : smooth(comes, comes + MINUTE, sim)
-    }
-    return 1 - smooth(route.tugTo, route.tugTo + 40, (sim - call.cast) / 1000)
+  /** How much of a cruise ship's escort is there at a time: all of it while she is under way, and for a few minutes beside her once she is alongside and before she sails. */
+  const escorted = (call: Call, sim: number) => {
+    if (sim < call.alongside || sim >= call.cast) return 1
+    const stays = call.alongside + escort.stays * MINUTE,
+      comes = call.cast - escort.comes * MINUTE
+    return sim < stays ? 1 - smooth(stays - MINUTE, stays, sim) : smooth(comes, comes + MINUTE, sim)
   }
-  /** A tug's colours: a dark hull, as such hulls are; no company's. */
-  const tugTone: RGB = [0.16, 0.2, 0.24]
+  /**
+   * Where a cruise ship's escort keeps, at true size: alongside, so far ahead of her middle and out to
+   * the side she is escorted on, its own middle; on her line, so far ahead of her middle; and how far
+   * ahead or astern of her middle it is past her bow or her stern, clear of her by 10 metres.
+   */
+  const keeps = {
+    tug: {
+      ahead: shipSize.liner.long / 2 - escort.tug.aft,
+      out: shipSize.liner.beam / 2 + escort.tug.gap + shipSize.tug.beam / 2,
+      line: shipSize.liner.long / 2 + escort.line,
+      past: shipSize.liner.long / 2 + shipSize.tug.long / 2 + 10,
+    },
+    police: {
+      ahead: -(shipSize.liner.long / 2 - escort.police.forward),
+      out: shipSize.liner.beam / 2 + escort.police.gap + shipSize.police.beam / 2,
+      line: -(shipSize.liner.long / 2 + escort.line),
+      past: shipSize.liner.long / 2 + shipSize.police.long / 2 + 10,
+    },
+  }
+  /** A point on a track so far along it, and beyond its ends straight on: written into `E`. */
+  const E = pose()
+  const onTrack = (track: Path, d: number) => {
+    const end = Math.min(track.length, Math.max(0, d))
+    place(track, end, E, 40)
+    E.x += Math.cos(E.turn) * (d - end)
+    E.z -= Math.sin(E.turn) * (d - end)
+  }
+  /**
+   * Stands one of a cruise ship's escort where it keeps by her: alongside, on her line, or on its
+   * way between, first along her side and then in onto the line, or out from it and back along her
+   * side. Beside her it keeps its place by her hull, so that it never comes closer to her side in a
+   * bend; once past her bow or stern it goes over to its place on her track, which a bend of the
+   * channel takes as it takes her. Off the end of her track, at the map's edge, it is coming onto
+   * the map or going off it.
+   */
+  const escortOf = (seen: Seen, keep: (typeof keeps)['tug'], side: number) => {
+    const w = at.line
+    const ahead = keep.ahead + (keep.line - keep.ahead) * smooth(0, 0.5, w),
+      beside = side * keep.out * (1 - smooth(0.5, 1, w))
+    seen.x = at.x + Math.cos(at.turn) * ahead + Math.sin(at.turn) * beside
+    seen.z = at.z - Math.sin(at.turn) * ahead + Math.cos(at.turn) * beside
+    seen.turn = at.turn
+    const on = at.track ? smooth(keep.past, Math.abs(keep.line), Math.abs(ahead)) : 0
+    if (!at.track || on <= 0) return
+    const d = at.d + ahead
+    onTrack(at.track, d)
+    seen.x += (E.x + Math.sin(E.turn) * beside - seen.x) * on
+    seen.z += (E.z + Math.cos(E.turn) * beside - seen.z) * on
+    seen.turn = swing(at.turn, E.turn, on)
+    const come = escort.line * 0.75
+    if (at.arriving && d < come) seen.fade *= smooth(0, come, d)
+    if (!at.arriving && d > at.track.length - come) seen.fade *= 1 - smooth(at.track.length - come, at.track.length, d)
+  }
+  /** A tug's colours: a brick-red hull, so that her dark fender shows and she shows on dark water; no company's. A police boat's are her own (models.ts). */
+  const tugTone: RGB = [0.56, 0.19, 0.15],
+    policeTone: RGB = [1, 1, 1]
 
-  const put = (out: Census, model: Model, sort: Sort, id: number, ahead: number, tone: RGB, beside = 0): Seen | undefined => {
+  const put = (out: Census, model: Model, sort: Sort, id: number, ahead: number, tone: RGB): Seen | undefined => {
     const seen = out.next()
     if (!seen) return undefined
     seen.model = model
     seen.sort = sort
     seen.id = id
-    // Forward is (cos, -sin) of the turn, and her right hand (sin, cos).
-    seen.x = at.x + Math.cos(at.turn) * ahead + Math.sin(at.turn) * beside
+    // Forward is (cos, -sin) of the turn.
+    seen.x = at.x + Math.cos(at.turn) * ahead
     seen.y = waterLevel
-    seen.z = at.z - Math.sin(at.turn) * ahead + Math.cos(at.turn) * beside
+    seen.z = at.z - Math.sin(at.turn) * ahead
     seen.turn = at.turn
     seen.r = tone[0]
     seen.g = tone[1]
@@ -473,11 +552,21 @@ export function shipLife(port: Port) {
           fix(call, sim)
           if (call.kind === 'cruise') {
             put(out, 'liner', 'cruise-ship', call.id, 0, call.tone)
-            const there = tugWith(call, sim)
+            const there = escorted(call, sim)
             if (there <= 0.01) return
             const side = routeOf(call.berth).side
-            const tug = put(out, 'tug', 'tug', call.id + 8, -(shipSize.liner.long / 2 - escort.forward), tugTone, side * (shipSize.liner.beam / 2 + escort.gap + shipSize.tug.beam / 2))
-            if (tug) tug.fade = at.fade * there
+            for (const [model, sort, id, keep, tone] of [
+              ['tug', 'tug', call.id + 8, keeps.tug, tugTone],
+              ['police', 'police-boat', call.id + 11, keeps.police, policeTone],
+            ] as const) {
+              const seen = put(out, model, sort, id, 0, tone)
+              if (!seen) continue
+              seen.fade = at.fade * there
+              // Its place is its own, worked out from hers: drawn larger, it grows by its own length where it is.
+              seen.ahead = 0
+              seen.own = true
+              escortOf(seen, keep, side)
+            }
           } else if (call.kind === 'tow') {
             put(out, 'barge', 'tug', call.id + 1, tow.barge, call.load)
             put(out, 'tug', 'tug', call.id, tow.tug, call.tone)
@@ -502,7 +591,8 @@ export function shipLife(port: Port) {
     routeOf,
     callsOn,
     each,
-    tugWith,
+    escorted,
+    keeps,
     fix: (call: Call, sim: number) => ({ ...fix(call, sim) }),
   }
 }

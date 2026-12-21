@@ -39,9 +39,10 @@ export type Model =
   | 'tanker'
   | 'tug'
   | 'barge'
+  | 'police'
 
 /** What a mover is, for counting and for tests: several kinds share a model. */
-export type Sort = 'car' | 'parked' | 'cart' | 'walker' | 'jogger' | 'dog-walker' | 'cyclist' | 'boat' | 'sailboat' | 'kayak' | 'water-taxi' | 'anchored' | 'aeroplane' | 'helicopter' | 'cruise-ship' | 'ship' | 'tug'
+export type Sort = 'car' | 'parked' | 'cart' | 'walker' | 'jogger' | 'dog-walker' | 'cyclist' | 'boat' | 'sailboat' | 'kayak' | 'water-taxi' | 'anchored' | 'aeroplane' | 'helicopter' | 'cruise-ship' | 'ship' | 'tug' | 'police-boat'
 
 /** One thing that is about at an instant: where it stands, how it is turned and what it looks like. */
 export type Seen = {
@@ -81,9 +82,11 @@ export type Seen = {
   above: number
   /** For one of several things that go as one, a barge and the tug pushing her: how far ahead of their middle it lies, in metres at true size. Drawn larger, it moves out with them. */
   ahead: number
+  /** For a ship's escort, which keeps its own place by her: drawn larger, it grows by its own length where it is, not by hers. */
+  own: boolean
 }
 
-const blank = (): Seen => ({ model: 'saloon', sort: 'car', id: 0, x: 0, y: 0, z: 0, turn: 0, pitch: 0, roll: 0, size: 1, r: 1, g: 1, b: 1, fade: 1, floor: 0, speed: 0, grow: 1, lights: 0, small: false, span: false, still: false, above: 0, ahead: 0 })
+const blank = (): Seen => ({ model: 'saloon', sort: 'car', id: 0, x: 0, y: 0, z: 0, turn: 0, pitch: 0, roll: 0, size: 1, r: 1, g: 1, b: 1, fade: 1, floor: 0, speed: 0, grow: 1, lights: 0, small: false, span: false, still: false, above: 0, ahead: 0, own: false })
 
 /** The list a frame fills. It is made once and written over, so a frame makes nothing. */
 export type Census = {
@@ -104,7 +107,7 @@ export function census(room: number): Census {
       one.pitch = one.roll = 0
       one.size = one.fade = one.grow = 1
       one.lights = 0
-      one.small = one.span = one.still = false
+      one.small = one.span = one.still = one.own = false
       one.speed = one.above = one.ahead = 0
       return one
     },
