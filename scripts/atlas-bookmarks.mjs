@@ -19,8 +19,13 @@ export const sizes = [
   { key: 'desktop', width: 1440, height: 900, scale: 1 },
   { key: 'phone', width: 390, height: 844, scale: 3, touch: true },
 ]
-/** The address of a bookmark with more of a query added. */
+/** The address of a bookmark with more of a query added. The page itself opens at the real time
+ *  in Tampa, which would make every picture and every measurement a different one, so a bookmark
+ *  is drawn under the fixed sun (`at=fixed`) unless the query asks for a time of day
+ *  (`at=2026-12-19T21:00`, Tampa time). */
 export function address(base, bookmark, more = '') {
   const url = base + bookmark.path
-  return more ? url + (url.includes('?') ? '&' : '?') + more : url
+  const timed = /[?&]at=/.test(url) || /(^|&)at=/.test(more)
+  const query = [more, timed ? '' : 'at=fixed'].filter(Boolean).join('&')
+  return url + (url.includes('?') ? '&' : '?') + query
 }

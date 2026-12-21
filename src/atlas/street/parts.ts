@@ -48,6 +48,12 @@ export type Part = {
    * along the street. Neither says what a thing is made of, and the exchange ignores both.
    */
   lay?: 'paint' | 'pavers'
+  /**
+   * The part's plain upright walls may show lit windows after dark, drawn by the wall's shader
+   * (surface.ts, `baysOf`): `floor` is the height its storeys are counted from, as the mesh has
+   * it. Scene dressing for a building whose windows are not modelled. The exchange ignores it.
+   */
+  bays?: { floor: number }
 }
 /**
  * What a surface is made of, for the renderer: how it takes the light. Brick and stucco are set

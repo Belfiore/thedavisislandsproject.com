@@ -14,7 +14,8 @@ import sharp from 'sharp'
 // When the drawing itself is changed on purpose, draw the picture again with UPDATE_GOLDEN=1
 // and look at it before keeping it.
 const golden = join(__dirname, 'golden', 'village-light.png')
-const view = '/explore?cam=414,-498,17,24,52&atlaslevel=0'
+// `at=fixed` is that fixed sun: with no `at` the page opens at the real time in Tampa.
+const view = '/explore?cam=414,-498,17,24,52&atlaslevel=0&at=fixed'
 
 test('The Village is drawn in the same light as the kept picture', async ({ page }) => {
   test.setTimeout(120000)

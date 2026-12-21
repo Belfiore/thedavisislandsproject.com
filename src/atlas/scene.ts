@@ -9,13 +9,18 @@ import { catalog, placeOf, type LandmarkView } from '@/content/landmark-catalog'
 import { occlusion } from './occlusion'
 import { pacer } from './pace'
 import { fixedSun, rig, type Rig } from './light'
-import { sunVector, type Sun } from './sky'
+import { sunAt, sunVector, type Sun } from './sky'
+import { clock } from './clock'
+import { atlasLoop } from './loop'
+import { boatAway } from './day-rhythm'
+import { nightOf } from './day-clock'
+import { lampGlow } from './lamps'
 import { governor, levels, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
 import { breeze, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
-import { figureMesh, islandMesh, selectedMesh, streetMesh, surroundMesh } from './street/mesh'
+import { figureMesh, islandMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
 import { world } from './street/route'
 import { isFront, facing, lotBlock, walls } from './street/outline'
@@ -94,8 +99,12 @@ export function start(
   landmarked: (slug: string) => void = () => {},
   /** The dated land of every year (public/geography.json). Without it, earlier years keep the modern ground. */
   geography?: Geography,
-  /** Debug: `level` holds one level of the quality ladder (`?atlaslevel=N`), for measuring it. */
-  options: { level?: number } = {},
+  /**
+   * Debug: `level` holds one level of the quality ladder (`?atlaslevel=N`), for measuring it.
+   * `minute` is told the instant whenever a frame drawn for a time of day shows another minute
+   * from the last, and whether the clock is following the real time: the time beside the slider.
+   */
+  options: { level?: number; minute?: (at: number, live: boolean) => void } = {},
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false })
   renderer.toneMapping = T.CustomToneMapping
@@ -129,7 +138,7 @@ export function start(
       grained(level.grain)
       resize()
       request()
-    } else if (quality.rising && !frame && view && !document.hidden && seen) request()
+    } else if (quality.rising && !loop.pending && view && !document.hidden && seen) request()
   }, undefined, undefined, held)
   const scene = new T.Scene()
   const shoreline = data.land.map((ring) => ring.map(local) as XY[])
@@ -138,6 +147,10 @@ export function start(
   // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
   const docks = water.shore ? marina(data, water.shore) : undefined
   if (docks) town.add(docks.group)
+  // What the marina may offer the clock: which docked boats are out, and the share that show a light after dark.
+  type Harbour = { away?: (isAway: (index: number) => boolean) => boolean; lights?: (share: number) => void }
+  const harbour = docks as (typeof docks & Harbour) | undefined
+  let lamps: ReturnType<typeof lampGlow> | undefined
   // And what is painted or laid on the ground there: runway markings, court lines, sand, the basin's walk.
   const shoreside = waterfront(data)
   town.add(shoreside.ground, shoreside.paint)
@@ -253,8 +266,15 @@ export function start(
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let width = 0,
     height = 0,
-    frame = 0,
     zoom = 1
+  // The time of day the atlas is drawn at (clock.ts), and the one loop that draws it (loop.ts).
+  // Until the page gives a time the clock is held and nothing is drawn by it: the light is the
+  // fixed sun the atlas has always had, which is also the light of every earlier year.
+  const hours = clock()
+  hours.hold(hours.time())
+  /** True while the scene is drawn for a time of day: today's island only (the page decides). */
+  let timed = false
+  const loop = atlasLoop({ paint, clock: hours, minute: (at) => timed && options.minute?.(at, hours.live) })
   let view: View, selected: T.Object3D | undefined
   // The middle of the view may travel a little way past the shore, and no farther.
   const xs = shoreline.flatMap((ring) => ring.map((p) => p[0])),
@@ -352,10 +372,35 @@ export function start(
   const flowing = () => level.flow && afloat() && !labouring()
   function drift() {
     flow = 0
-    if (!frame) frame = requestAnimationFrame(paint)
+    loop.request()
   }
-  function paint(time: number) {
-    frame = 0
+  // What was last lit: the second of the clock, or -1 for the fixed sun.
+  let litFor = NaN,
+    boatsFor = NaN
+  /**
+   * Sets everything that follows the time of day, for the instant a frame is drawn at: the sun
+   * and with it the light, the share of windows lit, the lamps, and which docked boats are out.
+   * All of it is worked out from the instant alone, so the same time gives the same picture,
+   * forward or back. With no time of day the sun is the fixed one and nothing is lit.
+   */
+  function shine(at: number) {
+    const second = timed ? Math.floor(at / 1000) : -1
+    if (second === litFor) return
+    litFor = second
+    illuminate(timed ? sunAt(at) : fixedSun)
+    const night = nightOf(timed ? at : undefined, light.map.lamps)
+    surfaces.atlasLit.value = night.lit
+    surfaces.atlasGlow.value = night.glow
+    surfaces.atlasHomes.value = night.homes
+    // Docked boats come and go by the minute; the marina is asked only when the minute or the mode changes.
+    const minute = timed ? Math.floor(at / 60000) : -1
+    if (minute !== boatsFor) {
+      boatsFor = minute
+      if (harbour?.away?.(timed ? (index) => boatAway(index, at) > 0.5 : () => false)) fresh = true
+    }
+    harbour?.lights?.(night.boats)
+  }
+  function paint(time: number, at: number) {
     if (!view) return
     // On a slow machine the newest state is drawn once the last frame is done and the page has had
     // its turn, so sliders and keys are not queued behind the drawing.
@@ -372,6 +417,7 @@ export function start(
     if (easing) glide()
     const pose = controls.pose
     stand(pose)
+    shine(at)
     if (flowing()) tide += Math.min(0.1, Math.max(0, time - painted) / 1000)
     painted = time
     water.tick(tide)
@@ -428,6 +474,13 @@ export function start(
     if (street) street.group.visible = close
     if (street && close && street.leaves(level.leaves && landed, walk ? walker.camera.position : target, walk ? 320 : span * 1.15 + 60)) fresh = true
     streetOverview.visible = !close
+    // After dark the surveyed lamps of the street glow, where the street itself is drawn: one mesh, made the first night it is needed.
+    const glowing = close && surveyed(view.year) && light.map.lamps > 0.01
+    if (glowing && !lamps) scene.add((lamps = lampGlow()).mesh)
+    if (lamps) {
+      lamps.mesh.visible = glowing
+      if (glowing) lamps.glow(light.map.lamps)
+    }
     const shadow = sun.shadow.camera
     // The shadow map covers the ground in view, in steps, so that zooming does not make its edges swim.
     // While the map is moving, the one last drawn is kept for as long as the view stays inside it (shadow-frame.ts).
@@ -474,6 +527,8 @@ export function start(
     water.light(light.map.water, sunway)
     // What glass mirrors is the sky behind the eye.
     surfaces.atlasSky.value.setRGB(...by.backdrop)
+    // Lettering takes no light of its own, so it is dimmed with the day: a sign does not shine after dark.
+    signLight.setRGB(...by.unlit)
     renderer.toneMappingExposure = by.exposure
     if (walk) water.eye(walker.camera.position)
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
@@ -703,12 +758,12 @@ export function start(
   /** Asks for a frame, with its shadows drawn afresh. */
   function request() {
     fresh = true
-    if (!frame) frame = requestAnimationFrame(paint)
+    loop.request()
   }
   /** Asks for a frame because the map is moving: its shadows are drawn again only if the view has left the map that holds them. */
   function glide() {
     gliding = true
-    if (!frame) frame = requestAnimationFrame(paint)
+    loop.request()
   }
   /** Carries the camera to a pose, or puts it there at once. */
   function fly(to: Pose, instant = false, duration = 850) {
@@ -806,8 +861,7 @@ export function start(
     // Opening a building narrows the map while the camera is on its way there: let it carry on.
     focus(!flight)
     // Resizing clears the canvas, so it is drawn again before the browser shows it.
-    cancelAnimationFrame(frame)
-    paint(performance.now())
+    loop.draw(performance.now())
   }
   const observer = new ResizeObserver(resize)
   observer.observe(host)
@@ -1085,8 +1139,10 @@ export function start(
     e.preventDefault()
     focus()
   }
+  // A hidden page is not woken by the clock. Shown again, it is drawn once, at the real time if the clock is live.
   const woken = () => {
-    if (!document.hidden) drift()
+    if (document.hidden) loop.hide()
+    else drift()
   }
   /** Eases the map to a changed view, from wherever it is bound. */
   function ease(change: (p: Pose) => Pose) {
@@ -1109,7 +1165,19 @@ export function start(
     /** The landmark pins changed: their year, filter, hover or selection. */
     pins: () => {
       pinned = ''
-      if (!frame) frame = requestAnimationFrame(paint)
+      loop.request()
+    },
+    /**
+     * The time of day to draw: an instant the reader chose, 'live' to follow the real time, or
+     * nothing for the fixed sun (an earlier year, or the atlas as it was before it had a clock).
+     * It changes only the clock and asks for one frame; however fast a slider is dragged, one
+     * frame waits. Shadows are drawn again only when the sun has moved enough to show.
+     */
+    time(at?: number | 'live') {
+      timed = at !== undefined
+      if (at === 'live') hours.resume()
+      else hours.hold(at ?? hours.time())
+      loop.request()
     },
     island,
     /** The lot readings, once fetched. */
@@ -1146,7 +1214,7 @@ export function start(
       controls.dispose()
       observer.disconnect()
       watcher.disconnect()
-      cancelAnimationFrame(frame)
+      loop.dispose()
       clearTimeout(flow)
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointerup', onUp)
@@ -1164,6 +1232,7 @@ export function start(
       greenery.dispose()
       around.dispose()
       docks?.dispose()
+      lamps?.dispose()
       sun.shadow.dispose()
       shade?.dispose()
       disposeSurfaces()

@@ -1,3 +1,37 @@
+# The atlas: time of day · December 20, 2026
+
+Branch `fable/atlas-time-of-day`, stacked on `fable/atlas-fidelity`. Not merged and not deployed. No building, lot, business or past-year data was added or changed. The write-up, the day and night figures and the pictures are in `docs/pull-requests/atlas-time-of-day/README.md`; the reasoning is in `DECISIONS.md`.
+
+- **One clock and one loop** (`src/atlas/clock.ts`, `src/atlas/loop.ts`). Today's map opens at the real time in Tampa and is drawn again once a minute. `?at=2026-12-19T21:00` holds a time; `?at=fixed` gives the fixed sun the atlas had, which is what every picture and measurement of the fidelity work asks for.
+- **The control** (`DayClock` in `src/atlas/island-time.tsx`): a chip that opens to a slider in five-minute steps, sunrise and sunset for the date, six quick times, a day stepper within twelve months, and "Now". Buttons and a range input, 44 px, announced in words, text only without WebGL, absent in a past year.
+- **The light** follows `sunAt()` through the fidelity rig: day values unchanged while the sun is 24 degrees up or more, warmer and weaker below, a night brighter than night so the map still reads. Shadows are drawn again when the sun has moved 0.2 degrees and not at all once it casts nothing.
+- **Night.** Three surveyed lamps glow (the lanterns and the cobra head; no other lamp is mapped). Modelled panes light by a fixed order. Houses and small blocks have no modelled windows, so the wall shader draws lit ones on plain walls after dark, by rule. A few cabins and the moored boats' masthead lamps are lit. All of it is dressing and the note by the control and on `/about` says so.
+- **The day's rhythm and the events are data and pure functions** (`src/atlas/day-rhythm.ts`, `src/atlas/calendar.ts`) with tests. They are applied only to what was already drawn: lit windows, and the boats at their docks, which are in their berths or away. **No traffic system was built**: map life has not landed, and nothing moves along a street, a channel or a flight path.
+- **A change of time rebuilds nothing.** Light values, three shader numbers, one shared colour for lettering, one number on the lamp mesh; a boat that leaves or returns has its corners rewritten in the buffer it already has.
+
+**Measured (software rendering, full level, both sizes).** Under the fixed sun this branch draws what the fidelity branch draws: same draw calls and triangles, frame times within 3%. Night costs less than day at every bookmark, 15 to 37% of the frame and 23 to 45 draw calls, because the shadow pass is not drawn. No full-screen pass was added. Script on the page grew 14,770 bytes gzipped (1.3%).
+
+What is honest to say about it:
+
+- Every number is software rendering. Nothing was measured on a graphics card, and a night pan was not measured.
+- A moving sun takes more into the shadow pass at some hours than `main` drew: up to 13 draw calls (marina, 12:30 PM in December). In the map views that costs no measurable time. On the walk a low morning sun costs 11% of the frame on a desktop and 17% on a phone against the fixed sun, level with `main` or under it.
+- **On a phone the open panel covers about half the map**, pins and names with it, until it is closed. The brief says it must not. Closed, it covers none of them. Not fixed here.
+- The three events' dates and hours are the brief's. Their sources could not be reached from this machine, so they are not verified by this work.
+- At the computed sunset the picture is flat and brown: the rig lets almost no direct light through with the sun on the horizon. Half an hour earlier it is warm with long shadows. The "Sunset" quick time goes to the computed sunset.
+- At night the leaf cards' edges show as a pale speckle on every crown, and the whole island is a dark shape with readable pins: the weakest of the night pictures.
+- Weekday and weekend differ only at the docks.
+
+**Checks (2026-12-20).** `npm run typecheck` clean. `npm test` 407 of 407. `npm run build` succeeds. `npm run test:e2e` with `SOFTWARE_GL=1`: 150 of 152, then 151 of 152 on a second run (`main` 146 of 146). `storm-theatre.spec.ts:293` failed in both full runs (geometry count 95 then 99); it passes alone, with its file and under load, and `main` fails it alone when the machine is loaded. The first count is taken after four seconds of play and depends on how far a slow renderer gets. Listed as this work's failure, not edited. `buildings.spec.ts:168` failed once on a photograph host the network refuses, and fails the same way on `main`.
+
+### Not done, and why
+
+- **Traffic, people, boats under way, aircraft.** Out of scope until map life lands.
+- **The phone panel docked under the map.** A change to where the panel is rendered; left for its own change.
+- **Moonlight, reflections of lights in the water, navigation lights.** Optional or dependent on movers.
+- **Tampa General's own window habit.** Its panes share one mesh and one shader value with the rest.
+- **Yacht club racing.** The club's calendar was not available.
+- **Events read again at their sources.** The pages cannot be reached from this machine.
+
 # The atlas: a step up in fidelity inside a measured budget · December 20, 2026
 
 Branch `fable/atlas-fidelity`, from main at `55479ce`. Not merged and not deployed. No past-year data, no building, lot or business was added or changed, and nothing under `research/` or `data/` was edited. The before and after tables, the pictures and what each thing cost are in `docs/pull-requests/atlas-fidelity/README.md`; the plan and the baseline are in `docs/atlas-fidelity-plan.md`; the reasoning is in `DECISIONS.md` from "The light is worked out from a sun" to "Boats are lofted, and still record nothing".

@@ -13,8 +13,11 @@ import { chance, crown, flora, type Plant } from '../flora'
 import { scaleFigures } from './ground'
 import { Tools, finishOf, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world } from './route'
-import { paneOf, surfaced } from '../surface'
+import { bayBytes, baysOf, bay as bayRule, paneOf, surfaced } from '../surface'
 import { cell, cellWidth, field, fit, inkGLSL, sheetWidth, shelves } from './letters'
+
+/** What multiplies every sign's lettering: white by day, dimmed after dark. One colour for all of it, set by the scene. */
+export const signLight = new T.Color(1, 1, 1)
 
 // One shared sheet of lettering, kept as a distance field (letters.ts): sharp at any size, and one
 // byte a texel. Source photographs never become web textures.
@@ -74,6 +77,8 @@ function lettering(signs: Letters[]) {
   map.anisotropy = 4
   map.needsUpdate = true
   const material = new T.MeshBasicMaterial({ map, vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false })
+  // Lettering takes no light of its own, so every sheet shares one tint, which the scene dims with the day.
+  material.color = signLight
   // The sheet holds distances, not colours: the shader finds the letter's edge in it, and the colour is the sign's own.
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', inkGLSL)
@@ -125,6 +130,8 @@ function triangles(parts: Model) {
     uvs = new Float32Array(total * 6),
     // One byte a corner: 0, or a window's own number (surface.ts).
     panes = new Uint8Array(total * 3),
+    // Three bytes a corner, only where a part asks for lit windows: along the wall, up it, and the wall's own number.
+    bays = parts.some((p) => p.bays) ? new Uint8Array(total * 9) : undefined,
     ids = new Array<number>(total)
   const next = starts.slice()
   const palette = new Map<string, T.Color>()
@@ -143,6 +150,8 @@ function triangles(parts: Model) {
       if (!tint) palette.set(color, (tint = new T.Color(color)))
       const kind = kindsOf[f++]
       const pane = kind === 2 ? paneOf(part.id, face) : 0
+      // A plain wall standing on the ground, of a part that asks: where each corner is in its bays and storeys.
+      const lit = bays && part.bays && kind === 0 && d ? wallBays(a, b, c, d, part.bays.floor) : undefined
       face++
       if (kind === 1 && !pavers) {
         // Courses run level along the wall, whichever way it faces.
@@ -159,8 +168,9 @@ function triangles(parts: Model) {
         v.crossVectors(n, u)
         if (v.y < 0) v.negate()
       }
-      const triangle = (a: Corner, b: Corner, c: Corner) => {
+      const triangle = (a: Corner, b: Corner, c: Corner, i = 0, j = 1, k = 2) => {
         const t = next[kind]++
+        if (lit) bays!.set([...lit[i], ...lit[j], ...lit[k]], t * 9)
         ids[t] = part.id
         // The face's own normal on each of its corners: every surface in the model is flat.
         const ux = b[0] - a[0],
@@ -206,7 +216,7 @@ function triangles(parts: Model) {
         }
       }
       triangle(a, b, c)
-      if (d) triangle(a, c, d)
+      if (d) triangle(a, c, d, 0, 2, 3)
     }
   }
   const geo = new T.BufferGeometry()
@@ -215,10 +225,33 @@ function triangles(parts: Model) {
   geo.setAttribute('uv', new T.BufferAttribute(uvs, 2))
   geo.setAttribute('normal', new T.BufferAttribute(normals, 3))
   geo.setAttribute('glow', new T.BufferAttribute(panes, 1, true))
+  if (bays) geo.setAttribute('bay', new T.BufferAttribute(bays, 3))
   counts.forEach((count, i) => {
     if (count) geo.addGroup(starts[i] * 3, count * 3, i)
   })
   return { geo, ids }
+}
+
+/**
+ * The bytes for the four corners of a wall that may show lit windows (surface.ts): nothing unless
+ * the face is an upright rectangle standing at or below `floor`, with room for a bay and a storey.
+ * `a` and `b` are its foot, `c` over `b` and `d` over `a`. Bays are centred on the wall.
+ */
+export function wallBays(a: readonly number[], b: readonly number[], c: readonly number[], d: readonly number[], floor: number) {
+  const same = (p: readonly number[], q: readonly number[]) => Math.abs(p[0] - q[0]) < 1e-6 && Math.abs(p[2] - q[2]) < 1e-6
+  if (a[1] !== b[1] || c[1] !== d[1] || a[1] > floor + 1e-6 || !same(a, d) || !same(b, c)) return
+  const long = Math.hypot(b[0] - a[0], b[2] - a[2]),
+    high = c[1] - floor
+  const room = baysOf(long, high)
+  if (!room) return
+  const wide = (long - 2 * bayRule.margin) / room.bays,
+    from = -bayRule.margin / wide,
+    to = (long - bayRule.margin) / wide,
+    foot = ((a[1] - floor) / high) * room.storeys
+  // The wall's own number, from where it stands: two walls never share one because their parts do.
+  const seed = 1 + (Math.abs(Math.round(a[0] * 31 + a[2] * 57 + b[0] * 13 + b[2] * 7)) % 255)
+  const corner = (along: number, up: number) => [...bayBytes(along, up), seed]
+  return [corner(from, foot), corner(to, foot), corner(to, room.storeys), corner(from, room.storeys)]
 }
 
 let bricks: T.Texture | undefined
