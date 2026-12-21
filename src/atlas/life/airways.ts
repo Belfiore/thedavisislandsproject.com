@@ -1,10 +1,15 @@
-// Life in the air: light aircraft at Peter O. Knight Airport, and an occasional helicopter at
-// the two rooftop helipads the scene draws on Tampa General.
+// Life in the air: light aircraft at Peter O. Knight Airport, helicopters at the two rooftop
+// helipads the scene draws on Tampa General, and helicopter tours round the island from the
+// airport toward sunset.
 //
 // AN ILLUSTRATION, NOT A SCHEDULE. No flight here is a real flight, no aircraft a real aircraft,
-// and nothing follows a flight plan, a tower log or the hospital's operations. The helicopters
-// stand for the air ambulances that use the hospital and are drawn generic, in no operator's
-// colours; they land on the scene's two rooftop pads, whose place on the roof is illustrative.
+// and nothing follows a flight plan, a tower log, the hospital's operations or a tour operator's
+// timetable. There are far more movements than the real field or the real hospital has: the
+// owner asked on 2026-12-21 that aircraft always be seen taking off and flying circuits, and
+// helicopters be seen to land on the hospital and leave. The helicopters are drawn generic, in
+// no operator's colours; the hospital's land on the scene's two rooftop pads, whose place on the
+// roof is illustrative, and the tours lift from the middle of a mapped apron, which is the
+// atlas's own choice.
 //
 // The runways and taxiways are the atlas's own (OpenStreetMap). Circuits are flown on the side
 // the owner's brief of 2026-12-20 gives for each runway: 04 right, 36 right, 22 left, 18 left,
@@ -22,8 +27,27 @@ import { ends, MINUTE, SECOND, timetable, weighted, type Census, type Seen, type
 export const circuits: Record<string, 1 | -1> = { '04': 1, '36': 1, '22': -1, '18': -1 }
 /** How fast things go, in metres a second, and how high the circuit is flown, in metres. Illustrative: a miniature's, not a flight manual's. */
 export const flight = { taxi: 6, air: 33, circuit: 240, wide: 700, final: 900, climb: 0.12, glide: 0.1, helicopter: 36 }
-/** How often an aircraft movement is offered a place, and how full the places are by the hour. */
-export const tempo = { every: 4 * MINUTE, day: 0.34, evening: 0.1, dawn: 0.08, night: 0.015 }
+/**
+ * The runway's timetable. There is a place every `every`. At a place's own time an aircraft
+ * leaves the ground, and `lands` after it one touches down: late enough that the one taking off
+ * is away, and early enough that the one landing has turned off before the next lines up. A
+ * circuit is flown in `aloft`, two places and `lands`, by trimming its speed a little, so an
+ * aircraft that took off at one place lands just after the take-off two places on.
+ *
+ * Every other place holds a circuit at every hour of the day and night, and a circuit is in the
+ * air for longer than two places last: so one aircraft at least is always flying. The places
+ * between hold a circuit, a departure or an arrival, as full as the hour: `day` from 7 AM to
+ * 7 PM, `evening` to 9:30 PM, `dawn` from 6 AM, and `night`.
+ */
+export const tempo = { every: 80 * SECOND, lands: 24 * SECOND, aloft: 184 * SECOND, day: 0.75, evening: 0.3, dawn: 0.3, night: 0 }
+/** How far to the right of a taxiway's line an aircraft keeps, in metres: two that meet pass wing tip to wing tip, not through each other. */
+const keepRight = 5.5
+/** How long before the runway in use changes no aircraft sets out: time for the last to land and clear. */
+const changeover = 7 * MINUTE
+/** A helicopter tour: how high it flies, how far off the shore, and how long it stands on its pad before and after. */
+export const tour = { high: 150, off: 320, stand: 22 * SECOND, every: 4 * MINUTE }
+/** A visit to the hospital's roof: how often one is offered a place, and how long the helicopter stands, in milliseconds. */
+export const call = { every: 6 * MINUTE, least: 110 * SECOND, most: 200 * SECOND }
 const runwayLevel = 0.9,
   taxiLevel = 0.74
 
@@ -173,7 +197,7 @@ function join(a: Track, b: Track): Track {
 }
 
 type RGB = [number, number, number]
-const trims: RGB[] = [
+const liveries: RGB[] = [
   [0.7, 0.16, 0.14],
   [0.16, 0.3, 0.55],
   [0.14, 0.36, 0.3],
@@ -183,6 +207,85 @@ const trims: RGB[] = [
 const smooth = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)))
   return t * t * (3 - 2 * t)
+}
+
+/** The convex outline of a set of points, in order round it. */
+export function hull(points: XZ[]): XZ[] {
+  const sorted = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const turn = (o: XZ, a: XZ, b: XZ) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+  const half = (list: XZ[]) => {
+    const out: XZ[] = []
+    for (const p of list) {
+      while (out.length >= 2 && turn(out[out.length - 2], out[out.length - 1], p) <= 0) out.pop()
+      out.push(p)
+    }
+    out.pop()
+    return out
+  }
+  return [...half(sorted), ...half(sorted.reverse())]
+}
+/**
+ * A convex outline moved outward by `off` metres, its points no closer together than `apart`,
+ * and ordered so that it is gone round with what it encloses on the left: north up its eastern
+ * side on a map with north at the top.
+ */
+export function clear(outline: XZ[], off: number, apart: number): XZ[] {
+  const n = outline.length
+  // Twice the area, positive when the points run clockwise as the scene's axes are drawn (x east, z south).
+  let area = 0
+  for (let i = 0; i < n; i++) area += outline[i][0] * outline[(i + 1) % n][1] - outline[(i + 1) % n][0] * outline[i][1]
+  // North up the eastern side is against the clock on the map, which in these axes is a negative area.
+  const ring = area < 0 ? outline : outline.slice().reverse()
+  const out: XZ[] = []
+  for (let i = 0; i < n; i++) {
+    const a = ring[(i + n - 1) % n],
+      b = ring[i],
+      c = ring[(i + 1) % n]
+    // The outward side of each of the two edges that meet here: to the right of the way round.
+    const right = (p: XZ, q: XZ): XZ => {
+      const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1
+      return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]
+    }
+    const u = right(a, b),
+      v = right(b, c)
+    const mx = u[0] + v[0],
+      mz = u[1] + v[1]
+    const l = Math.hypot(mx, mz) || 1
+    // Along the line that halves the corner, far enough that both edges are `off` away.
+    const far = off / Math.max(0.5, (mx / l) * u[0] + (mz / l) * u[1])
+    const p: XZ = [b[0] + (mx / l) * far, b[1] + (mz / l) * far]
+    if (!out.length || Math.hypot(p[0] - out[out.length - 1][0], p[1] - out[out.length - 1][1]) >= apart) out.push(p)
+  }
+  while (out.length > 3 && Math.hypot(out[0][0] - out[out.length - 1][0], out[0][1] - out[out.length - 1][1]) < apart) out.pop()
+  return out
+}
+/**
+ * Where the tours lift from: the middle of the mapped apron with the most room about it, clear
+ * of the places aircraft stand. The atlas maps no helipad at the airport, so this is its own choice.
+ */
+export function helipad(data: AtlasData, standing: XZ[]): XZ | undefined {
+  let best: XZ | undefined,
+    most = 0
+  for (const area of data.areas) {
+    if (area.kind !== 'apron') continue
+    const ring = area.p.map(local) as XZ[]
+    const mid: XZ = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length]
+    // How far its middle is from its own edge and from where aircraft stand.
+    let room = Infinity
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i],
+        b = ring[(i + 1) % ring.length]
+      const l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2
+      const t = l2 ? Math.min(1, Math.max(0, ((mid[0] - a[0]) * (b[0] - a[0]) + (mid[1] - a[1]) * (b[1] - a[1])) / l2)) : 0
+      room = Math.min(room, Math.hypot(mid[0] - a[0] - (b[0] - a[0]) * t, mid[1] - a[1] - (b[1] - a[1]) * t))
+    }
+    for (const p of standing) room = Math.min(room, Math.hypot(mid[0] - p[0], mid[1] - p[1]) - 12)
+    if (room > most) {
+      most = room
+      best = mid
+    }
+  }
+  return best
 }
 
 /**
@@ -218,7 +321,7 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
     let tree = trees.get(from)
     if (!tree) trees.set(from, (tree = reach(taxiways, from, true, () => true, true, (e) => e.length)))
     const run = legs(taxiways, tree, to)
-    return run?.length ? lane(run, () => 0).line : [[taxiways.x[from], taxiways.z[from]]]
+    return run?.length ? lane(run, () => keepRight).line : [[taxiways.x[from], taxiways.z[from]]]
   }
   const on = (s: Strip, along0: number, across = 0): XZ => [s.start[0] + s.way[0] * along0 - s.way[1] * across * s.side, s.start[1] + s.way[1] * along0 + s.way[0] * across * s.side]
 
@@ -234,16 +337,56 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
       { p: on(s, lift), y: runwayLevel, cap: flight.air },
     ]
   }
+  const touch = 70
+  /** Where a landing aircraft turns off: the first taxiway that meets the runway far enough on for it to have slowed, and how far along that is. */
+  const turnOff = (s: Strip): { exit: number; slow: number } => {
+    let exit = -1,
+      slow = Infinity
+    for (let j = 0; j < taxiways.x.length; j++) {
+      const dx = taxiways.x[j] - s.start[0],
+        dz = taxiways.z[j] - s.start[1]
+      const far = dx * s.way[0] + dz * s.way[1]
+      if (Math.abs(-dx * s.way[1] + dz * s.way[0]) < 8 && far >= touch + 200 && far <= s.long - 15 && far < slow) {
+        slow = far
+        exit = j
+      }
+    }
+    if (exit < 0) {
+      slow = Math.min(s.long - 120, touch + 380)
+      exit = nearestNode(on(s, slow + 30))
+    }
+    return { exit, slow }
+  }
+  const lengthOf = (line: XZ[]) => line.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0)
+  const homes = new Map<string, { out: number; back: number }>()
+  /**
+   * The stands a runway's traffic uses: aircraft set out from the stand with the shortest way to
+   * the runway's start and come to rest at the one with the shortest way from its turn-off. One
+   * of each, so that every aircraft going out follows the one before it and every one coming in
+   * does the same, a place of the timetable apart, and none taxis beside or through another.
+   */
+  const home = (s: Strip) => {
+    let found = homes.get(s.name)
+    if (!found) {
+      const entry = nearestNode(on(s, 15)),
+        { exit } = turnOff(s)
+      const by = (way: (stand: number) => XZ[]) => stands.slice().sort((a, b) => lengthOf(way(a)) - lengthOf(way(b)))
+      const out = by((stand) => taxi(stand, entry))[0]
+      const back = by((stand) => taxi(exit, stand)).find((stand) => stand !== out || stands.length === 1)!
+      homes.set(s.name, (found = { out, back }))
+    }
+    return found
+  }
   /** Down the last of the approach, on to the runway and to a stand. */
   const land = (s: Strip, stand: number): { air: Fix[]; ground: Fix[] } => {
-    const touch = 70,
-      slow = Math.min(s.long - 120, touch + 380)
-    const exit = nearestNode(on(s, slow + 30))
+    const { exit, slow } = turnOff(s)
     return {
       air: [
         { p: on(s, -flight.final), y: runwayLevel + flight.final * flight.glide + 4, cap: flight.air },
         { p: on(s, touch - 60), y: runwayLevel + 4, cap: 27 },
         { p: on(s, touch), y: runwayLevel, cap: 25 },
+        // Where the turn-off is a long way down, it rolls on at speed and slows for it late.
+        ...(slow - touch > 280 ? [{ p: on(s, slow - 215), y: runwayLevel, cap: 22 }] : []),
         { p: on(s, slow), y: runwayLevel, cap: flight.taxi },
       ],
       ground: [{ p: on(s, slow), y: runwayLevel, cap: flight.taxi }, ...taxi(exit, stand).map((p): Fix => ({ p, y: taxiLevel, cap: flight.taxi }))],
@@ -252,9 +395,24 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
   const kinds = ['depart', 'arrive', 'circuit'] as const
   type Kind = (typeof kinds)[number]
   const made = new Map<string, Track | null>()
-  /** The whole of a movement as one track, kept once made. */
-  const movement = (kind: Kind, s: Strip, stand: number): Track | null => {
-    const key = kind + s.name + ':' + stand
+  /** Seconds into a track at which it leaves the ground, and at which it is back on it. */
+  const offGround = (track: Track): [number, number] => {
+    let up = 0,
+      down = track.duration
+    for (let i = 0; i < track.path.n; i++)
+      if (track.path.y[i] > runwayLevel + 0.05) {
+        if (!up) up = track.t[Math.max(0, i - 1)]
+        down = track.t[Math.min(track.path.n - 1, i + 1)]
+      }
+    return [up, down]
+  }
+  // How much of its speed a circuit keeps on each runway so that it is flown in `tempo.aloft`.
+  const trims = new Map<string, number>()
+  /** The moment of a movement the runway's timetable is kept by: when it leaves the ground, or for an arrival when it touches down. */
+  const moments = new Map<Track, number>()
+  /** The whole of a movement as one track, kept once made: out from one stand, and back to it or to another. */
+  const movement = (kind: Kind, s: Strip, stand: number, back = stand): Track | null => {
+    const key = kind + s.name + ':' + stand + ':' + back
     let track = made.get(key)
     if (track !== undefined) return track
     track = null
@@ -265,12 +423,23 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
       const wide = flight.wide
       // The circuit: straight out, across on the circuit's side, back down the far side, and round on to the approach.
       const out = s.long + 330
-      const round: Fix[] = [
-        { p: on(s, out), y: climbTo(out), cap: flight.air },
-        { p: on(s, out, wide), y: Math.min(high, climbTo(out) + wide * flight.climb), cap: flight.air },
-        { p: on(s, 60, wide), y: high, cap: flight.air },
-        { p: on(s, -flight.final, wide), y: runwayLevel + flight.final * flight.glide + 4 + wide * flight.glide, cap: 30 },
+      const circuit = (keep: number): Fix[] => [
+        { p: on(s, out), y: climbTo(out), cap: flight.air * keep },
+        { p: on(s, out, wide), y: Math.min(high, climbTo(out) + wide * flight.climb), cap: flight.air * keep },
+        { p: on(s, 60, wide), y: high, cap: flight.air * keep },
+        { p: on(s, -flight.final, wide), y: runwayLevel + flight.final * flight.glide + 4 + wide * flight.glide, cap: 30 * keep },
       ]
+      let keep = trims.get(s.name)
+      if (keep === undefined) {
+        // Trimmed until the circuit takes the time the timetable gives it: never faster than the aircraft flies.
+        keep = 1
+        for (let turn = 0; turn < 5; turn++) {
+          const flown = offGround(fly([{ p: on(s, lift), y: runwayLevel, cap: flight.air }, ...circuit(keep), ...land(s, stand).air], 170, {}))
+          keep = Math.min(1, Math.max(0.6, (keep * (flown[1] - flown[0]) * 1000) / tempo.aloft))
+        }
+        trims.set(s.name, keep)
+      }
+      const round = circuit(keep)
       if (kind === 'depart') {
         const up = takeOff(s, stand)
         // Straight out and a little toward the circuit's side, climbing until it is off the map.
@@ -281,15 +450,17 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
         ]
         track = join(fly(up, 14, { from: 0 }), fly(away, 170, {}))
       } else if (kind === 'arrive') {
-        const down = land(s, stand)
+        const down = land(s, back)
         const joining: Fix[] = [{ p: on(s, s.long + 500, wide + 260), y: high + 40, cap: flight.air }, ...round.slice(2), ...down.air]
         track = join(fly(joining, 170, {}), fly(down.ground, 14, { to: 0 }))
       } else {
         const up = takeOff(s, stand),
-          down = land(s, stand)
+          down = land(s, back)
         const airborne: Fix[] = [{ p: on(s, lift), y: runwayLevel, cap: flight.air }, ...round, ...down.air]
         track = join(join(fly(up, 14, { from: 0 }), fly(airborne, 170, {})), fly(down.ground, 14, { to: 0 }))
       }
+      const [up, down] = offGround(track)
+      moments.set(track, kind === 'arrive' ? down : up)
     }
     made.set(key, track)
     return track
@@ -297,29 +468,40 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
 
   const P = pose(),
     Q = pose()
-  type Flight = Trip & { track: Track; id: number; tone: RGB; kind: Kind; strip: Strip }
+  type Flight = Trip & { track: Track; t0: number; id: number; tone: RGB; kind: Kind; strip: Strip }
   const hourLevel = (ms: number) => {
     const wall = wallOf(ms)
     const hour = wall.hour + wall.minute / 60
     return hour >= 7 && hour < 19 ? tempo.day : hour >= 19 && hour < 21.5 ? tempo.evening : hour >= 6 && hour < 7 ? tempo.dawn : tempo.night
   }
-  /** The runway in use: one for each three hours, as if by the wind. Which is the atlas's own choice. */
+  /**
+   * The runway in use: one for each day, as if by the wind, changing in the small hours. Which is
+   * the atlas's own choice. One for the whole day, so that the circuit is never flown two ways at once.
+   */
   const inUse = (ms: number): Strip | undefined => {
     if (!field.length) return undefined
-    const block = Math.floor(ms / (180 * MINUTE))
-    const i = weighted(field.map((s) => (s.name === '04' || s.name === '22' ? 3 : 2)), threshold(block, 110))
+    const day = Math.floor((ms - 9 * 60 * MINUTE) / (24 * 60 * MINUTE))
+    const i = weighted(field.map((s) => (s.name === '04' || s.name === '22' ? 3 : 2)), threshold(day, 110))
     return field[Math.max(0, i)]
   }
-  const flights = timetable<Flight>(tempo.every, 0, 12 * MINUTE, (n, at) => {
-    if (threshold(n, 111) >= hourLevel(at) || !stands.length) return undefined
+  /** What a place of the runway's timetable would hold, before its neighbours are asked. */
+  const offered = (n: number, at: number): Kind | undefined => {
+    if (n % 2 === 0) return 'circuit'
+    if (threshold(n, 111) >= hourLevel(at)) return undefined
+    return kinds[Math.max(0, weighted([1, 1, 2], threshold(n, 112)))]
+  }
+  const flights = timetable<Flight>(tempo.every, 5 * MINUTE, 8 * MINUTE, (n, at) => {
     const strip = inUse(at)
-    if (!strip) return undefined
-    const kind = kinds[Math.max(0, weighted([3, 3, 2], threshold(n, 112)))]
-    // Places next to each other use different stands, so one aircraft never comes to rest where the next is setting out.
-    const half = Math.max(1, Math.ceil(stands.length / 2))
-    const track = movement(kind, strip, stands[(Math.floor(threshold(n, 113) * half) * 2 + (((n % 2) + 2) % 2)) % stands.length])
+    if (!strip || !stands.length || inUse(at + changeover) !== strip) return undefined
+    let kind = offered(n, at)
+    if (!kind) return undefined
+    // An arrival touches down `lands` after its place's time, and so does the circuit that took off two places before: not both.
+    if (kind === 'arrive' && offered(n - 2, at - 2 * tempo.every) === 'circuit') kind = 'depart'
+    const { out, back } = home(strip)
+    const track = movement(kind, strip, out, back)
     if (!track || track.duration * 1000 > 11 * MINUTE) return undefined
-    return { from: at, to: at + track.duration * 1000 + 4000, track, id: 9e6 + n, tone: trims[Math.floor(threshold(n, 114) * trims.length)], kind, strip }
+    const t0 = at + (kind === 'arrive' ? tempo.lands : 0) - (moments.get(track) ?? 0) * 1000
+    return { from: t0 - 2000, to: t0 + track.duration * 1000 + 2000, t0, track, id: 9e6 + n, tone: liveries[Math.floor(threshold(n, 114) * liveries.length)], kind, strip }
   })
   const streams: Stream[] = []
   const aloft = (seen: Seen, track: Track, seconds: number, low: number) => {
@@ -355,8 +537,10 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
         seen.g = trip.tone[1]
         seen.b = trip.tone[2]
         seen.lights = 4
-        const seconds = Math.min(trip.track.duration, (sim - trip.from - 2000) / 1000)
-        aloft(seen, trip.track, seconds, runwayLevel)
+        const seconds = Math.min(trip.track.duration, (sim - trip.t0) / 1000)
+        const up = aloft(seen, trip.track, seconds, runwayLevel)
+        // Among the hangars it takes less of the far view's enlargement than it does in the air, where there is room for it.
+        seen.grow = 0.5 + 0.5 * smooth(2, 40, up)
         // It comes and goes at its stand, and at the edge of the map where it flies off it or on to it.
         seen.fade = ends(trip, sim, trip.kind === 'arrive' ? 9000 : 2000, trip.kind === 'depart' ? 9000 : 2000)
       }),
@@ -390,15 +574,15 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
     return tracks
   }
   type Visit = Trip & { pad: [number, number, number]; inbound: Track; outbound: Track; lands: number; lifts: number; id: number }
-  const visits = timetable<Visit>(12 * MINUTE, 0, 12 * MINUTE, (n, at) => {
+  const visits = timetable<Visit>(call.every, 0, 12 * MINUTE, (n, at) => {
     const list = pads()
-    if (!list.length || threshold(n, 120) >= 2 * activity('helicopter', at)) return undefined
+    if (!list.length || threshold(n, 120) >= activity('helicopter', at)) return undefined
     // Alternate places use alternate pads, so two visits never share one.
-    const pad = list[n % list.length]
+    const pad = list[((n % list.length) + list.length) % list.length]
     const a = padTracks(pad, approaches[Math.floor(threshold(n, 121) * approaches.length)]),
       b = padTracks(pad, approaches[Math.floor(threshold(n, 122) * approaches.length)])
     const lands = at + a.inbound.duration * 1000
-    const lifts = lands + (4 + 3 * threshold(n, 123)) * MINUTE
+    const lifts = lands + call.least + (call.most - call.least) * threshold(n, 123)
     return { from: at, to: lifts + b.outbound.duration * 1000, pad, inbound: a.inbound, outbound: b.outbound, lands, lifts, id: 1e7 + n }
   })
   /**
@@ -418,44 +602,97 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
     if (left > 15) return stopped + (rate * (15 + wind - left) ** 2) / (2 * wind)
     return stopped + rate * (wind / 2 + 15 - left)
   }
+  /** A helicopter and its rotor at so many seconds along a track: the body in `tone`, the blades turned by `turned`. Returns the body. */
+  const chopper = (out: Census, id: number, track: Track, seconds: number, low: number, tone: RGB, turned: number, fade: number, slowing: boolean): Seen | undefined => {
+    const body = out.next(),
+      blades = out.next()
+    if (!body || !blades) return undefined
+    body.model = 'helicopter'
+    body.sort = 'helicopter'
+    body.id = id
+    body.r = tone[0]
+    body.g = tone[1]
+    body.b = tone[2]
+    body.lights = 4
+    const up = aloft(body, track, seconds, low)
+    body.roll *= 0.5
+    // Nose down as it gathers speed and away; a little nose up as it slows to the pad.
+    const fast = smooth(22, 34, body.speed)
+    body.pitch = slowing ? 0.07 * smooth(3, 14, body.speed) * (1 - fast) - 0.06 * fast : -0.1 * smooth(4, 26, body.speed)
+    // Where it stands, its shadow falls on what it stands on.
+    if (up < 12) body.floor = low - 0.05
+    body.fade = fade
+    blades.model = 'rotor'
+    blades.sort = 'helicopter'
+    blades.id = id
+    blades.x = body.x
+    blades.y = body.y + 2.76
+    blades.above = 2.76
+    blades.z = body.z
+    blades.turn = body.turn + (turned % (Math.PI * 2))
+    blades.pitch = body.pitch
+    blades.roll = body.roll
+    blades.r = blades.g = blades.b = 1
+    blades.fade = body.fade
+    blades.floor = body.floor
+    blades.speed = body.speed
+    return body
+  }
+  // An air ambulance's red and white, and a tour's yellow: generic, and no operator's own.
+  const rescue: RGB = [0.8, 0.14, 0.11],
+    sightseer: RGB = [0.96, 0.76, 0.14]
   streams.push({
     name: 'helicopters',
     each: (sim, out) =>
       visits.each(sim, (trip) => {
-        const body = out.next(),
-          blades = out.next()
-        if (!body || !blades) return
         const arriving = sim < trip.lifts
-        const track = arriving ? trip.inbound : trip.outbound
-        const seconds = arriving ? (sim - trip.from) / 1000 : (sim - trip.lifts) / 1000
-        body.model = 'helicopter'
-        body.sort = 'helicopter'
-        body.id = trip.id
-        body.r = 0.2
-        body.g = 0.27
-        body.b = 0.4
-        body.lights = 4
-        const up = aloft(body, track, seconds, trip.pad[1])
-        body.roll *= 0.5
-        // Nose down as it gathers speed and away; a little nose up as it slows to the pad.
-        const fast = smooth(22, 34, body.speed)
-        body.pitch = arriving ? 0.07 * smooth(3, 14, body.speed) * (1 - fast) - 0.06 * fast : -0.1 * smooth(4, 26, body.speed)
-        // On the roof its shadow falls on the roof.
-        if (up < 12) body.floor = trip.pad[1] - 0.05
-        body.fade = ends(trip, sim, 9000, 9000)
-        blades.model = 'rotor'
-        blades.sort = 'helicopter'
-        blades.id = trip.id
-        blades.x = body.x
-        blades.y = body.y + 2.76
-        blades.z = body.z
-        blades.turn = body.turn + (spin(trip, sim) % (Math.PI * 2))
-        blades.pitch = body.pitch
-        blades.roll = body.roll
-        blades.r = blades.g = blades.b = 1
-        blades.fade = body.fade
-        blades.floor = body.floor
-        blades.speed = body.speed
+        chopper(out, trip.id, arriving ? trip.inbound : trip.outbound, arriving ? (sim - trip.from) / 1000 : (sim - trip.lifts) / 1000, trip.pad[1], rescue, spin(trip, sim), ends(trip, sim, 9000, 9000), arriving)
+      }),
+  })
+
+  // ------------------------------------------------------------------------------------------
+  // Helicopter tours from the airport toward sunset: up from an apron, once round the island
+  // off its shore, and down where they lifted from.
+  // ------------------------------------------------------------------------------------------
+  const round = (() => {
+    const points = data.land.flatMap((ring) => ring.map(local) as XZ[])
+    const pad = stands.length ? helipad(data, stands.map((j) => [taxiways.x[j], taxiways.z[j]] as XZ)) : undefined
+    if (points.length < 3 || !pad) return undefined
+    const ring = clear(hull(points), tour.off, 140)
+    if (ring.length < 4) return undefined
+    // Joined at the point of the ring nearest the pad, and flown with the island on the left: north up the eastern shore first.
+    let first = 0
+    for (let i = 1; i < ring.length; i++) if (Math.hypot(ring[i][0] - pad[0], ring[i][1] - pad[1]) < Math.hypot(ring[first][0] - pad[0], ring[first][1] - pad[1])) first = i
+    const lap = [...ring.slice(first), ...ring.slice(0, first)]
+    const toward = (p: XZ, d: number): XZ => {
+      const l = Math.hypot(p[0] - pad[0], p[1] - pad[1]) || 1
+      return [pad[0] + ((p[0] - pad[0]) / l) * d, pad[1] + ((p[1] - pad[1]) / l) * d]
+    }
+    const high = taxiLevel + tour.high
+    const fixes: Fix[] = [
+      { p: pad, y: taxiLevel, cap: 1.5 },
+      { p: toward(lap[1], 45), y: taxiLevel + 9, cap: 9 },
+      { p: lap[1], y: high, cap: flight.helicopter },
+      ...lap.slice(2).map((p): Fix => ({ p, y: high, cap: flight.helicopter })),
+      { p: lap[0], y: high * 0.6, cap: 24 },
+      { p: toward(lap[0], 45), y: taxiLevel + 9, cap: 6 },
+      { p: pad, y: taxiLevel, cap: 1.2 },
+    ]
+    return { pad, track: fly(fixes, 160, { from: 0, to: 0, gain: 1.8, brake: 1.6 }), ring }
+  })()
+  type Tour = Trip & { t0: number; id: number }
+  const tours = timetable<Tour>(tour.every, MINUTE, 12 * MINUTE, (n, at) => {
+    if (!round || threshold(n, 130) >= activity('tour', at)) return undefined
+    return { from: at - tour.stand, to: at + round.track.duration * 1000 + tour.stand, t0: at, id: 1.1e7 + n }
+  })
+  streams.push({
+    name: 'helicopter tours',
+    each: (sim, out) =>
+      tours.each(sim, (trip) => {
+        if (!round) return
+        const seconds = Math.min(round.track.duration, Math.max(0, (sim - trip.t0) / 1000))
+        // Its rotor is kept turning on the pad: it is down only long enough to change passengers.
+        chopper(out, trip.id, round.track, seconds, taxiLevel, sightseer, (rate * (sim - trip.from)) / 1000, ends(trip, sim, 4000, 4000), seconds > round.track.duration / 2)
       }),
   })
 
@@ -484,6 +721,6 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
     },
   })
 
-  return { streams, field, stands, standing: stands.map((j) => [taxiways.x[j], taxiways.z[j]] as XZ), movement, inUse, flights, visits }
+  return { streams, field, stands, standing: stands.map((j) => [taxiways.x[j], taxiways.z[j]] as XZ), movement, moments, home, inUse, flights, visits, tours, round }
 }
 export type AirLife = ReturnType<typeof airLife>

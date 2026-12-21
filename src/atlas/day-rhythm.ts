@@ -30,7 +30,7 @@ export const illustrative =
   'Movement, time-of-day activity and night lights are illustrative: the cars, boats, people and aircraft show plausible activity on today’s roads and waterways from described and assumed daily patterns, not counts, logs, a schedule or live tracking.'
 
 /** The kinds of thing whose numbers would follow the hour. */
-export const kinds = ['walker', 'car', 'village', 'hospital', 'boat', 'cart', 'cyclist', 'crew', 'beachgoer', 'anchored', 'helicopter'] as const
+export const kinds = ['walker', 'car', 'village', 'hospital', 'boat', 'cart', 'cyclist', 'crew', 'beachgoer', 'anchored', 'helicopter', 'tour'] as const
 export type Kind = (typeof kinds)[number]
 /** What each kind stands for. */
 export const kindNotes: Record<Kind, string> = {
@@ -44,7 +44,8 @@ export const kindNotes: Record<Kind, string> = {
   crew: 'Construction crews and trucks, only where the scene already shows construction or data supports it.',
   beachgoer: 'People, cars, carts and cyclists heading down Severn Avenue to Davis Islands Beach and the south tip.',
   anchored: 'Boats anchored off the south tip.',
-  helicopter: 'Aeromed helicopter flights at Tampa General.',
+  helicopter: 'Helicopters landing on Tampa General’s rooftop pads and leaving again.',
+  tour: 'Helicopter tours round the island from Peter O. Knight Airport toward sunset.',
 }
 
 type Days = 'every' | 'weekday' | 'weekend'
@@ -189,6 +190,16 @@ export const patterns: Pattern[] = [
     ],
   },
   {
+    key: 'sunset-tours',
+    name: 'Sunset helicopter tours',
+    basis: 'described by Seb',
+    also: { basis: 'plausible assumption', of: 'the hours, the route, how many there are and where at the airport they lift from' },
+    note: 'Helicopter tours from Peter O. Knight Airport toward sunset, as the owner asked on 2026-12-21: up from the airport, once round the island off its shore, and down again. No operator, timetable or route was read. The window about the computed sunset, a tour every few minutes, the way round and the apron they lift from are the atlas’s choices, and the helicopter is generic.',
+    drives: 'Helicopters lifting from an apron at the airport, flying once round the island and landing again, through the hour and a half before sunset and a little after it.',
+    applied: 'applied today',
+    bumps: [{ kind: 'tour', days: 'every', anchor: 'sunset', from: -100, to: 30, ramp: 40, level: 0.9 }],
+  },
+  {
     key: 'evening',
     name: 'Evening',
     basis: 'plausible assumption',
@@ -214,14 +225,16 @@ export const patterns: Pattern[] = [
     key: 'hospital',
     name: 'Tampa General',
     basis: 'plausible assumption',
+    also: { basis: 'described by Seb', of: 'that helicopters land on the building and take off again' },
     unstated: true,
-    note: 'Shift-change traffic, drawn here around 7 AM and 7 PM, and occasional Aeromed helicopter flights at plausible times. Never presented as a real schedule: the hospital publishes none here, and none was read.',
-    drives: 'Traffic on the hospital loop at the two shift changes; an occasional helicopter; the hospital’s windows lit through the night.',
+    note: 'Shift-change traffic, drawn here around 7 AM and 7 PM, and helicopters at the rooftop pads. The owner asked on 2026-12-21 that helicopters be seen to land on the building and take off again, so one comes every few minutes by day and less often at night: far more often than air ambulances fly. Never presented as a real schedule: the hospital publishes none here, and none was read.',
+    drives: 'Traffic on the hospital loop at the two shift changes; a helicopter landing on the roof and leaving every few minutes; the hospital’s windows lit through the night.',
     applied: 'applied today',
-    base: { helicopter: 0.05 },
+    base: { helicopter: 0.35 },
     bumps: [
       { kind: 'hospital', days: 'every', from: h(6, 15), to: h(7, 45), ramp: 30, level: 0.6 },
       { kind: 'hospital', days: 'every', from: h(18, 15), to: h(19, 45), ramp: 30, level: 0.6 },
+      { kind: 'helicopter', days: 'every', from: h(6, 30), to: h(21, 30), ramp: 60, level: 0.77 },
     ],
   },
   {

@@ -50,6 +50,7 @@ test('day rhythm: every pattern in the brief is in the schedule with the basis t
     Afternoon: 'plausible assumption',
     'Cruise departures': 'plausible assumption',
     Sunset: 'from research',
+    'Sunset helicopter tours': 'described by Seb',
     Evening: 'plausible assumption',
     Night: 'plausible assumption',
     'Tampa General': 'plausible assumption',
@@ -61,6 +62,12 @@ test('day rhythm: every pattern in the brief is in the schedule with the basis t
   assert.deepEqual(of('Sunset').also, { basis: 'described by Seb', of: 'the same pattern' })
   assert.equal(of('Older residents').also?.basis, 'plausible assumption')
   assert.match(of('Older residents').also!.of, /timing/)
+  // The two the owner asked for after seeing the map, on 2026-12-21: what he described is his, and how it is drawn is a choice.
+  assert.equal(of('Sunset helicopter tours').also?.basis, 'plausible assumption')
+  assert.match(of('Sunset helicopter tours').also!.of, /the hours, the route/)
+  assert.match(of('Sunset helicopter tours').note, /No operator, timetable or route was read/)
+  assert.deepEqual(of('Tampa General').also, { basis: 'described by Seb', of: 'that helicopters land on the building and take off again' })
+  assert.match(of('Tampa General').note, /far more often than air ambulances fly/)
   // Weekday traffic has the shape the brief describes for a count that is not in the repository: the levels are a choice.
   assert.equal(of('Weekday traffic').also?.basis, 'plausible assumption')
   assert.match(of('Weekday traffic').note, /not in this repository/)
@@ -227,8 +234,18 @@ test('day rhythm: the hours follow the patterns, and a weekday differs from a we
     assert.ok(activity('car', day(3)) < 0.1)
     assert.equal(activity('beachgoer', day(3)), 0)
   }
-  // An occasional helicopter at any hour, never a schedule.
-  for (let hour = 0; hour < 24; hour++) assert.equal(activity('helicopter', wed(hour)), 0.05)
+  // Helicopters at the hospital at any hour, most by day, and never a schedule.
+  for (let hour = 0; hour < 24; hour++) {
+    const level = activity('helicopter', wed(hour))
+    if (hour < 6 || hour >= 22) assert.equal(level, 0.35)
+    else if (hour >= 8 && hour <= 20) assert.ok(level > 0.84 && level < 0.86, `${hour}: ${level}`)
+    else assert.ok(level >= 0.35 && level < 0.86)
+  }
+  // Tours only about the sunset: none at noon or at night, most of the places in the hour before it.
+  for (const day of [wed, sat]) {
+    for (const hour of [0, 6, 9, 12, 14, 19, 22]) assert.equal(activity('tour', day(hour)), 0)
+    assert.ok(activity('tour', day(17)) > 0.85)
+  }
 })
 
 test('day rhythm: the sunset pattern follows the computed sunset of the date, not a clock time', () => {

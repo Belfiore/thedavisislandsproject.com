@@ -22,7 +22,7 @@ And map life (`src/atlas/life`) draws things that move, from the same schedule:
 
 - **Cars, golf carts, people and cyclists.** How many set out at an hour follows `activity(kind, time)`: each kind has a timetable of places, and the level says what share of the places hold a trip. Where they go follows the same levels: more to the Village at lunch and in the evening, more to the hospital at its busy hours, more toward the beach as sunset nears. Golf carts keep to island streets and are fewer after dark. The Village's own pattern also numbers two things that are only there: people on its two pavements, who are counted by what the hour adds to the level the Village keeps overnight, so that nobody strolls a shut street; and cars standing in its marked spaces, about half of them at lunch and in the evening and one or two overnight. A parked car is not counted as traffic.
 - **Boats.** A boat that leaves a berth is the boat the marina draws there, at the times `boatTrip` gives, which are the same numbers `boatAway` uses to empty her berth. Other boats pass by day, more at a weekend; boats anchor off the beach toward sunset; and a race fleet sails only in the windows below.
-- **Aircraft and helicopters.** Light aircraft at Peter O. Knight Airport, mostly from 7 AM to 7 PM; an occasional helicopter at Tampa General's rooftop pads at any hour.
+- **Aircraft and helicopters.** Light aircraft at Peter O. Knight Airport: a circuit is flown at every hour, so one is always in the air, and from 7 AM to 7 PM others arrive and depart between them. A helicopter lands on Tampa General's rooftop pads and leaves again every few minutes by day, less often at night. Toward sunset, helicopter tours lift from an apron at the airport and fly once round the island. All three are far busier than the real field and the real hospital: the owner asked on 2026-12-21 for aircraft and helicopters that are easy to find, and the numbers are the atlas's choice, not a count.
 
 Everything is a pure function of the time and a fixed seed: the same time gives the same island. Nothing is a count, a log, a schedule or a live position.
 
@@ -42,16 +42,18 @@ The hours and levels in the schedule are the atlas's own choices for drawing eac
 | Afternoon | plausible assumption | | applied today | Marina and yacht club activity, more of it at a weekend. Golf carts on island roads only, never on the bridges. The brief gives this pattern no basis, so it is held as the weakest. |
 | Cruise departures | plausible assumption | | not drawn | Around 3:30 to 4 PM on Sparkman Channel, as the brief states it. No sailing schedule was read. Not drawn: the scene has no big ships, and neither Harbour Island nor the port shorelines are drawn. The brief gives this pattern no basis. |
 | Sunset | from research | described by Seb (the same pattern) | applied today | More people, cars, carts and cyclists heading down Severn Avenue to Davis Islands Beach and the south tip, with boats anchored offshore. Tied to the computed sunset for the date. |
+| Sunset helicopter tours | described by Seb | plausible assumption (the hours, the route, how many there are and where at the airport they lift from) | applied today | Helicopter tours from Peter O. Knight Airport toward sunset, as the owner asked on 2026-12-21: up from an apron at the airport, once round the island off its shore, and down again. No operator, timetable or route was read. Tied to the computed sunset for the date. |
 | Evening | plausible assumption | | applied today | Dinner traffic in the Village, then quieter. At a weekend, a lower late-afternoon rise in cars than a weekday's. |
 | Night | plausible assumption | | applied today | At 9 PM, for example: few cars, few people, and mostly still boats at the marinas and docks. |
-| Tampa General | plausible assumption | | applied today | Shift-change traffic, drawn around 7 AM and 7 PM, and occasional Aeromed helicopter flights at plausible times. Never presented as a real schedule. The brief gives this pattern no basis beyond "plausible times". |
+| Tampa General | plausible assumption | described by Seb (that helicopters land on the building and take off again) | applied today | Shift-change traffic, drawn around 7 AM and 7 PM, and helicopters at the rooftop pads. The brief asked for occasional Aeromed flights at plausible times; on 2026-12-21 the owner asked that helicopters be seen to land on the building and take off again, so one comes every few minutes by day and less often at night, far more often than air ambulances fly. Never presented as a real schedule. The brief gives the hours no basis beyond "plausible times". |
 | Ordinary daytime | plausible assumption | | applied today | Not one of the patterns the brief lists. A middling level between the listed patterns, so the hours between them are not drawn as quiet as the night. For cars it is the weekend's level only: the weekday has its own described pattern. |
 | Yacht club racing | described by Seb | | applied today | Race fleets in the windows the owner's brief of 2026-12-20 gives: Thursday evenings in the summer series, in 2026 from April 16 to October 8; an occasional Sunday afternoon; and the Full Moon series on December 17, 2026 and January 21, February 18 and March 18, 2027, around a 7 PM first warning. The club's calendar was not read from this machine. No race day is computed from the moon. |
 
 Two notes on the bases:
 
 - **Sunset** is marked "from research, and described by Seb" in the owner's brief. The research it refers to is not in this repository, so this file cannot cite it. The basis is recorded as the brief gives it; the source should be added here when it is to hand.
-- **Afternoon, Cruise departures and Tampa General** have no basis in the brief. They are held as plausible assumptions, the weakest of the three, and the schedule marks each `unstated`.
+- **Afternoon, Cruise departures and Tampa General** have no basis in the brief. They are held as plausible assumptions, the weakest of the three, and the schedule marks each `unstated`. For Tampa General the owner has since described one thing, that helicopters land on the building and take off again; when and how often is still the atlas's choice.
+- **Sunset helicopter tours** are not in the brief. The owner asked for them on 2026-12-21. That there are tours from the airport toward sunset is his description; everything about how they are drawn is an assumption.
 
 ### Left out
 
@@ -76,7 +78,9 @@ The weekend's shape is an assumption: no commute, a later start, and a lower lat
 - A boat is never drawn at her dock and under way at once.
 - The water taxi passes the northern tip only in its hours: Monday to Thursday 11:30 AM to 6:30 PM, Friday to Sunday 11:30 AM to 9:30 PM, as the brief gives them.
 - Circuits at the airport are flown on the side the brief gives for each runway: 04 and 36 right, 22 and 18 left.
-- Helicopters land only on the two rooftop helipads the scene draws on Tampa General, and follow no schedule.
+- Helicopters come to the hospital only at the two rooftop helipads the scene draws on Tampa General, and follow no schedule.
+- One runway is in use for a whole day, as if by the wind, so the circuit is never flown two ways at once. Which runway is the atlas's choice.
+- Helicopter tours lift from the middle of a mapped apron at the airport, because the map shows no helipad there, and fly round the island over the water.
 - Past years show none of this: time of day applies only when the year control is on the record's present year.
 - With reduced motion, a change of time puts things where they are at that time and nothing moves continuously.
 - With map life switched off, in fixed mode (`?at=fixed`) and in the walk view, nothing that moves is drawn or worked out.
