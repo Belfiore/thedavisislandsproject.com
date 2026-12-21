@@ -27,6 +27,8 @@ import { ends, MINUTE, SECOND, timetable, weighted, type Census, type Seen, type
 export const circuits: Record<string, 1 | -1> = { '04': 1, '36': 1, '22': -1, '18': -1 }
 /** How fast things go, in metres a second, and how high the circuit is flown, in metres. Illustrative: a miniature's, not a flight manual's. */
 export const flight = { taxi: 6, air: 33, circuit: 240, wide: 700, final: 900, climb: 0.12, glide: 0.1, helicopter: 36 }
+/** How far along the runway each runway's landings are moved, final and all, in metres: a displaced threshold. */
+export const displaced: Record<string, number> = { '22': 520 }
 /**
  * The runway's timetable. There is a place every `every`. At a place's own time an aircraft
  * leaves the ground, and `lands` after it one touches down: late enough that the one taking off
@@ -337,7 +339,14 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
       { p: on(s, lift), y: runwayLevel, cap: flight.air },
     ]
   }
-  const touch = 70
+  /**
+   * Where a landing aircraft touches down, in metres along the runway. Runway 22 is come in to over
+   * the ship channel, which passes about 140 m before its threshold: its landings, final and all,
+   * are moved along the runway, as a displaced threshold moves them, so that they cross the
+   * channel at about 70 m, above the tallest ship (DECISIONS.md, 2026-12-21). The final is as long
+   * and as steep as every other's, and the circuit takes the same time.
+   */
+  const aim = (s: Strip) => 70 + (displaced[s.name] ?? 0)
   /** Where a landing aircraft turns off: the first taxiway that meets the runway far enough on for it to have slowed, and how far along that is. */
   const turnOff = (s: Strip): { exit: number; slow: number } => {
     let exit = -1,
@@ -346,13 +355,13 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
       const dx = taxiways.x[j] - s.start[0],
         dz = taxiways.z[j] - s.start[1]
       const far = dx * s.way[0] + dz * s.way[1]
-      if (Math.abs(-dx * s.way[1] + dz * s.way[0]) < 8 && far >= touch + 200 && far <= s.long - 15 && far < slow) {
+      if (Math.abs(-dx * s.way[1] + dz * s.way[0]) < 8 && far >= aim(s) + 200 && far <= s.long - 15 && far < slow) {
         slow = far
         exit = j
       }
     }
     if (exit < 0) {
-      slow = Math.min(s.long - 120, touch + 380)
+      slow = Math.min(s.long - 120, aim(s) + 380)
       exit = nearestNode(on(s, slow + 30))
     }
     return { exit, slow }
@@ -380,9 +389,10 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
   /** Down the last of the approach, on to the runway and to a stand. */
   const land = (s: Strip, stand: number): { air: Fix[]; ground: Fix[] } => {
     const { exit, slow } = turnOff(s)
+    const touch = aim(s)
     return {
       air: [
-        { p: on(s, -flight.final), y: runwayLevel + flight.final * flight.glide + 4, cap: flight.air },
+        { p: on(s, touch - 70 - flight.final), y: runwayLevel + flight.final * flight.glide + 4, cap: flight.air },
         { p: on(s, touch - 60), y: runwayLevel + 4, cap: 27 },
         { p: on(s, touch), y: runwayLevel, cap: 25 },
         // Where the turn-off is a long way down, it rolls on at speed and slows for it late.
@@ -427,7 +437,7 @@ export function airLife(data: AtlasData, ground: (x: number, z: number) => numbe
         { p: on(s, out), y: climbTo(out), cap: flight.air * keep },
         { p: on(s, out, wide), y: Math.min(high, climbTo(out) + wide * flight.climb), cap: flight.air * keep },
         { p: on(s, 60, wide), y: high, cap: flight.air * keep },
-        { p: on(s, -flight.final, wide), y: runwayLevel + flight.final * flight.glide + 4 + wide * flight.glide, cap: 30 * keep },
+        { p: on(s, aim(s) - 70 - flight.final, wide), y: runwayLevel + flight.final * flight.glide + 4 + wide * flight.glide, cap: 30 * keep },
       ]
       let keep = trims.get(s.name)
       if (keep === undefined) {

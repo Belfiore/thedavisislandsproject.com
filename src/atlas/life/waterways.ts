@@ -9,8 +9,10 @@
 //
 // Where a boat may go is worked out from the atlas's own shore, docks and berths: a lane round
 // the island well off the shore, and for every berth the way out to it that keeps clear of the
-// land, the decks and the other boats. Only Davis Islands' own shore is drawn, so the lane is
-// held near it on the Seddon Channel side, where Harbour Island (not drawn) is the far bank.
+// land, the decks and the other boats. Once the far shores are known (port.ts: Harbour Island,
+// the mainland and the port), they are land too: where the far bank is nearer than the lane's
+// offing, as all down Seddon Channel, the lane keeps to the middle of the water, and a way off
+// the map that would run ashore follows the water instead.
 //
 // Pure: no three.js and no clock of its own.
 import { wallOf } from '../clock'
@@ -89,10 +91,35 @@ export function taxiRuns(ms: number): boolean {
 }
 
 /**
- * Everything that moves on the water, as streams. `land` is the shore's outline, `shore` the
- * distance field made from it, and `plan` the harbour the marina draws.
+ * The far shores, as boats need them: how far any point is from them, where a way off the map
+ * that runs ashore goes instead, and the line the ships keep to, which the lane keeps clear of.
  */
-export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour) {
+export type FarWater = { field: ShoreField; exits?: Partial<Record<keyof typeof exits, XZ>>; ships?: XZ[] }
+/**
+ * How much room the lane leaves, in metres, where the far shores or the ships stand within its
+ * offing: at so many metres out from it (the passing boats keep 26 m to either side of it, and a
+ * sailing boat's circuit comes back 45 m out), how far from the far shore and from the ships'
+ * line (half a liner's beam is 16 m), and the least offing the lane is brought in to. The atlas's
+ * own choice.
+ */
+export const keepOff = {
+  at: [
+    { out: -26, shore: 22, ships: 32 },
+    { out: 0, shore: 55, ships: 60 },
+    { out: 26, shore: 35, ships: 44 },
+    { out: 45, shore: 22, ships: 32 },
+  ],
+  least: 45,
+}
+
+/**
+ * Everything that moves on the water, as streams. `land` is the shore's outline, `shore` the
+ * distance field made from it, and `plan` the harbour the marina draws. `far` is the land beyond
+ * the island, when it is drawn: without it the boats are laid out as they were before it was.
+ */
+export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour, far?: FarWater) {
+  /** Metres to the nearest land, the island's or the far shores'. */
+  const toLand = far ? (x: number, z: number) => Math.min(shore.toLand(x, z), far.field.toLand(x, z)) : shore.toLand
   // ------------------------------------------------------------------------------------------
   // The chart: a grid of the water near the island, and what stands in it.
   // ------------------------------------------------------------------------------------------
@@ -125,7 +152,7 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour) {
   const block = new Uint8Array(wide * high)
   const clear = new Float32Array(wide * high)
   for (let i = 0; i < block.length; i++) {
-    clear[i] = shore.toLand(xOf(i), zOf(i))
+    clear[i] = toLand(xOf(i), zOf(i))
     if (clear[i] < 2.5) block[i] = 2
   }
   const inRing = (x: number, z: number, ring: XZ[]) => {
@@ -176,15 +203,86 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour) {
   const bearing = (k: number) => (k * 360) / fine
   const way = (degrees: number): XZ => [Math.sin((degrees * Math.PI) / 180), -Math.cos((degrees * Math.PI) / 180)]
   const reachOf = (degrees: number) => offing.open - (offing.open - offing.channel) * smooth(-10, 10, degrees) * (1 - smooth(60, 85, degrees))
-  let radii: number[] = []
-  for (let k = 0; k < fine; k++) {
+  /** Where a ray from the middle first comes within `off` metres of the island, from far out. */
+  const radiusAt = (k: number, off: number) => {
     const [dx, dz] = way(bearing(k))
-    const off = reachOf(bearing(k))
     let r = 2700
     while (r > 0 && shore.toLand(middle[0] + dx * r, middle[1] + dz * r) > off) r -= cell
-    radii.push(r + cell)
+    return r + cell
   }
-  for (let pass = 0; pass < 3; pass++) radii = radii.map((r, k) => (radii[(k + fine - 1) % fine] + 2 * r + radii[(k + 1) % fine]) / 4)
+  const settled = (offs: number[]) => {
+    let rs = offs.map((off, k) => radiusAt(k, off))
+    for (let pass = 0; pass < 3; pass++) rs = rs.map((r, k) => (rs[(k + fine - 1) % fine] + 2 * r + rs[(k + 1) % fine]) / 4)
+    return rs
+  }
+  const offs = Array.from({ length: fine }, (_, k) => reachOf(bearing(k)))
+  let radii = settled(offs)
+  /** The points of the lane with no room even at its least offing: a sailing boat's circuit turns short of them. */
+  const cramped = new Uint8Array(fine)
+  if (far) {
+    // Where the far shores or the ships' line stand within the offing, as down Seddon Channel and
+    // along the port, the lane is brought nearer the island there, a few metres at a time, until it
+    // leaves them room; elsewhere it is where it was before they were drawn.
+    const ships = far.ships ?? []
+    const toShips = (x: number, z: number) => {
+      let least = Infinity
+      for (let i = 1; i < ships.length; i++) {
+        const [ax, az] = ships[i - 1],
+          [bx, bz] = ships[i]
+        const l2 = (bx - ax) ** 2 + (bz - az) ** 2
+        const t = l2 ? Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l2)) : 0
+        least = Math.min(least, Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t))
+      }
+      return least
+    }
+    // How far out along each ray the ships' line is crossed: the lane stays on the island's side of it.
+    const crossing = Array.from({ length: fine }, (_, k) => {
+      const [dx, dz] = way(bearing(k))
+      let first = Infinity
+      for (let i = 1; i < ships.length; i++) {
+        const [ax, az] = ships[i - 1],
+          [bx, bz] = ships[i]
+        const ex = bx - ax,
+          ez = bz - az
+        const det = dx * -ez + ex * dz
+        if (Math.abs(det) < 1e-9) continue
+        const ox = ax - middle[0],
+          oz = az - middle[1]
+        const t = (ox * -ez + ex * oz) / det,
+          u = (dx * oz - dz * ox) / det
+        if (t > 0 && u >= 0 && u <= 1) first = Math.min(first, t)
+      }
+      return first
+    })
+    // A point of the lane has room where it, the points out to either side of it, and the ways
+    // half across to its neighbours' do.
+    const roomy = (k: number) => {
+      const point = (i: number, out: number): XZ => {
+        const j = (i + fine) % fine
+        const [dx, dz] = way(bearing(j))
+        return [middle[0] + dx * (radii[j] + out), middle[1] + dz * (radii[j] + out)]
+      }
+      if (radii[k] + 45 + 32 >= crossing[k]) return false
+      return keepOff.at.every(({ out, shore: room, ships: wide }) => {
+        const here = point(k, out)
+        return [point(k - 1, out), here, point(k + 1, out)].every((p, n) => {
+          const q: XZ = n === 1 ? here : [(p[0] + here[0]) / 2, (p[1] + here[1]) / 2]
+          return far.field.toLand(q[0], q[1]) >= room && toShips(q[0], q[1]) >= wide
+        })
+      })
+    }
+    for (let round = 0; round < 40; round++) {
+      let closer = false
+      for (let k = 0; k < fine; k++)
+        if (!roomy(k) && offs[k] > keepOff.least) {
+          offs[k] = Math.max(keepOff.least, offs[k] - 8)
+          closer = true
+        }
+      if (!closer) break
+      radii = settled(offs)
+    }
+    for (let k = 0; k < fine; k++) cramped[k] = roomy(k) ? 0 : 1
+  }
   const laneAt = (k: number, out = 0): XZ => {
     const i = ((k % fine) + fine) % fine
     const [dx, dz] = way(bearing(i))
@@ -376,7 +474,7 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour) {
     // Out of a berth along her own length, bow first or stern first, whichever way is open: never across a deck
     // or the land. The chart is too coarse for a slip, so the way out of one is tried against the decks themselves.
     const close = plan.decks.filter((d) => d.ring.some((p) => Math.hypot(p[0] - b.x, p[1] - b.z) < 70))
-    const solid = (x: number, z: number) => shore.toLand(x, z) < 1.5 || close.some((d) => inRing(x, z, d.ring) || toRing(x, z, d.ring) < 0.8)
+    const solid = (x: number, z: number) => toLand(x, z) < 1.5 || close.some((d) => inRing(x, z, d.ring) || toRing(x, z, d.ring) < 0.8)
     const ax = Math.cos(b.turn),
       az = -Math.sin(b.turn)
     let best: { i: number; d: number } | undefined
@@ -402,11 +500,119 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour) {
   const passage = (points: XZ[], speed: number, how: { from?: number; to?: number; round?: number } = {}) => {
     const line = dense(fillet(points, how.round ?? 14, 3), 12)
     const caps = new Float32Array(line.length)
-    for (let i = 0; i < line.length; i++) caps[i] = shore.toLand(line[i][0], line[i][1]) < 45 ? Math.min(speed, idle) : speed
+    for (let i = 0; i < line.length; i++) caps[i] = toLand(line[i][0], line[i][1]) < 45 ? Math.min(speed, idle) : speed
     return trackOf(pathOf(line, waterLevel), { cruise: speed, caps, from: how.from, to: how.to, gain: 0.45, brake: 0.6, grip: 0.9, least: 0.3 })
   }
-  const gateLine = (k: number): XZ[] => [laneAt(k, 140), laneAt(k, 290), laneAt(k, 430)]
   const gates = { north: indexOf(exits.north), south: indexOf(exits.south), west: indexOf(exits.west) }
+  /** The way through the chart from one point of open water to another, keeping to the middle of the fairway: undefined where none leads. */
+  const route = (from: XZ, to: XZ): XZ[] | undefined => {
+    const start = at(from[0], from[1]),
+      goal = at(to[0], to[1])
+    if (start < 0 || goal < 0 || block[start] || block[goal]) return undefined
+    const cost2 = new Float32Array(wide * high).fill(Infinity),
+      back = new Int32Array(wide * high).fill(-1)
+    const heap: number[] = [start]
+    cost2[start] = 0
+    const up = (n: number) => {
+      while (n > 0) {
+        const p = (n - 1) >> 1
+        if (cost2[heap[p]] <= cost2[heap[n]]) break
+        ;[heap[p], heap[n]] = [heap[n], heap[p]]
+        n = p
+      }
+    }
+    const down = () => {
+      let n = 0
+      for (;;) {
+        const l = n * 2 + 1,
+          r = l + 1
+        let least = n
+        if (l < heap.length && cost2[heap[l]] < cost2[heap[least]]) least = l
+        if (r < heap.length && cost2[heap[r]] < cost2[heap[least]]) least = r
+        if (least === n) return
+        ;[heap[least], heap[n]] = [heap[n], heap[least]]
+        n = least
+      }
+    }
+    const done = new Uint8Array(wide * high)
+    while (heap.length) {
+      const i = heap[0]
+      const last = heap.pop()!
+      if (heap.length) {
+        heap[0] = last
+        down()
+      }
+      if (done[i]) continue
+      done[i] = 1
+      if (i === goal) break
+      const c = i % wide,
+        r = Math.floor(i / wide)
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue
+          const nc = c + dc,
+            nr = r + dr
+          if (nc < 0 || nr < 0 || nc >= wide || nr >= high) continue
+          const j = nr * wide + nc
+          if (block[j] || done[j]) continue
+          const next = cost2[i] + Math.hypot(dr, dc) * cell * (clear[j] < 15 ? 3 : clear[j] < 35 ? 1.4 : 1)
+          if (next < cost2[j]) {
+            cost2[j] = next
+            back[j] = i
+            heap.push(j)
+            up(heap.length - 1)
+          }
+        }
+    }
+    if (!done[goal]) return undefined
+    const line: XZ[] = []
+    for (let i = goal; i >= 0; i = back[i]) line.push([xOf(i), zOf(i)])
+    return thin(line.reverse(), 6)
+  }
+  /** The nearest open water to a point that is at least `clear` metres from any land, within `within` metres of it. */
+  const afloatNear = (p: XZ, least: number, within = 260): XZ | undefined => {
+    let best: XZ | undefined,
+      near = Infinity
+    for (let r = row(p[1] - within); r <= row(p[1] + within); r++)
+      for (let c = col(p[0] - within); c <= col(p[0] + within); c++) {
+        if (c < 0 || r < 0 || c >= wide || r >= high) continue
+        const i = r * wide + c
+        const d = Math.hypot(xOf(i) - p[0], zOf(i) - p[1])
+        if (!block[i] && clear[i] >= least && d < near) {
+          near = d
+          best = [xOf(i), zOf(i)]
+        }
+      }
+    return best
+  }
+  /**
+   * Where boats leave the map from a gate: straight out from the lane, as before the far shores were
+   * drawn; where that would run ashore, up the water to the gate's exit, or as far out as is clear.
+   */
+  const gateLines = new Map<number, XZ[]>()
+  const gateLine = (k: number): XZ[] => {
+    let line = gateLines.get(k)
+    if (line) return line.slice()
+    line = [laneAt(k, 140), laneAt(k, 290), laneAt(k, 430)]
+    if (far && line.some(([x, z]) => far.field.toLand(x, z) < 40)) {
+      const name = (Object.keys(gates) as (keyof typeof gates)[]).find((g) => gates[g] === k)
+      const exit = name && far.exits?.[name]
+      const way = exit && route(laneAt(k), exit)
+      if (way && way.length >= 2) line = way.slice(1)
+      else {
+        const out: XZ[] = []
+        for (let d = 30; d <= 430; d += 30) {
+          const p = laneAt(k, d)
+          if (far.field.toLand(p[0], p[1]) < 40) break
+          out.push(p)
+        }
+        line = out.length ? out : [laneAt(k, 15)]
+      }
+    }
+    gateLines.set(k, line)
+    // A copy: those who take it reverse it.
+    return line.slice()
+  }
 
   type Voyage = {
     boat: Boat
@@ -440,8 +646,9 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour) {
         const far = b.kind === 'kayak' ? 3 + Math.floor(threshold(index, 62) * 3) : 7 + Math.floor(threshold(index, 62) * 9)
         const turn = threshold(index, 63) < 0.5 ? 1 : -1
         let reach = 0
-        while (reach < far && !barred(way.lane + turn * (reach + 1))) reach++
-        if (reach >= 2) {
+        const open = (k: number) => !barred(k) && !cramped[((k % fine) + fine) % fine]
+        while (reach < far && open(way.lane + turn * (reach + 1))) reach++
+        if (reach >= 2 && !cramped[((way.lane % fine) + fine) % fine]) {
           const there = Array.from({ length: reach + 1 }, (_, k) => laneAt(way.lane + turn * k)),
             back = Array.from({ length: reach + 1 }, (_, k) => laneAt(way.lane + turn * (reach - k), b.kind === 'kayak' ? 22 : 45))
           const loop = [...there, ...back, there[0]]
@@ -608,13 +815,20 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour) {
   // The water taxi, off the northern tip, in its hours.
   // ------------------------------------------------------------------------------------------
   const tip = Math.min(...land.flatMap((ring) => ring.map((p) => p[1])))
-  const crossing: XZ[] = [
+  let crossing: XZ[] = [
     [-230, tip - 150],
     [10, tip - 175],
     [300, tip - 150],
     [640, tip - 40],
     [900, tip + 60],
   ]
+  if (far && crossing.some(([x, z]) => toLand(x, z) < 25)) {
+    // The far shores are drawn, and the old line crosses them: from off the tip, by the water to the north gate's exit.
+    const from = afloatNear(crossing[0], 30),
+      exit = far.exits?.north
+    const way = from && exit && route(from, exit)
+    if (way && way.length >= 2) crossing = way
+  }
   const ferry = [passage(crossing, 5, { round: 60 }), passage(crossing.slice().reverse(), 5, { round: 60 })]
   type Run = Trip & { way: number; id: number }
   const taxi = timetable<Run>(15 * MINUTE, 0, 10 * MINUTE, (n, at0) => (taxiRuns(at0) && threshold(n, 90) < 0.85 ? { from: at0, to: at0 + ferry[n & 1].duration * 1000, way: n & 1, id: 6e6 + n } : undefined))
@@ -712,6 +926,8 @@ export function waterLife(land: XZ[][], shore: ShoreField, plan: Harbour) {
     streams,
     /** For tests and for the notes: the lane, the voyage of a berth, the water taxi's line and the chart's answers. */
     lane: Array.from({ length: fine }, (_, k) => laneAt(k)),
+    /** The lane's points with no room for a circuit to come back farther out, once the far shores are drawn. */
+    cramped: Array.from(cramped.entries()).filter(([, c]) => c).map(([k]) => k),
     voyageOf,
     crossing,
     course: [markA, markB],
