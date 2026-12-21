@@ -1117,3 +1117,88 @@ says no big ship is ever drawn. Adding them needs new derived geography (the far
 channel line, from OpenStreetMap and NOAA charts, neither reachable from this machine), a ship
 model, and a view that reaches far enough east to show them. It is the owner's to decide and is
 asked in the pull request.
+
+## Cruise ships are drawn, with the harbour beyond the island
+
+This replaces the entry above that left them out. The owner asked for cruise ships, and later
+said where they go: "only in Sparkman Channel and the main ship channel east of Harbour Island.
+Never put a big ship in Seddon Channel." The atlas now draws the land beyond the island and the
+dredged channel, and sails ships in it. Each choice below is the atlas's own unless it says
+otherwise.
+
+- **The far shores are the chart's land, not OpenStreetMap's.** The plan was OpenStreetMap's
+  coastline. Every connection to the Overpass service was reset during the handshake, about eight
+  times, including after the host was allowed, so the land is taken from two NOAA charts
+  (US5TPAHI and US5TPAGI) instead. NOAA says their shoreline may be more than twenty years old.
+  Nothing was drawn by hand. The derivation is `scripts/port/build.py`, documented in
+  `data/port/README.md` and `DATA_SOURCES.md` (G09).
+- **The channel is the chart's, and the line in it is mine.** A ship keeps to a line between the
+  inner quarters of each dredged area, from the bay up Cut D and Sparkman Channel to the head of
+  Ybor Channel. Seddon Channel, its turning basin and Garrison Channel are carried as barred, and
+  the tests fail if any hull, drawn at any size, is over one of them or over land.
+- **The six berths are placed by me against the charted wall.** The chart gives no berths. Three
+  are for cruise ships (two in Ybor Channel, one on the turning channel) and three are working
+  berths at Hookers Point. They name places, not terminals or operators.
+- **Every ship is turned in the basin at the head of Sparkman Channel and nowhere else.** She comes
+  up bow first and leaves bow first. For the Ybor terminals she goes stern first up the channel
+  after the turn; for the turning-channel berth she is eased across square; for Hookers Point she
+  comes back down bow first. At the Ybor terminals and at Hookers Point the last few metres to
+  and from the quay are square to it, as tugs and thrusters put a ship alongside.
+- **The hours follow the brief's words, not a sailing list.** Cruise ships alongside at 6:15,
+  6:40 and 7:05 AM and away at 3:10, 3:30 and 3:50 PM; one calls every day and three at the
+  weekend. A freighter, a tanker and a barge with her tug keep their own hours. The day is laid
+  out so that no two ships are under way in the cut at once going opposite ways. No port or line
+  schedule was read.
+- **Out in the cut a ship is drawn up to 1.5 times her size,** until a cruise ship is 44 pixels
+  long, and never in the harbour. The narrowest bend has room for no more.
+- **The island's boats and aircraft give way to the port.** Where the far shores or the ships'
+  line come near, the boats' lane is brought in toward the island. Boats bound north leave by
+  Seddon and Garrison Channels, and the water taxi goes up Garrison Channel. Landings on runway
+  22 touch down 520 m further along, as a displaced threshold would put them, so that they cross
+  the ship channel at about 70 m, above the tallest funnel. The airport's real thresholds were not
+  read.
+
+## A modest pass on the cruise ship, and an escort
+
+The owner looked at the first ship close up and asked for a proper cruise ship's shape, separate
+windows, balconies, lifeboats on davits, a shaped funnel, a bridge, a wake, and an escort of a tug
+and a police boat. They asked for a modest pass in the atlas's low-poly manner, not a rebuild,
+and no line's name or livery.
+
+- **The ship.** A rounded, raked bow, sides that swell a little toward her middle, a rounded
+  stern and a dark band at the waterline. Separate windows on five cabin decks, each with a
+  balcony rail. Deck fronts that step back from the bow and are rounded. Eight lifeboats a side
+  on davits along the boat deck. A bridge with wings and a dark band of glass across its front, a
+  mast, and an oval funnel raked aft with a dark top. The pool stays on the top deck. A white
+  streak astern and a V from her quarters while she moves, drawn with the glows the scene already
+  has. The ship's mesh went from 963 corners to 7,092, and the one mesh every mover is drawn from
+  from 146,952 corners to 173,475 (18%), still one draw.
+- **The tug was already there.** The small dark boat the owner saw by the stern was the harbour
+  tug the first version gave a cruise ship. It was reshaped, not doubled: a short, stubby hull in
+  brick red, a black fender band round the sheer, a raised wheelhouse with glass all round, a
+  funnel and a mast. Brick red because a dark hull did not show on dark water.
+- **The police boat is new.** White, with a blue band, a cabin with dark glass, a light bar blue to
+  port and red to starboard, and two outboards. Police colours and no force's name or crest. After
+  dark the light bar flashes blue and red as a function of the time.
+- **Alongside in the harbour, in line in the cut.** At first both kept alongside the whole way. In
+  the whole-island view they could not be seen: the default wide view looks across the harbour
+  from low in the east-southeast, and a cruise ship's upper decks hide anything within about 85 m
+  of her far side. She comes in northbound and leaves southbound, so for half of every call the
+  escort was on that side. Drawn larger, they also ran out of room beside her in the bends. Now,
+  in the harbour, both keep alongside on the side away from her berth's wall, the tug forward of
+  her middle and the police boat aft. Out in the cut the tug leads 150 m ahead of her bow and the
+  police boat follows 150 m astern of her stern, on her own track, where they show from any side
+  and a bend takes them as it takes her. The brief's words allow both: "ahead of or alongside" for
+  the tug, "alongside or behind" for the police boat.
+- **The move between the two takes five minutes.** Leaving, the tug runs up her side and round her
+  bow and the police boat drops back round her stern; arriving, the reverse. It is finished before
+  the far view starts drawing them larger and begins only after it has stopped. Beside her each
+  keeps its place by her hull, so it cannot come closer to her side in a bend, and it moves onto
+  her track only once it is past her bow or stern. The fastest either goes is 7.1 m a second,
+  about 14 knots, the police boat catching up on the way in.
+- **Drawn larger out in the cut by their own length,** until each is 12 pixels long, as the
+  island's own boats nearly are, or the tug four times and the police boat nine times its size.
+  Neither is then wider than the ship is drawn. At their largest they keep at least 23.8 m from
+  her. They come onto the map and go off it at its edge as she does, leave her five minutes after
+  she is alongside, and come back four minutes before she sails.
+- **The routes, the harbour data and the timetable were not changed.**

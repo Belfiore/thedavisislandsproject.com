@@ -8,10 +8,10 @@ circuit at Peter O. Knight, a helicopter landing on Tampa General's roof every f
 helicopter tours round the island toward sunset. How much of each is about follows the hour, the
 day of the week and the date.
 
-**Section 0 is the newest part.** The owner looked at the first preview on 2026-12-21 and asked
-for more. What changed, where to look and what it costs is there. The sections after it were
-written on 2026-12-20 and have been corrected where the update made them untrue; figures that
-were measured before the update say so.
+**The newest part is the next section, on cruise ships and the harbour,** added later on
+2026-12-21. Section 0 is the update made earlier that day, after the owner looked at the first
+preview. The sections after it were written on 2026-12-20 and have been corrected where the
+updates made them untrue; figures that were measured before an update say so.
 
 It is an illustration. Nothing that moves is a real car, boat, aircraft or person, nothing is a
 count, a log or a schedule, and nothing is drawn for an earlier year.
@@ -20,6 +20,185 @@ Every figure and picture here was made on a machine with no graphics card (Chrom
 four cores). No frame time in this document was measured on a real card. The figures say how this
 branch compares with its base on the same machine, run alternately; they do not say what a frame
 costs on a reader's phone.
+
+## Cruise ships and the harbour, added on 2026-12-21
+
+The owner asked: "Add cruise ships", and later said where they may go: "Cruise ships and other
+big ships go only in Sparkman Channel and the main ship channel east of Harbour Island. Never put
+a big ship in Seddon Channel," and "Make the ships large enough and clear enough to spot from the
+overview, in the same way planes and helicopters were made easy to see." Having looked at the
+first ship close up, they asked for "a modest pass, not a full rebuild of the model", and: "A
+cruise ship is usually accompanied by a tug boat and a police boat. Add both, travelling with the
+ship."
+
+### What changed
+
+- **The harbour beyond Davis Islands is drawn.** Harbour Island, the mainland and Hookers Point
+  are drawn as flat land from two NOAA charts, US5TPAHI and US5TPAGI (`data/port/port.json`,
+  `DATA_SOURCES.md` G09). The chart also gives the dredged channel by its own names, Seddon
+  Channel, its turning basin and Garrison Channel, and 22 lit marks, which flash at night. The
+  line a ship keeps to, where she is turned and the six berths are the atlas's own, placed against
+  the charted wall. No buildings are drawn on the far shores.
+- **Ships sail in the charted channel and nowhere else.** Cruise ships come up the ship channel
+  from about half past five in the morning. They are turned in the basin at the head of Sparkman
+  Channel, lie at a terminal through the day and sail in the afternoon. A freighter, a tanker and
+  a barge with her tug come and go to berths on Hookers Point on their own hours. No ship is ever
+  given Seddon or Garrison Channel, and no two are under way in the cut at once going opposite
+  ways.
+- **A cruise ship in the atlas's low-poly manner,** generic, with no line's name or livery. She
+  has a rounded, raked bow, a slight swell to her sides, a dark band at the waterline and separate
+  windows on five cabin decks with balcony rails. Her deck fronts step back from the bow, eight
+  lifeboats a side hang on davits, and she has a bridge with a dark band of glass, a mast, an
+  oval funnel raked aft and a pool on the top deck. A white wake and a V from her quarters show
+  while she moves.
+- **Her escort: a tug and a police boat.** The tug is short and stubby, brick red, with a black
+  fender band and a raised wheelhouse. The police boat is white with a blue band and a light bar,
+  blue and red, which flashes at night; there is no force's name or crest. In the harbour both
+  keep alongside on the side away from her berth's wall, the tug forward of her middle and the
+  police boat aft. Out in the cut the tug leads 150 m ahead of her bow and the police boat
+  follows 150 m astern, on her own track. The move between the two takes five minutes. They come
+  and go at the map's edge with her, leave her five minutes after she is alongside and come back
+  four minutes before she sails. The small dark boat the owner saw by her stern was the first
+  version's harbour tug; it was reshaped, not doubled.
+- **From far off, ships are drawn larger in the cut, and never in the harbour.** A ship is drawn
+  up to 1.5 times her size, until a cruise ship is 44 pixels long. Her tug and police boat are
+  drawn up to 12 pixels long, at most four and nine times their size.
+- **The island's own boats and aircraft give way to the port.** The boats' lane is brought in
+  where the far shores or the ships' line come near. Boats bound north leave by Seddon and
+  Garrison Channels, and the water taxi goes up Garrison Channel. Landings on runway 22 touch
+  down 520 m further along, so that they cross the ship channel at about 70 m, above the tallest
+  funnel.
+- **The day's rhythm, its tests and the research note were updated together:** cruise
+  departures, cruise arrivals and port traffic are applied today, each a plausible assumption.
+- **The About page** says that the ships are illustrative and that the far shores and channel
+  are drawn from NOAA's charts and are not for navigation.
+
+### Where and when to look
+
+| To see | Address | What happens |
+| --- | --- | --- |
+| A cruise ship with her escort alongside | `/explore?at=2026-12-21T15:40&cam=1485,-2274,8,250,48` | The ship that sailed at 3:30 PM, at the north end of Upper Sparkman Channel. The tug is alongside forward of her middle and the police boat aft, on the near side. In the next three minutes they move out ahead of her and astern. |
+| The same ship with her escort in line | `/explore?at=2026-12-21T15:44&cam=1215,-1555,4,250,48` | The tug 150 m ahead of her bow at the upper left, the police boat 150 m astern in her wake at the lower right. |
+| The whole island | `/explore?at=2026-12-21T15:48` | The ship in Lower Sparkman Channel, passing the freighter at her berth on Hookers Point, drawn larger, with the tug ahead and the police boat astern. At the right of the island. |
+| A cruise ship coming in | `/explore?at=2026-12-21T06:35` | The ship due alongside at 7:05 AM coming up Sparkman Channel east of the island before dawn, her escort in line. |
+| Ships at the terminals through the day | `/explore?at=2026-12-21T12:30` | Two cruise ships lie in Ybor Channel on a Monday, three at the weekend and one on Tuesday and Wednesday. |
+| Live | `/explore` | A cruise ship casts off at 3:50 PM every day, another at 3:30 PM on Sunday, Monday, Thursday, Friday and Saturday, and a third at 3:10 PM at the weekend. Each is off the map about half an hour later. |
+
+Pictures, all on Monday 21 December 2026:
+
+| What | 1440 by 900 | 390 by 844 |
+| --- | --- | --- |
+| 3:40 PM, Upper Sparkman Channel: escort alongside | [picture](1540-weekday-cruise-ship-escort-alongside-desktop.jpg) | [picture](1540-weekday-cruise-ship-escort-alongside-phone.jpg) |
+| 3:44 PM, Upper Sparkman Channel: tug ahead, police boat astern | [picture](1544-weekday-cruise-ship-escort-in-line-desktop.jpg) | [picture](1544-weekday-cruise-ship-escort-in-line-phone.jpg) |
+| 3:48 PM, the whole island, the default view | [picture](1548-weekday-overview-desktop.jpg), [the ship enlarged](1548-weekday-overview-detail-desktop.jpg) | [picture](1548-weekday-overview-phone.jpg), [the ship enlarged](1548-weekday-overview-detail-phone.jpg) |
+| 3:48 PM, the whole island from the south-west | [picture](1548-weekday-cruise-ship-island-desktop.jpg), [the ship enlarged](1548-weekday-cruise-ship-island-detail-desktop.jpg) | |
+| 3:44 PM, the ship before and after the modest pass | [before](1544-weekday-cruise-ship-before-desktop.jpg), [after](1544-weekday-cruise-ship-after-desktop.jpg) | |
+
+### What it costs
+
+Measured on 2026-12-21 as in section 6, Chrome on SwiftShader with no graphics card, the full
+level forced, a fresh frame at a held time, the median of ten frames. Three production builds
+were served side by side and run in a rotating order in every cell, three passes: the base
+(`5d32388`), the last push before the ship's pass and the escort (`89f8125`, which already drew
+the far shores and the first ships), and this code. Every pass is given, not only the median.
+
+| Whole island, a fresh frame, ms | Base | Last push | Now | Now against the base | Now against the last push |
+| --- | --- | --- | --- | ---: | ---: |
+| 1440 by 900, 12:30 PM | 234.1, 239.5, 223.0 | 226.1, 223.9, 210.7 | 217.7, 230.2, 215.0 | -7.0% | -2.8% |
+| 390 by 844, 12:30 PM | 160.0, 159.4, 164.5 | 165.5, 174.1, 161.4 | 165.4, 175.7, 163.2 | +3.4% | -0.1% |
+| 1440 by 900, 3:48 PM | 229.2, 227.5, 221.0 | 226.5, 223.0, 218.8 | 214.6, 222.4, 219.1 | -3.7% | -1.7% |
+| **390 by 844, 3:48 PM** | 163.5, 159.0, 160.6 | 160.9, 161.7, 168.4 | **182.0, 179.8, 174.7** | **+12.0%** | **+11.2%** |
+
+The percentages compare the medians of the three passes. At 12:30 PM two cruise ships lie at the
+terminals; at 3:48 PM one is under way in Lower Sparkman Channel with her tug and
+police boat, drawn larger.
+
+- **The phone's whole island at 3:48 PM, the view the owner will look at, was the slower of the
+  three builds in all three passes.** Seven more passes of that cell alone, the last push and
+  this code alternating, did not repeat it: this code took 163.7 to 168.5 ms (median 166.7) and
+  the last push 164.1 to 176.2 ms (median 171.6), and this code was the slower of the pair in
+  two of the seven. Two runs of one build with map life off, half a minute apart, gave 154
+  and 168 ms. I read the first three passes as this machine's noise, with moderate confidence. It is
+  not shown that the ship and her escort cost nothing at phone size, only that the cost is
+  smaller than this machine can measure.
+- **At 1440 by 900 this code measured faster than the base,** where the update before it
+  measured the whole island 5 to 7% slower. Nothing in either change makes a frame cheaper. On this machine a
+  difference under about 10% between two runs is not a finding.
+
+| What a frame holds, whole island | Base | Before the ships (`41d7630`) | Last push | Now |
+| --- | ---: | ---: | ---: | ---: |
+| Draw calls | 98 | 101 | 102 | 102 |
+| Triangles, 12:30 PM | 841,068 | 896,714 | 904,852 | 913,789 |
+| Buffers / textures / programs | 235 / 14 / 27 | 248 / 15 / 30 | 251 / 15 / 30 | 251 / 15 / 30 |
+| Memory on the card, 1440 by 900 (three.js's estimate) | 82.8 MB | 89.5 MB | 90.4 MB | 91.5 MB |
+| Memory on the card, 390 by 844 | 47.7 MB | | 55.3 MB | 56.5 MB |
+| Script in a fresh frame, 1440 by 900, 12:30 PM, three passes | 2.8, 2.3, 2.0 ms | | 3.3, 3.2, 3.1 ms | 3.2, 3.5, 2.6 ms |
+| Script in a fresh frame, 390 by 844, 3:48 PM, three passes | 2.2, 2.0, 2.1 ms | | 3.5, 3.4, 3.1 ms | 3.6, 4.2, 4.2 ms |
+
+- **The ship and her escort add no draw call, buffer, texture or program.** The far shores and
+  the channel's marks, in the push before, added one draw. Map life and the harbour together are
+  +4 draws on the base, within the brief's eight.
+- **Triangles +8,937 on the last push,** all in the one mesh of slots that every mover is drawn
+  from: the cruise ship's finer model in her four slots, the reshaped tug's five and
+  the police boat's four. Every slot is
+  sent whether or not it holds anything, so the cost is the same at 3 AM as at 3:48 PM.
+- **Memory +1.1 to 1.2 MB on the last push.**
+- **Script:** this code's 4.2 ms at phone size at 3:48 PM is in the range the last push gave (2.8
+  to 4.5 ms over all its cells), and in the seven further passes this code took 3.1 to 3.7 ms
+  against the last push's 3.1 to 4.1.
+
+| Budget (the plan's) | Planned | Now, against the base |
+| --- | --- | --- |
+| Draw calls (the brief's aim: eight or fewer) | 3 by day | +4 with the far shores. Met. |
+| Triangles | Under 30,000 | **+72,721. Over by 142%.** |
+| Memory | Under 3 MB | **+8.7 MB at 1440 by 900, +8.8 MB at phone size. Nearly three times the budget.** |
+| Script | Under 1 ms | +0.9 ms at midday at 1440 by 900; **+1.2 to +2.1 ms at phone size with a ship under way. Over.** |
+
+Each overrun grew again. The harbour and the ships are about a quarter of the triangles added
+(17,075 of 72,721). The fixes are the ones named above and still not done: colours and normals as
+bytes, and not sending the slots that are empty, which here would take the cruise ships' and
+police boats' slots off the card for most of the day. A frame while things move was not measured
+again for this change.
+
+### What is worse, or not as asked
+
+- **The far shores are the chart's, not OpenStreetMap's,** because the Overpass service could not
+  be reached from this machine. NOAA notes that the shoreline may be more than twenty years old,
+  so quays and fills built since may be missing. The far shores are flat: no buildings, quays or
+  terminals are drawn on them.
+- **No sailing list, port schedule or escort rule was read.** The hours, how many ships call on
+  each day, the berths, the speeds and where the escort keeps are mine. Real cruise ships at
+  Tampa call on their own timetable and are escorted as the Coast Guard and the port arrange.
+- **Triangles, memory and script are further over the plan's budget** (above), and the slots
+  for the ships and the police boats are sent to the card all day.
+- **The ship is still simple.** It is a modest pass in the atlas's manner, and a fuller graphics
+  pass is left for later, as the owner asked.
+- **From far off the ships are out of proportion.** A cruise ship is drawn up to half as large
+  again, and her tug up to four times and her police boat up to nine times their size, so that
+  they can be found. In the harbour nothing is enlarged, so at the phone's whole-island view a
+  ship there is about 26 pixels long and her police boat a speck.
+- **The police boat follows in her wake,** and the white of the wake partly washes it out from
+  far off.
+- **The escort's move up her side and round her bow is quick for a tug:** up to about 14 knots
+  over the water for a minute or two.
+- **Runway 22's displaced landing is mine,** to keep landings above the funnels. The airport's
+  real thresholds were not read.
+- **Motion was still not seen running smoothly:** no graphics card here.
+
+### Checks
+
+On `f6aa40c`, the last commit of code. `npm run typecheck` is clean. `npm test` passes 465 of 465
+(457 before the ships; the base 407). The tests added hold that no hull, at any size it is
+drawn, is over Seddon Channel, its turning basin, Garrison Channel or land; that two ships' hulls
+keep at least 20 m apart through a week, and 10 m drawn at the most (32.5 m and 34.8 m measured);
+and, at every second of a day's cruise calls, that the escort keeps at least 3 m from her and
+from each other at true size and 10 m from her drawn at the most (4.0 m and 23.8 m measured),
+keeps off land, the island and barred water, and goes no faster than 7.5 m a second (7.1
+measured). `npm run build` succeeds. `npm run test:e2e`
+with `CHROME_CHANNEL=chrome SOFTWARE_GL=1` passed 160 of 160 in 12.3 minutes, the photograph test
+and the storm replay test included. `python research/tools/validate.py` gives 0 errors and 0
+warnings. `research/` is unchanged and `research/manifest.sha256` is the base's. The counts of
+`requestAnimationFrame`, `setInterval` and `setTimeout` in `src` are the base's (16, 2, 36).
 
 ## 0. Changed on 2026-12-21, after the owner saw the preview
 
@@ -164,7 +343,8 @@ a thin measurement; the direction agrees with the fresh frames above.
   roof has no hangar and none is implied; the same helicopter is not followed anywhere else.
 - **Two tours fly the same line four minutes apart,** and a tour that lands fades out on the
   pad as the next fades in.
-- **Cruise ships are still not drawn** (section 11, item 13).
+- **Cruise ships were not drawn in this update.** They were added later the same day (the section
+  above this one).
 - **Motion was still not seen running smoothly.** This machine has no graphics card. The
   timetables are tested, and stills and frame sequences were looked at.
 
@@ -223,11 +403,11 @@ No simulated object has a label and none can be selected.
 - **Construction crews.** The brief allows them only at a lot the scene already identifies as
   cleared or rebuilding. The scene identifies none, and no building may be changed to make one.
 - **School buses and drop-off.** Excluded by the brief.
-- **Commercial shipping and the Gasparilla invasion's route.** They need Harbour Island, the
-  mainland and port shorelines and the charted channels. The atlas has only Davis Islands' own
-  shore, and the machine that built this could not reach NOAA or OpenStreetMap to fetch more. A
-  ship drawn past an island with no far bank would be in the wrong water. The invasion stays a
-  named event beside the time control, as before.
+- **Commercial shipping and the Gasparilla invasion's route.** Left out on 2026-12-20, because
+  the atlas had only Davis Islands' own shore. Commercial shipping was added on 2026-12-21 with
+  the harbour beyond the island (the section on cruise ships, before section 0). The invasion
+  stays a named event beside the time control: no route for it has been read, and nothing of
+  any size is drawn in Seddon Channel.
 - **Life in earlier years.** There is no dated record in the repository of what moved, where, in
   any earlier year. The earlier years are untouched and a test holds that no mover is made for one.
 
@@ -315,9 +495,9 @@ has the full account.
 - **Water.** A grid of the water near the island with its clearance from the land and the decks,
   a lane round the island well off the shore, and for every berth the way out to the lane. A test
   checks every berth's route against the land and the decks. It found nineteen boats whose way out
-  crossed the island, which is now fixed. The lane is not a charted channel. Harbour Island is not
-  drawn, so on the Seddon Channel side the lane is held near Davis Islands. Boats do not pass
-  under the bridges: the map has no water beyond them.
+  crossed the island, which is now fixed. The lane is not a charted channel. Since the harbour was drawn
+  on 2026-12-21 the lane is brought in toward the island where the far shores or the ships' line
+  come near. Boats do not pass under the bridges.
 - **Air.** The mapped runways and taxiways. Each runway's centreline is the long axis of its
   mapped outline. Circuits are on the side the brief gives (04 right, 36 right, 22 left, 18 left)
   and all fall over the water. They are smaller than real ones (about 700 m wide, 240 m high) so
@@ -608,6 +788,11 @@ The whole page at 12:30 PM, with the pins and the notice: [desktop](1230-weekday
 
 ## 8. Tests
 
+**Run again on 2026-12-21 after the cruise ships and their escort, on `f6aa40c`:**
+`npm run typecheck` clean, `npm test` 465 of 465, `npm run build` succeeds, `npm run test:e2e`
+160 of 160 in 12.3 minutes, `python research/tools/validate.py` 0 errors and 0 warnings,
+`research/` unchanged. The table below is the run before.
+
 Run on 2026-12-21 on the final code, after the update of section 0. The commits after `e555a6b`
 change documents only. On 2026-12-20 the first version (`682e467`) gave 455 of 455 unit tests and
 158 of 160 browser tests.
@@ -633,6 +818,7 @@ or edited at any point.
 | 2026-12-21 | The update, one phrase of the About page short of final | 158 of 160 in 11.8 minutes | The photograph test; the storm replay test (99 against 95) |
 | 2026-12-21 | Final build, first run | **146 of 160 in 14.8 minutes** | Fourteen, listed below |
 | 2026-12-21 | Final build, second run, fifteen minutes later | **160 of 160 in 11.6 minutes** | None |
+| 2026-12-21 | `f6aa40c`, the cruise ships and their escort | **160 of 160 in 12.3 minutes** | None |
 
 **The run of 146 is not explained, and it is not hidden.** Its fourteen failures were:
 
@@ -779,8 +965,8 @@ a task of its own.
   car can run through a slower cart ahead of it. With four times the cars this happens more
   often than it did. Aircraft on the ground now keep clear of each other (section 0).
 - **One-way streets are inferred.** A one-way residential street is drawn two-way.
-- **The lane round the island is not a channel.** Boats keep near Davis Islands on the Seddon
-  Channel side because Harbour Island is not drawn, and none passes under the bridges.
+- **The lane round the island is not a channel.** Boats keep near Davis Islands where the far
+  shores or the ships' line come near, and none passes under the bridges.
 - **Some boats that are "out" are not seen to leave:** nine berths deep in the canals have no
   route that keeps clear, and catamarans and boats on trailers simply are not there.
 - **Sails appear when a boat reaches open water,** in one frame.
@@ -841,13 +1027,11 @@ a task of its own.
     the marina's return to service. Each has an open question in `DATA_SOURCES.md` (R21, R23 to
     R27).
 
-13. **Cruise ships.** Not drawn, and not started. A cruise ship leaving Tampa goes down
-    Sparkman Channel and the ship channel east of Davis Islands, past Harbour Island and the
-    port. The atlas draws only Davis Islands, so there is no shore for a ship to pass and no
-    channel line for it to follow, and the day's rhythm rules out a big ship in Seddon Channel.
-    Drawing them needs the far shores and the channel as new derived data (OpenStreetMap and
-    NOAA charts, neither reachable from this machine), a ship model, and a default view that
-    reaches east of the island. Say if you want it.
+13. **Cruise ships and the port.** Drawn since 2026-12-21. Their hours, how many call on each
+    day, the berths and the escort's places are mine; say if any should follow a real timetable
+    or practice. The far shores are NOAA's chart land, which may be more than twenty years old;
+    say if OpenStreetMap's coastline should replace them once it can be fetched. A fuller
+    graphics pass on the ships is left for later, as you asked.
 14. **Circuits through the night.** "Always" was taken literally: an aircraft is in the circuit
     at 3 AM. Say if nights should be quiet.
 15. **Sunset tours: the yellow helicopter, the apron it lifts from, the way round and the
