@@ -9,6 +9,7 @@
 //   unknown, the landmark story told about it, and its sources.
 // - A footprint the map draws but research has no record of: plainly that, and how it is drawn.
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import Link from 'next/link'
 import { Clock, Feather } from 'lucide-react'
 import { recordAt, bay, present, photos, type PhotoId, type Place } from '@/content/records'
 import { atPlace, collection } from '@/content/photographs'
@@ -24,6 +25,7 @@ import { eventDate, eventRecord, eventSource, type EventRecord } from '@/content
 import { landmarkBySlug } from '@/content/landmark-catalog'
 import { loadStory } from '@/content/landmark-stories'
 import { storiesFor } from '@/content/story-places'
+import { LinkedVideos } from './linked-videos'
 import type { GalleryItem } from './gallery/types'
 import { asItem as landmarkItem } from './landmarks/photos'
 import { RecordDrawer } from './record/drawer'
@@ -240,6 +242,14 @@ function EventSheet({
               external={elsewhere.map(otpCard)}
             />
             <Overview passages={lead} more={more} />
+            <LinkedVideos slug={e.slug} embed={e.slug === 'c-17-wrong-airport-landing-2012'} />
+            {told_in.map((s) => (
+              <p key={s.id}>
+                <Link className="textlink" href={'/stories/' + s.slug}>
+                  Read the story: {s.title}
+                </Link>
+              </p>
+            ))}
             <FullRecordButton
               rest={
                 extra

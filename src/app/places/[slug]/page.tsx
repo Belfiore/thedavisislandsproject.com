@@ -22,6 +22,7 @@ import { Compass, ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { Share } from '@/components/share'
 import { OldTampaPhotos } from '@/components/old-tampa-photos'
+import { LinkedVideos } from '@/components/linked-videos'
 import { ResidentMemoriesSection, aboutHref } from '@/components/resident-stories/memories'
 import { refsForEntry } from '@/resident-stories/entity-refs'
 type Props = { params: Promise<{ slug: string }> }
@@ -185,6 +186,7 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
           </Link>
         </p>
       )}
+      <LinkedVideos slug={e.slug} landmark={e.landmark} embed={e.slug === 'c-17-wrong-airport-landing-2012'} />
       <DirectoryRecord e={e} heading="The record" />
       <OldTampaPhotos
         heading={e.category === 'events' ? 'Photographs and sources' : 'Old Tampa Photos'}
@@ -289,6 +291,7 @@ export default async function PlacePage(props: Props) {
           <h3>Open questions</h3>
           <p>{p.gap}</p>
           <DirectoryRecord e={e} />
+          <LinkedVideos slug={p.slug} landmark={e.landmark} />
           <OldTampaPhotos gazetteerId={e.gazetteerId} placeSlug={p.slug} landmark={e.landmark} researchId={p.researchId} />
           {p.district && (
             <Link className="textlink" href="/village/records">

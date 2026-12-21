@@ -17,6 +17,7 @@ import { entriesFor, eventsForLandmark } from '@/content/old-tampa-photos'
 import { eventDate } from '@/content/event-records'
 import { storiesFor } from '@/content/story-places'
 import { villageHref } from '@/content/village'
+import { LinkedVideos } from '@/components/linked-videos'
 import { useLocalEdition } from '@/community/client'
 import { StatusDot } from './parts'
 import { MemoriesPanel } from '@/components/resident-stories/memories-panel'
@@ -296,6 +297,7 @@ export default function StoryDrawer({
                 </Link>
               </p>
             )}
+            <LinkedVideos slug={l.slug} compact />
             {story && (
               <FullRecordButton
                 rest={rest.length ? `The whole story, in ${rest.length + 1} paragraphs, with larger photographs` : undefined}

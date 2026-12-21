@@ -15,6 +15,7 @@ import { ResidentMemoriesSection, aboutHref } from '@/components/resident-storie
 import { directory } from '@/content/directory'
 import { refsForEntry } from '@/resident-stories/entity-refs'
 import type { LinkRef } from '@/resident-stories/types'
+import { LinkedVideos } from '@/components/linked-videos'
 type Props = { params: Promise<{ slug: string }> }
 async function get({ params }: Props) {
   const { slug } = await params
@@ -87,9 +88,10 @@ export default async function Read(props: Props) {
         )}
         {s.eventPlace && (
           <Link className="textlink" href={'/places/' + s.eventPlace}>
-            Visit the event record for this crash
+            {s.id === 'S013' ? 'Visit the event record for this crash' : 'Visit the event record for this landing'}
           </Link>
         )}
+        {s.id === 'S004' && <LinkedVideos slug={s.slug} embed />}
         {s.id === 'S013' && <CrashPhotos />}
         {['S003', 'S005'].includes(s.id) && (
           <Link className="textlink" href="/village/records">
@@ -114,7 +116,9 @@ export default async function Read(props: Props) {
           >
             <Compass size={20} />
             {s.eventPlace
-              ? 'See the crash site on the map'
+              ? s.id === 'S013'
+                ? 'See the crash site on the map'
+                : 'See the landing on the map'
               : s.year
                 ? 'Open ' + s.year + ' in the atlas'
                 : s.place || pinned
