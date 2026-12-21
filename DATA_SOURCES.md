@@ -66,6 +66,13 @@ Pool site way [1053697726](https://www.openstreetmap.org/way/1053697726) locates
 - **Pictures.** None is shown. The FDOT frames await FDOT's terms for reuse. Each reading links the sources its claim cites.
 - **Limits.** The lot lines are today's. A 1938 lot whose later subdivision changed its shape is read on today's line, and research's conflicts cfl-5201, cfl-5202 and cfl-7201 are shown beside the counts they touch. A reading tells whether a building stood on a lot, not which building, how big or how tall.
 
+**G09 · The port beyond Davis Islands**, in [data/port](data/port/README.md), derived by [scripts/port/build.py](scripts/port/build.py) from NOAA electronic navigational chart cells US5TPAHI (edition 7, update 0, issued 2026-07-28) and US5TPAGI (edition 4, update 1, issued 2026-11-17), both 1:12,000, downloaded from [charts.noaa.gov](https://charts.noaa.gov/ENCs/) on 2026-12-21. The zip hashes are in the README and in `port.json`; the downloads stay out of Git. [scripts/compile-port.mjs](scripts/compile-port.mjs) checks it and writes the ignored `public/port.json`, which the scene reads to draw the far shores and sail its illustrative ships.
+
+- **Rights.** NOAA ENCs are United States Government works, free to use and redistribute. The derived file is not an official NOAA product and is not for navigation.
+- **From the chart.** The land beyond Davis Islands (Harbour Island, the mainland and Hookers Point), the dredged areas by the chart's names (Cut C, Cut D, Lower and Upper Sparkman Channel, Ybor Channel, the turning basin and three berth pockets, and Seddon Channel, its turning basin and Garrison Channel, which no ship is given) and 22 lit marks.
+- **The atlas's own.** The line a ship keeps to (between the chart's inner quarters of each channel), where she is turned in the basin, and six berths placed against the charted walls. They name places, not terminals or operators.
+- **Gaps.** OpenStreetMap's coastline beyond the island could not be fetched on 2026-12-21 (every Overpass connection was reset), so the far shores are the chart's land, and NOAA notes its shoreline here may be more than twenty years old. Soundings and depth contours were not read.
+
 ### Rebuild and review
 
 From the repository root, use Python 3.9+ with no extra packages. Reuse cached responses when possible. To request a fresh snapshot, run one small query at a time with an identifying agent. Check Overpass availability before retrying. A refresh will have new timestamps and may change way IDs.
