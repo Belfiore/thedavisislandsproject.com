@@ -65,6 +65,10 @@ test('the story panel resizes, remembers its width, goes full screen and Esc ste
   const drawer = page.locator('[data-landmark-drawer="merry-makers-club"]')
   await expect(drawer).toBeVisible()
   const handle = page.getByRole('separator', { name: 'Resize the landmark panel' })
+  // The handle reports the narrowest width until the panel has been measured, which on a busy
+  // machine can come after the drawer is shown. Read the starting width once it is the panel's own.
+  const panelWidth = async () => String(Math.round((await page.locator('.legend').boundingBox())!.width))
+  await expect.poll(async () => (await handle.getAttribute('aria-valuenow')) === (await panelWidth())).toBe(true)
   const start = await handle.getAttribute('aria-valuenow')
   await handle.focus()
   await page.keyboard.press('End')
