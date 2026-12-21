@@ -61,6 +61,27 @@ class Shape {
     this.block(x0, x1, w, y0, x0, x1, w, y1, colour, colour, { sides: painted, top: painted }, true)
     for (let i = from + 2; i < this.positions.length; i += 3) this.positions[i] += mid
   }
+  /**
+   * A slab with any outline: `foot` at height `y0` and `top` at `y1`, each a ring of [x, z] with the
+   * same number of corners, in either order round. A hull is one, wider at the deck than at the water.
+   */
+  slab(foot: [number, number][], y0: number, top: [number, number][], y1: number, sides: V, deck: V = sides, painted: { sides?: boolean; top?: boolean } = {}) {
+    let area = 0
+    for (let i = 0; i < top.length; i++) {
+      const [ax, az] = top[i],
+        [bx, bz] = top[(i + 1) % top.length]
+      area += ax * bz - bx * az
+    }
+    // Seen from above, a ring that faces up runs with its area negative (as `block`'s top does).
+    const order = area < 0 ? top.map((_, i) => i) : top.map((_, i) => top.length - 1 - i)
+    const f = (i: number): V => [foot[order[i]][0], y0, foot[order[i]][1]],
+      t = (i: number): V => [top[order[i]][0], y1, top[order[i]][1]]
+    for (let i = 1; i + 1 < order.length; i++) this.tri(t(0), t(i), t(i + 1), deck, painted.top)
+    for (let i = 0; i < order.length; i++) {
+      const j = (i + 1) % order.length
+      this.quad(f(j), t(j), t(i), f(i), sides, painted.sides)
+    }
+  }
   form(): Form {
     return { positions: this.positions, normals: this.normals, colours: this.colours, paint: this.paint, shade: this.shade }
   }
@@ -213,6 +234,162 @@ export function rotor(): Form {
   s.box(-5.4, 5.4, 0, 0.05, -0.14, 0.14, blade)
   s.box(-0.14, 0.14, 0.001, 0.051, -5.4, 5.4, blade)
   s.shade = []
+  return s.form()
+}
+
+/** How long and how wide each ship is, in metres. */
+export const shipSize = {
+  liner: { long: 280, beam: 32 },
+  freighter: { long: 180, beam: 28 },
+  tanker: { long: 183, beam: 32 },
+  tug: { long: 30, beam: 10 },
+  barge: { long: 76, beam: 16 },
+} as const
+export type Ship = keyof typeof shipSize
+
+/** The outline of a hull seen from above: a squared stern, straight sides and a bow drawn to a point over `nose` metres. */
+const hull = (long: number, beam: number, nose: number, inset = 0): [number, number][] => {
+  const h = long / 2 - inset,
+    w = beam / 2 - inset
+  return [
+    [-h, -w * 0.8],
+    [-h + long * 0.022, -w],
+    [h - nose, -w],
+    [h - nose * 0.4, -w * 0.56],
+    [h, 0],
+    [h - nose * 0.4, w * 0.56],
+    [h - nose, w],
+    [-h + long * 0.022, w],
+    [-h, w * 0.8],
+  ]
+}
+/** A band of dark glass along both sides of a deckhouse: a row of windows or balconies from far off. */
+const bands = (s: Shape, x0: number, x1: number, w: number, rows: [number, number][]) => {
+  for (const [y0, y1] of rows)
+    for (const z of [-1, 1]) {
+      const out = z * (w + 0.06)
+      const face: V[] = [[x0, y0, out], [x1, y0, out], [x1, y1, out], [x0, y1, out]]
+      if (z > 0) s.quad(face[0], face[1], face[2], face[3], glass)
+      else s.quad(face[3], face[2], face[1], face[0], glass)
+    }
+}
+
+/**
+ * A cruise ship: a white hull on a dark boot, three tiers of decks with rows of balconies, a
+ * bridge across the front, a pool, boats along the side and one funnel. About 280 m long, 32 m in
+ * the beam and 52 m from the water to the funnel's top: the size of the ships that fit under the
+ * Sunshine Skyway, and no line's ship. The funnel carries no colours.
+ */
+export function liner(): Form {
+  const s = new Shape()
+  const { long, beam } = shipSize.liner
+  const boot = tone('#27384a'),
+    deck = tone('#d8d3c6'),
+    stack = tone('#3b4e63'),
+    lifeboat = tone('#d98a2b')
+  s.slab(hull(long, beam, 52, 1.2), 0, hull(long, beam, 52, 0.5), 2.2, boot)
+  s.slab(hull(long, beam, 52, 0.5), 2.2, hull(long, beam, 46), 13, white, deck, { sides: true })
+  // The decks: each tier a little shorter and narrower than the one under it, rounded at the front.
+  const tier = (x0: number, x1: number, w: number, y0: number, y1: number, top: V = deck) => {
+    const ring: [number, number][] = [[x0, -w], [x1 - 14, -w], [x1 - 3, -w * 0.55], [x1, 0], [x1 - 3, w * 0.55], [x1 - 14, w], [x0, w]]
+    s.slab(ring, y0, ring, y1, white, top, { sides: true })
+  }
+  tier(-124, 98, 15.4, 13, 22)
+  bands(s, -120, 80, 15.4, [[14.4, 15.8], [17, 18.4], [19.6, 21]])
+  tier(-108, 90, 14.6, 22, 34)
+  bands(s, -104, 72, 14.6, [[23.3, 24.7], [25.9, 27.3], [28.5, 29.9], [31.1, 32.5]])
+  tier(-92, 66, 13.2, 34, 39)
+  bands(s, -88, 50, 13.2, [[35.4, 37.4]])
+  // The bridge, wider than the decks under it, with its windows across the front.
+  s.box(66, 82, 34, 38.6, -16.8, 16.8, white)
+  s.quad([82.06, 35.6, 16.2], [82.06, 35.6, -16.2], [82.06, 37.6, -16.2], [82.06, 37.6, 16.2], glass)
+  s.box(58, 60.4, 38.6, 47.5, -1.2, 1.2, trim)
+  // A pool on the top deck, and the funnel aft of it.
+  s.quad([-22, 39.05, -5.5], [-22, 39.05, 5.5], [12, 39.05, 5.5], [12, 39.05, -5.5], tone('#5fb8c6'))
+  s.block(-66, -42, 5.4, 39, -62, -45, 4.2, 52, stack, stack, {}, false)
+  // The boats, under the first tier of balconies on each side.
+  for (let i = 0; i < 6; i++)
+    for (const z of [-1, 1]) {
+      const x = -84 + i * 30
+      s.box(x, x + 13, 10.6, 13, z * 16.6 - 1.5, z * 16.6 + 1.5, lifeboat)
+    }
+  s.shade = [
+    [0, 6.5, 0, long * 0.96, 13, beam * 0.94],
+    [-12, 26, 0, 205, 26, 29],
+  ]
+  return s.form()
+}
+
+/**
+ * A cargo ship or a tanker: a dark hull in the mover's colour, a raised bow, the house and funnel
+ * aft, and between them either hatch covers and two cranes or a flat deck with its pipes. Generic.
+ */
+export function freighter(kind: 'freighter' | 'tanker'): Form {
+  const s = new Shape()
+  const { long, beam } = shipSize[kind]
+  const h = long / 2,
+    w = beam / 2
+  const boot = tone('#6e3a31'),
+    steel = tone('#8d9290'),
+    hatch = tone('#7c6f5d'),
+    crane = tone('#d8c36a')
+  const side = kind === 'tanker' ? 9 : 11
+  s.slab(hull(long, beam, 34, 1), 0, hull(long, beam, 34, 0.4), 2.4, boot)
+  s.slab(hull(long, beam, 34, 0.4), 2.4, hull(long, beam, 30), side, white, kind === 'tanker' ? tone('#8a4a3c') : steel, { sides: true })
+  // The raised bow.
+  s.slab([[h - 30, -w + 0.4], [h - 13, -w * 0.58], [h - 1, 0], [h - 13, w * 0.58], [h - 30, w - 0.4]], side, [[h - 30, -w + 0.4], [h - 13, -w * 0.58], [h - 1, 0], [h - 13, w * 0.58], [h - 30, w - 0.4]], side + 3, white, steel, { sides: true })
+  // The house aft, with its bridge windows, and the funnel behind it.
+  s.box(-h + 12, -h + 30, side, side + 17, -w + 2.5, w - 2.5, tone('#eeece4'))
+  bands(s, -h + 13, -h + 29, w - 2.5, [[side + 13.6, side + 15.6]])
+  s.quad([-h + 30.06, side + 13.6, w - 3], [-h + 30.06, side + 13.6, -w + 3], [-h + 30.06, side + 15.6, -w + 3], [-h + 30.06, side + 15.6, w - 3], glass)
+  s.box(-h + 25, -h + 34, side + 17, side + 19, -w - 0.5, w + 0.5, tone('#eeece4'))
+  s.block(-h + 5, -h + 12, 3.2, side, -h + 6, -h + 11, 2.6, side + 22, tone('#3d4347'), tone('#3d4347'))
+  if (kind === 'freighter') {
+    // Five hatch covers and two cranes between them.
+    for (let i = 0; i < 5; i++) {
+      const x = -h + 38 + i * 22.5
+      s.box(x, x + 18, side, side + 2.2, -w + 4.5, w - 4.5, hatch)
+    }
+    for (const x of [-h + 58.5, -h + 103.5]) {
+      s.box(x - 1.3, x + 1.3, side, side + 16, -1.3, 1.3, crane)
+      s.box(x - 1, x + 15, side + 14.6, side + 16, -0.9, 0.9, crane)
+    }
+  } else {
+    // A walkway and pipes down the middle, and the manifold across the deck amidships.
+    s.box(-h + 34, h - 32, side, side + 1.6, -1.6, 1.6, steel)
+    s.box(-6, 6, side, side + 2.6, -w + 3, w - 3, steel)
+  }
+  s.shade = [
+    [0, side / 2, 0, long * 0.95, side, beam * 0.94],
+    [-h + 21, side + 9, 0, 20, 18, beam - 5],
+  ]
+  return s.form()
+}
+
+/** A harbour tug: a low dark hull in the mover's colour with a fender round it, a white wheelhouse well forward and a funnel. */
+export function tug(): Form {
+  const s = new Shape()
+  const { long, beam } = shipSize.tug
+  s.slab(hull(long, beam, 7, 0.4), 0, hull(long, beam, 7), 2.6, white, tone('#7f8482'), { sides: true })
+  s.slab(hull(long + 0.6, beam + 0.6, 7), 2.0, hull(long + 0.6, beam + 0.6, 7), 2.6, tyre)
+  s.box(-2, 8.5, 2.6, 5.6, -3.6, 3.6, tone('#eeece4'))
+  s.box(1.5, 7.5, 5.6, 8.2, -2.6, 2.6, tone('#eeece4'))
+  bands(s, 1.7, 7.3, 2.6, [[6.4, 7.6]])
+  s.quad([7.56, 6.4, 2.4], [7.56, 6.4, -2.4], [7.56, 7.6, -2.4], [7.56, 7.6, 2.4], glass)
+  s.box(-4.6, -2.4, 2.6, 8.8, -1.1, 1.1, tone('#3d4347'))
+  s.shade = [[0, 2.8, 0, long * 0.94, 5.6, beam * 0.9]]
+  return s.form()
+}
+
+/** A deck barge: a plain steel box with raked ends, and a load heaped along it. */
+export function barge(): Form {
+  const s = new Shape()
+  const { long, beam } = shipSize.barge
+  const h = long / 2,
+    w = beam / 2
+  s.block(-h + 5, h - 5, w - 0.3, 0, -h, h, w, 3.4, tone('#4d5356'), tone('#6c7173'))
+  s.block(-h + 7, h - 7, w - 1.8, 3.4, -h + 16, h - 16, w - 5.5, 7.6, white, white, { sides: true, top: true })
+  s.shade = [[0, 3, 0, long * 0.97, 6, beam * 0.95]]
   return s.form()
 }
 

@@ -49,6 +49,10 @@ test('day rhythm: every pattern in the brief is in the schedule with the basis t
     'Older residents': 'described by Seb',
     Afternoon: 'plausible assumption',
     'Cruise departures': 'plausible assumption',
+    // Not in the brief's list of patterns: what its port milestone describes, cruise arrivals around 7 AM and
+    // the port's working vessels, with no basis given.
+    'Cruise arrivals': 'plausible assumption',
+    'Port traffic': 'plausible assumption',
     Sunset: 'from research',
     'Sunset helicopter tours': 'described by Seb',
     Evening: 'plausible assumption',
@@ -76,7 +80,7 @@ test('day rhythm: every pattern in the brief is in the schedule with the basis t
   for (const p of patterns) if (p.unstated) assert.equal(p.basis, 'plausible assumption', p.name)
   assert.deepEqual(
     patterns.filter((p) => p.unstated).map((p) => p.name),
-    ['Afternoon', 'Cruise departures', 'Tampa General', 'Ordinary daytime'],
+    ['Afternoon', 'Cruise departures', 'Cruise arrivals', 'Port traffic', 'Tampa General', 'Ordinary daytime'],
   )
   for (const p of patterns) {
     assert.ok(bases.includes(p.basis), p.name)
@@ -93,10 +97,15 @@ test('day rhythm: every pattern in the brief is in the schedule with the basis t
     }
   }
   assert.equal(new Set(patterns.map((p) => p.key)).size, patterns.length)
-  // Cruise ships are data only, and say why.
-  assert.equal(of('Cruise departures').applied, 'not drawn')
-  assert.equal(of('Cruise departures').bumps.length, 0)
-  assert.match(of('Cruise departures').note, /Sparkman Channel/)
+  // The port's ships are drawn, by their own timetable (life/shipping.ts) and not as levels, and say what is a choice.
+  for (const name of ['Cruise departures', 'Cruise arrivals', 'Port traffic']) {
+    assert.equal(of(name).applied, 'applied today', name)
+    assert.equal(of(name).bumps.length, 0, name)
+    assert.match(of(name).note, /No (sailing|arrival|port) schedule was read/, name)
+  }
+  assert.match(of('Cruise departures').note, /3 to 4 PM/)
+  assert.match(of('Cruise arrivals').note, /around 7 AM/)
+  assert.match(of('Cruise departures').rule!, /ever drawn in Seddon or Garrison Channel/)
   // Racing is drawn in the windows the brief gives, which are kept with the boats and not as levels; never from the moon.
   assert.equal(of('Yacht club racing').bumps.length, 0)
   assert.match(of('Yacht club racing').note, /calendar was not read/)
@@ -104,10 +113,11 @@ test('day rhythm: every pattern in the brief is in the schedule with the basis t
   // What is left off the map is named, with the reason.
   assert.deepEqual(
     omitted.map((o) => o.name),
-    ['Construction activity', 'School buses and school drop-off', 'Commercial shipping'],
+    ['Construction activity', 'School buses and school drop-off', 'The Gasparilla invasion'],
   )
   assert.match(omitted[0].why, /no such lot/)
   assert.match(omitted[2].why, /Seddon Channel/)
+  assert.match(omitted[2].why, /January 30, 2027/)
   for (const o of omitted) assert.ok(!o.why.includes('\u2014'), 'no em dash')
   assert.equal(of('Working hours').applied, 'data only')
   // Golf carts never on the bridges: the rule is carried with the pattern that has carts.

@@ -40,7 +40,9 @@ The hours and levels in the schedule are the atlas's own choices for drawing eac
 | Working hours | plausible assumption | | data only | Construction crews and trucks only where the scene already shows construction or data supports it. No building is added and no lot is changed. Today's scene marks no cleared or rebuilding lot, so none is drawn. |
 | Older residents | described by Seb | plausible assumption (the timing: out walking in the morning and the late afternoon) | applied today | At home for parts of the day and out walking at others. |
 | Afternoon | plausible assumption | | applied today | Marina and yacht club activity, more of it at a weekend. Golf carts on island roads only, never on the bridges. The brief gives this pattern no basis, so it is held as the weakest. |
-| Cruise departures | plausible assumption | | not drawn | Around 3:30 to 4 PM on Sparkman Channel, as the brief states it. No sailing schedule was read. Not drawn: the scene has no big ships, and neither Harbour Island nor the port shorelines are drawn. The brief gives this pattern no basis. |
+| Cruise departures | plausible assumption | | applied today | Around 3 to 4 PM, as the brief states it: one cruise ship casts off at 3:50 PM every day, another at 3:30 PM on the days two or more call, and a third at 3:10 PM on Saturday and Sunday. Each is turned in the basin at the head of Sparkman Channel and goes down Sparkman Channel and Cut D, with a tug by her in the harbour. No sailing schedule was read. The brief gives this pattern no basis. |
+| Cruise arrivals | plausible assumption | | applied today | Around 7 AM, as the brief states it: alongside at 7:05 AM every day, 6:40 AM on the days two or more call and 6:15 AM on the days three do, coming up the channel from about half past five and turned in the basin. No arrival schedule was read. The brief gives this pattern no basis. |
+| Port traffic | plausible assumption | | applied today | Cargo ships, tankers, barges and tugboats, as the brief lists them: a freighter most other days, a tanker on the days between, and a barge with her tug on most days, at berths on Hookers Point, each turned in the basin. No two ships are under way in the cut at once going opposite ways. No port schedule was read. The brief gives this pattern no basis. |
 | Sunset | from research | described by Seb (the same pattern) | applied today | More people, cars, carts and cyclists heading down Severn Avenue to Davis Islands Beach and the south tip, with boats anchored offshore. Tied to the computed sunset for the date. |
 | Sunset helicopter tours | described by Seb | plausible assumption (the hours, the route, how many there are and where at the airport they lift from) | applied today | Helicopter tours from Peter O. Knight Airport toward sunset, as the owner asked on 2026-12-21: up from an apron at the airport, once round the island off its shore, and down again. No operator, timetable or route was read. Tied to the computed sunset for the date. |
 | Evening | plausible assumption | | applied today | Dinner traffic in the Village, then quieter. At a weekend, a lower late-afternoon rise in cars than a weekday's. |
@@ -52,14 +54,14 @@ The hours and levels in the schedule are the atlas's own choices for drawing eac
 Two notes on the bases:
 
 - **Sunset** is marked "from research, and described by Seb" in the owner's brief. The research it refers to is not in this repository, so this file cannot cite it. The basis is recorded as the brief gives it; the source should be added here when it is to hand.
-- **Afternoon, Cruise departures and Tampa General** have no basis in the brief. They are held as plausible assumptions, the weakest of the three, and the schedule marks each `unstated`. For Tampa General the owner has since described one thing, that helicopters land on the building and take off again; when and how often is still the atlas's choice.
+- **Afternoon, Cruise departures, Cruise arrivals, Port traffic and Tampa General** have no basis in the brief. They are held as plausible assumptions, the weakest of the three, and the schedule marks each `unstated`. For Tampa General the owner has since described one thing, that helicopters land on the building and take off again; when and how often is still the atlas's choice.
 - **Sunset helicopter tours** are not in the brief. The owner asked for them on 2026-12-21. That there are tours from the airport toward sunset is his description; everything about how they are drawn is an assumption.
 
 ### Left out
 
 - **Construction activity.** The brief allows crews and trucks only at a lot the existing scene identifies as cleared or rebuilding, within the City's construction hours (Monday to Friday 7 AM to 6 PM, Saturday 8 AM to 6 PM, Sunday 10 AM to 6 PM). The scene identifies no such lot, and no building may be added, removed or changed to make one. So none is drawn.
 - **School buses and school drop-off.** The brief rules them out. The weekday morning peak is drawn as cars only.
-- **Commercial shipping.** Ships, tugs, barges and cruise ships belong on Sparkman Channel and in the port, which need Harbour Island, the mainland and the port shorelines and charted channels that the map does not draw. No large vessel is drawn anywhere, and none ever in Seddon Channel outside a Gasparilla invasion's window.
+- **The Gasparilla invasion.** The brief allows the pirate ship and her flotilla in Seddon Channel inside an invasion's window, the next on January 30, 2027. Nothing is drawn for it: no route for the year has been read, and no ship of any size is drawn in Seddon or Garrison Channel at any time.
 - **Historical life.** Earlier years show nothing moving. Modern traffic is never backdated, and no period traffic was researched or built.
 
 ### The weekday shape, and what is measured against it
@@ -72,6 +74,7 @@ The weekend's shape is an assumption: no commute, a later start, and a lower lat
 
 - Golf carts keep to island roads and are never drawn on the bridges.
 - No big ship is drawn in Seddon Channel. The one exception is the Gasparilla ship and its flotilla, inside an invasion's window only (`flotillaAllowed`), and nothing is drawn for it today.
+- A large ship keeps to the middle of the dredged channel on NOAA's chart, from the open bay up Cut D and Sparkman Channel, is turned only in the basin at the head of Sparkman Channel, and is never drawn in Seddon or Garrison Channel. Runway 22's landings come in high enough to cross the channel at about 70 m, above the tallest ship.
 - No Cross Bay Ferry.
 - Construction crews appear only where the scene already shows construction or data supports it. Today none is drawn.
 - A race fleet is drawn only inside a window the brief gives. Race days are never computed from the moon.

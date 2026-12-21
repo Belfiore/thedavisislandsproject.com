@@ -10,7 +10,7 @@ import type { AtlasData } from '../geo'
 import { craft, type Craft } from '../marina'
 import { waterLevel } from '../water'
 import { batches, type Berth } from './batch'
-import { aeroplane, boat, car, carLong, cart, cyclist, dog, helicopter, person, rotor } from './models'
+import { aeroplane, barge, boat, car, carLong, cart, cyclist, dog, freighter, helicopter, liner, person, rotor, shipSize, tug } from './models'
 import { census, type Model, type Sort, type Stream } from './schedule'
 import { streetLife } from './traffic'
 
@@ -40,6 +40,13 @@ export const room: Record<Model, number> = {
   tender: 2,
   kayak: 5,
   dinghy: 6,
+  // One large vessel is under way in the ship channel at a time, and up to three cruise ships lie at
+  // the terminals, each with a tug by her in the harbour, and a barge's tug besides (shipping.ts).
+  liner: 4,
+  freighter: 2,
+  tanker: 2,
+  tug: 5,
+  barge: 2,
 }
 /** How long each model is, in metres: what the far view enlarges it by. */
 const lengths: Record<Model, number> = {
@@ -61,6 +68,11 @@ const lengths: Record<Model, number> = {
   tender: craft.tender.long,
   kayak: craft.kayak.long,
   dinghy: craft.dinghy.long,
+  liner: shipSize.liner.long,
+  freighter: shipSize.freighter.long,
+  tanker: shipSize.tanker.long,
+  tug: shipSize.tug.long,
+  barge: shipSize.barge.long,
 }
 /**
  * In the far view a car is less than a pixel and an aircraft is two. Things are drawn larger
@@ -76,12 +88,20 @@ const lengths: Record<Model, number> = {
  * stand `pixels` tall, which is close in over a single block: never so large that someone is
  * taller than a car is long. A dog is enlarged as its walker is. Below `least` pixels people are
  * not drawn at all.
+ *
+ * A ship is the largest thing that moves and is seen from the whole island at her true size, but
+ * on a phone a cruise ship is then twenty pixels long and a freighter a dark sliver on dark water.
+ * Out in the cut, and only there (shipping.ts), she is drawn up to `most` times her size, until a
+ * cruise ship is `pixels` long. Every ship is measured by the cruise ship, so that a barge and
+ * her tug, or two ships passing, are drawn larger by the same amount and keep their places. The
+ * cut has room for no more: drawn at the most, no hull reaches the land (tests/atlas-life-ships.test.ts).
  */
 export const enlarge = {
   road: { pixels: 8.5, most: 11 },
   water: { pixels: 13, most: 7 },
   air: { pixels: 27, most: 16 },
   people: { pixels: 12, most: 1.5, least: 1.5 },
+  ship: { pixels: 44, most: 1.5 },
 }
 const flies = (model: Model) => model === 'aeroplane' || model === 'helicopter' || model === 'rotor'
 const rolls = (model: Model) => model === 'saloon' || model === 'tall' || model === 'pickup' || model === 'cart' || model === 'cyclist'
@@ -138,6 +158,11 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
       ['tender', forms('tender')],
       ['kayak', forms('kayak')],
       ['dinghy', forms('dinghy')],
+      ['liner', liner()],
+      ['freighter', freighter('freighter')],
+      ['tanker', freighter('tanker')],
+      ['tug', tug()],
+      ['barge', barge()],
     ] as const
   ).map(([key, form]) => ({ key, form, capacity: room[key] }))
   const batch = batches(fleet, 960)
@@ -175,21 +200,25 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
       const night = look.dark > 0.35 ? (look.dark - 0.35) / 0.65 : 0
       for (let i = 0; i < list.n; i++) {
         const s = list.items[i]
-        counts[s.sort] = (counts[s.sort] ?? 0) + (s.model === 'dog' || s.model === 'rotor' ? 0 : 1)
+        counts[s.sort] = (counts[s.sort] ?? 0) + (s.model === 'dog' || s.model === 'rotor' || s.model === 'barge' ? 0 : 1)
         digest = (digest + Math.round(s.x * 10) * 31 + Math.round(s.z * 10) * 17 + (s.id % 1009)) | 0
         if (s.small && !people) continue
-        if (look.share < 1 && threshold(s.id, 900) >= look.share) continue
+        // A machine that draws less draws a share of the movers; a ship is one of very few and is always drawn.
+        if (look.share < 1 && s.lights !== 5 && threshold(s.id, 900) >= look.share) continue
         if (used[s.model] >= room[s.model]) continue
         const slot = batch.first[s.model] + used[s.model]++
-        const most = s.small ? enlarge.people : flies(s.model) ? enlarge.air : rolls(s.model) ? enlarge.road : enlarge.water
-        const long = s.small ? lengths.person : lengths[s.model]
+        const ship = s.lights === 5
+        const most = s.small ? enlarge.people : flies(s.model) ? enlarge.air : rolls(s.model) ? enlarge.road : ship ? enlarge.ship : enlarge.water
+        const long = s.small ? lengths.person : ship ? lengths.liner : lengths[s.model]
         const grow = Math.min(most.most, Math.max(1, most.pixels / (long * s.size * look.scale)))
         const larger = 1 + (grow - 1) * s.grow
         const size = s.size * larger
         const fade = s.fade * look.arrive
-        // A shadow on the water is a faint thing: the water gives back the sky, not the sun. A part carried on
-        // something drawn larger rises with it.
-        batch.set(slot, s.x, s.y + s.above * (larger - 1), s.z, s.turn, s.pitch, s.roll, size, s.r, s.g, s.b, fade, s.floor, s.model === 'rotor' ? 0 : s.floor < 0 ? 0.3 : 1)
+        // A part carried on something drawn larger rises with it, and one of a tow moves out along it.
+        const x = s.x + Math.cos(s.turn) * s.ahead * (larger - 1),
+          z = s.z - Math.sin(s.turn) * s.ahead * (larger - 1)
+        // A shadow on the water is a faint thing: the water gives back the sky, not the sun.
+        batch.set(slot, x, s.y + s.above * (larger - 1), z, s.turn, s.pitch, s.roll, size, s.r, s.g, s.b, fade, s.floor, s.model === 'rotor' ? 0 : s.floor < 0 ? 0.3 : 1)
         drawn++
         // In or near the view: what is high up is seen further off than what is on the ground under it. A thing that
         // stands where it is counts only while it is coming or going.
@@ -203,7 +232,35 @@ export function islandLife(data: AtlasData, dry: ((x: number, z: number) => bool
           const k = (1 - 0.82 * look.dark) * fade * Math.min(1, s.speed / 5) * 0.2
           batch.glow(s.x - c * long * (0.55 + s.speed * 0.09), waterLevel + 0.07, s.z + sn * long * (0.55 + s.speed * 0.09), s.turn, long * (0.7 + s.speed * 0.2), long * 0.3 + 0.7, k, k * 1.08, k * 1.06)
         }
-        if (afloat && night > 0 && fade > 0.2) {
+        if (ship && fade > 0.2) {
+          // Where she is drawn and how large: her wake and her lights go with her.
+          const c = Math.cos(s.turn),
+            sn = Math.sin(s.turn)
+          const long = shipSize[s.model as keyof typeof shipSize].long * size,
+            beam = shipSize[s.model as keyof typeof shipSize].beam * size
+          if (s.speed > 1.5 && s.model !== 'barge') {
+            // A ship's wake: as wide as she is and about as long, astern of her. None while she is brought alongside, and a barge's is her tug's.
+            const k = (1 - 0.82 * look.dark) * fade * Math.min(1, s.speed / 4) * 0.16
+            const back = long * 0.5 + long * 0.42
+            batch.glow(x - c * back, waterLevel + 0.07, z + sn * back, s.turn, long * 0.84, beam * 1.25, k, k * 1.08, k * 1.06)
+          }
+          if (night > 0) {
+            const k = night * fade
+            if (s.model === 'liner') {
+              // A cruise ship after dark: her decks lit from end to end, warm, and a white light at the masthead.
+              for (let i = 0; i < 6; i++) {
+                const at = -0.36 + i * 0.13
+                batch.glow(x + c * long * at, s.y + 24 * size, z - sn * long * at, s.turn, long * 0.15, beam * 1.1, 0.5 * k, 0.42 * k, 0.26 * k)
+              }
+              batch.glow(x + c * long * 0.21, s.y + 49 * size, z - sn * long * 0.21, 0, 7 * size, 7 * size, 0.6 * k, 0.6 * k, 0.55 * k)
+            } else {
+              // A working vessel: the house lit aft, a white light at the masthead, and a red or green one on the side seen.
+              const aft = s.model === 'tug' || s.model === 'barge' ? 0.1 : -0.38
+              batch.glow(x + c * long * aft, s.y + (s.model === 'barge' ? 5 : 16) * size, z - sn * long * aft, 0, 9 * size, 9 * size, 0.5 * k, 0.48 * k, 0.4 * k)
+              batch.glow(x + c * long * 0.46, s.y + 12 * size, z - sn * long * 0.46, 0, 5 * size, 5 * size, 0.5 * k, 0.5 * k, 0.46 * k)
+            }
+          }
+        } else if (afloat && night > 0 && fade > 0.2) {
           // A white light, as a boat under way or at anchor shows after dark.
           const k = night * fade * 0.6
           batch.glow(s.x, s.y + 1.6 * size, s.z, 0, 2.6, 2.6, k, k * 0.96, k * 0.85)
