@@ -1,3 +1,13 @@
+# A race in the panel resize test · December 21, 2026
+
+Branch `claude/fix-panel-resize-race`, from main at `55479ce`. Not merged and not deployed. Only `tests/browser/identity.spec.ts` changed; the panel and its handle are unchanged.
+
+- **The failure.** "The story panel resizes, remembers its width, goes full screen and Esc steps back" failed now and then in a full `npm run test:e2e` run, with "Expected 360, Received 461" after the handle was double-clicked, and passed when its file ran alone.
+- **Why.** The handle reports the narrowest width, 360, until a ResizeObserver has measured the panel (`src/components/landmarks/resize.tsx`). The test recorded its starting width as soon as the drawer was shown. On a busy machine the first measurement can come later, so the test recorded 360, while the panel's real width at 1440 pixels is 461. The reset then rightly returned 461.
+- **The fix.** The test now waits until the handle reports the panel's measured width, then records it. Every assertion it made is kept.
+
+**Checks (2026-12-21), on the branch.** With every ResizeObserver report delayed by 1.5 s, main's test fails with "Expected 360, Received 461" and the fixed test passes, 5 of 5. `npm run typecheck` clean. `npm test` 308 of 308. `npm run build` passes. `npm run test:e2e` 145 of 146, the resize test passing; the one failure, the storm replay's geometry count after a second tour, is in code this branch does not touch, and its file passed 8 of 8 alone. Browser tests ran on the container's Chromium through a wrapper config that only sets the browser path, the results folder and traces off.
+
 # Linked videos on the C-17 event, the storm page and Peter O. Knight · December 21, 2026
 
 Branch `cursor/link-researched-videos-d128`, from main at `55479ce`. Not merged and not deployed. No new stories. Flower of Tampa (1958) is not presented as Davis Islands. Video files are not copied: every clip stays on YouTube, FOX 13 or Florida Memory.
