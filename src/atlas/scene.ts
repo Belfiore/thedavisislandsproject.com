@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { baySurface, waterLevel, type XY } from './water'
+import { baySurface, shoreField, waterLevel, type XY } from './water'
 import { mapControls, between, bearing, half, tiltRange, type Limits, type Pose } from './controls'
 import { marina } from './marina'
 import { waterfront } from './waterfront'
@@ -17,8 +17,11 @@ import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
 import { islandLife, type IslandLife } from './life'
 import { simClock } from './life/schedule'
-import { waterLife } from './life/waterways'
+import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
+import { shipLife } from './life/shipping'
+import { boatExits, portScene, type Port, type PortData } from './port'
+import { farShore, farTop, type FarShore } from './far-shore'
 import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
@@ -361,14 +364,39 @@ export function start(
   const motion = simClock()
   // The hospital's rooftop helipads, known once the island's buildings arrive: where the helicopters land.
   let roofPads: [number, number, number][] = []
-  const lifeWanted = () => lively && timed && town.visible && !!view && !view.walk
+  // The port beyond the island, once fetched: the far shores, and the channel the ships keep to.
+  // Life waits for the answer, found or not, so that the boats are laid out once, round what is there.
+  let beyond: Port | undefined,
+    far: FarShore | undefined,
+    answered = false
+  const lifeWanted = () => lively && timed && answered && town.visible && !!view && !view.walk
   function enliven() {
     making = 0
     if (life || !lifeWanted()) return
     const shore = water.shore
+    // The far shores as the boats need them, on a grid kept to the water round the island: its
+    // reach is the lane's offing, the ways off the map and the field's own reach of 520 m.
+    let farWater: FarWater | undefined
+    if (beyond && shore) {
+      const xs = shoreline.flatMap((ring) => ring.map((p) => p[0])),
+        zs = shoreline.flatMap((ring) => ring.map((p) => p[1]))
+      const around = 1150
+      const field = shoreField(beyond.shores.flatMap((s) => s.rings), undefined, {
+        west: Math.min(...xs) - around,
+        north: Math.min(...zs) - around,
+        east: Math.max(...xs) + around,
+        south: Math.max(...zs) + around,
+      })
+      farWater = { field, exits: boatExits(beyond), ships: beyond.line }
+    }
     // A shadow from the air falls on the land where there is land under it, and on the water where there is not.
-    const ground = (x: number, z: number) => (shore && shore.toLand(x, z) > 0 ? waterLevel + 0.05 : 0.72)
-    life = islandLife(data, undefined, [...(shore && docks ? [waterLife(shoreline, shore, docks.plan)] : []), airLife(data, ground, () => roofPads)])
+    const ground = (x: number, z: number) =>
+      shore && shore.toLand(x, z) > 0 ? (farWater && farWater.field.toLand(x, z) <= 0 ? farTop + 0.05 : waterLevel + 0.05) : 0.72
+    life = islandLife(data, undefined, [
+      ...(shore && docks ? [waterLife(shoreline, shore, docks.plan, farWater)] : []),
+      airLife(data, ground, () => roofPads),
+      ...(beyond ? [shipLife(beyond)] : []),
+    ])
     town.add(life.group)
     request()
   }
@@ -1163,6 +1191,22 @@ export function start(
     pickOut()
     request()
   }
+  /**
+   * The port beyond the island, once fetched: Harbour Island and the mainland and port shores,
+   * and the ships that come and go in the channel between them. Today's, and added to what an
+   * earlier year hides. Called without it when it could not be had: life then goes on as it did
+   * before the port was drawn.
+   */
+  function port(found?: PortData) {
+    if (answered) return
+    answered = true
+    if (found) {
+      beyond = portScene(found)
+      far = farShore(beyond)
+      town.add(far.group)
+    }
+    request()
+  }
   let down: PointerEvent | undefined
   function onDown(e: PointerEvent) {
     down = e.isPrimary && e.button === 0 ? e : undefined
@@ -1267,6 +1311,7 @@ export function start(
       loop.request()
     },
     island,
+    port,
     /** The lot readings, once fetched. */
     lots(data: LotData) {
       if (lotView) return
@@ -1320,6 +1365,7 @@ export function start(
       around.dispose()
       docks?.dispose()
       life?.dispose()
+      far?.dispose()
       if (making) settle(making)
       lamps?.dispose()
       sun.shadow.dispose()

@@ -493,6 +493,23 @@ export default function Atlas({ village = false, memories }: { village?: boolean
       .then((data) => engine.current?.lots(data))
       .catch(() => (lotsFetched.current = false))
   }, [status, lotsAt])
+  // The port beyond the island is fetched once the map is up: Harbour Island, the far shores and the ships
+  // in the channel are today's, and the map waits for none of them. Without the file the island is as it was.
+  useEffect(() => {
+    if (status !== 'ready') return
+    let live = true
+    fetch('/port.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(Error('No port'))))
+      .then((data) => {
+        if (live) engine.current?.port(data)
+      })
+      .catch(() => {
+        if (live) engine.current?.port()
+      })
+    return () => {
+      live = false
+    }
+  }, [status])
   useEffect(() => {
     if (status === 'ready') engine.current?.pins()
   }, [status, year, filter, pointedAt, mark, place, layer, village, pinsOn, eventsOn])
