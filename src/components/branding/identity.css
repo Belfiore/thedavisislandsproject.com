@@ -526,7 +526,7 @@
     height: auto;
   }
   .idIcons {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .idDownloads tbody th {
     width: auto;
@@ -557,3 +557,16 @@
   }
 }
 
+/* The smallest phones: one icon or card a row, so the download buttons keep their size. */
+@media (max-width: 420px) {
+  .idIcons,
+  .idSocial {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .idSocial li:not(.square) img {
+    max-width: 100%;
+  }
+  .idSocial li.square img {
+    max-width: 160px;
+  }
+}

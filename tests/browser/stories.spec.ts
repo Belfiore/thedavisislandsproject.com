@@ -51,7 +51,7 @@ for (const width of [1440, 390, 320]) {
     await expect(page).toHaveURL(/disappearance-of-d-p-davis$/)
     await expect(page.locator('figure')).toHaveCount(7)
     await expect(page.locator('.passage').last()).toContainText('George R. Davis')
-    await page.getByRole('link', { name: 'Island Stories', exact: true }).click()
+    await page.locator('#main').getByRole('link', { name: 'Island Stories', exact: true }).click()
     await page.getByRole('link', { name: /Roy Jenkins Pool/ }).click()
     await expect(page).toHaveURL(/upstairs-for-a-swim$/)
     await expect(page.locator('.passage').first()).toContainText('1929')

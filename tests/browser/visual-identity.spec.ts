@@ -9,7 +9,7 @@ test('the visual identity page sits under About and says where the lettering com
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/about')
-  await page.getByRole('link', { name: 'The Project’s Visual Identity' }).click()
+  await page.locator('#main').getByRole('link', { name: 'The Project’s Visual Identity' }).click()
   await expect(page).toHaveURL(/\/about\/branding$/)
   await expect(page).toHaveTitle(/^The Project’s Visual Identity/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Project’s Visual Identity')
@@ -80,3 +80,12 @@ test('the visual identity page fits a phone and opens its sources in the lightbo
   await expect(viewer).toBeHidden()
   await expect(page).toHaveURL(/\/about\/branding$/)
 })
+
+// The device icons once pushed the page 46 px wider than a 320 px phone.
+for (const width of [320, 768, 1024, 1920]) {
+  test(`the visual identity page fits the screen · ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/about/branding')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  })
+}

@@ -131,6 +131,9 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto(hosted + '/')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    // A section's "All …" link stays on one line, beside the heading or, on small phones, under it.
+    const all = page.locator('#home-island-stories + a')
+    expect((await all.boundingBox())!.height, 'section link on one line').toBeLessThan(30)
     for (const link of await page.locator('footer.siteFooter nav a').all())
       expect((await link.boundingBox())!.height, 'footer link target').toBeGreaterThanOrEqual(24)
   })

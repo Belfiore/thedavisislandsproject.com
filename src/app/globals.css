@@ -1002,6 +1002,22 @@ dialog::backdrop {
     font-size: 28px;
   }
 }
+/* Small phones: the link goes under the heading on one line, instead of breaking word by word beside it. */
+@media (max-width: 420px) {
+  .sectionHead {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .sectionHead:before {
+    display: none;
+  }
+  .sectionHead h2 {
+    flex: 1 1 100%;
+  }
+  .sectionHead a {
+    white-space: nowrap;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *:after,
