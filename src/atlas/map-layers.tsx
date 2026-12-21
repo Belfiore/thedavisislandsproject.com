@@ -2,19 +2,22 @@
 // "On the map": every layer the island atlas can draw over the land of the year, as one list of
 // switches. Each row says what the layer shows in the year chosen and, while it is on, its key, so
 // what is on the map, what each mark means and how to turn it off are read in one place. The
-// switches are kept in the address (`pins=0`, `events=0`, `places=0`, `lots=0`, `compare=1`, `layer=houses`).
+// switches are kept in the address (`pins=0`, `events=0`, `places=0`, `stories=0`, `lots=0`, `compare=1`,
+// `layer=houses`).
 import { useId, type ReactNode } from 'react'
+import { BookOpen } from 'lucide-react'
 import { islandState } from '@/content/island-state'
 import { lotSnapshots, lotSpanAt, lotStep } from '@/content/buildout'
 import { houses, stateAt as houseState, LAYER_TITLE } from '@/content/houses'
 import { present } from '@/content/records'
 import { eventKinds, events, eventYear, happened } from './event-layer'
 import { morePlaces, seenAt, spotsAt } from '@/content/place-layer'
+import { pinnedIn } from './story-layer'
 import { HouseLayerPanel } from './houses-layer'
 import type { House } from '@/content/houses'
 import './map-layers.css'
 
-export type LayerKey = 'pins' | 'events' | 'places' | 'lots' | 'houses' | 'compare'
+export type LayerKey = 'pins' | 'events' | 'places' | 'stories' | 'lots' | 'houses' | 'compare'
 export type LayerState = Record<LayerKey, boolean>
 
 const n = (x: number) => x.toLocaleString('en-US')
@@ -130,6 +133,7 @@ export function MapLayers({
   // The site's own places keep their labels; the dots are the other places with a point on this map.
   const dotted = morePlaces.filter((e) => !e.place && e.point && seenAt(e, year).on).length
   const points = spotsAt(year).length
+  const told = pinnedIn(year).length
   return (
     <section className="mapLayers" aria-labelledby="mapLayersTitle">
       <h2 id="mapLayersTitle" className="sideTitle">
@@ -182,6 +186,34 @@ export function MapLayers({
                 ['pinPlaces', 'Several places at one point: select it to list them'],
               ]}
             />
+          )}
+        </LayerRow>
+        <LayerRow
+          id="stories"
+          mark={
+            <i className="markStory">
+              <BookOpen size={10} strokeWidth={2.4} />
+            </i>
+          }
+          title="Island Stories"
+          detail={
+            told
+              ? `${told} ${yearText(year)}, each beside the place where it is set`
+              : `None set at a place on the map by ${year}`
+          }
+          on={layers.stories}
+          onChange={(on) => onLayer('stories', on)}
+          filtered={told ? filterLabel : undefined}
+        >
+          {told > 0 && (
+            <ul className="landKey layerKey">
+              <li>
+                <i className="pinStory" aria-hidden="true">
+                  <BookOpen size={8} strokeWidth={2.8} />
+                </i>
+                An Island Story. Point at a book for its title
+              </li>
+            </ul>
           )}
         </LayerRow>
         {today ? (

@@ -15,6 +15,7 @@ import { present } from '@/content/records'
 import { standingYear } from '@/content/island-state'
 import { entriesFor, eventsForLandmark } from '@/content/old-tampa-photos'
 import { eventDate } from '@/content/event-records'
+import { storiesFor } from '@/content/story-places'
 import { useLocalEdition } from '@/community/client'
 import { StatusDot } from './parts'
 import { MemoriesPanel } from '@/components/resident-stories/memories-panel'
@@ -198,6 +199,14 @@ export default function StoryDrawer({
       data: { 'data-nearby': n.slug } as Record<`data-${string}`, string>,
     })),
   ]
+  // The Island Stories set at this landmark or telling of it (story-places.ts).
+  const tales: RelatedItem[] = storiesFor({ landmark: l.slug }).map((s) => ({
+    key: s.id,
+    title: s.title,
+    detail: 'Island Story · ' + s.topic,
+    href: '/stories/' + s.slug,
+    data: { 'data-related-story': s.slug } as Record<`data-${string}`, string>,
+  }))
   const elsewhere = entriesFor({ landmark: l.slug }).map(otpCard)
   const mapAction =
     where === 'home' ? (
@@ -275,6 +284,12 @@ export default function StoryDrawer({
               <FullRecordButton
                 rest={rest.length ? `The whole story, in ${rest.length + 1} paragraphs, with larger photographs` : undefined}
               />
+            )}
+            {/* The Island Stories set here come first after the overview: on a phone the pin's mark leads here. */}
+            {tales.length > 0 && (
+              <RecordSection id="lm-stories" title="Island Stories">
+                <Related items={tales} />
+              </RecordSection>
             )}
             {story && story.highlights.length > 0 && (
               <RecordSection id="lm-facts" title="Key facts">

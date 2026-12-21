@@ -23,7 +23,7 @@ import { conflicts, disputes, group, type Dispute } from '@/content/evidence'
 import { eventDate, eventRecord, eventSource, type EventRecord } from '@/content/event-records'
 import { landmarkBySlug } from '@/content/landmark-catalog'
 import { loadStory } from '@/content/landmark-stories'
-import { stories } from '@/content/stories'
+import { storiesFor } from '@/content/story-places'
 import type { GalleryItem } from './gallery/types'
 import { asItem as landmarkItem } from './landmarks/photos'
 import { RecordDrawer } from './record/drawer'
@@ -392,7 +392,8 @@ function PlaceSheet({
     (id) => catalogNote(id) ?? entrySource(id),
     entry?.sources.map((s) => s.id) ?? [],
   )
-  const told_in = stories.filter((s) => s.place === p || s.eventPlace === p.slug)
+  // The Island Stories set at this place or telling of it (story-places.ts).
+  const told_in = storiesFor({ place: p.slug, landmark: entry?.landmark })
   const status = entry && entry.status !== 'present' ? statusWords[entry.status] : undefined
   const expandable = more.length > 0 || argued.length > 0 || told_in.length > 0 || !!(own && p.gap)
   return (

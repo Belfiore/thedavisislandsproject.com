@@ -25,6 +25,7 @@ import { present } from '@/content/records'
 import { Photo, Plate, StatusPill } from '@/components/landmarks/parts'
 import { EventRow, eventWanted, events, happened } from './event-layer'
 import type { MemoryGroup } from '@/resident-stories/types'
+import type { Story } from '@/content/stories'
 import './landmarks-layer.css'
 
 /** The list's category (a /places category, `lost`, `events`, `memories` or `all`), its search, and a point chosen on the map. */
@@ -68,6 +69,7 @@ export function LandmarkPins({
   onSelect,
   onHover,
   memories,
+  tales,
 }: {
   year: number
   filter: Filter
@@ -77,6 +79,8 @@ export function LandmarkPins({
   onHover: (slug?: string) => void
   /** Published memories by landmark: a small mark on the pin, never a pin of its own. */
   memories?: Memories
+  /** The Island Stories set at a landmark, while the Stories layer is on: named on the pin, and marked on it on a phone. */
+  tales?: (slug: string) => Story[]
 }) {
   const filtered = filter.group !== 'all' || searching(filter) || !!filter.spot
   // A landmark dated to a year whose land has water at its point is not pinned on the water.
@@ -87,6 +91,7 @@ export function LandmarkPins({
         const state = stateAt(l, year)
         const on = l.slug === active
         const told = storiesAt(l, memories)
+        const set = tales?.(l.slug) ?? []
         const label = state === 'lost' ? l.name.replace(/^Davis Islands /, '') + ' · lost' : l.short_label.replace(/\s*\(\d{4}[–-]\d{2}\)$/, '')
         // The visible label leads the accessible name wherever the name does not already contain it (WCAG 2.5.3).
         const name = `${l.name}, ${l.era_label}, ${stateWord[state]} in ${year}`
@@ -94,7 +99,7 @@ export function LandmarkPins({
         return (
           <button
             key={l.slug}
-            className={'lmPin ' + state + (on ? ' active' : '') + (l.slug === hovered ? ' hovered' : '') + (told ? ' told' : '')}
+            className={'lmPin ' + state + (on ? ' active' : '') + (l.slug === hovered ? ' hovered' : '') + (told ? ' told' : '') + (set.length ? ' storied' : '')}
             data-memories={told || undefined}
             data-lm-pin={l.slug}
             data-lon={l.point[0]}
@@ -106,7 +111,7 @@ export function LandmarkPins({
             data-filtered={filtered ? '1' : '0'}
             data-active={on ? '1' : '0'}
             data-hovered={l.slug === hovered ? '1' : '0'}
-            aria-label={spoken + (told ? ', ' + storyWords(told) : '')}
+            aria-label={spoken + (told ? ', ' + storyWords(told) : '') + set.map((s) => '. Island Story: ' + s.title).join('')}
             aria-pressed={on}
             tabIndex={state === 'unbuilt' ? -1 : 0}
             onClick={() => onSelect(l.slug)}

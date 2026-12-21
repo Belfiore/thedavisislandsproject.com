@@ -33,7 +33,9 @@ import { atPlace } from '@/content/photographs'
 import { places, placeBySlug, present, recordAt, type Place } from '@/content/records'
 import { entryBySlug, spotPlace } from '@/content/directory'
 import { categoryLabel, type CategoryKey } from '@/content/directory-filter'
-import { openYear } from '@/content/place-layer'
+import { landmarkWanted, openYear } from '@/content/place-layer'
+import { storyBySlug, type StoryAnchor } from '@/content/story-places'
+import { StoryCard, StoryPins, YearStories, storyView, toldAt } from './story-layer'
 import { type AtlasData, type Building } from './geo'
 import { Footprints, ChevronLeft } from 'lucide-react'
 import { length } from './street/route'
@@ -42,7 +44,7 @@ import type { start, View } from './scene'
 import type { IslandBuilding } from '@/content/island'
 import { catalog, landmarkBySlug, placeOf, viewOf } from '@/content/landmark-catalog'
 import { everyPlace, LandmarkDirectory, LandmarkPins, PlaceDots, type Filter } from './landmark-layer'
-import { EventPins, events, eventYear, happened } from './event-layer'
+import { EventPins, eventWanted, events, eventYear, happened } from './event-layer'
 import { MapLayers, type LayerKey } from './map-layers'
 import type { AtlasMemories } from '@/resident-stories/types'
 import { houseBySlug, type House } from '@/content/houses'
@@ -89,15 +91,17 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     dial ??
     (!future && Number.isInteger(value) && value >= (village ? first : islandFirst) && value <= present ? value : present)
   // Today's coast drawn over an earlier year (`?compare=1`), the landmark pins (`?pins=0` hides them),
-  // the event pins (`?events=0`), the other places' dots (`?places=0`) and the lots (`?lots=0`). A
-  // switch answers at once; the address follows, and once it has, it decides again.
-  const [flags, setFlags] = useState<{ compare?: boolean; pins?: boolean; lots?: boolean; events?: boolean; places?: boolean }>({})
+  // the event pins (`?events=0`), the other places' dots (`?places=0`), the Island Stories
+  // (`?stories=0`) and the lots (`?lots=0`). A switch answers at once; the address follows, and once
+  // it has, it decides again.
+  const [flags, setFlags] = useState<{ compare?: boolean; pins?: boolean; lots?: boolean; events?: boolean; places?: boolean; stories?: boolean }>({})
   const address = params.toString()
   useEffect(() => setFlags({}), [address])
   const compare = !village && (flags.compare ?? params.get('compare') === '1')
   const pinsOn = village || (flags.pins ?? params.get('pins') !== '0')
   const eventsOn = !village && (flags.events ?? params.get('events') !== '0')
   const placesOn = !village && (flags.places ?? params.get('places') !== '0')
+  const storiesOn = !village && (flags.stories ?? params.get('stories') !== '0')
   // The lots of an earlier year (`?lots=0` hides them): the reading of the year, or between two
   // readings the earlier with the lots the next shows built hatched (src/content/buildout.ts).
   const lotsOn = flags.lots ?? params.get('lots') !== '0'
@@ -129,6 +133,9 @@ export default function Atlas({ village = false, memories }: { village?: boolean
   // The landmark story told about the selected place, if research wrote one.
   const story = !village && place ? catalog.find((l) => placeOf(l) === place) : undefined
   const mark = !village && !house && !requested && !asked ? landmarkBySlug(params.get('landmark')) : undefined
+  // An Island Story's card (`?story=<slug>`), flown to the place it is set at. A record asked for comes first.
+  const essay = !village && !house && !requested && !asked && !mark ? storyBySlug(params.get('story')) : undefined
+  const essayView = essay && storyView(essay)
   const index = village && !future ? stops.findIndex((stop) => stop.key === params.get('walk')) : -1
   const stop = stops[index]
   const distance = params.has('m') ? Number(params.get('m')) : NaN
@@ -144,7 +151,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
   const shade = params.get('shade') !== '0'
   // `?cam=east,south,zoom,bearing,tilt` opens the map on one exact view, for checking the drawing.
   const camera = params.get('cam')?.split(',').map(Number)
-  const aim = mark ? { id: mark.slug, ...viewOf(mark) } : undefined
+  const aim = mark ? { id: mark.slug, ...viewOf(mark) } : essayView ? { id: 'story-' + essay!.slug, ...essayView } : undefined
   const view: View = { place, building, landmark: aim, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots }
   // The compass needle is turned by the scene itself, so turning the map redraws nothing else.
   const needle = useRef<SVGSVGElement>(null)
@@ -198,7 +205,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     setHelp(false)
   }
   /** Turns one of the island map's switches on or off, in the address, without a history entry. */
-  function setSwitch(key: 'compare' | 'pins' | 'lots' | 'events' | 'places', on: boolean) {
+  function setSwitch(key: 'compare' | 'pins' | 'lots' | 'events' | 'places' | 'stories', on: boolean) {
     setFlags((f) => ({ ...f, [key]: on }))
     const query = new URLSearchParams(location.search)
     if (key === 'compare' ? on : !on) query.set(key, key === 'compare' ? '1' : '0')
@@ -212,7 +219,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     else setSwitch(key, on)
   }
   // The switches kept across a change of year, place or landmark.
-  const kept = ['compare', 'pins', 'lots', 'events', 'places', 'layer', 'tier3']
+  const kept = ['compare', 'pins', 'lots', 'events', 'places', 'stories', 'layer', 'tier3']
   /** A year with a dated record, chosen on the timeline: kept in the history, like opening a record. */
   function toRecord(y: number) {
     if (mark) visit(mark.slug, y)
@@ -270,7 +277,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     if (change.house !== undefined) {
       if (change.house) {
         query.set('house', change.house)
-        for (const k of ['place', 'building', 'photo', 'landmark']) query.delete(k)
+        for (const k of ['place', 'building', 'photo', 'landmark', 'story']) query.delete(k)
       } else query.delete('house')
     }
     const search = query.toString()
@@ -333,6 +340,28 @@ export default function Atlas({ village = false, memories }: { village?: boolean
         : filter.group !== 'all'
           ? categoryLabel(filter.group as CategoryKey)
           : undefined
+  /** Opens an Island Story's card over the map, or closes it, keeping the year shown and the switches. */
+  function openStory(slug?: string) {
+    settle()
+    const query = new URLSearchParams()
+    if (slug) query.set('story', slug)
+    if (year !== present) query.set('year', String(year))
+    for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
+    const search = query.toString()
+    const url = location.pathname + (search ? '?' + search : '')
+    if (location.pathname + location.search === url) engine.current?.reset()
+    else window.history.pushState(null, '', url)
+    setHelp(false)
+  }
+  /** Whether the list's category and search keep the place a story is set at: its pin follows that place's. */
+  const storyKept = (at: StoryAnchor) => {
+    if ('landmark' in at) {
+      const l = landmarkBySlug(at.landmark)
+      return !!l && landmarkWanted(l, onMap, memories?.landmarks)
+    }
+    const e = events.find((x) => x.slug === at.event)
+    return !!e && eventWanted(e, onMap)
+  }
   /** Opens an event's record, on the map of its year if it had not happened by the year shown. */
   function openEvent(slug: string) {
     const e = events.find((x) => x.slug === slug)
@@ -349,7 +378,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
   function showSpot(key: string) {
     setFilter({ ...everyPlace, spot: key })
     setTab('places')
-    if (place || building || mark || house) go()
+    if (place || building || mark || house || essay) go()
     requestAnimationFrame(() => {
       const aside = side.current
       const list = aside?.querySelector<HTMLElement>('.lmDirectory.panel-variant')
@@ -459,7 +488,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: aim, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots })
     // `aim` follows `mark`, and `lots` follows `lotsAt` and `lotsNext`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [place, building, mark, year, status, village, future, index, station, water, scale, shade, layer, house, compare, lotsAt, lotsNext])
+  }, [place, building, mark, essay, year, status, village, future, index, station, water, scale, shade, layer, house, compare, lotsAt, lotsNext])
   // The lot readings are fetched the first time a year with lots is shown.
   const lotsFetched = useRef(false)
   useEffect(() => {
@@ -472,7 +501,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
   }, [status, lotsAt])
   useEffect(() => {
     if (status === 'ready') engine.current?.pins()
-  }, [status, year, filter, pointedAt, mark, place, layer, village, pinsOn, eventsOn, placesOn])
+  }, [status, year, filter, pointedAt, mark, place, layer, village, pinsOn, eventsOn, placesOn, storiesOn, essay])
   // A link by a waterfront landmark's old short id is rewritten to the landmark's slug.
   useEffect(() => {
     const asked = params.get('landmark')
@@ -486,7 +515,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
     // The marks follow the year, the switches and the house open; `pinned` is derived from them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, layer, tier3, year, house])
-  const selection = site ?? (asked || params.get('place') || house?.slug || (mark ? 'landmark-' + mark.slug : ''))
+  const selection = site ?? (asked || params.get('place') || house?.slug || (mark ? 'landmark-' + mark.slug : essay ? 'story-' + essay.slug : ''))
   useEffect(() => {
     if (status === 'ready') engine.current?.hover(hovered?.id)
   }, [hovered, status])
@@ -511,7 +540,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
       ?.focus({ preventScroll: true })
   }, [selection, village])
   return (
-    <div className={'atlas ' + (village ? 'village' : 'islandTime') + (site ? ' selected story' : place || building || house || mark ? ' selected' : '')}>
+    <div className={'atlas ' + (village ? 'village' : 'islandTime') + (site ? ' selected story' : place || building || house || mark || essay ? ' selected' : '')}>
       <aside className="legend" ref={side}>
         {house ? (
           <HouseDrawer
@@ -536,6 +565,8 @@ export default function Atlas({ village = false, memories }: { village?: boolean
             openEvent={openEvent}
             memories={memories?.landmarks?.[mark.slug]}
           />
+        ) : essay ? (
+          <StoryCard story={essay} year={year} close={() => openStory()} openLandmark={(slug) => visit(slug)} openEvent={openEvent} />
         ) : place || building ? (
           <>
             <Panel view={view} photo={selectedPrint?.id} close={() => go()} measured={building && year === present ? measured?.(building.id)[0] : undefined} story={story ? () => visit(story.slug) : undefined} openLandmark={(slug) => visit(slug)}>
@@ -609,7 +640,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
                 </p>
                 <MapLayers
                   year={year}
-                  layers={{ pins: pinsOn, events: eventsOn, places: placesOn, lots: lotsOn, houses: layer, compare }}
+                  layers={{ pins: pinsOn, events: eventsOn, places: placesOn, stories: storiesOn, lots: lotsOn, houses: layer, compare }}
                   onLayer={setLayer}
                   filterLabel={filterLabel}
                   tier3={tier3}
@@ -679,6 +710,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
                   hidden={tab !== 'year'}
                 >
                   <YearPanel year={year} compare={compare}>
+                    <YearStories year={year} onOpen={openStory} />
                     <PeriodRecord year={year} />
                   </YearPanel>
                 </div>
@@ -720,10 +752,30 @@ export default function Atlas({ village = false, memories }: { village?: boolean
             <PlaceDots year={year} filter={filter} active={place?.slug} hovered={pointedAt} onSelect={openPlace} onSpot={showSpot} onHover={setPointedAt} />
           )}
           {!village && status === 'ready' && pinsOn && (
-            <LandmarkPins year={year} filter={onMap} active={mark?.slug} hovered={pointedAt} onSelect={(slug) => visit(slug)} onHover={setPointedAt} memories={memories?.landmarks} />
+            <LandmarkPins
+              year={year}
+              filter={onMap}
+              active={mark?.slug}
+              hovered={pointedAt}
+              onSelect={(slug) => visit(slug)}
+              onHover={setPointedAt}
+              memories={memories?.landmarks}
+              tales={storiesOn ? (slug) => toldAt('landmark', slug, year) : undefined}
+            />
           )}
           {!village && status === 'ready' && eventsOn && (
-            <EventPins year={year} filter={onMap} active={place?.slug} hovered={pointedAt} onSelect={openEvent} onHover={setPointedAt} />
+            <EventPins
+              year={year}
+              filter={onMap}
+              active={place?.slug}
+              hovered={pointedAt}
+              onSelect={openEvent}
+              onHover={setPointedAt}
+              tales={storiesOn ? (slug) => toldAt('event', slug, year) : undefined}
+            />
+          )}
+          {!village && status === 'ready' && storiesOn && (
+            <StoryPins year={year} match={storyKept} active={essay?.slug} hovered={pointedAt} onSelect={openStory} onHover={setPointedAt} />
           )}
           {layer && status === 'ready' && <HousePins list={pinned} selected={house} onSelect={openHouse} />}
           {village &&
@@ -739,7 +791,7 @@ export default function Atlas({ village = false, memories }: { village?: boolean
               )
             })}
         </div>
-        {!village && status === 'ready' && !mark && !house && (
+        {!village && status === 'ready' && !mark && !house && !essay && (
           <LandmarkDirectory
             variant="floating"
             year={year}

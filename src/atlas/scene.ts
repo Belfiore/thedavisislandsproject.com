@@ -463,7 +463,7 @@ export function start(
    * left off: the dot stays.
    */
   function placeLandmarks() {
-    const pins = [...host.querySelectorAll<HTMLElement>('[data-lm-pin], [data-event-pin]')]
+    const pins = [...host.querySelectorAll<HTMLElement>('[data-lm-pin], [data-event-pin], [data-story-pin]')]
     const p = controls.pose
     const key = [p.x, p.z, p.zoom, p.turn, p.tilt, width, height, !!view?.walk, !!view?.village, !!view?.houses, pins.map((el) => el.className + el.dataset.match).join()].join('|')
     if (key === pinned) return
@@ -483,23 +483,28 @@ export function start(
     }
     // An event recorded at a landmark's spot (the Coliseum fire at the Coliseum, the landings at the
     // airport) stands just beside it on the screen, so each can be seen and pointed at; landmarks
-    // keep their places. Done before the order below, so pointing at a pin never moves it.
+    // keep their places. A story's pin then stands beside its landmark or event, up and to the left
+    // where it has the same point. Done before the order below, so pointing at a pin never moves it.
     const settled = [...spot].filter(([el]) => el.dataset.lmPin !== undefined).map(([, at]) => at)
-    for (const el of pins) {
-      const at = spot.get(el)
-      if (!at || el.dataset.eventPin === undefined) continue
-      for (let pass = 0; pass < 3; pass++) {
-        const near = settled.find(([l, t]) => Math.hypot(at[0] - l, at[1] - t) < eventGap - 0.5)
-        if (!near) break
-        const dx = at[0] - near[0],
-          dy = at[1] - near[1],
-          d = Math.hypot(dx, dy)
-        const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : [Math.SQRT1_2, -Math.SQRT1_2]
-        at[0] = near[0] + ux * eventGap
-        at[1] = near[1] + uy * eventGap
+    const beside = (kind: 'eventPin' | 'storyPin', away: [number, number]) => {
+      for (const el of pins) {
+        const at = spot.get(el)
+        if (!at || el.dataset[kind] === undefined) continue
+        for (let pass = 0; pass < 3; pass++) {
+          const near = settled.find(([l, t]) => Math.hypot(at[0] - l, at[1] - t) < eventGap - 0.5)
+          if (!near) break
+          const dx = at[0] - near[0],
+            dy = at[1] - near[1],
+            d = Math.hypot(dx, dy)
+          const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : away
+          at[0] = near[0] + ux * eventGap
+          at[1] = near[1] + uy * eventGap
+        }
+        settled.push(at)
       }
-      settled.push(at)
     }
+    beside('eventPin', [Math.SQRT1_2, -Math.SQRT1_2])
+    beside('storyPin', [-Math.SQRT1_2, -Math.SQRT1_2])
     for (const el of pins.sort((a, b) => order(a) - order(b))) {
       const [left, top] = spot.get(el) ?? [-1, -1]
       const out = !spot.has(el) || left < 6 || left > width - 6 || top < 6 || top > height - 6
@@ -516,7 +521,7 @@ export function start(
       let labelled = forced || el.dataset.filtered === '1' || Number(el.dataset.rank) <= level
       if (labelled) {
         // A lost or active pin sets its label in another face, so its width is kept by class.
-        const kind = (el.dataset.lmPin ?? el.dataset.eventPin ?? '') + el.className
+        const kind = (el.dataset.lmPin ?? el.dataset.eventPin ?? el.dataset.storyPin ?? '') + el.className
         let w = labelWidths.get(kind)
         if (w === undefined) {
           const measured = el.querySelector<HTMLElement>('.lmPinLabel')?.offsetWidth ?? 0
