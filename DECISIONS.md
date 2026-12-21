@@ -973,3 +973,147 @@ weekday evening peak there were, for a few seconds at a time, more saloons than 
 cars and carts now covers the most there are at once through a weekday, a Saturday and a summer
 Thursday with a tenth to spare, and a test counts them. Room for people and dogs, which was far
 above the most ever seen, was trimmed to pay for it. Net, about 1,900 more triangles.
+
+## The owner saw the preview and asked for more, so being seen now outranks restraint
+
+On 2026-12-21 the owner looked at the preview of map life and wrote: "I don't see cruise ships,
+planes or helicopters. It should be busier, with more cars and more going on around the island.
+Make the planes at Peter O. Knight easy to see. There should always be Cessnas taking off and
+flying loops. Helicopters should land on the Tampa General building and take off again, and they
+should also do sunset tours from the airport."
+
+The brief asked for restraint: fewer believable movements over many, nothing disproportionately
+large from above, occasional helicopters, aircraft mostly by day. The first version kept to that
+and the owner could not find what it drew. Where the two disagree, the later request wins. What
+stays from the brief: geography (roads, bridges, runways, pads and water are the atlas's own),
+the weekday shape of traffic, golf carts off the bridges, the circuit sides, no schedule, no
+operator, no real vehicle, and the one loop with its rules. What gives way: numbers and size.
+
+Each entry below records what was chosen and what it costs.
+
+## From far off, what moves is drawn larger than life
+
+At the whole-island view a metre is about a fifth of a pixel. A car at its true size is under a
+pixel long and an aircraft under two, which is why nothing could be found. Each kind is now
+drawn at least so many pixels long, up to a ceiling, and at its true size once the view is close
+enough that its true size is larger:
+
+| Kind | Least length on screen | Ceiling | True size from about (at 1440 by 900) |
+|---|---|---|---|
+| Cars, carts, cyclists | 8.5 px | 11 times | zoom 10 |
+| Boats | 13 px | 7 times | zoom 7 for a 10 m boat |
+| Aircraft and helicopters in the air | 27 px | 16 times | zoom 16 |
+| Aircraft on the ground | half the enlargement of one in the air | | |
+| People | 12 px tall, 1.5 times, as before | | |
+
+The cost is plain: at the whole-island view a car is drawn about 45 m long on a road 7 m wide,
+and an aircraft in the air about 140 m long. Positions are still true: only the size is not.
+Aircraft on the ground take half the enlargement so that two on neighbouring taxiways do not
+cover each other. A rotor is carried up with the helicopter it belongs to (`Seen.above`).
+The brief's "without appearing disproportionately large from above" is not met at far zooms.
+It is met from the middle zooms in.
+
+## An aircraft is always in the circuit, on one runway a day
+
+- **A circuit is flown every 160 seconds at every hour, night included.** The timetable has a
+  place every 80 seconds. Every other place is a circuit. The places between hold an arrival, a
+  departure or another circuit: three in four of them from 7 AM to 7 PM, about a third at dawn
+  and in the evening, none at night. So one aircraft or two are always in the air and one is
+  usually rolling or taxiing. A test looks once a minute through four days and finds one in the
+  air every time, but for the pause below.
+- **This is far more than the real field flies, and circuits are not flown there all night.**
+  No count of movements was read. "Always" is the owner's word and is taken literally.
+- **One runway for a whole day,** as if by the wind, changing at about 4 AM Eastern, with no new
+  flight in the seven minutes before the change. Before, the runway changed every three hours
+  and a circuit could be flown two ways at once. Which runway a day gets is the atlas's choice,
+  the longer pair more often.
+- **A landing follows a take-off by 24 seconds and never meets one.** Each circuit is trimmed in
+  speed so that it is in the air for 184 seconds on every runway, which puts every touchdown 24
+  seconds after a lift-off at the far end of the timetable. A landing aircraft turns off at the
+  first taxiway at least 200 m past its touchdown.
+- **Aircraft on the ground keep clear of one another.** Each keeps 5.5 m to the right of the
+  taxiway's line, and each runway has one stand that aircraft leave from and another that they
+  come back to, so the way out and the way home are not the same line. A test finds no two
+  within 9 m through the busy hours of four days. Before, taxiing aircraft could pass through
+  each other, and the README said so.
+- **Cessnas.** The model is a generic high-wing single, the kind the owner names. It is not a
+  model of a Cessna and carries no type, registration or operator.
+
+## A helicopter lands at Tampa General every few minutes
+
+A place every six minutes. By day (about 7:30 AM to 8:30 PM) 85 in 100 hold a visit, at night
+35 in 100. A visit comes in over 80 seconds, stands 110 to 200 seconds with its rotor run down,
+lifts and leaves. Alternate places use alternate pads, so a pad is clear before the next arrives.
+By day a helicopter is on the roof or in sight of it most of the time.
+
+The brief asked for occasional flights, and the first version drew about a dozen a day. The
+owner asked to see them land and take off again. This is far more often than air ambulances
+fly, and no figure for the hospital was read. The About page says so. The pads are still the
+two the scene's dressing draws (M10, R27), the helicopter is still generic and red, and nothing
+is a schedule.
+
+## Helicopter tours circle the island toward sunset, from the middle of an apron
+
+- **New pattern in the day's rhythm:** "Sunset helicopter tours", described by Seb (that there
+  are tours from the airport at sunset), with a second basis of plausible assumption for
+  everything else. The research note and its test carry the row.
+- **When:** from 100 minutes before the computed sunset to 30 minutes after it, rising and
+  falling over 40 minutes at each end. A place every four minutes, nine in ten filled at the
+  full level. On 2026-12-21, when the sun sets at 5:39 PM, the first lifts at 4:16 PM and the
+  last at 5:52 PM, and from 4:48 to 5:36 PM one lifts nearly every four minutes.
+- **Where:** up from the middle of the mapped apron with the most room, out over the airfield,
+  once round the island 320 m off its outline at 150 m, the island on the left, and down where
+  it lifted. A round takes a little over seven minutes. It is over water from the airport's
+  shore out and back.
+- **Why an apron:** the atlas holds no helipad at the airport. If OpenStreetMap or the FAA
+  record one, the tours should lift from it (R28).
+- **What it is not:** no operator, route, timetable or price was read, and the yellow
+  helicopter is generic. Two tours can be in the air at once on the same line, four minutes
+  apart.
+
+## Four times the cars, about twice the people, and boats passing all day
+
+| Timetable | Before | Now |
+|---|---|---|
+| Cars over the bridges | a place every 7 s, 62% full at the peak | every 2.2 s, 70% |
+| Cars about the island | every 30 s, 50% | every 6 s, 55% |
+| Golf carts | every 20 s | every 9 s |
+| People on foot | every 4 s, 55% | every 2.5 s, 60% |
+| Cyclists | every 16 s, 70% | every 7 s, 75% |
+| Boats passing | every 45 s; 11% by day on a weekday, 20% at a weekend | every 20 s; 28% and 42% |
+
+On Monday 2026-12-21 that gives, as the mean over ten minutes, about 90 cars on the move at
+12:30 PM and about 260 at 5:30 PM, against 23 and 57 before, and 16 at 3 AM against 2. At 9 PM
+there are about nine: the night stays quiet, because the owner's own description of the day
+says it is. The weekday shape is unchanged, since every hour was raised alike, and its test
+passes as it was.
+
+Is it believable? At the evening peak a place every 2.2 seconds, 70% full at a level of 0.92,
+each way, is about 2,100 cars an hour over the bridges, both ways together. That is the order
+of a busy two-lane approach and no more.
+The count on Davis Boulevard that the brief describes is not in the repository (R23), so this is
+a judgement and not a comparison.
+
+Room for every model was raised to match, with a tenth to spare, and the test that counts the
+most at once still passes. Cars' wheels became one quad each instead of a box, which pays for
+part of it.
+
+## A walker's pace is part of the route's name
+
+With twice the people a test failed: the same time gave a slightly different island depending
+on what had been asked before. A route is kept once made, under a name. A walker's speed shaped
+the route but was not in the name, so two walkers with the same way shared whichever speed was
+asked for first. The pace is now one of four steps and is in the name. The fault was there
+before and was rare enough not to show. No other kept route had the same gap: each was checked.
+
+## Cruise ships are still not drawn
+
+The owner looked for cruise ships. They were left out with the rest of commercial shipping, and
+still are. A cruise ship leaving Tampa goes down Sparkman Channel and the main ship channel,
+east of Davis Islands, past Harbour Island and the port. The atlas draws only Davis Islands: no
+Harbour Island, no port shore, no mainland, and no charted channel. A ship drawn without them
+would cross open water where there is land, or sit in Seddon Channel where the day's rhythm
+says no big ship is ever drawn. Adding them needs new derived geography (the far shores and the
+channel line, from OpenStreetMap and NOAA charts, neither reachable from this machine), a ship
+model, and a view that reaches far enough east to show them. It is the owner's to decide and is
+asked in the pull request.
