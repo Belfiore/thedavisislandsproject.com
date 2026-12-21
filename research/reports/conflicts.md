@@ -117,6 +117,7 @@ Every entry keeps both sides. Status words: open, leaning (a reasoned preference
 - Possible reason: Coquina versus keystone (Florida Keys coral limestone) are often confused.
 - Status: Open on opening date. Material: the site should not say coquina without a source.
 - Further account: TampaPix gives 1935. The 1936 aerial shows runways but does not settle the service date.
+- Batch 120xx (2026-12-20): Kite-Powell also cites a 27-29 November 1937 dedication program and early-1937 operations with 1937 WPA revenues of $195 (clm-12021, clm-12022). USF florida_photograph/79 note and Wikipedia still say 1935 (clm-12026). Dedication, first operations, and first airline service remain distinct. The 1939 WPA guide, as quoted by Kite-Powell, describes Florida Keys limestone (clm-12023).
 - Claims: clm-0088, clm-8289
 - To resolve: WPA project records; Tribune 1936-38; NRHP/terminal survey files.
 
@@ -501,6 +502,7 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Sides: Sanborn 1931 sheet 808: "Built 1926" (clm-4219). Catalog and Kite-Powell: opened 1927.
 - Possible reason: Both can be true: built in 1926, opened in 1927 (interpretation).
 - Status: Leaning to "construction 1926, opening 1927". Not a true contradiction unless a source gives a different opening.
+- Batch 120xx (2026-12-20): Life on Davis Islands, 2 November 1927, says construction began 30 March 1926 and that dedication was set for the following Sunday, with patients expected about 15 November (clm-12006, clm-12007, clm-12008). The ceremony itself was not confirmed from a post-event report.
 - Claims: clm-4219.
 - To resolve: Opening day newspaper report.
 
@@ -798,3 +800,51 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Status: Open.
 - Claims: clm-10041
 - To resolve: Sanborn sheets and city directories for 31 Aegean.
+
+## cfl-1211 Tampa Municipal Hospital bed count at opening
+
+- Sides: Life on Davis Islands, 2 November 1927: 180 beds, about 90 private (clm-12010). TGH timeline: 186 beds (clm-12011, clm-9302). Kite-Powell and Wikipedia: 250 beds (clm-12035).
+- Possible reason: Design capacity, opening capacity, and later capacity may have been mixed.
+- Status: Open. Prefer the 1927 contemporary figure for the opening announcement, and keep the others.
+- Claims: clm-12010, clm-12011, clm-9302, clm-12035
+- To resolve: City hospital report or Tribune dedication issue, November 1927.
+
+## cfl-1212 Tampa Municipal Hospital construction cost
+
+- Sides: Life on Davis Islands, 2 November 1927: $1,571,930 plus $113,000 furniture and equipment (clm-12009). Wikipedia: $300,000 (clm-12035).
+- Possible reason: Wikipedia figure may be a different contract, a partial cost, or an error.
+- Status: Open. The 1927 contemporary figure is the stronger announcement.
+- Claims: clm-12009, clm-12035
+- To resolve: City bond and construction accounts; Tribune November 1927.
+
+## cfl-1213 Hospital bond amount and year
+
+- Sides: TGH and Kite-Powell: $1,000,000 bond approved 19 March 1925 (clm-12014, clm-9301). Wikipedia: $215,000 bond in 1924 (clm-12035).
+- Possible reason: An earlier expansion bond for the North Boulevard hospital versus the Davis Islands hospital bond.
+- Status: Open.
+- Claims: clm-12014, clm-9301, clm-12035
+- To resolve: City bond election records, 1924-1925.
+
+## cfl-1214 Fill volume announced at completion, 1927
+
+- Sides: Contract histories: about 9 million cubic yards (cfl-0005). 1927 press notice reprinted in Life on Davis Islands: 12,000,000 cubic yards (clm-12003).
+- Possible reason: Contract quantity versus later total including later dredging under Stone & Webster.
+- Status: Open.
+- Claims: clm-12003, clm-0043
+- To resolve: Dredging completion report or Tribune October 1927.
+
+## cfl-1215 Acreage announced at completion, 1927
+
+- Sides: Life on Davis Islands, 2 November 1927: 832 acres (clm-12002). Other figures remain in cfl-0007 (800, 825, 852, 862, 875).
+- Possible reason: Developer announcement versus later surveys and modern GIS.
+- Status: Open. Do not publish 832 as a measured survey.
+- Claims: clm-12002, clm-9912, clm-9914
+- To resolve: Recorded plats and a measured shoreline for 1927.
+
+## cfl-1216 When Eastern and National left Peter O. Knight Airport
+
+- Sides: USF florida_photograph/79 note and Old Tampa Photos: until 1946. Wikipedia: Tampa's main airport until 1945 (clm-12038, clm-12026).
+- Possible reason: Last scheduled flight versus the year commercial service shifted toward Drew Field.
+- Status: Open.
+- Claims: clm-12038, clm-12026
+- To resolve: Airline timetables or Tribune 1945-1946.

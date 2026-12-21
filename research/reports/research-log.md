@@ -1,5 +1,16 @@
 # Research log
 
+## 2026-12-20 (America/New_York): Interwar Island story pack 1927-1945, batch 120xx
+
+Sebastian approved research on Davis Islands from 1927 through 1945, including photos and videos. The earlier next-assignment note called this batch 100xx; that id block was later used by the gazetteer, so this pack uses 120xx.
+
+Done:
+- Reused existing waterfront, landmarks, catalog, and creation-pack records rather than recataloguing the same photographs.
+- Examined *Life on Davis Islands*, 2 November 1927 (`src-12001`): completion announcement, 832 acres, 12 million cubic yards, causeway dimensions, hospital construction start 30 March 1926, dedication announced for the following Sunday, 180 beds, cost $1,571,930 plus $113,000 equipment, architects Stevens and Lee with M. Leo Elliott, builder Fleisher Engineering.
+- Examined TGH timeline, Kite-Powell essays, HCAA master plan history, CAP *Flying Minute Men*, USGS 1944 quad catalog, and new Burgert/USF photograph records.
+- Catalogued 11 new assets as links only, including two video leads. No film of Davis Islands from 1927-1945 was located.
+- Recorded conflicts on hospital beds, cost, bond, 1927 fill volume, 1927 acreage, and the year airlines left the island airport.
+
 ## 2026-12-18 (America/New_York): Creation and Land Boom Story Pack 1924-1926, research/creation-story-pack-99xx
 
 Batch 99xx: evidence-backed narrative and primary source pack for `/stories` covering predevelopment Grassy Island and Depot Key, the 1924 legal path, D. P. Davis and his team, dredging and acreage, the Oct. 4, 1924 opening sale, 1925-1926 build-out, and the 1926-1928 bust.

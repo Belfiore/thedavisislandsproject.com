@@ -1,0 +1,128 @@
+[
+  {
+    "id": "evt-12001",
+    "title": "Davis Islands, Inc. announces completion of dredging, seawall and yacht basins; hospital dedication set for the following Sunday",
+    "start": "1927-11-02",
+    "end": "1927-11-03",
+    "precision": "day",
+    "source_refs": ["src-12001"],
+    "claim_refs": ["clm-12001", "clm-12007"]
+  },
+  {
+    "id": "evt-12002",
+    "title": "Tampa Municipal Hospital construction begins",
+    "start": "1926-03-30",
+    "end": "1926-03-31",
+    "precision": "day",
+    "source_refs": ["src-12001"],
+    "claim_refs": ["clm-12006"]
+  },
+  {
+    "id": "evt-12003",
+    "title": "Burgert Brothers photograph Tampa Municipal Hospital still under construction",
+    "start": "1927-03-09",
+    "end": "1927-03-10",
+    "precision": "day",
+    "source_refs": ["src-12002", "src-12003"],
+    "claim_refs": ["clm-12015"]
+  },
+  {
+    "id": "evt-12004",
+    "title": "Hospital patients expected to be received, according to the superintendent",
+    "start": "1927-11-15",
+    "end": "1927-11-16",
+    "precision": "approximate",
+    "source_refs": ["src-12001"],
+    "claim_refs": ["clm-12008"]
+  },
+  {
+    "id": "evt-12005",
+    "title": "Story of Tampa moving picture announced for first showing at the Davis Islands Coliseum",
+    "start": "1927-11-05",
+    "end": "1927-11-06",
+    "precision": "day",
+    "source_refs": ["src-12001"],
+    "claim_refs": ["clm-12034"]
+  },
+  {
+    "id": "evt-12006",
+    "title": "Davis Islands golf course construction begins",
+    "start": "1927-01",
+    "end": "1927-02",
+    "precision": "month",
+    "source_refs": ["src-9505"],
+    "claim_refs": ["clm-12016"]
+  },
+  {
+    "id": "evt-12007",
+    "title": "Davis Islands golf course opening festivities",
+    "start": "1928-12-31",
+    "end": "1929-01-01",
+    "precision": "day",
+    "source_refs": ["src-9505"],
+    "claim_refs": ["clm-12016"]
+  },
+  {
+    "id": "evt-12008",
+    "title": "Davis Islands swimming pool completed",
+    "start": "1929",
+    "end": "1930",
+    "precision": "year",
+    "source_refs": ["src-12020", "src-0003"],
+    "claim_refs": ["clm-12017"]
+  },
+  {
+    "id": "evt-12009",
+    "title": "City places Tampa Municipal Hospital under a hospital board",
+    "start": "1931",
+    "end": "1932",
+    "precision": "year",
+    "source_refs": ["src-12019"],
+    "claim_refs": ["clm-12036"]
+  },
+  {
+    "id": "evt-12010",
+    "title": "Peter O. Knight Airfield dedication celebration",
+    "start": "1937-11-27",
+    "end": "1937-11-30",
+    "precision": "range",
+    "source_refs": ["src-0004"],
+    "claim_refs": ["clm-12022"]
+  },
+  {
+    "id": "evt-12011",
+    "title": "Tony Jannus Administration Building completed at Peter O. Knight Airport",
+    "start": "1938",
+    "end": "1939",
+    "precision": "year",
+    "source_refs": ["src-0004", "src-9309"],
+    "claim_refs": ["clm-12023"]
+  },
+  {
+    "id": "evt-12012",
+    "title": "Melvin Hudson purchases the Mirasol Plaza Hotel, later Hudson Manor",
+    "start": "1945-01-10",
+    "end": "1945-01-11",
+    "precision": "day",
+    "source_refs": ["src-12016"],
+    "claim_refs": ["clm-12033"]
+  },
+  {
+    "id": "evt-12013",
+    "title": "USGS publishes the 1944 Tampa topographic quadrangle from 1942 aerial photographs",
+    "start": "1944",
+    "end": "1945",
+    "precision": "year",
+    "source_refs": ["src-12008"],
+    "claim_refs": []
+  },
+  {
+    "id": "evt-12014",
+    "title": "Civil Air Patrol patrol force opens at Peter O. Knight Airport and later moves to Sarasota",
+    "start": "1942",
+    "end": "1944",
+    "precision": "range",
+    "source_refs": ["src-12011"],
+    "claim_refs": ["clm-12029"]
+  }
+]

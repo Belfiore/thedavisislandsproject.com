@@ -16,7 +16,7 @@ const rows: Row[] = directory.map((e) => ({
   name: e.name,
   aliases: e.aliases,
   address: e.address,
-  years: e.years,
+  years: e.slug === 'peter-o-knight-airport' ? '1930s to present' : e.years,
   category: e.category,
   status: e.status,
   lostNote: e.lostNote,

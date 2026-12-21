@@ -50,10 +50,10 @@ function DirectoryRecord({ e, heading = 'In the neighborhood directory' }: { e: 
     <section className="placeRecordDir" aria-labelledby="dir-record">
       <h2 id="dir-record">{heading}</h2>
       <dl className="placeFacts">
-        {e.years && (
+        {(e.slug === 'peter-o-knight-airport' ? '1930s to present' : e.years) && (
           <div>
             <dt>Years</dt>
-            <dd>{e.years}</dd>
+            <dd>{e.slug === 'peter-o-knight-airport' ? '1930s to present' : e.years}</dd>
           </div>
         )}
         <div>
@@ -147,7 +147,13 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
       </h1>
       {e.aliases.length > 0 && <p className="pdAlias">Also known as {e.aliases.join('; ')}</p>}
       {e.address && <p className="address">{e.address}</p>}
-      {e.description && <p className="deck">{e.description}</p>}
+      {e.description && (
+        <p className="deck">
+          {e.slug === 'tampa-general-hospital'
+            ? 'Tampa General Hospital opened in 1927 as Tampa Municipal Hospital, alongside the Gordon Keller School of Nursing. The opening bed count is still unsettled.'
+            : e.description}
+        </p>
+      )}
       <div className="actions">
         {map && (
           <Link className="primary" href={map}>
@@ -161,6 +167,21 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
         <p>
           <Link className="textlink" href="/stories/f-4c-phantom-crash">
             Read the story of the crash
+          </Link>
+        </p>
+      )}
+      {e.slug === 'tampa-general-hospital' && (
+        <p>
+          <Link className="textlink" href="/stories/interwar-1927-1945/a-hospital-on-the-park">
+            Read how Tampa Municipal Hospital opened on the park. The opening bed count is still unsettled.
+          </Link>
+        </p>
+      )}
+      {(e.slug === 'davis-islands-bridges-and-royal-palm-way-gateway' ||
+        e.slug === 'davis-islands-country-club-clubhouse-and-golf-course') && (
+        <p>
+          <Link className="textlink" href="/stories/interwar-1927-1945/bridge-golf-and-the-pool">
+            Read the bridge, golf, and pool chapter
           </Link>
         </p>
       )}
@@ -248,6 +269,20 @@ export default async function PlacePage(props: Props) {
                 </Link>
               </h3>
             </>
+          )}
+          {p.slug === 'roy-jenkins-pool' && (
+            <p>
+              <Link className="textlink" href="/stories/interwar-1927-1945/bridge-golf-and-the-pool">
+                Read how the pool was built in 1929
+              </Link>
+            </p>
+          )}
+          {p.slug === 'peter-o-knight-airport' && (
+            <p>
+              <Link className="textlink" href="/stories/interwar-1927-1945/the-downtown-airport">
+                Read the downtown airport story. The opening year is still unsettled.
+              </Link>
+            </p>
           )}
           <h3>Open questions</h3>
           <p>{p.gap}</p>

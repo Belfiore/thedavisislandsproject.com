@@ -157,6 +157,11 @@
       "catalog": "stories/catalog/",
       "id_block": 8201
     },
+    "interwar_1927_1945": {
+      "readme": "stories/interwar-1927-1945/README.md",
+      "catalog": "stories/interwar-1927-1945/catalog/",
+      "id_block": 12001
+    },
     "media": {
       "readme": "media/README.md",
       "catalog": "media/catalog/",

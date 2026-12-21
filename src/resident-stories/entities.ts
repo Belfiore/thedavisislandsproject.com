@@ -11,8 +11,10 @@ import { storms } from '@/content/storms'
 import { village } from '@/content/village'
 import { canonicalPlaceId, refsForEntry, typeOfPlaceId } from './entity-refs'
 import { timeline } from '@/content/creation'
+import { timeline as interwarTimeline } from '@/content/interwar'
 import { stories } from '@/content/stories'
 import { chapters, chapterHref, series } from '@/content/creation'
+import { chapters as interwarChapters, chapterHref as interwarHref, series as interwar } from '@/content/interwar'
 import type { EntityType, LinkRef, PublicLink } from './types'
 
 export type LinkOption = {
@@ -123,7 +125,7 @@ function eventOptions(): LinkOption[] {
       aliases: e.aliases,
     })
   }
-  for (const t of timeline) {
+  for (const t of [...timeline, ...interwarTimeline]) {
     if (seen.has(t.id)) continue
     seen.add(t.id)
     out.push({
@@ -154,6 +156,14 @@ function islandStoryOptions(): LinkOption[] {
       label: c.title,
       hint: 'Creation & Land Boom, 1924 to 1926',
       href: chapterHref(c),
+      aliases: [],
+    })),
+    ...interwarChapters.map((c) => ({
+      entity_type: 'island_story' as const,
+      entity_id: `${interwar.slug}/${c.slug}`,
+      label: c.title,
+      hint: 'After the Boom, 1927 to 1945',
+      href: interwarHref(c),
       aliases: [],
     })),
   ]

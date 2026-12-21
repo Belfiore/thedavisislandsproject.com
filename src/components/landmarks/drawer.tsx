@@ -255,13 +255,14 @@ export default function StoryDrawer({
   const thenYear = lost ? standingYear(l) : null
   const then = where === 'explore' && seeYear && thenYear !== null
   const shownIn = year ?? 0
-  const [intro, ...rest] = story
-    ? story.record
-      ? [story.record.summary, ...story.paragraphs]
-      : story.paragraphs
+  const told = story ? unsettledStory(l.slug, story) : undefined
+  const [intro, ...rest] = told
+    ? told.record
+      ? [told.record.summary, ...told.paragraphs]
+      : told.paragraphs
     : []
-  const dates = story?.record
-    ? story.record.milestones
+  const dates = told?.record
+    ? told.record.milestones
     : lost && l.year_built !== null && l.year_demolished !== null
       ? [
           { date: String(l.year_built), year: l.year_built, text: 'Built' },
@@ -386,6 +387,20 @@ export default function StoryDrawer({
           </p>
         )}
         {story && intro && <p className="lmIntro">{intro}</p>}
+        {l.slug === 'tampa-general-hospital' && (
+          <p>
+            <Link className="textlink" href="/stories/interwar-1927-1945/a-hospital-on-the-park">
+              Read how Tampa Municipal Hospital opened on the park. The opening bed count is still unsettled.
+            </Link>
+          </p>
+        )}
+        {l.slug === 'peter-o-knight-airport' && (
+          <p>
+            <Link className="textlink" href="/stories/interwar-1927-1945/the-downtown-airport">
+              Read the downtown airport story. The opening year is still unsettled.
+            </Link>
+          </p>
+        )}
         {rest.length > 0 && (
           <details className="lmMore">
             <summary>
@@ -564,4 +579,49 @@ export default function StoryDrawer({
     </>
   )
 }
+/** Keep disputed opening figures from reading as settled on the landmark drawer. */
+function unsettledStory(slug: string, story: LandmarkStory): LandmarkStory {
+  if (slug === 'tampa-general-hospital' && story.record) {
+    return {
+      ...story,
+      record: {
+        ...story.record,
+        summary:
+          'The island’s north point has been a hospital since 1927, when Tampa Municipal Hospital opened on land D. P. Davis deeded to the City. The opening bed count is still unsettled. It was renamed Tampa General in 1956 and has been rebuilt in stages ever since.',
+        milestones: story.record.milestones.map((m) =>
+          m.text === 'Opens as 186-bed Tampa Municipal Hospital'
+            ? { ...m, text: 'Opens as Tampa Municipal Hospital. The opening bed count is still unsettled.' }
+            : m.text === 'D. P. Davis site deed and $1M bond'
+              ? { ...m, text: 'D. P. Davis site deed and a hospital bond. The bond amount is still unsettled.' }
+              : m,
+        ),
+      },
+    }
+  }
+  if (slug === 'peter-o-knight-airport' && story.record) {
+    return {
+      ...story,
+      paragraphs: story.paragraphs.map((p) =>
+        p.replace(
+          'operating by 1936–1937',
+          'with an opening year that is still unsettled',
+        ),
+      ),
+      record: {
+        ...story.record,
+        summary:
+          'A WPA airfield of the 1930s, once Tampa’s airline terminal and now a general aviation field of 110 acres. Its 1938 limestone administration building served Eastern and National Airlines. The year those airlines left is still unsettled.',
+        milestones: story.record.milestones.map((m) =>
+          m.date === 'June 1934 to 1935'
+            ? { ...m, date: 'June 1934', text: 'WPA airport and seaplane basin construction begins. The opening year is still unsettled.' }
+            : m.text.includes('until 1946')
+              ? { ...m, text: 'Limestone administration building completed. The year the airlines left is still unsettled.' }
+              : m,
+        ),
+      },
+    }
+  }
+  return story
+}
+
 export type { CatalogLandmark }

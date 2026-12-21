@@ -1,3 +1,20 @@
+# After the Boom stories, 1927-1945 · December 20, 2026
+
+Branch `cursor/interwar-1927-1945-story-pack-3bb1`. Not merged and not deployed.
+
+- Five readable chapters at `/stories/interwar-1927-1945`, modeled on the Creation series: Finished on Paper, A Hospital on the Park, Bridge, Golf, and the Pool, The Downtown Airport, and The Island in Wartime.
+- The stories list, search, sitemap, resident-story links, and the pool, airport, hospital, bridge, and golf place pages point to the series. The hospital and airport place pages, and their landmark drawers, say the opening bed count and the airport opening year are still unsettled.
+- Public-domain library photographs are shown from their repositories. Link-only items stay links. The two unconfirmed video leads are not shown as footage of Davis Islands.
+- Still unsettled: hospital dedication day, bed count, cost and bond; airport opening year; when the airlines left; the 1928 bridge year reprint; and any surviving 1927-1945 film.
+
+# Interwar research pack, 1927-1945 · December 20, 2026
+
+Branch `cursor/interwar-1927-1945-story-pack-3bb1`. Research pack for the series above. Not merged and not deployed.
+
+- Evidence-backed story pack for 1927-1945: Stone & Webster completion, Tampa Municipal Hospital, 1928 bridge and golf course, 1929 pool, WPA airport, and the war years.
+- Photos, maps, and video leads are catalogued as links with source, date, and rights. No image or film files were committed.
+- Open questions remain on the hospital dedication day, airport opening year, and any surviving 1927-1945 film.
+
 # The atlas: cruise ships, the harbour and an escort · December 21, 2026
 
 Branch `fable/atlas-map-life`, still stacked on `fable/atlas-time-of-day` at `5d32388`, still not merged and not deployed. The owner asked: "Add cruise ships", and set where they go: "Cruise ships and other big ships go only in Sparkman Channel and the main ship channel east of Harbour Island. Never put a big ship in Seddon Channel." Having seen the first ship close up, they asked for "a modest pass, not a full rebuild of the model", and for a tug and a police boat "travelling with the ship". This entry covers both, the four commits pushed to the preview earlier today (`06a75d7` to `89f8125`) and the ship and escort after them. The account, with where and when to look, is the section "Cruise ships and the harbour" at the top of `docs/pull-requests/atlas-map-life/README.md`; the reasoning is the last two entries of `DECISIONS.md`; the derived data is G09 in `DATA_SOURCES.md` and `data/port/README.md`. Nothing under `research/` was edited.
