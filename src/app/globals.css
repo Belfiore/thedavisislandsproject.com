@@ -2215,7 +2215,7 @@ dialog::backdrop {
 /* Home: the pointer to /storms, under the Village strip. */
 .homeStorms {
   padding-top: clamp(38px, 3.9vw, 80px);
-  padding-bottom: 0;
+  padding-bottom: clamp(72px, 8vw, 132px);
 }
 .homeStormsBody {
   display: grid;

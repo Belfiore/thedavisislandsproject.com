@@ -7,6 +7,7 @@ import { airport, places, pool } from '@/content/records'
 import { Evidence, Observation } from '@/components/evidence'
 import { claim, dateText, source } from '@/content/evidence'
 import { stories } from '@/content/stories'
+import { brandHref } from '@/content/brand-identity'
 
 export const metadata = {
   title: 'About',
@@ -231,17 +232,17 @@ function Growing() {
 const losses = [
   [
     <Porch key="porch" />,
-    'The people',
+    'People’s memories',
     'Who lived on the corner? Where did everyone go to swim? A neighbor might remember details that never made it into a book. We want to give those memories a home.',
   ],
   [
     <Snapshots key="snapshots" />,
-    'The pictures',
+    'Old photographs',
     'Old photographs end up in drawers and shoeboxes. Some fade, and some are thrown out when a house is cleared. Without a name or a date on the back, even a saved picture can lose its story.',
   ],
   [
     <Books key="books" />,
-    'The pieces',
+    'Scattered records',
     'What has been saved is scattered. There’s some at the library, some in books, and a little more in clippings here and there. You have to know where to look, and then how it all fits.',
   ],
 ] as const
@@ -252,7 +253,7 @@ const channel = claim('clm-0049')
 const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][] = [
   [
     dateText(claim('clm-0003').start!),
-    'Two island names',
+    'A court case names Depot Key and Grassy Island',
     <>
       <Evidence id="clm-0003" />
       <Evidence id="clm-0008" />
@@ -271,7 +272,7 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
   ],
   [
     dateText(sale.start!),
-    'The first lots',
+    'The first land sale',
     <>
       <Observation id={sale.id}>Hyde Park Section · About 300 lots sold in three hours</Observation>
       <Link href="/stories/first-land-sale">Why the count varies</Link>
@@ -294,7 +295,7 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
   ],
   [
     dateText(claim('clm-0105').start!),
-    'A garage sign',
+    'A photograph of the Davis Islands Garage',
     <>
       <Evidence id="clm-0105" />
       <Link href="/archive/4374">See the sign</Link>
@@ -314,7 +315,7 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
   ],
   [
     channel.value.match(/\b[0-9]{4}s\b/)?.[0] ?? 'Airport fill',
-    'Wings over the bay',
+    'Airport fill joins two islands',
     <>
       <Evidence id={channel.id} />
       <Link href={'/places/' + airport.slug}>Compare opening dates</Link>
@@ -331,7 +332,7 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
   ],
   [
     dateText(claim('clm-0101').start!),
-    'On the boulevard',
+    'A supermarket sign on the Bay Isle Building',
     <>
       <Evidence id="clm-0101" />
       <Link href="/village/records#occ-0001">Visit The Village</Link>
@@ -352,7 +353,7 @@ const moments: [date: string, title: string, text: ReactNode, scene: ReactNode][
   ],
   [
     'Open question',
-    'Pool memories',
+    'When was the pool’s first public swim?',
     <>
       <p>
         Unknown · When was the first public swim? A dated program or family photograph could help.
@@ -389,6 +390,23 @@ const css = `
 .abHero h1 { margin: 16px 0 0; max-width: 11em; }
 .abHero .deck { max-width: 29em; margin: 22px 0 0; }
 .abScene { display: block; width: 100%; height: clamp(250px, 27vw, 480px); margin-top: clamp(4px, 1vw, 20px); }
+.abIdentity { padding: clamp(40px, 4.6vw, 80px) var(--gutter) 0; }
+.abIdentityCard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 4vw, 72px); align-items: center; padding: clamp(28px, 4vw, 64px); background: var(--ink); color: #fbf7ea; border-radius: 22px; text-decoration: none; }
+.abIdentityCard:hover .abIdentityGo { text-decoration-thickness: 2px; }
+.abIdentityCard:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.abIdentity .eyebrow { color: #f0bd9c; }
+.abIdentity h2 { color: #fbf7ea; margin: 14px 0 18px; font-size: clamp(36px, 4.2vw, 64px); line-height: 1.02; }
+.abIdentityText p:not(.eyebrow) { font-size: 18px; line-height: 1.6; color: #dbe6da; max-width: 30em; text-wrap: pretty; }
+.abIdentityGo { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font: 600 17px/1.2 var(--sans); color: #fbf7ea; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.abIdentityArt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.abIdentityArt > div { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: 14px; padding: 8%; }
+.abIdentityArt .light { background: #f7f3e8; }
+.abIdentityArt .dark { background: #0c3a28; border: 1px solid #3b655f; }
+.abIdentityArt img { width: 100%; height: auto; }
+.abIdentityArt ul { grid-column: 1 / -1; display: flex; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.abIdentityArt li { flex: 1; height: 34px; border-radius: 8px; border: 1px solid #3b655f; }
+@media (max-width: 900px) { .abIdentityCard { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .abIdentityArt { grid-template-columns: minmax(0, 1fr); } .abIdentityArt .dark { display: none; } }
 .abWhy { padding-bottom: clamp(56px, 6vw, 104px); }
 .abWhy > h2 { max-width: 15em; }
 .abLosses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px clamp(32px, 4.5vw, 84px); margin-top: clamp(34px, 3.6vw, 60px); }
@@ -424,7 +442,6 @@ const css = `
 .abGrowing { display: block; width: 100%; max-width: 560px; height: auto; margin-inline: auto; }
 .abNotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(32px, 4.5vw, 84px); }
 .abNotes h2 { font-size: 25px; margin-bottom: 14px; }
-.abNotes h2.abNotesNext { margin-top: 30px; }
 .abNotes p, .abNotes li { font-size: 15px; line-height: 1.6; color: var(--muted); }
 .abNotes p + p { margin-top: 12px; }
 .abNotes ul { list-style: none; margin: 0; padding: 0; }
@@ -465,6 +482,35 @@ export default function About() {
         <IslandScene />
       </section>
 
+      <section className="abIdentity" id="identity" aria-labelledby="ab-identity">
+        <Link className="abIdentityCard" href="/about/branding">
+          <div className="abIdentityText">
+            <p className="eyebrow">Our logo, colours and type</p>
+            <h2 id="ab-identity">The Project’s Visual Identity</h2>
+            <p>
+              Our logo is lettered after the way D. P. Davis Properties lettered the island’s name in
+              1924 and 1925. See where each part comes from, and download every logo and icon.
+            </p>
+            <span className="abIdentityGo">
+              See the visual identity <ArrowRight size={18} aria-hidden />
+            </span>
+          </div>
+          <div className="abIdentityArt" aria-hidden="true">
+            <div className="light">
+              <img src={brandHref('logo-header.svg')} alt="" width={892} height={325} />
+            </div>
+            <div className="dark">
+              <img src={brandHref('logo-header-inverse.svg')} alt="" width={892} height={325} />
+            </div>
+            <ul>
+              <li style={{ background: '#f7f3e8' }} />
+              <li style={{ background: '#114933' }} />
+              <li style={{ background: '#a65032' }} />
+            </ul>
+          </div>
+        </Link>
+      </section>
+
       <section className="wrap abWhy">
         <h2>A neighborhood can forget</h2>
         <div className="abLosses">
@@ -481,7 +527,7 @@ export default function About() {
       <section className="abTogether">
         <Photo id={2390} />
         <div>
-          <h2>It makes more sense together</h2>
+          <h2>Photographs, maps and dates in one place</h2>
           <p>
             An old photograph is nice to look at on its own. Set it on a map, beside a date and the
             building that stands there today, and you begin to see how the neighborhood came to be.
@@ -501,10 +547,10 @@ export default function About() {
 
       <section className="abTime">
         <div className="abTimeHead">
-          <h2>A few moments in island history</h2>
+          <h2>Six dates in island history</h2>
           <p>
-            A court opinion gives us two names. A shop sign gives us a business on a particular day.
-            Follow the sources to see what each record tells us and what remains unknown.
+            Each date comes from a record: a court case, a land sale, a photograph. The last is a
+            question we can’t answer yet. Follow the sources to see what each record says.
           </p>
         </div>
         <ol>
@@ -522,7 +568,7 @@ export default function About() {
       <section className="abNext">
         <Growing />
         <div>
-          <h2>This is the starting point</h2>
+          <h2>What’s here so far</h2>
           <p>
             There’s a lot more to come. Today you’ll find {collection.length} photographs,{' '}
             {places.length} places and {stories.length} stories. We’re adding to them as we track
@@ -585,13 +631,6 @@ export default function About() {
             </a>{' '}
             is available under the{' '}
             <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
-          </p>
-          <h2 className="abNotesNext" id="identity">
-            The project’s logo
-          </h2>
-          <p>
-            The logo, colours and type, where the lettering comes from, and every file to download:{' '}
-            <Link href="/about/branding">The Project’s Visual Identity</Link>.
           </p>
         </div>
         <div>

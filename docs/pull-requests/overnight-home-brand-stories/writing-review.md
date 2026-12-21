@@ -73,3 +73,22 @@ Nothing in `research/` was edited. No quotation, credit line, catalog caption, e
 ## Routes reviewed
 
 `/`, `/about`, `/about/branding`, `/branding`, `/stories`, `/stories/island`, `/stories/residents`, `/stories/residents/guidelines`, `/stories/[slug]` (all thirteen through the shared template), `/stories/creation-1924-1926`, `/explore`, `/village`, `/houses`, `/values`, `/storms`, `/places`, `/archive`, `/sources`, `/community` (local edition), the 404 page, the header, the footer and the site's default metadata.
+
+## Changes after Sebastian's first review
+
+He asked for titles that say what they are about, and for a plainer heading in place of "It makes more sense together". No date, name or claim changed; each title restates the record beneath it.
+
+| Page or component | Original wording | Revised wording | Reason |
+|---|---|---|---|
+| `/about` timeline heading | "A few moments in island history" | "Six dates in island history" | Says what the band holds. |
+| `/about` timeline intro | "A court opinion gives us two names. A shop sign gives us a business on a particular day. Follow the sources to see what each record tells us and what remains unknown." | "Each date comes from a record: a court case, a land sale, a photograph. The last is a question we can’t answer yet. Follow the sources to see what each record says." | Plainer, and says why the last entry has no date. |
+| `/about` timeline, September 9, 1924 | "Two island names" | "A court case names Depot Key and Grassy Island" | The two names, and where they come from (`clm-0003`, `clm-0008`, Florida Supreme Court). |
+| `/about` timeline, October 4, 1924 | "The first lots" | "The first land sale" | What happened that day (`clm-0055`; the linked story is "first-land-sale"). |
+| `/about` timeline, March 9, 1927 | "A garage sign" | "A photograph of the Davis Islands Garage" | The record is a Burgert Brothers photograph of the garage (`clm-0105`). |
+| `/about` timeline, 1930s | "Wings over the bay" | "Airport fill joins two islands" | States the claim (`clm-0049`). |
+| `/about` timeline, February 28, 1952 | "On the boulevard" | "A supermarket sign on the Bay Isle Building" | States the record (`clm-0101`). |
+| `/about` timeline, open question | "Pool memories" | "When was the pool’s first public swim?" | The question the entry asks, word for word from its text. |
+| `/about` section heading | "It makes more sense together" | "Photographs, maps and dates in one place" | Says what the site does. |
+| `/about` section heading | "This is the starting point" | "What’s here so far" | Plainer. |
+| `/about` "A neighborhood can forget" items | "The people", "The pictures", "The pieces" | "People’s memories", "Old photographs", "Scattered records" | Says what each one is. |
+| `/about` identity feature (new) | (a one-line note under "The project’s logo" near the foot of the page) | Eyebrow "Our logo, colours and type", heading "The Project’s Visual Identity", "Our logo is lettered after the way D. P. Davis Properties lettered the island’s name in 1924 and 1925. See where each part comes from, and download every logo and icon." | Moved up under the About hero as one large link; the wording follows the identity page’s own introduction. |

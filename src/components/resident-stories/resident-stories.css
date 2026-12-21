@@ -1911,7 +1911,44 @@ textarea.rsTitleInput {
 /* The homepage: "The island, in their own words". */
 .rsHome {
   margin-top: clamp(70px, 9vw, 130px);
-  margin-bottom: clamp(70px, 9vw, 130px);
+  padding-top: clamp(56px, 6.5vw, 104px);
+  padding-bottom: clamp(56px, 6.5vw, 104px);
+  background: var(--ink);
+  color: #fbf7ea;
+}
+/* On the green band: ivory type, light orange labels and links, ivory focus rings. */
+.rsHome .eyebrow {
+  color: #f0bd9c;
+}
+.rsHomeHead h2 {
+  color: #fbf7ea;
+}
+.rsHome .rsInlineLink {
+  color: #f0bd9c;
+}
+.rsHome .rsInlineLink:hover {
+  color: #fbf7ea;
+}
+.rsHome .rsButton {
+  background: #fbf7ea;
+  color: var(--ink);
+}
+.rsHome .rsButton:hover {
+  background: #fff;
+  color: var(--ink);
+}
+.rsHome a:focus-visible,
+.rsHome .rsVoicesNav button:focus-visible,
+.rsHome .rsVoicesList:focus-visible,
+.rsHome .rsVoice:has(h3 a:focus-visible) article {
+  outline-color: #fbf7ea;
+}
+.rsHome .rsVoicesNav button {
+  border-color: #fbf7ea;
+}
+.rsHome .rsVoicesNav button:hover:not(:disabled) {
+  background: transparent;
+  color: #fbf7ea;
 }
 .rsHomeHead {
   display: flex;
@@ -1934,8 +1971,11 @@ textarea.rsTitleInput {
 }
 .rsHomeEmpty {
   padding: clamp(26px, 4vw, 52px);
-  background: #eef1e6;
+  background: #1b5a41;
   border-radius: 18px;
+}
+.rsHomeEmpty p {
+  color: #fbf7ea;
 }
 .rsHomeEmpty p:first-child {
   font: 400 clamp(24px, 2.4vw, 34px)/1.25 var(--serif);
@@ -1944,14 +1984,11 @@ textarea.rsTitleInput {
 }
 .rsHomeEmpty .rsMuted {
   max-width: 40em;
+  color: #dbe6da;
 }
 /* Straight after the Island Stories on the homepage, the two sections share one gap. */
 .featured + .rsHome {
   margin-top: 0;
-  padding-top: 0;
-}
-.rsHome.rsHomeOff {
-  margin-bottom: 0;
 }
 /* Not set up on this site: a quiet note, not a panel. */
 .rsHomeOff .rsHomeEmpty {
