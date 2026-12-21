@@ -1,0 +1,559 @@
+/* /about/branding: the project's own identity. Clean boards for the logos, the colours, the type,
+   the icons and the downloads. The exhibit's mat and lightbox come from app/branding/branding.css. */
+.idHero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: center;
+  padding: clamp(48px, 6vw, 96px) var(--gutter) clamp(52px, 6vw, 96px);
+  border-bottom: 1px solid var(--line);
+}
+.idHero h1 {
+  margin-top: 22px;
+  font-size: clamp(48px, 5vw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.042em;
+}
+.idHero .brandLede {
+  margin-top: 24px;
+}
+.idHero nav.brandHeroLinks {
+  flex: none;
+  justify-content: flex-start;
+  margin: 30px 0 0;
+  padding: 0;
+  gap: 8px 22px;
+}
+.idHeroBoards {
+  display: grid;
+  gap: 14px;
+}
+.idBoard {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+}
+.idBoard img,
+.idIconFrame img,
+.idTabItem img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+.idBoard.light {
+  background: #f7f3e8;
+  box-shadow: inset 0 0 0 1px #e2dcc9;
+}
+.idBoard.dark {
+  background: #114933;
+}
+.idHeroBoards .idBoard {
+  padding: clamp(28px, 4vw, 56px) clamp(24px, 4vw, 64px);
+}
+.idHeroBoards .idBoard.light {
+  background: #fff;
+}
+.idHeroBoards img {
+  width: min(100%, 420px);
+  height: auto;
+}
+.idTabItem img {
+  width: 16px;
+  height: 16px;
+}
+.idSection {
+  padding: clamp(56px, 6vw, 104px) var(--gutter) 0;
+}
+.idSection .chapterHead {
+  margin-bottom: clamp(26px, 3vw, 44px);
+}
+.idSection .chapterHead h2 {
+  margin-top: 14px;
+}
+.idConfigs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.idConfig {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.idPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.idPair .idBoard {
+  min-height: 220px;
+  padding: 28px;
+}
+.idConfig.cfg-compact .idPair .idBoard {
+  min-height: 140px;
+}
+.idConfig.cfg-primary .idPair .idBoard {
+  min-height: 0;
+  padding: 36px;
+}
+.idConfig.cfg-primary .idPair {
+  grid-template-columns: 1fr 1fr;
+}
+.idConfigText h3 {
+  margin: 0 0 6px;
+  font: 500 24px/1.2 var(--serif);
+}
+.idConfigText p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 30em;
+}
+.idGets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px !important;
+}
+.idGet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: #fff;
+  font: 600 13px/1 var(--sans);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.idGet span {
+  font-weight: 500;
+  color: var(--muted);
+}
+.idGet:hover {
+  border-color: var(--ink);
+}
+.idSwatches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.idSwatch {
+  display: grid;
+  grid-template-rows: 200px auto;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #e2dcc9;
+  background: #fff;
+}
+.idChip {
+  display: block;
+}
+.idSwatch.ivory .idChip {
+  box-shadow: inset 0 0 0 1px #e2dcc9;
+}
+.idSwatchText {
+  display: grid;
+  gap: 2px;
+  padding: 16px 18px 18px;
+}
+.idSwatchText b {
+  font: 500 22px/1.2 var(--serif);
+}
+.idSwatchText code {
+  font: 600 15px/1.4 ui-monospace, Menlo, monospace;
+}
+.idSwatchText small {
+  color: var(--muted);
+}
+.idSwatchText span {
+  margin-top: 6px;
+  font-size: 15px;
+}
+.idNote {
+  max-width: 44em;
+  margin-top: 18px;
+  color: var(--muted);
+}
+.idAccents {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.idAccents li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.idAccents code {
+  font: 600 13px ui-monospace, Menlo, monospace;
+}
+.idAccents span:last-child {
+  color: var(--muted);
+}
+.idDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.idIcons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 26px 18px;
+  align-items: start;
+}
+.idIcons li,
+.idSocial li {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.idIconFrame {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e2dcc9;
+}
+.idIconFrame.round img {
+  border-radius: 22%;
+}
+.idIcons small,
+.idSocial small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.idIcons .idGet,
+.idSocial .idGet {
+  margin-top: 6px;
+}
+.idTab {
+  display: flex;
+  gap: 2px;
+  max-width: 560px;
+  margin-top: 30px;
+  padding: 8px 8px 0;
+  border-radius: 10px 10px 0 0;
+  background: #dfe2dc;
+}
+.idTabItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 14px;
+  border-radius: 8px 8px 0 0;
+  background: #fff;
+  font: 500 13px/1 var(--sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.idTabItem.quiet {
+  background: transparent;
+  color: var(--muted);
+}
+.idSub {
+  margin: 48px 0 18px;
+  font: 500 24px/1.2 var(--serif);
+}
+.idSocial {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.idSocial img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #e2dcc9;
+}
+.idSocial li.square img {
+  border-radius: 22%;
+  box-shadow: none;
+}
+.idUsage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.idDo,
+.idDont {
+  padding: 24px 26px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #e2dcc9;
+}
+.idDo {
+  border-top: 4px solid #114933;
+}
+.idDont {
+  border-top: 4px solid var(--accent);
+}
+.idUsage h3 {
+  margin: 0 0 10px;
+  font: 600 16px/1.3 var(--sans);
+}
+.idUsage ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+}
+.idDownloads {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.idDownloads th,
+.idDownloads td {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.idDownloads thead th {
+  font: 700 12px/1.2 var(--sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.idDownloads tbody th {
+  width: 30%;
+  padding-right: 18px;
+  font-weight: 600;
+}
+.idDownloads td {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.idCompare {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(24px, 3.5vw, 64px);
+  align-items: start;
+}
+.idThen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 2.6vw, 40px);
+}
+.idSign {
+  --frame: 4 / 3.3;
+}
+/* The modern wordmark stays in view beside the two sources while they are read. */
+.idNow {
+  position: sticky;
+  top: 24px;
+}
+.idCompare figure {
+  margin: 0;
+}
+.idCompare figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font: 600 14px/1.3 var(--sans);
+}
+.idThenPieces {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  --frame: 3 / 4;
+}
+.idThen .pieceTitle {
+  font-size: 14px;
+}
+.idNow .idBoard {
+  padding: 40px;
+}
+.idLineage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 40px;
+  max-width: 1100px;
+  margin: 40px 0 0;
+}
+.idLineage > div {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.idLineage dt {
+  font: 600 19px/1.3 var(--serif);
+  color: var(--ink);
+}
+.idLineageKind {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 11px/1.4 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.idCompare figcaption .idLineageKind {
+  margin: 0;
+  flex-basis: 100%;
+}
+.idLineage dd {
+  margin: 6px 0 0;
+  font: 400 17px/1.55 var(--serif);
+  color: #253f39;
+  text-wrap: pretty;
+}
+/* The type: each face set in itself, its role and its axes. */
+.idTypes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.idType {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.idSpecimen {
+  padding: clamp(24px, 3vw, 44px);
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #e2dcc9;
+  text-wrap: balance;
+}
+.idType.serif .idSpecimen {
+  font: 430 clamp(32px, 3.4vw, 56px)/1.08 var(--serif);
+  letter-spacing: -0.03em;
+}
+.idType.sans .idSpecimen {
+  font: 550 clamp(22px, 2.2vw, 34px)/1.25 var(--sans);
+}
+.idTypeText h3 {
+  margin: 0 0 6px;
+  font: 500 24px/1.2 var(--serif);
+}
+.idTypeText p {
+  color: var(--muted);
+  max-width: 30em;
+}
+.idTypeFacts {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.idOnward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin: clamp(64px, 7vw, 112px) var(--gutter) clamp(40px, 5vw, 72px);
+  padding: clamp(28px, 3vw, 44px);
+  background: #ece6d4;
+  border-radius: 8px;
+}
+.idOnward p {
+  max-width: 38em;
+  font: 400 clamp(18px, 1.4vw, 22px)/1.5 var(--serif);
+}
+@media (max-width: 900px) {
+  .idHero,
+  .idConfig,
+  .idType,
+  .idCompare {
+    grid-template-columns: 1fr;
+  }
+  .idNow {
+    position: static;
+  }
+  .idSocial {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 740px) {
+  .idThen,
+  .idPair,
+  .idConfig.cfg-primary .idPair,
+  .idSwatches,
+  .idUsage,
+  .idLineage {
+    grid-template-columns: 1fr;
+  }
+  .idPair .idBoard {
+    min-height: 150px;
+  }
+  .idSwatch {
+    grid-template-rows: 120px auto;
+  }
+  .idIconFrame {
+    width: 120px;
+    height: 120px;
+  }
+  .idIconFrame img {
+    max-width: 96px;
+    height: auto;
+  }
+  .idIcons {
+    grid-template-columns: 1fr 1fr;
+  }
+  .idDownloads tbody th {
+    width: auto;
+    display: block;
+    border: 0;
+    padding-bottom: 0;
+  }
+  .idDownloads,
+  .idDownloads tbody {
+    display: block;
+  }
+  .idDownloads thead {
+    display: none;
+  }
+  .idDownloads .idGet {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+    padding-block: 6px;
+  }
+  .idDownloads tr {
+    display: block;
+    border-bottom: 1px solid var(--line);
+  }
+  .idDownloads td {
+    border: 0;
+  }
+}
+

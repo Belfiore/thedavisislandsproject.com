@@ -424,6 +424,7 @@ const css = `
 .abGrowing { display: block; width: 100%; max-width: 560px; height: auto; margin-inline: auto; }
 .abNotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(32px, 4.5vw, 84px); }
 .abNotes h2 { font-size: 25px; margin-bottom: 14px; }
+.abNotes h2.abNotesNext { margin-top: 30px; }
 .abNotes p, .abNotes li { font-size: 15px; line-height: 1.6; color: var(--muted); }
 .abNotes p + p { margin-top: 12px; }
 .abNotes ul { list-style: none; margin: 0; padding: 0; }
@@ -584,6 +585,13 @@ export default function About() {
             </a>{' '}
             is available under the{' '}
             <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
+          </p>
+          <h2 className="abNotesNext" id="identity">
+            The project’s logo
+          </h2>
+          <p>
+            The logo, colours and type, where the lettering comes from, and every file to download:{' '}
+            <Link href="/about/branding">The Project’s Visual Identity</Link>.
           </p>
         </div>
         <div>

@@ -8,9 +8,11 @@ import {
   groups,
   item,
   itemById,
+  garageSign,
   itemHref,
   items,
   record,
+  roofSign,
 } from '../src/content/branding'
 // @ts-expect-error: a plain ES module without types
 import { caution, shortTitle, splitCopy } from '../scripts/compile-branding.mjs'
@@ -235,6 +237,22 @@ test('the chapters show the items the brief names, all of them cleared pictures'
   ])
     assert.equal(item(id).display, 'image', id)
   for (const id of exhibit.ads) assert.equal(item(id).rights_status, 'public_domain', id)
+})
+
+test('the rooftop sign and the garage sign are cleared pictures with their library credit', () => {
+  // The sign the project's lettering looks to: 502 South Franklin Street, by day, at dusk, and the
+  // street corner. The garage sign is a different building and is shown only as street branding.
+  assert.deepEqual(roofSign, { day: 'ast-2202', dusk: 'ast-2204', corner: 'ast-2203' })
+  assert.equal(garageSign, 'ast-0049')
+  for (const id of [roofSign.day, roofSign.dusk, roofSign.corner, garageSign]) {
+    const it = item(id)
+    assert.equal(it.display, 'image', id)
+    assert.ok(it.image_url, id)
+    assert.match(it.credit_line, /Tampa-Hillsborough County Public Library/, id)
+  }
+  assert.match(item(roofSign.day).title, /502 South Franklin/)
+  assert.match(item(roofSign.dusk).title, /illuminated/i)
+  assert.match(item(garageSign).title, /Garage/)
 })
 
 test('dates and titles are readable without overstating', () => {

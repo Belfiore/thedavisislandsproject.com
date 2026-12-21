@@ -1,5 +1,5 @@
-// The project's own identity (the "island" family supplied in December 2026), as /branding presents
-// it. The files in public/brand are the supplied artwork, unchanged. Sizes are read from the files.
+// The project's own identity (the "island" family supplied in December 2026), as /about/branding
+// presents it. The files in public/brand are the supplied artwork, unchanged. Sizes are read from the files.
 
 export const colours = [
   {
@@ -22,6 +22,27 @@ export const contrast = 9.35
 export const interfaceColours = [
   { name: 'Terracotta', hex: '#A65032', use: 'Links, the current page, lost places' },
   { name: 'Muted green-grey', hex: '#475B55', use: 'Secondary text' },
+] as const
+
+/**
+ * The website's typefaces and their roles (DESIGN.md). The axes and the licence are as published in
+ * the @fontsource-variable packages the site is built with. Neither typeface has a historical source.
+ */
+export const typefaces = [
+  {
+    key: 'serif',
+    name: 'Newsreader',
+    specimen: 'The last crowd at the Davis Islands Coliseum',
+    use: 'Headings, story text, introductions and quotations.',
+    facts: 'Serif · variable weight 200 to 800 · optical sizes 6 to 72 · italic',
+  },
+  {
+    key: 'sans',
+    name: 'DM Sans',
+    specimen: 'Explore · The Village · Storms · Places',
+    use: 'Navigation, buttons, dates, captions, labels and the map’s controls.',
+    facts: 'Sans serif · variable weight 100 to 1000 · optical sizes 9 to 40 · italic',
+  },
 ] as const
 
 export type Asset = {
