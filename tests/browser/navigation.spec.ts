@@ -1,11 +1,12 @@
 import { test, expect, type Page } from '@playwright/test'
 
-// The header's Stories group: a disclosure button on a wide screen, a labelled list in the phone
-// menu. Library pictures are refused so nothing waits on them.
+// The header's Explore and Stories groups: disclosure buttons on a wide screen, labelled lists in
+// the phone menu. Library pictures are refused so nothing waits on them.
 const offline = (page: Page) =>
   page.route(/digitalcollections\.hcplc\.org|wikimedia\.org|digitalcommons\.usf\.edu|archive\.org/, (r) => r.abort())
 
 const storyHrefs = ['/stories', '/stories/island', '/stories/residents']
+const exploreHrefs = ['/explore', '/village', '/places']
 
 test('on a wide screen Stories opens a list of three ordinary links, by mouse or keyboard', async ({ page }) => {
   await offline(page)
@@ -93,11 +94,81 @@ test('the header still fits in one row wherever the row is shown', async ({ page
     const panel = (await page.locator('#nav-stories').boundingBox())!
     expect(panel.x + panel.width, `panel inside the page at ${width}`).toBeLessThanOrEqual(width)
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `open at ${width}`).toBe(width)
+    const explore = page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Explore' })
+    await explore.click()
+    await expect(page.locator('#nav-stories')).toBeHidden()
+    const list = (await page.locator('#nav-explore').boundingBox())!
+    expect(list.x, `Explore panel inside the page at ${width}`).toBeGreaterThanOrEqual(0)
+    expect(list.x + list.width, `Explore panel inside the page at ${width}`).toBeLessThanOrEqual(width)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `Explore open at ${width}`).toBe(width)
   }
 })
 
+test('Explore gathers the 3D map, the Village and the list of every place, and marks where you are', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/about')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  // The Village and the list of places are no longer links of their own in the row.
+  expect(await nav.evaluate((el) => [...el.children].filter((c) => c.matches('a')).map((a) => a.getAttribute('href')))).toEqual([
+    '/',
+    '/houses',
+    '/values',
+    '/branding',
+    '/storms',
+    '/archive',
+    '/about',
+  ])
+  const button = nav.getByRole('button', { name: 'Explore' })
+  const panel = page.locator('#nav-explore')
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  await expect(button).toHaveAttribute('aria-controls', 'nav-explore')
+  await expect(panel).toBeHidden()
+  await button.click()
+  await expect(panel).toBeVisible()
+  expect(await panel.getByRole('link').evaluateAll((all) => all.map((a) => a.getAttribute('href')))).toEqual(exploreHrefs)
+  // Each address says how it differs from the others.
+  await expect(panel.getByRole('link', { name: /The 3D map/ })).toContainText('1879')
+  await expect(panel.getByRole('link', { name: /The Village/ })).toContainText('building by building')
+  await expect(panel.getByRole('link', { name: /Every place, as a list/ })).toContainText('without the map')
+
+  // One group open at a time: opening Stories closes Explore.
+  await nav.getByRole('button', { name: 'Stories' }).click()
+  await expect(panel).toBeHidden()
+  await expect(page.locator('#nav-stories')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  // Following a link closes the list and marks the page.
+  await button.click()
+  await panel.getByRole('link', { name: /Every place, as a list/ }).click()
+  await expect(page).toHaveURL(/\/places$/)
+  await expect(panel).toBeHidden()
+  await expect(page.locator('[data-nav-group="explore"]')).toHaveAttribute('data-current', 'true')
+  await button.click()
+  await expect(panel.getByRole('link', { name: /Every place, as a list/ })).toHaveAttribute('aria-current', 'page')
+  await expect(panel.getByRole('link', { name: /The 3D map/ })).not.toHaveAttribute('aria-current', /.+/)
+
+  // A place's record and the Village's business records belong to their section.
+  await page.goto('/places/roy-jenkins-pool')
+  await button.click()
+  await expect(panel.getByRole('link', { name: /Every place, as a list/ })).toHaveAttribute('aria-current', 'true')
+  await page.goto('/village/records')
+  await button.click()
+  await expect(panel.getByRole('link', { name: /The Village/ })).toHaveAttribute('aria-current', 'true')
+  await expect(page.locator('[data-nav-group="stories"]')).not.toHaveAttribute('data-current', /.+/)
+})
+
+test('without scripts, Explore is a link to the 3D map', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } })
+  const page = await context.newPage()
+  await offline(page)
+  await page.goto('/about')
+  await expect(page.locator('[data-nav-group="explore"] a.navGroupButton')).toHaveAttribute('href', '/explore')
+  await context.close()
+})
+
 for (const width of [390, 320]) {
-  test(`the phone menu lists all three Stories links under a label · ${width}`, async ({ page }) => {
+  test(`the phone menu lists the Explore and Stories links under their labels · ${width}`, async ({ page }) => {
     await offline(page)
     await page.setViewportSize({ width, height: 844 })
     await page.goto('/')
@@ -105,9 +176,14 @@ for (const width of [390, 320]) {
     await menu.click()
     const nav = page.getByRole('navigation', { name: 'Main' })
     await expect(nav.getByRole('button', { name: 'Stories' })).toBeHidden()
-    await expect(nav.locator('.navGroupLabel')).toBeVisible()
+    await expect(nav.locator('[data-nav-group="stories"] .navGroupLabel')).toBeVisible()
     await expect(nav.getByRole('list', { name: 'Stories' })).toBeVisible()
     for (const href of storyHrefs) await expect(nav.locator(`a[href="${href}"]`)).toBeVisible()
+    await expect(nav.locator('[data-nav-group="explore"] .navGroupLabel')).toBeVisible()
+    await expect(nav.getByRole('list', { name: 'Explore' })).toBeVisible()
+    for (const href of exploreHrefs) await expect(nav.locator(`#nav-explore a[href="${href}"]`)).toBeVisible()
+    for (const link of await nav.locator('#nav-explore a').all())
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(40)
     for (const link of await nav.locator('#nav-stories a').all())
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(40)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)

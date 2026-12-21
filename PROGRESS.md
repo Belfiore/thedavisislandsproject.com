@@ -1,3 +1,13 @@
+# The Explore group in the header · December 21, 2026
+
+Branch `claude/tender-goldberg-thhxgt`, stacked on `claude/overnight-home-brand-stories` (the homepage and navigation pull request) at `b56c7bc`. The first of four steps that make Explore the place where the island's places and stories meet. Not merged and not deployed. Only the header and its tests changed: nothing under `research/` or `data/`, and no atlas code.
+
+- **Explore is a group, like Stories.** Its button shows three links, each with a line saying how it differs: The 3D map (`/explore`), The Village (`/village`) and Every place, as a list (`/places`). It uses the same disclosure as Stories: one group open at a time, Escape or a press outside closes it, the page you are on is marked `aria-current="page"`, and a page inside a section (a place's record under the list, the Village's records) marks that section. Before scripts load, Explore is a plain link to the 3D map. The phone menu lists the three links under an "Explore" label, as it does the Stories links.
+- **The top row is shorter.** Home, Explore, DPD Houses, Values, Branding, Stories, Storms, Archive, About. "The Village" and "Places" moved into the Explore group, so the row no longer has three separate ways into the same places.
+- `site-nav.tsx` now has one `NavGroup` for both groups, so they cannot drift apart.
+
+**Checks (2026-12-21), on the branch.** `npm run typecheck` clean; `npm test` 310 of 310; `npm run build` passes; `npm run test:e2e` 177 of 177, with two new tests in `navigation.spec.ts` (the Explore group's links, notes and current marking; Explore as a link without scripts) and the phone and fit tests extended to the Explore group. Browser tests ran on the container's Chromium through a wrapper config that only sets the browser path, the results folder and traces off.
+
 # Homepage, Stories navigation and historical branding · December 21, 2026
 
 Branch `claude/overnight-home-brand-stories`, from main at `55479ce`. Not merged and not deployed. Nothing under `research/` or `data/` was edited; no atlas, renderer, storm, Resident Stories backend, authentication or database code was changed, and no package, font or archival image was added. The plan and audit, the writing review (every changed line against its original) and the design review are in `docs/pull-requests/overnight-home-brand-stories/`, with before and after screenshots.

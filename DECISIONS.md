@@ -377,3 +377,10 @@ The four island events (two crashes, a fire, a landing) are pinned as diamonds f
 
 Research's island-wide counts from the Tampa city directories (1931 to 1961, as Kite-Powell tabulated them, src-4219) are shown in the year panel from 1931 until the 1965 reading, labelled Unverified, with their claims and sources. They count listed addresses, not standing buildings, and are never added to or compared as equal with the lot readings. The compiler fails if a count loses its claim or its class changes.
 
+# Decisions · 2026-12-21
+
+## Explore gathers the map, the Village and the list in the header
+
+The header had Explore, The Village and Places as three separate items, and the owner found that they read as overlapping pages. Explore is now a group like Stories, with three links: The 3D map, The Village, and Every place, as a list. Each link has one line saying what it is, so a reader can tell the list (which works without WebGL) from the map. The owner chose this wording and the list form on 21 December 2026. `/village` and `/places` keep their addresses.
+
+Considered and rejected: a single Explore link with the Village and the list reached only from inside the map (the list must stay reachable without the 3D map); an ARIA menu (the disclosure pattern the Stories group already uses keeps Tab working as it does everywhere else).

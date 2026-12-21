@@ -154,8 +154,8 @@ nav a[aria-current]:after {
   left: 0;
   right: 0;
 }
-/* The Stories group in the header (site-nav.tsx). On a wide screen, a button that shows the three
-   Stories addresses in a panel under it; in the phone menu, a label with the three links under it. */
+/* The Explore and Stories groups in the header (site-nav.tsx). On a wide screen, a button that shows
+   the group's three addresses in a panel under it; in the phone menu, a label with the links under it. */
 .navGroup {
   position: relative;
   display: flex;
@@ -740,7 +740,7 @@ dialog::backdrop {
     left: 46%;
   }
 }
-/* Eleven sections do not fit beside the brand below 1181 px: use the menu. */
+/* The sections do not fit beside the brand below 1181 px: use the menu. */
 @media (max-width: 1180px) {
   .menu {
     display: flex;
@@ -776,7 +776,7 @@ dialog::backdrop {
   nav a[aria-current]:after {
     display: none;
   }
-  /* In the phone menu the three Stories links are always listed, under a label. */
+  /* In the phone menu each group's links are always listed, under its label. */
   .navGroup {
     display: block;
   }

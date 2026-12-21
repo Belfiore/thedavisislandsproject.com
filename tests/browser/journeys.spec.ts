@@ -101,7 +101,7 @@ test('mobile navigation and reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await page.getByRole('button', { name: 'Open navigation' }).click()
-  await page.getByRole('link', { name: 'Explore', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^The 3D map/ }).click()
   // The pins crowd at the island's full extent on a phone, so the folded directory finds the pool.
   const directory = page.locator('.lmDirectory.floating')
   await directory.getByRole('button', { name: '24 Landmarks' }).click()
