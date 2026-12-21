@@ -170,7 +170,7 @@ export const patterns: Pattern[] = [
     name: 'Cruise departures',
     basis: 'plausible assumption',
     unstated: true,
-    note: 'Cruise ships leaving in the afternoon, around 3 to 4 PM as the brief states it: one casts off at 3:50 PM every day, another at 3:30 PM on the days two or more call, and a third at 3:10 PM on the days three do, Saturday and Sunday. Each is turned in the basin at the head of Sparkman Channel and goes down Sparkman Channel and Cut D to the open bay, with a tug by her in the harbour, and is gone off the map about half an hour after casting off. No sailing schedule was read: the hours, how many call on each day of the week, the berths and the ships are the atlas’s choices, and no ship is a line’s.',
+    note: 'Cruise ships leaving in the afternoon, around 3 to 4 PM as the brief states it: one casts off at 3:50 PM every day, another at 3:30 PM on the days two or more call, and a third at 3:10 PM on the days three do, Saturday and Sunday. Each is turned in the basin at the head of Sparkman Channel and goes down Sparkman Channel and Cut D to the open bay, escorted the whole way by a tug and a police boat, and is gone off the map about half an hour after casting off. No sailing schedule was read: the hours, how many call on each day of the week, the berths and the ships are the atlas’s choices, and no ship is a line’s.',
     drives: 'Cruise ships leaving the terminals on Ybor Channel and the turning channel, turned in the basin and away down the ship channel east of Davis Islands (life/shipping.ts).',
     applied: 'applied today',
     rule: 'A large ship keeps to the middle of the dredged channel on NOAA’s chart and is turned only in the basin. None is ever drawn in Seddon or Garrison Channel.',

@@ -570,7 +570,12 @@ export default function About() {
             lands at Tampa General every few minutes, and helicopter tours circle the island toward
             sunset. None follows a schedule or stands for any operator. The two rooftop pads are
             drawn where the scene’s dressing puts them, not from a survey of the roof, and the
-            tours lift from an apron because the atlas holds no helipad at the airport. Seen from
+            tours lift from an apron because the atlas holds no helipad at the airport. Cruise ships
+            come up the ship channel east of the island in the early morning and sail in the
+            afternoon, each with a tug and a police boat, and a freighter, a tanker and a barge come
+            and go on the atlas’s own hours. None is a real ship or any line’s, and no sailing list
+            was read. The shores beyond the island and the channel the ships keep to are drawn from
+            NOAA’s nautical charts and are not for navigation. Seen from
             far off, everything that moves is drawn larger than life so that it can be found. The
             time panel has a switch that turns all of it off.{' '}
             Only the street lamps the Village survey records as lanterns or cobra heads glow after
