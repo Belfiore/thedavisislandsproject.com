@@ -8,14 +8,16 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
 import { MasterTimeline } from '../src/components/creation/timeline'
+import { MasterTimeline as InterwarTimeline } from '../src/components/interwar/timeline'
 import catalog from '../src/content/catalog.generated.json'
-import { chapters, evidenceText } from '../src/content/creation'
+import { evidenceText } from '../src/content/creation'
 import { eitherDate, eventDate, sortKey } from '../src/content/dates'
 import { essays } from '../src/content/essays'
 import { group } from '../src/content/evidence'
 import { collection } from '../src/content/photographs'
 import { stories } from '../src/content/stories'
 import {
+  cardsForChapter,
   categories,
   categoryOrder,
   claimById,
@@ -24,6 +26,7 @@ import {
   milestoneBySlug,
   milestones,
   rows,
+  seriesChapters,
   sourceById,
   storyLink,
   timelineData,
@@ -47,6 +50,7 @@ const otp = json('src/content/old-tampa-photos.generated.json') as { events: { i
 const houses = json('src/content/dp-davis-houses-compiled.json') as { houses: { slug: string }[]; timeline: { id: string }[] }
 const storms = json('src/content/storms-compiled.json') as { storms: { id: string }[] }
 const creationTimeline = json('src/content/creation.generated.json').timeline as { id: string }[]
+const interwarTimeline = json('src/content/interwar.generated.json').timeline as { id: string }[]
 
 test('the published files are exactly what the compiler makes from research', () => {
   assert.ok(existsSync('src/content/timeline.generated.json'), 'run npm run catalog')
@@ -205,7 +209,10 @@ test('every cited claim, conflict and source is in the file, and every card link
       for (const member of conflictById(id).members) for (const s of claimById(member).sources) assert.ok(sourceById(s), s)
     for (const w of m.waived) assert.ok(w.reason.trim(), m.slug + ' ' + w.id)
     const story = m.links.story
-    if (story?.kind === 'chapter') assert.ok(chapters.some((c) => c.slug === story.slug), story.slug)
+    if (story?.kind === 'chapter') {
+      assert.ok(seriesChapters[story.series].some((c) => c.slug === story.slug), story.series + '/' + story.slug)
+      assert.equal(story.href, `/stories/${story.series}/${story.slug}`)
+    }
     if (story?.kind === 'story') assert.ok(stories.some((s) => s.slug === story.slug), story.slug)
     if (story) assert.equal(storyLink(m)!.href, story.href)
     else assert.equal(storyLink(m), null)
@@ -318,7 +325,7 @@ test('rows: counts, ids, links, labels and the titles the Village page uses', ()
   const count = (k: string) => rows.filter((r) => r.category === k).length
   assert.deepEqual(
     Object.fromEntries(categoryOrder.filter((k) => k !== 'memories').map((k) => [k, count(k)])),
-    { storms: 22, landmarks: 9, village: 22, davis: 10, sky: 6, law: 23, maps: 9 },
+    { storms: 22, landmarks: 14, village: 23, davis: 10, sky: 8, law: 24, maps: 10 },
   )
   for (const c of categories)
     assert.equal(c.count, c.key === 'main' ? 25 : c.key === 'memories' ? null : count(c.key), c.key)
@@ -384,6 +391,8 @@ test('every row links to a page that shows it', () => {
     const url = new URL(r.href, 'https://example.test')
     if (r.source === 'creation')
       assert.ok(creationTimeline.some((e) => e.id === r.id) && r.href === '/stories/creation-1924-1926#timeline-' + r.id, r.id)
+    else if (r.source === 'interwar')
+      assert.ok(interwarTimeline.some((e) => e.id === r.id) && r.href === '/stories/interwar-1927-1945#timeline-' + r.id, r.id)
     else if (r.source === 'storms') assert.ok(storms.storms.some((s) => s.id === r.id) && url.searchParams.get('event') === r.id, r.id)
     else if (r.source === 'houses') assert.ok(houses.timeline.some((e) => e.id === r.id) && url.hash === '#event-' + r.id, r.id)
     else if (r.source === 'old-tampa-photos') assert.ok(otp.events.some((e) => e.id === r.id && url.pathname === '/places/' + e.slug), r.id)
@@ -420,6 +429,46 @@ test('every creation row lands on its own row of the master timeline', (t) => {
     const target = decodeURIComponent(new URL(r.href, 'https://example.test').hash.slice(1))
     assert.ok(list.includes(` id="${target}"`), `${r.href} has no row with id "${target}" on the creation page`)
   }
+})
+
+test('every interwar row lands on its own row of the After the Boom master timeline', () => {
+  // The series page shows the whole list (no starting era), so every row is on it.
+  assert.match(readFileSync('src/app/stories/interwar-1927-1945/page.tsx', 'utf8'), /<MasterTimeline\s*\/>/)
+  const html = renderToStaticMarkup(createElement(InterwarTimeline))
+  const list = html.slice(html.indexOf('<ol'))
+  const interwar = rows.filter((r) => r.source === 'interwar')
+  assert.equal(interwar.length, 10)
+  for (const r of interwar) {
+    const target = decodeURIComponent(new URL(r.href, 'https://example.test').hash.slice(1))
+    assert.ok(list.includes(` id="${target}"`), `${r.href} has no row with id "${target}" on the series page`)
+  }
+})
+
+test('every event a series timeline publishes is a card, a row or a suppression with a reason', () => {
+  const covered = new Set((inputs.rows.covered as { id: string }[]).map((c) => c.id))
+  const suppressed = new Set(timelineData.suppressed.map((s) => s.id))
+  for (const e of [...creationTimeline, ...interwarTimeline]) {
+    const onCard = covered.has(e.id) || milestones.some((m) => m.events.includes(e.id))
+    const asRow = rows.some((r) => r.id === e.id)
+    assert.equal([onCard, asRow, suppressed.has(e.id)].filter(Boolean).length, 1, e.id)
+  }
+})
+
+test('cards link to the series chapter that tells them, and the chapter links back', () => {
+  const slugs = (series: Parameters<typeof cardsForChapter>[0], slug: string) =>
+    cardsForChapter(series, slug).map((m) => m.slug)
+  assert.deepEqual(slugs('interwar-1927-1945', 'a-hospital-on-the-park'), ['1927-hospital'])
+  assert.deepEqual(slugs('after-1945', 'the-island-fills-up'), ['1945-10-22-new-owners', '1957-03-23-island-fills-in'])
+  assert.deepEqual(slugs('after-1945', 'venetian-and-the-second-bridge'), ['1966-twin-bridges'])
+  assert.deepEqual(storyLink(milestoneBySlug('1927-hospital')!), {
+    href: '/stories/interwar-1927-1945/a-hospital-on-the-park',
+    title: 'A Hospital on the Park',
+  })
+  for (const series of ['creation-1924-1926', 'interwar-1927-1945', 'after-1945'])
+    assert.match(
+      readFileSync(`src/app/stories/${series}/[chapter]/page.tsx`, 'utf8'),
+      new RegExp(`cardsForChapter\\('${series}', chapter\\.slug\\)`),
+    )
 })
 
 test('the compiler stops on a card that breaks a rule', () => {
@@ -562,6 +611,7 @@ test('the compiler stops on a card that breaks a rule', () => {
   rejects({ ...pool, links: { ...pool.links, map: { place: 'nowhere' } } }, /unknown place nowhere/)
   rejects({ ...pool, links: { ...pool.links, map: { layer: 'houses', house: 'nowhere' } } }, /unknown house nowhere/)
   rejects({ ...pool, links: { ...pool.links, story: 'Not A Slug' } }, /bad story link/)
+  rejects({ ...pool, links: { ...pool.links, story: 'stories-1999/a-chapter' } }, /bad story link/)
 })
 
 test('the compiler stops when the list of cards or the rows break a rule', () => {

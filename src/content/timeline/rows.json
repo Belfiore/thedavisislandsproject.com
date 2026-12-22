@@ -80,6 +80,22 @@
     {
       "id": "wf-seaplane-basin-1934",
       "reason": "The airport's June 1934 milestone, repeated word for word on the seaplane basin. Covered by the airport card"
+    },
+    {
+      "id": "evt-12001",
+      "reason": "Repeats the Stone & Webster card"
+    },
+    {
+      "id": "evt-12004",
+      "reason": "Repeats the hospital card"
+    },
+    {
+      "id": "evt-12008",
+      "reason": "Repeats the pool card"
+    },
+    {
+      "id": "evt-12011",
+      "reason": "Repeats the airport card"
     }
   ],
   "categories": {
@@ -110,10 +126,16 @@
     "landmarks": [
       "evt-0021",
       "evt-0029",
-      "evt-9908"
+      "evt-9908",
+      "evt-12002",
+      "evt-12003",
+      "evt-12006",
+      "evt-12007",
+      "evt-12012"
     ],
     "village": [
-      "evt-0030"
+      "evt-0030",
+      "evt-12005"
     ],
     "davis": [
       "evt-9401",
@@ -129,7 +151,9 @@
     ],
     "sky": [
       "evt-11002",
-      "evt-0004"
+      "evt-0004",
+      "evt-12010",
+      "evt-12014"
     ],
     "law": [
       "evt-0002",
@@ -154,12 +178,14 @@
       "evt-2203",
       "evt-2204",
       "evt-2207",
-      "evt-2209"
+      "evt-2209",
+      "evt-12009"
     ],
     "maps": [
       "evt-0005",
       "evt-0031",
-      "evt-0032"
+      "evt-0032",
+      "evt-12013"
     ]
   },
   "villageSales": {

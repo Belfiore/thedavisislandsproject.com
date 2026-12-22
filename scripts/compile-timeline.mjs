@@ -614,10 +614,12 @@ export function checkMilestone(m, ctx) {
   const story = m.links?.story ?? null
   let storyLink = null
   if (story) {
-    const chapter = /^creation-1924-1926\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(story)
+    // A chapter of one of the Island Stories series ("after-1945/the-island-fills-up"), or a story.
+    // The chapter itself is looked up when the page is built (storyLink in src/content/timeline.ts).
+    const chapter = /^(creation-1924-1926|interwar-1927-1945|after-1945)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(story)
     need(!!chapter || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(story), `bad story link ${story}`)
     storyLink = chapter
-      ? { kind: 'chapter', slug: chapter[1], href: '/stories/' + story }
+      ? { kind: 'chapter', series: chapter[1], slug: chapter[2], href: '/stories/' + story }
       : { kind: 'story', slug: story, href: '/stories/' + story }
   }
   if (page) {
@@ -822,13 +824,16 @@ function buildRows(inputs, ctx, milestones) {
     }
   }
 
-  // What the site already publishes, by research id, from the first source in priority order.
+  // What the site already publishes, by research id, from the first source in priority order. The
+  // series timelines are the creation series' (1860 to 1934) and After the Boom's (1926 to 1945); an
+  // event both publish keeps its creation row.
   const published = new Map()
   const publish = (source, list) => {
     for (const rec of list) if (!published.has(rec.id)) published.set(rec.id, { source, rec })
   }
   publish('storms', compiled.storms.storms)
   publish('creation', compiled.creation.timeline)
+  publish('interwar', compiled.interwar.timeline)
   publish('houses', compiled.houses.timeline)
   publish('village-sales', compiled.village.sales)
   publish('old-tampa-photos', compiled.otp.events)
@@ -895,6 +900,18 @@ function buildRows(inputs, ctx, milestones) {
         evidence_class: rec.evidence_class,
         evidence: evidenceText[rec.evidence_class],
         href: '/stories/creation-1924-1926#timeline-' + id,
+        source,
+        events: [id],
+      })
+    } else if (source === 'interwar') {
+      add({
+        id,
+        category,
+        when: whenOf(rec.start, rec.end, rec.precision),
+        title: cleanTitle(rec.title),
+        evidence_class: rec.evidence_class,
+        evidence: evidenceText[rec.evidence_class],
+        href: '/stories/interwar-1927-1945#timeline-' + id,
         source,
         events: [id],
       })
@@ -1379,6 +1396,7 @@ export function loadInputs() {
     register: readFileSync('research/reports/conflicts.md', 'utf8'),
     compiled: {
       creation: read('src/content/creation.generated.json'),
+      interwar: read('src/content/interwar.generated.json'),
       storms: read('src/content/storms-compiled.json'),
       houses: read('src/content/dp-davis-houses-compiled.json'),
       village: read('src/content/village.generated.json'),

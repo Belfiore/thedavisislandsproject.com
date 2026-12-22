@@ -7,6 +7,8 @@
 // (src/components/timeline/memories.ts) and never compiled.
 import data from './timeline.generated.json'
 import { chapterHref, chapters } from './creation'
+import { chapterHref as interwarHref, chapters as interwarChapters } from './interwar'
+import { chapterHref as afterHref, chapters as afterChapters } from './after-1945'
 import { sortKey } from './dates'
 import { stories } from './stories'
 
@@ -110,7 +112,10 @@ export type Milestone = {
   links: {
     /** '/explore?...' or '/explore'. */
     map: string
-    story: null | { kind: 'story' | 'chapter'; slug: string; href: string }
+    story:
+      | null
+      | { kind: 'story'; slug: string; href: string }
+      | { kind: 'chapter'; series: ChapterSeries; slug: string; href: string }
     page: null | { href: string; text: string }
   }
 }
@@ -125,7 +130,16 @@ export type TimelineRow = {
   /** The evidence word. A storm with no island record reads "No island record found". */
   evidence: string
   href: string
-  source: 'storms' | 'creation' | 'houses' | 'village-sales' | 'village-changes' | 'old-tampa-photos' | 'buildout' | 'waterfront'
+  source:
+    | 'storms'
+    | 'creation'
+    | 'interwar'
+    | 'houses'
+    | 'village-sales'
+    | 'village-changes'
+    | 'old-tampa-photos'
+    | 'buildout'
+    | 'waterfront'
   /** The research events behind the row (none for village changes and buildout readings). */
   events: string[]
   thumb: null | { src: string; width: number; height: number; alt: string; credit: string }
@@ -191,24 +205,37 @@ export function eraOfSortKey(key: string): EraKey {
   return era.key
 }
 
-/**
- * The cards whose story link names this Island Story (kind 'story') or creation chapter (kind
- * 'chapter', by the chapter's own slug), in timeline order. The story's page links back to each.
- */
-export const cardsForStory = (slug: string, kind: 'story' | 'chapter' = 'story') =>
-  milestones.filter((m) => m.links.story?.kind === kind && m.links.story.slug === slug)
+/** The Island Stories series whose chapters a card can link to, by the series' slug. */
+export type ChapterSeries = 'creation-1924-1926' | 'interwar-1927-1945' | 'after-1945'
+/** Each series' chapters, as a card's story link names them: slug, title and page. */
+export const seriesChapters: Record<ChapterSeries, { slug: string; title: string; href: string }[]> = {
+  'creation-1924-1926': chapters.map((c) => ({ slug: c.slug, title: c.title, href: chapterHref(c) })),
+  'interwar-1927-1945': interwarChapters.map((c) => ({ slug: c.slug, title: c.title, href: interwarHref(c) })),
+  'after-1945': afterChapters.map((c) => ({ slug: c.slug, title: c.title, href: afterHref(c) })),
+}
+
+/** The cards whose story link names this Island Story, in timeline order. The story's page links back to each. */
+export const cardsForStory = (slug: string) =>
+  milestones.filter((m) => m.links.story?.kind === 'story' && m.links.story.slug === slug)
+
+/** The cards whose story link names this chapter of a series, in timeline order. The chapter links back to each. */
+export const cardsForChapter = (series: ChapterSeries, slug: string) =>
+  milestones.filter((m) => {
+    const link = m.links.story
+    return link?.kind === 'chapter' && link.series === series && link.slug === slug
+  })
 
 /** The card that tells a research event, if any: the storms page links to the card for evt-1222. */
 export const cardWithEvent = (id: string) => milestones.find((m) => m.events.includes(id))
 
-/** The Island Story or creation chapter a card links to, with its title for the link's name. */
+/** The Island Story or series chapter a card links to, with its title for the link's name. */
 export function storyLink(m: Milestone): { href: string; title: string } | null {
   const link = m.links.story
   if (!link) return null
   if (link.kind === 'chapter') {
-    const chapter = chapters.find((c) => c.slug === link.slug)
-    if (!chapter) throw new Error(`Timeline card ${m.slug} links to unknown chapter ${link.slug}`)
-    return { href: chapterHref(chapter), title: chapter.title }
+    const chapter = seriesChapters[link.series]?.find((c) => c.slug === link.slug)
+    if (!chapter) throw new Error(`Timeline card ${m.slug} links to unknown chapter ${link.series}/${link.slug}`)
+    return { href: chapter.href, title: chapter.title }
   }
   const story = stories.find((s) => s.slug === link.slug)
   if (!story) throw new Error(`Timeline card ${m.slug} links to unknown story ${link.slug}`)

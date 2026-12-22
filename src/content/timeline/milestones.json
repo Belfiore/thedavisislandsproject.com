@@ -642,7 +642,7 @@
       "precision": "year"
     },
     "title": "A hospital on the island",
-    "text": "Tampa Municipal Hospital opened with 186 beds and the Gordon Keller School of Nursing. It became Tampa General Hospital in 1956.",
+    "text": "Tampa Municipal Hospital opened with the Gordon Keller School of Nursing. It became Tampa General Hospital in 1956.",
     "claim_refs": [
       "clm-9302",
       "clm-9303",
@@ -656,7 +656,9 @@
     "conflict_refs": [
       "cfl-4202"
     ],
-    "conflicts_waived": {},
+    "conflicts_waived": {
+      "cfl-1211": "About the bed count at opening. The text states no bed count."
+    },
     "number_notes": {},
     "photo_state": "photo",
     "photo": {
@@ -683,7 +685,7 @@
         "landmark": "tampa-general-hospital",
         "year": 1927
       },
-      "story": null,
+      "story": "interwar-1927-1945/a-hospital-on-the-park",
       "page": null
     }
   },
@@ -900,7 +902,7 @@
       "map": {
         "year": 1945
       },
-      "story": null,
+      "story": "after-1945/the-island-fills-up",
       "page": null
     }
   },
@@ -980,7 +982,7 @@
       "map": {
         "year": 1957
       },
-      "story": null,
+      "story": "after-1945/the-island-fills-up",
       "page": null
     }
   },
@@ -1017,7 +1019,7 @@
         "landmark": "davis-islands-bridges",
         "year": 1966
       },
-      "story": null,
+      "story": "after-1945/venetian-and-the-second-bridge",
       "page": null
     }
   },
