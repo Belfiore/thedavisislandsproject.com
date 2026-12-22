@@ -35,9 +35,11 @@ test('browsing photographs keeps the place, year, address and sidebar scroll, an
   await page.keyboard.press('Enter')
   const gallery = page.locator('dialog.photoViewer')
   await expect(gallery).toBeVisible()
-  // Zoom, then step on: the next photograph starts whole.
-  await page.keyboard.press('+')
+  // Zoom, then step on: the next photograph starts whole. The zoom controls appear, and the keys
+  // work, once the photograph has loaded; a key pressed before that is ignored.
   const level = gallery.locator('.zoomLevel')
+  await expect(level).toHaveText('100%')
+  await page.keyboard.press('+')
   await expect(level).toHaveText('150%')
   await page.keyboard.press('0')
   await expect(level).toHaveText('100%')
