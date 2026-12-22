@@ -35,10 +35,18 @@ export default defineConfig({
   webServer: process.env.TEST_URL
     ? undefined
     : [
-        { command: 'npm run start -- --port ' + port, url: baseURL, timeout: 45000 },
+        {
+          // Each server gets its own copy of the build before either answers. The fixture
+          // server regenerates the homepage, and a later run must still copy the build itself.
+          command:
+            'rm -rf .next-fixture .next-hosted && cp -a .next .next-fixture && cp -a .next .next-hosted && NEXT_DIST_DIR=.next-fixture npm run start -- --port ' +
+            port,
+          url: baseURL,
+          timeout: 45000,
+        },
         {
           command:
-            'rm -rf .next-hosted && cp -a .next .next-hosted && env -u DIP_LOCAL_REVIEW -u DIP_TEST_FOLDER -u DIP_TEST_KEY -u RESIDENT_STORIES_FIXTURE -u RESIDENT_STORIES_FIXTURE_ADMINS NEXT_DIST_DIR=.next-hosted npm run start -- --port ' +
+            'for i in $(seq 1 100); do [ -f .next-hosted/BUILD_ID ] && break; sleep 0.2; done && env -u DIP_LOCAL_REVIEW -u DIP_TEST_FOLDER -u DIP_TEST_KEY -u RESIDENT_STORIES_FIXTURE -u RESIDENT_STORIES_FIXTURE_ADMINS NEXT_DIST_DIR=.next-hosted npm run start -- --port ' +
             (port + 1),
           url: 'http://127.0.0.1:' + (port + 1),
           timeout: 45000,
