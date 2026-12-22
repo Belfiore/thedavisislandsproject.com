@@ -10,6 +10,8 @@ Branch `cursor/simplify-phone-layout-2a49`, from main at `45e28bb`. Not merged a
 
 **Checks.** `npm run typecheck` clean. `npm test` 508 of 508. `npm run build` passes. `npm run test:e2e` (`CHROME_CHANNEL=chrome SOFTWARE_GL=1`): 227 of 231. The three `village-view.spec.ts` failures look for top-level header links named Explore and The Village, which now sit in the Explore group; the same three fail on main. The phone walk test passed on a rerun after focusing the street slider.
 
+**Follow-up.** GitHub Foundation checks hit the 30-minute job limit during browser tests. Pin clustering now runs only on a phone, about eight times a second, so it does not add a second animation loop on desktop. The job limit is 45 minutes so the suite can finish.
+
 # A race in the panel resize test · December 21, 2026
 
 Branch `claude/fix-panel-resize-race`, from main at `55479ce`. Not merged and not deployed. Only `tests/browser/identity.spec.ts` changed; the panel and its handle are unchanged.

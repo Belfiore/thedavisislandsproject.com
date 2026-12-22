@@ -77,7 +77,7 @@ export function PinClusters({
   useEffect(() => {
     if (!stage) return
     const mq = window.matchMedia(phoneQuery)
-    let frame = 0
+    let timer = 0
     let stopped = false
 
     const clear = () => {
@@ -93,12 +93,12 @@ export function PinClusters({
 
     const tick = () => {
       if (stopped) return
-      frame = requestAnimationFrame(tick)
       if (!mq.matches) {
         clear()
         setClusters((c) => (c.length ? [] : c))
         return
       }
+      timer = window.setTimeout(tick, 120)
       const box = stage.getBoundingClientRect()
       const pins: Pin[] = []
       for (const el of stage.querySelectorAll<HTMLElement>('[data-lm-pin], [data-event-pin], [data-place-dot], [data-house]')) {
@@ -135,10 +135,20 @@ export function PinClusters({
       })
     }
 
-    frame = requestAnimationFrame(tick)
+    const start = () => {
+      window.clearTimeout(timer)
+      if (mq.matches) tick()
+      else {
+        clear()
+        setClusters((c) => (c.length ? [] : c))
+      }
+    }
+    start()
+    mq.addEventListener('change', start)
     return () => {
       stopped = true
-      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+      mq.removeEventListener('change', start)
       clear()
     }
   }, [stage])
