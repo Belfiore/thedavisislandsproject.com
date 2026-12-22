@@ -18,3 +18,9 @@ Updated 2026-12-18 after Creation and Land Boom Story Pack 1924-1926 (Batch 99xx
 1. Read the November 1927 Tribune dedication issue, the September 1929 pool article, and the October 1945 Frankland sale report if library access is available (A12001, A12002, A12019).
 2. Examine the 1937 WPA airport report and dedication program, and georeference the 1944 USGS Tampa quad (A12003, A12007).
 3. Search for the 1927 *Story of Tampa* film and any other 1927-1945 Davis Islands moving image (A12005).
+
+## Update 2026-12-22 after timeline gaps batch 130xx
+
+1. **Ingest Batch 130xx into `/timeline` after `main` Playwright tests are fixed:** Once PR #65's 5 failing browser tests are resolved on `main` and this PR is merged, hand `research/timeline-gaps-130xx/part-b-answers.json` (and `cfl-1301` through `cfl-1305`) to the `/timeline` build so it uses the corrected golf course dates (31 Dec 1954 closure, 29 Apr 1955 plat), distinguishes DICA's 1956 existence from its 15 May 1974 incorporation, and links the new 2008-2024 cleared photos.
+2. **Owner photography for 1990s-present timeline cards (Part C #2):** Seb's own present-day photographs of the bridges, Village, Roy Jenkins Pool, TGH tower, yacht basin, airport, seawall, and 116 W Davis Blvd remain the fastest way to fill the modern visual gap with clear rights.
+3. **Library microfilm / HCPLC newspaper pulls (A13001) and browser check of Florida Memory (A13002):** Pull the 1924-1925, 1945, and 1965-1967 Tampa Tribune articles if library access is available, and verify Florida Memory items `68250` and `33633` in a browser.

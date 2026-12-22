@@ -4,6 +4,13 @@
 - Added conflicts `cfl-8213` (steward accounts), `cfl-8214` (cash), `cfl-8215` (divorce purpose of the voyage) and `cfl-8216` (bathing-beauty billing). `cfl-8212` now includes Milton’s fuller TampaPix retelling (`clm-8291`).
 - Family genealogy on the TampaPix page was not catalogued.
 
+
+## 2026-12-22 - Timeline gap research (Part B, B1-B19) and post-1960 photographs (Batch 130xx)
+
+- Added `research/timeline-gaps-130xx/` (`part-b-answers.md`, `part-b-answers.json`, `README.md`, and `catalog/` with `src-13001..13016`, `clm-13001..13013`, `evt-13001..13004`, `ast-13001..13019`).
+- Verified primary records for DICA incorporation (15 May 1974, Sunbiz #729677) and 1956 *amicus curiae* existence (*Burnham v. Davis Islands, Inc.*, 87 So. 2d 97), NRHP MPS `64500118` and `89000968-89000970`, FHWA NBI bridges (`105605`, `105606`, `105625`, `105626`), golf course closure (31 Dec 1954) and Byars-Thompson plat (29 Apr 1955), October 1926 primary D. P. Davis newspapers (*Evening Star*, *Washington Times*), 1967 USF Gandy Coliseum demolition photo, FEMA/DVIDS 2024 post-Milton Davis Islands photos, and live USGS STN API check (0 Hurricane Helene HWMs on Davis Islands).
+- Logged conflicts `cfl-1301` through `cfl-1305` in `research/reports/conflicts.md` and updated `research-log.md`, `gaps.md`, `acquisition-queue.md`, `coverage-report.json`, and `next-assignment.md`.
+
 ## 2026-12-20 (Batch 120xx: Interwar Island story pack, 1927-1945)
 
 - New topic package `research/stories/interwar-1927-1945/` with a footnoted narrative, timeline, and catalog JSON: `src-12001`..`src-12020`, `ast-12001`..`ast-12011`, `clm-12001`..`clm-12038`, `evt-12001`..`evt-12014`.
