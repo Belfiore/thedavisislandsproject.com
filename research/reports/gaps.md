@@ -201,3 +201,9 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
   - Browser verification of Florida Memory items (`68250`, `33633`, `274248`, `324680`) that returned HTTP 403 to automated fetches.
   - Per-item licence confirmation from USF Libraries for `gandy_aerials` (`317-322`, `1028`) and Gandy exhibit (`coliseum-bowling-demolition`) per `cfl-4204`.
   - No federal public-domain or CC BY photograph located for the 20 July 2012 C-17 landing at Peter O. Knight Airport (B17).
+
+## Update 2026-12-22 (Timeline Gaps Batch 131xx)
+
+- **Narrowed:** B9 now has three contemporary 1925 newspaper reports of the sellout, but none is the Tampa Tribune and none gives 24 October 1925 or $18,138,000. B8 and B10 have contemporary February 1925 magazine statements, without the dates. B16 still has no USGS high-water mark on Davis Islands, but the City of Tampa states 8 feet NAVD88 for the island in Helene, attributed to the East Bay tide gauge.
+- **New conflict:** cfl-1311, country club clubhouse demolition in 1966 versus a USF photograph catalogued 1973.
+- **Still open:** Tampa Tribune primaries for B4, B5, B8, B9, B10, B12 and B13. Openly licensed photographs from the 1990s. Rights-cleared C-17 photograph (B17). Davis-era plat images.

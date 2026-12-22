@@ -211,3 +211,10 @@ Draft for A9204 (not sent): "We're building a photo timeline for every shop on E
 - **A13001 (Library/microfilm, $0 via HCPLC card):** Tampa Tribune primary pulls for B8 (4-6 Oct 1924), B10 (8-10 Nov 1924), B9 (24-26 Oct 1925), B4 (1965 Venetian Apartments demolition), B3/B5 (1966 twin bridge opening, 1928 bridge disposition, Country Club demolition), and B13 (26-28 Jan 1967 Coliseum fire).
 - **A13002 (Browser check, $0):** Inspect Florida Memory items `68250` (2 Jan 1948 aerial) and `33633` (aerial from north) in a standard browser to record exact rights and call numbers (automated fetches returned HTTP 403).
 - **A13003 (Owner decision / USF Libraries inquiry draft, $0):** Confirm per-item Creative Commons licence with USF Libraries Special Collections for `gandy_aerials/317-322`, `1028`, and Coliseum demolition (`cfl-4204`). Do not contact USF without Seb's approval.
+
+## Update 2026-12-22 (Timeline Gaps Batch 131xx, no paid orders)
+
+- **A13101 (Browser check, $0):** University of Florida digital newspapers. Look for Tampa Tribune, 4-6 October 1924, 8-10 November 1924, 24-26 October 1925, and 1965-1966 country club and Venetian Apartments coverage. The site needs JavaScript; an API request returned HTTP 502.
+- **A13102 (Browser check, $0):** Hillsborough Clerk plat search, https://publicaccess.hillsclerk.com/oripublicaccess/ . Look for Plat Book 10 pages 52-58 and Plat Book 17 page 13. Same goal as A2. Do not order copies.
+- **A13103 (Browser check, $0):** USF gandy_aerials item pages, which returned HTTP 403 to automated requests. Read the rights statement on each page.
+- **A13104 (Library, $0 on site):** Dated photographs or aerials of the Davis Islands Country Club, 1964-1975, to resolve cfl-1311.

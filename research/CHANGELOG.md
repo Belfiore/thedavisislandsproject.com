@@ -1,3 +1,9 @@
+## 2026-12-22 - Timeline gap research, second pass (Batch 131xx)
+
+- Added research/timeline-gaps-131xx/ with src-13101..13112, clm-13101..13113 and ast-13101..13128 (link only).
+- Logged cfl-1311 (country club demolition year).
+- Updated research log, gaps, acquisition queue and next assignment.
+
 ## 2026-12-21 (Stories: TampaPix disappearance details for S008)
 
 - Added claims `clm-8290`–`clm-8305` from TampaPix `src-8217` (https://www.tampapix.com/dpdavis3.htm), attributing Kite-Powell material as that page presents it from *In Search of David Paul Davis*.

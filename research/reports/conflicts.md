@@ -901,3 +901,12 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - **Claim A:** USF Digital Commons catalogs `gandy_aerials/321` and `322` (bridge piers) as Creation Date `1960` (`circa 1960s-1970s`) and `gandy_aerials/317` through `320` (bridge construction) as Creation Date `1970` (`circa 1970s`) (`src-13010`).
 - **Claim B:** FHWA National Bridge Inventory (`src-13005`) records Structure `105605` and ramps `105625` and `105626` as Built **1966**.
 - **Assessment:** USF Creation Dates (`1960` and `1970`) appear to be decade placeholders rather than exact shoot years; the bridge construction photographs likely date from circa 1965-1966.
+
+## cfl-1311 Davis Islands Country Club clubhouse demolition year (1966 vs. a 1973 photograph)
+
+- **Claim A (demolished 1966):** Old Tampa Photos, as recorded in batch 130xx (B5, secondary only), states the clubhouse was put up for sale in 1964 and, having no takers, was demolished in 1966.
+- **Claim B (building standing, with a sale sign, catalogued 1973):** USF gandy_street/1974, "Islands Restaurant at Davis Island Country Club, Tampa", Creation Date 1973 (src-13110, ast-13117), shows a two-story Mediterranean Revival building signed "The Islands" with a "SALE" sign on the lawn. The preview resembles the June 1932 Burgert view of the country club, burgert/81 (src-13111): square tower, arched openings near the top of the tower, and an arcade. That resemblance is an interpretation (clm-13109).
+- **Possible reason:** The 1973 catalog date may be approximate, the restaurant may be a later building, or the 1966 demolition date may be wrong.
+- **Status:** Open. Do not change the 1966 date in timeline copy until the building is identified.
+- **Claims:** clm-13109
+- **To resolve:** Compare dated photographs or aerials from 1964-1975, and check Tampa Tribune 1966 and 1973 coverage of the country club or "The Islands" restaurant.

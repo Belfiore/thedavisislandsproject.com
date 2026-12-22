@@ -1,3 +1,10 @@
+## 2026-12-22 - Timeline gap research, second pass (Batch 131xx)
+
+- **Branch:** research/timeline-gaps-131xx, from the head of research/timeline-gaps-130xx (1d79957, PR #66, unmerged).
+- **Added:** research/timeline-gaps-131xx/ (README, part-b-followup.md, photos-1960-2007.md, maps-plats.md, and catalog/ with src-13101..13112, clm-13101..13113, ast-13101..13128). Conflict cfl-1311.
+- **Findings:** Contemporary 1925 reports of the sellout in The Evening Star (21 Oct and 1 Nov 1925) and The Washington Times (10 Dec 1925), none giving 24 Oct 1925. Suniland, February 1925, on the first unit sale and the early bridge, without dates. City of Tampa gives 8 feet NAVD88 for Davis Islands in Helene, attributed to the East Bay tide gauge. A USF photograph catalogued 1973 shows a country club building with a sale sign, which may conflict with the secondary 1966 demolition date (cfl-1311). 28 link-only photographs dated 1960-2007, 17 USF Gandy items whose pages state CC BY 3.0, and 11 Wikimedia Commons items (CC0 or CC BY 2.5).
+- **Limits:** No new open Tampa Tribune primary for B4, B8, B9, B10 or B12. No new Davis-era plat image. 1990s openly licensed photos still missing. USGS STN later returned HTTP 404 on recheck.
+
 # Research log
 
 
