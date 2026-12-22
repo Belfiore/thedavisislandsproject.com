@@ -38,6 +38,7 @@ import { categoryLabel, type CategoryKey } from '@/content/directory-filter'
 import { landmarkWanted, openYear } from '@/content/place-layer'
 import { storyBySlug, type StoryAnchor } from '@/content/story-places'
 import { StoryCard, StoryPins, YearStories, storyView, toldAt } from './story-layer'
+import { swimCaption, swimShown, swimSlug } from './wainwright'
 import { type AtlasData, type Building } from './geo'
 import { Footprints, ChevronLeft } from 'lucide-react'
 import { length } from './street/route'
@@ -167,7 +168,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
   // `?cam=east,south,zoom,bearing,tilt` opens the map on one exact view, for checking the drawing.
   const camera = params.get('cam')?.split(',').map(Number)
   const aim = mark ? { id: mark.slug, ...viewOf(mark) } : essayView ? { id: 'story-' + essay!.slug, ...essayView } : undefined
-  const view: View = { place, building, landmark: aim, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots }
+  const view: View = { place, building, landmark: aim, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots, stories: storiesOn }
   // The time of day is drawn for today's island only: an earlier year keeps its own still light.
   // `?at=2026-12-19T19:00` is a chosen time on Tampa's clock; with none the map follows the real time.
   const timed = year === present
@@ -565,10 +566,10 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     if (status === 'ready') engine.current?.life(lifeOn)
   }, [status, lifeOn])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: aim, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots })
+    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: aim, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots, stories: storiesOn })
     // `aim` follows `mark`, and `lots` follows `lotsAt` and `lotsNext`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [place, building, mark, essay, year, status, village, index, station, water, scale, shade, layer, house, compare, lotsAt, lotsNext])
+  }, [place, building, mark, essay, year, status, village, index, station, water, scale, shade, layer, house, compare, lotsAt, lotsNext, storiesOn])
   // The lot readings are fetched the first time a year with lots is shown.
   const lotsFetched = useRef(false)
   useEffect(() => {
@@ -898,6 +899,22 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           {status === 'ready' && storiesOn && (
             <StoryPins year={year} match={storyKept} active={essay?.slug} hovered={pointedAt} onSelect={openStory} onHover={setPointedAt} />
           )}
+          {status === 'ready' && swimShown(year, storiesOn) && !village && !walk && (
+            <button
+              type="button"
+              className={'wainwrightPin' + (essay?.slug === swimSlug ? ' active' : '')}
+              data-wainwright-pin={swimSlug}
+              aria-label="Island Story: The Olympian who swam around Davis Islands. Helen Wainwright, drawn swimming around the islands"
+              aria-pressed={essay?.slug === swimSlug}
+              onClick={() => openStory(swimSlug)}
+              style={{ visibility: 'hidden' }}
+            >
+              <i aria-hidden="true" />
+              <span className="lmPinLabel" aria-hidden="true">
+                Island Story · Helen Wainwright
+              </span>
+            </button>
+          )}
           {layer && status === 'ready' && <HousePins list={pinned} selected={house} onSelect={openHouse} />}
           {/* Close over East Davis from 1925 on, the map offers the Village view (scene.ts says when). */}
           {!village && !walk && status === 'ready' && year >= first && (
@@ -1170,6 +1187,11 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           <div className="mapNote">Modern map · Surveyed building outlines</div>
         ) : (
           <LandNote year={year} compare={compare} />
+        )}
+        {status === 'ready' && swimShown(year, storiesOn) && !village && !walk && !essay && (
+          <p className="swimCaption" data-wainwright-caption>
+            {swimCaption}
+          </p>
         )}
         {timed && showing && now !== undefined && status !== 'loading' && (
           <DayClock

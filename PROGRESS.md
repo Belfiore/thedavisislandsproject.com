@@ -1,3 +1,7 @@
+# Helen Wainwright on the 1926 map · December 22, 2026
+
+Branch `cursor/helen-wainwright-1926-swim-e7a3`, from main. Not merged and not deployed. The one missing piece of the Explore consolidation: she is drawn as a swimmer in the 1926 view only. She is not pinned, and no route is drawn. The newspaper report gives no surveyed course (clm-8264), and its date is the paper's, not the swim's. The approved plan left no recorded caption, so the map uses a cautious caption written from her Island Story. Her place is a function of time alone. She uses the atlas's one loop from #55, with no new timer. Reduced motion holds her still. A click opens her Island Story. `/timeline` is unchanged.
+
 # Sunset light and night trees · December 22, 2026
 
 Branch `cursor/atlas-sunset-night-trees-33dd`, from main at `45e28bb`. Not merged and not deployed. Notes and before and after pictures are in `docs/pull-requests/atlas-sunset-night-trees/`.
@@ -159,7 +163,7 @@ Branch `claude/explore-stories-layer`, stacked on `claude/explore-place-list` (o
 - **Story pages.** "See it on the map" on the Coliseum and hospital stories now opens the story's pin and card (`/explore?story=<slug>`); before, it opened the island with nothing selected. The pool, airport and East Davis stories still open their place record, and the crash story its event record, which have the photographs; the pool and airport links now say "See it on the map" in place of "Explore the island today".
 - **A switch.** "Island Stories" sits in On the map under More places and is kept in the address as `stories=0`.
 - **A fix.** Each switch in On the map is a hidden checkbox under a drawn track. The checkbox was placed against the whole map rather than its row, so it did not scroll with the sidebar, and at 1440 by 900 it made the page 131 px taller than the window, which let the page scroll under the map. It now sits in its row, and the track passes a press to it. A mouse, a finger and the keyboard all still toggle it.
-- **Helen Wainwright** is not drawn. She waits for the map's moving life (#55), and then appears in the 1926 view only.
+- **Helen Wainwright** was not drawn on that branch. She waited for the map's moving life (#55), and then appears in the 1926 view only.
 
 **Checks (2026-12-21), on the branch.** `npm run typecheck` clean. `npm test` 331 of 331, with 5 new in `tests/story-places.test.ts` (every story in one list once, every place a story names exists, the owner's choices, the records that name a story, the stories of a year). `npm run build` passes. `tests/browser/story-layer.spec.ts` (9 new, at 1440 and 390 pixels) passes, as do the layer, place, journey, landmark, event and drawer tests it touches; the full `npm run test:e2e` result is in the pull request. Browser tests ran on the container's Chromium through a wrapper config that only sets the browser path, the results folder and traces off.
 

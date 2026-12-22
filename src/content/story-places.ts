@@ -31,7 +31,7 @@ export const storySites: StorySite[] = [
 
 /**
  * The stories not pinned, and why. A pin would say a story happened at one point; these do not.
- * Helen Wainwright's swim waits for the map's moving life, and is drawn only in the 1926 view.
+ * Helen Wainwright's swim is not pinned: she is drawn as a swimmer in the 1926 view only.
  */
 export const unpinned: Record<Exclude<StoryId, (typeof storySites)[number]['story']>, string> = {
   S001: 'How the whole island took shape: a time, not one place',

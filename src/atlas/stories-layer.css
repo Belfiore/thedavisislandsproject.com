@@ -53,6 +53,76 @@
   }
 }
 
+/* Helen Wainwright on the 1926 map: a finger-sized target over the swimmer, and the caption that
+   says the figure is an illustration. The scene stands the button over her each frame. */
+.wainwrightPin {
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  z-index: 5;
+  cursor: pointer;
+  will-change: transform;
+}
+.wainwrightPin i {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: transparent;
+  border: 2px solid #f4efe4;
+  box-shadow: 0 0 0 1px #1f4f4a88;
+}
+.wainwrightPin.active i,
+.wainwrightPin:hover i,
+.wainwrightPin:focus-visible i {
+  background: #1f4f4a;
+  transform: scale(1.12);
+}
+.wainwrightPin .lmPinLabel {
+  visibility: hidden;
+  left: 40px;
+  top: 6px;
+}
+.wainwrightPin:hover .lmPinLabel,
+.wainwrightPin:focus-visible .lmPinLabel,
+.wainwrightPin.active .lmPinLabel {
+  visibility: visible;
+}
+.swimCaption {
+  position: absolute;
+  left: 16px;
+  bottom: calc(var(--dock, 56px) + 60px);
+  z-index: 2;
+  max-width: min(420px, calc(100% - 32px));
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 3px 15px #20464030;
+  font: 400 13px/1.4 var(--sans);
+  color: var(--ink);
+  pointer-events: none;
+}
+@media (max-width: 740px) {
+  .swimCaption {
+    top: 78px;
+    bottom: auto;
+    left: 8px;
+    right: 58px;
+    max-width: none;
+    font-size: 12px;
+  }
+  .wainwrightPin .lmPinLabel {
+    display: none;
+    visibility: hidden;
+  }
+}
+
 /* A story's card over the map. */
 .storyCard .storyDeck {
   font: 400 17px/1.5 var(--serif);
