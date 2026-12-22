@@ -156,7 +156,11 @@
     },
     "post-1960 photography (rights-cleared)": {
       "readiness": "R2",
-      "note": "Batch 130xx added 10 rights-cleared modern/federal photos (2008-2024: 7 Wikimedia Commons CC BY/CC BY-SA/CC0 + 3 FEMA/DVIDS Public Domain), 1 cleared 1945 Burgert photo, and 8 link-only 1960s-1970s USF Gandy photos (rights unsettled per cfl-4204). 1980s-1990s openly licensed Davis Islands photos remain a gap."
+      "note": "Batch 130xx added 10 rights-cleared modern/federal photos (2008-2024: 7 Wikimedia Commons CC BY/CC BY-SA/CC0 + 3 FEMA/DVIDS Public Domain), 1 cleared 1945 Burgert photo, and 8 link-only 1960s-1970s USF Gandy photos (rights unsettled per cfl-4204). 1980s-1990s openly licensed Davis Islands photos remain a gap. Batch 131xx added 17 link-only USF Gandy photographs catalogued 1960-1980 whose item pages state CC BY 3.0 (cfl-4204 badge caveat open) and 11 Wikimedia Commons photographs dated 2003-2007 (CC0 or CC BY 2.5). Openly licensed 1990s photographs remain a gap."
+    },
+    "timeline gaps second pass (batch 131xx)": {
+      "readiness": "R2",
+      "note": "Batch 131xx added contemporary 1925 newspaper reports of the sellout (B9), February 1925 Suniland statements on the first unit sale (B8) and the early bridge (B10), and the City of Tampa statement of 8 feet NAVD88 for Davis Islands in Helene, attributed to the East Bay tide gauge (B16). New conflict cfl-1311 on the country club demolition year (B5). Tampa Tribune primaries for B4, B5, B8, B9, B10 and B12 remain open."
     }
   },
   "counts": {
