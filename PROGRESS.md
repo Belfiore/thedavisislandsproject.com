@@ -27,6 +27,18 @@ What is honest to say about it:
 - **A run on main.** Only a merge can show it. The runs above are push runs of this branch, made by adding its name to `on.push.branches` and taking it out again afterwards.
 - **Per-test times from CI.** The blob reports could not be downloaded into this container (the artifact host is blocked), so CI is compared with local runs per shard, not per test.
 
+# Catalog validation on CI · December 22, 2026
+
+Branch `cursor/fix-python-catalog-validate-67ec`, from main at `11a5953`. Not merged and not deployed. `/timeline` is untouched.
+
+GitHub Foundation checks on main failed in the Python unittest step. `research/tools/validate.py` runs JSON Schema checks only when `jsonschema` is installed. GitHub's runner has that package; a local Python without it skips those checks and reports 0 errors. With schema checks on, batch 131xx had 43 schema errors. `validate.py` then printed `ERROR` lines after its JSON report. Those lines contain `}` characters, so `test_catalog_validates` sliced past the report and raised `JSONDecodeError: Extra data`.
+
+The 131xx catalog records now match the schemas, and the test reads the first JSON value from the validator output. `/timeline` app code was not changed.
+
+The two Playwright journeys “a Village row opens the Village in its year on the map” now expect `/village?year=…`, matching the Village page those row links already open.
+
+**Checks.** `npm run typecheck` clean. `npm test` 558 of 558. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11, both with `jsonschema` installed and with it absent. `python3 research/tools/validate.py` 0 errors with schema checks on. `npm run build` passes. The two updated Village-row Playwright tests passed at desktop and phone.
+
 # The island timeline · December 22, 2026
 
 Branch `claude/island-timeline`, rebased onto main at `45e28bb`. Not merged and not deployed. Built from Part A of `docs/prompts/island-timeline.md`; Part B, the research brief, was not started. Nothing under `research/` was edited, no archival image was copied into `public/`, and nothing lets a reader submit, suggest, edit, vote on or report an event.
