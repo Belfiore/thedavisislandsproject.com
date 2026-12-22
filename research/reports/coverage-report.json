@@ -1,5 +1,5 @@
 {
-  "generated_on": "2026-12-18",
+  "generated_on": "2026-12-22",
   "readiness_scale": "R0 none, R1 sources identified, R2 sources examined, R3 claims cross-checked, R4 ready to publish",
   "topics": {
     "predevelopment islands: names": {
@@ -149,6 +149,14 @@
     "interwar: story pack (1927-1945)": {
       "readiness": "R3",
       "note": "Batch 120xx: footnoted narrative, 20 sources, 38 claims, 11 new link-only assets, 14 events. Hospital dedication announcement examined from Life on Davis Islands 2 Nov 1927. Airport opening day, pool opening day, and 1927-1945 moving images remain open."
+    },
+    "timeline gaps (Part B, B1-B19)": {
+      "readiness": "R3",
+      "note": "Batch 130xx examined primary state/federal records for B1 (Sunbiz + 1956 Fla. Sup. Ct.), B2 (NPS NRIS), B3 (FHWA NBI), B6 (Fla. Sup. Ct. Burnham v. Davis Islands), B11 (1926 Washington newspapers), B13 (1967 Gandy demolition photo), B15 (FEMA/DVIDS 2024 Milton photos), B16 (USGS STN API verified 0 Davis Islands Helene HWMs), B18-B19 (USF Gandy & Burgert). Paywalled Tampa Tribune pulls (B4, B5, B8-B10, B12, B13 text) and 1980s-1990s photos remain open."
+    },
+    "post-1960 photography (rights-cleared)": {
+      "readiness": "R2",
+      "note": "Batch 130xx added 10 rights-cleared modern/federal photos (2008-2024: 7 Wikimedia Commons CC BY/CC BY-SA/CC0 + 3 FEMA/DVIDS Public Domain), 1 cleared 1945 Burgert photo, and 8 link-only 1960s-1970s USF Gandy photos (rights unsettled per cfl-4204). 1980s-1990s openly licensed Davis Islands photos remain a gap."
     }
   },
   "counts": {

@@ -206,3 +206,8 @@ Draft for A9204 (not sent): "We're building a photo timeline for every shop on E
 - **A12007 — USGS 1944 Tampa GeoPDF:** download outside Git for later georeferencing. Estimated cost: free.
 - **A12018 — Peter O. Knight Scrapbooks, UF Ms 060:** Davis Islands and airport clippings, 1895-1943. Estimated cost: free on site; not requested.
 - **A12019 — Tampa Morning Tribune, 23 October 1945:** Frankland purchase. Estimated cost: free via library access.
+
+## Update 2026-12-22 (Timeline Gaps Batch 130xx, no paid orders)
+- **A13001 (Library/microfilm, $0 via HCPLC card):** Tampa Tribune primary pulls for B8 (4-6 Oct 1924), B10 (8-10 Nov 1924), B9 (24-26 Oct 1925), B4 (1965 Venetian Apartments demolition), B3/B5 (1966 twin bridge opening, 1928 bridge disposition, Country Club demolition), and B13 (26-28 Jan 1967 Coliseum fire).
+- **A13002 (Browser check, $0):** Inspect Florida Memory items `68250` (2 Jan 1948 aerial) and `33633` (aerial from north) in a standard browser to record exact rights and call numbers (automated fetches returned HTTP 403).
+- **A13003 (Owner decision / USF Libraries inquiry draft, $0):** Confirm per-item Creative Commons licence with USF Libraries Special Collections for `gandy_aerials/317-322`, `1028`, and Coliseum demolition (`cfl-4204`). Do not contact USF without Seb's approval.

@@ -876,3 +876,28 @@ These use the cfl-22xx block so they cannot collide with conflict numbers added 
 - Status: Open.
 - Claims: clm-12038, clm-12026
 - To resolve: Airline timetables or Tribune 1945-1946.
+
+## cfl-1301 Davis Islands Civic Association existence before 1974 incorporation
+- **Claim A (1974 incorporation):** Florida Division of Corporations (Sunbiz, Document Number 729677, `src-13001`) records `DAVIS ISLANDS CIVIC ASSOCIATION, INC.` as filed on **15 May 1974** (Florida Not For Profit Corporation, active).
+- **Claim B (1956 existence):** Supreme Court of Florida opinion *Burnham v. Davis Islands, Inc.*, 87 So. 2d 97, 98 (Fla. 1956) (`src-13002`), decided **16 March 1956**, lists `"Paul Game, Tampa, for Davis Islands Civic Association, amicus curiae."`
+- **Assessment:** Both primary records are verified. The Civic Association existed as an unincorporated or earlier-organized neighborhood group by at least 1956, and incorporated as a Florida nonprofit corporation on 15 May 1974. Timeline copy should describe 15 May 1974 as corporate incorporation, not necessarily first founding.
+
+## cfl-1302 Fate of the 1928 Davis Islands Bridge in 1966 (FHWA NBI Structure 105606)
+- **Claim A (1928 bridge demolished in 1966):** Secondary accounts (DICA, Old Tampa Photos, `evt-9514`) state the 1928 permanent bridge was demolished and replaced by twin spans completed in 1966.
+- **Claim B (Outbound bridge listed Built 1927 in NBI):** FHWA National Bridge Inventory (`src-13005`, `src-13006`) records Davis Island Bridge inbound (`105605`, 1,329 ft) and ramps (`105625`, `105626`) as Built **1966**, while recording Plant Avenue Bridge Off Davis Island (`105606`, 636 ft, 8 main spans, prestressed concrete) as Built **1927** with no reconstruction year entered.
+- **Assessment:** Open conflict. Prestressed concrete girder construction on `105606` is inconsistent with an unmodified 1927 span, suggesting either NBI retained the original bridge's year-built date after a 1960s rebuild or substructure elements were reused. Requires City of Tampa bridge records or 1965-1966 Tampa Tribune coverage.
+
+## cfl-1303 Davis Islands Golf Course closure and subdivision date (1950 vs. 1954-1955)
+- **Claim A (1950):** Existing `evt-9510` and secondary accounts state the Davis Islands Golf Course closed and was subdivided into the Byars-Thompson addition in 1950.
+- **Claim B (Closed 31 December 1954; plat recorded 29 April 1955):** Supreme Court of Florida opinion *Burnham v. Davis Islands, Inc.*, 87 So. 2d 97, 98-99 (Fla. 1956) (`src-13002`), establishes from a 1,000+ page trial record that Davis Islands, Inc. operated the golf course **"until December 31, 1954"**, that appellant Burnham heard only rumors of subdivision as early as 1950, and that appellees (Davis Islands, Inc. and Byars-Thompson, Inc.) placed the subdivision plat of record on **"April 29, 1955"**.
+- **Assessment:** Resolved in favor of the primary Florida Supreme Court record (`evt-13001`, `evt-13002`, `clm-13007`, `clm-13008`). Retain `cfl-1303` to document why older secondary accounts cite 1950.
+
+## cfl-1304 Davis Islands Country Club former street address (501 Bosphorous Ave vs. 455 Bosporus)
+- **Claim A:** Existing catalog (`bld-9503`, `plc-9502`) and Part B brief list the former clubhouse address as **501 Bosphorous Avenue**.
+- **Claim B:** Old Tampa Photos (`src-9511`) states `"its former address of 455 Bosporus no longer exists."`
+- **Assessment:** Open address conflict; requires 1930s-1960s Tampa city directory or Sanborn/HCPA plat confirmation.
+
+## cfl-1305 Catalog date of USF Gandy Davis Islands Bridge construction aerials (1960 vs. 1970 vs. 1966 NBI)
+- **Claim A:** USF Digital Commons catalogs `gandy_aerials/321` and `322` (bridge piers) as Creation Date `1960` (`circa 1960s-1970s`) and `gandy_aerials/317` through `320` (bridge construction) as Creation Date `1970` (`circa 1970s`) (`src-13010`).
+- **Claim B:** FHWA National Bridge Inventory (`src-13005`) records Structure `105605` and ramps `105625` and `105626` as Built **1966**.
+- **Assessment:** USF Creation Dates (`1960` and `1970`) appear to be decade placeholders rather than exact shoot years; the bridge construction photographs likely date from circa 1965-1966.

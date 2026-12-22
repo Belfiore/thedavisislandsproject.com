@@ -192,3 +192,12 @@ S7. Bathymetry around the island for showing Milton's drained bay (not researche
 - **Moving images:** *Story of Tampa* (1927) not located. No digitized 1927-1945 Davis Islands newsreel found. Florida Memory V-176 is not digitized. Peter O. Knight scrapbooks at UF identified, not read (A12018).
 - **Tribune 23 October 1945 and 15 September 1929:** cited by Kite-Powell, not read directly.
 - **Florida Memory airport postcard 274248:** item page read; image fetch returned 403; rights field blank.
+
+## Update 2026-12-22 (Timeline Gaps Batch 130xx)
+- **Resolved:** DICA corporate filing date (15 May 1974, Sunbiz #729677) plus 1956 *amicus curiae* existence (`cfl-1301`); NRHP MPS `64500118` and `89000968-89000970` primary PDF verification; golf course closure (31 Dec 1954) and Byars-Thompson plat date (29 Apr 1955) via Florida Supreme Court (`cfl-1303`); primary 13-14 Oct 1926 D. P. Davis newspaper disagreements; Coliseum post-fire demolition photographic proof (1967 Gandy); FEMA/DVIDS 2024 post-Milton public-domain photos; USGS STN Hurricane Helene HWM check (mechanically confirmed 0 on Davis Islands).
+- **Still open:**
+  - Primary Tampa Tribune microfilm/library pulls for: 4-6 Oct 1924 first lot sale (B8), 24-25 Oct 1925 sellout (B9), 8 Nov 1924 temporary wooden bridge (B10), 23 Oct 1945 Frankland purchase (B12), 1965 Venetian Apartments demolition (B4), 1966 twin bridge opening / 1928 bridge fate (B3, `cfl-1302`), 1966 Country Club demolition and address (B5, `cfl-1304`), and 26-28 Jan 1967 Coliseum fire (B13).
+  - Openly licensed 1980s and 1990s photographs of Davis Islands (B14).
+  - Browser verification of Florida Memory items (`68250`, `33633`, `274248`, `324680`) that returned HTTP 403 to automated fetches.
+  - Per-item licence confirmation from USF Libraries for `gandy_aerials` (`317-322`, `1028`) and Gandy exhibit (`coliseum-bowling-demolition`) per `cfl-4204`.
+  - No federal public-domain or CC BY photograph located for the 20 July 2012 C-17 landing at Peter O. Knight Airport (B17).
