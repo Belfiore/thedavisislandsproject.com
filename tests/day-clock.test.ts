@@ -75,6 +75,10 @@ test('time of day: the light follows the sun of the hour, and midday keeps the a
   assert.ok(low.sun.colour[2] / low.sun.colour[0] < (white[2] / white[0]) * 0.7, 'the low sun is warmer than the day’s')
   assert.ok(low.toward[0] < -0.5, 'and it is in the west')
   assert.ok(low.casts)
+  // The computed sunset itself still has a warm sun and a shadow, so the picture is not flat.
+  const dusk = rig(sunAt(set))
+  assert.ok(dusk.sun.strength > 0 && dusk.casts, `computed sunset sun ${dusk.sun.strength}`)
+  assert.ok(dusk.water.sky[2] > dusk.water.sky[0], 'and the water is not brown')
   // 9 PM: no sun, no shadow pass, the lamps fully on, and a sky dark but not black.
   const dark = rig(sunAt(at(2026, 12, 19, 21, 0)))
   assert.equal(dark.sun.strength, 0)

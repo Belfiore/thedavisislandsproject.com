@@ -942,8 +942,10 @@ drawn as often as one full of them.
 - **It is a compromise, not a return to rest.** The view is still drawn five times a second so
   that a car coming into it is met at the edge. Coming fully to rest needs the movers to say when
   the next of them will arrive, which they do not yet do.
-- **A held hour keeps its pace.** The movers' clock advances by at most 250 ms a frame, so a
-  200 ms wait and a frame still add up to less than a stride, and a test holds that.
+- **A held hour keeps its pace.** While anything that moves is in sight, the movers' clock
+  advances by at most 250 ms a frame, so a hitch does not throw everything forward. With nothing
+  in or near the view, a look follows the time it took: a slow frame would otherwise leave the
+  hour behind, and what comes into the view would be met late. Nothing was on screen to jump.
 - **A thing that stands where it is does not count** once it has come: a parked car asks for no
   frame.
 
@@ -1255,6 +1257,8 @@ Island Stories were a page of their own, and the map knew of only three of them 
 A story is pinned only where its own telling sets it at one place the map already draws, and only in the years that place's pin is drawn. Its pin is a small book beside the place's pin, not on it, so both can be pointed at; on a phone, where pins crowd, the place's pin carries a mark and its record names the story. A story about a time, a question or the whole island is not pinned, because a pin would say it happened at one point. It is listed under the year it is set in, by the year its own record gives.
 
 The owner decided on 21 December 2026: pin the Coliseum story and the Tampa General hurricane story; do not pin the 1926 real estate bust yet; do not pin two hotel sites at the Mirasol (the hotel story asks whether the Davis Arms became the Mirasol, and one pin or two would answer it). Helen Wainwright appears only in the 1926 view, as a swimmer, once the map's moving life (#55) is in.
+
+She is drawn in that view as a swimmer on an illustrative circuit in the water round the land the 1926 map draws (the natural islands, and the fill hatched as being made). The circuit is not shown as a line, because a story drawn as a route was already rejected. The caption says the figure is an illustration, that the report gives no surveyed course, and that the paper's date is not the day of the swim. The approved Explore plan left no recorded caption wording, so this wording was written from her Island Story.
 
 Considered and rejected: a pin on the place's own pin (it hides the place, and the label collides); a story drawn as a route (the newspaper report of Wainwright's swim gives no surveyed course, clm-8264); pinning a story at each place it names (the East Davis story would stand at the Bay Isle building too, and a reader would count two stories).
 

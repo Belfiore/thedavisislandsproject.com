@@ -31,8 +31,12 @@ test('A chosen time is read as text, moved by keyboard and kept in the address',
   await page.keyboard.press('ArrowRight')
   await expect(clock(page)).toContainText('9:05 PM')
   await expect(page).toHaveURL(/at=2026-12-19T21(:|%3A)05/)
+  // A run of arrows, faster than a paint, still moves five minutes each.
+  for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight')
+  await expect(clock(page)).toContainText('9:35 PM')
+  await expect(page).toHaveURL(/at=2026-12-19T21(:|%3A)35/)
   await page.keyboard.press('PageUp')
-  await expect(clock(page)).toContainText('10:05 PM')
+  await expect(clock(page)).toContainText('10:35 PM')
   await page.keyboard.press('Home')
   await expect(clock(page)).toContainText('12:00 AM')
   await page.keyboard.press('End')
