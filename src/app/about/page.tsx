@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { collection } from '@/content/photographs'
-import { places } from '@/content/records'
+import { directory } from '@/content/directory'
 import { Evidence, Observation } from '@/components/evidence'
 import { claim, source } from '@/content/evidence'
 import { seriesClaim, seriesSource } from '@/content/creation'
@@ -571,7 +571,7 @@ export default function About() {
           <h2>What’s here so far</h2>
           <p>
             There’s a lot more to come. Today you’ll find {collection.length} photographs,{' '}
-            {places.length} places and {stories.length} stories. We’re adding to them as we track
+            {directory.length} places and {stories.length} stories. We’re adding to them as we track
             down more pictures, addresses and dates.
           </p>
           <p>
