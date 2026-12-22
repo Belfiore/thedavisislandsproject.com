@@ -109,9 +109,11 @@ test('Explore gathers the 3D map, the Village and the list of every place, and m
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/about')
   const nav = page.getByRole('navigation', { name: 'Main' })
-  // The Village and the list of places are no longer links of their own in the row.
+  // The Village and the list of places are no longer links of their own in the row. The island
+  // timeline follows the Explore group.
   expect(await nav.evaluate((el) => [...el.children].filter((c) => c.matches('a')).map((a) => a.getAttribute('href')))).toEqual([
     '/',
+    '/timeline',
     '/houses',
     '/values',
     '/branding',
