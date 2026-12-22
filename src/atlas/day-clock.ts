@@ -134,9 +134,11 @@ export function skyOf(read: Pick<Reading, 'dawns' | 'rises' | 'sets' | 'dusks'>)
  * chosen. On the night the clocks go forward the hour from 2 AM has no instant and gives 3 AM. A key
  * going back from there (`step`) steps over it, by the time that really passed, and does not stay on the
  * spot. A drag does not: its next value would be ahead of the time shown, and the two would take turns.
+ * A key at midnight stays at midnight.
  */
-export function dayAt(at: number, minutes: number, now: number, step = false): number {
+export function dayAt(at: number, value: number, now: number, step = false): number {
   const wall = wallOf(at)
+  const minutes = Math.max(0, value)
   const to = instantOf(atMinutes(wall, minutes))
   return clampToYear(step && minutes < minutesOf(wall) && to >= at ? at - (minutesOf(wall) - minutes) * 60000 : to, now)
 }

@@ -298,6 +298,11 @@ canvas:focus-visible {
 }
 .guide button {
   float: right;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -12px -12px 0 0;
 }
 .guide p {
   font-size: 14px;

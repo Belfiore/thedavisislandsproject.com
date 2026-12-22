@@ -244,6 +244,11 @@ test('time of day: the slider stays on its date, and steps over the hour that sp
   const evening = at(2026, 12, 19, 19, 0)
   assert.equal(dayAt(evening, 0, now), at(2026, 12, 19, 0, 0))
   assert.equal(dayAt(evening, 1439, now), at(2026, 12, 19, 23, 59))
+  // A key at either end of the day stays there: midnight does not go back into the evening before.
+  const midnight = at(2026, 12, 19, 0, 0)
+  assert.equal(dayAt(midnight, -5, now, true), midnight)
+  assert.equal(dayAt(midnight, -60, now, true), midnight)
+  assert.equal(dayAt(at(2026, 12, 19, 23, 59), 1500, now, true), at(2026, 12, 19, 23, 59))
   // The clocks go forward at 2 AM on March 14, 2027: there is no 2:55. Five minutes before 3:00 is 1:55.
   const three = at(2027, 3, 14, 3, 0)
   assert.equal(dayAt(three, 175, now, true), at(2027, 3, 14, 1, 55))

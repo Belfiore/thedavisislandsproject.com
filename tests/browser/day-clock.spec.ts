@@ -39,6 +39,11 @@ test('A chosen time is read as text, moved by keyboard and kept in the address',
   await expect(clock(page)).toContainText('10:35 PM')
   await page.keyboard.press('Home')
   await expect(clock(page)).toContainText('12:00 AM')
+  // Midnight is the start of the bar: a step back stays there, on the same date.
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('PageDown')
+  await expect(clock(page)).toContainText('12:00 AM')
+  await expect(page).toHaveURL(/at=2026-12-19T00(:|%3A)00/)
   await page.keyboard.press('End')
   await expect(clock(page)).toContainText('11:59 PM')
   await expect(page).toHaveURL(/at=2026-12-19T23(:|%3A)59/)
@@ -294,6 +299,12 @@ for (const [size, viewport] of [
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
     }
+    // The button that closes Map help is as large as the one that opens it.
+    await page.getByRole('button', { name: 'Map help' }).click()
+    const close = (await page.getByRole('button', { name: 'Close help' }).boundingBox())!
+    expect(Math.min(close.width, close.height)).toBeGreaterThanOrEqual(44)
+    await page.getByRole('button', { name: 'Close help' }).click()
+    await expect(page.locator('.guide')).toHaveCount(0)
   })
 
 test('Beside a panel drawn wide on a tablet the bar keeps a slider worth the name, and nothing covers a button', async ({ page }) => {

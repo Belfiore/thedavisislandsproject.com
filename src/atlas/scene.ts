@@ -456,8 +456,8 @@ export function start(
   /** True when the 1926 swimmer is on the map. */
   const swimWanted = () =>
     !!swimmer && !!swimPath && !!view && swimShown(view.year, view.stories !== false) && !view.village && !view.walk
-  /** True when she may be seen to swim: on the map, in sight, without reduced motion, and the machine keeping up. */
-  const swimming = () => swimWanted() && level.flow && !reduced.matches && !document.hidden && seen && !labouring()
+  /** True when she may be seen to swim: on the map, in sight, without reduced motion or `life=0`, and the machine keeping up. */
+  const swimming = () => swimWanted() && lively && level.flow && !reduced.matches && !document.hidden && seen && !labouring()
   /** True when the last two frames each took too long for the water to be worth moving. */
   const labouring = () => {
     if (options.flow) return false

@@ -172,6 +172,11 @@ test('the home page strip turns through every building', async ({ page }) => {
 })
 
 test('a photograph on a business card opens the gallery, and Escape closes only that', async ({ page }) => {
+  // The photograph is on the University of South Florida library's site. It is answered here, so that the test does not wait on
+  // that site: refused, the gallery rightly says "Preview unavailable" and there is no picture to measure.
+  await page.route('https://digitalcommons.usf.edu/**', (route) =>
+    route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"/>' }),
+  )
   await page.goto('/village?building=bld-0005')
   const card = page.locator('[data-occupancy="occ-0018"]')
   await expect(card.locator('.photoDate').first()).toHaveText('About 1973')
