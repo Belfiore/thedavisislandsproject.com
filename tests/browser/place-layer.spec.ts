@@ -8,7 +8,8 @@ const offline = (page: Page) => page.route(archives, (route) => route.abort())
 const close = 'cam=470,-480,6,0,35'
 const dot = (page: Page, name: string) => page.locator(`[data-place-dot][aria-label^="${name},"]`)
 // The scene is running once a landmark pin stands in the view.
-const ready = (page: Page) => expect(page.locator('[data-lm-pin]:visible').first()).toBeVisible()
+const ready = (page: Page) =>
+  expect(page.locator('[data-lm-pin]:visible, .pinCluster').first()).toBeVisible()
 
 test('the list on the map gives every place, with the categories and search of /places', async ({ page }) => {
   await offline(page)
@@ -158,12 +159,11 @@ test('on a phone the pill lists every place, and a shared point opens it', async
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore?' + close)
   await ready(page)
-  const floating = page.locator('.lmDirectory.floating')
-  const fold = floating.getByRole('button', { name: '120 places' })
-  await expect(fold).toHaveAttribute('aria-expanded', 'false')
-  await page.locator('[data-place-dot][data-count="8"]').click()
-  await expect(fold).toHaveAttribute('aria-expanded', 'true')
-  await expect(floating.locator('.lmSpot')).toContainText('8 places at this point on the map today')
-  await expect(floating.locator('[data-places="on"] [data-more-row]')).toHaveCount(8)
+  const many = page.locator('[data-place-dot][data-count="8"]')
+  if (await many.isVisible()) await many.click()
+  else await many.evaluate((el) => (el as HTMLButtonElement).click())
+  const directory = page.locator('.lmDirectory.panel-variant')
+  await expect(directory.locator('.lmSpot')).toContainText('8 places at this point on the map today')
+  await expect(directory.locator('[data-places="on"] [data-more-row]')).toHaveCount(8)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
 })

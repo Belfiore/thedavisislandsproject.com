@@ -121,13 +121,14 @@ test('a building’s story reads without the map', async ({ page }) => {
 test('on a phone the map sits above a full-height sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/village')
+  await page.getByRole('button', { name: 'Places', exact: true }).click()
   await page.locator('.buildingRow[data-building="bld-0028"]').click()
   await expect(page.locator('.recordDrawer h2')).toHaveText('Davis Islands Pharmacy')
   const map = (await page.locator('.mapWrap').boundingBox())!
   const sheet = (await page.locator('.legend').boundingBox())!
   expect(map.y).toBeLessThan(sheet.y)
   expect(map.height).toBeGreaterThan(270)
-  expect(sheet.height).toBeGreaterThanOrEqual(844)
+  expect(sheet.height).toBeLessThanOrEqual(844 * 0.55)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   // Entries with a photograph must not widen the page either.
   await page.goto('/village?building=bld-0005')

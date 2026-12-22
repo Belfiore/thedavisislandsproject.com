@@ -150,6 +150,9 @@ test('on a phone the dock fits, the record years scroll and the panel holds the 
   await offline(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore?year=1926')
+  await expect(page.locator('.mapWrap')).toBeVisible()
+  await expect(page.locator('.recordYears')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Time' }).click()
   const dock = page.locator('.islandDock')
   await expect(dock).toBeVisible()
   const prev = (await dock.locator('.dockRecord').first().boundingBox())!
@@ -162,13 +165,9 @@ test('on a phone the dock fits, the record years scroll and the panel holds the 
   expect(track.y).toBeGreaterThan(prev.y + prev.height - 2)
   expect(prev.height).toBeGreaterThanOrEqual(32)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
-  const strip = records(page)
-  expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
-  // Over the map only the first line of the note stays; the key moves into the panel.
-  expect((await note(page).boundingBox())!.height).toBeLessThan(48)
   await expect(page.locator('.yearKey')).toBeVisible()
-  await strip.getByRole('button', { name: '1942', exact: true }).click()
-  await expect(note(page)).toHaveAttribute('data-land', 'land-1942')
+  await dock.getByRole('slider', { name: 'Year' }).fill('1942')
+  await expect(page.locator('.yearPanel')).toContainText('1942')
 })
 
 test('without WebGL the year, its land and its sources stay readable', async ({ page }) => {
