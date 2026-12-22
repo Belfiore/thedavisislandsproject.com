@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type CDPSession, type Page } from '@playwright/test'
 import { record } from './timeline'
 
 // The timeline (src/components/year-ruler.tsx): one ruler of years, longer than the screen, that
@@ -24,6 +24,46 @@ async function open(page: Page, address: string, viewport = { width: 1440, heigh
   await page.goto(address)
   await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
 }
+/**
+ * A throw of a tenth of a second and 240 pixels, to the right for `way` 1, sent as a mouse sends it: at its own
+ * times, however busy the page is drawing. Shows what the page does with it, not what the test machine does.
+ */
+async function toss(page: Page, mouse: CDPSession, way: 1 | -1) {
+  const { x, y } = await ruler(page)
+  const start = Date.now() / 1000
+  const send = (type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', at: number, ms: number) =>
+    mouse.send('Input.dispatchMouseEvent', { type, x: at, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, timestamp: start + ms / 1000 })
+  const from = x - way * 200
+  await Promise.all([
+    send('mousePressed', from, 0),
+    ...Array.from({ length: 12 }, (_, i) => send('mouseMoved', from + way * (i + 1) * 20, (i + 1) * 8)),
+    send('mouseReleased', from + way * 240, 100),
+  ])
+}
+/** Waits until the ruler has stood still on a whole year, and says which. */
+async function stopped(page: Page) {
+  await expect
+    .poll(async () => {
+      const at = await under(page)
+      await page.waitForTimeout(150)
+      return Math.abs(at - (await under(page))) + Math.abs(at - Math.round(at))
+    }, { timeout: 15000 })
+    .toBeLessThan(0.04)
+  return Math.round(await under(page))
+}
+/** From here on, writes down where the ruler stands at every frame. `seen` gives the years. */
+const watch = (page: Page) =>
+  page.evaluate(() => {
+    const [view, strip] = ['.rulerView', '.rulerStrip'].map((s) => document.querySelector('.timeDock ' + s)!)
+    const places: number[] = ((window as unknown as { places: number[] }).places = [])
+    const look = () => {
+      const [v, s] = [view.getBoundingClientRect(), strip.getBoundingClientRect()]
+      places.push(1879 + ((v.x + v.width / 2 - s.x) / s.width) * (2026 - 1879))
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+const seen = (page: Page) => page.evaluate(() => (window as unknown as { places: number[] }).places)
 
 test('The ruler is far longer than the screen, with its years written and its records marked', async ({ page }) => {
   for (const [viewport, least] of [
@@ -68,29 +108,120 @@ test('Dragged, it goes with the hand, year by year, and comes to rest on a whole
 
 test('Thrown, it carries on past the hand, tells the years as they pass and stops on one', async ({ page, context }) => {
   await open(page, '/explore?year=1990')
-  const { x, y, year } = await ruler(page)
-  // A throw of a tenth of a second, sent as a mouse sends it: at its own times, however busy the page is drawing.
+  const { year } = await ruler(page)
   const mouse = await context.newCDPSession(page)
-  const start = Date.now() / 1000
-  const send = (type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', at: number, ms: number) =>
-    mouse.send('Input.dispatchMouseEvent', { type, x: at, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, timestamp: start + ms / 1000 })
-  await Promise.all([
-    send('mousePressed', x - 200, 0),
-    ...Array.from({ length: 12 }, (_, i) => send('mouseMoved', x - 200 + (i + 1) * 20, (i + 1) * 8)),
-    send('mouseReleased', x + 40, 100),
-  ])
+  await toss(page, mouse, 1)
   // The hand moved it ten years, and it goes on well past them.
   await expect.poll(() => under(page), { timeout: 15000 }).toBeLessThan(1990 - 240 / year - 10)
-  await expect
-    .poll(async () => {
-      const at = await under(page)
-      await page.waitForTimeout(150)
-      return Math.abs(at - (await under(page))) + Math.abs(at - Math.round(at))
-    }, { timeout: 15000 })
-    .toBeLessThan(0.04)
-  const at = Math.round(await under(page))
+  const at = await stopped(page)
   await expect(slider(page)).toHaveValue(String(at))
   await expect(page).toHaveURL(new RegExp('year=' + at))
+
+  // Thrown again the moment it has come to rest, it goes as far, and never turns back.
+  await page.keyboard.press('End')
+  await rests(page, 2026)
+  await watch(page)
+  await toss(page, mouse, 1)
+  const again = await stopped(page)
+  expect(Math.abs(2026 - again - (1990 - at))).toBeLessThanOrEqual(4)
+  const places = await seen(page)
+  expect(Math.max(...places.map((p, i) => (i ? p - places[i - 1] : 0)))).toBeLessThan(0.6)
+})
+
+test('What is chosen while it runs is the last word: a step, a key, or the browser’s Back', async ({ page, context }) => {
+  await open(page, '/explore?year=2010')
+  const mouse = await context.newCDPSession(page)
+  // A step to a record, in the middle of a throw. The year goes from the one on the screen to the record's.
+  await toss(page, mouse, 1)
+  await expect.poll(async () => Number(await flag(page).textContent())).toBeLessThan(1996)
+  await watch(page)
+  const step = dock(page).getByRole('button', { name: /^Previous dated record/ })
+  await step.dispatchEvent('click')
+  await rests(page, Number(await flag(page).textContent()))
+  const chosen = await stopped(page)
+  await expect(dock(page).locator('.rulerMarks button[aria-pressed="true"]')).toHaveAttribute('aria-label', String(chosen))
+  expect(Math.max(...(await seen(page)))).toBeLessThan(1997)
+  // The same with the key for it.
+  await page.keyboard.press('End')
+  await rests(page, 2026)
+  await toss(page, mouse, 1)
+  await expect.poll(async () => Number((await flag(page).textContent())!.replace('Today', '2026'))).toBeLessThan(2016)
+  await watch(page)
+  await page.keyboard.press('PageUp')
+  const paged = await stopped(page)
+  await expect(dock(page).locator('.rulerMarks button[aria-pressed="true"]')).toHaveAttribute('aria-label', String(paged))
+  expect(Math.max(...(await seen(page)))).toBeLessThan(2017)
+
+  // Back in the middle of a throw: the year before it, and the address of that year as it was.
+  await page.goto('/explore?year=1930')
+  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+  await record(page, '1934').click()
+  await expect(page).toHaveURL(/year=1934/)
+  await rests(page, 1934)
+  await toss(page, mouse, -1)
+  await expect.poll(async () => Number(await flag(page).textContent())).toBeGreaterThan(1940)
+  await page.goBack()
+  await expect(flag(page)).toHaveText('1930')
+  await rests(page, 1930)
+  await page.waitForTimeout(600)
+  await expect(flag(page)).toHaveText('1930')
+  await expect(page).toHaveURL(/year=1930/)
+})
+
+test('A link followed while it runs is followed, and the year it ran to does not come after', async ({ page, context }) => {
+  await open(page, '/explore?year=2010')
+  const mouse = await context.newCDPSession(page)
+  const running = () => expect.poll(async () => Number(await flag(page).textContent())).toBeLessThan(2000)
+  const village = page.getByRole('group', { name: 'The Village through time' }).locator('.dockYear')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  // To the same map: the Village opens on its own year, today, and stays there.
+  await toss(page, mouse, 1)
+  await running()
+  await nav.getByRole('link', { name: /^The Village/, includeHidden: true }).dispatchEvent('click')
+  await expect(village).toHaveText('Today')
+  await page.waitForTimeout(2500)
+  await expect(village).toHaveText('Today')
+  expect(new URL(page.url()).searchParams.get('year')).toBeNull()
+  // To another page: the reader gets there and is not called back.
+  await open(page, '/explore?year=2010')
+  await toss(page, mouse, 1)
+  await running()
+  await page.getByRole('link', { name: 'See every place as a list' }).first().dispatchEvent('click')
+  await expect(page).toHaveURL(/\/places/)
+  await page.waitForTimeout(2500)
+  await expect(page).toHaveURL(/\/places/)
+})
+
+test('A record opened while it runs stays open, in the year it was opened in', async ({ page, context }) => {
+  await open(page, '/explore?year=2010')
+  const mouse = await context.newCDPSession(page)
+  await toss(page, mouse, 1)
+  await expect.poll(async () => Number(await flag(page).textContent())).toBeLessThan(2000)
+  await page.locator('[data-lm-pin]').first().dispatchEvent('click')
+  await expect(page).toHaveURL(/landmark=/)
+  const year = await stopped(page)
+  await page.waitForTimeout(600)
+  await expect(flag(page)).toHaveText(String(year))
+  await expect(page).toHaveURL(new RegExp(`landmark=.*year=${year}|year=${year}.*landmark=`))
+})
+
+test('A button let go where the page does not hear of it does not leave the ruler stuck to the hand', async ({ page }) => {
+  await open(page, '/explore?year=1950')
+  const { x, y, year } = await ruler(page)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 6, y)
+  await page.mouse.move(x + 6 + year * 4.4, y, { steps: 4 })
+  await expect(flag(page)).toHaveText('1946')
+  // The next the page hears is the mouse moving with no button down.
+  await page.locator('.islandDock .rulerView').evaluate((view, at) => {
+    view.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, pointerType: 'mouse', buttons: 0, ...at }))
+  }, { clientX: x + 200, clientY: y })
+  await rests(page, 1946)
+  await page.mouse.move(x - 200, y)
+  await rests(page, 1946)
+  await page.mouse.up()
+  await rests(page, 1946)
 })
 
 test('It gives a little at its ends and comes back', async ({ page }) => {
@@ -120,6 +251,8 @@ test('A tap brings a year to the marker, a tap on a record opens it, and a drag 
   await expect(flag(page)).toHaveText('1938')
   await expect(record(page, '1938')).toHaveAttribute('aria-pressed', 'true')
   await rests(page, 1938)
+  // The keys go on from the ruler, not from a mark that may slide out of sight.
+  await expect(slider(page)).toBeFocused()
   await page.goBack()
   await expect(flag(page)).toHaveText('1932')
   await rests(page, 1932)
@@ -133,6 +266,13 @@ test('A tap brings a year to the marker, a tap on a record opens it, and a drag 
   await page.mouse.up()
   await expect(flag(page)).toHaveText('1936')
   await rests(page, 1936)
+  // A press just beside a mark that wanders on to it is still a tap.
+  const mark = (await record(page, '1938').boundingBox())!
+  await page.mouse.move(mark.x - 1.5, y)
+  await page.mouse.down()
+  await page.mouse.move(mark.x + 1.5, y)
+  await page.mouse.up()
+  await expect(flag(page)).toHaveText(/^193[78]$/)
 })
 
 test('A trackpad moves it sideways, and a mouse wheel a year at a time', async ({ page }) => {
@@ -165,6 +305,17 @@ test('Every key works on it, and the ruler follows', async ({ page }) => {
     await expect(slider(page)).toHaveValue(String(year))
     await rests(page, year)
   }
+  // There is no record before the first: Page Up stays, and does not jump as the browser's own would.
+  await page.keyboard.press('PageUp')
+  await expect(slider(page)).toHaveValue('1879')
+  await page.keyboard.press('End')
+  await rests(page, 2026)
+  await page.keyboard.press('PageDown')
+  await expect(slider(page)).toHaveValue('2026')
+  await page.keyboard.press('Home')
+  await rests(page, 1879)
+  // The year is read out once, when it settles, and not on the flag as well.
+  await expect(flag(page)).toHaveAttribute('aria-live', 'off')
   // The keys are the slider's, and its outline shows where they go.
   expect(await dock(page).locator('.ruler').evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid')
   // The Tab key goes from the step back to the ruler to the step on: the marks are not stops.

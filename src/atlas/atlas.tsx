@@ -1,6 +1,6 @@
 'use client'
 import { useSearchParams } from 'next/navigation'
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, type RefObject } from 'react'
 import {
   ArrowUpRight,
   ChevronRight,
@@ -18,11 +18,13 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { Surge, VillageYear } from '@/components/village'
 import { TimeDock, type Period } from '@/components/time-dock'
+import type { RulerHandle } from '@/components/year-ruler'
 import { building as villageBuilding, first, lotAt, surge, titleOf, village as villageRecord } from '@/content/village'
 import { appearances, streetscape, monthText } from './street/looks'
 import { PeriodRecord } from './period'
 import { pinnedFlow, pinnedLevel } from './quality'
 import { DayClock, IslandDock, LandNote, YearPanel } from './island-time'
+import { nextMinute } from './clock'
 import { addressOf, showingOf, type Showing } from './day-clock'
 import { lotSpanAt } from '@/content/buildout'
 import { firstYear as islandFirst } from '@/content/island-state'
@@ -63,6 +65,28 @@ const StoryDrawer = dynamic(() => import('@/components/landmarks/drawer'), {
 const siteAt = (target?: Place | Building) =>
   target && frontOfWay((typeof target.id === 'number' ? target.id : (target as Place).building) ?? -1)?.building
 
+/** A choice shown at once and written in the address after a pause: Safari throws when a page makes more than
+    100 history updates in ten seconds, which one slider drag can exceed. */
+type Due = { timer: ReturnType<typeof setTimeout>; write: () => void } | undefined
+function after(due: RefObject<Due>, write: () => void) {
+  clearTimeout(due.current?.timer)
+  due.current = {
+    write,
+    timer: setTimeout(() => {
+      due.current = undefined
+      write()
+    }, 200),
+  }
+}
+/** Ends the pause: what was waiting is written now, or dropped. */
+function end(due: RefObject<Due>, write: boolean) {
+  const { current } = due
+  if (!current) return
+  clearTimeout(current.timer)
+  due.current = undefined
+  if (write) current.write()
+}
+
 export default function Atlas({ memories }: { memories?: AtlasMemories }) {
   const params = useSearchParams()
   // The Village is a view of the one map (`?view=village`): East Davis Boulevard building by building
@@ -77,20 +101,33 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
   const [measured, setMeasured] = useState<(way: number) => IslandBuilding[]>()
   const side = useRef<HTMLElement>(null)
   const [slide, setSlide] = useState<{ index: number; station: number }>()
-  const saving = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  // The year being dragged on the Village timeline, ahead of the address.
+  const saving = useRef<Due>(undefined)
   // The hour shown on the Hurricane Helene water-level layer. Undefined when the layer is off.
   const [hour, setHour] = useState<number>()
+  // The year just chosen on the timeline, ahead of the address.
   const [dial, setDial] = useState<number>()
-  const turning = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const turning = useRef<Due>(undefined)
+  const ruler = useRef<RulerHandle>(null)
   // The time of day (island-time.tsx, DayClock). `now` is the real instant, known once the page is
   // on screen and moved on by the scene each minute while the map is live. `ahead` is the time the
   // reader has just chosen, ahead of the address, which follows after a pause like the year's.
   const [now, setNow] = useState<number>()
   const [ahead, setAhead] = useState<Showing>()
-  const clocking = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const clocking = useRef<Due>(undefined)
   const ticked = useRef<(at: number, live: boolean) => void>(() => {})
-  useEffect(() => setNow(Date.now()), [])
+  // The addresses this page has written that the router has not brought back yet, oldest first. On a slow
+  // machine it brings one back after the next is written, and puts the old one in the browser's bar again
+  // meanwhile: so neither the bar nor `params` says what was asked for last, and this does.
+  const written = useRef<string[]>([])
+  const newest = () => new URLSearchParams(written.current.at(-1) ?? location.search)
+  /** Writes the address, as a new entry in the browser's history or over the present one. False if it is the same. */
+  function write(query: URLSearchParams, entry: 'new' | 'same') {
+    const search = query.toString()
+    if (search === newest().toString()) return false
+    written.current.push(search)
+    window.history[entry === 'new' ? 'pushState' : 'replaceState'](null, '', location.pathname + (search ? '?' + search : ''))
+    return true
+  }
   const value = Number(params.get('year'))
   // The D. P. Davis and Davis-era houses layer (`?layer=houses`), the house opened on it
   // (`&house=<slug>`), and its separate switch for the unverified Tier 3 houses (`&tier3=1`). It is
@@ -177,19 +214,32 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
   ticked.current = (at, live) => {
     if (live) setNow(at)
   }
+  // The scene moves `now` on only while the map is live. It is looked up again when today's map comes back
+  // from another year, and when the page is seen again after a while.
+  useEffect(() => {
+    if (!timed) return
+    const look = () => document.visibilityState === 'visible' && setNow(Date.now())
+    look()
+    document.addEventListener('visibilitychange', look)
+    return () => document.removeEventListener('visibilitychange', look)
+  }, [timed])
+  // With no map there is no scene to move it on, and the time in Tampa is a line of text: the page does it.
+  useEffect(() => {
+    if (status !== 'failed' || now === undefined) return
+    const timer = setTimeout(() => setNow(Date.now()), Math.max(0, nextMinute(now) - Date.now()))
+    return () => clearTimeout(timer)
+  }, [status, now])
   /** Shows a time of day at once, and saves it in the address after a pause, without a history entry. */
   function setClock(next: Showing) {
+    setNow(Date.now())
     setAhead(next)
-    clearTimeout(clocking.current)
-    clocking.current = setTimeout(() => {
-      clocking.current = undefined
-      const query = new URLSearchParams(location.search)
+    after(clocking, () => {
+      const query = newest()
       const value = addressOf(next)
       if (value) query.set('at', value)
       else query.delete('at')
-      const search = query.toString()
-      window.history.replaceState(null, '', location.pathname + (search ? '?' + search : ''))
-    }, 200)
+      write(query, 'same')
+    })
   }
   // The compass needle is turned by the scene itself, so turning the map redraws nothing else.
   const needle = useRef<SVGSVGElement>(null)
@@ -198,51 +248,51 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     bearing.current = degrees
     if (needle.current) needle.current.style.transform = 'rotate(' + -degrees + 'deg)'
   }
-  function settle() {
-    clearTimeout(saving.current)
-    clearTimeout(turning.current)
-    saving.current = turning.current = undefined
+  /**
+   * Before the address changes for another reason: what was still to be written in it is written, so
+   * that Back returns to the year and the time last seen. The year going to is shown at once and not
+   * the old address's in between; the new address takes over when it arrives. A ruler still running
+   * from a throw stops, or it would carry what is opened off its year.
+   */
+  function settle(y?: number) {
+    ruler.current?.stop()
+    ;[turning, clocking, saving].forEach((due) => end(due, true))
     setSlide(undefined)
-    setDial(undefined)
+    if (y !== undefined) setDial(y)
   }
-  // Show the year at once and save the address after a pause, for the same Safari limit.
+  // Show the year at once and save the address after a pause.
   function turn(y: number) {
     setDial(y)
     setHelp(false)
-    clearTimeout(turning.current)
-    turning.current = setTimeout(() => {
-      turning.current = undefined
-      const query = new URLSearchParams(location.search)
+    after(turning, () => {
+      const query = newest()
       // The Village's present needs no year in its address, so today's link stays today's.
       if (village && y === present) query.delete('year')
       else query.set('year', String(y))
       query.delete('mode')
       query.delete('photo')
-      const search = query.toString()
-      window.history.replaceState(null, '', location.pathname + (search ? '?' + search : ''))
-    }, 200)
+      write(query, 'same')
+    })
   }
   /** The Village's period, from the time dock. The building open, the walk and the camera are kept. */
   function timeTo(period: Period) {
-    settle()
-    const query = new URLSearchParams(location.search)
+    const to = period === 'present' ? present : year === present ? 1952 : year
+    settle(to)
+    const query = newest()
     query.delete('photo')
     query.delete('mode')
     if (period === 'present') query.delete('year')
-    else query.set('year', String(year === present ? 1952 : year))
-    const search = query.toString()
-    const url = location.pathname + (search ? '?' + search : '')
-    if (url !== location.pathname + location.search) window.history.pushState(null, '', url)
+    else query.set('year', String(to))
+    write(query, 'new')
     setHelp(false)
   }
   /** Turns one of the island map's switches on or off, in the address, without a history entry. */
   function setSwitch(key: 'compare' | 'pins' | 'lots' | 'events' | 'places' | 'stories', on: boolean) {
     setFlags((f) => ({ ...f, [key]: on }))
-    const query = new URLSearchParams(location.search)
+    const query = newest()
     if (key === 'compare' ? on : !on) query.set(key, key === 'compare' ? '1' : '0')
     else query.delete(key)
-    const search = query.toString()
-    window.history.replaceState(null, '', location.pathname + (search ? '?' + search : ''))
+    write(query, 'same')
   }
   /** A switch in the sidebar's list of layers: the houses layer has its own part of the address. */
   function setLayer(key: LayerKey, on: boolean) {
@@ -250,35 +300,37 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     else setSwitch(key, on)
   }
   // The switches kept across a change of year, place or landmark.
-  const kept = ['compare', 'pins', 'lots', 'events', 'places', 'stories', 'layer', 'tier3', 'at', 'life']
+  const switches = ['compare', 'pins', 'lots', 'events', 'places', 'stories', 'layer', 'tier3', 'at', 'life']
+  /** Carries them into a new address, as they stand in the present one (`settle` has just brought it up to date). */
+  function keep(query: URLSearchParams) {
+    const old = newest()
+    for (const k of switches) if (old.has(k)) query.set(k, old.get(k)!)
+  }
   /** A year with a dated record, chosen on the timeline: kept in the history, like opening a record. */
   function toRecord(y: number) {
     if (mark) visit(mark.slug, y)
     else go(place && recordAt(place, y), y)
   }
-  // Move at once but save the address after a pause. Safari throws when a page makes more than
-  // 100 history updates in ten seconds, which one slider drag can exceed.
+  // Move at once but save the address after a pause.
   function slideTo(m: number) {
     setSlide({ index, station: m })
     setHelp(false)
-    clearTimeout(saving.current)
-    saving.current = setTimeout(() => {
-      saving.current = undefined
-      const query = new URLSearchParams(location.search)
+    after(saving, () => {
+      const query = newest()
       // The reader may have gone back or forward during the pause.
       if (query.get('walk') !== stops[index].key) return setSlide(undefined)
       query.set('m', String(m))
-      window.history.replaceState(null, '', location.pathname + '?' + query)
-    }, 200)
+      write(query, 'same')
+    })
   }
   function stroll(i: number) {
     settle()
-    const query = new URLSearchParams(location.search)
-    const method = query.has('walk') && i >= 0 ? 'replaceState' : 'pushState'
+    const query = newest()
+    const entry = query.has('walk') && i >= 0 ? 'same' : 'new'
     if (i < 0) query.delete('walk')
     else query.set('walk', stops[i].key)
     query.delete('m')
-    window.history[method](null, '', location.pathname + '?' + query)
+    write(query, entry)
     setHelp(false)
   }
   // The list's filter and position are kept while a building is open, and restored on the way back.
@@ -297,7 +349,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
   /** Changes the houses layer's part of the address: the layer, its Tier 3 switch, the house open. */
   function houseQuery(change: { layer?: boolean; tier3?: boolean; house?: string | null }, push = false) {
     settle()
-    const query = new URLSearchParams(location.search)
+    const query = newest()
     if (change.layer === false) ['layer', 'tier3', 'house'].forEach((k) => query.delete(k))
     else if (change.layer) query.set('layer', 'houses')
     if (change.tier3 !== undefined) {
@@ -311,14 +363,13 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
         for (const k of ['place', 'building', 'photo', 'landmark', 'story']) query.delete(k)
       } else query.delete('house')
     }
-    const search = query.toString()
-    window.history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + (search ? '?' + search : ''))
+    write(query, push ? 'new' : 'same')
     setHelp(false)
   }
   const openHouse = (h: House) => houseQuery({ house: h.slug }, true)
   const pinned = layer ? shownHouses(year, tier3, house) : []
   function go(selection?: Place | Building | string, date = year) {
-    settle()
+    settle(date)
     const found = typeof selection === 'string' ? selection : village ? siteAt(selection) : undefined
     // In the Village view its own records open in the view: a Village building, a surveyed building
     // around it, the district. Any other place (an event, a place of the directory) has its record
@@ -337,15 +388,13 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     if (place && selection === place && selectedPrint && selectedPrint.year <= date)
       query.set('photo', String(selectedPrint.id))
     // Opening a place or a building keeps the switches, the houses layer among them, and closes any house.
-    for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
+    keep(query)
     // Opening or closing a record on the street keeps the reader where they stand.
     if (walk && inView) {
       query.set('walk', stops[index].key)
       if (station !== stops[index].s) query.set('m', String(station))
     }
-    const url = location.pathname + '?' + query
-    if (location.pathname + location.search === url) engine.current?.reset()
-    else window.history.pushState(null, '', url)
+    if (!write(query, 'new')) engine.current?.reset()
     setHelp(false)
   }
   /**
@@ -353,11 +402,13 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
    * Village's first; before that the view opens today.
    */
   function toVillage(id?: string) {
-    settle()
+    settle(year >= first ? year : present)
     const query = new URLSearchParams({ view: 'village' })
     if (year !== present && year >= first) query.set('year', String(year))
     if (id) query.set('building', id)
-    window.history.pushState(null, '', location.pathname + '?' + query)
+    // The time of day goes with the reader, and so does a map asked to stand still.
+    keep(query)
+    write(query, 'new')
     setHelp(false)
   }
   /** Leaves the Village view for the whole island, in the year shown, with the island's switches. */
@@ -365,22 +416,18 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     settle()
     const query = new URLSearchParams()
     if (year !== present) query.set('year', String(year))
-    for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
-    const search = query.toString()
-    window.history.pushState(null, '', location.pathname + (search ? '?' + search : ''))
+    keep(query)
+    write(query, 'new')
     setHelp(false)
   }
   /** Flies to a landmark and opens its story, or closes it, keeping the year shown unless told another. */
   function visit(slug?: string, date = year) {
-    settle()
+    settle(date)
     const query = new URLSearchParams()
     if (slug) query.set('landmark', slug)
     if (date !== present) query.set('year', String(date))
-    for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
-    const search = query.toString()
-    const url = location.pathname + (search ? '?' + search : '')
-    if (location.pathname + location.search === url) engine.current?.reset()
-    else window.history.pushState(null, '', url)
+    keep(query)
+    if (!write(query, 'new')) engine.current?.reset()
     setHelp(false)
   }
   // The list's search and category, shared by the list, the pins and the dots, and the landmark,
@@ -404,11 +451,8 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     const query = new URLSearchParams()
     if (slug) query.set('story', slug)
     if (year !== present) query.set('year', String(year))
-    for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
-    const search = query.toString()
-    const url = location.pathname + (search ? '?' + search : '')
-    if (location.pathname + location.search === url) engine.current?.reset()
-    else window.history.pushState(null, '', url)
+    keep(query)
+    if (!write(query, 'new')) engine.current?.reset()
     setHelp(false)
   }
   /** Whether the list's category and search keep the place a story is set at: its pin follows that place's. */
@@ -480,19 +524,43 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     return () => window.removeEventListener('keydown', key)
   }, [village])
   useEffect(() => {
+    // An address this page wrote is back. If it has written another since, that one is on its way: to go
+    // by this one would put the slider back to where it was. An address from anywhere else counts at once.
+    const back = written.current.indexOf(params.toString())
+    written.current = back < 0 ? [] : written.current.slice(back + 1)
+    if (written.current.length) return
     // The address has caught up, unless the slider has moved again since.
     if (!saving.current) setSlide(undefined)
     if (!turning.current) setDial(undefined)
     if (!clocking.current) setAhead(undefined)
   }, [params])
-  useEffect(
-    () => () => {
-      clearTimeout(saving.current)
-      clearTimeout(turning.current)
-      clearTimeout(clocking.current)
-    },
-    [],
-  )
+  useEffect(() => {
+    const drop = () => [saving, turning, clocking].forEach((due) => end(due, false))
+    // Back and Forward: the address gone to is what counts, at once, and nothing still waiting is written over it.
+    const back = () => {
+      drop()
+      written.current = []
+      const query = new URLSearchParams(location.search)
+      const y = Number(query.get('year'))
+      setSlide(undefined)
+      setDial(Number.isInteger(y) && y >= (query.get('view') === 'village' ? first : islandFirst) && y <= present ? y : present)
+      setAhead(showingOf(query.get('at'), Date.now()))
+    }
+    // A link, to another page or to another view of this one: what was waiting is written before the link is
+    // followed. Written after, it would call the reader back.
+    const leave = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest('a[href]')) return
+      ruler.current?.stop()
+      ;[turning, clocking, saving].forEach((due) => end(due, true))
+    }
+    window.addEventListener('popstate', back)
+    document.addEventListener('click', leave, true)
+    return () => {
+      window.removeEventListener('popstate', back)
+      document.removeEventListener('click', leave, true)
+      drop()
+    }
+  }, [])
   useEffect(() => {
     let live = true
     const abort = new AbortController()
@@ -597,9 +665,10 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
   useEffect(() => {
     const asked = params.get('landmark')
     if (!mark || asked === mark.slug) return
-    const query = new URLSearchParams(location.search)
+    const query = newest()
     query.set('landmark', mark.slug)
-    window.history.replaceState(null, '', location.pathname + '?' + query)
+    write(query, 'same')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mark, params])
   useEffect(() => {
     if (status === 'ready') engine.current?.houses(marksOf(pinned, house))
@@ -1162,17 +1231,15 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
         )}
         {timed && showing && now !== undefined && status !== 'loading' && (
           <DayClock
-            at={showing.mode === 'held' ? showing.at : now}
+            showing={showing}
             now={now}
-            live={showing.mode === 'live'}
-            fixed={showing.mode === 'fixed'}
             still={status === 'failed'}
-            onTime={(ms) => setClock({ mode: 'held', at: ms })}
-            onNow={() => setClock({ mode: 'live' })}
+            onShow={setClock}
           />
         )}
         {village && (
           <TimeDock
+            ruler={ruler}
             year={year}
             period={year === present ? 'present' : 'past'}
             count={villageRecord.buildings.filter((b) => lotAt(b.id, year) !== 'none').length}
@@ -1181,10 +1248,10 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           />
         )}
         {!village && (
-          <IslandDock year={year} onYear={turn} onRecord={toRecord} />
+          <IslandDock ruler={ruler} year={year} onYear={turn} onRecord={toRecord} />
         )}
         <a className="osm" href="https://www.openstreetmap.org/copyright">
-          © OpenStreetMap contributors
+          © OpenStreetMap<span> contributors</span>
         </a>
       </div>
     </div>

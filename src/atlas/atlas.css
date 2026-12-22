@@ -126,6 +126,8 @@ body:has(.atlas) footer {
   font-weight: 600;
 }
 .mapWrap {
+  /* What lies over the map goes by the map's own size: it is narrow on a tablet too, beside the panel. */
+  container: map / size;
   position: relative;
   overflow: hidden;
   background: #66abae;
@@ -173,7 +175,8 @@ canvas,
   background: var(--paper);
   box-shadow: 0 3px 15px #20464030;
   border-radius: 10px;
-  z-index: 2;
+  /* As high as the pin of the place chosen, and after it: a control is never under a pin. */
+  z-index: 3;
 }
 .controls {
   display: grid;
@@ -253,12 +256,33 @@ canvas:focus-visible {
   margin: 0;
   color: var(--muted);
 }
+/* The keys and the mouse's buttons: of no use on a phone. */
 @media (max-width: 740px) {
   .hint {
-    right: 8px;
-    bottom: 76px;
-    font-size: 11px;
+    display: none;
   }
+}
+@media (pointer: coarse) {
+  .hint summary {
+    min-height: 44px;
+  }
+}
+/* A phone held sideways, with a record open beside the street. */
+@media (min-width: 741px) {
+  @container map (max-width: 480px) and (max-height: 520px) {
+    .atlas:has(.walkBar) .controls {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .atlas:has(.walkBar) .dayClock {
+      width: calc(100% - 132px);
+    }
+    .controls button + button {
+      border: none;
+    }
+  }
+}
+/* There is no room for them beside the walk's own bar. */
+@container map (max-width: 620px) {
   .atlas:has(.walkBar) .hint {
     display: none;
   }
@@ -268,6 +292,8 @@ canvas:focus-visible {
   top: 25px;
   padding: 22px;
   max-width: min(320px, calc(100% - 100px));
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
   z-index: 4;
 }
 .guide button {
@@ -303,8 +329,8 @@ canvas:focus-visible {
     right: 14px;
   }
   .controls button {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
   .mapNote {
     top: 14px;
@@ -381,10 +407,6 @@ canvas:focus-visible {
     right: 10px;
     top: 10px;
   }
-  .controls button {
-    width: 44px;
-    height: 44px;
-  }
   .controls svg {
     width: 18px;
   }
@@ -392,6 +414,7 @@ canvas:focus-visible {
     right: 52px;
     top: 10px;
     max-width: calc(100% - 64px);
+    max-height: calc(100% - 20px);
     padding: 15px;
   }
   .guide p {
@@ -524,7 +547,7 @@ canvas:focus-visible {
   background: var(--paper);
   box-shadow: 0 3px 15px #20464030;
   border-radius: 12px;
-  z-index: 2;
+  z-index: 3;
 }
 .streetEntry {
   display: flex;
@@ -584,7 +607,7 @@ canvas:focus-visible {
 .walkBar input {
   flex: 1;
   accent-color: var(--ink);
-  height: 32px;
+  height: 44px;
   cursor: ew-resize;
 }
 .walkBar small {
@@ -621,22 +644,20 @@ canvas:focus-visible {
     font-size: 11px;
   }
   .walkBar {
-    padding: 6px 10px 8px;
+    padding: 3px 10px 7px;
+  }
+  /* The slider is 44 px high to the touch. The words under it stand in the lower part of that, which is empty. */
+  .walkBar small {
+    position: relative;
+    margin-top: -12px;
+    pointer-events: none;
+  }
+  /* On the street the map has the time, the buttons, the walk and the years over it, and needs the height. */
+  .atlas:has(.walkBar) .mapWrap {
+    flex: 1 0 clamp(420px, 60dvh, 540px);
   }
   .streetLegend .eyebrow {
     display: none;
-  }
-  /* The Village's map is shorter than the island's, and its buttons stand in two columns. */
-  .village .controls {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .village .controls button {
-    border: none;
-  }
-  .village .controls button:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    width: 100%;
   }
 }
 
@@ -1532,17 +1553,18 @@ canvas:focus-visible {
     height: 44dvh;
     min-height: 280px;
   }
+  .atlas.village.story .mapWrap {
+    min-height: 356px;
+  }
+  .atlas.story:has(.walkBar) .mapWrap {
+    min-height: 420px;
+  }
   .atlas.story .legend {
     position: relative;
     height: auto;
     min-height: 100dvh;
-    margin-top: -16px;
     overflow: visible;
     border-radius: 16px 16px 0 0;
-  }
-  .atlas.story .streetNote,
-  .atlas.story .osm {
-    margin-bottom: 18px;
   }
   .buildingRowShape {
     grid-template-columns: 72px 1fr 17px;
@@ -1607,6 +1629,35 @@ canvas:focus-visible {
   display: grid;
   grid-template-columns: 146px minmax(0, 1fr) 146px;
 }
+/* On a phone, and on a tablet beside the panel, there is no room for all of it on one row. The period
+   and the steps have a row of their own, with the year's flag between them, and the ruler is as wide
+   as the map under it, in reach of a thumb. */
+@container map (max-width: 740px) {
+  .atlas.village .mapWrap > * {
+    --dock: 114px;
+  }
+  .village .timeDock {
+    grid-template: 'modes steps' 48px 'track track' 62px / 1fr auto;
+    align-items: center;
+    gap: 0;
+    padding: 2px 8px 0;
+  }
+  .village .dockModes {
+    grid-area: modes;
+  }
+  .village .dockSteps {
+    grid-area: steps;
+  }
+  .village .dockTrack {
+    grid-area: track;
+    align-self: stretch;
+  }
+}
+@container map (max-width: 360px) {
+  .village .dockModes button {
+    padding: 0 9px;
+  }
+}
 .village .dockModes {
   justify-self: start;
 }
@@ -1614,7 +1665,6 @@ canvas:focus-visible {
   justify-self: end;
 }
 .dockTrack {
-  position: relative;
   flex: 1;
   align-self: stretch;
   min-width: 0;
@@ -1645,6 +1695,8 @@ canvas:focus-visible {
 /* A year is as wide as two figures, so that three records in three years can each be read. */
 .ruler {
   --year: 24px;
+  /* How far in from either end the years fade away. */
+  --fade: min(48px, 9%);
   position: relative;
   height: 100%;
   border-radius: 8px;
@@ -1674,8 +1726,8 @@ canvas:focus-visible {
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
-  -webkit-mask-image: linear-gradient(90deg, #0000, #000 48px calc(100% - 48px), #0000);
-  mask-image: linear-gradient(90deg, #0000, #000 48px calc(100% - 48px), #0000);
+  -webkit-mask-image: linear-gradient(90deg, #0000, #000 var(--fade) calc(100% - var(--fade)), #0000);
+  mask-image: linear-gradient(90deg, #0000, #000 var(--fade) calc(100% - var(--fade)), #0000);
 }
 .rulerView[data-held],
 .rulerView[data-held] button {
@@ -1828,9 +1880,9 @@ canvas:focus-visible {
 /* The key rises above the bar on hover or focus, so the bar stays one slim row. */
 .dockLegend {
   position: absolute;
-  left: 0;
+  left: 10px;
   bottom: calc(100% + 8px);
-  max-width: calc(50% - 56px);
+  max-width: calc(50% - 66px);
   padding: 6px 11px;
   border-radius: 9px;
   background: #f7f3e8f0;
@@ -1851,10 +1903,13 @@ canvas:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 6px;
+  gap: 2px 14px;
 }
-.dockKey i:not(:first-child) {
-  margin-left: 8px;
+/* A mark and its word stay together where the key takes two lines. */
+.dockKey span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 @media (prefers-reduced-motion: reduce) {
   .dockLegend {
@@ -1899,40 +1954,20 @@ canvas:focus-visible {
   .dockLegend {
     display: none;
   }
-  .village .hint,
-  .islandTime .hint {
-    display: none;
-  }
-  .rulerView {
-    -webkit-mask-image: linear-gradient(90deg, #0000, #000 26px calc(100% - 26px), #0000);
-    mask-image: linear-gradient(90deg, #0000, #000 26px calc(100% - 26px), #0000);
-  }
   /* Low enough to stand clear of the Yacht Club's pin when the island is seen whole. */
   .dockYear {
     min-width: 62px;
     padding: 4px 11px 5px;
     font-size: 18px;
   }
-  /* The Village's dock has the period as well: that and the steps on one row, with the year's flag
-     between them, and the ruler under it, all in reach of a thumb. */
-  .atlas.village {
-    --dock: 114px;
+  .village .streetNote {
+    top: 62px;
+    left: 10px;
+    max-width: calc(100% - 74px);
   }
-  .village .timeDock {
-    grid-template: 'modes steps' 48px 'track track' 62px / 1fr auto;
-    align-items: center;
-    padding: 2px 8px 0;
-  }
-  .village .dockModes {
-    grid-area: modes;
-  }
-  .village .dockSteps {
-    grid-area: steps;
-  }
-  .village .dockTrack {
-    grid-area: track;
-    align-self: stretch;
-  }
+}
+/* The flag of the Village's two-row dock stands in the upper row, and nothing rises over the map. */
+@container map (max-width: 740px) {
   .village .dockYear {
     bottom: calc(100% + 6px);
     padding: 5px 13px 6px;
@@ -1943,11 +1978,23 @@ canvas:focus-visible {
     height: 52px;
   }
   .village .walkBar {
-    bottom: calc(var(--dock) + 14px);
+    bottom: calc(var(--dock) + 22px);
   }
-  .village .streetNote {
-    top: 62px;
-    left: 10px;
+  /* The walk's bar has the place the key rises in. */
+  .atlas:has(.walkBar) .dockLegend {
+    display: none;
+  }
+}
+@container map (max-width: 360px) {
+  .village .dockYear {
+    min-width: 0;
+    padding-inline: 9px;
+  }
+}
+/* The credit's end gives way to the flag, never its name or its link. */
+@container map (max-width: 430px) {
+  .islandTime .osm span {
+    display: none;
   }
 }
 /* Resident stories in a building story: the rule sits above the label, so label and heading read as one. */
@@ -2328,19 +2375,20 @@ canvas:focus-visible {
 }
 /* Under the fixed light no time is drawn, so the thumb stands for none until it is moved. */
 .dayClock[data-mode='fixed'] .daySlider::-webkit-slider-thumb {
-  border-color: #8b9a90;
+  border-color: #6f7f75;
 }
 .dayClock[data-mode='fixed'] .daySlider::-moz-range-thumb {
-  border-color: #8b9a90;
+  border-color: #6f7f75;
 }
 .dayNow {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 62px;
+  /* As wide with its dot as without: the slider beside it must not move when a drag begins. */
+  width: 68px;
   height: 44px;
-  padding: 0 12px;
+  padding: 0;
   border-radius: 11px;
   background: #e7ebdf;
   color: var(--ink);
@@ -2348,6 +2396,7 @@ canvas:focus-visible {
 }
 .dayNow:hover {
   background: #dbe2d2;
+  color: var(--ink);
 }
 /* On: the map follows the real time. */
 .dayNow[aria-pressed='true'] {
@@ -2417,12 +2466,62 @@ canvas:focus-visible {
     left: 10px;
     top: 10px;
     width: calc(100% - 74px);
-    gap: 8px;
     height: 50px;
-    padding: 0 3px 0 12px;
   }
-  .village .dayBar {
-    width: calc(100% - 118px);
+  .dayEvents {
+    position: absolute;
+    left: 10px;
+    bottom: calc(var(--dock) + 46px);
+    max-width: 150px;
+  }
+  /* The Village's dock has the flag inside it. */
+  .village .dayEvents {
+    bottom: calc(var(--dock) + 14px);
+  }
+  /* On the street the walk's own controls have that place. The event is still read aloud. */
+  .atlas:has(.walkBar) .dayEvents {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  .atlas:has(.dayClock) .streetEntry,
+  .atlas:has(.dayClock) .lmDirectory.floating {
+    top: 68px;
+    left: 10px;
+  }
+}
+/* A narrow map, on a phone or beside a tablet's panel: the words give their room to the slider. */
+@media (min-width: 741px) {
+  @container map (max-width: 560px) {
+    .dayClock {
+      width: calc(100% - 92px);
+    }
+  }
+  /* A panel drawn wide leaves a tablet's map as narrow as a phone's: the bar has its whole width, and the
+     buttons begin under it. */
+  @container map (max-width: 420px) and (min-height: 481px) {
+    .dayClock {
+      left: 10px;
+      top: 10px;
+      width: calc(100% - 20px);
+    }
+    .dayEvents {
+      max-width: calc(100% - 58px);
+    }
+    .controls {
+      top: 74px;
+    }
+    .atlas .streetEntry {
+      max-width: calc(100% - 94px);
+    }
+    .hint {
+      display: none;
+    }
+  }
+}
+@container map (max-width: 560px) {
+  .dayBar {
+    gap: 8px;
+    padding: 0 3px 0 12px;
   }
   .dayRead,
   .dayRead.long {
@@ -2437,24 +2536,114 @@ canvas:focus-visible {
     display: none;
   }
   .dayNow {
-    min-width: 54px;
-    padding: 0 9px;
+    width: 62px;
     font-size: 13.5px;
   }
-  .dayEvents {
-    position: absolute;
-    left: 10px;
-    bottom: calc(var(--dock) + 46px);
-    max-width: 230px;
+}
+@container map (max-width: 310px) {
+  .dayBar {
+    gap: 6px;
   }
-  /* On the street the walk's own controls have that place. The event is still read aloud. */
-  .atlas:has(.walkBar) .dayEvents {
-    clip-path: inset(50%);
-    pointer-events: none;
+  .dayRead,
+  .dayRead.long {
+    width: 78px;
   }
-  .atlas:has(.dayClock) .streetEntry,
-  .atlas:has(.dayClock) .lmDirectory.floating {
+  .dayNow {
+    width: 50px;
+  }
+  .islandTime .osm {
+    padding-inline: 3px;
+  }
+}
+/* Where the phone's map is short (in the Village, and with a record open under it) one column of buttons
+   would run down behind the years. They stand three abreast under the bar, which has the whole width. In
+   an earlier year the note has that first row, so nothing moves when the year does. */
+@container map (max-width: 740px) and (max-height: 480px) {
+  .controls {
+    top: 68px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .controls button + button {
+    border: none;
+  }
+  .dayBar {
+    width: calc(100% - 20px);
+  }
+  .atlas .landNote,
+  .village .streetNote {
+    top: 10px;
+    max-width: calc(100% - 20px);
+  }
+  .atlas .streetEntry,
+  .atlas .lmDirectory.floating {
     top: 68px;
     left: 10px;
+    max-width: calc(100% - 158px);
+  }
+  .atlas .lmDirectory.floating.open {
+    width: calc(100% - 20px);
+    max-width: none;
+  }
+}
+/* On the street the walk's bar has the lower part of a phone's map, so it is the same there at any height. */
+@media (max-width: 740px) {
+  .atlas:has(.walkBar) .controls {
+    top: 68px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .atlas:has(.walkBar) .controls button + button {
+    border: none;
+  }
+  .atlas:has(.walkBar) .dayBar {
+    width: calc(100% - 20px);
+  }
+  .atlas:has(.walkBar) .streetNote {
+    top: 10px;
+    max-width: calc(100% - 20px);
+  }
+  .atlas:has(.walkBar) .streetEntry {
+    top: 68px;
+    max-width: calc(100% - 158px);
+  }
+}
+/* Windows' high contrast paints every background in one colour. What is drawn with a background alone,
+   the marker, the marks and the lines of the ruler, the track and what is switched on, is drawn in its. */
+@media (forced-colors: active) {
+  .rulerMarker,
+  .rulerScale span::before,
+  .rulerDots i,
+  .dockKey i {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .rulerMarker {
+    background: Highlight;
+  }
+  .rulerStrip::before {
+    forced-color-adjust: none;
+    background: repeating-linear-gradient(90deg, CanvasText 0 1px, transparent 1px var(--year));
+    opacity: 1;
+  }
+  .dockYear,
+  .dayBar,
+  .timeDock {
+    border: 1px solid CanvasText;
+  }
+  .daySlider::-webkit-slider-runnable-track {
+    border: 1px solid CanvasText;
+  }
+  .daySlider::-moz-range-track {
+    border: 1px solid CanvasText;
+  }
+  .daySlider::-webkit-slider-thumb {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .dayNow[aria-pressed='true'],
+  .dockModes button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }

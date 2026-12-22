@@ -46,7 +46,7 @@ test('the dock steps by keyboard, keeps the year in the address and says it alou
   await expect(bar.locator('.dockYear')).toHaveText('1960')
   await expect(bar.getByRole('button', { name: 'Past' })).toHaveAttribute('aria-pressed', 'true')
   // The year read aloud, once it settles.
-  await expect(bar.locator('[aria-live]')).toHaveText('1960. 15 buildings.')
+  await expect(bar.locator('[aria-live="polite"]')).toHaveText('1960. 15 buildings.')
   // On the slider: arrows step a year, Home and End go to 1925 and today.
   await year.focus()
   await page.keyboard.press('ArrowRight')
@@ -58,6 +58,17 @@ test('the dock steps by keyboard, keeps the year in the address and says it alou
   await page.keyboard.press('End')
   await expect(bar.locator('.dockYear')).toHaveText('Today')
   await expect(page).toHaveURL(/\/explore\?view=village$/)
+  // Page Up goes back to the last year with a mark and Page Down on to the next, as on the island's ruler.
+  const marked = (await bar.locator('.rulerMarks > span').evaluateAll((all) => all.map((el) => el.getAttribute('title')!.slice(0, 4)))).filter((y) => y !== '2026')
+  await page.keyboard.press('PageUp')
+  await expect(year).toHaveValue(marked.at(-1)!)
+  await page.keyboard.press('PageUp')
+  await expect(year).toHaveValue(marked.at(-2)!)
+  await page.keyboard.press('PageDown')
+  await expect(year).toHaveValue(marked.at(-1)!)
+  await page.keyboard.press('End')
+  await page.keyboard.press('PageDown')
+  await expect(year).toHaveValue('2026')
   // Elsewhere in the dock the same keys move the year.
   await bar.getByRole('button', { name: 'Previous year' }).click()
   await expect(bar.locator('.dockYear')).toHaveText('2025')
@@ -67,7 +78,7 @@ test('the dock steps by keyboard, keeps the year in the address and says it alou
   await expect(bar.locator('.dockYear')).toHaveText('1925')
   await expect(bar.getByRole('button', { name: 'Previous year' })).toBeDisabled()
   await expect(page).toHaveURL(/year=1925/)
-  await expect(bar.locator('[aria-live]')).toHaveText('1925. No buildings yet.')
+  await expect(bar.locator('[aria-live="polite"]')).toHaveText('1925. No buildings yet.')
   // A shared address opens on its year.
   await page.goto('/village?year=1975')
   await expect(bar.locator('.dockYear')).toHaveText('1975')

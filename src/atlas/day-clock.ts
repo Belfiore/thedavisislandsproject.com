@@ -4,7 +4,7 @@
 // The clock itself is clock.ts, the sun's day sun-times.ts and the day's habits day-rhythm.ts.
 // This file only joins them for the two places that show a time of day, so each can be checked
 // without a browser (tests/day-clock.test.ts).
-import { clampToYear, dayText, formatAt, instantOf, parseAt, sameDay, timeText, wallOf } from './clock'
+import { atMinutes, clampToYear, dayText, formatAt, instantOf, minutesOf, parseAt, sameDay, timeText, wallOf } from './clock'
 import { litShare } from './day-rhythm'
 import { phaseAt, sunDayAt, type Phase } from './sun-times'
 
@@ -71,8 +71,6 @@ const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'Jul
 export type Reading = {
   /** "9:00 PM" */
   time: string
-  /** "Sat, Dec 19, 2026" */
-  day: string
   /** The part of the day, by the sun's height. */
   phase: Phase
   /** That date's computed sunrise and sunset, as the island's clock reads them. */
@@ -97,7 +95,6 @@ export function reading(at: number): Reading {
     set = on(sun.sunset)
   return {
     time: timeText(wall),
-    day: dayText(wall),
     phase: phaseAt(at),
     sunrise: rise && timeText(rise),
     sunset: set && timeText(set),
@@ -131,6 +128,17 @@ export function skyOf(read: Pick<Reading, 'dawns' | 'rises' | 'sets' | 'dusks'>)
     { share: share(dusks), colour: night },
     { share: 1, colour: night },
   ]
+}
+/**
+ * The instant of the same day at a slider value, within the twelve months either side that may be
+ * chosen. On the night the clocks go forward the hour from 2 AM has no instant and gives 3 AM. A key
+ * going back from there (`step`) steps over it, by the time that really passed, and does not stay on the
+ * spot. A drag does not: its next value would be ahead of the time shown, and the two would take turns.
+ */
+export function dayAt(at: number, minutes: number, now: number, step = false): number {
+  const wall = wallOf(at)
+  const to = instantOf(atMinutes(wall, minutes))
+  return clampToYear(step && minutes < minutesOf(wall) && to >= at ? at - (minutesOf(wall) - minutes) * 60000 : to, now)
 }
 /** The date beside the time, where the map is drawn on another day than today: "Dec 19", with its year where that differs too. */
 export function otherDay(at: number, now: number): string | undefined {

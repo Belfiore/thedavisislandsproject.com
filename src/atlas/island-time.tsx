@@ -2,12 +2,11 @@
 // The island atlas through time: the timeline along the bottom of the map, the note over the map
 // that says what kind of land is drawn, and the year panel in the sidebar that says what it rests on.
 // All three read src/content/island-state.ts, so they can never disagree with the map.
-import { useEffect, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Clock3 } from 'lucide-react'
-import { YearRuler } from '@/components/year-ruler'
+import { YearRuler, type RulerHandle } from '@/components/year-ruler'
 import { markText } from '@/components/ruler-motion'
-import { atMinutes, instantOf, wallOf, yearAround } from './clock'
-import { otherDay, reading, skyOf, sliderStep, spoken } from './day-clock'
+import { dayAt, otherDay, reading, skyOf, sliderStep, spoken, type Showing } from './day-clock'
 import { eventLine, eventsAt } from './calendar'
 import {
   documentedYears,
@@ -73,10 +72,21 @@ const evidenceLabel: Record<string, string> = {
  * The island's control for time, along the bottom of the map: every year from the 1879 chart to
  * today on one long ruler (components/year-ruler.tsx) that slides under a marker, with the years
  * that have a dated record marked on it and a step either way to the last or the next of them. Left
- * and right step a year; Page Up and Page Down go from record to record; Home and End go to 1879
- * and today. The chosen year is read out once it settles.
+ * and right step a year; Page Up goes back to the last record and Page Down on to the next; Home
+ * and End go to 1879 and today. The chosen year is read out once it settles.
  */
-export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (year: number) => void; onRecord: (year: number) => void }) {
+export function IslandDock({
+  ruler,
+  year,
+  onYear,
+  onRecord,
+}: {
+  /** The page's hold on the ruler, to stop a throw when it goes to a year itself. */
+  ruler: RefObject<RulerHandle | null>
+  year: number
+  onYear: (year: number) => void
+  onRecord: (year: number) => void
+}) {
   const state = islandState(year)
   const [spoken, setSpoken] = useState('')
   const standing = state.landmarks.filter((l) => l.shown === 'standing').length
@@ -87,6 +97,11 @@ export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (
     const timer = setTimeout(() => setSpoken(summary), 350)
     return () => clearTimeout(timer)
   }, [summary])
+  /** A year chosen beside the ruler is the last word, also while the ruler still runs from a throw. */
+  function choose(to: number, how = onRecord) {
+    ruler.current?.stop()
+    how(to)
+  }
   function key(e: KeyboardEvent<HTMLDivElement>) {
     if (e.altKey || e.ctrlKey || e.metaKey) return
     const slider = (e.target as HTMLElement).matches('input[type=range]')
@@ -106,9 +121,10 @@ export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (
                   : e.key === 'End'
                     ? lastYear
                     : undefined
-    if (to === undefined || to === null) return
+    if (to === undefined) return
+    // Also where there is no record further on: the browser's own Page Up would jump fifteen years.
     e.preventDefault()
-    if (clamp(to) !== year) (e.key.startsWith('Page') ? onRecord : onYear)(clamp(to))
+    if (to !== null && clamp(to) !== year) choose(clamp(to), e.key.startsWith('Page') ? onRecord : onYear)
   }
   return (
     <div className="timeDock islandDock" role="group" aria-label="Davis Islands through time" onKeyDown={key} data-status={state.land?.status}>
@@ -117,12 +133,13 @@ export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (
         aria-label={state.previous ? `Previous dated record, ${yearText(state.previous)}` : 'No earlier record'}
         title="Previous dated record (Page Up)"
         disabled={!state.previous}
-        onClick={() => state.previous && onRecord(state.previous)}
+        onClick={() => state.previous && choose(state.previous)}
       >
         <ChevronLeft size={19} />
       </button>
       <div className="dockTrack">
         <YearRuler
+          ref={ruler}
           id="island-year"
           first={firstYear}
           last={lastYear}
@@ -136,7 +153,12 @@ export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (
         />
         <div className="dockLegend" aria-hidden="true">
           <span className="dockKey">
-            <i className="map" /> Dated map of the land <i className="event" /> Dated record
+            <span>
+              <i className="map" /> Dated map of the land
+            </span>
+            <span>
+              <i className="event" /> Dated record
+            </span>
           </span>
         </div>
       </div>
@@ -145,7 +167,7 @@ export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (
         aria-label={state.next ? `Next dated record, ${yearText(state.next)}` : 'No later record'}
         title="Next dated record (Page Down)"
         disabled={!state.next}
-        onClick={() => state.next && onRecord(state.next)}
+        onClick={() => state.next && choose(state.next)}
       >
         <ChevronRight size={19} />
       </button>
@@ -529,7 +551,7 @@ const along = (share: number) => `calc(var(--thumb) / 2 + (100% - var(--thumb)) 
  * the time, a slider through the day and "Now". Nothing opens. It is shown only while the year is
  * today's.
  *
- * It changes only what time the map is drawn at: `onTime` holds the clock at an instant and `onNow`
+ * It changes only what time the map is drawn at: the slider holds the clock at an instant, and "Now"
  * lets it follow the real time in Tampa again. The date is the address's (`?at=`), or today's, and
  * is written beside the time only where it is not today. Every time shown is the island's own clock,
  * and the part of the day, sunrise and sunset are worked out for the date (sun-times.ts): the track
@@ -538,37 +560,33 @@ const along = (share: number) => `calc(var(--thumb) / 2 + (100% - var(--thumb)) 
  * line of text.
  */
 export function DayClock({
-  at,
+  showing,
   now,
-  live,
-  fixed,
   still,
-  onTime,
-  onNow,
+  onShow,
 }: {
-  /** The instant the map is drawn at. */
-  at: number
+  /** The time the map is drawn at: a chosen one, the real one, or none under the fixed sun (`?at=fixed`). */
+  showing: Showing
   /** The real instant: where "today" is, and the twelve months either side that may be chosen. */
   now: number
-  live: boolean
-  /** The map is under the fixed sun, with no time of day (`?at=fixed`). */
-  fixed: boolean
   still?: boolean
-  onTime: (ms: number) => void
-  onNow: () => void
+  onShow: (next: Showing) => void
 }) {
+  const at = showing.mode === 'held' ? showing.at : now
+  const live = showing.mode === 'live'
+  const fixed = showing.mode === 'fixed'
+  // What was shown when a finger came down on the slider: a swipe that turns out to be the page's gives it back.
+  const before = useRef(showing)
   const [said, setSaid] = useState('')
   const read = reading(at)
-  const wall = wallOf(at)
-  const bounds = yearAround(now)
   const date = otherDay(at, now)
-  const hold = (minutes: number) => onTime(Math.min(bounds.to, Math.max(bounds.from, instantOf(atMinutes(wall, minutes)))))
+  const hold = (minutes: number, step = false) => onShow({ mode: 'held', at: dayAt(at, minutes, now, step) })
   const on = eventsAt(at)
   // The time is read out when it settles, and once when the map goes live: not every minute after.
   const settled = live ? -1 : Math.floor(at / 60000)
   useEffect(() => {
     if (fixed) return
-    const timer = setTimeout(() => setSaid(spoken(at, live)), 350)
+    const timer = setTimeout(() => setSaid(spoken(live ? Date.now() : at, live)), 350)
     return () => clearTimeout(timer)
     // `at` moves every minute while live; `settled` does not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -611,7 +629,7 @@ export function DayClock({
                   : undefined
     if (to === undefined) return
     e.preventDefault()
-    hold(to)
+    hold(to, true)
   }
   const sky = skyOf(read)
     .map((stop) => `${stop.colour} ${along(stop.share)}`)
@@ -619,8 +637,9 @@ export function DayClock({
   return (
     <div className="dayClock" role="group" aria-label="Time of day in Tampa" data-mode={fixed ? 'fixed' : live ? 'live' : 'held'}>
       <div className="dayBar">
-        {/* A date in another year is the longest thing written here. */}
-        <output className={date?.includes(',') ? 'dayRead long' : 'dayRead'} htmlFor="time-of-day">
+        {/* A date in another year is the longest thing written here. Not read out by itself: live, it would
+            speak every minute, and the slider and the line below say it when it is chosen. */}
+        <output className={date?.includes(',') ? 'dayRead long' : 'dayRead'} htmlFor="time-of-day" aria-live="off">
           <span className="dayTime">{fixed ? 'Fixed light' : read.time}</span>
           <span className="dayPart">
             <span className="dayPhase">{fixed ? 'No time of day' : read.phase}</span>
@@ -640,10 +659,12 @@ export function DayClock({
           value={read.minutes}
           style={{ '--sky': fixed ? undefined : `linear-gradient(90deg, ${sky})` } as CSSProperties}
           onKeyDown={key}
+          onPointerDown={() => (before.current = showing)}
+          onPointerCancel={() => onShow(before.current)}
           // To the nearest five minutes, as the arrow keys go.
           onChange={(e) => hold(Math.round(Number(e.target.value) / sliderStep) * sliderStep)}
         />
-        <button className="dayNow" aria-pressed={live} aria-label="Now: follow the time in Tampa" title="Follow the time in Tampa" onClick={onNow}>
+        <button className="dayNow" aria-pressed={live} aria-label="Now: follow the time in Tampa" title="Follow the time in Tampa" onClick={() => onShow({ mode: 'live' })}>
           Now
         </button>
       </div>

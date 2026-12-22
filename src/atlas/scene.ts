@@ -641,6 +641,7 @@ export function start(
     signLight.setRGB(...by.unlit)
     renderer.toneMappingExposure = by.exposure
     if (walk) water.eye(walker.camera.position)
+    water.around(walk ? walker.camera.position : undefined)
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
     fresh = false
@@ -759,6 +760,14 @@ export function start(
   const villageAt = local(villagePoint)
   /** Where the landmark and event pins stand on the screen, as placeLandmarks last placed them. */
   let pinsAt: [number, number][] = []
+  /** Where the page's own controls and notes lie over the map: a label that would be half under one goes to its dot's other side, or is left off. */
+  function covered(what: string) {
+    const frame = host.getBoundingClientRect()
+    return [...(host.parentElement?.querySelectorAll(what) ?? [])].flatMap((el): [number, number, number, number][] => {
+      const box = el.getBoundingClientRect()
+      return box.width ? [[box.left - frame.left, box.top - frame.top, box.right - frame.left, box.bottom - frame.top]] : []
+    })
+  }
   /**
    * Stands each landmark pin over its point and decides which carry a label. The island-wide view
    * labels only the few anchors; closer in, the featured landmarks; close up, all of them. The open,
@@ -768,11 +777,13 @@ export function start(
   function placeLandmarks() {
     const pins = [...host.querySelectorAll<HTMLElement>('[data-lm-pin], [data-event-pin], [data-story-pin]')]
     const p = controls.pose
-    const key = [p.x, p.z, p.zoom, p.turn, p.tilt, width, height, !!view?.walk, !!view?.village, !!view?.houses, pins.map((el) => el.className + el.dataset.match).join()].join('|')
+    const over = covered('.dockYear, .controls, .dayBar')
+    const notes = covered('.dayEvent, .villageChip, .lmDirectory.floating, .landNote')
+    const key = [over.join(), notes.join(), p.x, p.z, p.zoom, p.turn, p.tilt, width, height, !!view?.walk, !!view?.village, !!view?.houses, pins.map((el) => el.className + el.dataset.match).join()].join('|')
     if (key === pinned) return
     pinned = key
     const level = camera.zoom < 1.7 ? 1 : camera.zoom < placeZoom ? 2 : 3
-    const taken: [number, number, number, number][] = []
+    const taken = [...over, ...notes]
     const order = (el: HTMLElement) => (el.dataset.active === '1' ? 0 : el.dataset.hovered === '1' ? 1 : Number(el.dataset.rank) + 1)
     const placed: { el: HTMLElement; left: number; top: number }[] = []
     const hidden = (el: HTMLElement) =>
@@ -834,8 +845,11 @@ export function start(
         // The label stands to the right of its dot, or to the left where the right is taken or near the edge.
         const right: [number, number, number, number] = [left + 8, top - 16, left + 14 + w, top + 16]
         const leftSide: [number, number, number, number] = [left - 14 - w, top - 16, left - 8, top + 16]
-        const free = (box: number[]) => box[0] > 4 && box[2] < width - 64 && box[1] > 14 && box[3] < height - 8 && !taken.some((r) => r[0] < box[2] && r[2] > box[0] && r[1] < box[3] && r[3] > box[1])
-        const box = free(right) ? right : free(leftSide) ? leftSide : forced ? right : undefined
+        const under = (box: number[], these: number[][]) => these.some((r) => r[0] < box[2] && r[2] > box[0] && r[1] < box[3] && r[3] > box[1])
+        const free = (box: number[]) => box[0] > 4 && box[2] < width - 64 && box[1] > 14 && box[3] < height - 8 && !under(box, taken)
+        // The one the reader opened or points at is written all the same: over another dot if it must be, not under a control.
+        const least = under(right, over) && leftSide[0] > 4 && !under(leftSide, over) ? leftSide : right
+        const box = free(right) ? right : free(leftSide) ? leftSide : forced ? least : undefined
         if (box) {
           taken.push(box)
           el.dataset.flip = box === leftSide ? '1' : '0'
@@ -994,10 +1008,17 @@ export function start(
             : village
               ? 250
               : 0
+    // A phone shows the whole island between the bar with the time and the flag with the year. Its pins
+    // reach 0.29 of the map's height below the middle, and its labels 16 px more. A map too low for both
+    // keeps the island at a fair size, and a strip over an open record keeps it in the strip.
+    const phone = width < 650 && !span
+    const room = phone ? Math.min(1, Math.max(0.75, (height - 180) / (0.63 * height))) : 1
+    const lift = phone ? Math.min(0.12 * height, Math.max(0, 118 - (0.5 - 0.29 * room) * height)) : 0
     // Leave room above the plan for the always-visible accuracy note on narrow screens.
-    const overview = width < 650 && view.year === 1927 ? zoom * 0.83 : zoom
-    const fit = span ? Math.min(2400 / span, (2400 * width) / height / span) : overview
-    fly({ x, y: poolView ? 3.1 : 0, z, zoom: fit, ...toward(direction) }, instant)
+    const overview = zoom * room * (phone && view.year === 1927 ? 0.83 : 1)
+    const fit = span ? Math.min(2400 / span, (2400 * width) / height / span) : Math.max(limits.zoom[0], overview)
+    const tilted = direction.y / direction.length()
+    fly({ x, y: poolView ? 3.1 : 0, z: z + (lift * 2400) / height / fit / tilted, zoom: fit, ...toward(direction) }, instant)
   }
   function resize() {
     width = host.clientWidth

@@ -1,6 +1,6 @@
 'use client'
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { flingTime, followTime, give, restOf, roomFor, scaleYears, slop, speedOf, toward, wheelYears, type Sample } from './ruler-motion'
+import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref, type RefObject } from 'react'
+import { flingTime, followTime, give, pullOf, restOf, roomFor, scaleYears, slop, speedOf, toward, wheelYears, type Sample } from './ruler-motion'
 
 export type RulerMark = {
   year: number
@@ -12,7 +12,13 @@ export type RulerMark = {
   name?: string
   title?: string
 }
+/** For what stands beside the ruler and changes the year itself: a step button, a key, a period. */
+export type RulerHandle = {
+  /** Stops a throw where it is, so that the year chosen next is the last word. */
+  stop: () => void
+}
 type RulerProps = {
+  ref?: Ref<RulerHandle>
   id: string
   first: number
   last: number
@@ -41,7 +47,7 @@ const placed = (years: number) => `translateX(calc(${years} * var(--year)))`
  * year, Home and End for the ends. A device that asks for less motion gets the year with no glide.
  */
 export function YearRuler(props: RulerProps) {
-  const { id, first, last, year, marks, text, valueText, onYear, onMark, marksLabel } = props
+  const { ref, id, first, last, year, marks, text, valueText, onYear, onMark, marksLabel } = props
   const view = useRef<HTMLDivElement>(null)
   const strip = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -56,6 +62,7 @@ export function YearRuler(props: RulerProps) {
     return it.end
   }, [first, last])
   useEffect(() => sliding.current?.follow(year), [year])
+  useImperativeHandle(ref, () => ({ stop: () => sliding.current?.stop() }), [])
   const room = roomFor(marks.map((mark) => mark.year))
   const dots = (mark: RulerMark) => (
     <span className="rulerDots">
@@ -76,7 +83,10 @@ export function YearRuler(props: RulerProps) {
         max={last}
         step={1}
         value={year}
-        onChange={(e) => onYear(Number(e.target.value))}
+        onChange={(e) => {
+          sliding.current?.stop()
+          onYear(Number(e.target.value))
+        }}
       />
       <div className="rulerView" ref={view}>
         <div className="rulerStrip" ref={strip} style={{ ...span(last - first), transform: placed(first - start) }}>
@@ -99,7 +109,12 @@ export function YearRuler(props: RulerProps) {
                   aria-label={mark.name}
                   aria-pressed={mark.year === year}
                   title={mark.title}
-                  onClick={() => onMark(mark.year)}
+                  onClick={(e) => {
+                    sliding.current?.stop()
+                    onMark(mark.year)
+                    // The mark is about to slide away, out of sight it may be. The keys go on from the ruler.
+                    if (e.detail > 0) input.current?.focus({ preventScroll: true })
+                  }}
                 >
                   <b>{mark.text}</b>
                   {dots(mark)}
@@ -114,7 +129,8 @@ export function YearRuler(props: RulerProps) {
         </div>
       </div>
       <span className="rulerMarker" aria-hidden="true" />
-      <output className="dockYear" htmlFor={id}>
+      {/* Not read out as it runs: the slider says its own value, and the dock says the year it settles on. */}
+      <output className="dockYear" htmlFor={id} aria-live="off">
         {text}
       </output>
     </div>
@@ -148,6 +164,7 @@ function slide(
     then = 0
   let perYear = 1
   let finger: number | undefined,
+    pressed: Element | null = null,
     held = false,
     caught = false,
     hush = false
@@ -168,6 +185,9 @@ function slide(
   function halt() {
     cancelAnimationFrame(frame)
     frame = 0
+    clearTimeout(agreeing)
+    clearTimeout(turning)
+    turning = undefined
   }
   /** At rest: a moment later, once the page has drawn what it was told, make sure the two agree. */
   function rest() {
@@ -188,11 +208,13 @@ function slide(
     else if (!frame) frame = requestAnimationFrame(step)
   }
   function glide(to: number, over: number, mine: boolean) {
+    clearTimeout(agreeing)
     target = to
     time = over
     own = mine
     if (still.matches) {
-      halt()
+      cancelAnimationFrame(frame)
+      frame = 0
       at = to
       place()
       if (own) tell()
@@ -211,23 +233,22 @@ function slide(
     caught = own && frame !== 0 && Math.abs(target - at) > 0.5
     if (caught) halt()
     finger = e.pointerId
+    pressed = e.target instanceof Element ? e.target.closest('button') : null
     grip = { x: e.clientX, at }
     samples = [{ at: e.timeStamp, x: e.clientX }]
   }
   function move(e: PointerEvent) {
     if (e.pointerId !== finger) return
+    // Let go where no word of it came: outside the window, or under a menu.
+    if (!e.buttons) return up(e)
     if (!held) {
-      // Let go outside the window, where no word of it came.
-      if (!e.buttons) return void (finger = undefined)
       if (Math.abs(e.clientX - grip.x) < slop) return
       held = true
       halt()
-      clearTimeout(turning)
-      turning = undefined
       view.setPointerCapture(finger)
       view.dataset.held = ''
       // Less the few pixels that made this a drag, so that the ruler does not jump by them.
-      grip = { x: grip.x + Math.sign(e.clientX - grip.x) * slop, at }
+      grip = { x: grip.x + Math.sign(e.clientX - grip.x) * slop, at: pullOf(at, first, last) }
     }
     // While the map is busy drawing, the browser folds several moves into one. The speed is in all of them.
     const moves = e.getCoalescedEvents?.() ?? []
@@ -250,13 +271,20 @@ function slide(
     } else if (caught) {
       hush = true
       glide(Math.round(within(at)), followTime, true)
-    } else if (lifted && e.target instanceof Element && view.contains(e.target) && !e.target.closest('button')) {
+    } else if (lifted && e.target instanceof Element && view.contains(e.target)) {
+      // A press that began and ended on one mark is that mark's click.
+      if (pressed?.contains(e.target)) return
       const box = view.getBoundingClientRect()
       const y = Math.round(at + (e.clientX - box.left - box.width / 2) / perYear)
       if (y >= first && y <= last) props.current.onYear(y)
     } else return
     // The arrow keys go on from here, as they do after a click on any slider.
     if (lifted) input.focus({ preventScroll: true })
+  }
+  /** After a plain release this finds nothing held. Without one it is all the word there is. */
+  function lost(e: PointerEvent) {
+    // A finger is first held by what it came down on. That lets go when the ruler takes it over.
+    if (e.target === view) up(e)
   }
   /** The click that ends a drag is not a click on the year it ended over. */
   function click(e: MouseEvent) {
@@ -281,15 +309,28 @@ function slide(
     glide(to, 45, true)
   }
 
+  /** Another control has the year now: whatever was running ends here, and what it told is forgotten. */
+  function stop() {
+    halt()
+    coming = []
+    told = props.current.year
+    if (!held) rest()
+  }
+
   view.addEventListener('pointerdown', down)
   view.addEventListener('pointermove', move)
+  view.addEventListener('lostpointercapture', lost)
   view.addEventListener('click', click, true)
   view.addEventListener('wheel', wheel, { passive: false })
   window.addEventListener('pointerup', up)
   window.addEventListener('pointercancel', up)
+  // Back and Forward bring a year of their own. Heard before the page hears them, whichever was there first:
+  // after it, this would stop the ruler on its way to that year.
+  window.addEventListener('popstate', stop, true)
   measure()
   place()
   return {
+    stop,
     /** The page shows a year: unless the ruler told it of that year itself, the ruler goes there. */
     follow(year: number) {
       const heard = coming.lastIndexOf(year)
@@ -306,14 +347,14 @@ function slide(
     },
     end() {
       halt()
-      clearTimeout(turning)
-      clearTimeout(agreeing)
       view.removeEventListener('pointerdown', down)
       view.removeEventListener('pointermove', move)
+      view.removeEventListener('lostpointercapture', lost)
       view.removeEventListener('click', click, true)
       view.removeEventListener('wheel', wheel)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
+      window.removeEventListener('popstate', stop, true)
     },
   }
 }

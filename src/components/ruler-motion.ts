@@ -36,6 +36,13 @@ export function give(at: number, first: number, last: number): number {
   return over ? clamp(at, first, last) + (Math.sign(over) * 2 * Math.abs(over)) / (Math.abs(over) + 6) : at
 }
 
+/** The pull that gives a place: `give(pullOf(at)) === at`, so that a ruler caught beyond its end can be dragged from there. */
+export function pullOf(at: number, first: number, last: number): number {
+  const over = at < first ? at - first : at > last ? at - last : 0
+  const size = Math.min(1.99, Math.abs(over))
+  return over ? clamp(at, first, last) + (Math.sign(over) * 6 * size) / (2 - size) : at
+}
+
 /** Where the ruler stands `dt` milliseconds on, on its way to `target`. It depends only on time, not on frames. */
 export const toward = (at: number, target: number, dt: number, time: number) =>
   target + (at - target) * Math.exp(-Math.max(0, dt) / time)

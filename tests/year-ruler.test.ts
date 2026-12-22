@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { flingTime, give, markText, restOf, roomFor, scaleYears, speedOf, toward, wheelYears } from '../src/components/ruler-motion'
+import { flingTime, give, markText, pullOf, restOf, roomFor, scaleYears, speedOf, toward, wheelYears } from '../src/components/ruler-motion'
 import { documentedYears, firstYear, lastYear } from '../src/content/island-state'
 
 test('year ruler: let go at rest it settles on the nearest year, thrown it goes on, and never past an end', () => {
@@ -35,6 +35,11 @@ test('year ruler: pulled past an end it gives, less and less, and never two year
     assert.ok(Math.abs(firstYear - give(firstYear - pull, firstYear, lastYear) - over) < 1e-9, 'the same at the other end')
     before = over
   }
+})
+
+test('year ruler: caught beyond an end it is dragged from there, with no jump', () => {
+  for (const at of [firstYear - 1.9, firstYear - 0.4, firstYear, 1950.25, lastYear, lastYear + 0.7, lastYear + 1.95])
+    assert.ok(Math.abs(give(pullOf(at, firstYear, lastYear), firstYear, lastYear) - at) < 1e-9, String(at))
 })
 
 test('year ruler: a glide depends on the time gone, not on the number of frames', () => {

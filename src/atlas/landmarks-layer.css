@@ -547,7 +547,8 @@
     border-top: 1px solid var(--line);
   }
   .atlas:has(.lmDirectory.open) .lmFloatingBody {
-    max-height: 52dvh;
+    /* As far as the map goes, from the foot of the pill: past that, the list's end is out of reach. */
+    max-height: min(52dvh, calc(100cqh - 122px));
   }
   .lmRowText b {
     font-size: 15px;

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DAY, formatAt, instantOf, wallOf, yearAround, type Wall } from '../src/atlas/clock'
-import { addressOf, fixedWord, modelledLit, nightOf, opensLive, otherDay, reading, sameDate, showingOf, skyColours, skyOf, sliderStep, spoken } from '../src/atlas/day-clock'
+import { addressOf, dayAt, fixedWord, modelledLit, nightOf, opensLive, otherDay, reading, sameDate, showingOf, skyColours, skyOf, sliderStep, spoken } from '../src/atlas/day-clock'
 import { eventLine, eventsAt } from '../src/atlas/calendar'
 import { litShare } from '../src/atlas/day-rhythm'
 import { daylight, fixedSun, rig } from '../src/atlas/light'
@@ -131,7 +131,6 @@ test('time of day: the words beside the control are worked out for the date', ()
   const seven = at(2026, 12, 19, 19, 0)
   const read = reading(seven)
   assert.equal(read.time, '7:00 PM')
-  assert.equal(read.day, 'Sat, Dec 19, 2026')
   assert.equal(read.phase, 'Night')
   assert.equal(read.minutes, 19 * 60)
   // Tampa on 19 December: sunrise about 7:15 AM and sunset about 5:38 PM, standard time. Computed, not written down.
@@ -235,4 +234,25 @@ test('time of day: only lamps the survey shows as lamps are lit, where the stree
   assert.equal(glow.mesh.geometry.getAttribute('position').count, lamps.length * 12)
   assert.equal(glow.mesh.visible, false)
   glow.dispose()
+})
+
+test('time of day: the slider stays on its date, and steps over the hour that spring leaves out', () => {
+  const evening = at(2026, 12, 19, 19, 0)
+  assert.equal(dayAt(evening, 0, now), at(2026, 12, 19, 0, 0))
+  assert.equal(dayAt(evening, 1439, now), at(2026, 12, 19, 23, 59))
+  // The clocks go forward at 2 AM on March 14, 2027: there is no 2:55. Five minutes before 3:00 is 1:55.
+  const three = at(2027, 3, 14, 3, 0)
+  assert.equal(dayAt(three, 175, now, true), at(2027, 3, 14, 1, 55))
+  assert.equal(dayAt(three, 120, now, true), at(2027, 3, 14, 1, 0))
+  assert.equal(dayAt(at(2027, 3, 14, 1, 55), 120, now, true), three, 'and five minutes after 1:55 is 3:00')
+  // Dragged back through that hour the time stands at 3:00 and then goes on back: it never goes forward.
+  let dragged = at(2027, 3, 14, 3, 30)
+  for (let minutes = 205; minutes >= 90; minutes -= 5) {
+    const next = dayAt(dragged, minutes, now)
+    assert.ok(next <= dragged, `at ${minutes} minutes the time went forward`)
+    dragged = next
+  }
+  assert.equal(dragged, at(2027, 3, 14, 1, 30))
+  // No further than twelve months from today.
+  assert.equal(dayAt(at(2027, 12, 20, 12, 0), 1439, now), yearAround(now).to)
 })
