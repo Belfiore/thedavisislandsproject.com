@@ -39,6 +39,8 @@ import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel } from './geometry'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
+import { swimAt, swimCircuit, swimLandIds, swimShown, figureLong, lap } from './wainwright'
+import { disposeSwim, swimFigure } from './wainwright-mesh'
 import { atPool } from './pool'
 import { houseMarks, disposeMarks, type HouseMark } from './house-marks'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
@@ -77,6 +79,8 @@ export interface View {
    * readings `next`, whose newly built lots are hatched (src/content/buildout.ts, lotSpanAt).
    */
   lots?: { at: number; next: number }
+  /** Island Stories are on (`?stories=0` hides them), including the 1926 swimmer. */
+  stories?: boolean
 }
 /**
  * The way to the sun when the atlas is given no time of day, as a unit vector: a mid-morning sun
@@ -220,6 +224,28 @@ export function start(
   // The land of an earlier year, from dated maps, in place of today's ground.
   const past = geography ? eras(geography) : undefined
   if (past) scene.add(past.group)
+  // Helen Wainwright, drawn only in 1926. The circuit is made once from the land that year draws.
+  const swimPath = (() => {
+    const land = landAt(1926)
+    if (!geography || !land) return undefined
+    const ids = new Set(swimLandIds(land))
+    const rings = geography.outlines
+      .filter((o) => ids.has(o.id))
+      .flatMap((o) => (o.polygons ?? []).flatMap((polygon) => polygon.map((ring) => ring.map(local) as XY[])))
+    return swimCircuit(rings)
+  })()
+  const swimmer = swimPath ? swimFigure() : undefined
+  if (swimmer) {
+    swimmer.visible = false
+    scene.add(swimmer)
+  }
+  const swimPose = poseOfSwim()
+  let swimRun = 0,
+    swimThen = NaN,
+    swimTold = ''
+  function poseOfSwim() {
+    return { x: 0, y: 0, z: 0, turn: 0, slope: 0 }
+  }
   // The lot readings, fetched only when a year with one is first shown.
   let lotView: ReturnType<typeof lotLayer> | undefined
   const showLots = () => {
@@ -427,6 +453,11 @@ export function start(
   }
   /** True when something on the map is moving and may be seen to: map life is on and about, the page is in sight, and motion is not reduced. */
   const astir = () => stirring && level.flow && !!view && !view.walk && !reduced.matches && !document.hidden && seen
+  /** True when the 1926 swimmer is on the map. */
+  const swimWanted = () =>
+    !!swimmer && !!swimPath && !!view && swimShown(view.year, view.stories !== false) && !view.village && !view.walk
+  /** True when she may be seen to swim: on the map, in sight, without reduced motion, and the machine keeping up. */
+  const swimming = () => swimWanted() && level.flow && !reduced.matches && !document.hidden && seen && !labouring()
   /** True when the last two frames each took too long for the water to be worth moving. */
   const labouring = () => {
     if (options.flow) return false
@@ -503,6 +534,52 @@ export function start(
     nearby = c.near > 0
     tell(JSON.stringify({ state: moving ? 'moving' : 'still', second: Math.floor(sim / 1000), run: Math.floor(motion.run / 1000), ...c }))
   }
+  /**
+   * Stands the 1926 swimmer for a frame. Her place is a function of `swimRun` alone. The run
+   * advances only while she may move, on the frames the one loop already draws, and stays put
+   * under reduced motion. No timer of her own.
+   */
+  function swim(time: number) {
+    if (!swimmer || !swimPath) return
+    const wanted = swimWanted()
+    swimmer.visible = wanted
+    if (!wanted) {
+      swimThen = NaN
+      tellSwim('off')
+      return
+    }
+    const moving = swimming()
+    if (moving && Number.isFinite(swimThen)) swimRun = (swimRun + Math.min(250, Math.max(0, time - swimThen))) % lap
+    swimThen = time
+    if (!moving) swimThen = NaN
+    swimAt(swimPath, swimRun, swimPose)
+    const scalePx = (height * camera.zoom) / (2 * half)
+    const drawn = Math.max(1, Math.min(18, 32 / Math.max(0.001, figureLong * scalePx)))
+    swimmer.position.set(swimPose.x, swimPose.y, swimPose.z)
+    swimmer.rotation.set(0, swimPose.turn, 0)
+    swimmer.scale.setScalar(drawn)
+    tellSwim(moving ? 'moving' : 'still')
+  }
+  function tellSwim(what: string) {
+    if (what === swimTold) return
+    swimTold = what
+    canvas.dataset.wainwright = what
+  }
+  /** Stands the swimmer's button over her, so a click or a key can open her story. */
+  function placeSwim() {
+    const el = host.querySelector<HTMLElement>('[data-wainwright-pin]')
+    if (!el) return
+    if (!swimWanted() || !swimmer?.visible) {
+      el.style.visibility = 'hidden'
+      return
+    }
+    const projected = new T.Vector3(swimPose.x, swimPose.y + 1, swimPose.z).project(camera)
+    const left = ((projected.x + 1) * width) / 2,
+      top = ((1 - projected.y) * height) / 2
+    const out = left < 8 || left > width - 8 || top < 8 || top > height - 8
+    el.style.visibility = out ? 'hidden' : 'visible'
+    el.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
+  }
   /** What map life is doing, on the canvas for the page's tests. Written only when it changes: at most once a second. */
   function tell(what: string) {
     if (what === told) return
@@ -528,6 +605,7 @@ export function start(
     stand(pose)
     shine(at)
     stir(time, at, pose)
+    swim(time)
     if (flowing()) tide += Math.min(0.1, Math.max(0, time - painted) / 1000)
     painted = time
     water.tick(tide)
@@ -660,14 +738,14 @@ export function start(
       gliding = false
       if (shadowed && shadowed.extent > extentFor(span, false)) request()
     }
-    if (!flow && (afloat() || astir())) {
+    if (!flow && (afloat() || astir() || swimming())) {
       // Two slow frames in a row still the water, and with it everything else that moves. They may have been a hitch and not the machine,
       // so one frame is tried again after a pause, and the pause doubles each time up to a minute.
       if (labouring()) flow = window.setTimeout(drift, (lull = Math.min(60000, lull * 2)))
       else {
         lull = 2000
         // Moving water or a mover in the view is drawn at once; with everything that moves out of sight the view is only looked at again.
-        flow = window.setTimeout(drift, paceFor(afloat() || nearby))
+        flow = window.setTimeout(drift, paceFor(afloat() || nearby || swimming()))
       }
     }
     if (walk) {
@@ -675,6 +753,7 @@ export function start(
       for (const el of host.querySelectorAll<HTMLElement>('[data-tag]')) el.hidden = true
       placeLandmarks()
       placeDots()
+      placeSwim()
       return
     }
     const shown: DOMRect[] = []
@@ -728,6 +807,7 @@ export function start(
     placeTags()
     placeLandmarks()
     placeDots()
+    placeSwim()
   }
   /**
    * The pin of a directory place that is not one of the site's own (`?place=<slug>` from /places):
@@ -1421,6 +1501,7 @@ export function start(
       around.dispose()
       docks?.dispose()
       life?.dispose()
+      if (swimmer) disposeSwim(swimmer)
       far?.dispose()
       if (making) settle(making)
       lamps?.dispose()
