@@ -1,8 +1,8 @@
 import { defineConfig } from '@playwright/test'
 import { randomBytes } from 'node:crypto'
-// TEST_PORT moves both test servers, so two checkouts on one computer can run the suite at once.
-const port = Number(process.env.TEST_PORT ?? 3131)
-const baseURL = process.env.TEST_URL ?? 'http://127.0.0.1:' + port
+import { fixture, hosted } from './tests/browser/servers'
+// TEST_PORT moves both test servers (tests/browser/servers.ts), so two checkouts can run at once.
+const baseURL = process.env.TEST_URL ?? fixture.url
 // The runner, the child server and workers share a fresh, disposable review store.
 if (!process.env.TEST_URL && !process.env.TEST_WORKER_INDEX) {
   process.env.DIP_TEST_FOLDER = 'test-' + randomBytes(16).toString('hex')
@@ -30,25 +30,38 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  // Two servers run the one build. The first is the local edition, with the review store. The
-  // second is started as a host starts it, with none of the local settings, for production.spec.ts.
+  // Two servers run the one build. The first is the local edition, with the review store and the
+  // Resident Stories fixture. The second is started as a host starts it, with none of the local
+  // settings, for production.spec.ts and the other hosted checks.
+  //
+  // Each serves its own copy of that build. Next keeps the pages it regenerates, and its data and
+  // image caches, in the build folder it serves from (server/route-cache and cache/), and a server
+  // reads that folder for any page it does not already hold in memory. When both served .next, the
+  // hosted server answered with pages the fixture server had rendered with Resident Stories on, in
+  // that run and in later ones. caches.spec.ts checks that each server now answers with its own.
+  //
+  // Before it starts, each server copies .next to its own folder (copy-build.mjs), named in
+  // NEXT_DIST_DIR, which next.config.ts reads as distDir. A copy rather than a second build: both
+  // servers run exactly what `npm run build` made, one build ID and one set of prerendered pages,
+  // as two hosts would, and a run never waits for a second build. Changing how Next caches, with a
+  // cache handler or no disk cache, would test servers unlike the one a host runs. Neither serves
+  // .next itself, so it stays as built for the next run. Each copy is made afresh, leaves out the
+  // compiler's cache, and is removed by teardown.ts.
   webServer: process.env.TEST_URL
     ? undefined
     : [
         {
-          // Each server gets its own copy of the build before either answers. The fixture
-          // server regenerates the homepage, and a later run must still copy the build itself.
-          command:
-            'rm -rf .next-fixture .next-hosted && cp -a .next .next-fixture && cp -a .next .next-hosted && NEXT_DIST_DIR=.next-fixture npm run start -- --port ' +
-            port,
-          url: baseURL,
+          command: 'node tests/browser/copy-build.mjs && npm run start -- --port ' + fixture.port,
+          env: { NEXT_DIST_DIR: fixture.build },
+          url: fixture.url,
           timeout: 45000,
         },
         {
           command:
-            'for i in $(seq 1 100); do [ -f .next-hosted/BUILD_ID ] && break; sleep 0.2; done && env -u DIP_LOCAL_REVIEW -u DIP_TEST_FOLDER -u DIP_TEST_KEY -u RESIDENT_STORIES_FIXTURE -u RESIDENT_STORIES_FIXTURE_ADMINS NEXT_DIST_DIR=.next-hosted npm run start -- --port ' +
-            (port + 1),
-          url: 'http://127.0.0.1:' + (port + 1),
+            'node tests/browser/copy-build.mjs && env -u DIP_LOCAL_REVIEW -u DIP_TEST_FOLDER -u DIP_TEST_KEY -u RESIDENT_STORIES_FIXTURE -u RESIDENT_STORIES_FIXTURE_ADMINS npm run start -- --port ' +
+            hosted.port,
+          env: { NEXT_DIST_DIR: hosted.build },
+          url: hosted.url,
           timeout: 45000,
         },
       ],
