@@ -1,3 +1,13 @@
+# Sunset light and night trees · December 22, 2026
+
+Branch `cursor/atlas-sunset-night-trees-33dd`, from main at `45e28bb`. Not merged and not deployed. Notes and before and after pictures are in `docs/pull-requests/atlas-sunset-night-trees/`.
+
+- **Sunset.** The computed sunset was flat and brown: almost no direct light, and water and haze taking the storm replay's mauve horizon. The rig now keeps a warm sun and a shadow through sunset, and holds the atlas's own haze, backdrop and water until dusk. Midday is still the fixed-sun light.
+- **Night trees.** Oak leaf cards speckled at night. After dark the map draws the plain crowns instead, which have no cut-out edges. Daylight close-ups still draw the leaves.
+- Vehicle, boat and people sizes, the cruise ship, tug and police boat, the phone time panel and `/timeline` are unchanged.
+
+**Checks.** `npm run typecheck` clean. `npm test` 508 of 508. `npm run build` passes. Browser pictures taken at 1440 and 390. Full `npm run test:e2e` result is in the pull request.
+
 # A race in the panel resize test · December 21, 2026
 
 Branch `claude/fix-panel-resize-race`, from main at `55479ce`. Not merged and not deployed. Only `tests/browser/identity.spec.ts` changed; the panel and its handle are unchanged.
