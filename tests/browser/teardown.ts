@@ -10,4 +10,6 @@ export default function teardown() {
   if (existsSync(root)) rmdirSync(root)
   // The Resident Stories fixture: its JSON store and the test photos, all disposable.
   rmSync(join(process.cwd(), '.local', 'resident-stories', folder), { recursive: true, force: true })
+  rmSync(join(process.cwd(), '.next-hosted'), { recursive: true, force: true })
+  rmSync(join(process.cwd(), '.next-fixture'), { recursive: true, force: true })
 }
