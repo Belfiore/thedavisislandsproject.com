@@ -16,6 +16,7 @@ export default async function sitemap() {
   const fixed = [
     '/',
     '/explore',
+    '/timeline',
     '/stories',
     '/stories/island',
     '/stories/residents',

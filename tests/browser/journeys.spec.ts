@@ -171,7 +171,10 @@ test('business search goes to the matching occupancy, including businesses witho
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('searchbox').fill('Stone & Webster')
-  await expect(dialog.getByRole('link', { name: /Stone & Webster/ })).toContainText('Unverified')
+  // The island timeline's Stone & Webster card is found too: the business is the Village records link.
+  await expect(
+    dialog.getByRole('link', { name: /Stone & Webster/ }).and(dialog.locator('a[href^="/village/records"]')),
+  ).toContainText('Unverified')
   await dialog.getByRole('searchbox').fill('Palmerin')
   await dialog.getByRole('link', { name: /Palmerin Hotel/ }).click()
   await expect(page).toHaveURL(/village\/records#occ-0003$/)

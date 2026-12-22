@@ -2306,3 +2306,132 @@ nav.crumbs a {
   font-size: 18px;
   color: var(--muted);
 }
+
+/* Home: the island timeline's six eras, each named, dated and shown by the photograph of one of its
+   cards: whole, on a mat of fixed shape so nothing shifts as it loads, with its credit directly under
+   it. Each tile is a subgrid, so names, photographs and credits line up across a row. Six across,
+   three on a tablet, two on a phone. */
+.homeTimelineEras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0 clamp(14px, 1.5vw, 26px);
+}
+.homeTimelineEras > li {
+  position: relative;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  margin-bottom: 30px;
+}
+.homeTimelineLink {
+  display: grid;
+  align-content: end;
+  gap: 3px;
+  padding-bottom: 12px;
+}
+/* The whole tile follows the era link; the credit's own links sit above it. */
+.homeTimelineLink:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+}
+.homeTimelineLink:focus-visible {
+  outline: none;
+}
+.homeTimelineLink:focus-visible:after {
+  outline: 3px solid #cb6239;
+  outline-offset: 4px;
+}
+.homeTimelineTitle {
+  font: 700 11px/1.4 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.homeTimelineSpan {
+  font: 450 clamp(20px, 1.6vw, 27px) / 1.15 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.homeTimelineMat {
+  aspect-ratio: 5 / 4;
+  background: var(--light);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.homeTimelineMat img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.homeTimelineCredit {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.homeTimelineCredit a {
+  position: relative;
+  z-index: 1;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* The card's caption, when the photograph was catalogued outside the era its tile names. */
+.homeTimelineCaption {
+  color: var(--ink);
+}
+/* An era with no cleared photograph: its name and years, set on the mat in place of one. The panel
+   is the link itself. */
+.homeTimelineType .homeTimelineLink {
+  grid-row: 1 / span 2;
+  align-content: center;
+  gap: 6px;
+  padding: 18px;
+  background: var(--light);
+  border-radius: 4px;
+}
+.homeTimelineType .homeTimelineLink:after {
+  content: none;
+}
+.homeTimelineType .homeTimelineLink:focus-visible {
+  outline: 3px solid #cb6239;
+  outline-offset: 4px;
+}
+.homeTimelineType .homeTimelineSpan {
+  font-size: clamp(24px, 2.1vw, 36px);
+}
+@media (max-width: 1100px) {
+  .homeTimelineEras {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 740px) {
+  .homeTimelineEras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .homeTimelineEras > li {
+    margin-bottom: 24px;
+  }
+  .homeTimelineCredit {
+    font-size: 11.5px;
+  }
+}
+/* Island Stories and creation chapters: a link to each timeline card that names the story, close
+   under the deck. */
+.deck:has(+ .timelineLinks) {
+  margin-bottom: 16px;
+}
+.timelineLinks {
+  list-style: none;
+  margin: 0 0 34px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}

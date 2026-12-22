@@ -15,6 +15,8 @@ export type TimelineIndexEntry = {
   text: string
   era: 'before' | 'making' | 'bust' | 'filling' | 'settled' | 'storms'
   sortKey: string
+  /** The card's one or two sentences, for the header search. */
+  summary: string
 }
 
 export const timelineIndex = index as TimelineIndexEntry[]

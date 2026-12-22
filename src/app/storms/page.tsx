@@ -22,6 +22,8 @@ import { Cite, LayerTag } from '@/components/storms/common'
 import { LinkedVideos } from '@/components/linked-videos'
 import { stormVideos } from '@/content/linked-videos'
 import { memoriesByEntity } from '@/resident-stories/queries'
+import { cardWithEvent } from '@/content/timeline'
+import { timelineHref } from '@/content/timeline-index'
 import './storms.css'
 
 // Static, with resident accounts from the shared story cache (refreshed on every publish).
@@ -39,6 +41,8 @@ const level = (wl: number) => flood.levels.find((l) => l.level === wl)!
 const helenePeak = peak('helene')!
 const miltonLow = peak('milton')!
 const stPete = peak('helene', '8726520')!
+// The island timeline's card for Helene (evt-1222), which links back here.
+const heleneCard = cardWithEvent('evt-1222')
 const closest = storms
   .filter((s) => s.closestNm != null)
   .sort((a, b) => a.closestNm! - b.closestNm!)[0]
@@ -143,6 +147,13 @@ export default async function StormsPage() {
             {easternTime(miltonLow.minTime)}). Milton did its damage on the island with wind and
             rain.
           </p>
+          {heleneCard && (
+            <p>
+              <Link className="textlink" href={timelineHref(heleneCard.slug)}>
+                Helene on the island timeline
+              </Link>
+            </p>
+          )}
         </div>
         <GaugeChart />
         <Cite ids={['src-1207', 'src-1208', 'src-1201', 'src-1202']} />

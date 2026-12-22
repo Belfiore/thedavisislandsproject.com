@@ -1351,6 +1351,9 @@ export function compileTimeline(inputs) {
     text: m.when.text,
     era: m.era,
     sortKey: m.when.sortKey,
+    // The card's own sentences, so the header search finds "Phantom" or "Majestic" as it finds a
+    // story by its deck.
+    summary: m.text,
   }))
   const summary =
     `Timeline compiled · ${milestones.length} cards · ${rows.length} rows (` +

@@ -6,6 +6,7 @@ const site =
   process.env.TEST_URL ?? 'http://127.0.0.1:' + (Number(process.env.TEST_PORT ?? 3131) + 1)
 const pages = [
   '/',
+  '/timeline',
   '/places',
   '/places/roy-jenkins-pool',
   '/stories',
@@ -103,6 +104,7 @@ test('no page of a hosted site links into the preview', async ({ page, request }
   await expect(page.locator(into)).toHaveCount(0)
   const sitemap = await (await request.get(site + '/sitemap.xml')).text()
   expect(sitemap).toContain('/places/roy-jenkins-pool')
+  expect(sitemap).toContain('/timeline</loc>')
   expect(sitemap).not.toContain('/community')
   expect(sitemap).not.toContain('/admin')
   if (process.env.TEST_URL) expect(asked).toEqual([])

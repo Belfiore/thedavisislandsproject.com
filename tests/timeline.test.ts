@@ -925,9 +925,9 @@ test('nothing lets a reader submit, suggest, vote on or report a timeline event'
 test('the client index lists the 25 cards and nothing more', () => {
   assert.equal(timelineIndex.length, 25)
   timelineIndex.forEach((e, i) => {
-    assert.deepEqual(Object.keys(e).sort(), ['end', 'era', 'precision', 'slug', 'sortKey', 'start', 'text', 'title'])
+    assert.deepEqual(Object.keys(e).sort(), ['end', 'era', 'precision', 'slug', 'sortKey', 'start', 'summary', 'text', 'title'])
     const m = milestones[i]
-    assert.deepEqual(e, { slug: m.slug, title: m.title, start: m.when.start, end: m.when.end, precision: m.when.precision, text: m.when.text, era: m.era, sortKey: m.when.sortKey })
+    assert.deepEqual(e, { slug: m.slug, title: m.title, start: m.when.start, end: m.when.end, precision: m.when.precision, text: m.when.text, era: m.era, sortKey: m.when.sortKey, summary: m.text })
     assert.equal(dateOf(e), m.when.text)
   })
   assert.equal(timelineHref('today'), '/timeline#today')

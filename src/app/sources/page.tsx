@@ -1,11 +1,19 @@
+import Link from 'next/link'
 import { sources } from '@/content/evidence'
 import { geoSources } from '@/content/island-state'
+import { timelineData } from '@/content/timeline'
 export const metadata = {
   title: 'Source register',
   description:
     'The sources behind the atlas: the creator, date and holding library of each record, and the maps the island’s outlines are traced from.',
   alternates: { canonical: '/sources' },
 }
+// The island timeline's "How we know" links every source it cites here. Those the sections above
+// already list keep their entry there; the rest get one below.
+const listed = new Set([...sources.map((s) => s.id), ...geoSources.map((g) => g.id)])
+const timelineSources = Object.values(timelineData.sources)
+  .filter((s) => !listed.has(s.id))
+  .sort((a, b) => a.id.localeCompare(b.id))
 export default function Sources() {
   return (
     <article className="wrap reading">
@@ -50,6 +58,30 @@ export default function Sources() {
             )}
           </section>
         ))}
+      {timelineSources.length > 0 && (
+        <>
+          <h2 id="island-timeline-sources">Sources for the island timeline</h2>
+          <p>
+            The{' '}
+            <Link className="textlink" href="/timeline">
+              island timeline
+            </Link>{' '}
+            also cites these records.
+          </p>
+          {timelineSources.map((s) => (
+            <section className="sourceEntry" key={s.id} id={s.id}>
+              <p className="eyebrow">{s.id}</p>
+              <h2>{s.title}</h2>
+              <p>{[s.creator, s.date, s.repository ?? s.publisher].filter(Boolean).join(' · ')}</p>
+              {s.url?.startsWith('https:') && (
+                <a className="textlink" href={s.url}>
+                  Open source
+                </a>
+              )}
+            </section>
+          ))}
+        </>
+      )}
     </article>
   )
 }

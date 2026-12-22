@@ -191,6 +191,16 @@ export function eraOfSortKey(key: string): EraKey {
   return era.key
 }
 
+/**
+ * The cards whose story link names this Island Story (kind 'story') or creation chapter (kind
+ * 'chapter', by the chapter's own slug), in timeline order. The story's page links back to each.
+ */
+export const cardsForStory = (slug: string, kind: 'story' | 'chapter' = 'story') =>
+  milestones.filter((m) => m.links.story?.kind === kind && m.links.story.slug === slug)
+
+/** The card that tells a research event, if any: the storms page links to the card for evt-1222. */
+export const cardWithEvent = (id: string) => milestones.find((m) => m.events.includes(id))
+
 /** The Island Story or creation chapter a card links to, with its title for the link's name. */
 export function storyLink(m: Milestone): { href: string; title: string } | null {
   const link = m.links.story
