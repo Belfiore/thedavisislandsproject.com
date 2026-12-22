@@ -587,6 +587,8 @@ function leaveSheet() {
 
 /** What moves the leaves: a clock in seconds and how strongly the air stirs, 0 for none. Set by the scene. */
 export const breeze = { leafTime: { value: 0 }, leafWind: { value: 0 } }
+/** How far the night has come, 0 by day and 1 after dark. Set by the scene from the light rig's lamps. */
+export const leavesNight = { value: 0 }
 
 // A crown near the eye is given an outline of its own and stirs in the air, in the vertex shader:
 // two and three lobes about the trunk, turned by where the tree stands, so that neighbours drawn
@@ -616,16 +618,33 @@ function swaying<M extends T.MeshLambertMaterial>(material: M): M {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.leafTime = breeze.leafTime
     shader.uniforms.leafWind = breeze.leafWind
+    shader.uniforms.leafNight = leavesNight
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nuniform float leafTime;\nuniform float leafWind;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>' + sway)
     // A card is seen from both sides and lit as part of its crown from either: its normal is not turned to face the eye.
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <normal_fragment_begin>',
-      'float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;',
-    )
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float leafNight;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+#ifdef USE_MAP
+{
+  // Through dusk the cut-out rim of a leaf card catches the sky and speckles. Tighten the cut and
+  // settle the crown toward its darker heart. Daylight is untouched: leafNight is 0 until dusk.
+  // Full night draws the plain crowns instead (scene.ts), which have no card edges.
+  diffuseColor.a = mix(diffuseColor.a, smoothstep(0.5, 0.82, diffuseColor.a), leafNight);
+  diffuseColor.rgb *= mix(1.0, 0.7, leafNight);
+}
+#endif
+`,
+      )
+      .replace(
+        '#include <normal_fragment_begin>',
+        'float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;',
+      )
   }
-  material.customProgramCacheKey = () => 'atlas-leaf-cards'
+  material.customProgramCacheKey = () => 'atlas-leaf-cards-night'
   return material
 }
 

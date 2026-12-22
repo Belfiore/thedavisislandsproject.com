@@ -96,6 +96,9 @@ h3 {
 .skip:focus {
   top: 10px;
 }
+#main:focus {
+  outline: none;
+}
 .header,
 footer {
   display: flex;

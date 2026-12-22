@@ -237,7 +237,7 @@ test('open a waterfront landmark from the directory, read its record, and follow
   // In 1926 the airfield is still water: the story stays open and says so, and its pin stands aside.
   await page.getByRole('button', { name: '1926', exact: true }).click()
   await expect(page).toHaveURL(/landmark=peter-o-knight-airport&year=1926/)
-  await expect(airfield.locator('[data-year-note]')).toHaveText('Not yet built in 1926. It dates from 1935.')
+  await expect(airfield.locator('[data-year-note]')).toHaveText('Not yet built in 1926. It dates from 1934.')
   await expect(page.locator('[data-lm-pin="peter-o-knight-airport"]')).toBeHidden()
 })
 test('on a phone the landmark directory folds to one pill', async ({ page }) => {

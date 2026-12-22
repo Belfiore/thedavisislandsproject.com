@@ -158,6 +158,16 @@ test('Explore gathers the 3D map, the Village and the list of every place, and m
   await expect(page.locator('[data-nav-group="stories"]')).not.toHaveAttribute('data-current', /.+/)
 })
 
+test('Skip to content moves focus to the main landmark', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/about')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main#main')).toBeFocused()
+})
+
 test('without scripts, Explore is a link to the 3D map', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } })
   const page = await context.newPage()
