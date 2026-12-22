@@ -1,6 +1,11 @@
 # Prompt: make the 3D map look like the real Davis Islands
 
-Paste everything below the line into a new session on `Belfiore/thedavisislandsproject.com`.
+How to run it:
+
+1. Start a new session on `Belfiore/thedavisislandsproject.com`, paste everything below the line, and ask for phases 1 and 2 of section 8.
+2. Run each later phase in its own session. Paste the same text and end your message with: "Do phase N only. Make visuals look better."
+3. Keep that last sentence word for word. Anthropic's guide for Opus 5.6 says the model keeps 3D scenes simple unless asked for more, and that this sentence, placed in the message that asks for the work, improved most visuals. It also used about 15 to 40 percent more output tokens and took considerably longer.
+4. Use high effort for phases 3 and 5, where the agent compares its pictures with photos. Medium is a sensible start for the rest.
 
 ---
 
@@ -18,6 +23,8 @@ The items below are examples of a standard. They are not the full scope. I liste
 - "The Mirasol pool is missing" means every pool is missing, and so are the parking lots, driveways and patios.
 
 Section 6 is the audit that finds the rest. It is required work, and a third of the effort should go there.
+
+Accuracy is half of this. The other half is that the map should look beautiful. Make visuals look better. Do not stop at the simplest version that satisfies an item: anything a visitor can zoom in on should hold up at that zoom. Section 5H says how.
 
 ## 1. Why it looks wrong: causes already found
 
@@ -70,7 +77,7 @@ You cannot match real buildings without seeing them. Before writing any drawing 
 - `commons.wikimedia.org`, `upload.wikimedia.org`, `en.wikipedia.org`, `digitalcommons.usf.edu`: licensed photos
 - A street-level source such as Mapillary for wall colors, doors, balconies and awnings
 
-If the aerial and street-level photos stay blocked, do the work that does not need them (sections 4, 5B, 5D and the interface), then stop and tell me exactly what is missing. Do not fill the gap with invented colors.
+If the aerial and street-level photos stay blocked, do the work that does not need them (section 4, and whatever parts of 5B and 5D the lidar alone supports), then stop and tell me exactly what is missing. Do not fill the gap with invented colors.
 
 The lidar tiles are large (about 5 GB in total). Download one, crop it to the island, save the summary and delete the raw tile before the next.
 
@@ -146,6 +153,36 @@ Known cases to get right first:
 - At busy hours, show at least twice as many people walking and three times as many cycling as now, on real sidewalks, the trail, the bridges, Bayshore, the Village, the parks and the beach. Raise `rates.foot` and `rates.cycle` in `src/atlas/life/traffic.ts`, and `room` in `src/atlas/life/index.ts` to match, or the extra ones will not be drawn.
 - Vary them: clothes, runners, strollers, children, dogs, groups. Put people in places too: playing tennis, on the ball field, at café tables, in the pool, on the dog beach, on the docks. Keep the day and night rhythm.
 
+### H. The look of the picture
+
+**Where the gain is.** In December 2026 a throwaway build turned on contact shading for the map, with a stronger sun and cooler shade. The picture barely improved. What makes it look cheap is bare walls, a handful of roof colors, one flat green for the ground and near-identical trees. Spend the effort on form, color, materials and ground first, and on light last.
+
+**Do not ship any of these:**
+
+- A house with no door or windows, or a wall with one dark rectangle repeated at even spacing.
+- A street where every roof is one of the same few colors.
+- The same tree at different sizes side by side, or a crown that reads as dark green noise with a jagged edge.
+- One flat green running from the road to the seawall.
+- A building that meets the lawn in a hard line, with no path, step, planting bed or driveway.
+- The same pale band along every road. Draw a real curb and sidewalk, at the real width, where one exists.
+- The same two gray boxes standing in for the equipment on every flat roof.
+
+After the first finished block, look at which shortcuts you used instead and add them to this list.
+
+**Materials.** Barrel tile, flat tile, shingle, metal and flat membrane roofs must differ in shape and sheen, not only in color. So must stucco, siding, brick, glass, water, sand and asphalt. The map's lit surfaces are almost all plain matt today.
+
+**Trees.** Give each species its own outline, several greens, lighter tops, soft edges and a visible trunk and limbs.
+
+**Light.** Warm sun, cooler shade, and buildings that sit in the ground. The contact shading in `src/atlas/occlusion.ts` runs only on the street walk; three.js supports it for the map's parallel camera too. Keep it on the map only if the gain is worth the frame time. `tests/light.test.ts` fixes the daylight values. You may change them for the present day if recorded wall colors still look right on screen and earlier years do not change.
+
+### I. How to check your own pictures
+
+- **Ask for the best picture.** A machine with no graphics card drops to the plainest level: blob trees, no surface grain, still water. Cloud sessions are such machines. Add `atlaslevel=0&at=fixed&life=0` to the address for every review picture and allow about 40 seconds a view. Before each pull request, also look at levels 1 to 3, which many visitors will get.
+- **Match the reference.** Use the same angle, crop and scale as the photo or aerial, side by side. Keep the long edge at or under 2,576 pixels, because larger images are shrunk before you see them. Crop and enlarge the parts that matter, and measure instead of guessing.
+- **Work in rounds.** Write a numbered list of what differs, worst first. Fix it, take the same crop again and compare. Do at least three rounds on every tier 1 building. When tuning light or materials, change one thing at a time.
+- **Use a fresh reviewer.** For each landmark and the finished block, give a separate agent only the reference and the render, and ask what differs. Do not tell it what you changed or what you think of it.
+- **Brief every helper fully.** A helper agent sees only its own brief. Include the sentence "Make visuals look better.", the list above, the reference and these checking steps.
+
 ## 6. The audit that finds what I did not list
 
 1. Divide the island into the 400 m squares the renderer already uses. For each square, put the aerial beside a top-down render at the same scale, then beside two angled views.
@@ -153,7 +190,7 @@ Known cases to get right first:
 3. Log every mismatch in `docs/pull-requests/atlas-fidelity-2/audit.md` with the square, what is wrong, the evidence and the outcome.
 4. When a mismatch appears twice, fix its cause across the island.
 5. Run the whole audit again after the fixes. Finish when a full pass finds nothing obvious, or when what is left needs a photo or access from me.
-6. Improve the general picture too, where it helps recognition: light, shadow, contact with the ground, material differences, glass, night lighting, edges and distance haze.
+6. Judge the look of every square as well, against section 5H, by day and at night.
 
 ## 7. Speed
 
@@ -161,22 +198,26 @@ The map must stay smooth. Use instances for fences, windows, balconies, trees an
 
 ## 8. Order of work
 
-Read `AGENTS.md`, `docs/atlas-fidelity-plan.md`, `DECISIONS.md` and the Next.js guide in `node_modules/next/dist/docs/` first. Then work in these phases, each on its own branch with its own pull request. Do not merge or deploy.
+Read `AGENTS.md`, `docs/atlas-fidelity-plan.md`, `DECISIONS.md` and the Next.js guide in `node_modules/next/dist/docs/` first. Then work in these phases, each on its own branch with its own pull request. If my message names a phase, do only that one. If an earlier phase is not merged yet, branch from its branch. Do not merge or deploy.
 
 1. Interface changes (section 4). These need no outside data.
 2. References and data: new extracts, lidar trees and roofs, `looks-2026.json`, the audit's first pass.
-3. Bridges and Bayshore.
-4. Building system: colors, roofs, windows, balconies, attached rows, then tier 1 landmarks, then tiers 2 and 3.
-5. Fences, courts, fields, pools, parking, trees and water.
-6. South end, airport, boats and people.
-7. Second audit pass, fixes and performance.
+3. Two finished places, to set the standard before anything is repeated across the island: Villa de Leon with its courtyard, street and neighbours, and one ordinary residential block (`/explore?cam=-260,330,11,40,50`). Finish everything in both: buildings, roofs, windows, ground, trees, fences and light. Show me each beside its reference and wait for my yes before starting phase 5. Phase 4 does not depend on it.
+4. Bridges and Bayshore.
+5. Building system at the standard of phase 3: colors, roofs, windows, balconies, attached rows, then the other tier 1 landmarks, then tiers 2 and 3.
+6. Fences, courts, fields, pools, parking, trees and water.
+7. South end, airport, boats and people.
+8. Second audit pass, fixes and performance.
 
 Use parallel agents where the files do not overlap, and agree on the data format first.
+
+Keep a checklist of every item in the phase in `docs/pull-requests/atlas-fidelity-2/checklist.md` and update it as you go. Do not end your turn to announce the next step, to offer to continue, or because a milestone is done. Put progress notes beside your next action and keep going. Stop only when the phase is finished, when you need my yes on the two finished places, when missing access blocks everything that is left, or before anything destructive.
 
 ## 9. Done means
 
 - `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e` all pass, with their results reported.
-- You have looked at the rendered map yourself. Tests passing is not proof that it looks right.
+- You have looked at the rendered map yourself, at the best picture level, as section 5I describes. Tests passing is not proof that it looks right.
+- Nothing on the "do not ship" list in section 5H is left in the places you worked on.
 - Each pull request has before, after and reference images side by side for: Villa de Leon, the Mirasol, the eight townhomes, 220 East, the tennis complex, the ball field, both bridges, the airport terminal, the boat ramp, the dog beach, the yacht club gate and three ordinary residential streets. If a reference photo's licence does not allow it in Git, link to it.
 - Each pull request states how many buildings have a real wall color, a real roof color and real windows, and how many are still estimated.
 - `PROGRESS.md`, `DATA_SOURCES.md` and `DECISIONS.md` are current.
