@@ -34,7 +34,7 @@ import { moments } from '../src/content/village'
 import { memoryEra, readTimelineMemories, type MemoryDeps } from '../src/components/timeline/memories'
 import type { StorySummary } from '../src/resident-stories/types'
 // @ts-expect-error: a plain ES module without types
-import { agreesWithEvent, attachedConflicts, bannedHits, checkMilestone, cleanTitle, compileTimeline, contextOf, sentences, eventDate as compilerEventDate, evidenceText as compilerEvidenceText, isCleared, labelOf, loadInputs, numberTokens, parseRegister, placeholderDate, sortKey as compilerSortKey } from '../scripts/compile-timeline.mjs'
+import { agreesWithEvent, attachedConflicts, bannedHits, checkMilestone, cleanTitle, compileTimeline, contextOf, isPrivateClaim, isPrivateSource, sentences, eventDate as compilerEventDate, evidenceText as compilerEvidenceText, isCleared, labelOf, loadInputs, numberTokens, parseRegister, placeholderDate, sortKey as compilerSortKey } from '../scripts/compile-timeline.mjs'
 
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 const rules = json('src/content/timeline/copy-rules.json') as { banned: string[]; dashes: string[] }
@@ -247,7 +247,8 @@ test('a conflict shows every claim that names it as one of its sides', () => {
   for (const id of Object.keys(timelineData.conflicts)) {
     const members = conflictById(id).members
     for (const [claim, c] of inputs.research.claims as Map<string, { conflict_refs?: string[] }>)
-      if ((c.conflict_refs ?? []).includes(id)) assert.ok(members.includes(claim), `${claim} names ${id} but is not among its sides`)
+      if ((c.conflict_refs ?? []).includes(id) && !isPrivateClaim(c, ctx))
+        assert.ok(members.includes(claim), `${claim} names ${id} but is not among its sides`)
     for (const m of members) assert.ok(claimById(m), `${id} member ${m} is not in the file`)
     assert.equal(new Set(members).size, members.length, id)
   }
@@ -257,6 +258,43 @@ test('a conflict shows every claim that names it as one of its sides', () => {
   assert.equal(claimById('clm-0083').evidence, 'Unverified')
   // The register keeps clm-8222 outside the cfl-9903 group, so it is not a side.
   assert.ok(!conflictById('cfl-9903').members.includes('clm-8222'))
+})
+
+test('nothing from the owner or an internal project message reaches the timeline', () => {
+  // The rule reads the record, not a list of names: an internal project message, or a message or
+  // recollection from the site owner, is never published, and neither is a claim that cites one.
+  assert.equal(isPrivateSource({ rights: 'Internal project message.' }), true)
+  assert.equal(isPrivateSource({ source_type: 'owner decision' }), true)
+  assert.equal(isPrivateSource({ source_type: 'personal communication' }), true)
+  assert.equal(isPrivateSource({ source_type: 'social media post', rights: 'Link only; no names or photos copied.' }), false)
+  const own = [...(ctx.sources as Map<string, { id: string; title?: string; creator?: string }>).values()].filter(isPrivateSource)
+  assert.ok(own.some((s) => s.id === 'src-0193'), 'the decision that closed cfl-0040 is an internal project message')
+  for (const s of own) assert.equal(timelineData.sources[s.id], undefined, s.id)
+  // cfl-0040 is shown on the Coliseum card; the decision that closed it is not one of its sides.
+  assert.ok(isPrivateClaim(ctx.claims.get('clm-0269'), ctx))
+  assert.equal(timelineData.claims['clm-0269'], undefined)
+  assert.deepEqual(conflictById('cfl-0040').members, ['clm-0265', 'clm-0266', 'clm-0267', 'clm-0268'])
+  for (const c of Object.values(timelineData.claims)) {
+    assert.ok(!isPrivateClaim(ctx.claims.get(c.id), ctx), c.id)
+    for (const s of c.sources) assert.ok(timelineData.sources[s], `${c.id} cites ${s}, which is not in the file`)
+  }
+  const serial = JSON.stringify(timelineData)
+  for (const s of own) for (const text of [s.title, s.creator]) assert.ok(!text || !serial.includes(text), s.id)
+
+  // The last guard reads the whole file: register text that quotes a private source stops the compile.
+  const quoted = (ctx.sources.get('src-0193') as { title: string }).title
+  const at = inputs.register.search(/\n#{2,3} cfl-0040\b/)
+  assert.ok(at >= 0)
+  const register = inputs.register.slice(0, at) + inputs.register.slice(at).replace('Resolved (2026-12-16).', () => `Resolved (2026-12-16). See ${quoted}.`)
+  assert.notEqual(register, inputs.register)
+  assert.match(parseRegister(register).get('cfl-0040').status, /^Resolved \(2026-12-16\)\. See /)
+  assert.throws(() => compileTimeline({ ...inputs, register }), /The words of private source src-0193 reached the timeline/)
+})
+
+test('register text reads without its markdown', () => {
+  for (const c of Object.values(timelineData.conflicts))
+    for (const k of ['title', 'sides', 'reason', 'status'] as const) assert.ok(!/\*\*|`/.test(c[k]), `${c.id} ${k}`)
+  assert.match(conflictById('cfl-9501').sides, /McKay to 16 May 1928\./)
 })
 
 test('the figures come from the compiled records', () => {
@@ -390,6 +428,7 @@ test('the compiler stops on a card that breaks a rule', () => {
   assert.equal(checkMilestone(pool, ctx).slug, '1929-pool')
 
   rejects({ ...pool, claim_refs: [...pool.claim_refs, 'clm-99999'] }, /unknown claim clm-99999/)
+  rejects({ ...pool, claim_refs: [...pool.claim_refs, 'clm-0269'] }, /cites clm-0269, which rests on a private source/)
   rejects({ ...pool, event_refs: ['evt-99999'] }, /unknown event evt-99999/)
   rejects({ ...pool, photo: { ...pool.photo, asset_ref: 'ast-99999' } }, /unknown asset ast-99999/)
   const regraded = new Map(ctx.claims)

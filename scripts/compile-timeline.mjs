@@ -218,6 +218,9 @@ export function cleanTitle(title) {
 // "### cfl-NNNN, a dash, then the title" with "Position A (...)" and "Position B (...)" lines in place
 // of Sides and no Claims line. An entry's fields end at the next heading of any level.
 const entryHeading = (id) => new RegExp('\\n#{2,3} ' + id + '\\b')
+/** Register text without its markdown: code ticks and bold markers go, the words stay. */
+const unmark = (text) => String(text).replace(/`/g, '').replace(/\*\*([^*]+)\*\*/g, '$1').trim()
+
 function section(register, id) {
   const parts = register.split(entryHeading(id))
   assert.ok(parts.length >= 2, 'Missing register entry ' + id)
@@ -226,9 +229,9 @@ function section(register, id) {
   const [title, ...rest] = body.split(/\n#{1,6} /)[0].split('\n')
   const text = rest.join('\n')
   const field = (name) =>
-    text.match(new RegExp('^- (?:\\*\\*)?' + name + ':(?:\\*\\*)? ?(.*)$', 'm'))?.[1]?.replace(/`/g, '').trim() ?? ''
+    unmark(text.match(new RegExp('^- (?:\\*\\*)?' + name + ':(?:\\*\\*)? ?(.*)$', 'm'))?.[1] ?? '')
   const positions = [...text.matchAll(/^- (?:\*\*)?(Position [A-Z](?: \([^)]*\))?):(?:\*\*)? ?(.*)$/gm)].map(
-    (m) => `${m[1]}: ${m[2].replace(/`/g, '').trim()}`,
+    (m) => `${m[1]}: ${unmark(m[2])}`,
   )
   const listed = (name) => (field(name).match(/(?:clm|occ)-\d+/g) ?? []).filter((m) => m.startsWith('clm-'))
   const status = field('Status') || field('Working status')
@@ -247,6 +250,34 @@ function section(register, id) {
     members: [...new Set([...listed('Claims'), ...listed('Story pack claims[^:]*')])],
   }
 }
+// ---- What the site never publishes ------------------------------------------------------------------
+/**
+ * A source the site never publishes: an internal project message, or a message or recollection from the
+ * site owner. The Village rewords the owner's recollections; the timeline leaves them out, and with them
+ * every claim that cites one, because such a claim's value repeats the message.
+ */
+export function isPrivateSource(source) {
+  return (
+    /^internal\b/i.test(String(source?.rights ?? '').trim()) ||
+    /^(?:owner decision|personal communication|personal recollection)$/i.test(String(source?.source_type ?? '').trim())
+  )
+}
+/** A claim that cites any private source. */
+export const isPrivateClaim = (claim, ctx) => (claim?.source_refs ?? []).some((id) => isPrivateSource(ctx.sources.get(id)))
+/** Stops when a private source, a private claim or the words of either reached the compiled timeline. */
+function assertNothingPrivate(generated, ctx) {
+  for (const id of Object.keys(generated.sources))
+    assert.ok(!isPrivateSource(ctx.sources.get(id)), `Private source ${id} reached the timeline`)
+  for (const id of Object.keys(generated.claims))
+    assert.ok(!isPrivateClaim(ctx.claims.get(id), ctx), `Claim ${id} cites a private source and reached the timeline`)
+  const serial = JSON.stringify(generated)
+  for (const s of ctx.sources.values())
+    if (isPrivateSource(s))
+      for (const text of [s.title, s.creator]) assert.ok(!text || !serial.includes(text), `The words of private source ${s.id} reached the timeline`)
+  for (const [id, c] of ctx.claims)
+    if (isPrivateClaim(c, ctx)) assert.ok(!c.value || !serial.includes(String(c.value)), `The words of private claim ${id} reached the timeline`)
+}
+
 export function parseRegister(register) {
   const ids = [...new Set([...register.matchAll(/\n#{2,3} (cfl-\d+)\b/g)].map((m) => m[1]))]
   return new Map(ids.map((id) => [id, section(register, id)]))
@@ -375,6 +406,8 @@ export function checkMilestone(m, ctx) {
   // 1. Every id it uses exists.
   for (const id of events) need(ctx.events.has(id), `unknown event ${id}`)
   for (const id of claims) need(ctx.claims.has(id), `unknown claim ${id}`)
+  for (const id of claims)
+    need(!isPrivateClaim(ctx.claims.get(id), ctx), `cites ${id}, which rests on a private source (an owner or internal project message)`)
   for (const id of [...refs, ...Object.keys(waivers)])
     need(ctx.conflicts.has(id), `unknown conflict ${id} (no entry in research/reports/conflicts.md)`)
   if (m.photo) need(ctx.assets.has(m.photo.asset_ref), `unknown asset ${m.photo.asset_ref}`)
@@ -1221,7 +1254,9 @@ export function compileTimeline(inputs) {
   // How we know: the cited claims, the conflicts the cards show and their members, and their sources.
   const claimIds = new Set(milestones.flatMap((m) => m.claims))
   const conflictIds = [...new Set(milestones.flatMap((m) => m.conflicts))].sort()
-  for (const id of conflictIds) for (const member of ctx.conflicts.get(id).members) claimIds.add(member)
+  // A side that rests on a private source is left out, as the owner's decision that closed cfl-0040.
+  for (const id of conflictIds)
+    for (const member of ctx.conflicts.get(id).members) if (!isPrivateClaim(ctx.claims.get(member), ctx)) claimIds.add(member)
   const claims = {}
   const sourceIds = new Set()
   for (const id of [...claimIds].sort()) {
@@ -1235,7 +1270,12 @@ export function compileTimeline(inputs) {
     }
     claims[id] = { id, value: String(c.value ?? ''), evidence_class: c.evidence_class, evidence: evidenceText[c.evidence_class], sources }
   }
-  const conflicts = Object.fromEntries(conflictIds.map((id) => [id, ctx.conflicts.get(id)]))
+  const conflicts = Object.fromEntries(
+    conflictIds.map((id) => {
+      const c = ctx.conflicts.get(id)
+      return [id, { ...c, members: c.members.filter((m) => claimIds.has(m)) }]
+    }),
+  )
   const sources = {}
   for (const id of [...sourceIds].sort()) {
     const s = ctx.sources.get(id)
@@ -1301,6 +1341,7 @@ export function compileTimeline(inputs) {
     intake,
   }
   assertNoResidentStories(generated)
+  assertNothingPrivate(generated, ctx)
   const index = milestones.map((m) => ({
     slug: m.slug,
     title: m.title,
