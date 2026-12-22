@@ -15,7 +15,7 @@ export function TimelineYear({ year }: { year: number }) {
       <ul className="yearStatements">
         {cards.map((e) => (
           <li key={e.slug}>
-            <Link className="textlink" href={timelineHref(e.slug)}>
+            <Link className="textlink" href={timelineHref(e.slug)} prefetch={false}>
               {e.title}
             </Link>
             <small>{dateOf(e)}</small>

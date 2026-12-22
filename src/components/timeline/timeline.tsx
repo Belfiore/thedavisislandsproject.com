@@ -39,10 +39,17 @@ const category = (key: 'main' | CategoryKey) => {
 // LegendDock reads the address itself.
 const applyShow = `(function(){try{var l=document.querySelector('[data-legend]');if(!l)return;window.__tmLegend=l;var m=/[?&]show=([^&#]*)/.exec(location.search),s=m?m[1].replace(/\\+/g,' '):'';try{s=decodeURIComponent(s)}catch(e){}var v=','+s.replace(/\\s+/g,'')+',',b=l.querySelectorAll('input[name="show"]');for(var i=0;i<b.length;i++)b[i].checked=v.indexOf(','+b[i].value+',')>-1}catch(e){}})()`
 
+// Until the page's scripts run (LegendDock marks the root data-js), the phone bar's buttons work
+// through this small stand-in, so a tap is never lost, and a phone still has its legend if the
+// scripts never arrive. Show opens the legend as its sheet and Done, Escape or a tap beside the sheet
+// closes it; the era button goes to the list of eras at the top. It stops the tap there, so React
+// never replays it. From data-js on it does nothing, and LegendDock keeps a sheet it opened.
+const standIn = `(function(){var r=document.querySelector('[data-timeline]'),d=r&&r.querySelector('.tmDock'),s=r&&r.querySelector('[data-show-button]');if(!d||!s)return;var a={'data-sheet':'open',role:'dialog','aria-modal':'true','aria-labelledby':'tm-legend-title'};function early(){return r.isConnected&&!r.hasAttribute('data-js')}function set(o){for(var k in a)o?d.setAttribute(k,a[k]):d.removeAttribute(k);s.setAttribute('aria-expanded',o?'true':'false')}function close(){set(false);s.focus()}addEventListener('click',function(e){var t=e.target;if(!early()||!(t instanceof Element))return;var o=d.hasAttribute('data-sheet');if(t.closest('[data-show-button]')){e.stopPropagation();if(o)close();else{set(true);var i=d.querySelector('input');i&&i.focus()}}else if(t.closest('.tmBarEra')){e.stopPropagation();var n=document.getElementById('eras'),l=n&&n.querySelector('a');n&&n.scrollIntoView();l&&l.focus({preventScroll:true})}else if(o&&(t.closest('.tmDone')||!d.contains(t))){e.stopPropagation();e.preventDefault();close()}},true);addEventListener('keydown',function(e){if(early()&&e.key==='Escape'&&d.hasAttribute('data-sheet')){e.preventDefault();close()}},true)})()`
+
 // Without scripts there is no phone bar, no pill and no sheet: the legend sits in the page, above the
 // first era on a phone or tablet and at the top right of the column on a wide window.
 const noScript = `.tmPhoneBar,.tmPill,.tmDone,.tmScrim{display:none!important}
-@media (max-width:1099px){.tmDock{position:static!important;transform:none!important;visibility:visible!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0 0 4vh!important;background:none!important}.tmLegendBox{border:1px solid var(--line);border-radius:12px;padding:16px 18px}}`
+@media not all and (min-width:1100px){.tmDock{position:static!important;transform:none!important;visibility:visible!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0 0 4vh!important;background:none!important}.tmLegendBox{border:1px solid var(--line);border-radius:12px;padding:16px 18px}}`
 
 function Legend({ memories }: { memories: Memories }) {
   const counts = (key: CategoryKey) =>
@@ -225,10 +232,9 @@ export function Timeline({ memories }: { memories: Memories }) {
         <LegendDock>
           <Legend memories={memories} />
         </LegendDock>
-        <script dangerouslySetInnerHTML={{ __html: applyShow }} />
+        <script dangerouslySetInnerHTML={{ __html: applyShow + ';' + standIn }} />
         <EraRail eras={eraLabels} />
         <div className="tmEras">
-          <p role="status" aria-live="polite" data-timeline-status className="visuallyHidden" />
           {timelineEras.map((era) => (
             <section
               key={era.key}

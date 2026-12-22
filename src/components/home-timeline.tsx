@@ -1,9 +1,11 @@
 // Server only.
 // The home page's pointer to /timeline: the timeline's six eras as a row of photographs, each with
 // its years and a link to that era. The photographs and their credits come from the compiled
-// timeline (src/content/timeline.ts). The cover illustration is not reused here.
+// timeline (src/content/timeline.ts). The cover illustration is not reused here. Each photograph
+// waits until its tile is near the window and says so if it fails (home-timeline-photo.tsx).
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
+import { TilePhoto } from './home-timeline-photo'
 import {
   milestoneBySlug,
   milestones,
@@ -87,17 +89,12 @@ export function HomeTimeline() {
               </Link>
               {photo && image && (
                 <>
-                  <div className="homeTimelineMat">
-                    <img
-                      src={image.src}
-                      width={image.width}
-                      height={image.height}
-                      alt={photo.alt}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                    />
-                  </div>
+                  <TilePhoto
+                    src={image.src}
+                    width={image.width}
+                    height={image.height}
+                    alt={photo.alt}
+                  />
                   <div>
                     {outsideEra(photo, era) && (
                       <p className="homeTimelineCredit homeTimelineCaption">{photo.caption}</p>

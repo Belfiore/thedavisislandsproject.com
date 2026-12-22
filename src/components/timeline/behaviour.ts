@@ -143,24 +143,41 @@ export function sync(announce: boolean) {
 }
 
 /**
- * Runs `change` without moving what the reader is looking at: the last card or visible row whose top
- * is above the reading line stays where it was. Rows of `skip` are left out, because the change
- * shows or hides them. Above the first card nothing is held, so the page reads on from the top.
+ * Runs `change` without moving what the reader is looking at. Before the change it notes the last
+ * card or shown row whose top is above the reading line, 40 percent of the way down the window.
+ * After it, that item is where it was. When the change hid it (the kind it belongs to was switched
+ * off, or Reset), the first item after it that is still on the page takes its place, so the reader
+ * goes on from where they were and nothing is passed over. Above the first item nothing is held,
+ * so the page reads on from the top.
  */
-export function keepPlace(change: () => void, skip?: string) {
+export function keepPlace(change: () => void) {
   const line = innerHeight * 0.4
-  let anchor: HTMLElement | null = null
-  for (const el of document.querySelectorAll<HTMLElement>('[data-card], [data-row]')) {
-    if (skip && el.dataset.category === skip) continue
+  const items = [...document.querySelectorAll<HTMLElement>('[data-card], [data-row]')]
+  let at = -1
+  let before = 0
+  for (const [i, el] of items.entries()) {
     const box = el.getClientRects()[0]
     if (!box) continue
     if (box.top > line) break
-    anchor = el
+    at = i
+    before = box.top
   }
-  const before = anchor?.getBoundingClientRect().top
   change()
-  if (!anchor || before == null) return
-  const moved = anchor.getBoundingClientRect().top - before
+  if (at < 0) return
+  const shown = (el: HTMLElement) => el.getClientRects().length > 0
+  let held = items[at]
+  let want = before
+  if (!shown(held)) {
+    const next = items.slice(at + 1).find(shown)
+    const previous = items.slice(0, at).reverse().find(shown)
+    if (next) {
+      held = next
+      // Below anything sticky, as a jump to it would be.
+      want = Math.max(before, parseFloat(getComputedStyle(next).scrollMarginTop) || 0)
+    } else if (previous) held = previous
+    else return
+  }
+  const moved = held.getBoundingClientRect().top - want
   if (Math.abs(moved) >= 1) scrollBy({ top: moved, behavior: 'instant' })
 }
 
@@ -177,13 +194,14 @@ export function hashTarget(hash = location.hash): HTMLElement | null {
 
 /**
  * A row the reader was sent to shows even when its kind is switched off, and only that row: the CSS
- * does this for :target on a full load, and data-shown does it after a move inside the app, where
- * the browser does not set :target. The legend and the address stay as they were.
+ * does this for :target until the scripts run, and data-shown does it from then on, since :target
+ * does not follow an address the page replaces. The legend and the address stay as they were.
+ * Given null (an address with no row in it), no row is held open.
  */
-function reveal(el: HTMLElement) {
+export function reveal(el: HTMLElement | null) {
   for (const row of document.querySelectorAll('[data-row][data-shown]'))
     if (row !== el) row.removeAttribute('data-shown')
-  if (el.hasAttribute('data-row')) el.setAttribute('data-shown', '')
+  if (el?.hasAttribute('data-row')) el.setAttribute('data-shown', '')
 }
 
 /** Where focus goes when a reader lands on a target: a card's title, a row's link, an era's heading. */
@@ -238,7 +256,10 @@ export function cameBack(fullLoad: boolean) {
   return entry?.type === 'back_forward' || entry?.type === 'reload'
 }
 
-/** Keeps Tab inside an open sheet. */
+/**
+ * Keeps Tab inside an open sheet. With focus on the sheet itself, or anywhere outside its controls,
+ * Tab starts at its first control and Shift+Tab at its last.
+ */
 export function trapTab(e: KeyboardEvent | ReactKeyboardEvent, box: HTMLElement | null) {
   if (e.key !== 'Tab' || !box) return
   const stops = [
@@ -247,11 +268,59 @@ export function trapTab(e: KeyboardEvent | ReactKeyboardEvent, box: HTMLElement 
   if (!stops.length) return
   const first = stops[0]
   const last = stops[stops.length - 1]
-  if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault()
-    last.focus()
-  } else if (!e.shiftKey && document.activeElement === last) {
-    e.preventDefault()
-    first.focus()
+  const at = stops.indexOf(document.activeElement as HTMLElement)
+  let to: HTMLElement | null = null
+  if (at < 0) to = e.shiftKey ? last : first
+  else if (e.shiftKey && at === 0) to = last
+  else if (!e.shiftKey && at === stops.length - 1) to = first
+  if (!to) return
+  e.preventDefault()
+  to.focus()
+}
+
+/**
+ * While a sheet is open on a phone or tablet, the rest of the page is inert, as the sheet's
+ * aria-modal says: a tap beside its controls cannot send focus behind it, and assistive technology
+ * reads only the sheet. The scrim stays live, so a tap on it still closes the sheet. Returns what
+ * gives the page back, which is safe to call more than once; call it before focus goes back to the
+ * page.
+ */
+export function inertBeside(sheet: HTMLElement) {
+  const made: Element[] = []
+  for (let el: Element = sheet; el.parentElement && el !== document.body; el = el.parentElement)
+    for (const other of el.parentElement.children)
+      if (
+        other !== el &&
+        !other.hasAttribute('inert') &&
+        !other.classList.contains('tmScrim') &&
+        !/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|LINK|META)$/.test(other.tagName)
+      ) {
+        other.setAttribute('inert', '')
+        made.push(other)
+      }
+  return () => {
+    for (const el of made.splice(0)) el.removeAttribute('inert')
   }
+}
+
+// The control that last had focus, kept for a moment after the browser drops it: a window that
+// crosses 1100 px hides one set of controls and shows another, and the browser may take focus off a
+// control it has just hidden before the page hears that the width changed.
+let dropped: { el: Element; at: number } | null = null
+if (typeof window !== 'undefined') {
+  addEventListener(
+    'focusout',
+    (e) => {
+      if (!e.relatedTarget && e.target instanceof Element)
+        dropped = { el: e.target, at: performance.now() }
+    },
+    true,
+  )
+  addEventListener('focusin', () => (dropped = null), true)
+}
+/** The element with focus, or the one that lost it a moment ago without focus going anywhere. */
+export function focusedNow(): Element | null {
+  const el = document.activeElement
+  if (el && el !== document.body && el !== document.documentElement) return el
+  return dropped && performance.now() - dropped.at < 500 ? dropped.el : null
 }

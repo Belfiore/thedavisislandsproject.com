@@ -1,10 +1,11 @@
 // Server only. The compact rows the legend adds between the main cards: one line of kind, date and
 // evidence word, the title linked to the record that has the full account, and for three of them a
-// small photograph with its credit. Neighbors' memories are rows too, always labelled Recollection,
-// with the story's own title, byline and date label exactly as published.
+// small photograph with its credit directly under it. Neighbors' memories are rows too, always
+// labelled Recollection, with the story's own title, byline and date label exactly as published.
 //
 // The legend's CSS hides every row until its kind is switched on (timeline.css), and shows a row the
-// address names (:target) whatever is switched on.
+// address names (:target, then data-shown once the scripts run) whatever is switched on.
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { fullResolution } from '@/components/viewer/full-resolution'
 import type { Mark, TimelineRow } from '@/content/timeline'
@@ -31,28 +32,49 @@ export function ResearchRow({ r, kind, mark }: { r: TimelineRow; kind: string; m
             {r.title}
           </Link>
         </p>
-        {r.thumb && <p className="tmRowCredit">Photo: {r.thumb.credit}</p>}
       </div>
       {r.thumb && (
-        <a
-          className="tmThumb"
-          href={fullResolution(r.thumb.src) ?? r.thumb.src}
-          data-photo-open={r.id}
-          data-thumb
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={r.thumb.src}
-            alt={r.thumb.alt}
-            width={r.thumb.width}
-            height={r.thumb.height}
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-          />
-        </a>
+        <figure className="tmRowFig">
+          <Thumb width={r.thumb.width} height={r.thumb.height}>
+            <a href={fullResolution(r.thumb.src) ?? r.thumb.src} data-photo-open={r.id}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={r.thumb.src}
+                alt={r.thumb.alt}
+                width={r.thumb.width}
+                height={r.thumb.height}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+              />
+            </a>
+          </Thumb>
+          <figcaption className="tmRowCredit">Photo: {r.thumb.credit}</figcaption>
+        </figure>
       )}
     </li>
+  )
+}
+
+/**
+ * A row's small photograph, in a box of the photograph's own shape: nothing moves when it loads, or
+ * when it fails (viewer.tsx marks the box data-failed). A failed photograph and its link leave the
+ * box, which then says so; the credit under it stays.
+ */
+function Thumb({
+  width,
+  height,
+  children,
+}: {
+  width: number
+  height: number
+  children: ReactNode
+}) {
+  return (
+    <span className="tmThumb" data-thumb style={{ aspectRatio: `${width} / ${height}` }}>
+      {children}
+      <span className="tmThumbMissing">Photograph unavailable</span>
+    </span>
   )
 }
 
@@ -81,29 +103,34 @@ export function MemoryItem({ r, kind }: { r: MemoryRow; kind: string }) {
           {r.isFamilyStory ? 'Family story from ' : 'By '}
           {r.byline}
         </p>
-        {r.cover?.attribution && <p className="tmRowCredit">Photo: {r.cover.attribution}</p>}
       </div>
       {r.cover && <Cover cover={r.cover} />}
     </li>
   )
 }
 
-/** A story's cover, small and whole. Without its size on record it sits in a 4:3 box, so nothing moves. */
+/** A story's cover, small and whole, with its credit under it. Without its size on record it sits in a 4:3 box. */
 function Cover({ cover }: { cover: NonNullable<MemoryRow['cover']> }) {
   const sized = !!cover.width && !!cover.height
+  const width = sized ? cover.width! : 640
+  const height = sized ? cover.height! : 480
   return (
-    <span className="tmThumb" data-thumb>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={cover.thumb}
-        alt={cover.alt}
-        width={sized ? cover.width! : 640}
-        height={sized ? cover.height! : 480}
-        style={sized ? undefined : { aspectRatio: '4 / 3' }}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-      />
-    </span>
+    <figure className="tmRowFig">
+      <Thumb width={width} height={height}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={cover.thumb}
+          alt={cover.alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+        />
+      </Thumb>
+      {cover.attribution && (
+        <figcaption className="tmRowCredit">Photo: {cover.attribution}</figcaption>
+      )}
+    </figure>
   )
 }

@@ -47,7 +47,7 @@ export default async function ChapterPage(props: Props) {
         <ul className="timelineLinks">
           {onTimeline.map((m) => (
             <li key={m.slug}>
-              <Link className="textlink" href={timelineHref(m.slug)}>
+              <Link className="textlink" href={timelineHref(m.slug)} prefetch={false}>
                 On the island timeline: {m.title}
               </Link>
             </li>

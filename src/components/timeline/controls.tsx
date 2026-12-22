@@ -11,7 +11,9 @@
 // - PhoneBar is the sticky bar on a phone or tablet: the current year and era, which opens the list
 //   of eras, and Show, which opens the legend.
 //
-// They import nothing from the server modules: the page passes the few strings they need.
+// While a sheet is open the rest of the page is inert. A window that crosses 1100 px keeps focus on a
+// control the reader can see. They import nothing from the server modules: the page passes the few
+// strings they need.
 import {
   useEffect,
   useLayoutEffect,
@@ -20,14 +22,18 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import {
   applyAddress,
   boxes,
   cameBack,
+  focusedNow,
   go,
   hashTarget,
+  inertBeside,
   keepPlace,
+  reveal,
   setByScript,
   sync,
   trapTab,
@@ -37,7 +43,10 @@ import {
 export type EraLabel = { key: string; title: string; span: string; firstYear: number | null }
 
 const useUi = () => useSyncExternalStore(uiStore.subscribe, uiStore.get, uiStore.server)
-const wide = () => matchMedia('(min-width: 1100px)').matches
+/** The wide layout. timeline.css uses the same query, and its exact complement below it. */
+const WIDE = '(min-width: 1100px)'
+const wide = () => matchMedia(WIDE).matches
+const counted = () => boxes().filter((b) => b.checked).length
 
 function pillText(kinds: number) {
   if (kinds === 0) return 'Show more kinds of events'
@@ -53,26 +62,52 @@ export function LegendDock({ children }: { children: ReactNode }) {
   // 'open' the panel opened again from the pill.
   const [state, setState] = useState<'top' | 'pill' | 'open'>('top')
   const sheet = ui.sheet === 'legend'
+  // Gives the page back from an open sheet (see inertBeside).
+  const release = useRef(() => {})
 
   useLayoutEffect(() => {
-    const fullLoad = setByScript(dock.current?.querySelector('[data-legend]'))
+    const el = dock.current
+    // From here the scripts run the page: data-shown holds a deep-linked row open, not :target (see
+    // reveal), and the phone bar's stand-in script in timeline.tsx stands down.
+    el?.closest('[data-timeline]')?.setAttribute('data-js', '')
+    const fullLoad = setByScript(el?.querySelector('[data-legend]'))
     // A full load ran the inline script before the first paint; keep the address in step with any
     // box a reader changed before the scripts arrived. A move inside the app (Back included) built
     // fresh checkboxes, so read the address again before the browser restores the scroll position.
     if (fullLoad) sync(false)
     else {
       applyAddress()
-      uiStore.set({ kinds: boxes().filter((b) => b.checked).length })
+      uiStore.set({ kinds: counted() })
     }
+    // A sheet the reader opened with Show before the scripts arrived stays open.
+    if (el?.hasAttribute('data-sheet')) uiStore.set({ sheet: 'legend' })
     const target = hashTarget()
     if (target && !cameBack(fullLoad)) go(target)
+    else reveal(target)
 
     const onHash = () => {
-      const el = hashTarget()
-      if (el) go(el)
+      const to = hashTarget()
+      if (to) go(to)
+      else reveal(null)
+    }
+    // Back and Forward between two addresses of this page (the hash a header search result adds,
+    // say) keep the same checkboxes, so read the address again. The browser restores the place.
+    const path = location.pathname
+    const onPop = () => {
+      if (location.pathname !== path) return
+      applyAddress()
+      uiStore.set({ kinds: counted() })
+      reveal(hashTarget())
     }
     addEventListener('hashchange', onHash)
-    return () => removeEventListener('hashchange', onHash)
+    addEventListener('popstate', onPop)
+    return () => {
+      removeEventListener('hashchange', onHash)
+      removeEventListener('popstate', onPop)
+      // The next timeline this reader opens starts with its sheets closed.
+      release.current()
+      uiStore.set({ sheet: null })
+    }
   }, [])
 
   // The checkboxes and Reset.
@@ -85,7 +120,7 @@ export function LegendDock({ children }: { children: ReactNode }) {
       // The browser has already switched the box. Measure the page as it was, then as it is now.
       const now = box.checked
       box.checked = !now
-      keepPlace(() => (box.checked = now), box.value)
+      keepPlace(() => (box.checked = now))
       sync(true)
     }
     const onClick = (e: MouseEvent) => {
@@ -125,19 +160,59 @@ export function LegendDock({ children }: { children: ReactNode }) {
     return () => removeEventListener('scroll', onScroll)
   }, [])
 
-  // The sheet: focus its first control when it opens; a wide window closes it.
+  // The sheet: focus its first control when it opens (unless focus is in it already), make the rest
+  // of the page inert, and hear Escape and Tab wherever focus is.
   useEffect(() => {
-    if (!sheet) return
-    // The first control that shows in the sheet (the pill before it is hidden there).
-    const controls = dock.current?.querySelectorAll<HTMLElement>('input, a[href], button') ?? []
-    ;[...controls].find((el) => el.getClientRects().length > 0)?.focus()
-    const media = matchMedia('(min-width: 1100px)')
-    const onMedia = () => media.matches && uiStore.set({ sheet: null })
-    media.addEventListener('change', onMedia)
-    return () => media.removeEventListener('change', onMedia)
+    const el = dock.current
+    if (!sheet || !el) return
+    if (!el.contains(document.activeElement)) {
+      // The first control that shows in the sheet (the pill before it is hidden there).
+      const controls = el.querySelectorAll<HTMLElement>('input, a[href], button')
+      ;[...controls].find((c) => c.getClientRects().length > 0)?.focus()
+    }
+    release.current = inertBeside(el)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') (e.preventDefault(), closeSheet())
+      else trapTab(e, el)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      release.current()
+      document.removeEventListener('keydown', onKey)
+    }
   }, [sheet])
 
+  // Crossing 1100 px: the legend is a sheet below it and a panel above it. An open sheet becomes the
+  // open panel, with focus where it was; focus in the panel, which a narrower window hides until Show
+  // opens it, goes to Show; focus on Show, which a wider window hides, goes to the pill or the panel.
+  useEffect(() => {
+    const media = matchMedia(WIDE)
+    const onMedia = () => {
+      const el = dock.current
+      if (!el) return
+      const had = focusedNow()
+      if (media.matches) {
+        if (uiStore.get().sheet === 'legend') {
+          release.current()
+          flushSync(() => {
+            uiStore.set({ sheet: null })
+            setState('open')
+          })
+          if (had instanceof HTMLElement && el.contains(had)) had.focus({ preventScroll: true })
+        } else if (had?.matches('[data-show-button]')) {
+          const to = el.dataset.state === 'pill' ? pill.current : el.querySelector('input')
+          to?.focus({ preventScroll: true })
+        }
+      } else if (had && el.contains(had) && uiStore.get().sheet !== 'legend')
+        document.querySelector<HTMLElement>('[data-show-button]')?.focus({ preventScroll: true })
+    }
+    media.addEventListener('change', onMedia)
+    return () => media.removeEventListener('change', onMedia)
+  }, [])
+
   function closeSheet() {
+    // The page first, so that Show can take focus again.
+    release.current()
     uiStore.set({ sheet: null })
     document.querySelector<HTMLElement>('[data-show-button]')?.focus()
   }
@@ -157,11 +232,11 @@ export function LegendDock({ children }: { children: ReactNode }) {
         role={sheet ? 'dialog' : undefined}
         aria-modal={sheet ? true : undefined}
         aria-labelledby={sheet ? 'tm-legend-title' : undefined}
+        // A tap on the sheet's text keeps focus in the sheet.
+        tabIndex={sheet ? -1 : undefined}
         onKeyDown={(e) => {
-          if (sheet) {
-            if (e.key === 'Escape') (e.preventDefault(), closeSheet())
-            else trapTab(e, dock.current)
-          } else if (state === 'open' && e.key === 'Escape' && wide()) {
+          // The open sheet hears its keys on the document (the effect above).
+          if (!sheet && state === 'open' && e.key === 'Escape' && wide()) {
             e.preventDefault()
             done()
           }
@@ -184,6 +259,10 @@ export function LegendDock({ children }: { children: ReactNode }) {
             Done
           </button>
         </div>
+        {/* What the legend now shows, said after each change (behaviour.ts sync). It lives in the
+            dock, outside the box a folded panel hides, so it is heard wherever a box can be ticked:
+            in the panel, and in the sheet while the page behind it is inert. */}
+        <p role="status" aria-live="polite" data-timeline-status className="visuallyHidden" />
       </div>
       {sheet && <div className="tmScrim" aria-hidden onClick={closeSheet} />}
     </>
@@ -272,20 +351,63 @@ export function PhoneBar({ eras }: { eras: EraLabel[] }) {
   const era = eras.find((e) => e.key === ui.era) ?? eras[0]
   const year = ui.year && ui.yearEra === era.key ? ui.year : era.firstYear
   const open = ui.sheet === 'eras'
+  const release = useRef(() => {})
 
+  // The sheet: focus the current era when it opens, make the rest of the page inert, and hear Escape
+  // and Tab wherever focus is.
   useEffect(() => {
-    if (!open) return
     const sheet = sheetRef.current
+    if (!open || !sheet) return
     ;(
-      sheet?.querySelector<HTMLElement>('a[aria-current="true"]') ?? sheet?.querySelector('a')
+      sheet.querySelector<HTMLElement>('a[aria-current="true"]') ?? sheet.querySelector('a')
     )?.focus()
-    const media = matchMedia('(min-width: 1100px)')
-    const onMedia = () => media.matches && uiStore.set({ sheet: null })
-    media.addEventListener('change', onMedia)
-    return () => media.removeEventListener('change', onMedia)
+    release.current = inertBeside(sheet)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') (e.preventDefault(), close())
+      else trapTab(e, sheet)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      release.current()
+      document.removeEventListener('keydown', onKey)
+    }
   }, [open])
 
+  // Crossing 1100 px: the era rail shows above it, the phone bar below it. Focus in the era sheet or
+  // on the era button goes to the rail's current era; focus in the rail goes to the era button.
+  useEffect(() => {
+    const media = matchMedia(WIDE)
+    const onMedia = () => {
+      const had = focusedNow()
+      if (media.matches) {
+        const fromBar = !!had && (had === eraButton.current || !!sheetRef.current?.contains(had))
+        if (uiStore.get().sheet === 'eras') {
+          release.current()
+          flushSync(() => uiStore.set({ sheet: null }))
+        }
+        if (fromBar)
+          (
+            document.querySelector<HTMLElement>('[data-era-rail] a[aria-current="true"]') ??
+            document.querySelector<HTMLElement>('[data-era-rail] a')
+          )?.focus({ preventScroll: true })
+      } else if (had?.closest('[data-era-rail]')) eraButton.current?.focus({ preventScroll: true })
+    }
+    media.addEventListener('change', onMedia)
+    return () => media.removeEventListener('change', onMedia)
+  }, [])
+
+  // The next timeline this reader opens starts with its sheets closed.
+  useEffect(
+    () => () => {
+      release.current()
+      uiStore.set({ sheet: null })
+    },
+    [],
+  )
+
   function close(returnFocus = true) {
+    // The page first, so that the era button (or the heading a jump lands on) can take focus.
+    release.current()
     uiStore.set({ sheet: null })
     if (returnFocus) eraButton.current?.focus()
   }
@@ -330,10 +452,8 @@ export function PhoneBar({ eras }: { eras: EraLabel[] }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="tm-era-sheet-title"
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') (e.preventDefault(), close())
-              else trapTab(e, sheetRef.current)
-            }}
+            // A tap on the sheet's title keeps focus in the sheet.
+            tabIndex={-1}
           >
             <p className="tmSheetTitle" id="tm-era-sheet-title">
               Jump to an era

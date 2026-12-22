@@ -2369,6 +2369,17 @@ nav.crumbs a {
   height: 100%;
   object-fit: contain;
 }
+/* A photograph that did not load: a note on the mat, which keeps its shape. */
+.homeTimelineMissing {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+}
 .homeTimelineCredit {
   margin-top: 8px;
   font-size: 12px;

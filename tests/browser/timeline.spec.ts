@@ -512,8 +512,9 @@ for (const size of sizes)
 for (const size of sizes)
   test(`the timeline's own scripts carry no Three.js, and none runs · ${size.name}`, async ({ page }) => {
     await open(page, size)
-    // The scripts the page's HTML asks for. The header also prefetches other pages (the 3D map
-    // among them), and the chunks fetched for those are not the timeline's, so they are not read.
+    // The scripts the page's HTML asks for. Other pages' chunks can arrive later (the footer's 3D Map
+    // link prefetches /explore once the reader scrolls it into view); they are not the timeline's, so
+    // they are not read.
     const html = await (await page.request.get('/timeline')).text()
     const scripts = [...new Set([...html.matchAll(/<script\b[^>]*?\bsrc="([^"]+)"/g)].map((m) => m[1]))]
     expect(scripts.filter((src) => /\/app\/timeline\/page-[\w-]+\.js$/.test(src))).toHaveLength(1)
@@ -752,9 +753,10 @@ test.describe('after review', () => {
       await expect(section).toContainText(', about 1967.')
       await expect(section).not.toContainText('About 1967')
       // The tiles use small files: the library's 400 px IIIF rendition, Wikimedia's 500 px thumbnail,
-      // or the site's own small file.
+      // or the site's own small file. Their pictures load once the section is near.
+      await section.scrollIntoViewIfNeeded()
       const images = section.locator('img')
-      expect(await images.count()).toBeGreaterThanOrEqual(4)
+      await expect.poll(() => images.count()).toBeGreaterThanOrEqual(4)
       for (const img of await images.all()) {
         const src = (await img.getAttribute('src')) ?? ''
         if (src.startsWith('https://digitalcollections.hcplc.org/')) expect(src).toMatch(/\/full\/400,\/0\/default\.jpg$/)
@@ -981,6 +983,451 @@ test.describe('after review', () => {
         expect(b.x + b.width).toBeLessThanOrEqual(timeline.x + timeline.width + 0.5)
         expect(b.y + b.height).toBeLessThanOrEqual(timeline.y + timeline.height + 0.5)
       }
+    })
+})
+
+// ------------------------------------------------------------------------------------------------
+// After the second review: one test for each problem it found in how the page behaves.
+
+/** The reading line LegendDock holds the page to (behaviour.ts keepPlace): 40 percent down the window. */
+const readingLine = (page: Page) => page.evaluate(() => innerHeight * 0.4)
+/** True when the element, or one of its ancestors, is inert. */
+const inert = (target: Locator) => target.evaluate((el) => !!el.closest('[inert]'))
+const eraSheet = (page: Page) => page.getByRole('dialog', { name: 'Jump to an era' })
+
+test.describe('after the second review', () => {
+  for (const size of sizes)
+    test(`Reset with every kind on keeps the reader at the place they were reading · ${size.name}`, async ({ page }) => {
+      await open(page, size, '/timeline?show=' + kinds.join(','))
+      await expect(shownRows(page).first()).toBeVisible()
+      // A row in the middle of the page, just above the reading line, and the card that comes after it.
+      const line = await readingLine(page)
+      const row = shownRows(page).nth(40)
+      await row.evaluate((el, at) => scrollBy({ top: el.getBoundingClientRect().top - at, behavior: 'instant' }), line - 20)
+      const next = await row.evaluate((el) => {
+        const all = [...document.querySelectorAll('[data-card], [data-row]')]
+        const after = all.slice(all.indexOf(el) + 1).find((x) => x.hasAttribute('data-card'))
+        return after?.getAttribute('data-card') ?? null
+      })
+      expect(next).not.toBeNull()
+      const was = await top(row)
+      expect(Math.abs(was - (line - 20))).toBeLessThan(2)
+      await showLegend(page)
+      expect(Math.abs((await top(row)) - was), 'opening the legend moves nothing').toBeLessThan(2)
+      await page.locator('[data-legend] a[data-reset]').click()
+      await expect(shownRows(page)).toHaveCount(0)
+      await expect(page).toHaveURL(/\/timeline$/)
+      // The rows are gone, so the reader goes on with the next card, where the row was.
+      expect(Math.abs((await top(card(page, next!))) - was)).toBeLessThan(2)
+      await closeLegend(page)
+    })
+
+  for (const size of sizes)
+    test(`Back and Forward after a search result keep the legend in step with the address · ${size.name}`, async ({ page }) => {
+      await open(page, size, '/timeline?show=storms')
+      const storms = await page.locator('[data-row][data-category="storms"]').count()
+      const results = await search(page, 'Helene')
+      await results.locator('a[href="/timeline#2024-09-26-helene"]').click()
+      await expect(page).toHaveURL(/\/timeline\?show=storms#2024-09-26-helene$/)
+      await expect(card(page, '2024-09-26-helene').locator('h3')).toBeFocused()
+      await showLegend(page)
+      await page.locator('#show-storms').uncheck()
+      await expect(page).toHaveURL(/\/timeline#2024-09-26-helene$/)
+      await closeLegend(page)
+      await page.goBack()
+      await expect(page).toHaveURL(/\/timeline\?show=storms$/)
+      await expect(page.locator('#show-storms')).toBeChecked()
+      await expect(shownRows(page, 'storms')).toHaveCount(storms)
+      if (size === desktop) await expect(page.locator('.tmPill')).toHaveText('Show · 1 more kind')
+      await page.goForward()
+      await expect(page).toHaveURL(/\/timeline#2024-09-26-helene$/)
+      await expect(page.locator('#show-storms')).not.toBeChecked()
+      await expect(shownRows(page)).toHaveCount(0)
+    })
+
+  test('the legend sheet does not come back open after the reader leaves with it open · phone', async ({ page }) => {
+    await open(page, phone, '/about')
+    await page.getByRole('button', { name: 'Open navigation' }).click()
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Timeline', exact: true }).click()
+    await expect(page).toHaveURL(/\/timeline$/)
+    await page.locator('[data-show-button]').click()
+    const sheet = page.getByRole('dialog', { name: 'Show', exact: true })
+    await expect(sheet).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/about$/)
+    // Nothing the sheet made inert stays so.
+    await expect(page.locator('[inert]')).toHaveCount(0)
+    await page.goForward()
+    await expect(page).toHaveURL(/\/timeline$/)
+    await expect(page.locator('[data-card]').first()).toBeVisible()
+    await expect(page.locator('.tmDock')).not.toHaveAttribute('data-sheet', 'open')
+    await expect(sheet).toHaveCount(0)
+    await expect(page.locator('[data-show-button]')).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('a window that crosses 1100 px keeps focus on a control the reader can see', async ({ page }) => {
+    const narrow = { width: 1000, height: 800 }
+    const wide = { width: 1280, height: 800 }
+    const focusShows = () =>
+      page.evaluate(() => {
+        const el = document.activeElement
+        return !!el && el !== document.body && el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible'
+      })
+    await open(page, { name: 'tablet', ...narrow })
+    // The legend's sheet becomes the open panel, with focus where it was.
+    await page.locator('[data-show-button]').click()
+    await page.locator('#show-village').focus()
+    await page.setViewportSize(wide)
+    await expect(page.locator('.tmDock')).toHaveAttribute('data-state', 'open')
+    await expect(page.locator('#show-village')).toBeFocused()
+    await expect(page.locator('#show-village')).toBeVisible()
+    expect(await page.locator('[inert]').count()).toBe(0)
+    // Focus in the panel goes to Show when the panel is hidden.
+    await page.setViewportSize(narrow)
+    await expect(page.locator('[data-show-button]')).toBeFocused()
+    // The era sheet: its focus goes to the rail, and the rail's to the era button.
+    await page.locator('[data-phone-bar] button.tmBarEra').click()
+    await expect(eraSheet(page)).toBeVisible()
+    await page.setViewportSize(wide)
+    await expect(eraSheet(page)).toHaveCount(0)
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-era-rail]'))).toBe(true)
+    expect(await focusShows()).toBe(true)
+    await page.setViewportSize(narrow)
+    await expect(page.locator('[data-phone-bar] button.tmBarEra')).toBeFocused()
+    // Show, hidden on a wide window, hands focus to the legend.
+    await page.locator('[data-show-button]').focus()
+    await page.setViewportSize(wide)
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('.tmDock'))).toBe(true)
+    expect(await focusShows()).toBe(true)
+  })
+
+  test('a window between 1099 and 1100 px, or between 740 and 741 px, still gets one layout', async ({
+    playwright,
+    launchOptions,
+  }) => {
+    test.setTimeout(90000)
+    // At 120 percent a window's width in CSS pixels can fall between two whole numbers. The window is
+    // narrowed a pixel at a time until the page reads a width just over 1099 px, then just over 740 px.
+    // The browser is launched as the configuration launches it (its channel or path, and its
+    // arguments), with the scale and the window size added.
+    const browser = await playwright.chromium.launch({
+      args: [...(launchOptions.args ?? []), '--force-device-scale-factor=1.2', '--window-size=1100,900'],
+    })
+    try {
+      const context = await browser.newContext({ viewport: null, baseURL: site.origin })
+      const page = await context.newPage()
+      await pictures(page)
+      await page.goto('/timeline')
+      await ready(page)
+      const cdp = await context.newCDPSession(page)
+      const { windowId } = await cdp.send('Browser.getWindowForTarget')
+      // The width the media queries read: the largest that (min-width) still matches. Chrome allows
+      // a sixty-fourth of a pixel either way, so a whole width reads as a little over it.
+      const width = () =>
+        page.evaluate(() => {
+          let [lo, hi] = [0, 5000]
+          for (let i = 0; i < 40; i++) {
+            const mid = (lo + hi) / 2
+            if (matchMedia(`(min-width: ${mid}px)`).matches) lo = mid
+            else hi = mid
+          }
+          return lo
+        })
+      const between = async (lo: number) => {
+        const w = await width()
+        return w > lo + 0.05 && w < lo + 0.95
+      }
+      for (const lo of [1099, 740]) {
+        let found = false
+        for (let outer = lo + 4; outer >= lo - 6 && !found; outer--) {
+          await cdp.send('Browser.setWindowBounds', { windowId, bounds: { width: outer } })
+          await page.waitForTimeout(150)
+          found = await between(lo)
+        }
+        expect(found, `a window the page reads as between ${lo} and ${lo + 1} px`).toBe(true)
+        // Narrow (under 1100 px) to the CSS and the scripts alike, and not a phone (over 740 px): the
+        // phone bar, the legend's sheet at the tablet's width, no rail.
+        const layout = await page.evaluate(() => {
+          const cs = (sel: string) => getComputedStyle(document.querySelector(sel)!)
+          return {
+            wideToScripts: matchMedia('(min-width: 1100px)').matches,
+            rail: cs('.tmRail').display,
+            bar: cs('.tmPhoneBar').display,
+            dock: cs('.tmDock').position,
+            sheetWidth: cs('.tmDock').maxWidth,
+          }
+        })
+        expect(layout, `between ${lo} and ${lo + 1} px`).toEqual({
+          wideToScripts: false,
+          rail: 'none',
+          bar: 'flex',
+          dock: 'fixed',
+          sheetWidth: '600px',
+        })
+      }
+      await context.close()
+    } finally {
+      await browser.close()
+    }
+  })
+
+  for (const size of sizes)
+    test(`a deep-linked row leaves once the reader jumps elsewhere · ${size.name}`, async ({ page }) => {
+      await open(page, size, '/timeline#evt-0010')
+      const row = rowById(page, 'evt-0010')
+      await expect(row).toBeVisible()
+      await expect(page.locator('[data-timeline]')).toHaveAttribute('data-js', '')
+      if (size === desktop) await page.getByRole('navigation', { name: 'Timeline eras' }).locator('a[data-era-link="filling"]').click()
+      else {
+        await page.locator('[data-phone-bar] button.tmBarEra').click()
+        await eraSheet(page).getByRole('link', { name: /^Filling in/ }).click()
+      }
+      await expect(page).toHaveURL(/\/timeline#era-filling$/)
+      await expect(row).toBeHidden()
+      await expect(shownRows(page)).toHaveCount(0)
+    })
+
+  for (const size of sizes)
+    test(`a row's photograph keeps its place when it fails, with its credit directly under it · ${size.name}`, async ({ page }) => {
+      const measure = () =>
+        page.locator('[data-row] [data-thumb]').evaluateAll((all) =>
+          all.map((box) => {
+            const b = box.getBoundingClientRect()
+            const credit = box.parentElement!.querySelector('figcaption')!.getBoundingClientRect()
+            return { id: box.closest('[data-row]')!.id, height: Math.round(b.height), gap: Math.round(credit.top - b.bottom) }
+          }),
+        )
+      const thumbs = page.locator('[data-row] [data-thumb]')
+      await open(page, size, '/timeline?show=maps,village,landmarks')
+      expect(await thumbs.count()).toBe(3)
+      for (const box of await thumbs.all()) {
+        await box.scrollIntoViewIfNeeded()
+        await expect(box.locator('img')).toHaveJSProperty('complete', true)
+        await expect(box.locator('a[data-photo-open]')).toBeVisible()
+        await expect(box.locator('xpath=following-sibling::figcaption')).toHaveText(/^Photo: \S/)
+      }
+      const drawn = await measure()
+      for (const t of drawn) {
+        expect(t.height, t.id).toBeGreaterThan(40)
+        expect(t.gap, t.id + ': the credit sits directly under the photograph').toBeGreaterThanOrEqual(0)
+        expect(t.gap, t.id).toBeLessThanOrEqual(8)
+      }
+      // The same rows with every outside picture failing: nothing moves, and the credit stays.
+      await pictures(page, 'failed')
+      await page.goto('/timeline?show=maps,village,landmarks')
+      await ready(page)
+      for (const box of await thumbs.all()) {
+        await box.scrollIntoViewIfNeeded()
+        await expect(box).toHaveAttribute('data-failed', '')
+        await expect(box.locator('.tmThumbMissing')).toBeVisible()
+        await expect(box.locator('a[data-photo-open]')).toBeHidden()
+        await expect(box.locator('xpath=following-sibling::figcaption')).toBeVisible()
+      }
+      expect(await measure()).toEqual(drawn)
+      await page.evaluate(() => scrollTo(0, 0))
+      await axe(page, 'row photographs failed')
+    })
+
+  test('Shift+Tab never leaves focus under the phone bar · phone', async ({ page }) => {
+    await open(page, phone, '/timeline?show=storms,village')
+    await page.locator('[id="2024-09-26-helene"] summary').focus()
+    let seen = 0
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press('Shift+Tab')
+      const at = await page.evaluate(() => {
+        const el = document.activeElement!
+        if (!el.closest('.tmEras')) return null
+        const box = el.getBoundingClientRect()
+        const bar = document.querySelector('[data-phone-bar]')!.getBoundingClientRect()
+        return { name: (el.textContent ?? el.tagName).trim().slice(0, 40), top: box.top, barBottom: bar.bottom }
+      })
+      if (!at) continue
+      seen++
+      expect(at.top, at.name).toBeGreaterThanOrEqual(at.barBottom - 1)
+    }
+    expect(seen).toBeGreaterThan(30)
+  })
+
+  test('an open sheet keeps the page behind it inert and focus inside it · phone', async ({ page }) => {
+    await open(page, phone)
+    const show = page.locator('[data-show-button]')
+    await show.click()
+    const sheet = page.getByRole('dialog', { name: 'Show', exact: true })
+    await expect(sheet).toBeVisible()
+    for (const behind of ['header.header', '.tmHead', '[data-phone-bar]', '.tmEras', 'footer.siteFooter'])
+      expect(await inert(page.locator(behind).first()), behind).toBe(true)
+    expect(await inert(sheet)).toBe(false)
+    // What a change shows is still said: the status line is in the sheet, not in the inert page.
+    await sheet.locator('#show-storms').check()
+    const said = sheet.locator('[data-timeline-status]')
+    await expect(said).toHaveText(/^Showing \d+ main events and \d+ storms\.$/)
+    expect(await inert(said)).toBe(false)
+    await sheet.locator('#show-storms').uncheck()
+    await expect(said).toHaveText(/^Showing \d+ main events\.$/)
+    // A tap on the sheet's own words keeps focus in it, and Escape still closes it.
+    await page.locator('#tm-legend-title').click()
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.tmDock'))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+    await expect(show).toBeFocused()
+    await expect(page.locator('[inert]')).toHaveCount(0)
+    // The era sheet does the same.
+    const eras = page.locator('[data-phone-bar] button.tmBarEra')
+    await eras.click()
+    await expect(eraSheet(page)).toBeVisible()
+    expect(await inert(page.locator('.tmEras'))).toBe(true)
+    await page.locator('#tm-era-sheet-title').click()
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.tmSheet'))).toBe(true)
+    await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.tmSheet'))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(eraSheet(page)).toHaveCount(0)
+    await expect(eras).toBeFocused()
+    await expect(page.locator('[inert]')).toHaveCount(0)
+  })
+
+  test('Show works before the page has hydrated, and the sheet stays open once it has · phone', async ({ page }) => {
+    await page.setViewportSize({ width: phone.width, height: phone.height })
+    await pictures(page)
+    // Hold the timeline's own script until the reader has used the phone bar.
+    let release = () => {}
+    const held = new Promise<void>((done) => (release = done))
+    await page.route(/\/_next\/static\/chunks\/app\/timeline\/page-[\w-]+\.js$/, async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.goto('/timeline', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('[data-timeline]')).not.toHaveAttribute('data-js', '')
+    // The era button goes to the list of eras at the top.
+    await page.locator('[data-phone-bar] button.tmBarEra').click()
+    await expect(page.locator('#eras a').first()).toBeFocused()
+    const show = page.locator('[data-show-button]')
+    await show.click()
+    await expect(page.locator('.tmDock')).toHaveAttribute('data-sheet', 'open')
+    await expect(show).toHaveAttribute('aria-expanded', 'true')
+    await page.locator('#show-storms').check()
+    await expect(shownRows(page, 'storms').first()).toBeAttached()
+    expect(await page.locator('[data-timeline]').getAttribute('data-js')).toBeNull()
+    release()
+    await expect(page.locator('[data-timeline]')).toHaveAttribute('data-js', '')
+    // Hydrated: the same sheet, now a dialog that keeps the page inert, and the address follows.
+    const sheet = page.getByRole('dialog', { name: 'Show', exact: true })
+    await expect(sheet).toBeVisible()
+    await expect(page).toHaveURL(/\/timeline\?show=storms$/)
+    expect(await inert(page.locator('.tmEras'))).toBe(true)
+    await sheet.getByRole('button', { name: 'Done' }).click()
+    await expect(sheet).toHaveCount(0)
+    await expect(show).toBeFocused()
+    await expect(show).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('[inert]')).toHaveCount(0)
+    await expect(shownRows(page, 'storms').first()).toBeAttached()
+  })
+
+  test('the legend opened again from its pill fits a short window and scrolls inside · desktop', async ({ page }) => {
+    await open(page, { name: 'desktop', width: 1280, height: 600 })
+    await page.mouse.wheel(0, 1600)
+    await expect(page.locator('.tmDock')).toHaveAttribute('data-state', 'pill')
+    await page.locator('.tmPill').click()
+    const box = page.locator('.tmLegendBox')
+    await expect(box).toBeVisible()
+    const fit = await box.evaluate((el) => ({ bottom: el.getBoundingClientRect().bottom, height: innerHeight, scrolls: el.scrollHeight > el.clientHeight }))
+    expect(fit.bottom).toBeLessThanOrEqual(fit.height)
+    expect(fit.scrolls).toBe(true)
+    const done = page.locator('.tmDock .tmDone')
+    await done.scrollIntoViewIfNeeded()
+    await expect(done).toBeInViewport()
+    await done.click()
+    await expect(page.locator('.tmDock')).toHaveAttribute('data-state', 'pill')
+  })
+
+  test('the current era is marked by more than its colour, in forced colours too', async ({ page }) => {
+    const marks = (links: Locator) =>
+      links.evaluateAll((all) =>
+        all.map((a) => ({
+          current: a.getAttribute('aria-current') === 'true',
+          bar: getComputedStyle(a).borderLeftWidth,
+          line: getComputedStyle(a.querySelector('.tmRailTitle')!).textDecorationLine,
+        })),
+      )
+    const check = async (links: Locator, others: string) => {
+      const found = await marks(links)
+      expect(found.filter((f) => f.current)).toEqual([{ current: true, bar: '4px', line: 'underline' }])
+      for (const f of found.filter((f) => !f.current)) expect(f).toEqual({ current: false, bar: others, line: 'none' })
+    }
+    await open(page, desktop)
+    const rail = page.getByRole('navigation', { name: 'Timeline eras' })
+    await rail.locator('a[data-era-link="filling"]').click()
+    await expect(rail.locator('a[data-era-link="filling"]')).toHaveAttribute('aria-current', 'true')
+    await check(rail.locator('a'), '2px')
+    await page.emulateMedia({ forcedColors: 'active' })
+    await check(rail.locator('a'), '2px')
+    await page.emulateMedia({ forcedColors: 'none' })
+    await page.setViewportSize({ width: phone.width, height: phone.height })
+    await page.locator('[data-phone-bar] button.tmBarEra').click()
+    await expect(eraSheet(page)).toBeVisible()
+    await check(eraSheet(page).getByRole('link'), '0px')
+  })
+
+  for (const width of [320, 360])
+    test(`the phone bar shows its whole year and era at ${width} px`, async ({ page }) => {
+      await open(page, { name: 'phone', width, height: 740 })
+      const button = page.locator('[data-phone-bar] button.tmBarEra')
+      for (const name of [/^Bust and the long wait/, /^Storms and rebuilding/]) {
+        await button.click()
+        await eraSheet(page).getByRole('link', { name }).click()
+        await expect(button).toHaveText(/^\d{4} · /)
+        const fit = await page.locator('[data-phone-bar]').evaluate((bar) => {
+          const words = bar.querySelector('.tmBarEra span')!
+          return { whole: words.scrollWidth <= words.clientWidth + 1, height: bar.getBoundingClientRect().height }
+        })
+        expect(fit.whole).toBe(true)
+        expect(fit.height).toBeLessThanOrEqual(56)
+      }
+    })
+
+  for (const size of sizes)
+    test(`the homepage's era photographs wait for their section, and a failed one says so · ${size.name}`, async ({ page }) => {
+      const asked: string[] = []
+      page.on('request', (r) => {
+        if (r.resourceType() === 'image') asked.push(r.url())
+      })
+      await page.setViewportSize({ width: size.width, height: size.height })
+      await pictures(page, 'failed')
+      await page.goto('/')
+      await ready(page)
+      const section = page.locator('section.homeTimeline')
+      const mats = section.locator('.homeTimelineMat')
+      await expect(mats).toHaveCount(5)
+      // Each tile's photograph, from the plain picture kept for readers without scripts.
+      const files = await mats.evaluateAll((all) =>
+        all.map((mat) => {
+          const src = /src="([^"]+)"/.exec(mat.querySelector('noscript')?.textContent ?? '')?.[1] ?? ''
+          return new URL(src.replace(/&amp;/g, '&'), location.href).href
+        }),
+      )
+      expect(files.every((f) => /^https?:\/\/[^/]+\/./.test(f))).toBe(true)
+      const far = await section.evaluate((el) => el.getBoundingClientRect().top > innerHeight + 400)
+      expect(far, 'the section starts well below the first window').toBe(true)
+      // While it waits, each mat stands for its photograph, so a screen reader reading ahead hears it.
+      for (const mat of await mats.all()) {
+        await expect(mat).toHaveAttribute('role', 'img')
+        expect((await mat.getAttribute('aria-label'))?.length ?? 0).toBeGreaterThan(20)
+      }
+      await page.waitForTimeout(1000)
+      expect(asked.filter((u) => files.includes(u)), 'nothing asked for before the section is near').toEqual([])
+      await section.scrollIntoViewIfNeeded()
+      for (const [i, mat] of (await mats.all()).entries()) {
+        // Every outside picture fails here; the site's own file still loads.
+        if (ours(new URL(files[i]))) await expect(mat.locator('img')).toHaveJSProperty('complete', true)
+        else await expect(mat).toHaveText('Photograph unavailable here.')
+        // The picture (or the note) has taken the mat's place, so it no longer stands in.
+        await expect(mat).not.toHaveAttribute('role', 'img')
+        const b = (await mat.boundingBox())!
+        expect(Math.abs(b.width / b.height - 5 / 4)).toBeLessThan(0.02)
+      }
+      expect(new Set(asked.filter((u) => files.includes(u))).size).toBe(5)
+      await expect(section.locator('.homeTimelineCredit').first()).toBeVisible()
+      await noSideScroll(page, size.width)
     })
 })
 

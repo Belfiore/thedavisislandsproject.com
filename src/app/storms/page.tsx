@@ -149,7 +149,7 @@ export default async function StormsPage() {
           </p>
           {heleneCard && (
             <p>
-              <Link className="textlink" href={timelineHref(heleneCard.slug)}>
+              <Link className="textlink" href={timelineHref(heleneCard.slug)} prefetch={false}>
                 Helene on the island timeline
               </Link>
             </p>

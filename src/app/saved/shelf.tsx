@@ -36,7 +36,8 @@ export function Shelf() {
       </p>
       {items.map((item) => (
         <article key={item.id} className="entry">
-          <Link href={item.href}>
+          {/* The timeline is never prefetched: its page and first photograph are large. */}
+          <Link href={item.href} prefetch={item.href.startsWith('/timeline') ? false : undefined}>
             <span>
               {item.label}
               <ArrowUpRight size={19} />
