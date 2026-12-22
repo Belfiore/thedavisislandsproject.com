@@ -144,15 +144,20 @@ export function sync(announce: boolean) {
 
 /**
  * Runs `change` without moving what the reader is looking at. Before the change it notes the last
- * card or shown row whose top is above the reading line, 40 percent of the way down the window.
- * After it, that item is where it was. When the change hid it (the kind it belongs to was switched
- * off, or Reset), the first item after it that is still on the page takes its place, so the reader
- * goes on from where they were and nothing is passed over. Above the first item nothing is held,
- * so the page reads on from the top.
+ * card, shown row or era heading whose top is above the reading line, 40 percent of the way down
+ * the window. After it, that item is where it was. When the change hid it (the kind it belongs to
+ * was switched off, or Reset), the first item after it that is still on the page takes its place,
+ * so the reader goes on from where they were and nothing is passed over. The era headings take part
+ * so that when the row that ends an era goes, the next era's heading takes its place rather than
+ * that era's first card, which would push the heading, its years and its sentence above the window.
+ * Above the first item nothing is held, so the page reads on from the top.
  */
 export function keepPlace(change: () => void) {
   const line = innerHeight * 0.4
-  const items = [...document.querySelectorAll<HTMLElement>('[data-card], [data-row]')]
+  // In the order of the page: an era's heading comes before its cards and rows.
+  const items = [
+    ...document.querySelectorAll<HTMLElement>('[data-card], [data-row], [data-era] h2'),
+  ]
   let at = -1
   let before = 0
   for (const [i, el] of items.entries()) {
@@ -226,14 +231,32 @@ export function go(el: HTMLElement, { smooth = false, hash = false } = {}) {
   landing(el)?.focus({ preventScroll: true })
 }
 
+/**
+ * The parts of the Navigation API the page reads, which TypeScript's DOM types do not have yet. A
+ * browser without the API does without what it tells.
+ */
+export type NavigationApi = EventTarget & { transition?: { navigationType?: string } | null }
+/**
+ * A navigate or currententrychange event: how the address changed (push, replace, traverse or
+ * reload) and, for navigate, whether only its hash did.
+ */
+export type NavigationEvent = Event & { navigationType?: string | null; hashChange?: boolean }
+export const navigationApi = () => (window as { navigation?: NavigationApi }).navigation
+
 // Back and Forward. On a history traversal the browser puts the reader back where they were, so
 // the page must not jump to the hash then. A traversal inside the app fires popstate just before
 // the page renders (listened to in the capture phase, so before the router's own listener whenever
 // this module loaded); the Navigation API, where there is one, names it too; a full load says so in
-// its navigation entry.
-let poppedAt = -Infinity
+// its navigation entry. Chrome also fires popstate for a jump to a fragment (Skip to content, say),
+// and a reader can follow a link to the timeline a moment after one, so the address it fired at is
+// kept with the time: the page came back only if it mounts at that address.
+let popped = { at: -Infinity, href: '' }
 if (typeof window !== 'undefined')
-  addEventListener('popstate', () => (poppedAt = performance.now()), true)
+  addEventListener(
+    'popstate',
+    () => (popped = { at: performance.now(), href: location.href }),
+    true,
+  )
 
 /**
  * True when the page's inline script set this legend's checkboxes, which it does only on a full page
@@ -246,10 +269,8 @@ export function setByScript(legend: Element | null | undefined) {
 
 /** True when the reader arrived by Back or Forward (or a reload), so the browser restores the place. */
 export function cameBack(fullLoad: boolean) {
-  if (performance.now() - poppedAt < 2000) return true
-  const nav = (window as { navigation?: { transition?: { navigationType?: string } | null } })
-    .navigation
-  if (nav?.transition?.navigationType === 'traverse') return true
+  if (popped.href === location.href && performance.now() - popped.at < 2000) return true
+  if (navigationApi()?.transition?.navigationType === 'traverse') return true
   if (!fullLoad) return false
   const entry = performance.getEntriesByType?.('navigation')[0] as
     PerformanceNavigationTiming | undefined

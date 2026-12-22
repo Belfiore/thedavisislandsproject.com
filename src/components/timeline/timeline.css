@@ -601,6 +601,15 @@
   width: 100%;
   height: 100%;
 }
+/* The link fills the box, which clips whatever spills out of it, the site's focus ring included, so
+   the ring is drawn on the box. */
+.tmThumb:has(> a:focus-visible) {
+  outline: 3px solid #cb6239;
+  outline-offset: 4px;
+}
+.tmThumb > a:focus-visible {
+  outline: none;
+}
 .tmThumb img {
   object-fit: contain;
 }

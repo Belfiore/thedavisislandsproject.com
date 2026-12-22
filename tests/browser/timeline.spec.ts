@@ -1431,6 +1431,255 @@ test.describe('after the second review', () => {
     })
 })
 
+// After the third review: one test for each problem it found in how the page behaves.
+
+/** Holds the timeline's own script until the returned function is called, so a reader can act first. */
+async function holdTimelineScript(page: Page) {
+  let release = () => {}
+  const held = new Promise<void>((done) => (release = done))
+  await page.route(/\/_next\/static\/chunks\/app\/timeline\/page-[\w-]+\.js$/, async (route) => {
+    await held
+    await route.continue()
+  })
+  return release
+}
+
+/** Chooses Timeline in the header's row of links, or in the phone menu. */
+async function chooseTimeline(page: Page, size: Size) {
+  if (size === phone) await page.getByRole('button', { name: 'Open navigation' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Timeline', exact: true }).click()
+}
+
+/** True when focus is in the legend's dock, or on nothing at all (it has left the page). */
+const focusInDockOrNowhere = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.activeElement
+    return !el || el === document.body || !!el.closest('.tmDock')
+  })
+
+test.describe('after the third review', () => {
+  for (const size of sizes)
+    test(`Back from another page to a search result's address brings the timeline back at the card · ${size.name}`, async ({ page }) => {
+      await open(page, size)
+      const results = await search(page, 'Helene')
+      await results.locator('a[href="/timeline#2024-09-26-helene"]').click()
+      const helene = card(page, '2024-09-26-helene')
+      await expect(helene.locator('h3')).toBeFocused()
+      await helene.locator('.tmLinks a', { hasText: 'On the map' }).click()
+      await expect(page).toHaveURL(/\/explore\?year=2024$/)
+      await expect(page.locator('[data-timeline]')).toHaveCount(0)
+      await page.goBack()
+      await expect(page).toHaveURL(/\/timeline#2024-09-26-helene$/)
+      // The timeline itself, not the map left standing under the timeline's address.
+      await expect(page.locator('[data-timeline]')).toBeVisible()
+      await expect(helene).toBeInViewport()
+      // Skip to content makes an entry of the same kind.
+      await page.locator('a.skip').focus()
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(/\/timeline#main$/)
+      await card(page, '1924-10-04-first-sale').locator('.tmLinks a', { hasText: 'Read the story' }).click()
+      await expect(page).toHaveURL(/\/stories\/first-land-sale$/)
+      await page.goBack()
+      await expect(page).toHaveURL(/\/timeline#main$/)
+      await expect(page.locator('[data-timeline]')).toBeVisible()
+    })
+
+  for (const size of sizes)
+    test(`Timeline chosen in the header on the timeline starts again from the main events · ${size.name}`, async ({ page }) => {
+      await open(page, size)
+      await tick(page, ['storms'])
+      await expect(page).toHaveURL(/\/timeline\?show=storms$/)
+      await expect(shownRows(page, 'storms').first()).toBeVisible()
+      await chooseTimeline(page, size)
+      await expect(page).toHaveURL(/\/timeline$/)
+      await expect(page.locator('[data-legend] input[name="show"]:checked')).toHaveCount(0)
+      await expect(shownRows(page)).toHaveCount(0)
+      if (size === desktop) await expect(page.locator('.tmPill')).toHaveText('Show more kinds of events')
+      // A row the old address held open leaves with it.
+      await open(page, size, '/timeline?show=storms#evt-0010')
+      await expect(rowById(page, 'evt-0010')).toBeVisible()
+      await chooseTimeline(page, size)
+      await expect(page).toHaveURL(/\/timeline$/)
+      await expect(rowById(page, 'evt-0010')).toBeHidden()
+      await expect(shownRows(page)).toHaveCount(0)
+    })
+
+  test('a sheet opened before the page hydrates closes if the window has grown wide since · tablet', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 1366 })
+    await pictures(page)
+    const release = await holdTimelineScript(page)
+    await page.goto('/timeline', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('[data-timeline]')).not.toHaveAttribute('data-js', '')
+    const show = page.locator('[data-show-button]')
+    const dock = page.locator('.tmDock')
+    await show.click()
+    await expect(dock).toHaveAttribute('data-sheet', 'open')
+    // The tablet turns before the scripts arrive: wide, the legend is a panel, not a sheet.
+    await page.setViewportSize({ width: 1366, height: 1024 })
+    release()
+    await expect(page.locator('[data-timeline]')).toHaveAttribute('data-js', '')
+    for (const name of ['data-sheet', 'role', 'aria-modal', 'aria-labelledby'])
+      await expect(dock, name).not.toHaveAttribute(name)
+    await expect(show).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.locator('[inert]')).toHaveCount(0)
+    await expect(page.locator('[data-legend]')).toBeVisible()
+    // The page behind answers again.
+    await page.getByRole('navigation', { name: 'Timeline eras' }).locator('a[data-era-link="bust"]').click()
+    await expect(page).toHaveURL(/\/timeline#era-bust$/)
+  })
+
+  for (const size of sizes)
+    test(`Reset with an era's last row near the top keeps the next era's heading in view · ${size.name}`, async ({ page }) => {
+      await open(page, size, '/timeline?show=' + kinds.join(','))
+      await expect(shownRows(page).first()).toBeVisible()
+      const last = await page.locator('[data-era="making"]').evaluate((era) => {
+        const items = [...era.querySelectorAll('[data-card], [data-row]')].filter((el) => el.getClientRects().length > 0)
+        const end = items[items.length - 1]
+        return end.hasAttribute('data-row') ? end.id : null
+      })
+      expect(last, 'Making the islands ends with a row').not.toBeNull()
+      // The row just below anything sticky; the next era's heading below it, above the reading line.
+      await rowById(page, last!).evaluate((el) => {
+        const stick = parseFloat(getComputedStyle(el).getPropertyValue('--tmStick'))
+        scrollBy({ top: el.getBoundingClientRect().top - stick - 10, behavior: 'instant' })
+      })
+      const heading = page.locator('#era-bust-title')
+      const was = await top(heading)
+      expect(was).toBeLessThan(await readingLine(page))
+      await showLegend(page)
+      await page.locator('[data-legend] a[data-reset]').click()
+      await expect(shownRows(page)).toHaveCount(0)
+      // The heading stays where it was, with its years and sentence, rather than the era's first
+      // card taking the row's place and pushing them above the window.
+      expect(Math.abs((await top(heading)) - was)).toBeLessThan(2)
+      await expect(page.locator('#era-bust .tmEraSpan')).toBeInViewport()
+      await expect(page.locator('#era-bust .tmEraSentence')).toBeInViewport()
+      await closeLegend(page)
+    })
+
+  for (const size of sizes)
+    test(`Forward to a search result's address puts the reader back where they were, not on the card · ${size.name}`, async ({ page }) => {
+      await open(page, size)
+      const results = await search(page, 'Helene')
+      await results.locator('a[href="/timeline#2024-09-26-helene"]').click()
+      const helene = card(page, '2024-09-26-helene')
+      await expect(helene.locator('h3')).toBeFocused()
+      // The reader reads on past the card.
+      await page.evaluate(() => scrollBy({ top: 1500, behavior: 'instant' }))
+      const left = await page.evaluate(() => Math.round(scrollY))
+      await page.goBack()
+      await expect(page).toHaveURL(/\/timeline$/)
+      await page.goForward()
+      await expect(page).toHaveURL(/\/timeline#2024-09-26-helene$/)
+      const at = () => page.evaluate(() => Math.round(scrollY))
+      await expect.poll(at).toBe(left)
+      // Long enough for a jump to the card to have happened, had there been one.
+      await page.waitForTimeout(600)
+      expect(await at()).toBe(left)
+      expect(await top(helene)).toBeLessThan(-1000)
+    })
+
+  test('focus on the legend sheet itself goes to the first box when the window crosses 1100 px · tablet', async ({ page }) => {
+    await open(page, { name: 'tablet', width: 1000, height: 800 })
+    await page.locator('[data-show-button]').click()
+    await expect(page.getByRole('dialog', { name: 'Show', exact: true })).toBeVisible()
+    // A tap on the sheet's own words puts focus on the sheet.
+    await page.locator('#tm-legend-title').click()
+    await expect(page.locator('.tmDock')).toBeFocused()
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await expect(page.locator('.tmDock')).toHaveAttribute('data-state', 'open')
+    await expect(page.locator('#show-storms')).toBeFocused()
+    await expect(page.locator('#show-storms')).toBeVisible()
+  })
+
+  for (const size of sizes)
+    test(`a card's link followed just after Back on another page still lands on the card's title · ${size.name}`, async ({ page }) => {
+      await open(page, size)
+      await card(page, '1924-10-04-first-sale').locator('.tmLinks a', { hasText: 'Read the story' }).click()
+      await expect(page).toHaveURL(/\/stories\/first-land-sale$/)
+      await page.locator('footer a[href="/about"]').first().click()
+      await expect(page).toHaveURL(/\/about$/)
+      await page.goBack()
+      await expect(page).toHaveURL(/\/stories\/first-land-sale$/)
+      // At once, well inside the two seconds in which a page mounting where Back left it counts as
+      // come back: this page mounts somewhere else.
+      await page.locator('a.textlink', { hasText: 'On the island timeline' }).first().click()
+      await expect(page).toHaveURL(/\/timeline#1924-10-04-first-sale$/)
+      await expect(card(page, '1924-10-04-first-sale').locator('h3')).toBeFocused()
+    })
+
+  test('the sheet Show opens before the page hydrates keeps the page behind it inert, and gives it back · phone', async ({ page }) => {
+    await page.setViewportSize({ width: phone.width, height: phone.height })
+    await pictures(page)
+    const release = await holdTimelineScript(page)
+    await page.goto('/timeline', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('[data-timeline]')).not.toHaveAttribute('data-js', '')
+    const show = page.locator('[data-show-button]')
+    const dock = page.locator('.tmDock')
+    await show.click()
+    await expect(dock).toHaveAttribute('aria-modal', 'true')
+    for (const behind of ['header.header', '.tmHead', '[data-phone-bar]', '.tmEras', 'footer.siteFooter'])
+      expect(await inert(page.locator(behind).first()), behind).toBe(true)
+    expect(await inert(dock)).toBe(false)
+    // Tab from Done never reaches a control under the sheet: it leaves the page, then comes back to
+    // the sheet.
+    await dock.locator('.tmDone').focus()
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab')
+      expect(await focusInDockOrNowhere(page), 'Tab ' + (i + 1)).toBe(true)
+    }
+    await page.keyboard.press('Shift+Tab')
+    expect(await focusInDockOrNowhere(page), 'Shift+Tab').toBe(true)
+    // Closed, the stand-in gives back what it made inert, and Show takes focus.
+    await page.keyboard.press('Escape')
+    await expect(dock).not.toHaveAttribute('data-sheet')
+    await expect(page.locator('[inert]')).toHaveCount(0)
+    await expect(show).toBeFocused()
+    // Opened again and then hydrated: LegendDock takes over the sheet and the page behind it.
+    await show.click()
+    await expect(page.locator('[data-tm-inert]').first()).toBeAttached()
+    release()
+    await expect(page.locator('[data-timeline]')).toHaveAttribute('data-js', '')
+    const sheet = page.getByRole('dialog', { name: 'Show', exact: true })
+    await expect(sheet).toBeVisible()
+    await expect(page.locator('[data-tm-inert]')).toHaveCount(0)
+    expect(await inert(page.locator('.tmEras'))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+    await expect(page.locator('[inert]')).toHaveCount(0)
+    await expect(show).toBeFocused()
+  })
+
+  for (const size of sizes)
+    test(`a row photograph's link shows its focus ring around the photograph · ${size.name}`, async ({ page }) => {
+      await open(page, size, '/timeline?show=maps,village,landmarks')
+      const rows = page.locator('[data-row]:has(a[data-photo-open])')
+      expect(await rows.count()).toBe(3)
+      for (const row of await rows.all()) {
+        await row.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        const link = row.locator('a[data-photo-open]')
+        await expect(link.locator('img')).toHaveJSProperty('complete', true)
+        await row.locator('a[data-row-link]').focus()
+        await page.keyboard.press('Tab')
+        await expect(link).toBeFocused()
+        expect(await link.evaluate((el) => el.matches(':focus-visible'))).toBe(true)
+        // The box clips what spills out of it, so it draws the ring, in the site's colour, outside
+        // itself.
+        const ring = await row.locator('.tmThumb').evaluate((box) => {
+          const cs = getComputedStyle(box)
+          return [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.outlineOffset].join(' ')
+        })
+        expect(ring).toBe('solid 3px rgb(203, 98, 57) 4px')
+        // And the ring shows: the strip just above the photograph changes when focus leaves.
+        const b = (await row.locator('.tmThumb').boundingBox())!
+        const strip = { x: b.x - 10, y: b.y - 9, width: b.width + 20, height: 7 }
+        const focused = await page.screenshot({ clip: strip })
+        await link.evaluate((el) => el.blur())
+        expect(focused.equals(await page.screenshot({ clip: strip }))).toBe(false)
+      }
+    })
+})
+
 // ------------------------------------------------------------------------------------------------
 // Neighbors' memories, against the disposable Resident Stories fixture on the local test server.
 // Stories are written and approved through the fixture's own API (no editor screens), and taken

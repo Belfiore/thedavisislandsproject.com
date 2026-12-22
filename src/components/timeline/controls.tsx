@@ -33,11 +33,14 @@ import {
   hashTarget,
   inertBeside,
   keepPlace,
+  navigationApi,
+  replaceAddress,
   reveal,
   setByScript,
   sync,
   trapTab,
   uiStore,
+  type NavigationEvent,
 } from './behaviour'
 
 export type EraLabel = { key: string; title: string; span: string; firstYear: number | null }
@@ -47,6 +50,11 @@ const useUi = () => useSyncExternalStore(uiStore.subscribe, uiStore.get, uiStore
 const WIDE = '(min-width: 1100px)'
 const wide = () => matchMedia(WIDE).matches
 const counted = () => boxes().filter((b) => b.checked).length
+/** The first control in `box` that a reader can see. */
+const firstShown = (box: Element | null) =>
+  [...(box?.querySelectorAll<HTMLElement>('input, a[href], button') ?? [])].find(
+    (c) => c.getClientRects().length > 0,
+  )
 
 function pillText(kinds: number) {
   if (kinds === 0) return 'Show more kinds of events'
@@ -79,16 +87,50 @@ export function LegendDock({ children }: { children: ReactNode }) {
       applyAddress()
       uiStore.set({ kinds: counted() })
     }
-    // A sheet the reader opened with Show before the scripts arrived stays open.
-    if (el?.hasAttribute('data-sheet')) uiStore.set({ sheet: 'legend' })
+    // A sheet the reader opened with Show before the scripts arrived (timeline.tsx standIn). What
+    // the stand-in made inert behind it (marked data-tm-inert) is given back first: inertBeside
+    // passes over what is inert already, so it would never give that back. On a phone or tablet the
+    // sheet stays open, and the sheet effect below makes the page behind it inert again. A window
+    // that has grown wide since then shows the legend as its panel, so there the sheet closes and
+    // everything the stand-in set comes off; the wide page would otherwise stay inert, with no way
+    // out in sight.
+    for (const behind of document.querySelectorAll('[data-tm-inert]')) {
+      behind.removeAttribute('inert')
+      behind.removeAttribute('data-tm-inert')
+    }
+    if (el?.hasAttribute('data-sheet')) {
+      if (!wide()) uiStore.set({ sheet: 'legend' })
+      else {
+        for (const name of ['data-sheet', 'role', 'aria-modal', 'aria-labelledby'])
+          el.removeAttribute(name)
+        document.querySelector('[data-show-button]')?.setAttribute('aria-expanded', 'false')
+      }
+    }
     const target = hashTarget()
     if (target && !cameBack(fullLoad)) go(target)
     else reveal(target)
 
+    // How the hash last changed, from the Navigation API where there is one: "traverse" for Back or
+    // Forward. Only a navigation that changes the hash is noted, since on Back or Forward the router
+    // replaces the entry between popstate and hashchange. onHash reads it once: the header search
+    // fires a hashchange of its own when the hash is already the card's.
+    let hashNav: string | null = null
+    const onNavigate = (e: Event) => {
+      const n = e as NavigationEvent
+      if (n.hashChange) hashNav = n.navigationType ?? null
+    }
     const onHash = () => {
+      const how = hashNav
+      hashNav = null
+      // A new hash makes an entry that holds none of the router's state (a header search result,
+      // Skip to content, an era link followed before the scripts ran), and the router ignores Back
+      // to such an entry from another page: the address changes and the old page stays. Replacing
+      // the entry with its own address, through the router's replaceState, has the router stamp it.
+      if (!history.state?.__NA) replaceAddress(location.pathname + location.search + location.hash)
       const to = hashTarget()
-      if (to) go(to)
-      else reveal(null)
+      // On Back or Forward the browser has put the reader back where they were.
+      if (to && how !== 'traverse') go(to)
+      else reveal(to)
     }
     // Back and Forward between two addresses of this page (the hash a header search result adds,
     // say) keep the same checkboxes, so read the address again. The browser restores the place.
@@ -99,11 +141,24 @@ export function LegendDock({ children }: { children: ReactNode }) {
       uiStore.set({ kinds: counted() })
       reveal(hashTarget())
     }
+    // Timeline in the header or the phone menu, chosen on this page: the router pushes the address
+    // without remounting the page or firing popstate, so the legend reads it as Back does, once the
+    // router has finished the commit it pushes from. A push to another page can come before this
+    // effect is cleaned up; onPop passes over it. Without the Navigation API the legend keeps what
+    // it showed.
+    const onEntry = (e: Event) => {
+      if ((e as NavigationEvent).navigationType === 'push') queueMicrotask(onPop)
+    }
+    const nav = navigationApi()
     addEventListener('hashchange', onHash)
     addEventListener('popstate', onPop)
+    nav?.addEventListener('navigate', onNavigate)
+    nav?.addEventListener('currententrychange', onEntry)
     return () => {
       removeEventListener('hashchange', onHash)
       removeEventListener('popstate', onPop)
+      nav?.removeEventListener('navigate', onNavigate)
+      nav?.removeEventListener('currententrychange', onEntry)
       // The next timeline this reader opens starts with its sheets closed.
       release.current()
       uiStore.set({ sheet: null })
@@ -165,11 +220,8 @@ export function LegendDock({ children }: { children: ReactNode }) {
   useEffect(() => {
     const el = dock.current
     if (!sheet || !el) return
-    if (!el.contains(document.activeElement)) {
-      // The first control that shows in the sheet (the pill before it is hidden there).
-      const controls = el.querySelectorAll<HTMLElement>('input, a[href], button')
-      ;[...controls].find((c) => c.getClientRects().length > 0)?.focus()
-    }
+    // The first control that shows in the sheet (the pill before it is hidden there).
+    if (!el.contains(document.activeElement)) firstShown(el)?.focus()
     release.current = inertBeside(el)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') (e.preventDefault(), closeSheet())
@@ -183,8 +235,10 @@ export function LegendDock({ children }: { children: ReactNode }) {
   }, [sheet])
 
   // Crossing 1100 px: the legend is a sheet below it and a panel above it. An open sheet becomes the
-  // open panel, with focus where it was; focus in the panel, which a narrower window hides until Show
-  // opens it, goes to Show; focus on Show, which a wider window hides, goes to the pill or the panel.
+  // open panel, with focus where it was; focus on the sheet itself (a tap on its words), which the
+  // panel cannot take, goes to the panel's first control. Focus in the panel, which a narrower
+  // window hides until Show opens it, goes to Show; focus on Show, which a wider window hides, goes
+  // to the pill or the panel.
   useEffect(() => {
     const media = matchMedia(WIDE)
     const onMedia = () => {
@@ -198,7 +252,11 @@ export function LegendDock({ children }: { children: ReactNode }) {
             uiStore.set({ sheet: null })
             setState('open')
           })
-          if (had instanceof HTMLElement && el.contains(had)) had.focus({ preventScroll: true })
+          if (had instanceof HTMLElement && el.contains(had)) {
+            had.focus({ preventScroll: true })
+            if (had === el || document.activeElement !== had)
+              firstShown(el.querySelector('.tmLegendBox'))?.focus({ preventScroll: true })
+          }
         } else if (had?.matches('[data-show-button]')) {
           const to = el.dataset.state === 'pill' ? pill.current : el.querySelector('input')
           to?.focus({ preventScroll: true })
