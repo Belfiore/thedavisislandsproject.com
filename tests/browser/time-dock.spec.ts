@@ -54,7 +54,7 @@ test('the dock steps by keyboard, keeps the year in the address and says it alou
   await expect(page).toHaveURL(/year=1925/)
   await page.keyboard.press('End')
   await expect(bar.locator('.dockYear')).toHaveText('Today')
-  await expect(page).toHaveURL(/\/explore\?view=village$/)
+  await expect(page).toHaveURL(/\/village$/)
   // Elsewhere in the dock the same keys move the year.
   await bar.getByRole('button', { name: 'Previous year' }).click()
   await expect(bar.locator('.dockYear')).toHaveText('2025')
@@ -72,9 +72,9 @@ test('the dock steps by keyboard, keeps the year in the address and says it alou
   // The period buttons keep the building that is open.
   await page.goto('/village?year=1975&building=bld-0029')
   await bar.getByRole('button', { name: 'Present' }).click()
-  await expect.poll(() => query(page)).toEqual({ view: 'village', building: 'bld-0029' })
+  await expect.poll(() => query(page)).toEqual({ building: 'bld-0029' })
   await bar.getByRole('button', { name: 'Past' }).click()
-  await expect.poll(() => query(page)).toEqual({ view: 'village', building: 'bld-0029', year: '1952' })
+  await expect.poll(() => query(page)).toEqual({ building: 'bld-0029', year: '1952' })
 })
 
 test('the list shows only the buildings that stood in the year', async ({ page }) => {

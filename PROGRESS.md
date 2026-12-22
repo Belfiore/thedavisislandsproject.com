@@ -1,3 +1,21 @@
+# Overnight quality sweep after the combined merges · December 22, 2026
+
+Branch `cursor/overnight-quality-sweep-440b`, from main at `45e28bb`. Not merged and not deployed. Nothing under `research/` was edited.
+
+The live site at davisislandsproject.com was serving that merge. Sitemap URLs all answered, and the same-origin pictures loaded. The defects below are the ones that were clearly wrong.
+
+- **The Village has its own page again.** `/village` had been a temporary redirect to `/explore?view=village`, so search results used the island map’s title and description. `/village` now serves the same atlas view, with the Village title and the description the old Village page used. `/explore?view=village` still opens the view without a second address for in-map links. Leaving the Village for the whole island, a landmark or a story goes to `/explore`.
+- **The sitemap lists every public place.** It had kept the original five place records, while `/places` lists 122. It now lists the directory, `/village`, and the resident-story guidelines.
+- **Search descriptions.** `/village/records` had the site-wide default. Three Village place pages used a research gap that starts “Unknown”. Archive prints used only the library credit. Each now has a description of the page itself.
+- **The 404 page** has its own title. **`/robots.txt`** is served, points at the sitemap, and keeps admin, account, sign-in, saved items and API addresses out of the crawl.
+- **Skip to content** now moves focus to `main`. The Village view tests look for the Explore group, which is what the header has used since the combined merge.
+- The header still marks The Village as the current page on the Village view. That matches the view. After scripts load, Explore is a group button, so the old tests that looked for an Explore link were stale.
+- **`/about` counts the Places directory.** “What’s here so far” had used the original five place records. It now uses `directory.length`, the same list `/places` shows.
+
+**Left for the owner, not changed.** After the Boom and After 1945 still go back to `/stories`, while Creation goes back to `/stories/island`. `/explore?view=village` still uses the island map’s description; `/village` is the address the header and footer use. County library pictures can return 403 to some clients; the page keeps the citation and a fallback.
+
+**Checks.** `npm run typecheck` clean. `npm test` 508 of 508. `npm run build` passes, with `/explore` and `/village` still static. The built About page reads “122 places”, matching the directory. Targeted browser tests for the Village, navigation, buildings, the time dock, the street walk, production, stories and the homepage passed. A full `npm run test:e2e` run was 229 of 232. The homepage check failed in that full run because the two test servers share a route cache, and passed 10 of 10 on a fresh build. The two storm-theatre failures are the intermittent replay checks this sweep was told to leave.
+
 # Helen Wainwright on the 1926 map · December 22, 2026
 
 Branch `cursor/helen-wainwright-1926-swim-e7a3`, from main. Not merged and not deployed. The one missing piece of the Explore consolidation: she is drawn as a swimmer in the 1926 view only. She is not pinned, and no route is drawn. The newspaper report gives no surveyed course (clm-8264), and its date is the paper's, not the swim's. The approved plan left no recorded caption, so the map uses a cautious caption written from her Island Story. Her place is a function of time alone. She uses the atlas's one loop from #55, with no new timer. Reduced motion holds her still. A click opens her Island Story. `/timeline` is unchanged.

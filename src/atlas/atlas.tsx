@@ -1,5 +1,5 @@
 'use client'
-import { useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef, useState, useEffect } from 'react'
 import {
   ArrowUpRight,
@@ -66,9 +66,12 @@ const siteAt = (target?: Place | Building) =>
 
 export default function Atlas({ memories }: { memories?: AtlasMemories }) {
   const params = useSearchParams()
-  // The Village is a view of the one map (`?view=village`): East Davis Boulevard building by building
-  // from 1925, on today's ground. /village redirects here and keeps its query (next.config.ts).
-  const village = params.get('view') === 'village'
+  const pathname = usePathname()
+  // The Village is a view of the one map: East Davis Boulevard building by building from 1925, on
+  // today's ground. /village is its own address, and /explore?view=village opens the same view.
+  const village = pathname === '/village' || params.get('view') === 'village'
+  // Stay on /village while the Village view is open; every other map address is /explore.
+  const atlasPath = (inVillage: boolean) => (inVillage && pathname === '/village' ? '/village' : '/explore')
   const [data, setData] = useState<AtlasData>()
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [help, setHelp] = useState(false)
@@ -326,7 +329,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     const elsewhere =
       !!selection && typeof selection !== 'string' && !found && typeof selection.id === 'string' && !(selection as Place).district
     const inView = village && !elsewhere
-    const query = new URLSearchParams(inView ? { view: 'village' } : undefined)
+    const query = new URLSearchParams(inView && pathname !== '/village' ? { view: 'village' } : undefined)
     if (!inView || date !== present) query.set('year', String(date))
     if (found) query.set('building', found)
     else if (selection && typeof selection !== 'string')
@@ -343,7 +346,8 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
       query.set('walk', stops[index].key)
       if (station !== stops[index].s) query.set('m', String(station))
     }
-    const url = location.pathname + '?' + query
+    const search = query.toString()
+    const url = atlasPath(inView) + (search ? '?' + search : '')
     if (location.pathname + location.search === url) engine.current?.reset()
     else window.history.pushState(null, '', url)
     setHelp(false)
@@ -354,10 +358,11 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
    */
   function toVillage(id?: string) {
     settle()
-    const query = new URLSearchParams({ view: 'village' })
+    const query = new URLSearchParams(pathname === '/village' ? undefined : { view: 'village' })
     if (year !== present && year >= first) query.set('year', String(year))
     if (id) query.set('building', id)
-    window.history.pushState(null, '', location.pathname + '?' + query)
+    const search = query.toString()
+    window.history.pushState(null, '', atlasPath(true) + (search ? '?' + search : ''))
     setHelp(false)
   }
   /** Leaves the Village view for the whole island, in the year shown, with the island's switches. */
@@ -367,7 +372,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     if (year !== present) query.set('year', String(year))
     for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
     const search = query.toString()
-    window.history.pushState(null, '', location.pathname + (search ? '?' + search : ''))
+    window.history.pushState(null, '', atlasPath(false) + (search ? '?' + search : ''))
     setHelp(false)
   }
   /** Flies to a landmark and opens its story, or closes it, keeping the year shown unless told another. */
@@ -378,7 +383,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     if (date !== present) query.set('year', String(date))
     for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
     const search = query.toString()
-    const url = location.pathname + (search ? '?' + search : '')
+    const url = atlasPath(false) + (search ? '?' + search : '')
     if (location.pathname + location.search === url) engine.current?.reset()
     else window.history.pushState(null, '', url)
     setHelp(false)
@@ -406,7 +411,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     if (year !== present) query.set('year', String(year))
     for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
     const search = query.toString()
-    const url = location.pathname + (search ? '?' + search : '')
+    const url = atlasPath(village && !slug) + (search ? '?' + search : '')
     if (location.pathname + location.search === url) engine.current?.reset()
     else window.history.pushState(null, '', url)
     setHelp(false)
