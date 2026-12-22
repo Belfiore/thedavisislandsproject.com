@@ -622,8 +622,9 @@ export default function About() {
             and go on the atlas’s own hours. None is a real ship or any line’s, and no sailing list
             was read. The shores beyond the island and the channel the ships keep to are drawn from
             NOAA’s nautical charts and are not for navigation. Seen from
-            far off, everything that moves is drawn larger than life so that it can be found. The
-            time panel has a switch that turns all of it off.{' '}
+            far off, everything that moves is drawn larger than life so that it can be found. On a
+            device set to reduce motion it all stands still, and{' '}
+            <Link href="/explore?life=0">the map can be opened without it</Link>.{' '}
             Only the street lamps the Village survey records as lanterns or cobra heads glow after
             dark. No other lamp on the island is mapped, so none is lit. A lit window on a house or
             a block of flats is drawn by rule on a wall with no recorded windows: it marks neither a

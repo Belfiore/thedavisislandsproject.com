@@ -4,14 +4,14 @@
   display: none;
   position: absolute;
   z-index: 4;
+  /* Over the flag of the year chosen (atlas.css, .dockYear), in the middle of the map's foot. */
   left: 50%;
-  top: 24px;
+  bottom: calc(var(--dock) + 54px);
   transform: translateX(-50%);
   align-items: baseline;
   gap: 8px;
-  padding: 10px 17px;
-  min-height: 40px;
-  border-radius: 20px;
+  padding: 14px 18px;
+  border-radius: 22px;
   background: var(--ink);
   color: #fffef9;
   box-shadow: 0 3px 15px #20464040;
@@ -31,10 +31,7 @@
 }
 @media (max-width: 740px) {
   .villageChip {
-    top: auto;
-    /* Above the record years, which sit just over the dock. */
-    bottom: calc(var(--dock, 56px) + 64px);
-    padding: 9px 15px;
+    padding: 14px 16px;
     font-size: 13px;
   }
   .villageChip span {

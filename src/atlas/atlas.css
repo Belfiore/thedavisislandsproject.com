@@ -167,7 +167,6 @@ canvas,
   left: calc(50% + var(--stem, 0px));
 }
 .controls,
-.years,
 .guide,
 .mapNote {
   position: absolute;
@@ -254,12 +253,6 @@ canvas:focus-visible {
   margin: 0;
   color: var(--muted);
 }
-/* With a place open the map narrows, and the year bar reaches the corner the keys sit in. */
-@media (min-width: 741px) and (max-width: 1180px) {
-  .atlas.selected .hint {
-    bottom: 100px;
-  }
-}
 @media (max-width: 740px) {
   .hint {
     right: 8px;
@@ -269,30 +262,6 @@ canvas:focus-visible {
   .atlas:has(.walkBar) .hint {
     display: none;
   }
-}
-.years {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  border-radius: 40px;
-  padding: 6px;
-}
-.years {
-  bottom: 36px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.years svg {
-  margin: 0 10px;
-}
-.years button {
-  border-radius: 24px;
-  padding: 10px 14px;
-  font: 550 15px var(--sans);
-}
-.years button[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
 }
 .guide {
   right: 85px;
@@ -324,18 +293,6 @@ canvas:focus-visible {
   font-size: 11px;
   padding: 1px 7px;
   z-index: 2;
-}
-@media (max-width: 1100px) {
-  .years {
-    gap: 0;
-  }
-  .years button {
-    padding: 9px;
-    font-size: 14px;
-  }
-  .years svg {
-    display: none;
-  }
 }
 @media (max-width: 900px) {
   .atlas {
@@ -420,21 +377,13 @@ canvas:focus-visible {
   .village .legend > .eyebrow {
     display: none;
   }
-  .years {
-    bottom: 26px;
-    padding: 4px;
-  }
-  .years button {
-    font-size: 12px;
-    padding: 9px 2vw;
-  }
   .controls {
-    right: 8px;
-    top: 9px;
+    right: 10px;
+    top: 10px;
   }
   .controls button {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
   .controls svg {
     width: 18px;
@@ -561,27 +510,7 @@ canvas:focus-visible {
 .villageSnapshot .more {
   margin: 14px 0 19px;
 }
-.years {
-  max-width: calc(100% - 18px);
-  gap: 0;
-}
-.years button {
-  padding-inline: clamp(7px, 1vw, 13px);
-}
-@media (max-width: 1120px) {
-  .years svg {
-    display: none;
-  }
-  .years button {
-    padding-inline: 8px;
-    font-size: 14px;
-  }
-}
 @media (max-width: 740px) {
-  .years button {
-    font-size: 12px;
-    padding-inline: 1.35vw;
-  }
   .mapNote.historicNote {
     font-size: 11px;
     max-width: min(235px, calc(100% - 66px));
@@ -631,8 +560,8 @@ canvas:focus-visible {
 .walkBar button {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #e7ebdf;
 }
@@ -646,7 +575,7 @@ canvas:focus-visible {
   font: 550 16px var(--sans);
   background: transparent;
   text-align: center;
-  height: 40px;
+  height: 44px;
 }
 .walkBar span {
   font-size: 12px;
@@ -683,7 +612,8 @@ canvas:focus-visible {
   .streetEntry {
     top: 10px;
     left: 10px;
-    padding: 10px 12px;
+    min-height: 44px;
+    padding: 10px 14px;
     font-size: 13px;
   }
   .streetNote {
@@ -696,18 +626,17 @@ canvas:focus-visible {
   .streetLegend .eyebrow {
     display: none;
   }
-  .atlas:has(.walkBar) .controls {
+  /* The Village's map is shorter than the island's, and its buttons stand in two columns. */
+  .village .controls {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
   }
-  .atlas:has(.walkBar) .controls button {
+  .village .controls button {
     border: none;
   }
-}
-@media (max-width: 360px) {
-  .years button {
-    padding-inline: 3px;
-    font-size: 11px;
+  .village .controls button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    width: 100%;
   }
 }
 
@@ -1632,9 +1561,12 @@ canvas:focus-visible {
   text-align: left;
   justify-content: space-between;
 }
-/* The Village's time dock: one slim bar along the bottom of the map, the map's full width. */
-.atlas.village {
-  --dock: 56px;
+/* The time docks of the island and the Village: one slim bar along the bottom of the map, the map's
+   full width, round one long ruler of years (components/year-ruler.tsx). The ruler slides; the marker
+   in its middle and the year on the flag over it stay where they are. */
+.atlas.village,
+.atlas.islandTime {
+  --dock: 66px;
 }
 .timeDock {
   position: absolute;
@@ -1644,10 +1576,10 @@ canvas:focus-visible {
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   height: var(--dock);
-  padding: 0 14px;
-  background: #f7f3e8d6;
+  padding: 0 10px;
+  background: #f7f3e8f0;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-top: 1px solid #10403b1f;
@@ -1656,15 +1588,13 @@ canvas:focus-visible {
 .dockModes {
   display: flex;
   flex: none;
-  padding: 3px;
-  gap: 2px;
-  border-radius: 20px;
+  border-radius: 22px;
   background: #e7ebdf;
 }
 .dockModes button {
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: 17px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
   font: 550 13px var(--sans);
   color: var(--ink);
 }
@@ -1672,64 +1602,240 @@ canvas:focus-visible {
   background: var(--ink);
   color: #fff;
 }
-.dockYear {
-  flex: none;
-  min-width: 3.6ch;
-  font: 500 24px/1 var(--serif);
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
+/* The Village's dock has more at one end than the other: the ruler keeps to the middle of the map. */
+.village .timeDock {
+  display: grid;
+  grid-template-columns: 146px minmax(0, 1fr) 146px;
+}
+.village .dockModes {
+  justify-self: start;
+}
+.village .dockSteps {
+  justify-self: end;
 }
 .dockTrack {
   position: relative;
   flex: 1;
+  align-self: stretch;
   min-width: 0;
-  padding-top: 7px;
 }
-.dockTrack input {
-  display: block;
-  width: 100%;
-  height: 26px;
-  margin: 0;
-  accent-color: var(--ink);
-  cursor: ew-resize;
+.dockSteps {
+  display: flex;
+  flex: none;
 }
-.ticks {
+.dockSteps button,
+.dockRecord {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.dockSteps button:hover:not(:disabled),
+.dockRecord:hover:not(:disabled) {
+  background: #e7ebdf;
+}
+.dockSteps button:disabled,
+.dockRecord:disabled {
+  opacity: 0.3;
+}
+
+/* A year is as wide as two figures, so that three records in three years can each be read. */
+.ruler {
+  --year: 24px;
+  position: relative;
+  height: 100%;
+  border-radius: 8px;
+}
+/* What the keyboard and a screen reader use. The pointer goes to the ruler under it. */
+.ruler input {
   position: absolute;
-  inset: 0 8px auto;
-  height: 8px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
 }
-.ticks i,
-.dockKey i {
-  width: 2px;
-  height: 8px;
-  background: var(--muted);
+.ruler:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: -4px;
 }
-.ticks i {
+.rulerView {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Unlike hidden, clip cannot be scrolled by the browser when it looks for something inside. */
+  overflow: clip;
+  cursor: grab;
+  /* Sideways is the ruler's; up and down is still the page's. */
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, #0000, #000 48px calc(100% - 48px), #0000);
+  mask-image: linear-gradient(90deg, #0000, #000 48px calc(100% - 48px), #0000);
+}
+.rulerView[data-held],
+.rulerView[data-held] button {
+  cursor: grabbing;
+}
+.rulerStrip {
   position: absolute;
   top: 0;
-  transform: translateX(-1px);
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--n) * var(--year));
+  will-change: transform;
 }
-.ticks .storm,
-.dockKey .storm {
+/* A line for every year, and a taller one, with its figure, for every fifth. */
+.rulerStrip::before {
+  content: '';
+  position: absolute;
+  top: 30px;
+  left: 0;
+  right: -1px;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px var(--year));
+  opacity: 0.4;
+}
+.rulerScale span {
+  position: absolute;
+  top: 30px;
+  left: calc(var(--n) * var(--year));
+  width: 0;
+  padding-top: 16px;
+  display: flex;
+  justify-content: center;
+  font: 500 11.5px/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.rulerScale span::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 14px;
+  background: var(--ink);
+  opacity: 0.75;
+}
+.rulerScale .decade {
+  font-weight: 700;
+  color: var(--ink);
+}
+/* The records: the year over its mark. A mark's place to press is as wide as its neighbours let it be. */
+.rulerMarks > * {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--n) * var(--year));
+  width: min(44px, var(--room) * var(--year));
+  margin-left: calc(min(44px, var(--room) * var(--year)) / -2);
+  padding: 0;
+  color: var(--ink);
+  cursor: inherit;
+}
+.rulerMarks b {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  translate: -50% 0;
+  font: 650 12px/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.rulerMarks button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* The year chosen is on the flag over it already. */
+.rulerMarks button[aria-pressed='true'] b {
+  opacity: 0;
+}
+/* The marks: what is drawn in one place in the ruler and in the key. */
+.rulerDots {
+  position: absolute;
+  bottom: calc(100% - 27px);
+  left: 50%;
+  translate: calc(-50% + 0.5px) 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+}
+.rulerDots i,
+.dockKey i {
+  display: block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--accent);
 }
-.ticks .sale,
+.rulerDots .map,
+.dockKey .map,
+.rulerDots .building,
+.dockKey .building {
+  border-radius: 1px;
+  background: var(--ink);
+}
+.rulerDots .sale,
 .dockKey .sale {
+  border-radius: 1px;
+  rotate: 45deg;
   background: var(--gold);
 }
-/* The scale and the key rise above the bar on hover or focus, so the bar stays one slim row. */
+.rulerMarker {
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  width: 2px;
+  height: 46px;
+  margin-left: -0.5px;
+  border-radius: 0 0 2px 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.dockYear {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  min-width: 76px;
+  padding: 5px 13px 6px;
+  border-radius: 10px;
+  background: var(--ink);
+  box-shadow: 0 3px 12px #20464038;
+  color: var(--paper);
+  font: 500 22px/1.1 var(--serif);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.dockYear::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 50%;
+  translate: -50% 0;
+  border: 6px solid transparent;
+  border-top-color: var(--ink);
+  border-bottom: 0;
+}
+/* The key rises above the bar on hover or focus, so the bar stays one slim row. */
 .dockLegend {
   position: absolute;
-  left: -8px;
-  right: -8px;
+  left: 0;
   bottom: calc(100% + 8px);
-  display: grid;
-  gap: 5px;
-  padding: 7px 8px 6px;
+  max-width: calc(50% - 56px);
+  padding: 6px 11px;
   border-radius: 9px;
   background: #f7f3e8f0;
   box-shadow: 0 2px 10px #20464022;
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--muted);
   opacity: 0;
   transform: translateY(4px);
@@ -1741,51 +1847,19 @@ canvas:focus-visible {
   opacity: 1;
   transform: none;
 }
-.dockScale {
-  position: relative;
-  height: 14px;
-  margin-inline: 8px;
-}
-.dockScale span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-.dockScale span:first-child {
-  transform: none;
-}
-.dockScale span:last-child {
-  transform: translateX(-100%);
-}
 .dockKey {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 2px 6px;
 }
-.dockKey i {
-  display: inline-block;
+.dockKey i:not(:first-child) {
   margin-left: 8px;
 }
-.dockKey i:first-child {
-  margin-left: 0;
-}
-.dockSteps {
-  display: flex;
-  flex: none;
-  gap: 2px;
-}
-.dockSteps button {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  color: var(--ink);
-}
-.dockSteps button:hover:not(:disabled) {
-  background: #e7ebdf;
-}
-.dockSteps button:disabled {
-  opacity: 0.3;
+@media (prefers-reduced-motion: reduce) {
+  .dockLegend {
+    transition: none;
+  }
 }
 .srOnly {
   position: absolute;
@@ -1796,15 +1870,17 @@ canvas:focus-visible {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-/* What used to sit on the bottom edge of the map now sits above the dock. */
-.village .hint {
-  bottom: calc(var(--dock) + 12px);
+/* What used to sit on the bottom edge of the map now sits above the dock, clear of the year's flag. */
+.village .hint,
+.islandTime .hint {
+  bottom: calc(var(--dock) + 28px);
 }
-.village .osm {
+.village .osm,
+.islandTime .osm {
   bottom: var(--dock);
 }
 .village .walkBar {
-  bottom: calc(var(--dock) + 14px);
+  bottom: calc(var(--dock) + 46px);
 }
 .village .streetNote {
   top: 76px;
@@ -1815,57 +1891,62 @@ canvas:focus-visible {
   pointer-events: none;
   white-space: nowrap;
 }
-@media (max-width: 900px) {
-  .dockModes button {
-    padding: 0 9px;
-  }
-  .timeDock {
-    gap: 10px;
-  }
-}
-/* On a phone the dock sits on the sheet's edge: the period, the year and the steps on one row, the
-   scrubber under them, all in reach of a thumb. */
 @media (max-width: 740px) {
-  .atlas.village {
-    --dock: 92px;
-  }
   .timeDock {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: 'modes year steps' 'track track track';
-    align-content: center;
-    gap: 4px 10px;
-    padding: 6px 10px 4px;
-  }
-  .dockModes {
-    grid-area: modes;
-  }
-  .dockYear {
-    grid-area: year;
-    font-size: 22px;
-    text-align: center;
-  }
-  .dockSteps {
-    grid-area: steps;
-  }
-  .dockSteps button {
-    width: 44px;
-    height: 40px;
-  }
-  .dockTrack {
-    grid-area: track;
-  }
-  .dockTrack input {
-    height: 30px;
+    gap: 0;
+    padding: 0 4px;
   }
   .dockLegend {
     display: none;
   }
-  .village .hint {
-    bottom: calc(var(--dock) + 10px);
+  .village .hint,
+  .islandTime .hint {
+    display: none;
+  }
+  .rulerView {
+    -webkit-mask-image: linear-gradient(90deg, #0000, #000 26px calc(100% - 26px), #0000);
+    mask-image: linear-gradient(90deg, #0000, #000 26px calc(100% - 26px), #0000);
+  }
+  /* Low enough to stand clear of the Yacht Club's pin when the island is seen whole. */
+  .dockYear {
+    min-width: 62px;
+    padding: 4px 11px 5px;
+    font-size: 18px;
+  }
+  /* The Village's dock has the period as well: that and the steps on one row, with the year's flag
+     between them, and the ruler under it, all in reach of a thumb. */
+  .atlas.village {
+    --dock: 114px;
+  }
+  .village .timeDock {
+    grid-template: 'modes steps' 48px 'track track' 62px / 1fr auto;
+    align-items: center;
+    padding: 2px 8px 0;
+  }
+  .village .dockModes {
+    grid-area: modes;
+  }
+  .village .dockSteps {
+    grid-area: steps;
+  }
+  .village .dockTrack {
+    grid-area: track;
+    align-self: stretch;
+  }
+  .village .dockYear {
+    bottom: calc(100% + 6px);
+    padding: 5px 13px 6px;
+    font-size: 21px;
+  }
+  .village .rulerMarker {
+    top: -7px;
+    height: 52px;
+  }
+  .village .walkBar {
+    bottom: calc(var(--dock) + 14px);
   }
   .village .streetNote {
-    top: 58px;
+    top: 62px;
     left: 10px;
   }
 }
@@ -1881,69 +1962,8 @@ canvas:focus-visible {
   border-top: 0;
 }
 
-/* The island atlas through time (island-time.tsx): the timeline along the bottom of the map, the
-   years with a dated record above it, the note on what land is drawn, and the year panel. */
-.atlas.islandTime {
-  --dock: 56px;
-}
-.islandDock .dockRecord {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  color: var(--ink);
-}
-.islandDock .dockRecord:hover:not(:disabled) {
-  background: #e7ebdf;
-}
-.islandDock .dockRecord:disabled {
-  opacity: 0.3;
-}
-.ticks .map,
-.dockKey .map {
-  background: var(--ink);
-  height: 10px;
-}
-.ticks .event,
-.dockKey .event {
-  background: var(--accent);
-}
-.islandTime .years.recordYears {
-  bottom: calc(var(--dock) + 12px);
-  max-width: calc(100% - 24px);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.recordYears button {
-  flex: none;
-  min-height: 36px;
-  padding: 7px 8px;
-  font-size: 14px;
-}
-.recordYears button[data-map] {
-  position: relative;
-}
-/* A short bar under the years with a dated map of the land, as on the timeline below. */
-.recordYears button[data-map]::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 5px;
-  width: 14px;
-  height: 2px;
-  border-radius: 1px;
-  background: currentColor;
-  translate: -50% 0;
-  opacity: 0.7;
-}
-.islandTime .hint {
-  bottom: calc(var(--dock) + 70px);
-}
-.islandTime .osm {
-  bottom: var(--dock);
-}
+/* The island atlas through time (island-time.tsx): the note on what land an earlier year is drawn
+   from, and the year panel. */
 .landNote {
   max-width: min(300px, calc(100% - 80px));
   border-radius: 10px;
@@ -2193,44 +2213,6 @@ canvas:focus-visible {
   }
 }
 @media (max-width: 740px) {
-  .atlas.islandTime {
-    --dock: 82px;
-  }
-  .islandDock {
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: 'prev year next' 'track track track';
-    gap: 0 8px;
-    padding: 4px 8px 2px;
-  }
-  .islandDock .dockRecord:first-child {
-    grid-area: prev;
-  }
-  .islandDock .dockRecord:last-of-type {
-    grid-area: next;
-  }
-  .islandDock .dockYear {
-    grid-area: year;
-    font-size: 21px;
-    text-align: center;
-  }
-  .islandDock .dockTrack {
-    grid-area: track;
-  }
-  .islandDock .dockLegend {
-    display: none;
-  }
-  .islandTime .years.recordYears {
-    bottom: calc(var(--dock) + 8px);
-    left: 8px;
-    right: 8px;
-    transform: none;
-    max-width: none;
-    justify-content: flex-start;
-  }
-  .recordYears button {
-    font-size: 13px;
-    padding: 7px 9px;
-  }
   .landNote {
     font-size: 11px;
     padding: 5px 10px;
@@ -2249,110 +2231,141 @@ canvas:focus-visible {
   .landKey {
     font-size: 12px;
   }
-  .islandTime .hint {
-    display: none;
-  }
 }
 
-/* The time of day (island-time.tsx, DayClock): a small clock over the map, in another place and
-   another shape from the timeline of years along the bottom, so that the two are not mistaken
-   for each other. Closed it is one chip; open, a slider through the day, six quick times, the
-   date and "Now". Every control is at least 44 px high. */
+/* The time of day (island-time.tsx, DayClock): one bar at the top left of the map, always in sight,
+   with the time, a slider through the day and "Now". Nothing opens. The track is the day itself, with
+   its night, its low sun and its daylight where they fall on that date. */
 .dayClock {
   position: absolute;
   z-index: 3;
   left: 20px;
-  top: 96px;
+  top: 24px;
   display: grid;
   justify-items: start;
-  gap: 6px;
-  width: min(352px, calc(100% - 100px));
-  /* The gaps between its parts let the map through. */
+  gap: 8px;
+  width: min(460px, calc(100% - 114px));
   pointer-events: none;
 }
 .dayClock > * {
   pointer-events: auto;
 }
-.village .dayClock {
-  left: 21px;
-  top: 116px;
-}
-.atlas:has(.walkBar) .dayClock {
-  top: 78px;
-}
 .dayBar {
-  display: flex;
-  gap: 6px;
-  max-width: 100%;
-}
-.dayChip,
-.dayNow,
-.dayEvent,
-.dayPanel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 52px;
+  padding: 0 4px 0 16px;
+  border-radius: 14px;
   background: var(--paper);
   box-shadow: 0 3px 15px #20464030;
 }
-.dayChip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 10px 0 12px;
-  border-radius: 22px;
+/* One width for every hour, so that the slider stays put under the hand that drags it. */
+.dayRead {
+  display: grid;
+  gap: 2px;
+  width: 118px;
   color: var(--ink);
-  font: 500 13px var(--sans);
   white-space: nowrap;
 }
-.dayChip svg {
-  flex: none;
-}
-/* The time and the part of the day: side by side, and on a phone one over the other. */
-.dayRead {
-  display: contents;
-}
-.dayWord {
-  display: none;
+.dayRead.long {
+  width: 146px;
 }
 .dayTime {
-  font: 500 19px/1 var(--serif);
+  font: 500 20px/1 var(--serif);
   font-variant-numeric: tabular-nums;
 }
-.dayPhase {
+.dayPart {
   color: var(--muted);
+  font: 500 11.5px/1.15 var(--sans);
 }
-.dayMode {
-  padding: 3px 7px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--muted);
-  font: 650 10px/1.2 var(--sans);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.dayDate::before {
+  content: ' · ';
 }
-.dayClock[data-mode='live'] .dayMode {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
+.daySlider {
+  --thumb: 24px;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: ew-resize;
 }
-.dayNow,
-.dayLive {
-  flex: none;
-  min-width: 58px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 22px;
-  background: var(--ink);
-  color: var(--paper);
+.daySlider::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--sky, #cfd5ca);
+  box-shadow: inset 0 0 0 1px #11493326;
+}
+.daySlider::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--sky, #cfd5ca);
+  box-shadow: inset 0 0 0 1px #11493326;
+}
+.daySlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: -7px;
+  border: 6px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--paper), 0 2px 6px 2px #20464040;
+}
+.daySlider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 6px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--paper), 0 2px 6px 2px #20464040;
+}
+/* Under the fixed light no time is drawn, so the thumb stands for none until it is moved. */
+.dayClock[data-mode='fixed'] .daySlider::-webkit-slider-thumb {
+  border-color: #8b9a90;
+}
+.dayClock[data-mode='fixed'] .daySlider::-moz-range-thumb {
+  border-color: #8b9a90;
+}
+.dayNow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 62px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: #e7ebdf;
+  color: var(--ink);
   font: 600 14px var(--sans);
 }
-.dayLive[aria-pressed='true'] {
-  background: var(--accent);
+.dayNow:hover {
+  background: #dbe2d2;
 }
-.dayNow:hover,
-.dayLive:hover,
-.dayPicks button[aria-pressed='true']:hover {
-  color: #fff;
+/* On: the map follows the real time. */
+.dayNow[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.dayNow[aria-pressed='true']::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f0a26f;
+}
+.dayEvents {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  max-width: 100%;
 }
 .dayEvent {
   max-width: 100%;
@@ -2360,322 +2373,88 @@ canvas:focus-visible {
   padding: 6px 12px;
   border-left: 3px solid var(--accent);
   border-radius: 6px 12px 12px 6px;
-  font-size: 12.5px;
-  line-height: 1.35;
-}
-.dayPanel {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
-}
-.dayHead {
-  display: grid;
-  margin: 0;
-}
-.dayHead b {
-  color: var(--accent);
-  font: 650 11px var(--sans);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.dayHead span,
-.daySun {
-  color: var(--muted);
-  font-size: 12.5px;
-}
-.daySun {
-  margin: 0;
-}
-.dayTrack {
-  position: relative;
-  padding-bottom: 15px;
-}
-.dayTrack input {
-  display: block;
-  width: 100%;
-  height: 44px;
-  margin: 0;
-  accent-color: var(--ink);
-  cursor: ew-resize;
-}
-/* Sunrise and sunset, computed for the date, as two marks over the track. */
-.dayMarks {
-  position: absolute;
-  inset: 5px 8px auto;
-  height: 8px;
-}
-.dayMarks i {
-  position: absolute;
-  top: 0;
-  width: 2px;
-  height: 8px;
-  background: var(--accent);
-  transform: translateX(-1px);
-}
-.dayScale {
-  position: absolute;
-  inset: auto 8px 0;
-  height: 14px;
-  color: var(--muted);
-  font-size: 10.5px;
-  line-height: 14px;
-}
-.dayScale span {
-  position: absolute;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-.dayScale span:first-child {
-  transform: translateX(-8px);
-}
-.dayScale span:last-child {
-  transform: translateX(calc(-100% + 8px));
-}
-.dayPicks {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.dayPicks button,
-.dayToday {
-  min-height: 44px;
-  border-radius: 10px;
-  background: #e7ebdf;
-  color: var(--ink);
-  font: 550 13px var(--sans);
-}
-.dayPicks button[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
-}
-.dayDate {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.dayDate button {
-  display: grid;
-  place-items: center;
-  flex: none;
-  min-width: 44px;
-  height: 44px;
-  border-radius: 22px;
-  color: var(--ink);
-}
-.dayDate button:disabled {
-  opacity: 0.35;
-}
-.dayDate output {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-  font: 500 14px var(--sans);
-}
-.dayDate .dayToday {
-  padding: 0 12px;
-  border-radius: 10px;
-}
-.dayFoot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-/* The day's two facts share a line with the one switch for what moves. */
-.dayFacts {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.dayFacts .daySun {
-  flex: 1;
-  min-width: 0;
-}
-/* Map life: one switch, drawn as the map layers' switches are. It stands on the facts' line and adds
-   no height to it: the switch is a little taller than the line and lies over the gaps above and below.
-   What takes the finger is the input itself, unseen, 44 px high: it reaches up over the gap and the foot
-   of the slider's row, under the thumb's reach, and down only as far as the quick times. */
-.dayLife {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  margin: -2px 0 -2px auto;
-  cursor: pointer;
-}
-.dayLife b {
-  font: 600 12.5px var(--sans);
-  white-space: nowrap;
-}
-.dayLife input {
-  position: absolute;
-  top: -17px;
-  left: 0;
-  width: 100%;
-  height: calc(100% + 21px);
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.dayLife .switchTrack {
-  position: relative;
-  flex: none;
-  width: 40px;
-  height: 23px;
-  border-radius: 12px;
-  background: #cfd5ca;
-  transition: background 0.2s;
-}
-.dayLife .switchTrack:after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px #0003;
-  transition: transform 0.2s;
-}
-.dayLife input:checked + .switchTrack {
-  background: var(--ink);
-}
-.dayLife input:checked + .switchTrack:after {
-  transform: translateX(17px);
-}
-.dayLife input:focus-visible + .switchTrack {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .dayLife .switchTrack,
-  .dayLife .switchTrack:after {
-    transition: none;
-  }
-}
-.dayNote {
-  margin: 0;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.35;
-}
-.dayStill {
-  top: 24px;
-  padding: 8px 12px;
-  border-radius: 12px;
   background: var(--paper);
-  font-size: 13px;
+  box-shadow: 0 3px 15px #20464030;
+  font-size: 12.5px;
+  line-height: 1.35;
 }
-.dayStill p {
+.dayStill .dayBar {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  gap: 7px;
+  width: auto;
+  height: auto;
   margin: 0;
+  padding: 9px 14px;
+  font-size: 13px;
 }
 .dayClock :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
+.dayClock .daySlider:focus-visible {
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+/* The Village's way into the street stands under the bar. */
+.atlas:has(.dayClock) .streetEntry {
+  top: 88px;
+  left: 20px;
+}
+/* What is listed for the hour stands under the way to the street, not over it. */
+.atlas:has(.streetEntry) .dayEvents {
+  margin-top: 60px;
+}
 @media (max-width: 740px) {
-  /* On a phone the island's clock sits low on the left, over the years with a record, clear of
-     the pins and of the notes at the top; it opens upward. */
-  .islandTime .dayClock {
-    top: auto;
-    left: 8px;
-    bottom: calc(var(--dock) + 60px);
-    width: calc(100% - 16px);
-    align-content: end;
+  /* The bar runs from the left edge to the map's buttons. What is listed for the hour stands low on
+     the left, over the timeline, clear of the places' pill. */
+  .dayClock {
+    inset: 0;
+    display: block;
+    width: auto;
   }
-  .islandTime .dayClock .dayPanel {
-    order: -1;
-  }
-  .islandTime .dayClock .dayEvent {
-    order: -2;
-  }
-  .village .dayClock {
+  .dayBar {
+    position: absolute;
     left: 10px;
-    top: 96px;
+    top: 10px;
     width: calc(100% - 74px);
+    gap: 8px;
+    height: 50px;
+    padding: 0 3px 0 12px;
   }
-  .atlas:has(.walkBar) .dayClock {
-    top: 58px;
-    width: calc(100% - 110px);
+  .village .dayBar {
+    width: calc(100% - 118px);
   }
-  .dayChip {
-    padding: 0 12px 0 10px;
-    gap: 7px;
-  }
-  /* The closed clock is as narrow as it can be made, so that it stands clear of the pins: the
-     time over the part of the day, with the badge as one word beside the part. */
-  .dayRead {
-    display: grid;
-    justify-items: start;
-    gap: 2px;
+  .dayRead,
+  .dayRead.long {
+    width: 84px;
   }
   .dayTime {
-    font-size: 17px;
+    font-size: 18px;
   }
-  .dayPhase {
-    font-size: 10.5px;
-    line-height: 1.1;
-  }
-  .dayWord {
-    display: inline;
-  }
-  .dayClock[data-mode='live'] .dayWord {
-    color: var(--accent);
-    font-weight: 650;
-  }
-  .dayClock:not([data-mode='fixed']) .dayMode {
+  /* Where the day is not today, the date is worth more than the part of the day. */
+  .dayPhase:not(:last-child),
+  .dayDate::before {
     display: none;
-  }
-  /* With a chosen time "Now" stands beside the chip, and the pair has to end short of the pins
-     at the island's south end: the chip gives up its icon, and "Now" some of its width. */
-  .dayClock[data-mode='held'] .dayChip svg {
-    display: none;
-  }
-  .dayClock[data-mode='held'] .dayChip {
-    padding-left: 14px;
   }
   .dayNow {
-    min-width: 48px;
-    padding: 0 10px;
+    min-width: 54px;
+    padding: 0 9px;
+    font-size: 13.5px;
   }
-  .dayEvent {
-    max-width: 210px;
+  .dayEvents {
+    position: absolute;
+    left: 10px;
+    bottom: calc(var(--dock) + 46px);
+    max-width: 230px;
   }
-  /* Open, it is kept short, because it lies over the map it changes: no heading (the chip under it
-     says which mode it is in), no scale under the track, no second "Now", and the note as far as
-     its colon. */
-  .dayPanel {
-    gap: 6px;
-    padding: 8px 12px;
+  /* On the street the walk's own controls have that place. The event is still read aloud. */
+  .atlas:has(.walkBar) .dayEvents {
+    clip-path: inset(50%);
+    pointer-events: none;
   }
-  .dayHead,
-  .dayScale,
-  .dayFoot .dayLive,
-  .dayMore {
-    display: none;
-  }
-  .dayTrack {
-    padding-bottom: 0;
-  }
-  .dayPicks {
-    display: flex;
-    gap: 4px;
-  }
-  .dayPicks button {
-    flex: 1 1 auto;
-    min-width: 44px;
-    padding: 0 4px;
-    font-size: 12.5px;
-    letter-spacing: -0.01em;
-  }
-  .daySun {
-    font-size: 12px;
+  .atlas:has(.dayClock) .streetEntry,
+  .atlas:has(.dayClock) .lmDirectory.floating {
+    top: 68px;
+    left: 10px;
   }
 }

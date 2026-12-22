@@ -81,6 +81,9 @@ export type Reading = {
   /** Minutes since midnight of sunrise and sunset, for marking them on the slider. */
   rises?: number
   sets?: number
+  /** The same for the first and the last light of the day, the ends of civil twilight. */
+  dawns?: number
+  dusks?: number
   /** Minutes since midnight: the slider's value. */
   minutes: number
 }
@@ -89,6 +92,7 @@ export function reading(at: number): Reading {
   const wall = wallOf(at)
   const sun = sunDayAt(at)
   const on = (ms?: number) => (ms === undefined ? undefined : wallOf(Math.round(ms / 60000) * 60000))
+  const minutes = (at?: { hour: number; minute: number }) => at && at.hour * 60 + at.minute
   const rise = on(sun.sunrise),
     set = on(sun.sunset)
   return {
@@ -97,10 +101,44 @@ export function reading(at: number): Reading {
     phase: phaseAt(at),
     sunrise: rise && timeText(rise),
     sunset: set && timeText(set),
-    rises: rise && rise.hour * 60 + rise.minute,
-    sets: set && set.hour * 60 + set.minute,
+    rises: minutes(rise),
+    sets: minutes(set),
+    dawns: minutes(on(sun.dawn)),
+    dusks: minutes(on(sun.dusk)),
     minutes: wall.hour * 60 + wall.minute,
   }
+}
+/** The colours the slider's track is painted with: the night, the low sun and the day. */
+export const skyColours = { night: '#2b3a5a', low: '#c8714c', day: '#ecca86' }
+/**
+ * The day along the slider's track: night to first light, the low sun as it rises, day, the low sun
+ * as it sets, and night again, each at its computed place on that date. A colour is a drawing choice;
+ * where it changes is not. A share is of the day, 0 at midnight and 1 at the next.
+ */
+export function skyOf(read: Pick<Reading, 'dawns' | 'rises' | 'sets' | 'dusks'>): { share: number; colour: string }[] {
+  const { night, low, day } = skyColours
+  const { dawns, rises, sets, dusks } = read
+  if (dawns === undefined || rises === undefined || sets === undefined || dusks === undefined) return [{ share: 0, colour: day }, { share: 1, colour: day }]
+  const share = (minutes: number) => Math.min(1, Math.max(0, minutes / 1439))
+  // The low sun's colour goes over an hour: the hour after it rises, and the hour before it sets.
+  return [
+    { share: 0, colour: night },
+    { share: share(dawns), colour: night },
+    { share: share(rises), colour: low },
+    { share: share(rises + 60), colour: day },
+    { share: share(sets - 60), colour: day },
+    { share: share(sets), colour: low },
+    { share: share(dusks), colour: night },
+    { share: 1, colour: night },
+  ]
+}
+/** The date beside the time, where the map is drawn on another day than today: "Dec 19", with its year where that differs too. */
+export function otherDay(at: number, now: number): string | undefined {
+  const [wall, today] = [wallOf(at), wallOf(now)]
+  if (sameDay(wall, today)) return undefined
+  // "Sat, Dec 19, 2026", without the day of the week, and without this year.
+  const [, day, year] = dayText(wall).split(', ')
+  return wall.year === today.year ? day : `${day}, ${year}`
 }
 /** The time read out when it settles: "9:00 PM, Saturday, December 19, 2026. Night. A chosen time." */
 export function spoken(at: number, live: boolean) {

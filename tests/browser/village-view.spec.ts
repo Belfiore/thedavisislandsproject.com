@@ -105,8 +105,8 @@ test('on a phone the view has its way back and the chip fits the map', async ({ 
   const box = (await chip(page).boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(map.x)
   expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width)
-  // Above the record years and the timeline, not over them.
-  const years = (await page.locator('.recordYears').boundingBox())!
+  // Above the year on its flag and the timeline, not over them.
+  const years = (await page.locator('.dockYear').boundingBox())!
   expect(box.y + box.height).toBeLessThanOrEqual(years.y)
   await chip(page).click()
   await expect(page).toHaveURL(/view=village/)

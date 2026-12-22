@@ -22,7 +22,7 @@ import { building as villageBuilding, first, lotAt, surge, titleOf, village as v
 import { appearances, streetscape, monthText } from './street/looks'
 import { PeriodRecord } from './period'
 import { pinnedFlow, pinnedLevel } from './quality'
-import { DayClock, IslandDock, LandNote, RecordYears, YearPanel } from './island-time'
+import { DayClock, IslandDock, LandNote, YearPanel } from './island-time'
 import { addressOf, showingOf, type Showing } from './day-clock'
 import { lotSpanAt } from '@/content/buildout'
 import { firstYear as islandFirst } from '@/content/island-state'
@@ -104,15 +104,16 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     (Number.isInteger(value) && value >= (village ? first : islandFirst) && value <= present ? value : present)
   // Today's coast drawn over an earlier year (`?compare=1`), the landmark pins (`?pins=0` hides them),
   // the event pins (`?events=0`), the other places' dots (`?places=0`), the Island Stories
-  // (`?stories=0`), map life (`?life=0`) and the lots (`?lots=0`). A switch answers at once; the
-  // address follows, and once it has, it decides again.
-  const [flags, setFlags] = useState<{ compare?: boolean; pins?: boolean; lots?: boolean; events?: boolean; places?: boolean; stories?: boolean; life?: boolean }>({})
+  // (`?stories=0`) and the lots (`?lots=0`). A switch answers at once; the address follows, and once
+  // it has, it decides again.
+  const [flags, setFlags] = useState<{ compare?: boolean; pins?: boolean; lots?: boolean; events?: boolean; places?: boolean; stories?: boolean }>({})
   const address = params.toString()
   useEffect(() => setFlags({}), [address])
   const compare = !village && (flags.compare ?? params.get('compare') === '1')
   const pinsOn = village || (flags.pins ?? params.get('pins') !== '0')
-  // Map life: the cars, boats, people and aircraft that move on today's island. `?life=0` turns it off.
-  const lifeOn = flags.life ?? params.get('life') !== '0'
+  // Map life: the cars, boats, people and aircraft that move on today's island. It is always on and has
+  // no switch on the page; `?life=0` leaves it out, for links, pictures and tests.
+  const lifeOn = params.get('life') !== '0'
   // In the Village view the landmarks, events and stories around East Davis stay on the map.
   const eventsOn = flags.events ?? params.get('events') !== '0'
   const placesOn = !village && (flags.places ?? params.get('places') !== '0')
@@ -235,7 +236,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     setHelp(false)
   }
   /** Turns one of the island map's switches on or off, in the address, without a history entry. */
-  function setSwitch(key: 'compare' | 'pins' | 'lots' | 'events' | 'places' | 'stories' | 'life', on: boolean) {
+  function setSwitch(key: 'compare' | 'pins' | 'lots' | 'events' | 'places' | 'stories', on: boolean) {
     setFlags((f) => ({ ...f, [key]: on }))
     const query = new URLSearchParams(location.search)
     if (key === 'compare' ? on : !on) query.set(key, key === 'compare' ? '1' : '0')
@@ -1034,7 +1035,8 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                   are scene dressing, not records. An earlier year stands on the land of dated maps:
                   research traces of the 1879 chart and 1921 map, the 1927 plan while the islands
                   were made, and USGS surveys from 1942 to 1995. The note on the map says which,
-                  and how accurate.
+                  and how accurate. The cars, boats, people and aircraft that move, and the lights
+                  at night, are illustrations too.
                 </p>
               </section>
             )}
@@ -1152,17 +1154,11 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                 </small>
               </div>
             ) : (
-              <div className="streetNote">
-                {year === present
-                  ? 'Modern map · Village from dated records'
-                  : `The Village in ${year} · surroundings not drawn`}
-              </div>
+              year !== present && <div className="streetNote">The Village in {year} · surroundings not drawn</div>
             )}
           </>
-        ) : village ? (
-          <div className="mapNote">Modern map · Surveyed building outlines</div>
         ) : (
-          <LandNote year={year} compare={compare} />
+          !village && <LandNote year={year} compare={compare} />
         )}
         {timed && showing && now !== undefined && status !== 'loading' && (
           <DayClock
@@ -1171,8 +1167,6 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
             live={showing.mode === 'live'}
             fixed={showing.mode === 'fixed'}
             still={status === 'failed'}
-            life={lifeOn}
-            onLife={(on) => setSwitch('life', on)}
             onTime={(ms) => setClock({ mode: 'held', at: ms })}
             onNow={() => setClock({ mode: 'live' })}
           />
@@ -1187,10 +1181,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           />
         )}
         {!village && (
-          <>
-            <RecordYears year={year} onRecord={toRecord} />
-            <IslandDock year={year} onYear={turn} onRecord={toRecord} />
-          </>
+          <IslandDock year={year} onYear={turn} onRecord={toRecord} />
         )}
         <a className="osm" href="https://www.openstreetmap.org/copyright">
           © OpenStreetMap contributors

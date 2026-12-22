@@ -1,9 +1,11 @@
 import { test, expect, type Page } from '@playwright/test'
+import { toRecord } from './timeline'
 
 // Map life (src/atlas/life): the cars, boats, people and aircraft that move on today's island, and
 // the rules they move by, checked in a page. What is about at an hour, and where, is checked without
 // a browser (tests/atlas-life-*.test.ts); here it is the frames: that one loop draws them, that no
-// frame is asked for when nothing may move, and that the switch, the year and the fixed sun are obeyed.
+// frame is asked for when nothing may move, and that the address (`life=0`), the year and the fixed sun
+// are obeyed. There is no switch for it on the page: on today's island it is always on.
 //
 // The suite draws with no graphics card, and on such a machine the atlas stills whatever moves after
 // two slow frames. `atlasflow=1` keeps it moving and `atlaslevel=2` holds a level that draws motion,
@@ -111,14 +113,16 @@ async function moves(page: Page) {
   await expect.poll(async () => (await run(page)) - from, { timeout: 30000 }).toBeGreaterThan(8)
 }
 const clock = (page: Page) => page.getByRole('group', { name: 'Time of day in Tampa' })
-const toggle = (page: Page) => clock(page).getByRole('switch', { name: 'Map life' })
-async function openClock(page: Page) {
-  const chip = clock(page).locator('.dayChip')
-  if ((await chip.getAttribute('aria-expanded')) !== 'true') await chip.click()
-  await expect(chip).toHaveAttribute('aria-expanded', 'true')
-}
+/** Leaves map life out, or brings it back, as a link followed within the page would: by the address alone. */
+const inAddress = (page: Page, on: boolean) =>
+  page.evaluate((on) => {
+    const query = new URLSearchParams(location.search)
+    if (on) query.delete('life')
+    else query.set('life', '0')
+    history.replaceState(null, '', location.pathname + '?' + query)
+  }, on)
 
-test('What moves is drawn by the one loop: toggling, scrubbing and returning to live never leave two frames waiting', async ({ page }) => {
+test('What moves is drawn by the one loop: turned off and on, scrubbed and returned to live, it never leaves two frames waiting', async ({ page }) => {
   test.setTimeout(120000)
   await page.setViewportSize({ width: 900, height: 600 })
   await watch(page)
@@ -137,30 +141,11 @@ test('What moves is drawn by the one loop: toggling, scrubbing and returning to 
   expect(steady).toBeGreaterThanOrEqual(1)
   expect(steady).toBeLessThanOrEqual(2)
 
-  // The switch, pressed a dozen times as fast as the keyboard will go. A switch on this page answers at
-  // once and then follows the address (atlas.tsx), so presses that outrun the address need not each count:
-  // what is asked here is that the switch and the map agree once it settles, and that there is still one loop.
-  await openClock(page)
-  await toggle(page).focus()
-  for (let i = 0; i < 12; i++) await page.keyboard.press('Space')
-  await expect
-    .poll(
-      async () => {
-        const before = await toggle(page).isChecked()
-        await page.waitForTimeout(700)
-        return before === (await toggle(page).isChecked())
-      },
-      { timeout: 20000 },
-    )
-    .toBe(true)
-  if (await toggle(page).isChecked()) await expect.poll(() => state(page), { timeout: 20000 }).toBe('moving')
-  else {
-    await expect(canvas(page)).toHaveAttribute('data-life', 'off')
-    await expect(page).toHaveURL(/life=0/)
-    await page.keyboard.press('Space')
-  }
-  await expect(toggle(page)).toBeChecked()
-  await expect(page).not.toHaveURL(/life=/)
+  // Off and on by the address, a dozen times and as fast as it will go, and off at the end: the map agrees, and
+  // on again there is still one loop.
+  for (let i = 0; i < 13; i++) await inAddress(page, i % 2 === 1)
+  await expect(canvas(page)).toHaveAttribute('data-life', 'off')
+  await inAddress(page, true)
   await moves(page)
   expect(await loops(page)).toBeLessThanOrEqual(2)
 
@@ -168,7 +153,7 @@ test('What moves is drawn by the one loop: toggling, scrubbing and returning to 
   const slider = clock(page).getByRole('slider', { name: 'Time of day' })
   await slider.focus()
   for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowRight')
-  await expect(clock(page).locator('.dayChip')).toContainText('7:30 PM')
+  await expect(clock(page)).toContainText('7:30 PM')
   await moves(page)
   await expect
     .poll(async () => (await life(page)).second, { timeout: 20000 })
@@ -177,29 +162,23 @@ test('What moves is drawn by the one loop: toggling, scrubbing and returning to 
   expect(await loops(page)).toBeLessThanOrEqual(2)
 
   // "Now" follows the real time again: the movers are of this minute.
-  await clock(page).getByRole('button', { name: /^Now/ }).first().click()
-  await expect(clock(page).locator('.dayChip')).toContainText('Live')
+  await clock(page).getByRole('button', { name: /^Now/ }).click()
+  await expect(clock(page).getByRole('button', { name: /^Now/ })).toHaveAttribute('aria-pressed', 'true')
   await expect.poll(async () => Math.abs((await life(page)).second - Date.now() / 1000), { timeout: 20000 }).toBeLessThan(180)
   expect((await life(page)).run).toBe(0)
   expect(await loops(page)).toBeLessThanOrEqual(2)
   expect(await twice(page)).toBe(0)
 })
 
-test('Map life is turned off and on by keyboard: off, nothing is stood, no frame is asked for, and the address keeps the choice', async ({ page }) => {
+test('Map life has no switch: `life=0` in the address leaves it out, nothing is stood and no frame is asked for', async ({ page }) => {
   test.setTimeout(120000)
   await page.setViewportSize({ width: 900, height: 600 })
   await watch(page)
   await page.goto(moving)
   await moves(page)
-  await openClock(page)
-  const life0 = toggle(page)
-  await expect(life0).toBeChecked()
-  await expect(life0).toHaveAccessibleDescription(/Cars, boats, people and aircraft/)
-  await life0.focus()
-  await page.keyboard.press('Space')
-  await expect(life0).not.toBeChecked()
+  await expect(page.getByRole('switch', { name: 'Map life' })).toHaveCount(0)
+  await inAddress(page, false)
   await expect(canvas(page)).toHaveAttribute('data-life', 'off')
-  await expect(page).toHaveURL(/life=0/)
   // With nothing astir and no water in sight the atlas draws on demand again: not one frame.
   await rests(page)
 
@@ -208,12 +187,12 @@ test('Map life is turned off and on by keyboard: off, nothing is stood, no frame
   await expect(canvas(page)).toHaveAttribute('data-life', 'off')
   await rests(page)
   await expect(canvas(page)).toHaveAttribute('data-life', 'off')
-  await openClock(page)
-  await expect(toggle(page)).not.toBeChecked()
-  await toggle(page).focus()
-  await page.keyboard.press('Space')
-  await expect(toggle(page)).toBeChecked()
-  await expect(page).not.toHaveURL(/life=/)
+  // The choice is the address's, and a change of the time keeps it.
+  await clock(page).getByRole('slider', { name: 'Time of day' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page).toHaveURL(/17(:|%3A)05/)
+  await expect(page).toHaveURL(/life=0/)
+  await inAddress(page, true)
   await moves(page)
   expect(await twice(page)).toBe(0)
 })
@@ -249,9 +228,8 @@ test('With reduced motion the movers stand where the time puts them, and the sam
   expect(night.digest).not.toBe(first.digest)
   expect(night.car ?? 0).toBeLessThan((first.car ?? 0) / 3)
 
-  // The switch works as it does with motion.
-  await openClock(page)
-  await toggle(page).click()
+  // The address leaves them out as it does with motion.
+  await inAddress(page, false)
   await expect(canvas(page)).toHaveAttribute('data-life', 'off')
   expect(await twice(page)).toBe(0)
 })
@@ -334,81 +312,37 @@ test('Nothing modern moves in an earlier year, and nothing at all under the fixe
 
   // Today from there, and they are made and move; back to an earlier year, and they are put away. The earlier
   // island is framed whole, with its water in sight and moving, so frames go on being drawn: in none of them are the movers stood.
-  const years = page.getByRole('group', { name: 'Years with dated records' })
-  await years.getByRole('button', { name: 'Today' }).click()
+  await toRecord(page, 'Today')
   await moves(page)
-  await years.getByRole('button', { name: '1954' }).click()
+  await toRecord(page, '1954')
   await expect(canvas(page)).toHaveAttribute('data-life', 'idle', { timeout: 30000 })
   await page.waitForTimeout(2500)
   await expect(canvas(page)).toHaveAttribute('data-life', 'idle')
-  await years.getByRole('button', { name: 'Today' }).click()
+  await toRecord(page, 'Today')
   await moves(page)
   expect(await loops(page)).toBeLessThanOrEqual(2)
 
-  // The fixed sun is the picture as it was before there was a time of day: no movers, and no switch for them.
+  // The fixed sun is the picture as it was before there was a time of day: no movers.
   await page.goto(`/explore?${flow}&${inland}&at=fixed`)
   await expect(canvas(page)).toHaveAttribute('data-life', 'unmade', { timeout: 30000 })
   await rests(page)
   await page.waitForTimeout(1500)
   await expect(canvas(page)).toHaveAttribute('data-life', 'unmade')
-  await openClock(page)
-  await expect(toggle(page)).toHaveCount(0)
   expect(await twice(page)).toBe(0)
 })
 
-test('On a phone the switch takes a finger, hides nothing and is hidden by nothing, on the island and in the Village', async ({ browser }) => {
+test('On a phone what moves is always on, on the island and in the Village, and only the address leaves it out', async ({ browser }) => {
   test.setTimeout(120000)
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   const page = await context.newPage()
-  const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!
-  const apart = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
-    a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
-  /** True when a tap anywhere on the switch lands on the switch, and not on something lying over it. */
-  const reachable = () =>
-    page.locator('.dayLife').evaluate((el) => {
-      const r = el.querySelector('input')!.getBoundingClientRect()
-      const spots = [0.1, 0.5, 0.9].flatMap((u) => [0.1, 0.5, 0.9].map((v) => [r.x + r.width * u, r.y + r.height * v]))
-      return spots.every(([x, y]) => el.contains(document.elementFromPoint(x, y)))
-    })
-
-  await page.goto(`/explore?at=${monday}`)
-  await expect.poll(() => state(page), { timeout: 30000 }).toMatch(/still|moving/)
-  await clock(page).locator('.dayChip').tap()
-  await expect(toggle(page)).toBeChecked()
-  // What takes the finger is 44 px each way, as every part of the clock is on a phone, and it lies over no other control.
-  const finger = await box('.dayLife input')
-  expect(finger.width).toBeGreaterThanOrEqual(44)
-  expect(finger.height).toBeGreaterThanOrEqual(44)
-  expect(await reachable()).toBe(true)
-  for (const other of ['.dayPicks', '.dayDate']) expect(apart(finger, await box(other)), other).toBe(true)
-  // It reaches up over the foot of the slider's row, and leaves the slider its track and its thumb: a tap on the
-  // track above the switch, or within a thumb's reach under it, is still the slider's.
-  const track = await box('.dayTrack input')
-  for (const below of [0, 8]) {
-    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.getAttribute('aria-label'), [finger.x + finger.width / 2, track.y + track.height / 2 + below])
-    expect(hit, 'the slider, ' + below + ' px under its middle').toBe('Time of day')
+  for (const address of [`/explore?at=${monday}`, `/village?at=${monday}`]) {
+    await page.goto(address)
+    await expect.poll(() => state(page), { timeout: 30000 }).toMatch(/still|moving/)
+    expect((await life(page)).total).toBeGreaterThan(30)
+    await expect(page.getByRole('switch', { name: 'Map life' })).toHaveCount(0)
+    // Nothing on the page says otherwise, and the address does.
+    await inAddress(page, false)
+    await expect(canvas(page)).toHaveAttribute('data-life', 'off')
   }
-  // The open clock is no taller for the switch: it stays clear of the landmarks' bar above it, the chip
-  // and "Now" under it, the years with a record and the timeline.
-  const panel = await box('.dayPanel')
-  for (const other of ['.lmFold', '.dayChip', '.dayNow', '.recordYears', '.timeDock']) expect(apart(panel, await box(other)), other).toBe(true)
-  expect(panel.x).toBeGreaterThanOrEqual(0)
-  expect(panel.x + panel.width).toBeLessThanOrEqual(390)
-  await page.locator('.dayLife').tap()
-  await expect(toggle(page)).not.toBeChecked()
-  await expect(canvas(page)).toHaveAttribute('data-life', 'off')
-  await page.locator('.dayLife').tap()
-  await expect(toggle(page)).toBeChecked()
-  await expect.poll(() => state(page)).toMatch(/still|moving/)
-
-  // In the Village the clock opens downward over a shorter map: the switch is above the timeline, not under it.
-  await page.goto(`/village?at=${monday}`)
-  await expect.poll(() => state(page), { timeout: 30000 }).toMatch(/still|moving/)
-  await clock(page).locator('.dayChip').tap()
-  await expect(toggle(page)).toBeChecked()
-  expect(await reachable()).toBe(true)
-  expect(apart(await box('.dayLife'), await box('.timeDock'))).toBe(true)
-  await page.locator('.dayLife').tap()
-  await expect(canvas(page)).toHaveAttribute('data-life', 'off')
   await context.close()
 })

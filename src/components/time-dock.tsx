@@ -2,20 +2,26 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { first, moments, present } from '@/content/village'
+import { YearRuler, type RulerMark } from './year-ruler'
 
 export type Period = 'past' | 'present'
 const periods: [Period, string][] = [
   ['past', 'Past'],
   ['present', 'Present'],
 ]
-const marks = moments.filter((m) => m.year >= first && m.year <= present)
-const place = (y: number) => ((y - first) / (present - first)) * 100 + '%'
+/** One mark for each year with something on record: a dot for each kind of it, and what it was as its tooltip. */
+const marks: RulerMark[] = Array.from({ length: present - first + 1 }, (_, i) => first + i).flatMap((year) => {
+  const then = moments.filter((m) => m.year === year)
+  if (!then.length) return []
+  return [{ year, kinds: [...new Set(then.map((m) => m.kind))], title: `${year}: ${[...new Set(then.map((m) => m.title))].join('; ')}` }]
+})
 const clamp = (y: number) => Math.min(present, Math.max(first, y))
 
 /**
- * The Village's one control for time, pinned along the bottom of the map: the period, the year, a
- * scrubber marked with storms, land sales and building events, and a step either way. Left and right
- * step a year from anywhere in the dock; Home and End go to 1925 and today.
+ * The Village's one control for time, pinned along the bottom of the map: the period, the same long
+ * ruler of years as the island's (year-ruler.tsx), marked with storms, land sales and building
+ * events, and a step either way. Left and right step a year from anywhere in the dock; Home and End
+ * go to 1925 and today.
  */
 export function TimeDock({
   year,
@@ -57,34 +63,18 @@ export function TimeDock({
           </button>
         ))}
       </div>
-      <output className="dockYear" htmlFor="village-year">
-        {label}
-      </output>
       <div className="dockTrack">
-        <div className="ticks" aria-hidden="true">
-          {marks.map((m) => (
-            <i key={m.id} className={m.kind} style={{ left: place(m.year) }} />
-          ))}
-        </div>
-        <input
+        <YearRuler
           id="village-year"
-          type="range"
-          aria-label="Year"
-          aria-valuetext={year === present ? `Today, ${year}` : String(year)}
-          min={first}
-          max={present}
-          step={1}
-          value={year}
-          onChange={(e) => onYear(Number(e.target.value))}
+          first={first}
+          last={present}
+          year={year}
+          marks={marks}
+          text={label}
+          valueText={year === present ? `Today, ${year}` : String(year)}
+          onYear={onYear}
         />
         <div className="dockLegend" aria-hidden="true">
-          <span className="dockScale">
-            {[first, 1950, 1975, 2000, present].map((y) => (
-              <span key={y} style={{ left: place(y) }}>
-                {y === present ? 'Today' : y}
-              </span>
-            ))}
-          </span>
           <span className="dockKey">
             <i className="storm" /> Storm <i className="sale" /> Land sale <i className="building" /> Building
           </span>

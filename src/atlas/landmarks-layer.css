@@ -519,15 +519,15 @@
     max-width: calc(100% - 66px);
     margin: 0;
     background: var(--paper);
-    border-radius: 18px;
+    border-radius: 22px;
     box-shadow: 0 3px 15px #20464038;
   }
   .lmFold {
     display: flex;
     align-items: center;
     gap: 7px;
-    padding: 8px 13px;
-    min-height: 36px;
+    padding: 8px 14px;
+    min-height: 44px;
     font: 650 12px/1.2 var(--sans);
   }
   .lmFold svg:last-child {

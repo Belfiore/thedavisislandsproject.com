@@ -18,17 +18,20 @@ test('one slim time dock runs along the bottom of the map', async ({ page }) => 
   expect(Math.abs(box.x - map.x)).toBeLessThan(1)
   expect(Math.abs(box.width - map.width)).toBeLessThan(1)
   expect(Math.abs(box.y + box.height - (map.y + map.height))).toBeLessThan(1)
-  expect(box.height).toBeLessThanOrEqual(60)
-  // Left to right: period, year, scrubber, steps.
+  expect(box.height).toBeLessThanOrEqual(68)
+  // Left to right: period, ruler, steps. The year stands over the middle of the ruler, which is the middle of the map.
   const left = async (selector: string) => (await bar.locator(selector).boundingBox())!.x
-  expect(await left('.dockModes')).toBeLessThan(await left('.dockYear'))
-  expect(await left('.dockYear')).toBeLessThan(await left('.dockTrack'))
+  expect(await left('.dockModes')).toBeLessThan(await left('.dockTrack'))
   expect(await left('.dockTrack')).toBeLessThan(await left('.dockSteps'))
-  await expect(bar.locator('.ticks i')).not.toHaveCount(0)
+  const flag = (await bar.locator('.dockYear').boundingBox())!
+  expect(Math.abs(flag.x + flag.width / 2 - (map.x + map.width / 2))).toBeLessThan(2)
+  // The ruler is the island's: longer than the map, with the Village's storms, sales and buildings marked on it.
+  expect((await bar.locator('.rulerStrip').boundingBox())!.width).toBeGreaterThan(101 * 14)
+  for (const kind of ['storm', 'sale', 'building']) await expect(bar.locator('.rulerDots .' + kind)).not.toHaveCount(0)
   // The tick legend rises only on hover or focus.
   const legend = bar.locator('.dockLegend')
   await expect(legend).toHaveCSS('opacity', '0')
-  await bar.locator('.dockYear').hover()
+  await bar.locator('.rulerView').hover()
   await expect(legend).toHaveCSS('opacity', '1')
   await expect(legend).toContainText('Land sale')
   await expect(bar.getByRole('button', { name: 'Present' })).toHaveAttribute('aria-pressed', 'true')
@@ -207,7 +210,7 @@ test('on a phone the dock sits above the sheet, in reach of a thumb', async ({ p
   expect(Math.abs(box.y + box.height - sheet.y)).toBeLessThan(2)
   expect(box.width).toBeCloseTo(390, 0)
   for (const button of await bar.locator('.dockSteps button, .dockModes button').all())
-    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(34)
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   for (const button of await bar.locator('.dockSteps button').all())
     expect((await button.boundingBox())!.width).toBeGreaterThanOrEqual(44)
   await expect(bar.getByRole('slider', { name: 'Year' })).toBeInViewport()
