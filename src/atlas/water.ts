@@ -344,6 +344,15 @@ export function baySurface(land: XY[][] = [], sun = new T.Vector3(0.5, 0.82, -0.
       material.uniforms.eyeAt.value.copy(at)
     },
     /**
+     * On the street the sheet lies round the walker and is 2.5 km wide, past the end of the view. Two
+     * triangles of 75 km seen from eye height have too coarse a depth: at some shapes of the screen
+     * the bay was drawn over the street. With none, the whole bay.
+     */
+    around(walker?: T.Vector3) {
+      mesh.scale.setScalar(walker ? 1 / 30 : 1)
+      mesh.position.set(walker?.x ?? 0, waterLevel, walker?.z ?? 0)
+    },
+    /**
      * The light on the water: its colours as the light rig gives them (light.ts) and the way to
      * the sun. Called every frame; by day under the fixed sun these are the colours written above.
      */
