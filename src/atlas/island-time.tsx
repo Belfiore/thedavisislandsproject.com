@@ -597,16 +597,27 @@ export function DayClock({
   // Arrow keys can arrive faster than React re-renders. Each step is taken from the minute the
   // last step chose, not from the minute of the last paint, or a run of keys loses some of them.
   const minutesNow = useRef(read.minutes)
+  // The minute last asked for. A paint of an earlier minute is the parent catching up, and must
+  // not put the next arrow back to that earlier minute.
+  const asked = useRef<number | null>(null)
   const wall = wallOf(at)
   const today = wallOf(now)
   const bounds = yearAround(now)
-  const hold = (ms: number) => onTime(Math.min(bounds.to, Math.max(bounds.from, ms)))
+  const hold = (ms: number) => {
+    const next = Math.min(bounds.to, Math.max(bounds.from, ms))
+    asked.current = reading(next).minutes
+    minutesNow.current = asked.current
+    onTime(next)
+  }
   const on = eventsAt(at)
   // The time is read out when it settles, and once when the map goes live: not every minute after.
   const settled = live ? -1 : Math.floor(at / 60000)
   useEffect(() => {
-    minutesNow.current = read.minutes
-  }, [at, read.minutes])
+    if (live || asked.current === null || read.minutes === asked.current) {
+      minutesNow.current = read.minutes
+      asked.current = null
+    }
+  }, [read.minutes, live])
   useEffect(() => {
     if (fixed) return
     const timer = setTimeout(() => setSaid(spoken(at, live)), 350)
@@ -656,8 +667,7 @@ export function DayClock({
                   : undefined
     if (to === undefined) return
     e.preventDefault()
-    minutesNow.current = Math.min(1439, Math.max(0, to))
-    hold(instantOf(atMinutes(wall, to)))
+    hold(instantOf(atMinutes(wall, Math.min(1439, Math.max(0, to)))))
   }
   const state = fixed ? 'Fixed light' : live ? 'Live' : 'Chosen time'
   // The note in full on a wide screen; on a phone, as far as its colon.

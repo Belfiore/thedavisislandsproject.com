@@ -293,7 +293,9 @@ const liveContexts = (page: Page) => page.evaluate(() => window.__glContexts!.li
 test('both storms play through lightning on one loop, keep their context and do not grow', async ({
   page,
 }) => {
-  test.setTimeout(300000)
+  // Two tours, each chapter waited to rest, take about three minutes here and longer on GitHub's
+  // software renderer. The checks themselves are unchanged.
+  test.setTimeout(600000)
   await countContexts(page)
   await page.goto('/storms?stormdebug=1')
   const theatre = page.locator('.theatre')
