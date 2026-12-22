@@ -1260,6 +1260,8 @@ The owner decided on 21 December 2026: pin the Coliseum story and the Tampa Gene
 
 She is drawn in that view as a swimmer on an illustrative circuit in the water round the land the 1926 map draws (the natural islands, and the fill hatched as being made). The circuit is not shown as a line, because a story drawn as a route was already rejected. The caption says the figure is an illustration, that the report gives no surveyed course, and that the paper's date is not the day of the swim. The approved Explore plan left no recorded caption wording, so this wording was written from her Island Story.
 
+The caption stands at the foot of the map, clear of the pins, the buttons and the way into the Village (since 2026-12-22, when the row of year buttons went). A phone has room for it on the whole island only: with a record open, or close over the Village, it is left out, because it would lie over the place the reader has opened. A tap on her opens her story, which says the same. She passes under the map's buttons, not over them.
+
 Considered and rejected: a pin on the place's own pin (it hides the place, and the label collides); a story drawn as a route (the newspaper report of Wainwright's swim gives no surveyed course, clm-8264); pinning a story at each place it names (the East Davis story would stand at the Bay Isle building too, and a reader would count two stories).
 
 ## The Village is a view of the one map, and keeps its own dock for now
@@ -1306,7 +1308,7 @@ The box "Today · ±5 m" and the Village's "Modern map" note are removed, as the
 
 ## What moves has no switch
 
-The owner asked for the Map life switch to go. What moves on today's map is always on. It stands still for a reader whose device asks for less motion, and `life=0` in the address leaves it out. The About page says both, and still says that the movement is an illustration and not a count.
+The owner asked for the Map life switch to go. What moves on today's map is always on. It stands still for a reader whose device asks for less motion, and `life=0` in the address leaves it out. The About page says both, and still says that the movement is an illustration and not a count. With `life=0` the swimmer of 1926 is drawn and stands still.
 
 The weak point, on the record: a reader who is bothered by movement and has not set the device to say so has no control on the page to stop it. WCAG 2.2, success criterion 2.2.2 (Pause, Stop, Hide), asks for one where movement starts by itself, lasts over five seconds and stands beside other content. The About page has a link that opens the map without it, which is a way round and not a control on the map.
 
@@ -1336,5 +1338,5 @@ The buttons were 36 px on a phone and 40 on a tablet. Seven of 44 px in one colu
 - **The years end where an open record begins.** The record used to reach 16 px up under the timeline, which cut the top off its Close button.
 - **Beside a panel drawn wide on a tablet** the map can be 281 px wide. The time bar then has its whole width and the buttons begin under it.
 - **On the walk the bay is a sheet 2.5 km wide round the walker,** not 75 km. At some shapes of the screen, 390 by 844 among them, the wide one was drawn over the road.
-- The places' bar, the walk's buttons and slider, Past and Present, and "Walk East Davis" are 44 px as well. The marks on the ruler are the exception above. The "Controls" list of mouse and keyboard shortcuts is not shown on a phone.
+- The places' bar, the walk's buttons and slider, Past and Present, and "Walk East Davis" are 44 px as well. So is the button that closes Map help, which was 19. The marks on the ruler are the exception above, and the pins on the land keep their size: 32 px for a landmark, 24 for a place. The "Controls" list of mouse and keyboard shortcuts is not shown on a phone.
 - **Windows' high contrast** paints every background in one colour, which hid the marker, the marks and the slider's track. They have colours of their own there.

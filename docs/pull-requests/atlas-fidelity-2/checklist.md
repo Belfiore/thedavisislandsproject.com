@@ -29,14 +29,16 @@ Built, then read twice for faults by review agents, each finding tried by a seco
 | [x] | On a phone's street walk the storefront is in sight, on a street and not on water | `src/atlas/atlas.css`, `src/atlas/street/camera.ts`, `src/atlas/water.ts` | day-clock.spec "On a phone’s street walk" |
 | [x] | Beside a panel drawn wide on a tablet nothing is covered and the slider keeps its length | `src/atlas/atlas.css` | day-clock.spec "Beside a panel drawn wide" |
 | [x] | No press lost on a slow machine | `src/atlas/atlas.tsx` | day-clock.spec "On a slow machine" |
+| [x] | A key at midnight stays at midnight, on the same date | `src/atlas/day-clock.ts` | `tests/day-clock.test.ts`; day-clock.spec "A chosen time is read" |
+| [x] | The 1926 swimmer's caption hides no pin and no button, and she passes under the map's buttons | `src/atlas/stories-layer.css`, `src/atlas/scene.ts` | wainwright.spec "her caption hides no pin" |
 
 **Found on the way, and done, because they are of the same kind.** The Village's timeline is the same ruler. The slider's track shows that date's night, low sun and daylight. The map's buttons, the places' bar, the walk's buttons and slider and Past and Present are 44 px on a phone. Where a phone's map is short the buttons stand three abreast under the bar. Page Up and Page Down go through the Village's marked years too. The throw of the ruler is measured from every move the browser reports, so that it still works while the map is busy drawing.
 
-**An exception to 44 px.** A mark on the ruler is 24 px wide where the year before or after has a record too. The step buttons at the ends, 44 px, reach the same years.
+**An exception to 44 px.** A mark on the ruler is 24 px wide where the year before or after has a record too. The step buttons at the ends, 44 px, reach the same years. The pins on the land keep their size: 32 px for a landmark, 24 for a place.
 
 ### Before and after
 
-Made at the best picture level, with the time held and movement off, so that only the controls differ. The walk is at level 2.
+Made at the best picture level, with the time held and movement off, so that only the controls differ, and on a phone the framing: the island and the street stand a little higher, clear of the bar and the timeline. "Before" is main at `f829018`. The walk is at level 2.
 
 | | 1440 by 900 | 390 by 844 |
 |---|---|---|
