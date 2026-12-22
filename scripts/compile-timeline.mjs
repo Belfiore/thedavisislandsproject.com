@@ -3,16 +3,23 @@
 //
 // Reads, never writes: every research catalog (claims, events, sources, assets), the conflict
 // register research/reports/conflicts.md, the editorial inputs in src/content/timeline/
-// (milestones.json and eras.json from the editors, rows.json and copy-rules.json) and the compiled
-// content of the other pages (see loadInputs). Writes only src/content/timeline.generated.json and
-// src/content/timeline-index.generated.json. Runs last in `npm run catalog`.
+// (milestones.json, eras.json and conflicts.json from the editors, rows.json and copy-rules.json) and
+// the compiled content of the other pages (see loadInputs). Writes only
+// src/content/timeline.generated.json and src/content/timeline-index.generated.json. Runs last in
+// `npm run catalog`.
+//
+// How we know quotes research to readers, so the register's working notes and research ids stay
+// behind: conflicts.json words an entry for readers where the register's words are notes to the
+// researchers, and withoutIds takes the ids out of the rest.
 //
 // It stops the build, naming the record, when a card cites a missing or regraded claim, dates itself
 // differently from its first event, sits in the wrong era, shows a photograph whose rights are not
 // cleared, breaks the copy rules, states a number that no cited record gives, leaves an open conflict
-// unmentioned or links to something that does not exist; and when a published event is neither a
-// card, a suppression with a reason, nor a row in exactly one category. Resident Stories never enter
-// this file: Neighbors' memories are read at request time by src/components/timeline/memories.ts.
+// unmentioned or links to something that does not exist; when a published event is neither a card, a
+// suppression with a reason, nor a row in exactly one category; when conflicts.json words a dispute
+// no card shows or waives; and when a research id is left in any text the page shows. Resident
+// Stories never enter this file: Neighbors' memories are read at request time by
+// src/components/timeline/memories.ts.
 //
 // compileTimeline() is pure (parsed inputs in, both files out) so tests/timeline.test.ts can run it
 // on mutated copies of the real inputs. main() only runs when the file is executed directly.
@@ -174,22 +181,38 @@ export function bannedHits(text, rules) {
 }
 export const words = (text) => text.trim().split(/\s+/).filter(Boolean)
 /**
- * Sentences in a card's text. Initials ("D. P.", "U.S."), times ("a.m.") and the abbreviations the
- * cards use ("Inc.", "Co.", "St.", "Jr.", "No.") do not end a sentence; a full stop, question mark or
- * exclamation mark followed by a space and a capital or a digit does.
+ * The sentences of a text, each with its own closing mark. Initials ("D. P.", "U.S."), times ("a.m.")
+ * and the abbreviations the cards use ("Inc.", "Co.", "St.", "Jr.", "No.") do not end a sentence; a
+ * full stop, question mark or exclamation mark followed by a space and a capital or a digit does.
  */
-export function sentences(text) {
+function sentenceList(text) {
   const masked = String(text ?? '')
     .trim()
     .replace(/\b(?:a\.m|p\.m|Inc|Co|St|Jr|Sr|No|Dr|Mr|Mrs|Ms|Ave|Blvd|Ft)\./g, (m) => m.replace(/\./g, '\u0000'))
     .replace(/\b([A-Z])\./g, '$1\u0000')
-  if (!masked) return 0
-  return masked.split(/[.!?]["\u201d]?\s+(?=["\u201c]?[A-Z0-9$])/).filter((x) => x.trim()).length
+  if (!masked) return []
+  return masked
+    .split(/(?<=[.!?]["\u201d]?)\s+(?=["\u201c]?[A-Z0-9$])/)
+    .filter((x) => x.trim())
+    .map((x) => x.replace(/\u0000/g, '.'))
+}
+/** How many sentences a card's text has (see sentenceList). */
+export function sentences(text) {
+  return sentenceList(text).length
 }
 const allNumbers = (text) => (text.match(/\d[\d,]*(?:[.:]\d+)*/g) ?? []).map((t) => t.replace(/,/g, ''))
 /** The numbers a reader would check: commas removed, 10 or more, or with a decimal point or colon. */
 export const numberTokens = (text) => allNumbers(text).filter((t) => /[.:]/.test(t) || Number(t) >= 10)
-const RESEARCH_ID = /\b(?:cfl|clm|evt|src|ast)-\d{4,}\b/
+/**
+ * A research id: a conflict, claim, event, source or asset; a building, building state, unit,
+ * business, occupancy, person, place, organization, parcel or landmark of the catalogs; a reading of
+ * the aerial photographs (snap-1957); or an item of the acquisition queue (A9401). Four digits or
+ * more after a prefix, and exactly four after an "A" with no hyphen before it, so a golf course's
+ * "par-72", a short label such as "A12" and the end of a county folio ("-000000-A0000.0") stay words.
+ */
+const RESEARCH_ID = /\b(?:cfl|clm|evt|src|ast|bld|bst|unt|biz|occ|per|plc|org|par|lm|snap)-\d{4,}\b|(?<!-)\bA\d{4}\b/
+/** An id that labels the whole text, with its colon: "snap-1957: " in "snap-1957: 1311 parcels ...". */
+const ID_LABEL = new RegExp('^(?:' + RESEARCH_ID.source + ')(?:-\\d+)*:\\s+')
 /**
  * A published title without its references to research ids: a parenthetical made only of ids goes,
  * and so does any clause (split on ";") that names one. The rest is kept verbatim.
@@ -211,6 +234,37 @@ export function cleanTitle(title) {
   out = out.replace(/\s{2,}/g, ' ').trim()
   assert.ok(out && !RESEARCH_ID.test(out), 'Could not remove the research ids from the title: ' + title)
   return out
+}
+/**
+ * Register or claim text as How we know shows it, without the research ids that point researchers to
+ * their records. In a parenthetical that names an id, the pieces between semicolons, then between
+ * commas, that name one go and the others stay, so "(ast-0037, ast-0038; identification by massing,
+ * interpretation)" keeps "(identification by massing, interpretation)"; a parenthetical left with
+ * nothing goes, with the space before it. A comma inside a number ("$1,683,582") parts nothing. An id
+ * that labels the whole text goes with its colon. Text with no id is returned as it is, and an id
+ * anywhere else stays for assertNoResearchIds to name: a sentence built around an id needs new words
+ * (src/content/timeline/conflicts.json for a register entry), not a cut.
+ */
+export function withoutIds(text) {
+  const s = String(text ?? '')
+  if (!RESEARCH_ID.test(s)) return s
+  return s
+    .replace(/(\s*)\(([^()]*)\)/g, (whole, space, inner) => {
+      if (!RESEARCH_ID.test(inner)) return whole
+      const kept = inner
+        .split(';')
+        .map((clause) =>
+          clause
+            .split(/,(?!\d)/)
+            .map((piece) => piece.trim())
+            .filter((piece) => piece && !RESEARCH_ID.test(piece))
+            .join(', '),
+        )
+        .filter(Boolean)
+      return kept.length ? `${space}(${kept.join('; ')})` : ''
+    })
+    .trim()
+    .replace(ID_LABEL, '')
 }
 
 // ---- Conflict register (field parser as in scripts/compile-creation.mjs) ---------------------------
@@ -293,6 +347,37 @@ export function attachedConflicts(claimIds, ctx) {
   return [...out].sort()
 }
 
+// ---- Public wording of register entries ------------------------------------------------------------
+/** The fields of a register entry that a reader sees and that conflicts.json can word. */
+const WORDED = ['title', 'sides', 'reason', 'status']
+/**
+ * The editors' public wording (src/content/timeline/conflicts.json): for an entry a card shows or
+ * waives, the words a reader sees in place of the register's own, field by field, and why. An empty
+ * string shows nothing. Stops on an entry no card shows or waives (stale wording would otherwise sit
+ * unread until a card cites the entry again, by then perhaps untrue), on a field other than these
+ * and why, on a missing why, and on words that break the copy rules.
+ */
+function checkWording(wording, conflictIds, rules) {
+  const fail = (message) => {
+    throw new Error('Timeline conflicts.json: ' + message)
+  }
+  if (!wording || typeof wording !== 'object' || Array.isArray(wording)) fail('must be an object keyed by conflict id')
+  for (const [id, entry] of Object.entries(wording)) {
+    if (!conflictIds.includes(id)) fail(`${id} is worded, but no card shows or waives it; remove the stale entry`)
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) fail(`${id} must be an object`)
+    for (const k of Object.keys(entry))
+      if (!WORDED.includes(k) && k !== 'why') fail(`${id} has unknown field ${k} (title, sides, reason, status and why only)`)
+    if (typeof entry.why !== 'string' || !entry.why.trim()) fail(`${id} needs a why: the reason readers do not see the register's own words`)
+    for (const k of WORDED) {
+      if (!Object.hasOwn(entry, k)) continue
+      if (typeof entry[k] !== 'string') fail(`${id} ${k} must be a string (an empty string shows none)`)
+      const hits = bannedHits(entry[k], rules)
+      if (hits.length) fail(`${id} ${k} uses ${hits.join(', ')}`)
+    }
+  }
+  return wording
+}
+
 // ---- Dates against events --------------------------------------------------------------------------
 const COARSER = ['day', 'month', 'year', 'decade']
 /**
@@ -355,11 +440,17 @@ export function contextOf(inputs) {
 
 // ---- One card --------------------------------------------------------------------------------------
 const hcplcId = (text) => /p15391coll1(?::|\/id\/)(\d+)/.exec(text ?? '')?.[1]
-/** The research note on a photograph's date, unless it only says the catalog date stands. */
-function dateNoteOf(asset) {
+/**
+ * The research note on a photograph's date, unless it only says the catalog date stands. A sentence
+ * that names a research id ("Preview of ast-0057.") is a note between researchers and is left out,
+ * and a note left with nothing is no note.
+ */
+export function dateNoteOf(asset) {
   const note = (asset.date_assessment ?? '').trim()
   if (!note || /^as cataloged/i.test(note) || /^[a-z_]+$/.test(note)) return null
-  return note
+  if (!RESEARCH_ID.test(note)) return note
+  const kept = sentenceList(note).filter((s) => !RESEARCH_ID.test(s))
+  return kept.length ? kept.join(' ') : null
 }
 /**
  * A catalogue date the research calls a placeholder, as the branding postcards' "catalog date is a
@@ -1259,6 +1350,60 @@ function assertNoResidentStories(value, path = '$') {
   else if (typeof value === 'string') assert.ok(!value.includes('/stories/residents'), `Resident Stories link at ${path}`)
 }
 
+// ---- No research id on the page --------------------------------------------------------------------
+/**
+ * Every piece of text the page shows from the compiled file, with where it is: each card's words, its
+ * photograph's and figure's (the research's date note among them), the claims and disputes How we
+ * know quotes, the sources they cite (listed on the sources page too), the rows and the eras. Ids,
+ * links and the lists the page never shows (held, intake, suppressed) are not text a reader sees.
+ */
+function shownText(generated) {
+  const out = []
+  const add = (where, text) => {
+    if (typeof text === 'string') out.push([where, text])
+  }
+  for (const m of generated.milestones) {
+    const card = `card ${m.slug}`
+    add(`title of ${card}`, m.title)
+    add(`text of ${card}`, m.text)
+    if (m.photo) {
+      add(`photograph alt text of ${card}`, m.photo.alt)
+      add(`photograph caption of ${card}`, m.photo.caption)
+      add(`photograph date note of ${card} (from ${m.photo.asset})`, m.photo.dateNote)
+      for (const k of ['creator', 'date', 'repository', 'licence', 'title']) add(`photograph credit ${k} of ${card}`, m.photo.credit[k])
+    }
+    add(`figure caption of ${card}`, m.figure?.caption)
+    add(`figure alt text of ${card}`, m.figure?.alt)
+    add(`photograph holder of ${card}`, m.linkOut?.holder)
+    add(`page link of ${card}`, m.links.page?.text)
+    for (const w of m.waived) add(`waiver of ${w.id} on ${card}`, w.reason)
+  }
+  for (const c of Object.values(generated.claims)) add(`words of claim ${c.id}`, c.value)
+  for (const c of Object.values(generated.conflicts)) for (const k of WORDED) add(`${k} of conflict ${c.id}`, c[k])
+  for (const s of Object.values(generated.sources))
+    for (const k of ['title', 'creator', 'publisher', 'date', 'repository']) add(`${k} of source ${s.id}`, s[k])
+  for (const r of generated.rows) {
+    add(`title of row ${r.id}`, r.title)
+    add(`thumbnail alt text of row ${r.id}`, r.thumb?.alt)
+    add(`thumbnail credit of row ${r.id}`, r.thumb?.credit)
+  }
+  for (const e of generated.eras) for (const k of ['title', 'span', 'sentence']) add(`${k} of era ${e.key}`, e[k])
+  return out
+}
+/**
+ * Stops when a research id is left in any text the page shows, naming where. withoutIds takes ids out
+ * of parentheticals; one anywhere else means the words were written for researchers, so a register
+ * entry like that needs public wording before a card can show or waive it.
+ */
+function assertNoResearchIds(generated) {
+  for (const [where, text] of shownText(generated)) {
+    const id = RESEARCH_ID.exec(text)?.[0]
+    if (!id) continue
+    const fix = where.includes(' of conflict ') ? ' Give the entry public wording in src/content/timeline/conflicts.json.' : ''
+    throw new Error(`Research id ${id} is in the ${where}, which the timeline shows.${fix}`)
+  }
+}
+
 // ---- The whole timeline ----------------------------------------------------------------------------
 export function compileTimeline(inputs) {
   const ctx = contextOf(inputs)
@@ -1288,12 +1433,22 @@ export function compileTimeline(inputs) {
       assert.ok(ctx.sources.has(s), `Claim ${id} cites unknown source ${s}`)
       sourceIds.add(s)
     }
-    claims[id] = { id, value: String(c.value ?? ''), evidence_class: c.evidence_class, evidence: evidenceText[c.evidence_class], sources }
+    // The claim's words without research ids. The cards' number check read the research's own words.
+    const value = withoutIds(String(c.value ?? ''))
+    claims[id] = { id, value, evidence_class: c.evidence_class, evidence: evidenceText[c.evidence_class], sources }
   }
+  // A dispute in the editors' public wording where conflicts.json gives one, field by field, else in
+  // the register's words; either way without research ids. Whether it is open stays the register's
+  // own: section() read that from the entry's status before any wording, so new words can never open
+  // or close a dispute, nor add or drop a card's Accounts differ.
+  const wording = checkWording(inputs.conflicts, conflictIds, ctx.rules)
   const conflicts = Object.fromEntries(
     conflictIds.map((id) => {
       const c = ctx.conflicts.get(id)
-      return [id, { ...c, members: c.members.filter((m) => claimIds.has(m)) }]
+      const words = Object.hasOwn(wording, id) ? wording[id] : {}
+      const say = (k) => withoutIds(Object.hasOwn(words, k) ? words[k] : c[k])
+      const shown = { title: say('title'), sides: say('sides'), reason: say('reason'), status: say('status') }
+      return [id, { id, ...shown, open: c.open, members: c.members.filter((m) => claimIds.has(m)) }]
     }),
   )
   const sources = {}
@@ -1362,6 +1517,7 @@ export function compileTimeline(inputs) {
   }
   assertNoResidentStories(generated)
   assertNothingPrivate(generated, ctx)
+  assertNoResearchIds(generated)
   const index = milestones.map((m) => ({
     slug: m.slug,
     title: m.title,
@@ -1390,6 +1546,8 @@ export function loadInputs() {
     eras: read('src/content/timeline/eras.json'),
     rows: read('src/content/timeline/rows.json'),
     copyRules: read('src/content/timeline/copy-rules.json'),
+    // The public wording of register entries (checkWording); the register itself is `register`.
+    conflicts: read('src/content/timeline/conflicts.json'),
     research: {
       claims: everything('claims'),
       events: everything('events'),

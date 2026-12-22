@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
 import { MasterTimeline } from '../src/components/creation/timeline'
 import { MasterTimeline as InterwarTimeline } from '../src/components/interwar/timeline'
-import { Card } from '../src/components/timeline/card'
+import { Card, ViewerCaption } from '../src/components/timeline/card'
 import catalog from '../src/content/catalog.generated.json'
 import { evidenceText } from '../src/content/creation'
 import { eitherDate, eventDate, sortKey } from '../src/content/dates'
@@ -38,7 +38,7 @@ import { moments } from '../src/content/village'
 import { memoryEra, readTimelineMemories, type MemoryDeps } from '../src/components/timeline/memories'
 import type { StorySummary } from '../src/resident-stories/types'
 // @ts-expect-error: a plain ES module without types
-import { agreesWithEvent, attachedConflicts, bannedHits, checkMilestone, cleanTitle, compileTimeline, contextOf, isPrivateClaim, isPrivateSource, sentences, eventDate as compilerEventDate, evidenceText as compilerEvidenceText, isCleared, labelOf, loadInputs, numberTokens, parseRegister, placeholderDate, sortKey as compilerSortKey } from '../scripts/compile-timeline.mjs'
+import { agreesWithEvent, attachedConflicts, bannedHits, checkMilestone, cleanTitle, compileTimeline, contextOf, dateNoteOf, isPrivateClaim, isPrivateSource, sentences, eventDate as compilerEventDate, evidenceText as compilerEvidenceText, isCleared, labelOf, loadInputs, numberTokens, parseRegister, placeholderDate, sortKey as compilerSortKey, withoutIds } from '../scripts/compile-timeline.mjs'
 
 const json = (path: string) => JSON.parse(readFileSync(path, 'utf8'))
 const rules = json('src/content/timeline/copy-rules.json') as { banned: string[]; dashes: string[] }
@@ -342,6 +342,182 @@ test('register text reads without its markdown', () => {
   for (const c of Object.values(timelineData.conflicts))
     for (const k of ['title', 'sides', 'reason', 'status'] as const) assert.ok(!/\*\*|`/.test(c[k]), `${c.id} ${k}`)
   assert.match(conflictById('cfl-9501').sides, /McKay to 16 May 1928\./)
+})
+
+test('How we know quotes research without its research ids', () => {
+  // In a parenthetical that names an id, the pieces between semicolons, then commas, that name one
+  // go; a parenthetical left with nothing goes, with the space before it.
+  const cases: [string, string][] = [
+    ['(ast-0037, ast-0038; identification by massing, interpretation)', '(identification by massing, interpretation)'],
+    ['(src-0011, Sec. E pp. 11, 13)', '(Sec. E pp. 11, 13)'],
+    ['"Built 1926" (clm-4219).', '"Built 1926".'],
+    ['(note: secondary essay dicivic.org cites 1929, logged as cfl-9501)', '(note: secondary essay dicivic.org cites 1929)'],
+    ['(original text kept; src-0188)', '(original text kept)'],
+    // The catalogs' other records, the acquisition queue, and an aerial reading that labels the text.
+    ['A catalog record (bld-0002, occ-0013; 1926).', 'A catalog record (1926).'],
+    ['The City of Tampa Building Permit Ledgers (A9401).', 'The City of Tampa Building Permit Ledgers.'],
+    ['snap-1957: 1311 parcels read as built', '1311 parcels read as built'],
+    // A comma inside a number parts nothing, and text with no id is left exactly as it is.
+    ['A sale (src-0001, $1,683,582).', 'A sale ($1,683,582).'],
+    ['Plain words (1925, 1926)  and a par-72 course on lot A12.', 'Plain words (1925, 1926)  and a par-72 course on lot A12.'],
+    ['Folio A-25-29-18-50F-000000-A0000.0 (src-0001).', 'Folio A-25-29-18-50F-000000-A0000.0.'],
+  ]
+  for (const [text, shown] of cases) assert.equal(withoutIds(text), shown, text)
+  // An id outside a parenthetical stays, for the compile's last check to name.
+  assert.equal(withoutIds('Catalog record bld-0002 (src-0003) agrees.'), 'Catalog record bld-0002 agrees.')
+  // The claims How we know quotes. The cards' numbers are still checked against the research's words.
+  assert.match(claimById('clm-9514').value, /McKay \(note: secondary essay dicivic\.org cites 1929\); replaced in 1966/)
+  assert.match(claimById('clm-5202').value, /^1311 parcels read as built, 282 vacant, 393 unclear \(of 1986 parcels/)
+  assert.match(ctx.claims.get('clm-5202').value, /^snap-1957: 1311 parcels/)
+
+  // cleanTitle knows the wider set of ids too. No title a row takes from another page names one of
+  // the forms the set adds, so every row title is cut exactly as before.
+  assert.equal(cleanTitle('A building (bld-0002; 1926)'), 'A building (1926)')
+  const added = /\b(?:bld|bst|unt|biz|occ|per|plc|org|par|lm|snap)-\d{4,}\b|\bA\d{4}\b/
+  const { compiled } = inputs
+  const published = [
+    ...[...compiled.storms.storms, ...compiled.creation.timeline, ...compiled.interwar.timeline, ...compiled.houses.timeline, ...compiled.village.sales].map((r) => r.title),
+    ...compiled.otp.events.map((e: { name: string }) => e.name),
+  ]
+  assert.ok(published.length > 100)
+  for (const title of published) assert.ok(!added.test(title), title)
+
+  // A photograph's date note loses the sentences that name an id; with nothing left it is no note.
+  const note = 'Gandy 08_0972. Approximate year only. This photograph records demolition, not the fire.'
+  assert.equal(ctx.assets.get('ast-8244').date_assessment, 'Gandy 08_0972. Approximate year only. Preview of ast-0057. This photograph records demolition, not the fire.')
+  assert.equal(dateNoteOf(ctx.assets.get('ast-8244')), note)
+  assert.equal(milestoneBySlug('1967-01-26-coliseum-burns')!.photo!.dateNote, note)
+  assert.equal(dateNoteOf({ date_assessment: 'See ast-0013 (same negative 13107).' }), null)
+  assert.equal(dateNoteOf({ date_assessment: 'As cataloged.' }), null)
+  const plain = "Stamped 'REC'D DECEMBER, 1924'; no wooden bridge yet (opened Nov. 8, 1924). Taken before October 1924."
+  assert.equal(dateNoteOf({ date_assessment: plain }), plain)
+  // Only the sentence with the id goes; the others keep their words, abbreviations and initials.
+  assert.equal(
+    dateNoteOf({ date_assessment: 'Stamped DEC. 1924 by D. P. Davis Properties. Preview of ast-0057. Taken before Oct. 1924.' }),
+    'Stamped DEC. 1924 by D. P. Davis Properties. Taken before Oct. 1924.',
+  )
+})
+
+test('conflicts.json words a dispute for readers field by field, and a stale or malformed entry stops the build', () => {
+  const wording = inputs.conflicts as Record<string, Record<string, unknown>>
+  const register = parseRegister(inputs.register)
+  const fields = ['title', 'sides', 'reason', 'status'] as const
+  // A field the wording gives replaces the register's; the others are the register's, without ids.
+  for (const id of Object.keys(wording))
+    for (const k of fields) {
+      const words = Object.hasOwn(wording[id], k) ? wording[id][k] : register.get(id)[k]
+      assert.equal(conflictById(id)[k], withoutIds(words), `${id} ${k}`)
+    }
+  assert.equal(conflictById('cfl-0014').title, 'When the airport opened')
+  assert.equal(conflictById('cfl-0014').reason, '', 'an empty string shows no reason')
+  assert.equal(conflictById('cfl-1211').status, wording['cfl-1211'].status)
+  assert.equal(
+    conflictById('cfl-1211').sides,
+    'Life on Davis Islands, 2 November 1927: 180 beds, about 90 private. TGH timeline: 186 beds. Kite-Powell and Wikipedia: 250 beds.',
+  )
+  // The why is for the editors: it never reaches the file, and a dispute has only the fields it had.
+  for (const w of Object.values(wording)) assert.ok(!JSON.stringify(timelineData).includes(String(w.why)))
+  for (const c of Object.values(timelineData.conflicts))
+    assert.deepEqual(Object.keys(c), ['id', 'title', 'sides', 'reason', 'status', 'open', 'members'], c.id)
+
+  const compile = (conflicts: unknown) => () => compileTimeline({ ...inputs, conflicts })
+  const entry = (id: string, words: unknown) => ({ ...wording, [id]: words })
+  // An entry words a dispute some card shows or waives: one no card uses, or one the register lacks,
+  // is stale.
+  assert.throws(compile(entry('cfl-0002', { status: 'Open.', why: 'A test.' })), /Timeline conflicts\.json: cfl-0002 is worded, but no card shows or waives it/)
+  assert.throws(compile(entry('cfl-9999', { status: 'Open.', why: 'A test.' })), /cfl-9999 is worded, but no card shows or waives it/)
+  // Only the four fields and why; why is words; each field is a string that keeps the copy rules.
+  assert.throws(compile(entry('cfl-0005', { ...wording['cfl-0005'], note: 'A test.' })), /cfl-0005 has unknown field note/)
+  assert.throws(compile(entry('cfl-0005', { status: 'Open.' })), /cfl-0005 needs a why/)
+  assert.throws(compile(entry('cfl-0005', { status: 'Open.', why: ' ' })), /cfl-0005 needs a why/)
+  assert.throws(compile(entry('cfl-0005', { status: 7, why: 'A test.' })), /cfl-0005 status must be a string/)
+  assert.throws(compile(entry('cfl-0005', { status: 'A pivotal reading.', why: 'A test.' })), /cfl-0005 status uses "pivotal"/)
+  assert.throws(compile(entry('cfl-0005', { sides: 'Cubic yards \u2014 or feet.', why: 'A test.' })), /cfl-0005 sides uses an em dash/)
+  assert.throws(compile(entry('cfl-0005', { title: 'Fill, 1924\u20131926', why: 'A test.' })), /cfl-0005 title uses an en dash/)
+  assert.throws(compile(entry('cfl-0005', 'Open.')), /cfl-0005 must be an object/)
+  assert.throws(compile([]), /must be an object keyed by conflict id/)
+  // With no entry, a dispute reads as the register words it.
+  const rest = Object.fromEntries(Object.entries(wording).filter(([id]) => id !== 'cfl-0005'))
+  assert.equal(compileTimeline({ ...inputs, conflicts: rest }).generated.conflicts['cfl-0005'].status, register.get('cfl-0005').status)
+})
+
+test('whether a dispute is open comes from the register, never from its public wording', () => {
+  // cfl-0014 is open and shown on the airport card; cfl-0040 is resolved and shown on the Coliseum
+  // fire card. Words that say the opposite change what a reader reads, not the flag or the mark.
+  const wording = inputs.conflicts as Record<string, Record<string, string>>
+  const turned = {
+    ...wording,
+    'cfl-0014': { ...wording['cfl-0014'], status: 'Resolved.' },
+    'cfl-0040': { ...wording['cfl-0040'], status: 'Open.' },
+  }
+  const { generated } = compileTimeline({ ...inputs, conflicts: turned })
+  const card = (slug: string) => generated.milestones.find((m: { slug: string }) => m.slug === slug)
+  assert.equal(generated.conflicts['cfl-0014'].status, 'Resolved.')
+  assert.equal(generated.conflicts['cfl-0014'].open, true)
+  assert.equal(card('1934-06-airport').accountsDiffer, true)
+  assert.equal(generated.conflicts['cfl-0040'].status, 'Open.')
+  assert.equal(generated.conflicts['cfl-0040'].open, false)
+  assert.equal(card('1967-01-26-coliseum-burns').accountsDiffer, false)
+  // In the real file every flag is the register's own.
+  const register = parseRegister(inputs.register)
+  for (const c of Object.values(timelineData.conflicts)) assert.equal(c.open, register.get(c.id).open, c.id)
+})
+
+test('the compile stops when a research id would reach the page, and names where', () => {
+  // Without its public wording, cfl-9501's sides name a catalog record outside any parenthetical.
+  const unworded = Object.fromEntries(Object.entries(inputs.conflicts).filter(([id]) => id !== 'cfl-9501'))
+  assert.throws(
+    () => compileTimeline({ ...inputs, conflicts: unworded }),
+    /Research id bld-0002 is in the sides of conflict cfl-9501, which the timeline shows\. Give the entry public wording in src\/content\/timeline\/conflicts\.json\./,
+  )
+  // A claim whose words name an id outside a parenthetical (clm-12035 is a side of cfl-1211).
+  const claims = new Map(inputs.research.claims as Map<string, { value: string }>)
+  claims.set('clm-12035', { ...claims.get('clm-12035')!, value: claims.get('clm-12035')!.value + ' Logged as cfl-1211.' })
+  assert.throws(
+    () => compileTimeline({ ...inputs, research: { ...inputs.research, claims } }),
+    /Research id cfl-1211 is in the words of claim clm-12035, which the timeline shows\.$/,
+  )
+  // A card's own words, which no rule cuts.
+  const cards = structuredClone(inputs.milestones)
+  cards.find((m: { slug: string }) => m.slug === '1967-01-26-coliseum-burns').photo.caption += ' Preview of ast-0057.'
+  assert.throws(
+    () => compileTimeline({ ...inputs, milestones: cards }),
+    /Research id ast-0057 is in the photograph caption of card 1967-01-26-coliseum-burns/,
+  )
+  // A source's title, shown under every claim that cites it and on the sources page.
+  const sources = new Map(inputs.research.sources as Map<string, { title: string }>)
+  sources.set('src-0001', { ...sources.get('src-0001')!, title: 'The Story of Davis Islands (bld-0002)' })
+  assert.throws(
+    () => compileTimeline({ ...inputs, research: { ...inputs.research, sources } }),
+    /Research id bld-0002 is in the title of source src-0001/,
+  )
+  // A date note whose every sentence names an id is no note, not a stop.
+  const assets = new Map(inputs.research.assets as Map<string, { date_assessment: string }>)
+  assets.set('ast-8244', { ...assets.get('ast-8244')!, date_assessment: 'Preview of ast-0057. Logged as cfl-0040.' })
+  const quiet = compileTimeline({ ...inputs, research: { ...inputs.research, assets } }).generated
+  assert.equal(quiet.milestones.find((m: { slug: string }) => m.slug === '1967-01-26-coliseum-burns').photo.dateNote, null)
+})
+
+test('a dispute field the public wording leaves empty shows nothing on the card', () => {
+  // cfl-0014's wording empties its reason: the airport card shows its title, sides and status only.
+  const airport = milestoneBySlug('1934-06-airport')!
+  const fields = () => {
+    const html = renderToStaticMarkup(createElement(Card, { m: airport, first: false, write: false }))
+    const dispute = html.slice(html.indexOf('data-conflict="cfl-0014"'))
+    // The dispute's own paragraphs, before any list of claims and the end of its block.
+    return dispute.slice(0, dispute.indexOf('</div>')).split('<ul')[0]
+  }
+  assert.equal(fields().split('<p').length - 1, 3)
+  // Wording that empties every field leaves no empty paragraph and no bare "Status:".
+  const c = conflictById('cfl-0014')
+  const saved = { ...c }
+  try {
+    Object.assign(c, { title: '', sides: '', reason: '', status: '' })
+    assert.ok(!fields().includes('<p'), fields())
+  } finally {
+    Object.assign(c, saved)
+  }
+  assert.deepEqual(conflictById('cfl-0014'), saved)
 })
 
 test('the figures come from the compiled records', () => {
@@ -949,6 +1125,48 @@ test('the timeline copy follows the house rules', (t) => {
     for (const text of uiStrings(f)) check(f, text)
     for (const d of rules.dashes) assert.ok(!readFileSync(f, 'utf8').includes(d), f + ' has a dash in its source')
   }
+})
+
+test('How we know shows no research id and none of the register notes to its editors', () => {
+  // Every form of research id, written out here rather than taken from the compiler, and the working
+  // notes the register's own words carried onto the page before conflicts.json.
+  const id = /\b(?:cfl|clm|evt|src|ast|bld|bst|unt|biz|occ|per|plc|org|par|lm|snap)-\d{4,}\b|\bA\d{4}\b/
+  const note = /current site|\bbatch \d|should be reviewed|keep both/i
+  const check = (where: string, text: string | null | undefined, notes = true) => {
+    if (!text) return
+    assert.ok(!id.test(text), `${where} names ${text.match(id)?.[0]}: "${text}"`)
+    if (notes) assert.ok(!note.test(text), `${where} has the working note "${text.match(note)?.[0]}": "${text}"`)
+  }
+  // Each card as the page renders it, How we know included, with the words screen readers hear (alt
+  // text and link names), then its photograph's caption in the viewer.
+  const said = (html: string) =>
+    [decode(html.replace(/<[^>]*>/g, ' ')), ...[...html.matchAll(/\s(?:alt|aria-label)="([^"]*)"/g)].map((m) => decode(m[1]))].join(' ')
+  for (const m of milestones) {
+    const page = renderToStaticMarkup(createElement(Card, { m, first: false, write: false }))
+    assert.ok(page.includes('data-how-we-know'), m.slug)
+    check(m.slug, said(page))
+    if (m.photo) check(m.slug + ' in the viewer', said(renderToStaticMarkup(createElement(ViewerCaption, { photo: m.photo }))))
+  }
+  // The same words in the compiled file, with the rest the page shows from research: the sources
+  // and the rows. How we know names a source by its title; the sources page, which lists the rest of
+  // a source's record, is checked here for ids only.
+  for (const c of Object.values(timelineData.claims)) check(c.id, c.value)
+  for (const c of Object.values(timelineData.conflicts))
+    for (const k of ['title', 'sides', 'reason', 'status'] as const) check(`${c.id} ${k}`, c[k])
+  for (const s of Object.values(timelineData.sources)) {
+    check(`${s.id} title`, s.title)
+    for (const k of ['creator', 'publisher', 'date', 'repository'] as const) check(`${s.id} ${k}`, s[k], false)
+  }
+  for (const r of rows) check(r.id, r.title)
+  // The two disputes whose register words spoke of an earlier website as "the site" no longer do,
+  // and two whose ids came out read as they should.
+  for (const id of ['cfl-0001', 'cfl-0014']) {
+    const c = conflictById(id)
+    assert.ok(!/\bsite\b/i.test([c.title, c.sides, c.reason, c.status].join(' ')), id)
+  }
+  assert.equal(conflictById('cfl-4202').sides, 'Sanborn 1931 sheet 808: "Built 1926". Catalog and Kite-Powell: opened 1927.')
+  assert.match(conflictById('cfl-9404').sides, /^NRHP MPS 64500118 \(Sec\. E pp\. 11, 13\) reports 64 building permits/)
+  assert.match(conflictById('cfl-9404').status, /Building Permit Ledgers\.$/)
 })
 
 test('nothing lets a reader submit, suggest, vote on or report a timeline event', () => {

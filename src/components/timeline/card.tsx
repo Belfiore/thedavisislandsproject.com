@@ -285,7 +285,8 @@ function Claim({ c }: { c: TimelineClaim }) {
  * dispute with both accounts and its status, and the photograph's or figure's full record. The
  * disputes are the ones the card shows (marked Accounts differ), then the ones it waives: each of
  * those carries a claim the card quotes, so its other accounts are here too, with the reason the
- * card is not marked.
+ * card is not marked. A dispute's words are the editors' public wording where they gave one, and a
+ * field that wording leaves empty shows nothing rather than an empty line or a bare "Status:".
  */
 function HowWeKnow({ m }: { m: Milestone }) {
   const shown = new Set(m.claims)
@@ -317,10 +318,10 @@ function HowWeKnow({ m }: { m: Milestone }) {
             <h4>Where accounts differ</h4>
             {conflicts.map(({ c, waived, more }) => (
               <div className="tmConflict" key={c.id} data-conflict={c.id}>
-                <p className="tmConflictTitle">{c.title}</p>
-                <p>{c.sides}</p>
+                {c.title && <p className="tmConflictTitle">{c.title}</p>}
+                {c.sides && <p>{c.sides}</p>}
                 {c.reason && <p>{c.reason}</p>}
-                <p className="tmConflictStatus">Status: {c.status}</p>
+                {c.status && <p className="tmConflictStatus">Status: {c.status}</p>}
                 {waived && (
                   <p className="tmConflictStatus" data-waived>
                     Not marked “Accounts differ” on this card: {waived}

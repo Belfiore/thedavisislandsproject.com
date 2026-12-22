@@ -142,7 +142,7 @@
       "cfl-2201"
     ],
     "conflicts_waived": {
-      "cfl-2204": "Only the street prefix and number of the office are disputed. The text names Franklin Street without either."
+      "cfl-2204": "Only the street prefix of the office's address is disputed. The text names Franklin Street without a number or prefix."
     },
     "number_notes": {},
     "photo_state": "photo",
@@ -725,7 +725,7 @@
       "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:6412/full/full/0/default.jpg",
       "width": 703,
       "height": 561,
-      "alt": "Men in suits, most holding straw hats, gathered on the new bridge's pale roadway, two of them shaking hands at the center, with houses and parked cars behind.",
+      "alt": "Men in suits, several holding straw hats, gathered on the new bridge's pale roadway, two at the center holding a thin, pale object between them, with houses and parked cars behind.",
       "caption": "Mayor D. B. McKay and dignitaries at the dedication on May 16, 1928.",
       "credit": {
         "creator": "Burgert Brothers",
