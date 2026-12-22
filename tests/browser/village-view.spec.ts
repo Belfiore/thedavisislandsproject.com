@@ -9,6 +9,8 @@ const offline = (page: Page) => page.route(archives, (route) => route.abort())
 const close = 'cam=470,-480,6,0,35'
 const chip = (page: Page) => page.locator('[data-village-chip]')
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' })
+/** A link in the header's Explore list, whether or not the list is open. Its name goes on with a line about it. */
+const listed = (page: Page, name: RegExp) => nav(page).getByRole('link', { name, includeHidden: true })
 // The address's query, whatever its order: /village's redirect puts its own query first.
 const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams)
 
@@ -21,8 +23,8 @@ test('/village opens the view and keeps its building, year and walk', async ({ p
   await expect(page.locator('.recordDrawer[data-building="bld-0005"] h2')).toHaveText('Bay Isle Building')
   await expect(page).toHaveTitle('The Village · The Davis Islands Project')
   // The header names the view as the Village, not the island map.
-  await expect(nav(page).getByRole('link', { name: 'The Village' })).toHaveAttribute('aria-current', 'page')
-  await expect(nav(page).getByRole('link', { name: 'Explore' })).not.toHaveAttribute('aria-current', 'page')
+  await expect(listed(page, /^The Village/)).toHaveAttribute('aria-current', 'page')
+  await expect(listed(page, /^The 3D map/)).not.toHaveAttribute('aria-current', 'page')
   await page.goto('/village?year=1952&walk=little-palm')
   await expect(page).toHaveURL(/view=village/)
   await expect(page).toHaveURL(/walk=little-palm/)
@@ -40,7 +42,7 @@ test('a chip over East Davis opens the view, and the whole island is one step ba
   await expect(chip(page)).toBeHidden()
   await page.goto('/explore?' + close)
   await expect(chip(page)).toBeVisible()
-  await expect(nav(page).getByRole('link', { name: 'Explore' })).toHaveAttribute('aria-current', 'page')
+  await expect(listed(page, /^The 3D map/)).toHaveAttribute('aria-current', 'page')
   // The map is not reloaded on the way in or out.
   await page.evaluate(() => ((window as unknown as { kept: boolean }).kept = true))
   const canvas = await page.locator('canvas').elementHandle()
@@ -49,7 +51,7 @@ test('a chip over East Davis opens the view, and the whole island is one step ba
   await expect(page.getByRole('heading', { level: 1, name: 'The Village' })).toBeVisible()
   await expect(page.locator('.timeDock').getByRole('button', { name: 'Past' })).toBeVisible()
   await expect(page.locator('.buildingList li.buildingRow')).toHaveCount(18)
-  await expect(nav(page).getByRole('link', { name: 'The Village' })).toHaveAttribute('aria-current', 'page')
+  await expect(listed(page, /^The Village/)).toHaveAttribute('aria-current', 'page')
   await expect(chip(page)).toHaveCount(0)
   await page.getByRole('button', { name: 'The whole island' }).click()
   await expect(page).toHaveURL(/\/explore$/)
@@ -88,7 +90,8 @@ test('the Village landmark and the header lead to the view', async ({ page }) =>
   await expect(page).toHaveURL(/\/explore\?view=village$/)
   await expect(page.locator('.buildingList li.buildingRow')).toHaveCount(18)
   await page.goto('/houses')
-  await nav(page).getByRole('link', { name: 'The Village' }).click()
+  await nav(page).getByRole('button', { name: 'Explore' }).click()
+  await nav(page).getByRole('link', { name: /^The Village/ }).click()
   await expect(page).toHaveURL(/\/explore\?view=village$/)
   await expect(page.getByRole('heading', { level: 1, name: 'The Village' })).toBeVisible()
 })
