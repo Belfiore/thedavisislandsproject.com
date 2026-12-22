@@ -1,3 +1,13 @@
+# Sunset light and night trees · December 22, 2026
+
+Branch `cursor/atlas-sunset-night-trees-33dd`, from main at `45e28bb`. Not merged and not deployed. Notes and before and after pictures are in `docs/pull-requests/atlas-sunset-night-trees/`.
+
+- **Sunset.** The computed sunset was flat and brown: almost no direct light, and water and haze taking the storm replay's mauve horizon. The rig now keeps a warm sun and a shadow through sunset, and holds the atlas's own haze, backdrop and water until dusk. Midday is still the fixed-sun light.
+- **Night trees.** Oak leaf cards speckled at night. After dark the map draws the plain crowns instead, which have no cut-out edges. Daylight close-ups still draw the leaves.
+- Vehicle, boat and people sizes, the cruise ship, tug and police boat, the phone time panel and `/timeline` are unchanged.
+
+**Checks.** `npm run typecheck` clean. `npm test` 508 of 508. `npm run build` passes. Browser pictures taken at 1440 and 390. `npm run test:e2e` 228 of 231: the three failures are `village-view.spec.ts` looking for header links that now sit in the Explore group, which this branch does not touch. The atlas light, day clock, map life and walk tests passed.
+
 # Nine more researched videos, linked where a visitor already looks · December 22, 2026
 
 Branch `cursor/add-missing-researched-videos-a3e7`, from main at `45e28bb`. Not merged and not deployed. PR #59 already linked the C-17 clips, one Helene surge clip, one 2023 drone clip, the 1948 air show excerpt and the Mirasol tour. This change adds the nine newer videos that research listed and PR #59 left off. Flower of Tampa is still not treated as Davis Islands. Video files are not copied. The `/timeline` feature is unchanged.
