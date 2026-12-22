@@ -627,6 +627,17 @@ export const seriesLinks: SeriesLink[] = [
     assetType: 'video',
   },
   {
+    id: 'vid-2016-iteam',
+    title: 'I-Team: Peter O. Knight Airport has history of fatal crashes',
+    creator: 'Tampa Bay 28',
+    date: 'March 18, 2016',
+    repository: 'YouTube',
+    rightsLabel: 'Link only. Video not copied into the site.',
+    page: 'https://www.youtube.com/watch?v=_WWA46_wKxs',
+    note: 'News report on earlier fatal crashes at the airport, including the 2006 crash into this house. Linked, not downloaded.',
+    assetType: 'video',
+  },
+  {
     id: 'lnk-cat-photo',
     title: 'The Cat Man boat between Tampa General and Bayshore Blvd.',
     creator: 'Gandy Collection',
@@ -1103,6 +1114,7 @@ export const chapters: Chapter[] = [
         ],
         refs: ['clm-after-makeover', 'src-tribune-2015'],
       },
+      { kind: 'links', ids: ['vid-2016-iteam'] },
     ],
   },
   {

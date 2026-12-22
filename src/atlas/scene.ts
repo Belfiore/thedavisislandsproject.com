@@ -16,7 +16,7 @@ import { boatAway } from './day-rhythm'
 import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
 import { islandLife, type IslandLife } from './life'
-import { simClock } from './life/schedule'
+import { simClock, stride as clockStride } from './life/schedule'
 import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
 import { shipLife } from './life/shipping'
@@ -26,7 +26,7 @@ import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
-import { breeze, leavesReady } from './flora'
+import { breeze, leavesNight, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
 import { figureMesh, islandMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
@@ -484,6 +484,7 @@ export function start(
     if (second === litFor) return
     litFor = second
     illuminate(timed ? sunAt(at) : fixedSun)
+    leavesNight.value = timed ? light.map.lamps : 0
     const night = nightOf(timed ? at : undefined, light.map.lamps)
     surfaces.atlasLit.value = night.lit
     surfaces.atlasGlow.value = night.glow
@@ -513,7 +514,9 @@ export function start(
     }
     // Things move in a frame the same way the water does: where the level draws motion, the page is in sight and the machine keeps up.
     const moving = level.flow && !reduced.matches && !document.hidden && seen && !labouring()
-    const sim = motion.step(at, hours.live, moving, time)
+    // Nothing in or near the view on the last look: a slow frame must not leave a held hour behind,
+    // or what comes into the view is met late. The stride still holds while anything is in sight.
+    const sim = motion.step(at, hours.live, moving, time, nearby ? clockStride : Infinity)
     dock(sim, true)
     const rigged = light.map
     stirring =
@@ -645,7 +648,8 @@ export function start(
     // Trees are drawn in full where they can be told apart: on a close map, and near the eye on the street.
     // A level for a slow machine keeps the plain trees (quality.ts).
     // Leaves wait for the first picture to be finished: it is drawn with plain crowns, and the leaves and their shader come in the frame after.
-    const fine = level.leaves && landed && (!!walk || camera.zoom >= leafy)
+    // After dark the leaf cards' cut-out edges catch the sky and speckle, so night keeps the plain crowns.
+    const fine = level.leaves && landed && light.map.lamps < 0.45 && (!!walk || camera.zoom >= leafy)
     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
     // The island's roofs are built a square a frame: while some wait, another frame is asked for.
     if (isle?.group.visible && isle.detail(!walk && camera.zoom >= 3, target, span)) {
@@ -660,7 +664,7 @@ export function start(
       : town.visible && camera.zoom >= 4 && aim.distanceTo(mid) < 800
     if (close) lay(view.year)
     if (street) street.group.visible = close
-    if (street && close && street.leaves(level.leaves && landed, walk ? walker.camera.position : target, walk ? 320 : span * 1.15 + 60)) fresh = true
+    if (street && close && street.leaves(level.leaves && landed && light.map.lamps < 0.45, walk ? walker.camera.position : target, walk ? 320 : span * 1.15 + 60)) fresh = true
     streetOverview.visible = !close
     // After dark the surveyed lamps of the street glow, where the street itself is drawn: one mesh, made the first night it is needed.
     const glowing = close && surveyed(view.year) && light.map.lamps > 0.01

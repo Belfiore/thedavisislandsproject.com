@@ -1,0 +1,250 @@
+[
+  {
+    "id": "clm-13001",
+    "subject": "org-9504",
+    "predicate": "florida_incorporation_date",
+    "value": "DAVIS ISLANDS CIVIC ASSOCIATION, INC. was filed as a Florida Not For Profit Corporation on 15 May 1974 under Florida Division of Corporations Document Number 729677 and remains active.",
+    "start": "1974-05-15",
+    "end": "1974-05-16",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13001"
+    ],
+    "citation": "Florida Division of Corporations (Sunbiz), Entity Detail for DAVIS ISLANDS CIVIC ASSOCIATION, INC., Document Number 729677, Date Filed 05/15/1974.",
+    "conflict_refs": [
+      "cfl-1301"
+    ],
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13002",
+    "subject": "org-9504",
+    "predicate": "earlier_organizational_existence",
+    "value": "An organization named the Davis Islands Civic Association was already active by March 1956, appearing through Tampa attorney Paul Game as amicus curiae before the Florida Supreme Court in Burnham v. Davis Islands, Inc., 18 years before the 1974 corporate filing.",
+    "start": "1956-03-16",
+    "end": "1956-03-17",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13002"
+    ],
+    "citation": "Burnham v. Davis Islands, Inc., 87 So. 2d 97, 98 (Fla. 1956): 'Paul Game, Tampa, for Davis Islands Civic Association, amicus curiae.'",
+    "conflict_refs": [
+      "cfl-1301"
+    ],
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13003",
+    "subject": "plc-0004",
+    "predicate": "nrhp_mps_submission_and_certification",
+    "value": "The National Register of Historic Places Multiple Property Documentation Form 'Mediterranean Revival Style Buildings of Davis Islands' (NRIS 64500118) was certified by the Florida Bureau of Historic Preservation on 16 June 1989 and stamped received by the National Register on 23 June 1989.",
+    "start": "1989-06-16",
+    "end": "1989-06-24",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13003"
+    ],
+    "citation": "NPS Form 10-900-b, NRIS 64500118 (64500118_text), Section D Certification date June 16, 1989 and receipt stamp JUN 23 1989.",
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13004",
+    "subject": "bld-9501",
+    "predicate": "nrhp_individual_registration",
+    "value": "Spanish Apartments (Villa de Leon Apartments, 16 E. Davis Blvd., NRIS 89000968), Palace of Florence Apartments (45 E. Davis Blvd., NRIS 89000969), and Palmerin Hotel (115 E. Davis Blvd., NRIS 89000970) were each certified by Florida on 16 June 1989, received 23 June 1989, and entered in the National Register under the Davis Islands MPS (recorded listed 3 August 1989 in src-9501 through src-9503).",
+    "start": "1989-08-03",
+    "end": "1989-08-04",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13004",
+      "src-9501",
+      "src-9502",
+      "src-9503"
+    ],
+    "citation": "NPS NPGallery Asset Detail and Registration Forms NRIS 89000968, 89000969, and 89000970.",
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13005",
+    "subject": "bld-9504",
+    "predicate": "nbi_construction_year_1966",
+    "value": "FHWA National Bridge Inventory records Davis Island Bridge (Structure 105605, 1,329 ft, 21 spans, prestressed concrete) along with On Ramp 105625 (406 ft) and Off Ramp to Tampa General Hospital 105626 (379 ft) as built in 1966.",
+    "start": "1966",
+    "end": "1967",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13005"
+    ],
+    "citation": "FHWA National Bridge Inventory via USBridges.org, Structures 105605, 105625, and 105626.",
+    "conflict_refs": [
+      "cfl-1302"
+    ],
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13006",
+    "subject": "bld-0002",
+    "predicate": "nbi_outbound_span_year_built_1927",
+    "value": "FHWA National Bridge Inventory Structure 105606 (Plant Avenue Bridge Off Davis Island, 636 ft, 8 main spans, prestressed concrete) is recorded as Built 1927 with no reconstruction year entered, conflicting with secondary accounts stating the 1928 bridge was demolished in 1966.",
+    "start": "1927",
+    "end": "1928",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13006"
+    ],
+    "citation": "FHWA National Bridge Inventory via USBridges.org, Structure 105606 (Plant Avenue Bridge, Bridge Off Davis Island).",
+    "conflict_refs": [
+      "cfl-1302"
+    ],
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13007",
+    "subject": "plc-9502",
+    "predicate": "golf_course_closure_date",
+    "value": "Davis Islands, Inc. operated the Davis Islands Golf Course from its 1920s construction until 31 December 1954, not 1950.",
+    "start": "1954-12-31",
+    "end": "1955-01-01",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13002"
+    ],
+    "citation": "Burnham v. Davis Islands, Inc., 87 So. 2d 97, 98 (Fla. 1956).",
+    "conflict_refs": [
+      "cfl-1303"
+    ],
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13008",
+    "subject": "plc-9502",
+    "predicate": "golf_course_subdivision_plat_date",
+    "value": "On 29 April 1955, Davis Islands, Inc., Byars-Thompson, Inc., and co-owners placed of record the residential subdivision plat dividing the former Davis Islands Golf Course, after rumors of subdivision had circulated as early as 1950.",
+    "start": "1955-04-29",
+    "end": "1955-04-30",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13002"
+    ],
+    "citation": "Burnham v. Davis Islands, Inc., 87 So. 2d 97, 98-99 (Fla. 1956).",
+    "conflict_refs": [
+      "cfl-1303"
+    ],
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13009",
+    "subject": "evt-0024",
+    "predicate": "primary_1926_ap_radiogram_report",
+    "value": "On 13 October 1926, an Associated Press dispatch from Tampa in the Washington Evening Star reported that D. P. Davis 'Falls From Liner' and quoted a radiogram from employees Raymond Schilder and F. F. Montayne to VP Arthur Y. Mylam stating 'Dave lost overboard early this morning' (Wednesday, 13 October 1926).",
+    "start": "1926-10-13",
+    "end": "1926-10-14",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13007"
+    ],
+    "citation": "The Evening Star (Washington, D.C.), 13 October 1926, p. 7, 'D. P. Davis Drowns on Way to Europe'.",
+    "conflict_refs": [
+      "cfl-9903"
+    ],
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13010",
+    "subject": "evt-0024",
+    "predicate": "primary_1926_captain_wireless_report",
+    "value": "On 14 October 1926, The Washington Times printed Commander Metcalf's official wireless from the S. S. Majestic to White Star Line offices in New York stating 'David P. Davis, first class, jumped through cabin port this morning (Wednesday)', directly conflicting with both the 'fell' accounts and the 12 October 1926 death date.",
+    "start": "1926-10-14",
+    "end": "1926-10-15",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13008"
+    ],
+    "citation": "The Washington Times (Washington, D.C.), 14 October 1926, p. 5, New York Oct. 14 dispatch quoting Commander Metcalf.",
+    "conflict_refs": [
+      "cfl-9903"
+    ],
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13011",
+    "subject": "bld-0006",
+    "predicate": "post_fire_demolition_1967",
+    "value": "A 1967 George Skip Gandy IV photograph in USF Digital Commons shows the Davis Islands Coliseum Bowling building undergoing demolition with a section of the roof in mid-collapse, establishing that standing walls and roof remained to be demolished after the January 1967 fire.",
+    "start": "1967",
+    "end": "1968",
+    "precision": "year",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13009"
+    ],
+    "citation": "George Skip Gandy IV, 'Davis Islands Coliseum Bowling Demolition, Tampa, Florida' (1967), USF Libraries Digital Commons.",
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13012",
+    "subject": "evt-1222",
+    "predicate": "usgs_stn_helene_hwm_coverage_zero_on_davis_islands",
+    "value": "As of 22 December 2026, the live USGS Short-Term Network (STN) REST API for Event 346 ('2024 Helene') contains 321 high-water marks nationwide and 16 in Florida, with zero (0) high-water marks and zero (0) STN sites recorded in Hillsborough County or on Davis Islands.",
+    "start": "2024-09-24",
+    "end": "2026-12-23",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13015"
+    ],
+    "citation": "USGS STN API events/346/hwms/?format=json and events/346/sites/?format=json, queried 22 December 2026.",
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  },
+  {
+    "id": "clm-13013",
+    "subject": "evt-1223",
+    "predicate": "fema_post_milton_canvass_davis_islands",
+    "value": "On 28-29 October 2024, FEMA Disaster Survivor Assistance teams canvassed Davis Islands neighborhoods following Hurricane Milton, documented in public-domain federal photographs by Liz Roll.",
+    "start": "2024-10-28",
+    "end": "2024-10-30",
+    "precision": "day",
+    "evidence_class": "verified_primary_fact",
+    "confidence": "verified",
+    "source_refs": [
+      "src-13014"
+    ],
+    "citation": "DVIDS Photo ID 8740472 (VIRIN 241029-O-LR493-8149) and FEMA Media Library 57496, 57498, 57499.",
+    "recorded_on": "2026-12-22",
+    "recorded_by": "Hattie the Historian (research bot)"
+  }
+]
