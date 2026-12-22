@@ -21,8 +21,9 @@ import {
   conflictOf,
   TIER3_LABEL,
 } from '../src/content/houses'
+import { eventDate } from '../src/content/creation'
 // @ts-expect-error: a plain ES module without types
-import { csv, haversine, slugOf, firstOwners } from '../scripts/compile-dp-davis-houses.mjs'
+import { csv, haversine, slugOf, firstOwners, eventDate as compilerEventDate } from '../scripts/compile-dp-davis-houses.mjs'
 
 const raw = readFileSync('src/content/dp-davis-houses-compiled.json', 'utf8')
 const research = 'research/datasets/dp-davis-houses/'
@@ -189,6 +190,35 @@ test('costs, statuses, sources, conflicts and the timeline are honest about gaps
   assert.deepEqual(timeline.map((e) => e.year), [...timeline.map((e) => e.year)].sort((a, b) => a - b))
   for (const e of timeline) for (const id of e.sources) assert.ok(sourceOf(id), `${e.id} cites ${id}`)
   assert.doesNotMatch(raw, /folio \d/)
+})
+
+test('a timeline range ends with the last year, month or day it includes, as on the rest of the site', () => {
+  const label = (id: string) => timeline.find((e) => e.id === id)!.label
+  // Stored as 1927 to 1930: one pair of twins was combined in 1927, the other bought in November 1928
+  // and combined by May 1929.
+  assert.equal(label('evt-9410'), '1927 to 1929')
+  // Stored as 2015-09-02 to 2022: the last of the three demolitions was in 2021.
+  assert.equal(label('evt-9412'), 'September 2, 2015 to 2021')
+  for (const e of timeline) assert.equal(e.label, eventDate(e.start, e.end, e.precision), e.id)
+  // The compiler's copy of eventDate and the site's own, at each precision an end can have.
+  for (const [start, end, precision, said] of [
+    ['1927', '1930', 'range', '1927 to 1929'],
+    ['2015-09-02', '2022', 'range', 'September 2, 2015 to 2021'],
+    ['1928-11', '1930-01', 'range', 'November 1928 to December 1929'],
+    ['1926', '1927-03', 'range', '1926 to February 1927'],
+    ['1924-10-13', '1924-10-15', 'range', 'October 13 to 14, 1924'],
+    ['1924-10-30', '1924-11-03', 'range', 'October 30 to November 2, 1924'],
+    ['1926-12-30', '1927-01-01', 'range', 'December 30 to 31, 1926'],
+    ['1928-02-27', '1928-03-01', 'range', 'February 27 to 29, 1928'],
+    // An end one unit after the start adds nothing to it.
+    ['1927', '1928', 'range', '1927'],
+    ['1925-08', '1925-09', 'range', 'August 1925'],
+    ['1925-06-09', '1925-06-10', 'range', 'June 9, 1925'],
+    ['1926-10-12', null, 'day', 'October 12, 1926'],
+  ] as [string, string | null, string, string][]) {
+    assert.equal(compilerEventDate(start, end, precision), said, `compiler: ${start} to ${end}`)
+    assert.equal(eventDate(start, end, precision), said, `site: ${start} to ${end}`)
+  }
 })
 
 test('collection filters read from the address and drop anything unknown', () => {
