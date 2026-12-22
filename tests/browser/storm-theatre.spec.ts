@@ -325,7 +325,8 @@ test('both storms play through lightning on one loop, keep their context and do 
           const now = (await canvas.getAttribute('data-frames')) ?? ''
           // A software frame can take several seconds. The same frame count then is a frame
           // still being drawn, not a picture at rest. A flight still on its way has not yet
-          // asked for the roof squares the chapter's view wants.
+          // asked for the roof squares the chapter's view wants. Choosing a chapter marks the
+          // canvas moving at once, so the previous chapter's stillness is not taken for this one.
           if (drawing !== '0' || flying !== '0' || roofs !== 'ready' || now === '' || now !== last) {
             last = now
             same = 0

@@ -1228,6 +1228,7 @@ export function start(
     tilt: clamp(p.tilt, 0.12, 1.5),
   })
   const target = new T.Vector3()
+  const passing = new T.Vector3()
   function stand(p: Pose) {
     const flat = Math.sin(p.tilt)
     target.set(p.x, p.y, p.z)
@@ -1256,6 +1257,17 @@ export function start(
       to.turn = from.turn + wrap(to.turn - from.turn)
       flight = { from, to, start: performance.now(), duration: 2200 }
       goal = { ...to }
+    }
+    // The canvas still describes the last drawn frame. Until this view has been drawn, a rest
+    // check would otherwise see the previous chapter standing still and move on, and the roof
+    // squares this view wants would be built only on a later visit.
+    canvas.dataset.moving = '1'
+    canvas.dataset.roofs = 'waiting'
+    // Ask now for the roofs this view will want. A slow flight can skip the places in between.
+    if (to.distance < 2100) {
+      passing.set(to.x, to.y, to.z)
+      isle.want(true, passing, to.distance * 0.75)
+      roofsWaiting = true
     }
     poke()
   }
@@ -1626,6 +1638,19 @@ export function start(
       target.z !== detailWas.z ||
       pose.distance !== detailWas.distance
     ) {
+      // A slow frame can jump a long way along a flight. Mark every close square the camera
+      // passed, not only those near where this frame landed.
+      if (Number.isFinite(detailWas.distance)) {
+        const spanMove = Math.hypot(target.x - detailWas.x, target.z - detailWas.z)
+        const steps = Math.min(24, Math.max(1, Math.ceil(spanMove / 40)))
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps
+          const distance = detailWas.distance + (pose.distance - detailWas.distance) * u
+          if (distance >= 2100) continue
+          passing.set(detailWas.x + (target.x - detailWas.x) * u, 0, detailWas.z + (target.z - detailWas.z) * u)
+          isle.want(true, passing, distance * 0.75)
+        }
+      }
       detailWas.x = target.x
       detailWas.z = target.z
       detailWas.distance = pose.distance
@@ -1747,6 +1772,7 @@ export function start(
     zoom(factor: number) {
       flight = undefined
       goal = limit({ ...goal, distance: goal.distance * factor })
+      canvas.dataset.moving = '1'
       poke()
     },
     /** Holds a level (for the measurements page), or with null hands it back to the governor. */

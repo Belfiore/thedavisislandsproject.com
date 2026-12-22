@@ -525,6 +525,16 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
      * rather than letting the longest out of view go: a scene that counts what it holds on the
      * card needs that count to stand still once every square has been seen.
      */
+    /** Marks the roof squares a close view wants, without building them yet. A flight that
+     * jumps between frames can otherwise pass a square without ever asking for it. */
+    want(close: boolean, target: T.Vector3, reach: number) {
+      if (!close) return
+      turn++
+      for (const s of squares) {
+        const away = Math.hypot(s.at.x - target.x, s.at.z - target.z)
+        if (away < reach + square * 0.71) s.used = turn
+      }
+    },
     detail(close: boolean, target: T.Vector3, reach: number, all = false, keep = false) {
       turn++
       let next: Square | undefined,
