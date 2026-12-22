@@ -1,3 +1,15 @@
+# Nine more researched videos, linked where a visitor already looks · December 22, 2026
+
+Branch `cursor/add-missing-researched-videos-a3e7`, from main at `45e28bb`. Not merged and not deployed. PR #59 already linked the C-17 clips, one Helene surge clip, one 2023 drone clip, the 1948 air show excerpt and the Mirasol tour. This change adds the nine newer videos that research listed and PR #59 left off. Flower of Tampa is still not treated as Davis Islands. Video files are not copied. The `/timeline` feature is unchanged.
+
+- **Storms.** `/storms` keeps Helene’s surge as the Play clip, and now also links the Helene aftermath report, the empty island before Milton, residents a year later, and the second 2023 drone clip.
+- **Peter O. Knight.** The airport pin and place record keep the 1948 film, and now link two March 18, 2016 news clips of the fatal crash. Those clips are watch links only. The 2006 house-crash chapter also links the I-Team report.
+- **Village and East Davis.** The 2024 history tour, which includes the business district, is on the Village pin and `/stories/east-davis-boulevard`.
+- **Origins.** The 2026 Then and Now film is on `/stories/making-the-islands` and the Creation series page, above the timeline appendix.
+- **36 Columbia Drive.** The April 2024 FOX 13 visit is on the house dossier and on `/stories/1926-real-estate-bust`.
+
+**Checks (2026-12-22), on the branch.** `npm run typecheck` clean. `npm test` 509 of 509. `npm run build` passes. Linked-video, After 1945, storms, houses and Creation browser journeys passed. Full `npm run test:e2e` with `CHROME_CHANNEL=chrome SOFTWARE_GL=1`: 231 of 234. The three failures are in `village-view.spec.ts`, which still looks for top-level header links named Explore and The Village; the same three fail on main at `45e28bb`.
+
 # A race in the panel resize test · December 21, 2026
 
 Branch `claude/fix-panel-resize-race`, from main at `55479ce`. Not merged and not deployed. Only `tests/browser/identity.spec.ts` changed; the panel and its handle are unchanged.
