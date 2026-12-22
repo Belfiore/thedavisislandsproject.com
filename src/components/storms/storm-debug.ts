@@ -72,7 +72,8 @@ export function probe() {
   let extra: () => Record<string, unknown> = () => ({})
   let renderBegan = 0
   let lastVsync = -1,
-    sameVsync = 0
+    sameVsync = 0,
+    lastFrameEnd = 0
   const totals = { contextLost: 0, contextRestored: 0, engines: 0, destroyed: 0 }
   /** Set once a script reads the figures: the overlay then stops starting its own windows. */
   let manual = false
@@ -177,8 +178,11 @@ export function probe() {
     frameStart(now: number, gap: number) {
       started = performance.now()
       marks = {}
-      // Callbacks of one display frame share its timestamp.
-      sameVsync = now === lastVsync ? sameVsync + 1 : 1
+      // Two loops drawing in one display frame share its timestamp and run back to back.
+      // Software GL can also reuse a timestamp for a later frame; that gap is a real frame,
+      // not a second loop, so only a draw that starts as soon as the last one ended counts.
+      const sinceLast = performance.now() - lastFrameEnd
+      sameVsync = now === lastVsync && lastFrameEnd > 0 && sinceLast < 2 ? sameVsync + 1 : 1
       lastVsync = now
       counters.rendersPerVsync = Math.max(counters.rendersPerVsync, sameVsync)
       if (gap > 0) {
@@ -198,7 +202,8 @@ export function probe() {
       if (section === 'render') gpuEnd()
     },
     frameEnd() {
-      busy.push(performance.now() - started)
+      lastFrameEnd = performance.now()
+      busy.push(lastFrameEnd - started)
     },
     glow(ms: number) {
       counters.glowRuns++
@@ -242,6 +247,9 @@ export function probe() {
     reset() {
       for (const r of [interval, busy, gpu, react, ...Object.values(parts)]) r.clear()
       counters = fresh()
+      lastVsync = -1
+      sameVsync = 0
+      lastFrameEnd = 0
       since = performance.now()
     },
     /** Everything measured since the last reset, and the state of the renderer now. */

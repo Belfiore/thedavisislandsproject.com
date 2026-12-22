@@ -1,0 +1,376 @@
+[
+  {
+    "id": "ast-13001",
+    "asset_type": "photograph",
+    "title": "Davis Blvd with the Palace of Florence on the Left, September 5, 1945, A",
+    "creator": "Burgert Brothers",
+    "date_as_cataloged": "1945-09-05",
+    "date_assessment": "Exact date in catalog title; negative v2233.",
+    "source_refs": [
+      "src-13012"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "B29-v-00002233 (negative v2233)",
+    "url": "https://digitalcommons.usf.edu/burgert/228/",
+    "place_refs": [
+      "plc-9506",
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "No Copyright - United States (https://rightsstatements.org/vocab/NoC-US/1.0/). Link only."
+  },
+  {
+    "id": "ast-13002",
+    "asset_type": "photograph",
+    "title": "Construction of Davis Islands Bridge Piers, A",
+    "creator": "Gandy, George Skip, IV",
+    "date_as_cataloged": "1960 (circa 1960s-1970s)",
+    "date_assessment": "Cataloged 1960 / circa 1960s-1970s; likely 1965-1966 twin bridge construction (cfl-1305).",
+    "source_refs": [
+      "src-13010"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "Gandy 12_0971 (gandy_aerials/321)",
+    "url": "https://digitalcommons.usf.edu/gandy_aerials/321/",
+    "place_refs": [
+      "plc-9503",
+      "plc-0004"
+    ],
+    "rights_status": "unsettled",
+    "rights_statement": "Unsettled per cfl-4204 (OAI-PMH for gandy_aerials omits dc:rights; link only until USF confirms per-item licence)."
+  },
+  {
+    "id": "ast-13003",
+    "asset_type": "photograph",
+    "title": "Construction of Davis Islands Bridge Piers, B",
+    "creator": "Gandy, George Skip, IV",
+    "date_as_cataloged": "1960 (circa 1960s-1970s)",
+    "date_assessment": "Cataloged 1960 / circa 1960s-1970s; likely 1965-1966 twin bridge construction (cfl-1305).",
+    "source_refs": [
+      "src-13010"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "Gandy 12_0972 (gandy_aerials/322)",
+    "url": "https://digitalcommons.usf.edu/gandy_aerials/322/",
+    "place_refs": [
+      "plc-9503",
+      "plc-0004"
+    ],
+    "rights_status": "unsettled",
+    "rights_statement": "Unsettled per cfl-4204 (link only until USF confirms per-item licence)."
+  },
+  {
+    "id": "ast-13004",
+    "asset_type": "photograph",
+    "title": "Construction of Davis Islands Bridge, A",
+    "creator": "Gandy, George Skip, IV",
+    "date_as_cataloged": "1970 (circa 1970s)",
+    "date_assessment": "Cataloged 1970 / circa 1970s; conflicts with 1966 FHWA NBI completion year (cfl-1305).",
+    "source_refs": [
+      "src-13010"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "Gandy 12_0967 (gandy_aerials/317)",
+    "url": "https://digitalcommons.usf.edu/gandy_aerials/317/",
+    "place_refs": [
+      "plc-9503",
+      "plc-0004"
+    ],
+    "rights_status": "unsettled",
+    "rights_statement": "Unsettled per cfl-4204 (link only until USF confirms per-item licence)."
+  },
+  {
+    "id": "ast-13005",
+    "asset_type": "photograph",
+    "title": "Construction of Davis Islands Bridge, B",
+    "creator": "Gandy, George Skip, IV",
+    "date_as_cataloged": "1970 (circa 1970s)",
+    "date_assessment": "Cataloged 1970 / circa 1970s; conflicts with 1966 FHWA NBI completion year (cfl-1305).",
+    "source_refs": [
+      "src-13010"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "Gandy 12_0968 (gandy_aerials/318)",
+    "url": "https://digitalcommons.usf.edu/gandy_aerials/318/",
+    "place_refs": [
+      "plc-9503",
+      "plc-0004"
+    ],
+    "rights_status": "unsettled",
+    "rights_statement": "Unsettled per cfl-4204 (link only until USF confirms per-item licence)."
+  },
+  {
+    "id": "ast-13006",
+    "asset_type": "photograph",
+    "title": "Construction of Davis Islands Bridge, C",
+    "creator": "Gandy, George Skip, IV",
+    "date_as_cataloged": "1970 (circa 1970s)",
+    "date_assessment": "Cataloged 1970 / circa 1970s; conflicts with 1966 FHWA NBI completion year (cfl-1305).",
+    "source_refs": [
+      "src-13010"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "Gandy 12_0969 (gandy_aerials/319)",
+    "url": "https://digitalcommons.usf.edu/gandy_aerials/319/",
+    "place_refs": [
+      "plc-9503",
+      "plc-0004"
+    ],
+    "rights_status": "unsettled",
+    "rights_statement": "Unsettled per cfl-4204 (link only until USF confirms per-item licence)."
+  },
+  {
+    "id": "ast-13007",
+    "asset_type": "photograph",
+    "title": "Construction of Davis Islands Bridge, D",
+    "creator": "Gandy, George Skip, IV",
+    "date_as_cataloged": "1970 (circa 1970s)",
+    "date_assessment": "Cataloged 1970 / circa 1970s; conflicts with 1966 FHWA NBI completion year (cfl-1305).",
+    "source_refs": [
+      "src-13010"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "Gandy 12_0970 (gandy_aerials/320)",
+    "url": "https://digitalcommons.usf.edu/gandy_aerials/320/",
+    "place_refs": [
+      "plc-9503",
+      "plc-0004"
+    ],
+    "rights_status": "unsettled",
+    "rights_statement": "Unsettled per cfl-4204 (link only until USF confirms per-item licence)."
+  },
+  {
+    "id": "ast-13008",
+    "asset_type": "photograph",
+    "title": "Aerial View of Dr. Martin's Home and Davis Island for Frank Patterson",
+    "creator": "Gandy, George Skip, IV",
+    "date_as_cataloged": "1960 (circa 1960s-1970s)",
+    "date_assessment": "Cataloged 1960 / circa 1960s-1970s.",
+    "source_refs": [
+      "src-13011"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "Gandy 30_0856 (gandy_aerials/1028)",
+    "url": "https://digitalcommons.usf.edu/gandy_aerials/1028/",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "unsettled",
+    "rights_statement": "Unsettled per cfl-4204 (link only until USF confirms per-item licence)."
+  },
+  {
+    "id": "ast-13009",
+    "asset_type": "photograph",
+    "title": "Davis Islands Coliseum Bowling Demolition, Tampa, Florida",
+    "creator": "Gandy, George Skip, IV",
+    "date_as_cataloged": "1967-01-01",
+    "date_assessment": "Cataloged 01-01-1967 (year-level placeholder for 1967 post-fire demolition).",
+    "source_refs": [
+      "src-13009"
+    ],
+    "repository": "University of South Florida Digital Commons",
+    "repository_identifier": "gandy-collection/street-scenes/davis-islands-coliseum-bowling-demolition-tampa-florida",
+    "url": "https://digitalcommons.usf.edu/exhibit/gandy-collection/street-scenes/davis-islands-coliseum-bowling-demolition-tampa-florida/",
+    "place_refs": [
+      "plc-9501",
+      "plc-0004"
+    ],
+    "rights_status": "unsettled",
+    "rights_statement": "Unsettled per cfl-4204 (link only until USF confirms per-item licence)."
+  },
+  {
+    "id": "ast-13010",
+    "asset_type": "photograph",
+    "title": "Private Cirrus SR20-GTS taxis out at Peter O. Knight Airport (TPF 6-16-08 N80KW)",
+    "creator": "James Willamor",
+    "date_as_cataloged": "2008-06-16",
+    "date_assessment": "EXIF/catalog date 2008-06-16; geolocated at Peter O. Knight Airport (27.9192, -82.4471).",
+    "source_refs": [
+      "src-13016"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:TPF 6-16-08 N80KW (2669430112).jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:TPF_6-16-08_N80KW_(2669430112).jpg",
+    "place_refs": [
+      "plc-1201",
+      "plc-0004"
+    ],
+    "rights_status": "cc_by_sa_2_0",
+    "rights_statement": "CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0/). Credit: James Willamor."
+  },
+  {
+    "id": "ast-13011",
+    "asset_type": "photograph",
+    "title": "Davis Islands, Tampa, Florida, USA (panoramio 4)",
+    "creator": "Roman Eugeniusz",
+    "date_as_cataloged": "2015-01-20",
+    "date_assessment": "Taken 20 January 2015; geolocated on Davis Islands (27.9277, -82.4519).",
+    "source_refs": [
+      "src-13016"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:Davis Islands,Tampa,Florida,USA. - panoramio (4).jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Davis_Islands,Tampa,Florida,USA._-_panoramio_(4).jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "cc_by_sa_3_0",
+    "rights_statement": "CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Credit: Roman Eugeniusz."
+  },
+  {
+    "id": "ast-13012",
+    "asset_type": "photograph",
+    "title": "Davis Islands, Tampa, Florida, USA (panoramio)",
+    "creator": "Roman Eugeniusz",
+    "date_as_cataloged": "2015-01-20",
+    "date_assessment": "Taken 20 January 2015; geolocated on Davis Islands (27.9297, -82.4545); filename spells 'David Islands'.",
+    "source_refs": [
+      "src-13016"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:David Islands,Tampa,Florida,USA. - panoramio.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:David_Islands,Tampa,Florida,USA._-_panoramio.jpg",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "cc_by_sa_3_0",
+    "rights_statement": "CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Credit: Roman Eugeniusz."
+  },
+  {
+    "id": "ast-13013",
+    "asset_type": "photograph",
+    "title": "Runway 22 at Peter O. Knight Airport, Tampa, FL",
+    "creator": "FullmentalFic",
+    "date_as_cataloged": "2016-01-03",
+    "date_assessment": "EXIF/catalog date 2016-01-03; geolocated at Peter O. Knight Airport (27.9197, -82.4466).",
+    "source_refs": [
+      "src-13016"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:Runway 22 (23905369793).jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Runway_22_(23905369793).jpg",
+    "place_refs": [
+      "plc-1201",
+      "plc-0004"
+    ],
+    "rights_status": "cc_by_2_0",
+    "rights_statement": "CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Credit: FullmentalFic."
+  },
+  {
+    "id": "ast-13014",
+    "asset_type": "photograph",
+    "title": "ICON A5 training aircraft N74OBA at Peter O. Knight Airport, Tampa, Florida",
+    "creator": "Michel Curi",
+    "date_as_cataloged": "2016-09-17",
+    "date_assessment": "EXIF/catalog date 2016-09-17; geolocated at Peter O. Knight Airport (27.9134, -82.4499).",
+    "source_refs": [
+      "src-13016"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:ICON A5 training aircraft N74OBA.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:ICON_A5_training_aircraft_N74OBA.jpg",
+    "place_refs": [
+      "plc-1201",
+      "plc-0004"
+    ],
+    "rights_status": "cc_by_2_0",
+    "rights_statement": "CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Credit: Michel Curi."
+  },
+  {
+    "id": "ast-13015",
+    "asset_type": "photograph",
+    "title": "Peter O. Knight Airport in September 2017",
+    "creator": "Whoisjohngalt",
+    "date_as_cataloged": "2017-09-19",
+    "date_assessment": "Catalog date 2017-09-19; geolocated at Peter O. Knight Airport (27.9194, -82.4464).",
+    "source_refs": [
+      "src-13016"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:Peter O Knight Airport 2017.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Peter_O_Knight_Airport_2017.jpg",
+    "place_refs": [
+      "plc-1201",
+      "plc-0004"
+    ],
+    "rights_status": "cc_by_sa_4_0",
+    "rights_statement": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Credit: Whoisjohngalt."
+  },
+  {
+    "id": "ast-13016",
+    "asset_type": "photograph",
+    "title": "USCGC Richard Snyder (WPC-1127) in drydock along Seddon Channel / Davis Islands waterfront",
+    "creator": "DarkMagicAttacks",
+    "date_as_cataloged": "2022-07-04",
+    "date_assessment": "Catalog date 2022-07-04; geolocated at 27.9266, -82.4453.",
+    "source_refs": [
+      "src-13016"
+    ],
+    "repository": "Wikimedia Commons",
+    "repository_identifier": "File:USCGC Richard Snyder WPC-1127 Drydock.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:USCGC_Richard_Snyder_WPC-1127_Drydock.jpg",
+    "place_refs": [
+      "plc-10004",
+      "plc-0004"
+    ],
+    "rights_status": "cc0",
+    "rights_statement": "CC0 1.0 Universal Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/)."
+  },
+  {
+    "id": "ast-13017",
+    "asset_type": "photograph",
+    "title": "Disaster Survivor Assistance Teams Canvass Davis Islands Neighborhoods (001)",
+    "creator": "Roll, Liz (FEMA)",
+    "date_as_cataloged": "2024-10-29",
+    "date_assessment": "FEMA Media Library caption dated October 29, 2024; Federal Response to Hurricane Milton.",
+    "source_refs": [
+      "src-13014"
+    ],
+    "repository": "FEMA Media Library",
+    "repository_identifier": "FEMA Photo 57496",
+    "url": "https://www.fema.gov/fema-media-library/assets/photo/57496",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "U.S. federal government work (FEMA Photo by Liz Roll/Released); public domain."
+  },
+  {
+    "id": "ast-13018",
+    "asset_type": "photograph",
+    "title": "Disaster Survivor Assistance Teams Canvass Davis Islands Neighborhoods (003)",
+    "creator": "Roll, Liz (FEMA)",
+    "date_as_cataloged": "2024-10-29",
+    "date_assessment": "FEMA Media Library caption dated October 29, 2024; Federal Response to Hurricane Milton.",
+    "source_refs": [
+      "src-13014"
+    ],
+    "repository": "FEMA Media Library",
+    "repository_identifier": "FEMA Photo 57498",
+    "url": "https://www.fema.gov/fema-media-library/assets/photo/57498",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "U.S. federal government work (FEMA Photo by Liz Roll/Released); public domain."
+  },
+  {
+    "id": "ast-13019",
+    "asset_type": "photograph",
+    "title": "Disaster Survivor Assistance Teams Canvass Davis Islands Neighborhoods (004 / DVIDS Image 4 of 4)",
+    "creator": "Roll, Liz (FEMA)",
+    "date_as_cataloged": "2024-10-28",
+    "date_assessment": "DVIDS Date Taken 10.28.2024 (caption says October 29, 2024); also FEMA Media Library Photo 57499.",
+    "source_refs": [
+      "src-13014"
+    ],
+    "repository": "DVIDS / FEMA Media Library",
+    "repository_identifier": "DVIDS Photo ID 8740472; VIRIN 241029-O-LR493-8149; FEMA Photo 57499",
+    "url": "https://www.dvidshub.net/image/8740472/disaster-survivor-assistance-teams-canvass-davis-islands-neighborhoods",
+    "place_refs": [
+      "plc-0004"
+    ],
+    "rights_status": "public_domain",
+    "rights_statement": "PUBLIC DOMAIN (explicitly stated on DVIDS page; U.S. federal government work by Liz Roll, FEMA)."
+  }
+]
