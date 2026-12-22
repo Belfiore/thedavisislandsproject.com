@@ -94,3 +94,36 @@ test('the homepage still preloads its own picture, at high priority', async ({
   }
   expect(requests.some((r) => r.url === origin + '/island.webp')).toBe(true)
 })
+
+for (const size of sizes)
+  test(`the footer's links prefetch nothing · ${size.name}`, async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: size.width, height: size.height })
+    const requests = await record(page, new URL(baseURL!).origin)
+    const prefetched = homepagePrefetched(page)
+    // A missing page is short: at its foot the whole footer is in view.
+    expect((await page.goto('/no-such-page'))!.status()).toBe(404)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    // The pages only the footer links to from here. /village is a view of the map, so its link
+    // would fetch Explore's page as well.
+    const footerOnly = [
+      '/explore',
+      '/village',
+      '/stories',
+      '/stories/island',
+      '/stories/residents',
+      '/about/branding',
+      '/sources',
+    ]
+    const footer = page.getByRole('navigation', { name: 'Footer' })
+    for (const path of footerOnly)
+      await expect(footer.locator(`a[href="${path}"]`)).toBeInViewport()
+    // The homepage, behind the logo, is prefetched by then: links in view have had their turn.
+    await prefetched
+    await page.waitForTimeout(1500)
+    const routes = requests.filter((r) => r.rsc).map((r) => new URL(r.url).pathname)
+    expect(routes).toContain('/')
+    for (const path of footerOnly) expect(routes, path).not.toContain(path)
+    expect(
+      requests.filter((r) => r.url.includes('/chunks/app/explore/')).map((r) => r.url),
+    ).toEqual([])
+  })

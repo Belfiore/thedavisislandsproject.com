@@ -26,6 +26,8 @@ export const metadata: Metadata = {
 }
 export const viewport: Viewport = { themeColor: '#114933' }
 // The footer's three groups. The share link (local edition only) and the map credit sit under them.
+// The links are not prefetched. Otherwise the footer coming into view would fetch each one's page
+// data and code, Explore's included, on any page read to the end; they load when followed instead.
 const footerGroups: [string, [string, string][]][] = [
   [
     'Explore',
@@ -79,7 +81,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   <ul>
                     {links.map(([label, href]) => (
                       <li key={href}>
-                        <Link href={href}>{label}</Link>
+                        <Link href={href} prefetch={false}>
+                          {label}
+                        </Link>
                       </li>
                     ))}
                   </ul>
