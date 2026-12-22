@@ -4,9 +4,11 @@ Branch `cursor/fix-python-catalog-validate-67ec`, from main at `11a5953`. Not me
 
 GitHub Foundation checks on main failed in the Python unittest step. `research/tools/validate.py` runs JSON Schema checks only when `jsonschema` is installed. GitHub's runner has that package; a local Python without it skips those checks and reports 0 errors. With schema checks on, batch 131xx had 43 schema errors. `validate.py` then printed `ERROR` lines after its JSON report. Those lines contain `}` characters, so `test_catalog_validates` sliced past the report and raised `JSONDecodeError: Extra data`.
 
-The 131xx catalog records now match the schemas, and the test reads the first JSON value from the validator output. `/timeline` files were not changed.
+The 131xx catalog records now match the schemas, and the test reads the first JSON value from the validator output. `/timeline` app code was not changed.
 
-**Checks.** `npm run typecheck` clean. `npm test` 558 of 558. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11, both with `jsonschema` installed and with it absent. `python3 research/tools/validate.py` 0 errors with schema checks on. `npm run build` passes. `npm run test:e2e` (`CHROME_CHANNEL=chrome SOFTWARE_GL=1`) failed 2 of the timeline journeys: `timeline.spec.ts` “a Village row opens the Village in its year on the map” at desktop and phone. Those tests still expect `/explore?view=village&year=…`, while the row links now open `/village?year=1925`. That mismatch is already on main and is outside this catalog fix. `/timeline` was left unchanged.
+The two Playwright journeys “a Village row opens the Village in its year on the map” now expect `/village?year=…`, matching the Village page those row links already open.
+
+**Checks.** `npm run typecheck` clean. `npm test` 558 of 558. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11, both with `jsonschema` installed and with it absent. `python3 research/tools/validate.py` 0 errors with schema checks on. `npm run build` passes. The two updated Village-row Playwright tests passed at desktop and phone.
 
 # The island timeline · December 22, 2026
 

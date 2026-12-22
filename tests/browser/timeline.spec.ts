@@ -945,7 +945,7 @@ test.describe('after review', () => {
       const year = /year=(\d{4})/.exec((await link.getAttribute('href')) ?? '')![1]
       await link.click()
       await expect(page).toHaveURL(
-        (url) => url.pathname === '/explore' && url.searchParams.get('view') === 'village' && url.searchParams.get('year') === year,
+        (url) => url.pathname === '/village' && url.searchParams.get('year') === year,
       )
     })
 
