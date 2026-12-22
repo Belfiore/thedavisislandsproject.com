@@ -521,9 +521,11 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
      * first, so a view that takes in several new squares at once does not stall on them: the
      * others keep their plain form for a frame more. True while squares are still waiting. `all`
      * builds every square the view wants in this one call, for a scene that asks once for a view
-     * and not again each frame (the storm replay).
+     * and not again each frame (the storm replay). `keep` holds every square that has been built,
+     * rather than letting the longest out of view go: a scene that counts what it holds on the
+     * card needs that count to stand still once every square has been seen.
      */
-    detail(close: boolean, target: T.Vector3, reach: number, all = false) {
+    detail(close: boolean, target: T.Vector3, reach: number, all = false, keep = false) {
       turn++
       let next: Square | undefined,
         nearest = Infinity,
@@ -532,39 +534,49 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
       for (const s of squares) {
         const away = Math.hypot(s.at.x - target.x, s.at.z - target.z)
         const near = close && away < reach + square * 0.71
-        if (near) {
-          s.used = turn
-          if (!s.full) {
-            waiting++
-            wanted.push(s)
-            if (away < nearest) {
-              nearest = away
-              next = s
-            }
+        if (near) s.used = turn
+        // A square once wanted is still built when `keep` is set, even if the camera has
+        // already left: otherwise a slow tour can leave roofs unbuilt until a later pass.
+        if (!s.full && (near || (keep && s.used > 0))) {
+          waiting++
+          wanted.push(s)
+          if (away < nearest) {
+            nearest = away
+            next = s
           }
         }
         if (s.full) s.full.visible = near
         s.plain.visible = !near || !s.full
       }
       for (const s of all ? wanted : next ? [next] : []) {
+        const near = close && Math.hypot(s.at.x - target.x, s.at.z - target.z) < reach + square * 0.71
         s.full = draw(s.list, false)
-        s.plain.visible = false
+        // Shown for this frame even if the camera has left, so the card uploads the geometry
+        // now. The next call hides it again when the square is out of the close view.
+        s.full.visible = true
+        s.plain.visible = !near
         waiting--
       }
       // A long tour of the island would otherwise keep every square twice. The roofs longest
       // out of view are let go, and built again if the view returns.
-      const kept = squares.filter((s) => s.full).sort((a, b) => b.used - a.used)
-      for (const s of kept.slice(16)) {
-        if (s.full!.visible) continue
-        group.remove(s.full!)
-        s.full!.traverse((o) => {
-          if (!(o instanceof T.Mesh)) return
-          o.geometry.dispose()
-          if (o.material !== matt) (o.material as T.Material).dispose()
-        })
-        s.full = undefined
+      if (!keep) {
+        const kept = squares.filter((s) => s.full).sort((a, b) => b.used - a.used)
+        for (const s of kept.slice(16)) {
+          if (s.full!.visible) continue
+          group.remove(s.full!)
+          s.full!.traverse((o) => {
+            if (!(o instanceof T.Mesh)) return
+            o.geometry.dispose()
+            if (o.material !== matt) (o.material as T.Material).dispose()
+          })
+          s.full = undefined
+        }
       }
       return waiting > 0
+    },
+    /** Shows every roof square that has been built, so the card uploads it even if the camera has left. */
+    reveal() {
+      for (const s of squares) if (s.full) s.full.visible = true
     },
   }
 }

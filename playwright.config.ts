@@ -38,7 +38,7 @@ export default defineConfig({
         { command: 'npm run start -- --port ' + port, url: baseURL, timeout: 45000 },
         {
           command:
-            'env -u DIP_LOCAL_REVIEW -u DIP_TEST_FOLDER -u DIP_TEST_KEY -u RESIDENT_STORIES_FIXTURE -u RESIDENT_STORIES_FIXTURE_ADMINS npm run start -- --port ' +
+            'rm -rf .next-hosted && cp -a .next .next-hosted && env -u DIP_LOCAL_REVIEW -u DIP_TEST_FOLDER -u DIP_TEST_KEY -u RESIDENT_STORIES_FIXTURE -u RESIDENT_STORIES_FIXTURE_ADMINS NEXT_DIST_DIR=.next-hosted npm run start -- --port ' +
             (port + 1),
           url: 'http://127.0.0.1:' + (port + 1),
           timeout: 45000,

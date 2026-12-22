@@ -309,6 +309,60 @@ test('both storms play through lightning on one loop, keep their context and do 
   const chapter = (name: RegExp) =>
     theatre.locator('.theatreChapters').getByRole('button', { name })
   const storm = (name: RegExp) => theatre.locator('.theatreSwitch').getByRole('button', { name })
+  const canvas = theatre.locator('canvas')
+  /** Waits until the picture has finished the frames this view asked for and come to rest. */
+  async function rested() {
+    let last = ''
+    let same = 0
+    await expect
+      .poll(
+        async () => {
+          const roofs = await canvas.getAttribute('data-roofs')
+          const drawing = await canvas.getAttribute('data-drawing')
+          const flying = await canvas.getAttribute('data-moving')
+          const now = (await canvas.getAttribute('data-frames')) ?? ''
+          // A software frame can take several seconds. The same frame count then is a frame
+          // still being drawn, not a picture at rest. A flight still on its way has not yet
+          // asked for the roof squares the chapter's view wants.
+          if (drawing !== '0' || flying !== '0' || roofs !== 'ready' || now === '' || now !== last) {
+            last = now
+            same = 0
+          } else same++
+          return same
+        },
+        // A slow software frame can take more than a second, so a short pause is not rest.
+        { timeout: 60000, intervals: [500] },
+      )
+      .toBeGreaterThanOrEqual(6)
+  }
+  /**
+   * Geometry is counted only after the same settled chapter, once the card has uploaded what
+   * that view built. Three.js counts a geometry when it is first drawn, and roof squares are
+   * built as a close view needs them, so a count taken mid-tour depends on how far a slow
+   * renderer has got rather than on what a second tour left behind.
+   */
+  async function settled() {
+    await storm(/Helene/).click()
+    await chapter(/Afternoon calm/).click()
+    await rested()
+    let last = -1
+    let same = 0
+    await expect
+      .poll(
+        async () => {
+          const geo = (await stats()).geometries
+          if (geo === last) same++
+          else {
+            last = geo
+            same = 0
+          }
+          return same
+        },
+        { timeout: 20000, intervals: [400] },
+      )
+      .toBeGreaterThanOrEqual(3)
+    return stats(true)
+  }
   // The check for WebGL lets its context go at once: one context is kept, the replay's own.
   expect(await liveContexts(page)).toBe(1)
   await stats(true)
@@ -328,15 +382,19 @@ test('both storms play through lightning on one loop, keep their context and do 
         })
         await page.waitForTimeout(1800)
         await page.evaluate(() => window.__stormDebug!.hold(false))
+        // A slow flight can still be on its way, and roofs are built one square a frame.
+        // Waiting here makes both tours show the same views before the count is taken.
+        await rested()
       }
       await theatre.getByRole('slider', { name: /Time in the replay/ }).fill('300')
       await theatre.getByRole('button', { name: 'Play the replay' }).click()
       await page.waitForTimeout(4000)
       await theatre.getByRole('button', { name: 'Pause the replay' }).click()
+      await rested()
     }
   }
   await tour()
-  const first = await stats(true)
+  const first = await settled()
   const firstHeap = await heap()
   // Lightning flashed, and the scene still drew once a display frame.
   expect(first.flashes).toBeGreaterThan(0)
@@ -348,10 +406,7 @@ test('both storms play through lightning on one loop, keep their context and do 
     await storm(i % 2 ? /Helene/ : /Milton/).click()
     await page.waitForTimeout(300)
   }
-  await storm(/Helene/).click()
-  await chapter(/Afternoon calm/).click()
-  await page.waitForTimeout(2500)
-  const second = await stats(true)
+  const second = await settled()
   const secondHeap = await heap()
   expect(second.rendersPerVsync).toBe(1)
   expect(second.contextLost).toBe(0)
@@ -392,24 +447,30 @@ test('the picture draws less when frames run slow, and more again when there is 
   const start = await level()
   const narrow = await width()
   // A card quick at the middle levels and too slow at the top two: the picture climbs, tries the
-  // level that is too much, and comes back from it.
-  await page.evaluate(() => window.__stormDebug!.feed([60, 45, 15, 15, 15], 2500))
-  const climbed = await level()
+  // level that is too much, and comes back from it. The governor is fed in one turn, so the
+  // still picture's own frames are not mixed into the reckoning.
+  const climbed = await page.evaluate(() => {
+    window.__stormDebug!.feed([60, 45, 15, 15, 15], 2500)
+    return window.__stormStats!().engine!.quality
+  })
   expect(climbed).toBeLessThan(start)
   expect(climbed).toBeGreaterThanOrEqual(1)
-  expect(await width()).toBeGreaterThan(narrow)
+  await expect.poll(width).toBeGreaterThan(narrow)
   const changes = (await page.evaluate(() => window.__stormStats!())).levelChanges ?? []
   expect(changes.some((c) => c.why === 'a step up was too slow')).toBe(true)
   // Now the card is slower everywhere but the lowest level (a heavier storm, a hotter laptop): it
   // steps down a level at a time while each step helps, and draws fewer pixels.
   const fed = await page.evaluate(() => {
     const before = performance.now()
-    window.__stormDebug!.feed([70, 60, 50, 40, 15], 250)
-    return performance.now() - before
+    const quality = window.__stormDebug!.feed([70, 60, 50, 40, 15], 250)
+    return { ms: performance.now() - before, quality }
   })
-  expect(fed).toBeLessThan(5000)
+  expect(fed.ms).toBeLessThan(5000)
+  expect(fed.quality).toBe(4)
   expect(await level()).toBe(4)
-  expect(await width()).toBeLessThan(await canvas.evaluate((c) => c.clientWidth))
+  await expect
+    .poll(async () => (await width()) < (await canvas.evaluate((c) => c.clientWidth)))
+    .toBe(true)
   await expect(canvas).toHaveAttribute('data-quality', '4')
 })
 

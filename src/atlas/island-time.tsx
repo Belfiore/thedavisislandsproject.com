@@ -594,6 +594,9 @@ export function DayClock({
   const panel = useId()
   const chip = useRef<HTMLButtonElement>(null)
   const read = reading(at)
+  // Arrow keys can arrive faster than React re-renders. Each step is taken from the minute the
+  // last step chose, not from the minute of the last paint, or a run of keys loses some of them.
+  const minutesNow = useRef(read.minutes)
   const wall = wallOf(at)
   const today = wallOf(now)
   const bounds = yearAround(now)
@@ -601,6 +604,9 @@ export function DayClock({
   const on = eventsAt(at)
   // The time is read out when it settles, and once when the map goes live: not every minute after.
   const settled = live ? -1 : Math.floor(at / 60000)
+  useEffect(() => {
+    minutesNow.current = read.minutes
+  }, [at, read.minutes])
   useEffect(() => {
     if (fixed) return
     const timer = setTimeout(() => setSaid(spoken(at, live)), 350)
@@ -632,7 +638,7 @@ export function DayClock({
       return
     }
     if (!(e.target as HTMLElement).matches('input[type=range]') || e.altKey || e.ctrlKey || e.metaKey) return
-    const m = read.minutes
+    const m = minutesNow.current
     const snap = (to: number) => Math.round(to / sliderStep) * sliderStep
     const to =
       e.key === 'ArrowLeft' || e.key === 'ArrowDown'
@@ -650,6 +656,7 @@ export function DayClock({
                   : undefined
     if (to === undefined) return
     e.preventDefault()
+    minutesNow.current = Math.min(1439, Math.max(0, to))
     hold(instantOf(atMinutes(wall, to)))
   }
   const state = fixed ? 'Fixed light' : live ? 'Live' : 'Chosen time'

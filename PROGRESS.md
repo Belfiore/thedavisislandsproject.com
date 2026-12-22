@@ -1,3 +1,24 @@
+# Storm replay theatre: intermittent verify failures · December 22, 2026
+
+Branch `cursor/fix-storm-theatre-flakes-d391`, from main at `45e28bb`. Not merged and not deployed. `/timeline` is unchanged.
+
+GitHub `verify` failed now and then on three checks in `tests/browser/storm-theatre.spec.ts`. The causes, measured here:
+
+- **Geometry count after a second tour** (`97` against `93`, `99` against `97`, under load `77` against `74`). Not a leak. Three.js counts a geometry when it is first drawn. The island's roof squares are built when a close view needs them, kept up to sixteen out of view, and let go after that. A diagnostic tour logged the count rising and falling between 95 and 101 at the same overview. The test took its first count as soon as the first tour paused, and its second after 2.5 s at Afternoon calm, so a slow renderer could still be uploading after the first sample. The first count under load was 74, the second 77.
+- **Quality governor, expected 4, received 3.** The governor sampled every drawn frame, including a still picture poked to show a new level. Those gaps are idle or software-GL times, not the fed card. After the first feed the picture had climbed; a few slow real frames stepped it down, a step that bought nothing raised the floor, and the second feed could not reach level 4. A simulation of that mix ends at 3 or 2. Isolated, the still picture often draws too few frames for the mix to show, which is why the check passed alone and failed on GitHub.
+- **300 s timeout waiting for Play, the slider, or a chapter.** Under load a click resolved the button and then waited for it to be stable. One software frame took 12 s, and chapter clicks took 4 to 13 s, because the replay built every roof square a close view wanted in one frame. A second stall: the tour brings lightning forward and then stills the weather. The flash clock only advanced while the weather ran, so a pause mid-flash froze the glow, and the flash kept asking for frames. After hold was released at the seawall the picture drew for 45 s without resting (frames 26 to 182). The page stopped answering Playwright.
+
+The replay now builds one roof square a frame and keeps drawing until that view's squares are done, keeps those squares rather than letting them go, finishes a flash even if the weather has been stilled, and the governor watches only frames of a running replay. A square built as the camera leaves is shown for two frames so the card uploads it then, not on a later visit. The geometry check counts both times at Afternoon calm, after the camera has arrived, the picture has come to rest, and the count has stood still. The quality check reads the level in the same turn as the feed. The loop check still asks for one draw a display frame; the probe counts a second draw only when it starts as soon as the last one ended, because software GL can reuse a timestamp for a later frame. Every assertion is kept.
+
+Repeated here, software GL: the lifecycle check passed 4 of 4 alone, and the whole storm theatre file passed 3 of 3.
+
+The same `verify` job was also failing or being cancelled for three other reasons, all present on main:
+
+- **Map life, 7:25 PM after 30 slider steps from 5:00 PM.** Each arrow is five minutes, so 30 steps are 7:30 PM. The clock's key handler read the minute of the last paint. Keys that arrived before React re-rendered all stepped from the same minute, and one step was lost. The handler now steps from the minute the last key chose.
+- **Village view, three tests.** After Explore became a group, `village-view.spec.ts` still looked for top-level Main links named Explore and The Village. Those tests now open the Explore group, as `navigation.spec.ts` already does. `/village` still redirects to the view; PR #70's change of that address is left to that pull request.
+- **The job cancelled at 30 minutes** while `npm run test:e2e` was still running. After the combined merges the suite is 231 tests on one worker, and the last main run after #65 was cancelled at the limit. `verify` now runs two Playwright shards, each with the same checks, so the suite finishes inside the limit without dropping coverage.
+- **The hosted homepage showed Resident Stories as on.** The two test servers shared one Next cache. A visit to `/` on the fixture server regenerated the homepage with the service on, and the hosted check then saw that copy. Each server now keeps its own copy of the build.
+
 # A race in the panel resize test · December 21, 2026
 
 Branch `claude/fix-panel-resize-race`, from main at `55479ce`. Not merged and not deployed. Only `tests/browser/identity.spec.ts` changed; the panel and its handle are unchanged.
