@@ -1189,15 +1189,18 @@ test.describe('after the second review', () => {
 
   for (const size of sizes)
     test(`a row's photograph keeps its place when it fails, with its credit directly under it · ${size.name}`, async ({ page }) => {
+      // The rows of the three kinds ticked. A published Resident Story with a date and a cover adds a
+      // Neighbors' memories row with its own thumbnail, on the page but hidden while that kind is off.
+      const inShown = '[data-row]:is([data-category="maps"], [data-category="village"], [data-category="landmarks"]) [data-thumb]'
       const measure = () =>
-        page.locator('[data-row] [data-thumb]').evaluateAll((all) =>
+        page.locator(inShown).evaluateAll((all) =>
           all.map((box) => {
             const b = box.getBoundingClientRect()
             const credit = box.parentElement!.querySelector('figcaption')!.getBoundingClientRect()
             return { id: box.closest('[data-row]')!.id, height: Math.round(b.height), gap: Math.round(credit.top - b.bottom) }
           }),
         )
-      const thumbs = page.locator('[data-row] [data-thumb]')
+      const thumbs = page.locator(inShown)
       await open(page, size, '/timeline?show=maps,village,landmarks')
       expect(await thumbs.count()).toBe(3)
       for (const box of await thumbs.all()) {
@@ -1324,7 +1327,9 @@ test.describe('after the second review', () => {
   })
 
   test('the legend opened again from its pill fits a short window and scrolls inside · desktop', async ({ page }) => {
-    await open(page, { name: 'desktop', width: 1280, height: 600 })
+    // Short enough that the legend outgrows it whether Neighbors' memories shows a checkbox (a dated
+    // Resident Story is published) or the longer line that says why it has none.
+    await open(page, { name: 'desktop', width: 1280, height: 520 })
     await page.mouse.wheel(0, 1600)
     await expect(page.locator('.tmDock')).toHaveAttribute('data-state', 'pill')
     await page.locator('.tmPill').click()
@@ -1567,6 +1572,10 @@ test.describe('after the third review', () => {
       // The reader reads on past the card.
       await page.evaluate(() => scrollBy({ top: 1500, behavior: 'instant' }))
       const left = await page.evaluate(() => Math.round(scrollY))
+      // Chrome can record a scroll in the history entry up to a second late, so a Back taken sooner
+      // can leave the entry with the card's position, and Forward then restores that, even on a page
+      // with no script (6 of 20 times, measured; none of 10 after this pause). The reader rests.
+      await page.waitForTimeout(1500)
       await page.goBack()
       await expect(page).toHaveURL(/\/timeline$/)
       await page.goForward()
