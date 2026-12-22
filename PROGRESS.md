@@ -1,3 +1,18 @@
+# Atlas fidelity 2, phase 1: the controls over the map · December 22, 2026
+
+Branch `claude/gallant-planck-fs6y2b`, from main at `45e28bb`. Not merged and not deployed. Phase 1 of `docs/atlas-fidelity-2-prompt.md`; the map's drawing is unchanged but for the water on the street walk, and on a phone the island and the street are framed a little higher. The checklist and the before and after pictures are in `docs/pull-requests/atlas-fidelity-2/`.
+
+- **No note over today's map.** "Today · ±5 m" and the Village's "Modern map" are gone. The figure is still in the sidebar. Earlier years keep their note, which is the key to the hatching.
+- **The time of day is one bar.** The time, a slider and "Now", always in sight. The slider's track is that date's own night, low sun and daylight. The six quick times, the date row, the Map life switch and the sentence about today's buildings are gone. `?at=` and `?life=0` still work.
+- **The years are one long ruler.** 24 px a year, sliding under a fixed marker: dragged, thrown, tapped, turned by a wheel or a trackpad, or moved by the keys. The records are marked on it and the separate row of year buttons is gone. The Village has the same ruler.
+- **On a phone every control on the map is 44 px,** but for the marks on the ruler, which are 24 where two years with a record stand side by side. The step buttons reach the same years. The shortcuts list for mouse and keyboard is not shown on a phone.
+- **Small screens.** What lies over the map is laid out by the map's own size. No control is covered at 390 by 844, 390 by 664, 320 by 568, 768 by 1024 and 1440 by 900, on the island, in the Village, on the street walk and with a record open.
+- **Older faults found on the way and put right.** On a slow machine a press on the time slider or the year could be lost, because an older address came back after a newer one was written. The time and `life=0` were lost on the way into the Village. The browser's Back during a change of year was undone. A Village building's record ran 19 px off a 320 px screen. The top of an open record's Close button lay under the timeline, and the end of the phone's list of places lay under the map's edge. With no WebGL the time in Tampa stood still. On the street walk the bay was drawn over the road at some shapes of the screen.
+
+Checks on December 22, 2026, on the code as committed: `npm run typecheck` clean, `npm test` 518 of 518, `npm run build` passes, `npm run test:e2e` 262 of 262. The browser tests were run in two halves at the same time, with the Chromium already on the machine, because the one Playwright asks for could not be fetched. No test was skipped. The tests of what is gone (the open clock panel, the quick times, the Map life switch, the row of year buttons) were rewritten to hold the new rules.
+
+Known and left: nothing on the page stops the movement for a reader whose device does not ask for less motion (DECISIONS.md, "What moves has no switch").
+
 # A race in the panel resize test · December 21, 2026
 
 Branch `claude/fix-panel-resize-race`, from main at `55479ce`. Not merged and not deployed. Only `tests/browser/identity.spec.ts` changed; the panel and its handle are unchanged.
