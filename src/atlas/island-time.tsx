@@ -574,6 +574,7 @@ export function DayClock({
   onLife,
   onTime,
   onNow,
+  plain,
 }: {
   /** The instant the map is drawn at. */
   at: number
@@ -588,8 +589,13 @@ export function DayClock({
   onLife?: (on: boolean) => void
   onTime: (ms: number) => void
   onNow: () => void
+  /** In the phone Time sheet the clock is already open: the slider is the control, not a chip over the map. */
+  plain?: boolean
 }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(!!plain)
+  useEffect(() => {
+    if (plain) setOpen(true)
+  }, [plain])
   const [said, setSaid] = useState('')
   const panel = useId()
   const chip = useRef<HTMLButtonElement>(null)
@@ -673,8 +679,8 @@ export function DayClock({
   // The note in full on a wide screen; on a phone, as far as its colon.
   const [lead, rest = ''] = illustrative.split(': ')
   return (
-    <div className="dayClock" role="group" aria-label="Time of day in Tampa" data-open={open} data-mode={fixed ? 'fixed' : live ? 'live' : 'held'} onKeyDown={key}>
-      <div className="dayBar">
+    <div className={'dayClock' + (plain ? ' dayPlain' : '')} role="group" aria-label="Time of day in Tampa" data-open={plain || open} data-mode={fixed ? 'fixed' : live ? 'live' : 'held'} onKeyDown={key}>
+      {!plain && <div className="dayBar">
         <button ref={chip} className="dayChip" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)} title="Time of day">
           <Clock3 size={18} aria-hidden="true" />
           <span className="dayRead">
@@ -697,16 +703,16 @@ export function DayClock({
             Now
           </button>
         )}
-      </div>
+      </div>}
       {on.map((event) => (
         <p key={event.id} className="dayEvent" role="status">
           {eventLine(event)}
         </p>
       ))}
-      {open && (
+      {(plain || open) && (
         <div className="dayPanel" id={panel}>
           <p className="dayHead">
-            <b>Time of day in Tampa</b>
+            <b>{plain && !fixed ? read.time : 'Time of day in Tampa'}</b>
             <span>{live ? 'Live: following the real time' : fixed ? 'Fixed light: no time of day is drawn' : 'Showing a chosen time'}</span>
           </p>
           <div className="dayTrack">

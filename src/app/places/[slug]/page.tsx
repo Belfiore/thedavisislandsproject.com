@@ -238,7 +238,7 @@ export default async function PlacePage(props: Props) {
               ? 'What do photographs and architectural records tell us about the arcade?'
               : 'Explore this location on the modern map.'}
           </p>
-          {p.researchId && <small>{p.researchId}</small>}
+          {p.researchId && <small className="researchId">{p.researchId}</small>}
           <div className="actions">
             <Link className="primary" href={mapUrl(p)}>
               <Compass size={20} />

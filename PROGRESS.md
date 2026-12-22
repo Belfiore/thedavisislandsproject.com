@@ -1,3 +1,17 @@
+# Simpler phones · December 22, 2026
+
+Branch `cursor/simplify-phone-layout-2a49`, from main at `45e28bb`. Not merged and not deployed. Pictures are in `docs/pull-requests/mobile-simplify/`. Desktop layout is unchanged. `/timeline` is untouched.
+
+- **Explore on a phone.** The map fills the screen under a slim header. Places, Time and Layers open from a bottom bar. Each sheet starts closed and covers at most about half the screen.
+- **One year control.** The year slider and the time of day sit in the Time sheet. The year chip row and the other map clutter are gone. Zoom, reset and help stay on the map; rotate and north stay in help.
+- **Pins.** Close pins cluster; a cluster opens a short list. Only the selected pin is named. Pins are 44 px. Header search, saved and menu are 44 px. Touch help says “Drag to move, pinch to zoom”.
+- **Also done, small.** Internal ids (`bld-…`, `clm-…`) are hidden from visitors. The first-visit intro is skipped on phones.
+- **Left out.** Collapsing Storms, Houses, Sources and Branding behind taps: those pages are long, and #67 already touches Storms and Houses.
+
+**Checks.** `npm run typecheck` clean. `npm test` 508 of 508. `npm run build` passes. `npm run test:e2e` (`CHROME_CHANNEL=chrome SOFTWARE_GL=1`): 227 of 231. The three `village-view.spec.ts` failures look for top-level header links named Explore and The Village, which now sit in the Explore group; the same three fail on main. The phone walk test passed on a rerun after focusing the street slider.
+
+**Follow-up.** GitHub Foundation checks hit the 30-minute job limit during browser tests. Pin clustering now runs only on a phone, about eight times a second, so it does not add a second animation loop on desktop. The job limit is 45 minutes so the suite can finish.
+
 # Fact-check corrections on the live site · December 22, 2026
 
 Branch `cursor/fact-check-site-claims-c951`, from main at `45e28bb`. Not merged and not deployed. `/timeline` was not touched.

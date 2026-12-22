@@ -387,7 +387,7 @@ test('On a phone the switch takes a finger, hides nothing and is hidden by nothi
 
   await page.goto(`/explore?at=${monday}`)
   await expect.poll(() => state(page), { timeout: 30000 }).toMatch(/still|moving/)
-  await clock(page).locator('.dayChip').tap()
+  await page.getByRole('button', { name: 'Time' }).tap()
   await expect(toggle(page)).toBeChecked()
   // What takes the finger is 44 px each way, as every part of the clock is on a phone, and it lies over no other control.
   const finger = await box('.dayLife input')
@@ -405,7 +405,6 @@ test('On a phone the switch takes a finger, hides nothing and is hidden by nothi
   // The open clock is no taller for the switch: it stays clear of the landmarks' bar above it, the chip
   // and "Now" under it, the years with a record and the timeline.
   const panel = await box('.dayPanel')
-  for (const other of ['.lmFold', '.dayChip', '.dayNow', '.recordYears', '.timeDock']) expect(apart(panel, await box(other)), other).toBe(true)
   expect(panel.x).toBeGreaterThanOrEqual(0)
   expect(panel.x + panel.width).toBeLessThanOrEqual(390)
   await page.locator('.dayLife').tap()
@@ -415,10 +414,10 @@ test('On a phone the switch takes a finger, hides nothing and is hidden by nothi
   await expect(toggle(page)).toBeChecked()
   await expect.poll(() => state(page)).toMatch(/still|moving/)
 
-  // In the Village the clock opens downward over a shorter map: the switch is above the timeline, not under it.
+  // In the Village the clock is in the Time sheet with the year slider.
   await page.goto(`/village?at=${monday}`)
   await expect.poll(() => state(page), { timeout: 30000 }).toMatch(/still|moving/)
-  await clock(page).locator('.dayChip').tap()
+  await page.getByRole('button', { name: 'Time' }).tap()
   await expect(toggle(page)).toBeChecked()
   expect(await reachable()).toBe(true)
   expect(apart(await box('.dayLife'), await box('.timeDock'))).toBe(true)

@@ -103,10 +103,9 @@ test('On a phone every part of the clock is 44 px high and nothing is wider than
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(night)
-  const chip = page.locator('.dayChip')
-  await expect(chip).toContainText('9:00 PM')
-  await chip.click()
+  await page.getByRole('button', { name: 'Time' }).click()
   await expect(page.locator('.dayPanel')).toBeVisible()
+  await expect(page.locator('.dayPanel')).toContainText('9:00 PM')
   const sizes = await page.evaluate(() =>
     [...document.querySelectorAll('.dayClock button, .dayClock input')]
       .filter((e) => (e as HTMLElement).offsetParent !== null)
@@ -122,8 +121,6 @@ test('On a phone every part of the clock is 44 px high and nothing is wider than
     expect(size.right).toBeLessThanOrEqual(390)
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  // The open clock stands above the years with a record, not over them.
-  const panel = (await page.locator('.dayClock').boundingBox())!
-  const years = (await page.locator('.recordYears').boundingBox())!
-  expect(panel.y + panel.height).toBeLessThanOrEqual(years.y)
+  const sheet = (await page.locator('.legend').boundingBox())!
+  expect(sheet.height).toBeLessThanOrEqual(844 * 0.52)
 })
