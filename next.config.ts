@@ -10,14 +10,6 @@ const config: NextConfig = {
   // The Resident Stories tab is its own page; this older form of its address still works.
   async redirects() {
     return [
-      // The Village is a view of the one map. Its address stays: /village opens the view, and the
-      // query it carries (building, walk, m, year) is passed through. Temporary, so the owner can
-      // still choose to make /village the view's own address again.
-      {
-        source: '/village',
-        destination: '/explore?view=village',
-        permanent: false,
-      },
       {
         source: '/stories',
         has: [{ type: 'query', key: 'tab', value: 'residents' }],
