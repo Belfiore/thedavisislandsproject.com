@@ -482,8 +482,15 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     // The address has caught up, unless the slider has moved again since.
     if (!saving.current) setSlide(undefined)
     if (!turning.current) setDial(undefined)
-    if (!clocking.current) setAhead(undefined)
-  }, [params])
+    // A slow run of arrow keys writes the address more than once. An earlier write can arrive
+    // after a later key, and must not put the clock back to that earlier minute.
+    if (clocking.current || !ahead || now === undefined) return
+    const shown = showingOf(params.get('at'), now)
+    const caughtUp =
+      shown.mode === ahead.mode &&
+      (shown.mode !== 'held' || ahead.mode !== 'held' || Math.floor(shown.at / 60000) === Math.floor(ahead.at / 60000))
+    if (caughtUp) setAhead(undefined)
+  }, [params, ahead, now])
   useEffect(
     () => () => {
       clearTimeout(saving.current)

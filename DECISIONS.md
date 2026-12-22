@@ -933,8 +933,10 @@ drawn as often as one full of them.
 - **It is a compromise, not a return to rest.** The view is still drawn five times a second so
   that a car coming into it is met at the edge. Coming fully to rest needs the movers to say when
   the next of them will arrive, which they do not yet do.
-- **A held hour keeps its pace.** The movers' clock advances by at most 250 ms a frame, so a
-  200 ms wait and a frame still add up to less than a stride, and a test holds that.
+- **A held hour keeps its pace.** While anything that moves is in sight, the movers' clock
+  advances by at most 250 ms a frame, so a hitch does not throw everything forward. With nothing
+  in or near the view, a look follows the time it took: a slow frame would otherwise leave the
+  hour behind, and what comes into the view would be met late. Nothing was on screen to jump.
 - **A thing that stands where it is does not count** once it has come: a parked car asks for no
   frame.
 

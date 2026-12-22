@@ -16,7 +16,7 @@ import { boatAway } from './day-rhythm'
 import { nightOf } from './day-clock'
 import { lampGlow } from './lamps'
 import { islandLife, type IslandLife } from './life'
-import { simClock } from './life/schedule'
+import { simClock, stride as clockStride } from './life/schedule'
 import { waterLife, type FarWater } from './life/waterways'
 import { airLife } from './life/airways'
 import { shipLife } from './life/shipping'
@@ -483,7 +483,9 @@ export function start(
     }
     // Things move in a frame the same way the water does: where the level draws motion, the page is in sight and the machine keeps up.
     const moving = level.flow && !reduced.matches && !document.hidden && seen && !labouring()
-    const sim = motion.step(at, hours.live, moving, time)
+    // Nothing in or near the view on the last look: a slow frame must not leave a held hour behind,
+    // or what comes into the view is met late. The stride still holds while anything is in sight.
+    const sim = motion.step(at, hours.live, moving, time, nearby ? clockStride : Infinity)
     dock(sim, true)
     const rigged = light.map
     stirring =

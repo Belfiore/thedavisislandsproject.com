@@ -23,6 +23,16 @@ test('held, the movers run on from the held time by the time each frame took', (
   assert.equal(clock.run, 0)
 })
 
+test('with nothing in sight a long look still keeps a held hour to its pace', () => {
+  const clock = simClock()
+  assert.equal(clock.step(5000, false, true, 100), 5000)
+  // The stride would have counted this three-second look as a quarter of a second.
+  assert.equal(clock.step(5000, false, true, 3100, Infinity), 8000)
+  assert.equal(clock.run, 3000)
+  // Caught up out of sight, the movers are not faded as after a jump.
+  assert.equal(clock.arrive(true, 3100), 1)
+})
+
 test('where nothing may move the held clock does not run on', () => {
   const clock = simClock()
   clock.step(5000, false, false, 0)

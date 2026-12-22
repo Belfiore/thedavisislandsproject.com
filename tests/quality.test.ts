@@ -115,6 +115,7 @@ test('quality: with nothing that moves in sight the view is looked at a few time
   assert.equal(paceFor(true), 30)
   // Everything that moves is out of sight: at most five looks a second.
   assert.ok(paceFor(false) >= 200)
-  // The movers' clock runs on by the time a frame took, up to its stride. A look and the display's own frame fit inside it.
+  // While anything is in sight the clock still takes at most a stride a frame. Out of sight a look
+  // follows the time it took, so a slow frame does not leave a held hour behind.
   assert.ok(paceFor(false) + 2 * (1000 / 60) < stride)
 })
