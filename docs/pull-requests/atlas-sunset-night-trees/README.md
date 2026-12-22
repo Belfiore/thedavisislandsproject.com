@@ -48,4 +48,4 @@ Run on this branch, software rendering where the browser is used.
 - `npm run typecheck`: clean
 - `npm test`: 508 of 508
 - `npm run build`: succeeds
-- `npm run test:e2e`: see the pull request
+- `npm run test:e2e` (`CHROME_CHANNEL=chrome SOFTWARE_GL=1`): **228 of 231.** The kept-picture light test, the day clock, map life and the East Davis walk all passed. The three failures are in `village-view.spec.ts`: they look for top-level Main links named Explore and The Village, which the header now keeps inside the Explore group. This branch does not change the header or those tests.

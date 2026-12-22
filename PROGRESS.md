@@ -6,7 +6,7 @@ Branch `cursor/atlas-sunset-night-trees-33dd`, from main at `45e28bb`. Not merge
 - **Night trees.** Oak leaf cards speckled at night. After dark the map draws the plain crowns instead, which have no cut-out edges. Daylight close-ups still draw the leaves.
 - Vehicle, boat and people sizes, the cruise ship, tug and police boat, the phone time panel and `/timeline` are unchanged.
 
-**Checks.** `npm run typecheck` clean. `npm test` 508 of 508. `npm run build` passes. Browser pictures taken at 1440 and 390. Full `npm run test:e2e` result is in the pull request.
+**Checks.** `npm run typecheck` clean. `npm test` 508 of 508. `npm run build` passes. Browser pictures taken at 1440 and 390. `npm run test:e2e` 228 of 231: the three failures are `village-view.spec.ts` looking for header links that now sit in the Explore group, which this branch does not touch. The atlas light, day clock, map life and walk tests passed.
 
 # A race in the panel resize test · December 21, 2026
 
