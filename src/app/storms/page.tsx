@@ -165,8 +165,8 @@ export default async function StormsPage() {
           <h2 id="footageTitle">The water on camera</h2>
           <p>
             The gauges and the flood model say how high the bay rose. These clips show the streets.
-            Helene’s surge is the first; a FOX 13 report of the same night, and drone video of the
-            2023 flooding, follow as links.
+            Helene’s surge is the first; reports of the aftermath, the empty island before Milton,
+            residents a year later, and drone video of the 2023 flooding follow as links.
           </p>
         </div>
         <LinkedVideos slug="storms" group={stormVideos} embed />

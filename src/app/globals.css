@@ -96,6 +96,9 @@ h3 {
 .skip:focus {
   top: 10px;
 }
+#main:focus {
+  outline: none;
+}
 .header,
 footer {
   display: flex;
@@ -861,6 +864,17 @@ dialog::backdrop {
     --gutter: 6vw;
     --header: 70px;
   }
+  .searchTrigger,
+  .savedLink,
+  .menu {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .savedLink {
+    width: 44px;
+    height: 44px;
+  }
   .brand {
     --logo: 46px;
   }
@@ -979,6 +993,19 @@ dialog::backdrop {
   }
   .searchBody input {
     font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .header {
+    padding-inline: 10px;
+  }
+  .brand {
+    margin-right: 4px;
+    --logo: 36px;
+  }
+  .savedLink,
+  .menu {
+    margin-left: 4px;
   }
 }
 @media (max-width: 375px) {
@@ -1379,11 +1406,9 @@ dialog::backdrop {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.claimKey {
-  display: inline-block;
-  margin-left: 10px;
-  letter-spacing: 0.03em;
-  font-size: 11px;
+.claimKey,
+.researchId {
+  display: none;
 }
 .dispute {
   padding: 24px 28px 5px;

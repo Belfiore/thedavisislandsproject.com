@@ -1,5 +1,5 @@
 'use client'
-import { useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useRef, useState, useEffect } from 'react'
 import {
   ArrowUpRight,
@@ -35,9 +35,10 @@ import { atPlace } from '@/content/photographs'
 import { places, placeBySlug, present, recordAt, type Place } from '@/content/records'
 import { entryBySlug, spotPlace } from '@/content/directory'
 import { categoryLabel, type CategoryKey } from '@/content/directory-filter'
-import { landmarkWanted, openYear } from '@/content/place-layer'
+import { landmarkWanted, openYear, spotsAt } from '@/content/place-layer'
 import { storyBySlug, type StoryAnchor } from '@/content/story-places'
 import { StoryCard, StoryPins, YearStories, storyView, toldAt } from './story-layer'
+import { swimCaption, swimShown, swimSlug } from './wainwright'
 import { type AtlasData, type Building } from './geo'
 import { Footprints, ChevronLeft } from 'lucide-react'
 import { length } from './street/route'
@@ -52,8 +53,12 @@ import type { AtlasMemories } from '@/resident-stories/types'
 import { houseBySlug, type House } from '@/content/houses'
 import { HouseDrawer, HousePins, marksOf, shownHouses } from './houses-layer'
 import { TimelineYear } from '@/components/timeline/year-link'
+import { usePhone } from './phone'
+import { PhoneBar, type PhoneSheet } from './phone-bar'
+import { PinClusters } from './pin-cluster'
 import './atlas.css'
 import './village-view.css'
+import './phone.css'
 
 // A landmark's story and photographs arrive with its drawer, the first time one is opened.
 const StoryDrawer = dynamic(() => import('@/components/landmarks/drawer'), {
@@ -66,14 +71,20 @@ const siteAt = (target?: Place | Building) =>
 
 export default function Atlas({ memories }: { memories?: AtlasMemories }) {
   const params = useSearchParams()
-  // The Village is a view of the one map (`?view=village`): East Davis Boulevard building by building
-  // from 1925, on today's ground. /village redirects here and keeps its query (next.config.ts).
-  const village = params.get('view') === 'village'
+  const pathname = usePathname()
+  // The Village is a view of the one map: East Davis Boulevard building by building from 1925, on
+  // today's ground. /village is its own address, and /explore?view=village opens the same view.
+  const village = pathname === '/village' || params.get('view') === 'village'
+  // Stay on /village while the Village view is open; every other map address is /explore.
+  const atlasPath = (inVillage: boolean) => (inVillage && pathname === '/village' ? '/village' : '/explore')
   const [data, setData] = useState<AtlasData>()
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [help, setHelp] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const [stageEl, setStageEl] = useState<HTMLDivElement | null>(null)
   const engine = useRef<ReturnType<typeof start> | null>(null)
+  const phone = usePhone()
+  const [sheet, setSheet] = useState<PhoneSheet | null>(null)
   // The measured buildings that stand where a mapped block was drawn, once the island data is in.
   const [measured, setMeasured] = useState<(way: number) => IslandBuilding[]>()
   const side = useRef<HTMLElement>(null)
@@ -168,7 +179,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
   // `?cam=east,south,zoom,bearing,tilt` opens the map on one exact view, for checking the drawing.
   const camera = params.get('cam')?.split(',').map(Number)
   const aim = mark ? { id: mark.slug, ...viewOf(mark) } : essayView ? { id: 'story-' + essay!.slug, ...essayView } : undefined
-  const view: View = { place, building, landmark: aim, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots }
+  const view: View = { place, building, landmark: aim, year, village, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots, stories: storiesOn }
   // The time of day is drawn for today's island only: an earlier year keeps its own still light.
   // `?at=2026-12-19T19:00` is a chosen time on Tampa's clock; with none the map follows the real time.
   const timed = year === present
@@ -326,7 +337,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     const elsewhere =
       !!selection && typeof selection !== 'string' && !found && typeof selection.id === 'string' && !(selection as Place).district
     const inView = village && !elsewhere
-    const query = new URLSearchParams(inView ? { view: 'village' } : undefined)
+    const query = new URLSearchParams(inView && pathname !== '/village' ? { view: 'village' } : undefined)
     if (!inView || date !== present) query.set('year', String(date))
     if (found) query.set('building', found)
     else if (selection && typeof selection !== 'string')
@@ -343,10 +354,12 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
       query.set('walk', stops[index].key)
       if (station !== stops[index].s) query.set('m', String(station))
     }
-    const url = location.pathname + '?' + query
+    const search = query.toString()
+    const url = atlasPath(inView) + (search ? '?' + search : '')
     if (location.pathname + location.search === url) engine.current?.reset()
     else window.history.pushState(null, '', url)
     setHelp(false)
+    if (selection) setSheet(null)
   }
   /**
    * Opens the Village view, on a building's record if one is given. The year is kept from 1925, the
@@ -354,10 +367,11 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
    */
   function toVillage(id?: string) {
     settle()
-    const query = new URLSearchParams({ view: 'village' })
+    const query = new URLSearchParams(pathname === '/village' ? undefined : { view: 'village' })
     if (year !== present && year >= first) query.set('year', String(year))
     if (id) query.set('building', id)
-    window.history.pushState(null, '', location.pathname + '?' + query)
+    const search = query.toString()
+    window.history.pushState(null, '', atlasPath(true) + (search ? '?' + search : ''))
     setHelp(false)
   }
   /** Leaves the Village view for the whole island, in the year shown, with the island's switches. */
@@ -367,18 +381,19 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     if (year !== present) query.set('year', String(year))
     for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
     const search = query.toString()
-    window.history.pushState(null, '', location.pathname + (search ? '?' + search : ''))
+    window.history.pushState(null, '', atlasPath(false) + (search ? '?' + search : ''))
     setHelp(false)
   }
   /** Flies to a landmark and opens its story, or closes it, keeping the year shown unless told another. */
   function visit(slug?: string, date = year) {
+    if (slug) setSheet(null)
     settle()
     const query = new URLSearchParams()
     if (slug) query.set('landmark', slug)
     if (date !== present) query.set('year', String(date))
     for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
     const search = query.toString()
-    const url = location.pathname + (search ? '?' + search : '')
+    const url = atlasPath(false) + (search ? '?' + search : '')
     if (location.pathname + location.search === url) engine.current?.reset()
     else window.history.pushState(null, '', url)
     setHelp(false)
@@ -406,7 +421,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     if (year !== present) query.set('year', String(year))
     for (const k of kept) if (params.has(k)) query.set(k, params.get(k)!)
     const search = query.toString()
-    const url = location.pathname + (search ? '?' + search : '')
+    const url = atlasPath(village && !slug) + (search ? '?' + search : '')
     if (location.pathname + location.search === url) engine.current?.reset()
     else window.history.pushState(null, '', url)
     setHelp(false)
@@ -436,6 +451,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
   function showSpot(key: string) {
     setFilter({ ...everyPlace, spot: key })
     setTab('places')
+    setSheet('places')
     if (place || building || mark || house || essay) go()
     requestAnimationFrame(() => {
       const aside = side.current
@@ -483,8 +499,15 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     // The address has caught up, unless the slider has moved again since.
     if (!saving.current) setSlide(undefined)
     if (!turning.current) setDial(undefined)
-    if (!clocking.current) setAhead(undefined)
-  }, [params])
+    // A slow run of arrow keys writes the address more than once. An earlier write can arrive
+    // after a later key, and must not put the clock back to that earlier minute.
+    if (clocking.current || !ahead || now === undefined) return
+    const shown = showingOf(params.get('at'), now)
+    const caughtUp =
+      shown.mode === ahead.mode &&
+      (shown.mode !== 'held' || ahead.mode !== 'held' || Math.floor(shown.at / 60000) === Math.floor(ahead.at / 60000))
+    if (caughtUp) setAhead(undefined)
+  }, [params, ahead, now])
   useEffect(
     () => () => {
       clearTimeout(saving.current)
@@ -559,10 +582,10 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
     if (status === 'ready') engine.current?.life(lifeOn)
   }, [status, lifeOn])
   useEffect(() => {
-    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: aim, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots })
+    if (status === 'ready') engine.current?.update({ place, year, village, building, landmark: aim, walk, water, scale, shade, camera, houses: layer, house: house?.point, compare, lots, stories: storiesOn })
     // `aim` follows `mark`, and `lots` follows `lotsAt` and `lotsNext`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [place, building, mark, essay, year, status, village, index, station, water, scale, shade, layer, house, compare, lotsAt, lotsNext])
+  }, [place, building, mark, essay, year, status, village, index, station, water, scale, shade, layer, house, compare, lotsAt, lotsNext, storiesOn])
   // The lot readings are fetched the first time a year with lots is shown.
   const lotsFetched = useRef(false)
   useEffect(() => {
@@ -650,8 +673,53 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
       ?.focus({ preventScroll: true })
   }, [selection, village])
   return (
-    <div className={'atlas ' + (village ? 'village' : 'islandTime') + (site ? ' selected story' : place || building || house || mark || essay ? ' selected' : '')}>
+    <div
+      className={'atlas ' + (village ? 'village' : 'islandTime') + (site ? ' selected story' : place || building || house || mark || essay ? ' selected' : '')}
+      data-sheet={phone && sheet && !(site || place || building || house || mark || essay) ? sheet : undefined}
+    >
       <aside className="legend" ref={side}>
+        {phone && sheet && !(site || place || building || house || mark || essay) && (
+          <div className="phoneSheetBar">
+            <b>{sheet === 'places' ? (village ? 'Buildings' : 'Places') : sheet === 'time' ? 'Time' : 'Layers'}</b>
+            <button type="button" onClick={() => setSheet(null)} aria-label="Close the sheet">
+              Close
+            </button>
+          </div>
+        )}
+        {phone && sheet === 'time' && !(site || place || building || house || mark || essay) && (
+          <>
+            {village ? (
+              <TimeDock
+                year={year}
+                period={year === present ? 'present' : 'past'}
+                count={villageRecord.buildings.filter((b) => lotAt(b.id, year) !== 'none').length}
+                onYear={turn}
+                onPeriod={timeTo}
+              />
+            ) : (
+              <IslandDock year={year} onYear={turn} onRecord={toRecord} />
+            )}
+            {timed && showing && now !== undefined && status !== 'loading' && (
+              <DayClock
+                at={showing.mode === 'held' ? showing.at : now}
+                now={now}
+                live={showing.mode === 'live'}
+                fixed={showing.mode === 'fixed'}
+                still={status === 'failed'}
+                life={lifeOn}
+                onLife={(on) => setSwitch('life', on)}
+                onTime={(ms) => setClock({ mode: 'held', at: ms })}
+                onNow={() => setClock({ mode: 'live' })}
+                plain
+              />
+            )}
+          </>
+        )}
+        {phone && village && sheet === 'layers' && !site && (
+          <section className="villageLayers">
+            <p>The Village draws East Davis building by building on today’s ground. Walk East Davis from the button on the map.</p>
+          </section>
+        )}
         {house ? (
           <HouseDrawer
             house={house}
@@ -839,7 +907,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
         )}
       </aside>
       <div className="mapWrap">
-        <div className="stage">
+        <div className="stage" ref={setStageEl}>
           <canvas
             aria-label="Interactive 3D map of Davis Islands. Arrow keys move the map, plus and minus zoom. The place list gives every record without the map."
             tabIndex={0}
@@ -893,7 +961,38 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           {status === 'ready' && storiesOn && (
             <StoryPins year={year} match={storyKept} active={essay?.slug} hovered={pointedAt} onSelect={openStory} onHover={setPointedAt} />
           )}
+          {status === 'ready' && swimShown(year, storiesOn) && !village && !walk && (
+            <button
+              type="button"
+              className={'wainwrightPin' + (essay?.slug === swimSlug ? ' active' : '')}
+              data-wainwright-pin={swimSlug}
+              aria-label="Island Story: The Olympian who swam around Davis Islands. Helen Wainwright, drawn swimming around the islands"
+              aria-pressed={essay?.slug === swimSlug}
+              onClick={() => openStory(swimSlug)}
+              style={{ visibility: 'hidden' }}
+            >
+              <i aria-hidden="true" />
+              <span className="lmPinLabel" aria-hidden="true">
+                Island Story · Helen Wainwright
+              </span>
+            </button>
+          )}
           {layer && status === 'ready' && <HousePins list={pinned} selected={house} onSelect={openHouse} />}
+          {phone && status === 'ready' && (
+            <PinClusters
+              stage={stageEl}
+              onOpen={(kind, id) => {
+                if (kind === 'landmark') visit(id)
+                else if (kind === 'event') openEvent(id)
+                else if (kind === 'house') houseQuery({ house: id }, true)
+                else {
+                  const spot = spotsAt(year).find((s) => s.key === id)
+                  if (spot?.entries.length === 1) openPlace(spot.entries[0].slug)
+                  else showSpot(id)
+                }
+              }}
+            />
+          )}
           {/* Close over East Davis from 1925 on, the map offers the Village view (scene.ts says when). */}
           {!village && !walk && status === 'ready' && year >= first && (
             <button className="villageChip" data-village-chip onClick={() => toVillage()}>
@@ -965,6 +1064,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                 <Minus />
               </button>
               <button
+                className="phoneExtra"
                 aria-label="Rotate left"
                 title="Rotate left"
                 onClick={() => engine.current?.rotate(-0.52)}
@@ -972,6 +1072,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                 <RotateCcw />
               </button>
               <button
+                className="phoneExtra"
                 aria-label="Rotate right"
                 title="Rotate right"
                 onClick={() => engine.current?.rotate(0.52)}
@@ -980,7 +1081,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
               </button>
               {!walk && (
                 <button
-                  className="compass"
+                  className="compass phoneExtra"
                   aria-label="Face north"
                   title="Face north"
                   onClick={() => engine.current?.north()}
@@ -1038,10 +1139,29 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                   were made, and USGS surveys from 1942 to 1995. The note on the map says which,
                   and how accurate.
                 </p>
+                {phone && !walk && (
+                  <div className="phoneMapActs">
+                    <button type="button" onClick={() => engine.current?.rotate(-0.52)}>
+                      Rotate left
+                    </button>
+                    <button type="button" onClick={() => engine.current?.rotate(0.52)}>
+                      Rotate right
+                    </button>
+                    <button type="button" onClick={() => engine.current?.north()}>
+                      Face north
+                    </button>
+                  </div>
+                )}
               </section>
             )}
           </>
         )}
+        {phone && village && !site && status === 'ready' && (
+          <button className="viewBack mapBack" onClick={toIsland} data-view-back>
+            <ChevronLeft size={18} aria-hidden="true" /> The whole island
+          </button>
+        )}
+        {phone && status === 'ready' && <p className="touchHint">Drag to move, pinch to zoom</p>}
         {status === 'ready' && (
           <details className="hint">
             <summary>
@@ -1166,7 +1286,12 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
         ) : (
           <LandNote year={year} compare={compare} />
         )}
-        {timed && showing && now !== undefined && status !== 'loading' && (
+        {status === 'ready' && swimShown(year, storiesOn) && !village && !walk && !essay && (
+          <p className="swimCaption" data-wainwright-caption>
+            {swimCaption}
+          </p>
+        )}
+        {!phone && timed && showing && now !== undefined && status !== 'loading' && (
           <DayClock
             at={showing.mode === 'held' ? showing.at : now}
             now={now}
@@ -1179,7 +1304,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
             onNow={() => setClock({ mode: 'live' })}
           />
         )}
-        {village && (
+        {!phone && village && (
           <TimeDock
             year={year}
             period={year === present ? 'present' : 'past'}
@@ -1188,7 +1313,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
             onPeriod={timeTo}
           />
         )}
-        {!village && (
+        {!phone && !village && (
           <>
             <RecordYears year={year} onRecord={toRecord} />
             <IslandDock year={year} onYear={turn} onRecord={toRecord} />
@@ -1198,6 +1323,21 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
           © OpenStreetMap contributors
         </a>
       </div>
+      {phone && (
+        <PhoneBar
+          sheet={sheet}
+          onSheet={(next) => {
+            if (site || place || building || house || mark || essay) {
+              if (mark) visit()
+              else if (house) houseQuery({ house: null }, true)
+              else if (essay) openStory()
+              else go()
+            }
+            setSheet(next)
+          }}
+          yearLabel={year === present ? 'Today' : String(year)}
+        />
+      )}
     </div>
   )
 }

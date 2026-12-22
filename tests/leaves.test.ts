@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { crown, leafBytes, oak, placing, type Plant } from '../src/atlas/flora'
+import { crown, leafBytes, leavesNight, oak, placing, type Plant } from '../src/atlas/flora'
 
 test('leaves: the sheet is three boughs and a solid square, the same on every visit, with clear air round each bough', () => {
   const { data, size } = leafBytes()
@@ -38,6 +38,8 @@ test('leaves: the sheet is three boughs and a solid square, the same on every vi
   assert.equal(solid.tone, 1)
   // Clear air carries the leaves' mean tone, not white: a card seen small takes no pale fringe.
   assert.ok(data[0] < 240 && data[3] === 0)
+  // Night darkening of the cards is off until the scene sets it: a day picture is the old one.
+  assert.equal(leavesNight.value, 0)
 })
 
 test('leaves: a near oak is hearts and limbs under a shell of leaf cards, and only the solid part casts the shadow', () => {

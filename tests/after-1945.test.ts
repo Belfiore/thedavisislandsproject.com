@@ -120,6 +120,7 @@ test('confirmed videos are linked, not copied, and photographs stay at their arc
   assert.ok(ids.includes('vid-1948-full'))
   assert.ok(ids.includes('vid-1948-excerpt'))
   assert.ok(ids.includes('vid-2007-makeover'))
+  assert.ok(ids.includes('vid-2016-iteam'))
   for (const link of seriesLinks) {
     assert.match(link.page, /^https:\/\//)
     assert.match(link.rightsLabel, /Link only/)

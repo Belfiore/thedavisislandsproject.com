@@ -574,6 +574,7 @@ export function DayClock({
   onLife,
   onTime,
   onNow,
+  plain,
 }: {
   /** The instant the map is drawn at. */
   at: number
@@ -588,19 +589,41 @@ export function DayClock({
   onLife?: (on: boolean) => void
   onTime: (ms: number) => void
   onNow: () => void
+  /** In the phone Time sheet the clock is already open: the slider is the control, not a chip over the map. */
+  plain?: boolean
 }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(!!plain)
+  useEffect(() => {
+    if (plain) setOpen(true)
+  }, [plain])
   const [said, setSaid] = useState('')
   const panel = useId()
   const chip = useRef<HTMLButtonElement>(null)
   const read = reading(at)
+  // Arrow keys can arrive faster than React re-renders. Each step is taken from the minute the
+  // last step chose, not from the minute of the last paint, or a run of keys loses some of them.
+  const minutesNow = useRef(read.minutes)
+  // The minute last asked for. A paint of an earlier minute is the parent catching up, and must
+  // not put the next arrow back to that earlier minute.
+  const asked = useRef<number | null>(null)
   const wall = wallOf(at)
   const today = wallOf(now)
   const bounds = yearAround(now)
-  const hold = (ms: number) => onTime(Math.min(bounds.to, Math.max(bounds.from, ms)))
+  const hold = (ms: number) => {
+    const next = Math.min(bounds.to, Math.max(bounds.from, ms))
+    asked.current = reading(next).minutes
+    minutesNow.current = asked.current
+    onTime(next)
+  }
   const on = eventsAt(at)
   // The time is read out when it settles, and once when the map goes live: not every minute after.
   const settled = live ? -1 : Math.floor(at / 60000)
+  useEffect(() => {
+    if (live || asked.current === null || read.minutes === asked.current) {
+      minutesNow.current = read.minutes
+      asked.current = null
+    }
+  }, [read.minutes, live])
   useEffect(() => {
     if (fixed) return
     const timer = setTimeout(() => setSaid(spoken(at, live)), 350)
@@ -632,7 +655,7 @@ export function DayClock({
       return
     }
     if (!(e.target as HTMLElement).matches('input[type=range]') || e.altKey || e.ctrlKey || e.metaKey) return
-    const m = read.minutes
+    const m = minutesNow.current
     const snap = (to: number) => Math.round(to / sliderStep) * sliderStep
     const to =
       e.key === 'ArrowLeft' || e.key === 'ArrowDown'
@@ -650,14 +673,14 @@ export function DayClock({
                   : undefined
     if (to === undefined) return
     e.preventDefault()
-    hold(instantOf(atMinutes(wall, to)))
+    hold(instantOf(atMinutes(wall, Math.min(1439, Math.max(0, to)))))
   }
   const state = fixed ? 'Fixed light' : live ? 'Live' : 'Chosen time'
   // The note in full on a wide screen; on a phone, as far as its colon.
   const [lead, rest = ''] = illustrative.split(': ')
   return (
-    <div className="dayClock" role="group" aria-label="Time of day in Tampa" data-open={open} data-mode={fixed ? 'fixed' : live ? 'live' : 'held'} onKeyDown={key}>
-      <div className="dayBar">
+    <div className={'dayClock' + (plain ? ' dayPlain' : '')} role="group" aria-label="Time of day in Tampa" data-open={plain || open} data-mode={fixed ? 'fixed' : live ? 'live' : 'held'} onKeyDown={key}>
+      {!plain && <div className="dayBar">
         <button ref={chip} className="dayChip" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)} title="Time of day">
           <Clock3 size={18} aria-hidden="true" />
           <span className="dayRead">
@@ -680,16 +703,16 @@ export function DayClock({
             Now
           </button>
         )}
-      </div>
+      </div>}
       {on.map((event) => (
         <p key={event.id} className="dayEvent" role="status">
           {eventLine(event)}
         </p>
       ))}
-      {open && (
+      {(plain || open) && (
         <div className="dayPanel" id={panel}>
           <p className="dayHead">
-            <b>Time of day in Tampa</b>
+            <b>{plain && !fixed ? read.time : 'Time of day in Tampa'}</b>
             <span>{live ? 'Live: following the real time' : fixed ? 'Fixed light: no time of day is drawn' : 'Showing a chosen time'}</span>
           </p>
           <div className="dayTrack">

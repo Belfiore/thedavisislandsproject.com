@@ -1,0 +1,221 @@
+[
+ {
+  "id": "clm-13101",
+  "subject": "evt-0022",
+  "predicate": "contemporary_report_returned_checks",
+  "value": "The Evening Star of 21 October 1925 reported that the Davis Island lots 'were sold so quickly that $8,250.-000 in checks was returned to those who failed to get in before the property was taken off the market.' It gives no sale date and no total. This is an out-of-town contemporary report, not the Tampa Tribune.",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-13101"
+  ],
+  "citation": "The Evening Star, 21 October 1925, p. 11. http://www.loc.gov/resource/sn83045462/1925-10-21/ed-1/?sp=11",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-2202"
+  ],
+  "notes": "Supports the returned-checks part of the sellout story (cfl-2202). Does not confirm 24 October 1925 or $18,138,000."
+ },
+ {
+  "id": "clm-13102",
+  "subject": "evt-0022",
+  "predicate": "contemporary_report_orders",
+  "value": "The Evening Star of 1 November 1925 said: 'Davis Islands, a great project on the West Coast, had SIB.O<X)/>X) of orders in one day.' Read as '$18,000,000 of orders in one day' (OCR). It says orders, not sales, and names no day.",
+  "evidence_class": "interpretation",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-13102"
+  ],
+  "citation": "The Evening Star, 1 November 1925, p. 20. http://www.loc.gov/resource/sn83045462/1925-11-01/ed-1/?sp=20",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-2202"
+  ],
+  "notes": "Promotional feature. The figure is close to the NRHP $18,138,000 but is not the same figure and is not tied to 24 October 1925."
+ },
+ {
+  "id": "clm-13103",
+  "subject": "evt-0022",
+  "predicate": "contemporary_report_oversubscription",
+  "value": "The Washington Times of 10 December 1925, in a passage about D. P. Davis and Davis Islands, said: 'He sold every foot of land and had an over-subscription of 38,250,-000.' The leading digit is OCR for a dollar sign, read as $8,250,000.",
+  "evidence_class": "interpretation",
+  "confidence": "approximate",
+  "source_refs": [
+   "src-13103"
+  ],
+  "citation": "The Washington Times, 10 December 1925. http://www.loc.gov/resource/sn84026749/1925-12-10/ed-1/?sp=32",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-2202"
+  ],
+  "notes": "Matches the $8,250,000 returned checks in the Evening Star of 21 October 1925. Still not a Tampa primary for the 24 October 1925 date or $18,138,000."
+ },
+ {
+  "id": "clm-13104",
+  "subject": "evt-0016",
+  "predicate": "contemporary_report_first_unit_sale",
+  "value": "Suniland, February 1925, in the profile 'From Grocery Clerk to Millionaire Developer': 'At the open-ing of the first unit people stood in line for forty hours, and a million and a half dollars' worth of lots were sold in half a day after the opening hour.'",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-2206"
+  ],
+  "citation": "Suniland, vol. 1 no. 5, February 1925, pp. 50 and 90. https://archive.org/details/suniland_1925-02_1_5",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-2201"
+  ],
+  "notes": "Contemporary magazine, February 1925. Gives neither 4 October 1924 nor 300 lots nor $1,683,000. 'A million and a half' is a round figure, not the same as $1,683,000 or $1,683,582."
+ },
+ {
+  "id": "clm-13105",
+  "subject": "evt-0019",
+  "predicate": "contemporary_report_bridge_built_quickly",
+  "value": "Suniland, February 1925: Davis 'in less than three months had built a bridge connecting the islands with the mainland', and 'Almost before it seemed possible, the bridge had been built and automobiles were driven across to the island, which only boats had reached before'. No opening date is given.",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-2206"
+  ],
+  "citation": "Suniland, vol. 1 no. 5, February 1925. https://archive.org/details/suniland_1925-02_1_5",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "Does not confirm 8 November 1924, De Leon Street, or the builder (cfl-0006). 'Less than three months' is relative to the start of work, which the article does not date."
+ },
+ {
+  "id": "clm-13106",
+  "subject": "plc-0004",
+  "predicate": "helene_water_level_davis_islands",
+  "value": "City of Tampa Vulnerability Assessment (2025), section on Davis Islands: 'This community experienced significant flooding recently during Hurricane Helene, when waters rose to elevation 8 feet NAVD88, according to the nearby East Bay tide gauge (#8726674). This event overtopped seawalls'. The 8 feet is the nearby tide gauge reading as the City applies it to Davis Islands, not a surveyed high-water mark on the island.",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-13104"
+  ],
+  "citation": "City of Tampa Vulnerability Assessment Report (2025), 'Upper Bayshore Boulevard and Davis Islands'. https://www.tampa.gov/sites/default/files/document/2025/cot_vulnerability_assessment_report.pdf",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "B16. This is the best government statement found that gives a water elevation for Davis Islands in Helene. It is not a USGS high-water mark."
+ },
+ {
+  "id": "clm-13107",
+  "subject": "plc-0004",
+  "predicate": "helene_east_bay_gauge",
+  "value": "NWS Tampa Bay table: East Bay gauge EBEF1 (27.9231, -82.4214, Hillsborough) recorded a maximum of 7.20 ft above MHHW at 04:42 UTC on 27 September 2024. Old Port Tampa OPTF1 recorded 6.83 ft and Gibsonton GBSF1 (USGS) 7.21 ft above MHHW. The after-action report says the East Bay peak 'led to devastating flooding in the Bayshore, Davis Islands, Palmetto Beach, and Westshore neighborhoods'. NHC: 'The NOS tide gauge at East Bay measured 7.2 ft above MHHW.'",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-13107",
+   "src-13105",
+   "src-13106"
+  ],
+  "citation": "NWS Tampa Bay Helene water level CSV; Hurricanes Helene and Milton AAR, 14 February 2025; NHC Tropical Cyclone Report, Helene.",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "Gauge readings, not marks surveyed on Davis Islands. 7.20 ft above MHHW and the City's 8 feet NAVD88 use different datums, so the two numbers are not directly comparable. Do not merge them."
+ },
+ {
+  "id": "clm-13108",
+  "subject": "plc-0004",
+  "predicate": "usgs_stn_hwm_count",
+  "value": "USGS STN high-water marks: event 346 (Helene 2024) had 321 marks nationwide, 16 in Florida, 0 in Hillsborough County and 0 in the Davis Islands bounding box. Event 347 (Milton 2024) had 3 marks, all in Florida (Sarasota 2, Collier 1), and 0 in Hillsborough County.",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-13112"
+  ],
+  "citation": "USGS STN event services, queried 22 December 2026.",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "Confirms the 130xx negative result for Helene and extends it to Milton. A later recheck the same night found the STN service returning HTTP 404, so the counts were not repeated at write time."
+ },
+ {
+  "id": "clm-13109",
+  "subject": "bld-9503",
+  "predicate": "building_standing_with_sale_sign_1973",
+  "value": "USF catalogs gandy_street/1974, 'Islands Restaurant at Davis Island Country Club, Tampa', Creation Date 1973: 'Exterior of The Islands Restaurant at the Davis Island Country Club, featuring arched windows and a prominent \"For Sale\" sign on the lawn.' The preview shows a two-story Mediterranean Revival building with a square tower, arched openings, the sign 'The Islands' on the facade, and a 'SALE' sign on the lawn. Compared with the June 1932 Burgert photograph burgert/81 of the country club entrance, the tower, arched top openings and arcade look like the same building, but this is a visual interpretation, not a confirmed identification.",
+  "evidence_class": "interpretation",
+  "confidence": "inferred",
+  "source_refs": [
+   "src-13110",
+   "src-13111"
+  ],
+  "citation": "USF Digital Commons gandy_street/1974 and burgert/81, item pages and previews viewed 22 December 2026.",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-1311"
+  ],
+  "notes": "If the building is the clubhouse, the secondary statement that the clubhouse was demolished in 1966 is wrong or refers to a different structure. The 1973 date is the catalog date and may be approximate. Not proof until the building identity is confirmed."
+ },
+ {
+  "id": "clm-13110",
+  "subject": "bld-9503",
+  "predicate": "address_in_photograph_title",
+  "value": "The USF title of Burgert photograph burgert/81 is 'Davis Islands Country Club Entrance at 501 Bosporus Ave, June 1932'. This supports the 501 side of the address conflict.",
+  "evidence_class": "corroborated_fact",
+  "confidence": "supported",
+  "source_refs": [
+   "src-13111"
+  ],
+  "citation": "USF Digital Commons, https://digitalcommons.usf.edu/burgert/81/",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-1304"
+  ],
+  "notes": "Catalog title, supplied by cataloger per item page note 'Title supplied by cataloger.' Not a directory listing."
+ },
+ {
+  "id": "clm-13111",
+  "subject": "plc-0004",
+  "predicate": "venetian_apartments_demolition_reason",
+  "value": "Davis Islands Civic Association: 'The Venetian Apartments was at the northern tip of Davis Islands, on the west side of Davis Boulevard. The Venetian was demolished to allow for construction of the second Davis Islands Bridge.' No year is given.",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-13108"
+  ],
+  "citation": "Davis Islands Civic Association, 'Apartments and Hotels on Davis Islands'. https://dicivic.org/apartments-and-hotels-on-davis-islands",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "Secondary. Agrees with Old Tampa Photos on the reason (bridge construction) but does not confirm 1965."
+ },
+ {
+  "id": "clm-13112",
+  "subject": "plc-0004",
+  "predicate": "coliseum_fire_start",
+  "value": "Davis Islands Civic Association, article by Rodney Kite-Powell: 'The fire, which started at around 9:30 in the evening on January 26, 1967' and 'The remnants of the burned-out building continued to smolder well into the next night.'",
+  "evidence_class": "unverified_assertion",
+  "confidence": "unverified",
+  "source_refs": [
+   "src-13109"
+  ],
+  "citation": "Davis Islands Civic Association, 'Davis Islands Coliseum'. https://dicivic.org/davis-islands-coliseum",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "notes": "Secondary. Adds an approximate start time. Primary January 1967 newspaper still not open online."
+ },
+ {
+  "id": "clm-13113",
+  "subject": "evt-0016",
+  "predicate": "plat_recording_dates",
+  "value": "City of Tampa v. Hickey (1986) recites: Plat Book 10, pages 52 and 54, 'filed and recorded November 26, 1924'; 'Davis Islands Consolidated Map' filed 12 February 1925 in Plat Book 10, page 58; 'Davis Islands Consolidated Map No. 2' filed 3 November 1925 in 'Book 17, Plat 13'. The plat images themselves were not retrieved.",
+  "evidence_class": "verified_primary_fact",
+  "confidence": "verified",
+  "source_refs": [
+   "src-0015"
+  ],
+  "citation": "City of Tampa v. Hickey, 502 So. 2d 1254 (Fla. 2d DCA 1986), src-0015. https://hallapproved.com/fl/cases/appeals/1986/7624172/",
+  "recorded_on": "2026-12-22",
+  "recorded_by": "Hattie the Historian (research bot)",
+  "conflict_refs": [
+   "cfl-0010"
+  ],
+  "notes": "Already recorded in the repo from src-0015. Re-read to confirm. This is a court description, not the plats. No new plat image found with a clear rights status."
+ }
+]

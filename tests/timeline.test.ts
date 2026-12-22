@@ -301,7 +301,7 @@ test('a conflict shows every claim that names it as one of its sides', () => {
   }
   // The register's own lists come first: the Claims line, then a story pack's claims.
   assert.deepEqual(conflictById('cfl-8211').members, ['clm-8215', 'clm-8216', 'clm-0083'])
-  assert.deepEqual(conflictById('cfl-9903').members, ['clm-8215', 'clm-8216', 'clm-8218', 'clm-8219', 'clm-9928', 'clm-9929'])
+  assert.deepEqual(conflictById('cfl-9903').members, ['clm-8215', 'clm-8216', 'clm-8218', 'clm-8219', 'clm-9928', 'clm-9929', 'clm-13009', 'clm-13010'])
   assert.equal(claimById('clm-0083').evidence, 'Unverified')
   // The register keeps clm-8222 outside the cfl-9903 group, so it is not a side.
   assert.ok(!conflictById('cfl-9903').members.includes('clm-8222'))

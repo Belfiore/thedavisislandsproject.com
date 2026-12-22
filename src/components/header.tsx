@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Search,
   X,
@@ -32,7 +32,8 @@ import { cardsInYear, dateOf, timelineHref, timelineIndex } from '@/content/time
  */
 function ViewOf({ onView }: { onView: (view: string | null) => void }) {
   const view = useSearchParams().get('view')
-  useEffect(() => onView(view), [view, onView])
+  // Layout, not a later effect: the header should mark the Village on the first painted frame.
+  useLayoutEffect(() => onView(view), [view, onView])
   return null
 }
 // The island timeline's cards, each searchable by its title, its sentences, its date as the
@@ -48,9 +49,9 @@ const timelineMoments = timelineIndex.map((entry) => {
 })
 export function Header() {
   const pathname = usePathname()
-  // The Village is a view of the map (`/explore?view=village`): there the header marks The Village.
+  // The Village is a view of the map (`/village`, and `/explore?view=village`): there the header marks The Village.
   const [view, setView] = useState<string | null>(null)
-  const route = pathname === '/explore' && view === 'village' ? '/village' : pathname
+  const route = pathname === '/village' || (pathname === '/explore' && view === 'village') ? '/village' : pathname
   const [open, toggle] = useState(false),
     [term, set] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)

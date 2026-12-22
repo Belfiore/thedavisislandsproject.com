@@ -105,7 +105,7 @@ export default async function Read(props: Props) {
             {s.id === 'S013' ? 'Visit the event record for this crash' : 'Visit the event record for this landing'}
           </Link>
         )}
-        {s.id === 'S004' && <LinkedVideos slug={s.slug} embed />}
+        <LinkedVideos slug={s.slug} embed={['S001', 'S003', 'S004', 'S012'].includes(s.id)} />
         {s.id === 'S013' && <CrashPhotos />}
         {['S003', 'S005'].includes(s.id) && (
           <Link className="textlink" href="/village/records">
