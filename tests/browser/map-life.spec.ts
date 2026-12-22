@@ -66,11 +66,18 @@ async function watch(page: Page) {
 }
 const run = (page: Page) => page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.tally.run)
 const twice = (page: Page) => page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.tally.twice)
-/** How many callbacks ran again and again over two seconds. */
+/** How many callbacks ran again and again. Two seconds is enough when frames are quick. A software
+ * frame can take most of a second, and then a running loop has not yet been seen four times. */
 async function loops(page: Page) {
   await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.reset())
   await page.waitForTimeout(2000)
-  return page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.recurring(4))
+  let seen = await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.recurring(4))
+  const until = Date.now() + 6000
+  while (seen === 0 && Date.now() < until) {
+    await page.waitForTimeout(1000)
+    seen = await page.evaluate(() => (window as unknown as { __frames: Frames }).__frames.recurring(4))
+  }
+  return seen
 }
 /**
  * How many frames the loop drew over four seconds. The pacer's poll runs at least once for every
@@ -119,7 +126,8 @@ async function openClock(page: Page) {
 }
 
 test('What moves is drawn by the one loop: toggling, scrubbing and returning to live never leave two frames waiting', async ({ page }) => {
-  test.setTimeout(120000)
+  // Thirty slider keys, each waiting behind a software frame, can outlast two minutes on GitHub.
+  test.setTimeout(240000)
   await page.setViewportSize({ width: 900, height: 600 })
   await watch(page)
   await page.goto(moving)
@@ -299,7 +307,7 @@ test('With nothing that moves in sight the view is only looked at again, a few t
 })
 
 test('Leaving the atlas ends its loop, and coming back starts one', async ({ page }) => {
-  test.setTimeout(120000)
+  test.setTimeout(180000)
   await page.setViewportSize({ width: 1280, height: 720 })
   await watch(page)
   await page.goto(moving)
