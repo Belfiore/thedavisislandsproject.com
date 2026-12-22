@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
 import { MasterTimeline } from '../src/components/creation/timeline'
 import { MasterTimeline as InterwarTimeline } from '../src/components/interwar/timeline'
+import { Card } from '../src/components/timeline/card'
 import catalog from '../src/content/catalog.generated.json'
 import { evidenceText } from '../src/content/creation'
 import { eitherDate, eventDate, sortKey } from '../src/content/dates'
@@ -45,6 +46,11 @@ const inputs = loadInputs()
 const ctx = contextOf(inputs)
 const raw = (slug: string) => structuredClone(inputs.milestones.find((m: { slug: string }) => m.slug === slug))
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** Text as React writes it into HTML. */
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;')
+/** The disputes a card's How we know gives: the ones it shows, then the ones it waives. */
+const disputes = (m: (typeof milestones)[number]) => [...m.conflicts, ...m.waived.map((w) => w.id).filter((id) => !m.conflicts.includes(id))]
 const landmarkSlugs = new Set((json('src/content/landmark-index.generated.json').landmarks as { slug: string }[]).map((l) => l.slug))
 const otp = json('src/content/old-tampa-photos.generated.json') as { events: { id: string; slug: string }[] }
 const houses = json('src/content/dp-davis-houses-compiled.json') as { houses: { slug: string }[]; timeline: { id: string }[] }
@@ -205,7 +211,7 @@ test('every cited claim, conflict and source is in the file, and every card link
   const archive = new Set(collection.map((p) => '/archive/' + p.id))
   for (const m of milestones) {
     for (const id of m.claims) for (const s of claimById(id).sources) assert.ok(sourceById(s), s)
-    for (const id of m.conflicts)
+    for (const id of disputes(m))
       for (const member of conflictById(id).members) for (const s of claimById(member).sources) assert.ok(sourceById(s), s)
     for (const w of m.waived) assert.ok(w.reason.trim(), m.slug + ' ' + w.id)
     const story = m.links.story
@@ -238,16 +244,50 @@ test('every cited claim, conflict and source is in the file, and every card link
   assert.equal(milestoneBySlug('2024-11-teardowns')!.links.map, '/explore?year=2024&layer=houses&house=32-aegean-ave')
   assert.equal(milestoneBySlug('1934-06-airport')!.photo!.archive, null)
   assert.equal(milestoneBySlug('1925-mediterranean-revival')!.photo!.archive, '/archive/4242')
-  // The file carries exactly the claims How we know shows (cited, or members of a shown conflict) and
-  // the sources those claims cite, nothing more.
+  // The file carries exactly the claims How we know shows (cited, or members of a conflict the card
+  // shows or waives) and the sources those claims cite, nothing more.
   const shown = new Set([
     ...milestones.flatMap((m) => m.claims),
-    ...milestones.flatMap((m) => m.conflicts.flatMap((id) => conflictById(id).members)),
+    ...milestones.flatMap((m) => disputes(m).flatMap((id) => conflictById(id).members)),
   ])
   assert.deepEqual(Object.keys(timelineData.claims).sort(), [...shown].sort())
   const cited = new Set(Object.values(timelineData.claims).flatMap((c) => c.sources))
   assert.deepEqual(Object.keys(timelineData.sources).sort(), [...cited].sort())
-  assert.deepEqual(Object.keys(timelineData.conflicts).sort(), [...new Set(milestones.flatMap((m) => m.conflicts))].sort())
+  assert.deepEqual(Object.keys(timelineData.conflicts).sort(), [...new Set(milestones.flatMap(disputes))].sort())
+})
+
+test("How we know gives every side of a dispute whose claim the card quotes, and only a shown one marks the card", () => {
+  // The Coliseum opens card quotes clm-9502 (90 Chesapeake Avenue), one side of cfl-9502, which the
+  // card waives: How we know gives the other sides too, with the reason, and no Accounts differ mark.
+  const opens = milestoneBySlug('1925-12-15-coliseum-opens')!
+  assert.ok(opens.claims.includes('clm-9502'))
+  assert.deepEqual(opens.waived.map((w) => w.id), ['cfl-9502'])
+  assert.equal(opens.accountsDiffer, false)
+  const html = renderToStaticMarkup(createElement(Card, { m: opens, first: false, write: false }))
+  const know = html.slice(html.indexOf('<details data-how-we-know'))
+  const dispute = know.slice(know.indexOf('data-conflict="cfl-9502"'))
+  assert.ok(dispute.length < know.length, 'cfl-9502 is in How we know')
+  assert.ok(know.includes(escapeHtml(conflictById('cfl-9502').title)))
+  for (const id of conflictById('cfl-9502').members) assert.ok(know.includes(escapeHtml(claimById(id).value)), id)
+  assert.ok(dispute.includes('Not marked “Accounts differ” on this card: ' + escapeHtml(opens.waived[0].reason)))
+  assert.ok(!html.includes('data-accounts-differ'))
+  // Every card: each dispute it shows or waives is in its How we know once, and the mark follows only
+  // the shown ones.
+  for (const m of milestones) {
+    const page = renderToStaticMarkup(createElement(Card, { m, first: false, write: false }))
+    for (const id of disputes(m)) assert.equal(page.split(`data-conflict="${id}"`).length - 1, 1, m.slug + ' ' + id)
+    assert.equal(page.includes('data-accounts-differ'), m.accountsDiffer, m.slug)
+  }
+})
+
+test('the first sale card cites the claim that puts the sale in the Davis office', () => {
+  // "The first sale opened at the Davis office on Franklin Street": clm-2235 has buyers reselling
+  // their lots inside the office to people still in line.
+  const sale = milestoneBySlug('1924-10-04-first-sale')!
+  assert.match(sale.text, /^The first sale opened at the Davis office on Franklin Street/)
+  assert.ok(sale.claims.includes('clm-2235'))
+  assert.match(claimById('clm-2235').value, /inside the office/)
+  assert.equal(claimById('clm-2235').evidence, 'Corroborated')
 })
 
 test('a conflict shows every claim that names it as one of its sides', () => {
@@ -414,15 +454,11 @@ test('every row links to a page that shows it', () => {
   }
 })
 
-test('every creation row lands on its own row of the master timeline', (t) => {
+test('every creation row lands on its own row of the master timeline', () => {
   // The story page shows the whole list (no starting era), so every row is on it.
   assert.match(readFileSync('src/app/stories/creation-1924-1926/page.tsx', 'utf8'), /<MasterTimeline\s*\/>/)
   const html = renderToStaticMarkup(createElement(MasterTimeline))
   const list = html.slice(html.indexOf('<ol'))
-  // Until the list items carry any id, the anchors are still to come (contract 6.4 gives them to the
-  // integration agent): report it as to do. Once they carry one, every link must find its row.
-  if (!/<li\b[^>]*\sid="/.test(list))
-    t.todo("src/components/creation/timeline.tsx needs id={'timeline-' + e.id} on each row (contract 6.4)")
   const creation = rows.filter((r) => r.source === 'creation')
   assert.ok(creation.length > 0)
   for (const r of creation) {
@@ -458,6 +494,10 @@ test('cards link to the series chapter that tells them, and the chapter links ba
   const slugs = (series: Parameters<typeof cardsForChapter>[0], slug: string) =>
     cardsForChapter(series, slug).map((m) => m.slug)
   assert.deepEqual(slugs('interwar-1927-1945', 'a-hospital-on-the-park'), ['1927-hospital'])
+  // The 1934 airport card belongs with the series chapter on the downtown airport, not with the story
+  // of the jet that landed there by mistake in 2012.
+  assert.deepEqual(slugs('interwar-1927-1945', 'the-downtown-airport'), ['1934-06-airport'])
+  assert.equal(storyLink(milestoneBySlug('1934-06-airport')!)!.href, '/stories/interwar-1927-1945/the-downtown-airport')
   assert.deepEqual(slugs('after-1945', 'the-island-fills-up'), ['1945-10-22-new-owners', '1957-03-23-island-fills-in'])
   assert.deepEqual(slugs('after-1945', 'venetian-and-the-second-bridge'), ['1966-twin-bridges'])
   assert.deepEqual(storyLink(milestoneBySlug('1927-hospital')!), {

@@ -1269,8 +1269,11 @@ export function compileTimeline(inputs) {
   if (rows.some((r) => r.category === 'memories')) throw new Error('Timeline rows: memories are never compiled')
 
   // How we know: the cited claims, the conflicts the cards show and their members, and their sources.
+  // A conflict a card waives is in How we know too, with all its sides: the card quotes one of them
+  // (a waiver needs a cited claim that carries the conflict), and a reader who sees one account of a
+  // dispute sees the others. Only the Accounts differ mark stays off.
   const claimIds = new Set(milestones.flatMap((m) => m.claims))
-  const conflictIds = [...new Set(milestones.flatMap((m) => m.conflicts))].sort()
+  const conflictIds = [...new Set(milestones.flatMap((m) => [...m.conflicts, ...m.waived.map((w) => w.id)]))].sort()
   // A side that rests on a private source is left out, as the owner's decision that closed cfl-0040.
   for (const id of conflictIds)
     for (const member of ctx.conflicts.get(id).members) if (!isPrivateClaim(ctx.claims.get(member), ctx)) claimIds.add(member)

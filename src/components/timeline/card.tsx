@@ -282,16 +282,25 @@ function Claim({ c }: { c: TimelineClaim }) {
 
 /**
  * How we know, closed until opened: the claims the card's words rest on with their sources, any
- * dispute with both accounts and its status, and the photograph's or figure's full record.
+ * dispute with both accounts and its status, and the photograph's or figure's full record. The
+ * disputes are the ones the card shows (marked Accounts differ), then the ones it waives: each of
+ * those carries a claim the card quotes, so its other accounts are here too, with the reason the
+ * card is not marked.
  */
 function HowWeKnow({ m }: { m: Milestone }) {
   const shown = new Set(m.claims)
-  const conflicts = m.conflicts.map((id) => {
+  const disputes = [
+    ...m.conflicts.map((id) => ({ id, waived: null as string | null })),
+    ...m.waived
+      .filter((w) => !m.conflicts.includes(w.id))
+      .map((w) => ({ id: w.id, waived: w.reason })),
+  ]
+  const conflicts = disputes.map(({ id, waived }) => {
     const c = conflictById(id)
     // Claims of the dispute that the card does not already list, each listed once.
     const more = c.members.filter((claim) => !shown.has(claim))
     for (const claim of more) shown.add(claim)
-    return { c, more: more.map(claimById) }
+    return { c, waived, more: more.map(claimById) }
   })
   return (
     <details data-how-we-know className="tmKnow">
@@ -306,12 +315,17 @@ function HowWeKnow({ m }: { m: Milestone }) {
         {conflicts.length > 0 && (
           <>
             <h4>Where accounts differ</h4>
-            {conflicts.map(({ c, more }) => (
-              <div className="tmConflict" key={c.id}>
+            {conflicts.map(({ c, waived, more }) => (
+              <div className="tmConflict" key={c.id} data-conflict={c.id}>
                 <p className="tmConflictTitle">{c.title}</p>
                 <p>{c.sides}</p>
                 {c.reason && <p>{c.reason}</p>}
                 <p className="tmConflictStatus">Status: {c.status}</p>
+                {waived && (
+                  <p className="tmConflictStatus" data-waived>
+                    Not marked “Accounts differ” on this card: {waived}
+                  </p>
+                )}
                 {more.length > 0 && (
                   <ul className="tmClaims">
                     {more.map((claim) => (
