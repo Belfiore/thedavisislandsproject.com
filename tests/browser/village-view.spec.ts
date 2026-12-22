@@ -9,12 +9,14 @@ const offline = (page: Page) => page.route(archives, (route) => route.abort())
 const close = 'cam=470,-480,6,0,35'
 const chip = (page: Page) => page.locator('[data-village-chip]')
 const nav = (page: Page) => page.getByRole('navigation', { name: 'Main' })
+// Explore is a group in the header: the 3D map and the Village sit in its list, not as links of their own.
 const exploreGroup = (page: Page) => nav(page).getByRole('button', { name: 'Explore' })
 const explorePanel = (page: Page) => page.locator('#nav-explore')
 async function openExplore(page: Page) {
   await exploreGroup(page).click()
   await expect(explorePanel(page)).toBeVisible()
 }
+// The address's query, whatever its order.
 const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams)
 
 test('/village opens the view and keeps its building, year and walk', async ({ page }) => {
