@@ -24,6 +24,7 @@ import {
 } from '@/content/houses'
 import { HouseFigure, MediaCredit, SourceList, SourceRefs, SpecPlate, StatusPill, TierBadge } from '@/components/houses/parts'
 import { Print } from '@/components/print'
+import { LinkedVideos } from '@/components/linked-videos'
 import '../houses.css'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -220,6 +221,7 @@ export default async function HousePage(props: Props) {
             </div>
           </dl>
           <SourceRefs ids={h.sources} />
+          <LinkedVideos slug={h.slug} embed />
         </div>
         <div className="dossierColumn">
           <p className="eyebrow">Preservation</p>

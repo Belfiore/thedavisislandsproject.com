@@ -1,3 +1,6 @@
+.linkedVideosGroup {
+  display: contents;
+}
 .linkedVideos {
   margin-top: 28px;
   margin-bottom: 18px;
@@ -104,6 +107,10 @@
 }
 .essay .linkedVideos {
   margin: 36px 0 8px;
+}
+.seriesPage .linkedVideos,
+.houseDossier .linkedVideos {
+  margin-top: 28px;
 }
 .placeEntry .linkedVideos,
 .record .linkedVideos {

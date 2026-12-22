@@ -1,3 +1,15 @@
+# Nine more researched videos, linked where a visitor already looks · December 22, 2026
+
+Branch `cursor/add-missing-researched-videos-a3e7`, from main at `45e28bb`. Not merged and not deployed. PR #59 already linked the C-17 clips, one Helene surge clip, one 2023 drone clip, the 1948 air show excerpt and the Mirasol tour. This change adds the nine newer videos that research listed and PR #59 left off. Flower of Tampa is still not treated as Davis Islands. Video files are not copied. The `/timeline` feature is unchanged.
+
+- **Storms.** `/storms` keeps Helene’s surge as the Play clip, and now also links the Helene aftermath report, the empty island before Milton, residents a year later, and the second 2023 drone clip.
+- **Peter O. Knight.** The airport pin and place record keep the 1948 film, and now link two March 18, 2016 news clips of the fatal crash. Those clips are watch links only. The 2006 house-crash chapter also links the I-Team report.
+- **Village and East Davis.** The 2024 history tour, which includes the business district, is on the Village pin and `/stories/east-davis-boulevard`.
+- **Origins.** The 2026 Then and Now film is on `/stories/making-the-islands` and the Creation series page, above the timeline appendix.
+- **36 Columbia Drive.** The April 2024 FOX 13 visit is on the house dossier and on `/stories/1926-real-estate-bust`.
+
+**Checks (2026-12-22), on the branch.** `npm run typecheck` clean. `npm test` 509 of 509. `npm run build` passes. Linked-video, After 1945, storms, houses and Creation browser journeys passed. Full `npm run test:e2e` with `CHROME_CHANNEL=chrome SOFTWARE_GL=1`: 231 of 234. The three failures are in `village-view.spec.ts`, which still looks for top-level header links named Explore and The Village; the same three fail on main at `45e28bb`.
+
 # Storm replay theatre: intermittent verify failures · December 22, 2026
 
 Branch `cursor/fix-storm-theatre-flakes-d391`, from main at `45e28bb`. Not merged and not deployed. `/timeline` is unchanged.
@@ -707,6 +719,7 @@ What is honest to say about it:
 - Checked in a browser with software rendering only. Frame rates on a real graphics card and a real phone were not measured.
 
 Typecheck, 174 application tests (13 new here, for the landmark records, the views, the runway and court paint and the rebuilt harbours), 10 Python tests and the production build passed on the code merged with main. Of 48 Chrome journeys (2 new here, for the strip, the card and the phone layout), 47 passed: the Village business-card gallery waits for a photograph from thatssotampa.com, which this session’s network refuses, as in earlier sessions (it passed once here, on a run before the merge). This repository pins a newer Playwright than the container's browser, so the journeys ran against the installed Chromium with software rendering. The photographs were checked two ways once the session's network allowed the library and Wikimedia hosts. Asked for directly, all 22 library renditions answer 200 with a JPEG. In the test browser one Wikimedia picture loaded in its card, with its date, credit and licence; three were refused by Wikimedia's rate limit on this container's address (429), and the library's firewall refuses a browser from this container (403), exactly as it does for the photographs already published on `/archive`. Those strips were seen in their fallback state, with date, title, credit and link. The one USF picture could not be reached at all. A reader's own browser was not tested. Checked at 1440 by 900 and 390 by 844: the five landmark views and cards, the folded strip, the East Davis crossings and 1926.
+
 # D. P. Davis and Davis-era houses · December 18, 2026
 
 Branch `claude/dp-davis-houses`, from main at `f2bb605`. Not merged and not deployed. `research/` was read and not changed.
