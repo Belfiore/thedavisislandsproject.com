@@ -1,3 +1,10 @@
+# Fact-check corrections on the live site · December 22, 2026
+
+Branch `cursor/fact-check-site-claims-c951`, from main at `45e28bb`. Not merged and not deployed. `/timeline` was not touched.
+
+- **Golf course.** *Burnham v. Davis Islands, Inc.*, 87 So. 2d 97 (Fla. 1956), says Davis Islands, Inc. operated the course until December 31, 1954, and that the Byars-Thompson plat was recorded April 29, 1955. The After 1945 series, its timeline event `evt-9510`, and the Country Club landmark no longer date the closure to 1950 or treat city ownership as settled. Kite-Powell’s city-ownership account stays on the record beside the court opinion.
+- **Other copy.** The About page counts the Places directory, not the five original place records. Fire Station No. 17 keeps 1958 and April 1959. Peter O. Knight no longer treats 1935 as a settled opening year. Tampa General’s Davis Islands campus is given as 982 licensed beds, from the hospital’s FY2025 fact sheet. The yacht club slip count is marked as a secondary estimate.
+
 # Overnight quality sweep after the combined merges · December 22, 2026
 
 Branch `cursor/overnight-quality-sweep-440b`, from main at `45e28bb`. Not merged and not deployed. Nothing under `research/` was edited.
