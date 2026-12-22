@@ -73,7 +73,7 @@ jobs:
     if: ${{ !cancelled() && needs.verify.outputs.build == 'success' }}
     name: e2e ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -91,10 +91,11 @@ jobs:
           path: ${{ runner.temp }}
       - run: tar -xzf "$RUNNER_TEMP/build.tgz"
       - run: npx playwright install --with-deps chromium
-      # Playwright stops itself after 20 minutes, so a slow shard still reports what failed and
-      # what did not run instead of being cut off. The steps before it usually take 1 to 3 minutes
-      # (once 8, when the apt mirror was slow), which the job's 35 leave room for.
-      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=dot,blob --global-timeout=1200000
+      # Playwright stops itself after 25 minutes, so a slow shard still reports what failed and
+      # what did not run instead of being cut off. The slowest shard took 13 minutes in December
+      # 2026. The steps before it usually take 1 to 3 minutes (once 8, when the apt mirror was
+      # slow), which the job's 40 leave room for.
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=dot,blob --global-timeout=1500000
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -129,5 +130,5 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report
-          retention-days: 7
+          retention-days: 3
           overwrite: true
