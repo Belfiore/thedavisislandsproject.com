@@ -1,3 +1,8 @@
+## 2026-12-22 - Fix catalog schema errors that failed CI
+
+- Batch 131xx records now match the research schemas: empty `date_published` is null, `src-13112` uses an allowed `access_status`, claims carry `precision`, and photograph assets cite item-page sources `src-13113`..`src-13139`.
+- `tests/test_auction_package.py` reads the JSON report from `validate.py` even when ERROR lines follow it.
+
 ## 2026-12-22 - Timeline gap research, second pass (Batch 131xx)
 
 - Added research/timeline-gaps-131xx/ with src-13101..13112, clm-13101..13113 and ast-13101..13128 (link only).

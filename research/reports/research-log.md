@@ -1,3 +1,8 @@
+## 2026-12-22 - Catalog schema fix for batch 131xx
+
+- CI `test_catalog_validates` failed because GitHub's Python has `jsonschema` installed, so schema checks ran. Local runs without that package had skipped those checks.
+- Corrected `research/timeline-gaps-131xx/catalog/`: `src-13108` and `src-13109` `date_published` null; `src-13112` `access_status` `partial` with the later HTTP 404 kept in `reliability_notes`; `clm-13101`..`clm-13113` `precision` `unknown` (no start/end bounds); photograph assets now cite item-page sources `src-13113`..`src-13139`.
+
 ## 2026-12-22 - Timeline gap research, second pass (Batch 131xx)
 
 - **Branch:** research/timeline-gaps-131xx, from the head of research/timeline-gaps-130xx (1d79957, PR #66, unmerged).
