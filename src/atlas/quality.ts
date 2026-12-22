@@ -71,8 +71,8 @@ export const pinnedFlow = (search: string) => new URLSearchParams(search).get('a
  * or a mover in the view the picture is moving, and the next frame follows at once. With map life
  * on and everything that moves out of sight, nothing in the picture changes: the view is looked
  * at again a few times a second, so that what comes into it is met at the edge and not found in
- * the middle. The slow look is shorter than the longest step the movers' clock takes in a frame
- * (schedule.ts), so a held hour's replay keeps its pace.
+ * the middle. Out of sight the movers' clock follows the time a look took, so a slow frame does
+ * not leave a held hour behind.
  */
 export const paceFor = (inSight: boolean) => (inSight ? 30 : 200)
 

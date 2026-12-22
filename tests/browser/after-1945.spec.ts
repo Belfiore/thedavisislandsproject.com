@@ -58,6 +58,7 @@ test('the 1948 film and the 2007 rebuild are linked, and Flower of Tampa stays u
   await expect(page.locator('.mrBody')).toContainText('does not treat Flower of Tampa as footage of Davis Islands')
   await page.goto(`${series}/plane-into-a-house`)
   await expect(page.locator('.seriesLink a[href="https://www.youtube.com/watch?v=-tHTEbdxzuE"]')).toBeVisible()
+  await expect(page.locator('.seriesLink a[href="https://www.youtube.com/watch?v=_WWA46_wKxs"]')).toBeVisible()
 })
 
 test.describe('without scripts', () => {

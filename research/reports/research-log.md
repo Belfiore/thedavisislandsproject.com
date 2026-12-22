@@ -1,4 +1,29 @@
+## 2026-12-22 - Timeline gap research, second pass (Batch 131xx)
+
+- **Branch:** research/timeline-gaps-131xx, from the head of research/timeline-gaps-130xx (1d79957, PR #66, unmerged).
+- **Added:** research/timeline-gaps-131xx/ (README, part-b-followup.md, photos-1960-2007.md, maps-plats.md, and catalog/ with src-13101..13112, clm-13101..13113, ast-13101..13128). Conflict cfl-1311.
+- **Findings:** Contemporary 1925 reports of the sellout in The Evening Star (21 Oct and 1 Nov 1925) and The Washington Times (10 Dec 1925), none giving 24 Oct 1925. Suniland, February 1925, on the first unit sale and the early bridge, without dates. City of Tampa gives 8 feet NAVD88 for Davis Islands in Helene, attributed to the East Bay tide gauge. A USF photograph catalogued 1973 shows a country club building with a sale sign, which may conflict with the secondary 1966 demolition date (cfl-1311). 28 link-only photographs dated 1960-2007, 17 USF Gandy items whose pages state CC BY 3.0, and 11 Wikimedia Commons items (CC0 or CC BY 2.5).
+- **Limits:** No new open Tampa Tribune primary for B4, B8, B9, B10 or B12. No new Davis-era plat image. 1990s openly licensed photos still missing. USGS STN later returned HTTP 404 on recheck.
+
 # Research log
+
+
+## 2026-12-22 - Timeline gap research batch (Part B, B1-B19) and post-1960 rights-cleared photographs (Batch 130xx)
+
+- **Branch:** `research/timeline-gaps-130xx` (off `origin/main` at `45e28bb`).
+- **Scope:** Executed Part B (all 19 questions B1 through B19) of `docs/prompts/island-timeline.md` (from `origin/claude/funny-pasteur-4h9g0y`) and harvested post-1960 openly licensed photographs of Davis Islands.
+- **Added:** `research/timeline-gaps-130xx/` (`part-b-answers.md`, `part-b-answers.json`, `README.md`, plus `catalog/` with 16 sources `src-13001..13016`, 13 claims `clm-13001..13013`, 4 events `evt-13001..13004`, 19 link-only photo assets `ast-13001..13019`), and 5 conflicts (`cfl-1301..1305`) in `reports/conflicts.md`.
+- **Key verified primary findings:**
+  - B1: Confirmed DICA Florida nonprofit incorporation **15 May 1974** (Sunbiz #729677, `src-13001`), and discovered an earlier Davis Islands Civic Association appearing as *amicus curiae* before the Florida Supreme Court on **16 March 1956** (`src-13002`, `cfl-1301`).
+  - B2: Mechanically verified NPS NPGallery records and PDFs for MPS `64500118` and `89000968` (Spanish Apartments), `89000969` (Palace of Florence), and `89000970` (Palmerin Hotel), certified 16 June 1989 and received 23 June 1989 (listed 3 August 1989 per `src-9501..9503`).
+  - B3: Verified FHWA NBI Structures `105605`, `105625`, `105626` (Built 1966) and flagged conflict `cfl-1302` on outbound Plant Avenue Bridge `105606` (listed Built 1927 with blank reconstruction year).
+  - B6: Resolved golf course closure (**31 December 1954**) and Byars-Thompson subdivision plat recording (**29 April 1955**) from Florida Supreme Court opinion *Burnham v. Davis Islands, Inc.*, 87 So. 2d 97 (Fla. 1956), correcting the secondary '1950' date in `evt-9510` (`cfl-1303`).
+  - B11: Verified two primary October 1926 newspapers (*The Evening Star*, 13 Oct 1926, p. 7; *The Washington Times*, 14 Oct 1926, p. 5) both dating D. P. Davis's loss to Wednesday, 13 October 1926 while directly disagreeing on fall vs. jump (`cfl-9903`).
+  - B13: Verified 1967 George Skip Gandy IV demolition photo at USF Digital Commons showing the Coliseum roof in mid-collapse during demolition after the January 1967 fire (`ast-13009`).
+  - B15: Verified 3 FEMA Media Library / DVIDS federal public-domain photographs (`57496`, `57498`, `57499` / DVIDS `8740472`) of FEMA teams canvassing Davis Islands on 28-29 October 2024 after Hurricane Milton.
+  - B16: Mechanically queried live USGS Short-Term Network REST API for Event `346` (`2024 Helene`): 321 HWMs nationwide, 16 in Florida, **0** in Hillsborough County or on Davis Islands.
+  - B14/B18/B19 + Post-1960 photos: Added 1 cleared 1945 Burgert photo (`NoC-US`), 8 link-only 1960s-1970s USF Gandy photos (rights unsettled per `cfl-4204`), 7 new 2008-2022 Wikimedia Commons photos (CC BY / CC BY-SA / CC0), and 3 FEMA/DVIDS Public Domain 2024 photos.
+- **Limits and blockers:** Primary 1924-1925, 1945, and 1965-1967 Tampa Tribune issues remain behind Newspapers.com paywall or on library microfilm (B3, B4, B5, B8, B9, B10, B12, B13). Florida Memory returned HTTP 403 to automated fetches. No US government or CC BY photo of the 20 July 2012 C-17 at Peter O. Knight Airport was found (B17). Openly licensed 1980s-1990s Davis Islands photos remain a gap.
 
 ## 2026-12-20 (America/New_York): Interwar Island story pack 1927-1945, batch 120xx
 

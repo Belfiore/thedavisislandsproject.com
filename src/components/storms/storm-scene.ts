@@ -1228,6 +1228,7 @@ export function start(
     tilt: clamp(p.tilt, 0.12, 1.5),
   })
   const target = new T.Vector3()
+  const passing = new T.Vector3()
   function stand(p: Pose) {
     const flat = Math.sin(p.tilt)
     target.set(p.x, p.y, p.z)
@@ -1256,6 +1257,17 @@ export function start(
       to.turn = from.turn + wrap(to.turn - from.turn)
       flight = { from, to, start: performance.now(), duration: 2200 }
       goal = { ...to }
+    }
+    // The canvas still describes the last drawn frame. Until this view has been drawn, a rest
+    // check would otherwise see the previous chapter standing still and move on, and the roof
+    // squares this view wants would be built only on a later visit.
+    canvas.dataset.moving = '1'
+    canvas.dataset.roofs = 'waiting'
+    // Ask now for the roofs this view will want. A slow flight can skip the places in between.
+    if (to.distance < 2100) {
+      passing.set(to.x, to.y, to.z)
+      isle.want(true, passing, to.distance * 0.75)
+      roofsWaiting = true
     }
     poke()
   }
@@ -1415,6 +1427,10 @@ export function start(
     shadowNow = [0, 0, 0, 0, 0, 0]
   /** The view the roofs and leaves were last chosen for. */
   const detailWas = { x: NaN, z: NaN, distance: NaN }
+  /** True while a close view still has roof squares waiting to be built, one square a frame. */
+  let roofsWaiting = false
+  /** Frames still to draw with every built roof square shown, so the card uploads them. */
+  let uploadFrames = 0
   let frames = 0
   let state: Snapshot | undefined
   // One loop, however often it is poked, from inside a frame or out (storm-loop.ts).
@@ -1441,11 +1457,17 @@ export function start(
   }
   /** Draws a frame. True while the weather or the camera needs the next one. */
   function frame(now: number) {
-    if (!width || !height) return false
+    if (!width || !height) {
+      canvas.dataset.drawing = '0'
+      return false
+    }
+    canvas.dataset.drawing = '1'
     probe?.frameStart(now, running && last ? now - last : 0)
     const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0
     // A card that cannot keep up draws less, and one with room to spare draws more.
-    if (last && forced === null) {
+    // Only frames of a running replay are a measure of the card: a still picture draws
+    // when it is poked, and the gap then is idle time, not the cost of a frame.
+    if (last && running && forced === null) {
       const next = governor.sample(now - last)
       if (next !== quality) apply(next)
     }
@@ -1454,7 +1476,10 @@ export function start(
     const s = (state = hooks.tick(running ? seconds : 0))
     probe?.end('tick')
     probe?.begin('sky')
-    if (running) clock += seconds
+    // The flash clock runs while a flash is showing, even if the weather has just been stilled:
+    // otherwise a pause mid-flash freezes the glow and the loop never comes to rest.
+    const flashing = flashPower > 0 && clock - flashAt >= 0 && clock - flashAt <= 1.2
+    if (running || flashing) clock += seconds
     const after = s.after !== null
 
     // The sky and its light.
@@ -1605,21 +1630,47 @@ export function start(
     // Roofs and leaves where the camera is close enough to tell them.
     const span = pose.distance * 0.75
     const close = pose.distance < 2100
-    // Chosen again only when the view has moved: nothing new is built for a view that has not.
+    // Chosen again when the view has moved. Roof squares are then built one a frame, so a
+    // close view that wants several new squares does not stall the page on a slow machine.
     let changed = false
     if (
       target.x !== detailWas.x ||
       target.z !== detailWas.z ||
       pose.distance !== detailWas.distance
     ) {
+      // A slow frame can jump a long way along a flight. Mark every close square the camera
+      // passed, not only those near where this frame landed.
+      if (Number.isFinite(detailWas.distance)) {
+        const spanMove = Math.hypot(target.x - detailWas.x, target.z - detailWas.z)
+        const steps = Math.min(24, Math.max(1, Math.ceil(spanMove / 40)))
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps
+          const distance = detailWas.distance + (pose.distance - detailWas.distance) * u
+          if (distance >= 2100) continue
+          passing.set(detailWas.x + (target.x - detailWas.x) * u, 0, detailWas.z + (target.z - detailWas.z) * u)
+          isle.want(true, passing, distance * 0.75)
+        }
+      }
       detailWas.x = target.x
       detailWas.z = target.z
       detailWas.distance = pose.distance
       changed = greenery.detail(pose.distance < 900, target, span)
       if (around.detail(pose.distance < 1500, pose.distance < 900, target, span)) changed = true
-      // Asked once for a view, so every square of roofs the view wants is built now.
-      isle.detail(close, target, span, true)
+      roofsWaiting = true
+    }
+    if (roofsWaiting) {
+      // Built squares are kept, so the leak check sees a count that stands still once every
+      // square a tour shows has been drawn, rather than squares let go and built again.
+      roofsWaiting = isle.detail(close, target, span, false, true)
       if (adopt()) changed = true
+      // A square built while the camera is already leaving is hidden again before it is drawn.
+      // Two frames with every built square shown upload those geometries now, not on a later visit.
+      if (!roofsWaiting) uploadFrames = 2
+    }
+    if (!roofsWaiting && uploadFrames > 0) {
+      isle.reveal()
+      if (around.detail(true, pose.distance < 900, target, span)) changed = true
+      uploadFrames--
     }
     if (changed) probe?.detail()
     probe?.end('detail')
@@ -1676,13 +1727,16 @@ export function start(
     renderer.render(scene, camera)
     probe?.end('render')
     canvas.dataset.frames = String(++frames)
+    canvas.dataset.roofs = roofsWaiting || uploadFrames > 0 ? 'waiting' : 'ready'
+    canvas.dataset.moving = moving || flight ? '1' : '0'
+    canvas.dataset.drawing = '0'
     if (!running || frames % 30 === 0) {
       canvas.dataset.calls = String(renderer.info.render.calls)
       canvas.dataset.burning = String(burningNow)
       canvas.dataset.quality = String(quality)
     }
     probe?.frameEnd()
-    return running || moving
+    return running || moving || roofsWaiting || uploadFrames > 0 || flash > 0.002
   }
   apply(quality)
   view('overview', true)
@@ -1718,6 +1772,7 @@ export function start(
     zoom(factor: number) {
       flight = undefined
       goal = limit({ ...goal, distance: goal.distance * factor })
+      canvas.dataset.moving = '1'
       poke()
     },
     /** Holds a level (for the measurements page), or with null hands it back to the governor. */
@@ -1729,7 +1784,8 @@ export function start(
     },
     /**
      * Gives the governor `count` frames as if they had been drawn, each taking `ms`, or with a list
-     * the time a frame takes at each level. For the checks.
+     * the time a frame takes at each level. For the checks. The picture is left still afterwards,
+     * so the frames drawn to show the new level are not mixed into the governor's reckoning.
      */
     feed(ms: number | number[], count: number) {
       for (let i = 0; i < count; i++) {

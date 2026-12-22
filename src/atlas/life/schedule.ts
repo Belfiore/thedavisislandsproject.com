@@ -200,18 +200,22 @@ export function simClock() {
     /**
      * The movers' time for a frame. `at` is the atlas's time, `live` whether it follows the real
      * time, `moving` whether things may move in this frame, and `now` the frame's own time.
+     * `most` is the longest step this frame may take: the stride, unless nothing that moves was
+     * in sight on the last look, in which case the clock follows the time the look took.
      */
-    step(at: number, live: boolean, moving: boolean, now: number) {
+    step(at: number, live: boolean, moving: boolean, now: number, most = stride) {
+      const gap = Number.isFinite(then) ? Math.max(0, now - then) : 0
       if (live) {
         held = NaN
         run = 0
       } else if (at !== held) {
         held = at
         run = 0
-      } else if (moving && Number.isFinite(then)) run = (run + Math.min(stride, Math.max(0, now - then))) % replay
+      } else if (moving && Number.isFinite(then)) run = (run + Math.min(most, gap)) % replay
       then = now
       const sim = at + run
-      if (!(Math.abs(sim - last) <= leap)) jumped = now
+      // A catch-up while nothing is in sight is not a jump: nothing was there to be seen leaping.
+      if (most <= stride && !(Math.abs(sim - last) <= leap)) jumped = now
       last = sim
       return sim
     },

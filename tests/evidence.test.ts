@@ -4,6 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import About from '../src/app/about/page'
+import { directory } from '../src/content/directory'
 import { Evidence } from '../src/components/evidence'
 import { BusinessRecord } from '../src/components/commercial'
 import { PeriodRecord } from '../src/atlas/period'
@@ -301,6 +302,7 @@ test('every story has its own URL, a complete essay and reviewed photographs', (
 
 test('the illustrated About timeline keeps the formal names and cited history', () => {
   const html = renderToStaticMarkup(createElement(About))
+  assert.match(html, new RegExp(directory.length + ' places'))
   const timeline = html.split('class="abTime"')[1].split('</section>')[0]
   audit(timeline)
   // Six moments in the owner's wording (2026-12-21). The first two keep the catalog's records; the

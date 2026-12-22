@@ -1,0 +1,46 @@
+[
+  {
+    "id": "evt-13001",
+    "title": "Davis Islands Golf Course closes after final day of operation",
+    "start": "1954-12-31",
+    "end": "1955-01-01",
+    "precision": "day",
+    "source_refs": [
+      "src-13002"
+    ],
+    "notes": "Verified from Florida Supreme Court opinion Burnham v. Davis Islands, Inc., 87 So. 2d 97 (Fla. 1956); corrects secondary '1950' date in evt-9510 (cfl-1303)."
+  },
+  {
+    "id": "evt-13002",
+    "title": "Davis Islands, Inc. and Byars-Thompson, Inc. record residential subdivision plat of former golf course",
+    "start": "1955-04-29",
+    "end": "1955-04-30",
+    "precision": "day",
+    "source_refs": [
+      "src-13002"
+    ],
+    "notes": "Verified from Florida Supreme Court opinion Burnham v. Davis Islands, Inc., 87 So. 2d 97 (Fla. 1956) (cfl-1303)."
+  },
+  {
+    "id": "evt-13003",
+    "title": "Florida Supreme Court upholds subdivision of former Davis Islands Golf Course in Burnham v. Davis Islands, Inc.",
+    "start": "1956-03-16",
+    "end": "1956-03-17",
+    "precision": "day",
+    "source_refs": [
+      "src-13002"
+    ],
+    "notes": "87 So. 2d 97 (Fla. 1956); rehearing denied May 22, 1956. Also records Davis Islands Civic Association appearing as amicus curiae in 1956 (cfl-1301)."
+  },
+  {
+    "id": "evt-13004",
+    "title": "FEMA Disaster Survivor Assistance teams canvass Davis Islands neighborhoods after Hurricane Milton",
+    "start": "2024-10-28",
+    "end": "2024-10-30",
+    "precision": "day",
+    "source_refs": [
+      "src-13014"
+    ],
+    "notes": "Documented by FEMA photographer Liz Roll (DVIDS Photo ID 8740472; FEMA Media Library 57496, 57498, 57499)."
+  }
+]
