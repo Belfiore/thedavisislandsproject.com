@@ -366,7 +366,7 @@ Considered and rejected: spreading the 1,090 gained lots over 1939 to 1956 by an
 The sidebar had grown by accretion: a landmark directory with its own count, a "D.P. Davis houses" switch that replaced the whole view and brought a second year bar, and the land, landmark and lot switches in the note over the map, apart from their key. The reader could not see in one place what the map was showing or turn it off.
 
 - **On the map** comes first: Landmarks, Events, Built lots (or Buildings, today), D.P. Davis and Davis-era houses, and Today's coastline. Each row is one switch (`role="switch"`) with its mark, what it shows in the year chosen ("19 standing · 5 not yet built in 1952", "None by 1952. The first is in 1966") and, while on, its key. A layer that cannot be used in the year shown says why in place of its switch. All stay in the address (`pins=0`, `events=0`, `lots=0`, `layer=houses`, `compare=1`).
-- **Places** and **About {year}** are two tabs under it: the searchable directory, with Events as a category, and the year's record (land, accuracy, lots, directory counts, sources). On a phone the tabs are not shown: the switches are followed by the year's record, and the places open from the pill over the map as before.
+- **Places** and **About {year}** are two tabs under it: the searchable directory, with Events as a category, and the year's record (land, accuracy, lots, directory counts, sources). On a phone the tabs are not shown: the switches are followed by the year's record, and the places open from the pill over the map as before. (Since 2026-12-22 a phone has Places, Time and Layers in sheets of their own.)
 - **The houses layer is an overlay.** It no longer hides the landmarks, events or lots, has no year bar of its own (the timeline drives it), and turning it on or off does not move the camera.
 
 Considered and rejected: an accordion of sections (it hides what is on); a floating legend over the map (two places to look); keeping the houses as a separate mode (two timelines, and the landmarks vanished when it was on).
@@ -1268,7 +1268,7 @@ Considered and rejected: a pin on the place's own pin (it hides the place, and t
 
 The owner found Explore and The Village overlapping: two pages drew the same map of East Davis, each with its own camera, timeline and list. The Village is now a view of Explore (`/explore?view=village`). The map, camera and scene are shared, and only the sidebar and the dock change. `/village` redirects to the view with its query, temporarily, and `/village/records` stays a page.
 
-*The ruler has been shared since 2026-12-22: see "The years are one long ruler under a fixed marker".*
+*The ruler has been shared since 2026-12-22: see "The years are one long ruler under a fixed marker". Since the same day `/village` is an address of its own again and shows the same view, so that search results describe the Village; `/explore?view=village` still opens it (#71).*
 
 The view keeps the Village's dock (Past and Present, 1925 to today, the Village's dated marks) rather than the island's. One dock for both would be better, and is the next step: it would change what about a dozen browser tests expect of the dock, and this change is already the larger part of the move. The Future period is dropped: it showed today's buildings and a note that no planned development is on record. The owner chose this on 21 December 2026.
 
@@ -1288,7 +1288,7 @@ The owner's list for the second fidelity pass begins with the controls over the 
 
 ## The time of day is one bar, and nothing opens
 
-The owner wrote: "maybe it's just the timer slider in the top left-hand side that's just exposed and you can drag it. Or you can press now", and "maybe it's just kind of like a long, small, short rectangle". So the chip and the panel behind it are gone. One bar stands at the map's top left on today's island and in today's Village, 52 px high (50 on a phone), with the time, a slider and "Now".
+The owner wrote: "maybe it's just the timer slider in the top left-hand side that's just exposed and you can drag it. Or you can press now", and "maybe it's just kind of like a long, small, short rectangle". So the chip and the panel behind it are gone. One bar, 52 px high, stands at the map's top left on today's island and in today's Village, with the time, a slider and "Now". On a phone the same bar is in the Time sheet, under the years: see "On a phone the bar and the ruler are in the Time sheet".
 
 - **The slider changes the light as it is dragged.** Its track is the day of that date: night, low sun and daylight where they fall in Tampa, so the shape of the day is seen without the six words that were there. Sunrise and sunset are in the slider's tooltip.
 - **Gone:** the six quick times, the date row, the Map life switch, and the note that began "The buildings are today's on every date". The functions that served them are gone too (`quickPicks` in `src/atlas/sun-times.ts`).
@@ -1297,7 +1297,7 @@ The owner wrote: "maybe it's just the timer slider in the top left-hand side tha
 - **What was in the panel and is still said:** that what moves and the lights at night are illustrations is in Map help and on the About page.
 - **It is not read out every minute.** The time is written in an `output`, which a screen reader reads each time it changes unless told not to. The slider says its own value, and a line made for it is read when the time settles.
 - **The time chosen goes along** into the Village and back, and so does `life=0`.
-- **The event listed for the hour** stands under the bar, and on a phone low on the left. On a phone in the street walk it is read aloud and not shown, because the walk's own controls have that place.
+- **The event listed for the hour** stands under the bar.
 - **Without WebGL** it is a line of text, as before.
 
 Considered and rejected: an X on the open panel (the owner's first thought, dropped by the owner in the same message for the bar); the bar beside the years at the bottom (a time and a year on one line are easily taken for one another).
@@ -1327,16 +1327,134 @@ The owner found that scrubbing "scrubbed too much information": 147 years on a t
 
 Considered and rejected: a track that zooms (two gestures to learn, and a reader does not know which years are hidden); the browser's own sideways scrolling (it cannot rest on a year in every browser, and the year would be read back from a scroll position); a wider step only between the records (years would no longer be evenly spaced, and the gap from 1879 to 1921 is part of what the timeline tells).
 
-## What lies over the map goes by the map's own size, and on a phone every button is 44 px
+## On a phone the bar and the ruler are in the Time sheet
 
-The buttons were 36 px on a phone and 40 on a tablet. Seven of 44 px in one column are over 308 px, more than a phone's map has where it is short: in the Village, with a record open, and with the browser's own bars in view.
+The phone layout merged on this day (#72) fills the screen with the map and puts Places, Time and Layers in sheets behind a bar at the foot. This pass had been built with the time bar and the ruler over the phone's map. The merged layout stays, and its Time sheet holds this pass's bar and ruler in place of the clock and the slider it had. They are the same parts as on a wide map, with the same steps and the same keys, and they go by the sheet's width.
 
-- **On a phone's map up to 480 px high** the time bar has the whole width and the buttons stand three abreast under it. In an earlier year the note has the bar's row, so nothing moves when the year does. A taller map has one column at the right edge.
-- **The Village's timeline takes two rows where the map is up to 740 px wide,** which is every phone and also a tablet beside the panel. On one row there it showed two or three years.
-- **The street walk's map is 420 to 540 px high on a phone,** by the phone's height. Before, the walk's bar covered Map help and Reset view. What is looked at stands 40 px above the middle of the picture there, because the walk's bar lies over the middle and hid the storefront.
-- **The whole island is framed between the bar and the year's flag** on a phone, and a name that the flag, a button or a note would half hide is not written. The name of the landmark opened is always written, on the side of its pin where no button covers it.
-- **The years end where an open record begins.** The record used to reach 16 px up under the timeline, which cut the top off its Close button.
+The weak point, on the record: the owner asked for a time bar that is "just exposed", and on a phone it is one press away. The sheet also covers the lower half of the map that the year or the hour is changing. Putting the bar over the phone's map as well is a small change if the owner wants it.
+
+- **What is opened stands over its record.** The map is as high as the screen under an open record, and its middle was behind the record: a landmark's pin and name could not be seen. What is opened is now shown in the part of the map that stays in sight, with its name clear of the buttons: from the first record of a visit on, in an earlier year, and on a phone held sideways. The map reckons with a record of half the atlas and does not measure the sheet, which is lower while a record is still loading.
+- **The bar marks the sheet that is on the screen.** With a story, a house or a Village building open it still marked the sheet behind, and a press on that name closed everything. Now one press leaves the record for the sheet.
+- **A Village building's record scrolls in its own sheet.** An older rule let it run on under the bar, which hid part of it, and the whole page scrolled.
+- **A record drawn up leaves 48 px of the map.** On a screen under 756 px high it reached over the site's header.
+- **"The Village in 1960 · surroundings not drawn" is in the Time sheet,** under the ruler, because a phone has no note over its map.
+- **A place's dot is drawn over its recorded point.** Its button grew to 44 px and the dot stood 10 px up and to the left of it.
+- **The bar at the foot is as wide as the screen.** The site centres every `nav`, which drew it 186 px wide on a screen of 390, with the page to be seen on both sides of it.
+- **Every control is 44 px,** in the sheet too, but for the marks on the ruler where two years with a record stand side by side.
+- **In 1926** the swimmer's caption stands over the words about dragging and pinching.
+
+## What lies over a wide map goes by the map's own size
+
+The buttons were 40 px on a tablet and are 44. Seven of them in one column are over 308 px, more than there is where the map is short.
+
+- **The buttons are one column at the right edge.** The map beside the panel is never lower than 510 px, so they fit. On a phone held sideways that is higher than the screen, and the page scrolls to the years.
+- **The Village's timeline takes two rows where the map or the sheet is up to 740 px wide,** which is every phone and also a tablet beside the panel. On one row there it showed two or three years.
+- **On the street walk** what is looked at stands 40 px above the middle of a low, narrow picture, because the walk's bar has its lower part.
+- **The whole island is framed between the bar and the year's flag** on a narrow map, and a name that the flag, a button or a note would half hide is not written. The name of the landmark opened is always written, on the side of its pin where no button covers it.
 - **Beside a panel drawn wide on a tablet** the map can be 281 px wide. The time bar then has its whole width and the buttons begin under it.
 - **On the walk the bay is a sheet 2.5 km wide round the walker,** not 75 km. At some shapes of the screen, 390 by 844 among them, the wide one was drawn over the road.
-- The places' bar, the walk's buttons and slider, Past and Present, and "Walk East Davis" are 44 px as well. So is the button that closes Map help, which was 19. The marks on the ruler are the exception above, and the pins on the land keep their size: 32 px for a landmark, 24 for a place. The "Controls" list of mouse and keyboard shortcuts is not shown on a phone.
+- The button that closes Map help was 19 px and is 44.
 - **Windows' high contrast** paints every background in one colour, which hid the marker, the marks and the slider's track. They have colours of their own there.
+
+## The island timeline has two tiers of events and one column
+
+`/timeline` tells the island's story in 25 main events, chosen and written by hand in `src/content/timeline/milestones.json`. Every other dated record the site already publishes is a compact row the reader can add. Main events are always on: they are the page. A main card is a photograph, a large title, a date line with its evidence word, one or two sentences and up to three links. A compact row is a date, a plain title, its evidence word and a link to the page that shows it.
+
+One column, with the spine on the left. Alternating cards left and right halves every photograph and makes the eye zigzag, and on a phone it collapses to one column anyway.
+
+Considered and rejected: a horizontal timeline (it fights the page's scroll and is poor on a phone), a timeline library (a dependency and a second interaction model for 25 cards), and every dated record at once (111 rows, plus any dated Resident Stories, would bury the 25 that tell the story).
+
+## The legend only filters (Seb, 21 December 2026)
+
+The legend lets readers choose which kinds of events the timeline shows. It adds no way for readers to submit, suggest, edit, vote on or report events: no form, button, API route, table or queue. Dated Resident Stories appear read-only as the Neighbors' memories category. The page keeps its plain links to the existing `/stories/write` from the photo-wanted cards and the closing block (Seb, 21 December 2026); that page has its own accounts and moderation, and a story reaches the timeline only once it is published. The links show only while Resident Stories are available, as the homepage's own link does: otherwise they would lead to a page that says sharing is switched off, and the photo-wanted panel says only "We don't have a photograph of this yet."
+
+## The legend writes the address and works without JavaScript
+
+The categories that are on live in the address as `?show=storms,village`, in the legend's order. No `show` means main events only. The page is static, so the server never reads the address. Before first paint a short inline script ticks the boxes the address names, and CSS shows the rows of each ticked box, so a checkbox works with JavaScript off. With JavaScript, a change rewrites the address with `history.replaceState` (keeping a `#card` hash), keeps the card, row or era heading the reader is at where it was (or, when the change hides that row, puts the next item still shown in its place, so the row that ends an era gives way to the next era's heading, not its first card), and says what is shown in a polite live region ("Showing 25 main events and 22 storms."). The live region sits in the legend itself, so it is heard wherever a box can be ticked, the phone sheet included. The address is written by hand so the commas stay readable.
+
+## Neighbors' memories are placed at their own start date
+
+Published Resident Stories whose date is known appear under Neighbors' memories. They are read when the page renders, through `publishedStories`, page by page, under the cache tag and ten-minute refresh the homepage's stories use, so a newly published story appears without a rebuild. A story sits at its `dateStart` and shows its own `dateLabel` unchanged ("The 1960s", "1958 to 1964"), its title and byline exactly as published, the word Recollection, and its cover thumbnail with attribution. A story with no date is left out, not guessed. A recollection never supplies a fact or a label to a main card. When stories cannot be read, the category stays in the legend with the reason in place of its checkbox, and an outage is never cached as "no stories".
+
+## A main card shows a photograph, a figure, a link out, or says a photograph is wanted
+
+- **Photograph:** only rights-cleared ones (public domain, no known copyright restrictions, or CC BY and CC BY-SA with attribution), shown whole on a mat, never cropped, filtered or enlarged past about one and a half times, with the full credit under it.
+- **Figure:** drawn from the record, for the two cards whose evidence is a reading: the 1957 lot count and Helene's tide gauge.
+- **Link out:** a photograph we may not show is linked at its holder (the 1966 Phantom crash, at the University of South Florida).
+- **Wanted:** an honest empty panel that says no photograph is in hand yet, with a plain link to `/stories/write` while Resident Stories are available.
+
+Never a photograph from another date presented as the event.
+
+## A card's evidence word is the most cautious claim it cites
+
+The word under a card's date is the most cautious class among the claims the card cites, in this order from most certain: Primary record, Corroborated, Estimate, Interpretation, Recollection, Unverified, Speculation, Unknown. A conflict member the card does not cite does not lower it. "Accounts differ" appears when a conflict the card shows is still open in `research/reports/conflicts.md` (open unless its status starts with "Resolved"); resolved conflicts appear only under How we know. A card may leave out a conflict that is attached through one of its claims but is about a fact its text does not state; the compiler requires the reason beside it. How we know still gives such a conflict, with every side and that reason, because the card quotes one of its claims as the record; only a conflict the card shows marks it Accounts differ.
+
+## A card's date comes from the record
+
+The compiler fails when a card's date disagrees with its first research event: it must have the same start and precision, or a coarser precision whose start begins the event's start. An end must be the end of one of the card's events or cited claims, or the unit after its latest event (a card from November 2024 whose last event is in August 2025 ends with August 2025). Seven of the spec's drafted dates changed to meet this. Two islands in the bay reads 1874 to 1879, the years of the charts that measured them (evt-0001), not "Before 1924". The boom ends reads June to August 1926 (evt-9907), not "Summer 1926". Stone & Webster finishes the island reads August 1926 to December 1927 (evt-9408 to evt-9909). D. P. Davis lost at sea reads October 12 or 13, 1926 (below). An airport on the south end reads June 1934, when work began (evt-0027); its text carries 1937 and 1938. The teardowns reads November 2024 to August 2025, and Davis Islands today reads July 2025 to April 2026, the dates of their events.
+
+A day the accounts dispute reads as one of two days: "October 6 or 10, 1924" for the start of dredging (cfl-0008) and "October 12 or 13, 1926" for Davis lost at sea (cfl-8211). The research stores each as a range, which would otherwise read "October 6 to 10", a five-day event that never happened. The compiler allows the form only on a range between two days, on a card that shows an open conflict. The creation series still shows these two events as ranges, as it did before.
+
+## The writing rules are checks
+
+Seb's rule of no machine-made writing is enforced by the compiler and the tests, not by review alone. A title is 2 to 6 words, with no colon, question mark or exclamation mark. A card's text is one or two sentences and 45 words at most. Every number in a card (10 or more, or with a decimal point) must appear in a claim the card cites, in the title of an event it cites or in its date, or carry a written note. The phrases in `src/content/timeline/copy-rules.json` and the em and en dashes fail the build in cards, eras, captions, alt text and link text, and a test reads every string the timeline's components can show for the same words.
+
+## Nothing from the owner or an internal project message is published
+
+The timeline never shows a source whose rights call it an internal project message, or one recorded as an owner decision, personal communication or personal recollection, and never shows a claim that cites one, because such a claim's value repeats the message. A card that cites one stops the compile; a conflict leaves such a claim out of its sides; and a last check reads the whole compiled file for the words of any of them. The Village rewords the owner's recollections instead ("Recollection of the site owner"); the timeline has no need of them. The first case is the Coliseum fire (cfl-0040): How we know shows the four accounts and the register's resolution, not the owner's decision that closed it.
+
+## One date helper for the site
+
+`src/content/dates.ts` holds the creation series' date helpers, generalized: the exclusive end applies at every precision ("June to August 1926" for months 1926-06 to 1926-09), decades read "The 1950s", and a sort key pads any date to a day. `creation.ts` re-exports them. Three dates on the creation series' master timeline now read as their stored intervals say: evt-9907 "June to August 1926", evt-1202 "September 18 to 19, 1926" and evt-9909 "November to December 1927".
+
+## Compact rows come from the pages that already show them
+
+A row is published only where a page of the site already shows the event, and links there. A row shows a small photograph only where the photograph is of the event itself and its catalogue date agrees with the record: three rows have one (the February 1926 aerial, the Bay Isle building in June 1926 and the Country Club in 1926). Two candidates were left out because their dates disagree: the newsreel crew at the Administration Building (1925 in research, April 1, 1926 in the library's record) and the Davis Arms site (catalogued July 10, 1928, inscribed July 7). The rows come from: the creation series, After the Boom (the 1927 to 1945 series), the storms page, the D. P. Davis houses page, the Village, Old Tampa Photos places, Explore's lot readings and the landmark milestones. Where two pages show one event, the order is storms, creation, After the Boom, houses, Village sales, Old Tampa Photos. After 1945 keeps its timeline in TypeScript rather than compiled content, so the compiler cannot read it yet; its research events are held or listed for intake review like any other. A row's evidence word is the most cautious class of the research behind it, which for Village sales is stricter than the Village page, which shows the firmest. Events that no page shows, and landmark years with no research event, are listed for intake review in the compiled file and the pull request, not shown.
+
+## $1,683,582
+
+The first sale's total is $1,683,582 on the timeline, as on the rest of the site (clm-2232, clm-9916). The rounded $1,683,000 (clm-0055) is shown under How we know with its source.
+
+## The page ends with today
+
+Cards, rows and memories run in date order within each era, a card first on a shared day. The one exception is "Davis Islands today": it describes the present, so it closes the page whatever is switched on, and rows or memories dated inside its span (July 2025 to April 2026) come before it. The closing links follow it.
+
+## The timeline in the rest of the site
+
+The header lists Timeline right after the Explore group. Its search has a Timeline group that matches a card's title, its sentences, its printed date or any year it covers, always the whole query, so "Phantom" finds the 1966 crash and "No such place" finds nothing. The header loads a small index of the 25 cards on every page, 8.2 kB (3.0 kB compressed); 3.6 kB of that (1.7 kB compressed) is each card's text, so the search can match its sentences. The homepage shows the six eras, five of them as photographs (no cleared photograph of the storms era exists yet, so its tile is typographic), Explore's year panel lists that year's cards, and Island Stories, the chapters of all three series (creation, After the Boom and After 1945), the storms page, the sources page and the saved shelf link to the cards they share, and a card's story link can name a chapter of any of the three.
+
+No link to the page prefetches it: not the header's Timeline link, the homepage section, the "On the island timeline" links on stories and chapters, the storms page's Helene link, Explore's year panel or the saved shelf. It is the site's largest page to prefetch (about 53 kB, and its first photograph with it), and the homepage section sits close enough to the top that every homepage visit would have fetched it. The homepage's era photographs wait until their section nears the screen, so they do not compete with the homepage's own picture.
+
+## A photograph's credit sits under it, on rows too
+
+A row's small photograph is a figure with its credit directly under it, as on the cards. It keeps its space, from its width and height, while it loads, and one that fails to load leaves that space with "Photograph unavailable" in it, so nothing below it moves.
+
+## The phone sheets are modal
+
+Below 1100 px the legend and the list of eras open as bottom sheets. While one is open, everything beside it is inert, as its `aria-modal` says, so focus and a screen reader stay in the sheet; Escape, Done or a tap on the scrim closes it and focus goes back to the button that opened it. A window that crosses 1100 px closes an open sheet and keeps focus on a control the reader can see. Until the page's scripts arrive, a small inline script lets Show open the legend and the era button reach the list of eras, so an early tap is not lost. The sheet it opens is modal in the same way, with the page behind it inert. It stands down once the scripts run: the legend keeps a sheet it opened, or, on a window that has grown past 1100 px in the meantime, closes it, since a wide window shows the legend as its panel.
+
+The legend is not a `<dialog>` element: a closed dialog is hidden by default, and the same element is the wide layout's panel and the legend that works without scripts.
+
+## Back, Forward and the header's link on the timeline
+
+The page keeps the browser's history usable as Next's router expects it. A new hash on the page (a header search result, an era link, Skip to content) makes an entry without the router's state, and the router ignores Back to such an entry from another page: the address changes and the old page stays on screen. So the page replaces each such entry with its own address through the router, which then stamps it. Back or Forward between two entries of the page leaves the reader where the browser puts them rather than jumping to the card the hash names, and the address is read again for the legend. Choosing Timeline in the header or the phone menu while on the page is a push the router makes without remounting the page, and the legend reads the address again then too, so it starts from the main events. A page mounted by Back or Forward lets the browser restore the place; one reached by a link a moment after a Back elsewhere is a new visit, and the card's title takes focus.
+
+The last two need the browser's Navigation API, which tells a traversal from a push. Without it, Back or Forward between two hashes of the page goes to the card, and the header's link keeps what the legend showed, as before.
+
+Chrome can record a scroll in the history entry up to a second late, so Back taken within a second of scrolling, then Forward, can return the reader to where they were a second earlier. A page with no script at all did this 6 times in 20 (none in 10 when the reader paused 1.5 seconds first). The page leaves it to the browser: fixing it would mean the page restoring the place itself for every entry of its history, which costs more than the rare quick Back and Forward it would correct. The browser test pauses before Back for this reason.
+
+## How we know quotes the register in public words
+
+How we know quotes the conflict register's sides, possible reason and status as recorded, without the research ids that point researchers to their records (claims, sources, assets, buildings, aerial readings and acquisition items such as A9401): a parenthetical drops the pieces that name one, and a photograph's date note drops a sentence that names one. Where the register's words are a note to the editors, or say something about this site that is no longer true, the timeline shows public wording from `src/content/timeline/conflicts.json` instead, field by field, each entry with the reason it differs. Eight entries have it: cfl-0001 and cfl-0014 speak of this site's earlier text, removed on December 15, 2026, as "the current site"; cfl-0005, cfl-0012, cfl-1211 and cfl-9903 have statuses written as instructions or working notes; and cfl-0040 and cfl-9501 name ids the general rule cannot take out cleanly. Whether a dispute is open still comes from the register's own status, so wording can never open or close one, or add or drop a card's Accounts differ. The compile stops when wording names a dispute no card shows or waives, and when an id would still reach the page, so a new register entry with ids in its sentences needs wording before a card can show it. The register itself is unchanged, and the chapter drawers of the creation series and After the Boom still print it as written.
+
+## The 1957 card reports the reading, not bounds
+
+The research gives the 1957 aerial reading as 1,311 to 1,704 built parcels of 1,986 (clm-5202), counting the 393 it could not call as either. The open register entry for the same reading (cfl-5202) says the model over-counts and puts the true figure at about 1,100 to 1,300, below that lower bound. So the card says what the computer reading found, a building on 1,311 parcels and 393 it could not tell, and keeps the Interpretation word and the Accounts differ mark. Explore's lot panel, which is main's, still gives the bounds.
+
+## A card leaves out a detail the accounts dispute
+
+The hospital card said Tampa Municipal Hospital opened with 186 beds. The register now records three figures for the opening (cfl-1211): 180 in the island company's paper of November 2, 1927, 186 in the hospital's own timeline and 250 in later histories, with the 1927 figure preferred for the opening announcement. A card is one or two sentences about the main event, so it now gives no bed count and waives the conflict with that reason, as earlier cards waive a disputed street prefix or house count their text does not state. How we know still quotes the hospital's timeline as its source words it, 186 beds included.
+
+## Phone layout below 740 px
+
+The timeline uses the site's own phone breakpoint, 740 px, not the 700 px the brief suggested, so the header and the page change together. Its narrow layout is written as the exact complement of the wide one (`not all and (min-width: 1100px)`), and the phone rules add to it at 740 px and below, so a window whose width falls between two whole CSS pixels, as at 125 percent scaling, still gets exactly one layout. The scripts test the same `(min-width: 1100px)`.

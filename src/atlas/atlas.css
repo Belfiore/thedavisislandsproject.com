@@ -657,10 +657,6 @@ canvas:focus-visible {
     margin-top: -12px;
     pointer-events: none;
   }
-  /* On the street the map has the time, the buttons, the walk and the years over it, and needs the height. */
-  .atlas:has(.walkBar) .mapWrap {
-    flex: 1 0 clamp(420px, 60dvh, 540px);
-  }
   .streetLegend .eyebrow {
     display: none;
   }
@@ -1548,29 +1544,6 @@ canvas:focus-visible {
   }
 }
 @media (max-width: 740px) {
-  /* On a phone the page scrolls: the map on top, the story as a full-height sheet below it. */
-  .atlas.story {
-    height: auto;
-    min-height: 0;
-  }
-  .atlas.story .mapWrap {
-    flex: none;
-    height: 44dvh;
-    min-height: 280px;
-  }
-  .atlas.village.story .mapWrap {
-    min-height: 356px;
-  }
-  .atlas.story:has(.walkBar) .mapWrap {
-    min-height: 420px;
-  }
-  .atlas.story .legend {
-    position: relative;
-    height: auto;
-    min-height: 100dvh;
-    overflow: visible;
-    border-radius: 16px 16px 0 0;
-  }
   .buildingRowShape {
     grid-template-columns: 72px 1fr 17px;
   }
@@ -1638,7 +1611,8 @@ canvas:focus-visible {
    and the steps have a row of their own, with the year's flag between them, and the ruler is as wide
    as the map under it, in reach of a thumb. */
 @container map (max-width: 740px) {
-  .atlas.village .mapWrap > * {
+  .atlas.village .mapWrap:has(> .timeDock) > *,
+  .atlas.village .legend > .timeDock {
     --dock: 114px;
   }
   .village .timeDock {
@@ -1965,11 +1939,6 @@ canvas:focus-visible {
     padding: 4px 11px 5px;
     font-size: 18px;
   }
-  .village .streetNote {
-    top: 62px;
-    left: 10px;
-    max-width: calc(100% - 74px);
-  }
 }
 /* The flag of the Village's two-row dock stands in the upper row, and nothing rises over the map. */
 @container map (max-width: 740px) {
@@ -1997,9 +1966,11 @@ canvas:focus-visible {
   }
 }
 /* The credit's end gives way to the flag, never its name or its link. */
-@container map (max-width: 430px) {
-  .islandTime .osm span {
-    display: none;
+@media (min-width: 741px) {
+  @container map (max-width: 430px) {
+    .islandTime .osm span {
+      display: none;
+    }
   }
 }
 /* Resident stories in a building story: the rule sits above the label, so label and heading read as one. */
@@ -2285,7 +2256,7 @@ canvas:focus-visible {
   }
 }
 
-/* The time of day (island-time.tsx, DayClock): one bar at the top left of the map, always in sight,
+/* The time of day (island-time.tsx, DayClock): one bar at the top left of the map (in the Time sheet on a phone, phone.css),
    with the time, a slider through the day and "Now". Nothing opens. The track is the day itself, with
    its night, its low sun and its daylight where they fall on that date. */
 .dayClock {
@@ -2450,51 +2421,15 @@ canvas:focus-visible {
   border-radius: 10px;
 }
 /* The Village's way into the street stands under the bar. */
-.atlas:has(.dayClock) .streetEntry {
+.atlas:has(.mapWrap > .dayClock) .streetEntry {
   top: 88px;
   left: 20px;
 }
 /* What is listed for the hour stands under the way to the street, not over it. */
-.atlas:has(.streetEntry) .dayEvents {
+.atlas:has(.streetEntry) .mapWrap > .dayClock .dayEvents {
   margin-top: 60px;
 }
-@media (max-width: 740px) {
-  /* The bar runs from the left edge to the map's buttons. What is listed for the hour stands low on
-     the left, over the timeline, clear of the places' pill. */
-  .dayClock {
-    inset: 0;
-    display: block;
-    width: auto;
-  }
-  .dayBar {
-    position: absolute;
-    left: 10px;
-    top: 10px;
-    width: calc(100% - 74px);
-    height: 50px;
-  }
-  .dayEvents {
-    position: absolute;
-    left: 10px;
-    bottom: calc(var(--dock) + 46px);
-    max-width: 150px;
-  }
-  /* The Village's dock has the flag inside it. */
-  .village .dayEvents {
-    bottom: calc(var(--dock) + 14px);
-  }
-  /* On the street the walk's own controls have that place. The event is still read aloud. */
-  .atlas:has(.walkBar) .dayEvents {
-    clip-path: inset(50%);
-    pointer-events: none;
-  }
-  .atlas:has(.dayClock) .streetEntry,
-  .atlas:has(.dayClock) .lmDirectory.floating {
-    top: 68px;
-    left: 10px;
-  }
-}
-/* A narrow map, on a phone or beside a tablet's panel: the words give their room to the slider. */
+/* A narrow map beside a tablet's panel, or a phone's sheet: the words give their room to the slider. */
 @media (min-width: 741px) {
   @container map (max-width: 560px) {
     .dayClock {
@@ -2558,57 +2493,6 @@ canvas:focus-visible {
   }
   .islandTime .osm {
     padding-inline: 3px;
-  }
-}
-/* Where the phone's map is short (in the Village, and with a record open under it) one column of buttons
-   would run down behind the years. They stand three abreast under the bar, which has the whole width. In
-   an earlier year the note has that first row, so nothing moves when the year does. */
-@container map (max-width: 740px) and (max-height: 480px) {
-  .controls {
-    top: 68px;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .controls button + button {
-    border: none;
-  }
-  .dayBar {
-    width: calc(100% - 20px);
-  }
-  .atlas .landNote,
-  .village .streetNote {
-    top: 10px;
-    max-width: calc(100% - 20px);
-  }
-  .atlas .streetEntry,
-  .atlas .lmDirectory.floating {
-    top: 68px;
-    left: 10px;
-    max-width: calc(100% - 158px);
-  }
-  .atlas .lmDirectory.floating.open {
-    width: calc(100% - 20px);
-    max-width: none;
-  }
-}
-/* On the street the walk's bar has the lower part of a phone's map, so it is the same there at any height. */
-@media (max-width: 740px) {
-  .atlas:has(.walkBar) .controls {
-    top: 68px;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .atlas:has(.walkBar) .controls button + button {
-    border: none;
-  }
-  .atlas:has(.walkBar) .dayBar {
-    width: calc(100% - 20px);
-  }
-  .atlas:has(.walkBar) .streetNote {
-    top: 10px;
-    max-width: calc(100% - 20px);
-  }
-  .atlas:has(.walkBar) .streetEntry {
-    top: 68px;
-    max-width: calc(100% - 158px);
   }
 }
 /* Windows' high contrast paints every background in one colour. What is drawn with a background alone,

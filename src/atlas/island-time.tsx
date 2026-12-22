@@ -205,8 +205,8 @@ function Key({ state, compare }: { state: IslandState; compare: boolean }) {
 /**
  * The note over the map in an earlier year: the year, the kind of land drawn, its accuracy and the key
  * to its hatching. Today's island needs none: its accuracy is in the sidebar's year panel. The switches
- * for what is drawn on it are in the sidebar (map-layers.tsx). On a phone only its first line stays over
- * the map; the key is in the year panel.
+ * for what is drawn on it are in the sidebar (map-layers.tsx). On a phone
+ * it is not over the map: the Time sheet has the year panel, which holds the same and the key.
  */
 export function LandNote({ year, compare }: { year: number; compare: boolean }) {
   const state = islandState(year)
@@ -547,7 +547,7 @@ export function YearPanel({ year, compare, children }: { year: number; compare: 
 const along = (share: number) => `calc(var(--thumb) / 2 + (100% - var(--thumb)) * ${share.toFixed(4)})`
 
 /**
- * The time of day, apart from the years: one bar at the top left of the map, always in sight, with
+ * The time of day, apart from the years: one bar at the top left of the map, or on a phone in the Time sheet, with
  * the time, a slider through the day and "Now". Nothing opens. It is shown only while the year is
  * today's.
  *

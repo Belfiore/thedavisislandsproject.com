@@ -1,9 +1,10 @@
 import { test, expect, type Page } from '@playwright/test'
 import sharp from 'sharp'
+import { openTime, sheets } from './timeline'
 
 // The time of day on today's map (src/atlas/island-time.tsx, DayClock): one bar, always in sight,
 // with the time, a slider and "Now". A chosen time is kept in the address as `at=2026-12-19T21:00`,
-// in Tampa time; with no `at` the map is live.
+// in Tampa time; with no `at` the map is live. On a phone the same bar is in the Time sheet, under the years.
 
 const night = '/explore?at=2026-12-19T21:00'
 const clock = (page: Page) => page.getByRole('group', { name: 'Time of day in Tampa' })
@@ -88,6 +89,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize(viewport)
     await page.goto('/explore?atlaslevel=3')
+    if (viewport.width < 741) await openTime(page)
     await expect(now(page)).toHaveAttribute('aria-pressed', 'true')
     const box = (await slider(page).boundingBox())!
     const share = Number(await slider(page).inputValue()) / 1439
@@ -105,6 +107,7 @@ test('A swipe up the page that begins on the slider gives back the time that was
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
   const page = await context.newPage()
   await page.goto('/explore?at=2026-12-19T21:00&atlaslevel=3')
+  await openTime(page)
   await expect(clock(page)).toContainText('9:00 PM')
   // A finger comes down at the start of the day, and the browser then takes the touch for its own.
   await slider(page).evaluate((el: HTMLInputElement) => {
@@ -269,37 +272,56 @@ for (const [size, viewport] of [
       const address = '/explore?atlaslevel=3&life=0&' + query
       await page.goto(address)
       await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+      const check = async (parts: string, least: number) => {
+        const found = await page.evaluate(
+          (parts) =>
+            [...document.querySelectorAll(parts)]
+              .filter((e) => (e as HTMLElement).offsetParent !== null)
+              .map((e) => {
+                const r = e.getBoundingClientRect()
+                const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+                return {
+                  name: e.getAttribute('aria-label') ?? e.textContent!.trim(),
+                  width: r.width,
+                  height: r.height,
+                  right: r.right,
+                  clear: e === top || e.contains(top),
+                }
+              }),
+          parts,
+        )
+        expect(found.length, address).toBeGreaterThanOrEqual(least)
+        for (const { name, width, height, right, clear } of found) {
+          expect(height, `${address}: ${name}, height`).toBeGreaterThanOrEqual(44)
+          expect(width, `${address}: ${name}, width`).toBeGreaterThanOrEqual(44)
+          expect(right, `${address}: ${name}, right edge`).toBeLessThanOrEqual(viewport.width)
+          expect(clear, `${address}: ${name} is covered`).toBe(true)
+        }
+        return found.map(({ name }) => name)
+      }
+      const time = '.dayClock button, .dayClock input, .timeDock > button, .dockSteps button, .dockModes button'
+      const map = '.controls button, .streetEntry, .lmFold, .walkBar button, .walkBar select, .walkBar input'
+      let names: string[]
+      if (viewport.width < 741) {
+        // The map's own buttons first, then the Time sheet over it. With a record open, Time closes it.
+        await check(map + ', .phoneBar button, .villageChip, .mapBack', 7)
+        await openTime(page)
+        names = await check(time + ', .phoneSheetBar button, .phoneBar button', 6)
+        // The sheet leaves the map about half the screen, and ends on the bar at the foot.
+        const [sheet, foot] = [(await page.locator('.legend').boundingBox())!, (await sheets(page).boundingBox())!]
+        expect(sheet.height, address).toBeLessThanOrEqual(viewport.height * 0.52)
+        expect(sheet.y + sheet.height, address).toBeLessThanOrEqual(foot.y + 1)
+      } else names = await check(time + ', ' + map, 9)
       await expect(slider(page)).toHaveCount(timed ? 1 : 0)
-      const found = await page.evaluate(() =>
-        [...document.querySelectorAll('.dayClock button, .dayClock input, .controls button, .timeDock > button, .dockSteps button, .dockModes button, .streetEntry, .lmFold, .walkBar button, .walkBar select, .walkBar input')]
-          .filter((e) => (e as HTMLElement).offsetParent !== null)
-          .map((e) => {
-            const r = e.getBoundingClientRect()
-            const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
-            return {
-              name: e.getAttribute('aria-label') ?? e.textContent!.trim(),
-              width: r.width,
-              height: r.height,
-              right: r.right,
-              clear: e === top || e.contains(top),
-            }
-          }),
-      )
-      expect(found.length, address).toBeGreaterThan(8)
       // The day's slider keeps a way to go worth the name: a pixel is no more than a quarter of an hour.
       if (timed) {
-        expect(found.map(({ name }) => name)).toEqual(expect.arrayContaining(['Time of day', 'Now: follow the time in Tampa']))
+        expect(names).toEqual(expect.arrayContaining(['Time of day', 'Now: follow the time in Tampa']))
         expect((await slider(page).boundingBox())!.width - 24, address).toBeGreaterThanOrEqual(96)
-      }
-      for (const { name, width, height, right, clear } of found) {
-        expect(height, `${address}: ${name}, height`).toBeGreaterThanOrEqual(44)
-        expect(width, `${address}: ${name}, width`).toBeGreaterThanOrEqual(44)
-        expect(right, `${address}: ${name}, right edge`).toBeLessThanOrEqual(viewport.width)
-        expect(clear, `${address}: ${name} is covered`).toBe(true)
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width)
     }
     // The button that closes Map help is as large as the one that opens it.
+    if (viewport.width < 741) await page.getByRole('button', { name: 'Close the sheet' }).click()
     await page.getByRole('button', { name: 'Map help' }).click()
     const close = (await page.getByRole('button', { name: 'Close help' }).boundingBox())!
     expect(Math.min(close.width, close.height)).toBeGreaterThanOrEqual(44)
@@ -327,50 +349,162 @@ test('Beside a panel drawn wide on a tablet the bar keeps a slider worth the nam
   expect(covered).toEqual([])
 })
 
-test('On a phone an open record has its whole top edge, its name is clear of the buttons, and the list of places ends on the map', async ({ page }) => {
+test('On a phone what is opened stands in sight over its record, with its name', async ({ page }) => {
+  test.setTimeout(120000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const height of [844, 664]) {
-    await page.setViewportSize({ width: 390, height })
-    await page.goto('/explore?atlaslevel=3&life=0&at=2026-12-22T16:40&landmark=davis-islands-coliseum')
-    await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
-    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!
-    // The years end where the record begins, so the top of Close is Close.
-    const [dock, sheet, close] = [await box('.timeDock'), await box('.legend'), await box('.lmDrawer .lmClose')]
-    expect(dock.y + dock.height).toBeLessThanOrEqual(sheet.y + 1)
-    expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.lmClose'), [close.x + close.width / 2, close.y + 2])).toBe(true)
-    // The name over the landmark stands to the other side of its pin.
-    await expect
-      .poll(async () => {
-        const [name, buttons, bar] = [await box('.lmPin.active .lmPinLabel'), await box('.controls'), await box('.dayBar')]
-        return [buttons, bar].filter((b) => name.x < b.x + b.width && name.x + name.width > b.x && name.y < b.y + b.height && name.y + name.height > b.y).length
-      })
-      .toBe(0)
+  for (const height of [844, 664])
+    for (const [address, label] of [
+      ['/explore?landmark=davis-islands-coliseum', '.lmPin.active .lmPinLabel'],
+      ['/explore?landmark=davis-islands-coliseum&year=1928', '.lmPin.active .lmPinLabel'],
+      ['/village?building=bld-0005', '.buildingTag[data-tag="selected"]'],
+      ['/village?building=bld-0029&year=1960', '.buildingTag[data-tag="selected"]'],
+    ]) {
+      await page.setViewportSize({ width: 390, height })
+      await page.goto(address + '&atlaslevel=3&life=0&at=2026-12-22T16:40')
+      await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+      // The record's sheet ends on the bar at the foot of the screen, and the top of Close is Close.
+      const [sheet, bar] = [(await page.locator('.legend').boundingBox())!, (await sheets(page).boundingBox())!]
+      expect(sheet.y + sheet.height).toBeLessThanOrEqual(bar.y + 1)
+      const close = (await page.locator('.legend .lmClose').boundingBox())!
+      expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.lmClose'), [close.x + close.width / 2, close.y + 2])).toBe(true)
+      // Its name is over the record, not behind it, and under none of the map's buttons.
+      await expect
+        .poll(
+          () =>
+            page.evaluate((label) => {
+              const name = [...document.querySelectorAll<HTMLElement>(label)].find((e) => e.checkVisibility({ visibilityProperty: true }))
+              if (!name) return ['no name']
+              const n = name.getBoundingClientRect()
+              const map = document.querySelector('.mapWrap')!.getBoundingClientRect()
+              const over = [...document.querySelectorAll('.legend, .controls, .streetEntry')].filter((e) => {
+                const r = e.getBoundingClientRect()
+                return n.left < r.right && n.right > r.left && n.top < r.bottom && n.bottom > r.top
+              })
+              return [...over.map((e) => e.className), ...(n.top < map.top ? ['off the map'] : [])]
+            }, label),
+          { message: `${address} at ${height}`, timeout: 10000 },
+        )
+        .toEqual([])
+    }
+})
+
+/** Where the scene draws the pin or the marker of what is opened, on the map: also where a cluster stands for it. */
+const openedAt = (page: Page) =>
+  page.evaluate(() => {
+    const map = document.querySelector('.mapWrap')!.getBoundingClientRect()
+    const pin = document.querySelector('.lmPin.active')?.getBoundingClientRect()
+    return pin ? Math.round(pin.y + pin.height / 2 - map.y) : -1
+  })
+
+test('What is opened is in sight on a phone from the first one on, in a past year and on a phone held sideways', async ({ page }) => {
+  test.setTimeout(120000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const over = async (message: string) => {
+    const [sheet, map] = [(await page.locator('.legend').boundingBox())!, (await page.locator('.mapWrap').boundingBox())!]
+    await expect.poll(async () => { const y = await openedAt(page); return y > 0 && y < sheet.y - map.y }, { message, timeout: 10000 }).toBe(true)
   }
-  // With the whole island in view, a name that a control or the note of an event would cover is not written.
+  // The first landmark of a visit: its drawer is fetched while the map is already on its way there.
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/explore?atlaslevel=3&life=0&at=2026-12-19T19:00')
-  await expect(page.locator('.dayEvent')).toBeVisible()
-  await expect(page.locator('[data-lm-pin][data-labelled]').first()).toBeAttached()
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const over = [...document.querySelectorAll('.dayBar, .controls, .dockYear, .dayEvent, .lmDirectory.floating')].map((e) => e.getBoundingClientRect())
-        return [...document.querySelectorAll('.stage [data-labelled="1"] .lmPinLabel')]
-          .filter((e) => {
-            const r = e.getBoundingClientRect()
-            return over.some((o) => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top)
-          })
-          .map((e) => e.textContent)
-      }),
-    )
-    .toEqual([])
+  await page.goto('/explore?atlaslevel=3&life=0&at=2026-12-22T16:40')
+  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+  await sheets(page).getByRole('button', { name: 'Places' }).click()
+  await page.locator('[data-landmark-row="davis-islands-coliseum"]').click()
+  await expect(page.locator('.legend').getByRole('heading', { name: 'Davis Islands Coliseum' })).toBeVisible()
+  await over('the first landmark opened')
+  for (const [width, height, address] of [
+    [390, 664, '/explore?place=tampa-police-helicopter-crash-1971&year=1971'],
+    [320, 568, '/explore?place=tampa-police-helicopter-crash-1971&year=1971'],
+    [667, 375, '/explore?landmark=davis-islands-coliseum'],
+    [568, 320, '/explore?landmark=davis-islands-coliseum'],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto(address + '&atlaslevel=3&life=0')
+    await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+    await over(`${address} at ${width} by ${height}`)
+    // Drawn up, the record leaves some of the map and does not reach the site's header.
+    await page.getByRole('button', { name: 'Show more of the record' }).click()
+    await expect
+      .poll(async () => (await page.locator('.legend').boundingBox())!.y - (await page.locator('.mapWrap').boundingBox())!.y)
+      .toBeCloseTo(48, 0)
+  }
+})
+
+test('On a wide map a record opened from one at full screen is framed as any other', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/village?building=bld-0005&atlaslevel=3&life=0&at=2026-12-22T16:40')
+  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+  const tag = page.locator('.buildingTag[data-tag="selected"]')
+  const next = page.getByRole('button', { name: /^Next building/ })
+  const place = async () => {
+    await expect(tag).toBeVisible()
+    return Math.round((await tag.boundingBox())!.y)
+  }
+  await next.click()
+  await expect(page).not.toHaveURL(/bld-0005/)
+  const usual = await place()
+  await page.getByRole('button', { name: /^Previous building/ }).click()
+  await expect(page).toHaveURL(/bld-0005/)
+  await page.getByRole('button', { name: 'Expand the record to full screen' }).click()
+  await next.click()
+  await expect(page).not.toHaveURL(/bld-0005/)
+  await expect.poll(place).toBe(usual)
+})
+
+test('On a phone the bar at the foot marks the sheet that is on the screen, not one a record covers', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/explore?year=1927&atlaslevel=3&life=0')
+  await openTime(page)
+  const time = sheets(page).getByRole('button', { name: /^Time/ })
+  await expect(time).toHaveAttribute('aria-pressed', 'true')
+  // A story opened from the year's record takes the sheet's place, and the bar says so.
+  await page.getByRole('region', { name: 'Island Stories set in 1927' }).getByRole('button').first().click()
+  await expect(page).toHaveURL(/story=/)
+  await expect(time).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('.legend > .timeDock')).toHaveCount(0)
+  // One press on Time leaves the story for the years.
+  await time.click()
+  await expect(page).not.toHaveURL(/story=/)
+  await expect(time).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.legend > .timeDock')).toBeVisible()
+})
+
+test('On a phone the bar at the foot is as wide as the screen, and the list of places ends over it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 664 })
   await page.goto('/explore?atlaslevel=3&life=0&at=2026-12-22T16:40')
-  await page.locator('.lmDirectory.floating .lmFold').click()
-  const list = page.locator('.lmFloatingBody')
-  await expect(list).toBeVisible()
-  const [body, map] = [(await list.boundingBox())!, (await page.locator('.mapWrap').boundingBox())!]
-  expect(body.y + body.height).toBeLessThanOrEqual(map.y + map.height)
+  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+  const bar = (await sheets(page).boundingBox())!
+  expect([bar.x, bar.width]).toEqual([0, 390])
+  await sheets(page).getByRole('button', { name: 'Places' }).click()
+  const last = page.locator('.legend .lmDirectory.panel-variant button:visible, .legend .lmDirectory.panel-variant a:visible').last()
+  await last.scrollIntoViewIfNeeded()
+  const row = (await last.boundingBox())!
+  expect(row.y + row.height).toBeLessThanOrEqual(bar.y)
+})
+
+test('With the whole island in view, a name that a control or the note of an event would cover is not written', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [width, height] of [[768, 1024], [844, 390]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/explore?atlaslevel=3&life=0&at=2026-12-19T19:00')
+    await expect(page.locator('.dayEvent')).toBeVisible()
+    await expect(page.locator('[data-lm-pin][data-labelled]').first()).toBeAttached()
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const over = [...document.querySelectorAll('.dayBar, .controls, .dockYear, .dayEvent, .lmDirectory.floating')].map((e) => e.getBoundingClientRect())
+          return [...document.querySelectorAll('.stage [data-labelled="1"] .lmPinLabel')]
+            .filter((e) => {
+              const r = e.getBoundingClientRect()
+              return over.some((o) => r.left < o.right && r.right > o.left && r.top < o.bottom && r.bottom > o.top)
+            })
+            .map((e) => e.textContent)
+        }),
+      )
+      .toEqual([])
+  }
 })
 
 test('With no WebGL the time in Tampa goes on by itself', async ({ page }) => {
@@ -398,12 +532,12 @@ test('On a phone’s street walk the storefront is in sight, on a street and not
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const height of [844, 664]) {
     await page.setViewportSize({ width: 390, height })
-    await page.goto('/explore?view=village&walk=little-palm&atlaslevel=3&life=0&at=2026-12-22T16:40')
+    await page.goto('/village?walk=little-palm&atlaslevel=3&life=0&at=2026-12-22T16:40')
     await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
     const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!
-    // Between the buttons and the walk's bar there is a clear view, and on a tall phone a good one.
+    // Between the buttons and the walk's bar there is a clear view.
     const [buttons, walk] = [await box('.controls'), await box('.walkBar')]
-    expect(walk.y - buttons.y - buttons.height).toBeGreaterThanOrEqual(height > 800 ? 90 : 18)
+    expect(walk.y - buttons.y - buttons.height).toBeGreaterThanOrEqual(90)
     // The bay is far off here. Its green lay over the road at this shape of the screen.
     await expect
       .poll(async () => {

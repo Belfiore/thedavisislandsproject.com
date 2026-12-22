@@ -174,8 +174,8 @@ export function streetCamera(canvas: HTMLCanvasElement, request: () => void, str
         78,
       )
       camera.zoom = now.zoom
-      // On a phone the middle of the picture lies behind the walk's own bar. What is looked at stands
-      // higher there, between that bar and the map's buttons.
+      // The walk's own bar has the lower part of a low, narrow map. What is looked at stands higher there,
+      // between that bar and the map's buttons.
       if (width < 650 && height < 560) camera.setViewOffset(width, height, 0, 40, width, height)
       else camera.clearViewOffset()
       camera.updateProjectionMatrix()

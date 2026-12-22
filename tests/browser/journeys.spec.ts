@@ -102,15 +102,16 @@ test('mobile navigation and reduced motion', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Open navigation' }).click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^The 3D map/ }).click()
-  // The pins crowd at the island's full extent on a phone, so the folded directory finds the pool.
-  const directory = page.locator('.lmDirectory.floating')
-  await directory.getByRole('button', { name: '120 places' }).click()
+  // The pins crowd at the island's full extent on a phone, so Places finds the pool.
+  await page.getByRole('button', { name: 'Places', exact: true }).click()
+  const directory = page.locator('.lmDirectory.panel-variant')
   await directory.getByRole('searchbox', { name: 'Search every place and event' }).fill('pool')
   // The search also finds the swim school at the pool, listed under More places.
   await expect(directory.locator('[data-more-row]')).toHaveCount(1)
   await directory.locator('[data-landmark-row="roy-jenkins-pool"]').click()
   await expect(page.getByRole('heading', { name: /Roy Jenkins Pool/ })).toBeVisible()
-  await expect(page.locator('.islandDock .dockYear')).toHaveText('Today')
+  await page.getByRole('button', { name: 'Close landmark story' }).click()
+  await expect(page.getByRole('button', { name: 'Time' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
 })
 
@@ -149,8 +150,8 @@ test('hotel accounts, the conflicting caption and dates stay readable without a 
   await note.locator('summary').click()
   const comparison = note.locator('[data-conflict-id="cfl-0011"]')
   await expect(comparison).toBeVisible()
-  await expect(comparison).toContainText('bld-0007')
-  await expect(comparison).toContainText('bld-0014')
+  await expect(comparison).toContainText('Mirasol')
+  await expect(comparison).toContainText('Davis Arms')
   await expect(comparison).toContainText('National Register · 1989')
   await expect(comparison).toContainText('July 7, 1928')
   await expect(comparison).toContainText('July 10, 1928')
@@ -172,7 +173,10 @@ test('business search goes to the matching occupancy, including businesses witho
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('searchbox').fill('Stone & Webster')
-  await expect(dialog.getByRole('link', { name: /Stone & Webster/ })).toContainText('Unverified')
+  // The island timeline's Stone & Webster card is found too: the business is the Village records link.
+  await expect(
+    dialog.getByRole('link', { name: /Stone & Webster/ }).and(dialog.locator('a[href^="/village/records"]')),
+  ).toContainText('Unverified')
   await dialog.getByRole('searchbox').fill('Palmerin')
   await dialog.getByRole('link', { name: /Palmerin Hotel/ }).click()
   await expect(page).toHaveURL(/village\/records#occ-0003$/)
@@ -237,22 +241,18 @@ test('open a waterfront landmark from the directory, read its record, and follow
   // In 1926 the airfield is still water: the story stays open and says so, and its pin stands aside.
   await toRecord(page, '1926')
   await expect(page).toHaveURL(/landmark=peter-o-knight-airport&year=1926/)
-  await expect(airfield.locator('[data-year-note]')).toHaveText('Not yet built in 1926. It dates from 1935.')
+  await expect(airfield.locator('[data-year-note]')).toHaveText('Not yet built in 1926. It dates from 1934.')
   await expect(page.locator('[data-lm-pin="peter-o-knight-airport"]')).toBeHidden()
 })
-test('on a phone the landmark directory folds to one pill', async ({ page }) => {
+test('on a phone the landmark directory is in the Places sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore')
-  const directory = page.locator('.lmDirectory.floating')
-  const fold = directory.getByRole('button', { name: '120 places' })
-  await expect(fold).toHaveAttribute('aria-expanded', 'false')
-  await expect(page.locator('.lmDirectory.panel-variant')).toBeHidden()
-  const folded = (await directory.boundingBox())!
-  await fold.click()
-  // Unfolded, the list hangs from the same pill over the map, clear of the map's own controls.
-  const unfolded = (await directory.boundingBox())!
-  expect([unfolded.x, unfolded.y]).toEqual([folded.x, folded.y])
-  expect(unfolded.x + unfolded.width).toBeLessThan((await page.getByRole('button', { name: 'Zoom in' }).boundingBox())!.x)
+  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+  await expect(page.locator('.lmDirectory.floating')).toBeHidden()
+  await expect(page.locator('.legend')).toBeHidden()
+  await page.getByRole('button', { name: 'Places', exact: true }).click()
+  const directory = page.locator('.lmDirectory.panel-variant')
+  await expect(directory).toBeVisible()
   await directory.getByRole('searchbox', { name: 'Search every place and event' }).fill('yacht')
   await expect(directory.locator('[data-landmark-row="davis-islands-coliseum"]')).toHaveCount(0)
   await directory.getByRole('button', { name: /Davis Island Yacht Club/ }).click()
@@ -260,7 +260,5 @@ test('on a phone the landmark directory folds to one pill', async ({ page }) => 
   const drawer = page.locator('[data-landmark-drawer="davis-island-yacht-club"]')
   await expect(drawer.getByRole('heading', { name: 'Davis Island Yacht Club' })).toBeVisible()
   await expect(drawer).toContainText('Three: 1-ton, 2-ton, 5-ton')
-  // The sheet takes the pill's place while it is open.
-  await expect(directory).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
 })

@@ -1,5 +1,5 @@
 import { test, expect, type CDPSession, type Page } from '@playwright/test'
-import { record } from './timeline'
+import { openTime, record } from './timeline'
 
 // The timeline (src/components/year-ruler.tsx): one ruler of years, longer than the screen, that
 // slides under a marker in the middle. These tests move it as a reader does.
@@ -71,6 +71,7 @@ test('The ruler is far longer than the screen, with its years written and its re
     [{ width: 390, height: 844 }, 18],
   ] as const) {
     await open(page, '/explore?year=1950', viewport)
+    if (viewport.width < 741) await openTime(page)
     const { year, width, strip } = await ruler(page)
     expect(year).toBeGreaterThanOrEqual(least)
     expect(strip.width).toBeGreaterThan(width * 2)
@@ -346,7 +347,7 @@ test('On a phone a finger slides it and throws it, and a tap brings a year', asy
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   const page = await context.newPage()
   await page.goto('/explore?year=1950')
-  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+  await openTime(page)
   const { x, y, year } = await ruler(page)
   const touch = await context.newCDPSession(page)
   const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: number) =>

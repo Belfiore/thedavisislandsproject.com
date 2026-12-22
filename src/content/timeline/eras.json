@@ -1,0 +1,50 @@
+[
+  {
+    "key": "before",
+    "title": "Before the islands",
+    "span": "To 1923",
+    "start": null,
+    "end": "1924",
+    "sentence": "Two small islands sat in Hillsborough Bay."
+  },
+  {
+    "key": "making",
+    "title": "Making the islands",
+    "span": "1924 to spring 1926",
+    "start": "1924",
+    "end": "1926-06",
+    "sentence": "D. P. Davis won Tampa's approval, sold the lots and began pumping the land up from the bay."
+  },
+  {
+    "key": "bust",
+    "title": "Bust and the long wait",
+    "span": "Summer 1926 to 1944",
+    "start": "1926-06",
+    "end": "1945",
+    "sentence": "The land boom collapsed in 1926, and other owners finished the island."
+  },
+  {
+    "key": "filling",
+    "title": "Filling in",
+    "span": "1945 to 1965",
+    "start": "1945",
+    "end": "1966",
+    "sentence": "New owners bought Davis Islands, Inc. in 1945, and by 1957 most parcels had a building."
+  },
+  {
+    "key": "settled",
+    "title": "A settled island",
+    "span": "1966 to 2003",
+    "start": "1966",
+    "end": "2004",
+    "sentence": "Twin bridges replaced the 1928 bridge in 1966, and the Coliseum burned in 1967."
+  },
+  {
+    "key": "storms",
+    "title": "Storms and rebuilding",
+    "span": "2004 to today",
+    "start": "2004",
+    "end": null,
+    "sentence": "Hurricane Helene's surge flooded the island in 2024, and repairs and demolitions followed."
+  }
+]

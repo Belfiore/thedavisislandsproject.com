@@ -1,0 +1,394 @@
+/* Phone Explore: the map fills the screen under a slim header, and Places, Time and Layers open
+   from a bottom bar. Desktop rules live in atlas.css and are left alone. */
+@media (max-width: 740px) {
+  body:has(.atlas) {
+    --header: 56px;
+  }
+  body:has(.atlas) .header {
+    height: var(--header);
+  }
+  body:has(.atlas) .brand {
+    --logo: 40px;
+  }
+
+  .atlas,
+  .atlas.village,
+  .atlas.islandTime,
+  .atlas.story {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--header));
+    min-height: 0;
+    --phone-bar: 56px;
+    --dock: 0px;
+  }
+  .atlas .mapWrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+  }
+  .atlas .legend {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--phone-bar);
+    z-index: 6;
+    height: auto;
+    max-height: min(50dvh, calc(100% - var(--phone-bar) - 48px));
+    padding: 12px 16px 16px;
+    overflow: auto;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -6px 22px #10302b33;
+  }
+  .atlas[data-sheet] .legend,
+  .atlas.selected .legend {
+    display: block;
+  }
+  .atlas.selected .legend,
+  .atlas.story .legend {
+    position: absolute;
+    min-height: 0;
+    height: auto;
+    max-height: min(50dvh, calc(100% - var(--phone-bar) - 48px));
+    bottom: var(--phone-bar);
+  }
+  .atlas.story .mapWrap {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+  .atlas.selected .legend:has(.expanded),
+  .atlas.selected .legend:has([data-view='full']) {
+    max-height: none;
+  }
+  /* Drawn up, a record leaves a strip of the map and stays under the site's header. */
+  .atlas .legend:has(> .lmDrawer.explore.expanded) {
+    height: calc(100% - var(--phone-bar) - 48px);
+  }
+  .phoneBar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    flex: none;
+    /* Every nav is centred in the site's rules, which would draw this one no wider than its words. */
+    margin: 0;
+    height: var(--phone-bar);
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    z-index: 7;
+  }
+  .phoneBar button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: 44px;
+    font: 650 14px/1.1 var(--sans);
+    color: var(--ink);
+  }
+  .phoneBar button small {
+    font: 500 11px/1 var(--sans);
+    color: var(--muted);
+  }
+  .phoneBar button[aria-pressed='true'] {
+    color: var(--accent);
+    box-shadow: inset 0 3px 0 var(--accent);
+  }
+  .phoneSheetBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 10px;
+  }
+  .phoneSheetBar b {
+    font: 650 16px/1.2 var(--sans);
+  }
+  .phoneSheetBar button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    font: 600 14px var(--sans);
+  }
+
+  /* The year and the time of day are in the Time sheet: the same ruler and the same bar as on a wide map
+     (atlas.css), which go by the sheet's width here as they go by the map's there. */
+  .mapWrap > .timeDock,
+  .mapWrap > .dayClock,
+  .mapWrap > .landNote,
+  .mapWrap > .mapNote,
+  .lmDirectory.floating {
+    display: none !important;
+  }
+  .atlas[data-sheet='time'] .legend {
+    container: map / inline-size;
+  }
+  .atlas.islandTime .legend > .timeDock {
+    --dock: 66px;
+    /* Room for the flag with the year, which stands over the ruler. */
+    margin-top: 40px;
+  }
+  .legend > .timeDock {
+    position: relative;
+    margin: 0 -16px 18px;
+    border-bottom: 1px solid #10403b1f;
+    box-shadow: none;
+  }
+  /* What the note over a wide map says of the Village in an earlier year. */
+  .legend > .sheetNote {
+    margin: 0 0 16px;
+    font-style: italic;
+    font-size: 14px;
+  }
+  .legend > .dayClock {
+    position: static;
+    width: 100%;
+    margin: -4px 0 22px;
+  }
+  .legend > .dayClock .dayBar {
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+  .atlas[data-sheet='places'] .legend .introMap,
+  .atlas[data-sheet='places'] .legend h1,
+  .atlas[data-sheet='places'] .legend > .eyebrow,
+  .atlas[data-sheet='places'] .legend .mapLayers,
+  .atlas[data-sheet='places'] .legend .sideTabs,
+  .atlas[data-sheet='places'] .legend .yearTab,
+  .atlas[data-sheet='places'] .legend .villageSnapshot,
+  .atlas[data-sheet='layers'] .legend .introMap,
+  .atlas[data-sheet='layers'] .legend h1,
+  .atlas[data-sheet='layers'] .legend .eyebrow,
+  .atlas[data-sheet='layers'] .legend .sideTabs,
+  .atlas[data-sheet='layers'] .legend .placesPanel,
+  .atlas[data-sheet='layers'] .legend .yearTab,
+  .atlas[data-sheet='layers'] .legend .buildingList,
+  .atlas[data-sheet='layers'] .legend .more,
+  .atlas[data-sheet='time'] .legend .introMap,
+  .atlas[data-sheet='time'] .legend .mapLayers,
+  .atlas[data-sheet='time'] .legend .sideTabs,
+  .atlas[data-sheet='time'] .legend .placesPanel,
+  .atlas[data-sheet='time'] .legend .buildingList,
+  .atlas[data-sheet='time'] .legend h1,
+  .atlas[data-sheet='time'] .legend .eyebrow {
+    display: none !important;
+  }
+  .atlas[data-sheet='places'] .legend .placesPanel,
+  .atlas[data-sheet='places'] .legend .placesPanel[hidden] {
+    display: block !important;
+  }
+  .atlas[data-sheet='places'] .lmDirectory.panel-variant {
+    display: block;
+  }
+  .atlas[data-sheet='time'] .legend .yearTab,
+  .atlas[data-sheet='time'] .legend .yearTab[hidden] {
+    display: block !important;
+  }
+  .atlas[data-sheet='layers'] .legend .mapLayers {
+    display: block;
+  }
+
+  .controls {
+    top: 10px;
+    right: 8px;
+  }
+  .controls button {
+    width: 44px;
+    height: 44px;
+  }
+  .controls .phoneExtra {
+    display: none;
+  }
+  .hint {
+    display: none;
+  }
+  .touchHint {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 2;
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: #f7f3e8e6;
+    font: 550 12px/1.3 var(--sans);
+    color: var(--ink);
+  }
+  .village .streetEntry,
+  .villageChip {
+    min-height: 44px;
+  }
+  .mapBack {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 4;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: var(--paper);
+    box-shadow: 0 3px 15px #20464030;
+  }
+  .village .streetEntry {
+    top: 62px;
+  }
+  /* With a building's record open the way back is in the record. */
+  .atlas.village.story .streetEntry {
+    top: 10px;
+  }
+  .village .streetNote {
+    display: none;
+  }
+  /* Over the words about dragging and pinching. */
+  .village .walkBar {
+    bottom: 48px;
+  }
+  .osm {
+    bottom: 4px;
+  }
+
+  .lmPin,
+  .placeDot,
+  .housePin {
+    width: 44px;
+    height: 44px;
+  }
+  .lmPin {
+    left: -22px;
+    top: -22px;
+  }
+  .lmPin i {
+    left: 16px;
+    top: 16px;
+  }
+  .lmPin[data-rank='1'] i {
+    left: 15px;
+    top: 15px;
+  }
+  .lmPin.active i {
+    left: 13px;
+    top: 13px;
+  }
+  .lmPin.eventPin.active i {
+    left: 14px;
+    top: 14px;
+  }
+  .lmPin .lmPinLabel,
+  .lmPin[data-labelled='1'] .lmPinLabel,
+  .placeDot .placeDotLabel,
+  .housePin .pinLabel {
+    visibility: hidden !important;
+  }
+  .lmPin.active .lmPinLabel,
+  .placeDot.active .placeDotLabel,
+  .housePin.active .pinLabel {
+    visibility: visible !important;
+    height: 44px;
+  }
+  .lmPin.storied::before {
+    right: 4px;
+    top: 4px;
+  }
+  .lmPin.told::after {
+    left: 11px;
+    top: 11px;
+  }
+  .lmPin.told[data-rank='1']::after {
+    left: 10px;
+    top: 10px;
+  }
+  .placeDot {
+    left: -22px;
+    top: -22px;
+  }
+  .placeDot i {
+    left: 17px;
+    top: 17px;
+  }
+  .placeDot.many i {
+    left: 13px;
+    top: 13px;
+  }
+  .housePin {
+    margin: -22px 0 0 -22px;
+  }
+
+  .pinCluster {
+    position: absolute;
+    left: -22px;
+    top: -22px;
+    z-index: 4;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fffef9;
+    font: 700 14px/1 var(--sans);
+    box-shadow: 0 1px 6px #0c2a2766;
+  }
+  .pinClusterList {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 8;
+    max-height: 42%;
+    overflow: auto;
+    padding: 10px 12px 12px;
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 3px 15px #20464040;
+  }
+  .pinClusterHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .pinClusterHead button,
+  .pinClusterList li button {
+    min-height: 44px;
+    width: 100%;
+    text-align: left;
+    font: 550 15px/1.3 var(--sans);
+  }
+  .pinClusterHead button {
+    width: auto;
+    padding: 0 8px;
+  }
+  .pinClusterList ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pinClusterList li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .guide .phoneMapActs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .guide .phoneMapActs button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+}
+
+@media (min-width: 741px) {
+  .phoneBar,
+  .touchHint,
+  .pinCluster,
+  .pinClusterList,
+  .guide .phoneMapActs {
+    display: none;
+  }
+}

@@ -16,6 +16,8 @@ import { directory } from '@/content/directory'
 import { refsForEntry } from '@/resident-stories/entity-refs'
 import type { LinkRef } from '@/resident-stories/types'
 import { LinkedVideos } from '@/components/linked-videos'
+import { cardsForStory } from '@/content/timeline'
+import { timelineHref } from '@/content/timeline-index'
 type Props = { params: Promise<{ slug: string }> }
 async function get({ params }: Props) {
   const { slug } = await params
@@ -34,6 +36,7 @@ export default async function Read(props: Props) {
   const next = stories[(stories.indexOf(s) + 1) % stories.length]
   // A story pinned on the map opens there, beside its place, in its card (story-places.ts).
   const pinned = siteOf(s)
+  const onTimeline = cardsForStory(s.slug)
   return (
     <article className="reading wrap essay">
       <Link href="/stories/island" className="back">
@@ -43,6 +46,17 @@ export default async function Read(props: Props) {
       <p className="eyebrow">{s.topic}</p>
       <h1>{s.title}</h1>
       <p className="deck">{s.deck}</p>
+      {onTimeline.length > 0 && (
+        <ul className="timelineLinks">
+          {onTimeline.map((m) => (
+            <li key={m.slug}>
+              <Link className="textlink" href={timelineHref(m.slug)} prefetch={false}>
+                On the island timeline: {m.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       <StoryCover story={s} />
       <div className="storyEvidence">
         {passages.map(

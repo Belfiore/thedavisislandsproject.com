@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
+import { openTime } from './timeline'
 
 const dock = (page: Page) => page.locator('.timeDock')
-// The address's query, whatever its order: /village's redirect puts its own query first.
+// The address's query, whatever its order.
 const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams)
 const rows = (page: Page) => page.locator('.buildingList li.buildingRow')
 
@@ -57,7 +58,7 @@ test('the dock steps by keyboard, keeps the year in the address and says it alou
   await expect(page).toHaveURL(/year=1925/)
   await page.keyboard.press('End')
   await expect(bar.locator('.dockYear')).toHaveText('Today')
-  await expect(page).toHaveURL(/\/explore\?view=village$/)
+  await expect(page).toHaveURL(/\/village$/)
   // Page Up goes back to the last year with a mark and Page Down on to the next, as on the island's ruler.
   const marked = (await bar.locator('.rulerMarks > span').evaluateAll((all) => all.map((el) => el.getAttribute('title')!.slice(0, 4)))).filter((y) => y !== '2026')
   await page.keyboard.press('PageUp')
@@ -86,9 +87,9 @@ test('the dock steps by keyboard, keeps the year in the address and says it alou
   // The period buttons keep the building that is open.
   await page.goto('/village?year=1975&building=bld-0029')
   await bar.getByRole('button', { name: 'Present' }).click()
-  await expect.poll(() => query(page)).toEqual({ view: 'village', building: 'bld-0029' })
+  await expect.poll(() => query(page)).toEqual({ building: 'bld-0029' })
   await bar.getByRole('button', { name: 'Past' }).click()
-  await expect.poll(() => query(page)).toEqual({ view: 'village', building: 'bld-0029', year: '1952' })
+  await expect.poll(() => query(page)).toEqual({ building: 'bld-0029', year: '1952' })
 })
 
 test('the list shows only the buildings that stood in the year', async ({ page }) => {
@@ -214,16 +215,39 @@ test('the map names only the building selected and the one pointed at', async ({
 test('on a phone the dock sits above the sheet, in reach of a thumb', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/village?year=1960')
+  await openTime(page)
   const bar = dock(page)
   await expect(bar).toBeVisible()
   const box = (await bar.boundingBox())!
-  const sheet = (await page.locator('.legend').boundingBox())!
-  expect(Math.abs(box.y + box.height - sheet.y)).toBeLessThan(2)
-  expect(box.width).toBeCloseTo(390, 0)
+  expect(box.width).toBeLessThanOrEqual(390)
   for (const button of await bar.locator('.dockSteps button, .dockModes button').all())
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   for (const button of await bar.locator('.dockSteps button').all())
     expect((await button.boundingBox())!.width).toBeGreaterThanOrEqual(44)
   await expect(bar.getByRole('slider', { name: 'Year' })).toBeInViewport()
+  // What the note over a wide map says is said here: an empty lawn is not a fact.
+  await expect(page.locator('.legend')).toContainText('The Village in 1960 · surroundings not drawn')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})
+
+test('at its own address the Village keeps it, and a year just chosen goes along to the island and back', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/village?year=1960&atlaslevel=3')
+  const bar = dock(page)
+  await expect(bar.locator('.dockYear')).toHaveText('1960')
+  await bar.getByRole('slider', { name: 'Year' }).focus()
+  // Left before the address has caught up with the slider.
+  await page.keyboard.press('ArrowRight')
+  await page.getByRole('button', { name: 'The whole island' }).click()
+  await expect(page).toHaveURL(/\/explore\?year=1961&atlaslevel=3$|\/explore\?year=1961$/)
+  await expect(page.locator('.islandDock .dockYear')).toHaveText('1961')
+  await page.goBack()
+  await expect(page).toHaveURL(/\/village\?year=1961/)
+  await expect(bar.locator('.dockYear')).toHaveText('1961')
+  // The steps write the address where it is.
+  await bar.getByRole('button', { name: 'Next year' }).click()
+  await expect(page).toHaveURL(/\/village\?year=1962/)
+  await page.goForward()
+  await expect(page).toHaveURL(/\/explore\?year=1961/)
+  await expect(page.locator('.islandDock .dockYear')).toHaveText('1961')
 })

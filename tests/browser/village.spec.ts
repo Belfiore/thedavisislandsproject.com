@@ -104,6 +104,7 @@ test('the Village record fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 815 })
   await page.goto('/village?year=2024&building=522962334')
   await expect(page.locator('.recordDrawer .drawnAs')).toBeVisible()
+  await page.getByRole('button', { name: 'Time' }).click()
   await expect(page.getByRole('slider', { name: 'Year' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   for (const button of await page.locator('.dockSteps button').all())

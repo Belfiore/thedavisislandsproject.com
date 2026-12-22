@@ -272,9 +272,21 @@ test('With nothing that moves in sight the view is only looked at again, a few t
   // Half past three on a Monday morning, close in over the middle of the island: a few things are about, and none of them here.
   await page.goto(`/explore?${flow}&${inland}&at=2026-12-21T03:30`)
   await expect.poll(() => state(page), { timeout: 60000 }).toBe('moving')
-  await expect.poll(async () => (await life(page)).near, { timeout: 20000 }).toBe(0)
   expect((await life(page)).total).toBeGreaterThan(0)
-  const looks = await drawnInFour(page)
+  // Four seconds with nothing in sight from their first to their last. In the first quarter minute one of
+  // them comes by just outside a map as low and wide as this one, and the view is then drawn at full pace.
+  let looks = 0
+  await expect(async () => {
+    const seen: (number | undefined)[] = []
+    const counted = drawnInFour(page)
+    for (let i = 0; i < 16; i++) {
+      seen.push((await life(page)).near)
+      await page.waitForTimeout(230)
+    }
+    looks = await counted
+    seen.push((await life(page)).near)
+    expect(Math.max(...seen.map((n) => n ?? NaN))).toBe(0)
+  }).toPass({ timeout: 60000, intervals: [500] })
   // The view is still looked at, so that what comes into it is met: but no more than five times a second.
   expect(looks).toBeGreaterThanOrEqual(3)
   expect(looks).toBeLessThanOrEqual(21)

@@ -4,7 +4,7 @@ The brief is `docs/atlas-fidelity-2-prompt.md`. Each phase adds its items here. 
 
 ## Phase 1: the controls over the map (section 4)
 
-Built, then read twice for faults by review agents, each finding tried by a second one. What they found is put right and held by the tests named here.
+Built, then read three times for faults by review agents, the last time after the phone layout of #72 was merged in, each finding tried by a second one. What they found is put right and held by the tests named here.
 
 | | Item | Where | Test |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Built, then read twice for faults by review agents, each finding tried by a seco
 | [x] | "Modern map" note removed from the Village | `src/atlas/atlas.tsx` | day-clock.spec "The bar is all there is" |
 | [x] | Earlier years keep their note and key | `LandNote` | historical-atlas.spec |
 | [x] | Accuracy still in the sidebar's year panel | `YearPanel` | day-clock.spec, historical-atlas.spec |
-| [x] | One bar with the time, a slider and "Now", always in sight | `DayClock` | day-clock.spec |
+| [x] | One bar with the time, a slider and "Now": always in sight on a desktop and a tablet, in the Time sheet on a phone | `DayClock`, `src/atlas/phone.css` | day-clock.spec |
 | [x] | Dragging changes the time and the light at once | `DayClock` | day-clock.spec "Dragging the slider" |
 | [x] | "Now" returns to the live time in Tampa | `DayClock` | day-clock.spec, map-life.spec |
 | [x] | Quick times, date row, Map life switch and the sentence removed | `DayClock`, `src/atlas/sun-times.ts` | day-clock.spec "The bar is all there is" |
@@ -21,28 +21,36 @@ Built, then read twice for faults by review agents, each finding tried by a seco
 | [x] | Year ruler wider than the screen, under a fixed marker, 24 px a year (14 and 18 asked) | `src/components/year-ruler.tsx` | year-ruler.spec "far longer than the screen" |
 | [x] | Years written, dated records marked, the row of year buttons merged in | `src/components/year-ruler.tsx` | year-ruler.spec |
 | [x] | Drag, throw, trackpad, wheel, tap, arrows, Page Up and Down, Home and End | `src/components/year-ruler.tsx`, `ruler-motion.ts` | year-ruler.spec, `tests/year-ruler.test.ts` |
-| [x] | Controls at least 44 px, none covered, at both sizes and at 390 by 664, 320 by 568 and 768 by 1024 | `src/atlas/atlas.css` | day-clock.spec "every part of the bar can be pressed" |
+| [x] | Controls at least 44 px, none covered, at both sizes and at 390 by 664, 320 by 568 and 768 by 1024, on the map and in the Time sheet | `src/atlas/atlas.css`, `src/atlas/phone.css` | day-clock.spec "every part of the bar can be pressed" |
 | [x] | A drag from the live time does not move the slider under the hand | `src/atlas/atlas.css` | day-clock.spec "A drag from the live time" |
 | [x] | A step, a key or Back during a throw is the last word | `src/components/year-ruler.tsx`, `src/atlas/atlas.tsx` | year-ruler.spec "What is chosen while it runs" |
 | [x] | A link followed or a record opened during a throw is not undone by it | `src/atlas/atlas.tsx` | year-ruler.spec "A link followed", "A record opened" |
-| [x] | On a phone an open record is whole and its name is clear of the buttons | `src/components/landmarks/landmarks.css`, `src/atlas/scene.ts` | day-clock.spec "On a phone an open record" |
+| [x] | On a phone what is opened stands in sight over its record, its name clear of the buttons: the first one of a visit too, in a past year and held sideways | `inSight`, `src/atlas/scene.ts` | day-clock.spec "On a phone what is opened", "What is opened is in sight on a phone" |
+| [x] | On a wide map a record opened from one at full screen is framed as any other | `inSight`, `src/atlas/scene.ts` | day-clock.spec "On a wide map a record opened" |
+| [x] | The bar at the foot marks the sheet on the screen, and one press on Time leaves a story for the years | `src/atlas/atlas.tsx` | day-clock.spec "marks the sheet that is on the screen" |
+| [x] | A Village building's record scrolls in its sheet, over the bar | `src/atlas/atlas.css` | buildings.spec "on a phone the map sits above" |
+| [x] | The Time sheet leaves the map about half the screen | `src/atlas/phone.css` | day-clock.spec "every part of the bar can be pressed" |
+| [x] | In an earlier year the Time sheet says that the Village's surroundings are not drawn | `src/atlas/atlas.tsx` | time-dock.spec "on a phone the dock" |
+| [x] | A place's dot is drawn over its recorded point | `src/atlas/phone.css` | place-layer.spec "a place’s dot is drawn" |
+| [x] | On a phone the bar at the foot is as wide as the screen | `src/atlas/phone.css` | day-clock.spec "On a phone the bar at the foot" |
+| [x] | A year or a time chosen at `/village` is written there, and goes along to the island and back | `src/atlas/atlas.tsx` | time-dock.spec "at its own address the Village" |
 | [x] | On a phone's street walk the storefront is in sight, on a street and not on water | `src/atlas/atlas.css`, `src/atlas/street/camera.ts`, `src/atlas/water.ts` | day-clock.spec "On a phone’s street walk" |
 | [x] | Beside a panel drawn wide on a tablet nothing is covered and the slider keeps its length | `src/atlas/atlas.css` | day-clock.spec "Beside a panel drawn wide" |
 | [x] | No press lost on a slow machine | `src/atlas/atlas.tsx` | day-clock.spec "On a slow machine" |
 | [x] | A key at midnight stays at midnight, on the same date | `src/atlas/day-clock.ts` | `tests/day-clock.test.ts`; day-clock.spec "A chosen time is read" |
 | [x] | The 1926 swimmer's caption hides no pin and no button, and she passes under the map's buttons | `src/atlas/stories-layer.css`, `src/atlas/scene.ts` | wainwright.spec "her caption hides no pin" |
 
-**Found on the way, and done, because they are of the same kind.** The Village's timeline is the same ruler. The slider's track shows that date's night, low sun and daylight. The map's buttons, the places' bar, the walk's buttons and slider and Past and Present are 44 px on a phone. Where a phone's map is short the buttons stand three abreast under the bar. Page Up and Page Down go through the Village's marked years too. The throw of the ruler is measured from every move the browser reports, so that it still works while the map is busy drawing.
+**Found on the way, and done, because they are of the same kind.** The Village's timeline is the same ruler. The slider's track shows that date's night, low sun and daylight. Past and Present are 44 px. Page Up and Page Down go through the Village's marked years too. The throw of the ruler is measured from every move the browser reports, so that it still works while the map is busy drawing.
 
-**An exception to 44 px.** A mark on the ruler is 24 px wide where the year before or after has a record too. The step buttons at the ends, 44 px, reach the same years. The pins on the land keep their size: 32 px for a landmark, 24 for a place.
+**An exception to 44 px.** A mark on the ruler is 24 px wide where the year before or after has a record too. The step buttons at the ends, 44 px, reach the same years.
 
 ### Before and after
 
-Made at the best picture level, with the time held and movement off, so that only the controls differ, and on a phone the framing: the island and the street stand a little higher, clear of the bar and the timeline. "Before" is main at `f829018`. The walk is at level 2.
+Made at the best picture level, with the time held and movement off. "Before" is main at `11a5953`, which has the phone layout of #72. The phone pictures of the island and the Village have the Time sheet open.
 
 | | 1440 by 900 | 390 by 844 |
 |---|---|---|
 | The island today | ![](today-desktop.jpg) | ![](today-phone.jpg) |
 | The Village today | ![](village-desktop.jpg) | ![](village-phone.jpg) |
 | The island in 1926 | ![](1926-desktop.jpg) | ![](1926-phone.jpg) |
-| The street walk | | ![](walk-phone.jpg) |
+| A landmark opened | | ![](coliseum-phone.jpg) |

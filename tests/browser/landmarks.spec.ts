@@ -240,7 +240,7 @@ test('on a phone the story is a bottom sheet that leaves the map above it free',
   await expect(drawer.getByRole('button', { name: 'Show less of the record' })).toHaveAttribute('aria-expanded', 'true')
   await drawer.getByRole('button', { name: 'Close landmark story' }).click()
   await expect(page).toHaveURL(/\/explore\?year=1926$/)
-  await expect(page.locator('.lmDirectory.floating').getByRole('button', { name: '120 places' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Places', exact: true })).toBeVisible()
   // On the homepage, too, the story rises from the bottom.
   await page.goto('/')
   await page.locator('[data-hero-pin="peter-o-knight-airport"]').click()

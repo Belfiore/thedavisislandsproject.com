@@ -1,0 +1,1298 @@
+[
+  {
+    "slug": "1874-two-islands",
+    "era": "before",
+    "event_refs": [
+      "evt-0001"
+    ],
+    "date": {
+      "start": "1874",
+      "end": "1880",
+      "precision": "range"
+    },
+    "title": "Two islands in the bay",
+    "text": "Hillsborough Bay held two small islands here, Depot Key and Grassy Island. Measured on charts from 1874 to 1879, they covered 129.7 acres.",
+    "claim_refs": [
+      "clm-9901",
+      "clm-9906"
+    ],
+    "expected_classes": {
+      "clm-9901": "verified_primary_fact",
+      "clm-9906": "verified_primary_fact"
+    },
+    "conflict_refs": [
+      "cfl-0001"
+    ],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-9901",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Florida_-_Tampa_-_NARA_-_23936827.jpg/960px-Florida_-_Tampa_-_NARA_-_23936827.jpg",
+      "width": 960,
+      "height": 744,
+      "alt": "Depot Key and Grassy Island from the air, with Seddon Island, Bayshore and downtown Tampa beyond.",
+      "caption": "Depot Key and Grassy Island from the air. The print was received in December 1924, and no fill or bridge appears, so it was taken before the dredging.",
+      "credit": {
+        "creator": "U.S. War Department, Army Air Service, 4th Photo Section",
+        "date": "December 1924",
+        "repository": "National Archives at College Park, via Wikimedia Commons",
+        "licence": "Public domain",
+        "licence_url": null,
+        "page_url": "https://commons.wikimedia.org/wiki/File:Florida_-_Tampa_-_NARA_-_23936827.jpg",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1879
+      },
+      "story": "making-the-islands",
+      "page": null
+    }
+  },
+  {
+    "slug": "1924-03-04-city-takes-the-deal",
+    "era": "making",
+    "event_refs": [
+      "evt-0009"
+    ],
+    "date": {
+      "start": "1924-03-04",
+      "end": "1924-03-05",
+      "precision": "day"
+    },
+    "title": "Tampa takes the deal",
+    "text": "The city accepted D. P. Davis's offer to build land in the bay. He had to wall the west side with a bulkhead and raise the fill at least seven feet above mean low tide.",
+    "claim_refs": [
+      "clm-0035",
+      "clm-0036",
+      "clm-0037"
+    ],
+    "expected_classes": {
+      "clm-0035": "verified_primary_fact",
+      "clm-0036": "verified_primary_fact",
+      "clm-0037": "corroborated_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-0011",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:2635/full/full/0/default.jpg",
+      "width": 709,
+      "height": 571,
+      "alt": "The ship Agwidale in the channel, with the Tampa skyline behind, seen from Little Grassy Island.",
+      "caption": "The ship Agwidale in the channel and the Tampa skyline, seen from Little Grassy Island on July 12, 1924.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "July 12, 1924",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2635",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1924
+      },
+      "story": "creation-1924-1926/two-muddy-islands",
+      "page": null
+    }
+  },
+  {
+    "slug": "1924-10-04-first-sale",
+    "era": "making",
+    "event_refs": [
+      "evt-0016"
+    ],
+    "date": {
+      "start": "1924-10-04",
+      "end": "1924-10-05",
+      "precision": "day"
+    },
+    "title": "300 lots in three hours",
+    "text": "The first sale opened at the Davis office on Franklin Street before the dredges had started. Buyers took 300 lots in the Hyde Park Section for $1,683,582.",
+    "claim_refs": [
+      "clm-2230",
+      "clm-2232",
+      "clm-0055",
+      "clm-9916",
+      "clm-2205",
+      "clm-2237",
+      "clm-2235"
+    ],
+    "expected_classes": {
+      "clm-2230": "corroborated_fact",
+      "clm-2232": "corroborated_fact",
+      "clm-0055": "corroborated_fact",
+      "clm-9916": "verified_primary_fact",
+      "clm-2205": "corroborated_fact",
+      "clm-2237": "corroborated_fact",
+      "clm-2235": "corroborated_fact"
+    },
+    "conflict_refs": [
+      "cfl-2201"
+    ],
+    "conflicts_waived": {
+      "cfl-2204": "Only the street prefix of the office's address is disputed. The text names Franklin Street without a number or prefix."
+    },
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-2203",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4213/full/full/0/default.jpg",
+      "width": 714,
+      "height": 568,
+      "alt": "The D. P. Davis Properties office on a downtown corner, with an arcaded ground floor, awnings, a rooftop Davis Islands sign and people on the sidewalk.",
+      "caption": "The D. P. Davis Properties office at Franklin and Madison streets on January 17, 1925, fifteen weeks after the first sale.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "January 17, 1925",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4213",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1924
+      },
+      "story": "first-land-sale",
+      "page": null
+    }
+  },
+  {
+    "slug": "1924-10-06-dredges-start",
+    "era": "making",
+    "event_refs": [
+      "evt-0017"
+    ],
+    "date": {
+      "start": "1924-10-06",
+      "end": "1924-10-11",
+      "precision": "range",
+      "either": true
+    },
+    "title": "The dredges start",
+    "text": "Dredges began pumping fill from the bay onto the shallows. They filled the north end first and worked south.",
+    "claim_refs": [
+      "clm-0044",
+      "clm-0045",
+      "clm-9911",
+      "clm-9905",
+      "clm-9915"
+    ],
+    "expected_classes": {
+      "clm-0044": "unverified_assertion",
+      "clm-0045": "unverified_assertion",
+      "clm-9911": "corroborated_fact",
+      "clm-9905": "verified_primary_fact",
+      "clm-9915": "corroborated_fact"
+    },
+    "conflict_refs": [
+      "cfl-0008"
+    ],
+    "conflicts_waived": {
+      "cfl-0005": "About the volume of fill. The text states no volume."
+    },
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-0016",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:1991/full/full/0/default.jpg",
+      "width": 703,
+      "height": 565,
+      "alt": "Sand and water pouring from the end of a dredge pipeline onto new fill, with men standing at the outlet and two dredges, one with a crane and one with a smoking stack, in the distance.",
+      "caption": "Dredging in progress on Davis Islands on April 28, 1925. D. P. Davis Properties commissioned the photograph.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "April 28, 1925",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/1991",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1924
+      },
+      "story": "creation-1924-1926/raising-an-island",
+      "page": null
+    }
+  },
+  {
+    "slug": "1924-11-08-wooden-bridge",
+    "era": "making",
+    "event_refs": [
+      "evt-0019"
+    ],
+    "date": {
+      "start": "1924-11-08",
+      "end": "1924-11-09",
+      "precision": "day"
+    },
+    "title": "A wooden bridge",
+    "text": "A temporary wooden bridge opened from De Leon Street on Bayshore Boulevard.",
+    "claim_refs": [
+      "clm-9514",
+      "clm-9922"
+    ],
+    "expected_classes": {
+      "clm-9514": "corroborated_fact",
+      "clm-9922": "corroborated_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {
+      "cfl-0006": "About who built the temporary bridge, what it cost and how big it was. The text states none of these.",
+      "cfl-9501": "About the year the permanent bridge was dedicated. This card is about the temporary bridge."
+    },
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-9524",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4356/full/full/0/default.jpg",
+      "width": 711,
+      "height": 563,
+      "alt": "Houses and trees on the mainland in front, a long, low wooden bridge across the water, and the island's first large buildings on flat new land beyond.",
+      "caption": "The wooden bridge connecting Davis Islands to Bayshore Boulevard. Its date is under review: our catalogue says 1925, and the library record says November 27, 1926.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "1925",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4356",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "landmark": "davis-islands-bridges",
+        "year": 1924
+      },
+      "story": "creation-1924-1926/stucco-arches-and-a-bridge",
+      "page": null
+    }
+  },
+  {
+    "slug": "1925-mediterranean-revival",
+    "era": "making",
+    "event_refs": [
+      "evt-9906",
+      "evt-9406"
+    ],
+    "date": {
+      "start": "1925",
+      "end": "1927",
+      "precision": "year"
+    },
+    "title": "Mediterranean Revival on Davis Boulevard",
+    "text": "The Palace of Florence, the seven-story Mirasol Hotel, the Palmerin and the Bay Isle Building went up in two years. By the end of 1925 the city had issued 64 building permits on the islands.",
+    "claim_refs": [
+      "clm-9919",
+      "clm-9507",
+      "clm-9404",
+      "clm-9920"
+    ],
+    "expected_classes": {
+      "clm-9919": "corroborated_fact",
+      "clm-9507": "verified_primary_fact",
+      "clm-9404": "corroborated_fact",
+      "clm-9920": "corroborated_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {
+      "cfl-0011": "About the Mirasol and the Davis Arms. The text says only that the Mirasol went up.",
+      "cfl-0012": "About who designed the Bay Isle Building. The text names no architect.",
+      "cfl-9404": "Counts of 55 or 60 houses measure something other than the 64 permits in the text."
+    },
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-0044",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4242/full/full/0/default.jpg",
+      "width": 709,
+      "height": 565,
+      "alt": "A tall hotel under construction, with a scaffold tower against its front and wooden scaffolding on lower wings to each side, and lumber, sand and a few workers before it beside a street lamp.",
+      "caption": "The Mirasol Hotel under construction at 86 Davis Boulevard on January 13, 1926.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "January 13, 1926",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4242",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "landmark": "hotel-mirasol",
+        "year": 1926
+      },
+      "story": "creation-1924-1926/stucco-arches-and-a-bridge",
+      "page": null
+    }
+  },
+  {
+    "slug": "1925-10-24-every-lot-sold",
+    "era": "making",
+    "event_refs": [
+      "evt-0022"
+    ],
+    "date": {
+      "start": "1925-10-24",
+      "end": "1925-10-25",
+      "precision": "day"
+    },
+    "title": "Every lot sold",
+    "text": "By October 24, 1925, all the lots had sold. Sales totaled $18,138,000.",
+    "claim_refs": [
+      "clm-0058"
+    ],
+    "expected_classes": {
+      "clm-0058": "unverified_assertion"
+    },
+    "conflict_refs": [
+      "cfl-2202"
+    ],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-2204",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:5592/full/full/0/default.jpg",
+      "width": 711,
+      "height": 577,
+      "alt": "Franklin Street at dusk from above, with the First National Bank in the foreground and a lit Davis Islands sign on the roof of the Davis office across Madison Street.",
+      "caption": "Franklin Street at dusk on January 15, 1925, with the lit Davis Islands sign on the roof of the Davis office.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "January 15, 1925",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/5592",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1925
+      },
+      "story": "creation-1924-1926/three-hours-on-franklin-street",
+      "page": null
+    }
+  },
+  {
+    "slug": "1925-12-15-coliseum-opens",
+    "era": "making",
+    "event_refs": [
+      "evt-9501"
+    ],
+    "date": {
+      "start": "1925-12-15",
+      "end": null,
+      "precision": "day"
+    },
+    "title": "The Coliseum opens",
+    "text": "A 40,000-square-foot dance hall opened at Chesapeake and Danube avenues. It was billed as the World's Greatest Dance Coliseum.",
+    "claim_refs": [
+      "clm-9502",
+      "clm-9923"
+    ],
+    "expected_classes": {
+      "clm-9502": "corroborated_fact",
+      "clm-9923": "corroborated_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {
+      "cfl-9502": "About the year the Coliseum was sold and its street number. The text states neither."
+    },
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-9505",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4265/full/full/0/default.jpg",
+      "width": 710,
+      "height": 568,
+      "alt": "A dance orchestra of about a dozen players with saxophones, brass and a grand piano, posed behind three pointed arches on slender columns, with chandeliers hanging beyond.",
+      "caption": "The Isham Jones Orchestra seated behind the arcade at the Coliseum in 1926.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "1926",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4265",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "landmark": "davis-islands-coliseum",
+        "year": 1925
+      },
+      "story": "davis-islands-coliseum",
+      "page": null
+    }
+  },
+  {
+    "slug": "1926-06-boom-ends",
+    "era": "bust",
+    "event_refs": [
+      "evt-9907"
+    ],
+    "date": {
+      "start": "1926-06",
+      "end": "1926-09",
+      "precision": "month"
+    },
+    "title": "The boom ends",
+    "text": "The Florida land boom collapsed, and prices shrank sharply. Many buyers stopped making payments, and the island's promised improvements were about a third done.",
+    "claim_refs": [
+      "clm-9924"
+    ],
+    "expected_classes": {
+      "clm-9924": "verified_primary_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-0017",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4335/full/full/0/default.jpg",
+      "width": 708,
+      "height": 577,
+      "alt": "Aerial view of Davis Islands after the first dredging, with streets and some buildings on the northeast section and the Seddon Island phosphate terminal across the channel.",
+      "caption": "Davis Islands from the air on July 17, 1926, with streets and some construction on the northeast section.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "July 17, 1926",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4335",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1926
+      },
+      "story": "1926-real-estate-bust",
+      "page": null
+    }
+  },
+  {
+    "slug": "1926-08-stone-and-webster",
+    "era": "bust",
+    "event_refs": [
+      "evt-9408",
+      "evt-9909"
+    ],
+    "date": {
+      "start": "1926-08",
+      "end": "1928-01",
+      "precision": "month"
+    },
+    "title": "Stone & Webster finishes the island",
+    "text": "Stone & Webster took control in August 1926. Its company, Davis Islands, Inc., finished the dredging in late 1927 and completed the promised improvements for about $9,000,000.",
+    "claim_refs": [
+      "clm-9406",
+      "clm-9915",
+      "clm-9926"
+    ],
+    "expected_classes": {
+      "clm-9406": "corroborated_fact",
+      "clm-9915": "corroborated_fact",
+      "clm-9926": "verified_primary_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {
+      "cfl-0008": "About the day dredging began. The text says only when it finished."
+    },
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-0019",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:2390/full/full/0/default.jpg",
+      "width": 638,
+      "height": 512,
+      "alt": "The new island from the air as a broad, pale spread of fill in the bay, ringed by floating pipelines, with a working dredge in front and Tampa across the distance.",
+      "caption": "Looking north over Davis Islands on June 12, 1927, with dredging still in progress.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "June 12, 1927",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/2390",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1927
+      },
+      "story": "creation-1924-1926/one-third-built-and-gone-at-sea",
+      "page": null
+    }
+  },
+  {
+    "slug": "1926-10-12-davis-lost-at-sea",
+    "era": "bust",
+    "event_refs": [
+      "evt-0024",
+      "evt-7201"
+    ],
+    "date": {
+      "start": "1926-10-12",
+      "end": "1926-10-14",
+      "precision": "range",
+      "either": true
+    },
+    "title": "D. P. Davis lost at sea",
+    "text": "Davis sailed from New York on the Majestic on October 9, 1926, with his son George. He was lost from the ship days later, and accounts of how still differ.",
+    "claim_refs": [
+      "clm-8212",
+      "clm-8213",
+      "clm-9928",
+      "clm-8216",
+      "clm-9929"
+    ],
+    "expected_classes": {
+      "clm-8212": "verified_primary_fact",
+      "clm-8213": "corroborated_fact",
+      "clm-9928": "corroborated_fact",
+      "clm-8216": "corroborated_fact",
+      "clm-9929": "corroborated_fact"
+    },
+    "conflict_refs": [
+      "cfl-9903",
+      "cfl-8211"
+    ],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-8218",
+      "src": "/stories/majestic/majestic.jpg",
+      "width": 1024,
+      "height": 741,
+      "alt": "The Majestic, with three funnels, at New York as a tug presses against her bow.",
+      "caption": "The Majestic at New York, about 1925.",
+      "credit": {
+        "creator": "Bain News Service",
+        "date": "About 1925",
+        "repository": "Library of Congress, via Wikimedia Commons",
+        "licence": "Public domain",
+        "licence_url": null,
+        "page_url": "https://commons.wikimedia.org/wiki/File:RMS_Majestic.jpg",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1926
+      },
+      "story": "disappearance-of-d-p-davis",
+      "page": null
+    }
+  },
+  {
+    "slug": "1927-hospital",
+    "era": "bust",
+    "event_refs": [
+      "evt-9302",
+      "evt-9305"
+    ],
+    "date": {
+      "start": "1927",
+      "end": "1928",
+      "precision": "year"
+    },
+    "title": "A hospital on the island",
+    "text": "Tampa Municipal Hospital opened with the Gordon Keller School of Nursing. It became Tampa General Hospital in 1956.",
+    "claim_refs": [
+      "clm-9302",
+      "clm-9303",
+      "clm-4219"
+    ],
+    "expected_classes": {
+      "clm-9302": "verified_primary_fact",
+      "clm-9303": "verified_primary_fact",
+      "clm-4219": "verified_primary_fact"
+    },
+    "conflict_refs": [
+      "cfl-4202"
+    ],
+    "conflicts_waived": {
+      "cfl-1211": "About the bed count at opening. The text states no bed count."
+    },
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-9302",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4386/full/full/0/default.jpg",
+      "width": 711,
+      "height": 577,
+      "alt": "The long hospital building, several stories high with a tall chimney, seen across a lawn of young palms and a street with a lamppost and an old car, with downtown Tampa's skyline in the distance on the left.",
+      "caption": "Tampa Municipal Hospital on Davis Islands, with downtown Tampa behind, on October 20, 1927.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "October 20, 1927",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4386",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "landmark": "tampa-general-hospital",
+        "year": 1927
+      },
+      "story": "interwar-1927-1945/a-hospital-on-the-park",
+      "page": null
+    }
+  },
+  {
+    "slug": "1928-05-16-permanent-bridge",
+    "era": "bust",
+    "event_refs": [
+      "evt-0026"
+    ],
+    "date": {
+      "start": "1928-05-16",
+      "end": "1928-05-17",
+      "precision": "day"
+    },
+    "title": "The permanent bridge",
+    "text": "Mayor D. B. McKay dedicated the permanent Davis Islands Bridge.",
+    "claim_refs": [
+      "clm-9514",
+      "clm-9922"
+    ],
+    "expected_classes": {
+      "clm-9514": "corroborated_fact",
+      "clm-9922": "corroborated_fact"
+    },
+    "conflict_refs": [
+      "cfl-9501"
+    ],
+    "conflicts_waived": {
+      "cfl-0006": "About the temporary bridge that came before. The text is about the permanent bridge."
+    },
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-9525",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:6412/full/full/0/default.jpg",
+      "width": 703,
+      "height": 561,
+      "alt": "Men in suits, several holding straw hats, gathered on the new bridge's pale roadway, two at the center holding a thin, pale object between them, with houses and parked cars behind.",
+      "caption": "Mayor D. B. McKay and dignitaries at the dedication on May 16, 1928.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "May 16, 1928",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/6412",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "landmark": "davis-islands-bridges",
+        "year": 1928
+      },
+      "story": "creation-1924-1926/stucco-arches-and-a-bridge",
+      "page": null
+    }
+  },
+  {
+    "slug": "1929-pool",
+    "era": "bust",
+    "event_refs": [
+      "evt-9507"
+    ],
+    "date": {
+      "start": "1929",
+      "end": null,
+      "precision": "year"
+    },
+    "title": "A pool above the street",
+    "text": "The Davis Islands Swimming Pool was built on Columbia Drive in 1929 for $75,000. Today it is Roy Jenkins Pool.",
+    "claim_refs": [
+      "clm-9515",
+      "clm-8201",
+      "clm-8205"
+    ],
+    "expected_classes": {
+      "clm-9515": "verified_primary_fact",
+      "clm-8201": "corroborated_fact",
+      "clm-8205": "verified_primary_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-9530",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:4606/full/full/0/default.jpg",
+      "width": 711,
+      "height": 577,
+      "alt": "A stucco entrance building with two tile-roofed towers and an arched doorway, behind a round garden bed, a white bench and a striped umbrella over a table.",
+      "caption": "The entrance and garden of the Davis Islands Swimming Pool, now Roy Jenkins Pool, on October 10, 1930.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "October 10, 1930",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4606",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "landmark": "roy-jenkins-pool",
+        "year": 1929
+      },
+      "story": "upstairs-for-a-swim",
+      "page": null
+    }
+  },
+  {
+    "slug": "1934-06-airport",
+    "era": "bust",
+    "event_refs": [
+      "evt-0027"
+    ],
+    "date": {
+      "start": "1934-06",
+      "end": "1934-07",
+      "precision": "month"
+    },
+    "title": "An airport on the south end",
+    "text": "Work on an airport began in June 1934. It was operating by early 1937, and a limestone administration building followed in 1938.",
+    "claim_refs": [
+      "clm-0088",
+      "clm-4213",
+      "clm-12020"
+    ],
+    "expected_classes": {
+      "clm-0088": "unverified_assertion",
+      "clm-4213": "verified_primary_fact",
+      "clm-12020": "unverified_assertion"
+    },
+    "conflict_refs": [
+      "cfl-0014"
+    ],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-4231",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:19567/full/full/0/default.jpg",
+      "width": 908,
+      "height": 712,
+      "alt": "The south end of the island from the air: pale runway strips crossing on open fill at the water's edge, a few small buildings, and wooded streets, the bay and the mainland beyond.",
+      "caption": "The airport on the south end of Davis Islands, from the air, on February 3, 1938.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "February 3, 1938",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/19567",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "landmark": "peter-o-knight-airport",
+        "year": 1938
+      },
+      "story": "interwar-1927-1945/the-downtown-airport",
+      "page": null
+    }
+  },
+  {
+    "slug": "1945-10-22-new-owners",
+    "era": "filling",
+    "event_refs": [
+      "evt-0028"
+    ],
+    "date": {
+      "start": "1945-10-22",
+      "end": "1945-10-23",
+      "precision": "day"
+    },
+    "title": "New owners for Davis Islands, Inc.",
+    "text": "W. Howard Frankland and three partners bought Davis Islands, Inc.",
+    "claim_refs": [
+      "clm-0089"
+    ],
+    "expected_classes": {
+      "clm-0089": "unverified_assertion"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-4250",
+      "src": "https://digitalcollections.hcplc.org/iiif/2/p15391coll1:18260/full/full/0/default.jpg",
+      "width": 954,
+      "height": 771,
+      "alt": "The island from the air: the airport's crossing runways and a curved breakwater at the south end in front, streets, houses and trees beyond, the port channel and its docks on the right, and downtown Tampa at the top.",
+      "caption": "Davis Islands from the air, looking northeast, on September 26, 1947.",
+      "credit": {
+        "creator": "Burgert Brothers",
+        "date": "September 26, 1947",
+        "repository": "Tampa-Hillsborough County Public Library System",
+        "licence": "Public domain (NoC-US)",
+        "licence_url": null,
+        "page_url": "https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/18260",
+        "title": null
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1945
+      },
+      "story": "after-1945/the-island-fills-up",
+      "page": null
+    }
+  },
+  {
+    "slug": "1954-08-10-park-auction",
+    "era": "filling",
+    "event_refs": [
+      "evt-2208"
+    ],
+    "date": {
+      "start": "1954-08-10",
+      "end": "1954-08-12",
+      "precision": "range"
+    },
+    "title": "The city auctions the park land",
+    "text": "A war memorial park planned near the airport was never built. The city auctioned 56 of its lots for $173,440.",
+    "claim_refs": [
+      "clm-2272",
+      "clm-2273",
+      "clm-4252"
+    ],
+    "expected_classes": {
+      "clm-2272": "unverified_assertion",
+      "clm-2273": "unverified_assertion",
+      "clm-4252": "unverified_assertion"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "wanted",
+    "photo": null,
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1954
+      },
+      "story": "1954-city-auction",
+      "page": null
+    }
+  },
+  {
+    "slug": "1957-03-23-island-fills-in",
+    "era": "filling",
+    "event_refs": [
+      "evt-4203"
+    ],
+    "date": {
+      "start": "1957-03-23",
+      "end": "1957-03-24",
+      "precision": "day"
+    },
+    "title": "The island fills in",
+    "text": "A U.S. Department of Agriculture flight photographed Davis Islands. A computer reading of the photograph against today's parcel lines found a building on 1,311 of 1,986 parcels and could not tell on 393.",
+    "claim_refs": [
+      "clm-4201",
+      "clm-5202"
+    ],
+    "expected_classes": {
+      "clm-4201": "verified_primary_fact",
+      "clm-5202": "interpretation"
+    },
+    "conflict_refs": [
+      "cfl-5202"
+    ],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "figure",
+    "photo": null,
+    "figure": {
+      "kind": "buildout-1957",
+      "caption": "How the 1,986 parcels read in the March 23, 1957 photograph: 1,311 with a building, 393 unclear and 282 empty.",
+      "alt": "A bar divided into three parts: 1,311 parcels with a building, 393 unclear and 282 empty, out of 1,986."
+    },
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 1957
+      },
+      "story": "after-1945/the-island-fills-up",
+      "page": null
+    }
+  },
+  {
+    "slug": "1966-twin-bridges",
+    "era": "settled",
+    "event_refs": [
+      "evt-9514"
+    ],
+    "date": {
+      "start": "1966",
+      "end": null,
+      "precision": "year"
+    },
+    "title": "Twin bridges replace the 1928 bridge",
+    "text": "Two parallel spans between Bayshore Boulevard and Davis Islands took the place of the bridge dedicated in 1928.",
+    "claim_refs": [
+      "clm-9514"
+    ],
+    "expected_classes": {
+      "clm-9514": "corroborated_fact"
+    },
+    "conflict_refs": [
+      "cfl-9501"
+    ],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "wanted",
+    "photo": null,
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "landmark": "davis-islands-bridges",
+        "year": 1966
+      },
+      "story": "after-1945/venetian-and-the-second-bridge",
+      "page": null
+    }
+  },
+  {
+    "slug": "1966-05-26-phantom-crash",
+    "era": "settled",
+    "event_refs": [
+      "evt-11001"
+    ],
+    "date": {
+      "start": "1966-05-26",
+      "end": "1966-05-27",
+      "precision": "day"
+    },
+    "title": "A jet falls on Geneva Place",
+    "text": "An Air Force F-4C Phantom II crashed on Davis Islands. The crash damaged five houses on Geneva Place near Jamaica Avenue.",
+    "claim_refs": [
+      "clm-11021",
+      "clm-11033",
+      "clm-11035"
+    ],
+    "expected_classes": {
+      "clm-11021": "unverified_assertion",
+      "clm-11033": "unverified_assertion",
+      "clm-11035": "unverified_assertion"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "link_out",
+    "photo": null,
+    "figure": null,
+    "link_out": {
+      "href": "https://digitalcommons.usf.edu/gandy_commercial/251/",
+      "holder": "the University of South Florida"
+    },
+    "links": {
+      "map": {
+        "place": "f-4c-phantom-crash-1966",
+        "year": 1966
+      },
+      "story": "f-4c-phantom-crash",
+      "page": null
+    }
+  },
+  {
+    "slug": "1967-01-26-coliseum-burns",
+    "era": "settled",
+    "event_refs": [
+      "evt-9515"
+    ],
+    "date": {
+      "start": "1967-01-26",
+      "end": null,
+      "precision": "day"
+    },
+    "title": "The Coliseum burns",
+    "text": "The Coliseum, later a skating rink and then a bowling alley, stood empty when it burned. The fire started about 9:30 p.m. and went unnoticed for more than an hour.",
+    "claim_refs": [
+      "clm-0267",
+      "clm-9503",
+      "clm-0268",
+      "clm-8252"
+    ],
+    "expected_classes": {
+      "clm-0267": "corroborated_fact",
+      "clm-9503": "corroborated_fact",
+      "clm-0268": "corroborated_fact",
+      "clm-8252": "corroborated_fact"
+    },
+    "conflict_refs": [
+      "cfl-0040"
+    ],
+    "conflicts_waived": {
+      "cfl-9502": "About the year the Coliseum was sold and its street number. The text states neither."
+    },
+    "number_notes": {},
+    "photo_state": "photo",
+    "photo": {
+      "asset_ref": "ast-8244",
+      "src": "/stories/coliseum/tower.jpg",
+      "width": 316,
+      "height": 400,
+      "alt": "One of the Coliseum's open-sided towers, roof still attached, leaning out over the street, with debris at the foot of the wall.",
+      "caption": "One of the Coliseum's towers during the demolition that followed the fire, about 1967.",
+      "credit": {
+        "creator": "George Skip Gandy IV",
+        "date": "About 1967",
+        "repository": "University of South Florida Libraries",
+        "licence": "CC BY 3.0",
+        "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+        "page_url": "https://digitalcommons.usf.edu/gandy_street/1054/",
+        "title": "Davis Islands Coliseum Bowling Demolition, Tampa"
+      }
+    },
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "place": "coliseum-fire-1967",
+        "year": 1967
+      },
+      "story": "davis-islands-coliseum",
+      "page": null
+    }
+  },
+  {
+    "slug": "2012-07-20-wrong-airport",
+    "era": "storms",
+    "event_refs": [
+      "evt-11003"
+    ],
+    "date": {
+      "start": "2012-07-20",
+      "end": "2012-07-21",
+      "precision": "day"
+    },
+    "title": "The wrong airport",
+    "text": "An Air Force C-17 headed for MacDill landed at Peter O. Knight instead, about four miles away. It carried 23 passengers and 19 crew.",
+    "claim_refs": [
+      "clm-8286"
+    ],
+    "expected_classes": {
+      "clm-8286": "corroborated_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "wanted",
+    "photo": null,
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "place": "c-17-wrong-airport-landing-2012",
+        "year": 2012
+      },
+      "story": "an-airport-on-the-bay",
+      "page": null
+    }
+  },
+  {
+    "slug": "2024-09-26-helene",
+    "era": "storms",
+    "event_refs": [
+      "evt-1222"
+    ],
+    "date": {
+      "start": "2024-09-26",
+      "end": "2024-09-28",
+      "precision": "day"
+    },
+    "title": "Helene floods the island",
+    "text": "Hurricane Helene passed about 123 miles to the west, and its surge still flooded the island. At 12:42 a.m. on September 27, 2024, the bay at the East Bay gauge stood 7.20 feet above the average daily high tide.",
+    "claim_refs": [
+      "clm-1221",
+      "clm-1246",
+      "clm-1242"
+    ],
+    "expected_classes": {
+      "clm-1221": "estimate",
+      "clm-1246": "corroborated_fact",
+      "clm-1242": "verified_primary_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {},
+    "number_notes": {
+      "12:42": "clm-1242 gives 00:42 EDT, which is 12:42 a.m."
+    },
+    "photo_state": "figure",
+    "photo": null,
+    "figure": {
+      "kind": "gauge-helene",
+      "caption": "Water at the East Bay gauge during Helene, in feet above the average daily high tide. It peaked at 7.20 feet at 12:42 a.m. on September 27, 2024.",
+      "alt": "A line chart of the water level at the East Bay gauge rising through September 26, 2024 to a peak of 7.20 feet above the average daily high tide early on September 27, then falling."
+    },
+    "link_out": null,
+    "links": {
+      "map": {
+        "year": 2024
+      },
+      "story": null,
+      "page": {
+        "href": "/storms#gauges",
+        "text": "The storm record"
+      }
+    }
+  },
+  {
+    "slug": "2024-11-teardowns",
+    "era": "storms",
+    "event_refs": [
+      "evt-9413",
+      "evt-9414"
+    ],
+    "date": {
+      "start": "2024-11",
+      "end": "2025-09",
+      "precision": "month"
+    },
+    "title": "The teardowns",
+    "text": "The city issued demolition permits for two houses D. P. Davis lived in, 32 Aegean Avenue in November 2024 and 116 West Davis Boulevard in August 2025. Both were gone by December 2026.",
+    "claim_refs": [
+      "clm-9409",
+      "clm-9411",
+      "clm-9410",
+      "clm-9412"
+    ],
+    "expected_classes": {
+      "clm-9409": "corroborated_fact",
+      "clm-9411": "corroborated_fact",
+      "clm-9410": "verified_primary_fact",
+      "clm-9412": "verified_primary_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "wanted",
+    "photo": null,
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {
+        "layer": "houses",
+        "house": "32-aegean-ave",
+        "year": 2024
+      },
+      "story": null,
+      "page": {
+        "href": "/houses#timeline",
+        "text": "D. P. Davis houses"
+      }
+    }
+  },
+  {
+    "slug": "today",
+    "era": "storms",
+    "event_refs": [
+      "evt-9518",
+      "evt-9314"
+    ],
+    "date": {
+      "start": "2025-07",
+      "end": "2026-05",
+      "precision": "month"
+    },
+    "title": "Davis Islands today",
+    "text": "Roy Jenkins Pool reopened in July 2025 after more than $600,000 in storm repairs. Tampa General's new 13-story tower topped out in April 2026.",
+    "claim_refs": [
+      "clm-8208",
+      "clm-9515",
+      "clm-9307"
+    ],
+    "expected_classes": {
+      "clm-8208": "verified_primary_fact",
+      "clm-9515": "verified_primary_fact",
+      "clm-9307": "corroborated_fact"
+    },
+    "conflict_refs": [],
+    "conflicts_waived": {},
+    "number_notes": {},
+    "photo_state": "wanted",
+    "photo": null,
+    "figure": null,
+    "link_out": null,
+    "links": {
+      "map": {},
+      "story": "upstairs-for-a-swim",
+      "page": null
+    }
+  }
+]

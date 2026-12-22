@@ -44,6 +44,7 @@ import { disposeSwim, swimFigure } from './wainwright-mesh'
 import { atPool } from './pool'
 import { houseMarks, disposeMarks, type HouseMark } from './house-marks'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
+import { phoneQuery } from './phone'
 import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
 import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
@@ -1038,6 +1039,24 @@ export function start(
   }
   /** The view being flown to, or the one the camera is settling on. */
   const heading = () => flight?.to ?? controls.goal
+  /**
+   * A pose with what is opened in the part of the map that stays in sight: what the pose looks at, or the
+   * point given. On a phone a record is a sheet of half the atlas, standing on the bar at the foot
+   * (landmarks.css, phone.css), and the middle of the map lies behind it. The sheet itself is not measured:
+   * it is lower while a record is still loading, and it may be drawn up over the whole screen.
+   */
+  function inSight(to: Pose, point?: Point): Pose {
+    const atlas = host.closest<HTMLElement>('.atlas.selected')
+    if (!atlas || !window.matchMedia(phoneQuery).matches) return to
+    const strip = height - atlas.clientHeight / 2
+    // The name of a place or a building stands some 120 px over the middle of what is shown.
+    const named = view.place || view.building
+    const [x, z] = point ? local(point) : [to.x, to.z]
+    const below = (((x - to.x) * Math.sin(to.turn) + (z - to.z) * Math.cos(to.turn)) * Math.cos(to.tilt) * to.zoom * height) / 2400
+    const up = Math.max(0, height / 2 + below - (named ? Math.min(strip - 20, Math.max(0.55 * strip, 215)) : 0.55 * strip))
+    const back = (up * 2400) / height / to.zoom / Math.cos(to.tilt)
+    return { ...to, x: to.x + back * Math.sin(to.turn), z: to.z + back * Math.cos(to.turn) }
+  }
   function focus(instant = false) {
     const { place, building, village } = view
     if (view.camera?.length === 5 && view.camera.every(Number.isFinite)) {
@@ -1050,13 +1069,13 @@ export function start(
       const [x, z] = local(view.house ?? housesCentre)
       const span = view.house ? 170 : 1500
       const direction = view.house ? new T.Vector3(0.76, 0.95, 0.77) : width < 650 ? new T.Vector3(0.26, 1.45, 1) : new T.Vector3(1.1, 1.5, 0.9)
-      fly({ x, y: 0, z, zoom: Math.min(2400 / span, (2400 * width) / height / span), ...toward(direction) }, instant)
+      fly(inSight({ x, y: 0, z, zoom: Math.min(2400 / span, (2400 * width) / height / span), ...toward(direction) }), instant)
       return
     }
     // A landmark is shown from its own chosen view, in any year, and the camera takes its time getting there.
     const mark = !village && !place && !building ? view.landmark : undefined
     // In an earlier year there are no buildings to frame, so the view widens to show the island round it.
-    if (mark) return fly(poseOf(inPeriod(release.geometry, view.year) ? mark : { ...mark, span: Math.max(mark.span * 4, 1200), tilt: 45 }, width, height), instant, flightTime)
+    if (mark) return fly(inSight(poseOf(inPeriod(release.geometry, view.year) ? mark : { ...mark, span: Math.max(mark.span * 4, 1200), tilt: 45 }, width, height)), instant, flightTime)
     let point: Point = village ? villagePoint : [-82.4551, 27.9226]
     if (place) point = place.point
     if (building) point = centre(building)
@@ -1071,7 +1090,7 @@ export function start(
       const { station: s, side, d, height: h } = facade
       const at = new T.Vector3(...world(s, side * d, h * 0.35))
       const offset = new T.Vector3(...world(s + 7, side * (d - 20), 12)).sub(at)
-      fly({ x: at.x, y: at.y, z: at.z, zoom: Math.min(45, (2400 * width) / height / 48), ...toward(offset) }, instant)
+      fly(inSight({ x: at.x, y: at.y, z: at.z, zoom: Math.min(45, (2400 * width) / height / 48), ...toward(offset) }), instant)
       return
     }
     const direction = poolView
@@ -1092,17 +1111,19 @@ export function start(
             : village
               ? 250
               : 0
-    // A phone shows the whole island between the bar with the time and the flag with the year. Its pins
-    // reach 0.29 of the map's height below the middle, and its labels 16 px more. A map too low for both
-    // keeps the island at a fair size, and a strip over an open record keeps it in the strip.
-    const phone = width < 650 && !span
-    const room = phone ? Math.min(1, Math.max(0.75, (height - 180) / (0.63 * height))) : 1
-    const lift = phone ? Math.min(0.12 * height, Math.max(0, 118 - (0.5 - 0.29 * room) * height)) : 0
+    // A narrow map with the time and the years over it, as beside the panel on a phone held sideways, shows the
+    // whole island between the two. Its pins reach 0.29 of the map's height below the middle, and its labels
+    // 16 px more. A map too low for both keeps the island at a fair size.
+    const between = width < 650 && !span && covered('.dockYear').length > 0
+    const room = between ? Math.min(1, Math.max(0.75, (height - 180) / (0.63 * height))) : 1
+    const lift = between ? Math.min(0.12 * height, Math.max(0, 118 - (0.5 - 0.29 * room) * height)) : 0
     // Leave room above the plan for the always-visible accuracy note on narrow screens.
-    const overview = zoom * room * (phone && view.year === 1927 ? 0.83 : 1)
+    const overview = zoom * room * (width < 650 && view.year === 1927 ? 0.83 : 1)
     const fit = span ? Math.min(2400 / span, (2400 * width) / height / span) : Math.max(limits.zoom[0], overview)
     const tilted = direction.y / direction.length()
-    fly({ x, y: poolView ? 3.1 : 0, z: z + (lift * 2400) / height / fit / tilted, zoom: fit, ...toward(direction) }, instant)
+    // An earlier year shows the island, not the place, and a record may lie over where the place is.
+    const opened = historical ? place?.point : undefined
+    fly(inSight({ x, y: poolView ? 3.1 : 0, z: z + (lift * 2400) / height / fit / tilted, zoom: fit, ...toward(direction) }, opened), instant)
   }
   function resize() {
     width = host.clientWidth

@@ -785,8 +785,8 @@ html[data-lm-resizing] * {
     max-height: 94dvh;
   }
   .atlas .legend:has(> .lmDrawer.explore) {
-    /* The years' bar ends where the sheet begins: neither lies over the other. */
-    height: calc(50% - 16px);
+    height: 50%;
+    margin-top: -16px;
     border-radius: 18px 18px 0 0;
     box-shadow: 0 -6px 22px #10302b33;
     overscroll-behavior: contain;
@@ -794,7 +794,7 @@ html[data-lm-resizing] * {
     padding-bottom: env(safe-area-inset-bottom);
   }
   .atlas .legend:has(> .lmDrawer.explore.expanded) {
-    height: calc(92% - 16px);
+    height: 92%;
   }
   /* Full screen on a phone is the sheet at full height, over the map. */
   .atlas .legend:has(> .lmDrawer.explore.full) {

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 
-// The address's query, whatever its order: /village's redirect puts its own query first.
+// The address's query, whatever its order.
 const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams)
 
 test('the home page strip opens a building in the Village', async ({ page }) => {
@@ -58,7 +58,7 @@ test('the list leads to a building’s story and back', async ({ page }) => {
   await expect(page).toHaveURL(/building=bld-0005$/)
   await expect(panel.locator('.stayEntry')).toHaveCount(15)
   await page.keyboard.press('Escape')
-  await expect(page).toHaveURL(/\/explore\?view=village$/)
+  await expect(page).toHaveURL(/\/village$/)
   // The filter is as it was, and the map has its width back.
   await expect(filter).toHaveValue("yeoman's")
   expect((await map.boundingBox())!.width).toBe(wide)
@@ -82,8 +82,8 @@ test('a past year never borrows from today', async ({ page }) => {
   await expect(panel.locator('.pcLead .pcDate')).not.toHaveText(/19[0-5]\d/)
   // Changing the period keeps the building open.
   await page.getByRole('button', { name: 'Present', exact: true }).click()
-  await expect(page).toHaveURL(/\/explore\?/)
-  await expect.poll(() => query(page)).toEqual({ view: 'village', building: 'bld-0031' })
+  await expect(page).toHaveURL(/\/village\?/)
+  await expect.poll(() => query(page)).toEqual({ building: 'bld-0031' })
   await expect(panel.getByRole('heading', { name: 'In the building now' })).toBeVisible()
 })
 
@@ -121,18 +121,26 @@ test('a building’s story reads without the map', async ({ page }) => {
 test('on a phone the map sits above a full-height sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/village')
+  await page.getByRole('button', { name: 'Places', exact: true }).click()
   await page.locator('.buildingRow[data-building="bld-0028"]').click()
   await expect(page.locator('.recordDrawer h2')).toHaveText('Davis Islands Pharmacy')
   const map = (await page.locator('.mapWrap').boundingBox())!
   const sheet = (await page.locator('.legend').boundingBox())!
   expect(map.y).toBeLessThan(sheet.y)
   expect(map.height).toBeGreaterThan(270)
-  expect(sheet.height).toBeGreaterThanOrEqual(844)
+  expect(sheet.height).toBeLessThanOrEqual(844 * 0.55)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   // Entries with a photograph must not widen the page either.
   await page.goto('/village?building=bld-0005')
   await expect(page.locator('.stayEntry')).toHaveCount(15)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  // The record scrolls in its sheet to its end, over the bar at the foot, and the page itself does not.
+  const last = page.locator('.legend .stayEntry').last()
+  await last.scrollIntoViewIfNeeded()
+  const [end, bar] = [(await last.boundingBox())!, (await page.locator('.phoneBar').boundingBox())!]
+  expect(end.y + Math.min(end.height, 40)).toBeLessThanOrEqual(bar.y)
+  expect(bar.y + bar.height).toBe(844)
+  expect(await page.evaluate(() => [document.documentElement.scrollHeight, window.scrollY])).toEqual([844, 0])
 })
 
 test('the home page strip turns through every building', async ({ page }) => {
@@ -195,7 +203,7 @@ test('a photograph on a business card opens the gallery, and Escape closes only 
   await expect(view.locator('.slideMeta .photoCredit')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(view).toHaveCount(0)
-  await expect.poll(() => query(page)).toEqual({ view: 'village', building: 'bld-0005' })
+  await expect.poll(() => query(page)).toEqual({ building: 'bld-0005' })
 })
 
 test('a building page shows its photographs over time, and never an FDOT frame', async ({ page }) => {

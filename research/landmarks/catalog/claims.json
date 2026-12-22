@@ -166,15 +166,16 @@
     "id": "clm-9512",
     "subject": "plc-9502",
     "predicate": "golf_course_design_and_closure",
-    "value": "Nine-hole, 3,060-yard Davis Islands Golf Course designed by A.W. Tillinghast; begun late January 1927 under Stone & Webster, opened December 31, 1928 with the 100-ft Grand Canal crossing hole 2; fell into disrepair under city ownership and closed in the mid-1950s when subdivided into the Byars-Thompson residential addition",
+    "value": "Nine-hole, 3,060-yard Davis Islands Golf Course designed by A.W. Tillinghast; begun late January 1927 under Stone & Webster, opened December 31, 1928 with the 100-ft Grand Canal crossing hole 2. Burnham v. Davis Islands, Inc. (Fla. 1956) says Davis Islands, Inc. operated the course until December 31, 1954, and that the Byars-Thompson plat was recorded April 29, 1955. Kite-Powell writes that the city owned the course; the court opinion says the city never took possession.",
     "precision": "day",
-    "evidence_class": "corroborated_fact",
+    "evidence_class": "verified_primary_fact",
     "confidence": "verified",
     "source_refs": [
       "src-9505",
-      "src-9511"
+      "src-9511",
+      "src-9525"
     ],
-    "citation": "Kite-Powell (TBHC via dicivic.org/davis-islands-golf-course)."
+    "citation": "Burnham v. Davis Islands, Inc., 87 So. 2d 97 (Fla. 1956); Kite-Powell (TBHC via dicivic.org/davis-islands-golf-course)."
   },
   {
     "id": "clm-9513",

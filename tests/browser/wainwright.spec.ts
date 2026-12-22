@@ -69,7 +69,7 @@ const under = (page: Page) =>
   page.locator('[data-wainwright-caption]').evaluate((el) => {
     const c = el.getBoundingClientRect()
     const others =
-      '.landNote, .controls, .lmDirectory.floating, .dockYear, .villageChip, .hint, .osm, [data-lm-pin], [data-story-pin], .lmPinLabel'
+      '.landNote, .controls, .lmDirectory.floating, .dockYear, .villageChip, .hint, .touchHint, .pinCluster, .osm, [data-lm-pin], [data-story-pin], .lmPinLabel'
     return [...el.closest('.mapWrap')!.querySelectorAll<HTMLElement>(others)]
       .filter((other) => other.checkVisibility({ visibilityProperty: true }) && !other.closest('[data-wainwright-pin]'))
       .filter((other) => {
@@ -92,7 +92,7 @@ for (const [width, height] of [[1440, 900], [768, 1024], [844, 390], [390, 844],
       await page.goto('/explore?year=1926&atlasflow=0&atlaslevel=2&' + state)
       await expect(caption).toHaveCount(1, { timeout: 30000 })
       if (state === near) await expect(page.locator('[data-village-chip]')).toBeVisible()
-      else await expect(page.locator('[data-lm-pin]:visible').first()).toBeVisible()
+      else await expect(page.locator('[data-lm-pin]:visible, .pinCluster').first()).toBeVisible()
       if (small && state) await expect(caption).toBeHidden()
       else await expect(caption).toBeVisible()
       await expect.poll(() => under(page), { message: state || 'the whole island' }).toEqual([])

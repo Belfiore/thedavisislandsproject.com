@@ -65,7 +65,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         <Header />
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
         <footer className="siteFooter">
           <div className="footTop">
             <div className="footBrand">

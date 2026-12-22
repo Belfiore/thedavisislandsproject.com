@@ -97,13 +97,13 @@
   },
   {
     "id": "evt-9510",
-    "title": "Davis Islands Golf Course closed and subdivided into Byars-Thompson residential addition",
-    "start": "1950",
-    "end": "1959",
-    "precision": "decade",
+    "title": "Davis Islands Golf Course ran through December 31, 1954; Byars-Thompson plat recorded April 29, 1955",
+    "start": "1954-12-31",
+    "end": "1955-04-30",
+    "precision": "range",
     "source_refs": [
-      "src-9505",
-      "src-9511"
+      "src-9525",
+      "src-9505"
     ]
   },
   {

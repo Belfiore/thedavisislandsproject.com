@@ -24,11 +24,11 @@
 .stage[data-village='near'] .villageChip {
   display: inline-flex;
 }
-.atlas:has(.dayClock) .villageChip {
+.atlas:has(.mapWrap > .dayClock) .villageChip {
   left: 20px;
   top: 88px;
 }
-.atlas:has(.stage[data-village='near']) .dayEvents {
+.atlas:has(.stage[data-village='near']) .mapWrap > .dayClock .dayEvents {
   margin-top: 56px;
 }
 .villageChip:hover,
@@ -38,7 +38,7 @@
 /* A tablet's map has no room for it beside the note: it stands over the flag of the year chosen
    (atlas.css, .dockYear), in the middle of the map's foot. */
 @container map (max-width: 820px) {
-  .atlas:not(:has(.dayClock)) .villageChip {
+  .atlas:not(:has(.mapWrap > .dayClock)) .villageChip {
     left: 50%;
     top: auto;
     bottom: calc(var(--dock) + 68px);
@@ -52,9 +52,8 @@
   }
 }
 @media (max-width: 740px) {
-  /* On a phone it has that place in every year. */
-  .atlas .villageChip,
-  .atlas:has(.dayClock) .villageChip {
+  /* On a phone it has that place in every year, over the words about dragging and pinching. */
+  .atlas .villageChip {
     left: 50%;
     top: auto;
     bottom: calc(var(--dock) + 54px);
@@ -64,17 +63,6 @@
   }
   .villageChip span {
     display: none;
-  }
-  .atlas:has(.stage[data-village='near']) .dayEvents {
-    margin-top: 0;
-    margin-bottom: 56px;
-  }
-}
-/* On a short map the buttons come down to its height, on the right. */
-@container map (max-width: 740px) and (max-height: 480px) {
-  .atlas .stage .villageChip {
-    left: 10px;
-    transform: none;
   }
 }
 .viewBack {

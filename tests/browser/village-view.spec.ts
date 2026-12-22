@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
 
-// The Village as a view of the one map: /explore?view=village, reached from /village (which keeps
-// its query), from a chip over East Davis, from the Village landmark and from a storefront on the
-// island; and left for the whole island without reloading the map.
+// The Village as a view of the one map: /village is its own address, /explore?view=village is the
+// same view, and both are reached from a chip over East Davis, from the Village landmark and from a
+// storefront on the island; and left for the whole island without reloading the map.
 const archives = /digitalcollections\.hcplc\.org|wikimedia\.org|digitalcommons\.usf\.edu/
 const offline = (page: Page) => page.route(archives, (route) => route.abort())
 // Close over East Davis Boulevard: metres east and south of the scene's origin, zoom, bearing, tilt.
@@ -16,24 +16,28 @@ async function openExplore(page: Page) {
   await exploreGroup(page).click()
   await expect(explorePanel(page)).toBeVisible()
 }
-// The address's query, whatever its order: /village's redirect puts its own query first.
+// The address's query, whatever its order.
 const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams)
 
 test('/village opens the view and keeps its building, year and walk', async ({ page }) => {
   await offline(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/village?year=1952&building=bld-0005')
-  await expect(page).toHaveURL(/\/explore\?/)
-  await expect.poll(() => query(page)).toEqual({ view: 'village', year: '1952', building: 'bld-0005' })
+  await expect(page).toHaveURL(/\/village\?/)
+  await expect.poll(() => query(page)).toEqual({ year: '1952', building: 'bld-0005' })
   await expect(page.locator('.recordDrawer[data-building="bld-0005"] h2')).toHaveText('Bay Isle Building')
   await expect(page).toHaveTitle('The Village · The Davis Islands Project')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    /East Davis Boulevard, building by building/,
+  )
   // The header names the view as the Village, not the island map.
   await openExplore(page)
   await expect(explorePanel(page).getByRole('link', { name: /The Village/ })).toHaveAttribute('aria-current', 'page')
   await expect(explorePanel(page).getByRole('link', { name: /The 3D map/ })).not.toHaveAttribute('aria-current', /.+/)
   await page.keyboard.press('Escape')
   await page.goto('/village?year=1952&walk=little-palm')
-  await expect(page).toHaveURL(/view=village/)
+  await expect(page).toHaveURL(/\/village\?/)
   await expect(page).toHaveURL(/walk=little-palm/)
   // The text archive keeps its own page.
   await page.goto('/village/records')
@@ -104,7 +108,7 @@ test('the Village landmark and the header lead to the view', async ({ page }) =>
   await page.goto('/houses')
   await openExplore(page)
   await explorePanel(page).getByRole('link', { name: /The Village/ }).click()
-  await expect(page).toHaveURL(/\/explore\?view=village$/)
+  await expect(page).toHaveURL(/\/village$/)
   await expect(page.getByRole('heading', { level: 1, name: 'The Village' })).toBeVisible()
 })
 
@@ -117,9 +121,12 @@ test('on a phone the view has its way back and the chip fits the map', async ({ 
   const box = (await chip(page).boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(map.x)
   expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width)
-  // Above the year on its flag and the timeline, not over them.
-  const years = (await page.locator('.dockYear').boundingBox())!
-  expect(box.y + box.height).toBeLessThanOrEqual(years.y)
+  // Clear of the bottom bar that opens Places, Time and Layers.
+  const bar = (await page.locator('.phoneBar').boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(bar.y)
+  // And of the words over it.
+  const words = (await page.locator('.touchHint').boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(words.y)
   await chip(page).click()
   await expect(page).toHaveURL(/view=village/)
   await expect(page.getByRole('button', { name: 'The whole island' })).toBeVisible()

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { record, toRecord } from './timeline'
+import { openTime, record, toRecord } from './timeline'
 
 // The island atlas through time: each year draws the land of its own record, says how it was
 // drawn and how accurate it is, and works by keyboard, on a phone and without WebGL.
@@ -157,6 +157,11 @@ test('on a phone the dock is one row, the ruler is longer than it and the panel 
   await offline(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore?year=1926')
+  await expect(page.locator('.mapWrap')).toBeVisible()
+  // Nothing of the years or the time lies over the map until the sheet is opened.
+  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+  await expect(page.locator('.timeDock, .dayClock')).toHaveCount(0)
+  await openTime(page)
   const dock = page.locator('.islandDock')
   await expect(dock).toBeVisible()
   const prev = (await dock.locator('.dockRecord').first().boundingBox())!
@@ -173,11 +178,12 @@ test('on a phone the dock is one row, the ruler is longer than it and the panel 
   expect(prev.width).toBeGreaterThanOrEqual(44)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
   expect((await dock.locator('.rulerStrip').boundingBox())!.width).toBeGreaterThan(390 * 5)
-  // Over the map only the first line of the note stays; the key moves into the panel.
-  expect((await note(page).boundingBox())!.height).toBeLessThan(48)
+  // The key of the land is in the sheet, under the ruler, and the sheet's record follows the year.
   await expect(page.locator('.yearKey')).toBeVisible()
   await toRecord(page, '1942')
-  await expect(note(page)).toHaveAttribute('data-land', 'land-1942')
+  await expect(dock.locator('.dockYear')).toHaveText('1942')
+  await expect(page.locator('.yearPanel')).toContainText('Davis Islands at the end of 1942')
+  await expect(page.locator('.yearPanel')).toHaveAttribute('data-status', 'observed')
 })
 
 test('without WebGL the year, its land and its sources stay readable', async ({ page }) => {
