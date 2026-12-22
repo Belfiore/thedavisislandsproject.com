@@ -51,7 +51,15 @@ export function MasterTimeline({ initial = 'all', id = 'timeline' }: { initial?:
       {rows.length ? (
         <ol className="tlList">
           {rows.map((e) => (
-            <li key={e.id} data-event-id={e.id} data-evidence={e.evidence_class}>
+            // A link to a row (the island timeline sends readers here) lands it below the sticky
+            // chapter rail, which is about 58 px tall, rather than under it.
+            <li
+              key={e.id}
+              id={'timeline-' + e.id}
+              data-event-id={e.id}
+              data-evidence={e.evidence_class}
+              style={{ scrollMarginTop: 76 }}
+            >
               <span className="tlDate">{eventDate(e.start, e.end, e.precision)}</span>
               <span className="tlTitle">{e.title}</span>
               <span className="tlMeta">

@@ -52,6 +52,7 @@ import { MapLayers, type LayerKey } from './map-layers'
 import type { AtlasMemories } from '@/resident-stories/types'
 import { houseBySlug, type House } from '@/content/houses'
 import { HouseDrawer, HousePins, marksOf, shownHouses } from './houses-layer'
+import { TimelineYear } from '@/components/timeline/year-link'
 import { usePhone } from './phone'
 import { PhoneBar, type PhoneSheet } from './phone-bar'
 import { PinClusters } from './pin-cluster'
@@ -893,6 +894,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
                   <YearPanel year={year} compare={compare}>
                     <YearStories year={year} onOpen={openStory} />
                     <PeriodRecord year={year} />
+                    <TimelineYear year={year} />
                   </YearPanel>
                 </div>
               </>

@@ -1,0 +1,420 @@
+{
+  "covered": [
+    {
+      "id": "evt-2201",
+      "card": "1924-10-04-first-sale",
+      "reason": "Covered by the first sale card"
+    },
+    {
+      "id": "evt-9305",
+      "card": "1927-hospital",
+      "reason": "Covered by the hospital card"
+    },
+    {
+      "id": "snap-1957",
+      "card": "1957-03-23-island-fills-in",
+      "reason": "Shown as the figure on the island fills in card"
+    }
+  ],
+  "suppressed": [
+    {
+      "id": "evt-0023",
+      "reason": "Repeats the Stone & Webster card"
+    },
+    {
+      "id": "evt-9409",
+      "reason": "Repeats the D. P. Davis lost at sea card"
+    },
+    {
+      "id": "evt-11004",
+      "reason": "Repeats the Coliseum burns card"
+    },
+    {
+      "id": "evt-9905",
+      "reason": "Same fact as evt-9401"
+    },
+    {
+      "id": "evt-2206",
+      "reason": "Davis Shores, St. Augustine: not a Davis Islands sale"
+    },
+    {
+      "id": "evt-9411",
+      "reason": "National Register listing held back: its claim is about the 1985 to 1986 survey"
+    },
+    {
+      "id": "evt-2205",
+      "reason": "No page on the site shows it"
+    },
+    {
+      "id": "evt-2202",
+      "reason": "No page on the site shows it"
+    },
+    {
+      "id": "evt-2210",
+      "reason": "No page on the site shows it"
+    },
+    {
+      "id": "vlg-bld-0006-1967-01-26-fire",
+      "reason": "Repeats the Coliseum burns card"
+    },
+    {
+      "id": "wf-tgh-1927",
+      "reason": "Covered by the hospital card"
+    },
+    {
+      "id": "wf-tgh-1956",
+      "reason": "Covered by the hospital card"
+    },
+    {
+      "id": "wf-tgh-2026",
+      "reason": "Covered by the today card"
+    },
+    {
+      "id": "wf-airport-1934",
+      "reason": "Covered by the airport card"
+    },
+    {
+      "id": "wf-airport-1938",
+      "reason": "Covered by the airport card"
+    },
+    {
+      "id": "wf-seaplane-basin-1934",
+      "reason": "The airport's June 1934 milestone, repeated word for word on the seaplane basin. Covered by the airport card"
+    },
+    {
+      "id": "evt-12001",
+      "reason": "Repeats the Stone & Webster card"
+    },
+    {
+      "id": "evt-12004",
+      "reason": "Repeats the hospital card"
+    },
+    {
+      "id": "evt-12008",
+      "reason": "Repeats the pool card"
+    },
+    {
+      "id": "evt-12011",
+      "reason": "Repeats the airport card"
+    }
+  ],
+  "categories": {
+    "storms": [
+      "evt-1201",
+      "evt-1202",
+      "evt-1203",
+      "evt-1204",
+      "evt-1205",
+      "evt-1206",
+      "evt-1207",
+      "evt-1208",
+      "evt-1209",
+      "evt-1210",
+      "evt-1211",
+      "evt-1212",
+      "evt-1213",
+      "evt-1214",
+      "evt-1215",
+      "evt-1216",
+      "evt-1217",
+      "evt-1218",
+      "evt-1219",
+      "evt-1220",
+      "evt-1221",
+      "evt-1223"
+    ],
+    "landmarks": [
+      "evt-0021",
+      "evt-0029",
+      "evt-9908",
+      "evt-12002",
+      "evt-12003",
+      "evt-12006",
+      "evt-12007",
+      "evt-12012"
+    ],
+    "village": [
+      "evt-0030",
+      "evt-12005"
+    ],
+    "davis": [
+      "evt-9401",
+      "evt-9402",
+      "evt-9403",
+      "evt-9404",
+      "evt-9405",
+      "evt-9407",
+      "evt-9410",
+      "evt-9412",
+      "evt-9415",
+      "evt-0014"
+    ],
+    "sky": [
+      "evt-11002",
+      "evt-0004",
+      "evt-12010",
+      "evt-12014"
+    ],
+    "law": [
+      "evt-0002",
+      "evt-0003",
+      "evt-9901",
+      "evt-9902",
+      "evt-0006",
+      "evt-9903",
+      "evt-0007",
+      "evt-9904",
+      "evt-0008",
+      "evt-0010",
+      "evt-0011",
+      "evt-0012",
+      "evt-0013",
+      "evt-0015",
+      "evt-0018",
+      "evt-0020",
+      "evt-0025",
+      "evt-9910",
+      "evt-2211",
+      "evt-2203",
+      "evt-2204",
+      "evt-2207",
+      "evt-2209",
+      "evt-12009"
+    ],
+    "maps": [
+      "evt-0005",
+      "evt-0031",
+      "evt-0032",
+      "evt-12013"
+    ]
+  },
+  "villageSales": {
+    "evt-2211": "/stories/first-land-sale",
+    "evt-2209": "/stories/1954-city-auction",
+    "evt-2207": "/stories/1926-real-estate-bust"
+  },
+  "villageChanges": {
+    "category": "village",
+    "from": "1925"
+  },
+  "buildout": {
+    "category": "maps",
+    "rows": [
+      {
+        "id": "snap-1938-39",
+        "date": {
+          "start": "1938-11",
+          "end": "1939-02",
+          "precision": "month"
+        }
+      },
+      {
+        "id": "snap-1965",
+        "events": [
+          "evt-5201"
+        ]
+      },
+      {
+        "id": "snap-1976",
+        "events": [
+          "evt-5204"
+        ]
+      },
+      {
+        "id": "snap-1981-82",
+        "events": [
+          "evt-4206"
+        ]
+      },
+      {
+        "id": "snap-1984",
+        "events": [
+          "evt-5206"
+        ]
+      },
+      {
+        "id": "snap-1995",
+        "events": [
+          "evt-5209"
+        ]
+      }
+    ]
+  },
+  "waterfront": {
+    "slugs": {
+      "tgh": "tampa-general-hospital",
+      "marjorie-park": "marjorie-park-marina",
+      "yacht-club": "davis-island-yacht-club",
+      "seaplane-basin": "seaplane-basin-dog-beach",
+      "airport": "peter-o-knight-airport",
+      "garden-club": "davis-islands-garden-club"
+    },
+    "rows": [
+      {
+        "id": "wf-tgh-1925",
+        "events": [
+          "evt-9301"
+        ],
+        "category": "landmarks"
+      },
+      {
+        "id": "wf-tgh-1986",
+        "events": [
+          "evt-9308"
+        ],
+        "category": "landmarks"
+      },
+      {
+        "id": "wf-tgh-1992",
+        "events": [
+          "evt-9309"
+        ],
+        "category": "landmarks"
+      },
+      {
+        "id": "wf-tgh-2007",
+        "events": [
+          "evt-9310"
+        ],
+        "category": "landmarks"
+      },
+      {
+        "id": "wf-tgh-2024",
+        "events": [
+          "evt-9312",
+          "evt-9313"
+        ],
+        "category": "landmarks",
+        "date": {
+          "start": "2024",
+          "end": "2025",
+          "precision": "year"
+        }
+      },
+      {
+        "id": "wf-garden-club-1957",
+        "framing": "garden-club",
+        "text": "Waterfront clubhouse at 81 Columbia Dr constructed in 1957 (3,850 sq ft on 2.66-acre park parcel)",
+        "events": [
+          "evt-9306"
+        ],
+        "category": "landmarks"
+      },
+      {
+        "id": "wf-yacht-club-1933",
+        "events": [
+          "evt-9303"
+        ],
+        "category": "sky"
+      },
+      {
+        "id": "wf-yacht-club-1941",
+        "events": [
+          "evt-9304"
+        ],
+        "category": "sky"
+      },
+      {
+        "id": "wf-airport-1965",
+        "events": [
+          "evt-9307"
+        ],
+        "category": "sky"
+      },
+      {
+        "id": "wf-airport-2011",
+        "events": [
+          "evt-9311"
+        ],
+        "category": "sky"
+      }
+    ],
+    "intake": [
+      "wf-marjorie-park-1926",
+      "wf-marjorie-park-1927",
+      "wf-marjorie-park-2005",
+      "wf-yacht-club-2004",
+      "wf-airport-1962",
+      "wf-airport-2009"
+    ]
+  },
+  "thumbs": [
+    {
+      "row": "evt-9908",
+      "asset": "ast-9520",
+      "alt": "A white stucco clubhouse with tile roofs, a square tower open at the top, an arcaded porch with a balcony above, young palms and a wide lawn in front.",
+      "width": 480,
+      "height": 383
+    },
+    {
+      "row": "evt-0031",
+      "asset": "ast-0030",
+      "alt": "The island from the air: streets and fill on the northern part, curving dikes outlining open water to the south, and Tampa spread beyond.",
+      "width": 480,
+      "height": 384
+    },
+    {
+      "row": "evt-0030",
+      "asset": "ast-0038",
+      "alt": "A two-story business building with a stucco front and an arcade on Davis Islands.",
+      "width": 480,
+      "height": 390
+    }
+  ],
+  "held": [
+    {
+      "id": "evt-9516",
+      "reason": "No claim yet. Held until research gives it one."
+    },
+    {
+      "id": "evt-9411",
+      "reason": "Its claim, clm-9407, is about the 1985 to 1986 survey, not the listing. Held until research gives the listing a claim."
+    },
+    {
+      "id": "evt-9517",
+      "reason": "No claim yet. Held until research gives it one."
+    },
+    {
+      "id": "evt-9512",
+      "reason": "No claim yet. Held until research gives it one."
+    },
+    {
+      "id": "evt-9514",
+      "title": "Davis Islands Country Club clubhouse demolished",
+      "reason": "This half of the event has no claim yet. The twin bridges card covers the other half."
+    },
+    {
+      "id": "evt-9510",
+      "reason": "No claim yet. Held until research gives it one."
+    }
+  ],
+  "intake": {
+    "landmarkEvents": {
+      "from": "evt-9501",
+      "to": "evt-9522"
+    },
+    "events": [
+      "evt-9502",
+      "evt-9503",
+      "evt-9504",
+      "evt-9505",
+      "evt-9506",
+      "evt-9508",
+      "evt-9509",
+      "evt-9511",
+      "evt-9513",
+      "evt-9519",
+      "evt-9520",
+      "evt-9521",
+      "evt-9522"
+    ],
+    "landmarkIndexYears": true,
+    "excluded": [
+      {
+        "from": "evt-3201",
+        "to": "evt-3231",
+        "reason": "Village permit records, 2007 to 2026. The spec leaves them off the timeline."
+      }
+    ]
+  }
+}

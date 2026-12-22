@@ -71,6 +71,7 @@ type Item = readonly [title: string, href: string] | Group['key']
 const items: Item[] = [
   ['Home', '/'],
   'explore',
+  ['Timeline', '/timeline'],
   ['DPD Houses', '/houses'],
   ['Values', '/values'],
   ['Branding', '/branding'],
@@ -101,6 +102,9 @@ export function SiteNav({
             aria-current={within(route, item[1]) ? 'page' : undefined}
             key={item[1]}
             href={item[1]}
+            // The timeline is by far the largest page to prefetch: it loads when chosen, not on every
+            // page that shows the header.
+            prefetch={item[1] === '/timeline' ? false : undefined}
             onClick={onNavigate}
           >
             {item[0]}
