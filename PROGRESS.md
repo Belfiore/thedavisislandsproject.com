@@ -46,7 +46,7 @@ What stays open is listed there with the phase that takes it: mostly streets, dr
 
 **A fault found and fixed.** The hospital's garage showed open decks on its lowest 6 m only, once its roof was drawn from the lidar. Its decks now go up as high as the roof over each wall.
 
-**Checks (2026-12-23).** CHECKS
+**Checks (2026-12-23).** `npm run typecheck` clean. `npm test` 588 of 588. `npm run build` passes. `npm run test:e2e`: 404 tests, run in six shards; 402 passed the first time. The two that failed pass now: the kept picture of the Village's light, which was drawn again because the roofs and trees in it are now the real ones (the light itself is unchanged), and one timeline test that ran out of time while the machine was busy and passes when run again on both screen sizes.
 
 # Merge main into the archival photographs branch · December 23, 2026
 
