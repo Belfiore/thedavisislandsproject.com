@@ -342,6 +342,8 @@ The map used to fly back to its framing on every year change outside the Village
 
 ## The record strip fits on a desktop
 
+*Replaced on 2026-12-22 by "The years are one long ruler under a fixed marker".*
+
 The strip of record years grew to 21. It scrolls on a phone and scrolls the chosen year into view; at 1440 px its buttons were narrowed to fit without scrolling. A scrolling strip at desktop width also showed, in headless full-page captures only, a band of the map's teal background across the canvas. It is not seen in a browser window or in a clipped capture, and is noted in AUDIT.md.
 
 ## Between two lot readings, the earlier one is drawn and the next one's new lots are marked
@@ -364,7 +366,7 @@ Considered and rejected: spreading the 1,090 gained lots over 1939 to 1956 by an
 The sidebar had grown by accretion: a landmark directory with its own count, a "D.P. Davis houses" switch that replaced the whole view and brought a second year bar, and the land, landmark and lot switches in the note over the map, apart from their key. The reader could not see in one place what the map was showing or turn it off.
 
 - **On the map** comes first: Landmarks, Events, Built lots (or Buildings, today), D.P. Davis and Davis-era houses, and Today's coastline. Each row is one switch (`role="switch"`) with its mark, what it shows in the year chosen ("19 standing · 5 not yet built in 1952", "None by 1952. The first is in 1966") and, while on, its key. A layer that cannot be used in the year shown says why in place of its switch. All stay in the address (`pins=0`, `events=0`, `lots=0`, `layer=houses`, `compare=1`).
-- **Places** and **About {year}** are two tabs under it: the searchable directory, with Events as a category, and the year's record (land, accuracy, lots, directory counts, sources). On a phone the tabs are not shown: the switches are followed by the year's record, and the places open from the pill over the map as before.
+- **Places** and **About {year}** are two tabs under it: the searchable directory, with Events as a category, and the year's record (land, accuracy, lots, directory counts, sources). On a phone the tabs are not shown: the switches are followed by the year's record, and the places open from the pill over the map as before. (Since 2026-12-22 a phone has Places, Time and Layers in sheets of their own.)
 - **The houses layer is an overlay.** It no longer hides the landmarks, events or lots, has no year bar of its own (the timeline drives it), and turning it on or off does not move the camera.
 
 Considered and rejected: an accordion of sections (it hides what is on); a floating legend over the map (two places to look); keeping the houses as a separate mode (two timelines, and the landmarks vanished when it was on).
@@ -617,6 +619,8 @@ link's picture, and it is not what was asked for.
 
 ## The time control is a chip that opens, apart from the years
 
+*Replaced on 2026-12-22 by "The time of day is one bar, and nothing opens".*
+
 The years run along the bottom of the map. The time of day is a chip at the map's top left, under
 the note about the land (on a phone at the lower left, above the years with a record), so the two
 cannot be taken for one another. Closed it shows the time, the part of the day and whether the map
@@ -681,7 +685,7 @@ after midnight (`nightOf()` in `src/atlas/day-clock.ts`, from the habits in
   a pixel, the wall takes the light of its lit share and nothing glitters.
 - **These windows record nothing.** No house's windows are surveyed: their number, their place and
   which are lit are scene dressing, and the note beside the control and the About page say night
-  lights are illustrative. Buildings under 45 square metres, garages, hangars and the hospital's
+  lights are illustrative (since 2026-12-22 Map help and the About page). Buildings under 45 square metres, garages, hangars and the hospital's
   main complex are not given them.
 - **It is not a count of anything,** and no window is a real light: nothing is added to the
   scene's lights.
@@ -737,6 +741,8 @@ December, 7 more on a residential street at 5 PM, 2 or 3 more in the Village and
 
 ## On a phone the open clock lies over the map, and that is not what was asked
 
+*No longer so from 2026-12-22: the clock does not open.*
+
 Closed, the clock is a chip low on the left that stands clear of the years, the layer switch, the
 pins and the names. Open, on a 390 px screen, its panel covers about half the map's height, pins
 and names with it, until it is closed. The brief says the control must not cover them. The panel
@@ -754,7 +760,8 @@ above ("no traffic is drawn", "yacht club racing is not listed") it replaces the
 
 - **Nothing that moves is real.** No car, boat, aircraft or person is a record of one, none is
   labelled, none can be selected, and no trip begins or ends at an address: homes are junctions
-  of the street graph. The notice beside the time control and the About page say so in words.
+  of the street graph. The notice beside the time control and the About page say so in words
+  (since 2026-12-22 Map help and the About page: the control has no room for a notice).
 - **Today only.** The movers are made for today's island at a time of day. They are not drawn
   for any earlier year, under the fixed sun (`?at=fixed`), or on the walk, whose close view
   needs better models than a miniature does.
@@ -771,9 +778,9 @@ the clock ran there, was dragged there or was opened from a link.
 | --- | --- |
 | Live | `sim` is the atlas's time. Two browsers show the same island. |
 | Held at a chosen time | `sim` is the held time plus `run`, the display time since the clock was last set, at most a quarter of a second a frame. After thirty minutes `run` starts again from nothing. |
-| The slider, a quick time, a day step, "Now" | The clock is set, so `run` is nothing and the island is that of the new time. A move of more than two seconds is a jump: everything is drawn faint and comes back over 0.6 s, so nothing is seen to leap. |
+| The slider, "Now" (until 2026-12-22 also a quick time and a day step) | The clock is set, so `run` is nothing and the island is that of the new time. A move of more than two seconds is a jump: everything is drawn faint and comes back over 0.6 s, so nothing is seen to leap. |
 | Reduced motion, the lowest level, a machine that cannot keep up | `run` stays at nothing. The movers stand where the time puts them and no frame is asked for. |
-| Map life off, the fixed sun, an earlier year, the walk | No movers are stood and nothing is worked out. |
+| Map life left out (`?life=0`), the fixed sun, an earlier year, the walk | No movers are stood and nothing is worked out. |
 
 - **Why a held hour moves at all.** The brief recommends that light and activity stay at the
   chosen time while things carry on moving. A frozen street reads as a fault.
@@ -908,6 +915,8 @@ never finds a boat in both places.
   nothing of the period was built: there is no dated record here of what moved, where.
 
 ## The map life switch stands in the clock, on the sunrise line
+
+*Replaced on 2026-12-22 by "What moves has no switch".*
 
 One switch, on by default, kept in the address as `life=0` when off. It is in the open time
 panel because the panel is the one control present wherever the movers are drawn, on the island
@@ -1251,11 +1260,15 @@ The owner decided on 21 December 2026: pin the Coliseum story and the Tampa Gene
 
 She is drawn in that view as a swimmer on an illustrative circuit in the water round the land the 1926 map draws (the natural islands, and the fill hatched as being made). The circuit is not shown as a line, because a story drawn as a route was already rejected. The caption says the figure is an illustration, that the report gives no surveyed course, and that the paper's date is not the day of the swim. The approved Explore plan left no recorded caption wording, so this wording was written from her Island Story.
 
+The caption stands at the foot of the map, clear of the pins, the buttons and the way into the Village (since 2026-12-22, when the row of year buttons went). A phone has room for it on the whole island only: with a record open, or close over the Village, it is left out, because it would lie over the place the reader has opened. A tap on her opens her story, which says the same. She passes under the map's buttons, not over them.
+
 Considered and rejected: a pin on the place's own pin (it hides the place, and the label collides); a story drawn as a route (the newspaper report of Wainwright's swim gives no surveyed course, clm-8264); pinning a story at each place it names (the East Davis story would stand at the Bay Isle building too, and a reader would count two stories).
 
 ## The Village is a view of the one map, and keeps its own dock for now
 
 The owner found Explore and The Village overlapping: two pages drew the same map of East Davis, each with its own camera, timeline and list. The Village is now a view of Explore (`/explore?view=village`). The map, camera and scene are shared, and only the sidebar and the dock change. `/village` redirects to the view with its query, temporarily, and `/village/records` stays a page.
+
+*The ruler has been shared since 2026-12-22: see "The years are one long ruler under a fixed marker". Since the same day `/village` is an address of its own again and shows the same view, so that search results describe the Village; `/explore?view=village` still opens it (#71).*
 
 The view keeps the Village's dock (Past and Present, 1925 to today, the Village's dated marks) rather than the island's. One dock for both would be better, and is the next step: it would change what about a dozen browser tests expect of the dock, and this change is already the larger part of the move. The Future period is dropped: it showed today's buildings and a note that no planned development is on record. The owner chose this on 21 December 2026.
 
@@ -1269,8 +1282,79 @@ The header had Explore, The Village and Places as three separate items, and the 
 
 Considered and rejected: a single Explore link with the Village and the list reached only from inside the map (the list must stay reachable without the 3D map); an ARIA menu (the disclosure pattern the Stories group already uses keeps Tab working as it does everywhere else).
 
-
 # Decisions · 2026-12-22
+
+The owner's list for the second fidelity pass begins with the controls over the map (`docs/atlas-fidelity-2-prompt.md`, section 4). These are the rules it changes.
+
+## The time of day is one bar, and nothing opens
+
+The owner wrote: "maybe it's just the timer slider in the top left-hand side that's just exposed and you can drag it. Or you can press now", and "maybe it's just kind of like a long, small, short rectangle". So the chip and the panel behind it are gone. One bar, 52 px high, stands at the map's top left on today's island and in today's Village, with the time, a slider and "Now". On a phone the same bar is in the Time sheet, under the years: see "On a phone the bar and the ruler are in the Time sheet".
+
+- **The slider changes the light as it is dragged.** Its track is the day of that date: night, low sun and daylight where they fall in Tampa, so the shape of the day is seen without the six words that were there. Sunrise and sunset are in the slider's tooltip.
+- **Gone:** the six quick times, the date row, the Map life switch, and the note that began "The buildings are today's on every date". The functions that served them are gone too (`quickPicks` in `src/atlas/sun-times.ts`).
+- **A date can still be asked for in the address,** as `at=2026-12-19T19:00`. The date is then written beside the time, and the slider moves through that date. Nothing on the page picks another date.
+- **Nothing in the bar changes width.** The time and the words under it have one width for every hour, and "Now" has one width on and off. When they did not, the slider moved under the hand that was dragging it.
+- **What was in the panel and is still said:** that what moves and the lights at night are illustrations is in Map help and on the About page.
+- **It is not read out every minute.** The time is written in an `output`, which a screen reader reads each time it changes unless told not to. The slider says its own value, and a line made for it is read when the time settles.
+- **The time chosen goes along** into the Village and back, and so does `life=0`.
+- **The event listed for the hour** stands under the bar.
+- **Without WebGL** it is a line of text, as before.
+
+Considered and rejected: an X on the open panel (the owner's first thought, dropped by the owner in the same message for the bar); the bar beside the years at the bottom (a time and a year on one line are easily taken for one another).
+
+## Today's map has no note over it
+
+The box "Today · ±5 m" and the Village's "Modern map" note are removed, as the owner asked. The figure stays in the sidebar's year panel. Earlier years keep their note, because it holds the key to the hatching and the dashed lines. The Village keeps "The Village in 1960 · surroundings not drawn", because without it an empty lawn reads as a fact.
+
+## What moves has no switch
+
+The owner asked for the Map life switch to go. What moves on today's map is always on. It stands still for a reader whose device asks for less motion, and `life=0` in the address leaves it out. The About page says both, and still says that the movement is an illustration and not a count. With `life=0` the swimmer of 1926 is drawn and stands still.
+
+The weak point, on the record: a reader who is bothered by movement and has not set the device to say so has no control on the page to stop it. WCAG 2.2, success criterion 2.2.2 (Pause, Stop, Hide), asks for one where movement starts by itself, lasts over five seconds and stands beside other content. The About page has a link that opens the map without it, which is a way round and not a control on the map.
+
+## The years are one long ruler under a fixed marker
+
+The owner found that scrubbing "scrubbed too much information": 147 years on a track 840 px wide was 5.7 px a year in a window of 1440, 3.8 px in one of 1100, and 2.5 px on a phone. The timeline is now a ruler that is longer than the screen and slides under a marker that stays in the middle (`src/components/year-ruler.tsx`, its motion in `src/components/ruler-motion.ts`).
+
+- **24 px a year at every size.** The brief asks for at least 14 on a desktop and 18 on a phone. 24 is also the least a target may measure (WCAG 2.2, 2.5.8), and 1926, 1927 and 1928 are all years with a record, each with its own mark to press.
+- **One timeline.** The row of year buttons above it is gone. The 21 years with a dated record are marked on the ruler: a square for a map or survey, a dot for a record. Every fifth year is written.
+- **Dragged, thrown, wheeled, tapped or typed.** It goes with the hand pixel for pixel, carries on when it is thrown, and always rests on a whole year. A trackpad moves it sideways; a notch of a mouse wheel is one year. A tap brings a year to the marker. The keys are those of a slider: arrows for a year, Page Up back to the last record and Page Down on to the next, Home and End. With reduced motion the year is there at once.
+- **The keyboard and screen readers use a real range input** that lies over it, unseen. The marks are not stops of the Tab key, which could land on one far out of sight. They are buttons to a screen reader and to a pointer.
+- **A mark is 24 px wide where the year before or after has one too,** and 44 where neither has. 24 is under the 44 px used elsewhere on the site. The two step buttons, 44 px each, reach every one of the same years.
+- **What is chosen last counts.** A step, a key, a record opened, a link or the browser's Back while the ruler still runs from a throw stops it. The year and the time are written in the address a fifth of a second after they are chosen; on a slow machine Next brings an older address back after a newer one is written, and the page now waits for its own newest.
+- **Page Up goes back in time on both rulers.** A plain slider goes up with Page Up. The island's timeline has gone back with it since it had the key, its step button says so, and the Village's ruler now does the same.
+- **The Village has the same ruler,** from 1925, with its storms, sales and buildings marked, and keeps Past and Present. "One dock for both would be better, and is the next step" was written on 2026-12-21; this is most of that step. The two docks still differ in their ends.
+
+Considered and rejected: a track that zooms (two gestures to learn, and a reader does not know which years are hidden); the browser's own sideways scrolling (it cannot rest on a year in every browser, and the year would be read back from a scroll position); a wider step only between the records (years would no longer be evenly spaced, and the gap from 1879 to 1921 is part of what the timeline tells).
+
+## On a phone the bar and the ruler are in the Time sheet
+
+The phone layout merged on this day (#72) fills the screen with the map and puts Places, Time and Layers in sheets behind a bar at the foot. This pass had been built with the time bar and the ruler over the phone's map. The merged layout stays, and its Time sheet holds this pass's bar and ruler in place of the clock and the slider it had. They are the same parts as on a wide map, with the same steps and the same keys, and they go by the sheet's width.
+
+The weak point, on the record: the owner asked for a time bar that is "just exposed", and on a phone it is one press away. The sheet also covers the lower half of the map that the year or the hour is changing. Putting the bar over the phone's map as well is a small change if the owner wants it.
+
+- **What is opened stands over its record.** The map is as high as the screen under an open record, and its middle was behind the record: a landmark's pin and name could not be seen. What is opened is now shown in the part of the map that stays in sight, with its name clear of the buttons: from the first record of a visit on, in an earlier year, and on a phone held sideways. The map reckons with a record of half the atlas and does not measure the sheet, which is lower while a record is still loading.
+- **The bar marks the sheet that is on the screen.** With a story, a house or a Village building open it still marked the sheet behind, and a press on that name closed everything. Now one press leaves the record for the sheet.
+- **A Village building's record scrolls in its own sheet.** An older rule let it run on under the bar, which hid part of it, and the whole page scrolled.
+- **A record drawn up leaves 48 px of the map.** On a screen under 756 px high it reached over the site's header.
+- **"The Village in 1960 · surroundings not drawn" is in the Time sheet,** under the ruler, because a phone has no note over its map.
+- **A place's dot is drawn over its recorded point.** Its button grew to 44 px and the dot stood 10 px up and to the left of it.
+- **The bar at the foot is as wide as the screen.** The site centres every `nav`, which drew it 186 px wide on a screen of 390, with the page to be seen on both sides of it.
+- **Every control is 44 px,** in the sheet too, but for the marks on the ruler where two years with a record stand side by side.
+- **In 1926** the swimmer's caption stands over the words about dragging and pinching.
+
+## What lies over a wide map goes by the map's own size
+
+The buttons were 40 px on a tablet and are 44. Seven of them in one column are over 308 px, more than there is where the map is short.
+
+- **The buttons are one column at the right edge.** The map beside the panel is never lower than 510 px, so they fit. On a phone held sideways that is higher than the screen, and the page scrolls to the years.
+- **The Village's timeline takes two rows where the map or the sheet is up to 740 px wide,** which is every phone and also a tablet beside the panel. On one row there it showed two or three years.
+- **On the street walk** what is looked at stands 40 px above the middle of a low, narrow picture, because the walk's bar has its lower part.
+- **The whole island is framed between the bar and the year's flag** on a narrow map, and a name that the flag, a button or a note would half hide is not written. The name of the landmark opened is always written, on the side of its pin where no button covers it.
+- **Beside a panel drawn wide on a tablet** the map can be 281 px wide. The time bar then has its whole width and the buttons begin under it.
+- **On the walk the bay is a sheet 2.5 km wide round the walker,** not 75 km. At some shapes of the screen, 390 by 844 among them, the wide one was drawn over the road.
+- The button that closes Map help was 19 px and is 44.
+- **Windows' high contrast** paints every background in one colour, which hid the marker, the marks and the slider's track. They have colours of their own there.
 
 ## The island timeline has two tiers of events and one column
 

@@ -68,7 +68,7 @@ test('A long slider drag stays within Safari’s limit on address updates', asyn
   expect(Number(await slider.inputValue())).toBeGreaterThan(250)
   await page.mouse.up()
   const distance = await slider.inputValue()
-  // The Village view's address, whatever its order (/village's redirect puts its own query first).
+  // The Village view's address, whatever its order.
   await expect
     .poll(() => Object.fromEntries(new URL(page.url()).searchParams))
     .toEqual({ year: '2026', walk: 'bank', m: distance })

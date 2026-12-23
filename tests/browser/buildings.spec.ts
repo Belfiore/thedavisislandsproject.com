@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 
-// The address's query, whatever its order: /village's redirect puts its own query first.
+// The address's query, whatever its order.
 const query = (page: Page) => Object.fromEntries(new URL(page.url()).searchParams)
 
 test('the home page strip opens a building in the Village', async ({ page }) => {
@@ -134,6 +134,13 @@ test('on a phone the map sits above a full-height sheet', async ({ page }) => {
   await page.goto('/village?building=bld-0005')
   await expect(page.locator('.stayEntry')).toHaveCount(15)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  // The record scrolls in its sheet to its end, over the bar at the foot, and the page itself does not.
+  const last = page.locator('.legend .stayEntry').last()
+  await last.scrollIntoViewIfNeeded()
+  const [end, bar] = [(await last.boundingBox())!, (await page.locator('.phoneBar').boundingBox())!]
+  expect(end.y + Math.min(end.height, 40)).toBeLessThanOrEqual(bar.y)
+  expect(bar.y + bar.height).toBe(844)
+  expect(await page.evaluate(() => [document.documentElement.scrollHeight, window.scrollY])).toEqual([844, 0])
 })
 
 test('the home page strip turns through every building', async ({ page }) => {
@@ -173,6 +180,11 @@ test('the home page strip turns through every building', async ({ page }) => {
 })
 
 test('a photograph on a business card opens the gallery, and Escape closes only that', async ({ page }) => {
+  // The photograph is on the University of South Florida library's site. It is answered here, so that the test does not wait on
+  // that site: refused, the gallery rightly says "Preview unavailable" and there is no picture to measure.
+  await page.route('https://digitalcommons.usf.edu/**', (route) =>
+    route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"/>' }),
+  )
   await page.goto('/village?building=bld-0005')
   const card = page.locator('[data-occupancy="occ-0018"]')
   await expect(card.locator('.photoDate').first()).toHaveText('About 1973')

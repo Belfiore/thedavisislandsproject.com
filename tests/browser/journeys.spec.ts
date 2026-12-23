@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { toRecord } from './timeline'
 test('find a known address, restore a historical link and inspect the place record', async ({
   page,
 }) => {
@@ -13,7 +14,7 @@ test('find a known address, restore a historical link and inspect the place reco
     .getByRole('link', { name: /Bay Isle Commercial Building/ })
     .click()
   await expect(page.getByRole('heading', { name: 'Bay Isle Commercial Building' })).toBeVisible()
-  await page.getByRole('button', { name: '1952', exact: true }).click()
+  await toRecord(page, '1952')
   await expect(page).toHaveURL(/year=1952/)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Bay Isle Commercial Building' })).toBeVisible()
@@ -119,7 +120,7 @@ test('changing periods replaces modern details with the historical evidence and 
 }) => {
   await page.goto('/explore?place=roy-jenkins-pool&year=2026')
   await expect(page.getByText(/Architecture and deck details are illustrative/)).toBeVisible()
-  await page.getByRole('button', { name: '1927', exact: true }).click()
+  await toRecord(page, '1927')
   await expect(page.locator('.panel')).toHaveCount(0)
   // The map note says what the land is and how accurate it is; the year panel says how it is drawn.
   const key = page.locator('.landNote')
@@ -132,11 +133,11 @@ test('changing periods replaces modern details with the historical evidence and 
   await expect(year).toContainText('11.5 m RMS')
   await expect(year).toContainText('A plan is not proof')
   await expect(year.locator('[data-source-id="src-0023"]').first()).toHaveAttribute('href', /^https:/)
-  await page.getByRole('button', { name: '1879', exact: true }).click()
+  await toRecord(page, '1879')
   await expect(key).toContainText('±40 m')
   await expect(page.getByRole('heading', { name: 'Depot Key' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Grassy Island' })).toBeVisible()
-  await page.getByRole('button', { name: '1921', exact: true }).click()
+  await toRecord(page, '1921')
   await expect(key).toContainText('±50 m')
   await expect(page.locator('.periodRecord')).toContainText('unnamed on the map')
 })
@@ -238,15 +239,16 @@ test('open a waterfront landmark from the directory, read its record, and follow
   await expect(airfield).toContainText('Displaced thresholds 203 ft (18) and 201 ft (36)')
   await expect(airfield).toContainText('seven WPA murals were saved')
   // In 1926 the airfield is still water: the story stays open and says so, and its pin stands aside.
-  await page.getByRole('button', { name: '1926', exact: true }).click()
+  await toRecord(page, '1926')
   await expect(page).toHaveURL(/landmark=peter-o-knight-airport&year=1926/)
   await expect(airfield.locator('[data-year-note]')).toHaveText('Not yet built in 1926. It dates from 1934.')
   await expect(page.locator('[data-lm-pin="peter-o-knight-airport"]')).toBeHidden()
 })
-test('on a phone the landmark directory folds to one pill', async ({ page }) => {
+test('on a phone the landmark directory is in the Places sheet', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore')
-  await expect(page.locator('.lmDirectory.floating')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+  await expect(page.locator('.lmDirectory.floating')).toBeHidden()
   await expect(page.locator('.legend')).toBeHidden()
   await page.getByRole('button', { name: 'Places', exact: true }).click()
   const directory = page.locator('.lmDirectory.panel-variant')

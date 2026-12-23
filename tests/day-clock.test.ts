@@ -1,12 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DAY, formatAt, instantOf, wallOf, yearAround, type Wall } from '../src/atlas/clock'
-import { addressOf, fixedWord, modelledLit, nightOf, opensLive, reading, sameDate, showingOf, sliderStep, spoken } from '../src/atlas/day-clock'
+import { addressOf, dayAt, fixedWord, modelledLit, nightOf, opensLive, otherDay, reading, sameDate, showingOf, skyColours, skyOf, sliderStep, spoken } from '../src/atlas/day-clock'
 import { eventLine, eventsAt } from '../src/atlas/calendar'
 import { litShare } from '../src/atlas/day-rhythm'
 import { daylight, fixedSun, rig } from '../src/atlas/light'
 import { linear, sunAt } from '../src/atlas/sky'
-import { sunDay } from '../src/atlas/sun-times'
+import { phaseAt, sunDay } from '../src/atlas/sun-times'
 import { lampGlow, lampHeads, lit } from '../src/atlas/lamps'
 import { survey, type SurveyLight } from '../src/content/streetscape'
 
@@ -135,7 +135,6 @@ test('time of day: the words beside the control are worked out for the date', ()
   const seven = at(2026, 12, 19, 19, 0)
   const read = reading(seven)
   assert.equal(read.time, '7:00 PM')
-  assert.equal(read.day, 'Sat, Dec 19, 2026')
   assert.equal(read.phase, 'Night')
   assert.equal(read.minutes, 19 * 60)
   // Tampa on 19 December: sunrise about 7:15 AM and sunset about 5:38 PM, standard time. Computed, not written down.
@@ -162,6 +161,43 @@ test('time of day: the words beside the control are worked out for the date', ()
   assert.ok(sameDate(at(2026, 12, 19, 0, 0), at(2026, 12, 19, 23, 59)))
   assert.ok(!sameDate(at(2026, 12, 19, 23, 59), at(2026, 12, 19, 23, 59) + 60000))
   assert.ok(!sameDate(at(2026, 12, 19, 12, 0), at(2026, 12, 19, 12, 0) + DAY))
+})
+
+test('time of day: the slider’s track is coloured by the sun of its own date', () => {
+  for (const date of [wall(2026, 12, 19), wall(2026, 6, 21), wall(2026, 3, 8), wall(2026, 11, 1)]) {
+    const track = skyOf(reading(instantOf({ ...date, hour: 12 })))
+    // From midnight to midnight, in order, night at both ends and day in the middle.
+    assert.equal(track[0].share, 0)
+    assert.equal(track.at(-1)!.share, 1)
+    for (let i = 1; i < track.length; i++) assert.ok(track[i].share >= track[i - 1].share, `${date.month}/${date.day}: ${i}`)
+    assert.deepEqual(
+      track.map((stop) => stop.colour),
+      [skyColours.night, skyColours.night, skyColours.low, skyColours.day, skyColours.day, skyColours.low, skyColours.night, skyColours.night],
+    )
+    // Where it leaves the night and comes back to it is where the page's own words do, to two minutes.
+    const when = (share: number) => {
+      const minutes = Math.round(share * 1439)
+      return instantOf({ ...date, hour: Math.floor(minutes / 60), minute: minutes % 60 })
+    }
+    const [dawn, dusk] = [when(track[1].share), when(track[6].share)]
+    assert.equal(phaseAt(dawn - 2 * 60000), 'Night')
+    assert.equal(phaseAt(dawn + 2 * 60000), 'Dawn')
+    assert.equal(phaseAt(dusk - 2 * 60000), 'Dusk')
+    assert.equal(phaseAt(dusk + 2 * 60000), 'Night')
+    // And the day's colour stands only while the sun is up.
+    assert.equal(phaseAt(when(track[3].share)), 'Day')
+    assert.equal(phaseAt(when(track[4].share)), 'Day')
+  }
+  // With no sunrise to paint there is no night either: one colour from end to end.
+  assert.deepEqual(new Set(skyOf({}).map((stop) => stop.colour)).size, 1)
+})
+
+test('time of day: the date is written beside the time only when it is not today’s', () => {
+  assert.equal(otherDay(at(2026, 12, 20, 23, 59), now), undefined)
+  assert.equal(otherDay(at(2026, 12, 19, 19, 0), now), 'Dec 19')
+  assert.equal(otherDay(at(2027, 1, 3, 7, 0), now), 'Jan 3, 2027')
+  // Midnight is Tampa's, not the reader's: 11:30 PM on the 20th is the 21st in London and today here.
+  assert.equal(otherDay(Date.UTC(2026, 11, 21, 4, 30), now), undefined)
 })
 
 test('time of day: an event is named only while the chosen time is inside it', () => {
@@ -202,4 +238,30 @@ test('time of day: only lamps the survey shows as lamps are lit, where the stree
   assert.equal(glow.mesh.geometry.getAttribute('position').count, lamps.length * 12)
   assert.equal(glow.mesh.visible, false)
   glow.dispose()
+})
+
+test('time of day: the slider stays on its date, and steps over the hour that spring leaves out', () => {
+  const evening = at(2026, 12, 19, 19, 0)
+  assert.equal(dayAt(evening, 0, now), at(2026, 12, 19, 0, 0))
+  assert.equal(dayAt(evening, 1439, now), at(2026, 12, 19, 23, 59))
+  // A key at either end of the day stays there: midnight does not go back into the evening before.
+  const midnight = at(2026, 12, 19, 0, 0)
+  assert.equal(dayAt(midnight, -5, now, true), midnight)
+  assert.equal(dayAt(midnight, -60, now, true), midnight)
+  assert.equal(dayAt(at(2026, 12, 19, 23, 59), 1500, now, true), at(2026, 12, 19, 23, 59))
+  // The clocks go forward at 2 AM on March 14, 2027: there is no 2:55. Five minutes before 3:00 is 1:55.
+  const three = at(2027, 3, 14, 3, 0)
+  assert.equal(dayAt(three, 175, now, true), at(2027, 3, 14, 1, 55))
+  assert.equal(dayAt(three, 120, now, true), at(2027, 3, 14, 1, 0))
+  assert.equal(dayAt(at(2027, 3, 14, 1, 55), 120, now, true), three, 'and five minutes after 1:55 is 3:00')
+  // Dragged back through that hour the time stands at 3:00 and then goes on back: it never goes forward.
+  let dragged = at(2027, 3, 14, 3, 30)
+  for (let minutes = 205; minutes >= 90; minutes -= 5) {
+    const next = dayAt(dragged, minutes, now)
+    assert.ok(next <= dragged, `at ${minutes} minutes the time went forward`)
+    dragged = next
+  }
+  assert.equal(dragged, at(2027, 3, 14, 1, 30))
+  // No further than twelve months from today.
+  assert.equal(dayAt(at(2027, 12, 20, 12, 0), 1439, now), yearAround(now).to)
 })

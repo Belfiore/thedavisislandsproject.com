@@ -154,16 +154,63 @@ test('in an earlier year the list says which places stood, and each opens in a y
   await expect(page.getByRole('heading', { name: /^Berkeley Preparatory School/ })).toBeVisible()
 })
 
-test('on a phone the pill lists every place, and a shared point opens it', async ({ page }) => {
+test('on a phone a shared point, alone or in a cluster, lists its places in the Places sheet', async ({ page }) => {
   await offline(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore?' + close)
   await ready(page)
   const many = page.locator('[data-place-dot][data-count="8"]')
-  if (await many.isVisible()) await many.click()
-  else await many.evaluate((el) => (el as HTMLButtonElement).click())
+  // Pins that crowd become one numbered cluster: then the point is a row of the cluster's own list.
+  const name = (await many.getAttribute('aria-label'))!.split(',')[0].split('.')[0].trim()
+  await expect(async () => {
+    if (await many.isVisible()) return many.click({ timeout: 1000 })
+    const [x, y] = await many.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return [r.x + r.width / 2, r.y + r.height / 2]
+    })
+    const near = await page.locator('.pinCluster').evaluateAll((all, [x, y]) => {
+      const far = all.map((el) => {
+        const r = el.getBoundingClientRect()
+        return Math.hypot(r.x + r.width / 2 - x, r.y + r.height / 2 - y)
+      })
+      return far.indexOf(Math.min(...far))
+    }, [x, y])
+    await page.locator('.pinCluster').nth(near).click({ timeout: 1000 })
+    await page.getByRole('dialog', { name: 'Nearby pins' }).getByRole('button', { name, exact: true }).click({ timeout: 1000 })
+  }).toPass({ timeout: 10000 })
   const directory = page.locator('.lmDirectory.panel-variant')
   await expect(directory.locator('.lmSpot')).toContainText('8 places at this point on the map today')
   await expect(directory.locator('[data-places="on"] [data-more-row]')).toHaveCount(8)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
+})
+
+test('on a phone a place’s dot is drawn in the middle of what is pressed, over its recorded point', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/explore?' + close)
+  await ready(page)
+  await expect(page.locator('[data-place-dot]:visible').first()).toBeVisible()
+  const off = await page.locator('[data-place-dot]:visible').evaluateAll((all) =>
+    all.map((el) => {
+      const [button, dot] = [el, el.querySelector('i')!].map((e) => e.getBoundingClientRect())
+      return Math.hypot(dot.x + dot.width / 2 - button.x - button.width / 2, dot.y + dot.height / 2 - button.y - button.height / 2)
+    }),
+  )
+  expect(Math.max(...off)).toBeLessThan(1)
+})
+
+test('on a phone a landmark opens from the list of its cluster', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/explore?life=0&at=2026-12-22T16:40')
+  await expect(page.locator('.pinCluster').first()).toBeVisible()
+  const count = Number(await page.locator('.pinCluster').first().textContent())
+  await page.locator('.pinCluster').first().click()
+  const nearby = page.getByRole('dialog', { name: 'Nearby pins' })
+  await expect(nearby.locator('li')).toHaveCount(count)
+  const row = nearby.locator('li button').first()
+  const name = (await row.textContent())!.trim()
+  await row.click()
+  await expect(nearby).toHaveCount(0)
+  await expect(page.locator('.legend').getByRole('heading', { level: 2 }).first()).toHaveText(name)
 })

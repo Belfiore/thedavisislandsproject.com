@@ -124,6 +124,9 @@ test('on a phone the view has its way back and the chip fits the map', async ({ 
   // Clear of the bottom bar that opens Places, Time and Layers.
   const bar = (await page.locator('.phoneBar').boundingBox())!
   expect(box.y + box.height).toBeLessThanOrEqual(bar.y)
+  // And of the words over it.
+  const words = (await page.locator('.touchHint').boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(words.y)
   await chip(page).click()
   await expect(page).toHaveURL(/view=village/)
   await expect(page.getByRole('button', { name: 'The whole island' })).toBeVisible()

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { openTime, record, toRecord } from './timeline'
 
 // The island atlas through time: each year draws the land of its own record, says how it was
 // drawn and how accurate it is, and works by keyboard, on a phone and without WebGL.
@@ -6,7 +7,6 @@ const archives = /digitalcollections\.hcplc\.org|wikimedia\.org|digitalcommons\.
 const offline = (page: Page) => page.route(archives, (route) => route.abort())
 const note = (page: Page) => page.locator('.landNote')
 const panel = (page: Page) => page.locator('.yearPanel')
-const records = (page: Page) => page.locator('.recordYears')
 const layers = (page: Page) => page.locator('.mapLayers')
 /** On a desktop the year's record is the sidebar's second tab; on a phone it follows the switches. */
 const about = (page: Page) => page.getByRole('tab', { name: /^About / }).click()
@@ -45,12 +45,19 @@ test('each dated record draws the land of its own time and says what it is', asy
     ['Today', 'land-2026', 'today'],
   ]
   for (const [label, id, status] of expected) {
-    await records(page).getByRole('button', { name: label, exact: true }).click()
-    await expect(records(page).getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await toRecord(page, label)
+    await expect(record(page, label)).toHaveAttribute('aria-pressed', 'true')
+    await expect(panel(page)).toHaveAttribute('data-status', status)
+    await expect(panel(page)).toContainText(/±\d+ m/)
+    if (label === 'Today') {
+      // Today's map has no note over it: its accuracy is in the sidebar.
+      await expect(note(page)).toHaveCount(0)
+      continue
+    }
     await expect(note(page)).toHaveAttribute('data-land', id)
     await expect(note(page)).toHaveAttribute('data-status', status)
     await expect(note(page)).toContainText(/±\d+ m/)
-    if (label !== 'Today') await expect(panel(page)).toContainText(`Davis Islands at the end of ${label}`)
+    await expect(panel(page)).toContainText(`Davis Islands at the end of ${label}`)
   }
   expect(errors).toEqual([])
 })
@@ -115,18 +122,18 @@ test('every layer is one switch in the sidebar, and each stays in the address', 
   await expect(page).toHaveURL(/pins=0/)
   await expect(page.locator('[data-lm-pin]')).toHaveCount(0)
   // Both carry across a change of year.
-  await records(page).getByRole('button', { name: '1954', exact: true }).click()
+  await toRecord(page, '1954')
   await expect(page).toHaveURL(/year=1954/)
   await expect(page).toHaveURL(/compare=1/)
   await expect(page).toHaveURL(/pins=0/)
   // Events have their own switch, apart from the landmarks.
-  await records(page).getByRole('button', { name: '1969', exact: true }).click()
+  await toRecord(page, '1969')
   await expect(page.locator('[data-event-pin]')).toHaveCount(2)
   await layers(page).getByRole('switch', { name: 'Events', exact: true }).uncheck()
   await expect(page).toHaveURL(/events=0/)
   await expect(page.locator('[data-event-pin]')).toHaveCount(0)
   // Today the coastline is the map itself: its row says so and offers no switch.
-  await records(page).getByRole('button', { name: 'Today', exact: true }).click()
+  await toRecord(page, 'Today')
   await expect(layers(page).locator('[data-layer="compare"]')).toContainText('choose one on the timeline')
   await expect(coast).toHaveCount(0)
   await expect(layers(page).locator('[data-layer="buildings"]')).toContainText('2025 lidar')
@@ -137,8 +144,8 @@ test('no landmark stands on water in any year, and later events wait for their y
   await page.goto('/explore?year=1879')
   await expect(page.locator('[data-event-pin]')).toHaveCount(0)
   for (const label of ['1924', '1926', '1928', '1934', '1942', '1952', '1969', '1995', 'Today']) {
-    await records(page).getByRole('button', { name: label, exact: true }).click()
-    await expect(records(page).getByRole('button', { name: label, exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await toRecord(page, label)
+    await expect(record(page, label)).toHaveAttribute('aria-pressed', 'true')
     const grounds = await page
       .locator('[data-lm-pin][data-state="standing"]')
       .evaluateAll((pins) => pins.map((p) => (p as HTMLElement).dataset.lmPin + ' ' + (p as HTMLElement).dataset.ground))
@@ -146,13 +153,15 @@ test('no landmark stands on water in any year, and later events wait for their y
   }
 })
 
-test('on a phone the dock fits, the record years scroll and the panel holds the key', async ({ page }) => {
+test('on a phone the dock is one row, the ruler is longer than it and the panel holds the key', async ({ page }) => {
   await offline(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/explore?year=1926')
   await expect(page.locator('.mapWrap')).toBeVisible()
-  await expect(page.locator('.recordYears')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Time' }).click()
+  // Nothing of the years or the time lies over the map until the sheet is opened.
+  await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+  await expect(page.locator('.timeDock, .dayClock')).toHaveCount(0)
+  await openTime(page)
   const dock = page.locator('.islandDock')
   await expect(dock).toBeVisible()
   const prev = (await dock.locator('.dockRecord').first().boundingBox())!
@@ -160,14 +169,21 @@ test('on a phone the dock fits, the record years scroll and the panel holds the 
   const year = (await dock.locator('.dockYear').boundingBox())!
   const track = (await dock.locator('.dockTrack').boundingBox())!
   expect(Math.abs(prev.y - next.y)).toBeLessThan(2)
-  expect(prev.x).toBeLessThan(year.x)
-  expect(year.x + year.width).toBeLessThan(next.x)
-  expect(track.y).toBeGreaterThan(prev.y + prev.height - 2)
-  expect(prev.height).toBeGreaterThanOrEqual(32)
+  // The ruler lies between the two steps, and the year stands over the middle of it.
+  expect(prev.x + prev.width).toBeLessThanOrEqual(track.x + 1)
+  expect(track.x + track.width).toBeLessThanOrEqual(next.x + 1)
+  expect(Math.abs(year.x + year.width / 2 - 195)).toBeLessThan(2)
+  expect(year.y + year.height).toBeLessThanOrEqual(track.y + 2)
+  expect(prev.height).toBeGreaterThanOrEqual(44)
+  expect(prev.width).toBeGreaterThanOrEqual(44)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(390)
+  expect((await dock.locator('.rulerStrip').boundingBox())!.width).toBeGreaterThan(390 * 5)
+  // The key of the land is in the sheet, under the ruler, and the sheet's record follows the year.
   await expect(page.locator('.yearKey')).toBeVisible()
-  await dock.getByRole('slider', { name: 'Year' }).fill('1942')
-  await expect(page.locator('.yearPanel')).toContainText('1942')
+  await toRecord(page, '1942')
+  await expect(dock.locator('.dockYear')).toHaveText('1942')
+  await expect(page.locator('.yearPanel')).toContainText('Davis Islands at the end of 1942')
+  await expect(page.locator('.yearPanel')).toHaveAttribute('data-status', 'observed')
 })
 
 test('without WebGL the year, its land and its sources stay readable', async ({ page }) => {
@@ -177,7 +193,7 @@ test('without WebGL the year, its land and its sources stay readable', async ({ 
   await expect(panel(page)).toContainText('Davis Islands at the end of 1938')
   await about(page)
   await expect(panel(page).getByRole('heading', { level: 2 }).first()).toContainText('Inferred')
-  await records(page).getByRole('button', { name: '1954', exact: true }).click()
+  await toRecord(page, '1954')
   await expect(panel(page)).toContainText('Davis Islands at the end of 1954')
   await panel(page).getByText('How this year is drawn').click()
   await expect(panel(page).locator('[data-source-id="geo-usgs-1956-24000"]').first()).toHaveAttribute('href', /^https:\/\/prd-tnm/)
@@ -206,7 +222,7 @@ test('a year with an aerial reading shows its lots as a range; a year between tw
   await lotSwitch.check()
   await expect(page).not.toHaveURL(/lots=0/)
   // Between two readings: the earlier is drawn, and the lots the next first shows built are marked.
-  await records(page).getByRole('button', { name: '1952', exact: true }).click()
+  await toRecord(page, '1952')
   await expect(lots).toHaveAttribute('data-lots', 'snap-1938-39')
   await expect(lots).toHaveAttribute('data-next', 'snap-1957')
   await expect(lots).toHaveAttribute('data-span', 'between')
@@ -224,12 +240,12 @@ test('a year with an aerial reading shows its lots as a range; a year between tw
   await expect(lots).toContainText('No aerial photograph after')
   await expect(panel(page).locator('.yearDirectories')).toHaveCount(0)
   // Before the first photograph no lot is drawn and the switch says why.
-  await records(page).getByRole('button', { name: '1934', exact: true }).click()
+  await toRecord(page, '1934')
   await expect(lots).toHaveAttribute('data-lots', 'none')
   await expect(row).toContainText('Not drawn before the first aerial photograph')
   await expect(row.getByRole('switch')).toHaveCount(0)
   // The photographs read from FDOT flights stay off the site.
-  await records(page).getByRole('button', { name: '1976', exact: true }).click()
+  await toRecord(page, '1976')
   await expect(lots).toContainText('not shown until FDOT’s terms for reuse are known')
 })
 

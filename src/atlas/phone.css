@@ -63,10 +63,16 @@
   .atlas.selected .legend:has([data-view='full']) {
     max-height: none;
   }
+  /* Drawn up, a record leaves a strip of the map and stays under the site's header. */
+  .atlas .legend:has(> .lmDrawer.explore.expanded) {
+    height: calc(100% - var(--phone-bar) - 48px);
+  }
   .phoneBar {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     flex: none;
+    /* Every nav is centred in the site's rules, which would draw this one no wider than its words. */
+    margin: 0;
     height: var(--phone-bar);
     background: var(--paper);
     border-top: 1px solid var(--line);
@@ -107,9 +113,8 @@
     font: 600 14px var(--sans);
   }
 
-  /* One year control: the slider, inside the Time sheet. */
-  .mapWrap > .recordYears,
-  .mapWrap > .islandDock,
+  /* The year and the time of day are in the Time sheet: the same ruler and the same bar as on a wide map
+     (atlas.css), which go by the sheet's width here as they go by the map's there. */
   .mapWrap > .timeDock,
   .mapWrap > .dayClock,
   .mapWrap > .landNote,
@@ -117,34 +122,34 @@
   .lmDirectory.floating {
     display: none !important;
   }
-  .atlas[data-sheet='time'] .legend .islandDock,
-  .atlas[data-sheet='time'] .legend .timeDock {
-    display: grid !important;
+  .atlas[data-sheet='time'] .legend {
+    container: map / inline-size;
+  }
+  .atlas.islandTime .legend > .timeDock {
+    --dock: 66px;
+    /* Room for the flag with the year, which stands over the ruler. */
+    margin-top: 40px;
+  }
+  .legend > .timeDock {
     position: relative;
-    left: auto;
-    right: auto;
-    bottom: auto;
-    top: auto;
+    margin: 0 -16px 18px;
+    border-bottom: 1px solid #10403b1f;
+    box-shadow: none;
+  }
+  /* What the note over a wide map says of the Village in an earlier year. */
+  .legend > .sheetNote {
+    margin: 0 0 16px;
+    font-style: italic;
+    font-size: 14px;
+  }
+  .legend > .dayClock {
+    position: static;
     width: 100%;
-    height: auto;
-    transform: none;
+    margin: -4px 0 22px;
   }
-  .atlas[data-sheet='time'] .legend .dayClock {
-    display: grid !important;
-    position: relative;
-    left: auto;
-    right: auto;
-    bottom: auto;
-    top: auto;
-    width: 100%;
-    transform: none;
-  }
-  .atlas[data-sheet='time'] .legend .dayClock {
-    display: grid !important;
-    margin-top: 12px;
-  }
-  .atlas[data-sheet='time'] .dayPanel {
-    display: grid;
+  .legend > .dayClock .dayBar {
+    border: 1px solid var(--line);
+    box-shadow: none;
   }
   .atlas[data-sheet='places'] .legend .introMap,
   .atlas[data-sheet='places'] .legend h1,
@@ -229,8 +234,16 @@
   .village .streetEntry {
     top: 62px;
   }
+  /* With a building's record open the way back is in the record. */
+  .atlas.village.story .streetEntry {
+    top: 10px;
+  }
   .village .streetNote {
     display: none;
+  }
+  /* Over the words about dragging and pinching. */
+  .village .walkBar {
+    bottom: 48px;
   }
   .osm {
     bottom: 4px;
@@ -278,9 +291,25 @@
     right: 4px;
     top: 4px;
   }
+  .lmPin.told::after {
+    left: 11px;
+    top: 11px;
+  }
+  .lmPin.told[data-rank='1']::after {
+    left: 10px;
+    top: 10px;
+  }
   .placeDot {
     left: -22px;
     top: -22px;
+  }
+  .placeDot i {
+    left: 17px;
+    top: 17px;
+  }
+  .placeDot.many i {
+    left: 13px;
+    top: 13px;
   }
   .housePin {
     margin: -22px 0 0 -22px;

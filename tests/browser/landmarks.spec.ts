@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
+import { toRecord } from './timeline'
 
 // Archival images are served from their repositories, which a test browser may not reach. The
 // tests check the address, credit and record link of each photograph and the plate that stands in
@@ -202,7 +203,7 @@ test('pins follow the year: unbuilt landmarks stand aside and lost ones stand un
   await expect(pin('davis-islands-country-club')).toHaveAttribute('data-state', 'standing')
   await expect(pin('tampa-fire-station-17')).toHaveAttribute('data-state', 'unbuilt')
   await expect(pin('tampa-fire-station-17')).toBeHidden()
-  await page.getByRole('button', { name: 'Today', exact: true }).click()
+  await toRecord(page, 'Today')
   for (const slug of ['davis-islands-coliseum', 'venetian-apartments', 'davis-islands-country-club'])
     await expect(pin(slug)).toHaveAttribute('data-state', 'lost')
   await expect(pin('tampa-fire-station-17')).toHaveAttribute('data-state', 'standing')

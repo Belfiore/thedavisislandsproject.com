@@ -1,3 +1,12 @@
+# Atlas controls: two browser tests on a slow CI runner · December 22, 2026
+
+Branch `claude/gallant-planck-fs6y2b`, with main at `ae76cc0` merged in. Not merged and not deployed. `/timeline` is untouched.
+
+GitHub run 51190716563 failed two tests that this branch already owns. Neither failure was a lost press or a mover drawn in the inland view.
+
+- **The slow-machine clock.** `day-clock.spec.ts` throttles the CPU tenfold and presses the time slider twenty-four times. On that runner each press took about a second, so the default 45 s ended while the last assertion was still looking for the bar. The page snapshot at that moment already showed 7:00 PM and the slider at 1140. The test now has 120 s, and still requires every five-minute step, 7:00 PM, and `at=2026-12-21T19:00`.
+- **Nothing in sight.** `map-life.spec.ts` meant to watch four seconds. Sixteen waits of 230 ms, each census read taking up to a second on GitHub, stretched that watch to about 28 s, so a passer-by was counted and the 60 s retry never found a quiet window. The samples now follow the same four seconds the look count measures, and still require `near` to stay 0 and the looks to stay between 3 and 21.
+
 # Browser tests in six shards · December 22, 2026
 
 Branch `claude/vigilant-darwin-lmvjkr`, from main at `11a5953`. Not merged. It changes `.github/workflows/checks.yml`, `playwright.config.ts` and `.gitignore`. No test was skipped, disabled, quarantined or given more time.
@@ -26,6 +35,25 @@ What is honest to say about it:
 - **Browser test failures on main**, not from this change. `timeline.spec.ts:937`, desktop and phone, expects `/village?year=1925` to lead to Explore, a redirect that pull request #70 removed; it fails here and on CI. `map-life.spec.ts:289` counts 25 to 28 looks in four seconds where it allows 21: here it fails from main's merge of pull request #72 (`2d7e6b2`) on and passes at `62af02e` before it, but it passed on GitHub's runner. Its 520 by 400 window counts as a phone (`max-width: 740px`), where #72's pin clustering runs every 120 ms; that is the likely cause, not a confirmed one.
 - **A run on main.** Only a merge can show it. The runs above are push runs of this branch, made by adding its name to `on.push.branches` and taking it out again afterwards.
 - **Per-test times from CI.** The blob reports could not be downloaded into this container (the artifact host is blocked), so CI is compared with local runs per shard, not per test.
+
+# Atlas fidelity 2, phase 1: the controls over the map · December 22, 2026
+
+Branch `claude/gallant-planck-fs6y2b`, with main at `11a5953` merged in. Not merged and not deployed. Phase 1 of `docs/atlas-fidelity-2-prompt.md`; the map's drawing is unchanged but for the water on the street walk. On a phone a record that is opened has its place in sight over it. The checklist and the before and after pictures are in `docs/pull-requests/atlas-fidelity-2/`.
+
+- **No note over today's map.** "Today · ±5 m" and the Village's "Modern map" are gone. The figure is still in the sidebar. Earlier years keep their note, which is the key to the hatching.
+- **The time of day is one bar.** The time, a slider and "Now". On a desktop and a tablet it is always in sight; on a phone it is in the Time sheet of #72, under the years. The slider's track is that date's own night, low sun and daylight. The six quick times, the date row, the Map life switch and the sentence about today's buildings are gone. `?at=` and `?life=0` still work.
+- **The years are one long ruler.** 24 px a year, sliding under a fixed marker: dragged, thrown, tapped, turned by a wheel or a trackpad, or moved by the keys. The records are marked on it and the separate row of year buttons is gone. The Village has the same ruler.
+- **On a phone the layout is that of #72.** The map fills the screen, and the Time sheet holds the same bar and the same ruler as a desktop. Every control is 44 px but for the marks on the ruler, which are 24 where two years with a record stand side by side. The step buttons reach the same years.
+- **Small screens.** What lies over a wide map is laid out by the map's own size. No control is covered at 390 by 844, 390 by 664, 320 by 568, 768 by 1024 and 1440 by 900, on the island, in the Village, on the street walk, with a record open and, on a phone, with the Time sheet open.
+- **Older faults found on the way and put right.** On a slow machine a press on the time slider or the year could be lost, because an older address came back after a newer one was written. The time and `life=0` were lost on the way into the Village. The browser's Back during a change of year was undone. A Village building's record ran 19 px off a 320 px screen. With no WebGL the time in Tampa stood still. On the street walk the bay was drawn over the road at some shapes of the screen. In #72's phone layout an open landmark or building lay behind its own record, a Village building's record ran on under the bar at the foot, that bar was 186 px wide on a screen of 390, it marked a sheet that a story covered, and the dots of the places stood 10 px off their points.
+
+**Main merged in twice, and what that changed.** The 1926 swimmer's caption (#69) stood where this branch has its buttons, and on a phone over ten landmark pins. It is at the foot of the map now, and she passes under the map's buttons. A key pressed at midnight went back into the evening before; it stays at midnight. The About page names the swimmer, whom its words about movement left out. The button that closes Map help was 19 px and is 44. The phone layout (#72) came in while this was being tested: this branch's own phone layout is gone, and its bar and ruler are in the Time sheet. `/village` is an address of its own again (#71), so a year or a time chosen there is written there.
+
+Checks on December 22, 2026, on the merged code: `npm run typecheck` clean, `npm test` 568 of 568, `npm run build` passes, `npm run test:e2e` 389 of 390 in one run. The one that failed, "With nothing that moves in sight" in map-life.spec, took nothing in sight at one moment for nothing in sight over the next four seconds, and on the lower, wider map of #72's phone layout something passes near in between. It now measures four seconds with nothing in sight throughout, to the same limit, and that file passes 8 of 8. The browser tests were run in two halves at the same time, with the Chromium already on the machine, because the one Playwright asks for could not be fetched. No test was skipped. The tests of what is gone (the open clock panel, the quick times, the Map life switch, the row of year buttons) were rewritten to hold the new rules. One test of the gallery waited for a photograph on the University of South Florida library's site, which cannot be reached from here; it answers that request itself now and holds all it held. Two tests of the island timeline (#75) still waited for `/explore?view=village` after a press on a Village row; since #71 that row opens `/village` itself, and they ask for that now.
+
+`python3 -m unittest discover -s tests -p 'test_*.py'` fails on main and so here: 43 entries of `research/timeline-gaps-131xx` do not fit their schema. That is the subject of #76 and is not touched here. Its browser tests fail only in the two timeline tests named above.
+
+Known and left: nothing on the page stops the movement for a reader whose device does not ask for less motion (DECISIONS.md, "What moves has no switch").
 
 # Catalog validation on CI · December 22, 2026
 
