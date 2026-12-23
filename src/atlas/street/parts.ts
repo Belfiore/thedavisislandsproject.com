@@ -56,10 +56,40 @@ export type Part = {
   bays?: { floor: number }
 }
 /**
- * What a surface is made of, for the renderer: how it takes the light. Brick and stucco are set
- * only where the street survey names them. Glass and metal follow the element drawn.
+ * What a surface can be made of, for the renderer: how it takes the light and what is drawn on it
+ * (surface.ts). A surface's number is its place in this list, one byte a corner of the mesh, so
+ * the order is part of the shader and a new one goes at the end. The first says nothing is known.
  */
-export type Finish = 'stucco' | 'brick' | 'glass' | 'metal'
+export const stuffs = [
+  'plain',
+  'stucco',
+  'barrel-tile',
+  'flat-tile',
+  'shingle',
+  'metal-seam',
+  'membrane',
+  'gravel',
+  'slate',
+  'concrete',
+  'siding',
+  'block',
+  'brick',
+  'stone',
+  'glass',
+  'metal',
+  'asphalt',
+  'paver',
+  'grass',
+  'pool',
+  'wood',
+  'sand',
+] as const
+/**
+ * What one surface is made of. Brick and stucco are set on the street only where its survey names
+ * them, a roof's covering where the County's record or the aerial gives it. Glass and metal follow
+ * the element drawn.
+ */
+export type Finish = (typeof stuffs)[number]
 export type Model = Part[]
 export const dark = '#262c30',
   chalk = '#faf6e9',

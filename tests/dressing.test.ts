@@ -312,7 +312,7 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   const plants: Plant[] = [...planting(grounds), crown(60, 150, 12, 6, 1), crown(70, 160, 15, 1.9, 2)]
   const green = flora(plants)
   const meshes = green.group.children as T.InstancedMesh[]
-  assert.ok(meshes.length <= 8 && meshes.every((m) => m instanceof T.InstancedMesh && m.castShadow && !m.receiveShadow))
+  assert.ok(meshes.length <= 11 && meshes.every((m) => m instanceof T.InstancedMesh && m.castShadow && !m.receiveShadow))
   assert.equal(Object.values(green.counts).reduce((n, v) => n + v, 0), plants.length)
   const triangles = (m: T.InstancedMesh) => ((m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3) * m.count
   const drawn = (kind: string) => meshes.filter((m) => m.name === kind).reduce((n, m) => n + m.count, 0)
@@ -328,19 +328,30 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   assert.ok(meshes.reduce((n, m) => n + triangles(m), 0) > far)
   // A small move of the view changes nothing, so no shadow is redrawn for it.
   assert.equal(green.detail(true, new T.Vector3(152, 0, 1), 120), false)
-  // A detailed oak is a few hundred triangles, a plain one under a hundred: thousands of them stay cheap.
-  const [near, plainOak] = meshes.filter((m) => m.name === 'oak').map((m) => (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3)
-  assert.ok(near > 300 && near < 1200 && plainOak < 100, `${near} and ${plainOak} triangles an oak`)
+  // The map's camera sees no farther than its frame: asked to, the greenery leaves out what is well outside it,
+  // and over the whole island a tree is one mass.
+  assert.ok(green.detail(true, new T.Vector3(60, 0, 150), 20, true))
+  const here = plants.filter((p) => p.kind === 'oak' && Math.hypot(p.x - 60, p.z - 150) < 72).length
+  assert.ok(drawn('oak') >= here && drawn('oak') < green.counts.oak!, `${drawn('oak')} oaks drawn, ${here} in reach`)
+  assert.equal(green.detail(true, new T.Vector3(61, 0, 150), 20, true), false)
+  assert.ok(green.detail(false, new T.Vector3(), 2000, true))
+  assert.equal(drawn('oak'), green.counts.oak)
+  assert.ok(meshes.reduce((n, m) => n + triangles(m), 0) < far / 2, 'the view of the whole island is the cheapest')
+  // A detailed oak is a few hundred triangles, a plain one under a hundred, one mass twenty: thousands of them stay cheap.
+  const [near, plainOak, massOak] = meshes.filter((m) => m.name === 'oak').map((m) => (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3)
+  assert.ok(near > 300 && near < 1200 && plainOak < 100 && massOak === 20, `${near}, ${plainOak} and ${massOak} triangles an oak`)
   let gone = 0
   for (const m of meshes) m.geometry.addEventListener('dispose', () => gone++)
   green.dispose()
   assert.equal(gone, meshes.length, 'every geometry is let go on leaving the map')
 })
 
-test('the island is planted within a budget, with lawns and asphalt under it', () => {
+test('the island is planted within a budget, with lawns and asphalt under it, and no tree is planted by rule', () => {
   const { greenery, town, terrain } = geometry(atlas, shore)
   const { oak = 0, sabal = 0, royal = 0, shrub = 0, hedge = 0 } = greenery.counts
-  assert.ok(oak > 1200 && oak < 4000 && sabal + royal > 800 && shrub > 2000 && shrub < 9000 && hedge > 50, JSON.stringify(greenery.counts))
+  // Every tree comes from the lidar (tests/looks.test.ts). The rule is left the shrubs and hedges it cannot tell.
+  assert.equal(oak + sabal + royal, 0)
+  assert.ok(shrub > 2000 && shrub < 9000 && hedge > 50, JSON.stringify(greenery.counts))
   const meshes = greenery.group.children as T.InstancedMesh[]
   const cost = () => meshes.reduce((n, m) => n + ((m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3) * m.count, 0)
   greenery.detail(false, new T.Vector3(), 0)

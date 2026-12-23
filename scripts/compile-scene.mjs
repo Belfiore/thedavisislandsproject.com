@@ -12,6 +12,7 @@ import { strict as assert } from 'node:assert'
 const folder = process.env.SCENE_ROOT ?? 'data/scene/'
 const out = process.env.SCENE_OUT ?? 'src/content/scene.generated.json'
 const islandOut = process.env.ISLAND_OUT ?? 'src/content/island.generated.json'
+const treesOut = process.env.TREES_OUT ?? 'src/content/trees.generated.json'
 const read = (name) => (existsSync(folder + name) ? JSON.parse(readFileSync(folder + name, 'utf8')) : null)
 const levels = ['measured', 'estimated', 'interpreted']
 const forms = ['flat', 'parapet', 'hip', 'gable', 'shed', 'unknown']
@@ -25,6 +26,52 @@ const street = read('street-2026.json')
 const crowns = read('canopy-2026.json')
 const isle = read('island-2026.json')
 const sources = { ...(built?.sources ?? {}), ...(street?.sources ?? {}), ...(crowns?.sources ?? {}) }
+const roofs = read('roofs-2026.json')
+const looks = read('looks-2026.json')
+const byHand = read('looks-by-hand-2026.json')
+const grown = read('trees-2026.json')
+
+/** Whole centimetres east and south of a corner, in the scene's metres (src/atlas/geo.ts). */
+const from = (corner) => {
+  const [x0, z0] = [(corner[0] + 82.458) * 98432.57, (27.922 - corner[1]) * 110818.18]
+  return ([lon, lat]) => [Math.round(((lon + 82.458) * 98432.57 - x0) * 100), Math.round(((27.922 - lat) * 110818.18 - z0) * 100)]
+}
+const cm = (metres) => Math.round(metres * 100)
+const kinds = ['plant', 'chimney', 'vent', 'skylight', 'solar', 'hatch', 'other']
+/** The planes of a roof as the app reads them (RoofShape in src/content/scene.ts). */
+function shapeOf(id, ring) {
+  const roof = roofs?.buildings[id]
+  if (!roof?.faces?.length) return
+  const place = from(ring[0])
+  const flat = (corners, heights) => {
+    assert.equal(corners.length, heights.length, `${id}: a roof corner has no height`)
+    return corners.flatMap((p, i) => [...place(lonLat(p, id)), cm(heights[i])])
+  }
+  const f = roof.faces.map((face) => [flat(face.ring, face.h), ...(face.holes ?? []).map((h) => flat(h.ring, h.h))])
+  const u = (roof.units ?? []).map((one) => {
+    assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
+    return [...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)]
+  })
+  return { f, ...(u.length ? { u } : {}) }
+}
+// The name of each look in the app, by its name in the data.
+const named = { wall: 'wall', trim: 'trim', wallMaterial: 'made', roof: 'roof', roofMaterial: 'cover', roof2: 'roof2', era: 'era', built: 'built', use: 'use', storeys: 'storeys', front: 'front', garage: 'garage', porch: 'porch', balconies: 'balconies', group: 'group' }
+/** What a building looks like, a reading made by hand from a photograph before one worked out for the whole island. */
+function lookOf(id) {
+  const all = { ...(looks?.buildings[id] ?? {}), ...(byHand?.buildings?.[id] ?? {}) }
+  const out = {},
+    guess = []
+  for (const [name, short] of Object.entries(named)) {
+    const field = all[name]
+    if (field?.value == null) continue
+    assert.ok(levels.includes(field.confidence) && field.source, `${id}: ${name} has no source or confidence`)
+    if (['wall', 'trim', 'roof', 'roof2'].includes(short)) assert.match(field.value, /^#[0-9a-f]{6}$/i, `${id}: ${name} is not a colour`)
+    out[short] = field.value
+    if (field.confidence === 'estimated') guess.push(short)
+  }
+  if (!Object.keys(out).length) return
+  return { ...out, ...(guess.length ? { guess } : {}) }
+}
 
 /** One building as the app reads it: what is drawn, and where each part of it comes from. */
 const compiled = (sources) => (b) => {
@@ -37,6 +84,8 @@ const compiled = (sources) => (b) => {
   assert.ok(levels.includes(b.confidence) && levels.includes(b.height.confidence) && levels.includes(b.footprint.confidence), `${b.id}: unknown confidence`)
   assert.ok(forms.includes(b.roof.type), `${b.id}: unknown roof form ${b.roof.type}`)
   assert.ok(b.storeys.value >= 1, `${b.id}: no storey count`)
+  const shape = b.lod === 0 ? undefined : shapeOf(b.id, b.footprint.ring),
+    look = lookOf(b.id)
   return {
     id: b.id,
     village: b.village,
@@ -69,6 +118,8 @@ const compiled = (sources) => (b) => {
     confidence: b.confidence,
     ...(b.check?.off != null ? { off: b.check.off } : {}),
     ...(b.walls ? { walls: b.walls } : {}),
+    ...(shape ? { shape } : {}),
+    ...(look ? { look } : {}),
     flags: b.flags ?? [],
   }
 }
@@ -93,15 +144,58 @@ const paint = street?.paint
       lines: street.paint.lines.map((l) => [...lonLat(l.line[0], 'paint'), ...lonLat(l.line[1], 'paint'), l.width]),
     }
   : null
-// One row a crown: longitude, latitude, height and radius. All share one source.
-const canopy = crowns
-  ? {
-      source: 'usgs-lidar-2025',
-      date: '2025',
-      confidence: 'estimated',
-      trees: crowns.trees.map((t) => [...lonLat(t.at, t.id), t.height, t.radius]),
-    }
-  : null
+/** A place in the scene's metres (src/atlas/geo.ts). */
+const metres = ([lon, lat]) => [(lon + 82.458) * 98432.57, (27.922 - lat) * 110818.18]
+const inside = ([x, z], ring) => {
+  let hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
+  return hit
+}
+const beside = ([x, z], ring, reach) =>
+  ring.some(([ax, az], i) => {
+    const [bx, bz] = ring[(i + 1) % ring.length]
+    const [dx, dz] = [bx - ax, bz - az]
+    const k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+    return Math.hypot(x - ax - dx * k, z - az - dz * k) < reach
+  })
+// Every tree the lidar found on the island. One row a tree, in whole decimetres of the scene: east, south, height,
+// radius of the crown, height of its lowest leaves, its kind and its colour, the last two as places in their lists.
+// The bridges' far landings are not on the island, and what grows there is not drawn with it.
+const plants = [],
+  species = [],
+  greens = []
+if (grown) {
+  const land = JSON.parse(readFileSync('public/atlas.json', 'utf8')).land.map((ring) => ring.map(metres))
+  const place = (list, value) => {
+    const at = list.indexOf(value)
+    return at < 0 ? list.push(value) - 1 : at
+  }
+  // Near enough the same green is the same green: the file holds a few dozen.
+  const green = (tone) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(tone.slice(i, i + 2), 16) / 12) * 12).toString(16).padStart(2, '0')).join('')
+  for (const t of grown.trees) {
+    assert.ok(t.source && levels.includes(t.confidence), `${t.id}: no provenance`)
+    const at = metres(lonLat(t.at, t.id))
+    if (!land.some((ring) => inside(at, ring) || beside(at, ring, 6))) continue
+    plants.push([...at, t.height, t.radius, t.base ?? 0].map((n) => Math.round(n * 10)).concat(place(species, t.kind), t.tone ? place(greens, green(t.tone)) : -1))
+  }
+}
+// The street survey rules between the shopfronts of East Davis (src/atlas/street/route.ts): its own trees stand there.
+const [streetNorth, streetSouth] = [[-82.45390082429645, 27.927589028218136], [-82.45237269881456, 27.92477859285446]].map(metres)
+const long = Math.hypot(streetSouth[0] - streetNorth[0], streetSouth[1] - streetNorth[1])
+const onStreet = ([x, z]) => {
+  const [e, s] = [x / 10 - streetNorth[0], z / 10 - streetNorth[1]]
+  const [sin, cos] = [(streetSouth[0] - streetNorth[0]) / long, (streetSouth[1] - streetNorth[1]) / long]
+  const [station, offset] = [e * sin + s * cos, e * cos - s * sin]
+  return Math.abs(offset) < 18 && station > -8 && station < long + 8
+}
+// The trees around the Village come with the first page, and the rest of the island's with its buildings.
+const around = (built?.scope?.corners ?? []).map(metres)
+const near = (row) => around.length > 2 && inside([row[0] / 10, row[1] / 10], around)
+const canopy = grown
+  ? { source: 'usgs-lidar-2025', date: '2025', confidence: 'measured', kinds: species, greens, trees: plants.filter((row) => near(row) && !onStreet(row)) }
+  : crowns
+    ? { source: 'usgs-lidar-2025', date: '2025', confidence: 'estimated', kinds: ['oak'], greens: [], trees: crowns.trees.map((t) => [...metres(lonLat(t.at, t.id)), t.height, t.radius, 0].map((n) => Math.round(n * 10)).concat(-1, -1)) }
+    : null
 
 writeFileSync(
   out,
@@ -148,3 +242,6 @@ writeFileSync(
   }),
 )
 console.log(`Island 2026 · ${island.length} buildings outside the Village blocks · ${isle?.gaps?.length ?? 0} roofs with no outline`)
+
+writeFileSync(treesOut, JSON.stringify({ period: 'present', source: 'usgs-lidar-2025', date: grown?.built ?? null, sources: grown?.sources ?? {}, counts: grown?.counts ?? {}, kinds: species, greens, trees: plants.filter((row) => !near(row)) }))
+console.log(`Trees 2026 · ${plants.length} trees on the island, ${canopy?.trees.length ?? 0} of them around the Village`)

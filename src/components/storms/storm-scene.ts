@@ -22,7 +22,8 @@ import { islandMesh, surroundMesh } from '@/atlas/street/mesh'
 import { local, type AtlasData } from '@/atlas/geo'
 import { skyPalette } from '@/atlas/sky'
 import { wings } from '@/content/landmarks'
-import { sceneBuildings } from '@/content/scene'
+import { flora, grove } from '@/atlas/flora'
+import { sceneBuildings, type Grove } from '@/content/scene'
 import type { IslandBuilding } from '@/content/island'
 import { theatre } from '@/content/storm-theatre'
 import { clamp, smooth, type Snapshot, type ViewId } from './storm-sim'
@@ -35,6 +36,8 @@ type XY = [number, number]
 export type Assets = {
   atlas: AtlasData
   island: IslandBuilding[]
+  /** Every tree the lidar found away from the Village (src/content/trees.ts). */
+  trees: Grove
   /** The flood raster, a byte a cell: 0 water, 255 not modelled, else tenths of a foot NAVD88. */
   cells: Uint8Array | Uint8ClampedArray
   raster: { width: number; height: number }
@@ -457,7 +460,8 @@ export function start(
   const shoreside = waterfront(atlas)
   const around = surroundMesh()
   const isle = islandMesh(assets.island)
-  town.add(docks.group, shoreside.ground, shoreside.paint, around.group, isle.group)
+  const trees = flora(grove(assets.trees))
+  town.add(docks.group, shoreside.ground, shoreside.paint, around.group, isle.group, trees.group)
   scene.add(terrain, town)
 
   // ── The hospital's barrier, and the level at which the bay reaches every place ──
@@ -800,8 +804,10 @@ export function start(
   }
   // What is held on the card stands still once every view has been seen: no form of plant waits for its first plant.
   greenery.steady()
+  trees.steady()
   around.steady()
   greenery.detail(false, new T.Vector3(), 0)
+  trees.detail(false, new T.Vector3(), 0)
   around.detail(false, false)
   adopt()
 
@@ -1394,7 +1400,7 @@ export function start(
     sheet: () => [sheet],
     lamps: () => [lampMesh],
     buildings: () => [isle.group, around.group],
-    greenery: () => [greenery.group],
+    greenery: () => [greenery.group, trees.group],
     town: () => [town],
     bed: () => scene.children.filter((o) => o.name === 'Bay bottom (illustrative)'),
   }
@@ -1655,6 +1661,7 @@ export function start(
       detailWas.z = target.z
       detailWas.distance = pose.distance
       changed = greenery.detail(pose.distance < 900, target, span)
+      if (trees.detail(pose.distance < 900, target, span)) changed = true
       if (around.detail(pose.distance < 1500, pose.distance < 900, target, span)) changed = true
       roofsWaiting = true
     }
@@ -1847,6 +1854,7 @@ export function start(
       for (const map of [lampMap, shoreMap, reachMap, rippleMap, noiseMap]) map.dispose()
       fallen.dispose()
       greenery.dispose()
+      trees.dispose()
       around.dispose()
       docks.dispose()
       sun.shadow.dispose()

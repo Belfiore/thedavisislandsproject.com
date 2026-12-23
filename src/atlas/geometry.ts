@@ -2,7 +2,7 @@ import * as T from 'three'
 import { surfaced } from './surface'
 import { isFront, facing } from './street/outline'
 import { inside } from './street/promenade'
-import { inScope, replaced } from './street/surround'
+import { replaced } from './street/surround'
 import { appendPool, atPool } from './pool'
 import { local, heightOf, centre, type AtlasData, type Building } from './geo'
 import { flora, planting } from './flora'
@@ -295,8 +295,8 @@ export function geometry(data: AtlasData, shore?: ShoreField) {
     if (!isFront(b.id) && replaced(b)) continue
     building(atPool(b.id) ? coarse : streetBlocks, b)
   }
-  // The greenery is scene dressing, placed by rule from the mapped streets, parks and buildings.
-  // Around the Village the tree crowns come from the lidar instead (street/mesh.ts).
+  // Every tree on the island comes from the lidar (src/content/trees.ts). What is too low for it to tell, the
+  // shrubs and hedges against the walls, is scene dressing still, placed by rule.
   const open = (ring: XY[]) => (ring.length > 1 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? ring.slice(0, -1) : ring)
   const greenery = flora(
     planting({
@@ -306,7 +306,7 @@ export function geometry(data: AtlasData, shore?: ShoreField) {
       kept: data.areas.filter((a) => a.kind !== 'park' && a.kind !== 'garden').map((a) => open(a.p.map(local))),
       buildings: data.buildings.map((b) => ({ id: b.id, ring: open(b.p.map(local)) })),
       toWater: shore ? shore.toWater : () => Infinity,
-      surveyed: inScope,
+      surveyed: () => true,
       modelled: inside,
     }),
   )

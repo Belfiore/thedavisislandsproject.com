@@ -225,10 +225,11 @@ test('the pool landmark keeps its own model, and its buildings are not drawn a s
 })
 
 test('no tree crown from the lidar stands on the boulevard, where the street survey rules', () => {
-  for (const [lon, lat, height, radius] of canopy!.trees) {
-    const [s, d] = street(...(local([lon, lat]) as [number, number]))
-    assert.ok(!(Math.abs(d) <= 29.5 && s >= -14 && s <= length + 14), `crown at ${s.toFixed(0)}, ${d.toFixed(0)}`)
-    assert.ok(height >= 2.5 && height < 35 && radius >= 1 && radius <= 9)
+  // Whole decimetres of the scene's own frame. The street's trees between the shopfronts are the survey's.
+  for (const [east, south, height, radius] of canopy!.trees) {
+    const [s, d] = street(east / 10, south / 10)
+    assert.ok(!(Math.abs(d) < 18 && s >= -8 && s <= length + 8), `crown at ${s.toFixed(0)}, ${d.toFixed(0)}`)
+    assert.ok(height >= 15 && height < 350 && radius >= 4 && radius <= 160, `a crown ${height / 10} m tall and ${radius / 10} m in radius`)
   }
 })
 

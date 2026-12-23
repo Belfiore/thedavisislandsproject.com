@@ -17,6 +17,7 @@ import { garages, hangars, mainComplex, wings as mappedWings } from '../../conte
 import { local, type Building } from '../geo'
 import { atPool } from '../pool'
 import { Tools, type Face, type Model, type Provenance } from './parts'
+import { edges, pitchedFrom, planes, profile, raise, type Plane, type Unit } from './roof'
 import { street, world, type V } from './route'
 
 export type XY = [number, number]
@@ -31,6 +32,19 @@ export const plain: Tones = { wall, deck, slope, rim }
 // The ground the masses stand on, and the floor line of the street's own buildings.
 const foot = -0.3,
   floor = 0.16
+// The island's lawns lie at 0.5 in the scene and the street's walks at 0.76. A roof read off the lidar is
+// measured from the ground beside the building, so on the island its heights are counted from the lawn.
+const lawn = -0.26
+/** The line a building's measured roof is counted from, in the height of the street's model. */
+export const grade = (b: SceneBuilding) => (b.lod === 3 ? lawn : floor)
+const shapes = new WeakMap<SceneBuilding, { faces: Plane[]; units: Unit[] }>()
+/** The planes of a building's real roof, where the lidar gave them. Worked out once a building. */
+export function crownOf(b: SceneBuilding) {
+  if (!b.shape?.f.length) return
+  let made = shapes.get(b)
+  if (!made) shapes.set(b, (made = planes(b.shape, b.ring[0])))
+  return made.faces.length ? made : undefined
+}
 
 const area = (ring: XY[]) => ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2
 /** The outline in street metres, open (no repeated corner), counter-clockwise, without stub edges. */
@@ -139,7 +153,7 @@ const sides = (t: Tools, color: string, ring: XY[], z: number, top: number) => {
   }
 }
 /** How one building was drawn, for the tests and the scene's notes. */
-export type Massing = 'flat' | 'parapet' | 'gable' | 'hip' | 'pitched, schematic' | 'flat at the median height' | 'stepped, schematic' | 'stepped by mapped wing'
+export type Massing = 'measured planes' | 'flat' | 'parapet' | 'gable' | 'hip' | 'pitched, schematic' | 'flat at the median height' | 'stepped, schematic' | 'stepped by mapped wing'
 
 const within = (p: XY, ring: XY[]) => {
   let inside = false
@@ -463,6 +477,21 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
   const holes = far ? [] : (b.holes ?? []).map((h) => outline(h).reverse())
   const { eave, top, value } = b.height
   const pitched = b.roof.type === 'hip' || b.roof.type === 'gable'
+  const real = far ? undefined : crownOf(b)
+  // What the walls and the roof are made of, where that is known, for the way each takes the light.
+  if (b.look && tones !== plain) {
+    const { made, cover } = b.look
+    const flat = real ? !real.faces.some((f) => f.pitch >= pitchedFrom) : !pitched
+    t.part.finish = {
+      ...(made ? { [wall]: made } : {}),
+      ...(cover ? { [flat ? deck : slope]: cover } : {}),
+      ...(!flat ? { [deck]: 'membrane' as const } : {}),
+    }
+  }
+  if (real) {
+    raise(t, real, [ring, ...holes], { wall, slope, deck, trim: rim }, foot, grade(b), eave)
+    return 'measured planes'
+  }
   if (b.id === mainComplex.id && !pitched) return complex(t, b, far, slack, tones)
   if (far) {
     // The same height as the full drawing reaches at its walls: the deck, or the eave under a pitched roof.
@@ -563,11 +592,28 @@ export const tints = {
 const pane = '#537075',
   plant = '#b4b7b6'
 /**
- * The tones one building is dressed in. The same building always gets the same ones: they come
- * from its id. Homes under pitched roofs lean to clay tile, then shingle; large flat-roofed
- * blocks to pale neutral walls. No tone is a claim about the building.
+ * The colours a building is drawn in: its own, where they are known (data/scene/looks-2026.json),
+ * and a believable default for whichever is not.
  */
 export function dress(b: SceneBuilding): Tones {
+  const own = b.look,
+    rest = likely(b)
+  if (!own) return rest
+  // A roof that is one thing has one colour. A flat part beside a pitched roof has its own.
+  const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
+  return {
+    wall: own.wall ?? rest.wall,
+    slope: own.roof ?? rest.slope,
+    deck: own.roof2 ?? (pitched ? rest.deck : (own.roof ?? rest.deck)),
+    rim: own.trim ?? rest.rim,
+  }
+}
+/**
+ * The default: the same building always gets the same tones, from its id. Homes under pitched
+ * roofs lean to clay tile, then shingle; large flat-roofed blocks to pale neutral walls. It is
+ * drawn only where nothing is known, and is no statement about the building.
+ */
+export function likely(b: SceneBuilding): Tones {
   const pick = (list: string[], salt: number) => list[Math.floor(hashOf(b.id, salt) * list.length)]
   // What a building is is known for a few: research names the hospital's garages and the airfield's hangars.
   if (garages.has(b.id)) return { wall: pick(tints.concrete, 1), deck: '#b3b3ad', slope: '#b3b3ad', rim: pick(tints.concrete, 1) }
@@ -764,6 +810,32 @@ function doors(t: Tools, ring: XY[], level: number) {
     }
   })
 }
+const unitTones: Record<string, string> = { plant, chimney: '', vent: '#c9cac4', skylight: pane, solar: '#2b3547', hatch: '#c4c2b8', other: plant }
+/**
+ * What stands on and in a building whose roof was read off the lidar: each unit where the lidar
+ * found it, and rows of windows, still by rule, on the walls that have room for them.
+ */
+function fitOut(model: Model, b: SceneBuilding, id: number) {
+  const real = crownOf(b)!
+  const base = grade(b)
+  const tones = dress(b)
+  if (real.units.length) {
+    const t = new Tools(model, 'Roof units • ' + b.id, id)
+    t.part.from = { source: sourceTitle('usgs-lidar-2025'), date: '2025', confidence: 'measured', basis: 'Place, size and height read off the lidar. What each one is was judged from its size, its shape and the aerial photograph.' }
+    for (const u of real.units) t.slab(u.kind === 'chimney' ? tones.wall : unitTones[u.kind], u.ring, base + u.base, base + u.top)
+  }
+  const t = new Tools(model, 'Dressing • ' + b.id, id)
+  t.part.from = dressing
+  const rings = [outline(b.ring), ...(b.holes ?? []).map((h) => outline(h).reverse())]
+  if (garages.has(b.id) || hangars.has(b.id)) {
+    for (const edge of rings) (garages.has(b.id) ? decks : doors)(t, edge, base + b.height.eave)
+    return
+  }
+  if (!glazed(b)) return
+  const stand = (a: XY, q: XY, low: number, high: number) => high - low > 2.4 && glaze(t, a, q, outward(a, q), low, high)
+  for (const ring of rings) walls(ring, (a, q) => profile(real.faces, a, q, b.height.eave).forEach((run) => stand(run.a, run.b, base, base + Math.min(run.za, run.zb))))
+  for (const { a, b: q, low } of edges(real.faces)) if (low) stand([a[0], a[1]], [q[0], q[1]], base + Math.max(...low), base + Math.min(a[2], q[2]))
+}
 const dressing: Provenance = {
   source: 'Scene dressing',
   date: '2026',
@@ -776,6 +848,7 @@ const dressing: Provenance = {
  */
 export function adorn(model: Model, b: SceneBuilding, massing: Massing, id = 0) {
   if (massing === 'stepped by mapped wing') return adornCampus(model, b, id)
+  if (massing === 'measured planes') return fitOut(model, b, id)
   const pitched = massing === 'hip' || massing === 'gable' || massing === 'pitched, schematic'
   const ring = outline(b.ring)
   const holes = (b.holes ?? []).map((h) => outline(h).reverse())
@@ -849,8 +922,10 @@ function crowns(model: Model) {
   const post = new Tools(model, 'Tree trunk • lidar', 0, frame)
   post.part.instances = []
   post.rod('#77664f', [0, 0, 0], [0, 0, 1], 1, 0.7, 5)
-  canopy.trees.forEach(([lon, lat, height, radius], i) => {
-    const [s, d] = street(...(local([lon, lat]) as [number, number]))
+  canopy.trees.forEach(([east, south, tall, wide], i) => {
+    const [s, d] = street(east / 10, south / 10)
+    const height = tall / 10,
+      radius = Math.max(0.5, wide / 10)
     // The ball spans the crown: as wide as measured, and no deeper than the tree is tall.
     const deep = Math.min(radius, height * 0.42)
     balls[i % leaf.length].instances!.push({ at: world(s, d, height - deep), scale: [radius, deep, radius], turn: i * 0.7, from })
