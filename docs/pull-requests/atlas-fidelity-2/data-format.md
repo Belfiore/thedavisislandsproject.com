@@ -176,6 +176,13 @@ the planted and mulched places round the houses. They lie on no paving, pool, st
   so, 0.4 to 1.1 m high, as dressing.
 - The court of Villa de Leon and the medallion before its gate are not here. They are drawn with the building.
 
+- `misread`: rows of the other files that are left out, each with `why`: what the building's own model already draws, and what the
+  photographs show to be something else. `plants` corrects the kind of a single tree.
+
+Two things are left out by rule and not by name, because the lidar saw one thing twice. What it read as a boathouse, a lift or a
+pile under a roof of `outbuildings-2026.json` is that roof. A hedge, a wall or a wooden fence as tall as an eave that runs
+along the edge of such a roof is that edge. A chain-link fence there stays, as it may be a dugout's.
+
 Outside the areas no bed was traced. The beds the map shows there along the fronts of houses are made by a rule
 (`scripts/planted.mjs`), are in no data file and record nothing.
 

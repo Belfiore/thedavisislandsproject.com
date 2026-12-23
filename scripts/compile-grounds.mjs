@@ -36,6 +36,30 @@ const vouched = (row, what) => {
   return row
 }
 const hex = (value, what) => (assert.match(value, /^#[0-9a-f]{6}$/i, what), value.toLowerCase())
+// Rows that a look at the photographs has shown to be something else, or that a building's own model draws.
+const misread = new Set((byHand?.misread ?? []).map((row) => (assert.ok(row.why, `${row.id} says why it is left out`), vouched(row, 'left out').id)))
+for (const file of [ground, fences]) for (const [kind, list] of Object.entries(file ?? {})) if (Array.isArray(list)) file[kind] = list.filter((row) => !misread.has(row.id))
+// The small roofs of outbuildings-2026.json: what stands on their outlines or fills them is the same thing read a second time.
+const roofs = (read('outbuildings-2026.json')?.buildings ?? []).map((b) => ({ over: b.over, r: ring(b.footprint.ring) }))
+/** How far a place lies from the outline of a roof in metres, and nothing inside it. */
+const beyond = (r, x, z) => {
+  if (inside(r, x, z)) return 0
+  let near = Infinity
+  for (let i = 0; i < r.length; i += 2) {
+    const [ax, az, dx, dz] = [r[i], r[i + 1], r[(i + 2) % r.length] - r[i], r[(i + 3) % r.length] - r[i + 1]]
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
+    near = Math.min(near, Math.hypot(x - ax - dx * t, z - az - dz * t) / 10)
+  }
+  return near
+}
+/** A hedge or a wall as tall as an eave, most of it along the edge of a small roof, is that edge. A chain-link fence there may be a dugout's. */
+const eave = (row) => {
+  if (row.height < 1.9 || !['hedge', 'wall'].includes(row.kind) && row.material !== 'wood') return false
+  const p = flat(row.line)
+  const places = []
+  for (let i = 0; i + 3 < p.length; i += 2) for (let k = 0; k <= 8; k++) places.push([p[i] + ((p[i + 2] - p[i]) * k) / 8, p[i + 1] + ((p[i + 3] - p[i + 1]) * k) / 8])
+  return places.length > 0 && roofs.some(({ r }) => Math.hypot(r[0] - p[0], r[1] - p[1]) < 800 && places.filter((at) => beyond(r, ...at) < 0.7).length >= places.length * 0.6)
+}
 // Where the ground was traced by hand, what the script read is left out: every row whose middle lies in an area.
 const areas = (byHand?.areas ?? []).map((a) => ring(a.ring))
 const middle = (r) => {
@@ -83,7 +107,7 @@ const beds = (byHand?.beds ?? []).flatMap((row) => {
 const barriers = (fences?.barriers ?? []).flatMap((row) => {
   vouched(row, 'barrier')
   const p = flat(row.line)
-  if (p.length < 4) return []
+  if (p.length < 4 || eave(row)) return []
   return [{ k: row.kind, m: row.material, t: Math.max(3, Math.round(row.height * 10)), ...(row.width >= 0.12 ? { w: Math.round(row.width * 10) } : {}), ...(row.color ? { c: hex(row.color, row.id) } : {}), p }]
 })
 /** The rows of a list of the streets, whose provenance stands once at its head or in every row. */
@@ -169,6 +193,8 @@ for (const row of (ground?.lawns ?? []).filter((r) => r.turf && !traced(ring(r.r
 const docks = (ground?.docks ?? []).filter((row) => !row.lost).flatMap((row) => {
   vouched(row, 'dock')
   const r = ring(row.ring)
+  // A roof over a slip is a building of its own, with what the lidar saw under it.
+  if (row.kind !== 'dock' && roofs.some((roof) => roof.over === 'water' && inside(roof.r, ...middle(r)))) return []
   return r.length < 6 ? [] : [{ k: row.kind, r, h: Math.round((row.height ?? 1.2) * 10), ...(row.top ? { t: Math.round(row.top * 10) } : {}) }]
 })
 // The street lamps, the utility poles and the lines between them.

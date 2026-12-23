@@ -1,9 +1,22 @@
 {
  "period": "present",
  "built": "2026-12-23",
- "note": "Two places traced by hand from the County aerial of winter 2022/23 at 8 cm a pixel, with the lidar of 2025 for the houses. Inside `areas` these rows replace those of grounds-2026.json whose middle lies there. Paving, pools and stalls are in the format of that file. `beds` are the planted and mulched places round the houses. `estimated` marks what lies under crowns or in deep shade.",
- "sources": {"county-aerial-2023": {"title": "Hillsborough County aerial photograph, 2023 service (flown November 2022 to January 2023)", "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer", "date": "2022-12", "research": "src-3207", "rights": "Terms of reuse not stated: only positions and colors measured from it are kept.", "method": "Color and texture for the same raster, water in pools, and every color given here: the middle of the sunlit cells of a surface."}},
- "areas": [
+ "note": "Two places traced by hand from the County aerial of winter 2022/23 at 8 cm a pixel, with the lidar of 2025 for the houses. Inside `areas` these rows replace those of grounds-2026.json whose middle lies there. Paving, pools and stalls are in the format of that file. `beds` are the planted and mulched places round the houses. `estimated` marks what lies under crowns or in deep shade. `misread` are rows of the other files that are left out, and why; `plants` corrects the kind of a tree.",
+ "sources": {"photo:Villa_de_Leon.jpg": {"title": "The courtyard from the north-northwest gate: center pavilion, loggia, belvedere tower, main door, both splayed bays, parts of the two wings, fountain, walks and planting (Villa de Leon)", "fetched": "2026-12-23", "date": "2013-05-22", "rights": "CC BY-SA 4.0. Credit: see references.md", "method": "Looked at by eye.", "url": "https://commons.wikimedia.org/wiki/File:Villa_de_Leon.jpg"}, "county-aerial-2023": {"title": "Hillsborough County aerial photograph, 2023 service (flown November 2022 to January 2023)", "url": "https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer", "date": "2022-12", "research": "src-3207", "rights": "Terms of reuse not stated: only positions and colors measured from it are kept.", "method": "Color and texture for the same raster, water in pools, and every color given here: the middle of the sunlit cells of a surface."}},
+ "misread": [
+  {"id": "bar--1702--15183", "why": "drawn with the building's own model (src/atlas/street/villa-de-leon.ts), which has the court's wall and its white gateway", "source": "photo:Villa_de_Leon.jpg", "date": "2013-05-22", "confidence": "interpreted"},
+  {"id": "bar--1738--15140", "why": "drawn with the building's own model (src/atlas/street/villa-de-leon.ts), which has the court's wall and its white gateway", "source": "photo:Villa_de_Leon.jpg", "date": "2013-05-22", "confidence": "interpreted"},
+  {"id": "bar--1650--15179", "why": "drawn with the building's own model (src/atlas/street/villa-de-leon.ts), which has the court's wall and its white gateway", "source": "photo:Villa_de_Leon.jpg", "date": "2013-05-22", "confidence": "interpreted"},
+  {"id": "doc--1703--20368", "why": "an event tent on the grass, not a boathouse", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+  {"id": "doc--1897--20346", "why": "a booth on the mainland shore, not a boathouse", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+  {"id": "pav--1674--15105", "why": "paving that lies under the court of the building's own model", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+  {"id": "pav--1639--14980", "why": "paving that lies under the court of the building's own model", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"},
+  {"id": "pav--1669--14932", "why": "paving that lies under the court of the building's own model", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+],
+"plants": [
+  {"id": "tre--1694--14991", "kind": "queen", "why": "a feather palm on the aerial, by its long drooping fronds", "source": "county-aerial-2023", "date": "2022-12", "confidence": "interpreted"}
+],
+"areas": [
   {"name": "Lots along Lucerne and Formosa Avenues", "ring": [[-82.4615557, 27.9197441], [-82.4597271, 27.9197441], [-82.4597271, 27.9183002], [-82.4615557, 27.9183002], [-82.4615557, 27.9190673], [-82.4616421, 27.9190673], [-82.4616421, 27.9192929], [-82.4615557, 27.9192929]]},
   {"name": "Villa de Leon and its neighbors", "ring": [[-82.4598896, 27.9359418], [-82.4591683, 27.9359418], [-82.4591683, 27.9350394], [-82.4600318, 27.9350394]]}
  ],

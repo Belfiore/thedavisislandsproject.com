@@ -19,7 +19,7 @@ test('everything on the ground says where it was read, when and how surely, and 
   const [ground, streets, fences] = [file('grounds'), file('streets'), file('barriers')]
   const lists: [string, Row[], Row][] = [
     ...['pools', 'paving', 'stalls', 'docks', 'lawns'].map((k) => [k, ground[k], {}] as [string, Row[], Row]),
-    ...['roads', 'kerbs', 'sidewalks', 'paths', 'paint', 'stops'].map((k) => [k, streets[k].rows, streets[k]] as [string, Row[], Row]),
+    ...['roads', 'kerbs', 'sidewalks', 'paths', 'paint', 'arrows', 'stops'].map((k) => [k, streets[k].rows, streets[k]] as [string, Row[], Row]),
     ...['barriers', 'lamps', 'posts'].map((k) => [k, fences[k], {}] as [string, Row[], Row]),
   ]
   for (const [name, rows, head] of lists) {
@@ -247,4 +247,31 @@ test('the joints of a drive lie in it, and a dark strip stays dark between white
     }
   assert.ok(lightness(jointTone('concrete', '#ebe6d6', '#4a4a44')) < lightness(laidAs('concrete', '#ebe6d6')) * 0.45)
   assert.ok(lightness(jointTone('concrete', '#e9e1cb', '#b6b09f')) > lightness(laidAs('concrete', '#e9e1cb')) * 0.65)
+})
+
+test('an arrow on a lane is one whole shape the size of a real one, and lies on the street', () => {
+  const arrows = grounds.arrows ?? []
+  assert.equal(arrows.length, file('streets').arrows.rows.length)
+  for (const { r, c } of arrows) {
+    const [xs, zs] = [0, 1].map((k) => r.filter((_, i) => i % 2 === k))
+    const long = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 10
+    assert.ok(r.length >= 14 && long > 1.2 && long < 6.5, `an arrow ${long.toFixed(1)} m long with ${r.length / 2} corners`)
+    assert.match(c, /^#[0-9a-f]{6}$/)
+  }
+  const on = arrows.filter(({ r }) => grounds.roads.some((road) => holds(road.r, ...middleOf(r)))).length
+  assert.ok(on >= arrows.length * 0.9, `${on} of ${arrows.length} arrows lie on a street`)
+})
+
+test('what was read a second time or misread is left out: the row names it, says why, and exists', () => {
+  const hand = file('grounds-by-hand') as { misread: (Row & { why: string })[]; plants: (Row & { why: string; kind: string })[] }
+  const [ground, fences, trees] = [file('grounds'), file('barriers'), file('trees')]
+  const known = new Set([...ground.docks, ...ground.paving, ...fences.barriers, ...trees.trees].map((row: Row) => row.id))
+  for (const row of [...hand.misread, ...hand.plants]) {
+    assert.ok(known.has(row.id), `${row.id} is in no file`)
+    assert.ok(row.why && row.source && row.date && levels.has(row.confidence!), `${row.id}: no reason, source or date`)
+  }
+  // The roofs over the slips are buildings of their own, so the boathouses the lidar read there are not drawn again.
+  const roofs = (file('outbuildings').buildings as { over: string; footprint: { ring: [number, number][] } }[]).filter((b) => b.over === 'water').map((b) => flat(b.footprint.ring))
+  assert.equal(grounds.docks!.filter((d) => d.k === 'boathouse' && roofs.some((r) => holds(r, ...middleOf(d.r)))).length, 0)
+  assert.ok(grounds.docks!.filter((d) => d.k === 'dock').length > 600, 'the docks themselves stay')
 })
