@@ -19,7 +19,7 @@ test('the overview shows both collections and links to each in full', async ({ p
   // A selection, in the collection's own order, not the whole list.
   const picks = island.locator('.stories h3 a')
   await expect(picks).toHaveCount(3)
-  await expect(picks.first()).toContainText('disappearance of D. P. Davis')
+  await expect(picks.first()).toContainText('disappearance of developer D. P. Davis')
   await expect(island.getByRole('link', { name: 'All 13 Island Stories' })).toHaveAttribute('href', '/stories/island')
   await expect(island.getByRole('link', { name: /Creation & Land Boom/ })).toHaveAttribute(
     'href',

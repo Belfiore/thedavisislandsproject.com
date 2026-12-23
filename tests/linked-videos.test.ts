@@ -93,7 +93,7 @@ test('the C-17 story stays the existing essay and now points at the map event', 
   const story = stories.find((s) => s.slug === 'an-airport-on-the-bay')
   assert.ok(story)
   assert.equal(story!.id, 'S004')
-  assert.equal(story!.title, 'The day a giant jet landed at Peter O. Knight by mistake')
+  assert.equal(story!.title, 'An Air Force C-17 lands at Peter O. Knight Airport by mistake')
   assert.equal(story!.eventPlace, 'c-17-wrong-airport-landing-2012')
   const essays = readFileSync('src/content/essays.ts', 'utf8')
   assert.match(essays, /Watch the C-17 leave Davis Islands/)

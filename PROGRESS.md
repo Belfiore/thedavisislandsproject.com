@@ -1,3 +1,19 @@
+# Island Story titles: Olympian, airport, and jet · December 23, 2026
+
+Branch `cursor/editorial-polish-stories-photos-a8fd`, following Seb’s review of the titles on pull request #86. Not merged and not deployed. `/timeline` is untouched.
+
+S010 is now “Olympian Helen Wainwright swims around Davis Islands.” The same rule was applied to the other Island Story titles: a reader who does not already know a person’s name, a local place, or an aircraft code should get the hook from the title. Changed titles: S008 “The disappearance of developer D. P. Davis”; S004 “An Air Force C-17 lands at Peter O. Knight Airport by mistake”; S003 “The storefronts of East Davis Boulevard”; S005 “The Davis Arms Hotel and the Mirasol Hotel”; S013 “The 1966 F-4C fighter jet crash on Geneva Place.” Related labels and tests that named those titles were updated. The other seven Island Story titles already said what they were about.
+
+# Island Stories editorial and photo pass · December 23, 2026
+
+Branch `cursor/editorial-polish-stories-photos-a8fd`, from main at `4122c0d`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` changed.
+
+Read all 13 Island Stories and all 21 chapters in Creation & Land Boom, After the Boom, and After 1945. Titles that asked a question or leaned on a turn of phrase now say what the story is about. Openings name Davis Islands as a Tampa neighborhood in Hillsborough Bay where a reader would otherwise start in the middle of the record. Cute section headings were rewritten as plain labels. Facts, dates, disputes and citations stay as they were.
+
+Photographs added, all already published on the site: `ast-9326` and `ast-12007` on the pool story; `ast-9302` on the hospital story; `ast-0044` and `ast-0045` on the hotel story; `ast-0033` on the making of the islands; `ast-9515` on the Islands Club chapter. No unverified or unlicensed picture was added.
+
+**Checks.** `npm run typecheck` clean. `npm test` 569 of 569. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 259 pages. `tests/browser/stories.spec.ts`, `stories-overview.spec.ts` and `after-1945.spec.ts` passed. The county library image host did not return pictures in this environment; captions and archive links still show, and the reused series photographs fall back to “Photograph unavailable here. Open it at its archive.”
+
 # Day-clock bar checks: nine atlas views inside CI timing · December 23, 2026
 
 Branch `fix/day-clock-bar-pressable-timeout`, from main at `a8de69f`. Not merged and not deployed. `/timeline` is untouched.
