@@ -15,9 +15,17 @@ import {
   type RefObject,
 } from 'react'
 import { Play, Pause, Volume2, VolumeX, Plus, Minus, ChevronDown } from 'lucide-react'
-import { record, feet, percent, islandGauge, type Layer } from '@/content/storms'
+import {
+  record,
+  feet,
+  percent,
+  overTide,
+  tideWords,
+  miles,
+  mph,
+  islandGauge,
+} from '@/content/storms'
 import { theatre } from '@/content/storm-theatre'
-import { LayerTag } from './common'
 import {
   snapshot,
   chapters,
@@ -29,7 +37,6 @@ import {
   hasAftermath,
   stormShare,
   edtClock,
-  expectedAtSteadyRate,
   steadyRate,
   type StormKey,
   type Snapshot,
@@ -49,11 +56,6 @@ const spans: Record<StormKey, string> = {
   milton: 'Oct 8 to 11, 2024',
 }
 const speeds = [1, 2, 4]
-/** The label ANIMATION_SPEC asks for wherever modelled water is shown. */
-const modelLabel =
-  'Modeled from tide gauge and 2025 lidar. Real water entered through low seawalls and drains and drained more slowly.'
-/** The label for the lights: the only outage record is the county's. */
-export const outageLabel = 'County outage curve (recorded); island blackout likely during flooding'
 
 const weekday = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/New_York',
@@ -77,6 +79,7 @@ const reported = new Intl.DateTimeFormat('en-US', {
 })
 const reportTime = (iso: string) => reported.format(new Date(iso))
 const permitCount = theatre.demolitions.lots.length
+const gaugeMiles = Math.round(islandGauge.km / 1.609)
 
 /**
  * The moment the replay shows, held outside React. The picture moves it many times a second; only
@@ -131,7 +134,7 @@ function makeTexts(s: Snapshot) {
   const dayText = after ? 'Aftermath · permit issue dates' : weekday.format(new Date(s.time))
   const valueText = after
     ? `${clockText}: ${s.permits.issued} of ${permitCount} demolition permits issued`
-    : `${dayText}, ${clockText} EDT. East Bay ${feet(s.level)} NAVD88, ${percent(s.share)} of the island reached.`
+    : `${dayText}, ${clockText} EDT. The bay is ${tideWords(s.level)}, with ${percent(s.share)} of the island under water.`
   return { after, clockText, dayText, valueText }
 }
 /** A chapter's caption speaks of its own moment, so it shows only near that moment. */
@@ -555,11 +558,11 @@ export function StormTheatre() {
               </p>
               <p>
                 {status === 'still'
-                  ? 'The clock, the gauge readings and the chapters beside this work without the moving picture.'
+                  ? 'The clock, readings and chapters work without the moving picture.'
                   : status === 'lost'
-                    ? 'Waiting for the browser to give it back. The clock, the readings and the chapters beside this still work.'
+                    ? 'Waiting for the browser to give it back. The clock, readings and chapters still work.'
                     : status === 'unsupported' || status === 'failed'
-                      ? 'The clock, the gauge readings and the chapters beside this hold the same record, and the flood map below draws the same model.'
+                      ? 'The clock, readings and chapters still work, and the flood map below shows the same water levels.'
                       : 'Helene and Milton, hour by hour in Eastern time.'}
               </p>
               {status === 'failed' && (
@@ -666,38 +669,35 @@ export function StormTheatre() {
               </button>
             ))}
           </div>
-          <p className="viewNote">
-            {view.note} <LayerTag layer={view.layer} />
-          </p>
+          <p className="viewNote">{view.note}</p>
         </div>
 
         <details className="theatreKey">
-          <summary>How each part of the picture is known</summary>
+          <summary>How this replay was made</summary>
           <ul>
             <li>
-              <LayerTag layer="measured" /> The bay’s height: NOAA’s East Bay gauge, hourly, with
-              the 6-minute peak and low.
+              <strong>The bay</strong> follows the East Bay tide gauge, hour by hour.
             </li>
             <li>
-              <LayerTag layer="modeled" /> Water over the land. {modelLabel} The island is drawn
-              level, and each 4 m cell’s water stands at its modeled depth, true to scale.
+              <strong>Water on the land</strong> is an estimate from that gauge and a 2025 survey of
+              the ground, drawn at its true depth. Real water came in through low seawalls and storm
+              drains and took longer to leave.
             </li>
             <li>
-              <LayerTag layer="estimate" /> The storm’s place and wind radii. Cloud, rain, lightning
-              and sound are drawn from them; they are not radar or recordings.
+              <strong>Cloud, rain, lightning and sound</strong> are drawn to fit the National
+              Hurricane Center’s track and wind reports. They are not radar or recordings.
             </li>
             <li>
-              <LayerTag layer="recorded" /> Lights. {outageLabel}. Lamps go out with the county’s
-              share and where the model has water.
+              <strong>Lights</strong> dim with the power outages reported for Hillsborough County
+              and go out where the water reaches. The utility’s reports do not break out the island.
             </li>
             <li>
-              <LayerTag layer="recorded" /> The airfield under up to 4 ft; the hospital’s barrier
-              holding; demolition permits by issue date.
+              <strong>Buildings</strong> are today’s outlines at the heights measured in January
+              2025, a few months after the storms. The bay bottom and the line of the hospital’s
+              flood barrier are illustrative.
             </li>
             <li>
-              <span className="layerTag drawn">Illustrative</span> The bay bottom, the barrier’s
-              line, and the buildings themselves: today’s outlines at January 2025 lidar heights,
-              not a survey of September 2024.
+              <strong>Demolition permits</strong> appear on the day each was issued.
             </li>
           </ul>
         </details>
@@ -831,7 +831,7 @@ function PanelClock({ moment }: { moment: Moment }) {
   )
 }
 
-/** The readings, each with its tag: measured, modeled, recorded or best-track estimate. */
+/** The readings at the moment shown. How each is known is under "How this replay was made". */
 function Telemetry({
   moment,
   open,
@@ -844,14 +844,13 @@ function Telemetry({
   rendering()
   const hud = useSnapshot(moment)
   const after = hud.after !== null
-  const aboveTide = hud.level - islandGauge.offset
   return (
     <>
       <button className="telemetryToggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>
           {after
             ? `${hud.permits.issued} of ${theatre.demolitions.lots.length} permits issued`
-            : `Bay ${feet(hud.level)} · ${hud.outage.last ? hud.outage.last.pct + '% out' : 'no outage report'}`}
+            : `Bay ${feet(overTide(hud.level), 1)}${hud.outage.last ? ` · ${hud.outage.last.pct}% without power` : ''}`}
         </span>
         <ChevronDown size={18} />
       </button>
@@ -861,64 +860,56 @@ function Telemetry({
             <Reading
               label="Demolition permits issued"
               value={`${hud.permits.issued} of ${theatre.demolitions.lots.length}`}
-              layer="recorded"
             >
-              Lots with a full-demolition permit since Helene, by the day the permit was issued.
-              That is not the day a house came down.
+              Lots with a demolition permit since Helene, by the day it was issued
             </Reading>
-            <Reading
-              label="New-house permits on those lots"
-              value={String(hud.permits.rebuilt)}
-              layer="recorded"
-            >
-              A teal ring marks a lot once a new-construction permit follows its demolition permit.
+            <Reading label="New-house permits on those lots" value={String(hud.permits.rebuilt)}>
+              Marked with a teal ring
             </Reading>
             <Reading
               label="Expected by now without the storm"
               value={`about ${Math.round(hud.permits.expected)}`}
-              tag="Estimate"
             >
-              At the island’s 2015 to 2023 pace of {steadyRate.toFixed(1)} lots a year: about{' '}
-              {expectedAtSteadyRate} of the {theatre.demolitions.lots.length} by December 2026.
+              At the 2015 to 2023 pace of {steadyRate.toFixed(1)} lots a year
             </Reading>
           </>
         ) : (
           <>
-            <Reading label="Bay at the East Bay gauge" value={feet(hud.level)} layer="measured">
-              NAVD88 · {feet(Math.abs(aboveTide), 1)} {aboveTide >= 0 ? 'above' : 'below'} high tide
-              (MHHW) · gauge {islandGauge.km} km from the island
+            <Reading label="Height of the bay" value={feet(Math.abs(overTide(hud.level)), 1)}>
+              {overTide(hud.level) < 0 ? 'Below' : 'Above'} a normal high tide, at the East Bay
+              gauge {gaugeMiles} miles from the island
             </Reading>
-            <Reading label="Island land the bay reaches" value={percent(hud.share)} layer="modeled">
+            <Reading label="Island under water (estimate)" value={percent(hud.share)}>
               {hud.parcels > 0
-                ? `${hud.parcels.toLocaleString('en-US')} of ${theatre.parcels.count.toLocaleString('en-US')} parcels, a median of ${hud.depth.toFixed(1)} ft over each lot’s middle ground`
-                : 'No parcel’s ground is under the gauge level'}
+                ? `${hud.parcels.toLocaleString('en-US')} of ${theatre.parcels.count.toLocaleString('en-US')} lots, typically ${hud.depth.toFixed(1)} ft deep`
+                : 'No lots under water'}
             </Reading>
             <Reading
-              label="Storm centre"
-              value={`${Math.round(hud.centre.nm)} nm ${compass(hud.centre.bearing)}`}
-              layer="estimate"
+              label="Center of the storm"
+              value={`${miles(hud.centre.nm)} miles ${compass(hud.centre.bearing)}`}
             >
-              NHC best track, between its fixes · strongest wind {Math.round(hud.centre.wind)} kt
+              Strongest winds about {mph(hud.centre.wind)} mph
             </Reading>
             <Reading
-              label="Wind field over the island"
-              value={hud.band ? `inside the ${hud.band} kt radius` : 'outside the 34 kt radius'}
-              layer="modeled"
+              label="Wind over the island"
+              value={
+                hud.band
+                  ? `within reach of ${mph(hud.band)} mph winds`
+                  : `beyond the reach of ${mph(34)} mph winds`
+              }
             >
-              Read from the best track’s 34, 50 and 64 kt radii. Not an island anemometer.
+              From the National Hurricane Center’s wind reports
             </Reading>
             <Reading
               label="Power out, Hillsborough County"
               value={hud.outage.last ? `${hud.outage.last.pct.toFixed(1)}%` : 'no report yet'}
-              layer="recorded"
             >
               {hud.outage.last
                 ? `Tampa Electric report of ${reportTime(hud.outage.last.time)}`
-                : 'The first county report of this storm comes later'}
+                : 'The first report comes later in the storm'}
               {hud.outage.next && hud.outage.gap > 4
-                ? `; none until ${reportTime(hud.outage.next.time)}`
+                ? `. The next came on ${reportTime(hud.outage.next.time)}`
                 : ''}
-              <em className="outageLabel">{outageLabel}</em>
             </Reading>
           </>
         )}
@@ -967,10 +958,10 @@ const ReplayTable = memo(function ReplayTable() {
               <th scope="col">Storm</th>
               <th scope="col">Chapter</th>
               <th scope="col">When</th>
-              <th scope="col">East Bay (ft NAVD88)</th>
-              <th scope="col">Land reached (model)</th>
+              <th scope="col">Bay above a normal high tide (ft)</th>
+              <th scope="col">Island under water (estimate)</th>
               <th scope="col">County power out</th>
-              <th scope="col">What the record says</th>
+              <th scope="col">What happened</th>
             </tr>
           </thead>
           <tbody>
@@ -986,7 +977,7 @@ const ReplayTable = memo(function ReplayTable() {
                       {c.detail ? ` (${c.detail})` : ''}
                     </th>
                     <td>{c.when}</td>
-                    <td>{later ? '' : feet(s.level).replace(' ft', '')}</td>
+                    <td>{later ? '' : feet(overTide(s.level), 1).replace(' ft', '')}</td>
                     <td>{later ? '' : percent(s.share)}</td>
                     <td>
                       {later
@@ -1019,22 +1010,15 @@ function Committed({ moment }: { moment: Moment }) {
 function Reading({
   label,
   value,
-  layer,
-  tag,
   children,
 }: {
   label: string
   value: string
-  layer?: Layer
-  tag?: string
   children: React.ReactNode
 }) {
   return (
     <div className="reading">
-      <dt>
-        {label}{' '}
-        {layer ? <LayerTag layer={layer} /> : <span className="layerTag estimate">{tag}</span>}
-      </dt>
+      <dt>{label}</dt>
       <dd>
         <strong>{value}</strong>
         <span>{children}</span>

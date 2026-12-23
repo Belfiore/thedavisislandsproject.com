@@ -1,9 +1,8 @@
 // The storms record, compiled from research/datasets/storms by scripts/compile-storms.mjs.
-// Every figure here is a public aggregate. Levels are feet above NAVD88; times are UTC and shown in
-// Eastern time. Each layer says whether it was measured, recorded, modeled or estimated.
+// Every figure here is a public aggregate. Levels are stored as feet above NAVD88 and shown as feet
+// above a normal high tide at the gauge (overTide); times are UTC and shown in Eastern time.
 import data from './storms-compiled.json'
 
-export type Layer = 'measured' | 'recorded' | 'modeled' | 'estimate'
 export type TrackPoint = {
   x: number
   y: number
@@ -232,6 +231,17 @@ export const easternMonthDay = (iso: string) =>
 export function feet(value: number, places = 2) {
   return (value < 0 ? '−' : '') + Math.abs(value).toFixed(places) + ' ft'
 }
+/** A level in feet above a normal high tide at a gauge: NOAA's mean higher high water (MHHW). */
+export const overTide = (level: number, station: Pick<Station, 'offset'> = islandGauge) =>
+  level - station.offset
+/** "7.2 ft above a normal high tide", "5.6 ft below a normal high tide". */
+export function tideWords(level: number, station: Pick<Station, 'offset'> = islandGauge) {
+  const height = overTide(level, station)
+  return `${feet(Math.abs(height), 1)} ${height < 0 ? 'below' : 'above'} a normal high tide`
+}
+/** Nautical miles as miles, and knots as miles an hour, to the whole number. */
+export const miles = (nm: number) => Math.round(nm * 1.15078)
+export const mph = (knots: number) => Math.round(knots * 1.15078)
 /** "$130.7 million", "$152,011", "$0". */
 export function dollars(value: number) {
   if (value >= 1e6) return '$' + (value / 1e6).toFixed(1) + ' million'
@@ -282,17 +292,6 @@ export function cumulative(values: number[]) {
 /** The storms nearest the island first; storms without a track last. */
 export const byDistance = (list: Storm[] = storms) =>
   list.slice().sort((a, b) => (a.closestNm ?? Infinity) - (b.closestNm ?? Infinity))
-
-export const evidenceLabel: Record<string, string> = {
-  verified_primary_fact: 'Verified',
-  corroborated_fact: 'Corroborated',
-  interpretation: 'Interpretation',
-  estimate: 'Estimate',
-  community_recollection: 'Recollection',
-  unverified_assertion: 'Unverified',
-  speculation: 'Speculation',
-  unknown: 'No island record found',
-}
 
 // ── Sources, grouped by who published them ───────────────────────────────────
 export const sourceGroups = [

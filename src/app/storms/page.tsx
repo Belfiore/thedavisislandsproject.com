@@ -1,10 +1,11 @@
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 import {
   record,
   helene,
   peak,
+  stationById,
   feet,
+  overTide,
   percent,
   dollars,
   count,
@@ -12,13 +13,16 @@ import {
   groupSources,
   storms,
 } from '@/content/storms'
+import { quietStorms, stormSources } from '@/content/storm-copy'
 import { TrackViewer } from '@/components/storms/track-viewer'
 import { GaugeChart } from '@/components/storms/gauge-chart'
 import { FloodExplorer } from '@/components/storms/flood-explorer'
 import { StormTheatre } from '@/components/storms/storm-theatre'
 import { ClaimsLadder, BlockGroups } from '@/components/storms/claims'
 import { DemolitionsByYear, RebuildSinceHelene } from '@/components/storms/rebuild-chart'
-import { Cite, LayerTag } from '@/components/storms/common'
+import { StormSources } from '@/components/storms/common'
+import { steadyRate } from '@/components/storms/storm-sim'
+import { BoldFacts, Reveal } from '@/components/reveal'
 import { LinkedVideos } from '@/components/linked-videos'
 import { stormVideos } from '@/content/linked-videos'
 import { memoriesByEntity } from '@/resident-stories/queries'
@@ -32,21 +36,27 @@ export const revalidate = 600
 export const metadata = {
   title: 'Storms',
   description:
-    'A century of hurricanes near Davis Islands, Hurricane Helene’s surge on the tide gauges, which parts of the island the bay reaches at each level, and the teardowns that followed.',
+    'The hurricanes that came near Davis Islands since 1921, how high the water rose during Helene and Milton, which parts of the island flood, and what has been demolished and rebuilt since.',
   alternates: { canonical: '/storms' },
 }
 
 const { flood, nfip, demolitions } = record
 const level = (wl: number) => flood.levels.find((l) => l.level === wl)!
+/** "7.2 feet", above or below a normal high tide at the gauge. */
+const rise = (value: number, station = record.islandGauge) =>
+  Math.abs(overTide(value, stationById(station)!)).toFixed(1) + ' feet'
 const helenePeak = peak('helene')!
 const miltonLow = peak('milton')!
 const stPete = peak('helene', '8726520')!
+const atPeak = level(8.054)
 // The island timeline's card for Helene (evt-1222), which links back here.
 const heleneCard = cardWithEvent('evt-1222')
 const closest = storms
-  .filter((s) => s.closestNm != null)
-  .sort((a, b) => a.closestNm! - b.closestNm!)[0]
+  .filter((s) => s.closestMi != null)
+  .sort((a, b) => a.closestMi! - b.closestMi!)[0]
 const tracked = storms.filter((s) => s.track).length
+const { postHelene, baseline } = demolitions
+const eastBay = stationById(record.islandGauge)!
 
 export default async function StormsPage() {
   // Every storm's resident accounts in one cached read, so choosing a storm shows its own at once.
@@ -57,95 +67,67 @@ export default async function StormsPage() {
   return (
     <article className="storms">
       <header className="wrap stormsHead">
-        <p className="eyebrow">Storms and surge · 1921 to 2026</p>
+        <p className="eyebrow">Hurricanes and flooding · 1921 to 2026</p>
         <h1>When the bay came in</h1>
         <p className="deck">
-          Davis Islands is dredged fill, and half its land sits between {feet(flood.ground.p25, 1)}{' '}
-          and {feet(flood.ground.p75, 1)} above the survey datum. For a century the storms that came
-          near left little trace in the island’s records. On the night of September 26, 2024,
-          Hurricane Helene passed {helene.closestNm} nautical miles offshore and pushed Hillsborough
-          Bay over almost all of it.
+          Before Helene, the last major storm surge to hit Tampa was in 1921, and Davis Islands had
+          not been built yet. Here are the storms that came near the island since, the night Helene
+          flooded it, and what has been torn down and rebuilt.
         </p>
-        <ul className="statRow">
-          <li>
-            <span className="statLabel">Peak water at the East Bay gauge</span>
-            <span className="statValue">{feet(helenePeak.max)}</span>
-            <span className="statNote">NAVD88, {easternTime(helenePeak.maxTime)}</span>
-            <LayerTag layer="measured" />
-          </li>
-          <li>
-            <span className="statLabel">Island land under water at that peak</span>
-            <span className="statValue">{percent(level(8.054).share)}</span>
-            <span className="statNote">
-              typical depth {feet(level(8.054).depth.median, 1)} above the ground
-            </span>
-            <LayerTag layer="modeled" />
-          </li>
-          <li>
-            <span className="statLabel">Flood insurance claims from the island</span>
-            <span className="statValue">{count(nfip.helene.claims)}</span>
-            <span className="statNote">{dollars(nfip.helene.paid)} paid</span>
-            <LayerTag layer="recorded" />
-          </li>
-          <li>
-            <span className="statLabel">Lots with a demolition permit since</span>
-            <span className="statValue">{demolitions.postHelene.parcels}</span>
-            <span className="statNote">
-              about {demolitions.baseline.expectedSinceHelene} at the earlier pace
-            </span>
-            <LayerTag layer="recorded" />
-          </li>
-        </ul>
+        <BoldFacts
+          facts={[
+            <>
+              On September 27, 2024, Hurricane Helene pushed the bay{' '}
+              <strong>{rise(helenePeak.max)}</strong> above a normal high tide and put an estimated{' '}
+              <strong>{percent(atPeak.share)} of the island</strong> under water.
+            </>,
+            <>
+              Since then, <strong>{postHelene.parcels} lots</strong> have had a demolition permit.
+            </>,
+          ]}
+        />
         <nav className="stormsToc" aria-label="On this page">
           <a href="#tracks">A century of storms</a>
-          <a href="#gauges">Helene and Milton at the gauges</a>
-          <a href="#footage">The water on camera</a>
-          <a href="#replay">The two storms, hour by hour</a>
-          <a href="#flood">Which parts go under</a>
-          <a href="#rebuild">After the water</a>
-          <a href="#sources">Sources and limits</a>
+          <a href="#gauges">Water levels during Helene and Milton</a>
+          <a href="#footage">Video of the flooding</a>
+          <a href="#replay">Replay the two storms</a>
+          <a href="#flood">What floods at each water level</a>
+          <a href="#claims">Flood insurance claims</a>
+          <a href="#rebuild">Demolitions and rebuilding</a>
         </nav>
       </header>
 
       <section className="stormsSection" id="tracks" aria-labelledby="tracksTitle">
         <div className="stormsIntro">
-          <p className="eyebrow">1921 to 2024</p>
           <h2 id="tracksTitle">A century of storms</h2>
           <p>
-            The National Hurricane Center’s best-track database holds {tracked} tropical cyclones
-            that passed within about 160 statute miles of the island since 1921. The closest, the{' '}
-            {closest.label}, crossed Tampa Bay {closest.closestNm} nautical miles away. Most left
-            nothing in the island’s record that this project could find. Elena in 1985 emptied Tampa
-            General Hospital; Eta in 2020, Idalia in 2023 and Debby in 2024 put water in the
-            streets.
+            These {tracked} hurricanes and tropical storms passed within about 160 miles of the
+            island between 1921 and 2024. The closest was in October {closest.year},{' '}
+            {closest.closestMi} miles away. In 1985 Elena forced Tampa General Hospital to evacuate.
+            Eta, Idalia and Debby flooded streets in 2020, 2023 and 2024.
           </p>
           <p>
-            Helene never came closer than {helene.closestNm} nautical miles. It did not need to. A
-            storm passing west of the bay drives the wind, and the water, in from the Gulf. Pick a
-            storm on the strip or the map to see its track and what the record says it did here.
+            Helene never came closer than {helene.closestMi} miles. A storm that passes to the west
+            blows the Gulf into the bay. Pick a storm to see its path and what it did here.
           </p>
         </div>
         <TrackViewer accounts={accounts} />
-        <Cite ids={['src-1206', 'src-1207']} />
       </section>
 
       <section className="stormsSection" id="gauges" aria-labelledby="gaugesTitle">
         <div className="stormsIntro">
-          <p className="eyebrow">September and October 2024</p>
-          <h2 id="gaugesTitle">Helene and Milton at the gauges</h2>
+          <h2 id="gaugesTitle">Water levels during Helene and Milton</h2>
           <p>
-            Two storms, thirteen days apart, did opposite things to the bay. Helene stayed far
-            offshore to the west, and its winds piled water into Tampa Bay for a day. The East Bay
-            gauge, {islandKm()} kilometres from the island, peaked at {feet(helenePeak.max)} above
-            NAVD88 ({easternTime(helenePeak.maxTime)}), with the surge alone{' '}
-            {feet(helenePeak.maxSurge, 1)} above the predicted tide. St. Petersburg, recording since
-            1947, reached {feet(stPete.max)}.
+            Helene stayed far offshore, and its winds pushed water into Tampa Bay for a day. At East
+            Bay, the tide gauge about {gaugeMiles()} miles from the island, the water peaked{' '}
+            {rise(helenePeak.max)} above a normal high tide at 12:42 a.m. on September 27. St.
+            Petersburg reached {rise(stPete.max, '8726520')}, the highest since that gauge started
+            in 1947.
           </p>
           <p>
-            Milton came ashore to the south and crossed the state with the bay on its north side.
-            Its winds blew the water out: East Bay fell to {feet(miltonLow.min)} (
-            {easternTime(miltonLow.minTime)}). Milton did its damage on the island with wind and
-            rain.
+            Milton did the opposite thirteen days later. It came ashore to the south, and its winds
+            blew the water out until the bay stood {rise(miltonLow.min)} below a normal high tide.
+            The damage Milton did on the island came from wind and rain.
           </p>
           {heleneCard && (
             <p>
@@ -156,43 +138,28 @@ export default async function StormsPage() {
           )}
         </div>
         <GaugeChart />
-        <Cite ids={['src-1207', 'src-1208', 'src-1201', 'src-1202']} />
+        <StormSources ids={['src-1207', 'src-1208', 'src-1201', 'src-1202']} />
       </section>
 
       <section className="stormsSection" id="footage" aria-labelledby="footageTitle">
         <div className="stormsIntro">
-          <p className="eyebrow">Photographs of the water, in motion</p>
-          <h2 id="footageTitle">The water on camera</h2>
-          <p>
-            The gauges and the flood model say how high the bay rose. These clips show the streets.
-            Helene’s surge is the first; reports of the aftermath, the empty island before Milton,
-            residents a year later, and drone video of the 2023 flooding follow as links.
-          </p>
+          <h2 id="footageTitle">Video of the flooding</h2>
         </div>
         <LinkedVideos slug="storms" group={stormVideos} embed />
       </section>
 
       <section className="stormsSection" id="replay" aria-labelledby="replayTitle">
         <div className="stormsIntro">
-          <p className="eyebrow">A replay in Eastern time</p>
-          <h2 id="replayTitle">The two storms, hour by hour</h2>
+          <h2 id="replayTitle">Replay Helene and Milton hour by hour</h2>
           <p>
-            The same gauge readings, laid over the island. The bay rises and falls with the East Bay
-            gauge. Where it goes on land is a model: each patch of ground takes water once the gauge
-            passes the level at which the bay can reach it, drawn at that depth. At Helene’s peak
-            that is one to three feet over most lots, not a wall of water. The sun, the dark and the
-            dawn are where they were. Cloud, rain and sound follow the National Hurricane Center’s
-            track and wind radii, and are a drawing of the weather, not a recording of it.
-          </p>
-          <p>
-            Two things on the island are known from the record and shown as such: Peter O. Knight
-            Airport went under by as much as four feet, and the flood barrier around Tampa General
-            Hospital held. Milton, thirteen days later, is the opposite picture. The bay drains away
-            from the seawalls and the county goes dark.
+            Watch the bay rise over the island in Helene and drain away in Milton. At Helene’s peak
+            most lots were under an estimated one to three feet of water. Peter O. Knight Airport
+            was under as much as four feet, and the flood barrier around Tampa General Hospital
+            held.
           </p>
         </div>
         <StormTheatre />
-        <Cite
+        <StormSources
           ids={[
             'src-1207',
             'src-1212',
@@ -209,32 +176,28 @@ export default async function StormsPage() {
 
       <section className="stormsSection" id="flood" aria-labelledby="floodTitle">
         <div className="stormsIntro">
-          <p className="eyebrow">A model from the 2025 lidar</p>
-          <h2 id="floodTitle">Which parts go under</h2>
+          <h2 id="floodTitle">What floods at each water level</h2>
           <p>
-            The island was built up to a fairly even height, so the bay does not creep in. It
-            arrives all at once. At 5 feet above NAVD88 the bay reaches {percent(level(5).share)} of
-            the island’s land. At 6 feet it reaches {percent(level(6).share)}; at 7 feet,{' '}
-            {percent(level(7).share)}. At Helene’s peak it reached {percent(level(8.054).share)}, at
-            a typical depth of {feet(level(8.054).depth.median, 1)} above the ground, not 8 feet.
+            Most of the island was built up to about the same height, so once the water gets high
+            enough it covers nearly everything at once. When the bay is about 4 feet above a normal
+            high tide, an estimated {percent(level(5).share)} of the island floods. One foot higher,
+            it is {percent(level(6).share)}. One more foot, {percent(level(7).share)}. In Helene it
+            was {percent(atPeak.share)}, typically about two feet deep.
           </p>
-          <p>
-            Move the level, choose a storm’s peak, or play Helene’s night as the East Bay gauge
-            recorded it. Each cell of the map is 4 metres across and turns blue when water from the
-            bay can reach it.
-          </p>
+          <p>Move the water level, pick a past storm, or play the night of Helene.</p>
         </div>
         <FloodExplorer />
         <details className="tableView depthTable">
-          <summary>Area and depth at each level, from the 2 m model</summary>
+          <summary>Acres and depth at each water level</summary>
           <div className="tableScroll">
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Bay level (ft NAVD88)</th>
-                  <th scope="col">Acres reached</th>
-                  <th scope="col">Share of land</th>
-                  <th scope="col">Median depth (ft)</th>
+                  <th scope="col">Feet above a normal high tide</th>
+                  <th scope="col">Feet above survey zero (NAVD88)</th>
+                  <th scope="col">Acres under water</th>
+                  <th scope="col">Share of the island</th>
+                  <th scope="col">Typical depth (ft)</th>
                   <th scope="col">Middle half of depths (ft)</th>
                 </tr>
               </thead>
@@ -242,13 +205,14 @@ export default async function StormsPage() {
                 {flood.levels.map((l) => (
                   <tr key={l.level}>
                     <th scope="row">
-                      {l.level}
+                      {overTide(l.level).toFixed(1)}
                       {l.level === 8.054
-                        ? ' (Helene, East Bay)'
+                        ? ' (Helene at East Bay)'
                         : l.level === 7.618
-                          ? ' (Helene, Old Port Tampa)'
+                          ? ' (Helene at Old Port Tampa)'
                           : ''}
                     </th>
+                    <td>{l.level}</td>
                     <td>{l.acres}</td>
                     <td>{percent(l.share, 1)}</td>
                     <td>{l.depth.median}</td>
@@ -260,138 +224,141 @@ export default async function StormsPage() {
               </tbody>
             </table>
           </div>
-          <p className="chartNote">
-            Of {flood.landAcres} acres of island land. The map above takes the lowest of every four
-            2 m cells, so it runs a point or two wetter than these figures.
-          </p>
         </details>
-        <Cite ids={['src-1212', 'src-1207', 'src-1219']} />
-
-        <div className="stormsIntro">
-          <h3>What the water cost</h3>
+        <StormSources ids={['src-1212', 'src-1207', 'src-1219']}>
           <p>
-            Flood insurance claims follow the water closely. Below about 5 feet the island filed a
-            handful in each storm. Helene brought {count(nfip.helene.claims)} claims and{' '}
-            {dollars(nfip.helene.paid)} in payments, against {count(nfip.policiesInForce)} policies
-            in force on the day. All the other flood events in FEMA’s file for the island together
-            brought {count(nfip.totals.claims - nfip.helene.claims)} claims and{' '}
+            The figures in the text and the table come from a fine grid of the ground. The map uses
+            a coarser one, so its share of the island reads higher: 98% at Helene’s peak instead of
+            97%.
+          </p>
+        </StormSources>
+      </section>
+
+      <section className="stormsSection" id="claims" aria-labelledby="claimsTitle">
+        <div className="stormsIntro">
+          <h2 id="claimsTitle">Flood insurance claims</h2>
+          <p>
+            Helene brought {count(nfip.helene.claims)} federal flood insurance claims from the
+            island and {dollars(nfip.helene.paid)} in payments. Every other flood in FEMA’s file for
+            the island adds up to {count(nfip.totals.claims - nfip.helene.claims)} claims and{' '}
             {dollars(nfip.totals.paid - nfip.helene.paid)}.
           </p>
         </div>
         <ClaimsLadder />
         <BlockGroups />
-        <Cite ids={['src-1215', 'src-1216', 'src-1217', 'src-1207']} />
+        <StormSources ids={['src-1215', 'src-1216', 'src-1217', 'src-1207', 'src-1219']} />
       </section>
 
       <section className="stormsSection" id="rebuild" aria-labelledby="rebuildTitle">
         <div className="stormsIntro">
-          <p className="eyebrow">2005 to 2026</p>
-          <h2 id="rebuildTitle">After the water</h2>
+          <h2 id="rebuildTitle">Demolitions and rebuilding since Helene</h2>
           <p>
-            For two decades about {Math.round(demolitions.baseline.perYear)} lots a year on the
-            island had a demolition permit. After Helene the City sent substantial-damage letters,
-            and owners weighed raising or repairing a flooded house against starting over. In 2025
-            the permit history shows {demolitions.byYear.find((r) => r.year === 2025)!.parcels} lots
-            with a full-demolition permit. From the first, on{' '}
-            {easternDateLong(demolitions.postHelene.first)}, to December 2026 there are{' '}
-            {demolitions.postHelene.parcels}; at the earlier pace there would have been about{' '}
-            {demolitions.baseline.expectedSinceHelene}.
+            From {baseline.from} to {baseline.to}, about {Math.round(baseline.perYear)} lots a year
+            on the island had a demolition permit. In 2025,{' '}
+            {demolitions.byYear.find((r) => r.year === 2025)!.parcels} did. Of the{' '}
+            {postHelene.parcels} lots with a permit since Helene, {postHelene.withNewConstruction}{' '}
+            also have one for a new house.
           </p>
           <p>
-            New houses must sit higher. Federal floodplain rules require a new house in the island’s
-            mapped flood zones to have its lowest floor at or above the base flood elevation. The
-            permit records here do not give each new house’s floor height, so the chart counts
-            new-house permits, not heights.
+            After the storm the City mailed nearly 2,000 damage letters across Tampa. A house that
+            would cost more than half its value to repair has to be brought up to today’s code. A
+            new house in the island’s flood zones must have its lowest floor at or above the federal
+            flood elevation.
           </p>
         </div>
         <DemolitionsByYear />
         <RebuildSinceHelene />
-        <Cite ids={['src-1213', 'src-1221', 'src-1246']} />
+        <StormSources ids={['src-1213', 'src-1221', 'src-1246']} />
       </section>
 
-      <section className="stormsSection" id="sources" aria-labelledby="sourcesTitle">
-        <div className="stormsIntro">
-          <p className="eyebrow">Sources and limits</p>
-          <h2 id="sourcesTitle">What this page rests on</h2>
+      <section className="stormsSection stormsSources" aria-label="All sources">
+        <Reveal id="sources" label="All sources and methods" className="viewSources">
+          <h3>Water levels</h3>
           <p>
-            Every figure on this page comes from public records and public-domain federal data,
-            compiled by the project’s research desk on{' '}
-            {record.asOf.replace(/^(\d{4})-12-(\d{2})$/, 'December $2, $1')}. Nothing here names a
-            single house: there are no addresses, owners or permit wording. The replay’s last
-            chapter marks where the {demolitions.postHelene.parcels} lots with a demolition permit
-            stand, with the permit’s issue date and nothing else.
+            A normal high tide here means NOAA’s average of each day’s higher high tide (MHHW),
+            taken at each gauge. At East Bay that is {feet(eastBay.offset)} above NAVD88, the zero
+            used on flood maps and surveys, so Helene’s peak of {feet(helenePeak.max)} NAVD88 was{' '}
+            {feet(overTide(helenePeak.max), 1)} above a normal high tide. The peak and low come from
+            NOAA’s six-minute readings and the charts from its hourly ones. The National Hurricane
+            Center puts Helene’s surge at East Bay at 7.84 ft above the predicted tide. Our own
+            subtraction of NOAA’s tide prediction gives {feet(helenePeak.maxSurge)}. Eta’s level is
+            the City of Tampa’s reading.
           </p>
-        </div>
-        <ul className="limits">
-          <li>
-            <strong>Modeled water is not observed water.</strong> The flood map fills every cell the
-            bay can reach at a given level. Real water came through low seawalls and storm drains,
-            took time to spread and drained slowly. No high-water marks from the island were found
-            to check it against.
-          </li>
-          <li>
-            <strong>The lidar was flown in January 2025,</strong> after the storms and after some
-            demolitions. Fill and new slabs since then are not in the model.
-          </li>
-          <li>
-            <strong>Permits show intent.</strong> A demolition permit is dated when issued, not when
-            the house came down. The permit history begins in the 1990s and is reliable here from
-            2006.
-          </li>
-          <li>
-            <strong>Flood claims count insured losses only.</strong> Owners without a flood policy,
-            and losses below the deductible, are not in them.
-          </li>
-          <li>
-            <strong>Power outages are known only for the county.</strong>{' '}
-            {record.outages.milton.utility} reported {record.outages.milton.pctOut}% of{' '}
-            {record.outages.milton.county} accounts out at {easternTime(record.outages.milton.time)}
-            , Milton’s worst; there is no record for the island alone (
-            <a href="#src-1218">Florida PSC</a>).
-          </li>
-        </ul>
-        <div className="sourceGroups">
-          {groupSources().map((g) => (
-            <section key={g.key} aria-labelledby={'group-' + g.key}>
-              <h3 id={'group-' + g.key}>{g.title}</h3>
-              <ul>
-                {g.items.map((s) => (
-                  <li key={s.id} id={s.id}>
-                    {s.href ? (
-                      <a href={s.href} className="textlink" rel="noopener">
-                        {s.title}
-                        <ArrowUpRight size={14} />
-                      </a>
-                    ) : (
-                      s.title
-                    )}
-                    <small>{[s.publisher, s.date, s.id].filter(Boolean).join(' · ')}</small>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-        <p className="chartNote">
-          Land outlines on the track map: Natural Earth, public domain. See the full{' '}
-          <Link href="/sources" className="textlink">
-            source register
-          </Link>{' '}
-          for the rest of the project.
-        </p>
+          <h3>How much of the island floods</h3>
+          <p>
+            The flood figures are estimates. We filled the island’s ground, surveyed by laser in
+            January 2025, up to a given bay level wherever the water could reach. That was after the
+            storms and after some demolitions. Real water came through low seawalls and storm
+            drains, took time to spread and drained slowly, and we have no high-water marks from the
+            island to check the estimate against. The map and the replay use a coarser grid than the
+            figures in the text, so they read higher: about one point at Helene’s peak, and up to
+            seven when the bay is about 5 feet above a normal high tide.
+          </p>
+          <p>
+            Accounts of the depth differ. A TV report put five to eight feet of storm surge in
+            island neighborhoods. The National Hurricane Center gives 5 to 7 feet above the ground
+            as the most anywhere in Tampa Bay. Our estimate for the island is about two feet over
+            most of the ground. The airport authority reported up to four feet on the airfield,
+            where our estimate is lower.
+          </p>
+          <h3>The storms</h3>
+          <p>
+            Distances and winds are the National Hurricane Center’s best estimates, worked out
+            between its six-hourly positions. For {quietStorms()} of the {storms.length} storms we
+            found no account of what happened on the island.
+          </p>
+          <h3>Claims, permits and power</h3>
+          <p>
+            The claims are for census tract 54.01, which is exactly the island. They cover federal
+            flood insurance only, so losses without a policy or below the deductible are not in
+            them.
+          </p>
+          <p>
+            A demolition permit is dated when it is issued, not when the house came down. The permit
+            history is reliable here from 2006. The {baseline.from} to {baseline.to} average is{' '}
+            {baseline.perYear} lots a year. The replay compares against 2015 to 2023, when it was{' '}
+            {steadyRate.toFixed(1)}.
+          </p>
+          <p>
+            Power outages are reported for the county, not the island. Milton’s worst was{' '}
+            {record.outages.milton.pctOut}% of {record.outages.milton.utility}’s{' '}
+            {record.outages.milton.county} County accounts, at{' '}
+            {easternTime(record.outages.milton.time)}.
+          </p>
+          <p>
+            Everything here was compiled from public records on{' '}
+            {record.asOf.replace(/^(\d{4})-12-(\d{2})$/, 'December $2, $1')}. The page gives no
+            addresses or owners. Land outlines on the track map are from Natural Earth. The{' '}
+            <Link href="/sources">full source list</Link> covers the rest of the project.
+          </p>
+          <div className="sourceGroups">
+            {groupSources().map((g) => (
+              <section key={g.key} aria-labelledby={'group-' + g.key}>
+                <h3 id={'group-' + g.key}>{g.title}</h3>
+                <ul className="sourceList">
+                  {stormSources(g.items.map((s) => s.id)).map((s) => (
+                    <li key={s.id} id={s.id} data-source-id={s.id}>
+                      {s.href ? (
+                        <a href={s.href} rel="noreferrer">
+                          {s.title}
+                        </a>
+                      ) : (
+                        <span>{s.title}</span>
+                      )}
+                      {s.detail && <small>{s.detail}</small>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </Reveal>
       </section>
     </article>
   )
 }
 
-function islandKm() {
-  return record.stations.find((s) => s.id === record.islandGauge)!.km
-}
-function easternDateLong(day: string) {
-  return new Date(day + 'T16:00:00Z').toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
+/** Miles from the island to its nearest gauge. */
+function gaugeMiles() {
+  return Math.round(eastBay.km / 1.609)
 }

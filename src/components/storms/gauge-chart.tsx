@@ -7,32 +7,47 @@ import {
   easternTime,
   easternMonthDay,
   feet,
+  overTide,
   ticks,
   scale,
   nearestHour,
 } from '@/content/storms'
 import { useWidth, Tip, stepKeys } from './chart'
-import { LayerTag } from './common'
 
 type StormKey = 'helene' | 'milton'
 const label: Record<StormKey, string> = { helene: 'Helene', milton: 'Milton' }
-const ground = record.flood.ground
+// The island's ground above a normal high tide at East Bay, the gauge nearest it.
+const ground = {
+  p25: overTide(record.flood.ground.p25),
+  median: overTide(record.flood.ground.median),
+  p75: overTide(record.flood.ground.p75),
+}
 
+/** Every height here is in feet above a normal high tide at the gauge it was read at. */
 export function GaugeChart() {
   const [storm, setStorm] = useState<StormKey>('helene')
   const [station, setStation] = useState(record.islandGauge)
   const [hour, setHour] = useState<number | null>(null)
   const [box, width] = useWidth<HTMLDivElement>()
   const data = record.hourly[storm]
-  const { times, series, stations } = data
+  const { times, stations } = data
+  const series = Object.fromEntries(
+    stations.map((id) => {
+      const above = (v: number) => overTide(v, stationById(id)!)
+      const { level, tide, surge } = data.series[id]
+      return [id, { level: level.map(above), tide: tide.map(above), surge }]
+    }),
+  )
   const mine = series[station]
+  // The island's ground is drawn against the gauge beside it, and no other.
+  const near = station === record.islandGauge
   const height = width < 560 ? 300 : 360
   const m = { top: 18, right: width < 560 ? 12 : 22, bottom: 34, left: 46 }
   const t0 = Date.parse(times[0])
   const t1 = Date.parse(times[times.length - 1])
   const all = stations.flatMap((id) => [...series[id].level, ...series[id].tide])
-  const lo = Math.floor(Math.min(...all, storm === 'helene' ? -1 : -6) - 0.5)
-  const hi = Math.ceil(Math.max(...all, ground.p75) + 0.5)
+  const lo = Math.floor(Math.min(...all) - 0.5)
+  const hi = Math.ceil(Math.max(...all, near ? ground.p75 : 0) + 0.5)
   const x = scale([t0, t1], [m.left, width - m.right])
   const y = scale([lo, hi], [height - m.bottom, m.top])
   const line = (values: number[]) =>
@@ -42,12 +57,13 @@ export function GaugeChart() {
   const top = peak(storm, station)!
   // Midnight Eastern each day, for the day ticks.
   const days = times.filter((t) => new Date(t).getUTCHours() === 4)
-  const name = stationById(station)!.name
+  const here = stationById(station)!
+  const name = here.name
   const focus = hour == null ? null : hour
   const extreme =
     storm === 'helene'
-      ? { v: top.max, t: top.maxTime, word: 'Peak' }
-      : { v: top.min, t: top.minTime, word: 'Lowest' }
+      ? { v: overTide(top.max, here), t: top.maxTime, word: 'Peak' }
+      : { v: overTide(top.min, here), t: top.minTime, word: 'Lowest' }
 
   return (
     <div className="gauges">
@@ -83,14 +99,16 @@ export function GaugeChart() {
           <i className="keyObserved" /> Water level at {name}
         </li>
         <li>
-          <i className="keyTide" /> Predicted tide there
+          <i className="keyTide" /> Predicted tide
         </li>
         <li>
           <i className="keyOthers" /> Other bay gauges
         </li>
-        <li>
-          <i className="keyGround" /> Middle half of the island’s ground
-        </li>
+        {near && (
+          <li>
+            <i className="keyGround" /> Ground height, middle half of the island
+          </li>
+        )}
       </ul>
       <div className="chartBox" ref={box}>
         <svg
@@ -98,7 +116,7 @@ export function GaugeChart() {
           height={height}
           role="img"
           tabIndex={0}
-          aria-label={`Hourly water level at ${name} during ${label[storm]}, feet NAVD88. ${extreme.word} ${feet(extreme.v)} at ${easternTime(extreme.t)}. Use the arrow keys to read each hour.`}
+          aria-label={`Hourly water level at ${name} during ${label[storm]}, in feet above a normal high tide. ${extreme.word} ${feet(extreme.v, 1)} at ${easternTime(extreme.t)}. Use the arrow keys to read each hour.`}
           onPointerMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect()
             const at = t0 + ((e.clientX - r.left - m.left) / (width - m.left - m.right)) * (t1 - t0)
@@ -108,13 +126,15 @@ export function GaugeChart() {
           onKeyDown={stepKeys(hour, times.length, setHour)}
           onBlur={() => setHour(null)}
         >
-          <rect
-            x={m.left}
-            width={width - m.left - m.right}
-            y={y(ground.p75)}
-            height={y(ground.p25) - y(ground.p75)}
-            className="groundBand"
-          />
+          {near && (
+            <rect
+              x={m.left}
+              width={width - m.left - m.right}
+              y={y(ground.p75)}
+              height={y(ground.p25) - y(ground.p75)}
+              className="groundBand"
+            />
+          )}
           {ticks(lo, hi, 6).map((v) => (
             <g key={v} className="grid">
               <line x1={m.left} x2={width - m.right} y1={y(v)} y2={y(v)} />
@@ -139,17 +159,21 @@ export function GaugeChart() {
               </text>
             </g>
           ))}
-          <line
-            x1={m.left}
-            x2={width - m.right}
-            y1={y(ground.median)}
-            y2={y(ground.median)}
-            className="reference"
-          />
-          {/* At the left edge: the storm's peak is mid-chart, so the label stays clear of it. */}
-          <text x={m.left + 6} y={y(ground.median) - 6} className="referenceLabel">
-            Island median ground {feet(ground.median)}
-          </text>
+          {near && (
+            <>
+              <line
+                x1={m.left}
+                x2={width - m.right}
+                y1={y(ground.median)}
+                y2={y(ground.median)}
+                className="reference"
+              />
+              {/* At the left edge: the storm's peak is mid-chart, so the label stays clear of it. */}
+              <text x={m.left + 6} y={y(ground.median) - 6} className="referenceLabel">
+                Typical island ground, {feet(ground.median, 1)}
+              </text>
+            </>
+          )}
           {stations
             .filter((id) => id !== station)
             .map((id) => (
@@ -164,7 +188,7 @@ export function GaugeChart() {
             textAnchor={x(Date.parse(extreme.t)) > width * 0.6 ? 'end' : 'start'}
             className="peakLabel"
           >
-            {extreme.word} {feet(extreme.v)}
+            {extreme.word} {feet(extreme.v, 1)}
           </text>
           {focus != null && (
             <g className="crosshair">
@@ -180,28 +204,27 @@ export function GaugeChart() {
         </svg>
         {focus != null && (
           <Tip x={x(Date.parse(times[focus]))} y={y(mine.level[focus])} width={width}>
-            <strong>{feet(mine.level[focus])}</strong>
+            <strong>{feet(mine.level[focus], 1)}</strong>
             <span>
               <i className="keyObserved" /> {name}, {easternTime(times[focus])}
             </span>
             <span>
-              <i className="keyTide" /> Tide {feet(mine.tide[focus])} · surge{' '}
-              {feet(mine.surge[focus])}
+              <i className="keyTide" /> Tide {feet(mine.tide[focus], 1)} · storm{' '}
+              {feet(mine.surge[focus], 1)}
             </span>
             {stations
               .filter((id) => id !== station)
               .map((id) => (
                 <span key={id} className="minor">
-                  {stationById(id)!.name} {feet(series[id].level[focus])}
+                  {stationById(id)!.name} {feet(series[id].level[focus], 1)}
                 </span>
               ))}
           </Tip>
         )}
       </div>
       <p className="chartNote">
-        Hourly readings, feet above NAVD88. The {extreme.word.toLowerCase()} marked is from the
-        verified six-minute record: {feet(extreme.v)} ({easternTime(extreme.t)}).{' '}
-        <LayerTag layer="measured" />
+        Feet above a normal high tide at each gauge, hour by hour. The water at {name} was at its{' '}
+        {storm === 'helene' ? 'highest' : 'lowest'} on {easternTime(extreme.t)}.
       </p>
       <details className="tableView">
         <summary>Hourly readings at {name} as a table</summary>
@@ -210,9 +233,9 @@ export function GaugeChart() {
             <thead>
               <tr>
                 <th scope="col">Eastern time</th>
-                <th scope="col">Water (ft)</th>
-                <th scope="col">Tide (ft)</th>
-                <th scope="col">Surge (ft)</th>
+                <th scope="col">Water above a normal high tide (ft)</th>
+                <th scope="col">Predicted tide (ft)</th>
+                <th scope="col">Added by the storm (ft)</th>
               </tr>
             </thead>
             <tbody>

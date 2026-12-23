@@ -181,7 +181,7 @@ test('the storm is placed from the best track', () => {
   assert.equal(band(calm), 0)
   assert.ok(windAtIsland(calm) < 20)
   assert.equal(compass(0), 'north')
-  assert.equal(compass(225), 'south-west')
+  assert.equal(compass(225), 'southwest')
 })
 
 test('the sun is where it was over Tampa', () => {
@@ -230,7 +230,7 @@ test('the chapters are the ones asked for, in order, at their recorded moments',
     chapters.milton.map((c) => [c.label, c.detail]),
     [
       ['Before landfall', undefined],
-      ['Bay pulled out', '−4.78 ft, 10:12 PM'],
+      ['Bay pulled out', '−5.6 ft, 10:12 PM'],
       ['Peak blackout', '75.6%'],
     ],
   )

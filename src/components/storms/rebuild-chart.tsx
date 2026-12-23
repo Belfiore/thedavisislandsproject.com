@@ -1,13 +1,24 @@
 'use client'
 import { useState } from 'react'
-import { record, ticks, scale, cumulative, monthLabel, count } from '@/content/storms'
+import { record, ticks, scale, cumulative, monthLabel } from '@/content/storms'
 import { useWidth, Tip, stepKeys } from './chart'
-import { LayerTag } from './common'
 
 const { byYear, baseline, postHelene } = record.demolitions
 const peakYear = byYear.find((r) => r.year === 2025)!
+const lastDay = new Date(postHelene.to + 'T16:00:00Z').toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
+/** The two years the permits do not cover in full. */
+const partYear = (year: number) =>
+  year === 2005
+    ? 'Few permits on file before 2006'
+    : year === +postHelene.to.slice(0, 4)
+      ? 'Through ' + lastDay
+      : ''
 
-/** Parcels with a full-demolition permit each year, 2005 to 2026, against the earlier average. */
+/** Lots with a full-demolition permit each year, 2005 to 2026, against the earlier average. */
 export function DemolitionsByYear() {
   const [box, width] = useWidth<HTMLDivElement>()
   const [focus, setFocus] = useState<number | null>(null)
@@ -29,9 +40,7 @@ export function DemolitionsByYear() {
   const row = focus == null ? null : byYear[focus]
   return (
     <figure className="rebuild">
-      <figcaption id="byYearCaption">
-        Parcels with a full-demolition permit, by year of the permit
-      </figcaption>
+      <figcaption id="byYearCaption">Lots with a demolition permit, by year</figcaption>
       <ul className="legend" aria-label="Legend">
         <li>
           <i className="swatch before" /> Before Helene
@@ -115,20 +124,18 @@ export function DemolitionsByYear() {
         </svg>
         {row && (
           <Tip x={x(focus!) + bar / 2} y={y(row.parcels)} width={width}>
-            <strong>{row.parcels} parcels</strong>
+            <strong>
+              {row.parcels} {row.parcels === 1 ? 'lot' : 'lots'}
+            </strong>
             <span>{row.year}</span>
-            {row.stormWording > 0 && (
-              <span>{row.stormWording} with storm wording in the permit</span>
-            )}
-            {row.note && <span className="minor">{row.note}</span>}
+            {row.stormWording > 0 && <span>{row.stormWording} permits mention the storm</span>}
+            {partYear(row.year) && <span className="minor">{partYear(row.year)}</span>}
           </Tip>
         )}
       </div>
       <p className="chartNote" id="byYearSummary">
-        2025 had {peakYear.parcels} parcels with a full-demolition permit,{' '}
-        {(peakYear.parcels / baseline.perYear).toFixed(1)} times the {baseline.from} to{' '}
-        {baseline.to} average. 2005 holds one record because the permit history thins out before
-        2006; 2026 runs to December 16. <LayerTag layer="recorded" />
+        2025 had {(peakYear.parcels / baseline.perYear).toFixed(1)} times the {baseline.from} to{' '}
+        {baseline.to} average. 2026 runs through {lastDay}.
       </p>
       <details className="tableView">
         <summary>Demolition permits by year as a table</summary>
@@ -137,9 +144,9 @@ export function DemolitionsByYear() {
             <thead>
               <tr>
                 <th scope="col">Year</th>
-                <th scope="col">Parcels</th>
-                <th scope="col">Explicit description</th>
-                <th scope="col">Storm wording</th>
+                <th scope="col">Lots</th>
+                <th scope="col">Permit names the whole building</th>
+                <th scope="col">Permit mentions the storm</th>
                 <th scope="col">Note</th>
               </tr>
             </thead>
@@ -150,7 +157,7 @@ export function DemolitionsByYear() {
                   <td>{r.parcels}</td>
                   <td>{r.explicit}</td>
                   <td>{r.stormWording}</td>
-                  <td>{r.note}</td>
+                  <td>{partYear(r.year)}</td>
                 </tr>
               ))}
             </tbody>
@@ -177,7 +184,7 @@ export function RebuildSinceHelene() {
   const end = months.length - 1
   return (
     <figure className="rebuild">
-      <figcaption id="sinceCaption">Since Helene, running totals of lots</figcaption>
+      <figcaption id="sinceCaption">Lots with a permit since Helene, running total</figcaption>
       <div className="chartBox" ref={box}>
         <svg
           width={width}
@@ -241,7 +248,7 @@ export function RebuildSinceHelene() {
           <Tip x={x(focus)} y={y(down[focus])} width={width}>
             <strong>{monthLabel(months[focus].month)}</strong>
             <span>
-              <i className="keyDown" /> {down[focus]} lots with a demolition permit (
+              <i className="keyDown" /> {down[focus]} with a demolition permit (
               {months[focus].demolitions} that month)
             </span>
             <span>
@@ -252,11 +259,8 @@ export function RebuildSinceHelene() {
         )}
       </div>
       <p className="chartNote" id="sinceSummary">
-        Of {count(postHelene.parcels)} lots with a demolition permit since Helene,{' '}
-        {postHelene.withNewConstruction} also have a permit for a new house. On the property
-        appraiser’s layer of December 15, 2026, {postHelene.clearedOnRoll} show no building and{' '}
-        {postHelene.standingOnRoll} still show one. Permit dates are issue dates, not the day a
-        house came down or went up. <LayerTag layer="recorded" />
+        In December 2026 the county’s property map showed no building on {postHelene.clearedOnRoll}{' '}
+        of the {postHelene.parcels} lots. The other {postHelene.standingOnRoll} still had one.
       </p>
     </figure>
   )
