@@ -6,6 +6,21 @@ GitHub runs 51210433125 on main and 51243554964 on pull request #79 failed `e2e 
 
 **Checks (2026-12-23), on the branch.** `npm run typecheck` clean. `npm test` 568 of 568. `npm run build` passes, 259 pages. `SOFTWARE_GL=1 npx playwright test tests/browser/day-clock.spec.ts --repeat-each=3`: 81 of 81. The five bar-pressable viewports took 21.7 to 27.0 seconds.
 
+# DPD Houses timeline: the last year of a range · December 22, 2026
+
+Branch `claude/brave-bardeen-y5ikrf`, from main at `b50fe4d`. Not merged and not deployed. Only `scripts/compile-dp-davis-houses.mjs`, `tests/houses.test.ts` and this file changed. Nothing under `research/` was edited.
+
+- **The fault.** The houses compiler's `whenLabel` printed a range's stored end year as its last year. Research stores an interval's start as included and its end as excluded (`RESEARCH.md`), so evt-9410, stored as 1927 to 1930, read "1927 to 1930", though one pair of twins was combined in 1927 and the other bought in November 1928 and combined by May 1929; and evt-9412, stored as 2015-09-02 to 2022, read "September 2, 2015 to 2022", though the last of its three demolitions was in 2021.
+- **The fix.** The compiler dates its timeline with `eventDate`, `lastIncluded` and `dayText`, copied from the site's helpers because the script runs in plain Node. The copy is the form the island timeline shares from `src/content/dates.ts`, line for line the copy in that branch's `scripts/compile-timeline.mjs`, and main's `eventDate` in `src/content/creation.ts` gives the same text for every houses event. evt-9410 now reads "1927 to 1929" and evt-9412 "September 2, 2015 to 2021", in the `/houses` event list, the ribbon's tooltips and the dated events in the house drawer on `/explore`. Every other field of the compiled record is unchanged. The compile now stops on an end that is not an ISO date or does not come after its start.
+- **The other dates the houses pages print** need nothing: demolition permits, National Register listings, the years in the counts and the source dates are single dates, and the photographs' dates are their library catalog's own wording ("c. 1926-1937"), not research intervals.
+- **The test.** `tests/houses.test.ts` pins both labels, checks every houses event against the site's `eventDate` (imported from `src/content/creation.ts`, which still exports it once the island timeline moves it), and checks the compiler's copy and the site's helper on the same twelve dates at year, month and day precision. On main's compiler it fails, reading "1927 to 1930" where it expects "1927 to 1929".
+
+**Checks (2026-12-22), on the branch.** `npm run typecheck` clean. `npm test` 510 of 510. `npm run build` passes, 256 pages, with the build's `tests/evidence.test.ts` 10 of 10. The built `/houses` page and its client chunk carry both new labels and neither old one, and at 1440 and 390 pixels both events read correctly with no sideways scroll. `tests/browser/houses.spec.ts` 5 of 5, on the container's Chromium through a wrapper config that only sets the browser path, the results folder and traces off. The full `npm run test:e2e` was not run: no browser spec reads these labels.
+
+### Not done, and why
+
+- **One module for the compilers' date helpers.** The island timeline's `scripts/compile-timeline.mjs` keeps its own copy of the same three functions. Once that branch lands, the two copies can become one module beside the compilers; doing it now would edit a file only that branch has.
+
 # Peter O. Knight Airport: the June 1934 start is no longer credited to the WPA · December 22, 2026
 
 Branch `claude/zen-cerf-9cfeoa`, from main at `b50fe4d`. Not merged and not deployed. Nothing under `research/` changed.
