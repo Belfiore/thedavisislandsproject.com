@@ -1,3 +1,15 @@
+# Three Island Stories from the house, storm and postwar research · December 23, 2026
+
+Branch `cursor/add-three-missing-island-stories-634a`, from main at `a584da7`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
+
+Three Island Stories that the collection did not yet tell, written only from claims already in `research/`:
+
+- **S014** How D. P. Davis built the first houses on Davis Islands. Hampton, Adams, the model homes, Davis’s own two addresses, the combined twin houses, National Register listing without local landmark protection, and the 2024–2025 loss of 32 Aegean Avenue and 116 West Davis Boulevard.
+- **S015** Hurricane Helene and Hurricane Milton on Davis Islands. Gauge readings kept apart from modeled depth, permits kept apart from completed demolition, and Milton’s negative surge. Cross-linked to S007.
+- **S016** How the Village and south-end streets replaced open land and the golf course. The 1938–39 aerial, Stone & Webster’s hold and the 1945 sale, East Davis after the war, Burnham’s 1954–55 golf-course dates, and the open country-club demolition conflict.
+
+The Burgert house photographs in the houses catalog are still `public_domain_candidate`, so they are not used as story pictures. The 1938 Village aerial crop is public domain; a JPEG of that crop is now `public/stories/village/1938-village.jpg`. The Helene story uses the existing storm illustration.
+
 # Day-clock bar checks: nine atlas views inside CI timing · December 23, 2026
 
 Branch `fix/day-clock-bar-pressable-timeout`, from main at `a8de69f`. Not merged and not deployed. `/timeline` is untouched.

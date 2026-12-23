@@ -31,6 +31,9 @@ export const disputes = {
   'cfl-0014': { heading: 'When did the airport open?', include: [] },
   'cfl-0021': { heading: 'Which July date?', include: [] },
   'cfl-1101': { heading: 'How badly were the F-4C pilots hurt?', include: [] },
+  'cfl-1201': { heading: 'How deep was the Helene water on Davis Islands?', include: [] },
+  'cfl-1204': { heading: 'Homes destroyed, or homes demolished after the storm?', include: [] },
+  'cfl-1311': { heading: 'When did the country club building come down?', include: [] },
 }
 export type Dispute = keyof typeof disputes
 export function group(id: string) {

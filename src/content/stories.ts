@@ -15,6 +15,9 @@ export type StoryId =
   | 'S011'
   | 'S012'
   | 'S013'
+  | 'S014'
+  | 'S015'
+  | 'S016'
 export type Story = {
   id: StoryId
   slug: string
@@ -144,5 +147,29 @@ export const stories: Story[] = [
     illustration: 'crash',
     eventPlace: 'f-4c-phantom-crash-1966',
     deck: 'A training flight from MacDill ended on a residential street. The crew ejected. Five houses took the wreckage, and nobody inside them was home.',
+  },
+  {
+    id: 'S014',
+    slug: 'davis-mediterranean-revival-houses',
+    title: 'How D. P. Davis built the first houses on Davis Islands',
+    topic: 'Houses',
+    photo: print('ast-0030'),
+    deck: 'Selling lots on unfinished fill was only half the pitch. Davis needed finished Mediterranean Revival houses on the sand, and officers living in them, before buyers would treat the islands as a neighborhood.',
+  },
+  {
+    id: 'S015',
+    slug: 'helene-and-milton-on-davis-islands',
+    title: 'Hurricane Helene and Hurricane Milton on Davis Islands',
+    topic: 'Storms',
+    illustration: 'storm',
+    deck: 'One storm pushed Gulf water over the seawalls. Two weeks later the next storm pulled the bay the other way. The hospital kept its own flood wall. The rest of the island did not.',
+  },
+  {
+    id: 'S016',
+    slug: 'postwar-village-and-golf-course',
+    title: 'How the Village and south-end streets replaced open land and the golf course',
+    topic: 'After the war',
+    photo: print('ast-0041'),
+    deck: 'A late-thirties aerial shows one commercial building and a ring of empty Village lots. After the war the golf course became streets, and East Davis filled in as the neighborhood people now call the Village.',
   },
 ]

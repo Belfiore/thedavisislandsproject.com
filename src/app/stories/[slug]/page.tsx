@@ -112,6 +112,16 @@ export default async function Read(props: Props) {
             Browse dated business records
           </Link>
         )}
+        {s.id === 'S014' && (
+          <Link className="textlink" href="/houses">
+            Browse the D. P. Davis and Davis-era house records
+          </Link>
+        )}
+        {s.id === 'S015' && (
+          <Link className="textlink" href="/storms">
+            Open the storms record for Helene and Milton
+          </Link>
+        )}
         <div className="actions">
           <Link
             className="primary"
