@@ -9,9 +9,10 @@ import type { RoofShape } from '../src/content/scene'
 import { sceneBuildings } from '../src/content/scene'
 import { islandBuildings } from '../src/content/island'
 import { islandTrees } from '../src/content/trees'
-import { above, eaveDepth, edges, heightAt, planes, profile, raise } from '../src/atlas/street/roof'
+import { above, eaveDepth, edges, enclosure, heightAt, planes, profile, raise } from '../src/atlas/street/roof'
 import { Tools, type Face, type Model } from '../src/atlas/street/parts'
 import { street, world } from '../src/atlas/street/route'
+import { sunlit } from '../src/atlas/street/surround'
 
 type Field = { value: unknown; source: string; date?: string | null; confidence: string; note?: string }
 type File = { sources: Record<string, { title: string; rights: string }>; buildings: Record<string, Record<string, Field | null>> }
@@ -69,6 +70,49 @@ test('planes that meet leave no wall between them, and an open edge is an eave',
   assert.equal(walls.length, 1)
   near(walls[0].low![0], 3)
   near(walls[0].a[2], 6)
+})
+
+test('no wall is raised round ground that has no roof on it', () => {
+  const { faces } = planes(gable, corner)
+  const round = (runs: { a: [number, number]; b: [number, number] }[]) => runs.reduce((n, r) => n + Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), 0)
+  near(round(enclosure(faces, [ground], 3)), 36, 0.1)
+  // The outline takes in a court six metres deep past the end of the house: the end wall stays under the roof's end.
+  near(round(enclosure(faces, [[at(0, 0), at(16, 0), at(16, 8), at(0, 8)]], 3)), 36, 0.1)
+  // A wall a little outside the roof is only an eave cut short, and stays where the outline has it.
+  near(round(enclosure(faces, [[at(0, 0), at(10.4, 0), at(10.4, 8), at(0, 8)]], 3)), 36.8, 0.1)
+})
+
+test('a narrow flat between two slopes is their ridge, and a wide one keeps its own covering', () => {
+  // A hip roof ten metres by eight whose top is cut off level, first a metre wide and then four.
+  const topped = (y0: number, y1: number) =>
+    planes(
+      {
+        f: [
+          [[0, 0, 300, 1000, 0, 300, 1000, y0, 500, 0, y0, 500]],
+          [[0, y0, 500, 1000, y0, 500, 1000, y1, 500, 0, y1, 500]],
+          [[0, y1, 500, 1000, y1, 500, 1000, 800, 300, 0, 800, 300]],
+        ],
+      },
+      corner,
+    ).faces[1]
+  assert.ok(topped(350, 450).pitch < 0.01 && topped(350, 450).sloped, 'a ridge a metre wide is laid like the slopes')
+  assert.ok(!topped(200, 600).sloped && topped(200, 600).ringed, 'a flat four metres wide is a deck, with slopes round it')
+})
+
+test('the screen over a pool is measured and is not drawn as a roof', () => {
+  const roofs = read<{ buildings: Record<string, { faces?: { kind?: string }[] }> }>('roofs-2026.json')!
+  const marked = Object.entries(roofs.buildings).filter(([, r]) => r.faces?.some((f) => f.kind === 'screen'))
+  assert.ok(marked.length >= 20, `${marked.length} buildings with a screen`)
+  for (const [id, r] of marked) assert.equal(all.find((b) => b.id === id)!.shape?.f.length ?? 0, r.faces!.filter((f) => f.kind !== 'screen').length, id)
+})
+
+test('a roof is shown as bright as the ground it stands on, white as white and tile as tile', () => {
+  const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(sunlit(c).slice(i, i + 2), 16))
+  const [asphalt, white, tile] = [rgb('#737069'), rgb('#e5e2db'), rgb('#80695f')]
+  assert.ok(Math.min(...white) > 225 && Math.max(...white) - Math.min(...white) < 14, `a white membrane comes out ${white}`)
+  assert.ok(tile[0] > 150 && tile[0] - tile[2] > 25, `a barrel tile comes out ${tile}`)
+  // The map's streets are drawn #a09d94: old asphalt on a roof has to sit beside them.
+  assert.ok(Math.abs(asphalt[0] - 0xa0) < 22, `asphalt comes out ${asphalt}`)
 })
 
 test('a raised roof stands on its own walls and never above what was measured', () => {

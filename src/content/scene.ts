@@ -80,6 +80,8 @@ export interface SceneBuilding {
   off?: number
   walls?: SceneWall[]
   shape?: RoofShape
+  /** Helipads on its roof, as measured: the middle of each, its height above the ground and its width. */
+  pads?: { at: [number, number]; height: number; wide: number }[]
   look?: Look
   /** Plain statements of what is weak about this building's data. Empty when nothing is. */
   flags: string[]

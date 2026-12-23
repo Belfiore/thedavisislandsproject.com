@@ -280,7 +280,8 @@ test('undressed, island buildings are plain masses at their measured heights, ea
     })
     // The whole island from afar costs about what the mapped blocks did: some 33,000 triangles.
     // Roofs are only ever built for the squares in a close view; a building with its roof stays light.
-    assert.ok(triangles(model) < (far ? 40000 : islandBuildings.length * 80), `${triangles(model)} triangles, ${far ? 'plain' : 'with roofs'}`)
+    // Measured planes, with their edges and the walls between levels, come to some 190 a building.
+    assert.ok(triangles(model) < (far ? 40000 : islandBuildings.length * 210), `${triangles(model)} triangles, ${far ? 'plain' : 'with roofs'}`)
   }
 })
 

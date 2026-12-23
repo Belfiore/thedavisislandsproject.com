@@ -1514,6 +1514,9 @@ The County's aerial of winter 2022 to 2023 is the sharpest picture of the island
 - **The photograph is looked at and not kept.** The County states no terms of reuse for it, so Git holds the readings alone. The pictures in pull requests use the public-domain aerial of the National Map.
 - **The lidar is newer than the photograph,** January 2025 against winter 2022 to 2023. Where a building was replaced between them its form is the lidar's and its colour is marked `estimated`.
 
+- **What is recorded and what is drawn differ by one curve.** The files hold what a covering reflects. The map's streets and lawns are drawn as bright as a photograph in the sun, so beside them a roof drawn as recorded came out a third too dark and tile turned brown: the first audit named it 279 times. `sunlit` in `src/atlas/street/surround.ts` passes a roof through the curve measured on the photograph, at three quarters of its exposure, where old asphalt lands on the map's own asphalt. Rejected: recording the brighter tone, which would make the file say something untrue about the roof.
+- **A bright, barely tinted roof is white.** Red and green reach the top of the photograph's range before blue does, so plain white was read as yellow.
+
 ## A roof is a set of planes (2026-12-23)
 
 The lidar summary held three heights a building, and a tower was put where a formula guessed. The returns themselves are now read (`scripts/scene/cloud.py`, `roofs.py`): planes are grown through them, the lines where two meet or one steps down to another are straightened, and the pieces are written to `data/scene/roofs-2026.json` as polygons in the roof's own height. `src/atlas/street/roof.ts` draws them, with the walls between levels, for the map, the walk and the storm replay alike.
@@ -1521,6 +1524,9 @@ The lidar summary held three heights a building, and a tower was put where a for
 - **What stands on a roof is a box where the lidar found one.** The rule that put one to four housings on a flat roof is used only where the roof has not been read.
 - **Under a tree** a plane is carried on from what can be seen beside it to the building's outline, and says `estimated`.
 - **An earlier year keeps the old massing.** A roof measured in 2025 is not shown on a building's form in 1952.
+
+- **Walls follow the roof where outline and roof disagree.** The City's outlines take in courts, terraces and wings that have gone. A wall stands on the outline where a measured roof comes within 0.6 m of it, and otherwise under the roof's own edge.
+- **A plane the lidar passes through is a screen.** Such planes over pools are marked in the data and not drawn as roof.
 
 ## Trees stand where the lidar found them (2026-12-23)
 
