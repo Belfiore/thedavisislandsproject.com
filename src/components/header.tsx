@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Search,
   X,
@@ -11,6 +11,7 @@ import {
   Store,
   MapPin,
   BookOpen,
+  History,
   ArrowUpRight,
 } from 'lucide-react'
 import { Brand } from './brand'
@@ -24,20 +25,33 @@ import { chapterHref as interwarHref, chapters as interwarChapters, series as in
 import { chapterHref as afterHref, chapters as afterChapters, series as afterSeries } from '@/content/after-1945'
 import { occupancies, claim } from '@/content/evidence'
 import { collection } from '@/content/photographs'
+import { cardsInYear, dateOf, timelineHref, timelineIndex } from '@/content/timeline-index'
 /**
  * Reports the address's `view`. A prerendered page knows its query only in the browser, so this is
  * read apart from the header, which is never redrawn from scratch for it.
  */
 function ViewOf({ onView }: { onView: (view: string | null) => void }) {
   const view = useSearchParams().get('view')
-  useEffect(() => onView(view), [view, onView])
+  // Layout, not a later effect: the header should mark the Village on the first painted frame.
+  useLayoutEffect(() => onView(view), [view, onView])
   return null
 }
+// The island timeline's cards, each searchable by its title, its sentences, its date as the
+// timeline prints it, and every year it covers: the years whose Explore panel lists it under "This
+// year on the timeline".
+const timelineMoments = timelineIndex.map((entry) => {
+  const years: string[] = []
+  const last = Number((entry.end ?? entry.start).slice(0, 4))
+  for (let year = Number(entry.start.slice(0, 4)); year <= last; year++)
+    if (cardsInYear(year).includes(entry)) years.push(String(year))
+  const fields = [entry.title, entry.summary, dateOf(entry), ...years]
+  return { entry, fields: fields.map((text) => text.toLowerCase()) }
+})
 export function Header() {
   const pathname = usePathname()
-  // The Village is a view of the map (`/explore?view=village`): there the header marks The Village.
+  // The Village is a view of the map (`/village`, and `/explore?view=village`): there the header marks The Village.
   const [view, setView] = useState<string | null>(null)
-  const route = pathname === '/explore' && view === 'village' ? '/village' : pathname
+  const route = pathname === '/village' || (pathname === '/explore' && view === 'village') ? '/village' : pathname
   const [open, toggle] = useState(false),
     [term, set] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -80,6 +94,14 @@ export function Header() {
           .toLowerCase()
           .includes(term.trim().toLowerCase()),
       )
+    : []
+  // The whole query, never its single words: "No such place" must not find the card "A jet falls
+  // on Geneva Place".
+  const query = term.trim().toLowerCase()
+  const moments = query
+    ? timelineMoments
+        .filter((m) => m.fields.some((text) => text.includes(query)))
+        .map((m) => m.entry)
     : []
   const residents = useResidentSearch(term)
   function close() {
@@ -156,8 +178,8 @@ export function Header() {
               autoFocus
               type="search"
               value={term}
-              placeholder="Search places, businesses, stories and photos"
-              aria-label="Search places, businesses, stories and photos"
+              placeholder="Search places, businesses, stories, photos and dates"
+              aria-label="Search places, businesses, stories, photos and dates"
               onChange={(e) => set(e.target.value)}
             />
             <button aria-label="Close search" onClick={close}>
@@ -202,6 +224,30 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
+            {moments.length > 0 && <p className="eyebrow">Timeline</p>}
+            {moments.map((e) => (
+              <Link
+                key={e.slug}
+                href={timelineHref(e.slug)}
+                onClick={(ev) => {
+                  close()
+                  // Already on the timeline: change only the hash. The legend's ?show= stays, and
+                  // the page (listening for hashchange) takes the reader to the card and its title.
+                  if (route !== '/timeline' || ev.button !== 0) return
+                  if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return
+                  ev.preventDefault()
+                  if (location.hash === '#' + e.slug) dispatchEvent(new HashChangeEvent('hashchange'))
+                  else location.hash = e.slug
+                }}
+              >
+                <History size={18} />
+                <span>
+                  {e.title}
+                  <small>{dateOf(e)}</small>
+                </span>
+                <ArrowUpRight />
+              </Link>
+            ))}
             <ResidentSearchResults found={residents} term={term} onNavigate={close} />
             {prints.length > 0 && <p className="eyebrow">Photographs</p>}
             {prints.map(({ id, assetId }) => (
@@ -217,7 +263,7 @@ export function Header() {
                 <ArrowUpRight />
               </Link>
             ))}
-            {!matches.length && !businesses.length && !reads.length && !seriesReads.length && !prints.length && !residents?.stories.length && (
+            {!matches.length && !businesses.length && !reads.length && !seriesReads.length && !prints.length && !residents?.stories.length && !moments.length && (
               <p>No matches in this small collection yet. Try “pool” or “East Davis”.</p>
             )}
           </div>

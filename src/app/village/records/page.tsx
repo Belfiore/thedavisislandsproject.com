@@ -5,6 +5,8 @@ import { observationsIn } from '@/content/evidence'
 import { villageHref } from '@/content/village'
 export const metadata = {
   title: 'Business & unit records',
+  description:
+    'Who was here on East Davis Boulevard: each Village business and unit, with the dated sightings the record holds and the gaps it does not fill.',
   alternates: { canonical: '/village/records' },
 }
 export default function Records() {

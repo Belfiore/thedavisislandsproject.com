@@ -8,6 +8,12 @@ sys.path.insert(0, str(REPO / "scripts"))
 import stage  # noqa: E402
 
 
+def parse_validate_report(stdout):
+    """Read the JSON report validate.py prints before any ERROR lines."""
+    report, _end = json.JSONDecoder().raw_decode(stdout.lstrip())
+    return report
+
+
 class AuctionPackage(unittest.TestCase):
     def run_tool(self, *args):
         return subprocess.run([sys.executable, *args], cwd=REPO, capture_output=True, text=True)
@@ -41,8 +47,18 @@ class AuctionPackage(unittest.TestCase):
 
     def test_catalog_validates(self):
         r = self.run_tool("research/tools/validate.py")
-        report = json.loads(r.stdout[: r.stdout.rindex("}") + 1])
+        report = parse_validate_report(r.stdout)
         self.assertEqual(report["errors"], 0, r.stdout[-2000:])
+        self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr)
+
+    def test_validate_report_parser_ignores_trailing_error_lines(self):
+        stdout = (
+            '{\n "counts": {},\n "errors": 1,\n "warnings": []\n}\n'
+            "ERROR sources.json schema: [0, 'date_published'] '' does not match "
+            "'^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$'\n"
+        )
+        report = parse_validate_report(stdout)
+        self.assertEqual(report["errors"], 1)
 
 
 if __name__ == "__main__":

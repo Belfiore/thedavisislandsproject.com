@@ -18,6 +18,10 @@ export default defineConfig({
   testDir: 'tests/browser',
   globalTeardown: './tests/browser/teardown.ts',
   workers: 1,
+  // Shards (--shard, as CI runs the suite) divide it by test rather than by file, so a long file is
+  // shared between them. A test that needs the one before it must sit in a serial describe, which
+  // is never divided. With one worker the tests still run one at a time, in file order.
+  fullyParallel: true,
   timeout: 45000,
   expect: { timeout: 12000 },
   use: {

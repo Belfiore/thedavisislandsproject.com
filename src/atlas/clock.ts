@@ -2,7 +2,7 @@
 // and its one timer is handed in, so all of it can be checked without a browser.
 //
 // By default the clock is live and follows the real time. A reader can hold it at a time of
-// their choosing (the slider, a quick pick, a link with ?at=) and let it go again with "Now".
+// their choosing (the slider, a link with ?at=) and let it go again with "Now".
 // Everything the atlas shows for a time of day is worked out from `time()` alone, read once a
 // frame, so the same time always gives the same picture.
 //
@@ -190,7 +190,7 @@ export function clock(
     get live() {
       return held === undefined
     },
-    /** Holds the clock at an instant: the slider, a quick pick, a day step, a link. No timer runs while held. */
+    /** Holds the clock at an instant: the slider, a link. No timer runs while held. */
     hold(ms: number) {
       held = ms
       disarm()

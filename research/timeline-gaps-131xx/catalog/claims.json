@@ -4,6 +4,7 @@
   "subject": "evt-0022",
   "predicate": "contemporary_report_returned_checks",
   "value": "The Evening Star of 21 October 1925 reported that the Davis Island lots 'were sold so quickly that $8,250.-000 in checks was returned to those who failed to get in before the property was taken off the market.' It gives no sale date and no total. This is an out-of-town contemporary report, not the Tampa Tribune.",
+  "precision": "unknown",
   "evidence_class": "corroborated_fact",
   "confidence": "supported",
   "source_refs": [
@@ -22,6 +23,7 @@
   "subject": "evt-0022",
   "predicate": "contemporary_report_orders",
   "value": "The Evening Star of 1 November 1925 said: 'Davis Islands, a great project on the West Coast, had SIB.O<X)/>X) of orders in one day.' Read as '$18,000,000 of orders in one day' (OCR). It says orders, not sales, and names no day.",
+  "precision": "unknown",
   "evidence_class": "interpretation",
   "confidence": "approximate",
   "source_refs": [
@@ -40,6 +42,7 @@
   "subject": "evt-0022",
   "predicate": "contemporary_report_oversubscription",
   "value": "The Washington Times of 10 December 1925, in a passage about D. P. Davis and Davis Islands, said: 'He sold every foot of land and had an over-subscription of 38,250,-000.' The leading digit is OCR for a dollar sign, read as $8,250,000.",
+  "precision": "unknown",
   "evidence_class": "interpretation",
   "confidence": "approximate",
   "source_refs": [
@@ -58,6 +61,7 @@
   "subject": "evt-0016",
   "predicate": "contemporary_report_first_unit_sale",
   "value": "Suniland, February 1925, in the profile 'From Grocery Clerk to Millionaire Developer': 'At the open-ing of the first unit people stood in line for forty hours, and a million and a half dollars' worth of lots were sold in half a day after the opening hour.'",
+  "precision": "unknown",
   "evidence_class": "corroborated_fact",
   "confidence": "supported",
   "source_refs": [
@@ -76,6 +80,7 @@
   "subject": "evt-0019",
   "predicate": "contemporary_report_bridge_built_quickly",
   "value": "Suniland, February 1925: Davis 'in less than three months had built a bridge connecting the islands with the mainland', and 'Almost before it seemed possible, the bridge had been built and automobiles were driven across to the island, which only boats had reached before'. No opening date is given.",
+  "precision": "unknown",
   "evidence_class": "corroborated_fact",
   "confidence": "supported",
   "source_refs": [
@@ -91,6 +96,7 @@
   "subject": "plc-0004",
   "predicate": "helene_water_level_davis_islands",
   "value": "City of Tampa Vulnerability Assessment (2025), section on Davis Islands: 'This community experienced significant flooding recently during Hurricane Helene, when waters rose to elevation 8 feet NAVD88, according to the nearby East Bay tide gauge (#8726674). This event overtopped seawalls'. The 8 feet is the nearby tide gauge reading as the City applies it to Davis Islands, not a surveyed high-water mark on the island.",
+  "precision": "unknown",
   "evidence_class": "verified_primary_fact",
   "confidence": "supported",
   "source_refs": [
@@ -106,6 +112,7 @@
   "subject": "plc-0004",
   "predicate": "helene_east_bay_gauge",
   "value": "NWS Tampa Bay table: East Bay gauge EBEF1 (27.9231, -82.4214, Hillsborough) recorded a maximum of 7.20 ft above MHHW at 04:42 UTC on 27 September 2024. Old Port Tampa OPTF1 recorded 6.83 ft and Gibsonton GBSF1 (USGS) 7.21 ft above MHHW. The after-action report says the East Bay peak 'led to devastating flooding in the Bayshore, Davis Islands, Palmetto Beach, and Westshore neighborhoods'. NHC: 'The NOS tide gauge at East Bay measured 7.2 ft above MHHW.'",
+  "precision": "unknown",
   "evidence_class": "verified_primary_fact",
   "confidence": "verified",
   "source_refs": [
@@ -123,6 +130,7 @@
   "subject": "plc-0004",
   "predicate": "usgs_stn_hwm_count",
   "value": "USGS STN high-water marks: event 346 (Helene 2024) had 321 marks nationwide, 16 in Florida, 0 in Hillsborough County and 0 in the Davis Islands bounding box. Event 347 (Milton 2024) had 3 marks, all in Florida (Sarasota 2, Collier 1), and 0 in Hillsborough County.",
+  "precision": "unknown",
   "evidence_class": "verified_primary_fact",
   "confidence": "supported",
   "source_refs": [
@@ -138,6 +146,7 @@
   "subject": "bld-9503",
   "predicate": "building_standing_with_sale_sign_1973",
   "value": "USF catalogs gandy_street/1974, 'Islands Restaurant at Davis Island Country Club, Tampa', Creation Date 1973: 'Exterior of The Islands Restaurant at the Davis Island Country Club, featuring arched windows and a prominent \"For Sale\" sign on the lawn.' The preview shows a two-story Mediterranean Revival building with a square tower, arched openings, the sign 'The Islands' on the facade, and a 'SALE' sign on the lawn. Compared with the June 1932 Burgert photograph burgert/81 of the country club entrance, the tower, arched top openings and arcade look like the same building, but this is a visual interpretation, not a confirmed identification.",
+  "precision": "unknown",
   "evidence_class": "interpretation",
   "confidence": "inferred",
   "source_refs": [
@@ -157,6 +166,7 @@
   "subject": "bld-9503",
   "predicate": "address_in_photograph_title",
   "value": "The USF title of Burgert photograph burgert/81 is 'Davis Islands Country Club Entrance at 501 Bosporus Ave, June 1932'. This supports the 501 side of the address conflict.",
+  "precision": "unknown",
   "evidence_class": "corroborated_fact",
   "confidence": "supported",
   "source_refs": [
@@ -175,6 +185,7 @@
   "subject": "plc-0004",
   "predicate": "venetian_apartments_demolition_reason",
   "value": "Davis Islands Civic Association: 'The Venetian Apartments was at the northern tip of Davis Islands, on the west side of Davis Boulevard. The Venetian was demolished to allow for construction of the second Davis Islands Bridge.' No year is given.",
+  "precision": "unknown",
   "evidence_class": "unverified_assertion",
   "confidence": "unverified",
   "source_refs": [
@@ -190,6 +201,7 @@
   "subject": "plc-0004",
   "predicate": "coliseum_fire_start",
   "value": "Davis Islands Civic Association, article by Rodney Kite-Powell: 'The fire, which started at around 9:30 in the evening on January 26, 1967' and 'The remnants of the burned-out building continued to smolder well into the next night.'",
+  "precision": "unknown",
   "evidence_class": "unverified_assertion",
   "confidence": "unverified",
   "source_refs": [
@@ -205,6 +217,7 @@
   "subject": "evt-0016",
   "predicate": "plat_recording_dates",
   "value": "City of Tampa v. Hickey (1986) recites: Plat Book 10, pages 52 and 54, 'filed and recorded November 26, 1924'; 'Davis Islands Consolidated Map' filed 12 February 1925 in Plat Book 10, page 58; 'Davis Islands Consolidated Map No. 2' filed 3 November 1925 in 'Book 17, Plat 13'. The plat images themselves were not retrieved.",
+  "precision": "unknown",
   "evidence_class": "verified_primary_fact",
   "confidence": "verified",
   "source_refs": [

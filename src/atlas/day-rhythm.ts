@@ -25,7 +25,7 @@ import { sunDay } from './sun-times'
 
 export type Basis = 'from research' | 'described by Seb' | 'plausible assumption'
 
-/** The line the atlas shows wherever it explains what is illustrative. */
+/** The line the About page explains it with. The map's own help says the same in fewer words. */
 export const illustrative =
   'Movement, time-of-day activity and night lights are illustrative: the cars, boats, people and aircraft show plausible activity on today’s roads and waterways from described and assumed daily patterns, not counts, logs, a schedule or live tracking.'
 

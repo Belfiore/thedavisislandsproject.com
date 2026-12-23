@@ -92,6 +92,14 @@ for (const width of [1440, 768, 390, 320]) {
 
 test('the sitemap lists the Stories overview, both collections and the visual identity page', async ({ request }) => {
   const xml = await (await request.get(hosted + '/sitemap.xml')).text()
-  for (const path of ['/stories', '/stories/island', '/stories/residents', '/branding', '/about/branding'])
+  for (const path of [
+    '/stories',
+    '/stories/island',
+    '/stories/residents',
+    '/stories/residents/guidelines',
+    '/branding',
+    '/about/branding',
+    '/places/220-east',
+  ])
     expect(xml, path).toContain(`${path}</loc>`)
 })

@@ -2,13 +2,12 @@
 // The island atlas through time: the timeline along the bottom of the map, the note over the map
 // that says what kind of land is drawn, and the year panel in the sidebar that says what it rests on.
 // All three read src/content/island-state.ts, so they can never disagree with the map.
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Clock3 } from 'lucide-react'
-import { atMinutes, instantOf, shiftDays, wallOf, yearAround } from './clock'
-import { reading, sliderStep, spoken } from './day-clock'
-import { illustrative } from './day-rhythm'
+import { YearRuler, type RulerHandle } from '@/components/year-ruler'
+import { markText } from '@/components/ruler-motion'
+import { dayAt, otherDay, reading, skyOf, sliderStep, spoken, type Showing } from './day-clock'
 import { eventLine, eventsAt } from './calendar'
-import { quickPicks } from './sun-times'
 import {
   documentedYears,
   firstYear,
@@ -39,10 +38,18 @@ import {
   type LotSpan,
 } from '@/content/buildout'
 
-const percent = (y: number) => ((y - firstYear) / (lastYear - firstYear)) * 100 + '%'
 const clamp = (y: number) => Math.min(lastYear, Math.max(firstYear, y))
 const yearText = (y: number) => (y === lastYear ? 'Today' : String(y))
 const outlineYears = new Set(geoFeatures.filter((f) => f.role === 'land').map(outlineYear))
+/** The years with a dated record, as the ruler marks them. */
+const written = markText(documentedYears)
+const recordMarks = documentedYears.map((y, i) => ({
+  year: y,
+  kinds: [outlineYears.has(y) ? 'map' : 'event'],
+  text: y === lastYear ? 'Today' : written[i],
+  name: yearText(y),
+  title: outlineYears.has(y) ? 'Dated map of the land' : 'Dated record',
+}))
 const acres = (n: number) => Math.round(n).toLocaleString('en-US')
 
 /** The one word for the land of a year. */
@@ -63,11 +70,23 @@ const evidenceLabel: Record<string, string> = {
 
 /**
  * The island's control for time, along the bottom of the map: every year from the 1879 chart to
- * today on one scrubber, with a step either way to the previous or next year that has a dated
- * record. Left and right step a year; Page Up and Page Down jump between records; Home and End go
- * to 1879 and today. The chosen year is read out once it settles.
+ * today on one long ruler (components/year-ruler.tsx) that slides under a marker, with the years
+ * that have a dated record marked on it and a step either way to the last or the next of them. Left
+ * and right step a year; Page Up goes back to the last record and Page Down on to the next; Home
+ * and End go to 1879 and today. The chosen year is read out once it settles.
  */
-export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (year: number) => void; onRecord: (year: number) => void }) {
+export function IslandDock({
+  ruler,
+  year,
+  onYear,
+  onRecord,
+}: {
+  /** The page's hold on the ruler, to stop a throw when it goes to a year itself. */
+  ruler: RefObject<RulerHandle | null>
+  year: number
+  onYear: (year: number) => void
+  onRecord: (year: number) => void
+}) {
   const state = islandState(year)
   const [spoken, setSpoken] = useState('')
   const standing = state.landmarks.filter((l) => l.shown === 'standing').length
@@ -78,6 +97,11 @@ export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (
     const timer = setTimeout(() => setSpoken(summary), 350)
     return () => clearTimeout(timer)
   }, [summary])
+  /** A year chosen beside the ruler is the last word, also while the ruler still runs from a throw. */
+  function choose(to: number, how = onRecord) {
+    ruler.current?.stop()
+    how(to)
+  }
   function key(e: KeyboardEvent<HTMLDivElement>) {
     if (e.altKey || e.ctrlKey || e.metaKey) return
     const slider = (e.target as HTMLElement).matches('input[type=range]')
@@ -97,9 +121,10 @@ export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (
                   : e.key === 'End'
                     ? lastYear
                     : undefined
-    if (to === undefined || to === null) return
+    if (to === undefined) return
+    // Also where there is no record further on: the browser's own Page Up would jump fifteen years.
     e.preventDefault()
-    if (clamp(to) !== year) (e.key.startsWith('Page') ? onRecord : onYear)(clamp(to))
+    if (to !== null && clamp(to) !== year) choose(clamp(to), e.key.startsWith('Page') ? onRecord : onYear)
   }
   return (
     <div className="timeDock islandDock" role="group" aria-label="Davis Islands through time" onKeyDown={key} data-status={state.land?.status}>
@@ -108,40 +133,32 @@ export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (
         aria-label={state.previous ? `Previous dated record, ${yearText(state.previous)}` : 'No earlier record'}
         title="Previous dated record (Page Up)"
         disabled={!state.previous}
-        onClick={() => state.previous && onRecord(state.previous)}
+        onClick={() => state.previous && choose(state.previous)}
       >
         <ChevronLeft size={19} />
       </button>
-      <output className="dockYear" htmlFor="island-year">
-        {yearText(year)}
-      </output>
       <div className="dockTrack">
-        <div className="ticks" aria-hidden="true">
-          {documentedYears.map((y) => (
-            <i key={y} className={outlineYears.has(y) ? 'map' : 'event'} style={{ left: percent(y) }} />
-          ))}
-        </div>
-        <input
+        <YearRuler
+          ref={ruler}
           id="island-year"
-          type="range"
-          aria-label="Year"
-          aria-valuetext={year === lastYear ? `Today, ${year}` : `End of ${year}`}
-          min={firstYear}
-          max={lastYear}
-          step={1}
-          value={year}
-          onChange={(e) => onYear(Number(e.target.value))}
+          first={firstYear}
+          last={lastYear}
+          year={year}
+          marks={recordMarks}
+          text={yearText(year)}
+          valueText={year === lastYear ? `Today, ${year}` : `End of ${year}`}
+          onYear={onYear}
+          onMark={onRecord}
+          marksLabel="Years with dated records"
         />
         <div className="dockLegend" aria-hidden="true">
-          <span className="dockScale">
-            {[firstYear, 1900, 1925, 1950, 1975, 2000, lastYear].map((y) => (
-              <span key={y} style={{ left: percent(y) }}>
-                {yearText(y)}
-              </span>
-            ))}
-          </span>
           <span className="dockKey">
-            <i className="map" /> Dated map of the land <i className="event" /> Dated record
+            <span>
+              <i className="map" /> Dated map of the land
+            </span>
+            <span>
+              <i className="event" /> Dated record
+            </span>
           </span>
         </div>
       </div>
@@ -150,36 +167,13 @@ export function IslandDock({ year, onYear, onRecord }: { year: number; onYear: (
         aria-label={state.next ? `Next dated record, ${yearText(state.next)}` : 'No later record'}
         title="Next dated record (Page Down)"
         disabled={!state.next}
-        onClick={() => state.next && onRecord(state.next)}
+        onClick={() => state.next && choose(state.next)}
       >
         <ChevronRight size={19} />
       </button>
       <p className="srOnly" aria-live="polite">
         {spoken}
       </p>
-    </div>
-  )
-}
-
-/** Buttons for the years with a dated record, above the dock. */
-export function RecordYears({ year, onRecord }: { year: number; onRecord: (year: number) => void }) {
-  // Where the strip scrolls (a phone, a narrow window), the year chosen is kept in view.
-  const strip = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = strip.current
-    const on = el?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (!el || !on || el.scrollWidth <= el.clientWidth) return
-    el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2
-  }, [year])
-  return (
-    <div className="years recordYears" role="group" aria-label="Years with dated records" ref={strip}>
-      {documentedYears.map((y) => (
-        <button key={y} aria-pressed={year === y} data-map={outlineYears.has(y) || undefined}
-          title={outlineYears.has(y) ? 'Dated map of the land' : undefined}
-          onClick={() => onRecord(y)}>
-          {yearText(y)}
-        </button>
-      ))}
     </div>
   )
 }
@@ -209,23 +203,23 @@ function Key({ state, compare }: { state: IslandState; compare: boolean }) {
 }
 
 /**
- * The note over the map: the year, the kind of land drawn, its accuracy and its key. The switches for
- * what is drawn on it are in the sidebar (map-layers.tsx). On a phone only its first line stays over
- * the map; the key is in the year panel.
+ * The note over the map in an earlier year: the year, the kind of land drawn, its accuracy and the key
+ * to its hatching. Today's island needs none: its accuracy is in the sidebar's year panel. The switches
+ * for what is drawn on it are in the sidebar (map-layers.tsx). On a phone
+ * it is not over the map: the Time sheet has the year panel, which holds the same and the key.
  */
 export function LandNote({ year, compare }: { year: number; compare: boolean }) {
   const state = islandState(year)
   const land = state.land
-  if (!land) return null
-  const today = land.status === 'today'
+  if (!land || land.status === 'today') return null
   return (
     <div className="mapNote landNote" data-status={land.status} data-land={land.solid.id}>
       <b>
-        {today ? 'Today' : `${yearText(year)} · ${statusWord[land.status]}`}
+        {yearText(year)} · {statusWord[land.status]}
         <small> · ±{land.uncertainty} m</small>
       </b>
-      <span>{today ? 'Today’s coast and surveyed building outlines' : landLabel(land)}</span>
-      {!today && <Key state={state} compare={compare} />}
+      <span>{landLabel(land)}</span>
+      <Key state={state} compare={compare} />
     </div>
   )
 }
@@ -549,107 +543,75 @@ export function YearPanel({ year, compare, children }: { year: number; compare: 
   )
 }
 
-/**
- * The time of day, apart from the years: a small clock over the map that opens into a slider
- * from 12:00 AM to 11:59 PM, six quick times, a step to the day before and after, and "Now".
- * It is shown only while the year is today's, and it is a different shape in a different place
- * from the timeline of years so that the two are not mistaken for each other.
- *
- * It changes only what time the map is drawn at: `onTime` holds the clock at an instant and
- * `onNow` lets it follow the real time in Tampa again. Every time shown is the island's own
- * clock, and sunrise, sunset and the part of the day are worked out for the date (sun-times.ts).
- * On the slider, left and right move five minutes, Page Up and Page Down an hour, Home and End
- * go to the ends of the day. With `still` there is no map to light, and it is a line of text.
- */
-/** What the map life switch turns on and off, for a reader who cannot see the map and as its tooltip. */
-const lifeNote = 'Cars, boats, people and aircraft that move on today’s island, as an illustration'
+/** Along the slider's track, `share` of the way from midnight to midnight, where the thumb's middle stands. */
+const along = (share: number) => `calc(var(--thumb) / 2 + (100% - var(--thumb)) * ${share.toFixed(4)})`
 
+/**
+ * The time of day, apart from the years: one bar at the top left of the map, or on a phone in the Time sheet, with
+ * the time, a slider through the day and "Now". Nothing opens. It is shown only while the year is
+ * today's.
+ *
+ * It changes only what time the map is drawn at: the slider holds the clock at an instant, and "Now"
+ * lets it follow the real time in Tampa again. The date is the address's (`?at=`), or today's, and
+ * is written beside the time only where it is not today. Every time shown is the island's own clock,
+ * and the part of the day, sunrise and sunset are worked out for the date (sun-times.ts): the track
+ * is coloured by them. On the slider, left and right move five minutes, Page Up and Page Down an
+ * hour, Home and End go to the ends of the day. With `still` there is no map to light, and it is a
+ * line of text.
+ */
 export function DayClock({
-  at,
+  showing,
   now,
-  live,
-  fixed,
   still,
-  life,
-  onLife,
-  onTime,
-  onNow,
+  onShow,
 }: {
-  /** The instant the map is drawn at. */
-  at: number
+  /** The time the map is drawn at: a chosen one, the real one, or none under the fixed sun (`?at=fixed`). */
+  showing: Showing
   /** The real instant: where "today" is, and the twelve months either side that may be chosen. */
   now: number
-  live: boolean
-  /** The map is under the fixed sun, with no time of day (`?at=fixed`). */
-  fixed: boolean
   still?: boolean
-  /** Whether map life is drawn: the cars, boats, people and aircraft that move on today's island. */
-  life?: boolean
-  onLife?: (on: boolean) => void
-  onTime: (ms: number) => void
-  onNow: () => void
+  onShow: (next: Showing) => void
 }) {
-  const [open, setOpen] = useState(false)
+  const at = showing.mode === 'held' ? showing.at : now
+  const live = showing.mode === 'live'
+  const fixed = showing.mode === 'fixed'
+  // What was shown when a finger came down on the slider: a swipe that turns out to be the page's gives it back.
+  const before = useRef(showing)
   const [said, setSaid] = useState('')
-  const panel = useId()
-  const chip = useRef<HTMLButtonElement>(null)
   const read = reading(at)
-  // Arrow keys can arrive faster than React re-renders. Each step is taken from the minute the
-  // last step chose, not from the minute of the last paint, or a run of keys loses some of them.
-  const minutesNow = useRef(read.minutes)
-  // The minute last asked for. A paint of an earlier minute is the parent catching up, and must
-  // not put the next arrow back to that earlier minute.
-  const asked = useRef<number | null>(null)
-  const wall = wallOf(at)
-  const today = wallOf(now)
-  const bounds = yearAround(now)
-  const hold = (ms: number) => {
-    const next = Math.min(bounds.to, Math.max(bounds.from, ms))
-    asked.current = reading(next).minutes
-    minutesNow.current = asked.current
-    onTime(next)
-  }
+  const date = otherDay(at, now)
+  const hold = (minutes: number, step = false) => onShow({ mode: 'held', at: dayAt(at, minutes, now, step) })
   const on = eventsAt(at)
   // The time is read out when it settles, and once when the map goes live: not every minute after.
   const settled = live ? -1 : Math.floor(at / 60000)
   useEffect(() => {
-    if (live || asked.current === null || read.minutes === asked.current) {
-      minutesNow.current = read.minutes
-      asked.current = null
-    }
-  }, [read.minutes, live])
-  useEffect(() => {
     if (fixed) return
-    const timer = setTimeout(() => setSaid(spoken(at, live)), 350)
+    const timer = setTimeout(() => setSaid(spoken(live ? Date.now() : at, live)), 350)
     return () => clearTimeout(timer)
     // `at` moves every minute while live; `settled` does not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settled, live, fixed])
+  const events = on.length > 0 && (
+    <div className="dayEvents">
+      {on.map((event) => (
+        <p key={event.id} className="dayEvent" role={still ? undefined : 'status'}>
+          {eventLine(event)}
+        </p>
+      ))}
+    </div>
+  )
   if (still)
     return (
       <div className="dayClock dayStill" role="group" aria-label="Time of day in Tampa">
-        <p>
+        <p className="dayBar">
           <Clock3 size={16} aria-hidden="true" /> {read.time} in Tampa · {read.phase}
         </p>
-        {on.map((event) => (
-          <p key={event.id} className="dayEvent">
-            {eventLine(event)}
-          </p>
-        ))}
+        {events}
       </div>
     )
-  const day = (by: number) => instantOf(shiftDays(wall, by))
-  function key(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key === 'Escape' && open) {
-      // Escape closes the clock and nothing else: the Village's own Escape leaves the building open.
-      e.preventDefault()
-      e.stopPropagation()
-      setOpen(false)
-      chip.current?.focus()
-      return
-    }
-    if (!(e.target as HTMLElement).matches('input[type=range]') || e.altKey || e.ctrlKey || e.metaKey) return
-    const m = minutesNow.current
+  function key(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return
+    const m = read.minutes
     const snap = (to: number) => Math.round(to / sliderStep) * sliderStep
     const to =
       e.key === 'ArrowLeft' || e.key === 'ArrowDown'
@@ -667,124 +629,46 @@ export function DayClock({
                   : undefined
     if (to === undefined) return
     e.preventDefault()
-    hold(instantOf(atMinutes(wall, Math.min(1439, Math.max(0, to)))))
+    hold(to, true)
   }
-  const state = fixed ? 'Fixed light' : live ? 'Live' : 'Chosen time'
-  // The note in full on a wide screen; on a phone, as far as its colon.
-  const [lead, rest = ''] = illustrative.split(': ')
+  const sky = skyOf(read)
+    .map((stop) => `${stop.colour} ${along(stop.share)}`)
+    .join(', ')
   return (
-    <div className="dayClock" role="group" aria-label="Time of day in Tampa" data-open={open} data-mode={fixed ? 'fixed' : live ? 'live' : 'held'} onKeyDown={key}>
+    <div className="dayClock" role="group" aria-label="Time of day in Tampa" data-mode={fixed ? 'fixed' : live ? 'live' : 'held'}>
       <div className="dayBar">
-        <button ref={chip} className="dayChip" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)} title="Time of day">
-          <Clock3 size={18} aria-hidden="true" />
-          <span className="dayRead">
-            <span className="dayTime">{fixed ? 'Fixed light' : read.time}</span>
-            {!fixed && (
-              <span className="dayPhase">
-                {read.phase}
-                {/* On a phone the badge is this one word, under the time. */}
-                <span className="dayWord"> · {live ? 'live' : 'chosen'}</span>
-              </span>
-            )}
+        {/* A date in another year is the longest thing written here. Not read out by itself: live, it would
+            speak every minute, and the slider and the line below say it when it is chosen. */}
+        <output className={date?.includes(',') ? 'dayRead long' : 'dayRead'} htmlFor="time-of-day" aria-live="off">
+          <span className="dayTime">{fixed ? 'Fixed light' : read.time}</span>
+          <span className="dayPart">
+            <span className="dayPhase">{fixed ? 'No time of day' : read.phase}</span>
+            {!fixed && date && <span className="dayDate">{date}</span>}
           </span>
-          <span className="dayMode">
-            <span className="srOnly">, </span>
-            {fixed ? 'No time of day' : state}
-          </span>
+        </output>
+        <input
+          id="time-of-day"
+          className="daySlider"
+          type="range"
+          aria-label="Time of day"
+          aria-valuetext={fixed ? 'Fixed light, no time of day' : `${read.time}, ${read.phase}${date ? ', ' + date : ''}`}
+          title={read.sunrise && read.sunset && !fixed ? `Sunrise ${read.sunrise}, sunset ${read.sunset}` : undefined}
+          min={0}
+          max={1439}
+          step={1}
+          value={read.minutes}
+          style={{ '--sky': fixed ? undefined : `linear-gradient(90deg, ${sky})` } as CSSProperties}
+          onKeyDown={key}
+          onPointerDown={() => (before.current = showing)}
+          onPointerCancel={() => onShow(before.current)}
+          // To the nearest five minutes, as the arrow keys go.
+          onChange={(e) => hold(Math.round(Number(e.target.value) / sliderStep) * sliderStep)}
+        />
+        <button className="dayNow" aria-pressed={live} aria-label="Now: follow the time in Tampa" title="Follow the time in Tampa" onClick={() => onShow({ mode: 'live' })}>
+          Now
         </button>
-        {!live && (
-          <button className="dayNow" onClick={onNow} aria-label="Now: follow the time in Tampa">
-            Now
-          </button>
-        )}
       </div>
-      {on.map((event) => (
-        <p key={event.id} className="dayEvent" role="status">
-          {eventLine(event)}
-        </p>
-      ))}
-      {open && (
-        <div className="dayPanel" id={panel}>
-          <p className="dayHead">
-            <b>Time of day in Tampa</b>
-            <span>{live ? 'Live: following the real time' : fixed ? 'Fixed light: no time of day is drawn' : 'Showing a chosen time'}</span>
-          </p>
-          <div className="dayTrack">
-            <div className="dayMarks" aria-hidden="true">
-              {read.rises !== undefined && <i style={{ left: (read.rises / 1439) * 100 + '%' }} title={'Sunrise ' + read.sunrise} />}
-              {read.sets !== undefined && <i style={{ left: (read.sets / 1439) * 100 + '%' }} title={'Sunset ' + read.sunset} />}
-            </div>
-            <input
-              type="range"
-              aria-label="Time of day"
-              aria-valuetext={`${read.time}, ${read.phase}`}
-              min={0}
-              max={1439}
-              step={1}
-              value={read.minutes}
-              onChange={(e) => hold(instantOf(atMinutes(wall, Number(e.target.value))))}
-            />
-            <div className="dayScale" aria-hidden="true">
-              {['12 AM', '6 AM', 'Noon', '6 PM', '12 AM'].map((text, i) => (
-                <span key={i} style={{ left: i * 25 + '%' }}>
-                  {text}
-                </span>
-              ))}
-            </div>
-          </div>
-          {/* The day's two facts, and beside them the one switch for what moves: on a phone the open clock lies over
-              the map it changes, so the switch shares their line and adds no height. */}
-          <div className="dayFacts">
-            {read.sunrise && read.sunset && (
-              <p className="daySun">
-                Sunrise {read.sunrise} · Sunset {read.sunset}
-              </p>
-            )}
-            {!fixed && onLife && (
-              <label className="dayLife" title={lifeNote}>
-                <b id={panel + 'life'}>Map life</b>
-                <input type="checkbox" role="switch" checked={life !== false} aria-labelledby={panel + 'life'} aria-describedby={panel + 'lifeNote'} onChange={(e) => onLife(e.target.checked)} />
-                <span className="switchTrack" aria-hidden="true" />
-                <small id={panel + 'lifeNote'} className="srOnly">
-                  {lifeNote}
-                </small>
-              </label>
-            )}
-          </div>
-          <div className="dayPicks" role="group" aria-label="Quick times">
-            {quickPicks(wall).map((pick) => (
-              <button key={pick.key} aria-pressed={!live && !fixed && Math.floor(pick.at / 60000) === Math.floor(at / 60000)} onClick={() => hold(pick.at)}>
-                {pick.label}
-              </button>
-            ))}
-          </div>
-          <div className="dayDate" role="group" aria-label="Date">
-            <button aria-label="Previous day" title="Previous day" disabled={day(-1) < bounds.from} onClick={() => hold(day(-1))}>
-              <ChevronLeft size={19} />
-            </button>
-            <output>{read.day}</output>
-            <button aria-label="Next day" title="Next day" disabled={day(1) > bounds.to} onClick={() => hold(day(1))}>
-              <ChevronRight size={19} />
-            </button>
-            <button
-              className="dayToday"
-              disabled={wall.year === today.year && wall.month === today.month && wall.day === today.day}
-              onClick={() => hold(instantOf({ year: today.year, month: today.month, day: today.day, hour: wall.hour, minute: wall.minute }))}
-            >
-              Today
-            </button>
-          </div>
-          <div className="dayFoot">
-            <button className="dayLive" aria-pressed={live} onClick={onNow}>
-              Now
-            </button>
-            <p className="dayNote">
-              The buildings are today’s on every date. {lead}
-              <span className="dayMore">: {rest.replace(/\.$/, '')}</span>.
-            </p>
-          </div>
-        </div>
-      )}
+      {events}
       <p className="srOnly" aria-live="polite">
         {said}
       </p>

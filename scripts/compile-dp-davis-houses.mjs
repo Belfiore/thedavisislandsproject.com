@@ -187,19 +187,53 @@ for (const block of conflictText.split(/\n(?=## )/)) {
 }
 for (const id of ['cfl-9401', 'cfl-9402', 'cfl-9403', 'cfl-9404']) assert.ok(conflicts.has(id), 'Missing conflict ' + id)
 
+// ── Dates ────────────────────────────────────────────────────────────────────
+// Event dates as the rest of the site gives them. An interval includes its start and excludes its end
+// at every precision, so a range stored as 1927 to 1930 reads "1927 to 1929". This script runs in Node
+// without TypeScript, so dayText, lastIncluded and eventDate are a copy of the site's helpers (eventDate
+// in src/content/creation.ts), in the form the island timeline's src/content/dates.ts gives them.
+// tests/houses.test.ts asserts the copy says every houses event as the site does.
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** "1924-10-04" → "October 4, 1924"; "1924-12" → "December 1924"; "1913" → "1913". */
+export function dayText(date) {
+  const [y, m, d] = date.split('-')
+  if (d) return `${months[+m - 1]} ${+d}, ${y}`
+  if (m) return `${months[+m - 1]} ${y}`
+  return y
+}
+/** The day before an exclusive ISO end, at the same precision. */
+export function lastIncluded(end) {
+  const parts = end.split('-').map(Number)
+  if (parts.length === 3) {
+    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] - 1))
+    return d.toISOString().slice(0, 10)
+  }
+  if (parts.length === 2) return parts[1] === 1 ? `${parts[0] - 1}-12` : `${parts[0]}-${String(parts[1] - 1).padStart(2, '0')}`
+  return String(parts[0] - 1)
+}
+/** An event's date as a reader says it: the end is exclusive, so 2015-09-02 to 2022 ends in 2021. */
+export function eventDate(start, end, precision) {
+  if (precision === 'approximate') return 'About ' + dayText(start)
+  if (precision === 'decade') return 'The ' + start.slice(0, 3) + '0s'
+  if (!end || precision === 'unknown') return dayText(start)
+  const last = lastIncluded(end)
+  const n = Math.min(last.length, start.length)
+  if (last.slice(0, n) <= start.slice(0, n)) return dayText(start)
+  const [y1, m1, d1] = start.split('-')
+  const [y2, m2, d2] = last.split('-')
+  if (d1 && d2 && y1 === y2 && m1 === m2) return `${months[+m1 - 1]} ${+d1} to ${+d2}, ${y1}`
+  if (d1 && d2 && y1 === y2) return `${months[+m1 - 1]} ${+d1} to ${months[+m2 - 1]} ${+d2}, ${y1}`
+  if (m1 && m2 && !d1 && !d2 && y1 === y2) return `${months[+m1 - 1]} to ${months[+m2 - 1]} ${y1}`
+  return `${dayText(start)} to ${dayText(last)}`
+}
+
 // ── Media ────────────────────────────────────────────────────────────────────
-const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** A photograph's date as its catalog words it, not a research interval: "c. 1926-1937" → "About 1926–1937". */
 export function dateLabel(value) {
   const v = String(value).trim()
   const day = v.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-  if (day) return `${monthNames[+day[2] - 1]} ${+day[3]}, ${day[1]}`
+  if (day) return `${months[+day[2] - 1]} ${+day[3]}, ${day[1]}`
   return v.replace(/^c\. ?/, 'About ').replace(/(\d{4})-(\d{4})/, '$1–$2').replace(/(\d{4})s$/, '$1s')
-}
-/** "1925-06-09" → "June 9, 1925"; "1925-08" → "August 1925"; a range ends with its last year. */
-export function whenLabel(start, end) {
-  const month = start.match(/^(\d{4})-(\d{2})$/)
-  const first = month ? `${monthNames[+month[2] - 1]} ${month[1]}` : dateLabel(start)
-  return end ? `${first} to ${end.slice(0, 4)}` : first
 }
 const normalAddress = (a) => a.replace(/\(.*?\)/g, '').trim().toLowerCase()
 function media(m) {
@@ -392,6 +426,13 @@ assert.ok(davisHomes.every((h) => h.tier === 1), 'Davis’s own homes are Tier 1
 const timeline = timelineRows.map((e) => {
   assert.match(e.event_id, /^evt-94\d\d$/, 'Bad event id')
   assert.match(e.start, /^\d{4}(-\d{2}(-\d{2})?)?$/, 'Bad start for ' + e.event_id)
+  const end = optional(e.end)
+  if (end) {
+    assert.match(end, /^\d{4}(-\d{2}(-\d{2})?)?$/, 'Bad end for ' + e.event_id)
+    // The end is exclusive, so it must come after the start: 1927 to 1927 holds no time at all.
+    const firstDay = (date) => (date + '-01-01').slice(0, 10)
+    assert.ok(firstDay(end) > firstDay(e.start), e.event_id + ' ends before it starts')
+  }
   const sources = cite(ids(e.source_refs, 'src-'))
   // Each event names the houses whose addresses it mentions, so the page can link them.
   // A house is named by its number and street, as in "98-100 and 129-131 W Davis Blvd".
@@ -405,10 +446,10 @@ const timeline = timelineRows.map((e) => {
   return {
     id: e.event_id,
     start: e.start,
-    end: optional(e.end),
+    end,
     precision: e.precision,
     year: +e.start.slice(0, 4),
-    label: whenLabel(e.start, optional(e.end)),
+    label: eventDate(e.start, end, e.precision),
     title: e.title,
     houses: named,
     sources,

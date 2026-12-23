@@ -1,0 +1,37 @@
+{
+  "cfl-0001": {
+    "sides": "Primary maps (T177 1879; USGS 1921) and the 1924 Supreme Court opinion say Depot Key (large) and Grassy Island (small). Burgert captions say Big Island and Little Grassy Island. Covington and Kite-Powell say Big Grassy and Little Grassy. The City web page says Big Grassy Key and Little Grassy Key.",
+    "why": "The register's \"current site story\" is this site's earlier text, removed on December 15, 2026, which said Big Grassy Key and Little Grassy Key. The site no longer does, and its creation series says no period record uses the name, so the sentence is no longer true."
+  },
+  "cfl-0005": {
+    "status": "Leaning to cubic yards (interpretation).",
+    "why": "The register's status ends \"Keep both.\", an instruction to the editors, not a finding."
+  },
+  "cfl-0012": {
+    "status": "Date part leaning resolved, architect still open. Kite-Powell's dicivic.org article 'Davis Islands in the 1950s' also names M. Leo Elliott as the Bay Isle architect. That is a second secondary source for Elliott, not primary evidence; it may repeat the same tradition. Burgert views show the building in scaffolding on 13 Jan 1926 and complete on 16 Jun 1926 (identification by massing, interpretation). That fits the NRHP (begun Aug 1925, ready Apr 1926) and not a 1925 completion. An earlier search found no primary evidence on the architect. Elliott's proposal may have been an unbuilt scheme.",
+    "why": "Leaves out the research batch labels and asset ids, words the instruction to keep Elliott's proposal as the finding it rests on, and drops a note asking for a review of a record this site does not have."
+  },
+  "cfl-0014": {
+    "title": "When the airport opened",
+    "sides": "Kite-Powell: begun June 1934, operating early 1937, terminal of Florida Keys limestone completed 1938. Covington: opened 1936.",
+    "reason": "",
+    "status": "Open.",
+    "why": "The register's second question, the terminal's stone, sets Kite-Powell's limestone against this site's earlier text, removed on December 15, 2026, which called the terminal coquina. That is not a source, and the status is a note to the editors. The site now says limestone, as Kite-Powell does, on the airport card and in the airport chapter. Among the sources, only the opening date is in dispute."
+  },
+  "cfl-0040": {
+    "sides": "A group member comment recalls a bowling alley 'that burned to the ground. 50's to 60'' (original text kept). USF titles a 1967 Gandy photo 'Davis Islands Coliseum Bowling Demolition, Tampa'. The Coliseum building record said it burned in the 1970s (source since rechecked).",
+    "why": "Leaves out the research ids and a note that corrects a link in another research record."
+  },
+  "cfl-1211": {
+    "status": "Open. The contemporary 1927 figure is preferred for the opening announcement, and the others are kept.",
+    "why": "The register words the preference as an instruction to the editors."
+  },
+  "cfl-9501": {
+    "sides": "A primary-sourced catalog record and the HCPLC Burgert Brothers dedication photo date the permanent Davis Islands Bridge dedication by Mayor D.B. McKay to 16 May 1928. Rodney Kite-Powell's secondary essay on dicivic.org states \"dedicated in 1929.\"",
+    "why": "Leaves out the research ids, one of which (the catalog record's) is not in parentheses."
+  },
+  "cfl-9903": {
+    "status": "Open. It cannot be resolved from surviving records.",
+    "why": "The rest of the register's status tells the editors to present every account with its sources, which How we know does."
+  }
+}
