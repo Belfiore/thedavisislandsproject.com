@@ -438,7 +438,7 @@ function dress(form: Form, crown: Crown, near: boolean) {
     const height = clamp((c[1] - crown.low) / (top - crown.low), 0, 1)
     // One card in eight is a hollow where the shade inside the crown shows through.
     const grain = chance(seed + lobe, Math.round(key * 9973), 8)
-    const light = (near ? 0.24 : 0.28) + 0.33 * height + 0.28 * Math.max(0, ny) - 0.55 * Math.min(0.8, crowded) + 0.3 * (grain - 0.35) - (grain < 0.12 ? 0.22 : 0) + 0.14 * (chance(seed, lobe, 9) - 0.5)
+    const light = (near ? 0.3 : 0.32) + 0.25 * Math.pow(height, 0.7) + 0.27 * Math.max(0, ny) - 0.55 * Math.min(0.8, crowded) + 0.3 * (grain - 0.35) - (grain < 0.12 ? 0.22 : 0) + 0.14 * (chance(seed, lobe, 9) - 0.5)
     const spin = key * 71,
       bough = Math.floor(chance(seed + lobe, Math.round(key * 9973), 5) * 3)
     const wide = size * (0.82 + 0.36 * chance(seed + lobe, Math.round(key * 9973), 6))
@@ -468,10 +468,12 @@ const shapes: Record<Kind, Shape[]> = {
     { low: 0.44, natural: 1.34 },
     { low: 0.5, natural: 1.66 },
     { low: 0.74, natural: 2.55 },
+    { low: 0.5, natural: 1.58 },
   ],
   broadleaf: [
     { low: 0.66, natural: 2.12 },
     { low: 0.6, natural: 2.72 },
+    { low: 0.7, natural: 2.2 },
   ],
   sabal: [
     { low: 3.5, natural: 5.1 },
@@ -508,8 +510,9 @@ const shapes: Record<Kind, Shape[]> = {
 
 /**
  * A live oak: a short thick trunk, limbs reaching out low, and a broad dome of several boughs at
- * uneven heights with shade between them. There are three: a wide old dome, a lopsided one with a
- * high shoulder, and an upright young tree, chosen by the crown's own shape (formFor).
+ * uneven heights with shade between them. There are four: a wide old dome, a lopsided one with a
+ * high shoulder, an upright young tree, and an open one whose boughs stand apart with daylight
+ * between them, chosen by the crown's own shape (formFor).
  */
 export function oak(near: boolean, which = 0) {
   const form = new Form()
@@ -543,6 +546,26 @@ export function oak(near: boolean, which = 0) {
       reach: 5,
       seed: 83,
     },
+    {
+      lobes: [
+        { at: [-0.3, 1.0, -0.2], r: [0.42, 0.31, 0.38] },
+        { at: [0.34, 1.14, -0.3], r: [0.37, 0.28, 0.32] },
+        { at: [0.54, 0.86, 0.24], r: [0.33, 0.24, 0.39] },
+        { at: [-0.12, 1.08, 0.4], r: [0.38, 0.28, 0.3] },
+        { at: [-0.66, 0.76, 0.26], r: [0.3, 0.2, 0.3] },
+        { at: [0.04, 0.8, -0.74], r: [0.31, 0.2, 0.25] },
+        { at: [-0.62, 0.82, -0.52], r: [0.25, 0.18, 0.27] },
+        { at: [0.76, 0.72, -0.2], r: [0.25, 0.17, 0.22] },
+        { at: [0.2, 0.74, 0.76], r: [0.27, 0.17, 0.22] },
+        { at: [0.08, 1.36, 0.02], r: [0.27, 0.21, 0.29] },
+      ],
+      body: [14, 1],
+      low: 0.5,
+      fork: 0.4,
+      thick: 0.085,
+      reach: 9,
+      seed: 97,
+    },
   ]
   const o = crowns[which % crowns.length]
   const { fork, thick } = o
@@ -551,8 +574,8 @@ export function oak(near: boolean, which = 0) {
   if (near) form.stem([foot, [0.012, fork * 0.3, 0.004], head], [thick * 1.5, thick, thick * 0.86], 6, [dark, wood, wood])
   else form.stem([foot, head], [thick * 1.1, thick * 0.86], 3, [dark, wood])
   limbs(form, [0.02, fork * 0.92, 0.01], o.lobes.slice(0, near ? o.reach : 0), thick * 0.62, wood, near)
-  dress(form, { ...o, tones: greens.oak, cards: [276, which % 3 === 2 ? 58 : 52], size: [0.178, 0.28] }, near)
-  return form.fit(shapes.oak[which % 3], tallOf('oak'))
+  dress(form, { ...o, tones: greens.oak, cards: [276, which % 4 === 2 ? 58 : 52], size: [which % 4 === 3 ? 0.164 : 0.178, 0.28] }, near)
+  return form.fit(shapes.oak[which % 4], tallOf('oak'))
 }
 
 /** A broadleaf tree that is not an oak: rounder, more upright, one dense crown on a clear trunk. */
@@ -572,7 +595,22 @@ function broadleaf(near: boolean, which = 0) {
       low: 0.6,
       seed: 137,
     },
-  ][which % 2] as Omit<Crown, 'tones' | 'cards' | 'size'>
+    {
+      // A loose crown on forked limbs: camphor, elm and the like, never one ball.
+      lobes: [
+        { at: [0.1, 1.62, -0.12] as V, r: [0.5, 0.44, 0.48] as V },
+        { at: [-0.44, 1.3, 0.2] as V, r: [0.42, 0.36, 0.46] as V },
+        { at: [0.5, 1.2, 0.3] as V, r: [0.4, 0.34, 0.36] as V },
+        { at: [0.42, 1.08, -0.5] as V, r: [0.36, 0.3, 0.38] as V },
+        { at: [-0.4, 1.0, -0.52] as V, r: [0.38, 0.3, 0.34] as V },
+        { at: [-0.02, 1.02, 0.66] as V, r: [0.34, 0.26, 0.28] as V },
+        { at: [-0.2, 1.9, 0.18] as V, r: [0.32, 0.28, 0.34] as V },
+      ],
+      body: [9, 2],
+      low: 0.7,
+      seed: 151,
+    },
+  ][which % 3] as Omit<Crown, 'tones' | 'cards' | 'size'>
   form.stem(
     [
       [0, 0, 0],
@@ -585,7 +623,7 @@ function broadleaf(near: boolean, which = 0) {
   )
   if (near) limbs(form, [0, 0.6, 0], o.lobes.slice(1, 6), 0.04, wood, near)
   dress(form, { ...o, tones: greens.broadleaf, cards: [230, 50], size: [0.185, 0.31] }, near)
-  return form.fit(shapes.broadleaf[which % 2])
+  return form.fit(shapes.broadleaf[which % 3])
 }
 
 /** A crape myrtle: many thin pale stems spreading from one foot like a vase, and a light crown over them. */
@@ -938,8 +976,8 @@ const makes = (draw: (near: boolean, which: number) => Form, count = 1): Make[] 
  * eye and across a close view, and one mass for the view of the whole island.
  */
 export const forms: Record<Kind, { models: Make[]; dot?: () => Form }> = {
-  oak: { models: makes(oak, 3), dot: () => mass([0, 1.0, 0], [1, 0.5, 1], greens.oak, 1, 1.62) },
-  broadleaf: { models: makes(broadleaf, 2), dot: () => mass([0, 1.2, 0], [1, 0.8, 1], greens.broadleaf, 2, 1) },
+  oak: { models: makes(oak, 4), dot: () => mass([0, 1.0, 0], [1, 0.5, 1], greens.oak, 1, 1.62) },
+  broadleaf: { models: makes(broadleaf, 3), dot: () => mass([0, 1.2, 0], [1, 0.8, 1], greens.broadleaf, 2, 1) },
   sabal: { models: makes(sabal, 2), dot: () => star(5, greens.sabal, 0.9, 0.36) },
   royal: { models: makes(royal), dot: () => star(5, greens.royal, 0.5, 0.2) },
   coconut: { models: makes(coconut, 2), dot: () => star(4, greens.coconut, 0.6, 0.22) },
@@ -993,10 +1031,14 @@ export function formFor(p: Plant) {
   const by = placed(p, 41)
   const { radius, height } = extent(p)
   const slender = height / radius
-  if (p.kind === 'oak') return slender > 2.3 ? 2 : slender > 1.9 && by < 0.4 ? 2 : by < (slender < 1.5 ? 0.7 : 0.4) ? 0 : 1
+  if (p.kind === 'oak') {
+    if (slender > 2.3 || (slender > 1.9 && by < 0.4)) return 2
+    const pick = placed(p, 43)
+    return pick < (slender < 1.5 ? 0.32 : 0.2) ? 0 : pick < (slender < 1.5 ? 0.54 : 0.58) ? 1 : 3
+  }
   if (p.kind === 'conifer') return slender > 6 || (slender > 4.6 && by < 0.3) ? 1 : 0
-  // One broadleaf is round and the other half as tall again.
-  if (p.kind === 'broadleaf') return slender > 3.4 ? 1 : slender < 2.2 ? 0 : by < 0.5 ? 1 : 0
+  // One broadleaf is round, one half as tall again, and one loose.
+  if (p.kind === 'broadleaf') return slender > 3.4 ? 1 : slender < 2.2 ? (by < 0.45 ? 0 : 2) : by < 0.36 ? 1 : by < 0.62 ? 0 : 2
   return Math.floor(by * forms[p.kind].models.length)
 }
 /** How a plant is turned, sized and placed: the matrix that carries its model to its place. */
@@ -1007,7 +1049,9 @@ export function placing(p: Plant, ground = 0.5) {
   if (p.kind === 'hedge') return m.compose(at, turn, new T.Vector3(p.size, p.tall ?? 1.1, p.wide ?? 0.9))
   const { radius, height } = extent(p)
   const high = height / tallOf(p.kind)
-  m.compose(at, turn, new T.Vector3(radius, high, radius))
+  // No crown is as wide one way as the other: up to a tenth more and as much less, over the same ground.
+  const oval = p.kind === 'oak' || p.kind === 'broadleaf' ? 1 + 0.22 * (placed(p, 42) - 0.5) : 1
+  m.compose(at, turn, new T.Vector3(radius * oval, high, radius / oval))
   if (p.kind === 'shrub' || p.kind === 'mangrove') return m
   if (p.foot) {
     // The trunk was seen: the tree leans from there to its crown, as far over as a tree of its height stands.

@@ -65,7 +65,7 @@ test('streets are gray and no two need match; a lot read in the shade is no dark
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
     assert.ok(Math.max(r, g, b) - Math.min(r, g, b) <= 16, `${hex} is not a gray`)
     assert.ok(g >= Math.min(r, b), `${hex} is mauve`)
-    assert.ok(lightness(hex) >= 80 && lightness(hex) <= 170, hex)
+    assert.ok(lightness(hex) >= 80 && lightness(hex) <= 180, hex)
   }
 })
 

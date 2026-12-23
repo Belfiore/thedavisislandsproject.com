@@ -293,7 +293,7 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
   let bay: (typeof walls)[number] | undefined
   if (cars) {
     const want = cars >= 2 ? 4.9 : 2.6
-    const room = walls.filter((w) => !w.shut && w.s.long >= 3 && (f.drive || !front || w.facing > -0.3))
+    const room = walls.filter((w) => !w.shut && w.s.long >= 3 && w.high - w.low > 2.5 && (f.drive || !front || w.facing > -0.3))
     const far = (w: (typeof walls)[number]) => {
       const p = w.s.at(w.s.long / 2, 0)
       return f.drive ? Math.hypot(p[0] - f.drive[0], p[1] - f.drive[1]) - Math.min(w.s.long, 6) * 0.3 : (most - w.ahead) * 0.7 - w.facing * 3 + Math.abs(w.s.long - want - 1.4) * 0.4

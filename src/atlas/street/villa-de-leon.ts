@@ -12,12 +12,14 @@
 // part with its source, is in data/scene/looks-by-hand-2026.json.
 //
 // Coordinates are metres east and north in the scene (north is -z), and heights are metres above
-// the ground at the court.
-import { type Finish, type Model, type Provenance, Tools } from './parts'
-import { bars, cap, casement, cornice, dark, french, grown, hip, hoop, level, parapet, shed, sill, wall, type Hole, type XY } from './masonry'
+// the sidewalk on the west. The court is a level platform 0.68 m over it, held by the garden wall.
+import { ShapeUtils, Vector2 } from 'three'
+import { glass, type Finish, type Model, type Provenance, Tools } from './parts'
+import { bars, casement, dark, grown, hoop, level, parapet, shed, sill, wall, type Hole, type XY } from './masonry'
 import { Side, shaded } from './house'
 import type { V } from './route'
-import type { Plant } from '../flora'
+import { chance, type Plant } from '../flora'
+import { laid } from '../surface'
 
 export const villaDeLeon = 'osm-522963576'
 const from: Provenance = {
@@ -29,10 +31,14 @@ const from: Provenance = {
 /** The height of the lawn in the scene: y is up. */
 const lawn = 0.5
 const frame = (x: number, y: number, z: number): V => [x, lawn + z, -y]
+/** How far the court lies above the sidewalk (lidar: 0.65 to 0.69 all over it). */
+export const terrace = 0.68
 
 export type Tint = { wall: string; trim: string; tile: string; deck: string }
+/** Molded cornices, the iron of gate and rails, cast stone, sashes a little cooler than the trim, flagstone and its joints. */
+export const paints = { cornice: '#ede2ce', iron: '#edebe4', stone: '#efe9dd', sash: '#dfe6e2', flag: '#b9ad9a', joint: '#cbc2b0', brick: '#7a463c', step: '#a4705c' }
 
-// Corners of the walls. A tiled eave reaches 0.36 m past them.
+// Corners of the walls. A tiled eave reaches 0.45 m past them.
 const front = (m: number, back = 0): XY => [-161.55 + 0.968 * m + 0.25 * back, 1490.06 + 0.25 * m - 0.968 * back]
 const P: Record<string, XY> = {
   // The boulevard side, from the gable to the east corner, and round the back.
@@ -44,51 +50,267 @@ const P: Record<string, XY> = {
   c1: [-171.8, 1501.5], c2: [-172.3, 1495.6], c3: [-168.55, 1490.35], e1: [-155.3, 1494.35], e2: [-155.25, 1501.85], g1: [-158.35, 1504.95],
 }
 const [west, east] = [front(-4.2), front(4.2)]
-const storey = [0.32, 3.6, 6.95, 10.15]
-const eave = 10.2,
+const share = 3.45
+/** The belvedere over the west wing, from its northwest corner by way of the street and the court. */
+const room: XY[] = [[-176.1, 1501.9], [-176.95, 1496.6], [-172.35, 1495.75], [-171.8, 1501.5]]
+const storey = [1.1, 4.15, 7.2, 10.35]
+const eave = 10.05,
   roof = 10.65,
-  coping = 11.5
+  coping = 11.5,
+  /** The high edge of the tiled slopes along the court. */
+  crest = 10.95,
+  over = 0.45
+const high = 13.1,
+  top = 16.05
+
+/** Every eave that faces the court, from left to right as seen from it, with its height: a molded cornice runs along each. */
+export const courtEaves: { name: string; line: XY[]; z: number }[] = [
+  { name: 'east wing', line: [P.g1, P.e2, P.e1], z: eave },
+  { name: 'west wing', line: [P.c3, P.c2], z: eave },
+  { name: 'center', line: [east, front(-4.2 + share)], z: high },
+  { name: 'belvedere', line: [room[2], room[3]], z: 12.85 },
+  { name: 'north block', line: [P.c1, P.w2, P.w1], z: 7 },
+]
+
+const long = (a: XY, b: XY) => Math.hypot(b[0] - a[0], b[1] - a[1])
+const mix = (a: XY, b: XY, k: number): XY => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]
+/** A tone with each of its channels multiplied. */
+const times = (hex: string, by: [number, number, number]) => '#' + by.map((k, i) => Math.round(Math.min(255, parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) * k)).toString(16).padStart(2, '0')).join('')
+/** The crowns of the tiles as the roof's shader lights them (surface.ts), no two fired alike. */
+const crowns = (tile: string) => [times(tile, [1.36, 1.24, 1.12]), times(tile, [1.25, 1.12, 1]), times(tile, [1.42, 1.34, 1.24]), times(tile, [1.15, 1, 0.9])]
+
+// ---- Tiles.
+/**
+ * The tile ends along the eave from a to b (outside on the right), scalloped over the cornice.
+ * Each sits on a crown that the roof's shader draws, juts a hand past the edge, and sinks into
+ * the slope, which climbs `rise` metres for every metre inward.
+ */
+function ends(t: Tools, tile: string, a: XY, b: XY, z: number, rise: number, clear = 0.12) {
+  const l = long(a, b),
+    u: XY = [(b[0] - a[0]) / l, (b[1] - a[1]) / l],
+    pitch = laid['barrel-tile']!.piece[0],
+    tones = crowns(tile),
+    n = 4
+  const start = a[0] * -u[0] - a[1] * u[1]
+  for (let k = Math.floor((start - l) / pitch) - 1; k * pitch < start; k++) {
+    const m = start - pitch * (k + 0.5)
+    if (m < clear || m > l - clear) continue
+    // `out` is measured from the edge, outward.
+    const at = (out: number, r: number, i: number): V => {
+      const [c, s] = [Math.cos((Math.PI * i) / n), Math.sin((Math.PI * i) / n)]
+      return [a[0] + u[0] * (m + r * c) + u[1] * out, a[1] + u[1] * (m + r * c) - u[0] * out, z - out * rise + r * s * 1.1]
+    }
+    const tone = tones[Math.floor(chance(k, Math.round(a[0] * 10), 5) * tones.length)]
+    for (let i = 0; i < n; i++) {
+      t.quad(tone, at(0.07, 0.125, i), at(0.07, 0.125, i + 1), at(-0.62, 0.05, i + 1), at(-0.62, 0.05, i))
+      if (i) t.quad(shaded(tile, -0.5), at(0.07, 0.125, 0), at(0.07, 0.125, i), at(0.07, 0.125, i + 1))
+    }
+  }
+}
+/** Half-round tiles laid one over the next along a line where slopes meet, or along an edge. */
+function ridge(t: Tools, tile: string, a: V, b: V, r = 0.14) {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
+    flat = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+  const side: XY = [(b[1] - a[1]) / flat, -(b[0] - a[0]) / flat],
+    tones = crowns(tile),
+    count = Math.max(1, Math.round(l / 0.42)),
+    n = 4
+  for (let k = 0; k < count; k++) {
+    const at = (along: number, r: number, i: number): V => {
+      const [c, s, m] = [Math.cos((Math.PI * i) / n) * r, Math.sin((Math.PI * i) / n) * r, along / count]
+      return [a[0] + (b[0] - a[0]) * m + side[0] * c, a[1] + (b[1] - a[1]) * m + side[1] * c, a[2] + (b[2] - a[2]) * m + s - 0.03]
+    }
+    const tone = tones[Math.floor(chance(k, Math.round(a[0] * 10), Math.round(a[1] * 10)) * tones.length)]
+    for (let i = 0; i < n; i++) {
+      t.quad(tone, at(k, r, i), at(k, r, i + 1), at(k + 1, r * 0.82, i + 1), at(k + 1, r * 0.82, i))
+      if (i) t.quad(shaded(tile, -0.4), at(k, r, 0), at(k, r, i), at(k, r, i + 1))
+    }
+  }
+}
+/** The edge of the tiles along an eave: the shade under them and their ends. */
+function edge(t: Tools, tile: string, line: XY[], z: number, rise: number, open = true) {
+  hoop(t, shaded(tile, -0.45), line, z - 0.05, line, z, open)
+  for (let i = 0; i < line.length - (open ? 1 : 0); i++) ends(t, tile, line[i], line[(i + 1) % line.length], z, rise)
+}
+/**
+ * A hipped roof over four corners (counter-clockwise from above), its ridge along the first side,
+ * as in masonry.ts, with the ends of its tiles and laid ridges. `hips` is 0 where an end runs into
+ * a taller wall.
+ */
+function hipped(t: Tools, tile: string, ring: XY[], z: number, peak: number, hips: [number, number] = [1, 1]) {
+  const [a, b, c, d] = grown(ring, over)
+  const [m0, m1] = [mix(a, d, 0.5), mix(b, c, 0.5)]
+  const run = long(m0, m1),
+    half = Math.min(0.49, long(a, d) / 2 / run),
+    rise = (peak - z) / (long(a, d) / 2)
+  const [p, q]: V[] = [[...mix(m0, m1, half * hips[0]), peak], [...mix(m1, m0, half * hips[1]), peak]]
+  const low = (at: XY): V => [...at, z]
+  t.quad(tile, low(a), low(b), q, p)
+  t.quad(tile, low(c), low(d), p, q)
+  edge(t, tile, [a, b], z, rise)
+  edge(t, tile, [c, d], z, rise)
+  for (const [from, to, tip, on] of [[d, a, p, hips[0]], [b, c, q, hips[1]]] as [XY, XY, V, number][]) {
+    if (!on) continue
+    t.quad(tile, low(from), low(to), tip)
+    edge(t, tile, [from, to], z, (peak - z) / (half * run))
+    for (const corner of [from, to]) ridge(t, tile, low(corner), tip)
+  }
+  if (long([p[0], p[1]], [q[0], q[1]]) > 0.3) ridge(t, tile, p, q)
+}
+
+// ---- Moldings.
+/** The cornice from the wall to its front edge: how far out, how far below the eave, and how light the step is. */
+const molding: [out: number, down: number, light?: number][] = [[0.005, 0.52], [0.08, 0.5, -0.16], [0.085, 0.41], [0.13, 0.38, -0.12], [0.2, 0.3, -0.05], [0.32, 0.24, -0.09], [0.38, 0.22, -0.14], [0.42, 0.05]]
+/** The deep molded cornice under a tiled eave, half a metre high, leaning out over the wall to a front edge that the tiles stand on. */
+function crown(t: Tools, ring: XY[], z: number, open = true) {
+  const rows = molding.map(([out, down]) => ({ line: grown(ring, out, open), z: z - down }))
+  for (let i = 1; i < rows.length; i++) hoop(t, shaded(paints.cornice, molding[i][2] ?? 0), rows[i - 1].line, rows[i - 1].z, rows[i].line, rows[i].z, open)
+  // Its cut ends, and its top, which the tiles reach a little past.
+  const last = rows[rows.length - 1]
+  if (open) for (const k of [0, ring.length - 1]) for (let i = 1; i < rows.length; i++) t.quad(paints.cornice, [...ring[k], last.z], [...rows[i - 1].line[k], rows[i - 1].z], [...rows[i].line[k], rows[i].z])
+}
+/** A row of small brackets under a boarded eave, and the white edge of the boards. */
+function bracketed(t: Tools, color: string, ring: XY[], z: number, pace: number) {
+  const out = grown(ring, over - 0.03)
+  hoop(t, color, out, z - 0.17, out, z - 0.05)
+  hoop(t, shaded(color, -0.08), ring, z - 0.17, out, z - 0.17)
+  ring.forEach((a, i) => {
+    const s = new Side(t, a, ring[(i + 1) % ring.length])
+    const n = Math.round(s.long / pace)
+    for (let k = 0; k < n; k++) {
+      const [l, r] = [(s.long * (k + 0.5)) / n - 0.07, (s.long * (k + 0.5)) / n + 0.07]
+      // Each is a block with its foot cut back to the wall.
+      s.pane(color, l, r, z - 0.29, z - 0.17, 0.35)
+      t.quad(shaded(color, -0.1), s.at(l, z - 0.29, 0.35), s.at(r, z - 0.29, 0.35), s.at(r, z - 0.45, 0.02), s.at(l, z - 0.45, 0.02))
+      for (const m of [l, r]) t.quad(shaded(color, -0.05), s.at(m, z - 0.17), s.at(m, z - 0.17, 0.35), s.at(m, z - 0.29, 0.35), s.at(m, z - 0.45, 0.02))
+    }
+  })
+}
+/** A molded sill: a slab with a hollow under it. */
+function ledge(s: Side, l: number, r: number, z: number, color: string, proud = 0.2, tall = 0.16) {
+  const lip = tall * 0.45,
+    foot = proud * 0.35
+  s.block(color, l, r, z - lip, z, proud)
+  s.t.quad(shaded(color, -0.14), s.at(l, z - lip, proud), s.at(r, z - lip, proud), s.at(r - 0.05, z - tall, foot), s.at(l + 0.05, z - tall, foot))
+  for (const [m, k] of [[l, 0.05], [r, -0.05]]) s.t.quad(shaded(color, -0.08), s.at(m, z - lip), s.at(m, z - lip, proud), s.at(m + k, z - tall, foot), s.at(m + k, z - tall))
+}
+/** A turned post standing against a wall: its middle, how far it stands out, and its radius at each height. */
+function turned(s: Side, color: string, m: number, out: number, shape: [z: number, r: number][], n = 6) {
+  const at = (i: number, k: number) => s.at(m + shape[k][1] * Math.cos((i * 2 * Math.PI) / n), shape[k][0], out + shape[k][1] * Math.sin((i * 2 * Math.PI) / n))
+  for (let k = 0; k + 1 < shape.length; k++) for (let i = 0; i < n; i++) s.t.quad(color, at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1))
+}
+/** An oval plate standing off a wall. */
+function plate(s: Side, color: string, m: number, z: number, wide: number, tall: number, proud: number, back = 0, n = 12) {
+  const at = (i: number, out: number) => s.at(m + (wide / 2) * Math.cos((i * 2 * Math.PI) / n), z + (tall / 2) * Math.sin((i * 2 * Math.PI) / n), out)
+  for (let i = 0; i < n; i++) {
+    s.t.quad(color, s.at(m, z, proud), at(i, proud), at(i + 1, proud))
+    s.t.quad(shaded(color, -0.1), at(i, back), at(i + 1, back), at(i + 1, proud), at(i, proud))
+  }
+}
+/** An S scroll of flat bar, its upper hook open to the right, or its mirror image where `wide` is negative. */
+function scroll(s: Side, color: string, m: number, z: number, wide: number, tall: number, proud: number, bar = 0.022) {
+  const r = Math.abs(wide) / 2,
+    flip = Math.sign(wide),
+    up = tall / 2 - r
+  const path = [...[-60, 0, 55, 110, 165].map((a) => [a, up]), ...[-15, -70, -125, -180, -240].map((a) => [a, -up])].map(([a, c]): XY => [m + flip * r * Math.cos((a * Math.PI) / 180), z + c + r * Math.sin((a * Math.PI) / 180)])
+  for (let i = 0; i + 1 < path.length; i++) {
+    const [[a, b], [c, d]] = [path[i], path[i + 1]]
+    const l = Math.hypot(c - a, d - b) || 1,
+      [x, y] = [((d - b) / l) * (bar / 2), (-(c - a) / l) * (bar / 2)]
+    s.t.quad(color, s.at(a - x, b - y, proud), s.at(c - x, d - y, proud), s.at(c + x, d + y, proud), s.at(a + x, b + y, proud))
+  }
+}
+
+// ---- What is set in the walls.
+/** A room air conditioner hung in a window, on two struts. */
+function cooler(s: Side, m: number, z: number) {
+  s.block('#cfcec6', m - 0.31, m + 0.31, z, z + 0.42, 0.44, -0.1)
+  s.t.quad('#8f918b', s.at(m - 0.31, z), s.at(m + 0.31, z), s.at(m + 0.31, z, 0.44), s.at(m - 0.31, z, 0.44))
+  s.pane('#83867f', m - 0.26, m + 0.26, z + 0.05, z + 0.37, 0.445)
+  for (let i = 0; i < 4; i++) s.pane('#b4b5ad', m - 0.26, m + 0.26, z + 0.09 + i * 0.08, z + 0.115 + i * 0.08, 0.45)
+  for (const k of [-0.31, 0.31]) s.t.quad('#8c8f88', s.at(m + k * 1.01, z + 0.08, 0.1), s.at(m + k * 1.01, z + 0.08, 0.38), s.at(m + k * 1.01, z + 0.34, 0.38), s.at(m + k * 1.01, z + 0.34, 0.1))
+}
+/** A pair of French doors: one light over a barred panel in each leaf, a flat white rail before them, and their molded sill. */
+function doors(s: Side, h: Hole, trim: string, rail = paints.iron) {
+  const back = -(h.deep ?? 0.2),
+    { sash } = paints
+  dark(s, h, sash)
+  const leaf = (h.wide - 0.12) / 2,
+    mid = h.z + h.high * 0.5
+  for (const k of [-1, 1]) {
+    const [l, r] = [h.m + (k < 0 ? -leaf : 0.02) + 0.09, h.m + (k < 0 ? -0.02 : leaf) - 0.09]
+    s.pane(glass, l, r, mid + 0.05, h.z + h.high - 0.17, back + 0.015)
+    s.pane(sash, l, r, mid + (h.high * 0.5 - 0.12) / 2 - 0.015, mid + (h.high * 0.5 - 0.12) / 2 + 0.015, back + 0.025)
+    s.pane('#8d9b9c', l, r, h.z + 0.24, mid - 0.09, back + 0.015)
+    for (let i = 1; i < 5; i++) s.pane(sash, l + ((r - l) * i) / 5 - 0.018, l + ((r - l) * i) / 5 + 0.018, h.z + 0.24, mid - 0.09, back + 0.025)
+  }
+  s.pane(shaded(sash, -0.4), h.m - 0.012, h.m + 0.012, h.z + 0.04, h.z + h.high - 0.06, back + 0.02)
+  const [l, r] = [h.m - h.wide / 2, h.m + h.wide / 2]
+  ledge(s, l - 0.18, r + 0.18, h.z, trim, 0.22, 0.17)
+  grille(s, rail, l - 0.03, r + 0.03, h.z + 0.01, h.z + 0.98, 0.14, 0.095)
+}
+/** Upright bars of white iron between two rails, returned to the wall at both ends. */
+function grille(s: Side, color: string, l: number, r: number, z0: number, z1: number, out: number, pace: number) {
+  bars(s, l, r, z0, z1, out, color, pace)
+  for (const m of [l, r]) for (const z of [z0 + 0.05, z1 - 0.045]) s.t.quad(color, s.at(m, z), s.at(m, z, out), s.at(m, z + 0.045, out), s.at(m, z + 0.045))
+}
+/** The line where a wall meets the ground: a low plinth, left out at the doors. */
+function plinth(t: Tools, wallTone: string, a: XY, b: XY, ground: number, gaps: [from: number, to: number][] = []) {
+  const s = new Side(t, a, b)
+  let m = 0
+  for (const [l, r] of [...gaps, [s.long, s.long]]) {
+    if (l - m > 0.05) {
+      s.block(shaded(wallTone, -0.13), m, l, ground - 0.2, ground + 0.26, 0.045)
+      s.pane(shaded(wallTone, -0.3), m, l, ground - 0.2, ground + 0.06, 0.05)
+    }
+    m = r
+  }
+}
+/** Brick steps down from a door: `rises` of them from the floor to the ground. */
+function steps(s: Side, m: number, wide: number, floor: number, ground: number, rises = 2, tread = 0.32) {
+  for (let k = 0; k < rises; k++) s.block(k % 2 ? shaded(paints.step, -0.08) : paints.step, m - wide / 2, m + wide / 2, ground - 0.2, floor - ((floor - ground) * k) / rises, 0.62 + tread * k)
+}
 
 export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
-  const tools = (name: string) => {
-    const t = new Tools(model, 'Villa de Leon • ' + name, id, frame)
+  const { wall: pink, trim, tile, deck } = tint
+  const { sash, stone } = paints
+  const made: Record<string, Finish> = { [pink]: 'stucco', [tile]: 'barrel-tile', [deck]: 'membrane' }
+  // Tiles that are modeled carry no drawn ones.
+  for (const tone of [...crowns(tile), shaded(tile, -0.4), shaded(tile, -0.45), shaded(tile, -0.5)]) made[tone] = 'concrete'
+  const tools = (name: string, ground = 0) => {
+    const t = new Tools(model, 'Villa de Leon • ' + name, id, ground ? (x, y, z) => frame(x, y, z + ground) : frame)
     t.part.from = from
-    const made: Record<string, Finish> = { [tint.wall]: 'stucco', [tint.tile]: 'barrel-tile', [tint.deck]: 'membrane' }
-    t.part.finish = made
+    t.part.finish = { ...made }
     return t
   }
-  const { wall: pink, trim, tile, deck } = tint
-  const cream = '#e3d9cc',
-    iron = '#f3f1ea'
   const foot = -0.35
 
   // ---- The three-storey ring under its white roofs.
   const t = tools('walls')
-  const plain = (a: XY, b: XY, top: number | [number, number], holes: Hole[] = []) => wall(t, pink, a, b, foot, top, holes)
+  const plain = (a: XY, b: XY, high: number | [number, number], holes: Hole[] = []) => wall(t, pink, a, b, foot, high, holes)
   /** Windows given by their middle, a storey and a size, set in a wall and filled. */
-  const windows = (a: XY, b: XY, top: number | [number, number], list: [m: number, floor: number, wide: number, high: number, up?: number][], leaves = 2) => {
-    const holes = list.map(([m, floor, wide, high, up = 1]): Hole => ({ m, z: storey[floor] + up, wide, high }))
-    const s = plain(a, b, top, holes)
+  const windows = (a: XY, b: XY, high: number | [number, number], list: [m: number, floor: number, wide: number, high: number, up?: number][], leaves = 2) => {
+    const holes = list.map(([m, floor, wide, high, up = 0.95]): Hole => ({ m, z: storey[floor] + up, wide, high, deep: 0.2 }))
+    const s = plain(a, b, high, holes)
     holes.forEach((h, i) => {
-      casement(s, h, trim, h.wide > 1.3 ? leaves * 2 : h.wide < 0.6 ? 1 : leaves, 3, i % 3 === 1 ? 0.45 : i % 5 === 0 ? 0.3 : 0)
-      sill(s, h.m - h.wide / 2 - 0.12, h.m + h.wide / 2 + 0.12, h.z, trim, 0.1, 0.12)
+      casement(s, h, sash, h.wide > 1.3 ? leaves * 2 : h.wide < 0.6 ? 1 : leaves, 3, i % 3 === 1 ? 0.45 : i % 5 === 0 ? 0.3 : 0)
+      sill(s, h.m - h.wide / 2 - 0.12, h.m + h.wide / 2 + 0.12, h.z, trim, 0.13, 0.14)
     })
     return s
   }
-  const long = (a: XY, b: XY) => Math.hypot(b[0] - a[0], b[1] - a[1])
 
   // The boulevard front, flat on the sidewalk: four axes of narrow windows, a pair near the south
   // end, and a small balcony on the second floor. Seen from outside, left is the east corner.
   {
     const w = long(P.a2, P.a1)
     const s = windows(P.a2, P.a1, coping, [
-      ...[0, 1, 2].flatMap((f): [number, number, number, number, number?][] => [[1.7, f, 1.5, 1.55], [4.1, f, 0.8, 1.55], [w - 0.9, f, 0.8, 1.55]]),
-      [6.4, 0, 0.8, 1.55], [6.4, 2, 0.8, 1.55], [6.4, 1, 1.1, 2.35, 0.05],
+      ...[0, 1, 2].flatMap((f): [number, number, number, number, number?][] => [[1.7, f, 1.5, 1.45], [4.1, f, 0.8, 1.45], [w - 0.9, f, 0.8, 1.45]]),
+      [6.4, 0, 0.8, 1.45], [6.4, 2, 0.8, 1.45], [6.4, 1, 1.1, 2.3, 0.05],
     ])
     s.block(trim, 5.6, 7.2, storey[1] - 0.12, storey[1] + 0.02, 0.62)
-    bars(s, 5.62, 7.18, storey[1] + 0.02, storey[1] + 1, 0.6, '#3d3a36', 0.13)
+    grille(s, '#3d3a36', 5.62, 7.18, storey[1] + 0.02, storey[1] + 1, 0.6, 0.13)
   }
-  windows(P.a3, P.a2, coping, [0, 1, 2].flatMap((f): [number, number, number, number][] => [[1.5, f, 0.8, 1.5], [3.9, f, 0.8, 1.5]]))
+  windows(P.a3, P.a2, coping, [0, 1, 2].flatMap((f): [number, number, number, number][] => [[1.5, f, 0.8, 1.45], [3.9, f, 0.8, 1.45]]))
   windows(P.a4, P.a3, coping, [0, 1, 2].map((f): [number, number, number, number] => [1.7, f, 0.75, 1.2]))
   windows(P.a5, P.a4, coping, [0, 1, 2].flatMap((f): [number, number, number, number][] => [[1.9, f, 0.85, 1.45], [4.6, f, 1.55, 1.45], [7.6, f, 0.7, 0.95], [10.2, f, 0.85, 1.45], [13.3, f, 1.55, 1.45]]))
   windows(P.a6, P.a5, coping, [0, 1, 2].map((f): [number, number, number, number] => [1.5, f, 0.8, 1.45]))
@@ -99,231 +321,218 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
   plain(P.a11, P.a10, coping)
   windows(P.a12, P.a11, coping, [[1.6, 1, 0.85, 1.45], [1.6, 2, 0.85, 1.45], ...[0, 1, 2].flatMap((f): [number, number, number, number][] => [[5, f, 1.5, 1.45], [7.7, f, 0.8, 1.45]])])
   // The side street: four axes on each floor, single, single, pair, single, from the north.
-  windows(P.s0, P.a12, coping, [0, 1, 2].flatMap((f): [number, number, number, number][] => [[1.3, f, 0.8, 1.5], [4, f, 0.8, 1.5], [7.3, f, 1.5, 1.5], [10.6, f, 0.8, 1.5]]))
+  windows(P.s0, P.a12, coping, [0, 1, 2].flatMap((f): [number, number, number, number][] => [[1.3, f, 0.8, 1.35], [4, f, 0.8, 1.35], [7.3, f, 1.5, 1.45], [10.6, f, 0.8, 1.35]]))
   // The stair bay beside them: a door under a hood, two landing windows, a tall arched one above.
   {
-    const holes: Hole[] = [{ m: 1.1, z: 0.35, wide: 1, high: 1.95, arch: 0.45 }, { m: 1.1, z: 3.9, wide: 0.62, high: 1.5 }, { m: 1.1, z: 6.5, wide: 0.62, high: 1.5 }, { m: 1.1, z: 9, wide: 0.72, high: 1.7, arch: 0.36 }]
-    const s = plain(P.s1, P.s0, 12, holes)
+    const holes: Hole[] = [{ m: 1.1, z: 0.12, wide: 1, high: 1.75, arch: 0.45 }, { m: 1.1, z: 3.7, wide: 0.62, high: 1.5 }, { m: 1.1, z: 6.7, wide: 0.62, high: 1.5 }, { m: 1.1, z: 9, wide: 0.72, high: 1.7, arch: 0.36 }]
+    const s = plain(P.s1, P.s0, 11.95, holes)
     dark(s, holes[0], '#5a4334')
-    holes.slice(1).forEach((h) => casement(s, h, trim, 1, 4))
-    s.block(tile, 0.35, 1.85, 2.95, 3.1, 0.5)
+    holes.slice(1).forEach((h) => {
+      casement(s, h, sash, 1, 4)
+      sill(s, h.m - h.wide / 2 - 0.1, h.m + h.wide / 2 + 0.1, h.z, trim, 0.12, 0.12)
+    })
+    t.quad(tile, s.at(0.3, 2.6, 0.62), s.at(1.9, 2.6, 0.62), s.at(1.9, 2.88), s.at(0.3, 2.88))
+    s.pane(shaded(tile, -0.45), 0.3, 1.9, 2.54, 2.6, 0.62)
+    for (const m of [0.42, 1.78]) s.block(trim, m - 0.05, m + 0.05, 2.3, 2.58, 0.4)
   }
+  for (const [a, b] of [[P.a2, P.a1], [P.a1, P.g2], [P.a3, P.a2], [P.a4, P.a3], [P.a5, P.a4], [P.a6, P.a5], [P.a7, P.a6], [P.a8, P.a7], [P.a9, P.a8], [P.a10, P.a9], [P.a11, P.a10], [P.a12, P.a11], [P.s0, P.a12], [P.w1, P.s1]]) plinth(t, pink, a, b, 0)
+  plinth(t, pink, P.s1, P.s0, 0, [[0.6, 1.6]])
 
   // ---- The court front of the wings.
   /** A group of three windows on one sill between white piers, plain or round-arched. */
   const trio = (s: Side, m: number, z: number, wide: number, high: number, gap: number, arch = 0) => {
-    const at = [-1, 0, 1].map((k): Hole => ({ m: m + k * (wide + gap), z, wide, high, arch: arch || undefined }))
+    const at = [-1, 0, 1].map((k): Hole => ({ m: m + k * (wide + gap), z, wide, high, arch: arch || undefined, deep: 0.2 }))
     const total = wide * 3 + gap * 2
-    sill(s, m - total / 2 - 0.18, m + total / 2 + 0.18, z, trim, 0.14, 0.2)
+    sill(s, m - total / 2 - 0.16, m + total / 2 + 0.16, z, trim, 0.17, 0.22)
     for (const k of [-0.5, 0.5]) {
       const p = m + k * (wide + gap)
-      s.block(trim, p - gap / 2, p + gap / 2, z, z + high, 0.03)
-      s.block(trim, p - gap / 2 - 0.06, p + gap / 2 + 0.06, z + high - 0.13, z + high, 0.09)
+      s.block(trim, p - gap / 2 + 0.02, p + gap / 2 - 0.02, z, z + high - 0.1, 0.05)
+      // The pier's cap, molded in two steps.
+      s.block(trim, p - gap / 2 - 0.02, p + gap / 2 + 0.02, z + high - 0.16, z + high - 0.06, 0.09)
+      s.block(trim, p - gap / 2 - 0.07, p + gap / 2 + 0.07, z + high - 0.06, z + high + 0.02, 0.14)
     }
-    if (arch) for (const k of [-1, 1]) s.block(trim, m + k * (total / 2 + 0.06) - 0.06, m + k * (total / 2 + 0.06) + 0.06, z + high - 0.13, z + high, 0.07)
+    if (arch) for (const k of [-1, 1]) s.block(trim, m + k * (total / 2 + 0.07) - 0.07, m + k * (total / 2 + 0.07) + 0.07, z + high - 0.06, z + high + 0.02, 0.1)
     return at
   }
-  const wing = (a: XY, b: XY, at: { group: number; single: number }) => {
+  type Wing = { group: number; low: [wide: number, gap: number, high: number]; arched: [wide: number, gap: number, z: number, high: number]; single?: number; door: number; cool: number[] }
+  const wing = (a: XY, b: XY, at: Wing) => {
     const probe = new Side(t, a, b)
-    const low = trio(probe, at.group, 0.95, 0.72, 2, 0.36),
-      high = trio(probe, at.group, 4.4, 0.78, 1.45, 0.3, 0.39)
-    const rest: Hole[] = [
-      { m: at.group, z: 7.85, wide: 1.55, high: 1.6 },
-      { m: at.single, z: 7.85, wide: 0.95, high: 1.6 },
-      { m: at.single, z: 4.45, wide: 0.95, high: 1.65 },
-      { m: at.single, z: 0.55, wide: 0.95, high: 2.1 },
-    ]
-    const s = plain(a, b, eave, [...low, ...high, ...rest])
-    low.forEach((h, i) => (i === 1 ? dark(s, h, shaded(trim, -0.04)) : casement(s, h, trim, 2, 4)))
-    high.forEach((h) => casement(s, h, trim, 2, 3))
-    rest.slice(0, 3).forEach((h, i) => {
-      casement(s, h, trim, i ? 2 : 4, 3, i === 1 ? 0.4 : 0)
-      sill(s, h.m - h.wide / 2 - 0.12, h.m + h.wide / 2 + 0.12, h.z, trim, 0.13, 0.16)
+    const low = trio(probe, at.group, 1.9, at.low[0], at.low[2], at.low[1]),
+      high = trio(probe, at.group, at.arched[2], at.arched[0], at.arched[3], at.arched[1], at.arched[0] / 2)
+    const rest: Hole[] = [{ m: at.group, z: 8.1, wide: 1.74, high: 1.4, deep: 0.2 }]
+    if (at.single) rest.push({ m: at.single, z: 8.2, wide: 0.85, high: 1.35, deep: 0.2 }, { m: at.single, z: 4.95, wide: 0.85, high: 1.5, deep: 0.2 })
+    const door: Hole = { m: at.door, z: storey[0], wide: 0.9, high: 2.2, deep: 0.3 }
+    const s = plain(a, b, eave, [...low, ...high, ...rest, door])
+    low.forEach((h, i) => casement(s, h, sash, 2, 3, i === 1 ? 1 : 0))
+    high.forEach((h) => casement(s, h, sash, 2, 3))
+    rest.forEach((h, i) => {
+      casement(s, h, sash, i ? 2 : 4, 3, i === 1 ? 0.4 : 0)
+      sill(s, h.m - h.wide / 2 - 0.13, h.m + h.wide / 2 + 0.13, h.z, trim, 0.17, 0.18)
     })
-    // The side door under its white hood, on two steps.
-    dark(s, rest[3], '#4a3b31')
-    s.block(trim, at.single - 0.75, at.single + 0.75, 2.8, 3, 0.42)
-    s.block('#b9a08a', at.single - 0.8, at.single + 0.8, foot, 0.5, 0.75)
-    s.block('#b9a08a', at.single - 0.8, at.single + 0.8, foot, 0.25, 1.1)
-    // A room air conditioner in most of the groups, as in both photographs.
-    for (const [m, z] of [[at.group, 1.05], [at.group, 4.5], [at.group + 0.4, 7.95]]) s.block('#c9c8bf', m - 0.34, m + 0.34, z, z + 0.42, 0.36, -0.1)
+    // The side door under its white hood, on brick steps.
+    dark(s, door, '#4a3b31')
+    s.pane(glass, door.m - 0.28, door.m + 0.28, door.z + 1.05, door.z + 2.05, -0.28)
+    s.block(trim, door.m - 0.62, door.m + 0.62, 3.62, 3.74, 0.1)
+    ledge(s, door.m - 0.78, door.m + 0.78, 3.98, trim, 0.46, 0.24)
+    steps(s, door.m, 1.3, storey[0], terrace)
+    at.cool.forEach((m, i) => cooler(s, m, [2, 4.95, 8.2][i]))
+    plinth(t, pink, a, b, terrace, [[door.m - 0.65, door.m + 0.65]])
     return s
   }
-  // Seen from the court, the east wing has its paired windows at the right, the west wing at the left.
+  // Seen from the court, the east wing has its grouped windows at the right, the west wing at the left.
   const eastWing = long(P.e2, P.e1)
-  wing(P.e2, P.e1, { group: eastWing - 2.1, single: eastWing - 5.6 })
-  const westWing = long(P.c3, P.c2)
-  wing(P.c3, P.c2, { group: 2.1, single: westWing - 1.3 })
-  windows(P.g1, P.e2, eave, [0, 1, 2].map((f): [number, number, number, number] => [2.2, f, 0.9, 1.6]))
+  wing(P.e2, P.e1, { group: eastWing - 2.33, low: [0.8, 0.42, 1.45], arched: [0.8, 0.42, 5, 1.05], single: 1.2, door: 1.8, cool: [eastWing - 2.33, eastWing - 2.3, eastWing - 1.95] })
+  const westWing = wing(P.c3, P.c2, { group: 3.25, low: [0.85, 0.5, 1.3], arched: [0.88, 0.48, 4.8, 0.93], door: 5.85, cool: [3.05, 4.45] })
+  // The white stair rail beside the west door: a sloped hand rail, a row of small scrolls and thin bars under it.
+  {
+    const s = new Side(t, westWing.at(5.17, 0, 0).slice(0, 2) as XY, westWing.at(5.17, 0, 1.35).slice(0, 2) as XY)
+    const rail = (m: number) => terrace + 0.98 + 0.42 * (1 - Math.min(1, Math.max(0, (m - 0.3) / 0.95)))
+    const strip = (m0: number, m1: number, down: number, deep: number) => t.quad(paints.iron, s.at(m0, rail(m0) - down - deep), s.at(m1, rail(m1) - down - deep), s.at(m1, rail(m1) - down), s.at(m0, rail(m0) - down))
+    for (const [down, deep] of [[0, 0.05], [0.2, 0.025], [0.88, 0.025]]) for (const [m0, m1] of [[0, 0.3], [0.3, 1.25]]) strip(m0, m1, down, deep)
+    for (let i = 0; i <= 10; i++) {
+      const m = 0.02 + 0.123 * i,
+        thick = i % 10 ? 0.011 : 0.026
+      s.block(paints.iron, m - thick, m + thick, i === 10 ? terrace : rail(m) - 0.9, rail(m), thick, -thick)
+      if (i) scroll(s, paints.iron, m - 0.0615, rail(m - 0.0615) - 0.115, i % 2 ? 0.07 : -0.07, 0.14, 0, 0.014)
+    }
+  }
+  windows(P.g1, P.e2, eave, [0, 1, 2].map((f): [number, number, number, number] => [2.2, f, 0.9, 1.5]))
+  plinth(t, pink, P.g1, P.e2, terrace)
   // The slanted bay on each side of the center: pairs of square casements over two barred windows.
-  const slant = (a: XY, b: XY) => {
+  const slant = (a: XY, b: XY, cool = false) => {
     const l = long(a, b),
       m = l / 2
-    const up = [4.95, 8.35].flatMap((z) => [-0.78, 0.78].map((k): Hole => ({ m: m + k, z, wide: 0.95, high: 1.3 })))
-    const down = [-0.95, 0.95].map((k): Hole => ({ m: m + k, z: 1.55, wide: 0.85, high: 1.3 }))
+    const up = [5.4, 8.45].flatMap((z) => [-0.64, 0.64].map((k): Hole => ({ m: m + k, z, wide: 0.84, high: 0.98, deep: 0.2 })))
+    const down = [-0.86, 0.86].map((k): Hole => ({ m: m + k, z: 2.3, wide: 0.85, high: 1, deep: 0.2 }))
     const s = plain(a, b, coping, [...up, ...down])
-    up.forEach((h) => casement(s, h, trim, 2, 2))
-    for (const z of [4.95, 8.35]) {
-      sill(s, m - 1.42, m + 1.42, z, trim, 0.14, 0.18)
-      s.block(trim, m - 0.3, m + 0.3, z, z + 1.3, 0.03)
-      s.block(trim, m - 0.17, m + 0.17, z, z + 1.3, 0.08)
+    up.forEach((h) => casement(s, h, sash, 2, 2))
+    for (const z of [5.4, 8.45]) {
+      sill(s, m - 1.24, m + 1.24, z, trim, 0.17, 0.2)
+      s.block(trim, m - 0.2, m + 0.2, z, z + 0.94, 0.05)
+      s.block(trim, m - 0.26, m + 0.26, z + 0.88, z + 0.98, 0.12)
     }
-    s.block(trim, m - 1.38, m + 1.38, 9.65, 9.85, 0.07)
+    s.block(trim, m - 1.3, m + 1.3, 9.43, 9.62, 0.07)
     down.forEach((h) => {
-      casement(s, h, trim, 1, 2)
-      sill(s, h.m - 0.55, h.m + 0.55, h.z, trim, 0.12, 0.16)
-      bars(s, h.m - 0.4, h.m + 0.4, h.z, h.z + 1.3, 0.02, trim, 0.13)
+      casement(s, h, sash, 1, 2)
+      sill(s, h.m - 0.57, h.m + 0.57, h.z, trim, 0.15, 0.18)
+      bars(s, h.m - 0.4, h.m + 0.4, h.z + 0.02, h.z + 0.98, -0.05, paints.iron, 0.12)
     })
+    if (cool) cooler(s, down[0].m + 0.02, 2.36)
+    plinth(t, pink, a, b, terrace)
   }
   slant(P.e1, east)
-  slant(west, P.c3)
-  // Drain pipes, painted with the wall.
-  for (const [x, y] of [grown([west, P.c3, P.c2], 0.09, true)[1], grown([P.e2, P.e1, east], 0.09, true)[1]]) t.rod(shaded(pink, -0.06), [x, y, foot], [x, y, eave], 0.055, 0.055, 6)
+  slant(west, P.c3, true)
+  // Drain pipes, painted with the wall. The one on the east goes on past the eave as a vent.
+  const pipe = shaded(pink, -0.08)
+  grown([west, P.c3, P.c2], 0.1, true).slice(1, 2).forEach(([x, y]) => t.rod(pipe, [x, y, terrace], [x, y, eave - 0.5], 0.055, 0.055, 6))
+  grown([P.e2, P.e1, east], 0.12, true).slice(1, 2).forEach(([x, y]) => {
+    t.rod(pipe, [x, y, terrace], [x, y, 12.2], 0.055, 0.055, 6)
+    t.rod(shaded(pink, -0.2), [x, y, 12.2], [x, y, 12.34], 0.09, 0.09, 6)
+  })
 
-  // ---- The gable over the low wing: three round arches high in it, tiles to either side.
+  // ---- The gable over the low wing: three round arches in its court half, tiles to either side.
   const peak: XY = [-155.2, 1507.45]
+  const tiles = tools('tiles')
   {
     const s0 = new Side(t, P.g2, P.g1)
-    const m = long(P.g2, P.g1) / 2
-    const three = trio(s0, m, 7.15, 0.72, 1.25, 0.3, 0.36)
-    const s = plain(P.g2, P.g1, 9.05, three)
-    three.forEach((h) => casement(s, h, trim, 2, 3))
-    t.quad(pink, [...P.g2, 9.05], [...P.g1, 9.05], [...P.g1, eave], [...peak, 11.05])
+    const three = trio(s0, 5.7, 8.2, 0.82, 0.9, 0.36, 0.41)
+    const s = plain(P.g2, P.g1, 9.05, [])
+    // The wall over the low wing carries the arches in front of it, for its top runs up to the peak.
+    t.part.faces.splice(t.part.faces.length - 1)
+    const crestOf = (m: number) => (m < long(P.g2, peak) ? 9.05 + ((crest - 9.05) * m) / long(P.g2, peak) : crest + ((eave - crest) * (m - long(P.g2, peak))) / long(peak, P.g1))
+    const cut = long(P.g2, peak)
+    wall(t, pink, P.g2, mix(P.g2, P.g1, cut / s.long), foot, [9.05, crestOf(cut)])
+    wall(t, pink, mix(P.g2, P.g1, cut / s.long), P.g1, foot, [crestOf(cut), eave], three.map((h) => ({ ...h, m: h.m - cut })).filter((h) => h.m - h.wide / 2 > 0))
+    three.forEach((h) => casement(s, h, sash, 2, 3))
     plain(P.a1, P.g2, [9.05, 9.05])
     // Its slope to the boulevard, and the end of the taller block above that.
-    const slopes = tools('tiles')
-    const [lo, hi]: [XY, XY] = [grown([P.a1, P.g2], 0.3, true)[0], grown([P.a1, P.g2], 0.3, true)[1]]
+    const [lo, hi]: [XY, XY] = [grown([P.a1, P.g2], 0.4, true)[0], grown([P.a1, P.g2], 0.4, true)[1]]
     const inner: XY = [-154, 1506.2]
-    slopes.quad(tile, [...lo, 8.95], [...hi, 8.95], [...peak, 11.05], [...inner, 11.05])
+    tiles.quad(tile, [...lo, 8.95], [...hi, 8.95], [...peak, crest], [...inner, crest])
+    edge(tiles, tile, [lo, hi], 8.95, 0.6)
+    ridge(tiles, tile, [...hi, 8.97], [...peak, crest], 0.12)
     t.quad(pink, [...P.a1, 8.9], [...inner, 8.9], [...inner, coping], [...P.a1, coping])
     // A blue-gray skylight let into it, lying with the tiles.
     const run = [inner[0] - lo[0], inner[1] - lo[1]],
       along = [hi[0] - lo[0], hi[1] - lo[1]]
-    const on = (u: number, v: number, up: number): V => [lo[0] + along[0] * u + run[0] * v, lo[1] + along[1] * u + run[1] * v, 8.95 + 2.1 * v + up]
-    const lights = (u0: number, u1: number, v0: number, v1: number, up: number, color: string) => slopes.quad(color, on(u0, v0, up), on(u1, v0, up), on(u1, v1, up), on(u0, v1, up))
+    const on = (u: number, v: number, up: number): V => [lo[0] + along[0] * u + run[0] * v, lo[1] + along[1] * u + run[1] * v, 8.95 + (crest - 8.95) * v + up]
+    const lights = (u0: number, u1: number, v0: number, v1: number, up: number, color: string) => tiles.quad(color, on(u0, v0, up), on(u1, v0, up), on(u1, v1, up), on(u0, v1, up))
     lights(0.36, 0.86, 0.38, 0.72, 0.07, '#7b8488')
     lights(0.41, 0.81, 0.42, 0.68, 0.1, '#8fa9b0')
   }
 
   // ---- The tiled slopes along the court, and the white roofs behind them.
-  const tiles = tools('tiles')
   const inEast: XY[] = [[-155.6, 1505.4], [-152.85, 1502.7], [-152.75, 1494.3]],
-    outEast = grown([P.g1, P.e2, P.e1], 0.36, true)
-  shed(tiles, tile, outEast, eave - 0.05, inEast, 11.05)
-  tiles.quad(tile, [...outEast[0], eave - 0.05], [...inEast[0], 11.05], [...peak, 11.05])
+    outEast = grown([P.g1, P.e2, P.e1], over, true)
+  shed(tiles, tile, outEast, eave, inEast, crest)
+  tiles.quad(tile, [...outEast[0], eave], [...inEast[0], crest], [...peak, crest])
   const inWest: XY[] = [[-171.35, 1488.75], [-175.5, 1495.55]],
-    outWest = grown([P.c3, P.c2], 0.36, true)
-  shed(tiles, tile, outWest, eave - 0.05, inWest, 11.05)
-  for (const [a, b] of [[P.e2, P.e1], [P.g1, P.e2], [P.c3, P.c2]]) cornice(t, cream, [a, b], eave, 0.34, true)
-  // The ends of the slopes against the bays, and their backs.
-  t.quad(pink, [...P.e1, eave], [...inEast[2], roof], [...inEast[2], 11.05])
-  t.quad(pink, [...P.c3, eave], [...inWest[0], roof], [...inWest[0], 11.05])
-  hoop(t, deck, inEast, roof, inEast, 11.05, true)
-  hoop(t, deck, inWest, roof, inWest, 11.05, true)
+    outWest = grown([P.c3, P.c2], over, true)
+  shed(tiles, tile, outWest, eave, inWest, crest)
+  /** The edges of a slope: tile ends along the eave, a row of ridge tiles along its high edge, and closed ends. */
+  const finish = (low: XY[], up: XY[], closed: number[]) => {
+    edge(tiles, tile, low, eave, 0.29)
+    for (let i = 0; i + 1 < up.length; i++) ridge(tiles, tile, [...up[i], crest], [...up[i + 1], crest], 0.17)
+    for (const i of closed) {
+      ridge(tiles, tile, [...low[i], eave + 0.02], [...up[i], crest], 0.15)
+      t.quad(paints.cornice, [...low[i], eave - 0.2], [...up[i], crest - 0.2], [...up[i], crest], [...low[i], eave])
+      t.quad(pink, [...mix(low[i], up[i], 0.14), eave - 0.4], [...up[i], roof - 0.05], [...up[i], crest - 0.2], [...mix(low[i], up[i], 0.14), eave - 0.08])
+    }
+  }
+  finish(outEast, inEast, [2])
+  finish(outWest, inWest, [0, 1])
+  ridge(tiles, tile, [...outEast[0], eave + 0.02], [...peak, crest], 0.12)
+  ridge(tiles, tile, [...outEast[1], eave + 0.02], [...inEast[1], crest], 0.13)
+  for (const i of [0, 1]) crown(t, courtEaves[i].line, eave)
+  // Behind each slope a low curb stands on the white roof.
+  hoop(t, deck, grown(inEast, -0.1, true), roof, grown(inEast, -0.1, true), crest, true)
+  hoop(t, deck, grown(inWest, -0.1, true), roof, grown(inWest, -0.1, true), crest, true)
   const roofs = tools('roofs')
   const rim: XY[] = [P.s0, P.a12, P.a11, P.a10, P.a9, P.a8, P.a7, P.a6, P.a5, P.a4, P.a3, P.a2, P.a1]
   // The roof ends inside its walls, so that its edge never shows through them.
   const inside = (line: XY[]) => grown(line, -0.15, true)
   level(roofs, deck, [...inside(rim), [-154, 1506.2], ...inEast, ...inside([P.e1, east]), ...inside([west, P.c3]), ...inWest, [-172.4, 1495.6]], roof)
-  level(tiles, tile, [inEast[0], peak, [-154, 1506.2]], 11.05)
-  t.quad(deck, [...inEast[0], roof], [-154, 1506.2, roof], [-154, 1506.2, 11.05], [...inEast[0], 11.05])
+  level(tiles, tile, [inEast[0], peak, [-154, 1506.2]], crest)
+  t.quad(deck, [...inEast[0], roof], [-154, 1506.2, roof], [-154, 1506.2, crest], [...inEast[0], crest])
+  ridge(tiles, tile, [-154, 1506.2, crest], [...inEast[0], crest], 0.15)
   parapet(roofs, rim, roof, coping, deck, deck)
   parapet(roofs, [P.e1, east], roof, coping, pink, deck)
   parapet(roofs, [west, P.c3], roof, coping, pink, deck)
 
   // ---- The center: four storeys and three axes, and the tower out of its west third.
   const main = tools('center')
-  main.part.finish = t.part.finish
-  const high = 13.2,
-    top = 16.4,
-    width = 8.4,
-    share = 3.45
   {
     // Seen from the court the east end is at the left.
-    const doors = [1.15, 7.25].flatMap((m) => storey.slice(0, 3).map((z): Hole => ({ m, z, wide: 1.4, high: 2.45, deep: 0.2 })))
-    const entry: Hole = { m: 4.2, z: 0.2, wide: 1.15, high: 2.4, deep: 0.5 },
-      over: Hole = { m: 4.2, z: 4.55, wide: 0.95, high: 1.6 },
-      third: Hole = { m: 4.2, z: 7.65, wide: 0.95, high: 1.6 }
-    const loggia: Hole = { m: 2.55, z: 10.2, wide: 4.5, high: 2.05, deep: 0.95 }
-    const s = wall(main, pink, east, west, foot, high, [...doors, entry, over, third, loggia])
-    doors.forEach((h) => french(s, h, trim))
-    casement(s, over, trim, 2, 3)
-    casement(s, third, trim, 2, 3)
-    sill(s, 3.62, 4.78, 7.65, trim, 0.13, 0.16)
-    // The main door in its cast-stone surround.
-    dark(s, entry, '#3a2c24')
-    const stone = '#efe9dd'
-    s.block(stone, 2.45, 3.62, 2.1, 4.05, 0.16)
-    s.block(stone, 4.78, 5.95, 2.1, 4.05, 0.16)
-    s.block(stone, 3.62, 4.78, 2.6, 4.05, 0.16)
-    for (const [l, r] of [[3.36, 3.62], [4.78, 5.04]]) s.block(stone, l, r, foot, 2.6, 0.2)
-    for (const m of [2.62, 5.78]) {
-      main.rod(stone, s.at(m, 2.35, 0.24), s.at(m, 3.55, 0.24), 0.1, 0.09, 8)
-      s.block(stone, m - 0.15, m + 0.15, 3.55, 3.72, 0.36)
-      s.block(stone, m - 0.14, m + 0.14, 2.15, 2.35, 0.34)
-      main.rod(stone, s.at(m, 1.85, 0.12), s.at(m, 2.15, 0.2), 0.03, 0.13, 8)
-    }
-    s.block(shaded(stone, -0.06), 2.5, 5.9, 3.72, 4.05, 0.24)
-    s.block(stone, 2.36, 6.04, 4.05, 4.22, 0.42)
-    s.block(stone, 2.42, 5.98, 4.22, 4.34, 0.32)
-    for (const m of [2.55, 5.85]) s.block(stone, m - 0.12, m + 0.12, 4.34, 4.5, 0.26)
-    for (const m of [3, 5.4]) {
-      s.block(shaded(stone, -0.08), m - 0.19, m + 0.19, 2.95, 3.4, 0.21)
-      main.rod('#4c4a44', s.at(m + (m < 4 ? 0.2 : -0.2), 2, 0.3), s.at(m + (m < 4 ? 0.2 : -0.2), 2.3, 0.3), 0.06, 0.08, 6)
-    }
-    // The frame of the window over it, square above and scrolled at the foot.
-    for (const [l, r] of [[3.5, 3.72], [4.68, 4.9]]) s.block(stone, l, r, 4.34, 6.35, 0.1)
-    s.block(stone, 3.42, 4.98, 6.15, 6.42, 0.16)
-    for (const m of [3.42, 4.98]) main.rod(stone, s.at(m, 4.56, 0.02), s.at(m, 4.56, 0.16), 0.22, 0.22, 10)
-    // The loggia: a white room of three bays behind its balustrade.
-    const back = -(loggia.deep ?? 0)
-    s.pane('#cfd0c8', 0.3, 4.8, 10.2, 12.25, back)
-    for (const k of [0, 1, 2]) {
-      const m = 1.05 + 1.5 * k
-      s.pane(trim, m - 0.68, m + 0.68, 10.95, 12.1, back + 0.02)
-      for (const q of [-0.45, 0, 0.45]) {
-        s.pane('#5f7377', m + q - 0.19, m + q + 0.19, 11.03, 12.02, back + 0.03)
-        s.pane('#b9c2bf', m + q - 0.19, m + q + 0.19, 11.4, 12.02, back + 0.035)
-      }
-    }
-    // The flat lintel, the shoulders of each opening, columns with their capitals.
-    s.block(trim, 0.2, 4.9, 12.05, 12.45, 0.06, -0.2)
-    s.pane(trim, 0.3, 4.8, 12.05, 12.25, 0.02)
-    for (const m of [0.36, 1.8, 3.3, 4.74]) {
-      main.rod(trim, s.at(m, 11.02, -0.12), s.at(m, 11.78, -0.12), 0.09, 0.08, 8)
-      s.block(trim, m - 0.16, m + 0.16, 11.78, 12.05, 0.05, -0.3)
-      for (const k of [-1, 1]) if ((m > 1 || k > 0) && (m < 4 || k < 0)) main.quad(trim, s.at(m + k * 0.16, 12.05, 0), s.at(m + k * 0.42, 12.05, 0), s.at(m + k * 0.16, 11.82, 0))
-      s.block(trim, m - 0.13, m + 0.13, 10.2, 11.02, 0.05, -0.25)
-    }
-    s.block(trim, 0.3, 4.8, 10.9, 11.02, 0.06, -0.2)
-    s.block(trim, 0.3, 4.8, 10.16, 10.3, 0.06, -0.2)
-    for (let i = 0; i < 24; i++) {
-      const m = 0.3 + (4.5 * (i + 0.5)) / 24
-      if ([1.8, 3.3].some((c) => Math.abs(c - m) < 0.15) || m < 0.5 || m > 4.6) continue
-      main.rod(trim, s.at(m, 10.3, -0.06), s.at(m, 10.56, -0.06), 0.035, 0.055, 5)
-      main.rod(trim, s.at(m, 10.56, -0.06), s.at(m, 10.9, -0.06), 0.055, 0.028, 5)
-    }
-    sill(s, 0.1, 5, 10.16, trim, 0.2, 0.2)
-    for (const m of [1.8, 3.3]) {
-      s.block(trim, m - 0.12, m + 0.12, 9.72, 9.96, 0.2)
-      main.quad(trim, s.at(m - 0.12, 9.72, 0.2), s.at(m + 0.12, 9.72, 0.2), s.at(m + 0.05, 9.5, 0), s.at(m - 0.05, 9.5, 0))
-    }
-    cornice(main, cream, [front(4.2, 5.1), east, front(-4.2 + share)], high, 0.34, true)
+    const pairs = [1.15, 7.25].flatMap((m) => storey.slice(0, 3).map((z): Hole => ({ m, z, wide: 1.3, high: 2.2, deep: 0.22 })))
+    const entry: Hole = { m: 4.2, z: 0.75, wide: 1, high: 2.5, deep: 0.4 },
+      upper: Hole = { m: 4.2, z: 4.93, wide: 0.84, high: 1.47, deep: 0.2 },
+      third: Hole = { m: 4.2, z: 7.9, wide: 0.9, high: 1.45, deep: 0.2 }
+    const loggia: Hole = { m: 2.55, z: 10.36, wide: 4.5, high: 1.86, deep: 0.8 }
+    const s = wall(main, pink, east, west, foot, high, [...pairs, entry, upper, third, loggia])
+    pairs.forEach((h) => doors(s, h, trim))
+    casement(s, upper, sash, 2, 3)
+    casement(s, third, sash, 2, 3)
+    sill(s, 3.6, 4.8, 7.9, trim, 0.17, 0.18)
+    plinth(main, pink, east, west, terrace, [[3.36, 5.04]])
+    portal(s, entry, upper)
+    arcade(s, trim)
+    crown(main, [front(4.2, 5.1), east, front(-4.2 + share)], high)
   }
   const body: XY[] = [front(-4.2 + share), front(-4.2 + share, 5.1), front(4.2, 5.1), east]
   wall(main, pink, front(4.2, 5.1), east, roof - 0.2, high)
   wall(main, pink, front(-4.2 + share, 5.1), front(4.2, 5.1), roof - 0.2, high, [])
+  crown(main, [front(-4.2 + share, 5.1), front(4.2, 5.1)], high)
   const roofing = tools('tiles')
   // Hipped at the east, and running into the tower at the west.
-  hip(roofing, tile, cream, [body[1], body[2], body[3], body[0]], high, 14.2, [0, 1])
-  // The quarter curve where the bays' parapets sweep up to the center.
-  for (const [a, b] of [[west, P.c3], [east, P.e1]]) {
-    const l = long(a, b)
-    const at = (m: number): XY => [a[0] + ((b[0] - a[0]) * m) / l, a[1] + ((b[1] - a[1]) * m) / l]
-    for (let i = 0; i < 6; i++) {
-      const on = (k: number): [number, number] => [0.95 * (1 - Math.cos((Math.PI / 2) * (k / 6))), 0.95 * (1 - Math.sin((Math.PI / 2) * (k / 6)))]
-      const [p, q] = [on(i), on(i + 1)]
-      main.quad(pink, [...at(p[0]), coping - 0.02], [...at(q[0]), coping - 0.02], [...at(q[0]), coping + q[1]], [...at(p[0]), coping + p[1]])
+  hipped(roofing, tile, [body[1], body[2], body[3], body[0]], high, 13.95, [0, 1])
+  // The quarter curve where the bays' parapets sweep up to the center, as thick as they are.
+  for (const [a, b, side] of [[west, P.c3, 1], [east, P.e1, -1]] as [XY, XY, number][]) {
+    const s = new Side(main, a, b)
+    const on = (i: number): [number, number] => [0.95 * (1 - Math.cos((Math.PI * i) / 16)), coping + 0.95 * (1 - Math.sin((Math.PI * i) / 16))]
+    for (let i = 0; i < 8; i++) {
+      const [[p, z], [q, y]] = [on(i), on(i + 1)]
+      for (const out of [0, -0.28 * side]) main.quad(pink, s.at(p, coping - 0.1, out), s.at(q, coping - 0.1, out), s.at(q, y, out), s.at(p, z, out))
+      main.quad(pink, s.at(p, z, 0.03 * side), s.at(q, y, 0.03 * side), s.at(q, y, -0.28 * side), s.at(p, z, -0.28 * side))
     }
   }
 
@@ -335,87 +544,104 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     const b = plan[(i + 1) % 4]
     const l = long(a, b),
       m = l / 2
-    const arches = [-0.74, 0, 0.74].map((k): Hole => ({ m: m + k, z: 13.95, wide: 0.6, high: 1.2, arch: 0.3, deep: 0.45 }))
-    const s = wall(tower, pink, a, b, i === 3 ? high - 0.1 : roof - 0.2, top, arches)
+    const arches = [-0.76, 0, 0.76].map((k): Hole => ({ m: m + k, z: 13.95, wide: 0.57, high: 1.22, arch: 0.285, deep: 0.45 }))
+    const s = wall(tower, pink, a, b, i === 3 ? high - 0.1 : roof - 0.2, top - 0.05, arches)
     arches.forEach((h) => dark(s, h))
-    sill(s, m - 1.32, m + 1.32, 13.95, trim, 0.16, 0.16)
-    for (const k of [-0.37, 0.37]) {
-      tower.rod(trim, s.at(m + k, 14, -0.07), s.at(m + k, 15, -0.07), 0.065, 0.06, 8)
-      s.block(trim, m + k - 0.09, m + k + 0.09, 15, 15.16, 0.04, -0.16)
+    ledge(s, m - 1.24, m + 1.24, 13.95, trim, 0.2, 0.2)
+    for (const k of [-0.38, 0.38]) {
+      turned(s, trim, m + k, -0.09, [[13.95, 0.09], [14.05, 0.09], [14.08, 0.065], [14.95, 0.058], [14.98, 0.075], [15.08, 0.095]], 8)
+      s.block(trim, m + k - 0.12, m + k + 0.12, 15.08, 15.2, 0.03, -0.2)
     }
     if (i === 3) {
-      // The round cartouche under the sill, on the court side.
-      tower.rod(trim, s.at(m, 13.42, 0), s.at(m, 13.42, 0.09), 0.27, 0.23, 12)
-      s.block(trim, m - 0.22, m + 0.22, 13.08, 13.18, 0.07)
-    }
-    s.block(trim, 0, l, top - 0.34, top - 0.24, 0.06)
-    const n = Math.max(7, Math.round(l / 0.42))
-    for (let k = 0; k < n; k++) {
-      const p = (l * (k + 0.5)) / n
-      s.block(trim, p - 0.06, p + 0.06, top - 0.24, top - 0.05, 0.4)
+      // The round cartouche under the sill, on the court side: a boss in a ring between two small ears.
+      plate(s, trim, m, 13.45, 0.6, 0.66, 0.1)
+      plate(s, shaded(trim, -0.13), m, 13.45, 0.46, 0.5, 0.115, 0.1)
+      plate(s, trim, m, 13.45, 0.34, 0.38, 0.14, 0.11)
+      for (const k of [-1, 1]) scroll(s, shaded(trim, -0.05), m + k * 0.35, 13.42, k * 0.13, 0.32, 0.07, 0.045)
     }
   })
-  hip(roofing, tile, trim, plan, top, 16.95, [1, 1], 0.42)
+  bracketed(tower, trim, plan, top, 0.45)
+  hipped(roofing, tile, plan, top, 16.72)
 
   // ---- The belvedere over the west wing, with its three open bays to the north and the court.
   const look = tools('belvedere')
-  const room: XY[] = [[-176.1, 1501.9], [-176.95, 1496.6], [-172.35, 1495.75], [-171.8, 1501.5]]
   room.forEach((a, i) => {
     const b = room[(i + 1) % 4]
     const l = long(a, b),
       m = l / 2
-    const open: Hole[] = i === 1 ? [] : [-1.25, 0, 1.25].map((k): Hole => ({ m: m + k, z: 11.05, wide: 1, high: 1.25, deep: 0.35 }))
-    const below: Hole[] = i === 3 ? [-0.65, 0.65].map((k): Hole => ({ m: m + k, z: 8.75, wide: 1, high: 1.2 })) : i === 2 ? [-1.5, 1.5].map((k): Hole => ({ m: m + k, z: 7.85, wide: 0.95, high: 1.6 })) : []
-    const lower: Hole[] = i === 2 ? [0, 1].flatMap((f) => [-1.5, 1.5].map((k): Hole => ({ m: m + k, z: storey[f] + 0.9, wide: 0.95, high: 1.6 }))) : []
-    const s = wall(look, pink, a, b, i === 2 ? foot : i === 3 ? 7 : roof - 0.3, 13, [...open, ...below, ...lower])
+    const open: Hole[] = i === 1 ? [] : [-1.25, 0, 1.25].map((k): Hole => ({ m: m + k, z: 11.3, wide: 0.88, high: 1.1, deep: 0.35 }))
+    const below: Hole[] = i === 3 ? [-0.68, 0.68].map((k): Hole => ({ m: m + k, z: 8.6, wide: 0.9, high: 1.15, deep: 0.2 })) : i === 2 ? [-1.5, 1.5].map((k): Hole => ({ m: m + k, z: 8.1, wide: 0.9, high: 1.45, deep: 0.2 })) : []
+    const lower: Hole[] = i === 2 ? [0, 1].flatMap((f) => [-1.5, 1.5].map((k): Hole => ({ m: m + k, z: storey[f] + 0.9, wide: 0.9, high: 1.45, deep: 0.2 }))) : []
+    const s = wall(look, pink, a, b, i === 2 ? foot : i === 3 ? 7 : roof - 0.3, 12.8, [...open, ...below, ...lower])
     open.forEach((h) => dark(s, h))
     ;[...below, ...lower].forEach((h) => {
-      casement(s, h, trim, 2, 3)
-      sill(s, h.m - 0.6, h.m + 0.6, h.z, trim, 0.12, 0.14)
+      casement(s, h, sash, 2, 3)
+      sill(s, h.m - 0.58, h.m + 0.58, h.z, trim, 0.15, 0.16)
     })
-    if (open.length) sill(s, m - 1.95, m + 1.95, 11.05, trim, 0.13, 0.14)
-    if (i === 3) s.block(trim, m - 1.25, m + 1.25, 9.97, 10.15, 0.08)
+    if (open.length) sill(s, m - 1.85, m + 1.85, 11.3, trim, 0.16, 0.16)
+    if (i === 2) plinth(look, pink, a, b, terrace)
+    if (i === 3) s.block(trim, m - 1.25, m + 1.25, 9.75, 9.92, 0.08)
   })
-  cornice(look, cream, room, 13, 0.34)
-  hip(roofing, tile, cream, room, 13, 13.7)
+  crown(look, room, 12.85, false)
+  hipped(roofing, tile, room, 12.85, 13.55)
   // The roof of the stair bay beside it, falling to the west.
   const stair: XY[] = [P.s1, P.s0, [-176.5, 1499.6], [-176.1, 1501.95]]
-  for (const i of [1, 3]) wall(look, pink, stair[i], stair[(i + 1) % 4], roof - 0.3 - (i === 3 ? 4 : 0), i === 1 ? [12, 12.4] : [12.4, 12])
-  shed(roofing, tile, grown([P.s1, P.s0], 0.3, true), 11.95, [[-176.05, 1502], [-176.55, 1499.4]], 12.5)
+  for (const i of [1, 3]) wall(look, pink, stair[i], stair[(i + 1) % 4], roof - 0.3 - (i === 3 ? 4 : 0), i === 1 ? [11.9, 12.3] : [12.3, 11.9])
+  const lean = grown([P.s1, P.s0], 0.3, true),
+    head: XY[] = [[-176.05, 1502], [-176.55, 1499.4]]
+  shed(roofing, tile, lean, 11.9, head, 12.4)
+  edge(roofing, tile, lean, 11.9, 0.2)
+  for (const i of [0, 1]) ridge(roofing, tile, [...lean[i], 11.9], [...head[i], 12.38], 0.11)
 
   // ---- The two-storey block at the north end of the west wing.
   const block = tools('north block')
   {
-    const end = long(P.w2, P.w1)
-    const entry: Hole = { m: end / 2, z: 0.25, wide: 1.15, high: 2.3, deep: 0.35 },
-      above: Hole = { m: end / 2, z: 3.75, wide: 1.2, high: 2.35, deep: 0.2 }
-    const s = wall(block, pink, P.w2, P.w1, foot, 7.3, [entry, above])
-    const stone = '#efe9dd'
+    // The door stands a little east of the middle: past it the garden wall meets the block, and the rest is on the street.
+    const at = 2.35
+    const entry: Hole = { m: at, z: storey[0], wide: 1, high: 2.2, deep: 0.35 },
+      above: Hole = { m: at, z: 4.2, wide: 1.05, high: 2.15, deep: 0.22 }
+    const s = wall(block, pink, P.w2, P.w1, foot, 6.95, [entry, above])
     dark(s, entry, '#4a3527')
+    for (const k of [-0.21, 0.21]) {
+      s.pane('#5d4433', at + k - 0.15, at + k + 0.15, 1.25, 2.0, -0.335)
+      s.pane(glass, at + k - 0.15, at + k + 0.15, 2.12, 3.12, -0.335)
+    }
+    // Flat piers with a carved panel at their heads, brackets beside the door, and a deep molded top.
     for (const k of [-1, 1]) {
-      s.block(stone, end / 2 + k * 0.82 - 0.24, end / 2 + k * 0.82 + 0.24, foot, 2.75, 0.13)
-      block.rod(stone, s.at(end / 2 + k * 0.82, 2.35, 0.1), s.at(end / 2 + k * 0.82, 2.75, 0.3), 0.06, 0.14, 8)
-      block.rod('#d9d6cb', s.at(end / 2 + k * 1.35, 2.05, 0.18), s.at(end / 2 + k * 1.35, 2.35, 0.18), 0.07, 0.1, 6)
+      const m = at + k * 0.86
+      s.block(stone, m - 0.3, m + 0.3, terrace - 0.1, 3.72, 0.12)
+      s.block(shaded(stone, -0.03), m - 0.33, m + 0.33, terrace - 0.1, 0.98, 0.16)
+      s.pane(shaded(stone, -0.16), m - 0.2, m + 0.2, 3.04, 3.6, 0.125)
+      for (const q of [0, 1, 2]) plate(s, stone, m, 3.17 + q * 0.15, 0.24 - q * 0.05, 0.13, 0.15, 0.12, 6)
+      turned(s, stone, at + k * 0.62, 0.16, [[2.62, 0.02], [2.72, 0.07], [2.86, 0.09], [2.95, 0.05], [3.1, 0.12], [3.16, 0.13]])
+      // The lanterns: a white glass under a green cap.
+      turned(s, '#e9ebe4', at + k * 1.4, 0.2, [[2.5, 0.075], [2.78, 0.085]])
+      turned(s, '#7fa294', at + k * 1.4, 0.2, [[2.78, 0.12], [2.93, 0.02]])
+      s.block('#7fa294', at + k * 1.4 - 0.015, at + k * 1.4 + 0.015, 2.9, 2.95, 0.2)
     }
-    s.block(stone, end / 2 - 1.15, end / 2 + 1.15, 2.75, 3.05, 0.2)
-    s.block(stone, end / 2 - 1.28, end / 2 + 1.28, 3.05, 3.2, 0.36)
-    s.block('#b9a08a', end / 2 - 1.1, end / 2 + 1.1, foot, 0.22, 0.95)
-    french(s, above, trim, false, false)
-    s.block(trim, end / 2 - 1, end / 2 + 1, 3.58, 3.74, 0.6)
-    bars(s, end / 2 - 0.98, end / 2 + 0.98, 3.74, 4.72, 0.58, '#3d3a36', 0.13)
-    const side = (a: XY, b: XY, at: [number, number][]) => {
-      const holes = at.flatMap(([m, wide]) => [0, 1].map((f): Hole => ({ m, z: storey[f] + 0.95, wide, high: 1.5 })))
-      const w = wall(block, pink, a, b, foot, 7.3, holes)
+    s.block(stone, at - 0.56, at + 0.56, 3.3, 3.72, 0.1)
+    s.block(shaded(stone, -0.04), at - 1.18, at + 1.18, 3.16, 3.24, 0.15)
+    ledge(s, at - 1.42, at + 1.42, 4, stone, 0.42, 0.3)
+    steps(s, at, 1.9, storey[0], terrace)
+    doors(s, above, trim, '#3d3a36')
+    s.block(trim, at - 1, at + 1, 4.02, 4.18, 0.66)
+    grille(s, '#3d3a36', at - 0.98, at + 0.98, 4.18, 5.14, 0.62, 0.12)
+    plinth(block, pink, P.w2, mix(P.w2, P.w1, 3.45 / s.long), terrace, [[at - 1.2, at + 1.1]])
+    plinth(block, pink, mix(P.w2, P.w1, 3.6 / s.long), P.w1, 0)
+    const side = (a: XY, b: XY, ground: number, at: [number, number][]) => {
+      const holes = at.flatMap(([m, wide]) => [0, 1].map((f): Hole => ({ m, z: storey[f] + 1.05, wide, high: 1.25, deep: 0.2 })))
+      const w = wall(block, pink, a, b, foot, 6.95, holes)
       holes.forEach((h) => {
-        casement(w, h, trim, h.wide > 1.2 ? 4 : 2, 3)
-        sill(w, h.m - h.wide / 2 - 0.12, h.m + h.wide / 2 + 0.12, h.z, trim, 0.1, 0.12)
+        casement(w, h, sash, h.wide > 1.2 ? 4 : 2, 3)
+        sill(w, h.m - h.wide / 2 - 0.12, h.m + h.wide / 2 + 0.12, h.z, trim, 0.13, 0.14)
       })
+      if (ground) plinth(block, pink, a, b, ground)
     }
-    side(P.w1, P.s1, [[1.9, 0.9], [4.9, 1.5]])
-    side(P.c1, P.w2, [[1.7, 0.95], [4.9, 0.95]])
-    cornice(block, cream, [P.c1, P.w2, P.w1, P.s1], 7.3, 0.34, true)
+    side(P.w1, P.s1, 0, [[1.9, 0.9], [4.9, 1.5]])
+    side(P.c1, P.w2, terrace, [[1.7, 0.95], [4.9, 0.95]])
+    crown(block, [P.c1, P.w2, P.w1, P.s1], 7)
     // Hipped at the street, and running into the belvedere at the south.
-    hip(roofing, tile, cream, [P.w1, P.s1, P.c1, P.w2], 7.3, 8.4, [1, 0])
+    hipped(roofing, tile, [P.w1, P.s1, P.c1, P.w2], 7, 8.2, [1, 0])
   }
 
   // ---- The low wing and the corner pavilion at the boulevard end.
@@ -424,24 +650,30 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     const n: XY = [-157, 1515.25],
       k: XY = [-159.9, 1511.9],
       c: XY = [-162.9, 1509.4]
-    const eaves = 4.25
-    const ridge: [XY, XY] = [[-159.9, 1511.9], peak]
-    const holes = [2, 4.6].map((m): Hole => ({ m, z: 1.2, wide: 0.9, high: 1.6 }))
+    const eaves = 4.15,
+      spine = 5.55
+    const holes = [2, 4.6].map((m): Hole => ({ m, z: 2, wide: 0.85, high: 1.35, deep: 0.2 }))
     const s = wall(low, pink, P.g2, n, foot, eaves, holes)
-    holes.forEach((h) => casement(s, h, trim, 2, 3))
-    const court: Hole[] = [{ m: 1.7, z: 0.35, wide: 1.1, high: 2.2, deep: 0.3 }, { m: 4.4, z: 1.2, wide: 1, high: 1.6 }]
+    const court: Hole[] = [{ m: 1.7, z: storey[0], wide: 1, high: 2.15, deep: 0.3 }, { m: 4.4, z: 2, wide: 0.95, high: 1.35, deep: 0.2 }]
     const q = wall(low, pink, c, P.g1, foot, eaves, court)
+    for (const [w, h] of [[s, holes[0]], [s, holes[1]], [q, court[1]]] as [Side, Hole][]) {
+      casement(w, h, sash, 2, 3)
+      sill(w, h.m - h.wide / 2 - 0.12, h.m + h.wide / 2 + 0.12, h.z, trim, 0.13, 0.14)
+    }
     dark(q, court[0], '#4a3527')
-    casement(q, court[1], trim, 2, 3)
-    wall(low, pink, k, c, foot, [5.92, eaves])
-    const over = (a: XY, b: XY) => grown([a, b], 0.34, true)
-    const [b0, b1] = over(P.g2, n),
-      [c0, c1] = over(c, P.g1)
-    tiles.quad(tile, [...b0, eaves - 0.08], [...b1, eaves - 0.08], [...ridge[0], 5.95], [...ridge[1], 5.95])
-    tiles.quad(tile, [...c0, eaves - 0.08], [...c1, eaves - 0.08], [...ridge[1], 5.95], [...ridge[0], 5.95])
-    cap(tiles, shaded(tile, 0.08), [...ridge[0], 5.96], [...ridge[1], 5.96])
-    hoop(tiles, shaded(tile, -0.3), [b0, b1], eaves - 0.15, [b0, b1], eaves - 0.08, true)
-    hoop(tiles, shaded(tile, -0.3), [c0, c1], eaves - 0.15, [c0, c1], eaves - 0.08, true)
+    steps(q, 1.7, 1.3, storey[0], terrace)
+    plinth(low, pink, P.g2, n, 0)
+    plinth(low, pink, c, P.g1, terrace, [[1.05, 2.35]])
+    wall(low, pink, k, c, foot, [spine - 0.03, eaves])
+    const past = (a: XY, b: XY) => grown([a, b], 0.36, true)
+    const [b0, b1] = past(P.g2, n),
+      [c0, c1] = past(c, P.g1)
+    tiles.quad(tile, [...b0, eaves - 0.08], [...b1, eaves - 0.08], [...k, spine], [...peak, spine])
+    tiles.quad(tile, [...c0, eaves - 0.08], [...c1, eaves - 0.08], [...peak, spine], [...k, spine])
+    ridge(tiles, tile, [...k, spine + 0.01], [...peak, spine + 0.01])
+    ridge(tiles, tile, [...c0, eaves - 0.06], [...k, spine], 0.12)
+    edge(tiles, tile, [b0, b1], eaves - 0.08, 0.3)
+    edge(tiles, tile, [c0, c1], eaves - 0.08, 0.3)
     // The pavilion: three square openings on the two street sides over one long sill.
     const square: XY[] = [[-160.15, 1518.1], [-162.75, 1515.3], [-160, 1512.45], [-157.25, 1515.3]]
     square.forEach((a, i) => {
@@ -449,16 +681,21 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
       const l = long(a, b),
         m = l / 2
       const street = i === 0 || i === 3
-      const up = street ? [-1.05, 0, 1.05].map((d): Hole => ({ m: m + d, z: 4.75, wide: 0.82, high: 1.15 })) : i === 1 ? [{ m, z: 4.75, wide: 0.9, high: 1.15 }] : []
-      const down: Hole[] = i === 0 ? [{ m, z: 0.35, wide: 1.2, high: 2.3, deep: 0.2 }] : i === 3 ? [{ m, z: 1.3, wide: 0.9, high: 1.5 }] : []
-      const w = wall(low, pink, a, b, foot, 7.02, [...up, ...down])
-      up.forEach((h) => casement(w, h, trim, 2, 2))
-      if (street) sill(w, m - 1.6, m + 1.6, 4.75, trim, 0.13, 0.15)
-      if (i === 0) french(w, down[0], trim)
-      else down.forEach((h) => casement(w, h, trim, 2, 3))
-      for (let d = 0; d < 8; d++) w.block(trim, (l * (d + 0.5)) / 8 - 0.05, (l * (d + 0.5)) / 8 + 0.05, 6.78, 6.95, 0.34)
+      const up = street ? [-1.12, 0, 1.12].map((d): Hole => ({ m: m + d, z: 5.3, wide: 0.84, high: 1.02, deep: 0.2 })) : i === 1 ? [{ m, z: 5.3, wide: 0.9, high: 1.02, deep: 0.2 }] : []
+      const down: Hole[] = i === 0 ? [{ m, z: 1.15, wide: 1, high: 2.2, deep: 0.22 }] : i === 3 ? [{ m, z: 2.05, wide: 0.85, high: 1.4, deep: 0.2 }] : []
+      const w = wall(low, pink, a, b, foot, 6.8, [...up, ...down])
+      up.forEach((h) => casement(w, h, sash, 2, 2))
+      if (street) sill(w, m - 1.66, m + 1.66, 5.3, trim, 0.16, 0.17)
+      if (i === 0) doors(w, down[0], trim)
+      else
+        down.forEach((h) => {
+          casement(w, h, sash, 2, 3)
+          sill(w, h.m - 0.55, h.m + 0.55, h.z, trim, 0.13, 0.14)
+        })
+      plinth(low, pink, a, b, street ? 0 : terrace)
     })
-    hip(roofing, tile, trim, square, 7.02, 7.8)
+    bracketed(low, trim, square, 6.85, 0.5)
+    hipped(roofing, tile, square, 6.85, 7.55)
   }
 
   // ---- What stands on the roofs, and the low rooms at the back.
@@ -468,12 +705,14 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     const at = (u: number, v: number): XY => [x + u * c - v * s, y + u * s + v * c]
     const ring = (r: number): XY[] => [at(-r, -r), at(r, -r), at(r, r), at(-r, r)]
     upper.slab(pink, ring(size / 2), base, to - 0.42)
+    upper.slab(shaded(pink, -0.05), ring(size / 2 + 0.05), to - 0.52, to - 0.42)
     for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) upper.slab(pink, [at((u * size) / 2.4 - 0.07, (v * size) / 2.4 - 0.07), at((u * size) / 2.4 + 0.07, (v * size) / 2.4 - 0.07), at((u * size) / 2.4 + 0.07, (v * size) / 2.4 + 0.07), at((u * size) / 2.4 - 0.07, (v * size) / 2.4 + 0.07)], to - 0.42, to - 0.14)
-    upper.slab('#c9b8a4', ring(size / 2 + 0.17), to - 0.14, to)
+    upper.slab('#3a3532', ring(size / 2 - 0.16), to - 0.42, to - 0.2)
+    upper.slab('#b9a28c', ring(size / 2 + 0.17), to - 0.14, to)
   }
-  stack(-156.35, 1488.95, 1.05, roof, 16.3, 0.25)
-  stack(-153.75, 1505.95, 1.05, roof, 12.45, 0.78)
-  stack(-177.75, 1490.9, 0.8, roof, 12.9, 0.1)
+  stack(-156.35, 1488.95, 1.05, roof, 16.25, 0.25)
+  stack(-153.75, 1505.95, 1.05, roof, 12.4, 0.78)
+  stack(-177.75, 1490.9, 0.8, roof, 12.75, 0.1)
   /** A group of panels leaning on a low frame: its foot from left to right, how deep, and how many. */
   const panels = (a: XY, b: XY, deepness: number, n: number) => {
     const s = new Side(upper, a, b)
@@ -494,121 +733,383 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
   annex.forEach((a, i) => wall(upper, pink, a, annex[(i + 1) % 4], foot, 2.95))
   level(upper, deck, annex, 2.95)
   hoop(upper, trim, grown(annex, 0.08), 2.8, grown(annex, 0.08), 2.96)
-  court(tools('court'), tint)
+
+  court(tools('court', terrace))
+  wallAndGate(tools('garden wall'), tools('gate'), tint)
+  forecourt(tools('forecourt'))
 }
 
 /**
- * The court: lawn cut by flagstone walks that meet at the tiled fountain, the round patio, the
- * garden wall with its gate. Outlines from the County aerial of 2023, the fountain and its tiles
- * from the photograph of 2013, the gate from the one of 2006. Oak crowns hide the wall west of the
- * gate from above, so its line there is estimated.
+ * The main door in its cast stone, from the photographs of 2006 and 2013: a wide flat panel hung
+ * round the head of the door, a half column on a pendant at each end, two carved shields, a carved
+ * frieze under a flaring top, and the window over it in a frame that stands on two scrolls.
  */
-function court(t: Tools, { wall: pink, trim, tile }: Tint) {
-  const stone = '#b7a99a',
-    cement = '#a9a69d',
-    turf = '#7f8d50'
-  t.part.finish = { ...t.part.finish, [stone]: 'stone', [cement]: 'concrete', [turf]: 'grass', '#cbbfae': 'stone' }
-  level(t, turf, [[-162.9, 1509.4], P.g1, P.e2, P.e1, east, west, P.c3, P.c2, P.c1, P.w2, [-171.2, 1509.6], [-176.9, 1510.8], [-176.6, 1513.6], [-170.6, 1518.4], [-167.5, 1519], [-164.5, 1517.2], [-162.75, 1515.3], [-160, 1512.45]], 0.03)
-  // Paving a hand above the grass, each piece a little over the one before it.
-  const strip = (color: string, line: XY[], wide: number, z: number) => {
-    const [l, r] = [grown(line, -wide / 2, true), grown(line, wide / 2, true)]
-    for (let i = 0; i + 1 < line.length; i++) t.quad(color, [...r[i], z], [...r[i + 1], z], [...l[i + 1], z], [...l[i], z])
-    for (const edge of [l, r]) hoop(t, shaded(color, -0.18), edge, 0, edge, z, true)
+function portal(s: Side, door: Hole, above: Hole) {
+  const { stone } = paints,
+    shade = shaded(stone, -0.12),
+    soft = shaded(stone, -0.05),
+    m = door.m
+  // Two leaves of dark wood with barred lights.
+  dark(s, door, '#3f2a22')
+  for (const k of [-0.23, 0.23]) {
+    s.pane('#241b18', m + k - 0.17, m + k + 0.17, door.z + 0.95, door.z + 2.3, -0.385)
+    s.pane('#54382d', m + k - 0.17, m + k + 0.17, door.z + 0.15, door.z + 0.8, -0.385)
+    for (const z of [1.38, 1.82]) s.pane('#54382d', m + k - 0.17, m + k + 0.17, door.z + z, door.z + z + 0.03, -0.375)
   }
-  strip(cement, [[-168.7, 1519.4], [-168.4, 1514], [-167.6, 1509], [-166.4, 1505.4], [-165.6, 1502.6]], 1.75, 0.08)
-  strip(cement, [[-168.3, 1512.6], [-171, 1510.8], [-174, 1510.2]], 1.2, 0.075)
-  strip(stone, [[-164.1, 1498.8], [-161.75, 1490.2]], 1.75, 0.082)
-  strip(stone, [[-164.1, 1499.2], [-155.3, 1500.7]], 1.45, 0.084)
-  strip(stone, [[-164.4, 1499], [-172.2, 1495.4]], 1.45, 0.086)
-  const field: XY[] = [[-166.5, 1502.7], [-163.4, 1502.5], [-160.4, 1500.6], [-160.2, 1498.9], [-162, 1495.9], [-163.6, 1495.2], [-167.2, 1496.6], [-167.9, 1497.5], [-167.2, 1499.4], [-166.2, 1501.5]]
-  level(t, stone, [...field].reverse(), 0.09)
-  hoop(t, shaded(stone, -0.18), field, 0, field, 0.09)
-  const round = (x: number, y: number, r: number, n: number, turn = 0): XY[] => Array.from({ length: n }, (_, i) => [x + r * Math.cos(turn + (i * 2 * Math.PI) / n), y + r * Math.sin(turn + (i * 2 * Math.PI) / n)])
-  level(t, '#cbbfae', round(-166.85, 1493.35, 1.65, 24), 0.085)
+  // The panel, stepped at its foot where it meets the frame of the door.
+  s.block(stone, m - 1.7, m - 0.62, 2.98, 4.5, 0.08)
+  s.block(stone, m + 0.62, m + 1.7, 2.98, 4.5, 0.08)
+  s.block(stone, m - 0.62, m + 0.62, 3.25, 4.5, 0.08)
+  for (const k of [-1, 1]) s.t.quad(shade, s.at(m + k * 0.62, 2.98), s.at(m + k * 1.7, 2.98), s.at(m + k * 1.7, 2.98, 0.08), s.at(m + k * 0.62, 2.98, 0.08))
+  // The molded frame of the door, in two steps, with a small cornice over it.
+  for (const k of [-1, 1]) {
+    const [l, r] = k < 0 ? [m - 0.82, m - 0.5] : [m + 0.5, m + 0.82]
+    s.block(stone, l, r, terrace - 0.1, 3.4, 0.13)
+    s.block(soft, k < 0 ? l : r - 0.12, k < 0 ? l + 0.12 : r, terrace - 0.1, 3.4, 0.18)
+    s.pane(shade, k < 0 ? r - 0.07 : l + 0.04, k < 0 ? r - 0.04 : l + 0.07, terrace, 3.25, 0.135)
+  }
+  s.block(stone, m - 0.82, m + 0.82, 3.25, 3.52, 0.13)
+  s.block(soft, m - 0.82, m + 0.82, 3.4, 3.52, 0.18)
+  ledge(s, m - 0.93, m + 0.93, 3.64, stone, 0.27, 0.13)
+  for (const k of [-1, 1]) {
+    // The half column: a pendant, a molded foot, the shaft, and a leafy capital under its own block of the frieze.
+    const c = m + k * 1.42
+    turned(s, stone, c, 0.17, [[2.72, 0.01], [2.77, 0.055], [2.83, 0.03], [2.94, 0.11], [2.98, 0.15], [3.06, 0.15], [3.08, 0.12], [3.13, 0.135], [3.17, 0.1], [4.06, 0.085], [4.08, 0.11], [4.16, 0.1], [4.3, 0.17]], 8)
+    for (const q of [-0.09, 0.09]) plate(s, soft, c + q, 4.24, 0.09, 0.12, 0.36, 0.2, 6)
+    s.block(stone, c - 0.18, c + 0.18, 4.3, 4.38, 0.37)
+    s.block(stone, c - 0.15, c + 0.15, 4.38, 4.72, 0.24)
+    // The carved shield: a pointed plate with a rolled edge and ribbons to either side.
+    const h = m + k * 0.98
+    const shield = (w: number, z0: number, z1: number, out: number, tone: string) => {
+      s.block(tone, h - w, h + w, z0 + (z1 - z0) * 0.4, z1, out, 0.07)
+      s.t.quad(tone, s.at(h - w, z0 + (z1 - z0) * 0.4, out), s.at(h, z0, out), s.at(h + w, z0 + (z1 - z0) * 0.4, out))
+    }
+    shield(0.19, 3.74, 4.24, 0.1, shade)
+    shield(0.14, 3.81, 4.2, 0.13, stone)
+    for (const q of [-1, 1]) scroll(s, soft, h + q * 0.24, 4.02, q * 0.12, 0.36, 0.1, 0.04)
+    // The lantern beside the door.
+    const at = m + k * 1.05
+    s.block('#4c4a44', at - 0.02, at + 0.02, 3.18, 3.22, 0.2)
+    turned(s, '#4c4a44', at, 0.2, [[2.88, 0.02], [2.94, 0.07], [3.12, 0.085], [3.2, 0.02]])
+    s.block(stone, c - 0.14, c + 0.14, 4.95, 5.06, 0.26)
+  }
+  // The frieze: carving in low relief between two moldings, under a hollow that flares to the top.
+  s.block(stone, m - 1.7, m + 1.7, 4.38, 4.45, 0.17)
+  s.block(stone, m - 1.7, m + 1.7, 4.45, 4.76, 0.1)
+  s.pane(shade, m - 1.22, m + 1.22, 4.48, 4.72, 0.105)
+  for (let i = 0; i < 12; i++) scroll(s, stone, m - 1.1 + i * 0.2, 4.6, i % 2 ? 0.17 : -0.17, 0.21, 0.125, 0.04)
+  for (const i of [-1, 0, 1]) plate(s, stone, m + i * 0.8, 4.6, 0.15, 0.17, 0.15, 0.1, 8)
+  const flare: [number, number][] = [[0.1, 4.74], [0.14, 4.8], [0.22, 4.85], [0.34, 4.88]]
+  for (let i = 0; i + 1 < flare.length; i++) {
+    const [[p, y], [q, z]] = [flare[i], flare[i + 1]]
+    s.t.quad(shaded(stone, -0.09 + i * 0.03), s.at(m - 1.7 - p + 0.1, y, p), s.at(m + 1.7 + p - 0.1, y, p), s.at(m + 1.7 + q - 0.1, z, q), s.at(m - 1.7 - q + 0.1, z, q))
+    for (const k of [-1, 1]) s.t.quad(soft, s.at(m + k * (1.6 + p), y), s.at(m + k * (1.6 + p), y, p), s.at(m + k * (1.6 + q), z, q), s.at(m + k * (1.6 + q), z))
+  }
+  s.block(stone, m - 1.95, m + 1.95, 4.88, 4.95, 0.35)
+  // The frame of the window over it, and the scrolls it stands on.
+  for (const k of [-1, 1]) {
+    const [l, r] = k < 0 ? [m - 0.71, m - 0.42] : [m + 0.42, m + 0.71]
+    s.block(stone, l, r, 4.95, 6.4, 0.1)
+    s.block(soft, k < 0 ? l : r - 0.1, k < 0 ? l + 0.1 : r, 4.95, 6.4, 0.16)
+    const c = m + k * 0.78
+    plate(s, stone, c, 5.2, 0.36, 0.5, 0.17)
+    plate(s, shade, c, 5.2, 0.24, 0.36, 0.18, 0.17)
+    plate(s, stone, c, 5.2, 0.13, 0.22, 0.2, 0.17, 8)
+    // The neck that runs from the scroll up into the frame.
+    for (const [z0, z1, w0, w1] of [[5.38, 5.52, 0.2, 0.12], [5.52, 5.75, 0.12, 0]]) s.t.quad(stone, s.at(m + k * 0.66, z0, 0.14), s.at(m + k * (0.71 + w0), z0, 0.14), s.at(m + k * (0.71 + w1), z1, 0.14), s.at(m + k * 0.66, z1, 0.14))
+  }
+  s.block(stone, m - 0.71, m + 0.71, above.z + above.high, 6.64, 0.1)
+  s.block(soft, m - 0.71, m + 0.71, 6.5, 6.6, 0.16)
+  ledge(s, m - 0.76, m + 0.76, 6.68, stone, 0.2, 0.09)
+}
+
+/**
+ * The loggia of the fourth floor: three bays of flat, round-shouldered openings between slender
+ * columns with leafy capitals, a long lintel over them, turned balusters before a row of windows,
+ * and a molded sill on two carved brackets.
+ */
+function arcade(s: Side, trim: string) {
+  const { sash } = paints,
+    shade = shaded(trim, -0.12)
+  const [l, r, foot, head, spring] = [0.3, 4.8, 10.36, 12.22, 11.88]
+  const back = -0.72
+  // Behind: a wall in the shade, and in each bay a pair of windows with their blinds.
+  s.pane('#7b8586', l, r, foot, head, back - 0.03)
+  for (const k of [0, 1, 2]) {
+    const m = 1.05 + 1.5 * k
+    s.pane(sash, m - 0.7, m + 0.7, 10.98, 11.95, back)
+    for (const q of [-1, 1]) {
+      const [a, b] = [m + q * 0.34 - 0.29, m + q * 0.34 + 0.29]
+      s.pane(glass, a, b, 11.05, 11.88, back + 0.012)
+      for (let i = 0; i < 6; i++) s.pane('#c3cac8', a + 0.02 + i * 0.095, a + 0.075 + i * 0.095, 11.05, 11.88, back + 0.02)
+    }
+  }
+  // The lintel, and under it a second step that ends in a block on either side.
+  s.block(trim, l - 0.15, r + 0.15, 12.2, 12.54, 0.08, -0.25)
+  s.block(trim, l - 0.22, l, 11.96, 12.2, 0.05)
+  s.block(trim, r, r + 0.3, 11.96, 12.2, 0.05)
+  const posts = [l, 1.8, 3.3, r]
+  posts.slice(0, 3).forEach((p, i) => {
+    // The round shoulders of each opening, as thick as the columns.
+    const [a, b] = [p + (i ? 0.09 : 0.1), posts[i + 1] - (i < 2 ? 0.09 : 0.1)]
+    const n = 5,
+      reach = 0.34
+    for (const [edge, way] of [[a, 1], [b, -1]]) {
+      const on = (j: number): [number, number] => [edge + way * reach * (1 - Math.cos((Math.PI / 2) * (j / n))), spring + (head - spring) * Math.sin((Math.PI / 2) * (j / n))]
+      for (let j = 0; j < n; j++) {
+        const [[p0, z0], [p1, z1]] = [on(j), on(j + 1)]
+        s.t.quad(trim, s.at(edge, head, 0.03), s.at(p0, z0, 0.03), s.at(p1, z1, 0.03))
+        s.t.quad(shade, s.at(p0, z0, 0.03), s.at(p1, z1, 0.03), s.at(p1, z1, -0.2), s.at(p0, z0, -0.2))
+      }
+    }
+  })
+  posts.forEach((p, i) => {
+    const m = i === 0 ? p + 0.05 : i === 3 ? p - 0.05 : p
+    s.block(trim, m - 0.1, m + 0.1, foot, 11.02, 0.08, -0.16)
+    turned(s, trim, m, -0.05, [[11.02, 0.1], [11.08, 0.1], [11.11, 0.072], [11.66, 0.062], [11.68, 0.085], [11.72, 0.07], [11.84, 0.13]], 8)
+    for (const q of [-0.07, 0.07]) plate(s, shade, m + q, 11.78, 0.07, 0.1, 0.09, 0, 6)
+    s.block(trim, m - 0.15, m + 0.15, 11.84, 11.92, 0.09, -0.2)
+    s.block(trim, m - 0.1, m + 0.1, 11.92, 12.2, 0.04, -0.2)
+  })
+  // The balustrade: eight turned balusters a bay.
+  s.block(trim, l, r, 11, 11.09, 0.06, -0.14)
+  s.block(trim, l, r, foot, foot + 0.08, 0.06, -0.14)
+  for (const k of [0, 1, 2])
+    for (let i = 0; i < 8; i++) {
+      const m = 0.3 + 1.5 * k + 0.1 + (1.3 * (i + 0.5)) / 8
+      turned(s, trim, m, -0.04, [[10.44, 0.05], [10.5, 0.032], [10.62, 0.058], [10.76, 0.034], [10.86, 0.028], [11, 0.05]], 5)
+    }
+  // The sill and its brackets, each in three rolls.
+  ledge(s, l - 0.12, r + 0.12, foot, trim, 0.3, 0.28)
+  for (const m of [1.8, 3.3]) {
+    s.block(trim, m - 0.13, m + 0.13, 10.02, foot - 0.12, 0.29)
+    s.block(trim, m - 0.11, m + 0.11, 9.88, 10.02, 0.22)
+    s.t.quad(shade, s.at(m - 0.11, 9.88, 0.22), s.at(m + 0.11, 9.88, 0.22), s.at(m + 0.05, 9.68, 0.03), s.at(m - 0.05, 9.68, 0.03))
+    for (const q of [-1, 1]) s.t.quad(shade, s.at(m + q * 0.11, 9.88), s.at(m + q * 0.11, 9.88, 0.22), s.at(m + q * 0.05, 9.68, 0.03))
+    plate(s, shade, m, 10.12, 0.16, 0.16, 0.31, 0.29, 8)
+  }
+}
+
+/** An outline with its corners rounded: each takes how far from it the curve begins. */
+const curved = (corners: [x: number, y: number, r?: number][]): XY[] =>
+  corners.flatMap(([x, y, r = 0], i) => {
+    if (!r) return [[x, y] as XY]
+    const toward = (k: number): XY => {
+      const [a, b] = corners[(i + k + corners.length) % corners.length]
+      const l = long([x, y], [a, b])
+      return mix([x, y], [a, b], Math.min(0.5, r / l))
+    }
+    const [p, q] = [toward(-1), toward(1)]
+    return [0, 1, 2, 3, 4, 5].map((k): XY => mix(mix(p, [x, y], k / 5), mix([x, y], q, k / 5), k / 5))
+  })
+const round = (x: number, y: number, r: number, n: number, turn = 0): XY[] => Array.from({ length: n }, (_, i) => [x + r * Math.cos(turn + (i * 2 * Math.PI) / n), y + r * Math.sin(turn + (i * 2 * Math.PI) / n)])
+
+/**
+ * Irregular flagstones laid over an outline: the cells round scattered points, cut to it, on a bed
+ * of pale mortar that shows between them. The stones differ by a shade and no more, so that the
+ * floor reads as one.
+ */
+function flags(t: Tools, ring: XY[], z: number, size = 0.78) {
+  level(t, paints.joint, ring, z)
+  hoop(t, shaded(paints.flag, -0.2), ring, 0, ring, z)
+  const [xs, ys] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
+  const site = (i: number, j: number): XY => [(i + 0.5 + 0.8 * (chance(i, j, 3) - 0.5)) * size, (j + 0.5 + 0.8 * (chance(i, j, 4) - 0.5)) * size]
+  /** What is left of an outline on the near side of the line halfway between two points, less half a joint. */
+  const cut = (shape: XY[], a: XY, b: XY): XY[] => {
+    const l = long(a, b),
+      off = (p: XY) => ((p[0] - (a[0] + b[0]) / 2) * (b[0] - a[0]) + (p[1] - (a[1] + b[1]) / 2) * (b[1] - a[1])) / l + 0.014
+    return shape.flatMap((p, i) => {
+      const q = shape[(i + 1) % shape.length]
+      const [u, v] = [off(p), off(q)]
+      return [...(u <= 0 ? [p] : []), ...(u * v < 0 ? [mix(p, q, u / (u - v))] : [])]
+    })
+  }
+  for (let i = Math.floor(Math.min(...xs) / size); i * size < Math.max(...xs); i++)
+    for (let j = Math.floor(Math.min(...ys) / size); j * size < Math.max(...ys); j++) {
+      let stone = ring
+      for (let a = -2; a <= 2 && stone.length; a++) for (let b = -2; b <= 2 && stone.length; b++) if (a || b) stone = cut(stone, site(i, j), site(i + a, j + b))
+      if (stone.length < 3 || Math.abs(ShapeUtils.area(stone.map(([x, y]) => new Vector2(x, y)))) < 0.02) continue
+      level(t, shaded(paints.flag, [0, -0.035, 0.05, -0.06, 0.025][Math.floor(chance(i, j, 5) * 5)]), stone, z + 0.012)
+    }
+}
+
+/**
+ * The court: lawn cut by flagstone walks that meet at the tiled fountain, and the round patio, all
+ * on the platform. Outlines from the County aerial of 2023 and the lidar, the flare of the walks,
+ * the fountain and its tiles from the photographs of 2006 and 2013. Oak crowns hide the walk near
+ * the gate from above, so its edges there follow the photograph of 2006. Heights here are above
+ * the court's own ground.
+ */
+function court(t: Tools) {
+  const turf = '#7f9a52',
+    soil = '#6f6547'
+  const stones = [0, -0.035, 0.05, -0.06, 0.025].map((k) => shaded(paints.flag, k))
+  t.part.finish = { ...t.part.finish, ...Object.fromEntries([...stones, paints.joint].map((c) => [c, 'concrete' as Finish])), [turf]: 'grass', [soil]: 'sand', '#4f8f8c': 'pool' }
+  const held: XY[] = [[-162.75, 1515.3], ...gardenWall.east.slice().reverse(), [-168.55, 1518.95], [-171.2, 1518], ...gardenWall.west]
+  const ground: XY[] = [...held, P.w2, P.c1, P.c2, P.c3, west, east, P.e1, P.e2, P.g1, [-162.9, 1509.4], [-160, 1512.45]]
+  level(t, turf, ground, 0)
+  // Planted beds along the foot of the walls.
+  const beds = (line: XY[], wide: number) => {
+    const rim = grown(line, wide, true)
+    for (let i = 0; i + 1 < line.length; i++) t.quad(soil, [...line[i], 0.015], [...line[i + 1], 0.015], [...rim[i + 1], 0.015], [...rim[i], 0.015])
+  }
+  beds([P.g1, P.e2, P.e1, east, west, P.c3, P.c2, P.c1, P.w2], 0.55)
+  // One floor: from the gate, with a branch to the west block's door, to the fountain, and its three arms.
+  flags(
+    t,
+    curved([
+      [-168.7, 1518.95], [-171.15, 1518.02], [-172.55, 1516.7, 0.6], [-173.45, 1514.3, 1], [-174, 1511.6, 0.8], [-174.1, 1508.95],
+      // The bed round the oak, then the west edge of the walk, opening out at the fountain.
+      [-172.2, 1508.62], [-172.15, 1511, 0.8], [-171.1, 1513.9, 1.2], [-169.3, 1514, 0.9], [-168.5, 1510.4, 2], [-166.9, 1505, 1.6], [-167.9, 1500, 1.2],
+      [-168.3, 1498.1, 0.8], [-172, 1496.1], [-171.25, 1494.85], [-167.5, 1496.75, 0.9], [-163.75, 1495.15, 0.9], [-162.55, 1490.05], [-160.75, 1490.5],
+      [-161.7, 1495.6, 0.9], [-160.2, 1498.95, 0.9], [-155.3, 1499.4], [-155.3, 1501.1], [-160.3, 1500.75, 0.9], [-163.1, 1503.4, 1.6], [-165.2, 1509.4, 2], [-166.8, 1514.6, 1.5],
+    ]),
+    0.035,
+  )
+  flags(t, round(-166.85, 1493.35, 1.65, 28), 0.03, 0.62)
 
   // The fountain: eight sides of patterned tile, blue on white, under a brown rim.
   const [fx, fy] = [-164.15, 1498.95]
   const basin = round(fx, fy, 1.38, 8, 0.13)
-  const navy = '#26324f',
+  const navy = '#262b40',
     ivory = '#d9d2bf',
-    rust = '#6d4634'
-  hoop(t, navy, basin, 0, basin, 0.92)
+    rust = '#5d4036'
+  hoop(t, navy, basin, 0, basin, 0.86)
   basin.forEach((a, i) => {
     const s = new Side(t, a, basin[(i + 1) % 8])
     const n = 3,
       each = s.long / n
     for (let k = 0; k < n; k++)
-      for (const z of [0.12, 0.5]) {
+      for (const z of [0.25, 0.59]) {
         const m = each * (k + 0.5)
-        const spoke = (r: number, turn: number) => s.at(m + r * Math.cos(turn), z + 0.17 + r * Math.sin(turn), 0.012)
-        for (let q = 0; q < 8; q++) t.quad(q % 2 ? ivory : '#7f93b4', s.at(m, z + 0.17, 0.012), spoke(0.14, (q * Math.PI) / 4), spoke(0.16, ((q + 0.5) * Math.PI) / 4), spoke(0.14, ((q + 1) * Math.PI) / 4))
+        // A pale ring, dark inside it, and in that a star of eight points.
+        const spoke = (r: number, turn: number, out: number) => s.at(m + r * Math.cos(turn), z + r * Math.sin(turn), out)
+        for (let q = 0; q < 12; q++) s.t.quad(i % 2 ? '#8d97a8' : ivory, spoke(0.15, (q * Math.PI) / 6, 0.012), spoke(0.15, ((q + 1) * Math.PI) / 6, 0.012), spoke(0.122, ((q + 1) * Math.PI) / 6, 0.012), spoke(0.122, (q * Math.PI) / 6, 0.012))
+        for (let q = 0; q < 8; q++) s.t.quad(q % 2 ? ivory : '#7f93b4', s.at(m, z, 0.014), spoke(0.045, ((q - 0.5) * Math.PI) / 4, 0.014), spoke(0.108, (q * Math.PI) / 4, 0.014), spoke(0.045, ((q + 0.5) * Math.PI) / 4, 0.014))
       }
-    s.block(rust, 0, s.long, 0.02, 0.09, 0.02)
+    s.block(rust, 0, s.long, 0.02, 0.08, 0.02)
+    s.block(rust, 0, s.long, 0.76, 0.86, 0.02)
   })
-  hoop(t, rust, grown(basin, 0.05), 0.92, grown(basin, 0.05), 1)
-  hoop(t, rust, grown(basin, 0.05), 1, grown(basin, -0.24), 1)
-  hoop(t, navy, grown(basin, -0.24), 1, grown(basin, -0.24), 0.6)
-  t.part.finish['#4f8f8c'] = 'pool'
-  level(t, '#4f8f8c', grown(basin, -0.23), 0.84)
+  hoop(t, rust, grown(basin, 0.05), 0.84, grown(basin, 0.05), 0.92)
+  hoop(t, rust, grown(basin, 0.05), 0.92, grown(basin, -0.24), 0.92)
+  hoop(t, navy, grown(basin, -0.24), 0.92, grown(basin, -0.24), 0.6)
+  level(t, '#4f8f8c', grown(basin, -0.23), 0.78)
   const tan = '#b89a78'
-  const turned: [z: number, r: number][] = [[0.8, 0.34], [1.02, 0.36], [1.1, 0.2], [1.5, 0.15], [1.62, 0.24], [1.72, 0.62], [1.84, 0.7], [1.86, 0.62], [1.8, 0.2], [2.1, 0.1], [2.2, 0.13], [2.3, 0.36], [2.38, 0.38], [2.39, 0.3], [2.36, 0.08], [2.55, 0.06], [2.66, 0.09], [2.74, 0.02]]
-  for (let i = 0; i + 1 < turned.length; i++) hoop(t, tan, round(fx, fy, turned[i][1], 14), turned[i][0], round(fx, fy, turned[i + 1][1], 14), turned[i + 1][0])
-  level(t, '#6fa3a0', round(fx, fy, 0.6, 14), 1.85)
+  const bowls: [z: number, r: number][] = [[0.74, 0.34], [0.96, 0.36], [1.04, 0.2], [1.36, 0.15], [1.46, 0.24], [1.55, 0.62], [1.66, 0.7], [1.68, 0.62], [1.62, 0.2], [1.88, 0.1], [1.98, 0.13], [2.07, 0.36], [2.14, 0.38], [2.15, 0.3], [2.12, 0.08], [2.28, 0.06], [2.38, 0.09], [2.45, 0.02]]
+  for (let i = 0; i + 1 < bowls.length; i++) hoop(t, tan, round(fx, fy, bowls[i][1], 14), bowls[i][0], round(fx, fy, bowls[i + 1][1], 14), bowls[i + 1][0])
+  level(t, '#6fa3a0', round(fx, fy, 0.6, 14), 1.67)
 
   // Garden furniture on the patio, and the white iron chair in front of the fountain.
-  const chair = (x: number, y: number, turn: number, color: string) => {
+  const chair = (x: number, y: number, turn: number, color: string, legs = color) => {
     const [c, n] = [Math.cos(turn), Math.sin(turn)]
     const at = (u: number, v: number, z: number): V => [x + u * c - v * n, y + u * n + v * c, z]
-    t.quad(color, at(-0.24, -0.24, 0.52), at(0.24, -0.24, 0.52), at(0.24, 0.24, 0.52), at(-0.24, 0.24, 0.52))
-    t.quad(color, at(-0.24, 0.24, 0.52), at(0.24, 0.24, 0.52), at(0.24, 0.32, 0.98), at(-0.24, 0.32, 0.98))
-    for (const [u, v] of [[-0.21, -0.21], [0.21, -0.21], [0.21, 0.21], [-0.21, 0.21]]) t.rod(color, at(u, v, 0.08), at(u, v, 0.52), 0.018, 0.018, 4)
+    t.quad(color, at(-0.24, -0.24, 0.48), at(0.24, -0.24, 0.48), at(0.24, 0.24, 0.48), at(-0.24, 0.24, 0.48))
+    t.quad(color, at(-0.24, 0.24, 0.48), at(0.24, 0.24, 0.48), at(0.24, 0.32, 0.96), at(-0.24, 0.32, 0.96))
+    for (const u of [-0.25, 0.25]) t.quad(legs, at(u, -0.22, 0.66), at(u, 0.26, 0.68), at(u, 0.26, 0.71), at(u, -0.22, 0.69))
+    for (const [u, v] of [[-0.23, -0.21], [0.23, -0.21], [0.23, 0.21], [-0.23, 0.21]]) t.rod(legs, at(u, v, 0.04), at(u, v, 0.66), 0.018, 0.018, 4)
   }
-  t.rod('#8b4034', [-166.85, 1493.35, 0.76], [-166.85, 1493.35, 0.8], 0.5, 0.5, 14)
-  t.rod('#3d3a36', [-166.85, 1493.35, 0.08], [-166.85, 1493.35, 0.78], 0.04, 0.04, 6)
-  ;['#a83227', '#a83227', '#c98d84', '#2f3233'].forEach((c, i) => chair(-166.85 + 0.95 * Math.cos(i * 1.57 + 0.5), 1493.35 + 0.95 * Math.sin(i * 1.57 + 0.5), i * 1.57 + 0.5 - Math.PI / 2, c))
-  chair(-164.6, 1500.7, 0.2, '#f1efe8')
+  t.rod('#8b4034', [-166.85, 1493.35, 0.7], [-166.85, 1493.35, 0.74], 0.5, 0.5, 14)
+  t.rod('#3d3a36', [-166.85, 1493.35, 0.04], [-166.85, 1493.35, 0.72], 0.04, 0.04, 6)
+  ;['#b02f26', '#b02f26', '#c98d84', '#b02f26', '#c98d84'].forEach((c, i) => chair(-166.85 + 0.98 * Math.cos(i * 1.257 + 0.5), 1493.35 + 0.98 * Math.sin(i * 1.257 + 0.5), i * 1.257 + 0.5 - Math.PI / 2, c, i % 2 ? '#3a3836' : c))
+  chair(-164.75, 1500.72, 0.2, '#f1efe8')
+}
 
-  // Outside the gate, the dark red round let into the gray paving, and the six bins at the head of the shell lot behind.
-  t.part.finish = { ...t.part.finish, '#7d3a33': 'paver', '#a8a499': 'paver' }
-  level(t, '#a8a499', round(-171.4, 1523.6, 1.32, 28), 0.125)
-  level(t, '#7d3a33', round(-171.4, 1523.6, 1.12, 28), 0.13)
+/** The garden wall's middle line on either side of the gate, from the lidar: it holds the court up along the corner of the two streets. */
+const gardenWall: { east: XY[]; west: XY[] } = {
+  east: [[-168.1, 1519.25], [-167.2, 1519], [-166.3, 1518.72], [-165.35, 1518.2], [-164.6, 1517.5], [-164, 1516.75], [-163.35, 1515.95], [-162.8, 1515.3]],
+  west: [[-171.75, 1518.12], [-172.35, 1517.55], [-172.9, 1516.8], [-173.35, 1515.85], [-173.72, 1514.5], [-173.98, 1513.1], [-174.15, 1511.8], [-174.25, 1510.3], [-174.28, 1508.8]],
+}
+/**
+ * The wall under its row of tiles, two square piers, the steps up between them, and the gate of the
+ * photograph of 2006: white iron, plain bars in the upper half and three rows of S scrolls in the
+ * lower. Its east leaf stands open inward, then and in the lidar of 2025.
+ */
+function wallAndGate(t: Tools, g: Tools, { wall: pink, trim, tile }: Tint) {
+  const line = (points: XY[], tall: number) => {
+    // Outside is on the left of the west line and of the east one, both drawn from the gate.
+    for (const by of [-0.15, 0.15]) hoop(t, pink, grown(points, by, true), -0.3, grown(points, by, true), tall, true)
+    for (const by of [-0.17, 0.17]) hoop(t, shaded(pink, -0.13), grown(points, by, true), -0.3, grown(points, by, true), 0.24, true)
+    for (const by of [-0.27, 0.27]) {
+      hoop(t, shaded(tile, -0.45), grown(points, by, true), tall - 0.05, grown(points, by, true), tall, true)
+      hoop(t, tile, grown(points, by, true), tall, points, tall + 0.13, true)
+    }
+    for (let i = 0; i + 1 < points.length; i++) ridge(t, tile, [...points[i], tall + 0.12], [...points[i + 1], tall + 0.12], 0.1)
+  }
+  line(gardenWall.east, 1.38)
+  line(gardenWall.west, 1.38)
+  const turn = Math.atan2(1.13, 3.65)
+  const square = ([x, y]: XY, r: number): XY[] => round(x, y, r * Math.SQRT2, 4, turn + Math.PI / 4)
+  const [pierE, pierW] = [gardenWall.east[0], gardenWall.west[0]]
+  for (const pier of [pierE, pierW]) {
+    t.slab(shaded(pink, -0.13), square(pier, 0.42), -0.3, 0.26)
+    t.slab(pink, square(pier, 0.38), -0.3, 2.06)
+    t.slab(trim, square(pier, 0.44), 2.06, 2.13)
+    t.slab(trim, square(pier, 0.5), 2.13, 2.24)
+    t.slab(trim, square(pier, 0.3), 2.24, 2.32)
+  }
+  // Four steps from the sidewalk to the court.
+  const [right, left]: [XY, XY] = [mix(pierW, pierE, 0.105), mix(pierE, pierW, 0.105)]
+  const s = new Side(t, left, right)
+  const gray = '#aaa496'
+  t.part.finish = { ...t.part.finish, [gray]: 'concrete', [shaded(gray, -0.14)]: 'concrete' }
+  for (let k = 0; k < 4; k++) {
+    s.block(shaded(gray, -0.14), 0, s.long, -0.2, terrace + 0.035 - 0.178 * k, 0.05 + 0.3 * k)
+    t.quad(gray, s.at(0, terrace + 0.037 - 0.178 * k, 0.3 * k - 0.3), s.at(s.long, terrace + 0.037 - 0.178 * k, 0.3 * k - 0.3), s.at(s.long, terrace + 0.037 - 0.178 * k, 0.05 + 0.3 * k), s.at(0, terrace + 0.037 - 0.178 * k, 0.05 + 0.3 * k))
+  }
+  // The leaves, each hung on its pier.
+  const { iron } = paints
+  const leaf = (a: XY, b: XY) => {
+    const w = new Side(g, a, b)
+    const [z0, mid, z1] = [terrace + 0.09, terrace + 1.2, terrace + 2.3]
+    for (const m of [0.03, w.long - 0.03]) w.block(iron, m - 0.03, m + 0.03, z0, z1 + 0.03, 0.03, -0.03)
+    for (const z of [z0, mid, z1 - 0.05]) w.block(iron, 0, w.long, z, z + 0.05, 0.022, -0.022)
+    const gaps = Math.round((w.long - 0.06) / 0.135),
+      pace = (w.long - 0.06) / gaps
+    for (let i = 0; i < gaps; i++) {
+      const m = 0.03 + pace * i
+      if (i) w.block(iron, m - 0.012, m + 0.012, z0, z1, 0.012, -0.012)
+      for (const row of [0, 1, 2]) scroll(w, iron, m + pace / 2, z0 + 0.235 + row * 0.355, pace - 0.03, 0.33, 0, 0.02)
+    }
+  }
+  const half = mix(right, left, 0.5)
+  leaf(half, right)
+  leaf(left, [left[0] - 0.12, left[1] - 1.36])
+}
+
+/** Outside the gate: the round of brick let into the gray paving, and the six bins at the head of the shell lot behind. */
+function forecourt(t: Tools) {
+  const { brick } = paints
+  const [x, y] = [-171.4, 1523.6],
+    rim = '#9d988c'
+  const tones = [0, -0.14, 0.09, -0.24, 0.16].map((k) => shaded(brick, k))
+  t.part.finish = { ...t.part.finish, ...Object.fromEntries([...tones, rim, shaded(brick, -0.35)].map((c) => [c, 'concrete' as Finish])) }
+  level(t, rim, round(x, y, 1.27, 32), 0.125)
+  level(t, shaded(brick, -0.35), round(x, y, 1.13, 32), 0.13)
+  // Bricks in six rings, no two fired alike, with dark joints.
+  level(t, tones[0], round(x, y, 0.13, 10), 0.136)
+  for (let ring = 0; ring < 6; ring++) {
+    const [r0, r1] = [0.15 + ring * 0.163, 0.15 + ring * 0.163 + 0.148]
+    const n = Math.round((2 * Math.PI * (r0 + 0.08)) / 0.23)
+    const at = (r: number, k: number): V => [x + r * Math.cos((k * 2 * Math.PI) / n + ring), y + r * Math.sin((k * 2 * Math.PI) / n + ring), 0.136]
+    for (let k = 0; k < n; k++) t.quad(tones[Math.floor(chance(ring, k, 11) * tones.length)], at(r0, k + 0.03), at(r1, k + 0.03), at(r1, k + 0.97), at(r0, k + 0.97))
+  }
   for (let i = 0; i < 6; i++) {
     const [x, y, c] = [-176.7 + i * 1.12, 1481 + i * -0.06, i < 3 ? '#2f4a86' : '#3c7a4a']
     t.box(c, x, y, 0.12, 0.62, 0.7, 0.92)
     t.box(shaded(c, -0.22), x, y, 1.04, 0.68, 0.78, 0.08)
   }
-
-  // The garden wall under its row of tiles, from the corner pavilion round to the gate, and on to the west block.
-  const pier: XY[] = [[-167.55, 1519.1], [-170.1, 1518.75]]
-  const garden = (line: XY[], high: number) => {
-    const [l, r] = [grown(line, -0.13, true), grown(line, 0.13, true)]
-    hoop(t, pink, r, -0.3, r, high, true)
-    hoop(t, pink, l, -0.3, l, high, true)
-    for (let i = 0; i + 1 < line.length; i++) cap(t, tile, [...line[i], high], [...line[i + 1], high], 0.19)
-  }
-  garden([[-162.9, 1515.6], [-164.5, 1517.25], [-166, 1518.45], pier[0]], 1.35)
-  garden([pier[1], [-173.4, 1517.2], [-176.4, 1514.2], [-177, 1509.5]], 1.35)
-  for (const [x, y] of pier) {
-    t.slab(pink, round(x, y, 0.36, 4, 0.9), -0.3, 2.1)
-    t.slab(trim, round(x, y, 0.46, 4, 0.9), 2.1, 2.24)
-  }
-  // The two leaves of the white iron gate stand open: plain bars above, scrolls below.
-  for (const [[x, y], to] of [[pier[0], [-167.3, 1517.6]], [pier[1], [-170.2, 1517.2]]] as [XY, XY][]) {
-    const s = new Side(t, [x, y - 0.3], to)
-    bars(s, 0.05, s.long, 0.1, 2.1, 0, '#f3f1ea', 0.14)
-    s.pane('#f3f1ea', 0.05, s.long, 1.12, 1.17, 0.003)
-  }
 }
 
-/** What grows in the court, from the two photographs: shrubs along the walls, bird of paradise by the bays, broad leaves by the gate. */
+/** What grows in the court, from the two photographs and the lidar: shrubs along the walls, bird of paradise by the bays, broad leaves by the gate. Planted at the level of the street, so each is as much taller as the court is high. */
 export const courtPlants: Plant[] = (
   [
-    [-156.4, -1500.2, 0.55, 0.7], [-156.3, -1498.6, 0.6, 0.8], [-156.4, -1497, 0.45, 0.6], [-156.9, -1494.2, 0.8, 1.5], [-157.6, -1493.1, 0.7, 1.2],
-    [-159.3, -1491.9, 0.4, 0.45], [-160, -1491.75, 0.4, 0.4], [-163.2, -1491, 0.45, 0.55], [-164.1, -1490.8, 0.55, 0.7], [-166.4, -1490.6, 0.6, 0.9], [-168, -1491.4, 0.7, 1],
-    [-170.2, -1494, 0.6, 0.8], [-171.1, -1497.8, 0.8, 1.1], [-171, -1500.4, 0.7, 0.9], [-170.4, -1503.5, 0.9, 1.3], [-169.9, -1506.4, 1, 1.5],
-    [-164.6, -1509.4, 1.1, 1.8], [-165.7, -1511.2, 1.2, 2.1], [-164.9, -1513.4, 1, 1.6], [-170.4, -1513.2, 0.9, 1.1], [-171.6, -1515.2, 1, 1.3], [-161.2, -1505.8, 0.7, 0.9], [-159.6, -1504.6, 0.6, 0.8],
+    [-156.2, -1497.6, 0.5, 0.6], [-156.2, -1496.2, 0.45, 0.55], [-156.5, -1494.4, 0.6, 1], [-157.4, -1492.9, 0.7, 1.4], [-158.4, -1492.2, 0.4, 0.4],
+    [-159.3, -1491.8, 0.4, 0.4], [-159.9, -1491.5, 0.35, 0.35], [-163.6, -1490.7, 0.4, 0.45], [-164.4, -1490.5, 0.5, 0.55], [-165.3, -1490.3, 0.45, 0.5], [-166.6, -1490.5, 0.5, 0.6], [-167.8, -1491.3, 0.55, 0.8],
+    [-169.3, -1492.8, 0.5, 0.6], [-170.4, -1494.2, 0.5, 0.65], [-171.2, -1497.6, 0.6, 0.8], [-171, -1499.6, 0.6, 0.8], [-170.6, -1502.6, 0.7, 1], [-170.4, -1505.4, 0.8, 1.2], [-170.2, -1507.6, 0.7, 1],
+    [-170.3, -1511.2, 0.8, 0.9], [-170.9, -1512.3, 0.7, 0.8], [-168.9, -1508.4, 0.6, 0.7],
+    [-164.3, -1510.2, 1.1, 1.9], [-165.4, -1512.7, 1, 1.8], [-164.4, -1514.6, 1, 1.5], [-163.6, -1512.4, 0.9, 1.3], [-161.2, -1506.9, 0.7, 0.8], [-159.4, -1504.7, 0.6, 0.8], [-157.4, -1502.9, 0.5, 0.7],
   ] as const
-).map(([x, z, size, tall], i) => ({ kind: 'shrub', x, z, size, tall, turn: i * 1.9, tone: (i * 0.37) % 1 }))
+).map(([x, z, size, tall], i) => ({ kind: 'shrub', x, z, size, tall: tall + terrace, turn: i * 1.9, tone: (i * 0.37) % 1 }))
 
 /**
  * The cars at the curb of the side street and one on the forecourt, as the aerial of winter

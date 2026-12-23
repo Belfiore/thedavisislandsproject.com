@@ -21,6 +21,7 @@ import { present } from '../src/content/village'
 import { islandBuildings } from '../src/content/island'
 import { above } from '../src/atlas/street/roof'
 import { street } from '../src/atlas/street/route'
+import { villaDeLeon } from '../src/atlas/street/villa-de-leon'
 import { crest, datum, footing } from './support/crest'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
@@ -48,6 +49,8 @@ test('the dressing never moves a measured height, and says that it is illustrati
   all.add('#f0ebdf')
   let dressed = 0
   for (const { building: b } of drawn) {
+    // The Villa de Leon has a model of its own, measured in tests/villa.test.ts.
+    if (b.id === villaDeLeon) continue
     const mass = model.find((p) => p.name === 'Building • ' + b.id)!,
       extra = model.find((p) => p.name === 'Dressing • ' + b.id)
     // The mass keeps its measured source; nothing drawn on or in it rises above the highest return.
@@ -334,7 +337,8 @@ test('a lidar crown is drawn as tall and as wide as it was found, its kind read 
   // An oak's crown is as wide as measured and its height follows the lidar, within the form's limits.
   const s = new T.Vector3()
   placing(oak).decompose(new T.Vector3(), new T.Quaternion(), s)
-  assert.ok(Math.abs(s.x - 6) < 1e-6 && Math.abs(s.z - 6) < 1e-6 && Math.abs(s.y * 1.62 - 11) < 0.5)
+  // A little wider one way than the other, over the ground it was measured to cover.
+  assert.ok(Math.abs(s.x * s.z - 36) < 1e-6 && Math.abs(s.x - 6) < 1 && Math.abs(s.y * 1.62 - 11) < 0.5)
   placing(palm).decompose(new T.Vector3(), new T.Quaternion(), s)
   assert.ok(Math.abs(s.y - 14) < 1e-6)
   assert.deepEqual(crown(10, 20, 11, 6, 3), oak)
@@ -388,10 +392,10 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   const plants: Plant[] = [...planting(grounds), crown(60, 150, 12, 6, 1), crown(70, 160, 15, 1.9, 2)]
   const green = flora(plants)
   const meshes = green.group.children as T.InstancedMesh[]
-  // An oak is one of three models, a sabal or a shrub one of two, so that neighbours are not one tree at two sizes. Each
+  // An oak is one of four models, a sabal or a shrub one of two, so that neighbours are not one tree at two sizes. Each
   // model has a mesh near and far (a planted shrub or hedge only near) and a kind of tree one more for the whole island:
-  // eighteen here at most, of which a view draws ten or fewer from afar and four over the whole island.
-  assert.ok(meshes.length <= 18 && meshes.every((m) => m instanceof T.InstancedMesh && m.castShadow && !m.receiveShadow), `${meshes.length} meshes`)
+  // twenty here at most, of which a view draws ten or fewer from afar and four over the whole island.
+  assert.ok(meshes.length <= 20 && meshes.every((m) => m instanceof T.InstancedMesh && m.castShadow && !m.receiveShadow), `${meshes.length} meshes`)
   assert.equal(Object.values(green.counts).reduce((n, v) => n + v, 0), plants.length)
   const triangles = (m: T.InstancedMesh) => ((m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3) * m.count
   const drawn = (kind: string) => meshes.filter((m) => m.name === kind).reduce((n, m) => n + m.count, 0)

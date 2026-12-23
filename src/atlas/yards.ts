@@ -367,10 +367,11 @@ export function laidAs(s: Paved, hex: string) {
   const rgb = [0, 1, 2].map((i) => part(hex, i))
   const grey = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11
   const spread = Math.max(...rgb) - Math.min(...rgb)
-  const [dim, low, high, own] = s === 'asphalt' ? [0.98, 92, 178, 0.45] : (s === 'brick' || s === 'paver') && spread > 24 ? [0.8, 70, 170, 1.15] : s === 'wood' || s === 'clay' || s === 'turf' || s === 'sand' ? [0.95, 70, 215, 1] : [0.98, 146, 226, 0.7]
+  const [dim, low, high, own] = s === 'asphalt' ? [0.98, 92, 178, 0.35] : (s === 'brick' || s === 'paver') && spread > 24 ? [0.8, 70, 170, 1.15] : s === 'wood' || s === 'clay' || s === 'turf' || s === 'sand' ? [0.95, 70, 215, 1] : [0.98, 146, 226, 0.7]
   const light = clamp(grey * dim, low, high)
   // The sun here is a little warm already, so a little of the photograph's yellow is taken out.
-  const lean = [1.004, 1, 1]
+  const pale = clamp((light - 196) / 24, 0, 1)
+  const lean = [1.004 - 0.008 * pale, 1, 1 + 0.045 * pale]
   return '#' + rgb.map((v, i) => Math.round(clamp((light + (v - grey) * own * (light / Math.max(grey, 40))) * lean[i], 0, 255)).toString(16).padStart(2, '0')).join('')
 }
 /** The water of a pool: a reading washed out by the glare on it is brought back toward blue-green. */

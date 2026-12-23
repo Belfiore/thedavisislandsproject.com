@@ -65,7 +65,7 @@ test('every kind of the survey has a form of its own, near and far, and one mass
     }
   }
   // The commonest tree is never one model at different sizes.
-  assert.equal(forms.oak.models.length, 3)
+  assert.equal(forms.oak.models.length, 4)
 })
 
 test('the forms keep to their budget of triangles', () => {
@@ -110,7 +110,8 @@ test('a tree is drawn at the width and height it was measured at, whatever its k
           reach[sector] = Math.max(reach[sector], Math.hypot(x, z) + v.own * radius)
         }
         const across = reach.reduce((n, v) => n + v, 0) / reach.filter((v) => v > 0).length
-        assert.ok(Math.abs(across / radius - 1) < 0.03, `${name} is ${across.toFixed(2)} m to its edge, of ${radius.toFixed(2)}`)
+        // From afar a ragged crown is fifty cards, and where they fall among the sixteen directions counts for a little.
+        assert.ok(Math.abs(across / radius - 1) < (near ? 0.03 : 0.05), `${name} is ${across.toFixed(2)} m to its edge, of ${radius.toFixed(2)}`)
       }
 })
 

@@ -693,6 +693,10 @@ export function sunlit(color: string) {
     const film = 1 - Math.exp(-gain[i] * back)
     return film <= 0.0031308 ? film * 12.92 : 1.055 * film ** (1 / 2.4) - 0.055
   })
+  // White stays white: the light it is drawn under is warm already, and would turn it to cream.
+  const white = Math.max(0, Math.min(1, (Math.min(...shown) - 0.76) / 0.12))
+  shown[0] *= 1 - 0.012 * white
+  shown[2] = Math.min(1, shown[2] * (1 + 0.07 * white))
   out = '#' + shown.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
   lit.set(color, out)
   return out
@@ -711,7 +715,7 @@ export function aired(color: string) {
   const shown = back.map((v) => (v * k <= 0.0031308 ? v * k * 12.92 : 1.055 * (v * k) ** (1 / 2.4) - 0.055))
   return '#' + shown.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
 }
-/** Brick in the sun: the film's curve, held back in color, since the joints between the bricks are gray. */
+/** Brick whose color no one has read, in the sun: the film's curve, held back in color, since the joints between the bricks are gray. */
 const brick = (color: string) => {
   const c = [1, 3, 5].map((at) => parseInt(sunlit(color).slice(at, at + 2), 16))
   const gray = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
@@ -730,7 +734,7 @@ export function dress(b: SceneBuilding): Tones {
   const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
   return {
     // Brick is laid in a darker pattern of courses, which takes back what the curve gives it.
-    wall: (own.wall && own.made === 'brick' ? brick(own.wall) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
+    wall: (own.wall && own.made === 'brick' ? (own.guess?.includes('wall') ? brick(own.wall) : sunlit(own.wall)) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
     slope: roof ?? roof2 ?? rest.slope,
     deck: roof2 ?? (pitched ? rest.deck : (roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,

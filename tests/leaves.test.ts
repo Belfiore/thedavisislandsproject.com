@@ -75,8 +75,9 @@ test('leaves: each oak leans its own way, and its crown stays as wide and as tal
   for (let k = 0; k < 40; k++) {
     const plant: Plant = crown(10 + k * 7.3, 20 - k * 3.1, 11, 6, k)
     const m = placing(plant).elements
-    // The crown's width east and south is the measured radius, untouched by the lean.
-    assert.ok(Math.abs(Math.hypot(m[0], m[1], m[2]) - 6) < 1e-9 && Math.abs(Math.hypot(m[8], m[9], m[10]) - 6) < 1e-9)
+    // The crown covers the measured ground, a little wider one way than the other, untouched by the lean.
+    const [long, wide] = [Math.hypot(m[0], m[1], m[2]), Math.hypot(m[8], m[9], m[10])]
+    assert.ok(Math.abs(long * wide - 36) < 1e-9 && Math.abs(long - 6) < 0.7)
     // The height is the up part of the up column; the lean is what that column carries sideways.
     const lean = Math.hypot(m[4], m[6]) / m[5]
     assert.ok(lean > 0.029 && lean < 0.121, `lean ${lean.toFixed(3)}`)
