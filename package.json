@@ -14,7 +14,7 @@
     "predev": "npm run catalog",
     "pretypecheck": "npm run catalog",
     "pretest": "npm run catalog",
-    "prebuild": "npm run catalog && tsx --test tests/evidence.test.ts"
+    "prebuild": "npm run catalog && tsx --require ./tests/support/styles.cjs --test tests/evidence.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

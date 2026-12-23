@@ -1458,3 +1458,18 @@ The hospital card said Tampa Municipal Hospital opened with 186 beds. The regist
 ## Phone layout below 740 px
 
 The timeline uses the site's own phone breakpoint, 740 px, not the 700 px the brief suggested, so the header and the page change together. Its narrow layout is written as the exact complement of the wide one (`not all and (min-width: 1100px)`), and the phone rules add to it at 740 px and below, so a window whose width falls between two whole CSS pixels, as at 125 percent scaling, still gets exactly one layout. The scripts test the same `(min-width: 1100px)`.
+
+# Decisions · 2026-12-23
+
+## Pages say what is known, and sources open on request
+
+The owner reviewed `/houses`, `/values` and `/storms` and asked for plain wording across the site, except the stories. The pages had been written as a research report: evidence labels beside sentences, "unconfirmed" and "not yet verified" in running text, rows of counts, and method notes in the open. Outside the stories, a page now follows these rules.
+
+- **Say what is known.** If something is not known, leave it out. Do not announce the gap, and do not grade a sentence in the text ("unconfirmed", "probably", "corroborated").
+- **Never state more than the record supports.** Where accounts disagree, the page gives the part they share, or names who says it ("Library date: July 10, 1928"). The disagreement itself is kept, in full, under "View sources".
+- **Sources, methods and conflict notes open on a click.** `Reveal` and `ViewSources` in `src/components/reveal.tsx` are plain `<details>`, so they work without scripts, from the keyboard and from a link to something inside them.
+- **One strong number, in a sentence.** `BoldFacts` holds one or two whole sentences. No rows of statistics, and no count of zero.
+- **A heading says what the section is.** "Value by street", not a line of mood.
+- **No em dashes** in text a reader sees.
+
+The research files are unchanged. Plain wording lives beside the pages (`house-copy.ts`, `landmark-copy.ts`, `place-copy.ts`, `storm-copy.ts` and the timeline's own content files), so a correction in research still reaches the page through the compile scripts, and the evidence classes, claims and conflicts stay available to the "View sources" panels. The stories keep their own evidence labels and notes until the owner reviews them.

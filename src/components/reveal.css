@@ -1,0 +1,113 @@
+/* Reveal, ViewSources and BoldFacts (reveal.tsx), on every page outside the stories. */
+.reveal {
+  margin: 22px 0 0;
+}
+.reveal > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px 8px 17px;
+  border: 1px solid #b9c4ba;
+  border-radius: 40px;
+  font: 600 14.5px/1.2 var(--sans);
+  color: var(--ink);
+  letter-spacing: 0;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.2s;
+}
+.reveal > summary::-webkit-details-marker {
+  display: none;
+}
+.reveal > summary:hover {
+  background: #e9ecdf;
+}
+.reveal > summary svg {
+  transition: transform 0.2s;
+}
+.reveal[open] > summary svg {
+  transform: rotate(180deg);
+}
+.revealBody {
+  padding: 18px 0 6px;
+  max-width: 1000px;
+  font: 400 15px/1.6 var(--sans);
+  color: var(--muted);
+}
+.revealBody > p,
+.revealBody > ul:not(.sourceList) {
+  max-width: 760px;
+}
+.revealBody > p + p,
+.revealBody > * + .sourceList {
+  margin-top: 14px;
+}
+.revealBody h3 {
+  margin: 22px 0 6px;
+  font: 650 15px/1.4 var(--sans);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.revealBody > h3:first-child {
+  margin-top: 0;
+}
+.revealBody p a,
+.revealBody li a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #9fb3ac;
+}
+.sourceList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 0 40px;
+}
+.sourceList li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sourceList a,
+.sourceList li > span {
+  font-weight: 550;
+  color: var(--ink);
+}
+.sourceList small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.boldFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 22px clamp(28px, 4vw, 72px);
+  max-width: 1080px;
+  margin: 36px 0 0;
+}
+.boldFacts p {
+  padding-top: 18px;
+  border-top: 2px solid var(--ink);
+  font: 450 clamp(24px, 2.05vw, 34px) / 1.22 var(--serif);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.boldFacts strong {
+  font-weight: 600;
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal > summary,
+  .reveal > summary svg {
+    transition: none;
+  }
+}
