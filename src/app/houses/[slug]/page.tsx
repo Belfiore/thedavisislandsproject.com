@@ -2,27 +2,26 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, Compass, MapPin } from 'lucide-react'
 import {
-  architectText,
   builderText,
   conflictOf,
   costText,
   dateText,
   demolitionText,
   distanceText,
+  familiesOf,
   heroOf,
   houseBySlug,
   houseHref,
   houses,
   isGone,
   mapHref,
-  statusText,
+  noteText,
+  storyOf,
   streetEmbedUrl,
   tierBadge,
-  tierLabel,
   TIER3_LABEL,
-  type House,
 } from '@/content/houses'
-import { HouseFigure, MediaCredit, SourceList, SourceRefs, SpecPlate, StatusPill, TierBadge } from '@/components/houses/parts'
+import { HouseFigure, HouseSources, MediaCredit, SpecPlate, StatusPill, TierBadge } from '@/components/houses/parts'
 import { Print } from '@/components/print'
 import { LinkedVideos } from '@/components/linked-videos'
 import '../houses.css'
@@ -37,18 +36,9 @@ export async function generateMetadata(props: Props) {
   const h = await get(props)
   return {
     title: `${h.address} · ${tierBadge(h)}`,
-    description: h.summary,
+    description: storyOf(h),
     alternates: { canonical: houseHref(h) },
   }
-}
-
-/** Why the house sits in its tier, in one or two sentences. */
-function tierReason(h: House) {
-  if (h.tier === 1)
-    return 'The record ties this house directly to D. P. Davis, his company, its officers or its successor, Davis Islands, Inc.: by permit, by occupancy or by promotion as a model home.'
-  if (h.tier === 2)
-    return 'Built in Davis’s years under his company’s design rules, but by a private buyer or builder, not by Davis. Its history comes from the 1989 National Register forms, which draw on the City’s building permit ledgers.'
-  return 'Only the county’s parcel record dates this house to the Davis years. Its builder, architect and first owner have not been checked in the 1925-1926 City permit ledgers, so it is not attributed to Davis or his company.'
 }
 
 export default async function HousePage(props: Props) {
@@ -58,6 +48,16 @@ export default async function HousePage(props: Props) {
   const embed = !gone ? streetEmbedUrl(h) : null
   const near = h.neighbors.map((n) => ({ ...n, house: houseBySlug(n.slug)! }))
   const conflicts = h.conflicts.map((id) => conflictOf(id)!)
+  const families = familiesOf(h)
+  // Only what is known: a fact nobody has found is left out rather than announced.
+  const facts: [string, string | null][] = [
+    ['Built', String(h.year_built)],
+    ['Original cost', costText(h)],
+    ['Architect', h.architect],
+    ['Builder', builderText(h)],
+    ['Style', h.style],
+    ['National Register', h.nrhp ? (h.nrhp.listed_on ? 'Listed ' + dateText(h.nrhp.listed_on) : 'Listed') : null],
+  ]
   const json = {
     '@context': 'https://schema.org',
     '@type': 'LandmarksOrHistoricalBuildings',
@@ -65,6 +65,8 @@ export default async function HousePage(props: Props) {
     address: { '@type': 'PostalAddress', streetAddress: h.address, addressLocality: 'Tampa', addressRegion: 'FL' },
     geo: { '@type': 'GeoCoordinates', longitude: h.point[0], latitude: h.point[1] },
   }
+  // The lead photograph is already at the top, so the strip is only for a house with more than one view.
+  const strip = h.media.length > 1 || (h.media.length > 0 && !hero) || embed
   return (
     <article className={'houseDossier tier' + h.tier + (gone ? ' gone' : '')}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json).replace(/</g, '\\u003c') }} />
@@ -75,86 +77,76 @@ export default async function HousePage(props: Props) {
         </Link>
         <div className="dossierTop">
           <div className="dossierTitle">
-            <TierBadge house={h} long />
+            <TierBadge house={h} />
             <h1>{h.address}</h1>
-            {h.tier !== 3 && <p className="dossierName">{h.name}</p>}
-            <p className="dossierAddresses">
-              {h.address_historic !== h.address && <span>Historic address · {h.address_historic}</span>}
-              {h.address_note && <span>Today · {h.address_note}</span>}
-              <span>Davis Islands, Tampa</span>
-            </p>
             <div className="dossierStatus">
               <StatusPill house={h} />
-              {h.demolition && <span className="dossierDemolition">{demolitionText(h)}</span>}
+              {h.demolition?.confirmed && <span className="dossierDemolition">{demolitionText(h)}</span>}
             </div>
+            <p className="dossierSummary">{storyOf(h)}</p>
             <dl className="factStrip">
-              <div>
-                <dt>Year built</dt>
-                <dd>{h.year_built}</dd>
-                <small>{h.year_built_basis}</small>
-              </div>
-              <div>
-                <dt>Original cost</dt>
-                <dd>{costText(h)}</dd>
-                <small>{h.cost.source ?? 'No examined source states it'}</small>
-              </div>
-              <div>
-                <dt>Architect</dt>
-                <dd>{architectText(h)}</dd>
-              </div>
-              <div>
-                <dt>Builder</dt>
-                <dd>{builderText(h)}</dd>
-              </div>
-              <div className="owners">
-                <dt>First owners and occupants</dt>
-                <dd>
-                  {h.first_owners.length ? (
-                    <ul>
-                      {h.first_owners.map((o) => (
-                        <li key={o}>{o}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    'Not yet researched'
-                  )}
-                </dd>
-                <small>To 1935. Later owners are not published.</small>
-              </div>
+              {facts.map(
+                ([label, value]) =>
+                  value && (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ),
+              )}
+              {families.length > 0 && (
+                <div className="owners">
+                  <dt>{families.length === 1 ? 'First owner' : 'First owners'}</dt>
+                  <dd>
+                    {families.length === 1 ? (
+                      families[0]
+                    ) : (
+                      <ul>
+                        {families.map((o) => (
+                          <li key={o}>{o}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </dd>
+                </div>
+              )}
             </dl>
             <div className="actions">
               <Link className="primary" href={mapHref(h)}>
                 <Compass size={20} />
-                Fly to house on 3D map
+                See it on the 3D map
               </Link>
               <Link className="textlink" href="/houses#collection">
-                All documented houses
+                All the houses
               </Link>
             </div>
+            <HouseSources ids={[...h.sources, 'src-9424', ...conflicts.flatMap((c) => c.sources)]}>
+              {(h.demolition?.permit || conflicts.length > 0) && (
+                <p>
+                  {h.demolition?.permit && `The demolition permit is number ${h.demolition.permit}. `}
+                  {conflicts.map(noteText).join(' ')}
+                </p>
+              )}
+            </HouseSources>
           </div>
           <div className="dossierLead">
             {hero ? <HouseFigure item={hero} eager /> : <SpecPlate house={h} as="header" />}
           </div>
         </div>
-        {h.tier === 3 && (
-          <p className="unverifiedNote" role="note">
-            <strong>{TIER3_LABEL}.</strong> This is not a documented D. P. Davis house. {tierReason(h)}
-          </p>
-        )}
+        <LinkedVideos slug={h.slug} embed />
       </header>
 
-      {(h.media.length > 0 || embed) && (
+      {strip && (
         <section className="dossierSection" aria-labelledby="picturesTitle">
           <div className="housesIntro">
-            <p className="eyebrow">Photographs, oldest first</p>
-            <h2 id="picturesTitle">The house over time</h2>
+            <h2 id="picturesTitle">Photographs</h2>
           </div>
           <ol className="mediaStrip">
             {h.media.map((m) => (
               <li key={m.asset_id}>
                 <figure className="houseFigure" data-depicts={m.depicts}>
                   <a className="houseImage" href={m.page_url} rel="noreferrer">
-                    <Print src={m.image_url} alt={m.title} missing="Preview unavailable · See the source record" />
+                    <Print src={m.image_url} alt={m.title} missing="Photograph unavailable here" />
                     {m.depicts === 'street' && <span className="streetTag">Street scene</span>}
                   </a>
                   <figcaption>
@@ -163,7 +155,7 @@ export default async function HousePage(props: Props) {
                     <MediaCredit item={m} compact />
                     {m.depicts === 'street' && (
                       <small className="streetNote">
-                        Research ties this view of {m.address_shown} to the house; the house itself may not be identifiable in it.
+                        A view of the street, {m.address_shown.replace(/ \(incl\..*\)$/, '')}.
                       </small>
                     )}
                   </figcaption>
@@ -183,10 +175,8 @@ export default async function HousePage(props: Props) {
                   />
                   <figcaption>
                     <span className="mediaYear">Today, live</span>
-                    <span className="mediaTitle">Google Street View near the parcel centre</span>
-                    <small className="streetNote">
-                      Opens at the nearest panorama and may not face the house. Not stored by this site.
-                    </small>
+                    <span className="mediaTitle">Google Street View</span>
+                    <small className="streetNote">You may need to turn the view to face the house.</small>
                   </figcaption>
                 </figure>
               </li>
@@ -195,80 +185,9 @@ export default async function HousePage(props: Props) {
         </section>
       )}
 
-      <section className="dossierSection dossierBody" aria-labelledby="historyTitle">
-        <div className="dossierColumn">
-          <p className="eyebrow">History</p>
-          <h2 id="historyTitle">What the record says</h2>
-          <p className="dossierSummary">{h.summary}</p>
-          <dl className="recordList">
-            {h.style && (
-              <div>
-                <dt>Style</dt>
-                <dd>{h.style}</dd>
-              </div>
-            )}
-            <div>
-              <dt>Evidence</dt>
-              <dd>
-                {tierLabel(h)}. {tierReason(h)}
-              </dd>
-            </div>
-            <div>
-              <dt>Position</dt>
-              <dd>
-                {h.coordinate_basis}, good to about {h.precision_m} m.
-              </dd>
-            </div>
-          </dl>
-          <SourceRefs ids={h.sources} />
-          <LinkedVideos slug={h.slug} embed />
-        </div>
-        <div className="dossierColumn">
-          <p className="eyebrow">Preservation</p>
-          <h2>Protection and loss</h2>
-          <dl className="recordList">
-            <div>
-              <dt>Today</dt>
-              <dd>
-                {statusText(h)}
-                {h.demolition ? '. ' + demolitionText(h) + '.' : ', as of December 2026.'}
-              </dd>
-            </div>
-            <div>
-              <dt>National Register</dt>
-              <dd>
-                {h.nrhp
-                  ? `Listed ${h.nrhp.listed_on ? dateText(h.nrhp.listed_on) : ''}${h.nrhp.nris_id ? ` (NRIS ${h.nrhp.nris_id})` : ''}. Listing records a building; it does not prevent its demolition.`
-                  : 'Not listed.'}
-              </dd>
-            </div>
-            <div>
-              <dt>Local landmark</dt>
-              <dd>
-                {h.local_landmark
-                  ? 'Yes.'
-                  : 'No. Davis Islands has no local historic district, and no single-family house on the island is a City of Tampa landmark.'}
-              </dd>
-            </div>
-          </dl>
-          <SourceRefs ids={['src-9424']} label="Source" />
-          {conflicts.map((c) => (
-            <aside className="conflictNote" key={c.id} id={c.id}>
-              <span className="conflictTag">Open question · {c.id}</span>
-              <p>
-                <strong>{c.title}.</strong> {c.what}
-              </p>
-              <p>{c.status}</p>
-              <SourceRefs ids={c.sources} />
-            </aside>
-          ))}
-        </div>
-      </section>
-
       <section className="dossierSection walkNearby" aria-labelledby="nearbyTitle">
         <div className="housesIntro">
-          <p className="eyebrow">Walk nearby</p>
-          <h2 id="nearbyTitle">The three nearest documented houses</h2>
+          <h2 id="nearbyTitle">Houses nearby</h2>
         </div>
         <ol className="nearbyList">
           {near.map(({ house: n, distance_m }) => {
@@ -278,7 +197,7 @@ export default async function HousePage(props: Props) {
                 <Link href={houseHref(n)}>
                   {picture ? (
                     <span className="nearbyPicture">
-                      <Print src={picture.image_url} alt={picture.title} missing="Preview unavailable" />
+                      <Print src={picture.image_url} alt={picture.title} missing="Photograph unavailable here" />
                     </span>
                   ) : (
                     <span className="nearbyPicture plate">{n.year_built}</span>
@@ -296,20 +215,6 @@ export default async function HousePage(props: Props) {
             )
           })}
         </ol>
-        <p className="walkNote">Straight-line distance between parcel centres.</p>
-      </section>
-
-      <section className="dossierSection" aria-labelledby="sourcesTitle">
-        <div className="housesIntro">
-          <p className="eyebrow">Sources</p>
-          <h2 id="sourcesTitle">Cited on this page</h2>
-        </div>
-        <SourceList ids={[...h.sources, 'src-9424', ...conflicts.flatMap((c) => c.sources)]} />
-        {hero && (
-          <p className="walkNote">
-            Lead photograph: <MediaCredit item={hero} />
-          </p>
-        )}
       </section>
     </article>
   )

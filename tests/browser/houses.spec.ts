@@ -16,29 +16,30 @@ test('the houses page is in the nav and keeps the three tiers apart', async ({ p
   await expect(page.locator('.houseCard')).toHaveCount(20)
   await expect(page.locator('.houseCard.tier1')).toHaveCount(6)
   await expect(page.locator('.houseCard .tierBadge', { hasText: /^D\. P\. Davis house$/ })).toHaveCount(6)
-  // The 32 unverified houses stay out of the collection and keep their own label.
-  const frontier = page.locator('#frontier')
-  await expect(frontier).toContainText('32 possible Davis-era houses')
-  await expect(frontier.locator('tbody tr')).toHaveCount(32)
-  // Every source link on the page points at an entry in the sources section.
-  for (const href of await page
-    .locator('.houseCite a')
-    .evaluateAll((a) => a.map((x) => x.getAttribute('href')))) {
-    await expect(page.locator(href!)).toHaveCount(1)
-  }
+  // The 32 other houses of the same years stay out of the collection and are not called Davis houses.
+  const others = page.locator('#others')
+  await expect(others).toContainText('32 more houses from the same years')
+  await expect(others).toContainText('They are not counted as D. P. Davis houses.')
+  await expect(others.locator('tbody tr')).toHaveCount(32)
+  // The sources wait behind a click.
+  const sources = page.locator('.viewSources')
+  await expect(sources.locator('.sourceList')).toBeHidden()
+  await sources.locator('summary').click()
+  await expect(sources.locator('.sourceList a').first()).toBeVisible()
+  await expect(page.locator('main')).not.toContainText(/unconfirmed|not yet verified|unverified/i)
   expect(errors).toEqual([])
 })
 
 test('the collection filters by pill and keeps the choice in the address', async ({ page }) => {
   await page.goto('/houses')
-  const filters = page.getByRole('group', { name: 'Filter the documented houses' })
+  const filters = page.getByRole('group', { name: 'Filter the houses' })
   await filters.getByRole('group', { name: 'Today' }).getByRole('button', { name: 'Demolished' }).click()
   await expect(page).toHaveURL(/status=demolished/)
   await expect(page.locator('.houseCard')).toHaveCount(7)
-  await filters.getByRole('group', { name: 'Evidence' }).getByRole('button', { name: 'D. P. Davis houses' }).click()
+  await filters.getByRole('group', { name: 'Houses' }).getByRole('button', { name: 'D. P. Davis houses' }).click()
   await expect(page).toHaveURL(/tier=davis/)
   await expect(page.locator('.houseCard')).toHaveCount(2)
-  await expect(page.locator('.collectionCount')).toContainText('2 of 20 documented houses')
+  await expect(page.locator('.collectionCount')).toContainText('2 of 20 houses')
   // A shared address opens on the same view.
   await page.goto('/houses?tier=nrhp&status=standing')
   await expect(page.locator('.houseCard')).toHaveCount(9)
@@ -52,27 +53,26 @@ test('a demolished dossier states the loss and flies to the map', async ({ page 
   await expect(page.locator('main')).toContainText('$40,000')
   await expect(page.locator('main')).toContainText('Franklin O. Adams, Jr.')
   await expect(page.locator('.nearbyList a')).toHaveCount(3)
-  await page.getByRole('link', { name: 'Fly to house on 3D map' }).click()
+  await page.getByRole('link', { name: /on the 3D map/ }).click()
   await expect(page).toHaveURL(/\/explore\?layer=houses&house=116-w-davis-blvd/)
   const drawer = page.locator('.houseDrawer')
   await expect(drawer).toContainText('116 W Davis Blvd')
   await expect(drawer).toContainText('Demolished 2025')
-  await expect(drawer.getByRole('link', { name: /Read house dossier/ })).toHaveAttribute(
+  await expect(drawer.getByRole('link', { name: /More about this house/ })).toHaveAttribute(
     'href',
     '/houses/116-w-davis-blvd',
   )
 })
 
-test('an unverified house is never called a D. P. Davis house', async ({ page }) => {
+test('a house outside the list is never called a D. P. Davis house', async ({ page }) => {
   await page.goto('/houses/174-baltic-cir')
-  await expect(page.locator('.tierBadge').first()).toHaveText(
-    'Davis-era house (builder not yet verified)',
-  )
+  await expect(page.locator('.tierBadge').first()).toHaveText('Davis-era house')
+  await expect(page.locator('main')).toContainText('It is not counted as a D. P. Davis house.')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('174 Baltic Cir')
   await expect(page).not.toHaveTitle(/D\. P\. Davis house/)
 })
 
-test('the map layer follows the year and hides unverified houses by default', async ({ page }) => {
+test('the map layer follows the year and hides the other houses of the time by default', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/explore?layer=houses')
@@ -88,8 +88,8 @@ test('the map layer follows the year and hides unverified houses by default', as
   await expect(page.locator('.stage [data-house][class*="demolished"]')).toHaveCount(0)
   await toRecord(page, 'Today')
   await expect(page.locator('.stage [data-house][class*="demolished"]')).toHaveCount(7)
-  // The unverified tier has its own switch.
-  const unverified = page.getByRole('checkbox', { name: /builder is not yet verified/ })
+  // The other houses of the time have their own switch.
+  const unverified = page.getByRole('checkbox', { name: /32 more houses from the same years/ })
   await unverified.click()
   await expect(unverified).toBeChecked()
   await expect(page).toHaveURL(/tier3=1/)

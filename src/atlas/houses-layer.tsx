@@ -5,7 +5,6 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import {
-  architectText,
   builderText,
   conflictOf,
   costText,
@@ -13,14 +12,18 @@ import {
   demolitionText,
   distanceText,
   documented,
+  eventText,
+  familiesOf,
   houseBySlug,
   houseHref,
   houses,
   sourceOf,
   timeline,
   lastYear,
+  noteText,
   stateAt,
   statusText,
+  storyOf,
   tierBadge,
   unverified,
   TIER3_LABEL,
@@ -47,7 +50,7 @@ export const marksOf = (list: ReturnType<typeof shownHouses>, selected?: House):
   list.map(({ house, state }) => ({ slug: house.slug, point: house.point, tier: house.tier, state, selected: house === selected }))
 
 const stateWord = (state: Exclude<MapState, 'unbuilt'>, h: House) =>
-  state === 'standing' ? 'standing' : state === 'demolished' ? 'demolished ' + h.demolition!.year : 'probably demolished, date unconfirmed'
+  state === 'standing' ? 'standing' : state === 'demolished' ? 'demolished ' + h.demolition!.year : statusText(h).replace(/^Lot/, 'lot')
 
 /** One pin over the map. A house that is gone is hollow and carries its demolition year. */
 export function HousePins({
@@ -73,9 +76,9 @@ export function HousePins({
           onClick={() => onSelect(h)}
         >
           <i aria-hidden="true" />
-          {state !== 'standing' && (
+          {state === 'demolished' && (
             <span className="lossBadge" aria-hidden="true">
-              {state === 'demolished' ? h.demolition!.year : '?'}
+              {h.demolition!.year}
             </span>
           )}
           <span className="pinLabel" aria-hidden="true">
@@ -117,33 +120,33 @@ export function HouseLayerPanel({
         <li className="tier1">
           <i aria-hidden="true" />
           <span>
-            <strong>D. P. Davis house</strong> · documented
+            <strong>D. P. Davis house</strong>, built by Davis, his company or its officers
           </span>
         </li>
         <li className="tier2">
           <i aria-hidden="true" />
           <span>
-            <strong>Davis-era house</strong> · National Register, built by others
+            <strong>National Register house</strong>, built by others in the same years
           </span>
         </li>
         <li className="lost">
           <i aria-hidden="true" />
           <span>
-            <strong>Demolished</strong> · hollow pin, year, and a dashed ring where it stood
+            <strong>Torn down</strong>, with the year
           </span>
         </li>
         <li className="tier3">
           <i aria-hidden="true" />
           <span>
-            <strong>{TIER3_LABEL}</strong> · unverified
+            <strong>{TIER3_LABEL}</strong>
           </span>
         </li>
       </ul>
       <label className="tierSwitch">
         <input type="checkbox" checked={tier3} onChange={(e) => onTier3(e.target.checked)} />
         <span>
-          Show the {unverified.length} Davis-era houses whose builder is not yet verified
-          <small>County records date them to 1924-1926. None is attributed to Davis.</small>
+          Show {unverified.length} more houses from the same years
+          <small>County records date them to 1924, 1925 or 1926.</small>
         </span>
       </label>
       <p className="houseYearCount" aria-live="polite">
@@ -152,18 +155,12 @@ export function HouseLayerPanel({
           D. P. Davis houses: {one.standing} standing{one.gone ? `, ${one.gone} gone` : ''}
         </span>
         <span>
-          Davis-era, National Register: {two.standing} standing{two.gone ? `, ${two.gone} gone` : ''}
+          National Register houses: {two.standing} standing{two.gone ? `, ${two.gone} gone` : ''}
         </span>
-        {tier3 && <span>Builder not yet verified: {three.standing} standing</span>}
+        {tier3 && <span>More houses from the same years: {three.standing} standing</span>}
       </p>
-      {year < lastYear && (
-        <p className="houseMapCaveat">
-          Before {lastYear} no building is drawn island-wide, only lots from aerial photographs from 1938: the pins stand on
-          the land of the year.
-        </p>
-      )}
       <details className="houseIndex">
-        <summary>Every house shown ({listed.length})</summary>
+        <summary>List of the {listed.length} houses shown</summary>
         <ul>
           {listed.map((h) => (
             <li key={h.slug}>
@@ -178,7 +175,7 @@ export function HouseLayerPanel({
         </ul>
       </details>
       <Link className="more" href="/houses">
-        Read about the DPD Houses <ArrowUpRight size={17} />
+        About the D. P. Davis houses <ArrowUpRight size={17} />
       </Link>
     </section>
   )
@@ -208,9 +205,9 @@ const houseSource = (id: string): RecordSource | undefined => {
 }
 
 /**
- * One house in the record drawer: its photographs, research's summary, its architectural record,
- * its dated events and any conflict in the evidence, and the houses beside it. The full dossier
- * stays on its own page.
+ * One house in the record drawer: its photographs, its story, what is known of the building, what
+ * happened there by date, and the houses beside it. Where the records differ is in View sources.
+ * The full dossier stays on its own page.
  */
 export function HouseDrawer({
   house: h,
@@ -246,14 +243,9 @@ export function HouseDrawer({
         status={
           <div className="drawerStatus">
             <StatusPill house={h} />
-            {h.demolition?.confirmed && (
-              <small>
-                Permit {h.demolition.permit}, {dateText(h.demolition.date, true)}
-              </small>
-            )}
           </div>
         }
-        notice={state === 'unbuilt' && <p className="drawerNote">Not yet built by the end of {year}.</p>}
+        notice={state === 'unbuilt' && <p className="drawerNote">Not built yet in {year}.</p>}
         back="All places"
         onClose={close}
         closeLabel="Close house"
@@ -263,47 +255,28 @@ export function HouseDrawer({
         {(full) => (
           <>
             <RecordMedia title={h.address} items={items} featured={featured} />
-            <Overview passages={[{ key: 'summary', text: h.summary, cite: h.sources }]} />
-            {h.tier === 3 && (
-              <p className="drawerNote">Not a documented D. P. Davis house. Only the county’s year of construction is known.</p>
-            )}
-            <FullRecordButton rest={events.length || disputes.length ? 'Its dated events and the evidence in question' : undefined} />
-            <RecordSection id="house-facts" title="Architecture and first owners">
+            <Overview passages={[{ key: 'summary', text: storyOf(h), cite: h.sources }]} />
+            <FullRecordButton rest={events.length ? 'What happened here, by date' : undefined} />
+            <RecordSection id="house-facts" title="About the house">
               <Facts
                 facts={[
-                  { label: 'Built', value: String(h.year_built), note: full ? h.year_built_basis : undefined },
-                  { label: 'Architect', value: architectText(h) },
-                  { label: 'Builder', value: full ? builderText(h) : undefined },
-                  { label: 'Style', value: h.style ?? 'Not yet surveyed' },
-                  { label: 'Original cost', value: costText(h), note: h.cost.source ?? undefined },
-                  { label: 'First owners', value: full && h.first_owners.length ? h.first_owners.join('; ') : undefined },
+                  { label: 'Built', value: String(h.year_built) },
+                  { label: 'Architect', value: h.architect ?? undefined },
+                  { label: 'Builder', value: full ? builderText(h) ?? undefined : undefined },
+                  { label: 'Style', value: h.style ?? undefined },
+                  { label: 'Original cost', value: costText(h) ?? undefined },
+                  { label: 'First owners', value: full && familiesOf(h).length ? familiesOf(h).join('; ') : undefined },
                   {
                     label: 'National Register',
-                    value: h.nrhp?.nris_id ? 'NRIS ' + h.nrhp.nris_id + (h.nrhp.listed_on ? ', listed ' + dateText(h.nrhp.listed_on) : '') : undefined,
+                    value: h.nrhp?.listed_on ? 'Listed ' + dateText(h.nrhp.listed_on) : undefined,
                   },
                   { label: 'Today', value: statusText(h), note: full ? demolitionText(h) ?? undefined : undefined },
                 ]}
               />
             </RecordSection>
             {full && events.length > 0 && (
-              <RecordSection id="house-events" title="Dated events">
-                <Timeline moments={events.map((t) => ({ key: t.id, date: t.label, text: t.title, cite: t.sources }))} />
-              </RecordSection>
-            )}
-            {disputes.length > 0 && (
-              <RecordSection id="house-evidence" title="Evidence in question">
-                {disputes.map((c) => (
-                  <aside className="rdDispute" key={c.id} data-conflict-id={c.id}>
-                    <h4>{c.title}</h4>
-                    <ul>
-                      <li>
-                        {c.what}
-                        <Cite ids={c.sources} />
-                      </li>
-                    </ul>
-                    {full && <p>{c.status}</p>}
-                  </aside>
-                ))}
+              <RecordSection id="house-events" title="What happened here">
+                <Timeline moments={events.map((t) => ({ key: t.id, date: t.label, text: eventText(t), cite: t.sources }))} />
               </RecordSection>
             )}
             {neighbours.length > 0 && select && (
@@ -320,12 +293,19 @@ export function HouseDrawer({
             )}
             <RecordLinks>
               <Link className="primary" href={houseHref(h)}>
-                Read house dossier
+                More about this house
                 <ArrowUpRight size={18} aria-hidden="true" />
               </Link>
             </RecordLinks>
             <RecordFoot>
-              <SourceNotes />
+              <SourceNotes>
+                {disputes.map((c) => (
+                  <p key={c.id} data-conflict-id={c.id}>
+                    {noteText(c)}
+                    <Cite ids={c.sources} />
+                  </p>
+                ))}
+              </SourceNotes>
             </RecordFoot>
           </>
         )}

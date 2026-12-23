@@ -13,13 +13,13 @@ import {
 import { HouseCard } from './parts'
 
 const groups: { key: keyof Filters; label: string; options: { value: string; label: string }[] }[] = [
-  { key: 'tier', label: 'Evidence', options: tierOptions },
+  { key: 'tier', label: 'Houses', options: tierOptions },
   { key: 'status', label: 'Today', options: statusOptions },
   { key: 'architect', label: 'Architect', options: architectOptions },
   { key: 'decade', label: 'Built', options: decadeOptions },
 ]
 
-/** The twenty documented houses, filtered by pills that live in the address (`?tier=&status=`). */
+/** The twenty houses with a written history, D. P. Davis's first and then by year, filtered by pills that live in the address (`?tier=&status=`). */
 export function Collection() {
   const params = useSearchParams()
   const filters = readFilters((k) => params.get(k))
@@ -34,7 +34,7 @@ export function Collection() {
   }
   return (
     <>
-      <div className="houseFilters" role="group" aria-label="Filter the documented houses">
+      <div className="houseFilters" role="group" aria-label="Filter the houses">
         {groups.map((g) => (
           <div className="pillGroup" key={g.key} role="group" aria-label={g.label}>
             <span className="pillLabel">{g.label}</span>
@@ -53,8 +53,8 @@ export function Collection() {
       </div>
       <p className="collectionCount" aria-live="polite">
         {shown.length === documented.length
-          ? `All ${documented.length} documented houses: D. P. Davis houses first, then by year built`
-          : `${shown.length} of ${documented.length} documented houses`}
+          ? `All ${documented.length} houses`
+          : `${shown.length} of ${documented.length} houses`}
         {active && (
           <button className="textlink" onClick={() => window.history.replaceState(null, '', location.pathname + '#collection')}>
             Clear filters
@@ -68,7 +68,7 @@ export function Collection() {
           ))}
         </div>
       ) : (
-        <p className="emptyCollection">No documented house matches all of these filters.</p>
+        <p className="emptyCollection">No house matches all of these filters.</p>
       )}
     </>
   )
@@ -78,7 +78,7 @@ export function Collection() {
 export function CollectionFallback() {
   return (
     <>
-      <p className="collectionCount">All {documented.length} documented houses: D. P. Davis houses first, then by year built</p>
+      <p className="collectionCount">All {documented.length} houses</p>
       <div className="houseGrid">
         {documented.map((h) => (
           <HouseCard key={h.id} house={h} />

@@ -1,14 +1,13 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react'
-import { houseBySlug, houseHref, timeline, type TimelineEvent } from '@/content/houses'
-import { shortTitle } from './parts'
+import { eventText, houseBySlug, houseHref, timeline, type TimelineEvent } from '@/content/houses'
 
 const eras = [
   { key: 'build', label: 'Building the islands', from: 1924, until: 1927 },
   { key: 'bust', label: 'After the bust', from: 1927, until: 1989 },
   { key: 'listed', label: 'National Register', from: 1989, until: 2015 },
-  { key: 'loss', label: 'The losses', from: 2015, until: 2027 },
+  { key: 'loss', label: 'Demolitions', from: 2015, until: 2027 },
 ]
 const eraOf = (e: TimelineEvent) => eras.find((era) => e.year >= era.from && e.year < era.until)!
 
@@ -38,7 +37,7 @@ export function ribbonAt(start: string) {
 }
 const ticks = [1924, 1925, 1926, 1927, 1989, 2015, 2020, 2025]
 
-/** The program's dated milestones, 1924 to 2025, from research's timeline. */
+/** The houses' dated events, 1924 to 2025. */
 export function Timeline() {
   const [era, setEra] = useState('')
   const [picked, setPicked] = useState<string>()
@@ -67,7 +66,7 @@ export function Timeline() {
             tabIndex={-1}
             className={'ribbonDot ' + eraOf(e).key + (picked === e.id ? ' picked' : '')}
             style={{ left: ribbonAt(e.start) + '%' }}
-            title={e.label + ': ' + e.title}
+            title={e.label + ': ' + eventText(e)}
             onClick={() => pick(e.id)}
           />
         ))}
@@ -87,7 +86,7 @@ export function Timeline() {
           <li key={e.id} id={'event-' + e.id} className={eraOf(e).key + (picked === e.id ? ' picked' : '')}>
             <time dateTime={e.start}>{e.label}</time>
             <div>
-              <p>{e.title}</p>
+              <p>{eventText(e)}</p>
               {!!e.houses.length && (
                 <p className="eventHouses">
                   {e.houses.map((slug) => {
@@ -100,13 +99,6 @@ export function Timeline() {
                   })}
                 </p>
               )}
-              <p className="eventSources">
-                {e.sources.map((id) => (
-                  <a key={id} href={'#' + id}>
-                    {shortTitle(id)}
-                  </a>
-                ))}
-              </p>
             </div>
           </li>
         ))}

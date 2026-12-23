@@ -12,7 +12,9 @@ import {
   houseBySlug,
   stateAt,
   tierBadge,
-  tierLabel,
+  storyOf,
+  statusText,
+  builderText,
   costText,
   filterHouses,
   readFilters,
@@ -95,7 +97,7 @@ test('every published picture was verified online, credited, and never copied in
 })
 
 test('only Tier 1 is ever a D. P. Davis house, and Tier 3 always carries its exact label', () => {
-  assert.equal(TIER3_LABEL, 'Davis-era house (builder not yet verified)')
+  assert.equal(TIER3_LABEL, 'Davis-era house')
   for (const h of houses) {
     const row = rows.find((r) => r.building_id === h.id)!
     assert.equal(h.dp_davis_documented, row.dp_davis_documented === 'yes', h.id)
@@ -105,11 +107,10 @@ test('only Tier 1 is ever a D. P. Davis house, and Tier 3 always carries its exa
       assert.doesNotMatch(h.name, /^D\. ?P\. Davis/, h.id)
     }
     if (h.tier === 3) {
-      assert.equal(tierLabel(h), TIER3_LABEL, h.id)
       assert.equal(tierBadge(h), TIER3_LABEL, h.id)
-      assert.ok(h.name.startsWith(TIER3_LABEL), h.id)
-      assert.doesNotMatch(h.summary, /^D\. ?P\. Davis/, h.id)
+      // Research's own words stay in the record; the page says the same thing plainly.
       assert.match(h.summary, /not documented as a D\. P\. Davis house/, h.id)
+      assert.match(storyOf(h), /^County records date this house to 192[456], .+ It is not counted as a D\. P\. Davis house\.$/, h.id)
     }
   }
   assert.equal(houses.filter((h) => h.tier === 1).length, 6)
@@ -172,8 +173,17 @@ test('the year control shows a house once built and as a ghost after its demolit
   for (const h of unverified) assert.equal(stateAt(h, 2026), 'standing', h.id)
 })
 
+test('a page leaves out what is not known, and never grades what it says', () => {
+  for (const h of houses) {
+    const shown = [tierBadge(h), storyOf(h), statusText(h), costText(h), builderText(h)].filter(Boolean).join(' ')
+    assert.doesNotMatch(shown, /unconfirmed|unverified|not yet|unrecorded|unknown|presumed|probabl|corroborat|—/i, h.id)
+  }
+  // One house's lot was joined to its neighbour's. The page says that, not a year research could not settle.
+  assert.equal(statusText(houseBySlug('53-aegean-ave')!), 'Lot now part of 55 Aegean Ave')
+})
+
 test('costs, statuses, sources, conflicts and the timeline are honest about gaps', () => {
-  assert.equal(costText(houseBySlug('32-aegean-ave')!), 'Cost unrecorded')
+  assert.equal(costText(houseBySlug('32-aegean-ave')!), null)
   assert.equal(costText(houseBySlug('116-w-davis-blvd')!), '$40,000')
   const villa = houseBySlug('116-w-davis-blvd')!
   assert.equal(villa.demolition?.permit, 'BDE-25-0444493')
