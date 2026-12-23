@@ -161,4 +161,10 @@ test('today is as light as the map in the open, and its shade is deeper, cooler 
   // A wall the sun does not reach takes half its light from the ground.
   const wall = (r: Rig) => r.sky.colour.map((c, i) => ((c + r.sky.ground[i]) / 2) * r.sky.strength)
   assert.ok(seen(wall(today)) > seen(shade(today)) * 0.97)
+  // As the sun sinks the sky's light comes back, so the land does not go gray while it is still day; and at dusk the bay mirrors the sky overhead, not the red at its edge.
+  const at = (elevation: number, stage: Stage) => rig({ elevation, azimuth: 235 }, stage)
+  assert.ok(Math.abs(at(4, 'today').sky.strength - at(4, 'map').sky.strength) < 1e-9)
+  for (let e = -8; e < 60; e += 0.5) assert.ok(Math.abs(at(e + 0.5, 'today').sky.strength - at(e, 'today').sky.strength) < 0.05, `a step at ${e}`)
+  const dusk = at(-5, 'today').water.sky
+  assert.ok(dusk[2] > dusk[0] * 1.15, `${dusk}`)
 })

@@ -760,7 +760,7 @@ export function start(
     if (walk) fog.far = walker.reach * by.reach
     else mist.far = mist.near + (mist.far - mist.near) * by.reach
     scene.fog = fog
-    water.light(light.map.water, sunway)
+    water.light((town.visible ? light.today : light.map).water, sunway)
     // What glass mirrors is the sky behind the eye.
     surfaces.atlasSky.value.setRGB(...by.backdrop)
     // Lettering takes no light of its own, so it is dimmed with the day: a sign does not shine after dark.

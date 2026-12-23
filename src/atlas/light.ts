@@ -93,7 +93,9 @@ const lowSun = linear('#ff9a5a')
 export function rig(sun: Sun, stage: Stage = 'map'): Rig {
   const e = sun.elevation
   const noon = daylight[stage],
-    night = nightlight[stage]
+    night = nightlight[stage],
+    // A low sun lies along the ground and lights little of it, so today's island then has the sky's light the map has always had.
+    low = stage === 'today' ? daylight.map : noon
   const air = clearSky(e)
   // How much of the sun's own light arrives, and how much of the day's sky light.
   // Direct light holds through the computed sunset (the sun 0.833° below the horizon) and is
@@ -119,7 +121,7 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
   return {
     toward: sunVector({ azimuth: sun.azimuth, elevation: Math.max(e, lowestLight) }),
     sun: { colour: sunColour, strength: noon.direct * direct },
-    sky: { colour: skyColour, ground: blend(linear(night.ground), linear(noon.ground), day), strength: mix(night.ambient, noon.ambient, day) },
+    sky: { colour: skyColour, ground: blend(linear(night.ground), linear(noon.ground), day), strength: mix(night.ambient, mix(low.ambient, noon.ambient, smooth(4, 30, e)), day) },
     haze,
     reach: 1 - 0.22 * air.low,
     backdrop,
@@ -127,7 +129,8 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
       shallow: times(sea.shallow, wash),
       shore: times(sea.shore, wash),
       deep: times(sea.deep, wash),
-      sky: blend(scaled(air.horizon, 0.8), sea.sky, atlas),
+      // Looked down on, water mirrors the sky overhead and not the glow at its edge, which alone turns the whole bay maroon at dusk.
+      sky: blend(stage === 'today' ? scaled(blend(air.horizon, air.zenith, 0.7), 0.95) : scaled(air.horizon, 0.8), sea.sky, atlas),
       glint: glow,
       foam: times(sea.foam, wash),
     },
