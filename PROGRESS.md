@@ -1,3 +1,13 @@
+# Archival photographs: Coliseum, Country Club, Village, landmarks and the 1925 booklet · December 23, 2026
+
+Branch `cursor/expand-archival-photos-coliseum-club-village-53e9`, from main at `0cd757a`. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
+
+The photo archive now compiles 295 rights-cleared photographs from the research catalogs and shows them on `/archive`, landmark drawers, place pages and the matching stories. Landmark drawers grew where the catalogs held more pictures: the Coliseum from 5 to 12, the Country Club from 2 to 8, the Village from 2 to 14, Tampa General from 10 to 28, the airport from 3 to 19.
+
+Old Tampa Photos pages stay link-only. The gallery titled “Davis Islands Sales Brochure 1924” is Chip Weiner’s photographs of the library copy. The cover is *Life on Davis Islands*; the copyright page reads 1925. All 22 gallery images are listed in published order on `/archive`, `/branding`, and the stories and places each page belongs to. The 31 Davis Islands index entries stay linked; entries whose research mapping left the place empty now also appear on Berkeley, the Biscayne Hotel, the Garage, Hardware, Flora Dora, Seddon Channel and the Boulevard Apartments.
+
+**Checks (2026-12-23), on the branch.** `npm run typecheck` clean. `npm test` 570 of 570. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 550 pages. Targeted Playwright with system Chrome: `gallery`, `stories`, `stories-overview`, `archive`, `landmarks`, `old-tampa-photos` and `journeys` passed. The full e2e suite is left to GitHub Actions.
+
 # Day-clock bar checks: nine atlas views inside CI timing · December 23, 2026
 
 Branch `fix/day-clock-bar-pressable-timeout`, from main at `a8de69f`. Not merged and not deployed. `/timeline` is untouched.

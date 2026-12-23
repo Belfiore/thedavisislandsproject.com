@@ -18,7 +18,7 @@ function EntryList({ entries }: { entries: OtpEntry[] }) {
             <ul className="otpArchive">
               {e.open_archive.map((p) => (
                 <li key={p.asset_id}>
-                  <a href={p.source_url} target="_blank" rel="noreferrer">
+                  <a href={'/archive/' + p.asset_id}>
                     Open archive: {p.caption} <ArrowUpRight size={13} aria-hidden="true" />
                   </a>
                   <small>{p.credit_line}</small>

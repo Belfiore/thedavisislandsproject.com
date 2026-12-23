@@ -3,6 +3,8 @@ import { ArrowUpRight, ArrowDownWideNarrow } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { collection } from '@/content/photographs'
 import { photos } from '@/content/records'
+import { archivePhotoSubjects, photosForSubject } from '@/content/photo-archive'
+import { BrochurePages, MorePhotoGrid } from '@/components/archive-more'
 import './gallery.css'
 export const metadata = {
   title: 'Photo archive',
@@ -12,7 +14,7 @@ export const metadata = {
 export default async function Archive({
   searchParams,
 }: {
-  searchParams: Promise<{ subject?: string; order?: string }>
+  searchParams: Promise<{ subject?: string; order?: string; more?: string }>
 }) {
   const query = await searchParams
   const subjects = ['All photographs', ...new Set(collection.map((p) => p.collection))]
@@ -32,6 +34,10 @@ export default async function Archive({
         Burgert Brothers · {collection[0].year}–{collection.at(-1)?.year}
       </p>
       <h1>Photo archive</h1>
+      <p className="deck">
+        The reviewed Burgert Brothers selection is first. Below it are the other rights-cleared
+        photographs the catalogs hold, and the 1925 Life on Davis Islands booklet pages as links.
+      </p>
       <div className="filterBar">
         <div className="subjects">
           {subjects.map((s) => (
@@ -50,7 +56,7 @@ export default async function Archive({
           {newest ? 'Newest first' : 'Oldest first'}
         </Link>
       </div>
-      <div className="printGrid">
+      <div className="printGrid reviewedPrints">
         {matching.map(({ id, print, assetId }) => (
           <article key={id}>
             <Photo id={id} compact />
@@ -67,6 +73,26 @@ export default async function Archive({
           </article>
         ))}
       </div>
+      <section className="moreArchive" aria-labelledby="more-archive">
+        <h2 id="more-archive">More rights-cleared photographs</h2>
+        <p>
+          Public-domain and openly licensed photographs from the county library, USF Digital Commons
+          and Wikimedia Commons. Each picture loads from the repository that holds it.
+        </p>
+        <div className="subjects moreSubjects">
+          {archivePhotoSubjects.map((s) => (
+            <Link
+              scroll={false}
+              key={s}
+              href={s === 'All photographs' ? '/archive#more-archive' : '/archive?more=' + encodeURIComponent(s) + '#more-archive'}
+            >
+              {s}
+            </Link>
+          ))}
+        </div>
+        <MorePhotoGrid photos={photosForSubject(query.more && archivePhotoSubjects.includes(query.more) ? query.more : 'All photographs')} />
+      </section>
+      <BrochurePages />
     </section>
   )
 }

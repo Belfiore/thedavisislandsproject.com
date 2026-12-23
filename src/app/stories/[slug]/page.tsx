@@ -16,6 +16,7 @@ import { directory } from '@/content/directory'
 import { refsForEntry } from '@/resident-stories/entity-refs'
 import type { LinkRef } from '@/resident-stories/types'
 import { LinkedVideos } from '@/components/linked-videos'
+import { PlaceArchivePhotos } from '@/components/archive-more'
 import { cardsForStory } from '@/content/timeline'
 import { timelineHref } from '@/content/timeline-index'
 type Props = { params: Promise<{ slug: string }> }
@@ -105,6 +106,24 @@ export default async function Read(props: Props) {
             {s.id === 'S013' ? 'Visit the event record for this crash' : 'Visit the event record for this landing'}
           </Link>
         )}
+        <PlaceArchivePhotos
+          story={s.slug}
+          landmark={
+            s.id === 'S009'
+              ? 'davis-islands-coliseum'
+              : s.id === 'S002'
+                ? 'roy-jenkins-pool'
+                : s.id === 'S003'
+                  ? 'the-village-east-davis-blvd'
+                  : s.id === 'S005'
+                    ? 'hotel-mirasol'
+                    : s.id === 'S004'
+                      ? 'peter-o-knight-airport'
+                      : s.id === 'S007'
+                        ? 'tampa-general-hospital'
+                        : undefined
+          }
+        />
         <LinkedVideos slug={s.slug} embed={['S001', 'S003', 'S004', 'S012'].includes(s.id)} />
         {s.id === 'S013' && <CrashPhotos />}
         {['S003', 'S005'].includes(s.id) && (
