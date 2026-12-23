@@ -36,7 +36,9 @@ import { front, frontOfWay, record, type Front } from './street/record'
 import { appearance } from './street/looks'
 import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
-import { geometry, dispose, details, poolModel } from './geometry'
+import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
+import { hedgerows, lawned, yards } from './yards'
+import { courtPlants } from './street/villa-de-leon'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
 import { swimAt, swimCircuit, swimLandIds, swimShown, figureLong, lap } from './wainwright'
@@ -49,6 +51,7 @@ import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/co
 import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
 import type { IslandBuilding } from '@/content/island'
+import type { Grounds } from '@/content/grounds'
 import type { Grove } from '@/content/scene'
 import { bridgesAt, landAt } from '@/content/island-state'
 
@@ -162,7 +165,7 @@ export function start(
   const scene = new T.Scene()
   const shoreline = data.land.map((ring) => ring.map(local) as XY[])
   const water = baySurface(shoreline, sunward)
-  const { terrain, town, ground, poolOverview, streetOverview, greenery } = geometry(data, water.shore)
+  const { terrain, town, ground, ways, poolOverview, streetOverview } = geometry(data)
   // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
   const docks = water.shore ? marina(data, water.shore) : undefined
   if (docks) town.add(docks.group)
@@ -178,8 +181,11 @@ export function start(
   town.add(around.group)
   // The rest of the island, today only, drawn the same way. Its data arrives after the first view.
   let isle: ReturnType<typeof islandMesh> | undefined
-  // And its trees, every one where the lidar found it, which arrive with the buildings.
+  // And its trees, every one where the lidar found it, which arrive with the buildings, with the
+  // shrubs and hedges against the walls and what lies on the ground between them.
   let trees: ReturnType<typeof flora> | undefined
+  let greenery: ReturnType<typeof flora> | undefined
+  let yard: ReturnType<typeof yards> | undefined
   let measured: ((way: number) => IslandBuilding[]) | undefined
   let figures: ReturnType<typeof figureMesh> | undefined
   let shade: ReturnType<typeof occlusion> | undefined
@@ -660,6 +666,8 @@ export function start(
       fresh = true
       request()
     }
+    // Fences and pool cages are drawn once they are wider than a hair.
+    if (yard?.detail(!!walk || camera.zoom >= 5)) fresh = true
     for (const green of [greenery, trees]) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, !walk)) fresh = true
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
@@ -1365,9 +1373,18 @@ export function start(
     if (list.length) scene.add((selected = selectedMesh(list)))
   }
   /** The island's measured buildings and trees, once fetched. */
-  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove) {
+  function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds) {
     if (isle) return
     isle = islandMesh(buildings)
+    if (grounds) {
+      yard = yards(grounds)
+      town.add(yard.group)
+      // The surveyed streets take the place of the mapped ones.
+      ways.visible = !grounds.roads.length
+      if (grounds.lawns) lawned(terrain, grounds.lawns)
+    }
+    greenery = undergrowth(data, water.shore, yard?.covered, grounds && [...hedgerows(grounds.barriers), ...courtPlants])
+    town.add(greenery.group)
     if (grown) {
       trees = flora(grove(grown))
       trees.group.name = 'Trees'
@@ -1551,7 +1568,8 @@ export function start(
       if (rings) disposeMarks(rings)
       dispose(scene)
       water.dispose()
-      greenery.dispose()
+      greenery?.dispose()
+      yard?.dispose()
       trees?.dispose()
       around.dispose()
       docks?.dispose()
