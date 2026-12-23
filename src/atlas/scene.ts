@@ -167,7 +167,7 @@ export function start(
   const scene = new T.Scene()
   const shoreline = data.land.map((ring) => ring.map(local) as XY[])
   const water = baySurface(shoreline, sunward)
-  const { terrain, town, ground, ways, poolOverview, streetOverview } = geometry(data)
+  const { terrain, town, ground, greens, ways, poolOverview, streetOverview } = geometry(data)
   // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
   const docks = water.shore ? marina(data, water.shore) : undefined
   if (docks) town.add(docks.group)
@@ -1417,8 +1417,10 @@ export function start(
       town.add(yard.group)
       shownLamps = grounds.lamps ?? []
       town.add((lines = poles(grounds)).group)
-      // The surveyed streets take the place of the mapped ones.
+      // The surveyed streets take the place of the mapped ones, and the lawns, paths and courts that of a park's one sheet.
+      // The sheets still answer a click: a court opens the landmark it belongs to.
       ways.visible = !grounds.roads.length
+      greens.visible = !grounds.lawns
       if (grounds.lawns) lawned(terrain, grounds.lawns)
     }
     greenery = undergrowth(data, water.shore, yard?.covered, grounds && [...hedgerows(grounds.barriers), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
@@ -1470,7 +1472,7 @@ export function start(
     // On the street only the street model can be picked. A drag to look around never selects.
     const hit = ray.intersectObjects<T.Mesh>(
       [
-        ...(town.visible && !view.walk ? [...(isle?.pick ?? []), ground, landmark?.visible ? landmark : poolOverview] : []),
+        ...(town.visible && !view.walk ? [...(isle?.pick ?? []), ground, greens, landmark?.visible ? landmark : poolOverview] : []),
         ...(street?.group.visible ? street.pick : town.visible ? [streetOverview] : []),
       ],
       false,
@@ -1490,7 +1492,7 @@ export function start(
     if (!view || view.walk) return
     e.preventDefault()
     const hit = cast(e).intersectObjects<T.Mesh>(
-      [...(town.visible ? [...(isle?.pick ?? []), ground, streetOverview] : []), terrain, water.mesh],
+      [...(town.visible ? [...(isle?.pick ?? []), ground, greens, streetOverview] : []), terrain, water.mesh],
       false,
     )[0]
     if (!hit) return

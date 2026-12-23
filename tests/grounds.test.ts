@@ -92,6 +92,8 @@ test('lawns are green, each a little its own, and grass that was read nowhere ta
   }
   assert.ok(seen.size > 500, `${seen.size} tones`)
   mean.forEach((v, k) => assert.ok(Math.abs(v - parseInt(base.slice(1 + k * 2, 3 + k * 2), 16)) < 12, `the lawns' mean is ${mean.map(Math.round)}`))
+  // Sand and the shallows over it were read as lawns by the bay. No cell is browner than dry grass.
+  for (let i = 0; i < data.length; i += 4) assert.ok(data[i] < data[i + 1] * 1.02, `a lawn of ${data.slice(i, i + 3)}`)
 })
 
 test('hedges are planted along their lines at their own height, and posts stand evenly from end to end', () => {

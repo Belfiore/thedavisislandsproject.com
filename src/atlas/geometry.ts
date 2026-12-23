@@ -140,6 +140,8 @@ const fills: Record<string, string> = {
   // The eight courts of the tennis complex are clay.
   clay: '#c27a58',
 }
+/** What the ground survey has in its own shapes and colours: grass, the paths and beds in it, and the courts. */
+const lawnlike = new Set(['park', 'garden', 'pitch'])
 /** The tones of the ground: grass, the seawall's concrete, the stain at its waterline, and paving. */
 export const earth = {
   grass: '#b6c389',
@@ -232,6 +234,7 @@ function building(batch: Surface, b: Building) {
 export function geometry(data: AtlasData) {
   const land = new Surface(),
     paved = new Surface(),
+    greens = new Surface(),
     ways = new Surface(),
     coarse = new Surface(),
     streetBlocks = new Surface()
@@ -271,9 +274,10 @@ export function geometry(data: AtlasData) {
       water.strip(points, 0.38, 4.27, '#c3e4dc')
     } else if (courts.has(a.id)) {
       // A clay court inside a pale surround, and a click on it opens the landmark it belongs to.
-      paved.solid(points, 0.5, 0.64, fills.clay, undefined, a.id)
-    } else paved.solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
+      greens.solid(points, 0.5, 0.64, fills.clay, undefined, a.id)
+    } else (lawnlike.has(a.kind) ? greens : paved).solid(points, 0.5, a.kind === 'runway' ? 0.88 : 0.62, fills[a.kind] ?? '#c7c3ab', undefined, landmarkOfWay(a.id) ? a.id : 0)
   }
+  // Parks, gardens and pitches lie in a mesh of their own, for the same reason as the streets below.
   // The streets as the map has them, one width to a kind. They are kept apart from the rest of the
   // ground because the surveyed streets take their place where there are any (yards.ts). What
   // leaves the shore, a bridge, was not surveyed with them and stays with the ground.
@@ -308,15 +312,17 @@ export function geometry(data: AtlasData) {
 
   // Today's paving, parks and far-off blocks take the present scene's surfaces. The land has a mottle of its own.
   const ground = paved.mesh(undefined, true)
+  const meadows = greens.mesh(undefined, true)
+  meadows.receiveShadow = true
   const mapped = ways.mesh(undefined, true)
   mapped.receiveShadow = true
   const poolOverview = coarse.mesh(undefined, true)
   poolOverview.castShadow = poolOverview.receiveShadow = true
   const streetOverview = streetBlocks.mesh(undefined, true)
   streetOverview.castShadow = streetOverview.receiveShadow = true
-  town.add(ground, mapped, poolOverview, streetOverview)
+  town.add(ground, meadows, mapped, poolOverview, streetOverview)
   ground.receiveShadow = true
-  return { terrain, town, ground, ways: mapped, poolOverview, streetOverview }
+  return { terrain, town, ground, greens: meadows, ways: mapped, poolOverview, streetOverview }
 }
 /**
  * The shrubs and hedges against the walls. Every tree on the island comes from the lidar

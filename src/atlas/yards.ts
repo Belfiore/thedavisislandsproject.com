@@ -651,8 +651,11 @@ export function lawnTones(lawns: NonNullable<Grounds['lawns']>, base: string) {
     known = new Uint8Array(n)
   for (let i = 0; i < n; i++) {
     if (tones[i * 3] === '.') continue
+    const tone = [0, 1, 2].map((k) => (tones.charCodeAt(i * 3 + k) - 48) * 4)
+    // Browner than any lawn on the island is not grass: it is sand, or the shallows over it at the edge of the bay.
+    if (tone[0] > tone[1] * 1.07) continue
     known[i] = 1
-    for (let k = 0; k < 3; k++) values[i * 3 + k] = (tones.charCodeAt(i * 3 + k) - 48) * 4
+    values.set(tone, i * 3)
   }
   const usualTone = [0, 1, 2].map((k) => part(base, k))
   // Spread the read tones into the cells beside them, a ring at a time.
