@@ -8,7 +8,7 @@ import { grounds } from '../src/content/grounds'
 import { standCar } from '../src/atlas/cars'
 import { headsOf, poles } from '../src/atlas/poles'
 import { baySurface, seen, tones } from '../src/atlas/water'
-import { hedgerows, inward, laidAs, lawnTones, poolTone, posts, yards } from '../src/atlas/yards'
+import { hedgerows, inward, jointTone, laidAs, lawnTones, poolTone, posts, yards } from '../src/atlas/yards'
 
 const file = (name: string) => JSON.parse(readFileSync(`data/scene/${name}-2026.json`, 'utf8'))
 const levels = new Set(['measured', 'estimated', 'interpreted'])
@@ -152,4 +152,99 @@ test('the bay has its own colours today, and an earlier year the ones it always 
   }
   assert.equal(tones.shallow, '#63c4b4')
   bay.dispose()
+})
+
+// ---- The two places traced by hand (data/scene/grounds-by-hand-2026.json).
+type Traced = Row & { ring: [number, number][]; line?: [number, number][]; cover?: string; plants?: string; joints?: unknown }
+const byHand = file('grounds-by-hand') as { areas: { name: string; ring: [number, number][] }[] } & Record<'paving' | 'pools' | 'beds' | 'stalls', Traced[]>
+/** Scene decimetres. */
+const flat = (ring: [number, number][]) => ring.flatMap(([lon, lat]) => [(lon + 82.458) * 984325.7, (27.922 - lat) * 1108181.8])
+const holds = (r: number[], x: number, z: number) => {
+  let odd = false
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) odd = !odd
+  return odd
+}
+const middleOf = (r: number[]) => {
+  let [n, x, z] = [0, 0, 0]
+  for (let i = 0; i < r.length; i += 2) {
+    const [a, b, c, d] = [r[i], r[i + 1], r[(i + 2) % r.length], r[(i + 3) % r.length]]
+    n += a * d - c * b
+    x += (a + c) * (a * d - c * b)
+    z += (b + d) * (a * d - c * b)
+  }
+  return [x / 3 / n, z / 3 / n] as const
+}
+const within = (r: number[]) => byHand.areas.some((a) => holds(flat(a.ring), ...middleOf(r)))
+
+test('what was traced by hand says where it was read, and stands in place of what the script read there', () => {
+  const names = new Set<string>()
+  for (const key of ['paving', 'pools', 'beds', 'stalls'] as const)
+    for (const row of byHand[key]) {
+      assert.ok(row.source && row.source !== 'default' && row.date && levels.has(row.confidence!), `${key} ${row.id}: no source, date or confidence`)
+      if (row.id) assert.ok(!names.has(row.id) && names.add(row.id), `${row.id} twice`)
+    }
+  for (const word of ['"folio', '"owner', '"address']) assert.ok(!JSON.stringify(byHand).toLowerCase().includes(word), word)
+  // Inside the areas only the traced rows are drawn, and all of them are.
+  assert.equal(grounds.paving.filter((p) => within(p.r)).length, byHand.paving.length)
+  assert.equal(grounds.pools.filter((p) => within(p.r)).length, byHand.pools.length)
+  const script = file('grounds')
+  const gone = script.paving.filter((row: Traced) => within(flat(row.ring))).length
+  assert.ok(gone > 60, `${gone} rows of the script replaced`)
+  assert.ok(grounds.paving.length > script.paving.length - gone, 'rows outside the areas are gone')
+  assert.ok(byHand.paving.length > 70 && byHand.paving.length < 130 && byHand.pools.length >= 15 && byHand.beds.length > 90 && byHand.beds.length < 200)
+})
+
+test('a traced bed lies on no paving, pool, street, walk or house, and its shrubs stand in it', () => {
+  const [[x0, x1], [z0, z1]] = [0, 1].map((k) => { const all = byHand.areas.flatMap((a) => flat(a.ring).filter((_, i) => i % 2 === k)); return [Math.min(...all) - 300, Math.max(...all) + 300] })
+  const close = <V extends { r: number[] }>(list: V[]) => list.filter(({ r }) => r.some((v, i) => i % 2 === 0 && v > x0 && v < x1 && r[i + 1] > z0 && r[i + 1] < z1))
+  const [paved, pools, roads] = [close(grounds.paving), close(grounds.pools), close(grounds.roads)]
+  const on = (list: { r: number[]; h?: number[][] }[], x: number, z: number) => list.some(({ r, h = [] }) => holds(r, x, z) && !h.some((hole) => holds(hole, x, z)))
+  const off = (p: number[], x: number, z: number) => {
+    let least = Infinity
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const [dx, dz] = [p[i + 2] - p[i], p[i + 3] - p[i + 1]]
+      const t = Math.min(1, Math.max(0, ((x - p[i]) * dx + (z - p[i + 1]) * dz) / (dx * dx + dz * dz || 1)))
+      least = Math.min(least, Math.hypot(x - p[i] - dx * t, z - p[i + 1] - dz * t))
+    }
+    return least
+  }
+  let places = 0
+  for (const bed of grounds.beds!) {
+    const [xs, zs] = [0, 1].map((k) => bed.r.filter((_, i) => i % 2 === k))
+    for (let x = Math.min(...xs) + 1; x < Math.max(...xs); x += 4)
+      for (let z = Math.min(...zs) + 1; z < Math.max(...zs); z += 4) {
+        if (!on([bed], x, z)) continue
+        places++
+        const at = `a bed at ${x / 10}, ${z / 10}`
+        assert.ok(!on(paved, x, z), `${at} lies on paving`)
+        assert.ok(!on(pools, x, z), `${at} lies in a pool`)
+        assert.ok(!on(roads, x, z), `${at} lies on a street`)
+        assert.ok(grounds.walks.every((w) => off(w.p, x, z) > w.w / 2 - 0.5), `${at} lies on a sidewalk`)
+      }
+  }
+  assert.ok(places > 8000, `${places} places looked at`)
+  // The shrubs come after those of the default beds, which keep out of the areas.
+  const { strips, shrubs } = grounds.planting!
+  let stood = 0
+  for (let i = 0; i < shrubs.length; i += 4) {
+    const [x, z, tall, wide] = shrubs.slice(i, i + 4)
+    if (!byHand.areas.some((a) => holds(flat(a.ring), x, z))) continue
+    stood++
+    assert.ok(tall >= 4 && tall <= 11 && wide >= 2 && wide <= 6, `a shrub ${tall} high and ${wide} wide`)
+    assert.ok(!on(pools, x, z) && !on(roads, x, z), `a shrub in a pool or a street at ${x / 10}, ${z / 10}`)
+  }
+  assert.ok(stood > 1200 && stood < 3500, `${stood} shrubs in the two places`)
+  for (let i = 0; i < strips.length; i += 8) assert.ok(!within(strips.slice(i, i + 8)), 'a default bed where the beds were traced')
+})
+
+test('the joints of a drive lie in it, and a dark strip stays dark between white slabs', () => {
+  const jointed = grounds.paving.filter((p) => p.j)
+  assert.ok(jointed.length >= 12, `${jointed.length} pieces with joints`)
+  for (const { r, j } of jointed.filter((p) => within(p.r)))
+    for (const { w, l } of j!) {
+      assert.ok(w >= 5 && w <= 100, `a joint ${w} cm wide`)
+      for (const line of l) for (let i = 0; i + 3 < line.length; i += 2) assert.ok(holds(r, (line[i] + line[i + 2]) / 2, (line[i + 1] + line[i + 3]) / 2), 'a joint beside its paving')
+    }
+  assert.ok(lightness(jointTone('concrete', '#ebe6d6', '#4a4a44')) < lightness(laidAs('concrete', '#ebe6d6')) * 0.45)
+  assert.ok(lightness(jointTone('concrete', '#e9e1cb', '#b6b09f')) > lightness(laidAs('concrete', '#e9e1cb')) * 0.65)
 })

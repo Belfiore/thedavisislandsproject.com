@@ -35,9 +35,9 @@ export const filed = (shapes, of) => {
   return (x, z) => cells.get(Math.floor(x / 200) + ':' + Math.floor(z / 200)) ?? []
 }
 const half = [24.5, 10.3]
-/** Everything in decimetres: driveways as rings, houses as rings, sidewalks with their width, curbs as lines. Five figures a car: east, south, the bearing its nose points, its make of body and its paint. */
-export function parked({ drives, houses, walks, kerbs, sort = 9 }) {
-  const near = { house: filed(houses, (r) => r), walk: filed(walks, (w) => w.p), kerb: filed(kerbs, (k) => k) }
+/** Everything in decimetres: driveways as rings, houses as rings, sidewalks with their width, curbs as lines, and `beds` the rings of what lies inside a drive and is not paved with it. Five figures a car: east, south, the bearing its nose points, its make of body and its paint. */
+export function parked({ drives, houses, walks, kerbs, beds = [], sort = 9 }) {
+  const near = { bed: filed(beds, (r) => r), house: filed(houses, (r) => r), walk: filed(walks, (w) => w.p), kerb: filed(kerbs, (k) => k) }
   const out = []
   for (const drive of drives) {
     const [x0, z0, x1, z1] = box(drive)
@@ -66,7 +66,7 @@ export function parked({ drives, houses, walks, kerbs, sort = 9 }) {
           // Its four corners and the middle of each side, on the paving, off the walk and out of the house.
           for (const [u, v] of [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 1], [0, -1], [1, 0], [-1, 0]]) {
             const [px, pz] = [x + u * half[0] * c - v * half[1] * s, z + u * half[0] * s + v * half[1] * c]
-            if (!inside(drive, px, pz) || near.house(px, pz).some((r) => inside(r, px, pz) || away(r, px, pz, true) < 6) || near.walk(px, pz).some((w) => away(w.p, px, pz) < w.w / 2 + 2)) {
+            if (!inside(drive, px, pz) || near.bed(px, pz).some((r) => inside(r, px, pz)) || near.house(px, pz).some((r) => inside(r, px, pz) || away(r, px, pz, true) < 6) || near.walk(px, pz).some((w) => away(w.p, px, pz) < w.w / 2 + 2)) {
               fits = false
               break
             }

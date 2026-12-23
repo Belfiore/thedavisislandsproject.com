@@ -175,7 +175,7 @@ const wires = (lines26?.spans ?? []).flatMap((row) => (vouched(row, 'line'), [..
 // Cars in the drives: dressing, stood only where one fits.
 const built = ['scene', 'island'].flatMap((name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings.map((b) => ({ ...b.look, id: b.id, ring: ring(b.ring) })))
 const houses = built.map((b) => b.ring)
-const cars = parked({ drives: paving.filter((p) => p.u === 'driveway').map((p) => p.r), houses, walks, kerbs })
+const cars = parked({ drives: paving.filter((p) => p.u === 'driveway').map((p) => p.r), houses, walks, kerbs, beds: paving.filter((p) => p.u === 'driveway').flatMap((p) => p.h ?? []) })
 
 // The beds along the fronts of the houses: dressing too, laid only where nothing else is known to be. The two places
 // finished by hand have theirs as they were traced.
@@ -185,6 +185,9 @@ const trees26 = ['trees', 'scene'].flatMap((name) => {
 })
 const planting = planted({ houses: built.filter((b) => !b.group && !traced(b.ring)), paved: [...paving.map((p) => p.r), ...roads.map((r) => r.r)], others: houses, trees: trees26, kept: [...pools, ...beds].map((p) => p.r) })
 
+// A house at the edge of a traced place keeps its default beds only outside it.
+planting.strips = planting.strips.filter((s) => !traced(s))
+planting.shrubs = planting.shrubs.filter(([x, z]) => !areas.some((a) => inside(a, x, z)))
 const bushes = bedded({ beds, houses, trees: trees26 })
 
 const out = {

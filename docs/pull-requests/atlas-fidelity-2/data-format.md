@@ -32,6 +32,7 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 | `looks-2026.json` | `looks.py` | Colour, material, windows' era, storeys, balconies, porches, garages of every building |
 | `features-2026.json` | `features.py` | What OpenStreetMap maps: roads with bridge and layer, courts, barriers, parking, beaches, piers |
 | `grounds-2026.json` | `grounds.py` | Pools, cages, driveways, walks, patios, parking and its lines, docks and boat lifts |
+| `grounds-by-hand-2026.json` | traced by hand | Two places in full: paving, pools, planting beds and painted lines, in place of what `grounds.py` read there |
 | `barriers-2026.json` | `barriers.py` | Fences, walls, hedges, windscreens and gates, with their height |
 | `outbuildings-2026.json` | `outbuildings.py` | Roofs no outline has: boathouses, sheds, pavilions, canopies, new houses |
 | `bridges-2026.json` | `bridges.py` | Deck profiles, widths, rails, piers, and the Bayshore landing |
@@ -156,6 +157,27 @@ photograph (`2022-12`), and `2026-12` for what was copied from OpenStreetMap. A 
 - A pool whose `source` is `usgs-lidar-2025` was dug after the photograph or lies dark in it. The County counts it and the
   lidar has a hole of its shape.
 - A lot that had a house in the photograph and stood empty in January 2025 keeps only the mouth of its drive.
+
+### grounds-by-hand-2026.json
+
+`areas`: the places traced by hand, `{"name", "ring"}`. Inside them the rows of this file stand in place of those of
+`grounds-2026.json`: `compile-grounds.mjs` leaves out every row of paving, every pool, painted line and outline of artificial
+grass whose middle lies in an area. A lot that reaches over the edge of an area is traced whole or not at all.
+`paving`, `pools` and `stalls` are as in that file. `joints` may also be a list of strips, where a drive has two kinds.
+`beds`: `{"id", "ring", "holes", "cover": "mulch|groundcover|rock|sand", "color", "plants": "low|mixed|tall|none", "area", ...}`,
+the planted and mulched places round the houses. They lie on no paving, pool, street, sidewalk or house.
+
+- Outlines were drawn over the County aerial at 8 cm a pixel, and curves have a point every third of a metre or so. They
+  are compiled to the centimetre, where the script's rows are compiled to the decimetre.
+- `color` is the middle of the sunlit part of a surface. Where all of it lay in shade the color was judged beside a like
+  surface in the sun, and mulch and ground cover are judged throughout.
+- `estimated` marks what lies under crowns or in deep shade, and paving that shows only in gaps.
+- `plants` is about how high a bed is grown. The single shrubs are not in the file: `scripts/bedded.mjs` sets one every metre or
+  so, 0.4 to 1.1 m high, as dressing.
+- The court of Villa de Leon and the medallion before its gate are not here. They are drawn with the building.
+
+Outside the areas no bed was traced. The beds the map shows there along the fronts of houses are made by a rule
+(`scripts/planted.mjs`), are in no data file and record nothing.
 
 ### barriers-2026.json
 
