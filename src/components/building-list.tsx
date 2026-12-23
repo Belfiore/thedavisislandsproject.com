@@ -29,12 +29,12 @@ const tradeWord = (category: string) => {
   const word = category.replace(/\s*\(.*\)$/, '')
   return word[0].toUpperCase() + word.slice(1)
 }
-/** What a lot was used for in the year: the trades on record then, or the latest on record today. */
+/** What a lot was used for in the year: the trades known then, or the latest known today. */
 export function lotUse(id: string, year: number) {
   const businesses =
     year === present ? latest(id).stays.map((s) => s.business) : tenantsAt(id, year).map((t) => t.business)
   const words = [...new Set(businesses.filter((b) => b.category !== 'unknown').map((b) => tradeWord(b.category)))]
-  return words.length ? words.slice(0, 2).join(' · ') : 'Use not recorded'
+  return words.length ? words.slice(0, 2).join(' · ') : ''
 }
 /** The business on a row: who was there in the year shown, or who is there now. */
 export function rowBusiness(id: string, year: number) {
@@ -43,8 +43,8 @@ export function rowBusiness(id: string, year: number) {
   const definite = tenants.filter((t) => t.presence === 'definite').map((t) => t.business.name)
   if (definite.length) return { label: `In ${year}:`, names: definite }
   const possible = tenants.map((t) => t.business.name)
-  if (possible.length) return { label: `In ${year}, possibly:`, names: possible }
-  return { label: `No business on record in ${year}`, names: [] }
+  if (possible.length) return { label: `Around ${year}:`, names: possible }
+  return { label: '', names: [] }
 }
 
 /** The list's header: how many buildings stood in the year, and how many the filter keeps. */
@@ -66,9 +66,9 @@ export function emptyText() {
 function Plate({ site, use }: { site: Building; use: string }) {
   return (
     <div className="photo buildingPicture">
-      <span className="addressPlate quietPlate" role="img" aria-label={`No photograph yet · ${site.address}`}>
+      <span className="addressPlate quietPlate" role="img" aria-label={site.address}>
         <b>{parseInt(site.address)}</b>
-        <span>{use}</span>
+        {use && <span>{use}</span>}
       </span>
     </div>
   )
@@ -225,9 +225,11 @@ export function BuildingList({
                         {earlier && built ? `, ${built.replace('Built', 'built')}` : ''}
                       </small>
                     )}
-                    <span className="rowNow">
-                      {label} {names.length > 0 && <b>{names.join(', ')}</b>}
-                    </span>
+                    {names.length > 0 && (
+                      <span className="rowNow">
+                        {label} <b>{names.join(', ')}</b>
+                      </span>
+                    )}
                     {(count.count > 0 || (built && !earlier) || street) && (
                       <small className="rowMeta">
                         {built && !earlier && <span>{built}</span>}
@@ -260,7 +262,7 @@ export function BuildingList({
           ))}
         </details>
       )}
-      {year !== present && standing.length > 0 && <p className="listNote">Photographs are dated and none is later than {year}.</p>}
+      {credited.length > 0 && <p className="listNote">Each photograph was taken by {year}.</p>}
     </section>
   )
 }

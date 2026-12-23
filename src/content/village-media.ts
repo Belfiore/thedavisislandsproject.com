@@ -3,6 +3,7 @@
 // credit and a link to their source; Street View is shown live through Google's Embed API and never
 // stored; aerials stay dated text rows until per-lot crops are served; FDOT frames are never shown.
 import data from './village-media.generated.json'
+import { plainCaption, plainDate } from './village-copy'
 
 export type Licence = { name: string; href: string }
 export type DisplayClass = 'open' | 'credited_link' | 'streetview_live' | 'aerial_crop_pending' | 'restricted_reference'
@@ -70,7 +71,23 @@ export type BuildingMedia = {
 }
 export type VillageMedia = { asOf: string; batch: string; buildings: BuildingMedia[]; streetscape: MediaItem[] }
 
-export const villageMedia = data as unknown as VillageMedia
+const compiled = data as unknown as VillageMedia
+const captioned = <T extends { caption: string; date_label: string }>(i: T): T => ({
+  ...i,
+  caption: plainCaption(i.caption),
+  date_label: plainDate(i.date_label),
+})
+/** The compiled media, with each caption in the reader's words (village-copy.ts). */
+export const villageMedia: VillageMedia = {
+  ...compiled,
+  buildings: compiled.buildings.map((b) => ({
+    ...b,
+    other_names: b.other_names.map((n) => n.replace(' (as recalled)', '')),
+    main_photo: b.main_photo.type === 'archival_photo' ? captioned(b.main_photo) : b.main_photo,
+    gallery: b.gallery.map(captioned),
+  })),
+  streetscape: compiled.streetscape.map(captioned),
+}
 const byBuilding = new Map(villageMedia.buildings.map((b) => [b.id, b]))
 export const mediaOf = (id: string) => byBuilding.get(id)
 /** "238 E Davis Blvd · Bay Isle Building". Never a bare number. */
@@ -163,8 +180,8 @@ export function businessMedia(buildingId: string, occupancy: string) {
 export const dateLead = (label: string) => label.charAt(0).toUpperCase() + label.slice(1)
 /** The month or year an item was taken, in words: "December 2025", "about 1973". */
 export const takenText = (i: MediaItem) => (i.streetview ? monthLabel(i.streetview.capture_month) : i.date_label)
-/** "on record at this address in December 2025". Never "photo of" the business. */
-export const atCaptureText = (i: MediaItem) => `On record at this address in ${takenText(i)}`
+/** "The address in December 2025". Never "photo of" the business. */
+export const atCaptureText = (i: MediaItem) => `The address in ${takenText(i)}`
 
 /**
  * The picture on a list card, where an embed per card would be too heavy: the main photo when it is

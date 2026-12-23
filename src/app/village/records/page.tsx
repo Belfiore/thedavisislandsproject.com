@@ -4,9 +4,9 @@ import { BusinessRecord, UnitRegister } from '@/components/commercial'
 import { observationsIn } from '@/content/evidence'
 import { villageHref } from '@/content/village'
 export const metadata = {
-  title: 'Business & unit records',
+  title: 'Early businesses',
   description:
-    'Who was here on East Davis Boulevard: each Village business and unit, with the dated sightings the record holds and the gaps it does not fill.',
+    'Two hotels, a garage, a supermarket and the developers’ offices on Davis Islands, with the dates of the photographs that show them.',
   alternates: { canonical: '/village/records' },
 }
 export default function Records() {
@@ -15,18 +15,17 @@ export default function Records() {
       <Link href={villageHref()} className="back">
         <ArrowLeft size={17} /> The Village
       </Link>
-      <p className="eyebrow">The Village · Commercial archive</p>
-      <h1>Who was here?</h1>
+      <h1>Early businesses</h1>
       <p className="deck">
-        Follow a name from a sign or a photograph to its building. Each date is a single
-        observation. Occupancy between sightings, current tenants and vacancies are unknown.
+        Two hotels, a garage, a supermarket and the developers’ offices, with the dates of the
+        photographs that show them.
       </p>
       {observationsIn().map((item) => (
         <BusinessRecord key={item.id} item={item} />
       ))}
       <UnitRegister />
       <Link className="textlink" href="/places/bay-isle-building">
-        Read the Bay Isle record
+        More about the Bay Isle Building
       </Link>
     </article>
   )

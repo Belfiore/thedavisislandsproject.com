@@ -90,7 +90,7 @@ test('aerials are text rows, business photos stay with their building, and the e
   assert.doesNotMatch(panoUrl(sv), /key=/)
   assert.equal(
     atCaptureText({ ...items.find((i) => i.streetview)!, streetview: sv }),
-    'On record at this address in December 2025',
+    'The address in December 2025',
   )
   // Decades run oldest first, with undated items last.
   const decades = byDecade(villageMedia.buildings[0].gallery).map((d) => d.decade)

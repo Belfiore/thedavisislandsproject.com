@@ -60,7 +60,7 @@ export function BuildingPicture({
         <span
           className="addressPlate titlePlate"
           role="img"
-          aria-label={'No photograph we can show · ' + titleOf(site)}
+          aria-label={titleOf(site)}
         >
           <b>{titleName(site)}</b>
           <span>{site.address}</span>
@@ -103,10 +103,12 @@ export function VillageStrip() {
                   </Link>
                 </h3>
                 {otherNames(site.id).length > 0 && <p className="otherNames">{otherNames(site.id).join(' · ')}</p>}
-                <p className="cardNow">
-                  {label} {names.join(', ')}
-                </p>
-                <p className="cardCount">{tally(site.id).text}</p>
+                {names.length > 0 && (
+                  <p className="cardNow">
+                    {label} {names.join(', ')}
+                  </p>
+                )}
+                {tally(site.id).count > 0 && <p className="cardCount">{tally(site.id).text}</p>}
                 {photo && (
                   <p className="cardCredit">
                     <MediaCredit credit={photo.credit} href={photo.href} licence={photo.licence} />

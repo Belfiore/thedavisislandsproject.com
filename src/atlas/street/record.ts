@@ -596,7 +596,7 @@ export const record: Front[] = [
       {
         from: '1926',
         views: [asset('ast-0038', '1926-06-16'), asset('ast-0039', '1935-12-15'), asset('ast-0041', '1952-02-28')],
-        note: 'Two storeys of stucco with a tile roof, corner towers and a continuous ground-floor arcade, as photographed in 1926, 1935 and 1952. Arch and window counts are not yet read from the photographs.',
+        note: 'Two storeys of stucco with a tile roof, corner towers and a continuous ground-floor arcade, as photographed in 1926, 1935 and 1952. The number of arches and windows is approximate.',
         paint: '#ece3cf',
         confidence: { facade: 'approximate', colour: 'unknown', signage: 'unknown' },
         faces: [{ from: 136.8, to: 148.4, wall: 17, items: [{ kind: 'special', name: 'bayIsleEarly' }] }, ...court(chalk)],

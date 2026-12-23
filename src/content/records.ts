@@ -18,6 +18,7 @@ export type Place = {
   district?: boolean
   label?: 'below' | 'high' | 'right'
   researchId?: string
+  /** A question put to readers about the place. Empty when there is none. */
   gap: string
   sections: string[]
   aliases?: string[]
@@ -58,7 +59,7 @@ export const places: Place[] = [
     photo: 7769,
     label: 'below',
     district: true,
-    gap: 'Unknown · Individual shop boundaries. Businesses seen at this address are listed in the Village record.',
+    gap: '',
     sections: ['cfl-0012', 'clm-0101', 'clm-0073', 'clm-0102'],
   },
   {
@@ -69,7 +70,7 @@ export const places: Place[] = [
     kind: 'Aviation',
     address: 'South end of Davis Islands',
     point: [-82.44933, 27.9155],
-    gap: 'Unknown · We still need a dated plan to locate the original terminal.',
+    gap: 'Where did the first terminal stand? We’re looking for a dated plan that shows it.',
     sections: ['cfl-0014', 'clm-0049'],
   },
   {
@@ -82,7 +83,7 @@ export const places: Place[] = [
     building: 522963681,
     district: true,
     label: 'right',
-    gap: 'Unknown · Unit boundaries and a verified construction date. Businesses seen at this address are listed in the Village record.',
+    gap: '',
     sections: [],
   },
   {
@@ -95,7 +96,7 @@ export const places: Place[] = [
     building: 522963684,
     district: true,
     label: 'high',
-    gap: 'Unknown · Unit boundaries and a verified construction date. Businesses seen at this address are listed in the Village record.',
+    gap: '',
     sections: [],
   },
 ]

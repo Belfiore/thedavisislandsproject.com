@@ -67,7 +67,7 @@ export function appearance(id: string, year: number): Appearance {
     return {
       ...base,
       shown: e.status,
-      label: e.status === 'absent' ? 'Open ground' : e.status === 'earlier' ? 'Earlier building' : 'Not recorded',
+      label: e.status === 'absent' ? 'Open ground' : e.status === 'earlier' ? 'Earlier building' : 'Nothing known here',
       detail: e.note,
     }
   const f = front(id)
@@ -91,14 +91,14 @@ export function appearance(id: string, year: number): Appearance {
       ...base,
       shared,
       shown: 'unknown',
-      label: 'Appearance unknown',
+      label: 'Drawn as a plain block',
       detail:
         e.note +
         (look
-          ? ` It was seen in ${monthText(viewDates(look).at(-1)!)} and looked different by ${monthText(next.from)}. No dated view shows it in ${year}.`
+          ? ` It was seen in ${monthText(viewDates(look).at(-1)!)} and looked different by ${monthText(next.from)}. We have no picture of it from ${year}.`
           : looks[0]
-            ? ` The earliest view matched so far is from ${monthText(looks[0].from)}, and it is not used for earlier years.`
-            : ' No dated view has been matched.'),
+            ? ` The earliest picture we have of it is from ${monthText(looks[0].from)}.`
+            : ' We have no picture of it yet.'),
       confidence: { ...none, position: 'approximate' },
     }
   }
@@ -120,17 +120,17 @@ export function appearance(id: string, year: number): Appearance {
         ? `Last seen ${monthText(last)}`
         : `As seen ${seenIn.length > 1 ? seenIn[0] + ' to ' + seenIn.at(-1) : seenIn[0]}`,
     detail:
-      (now ? now.note + ' Colours and signs follow the street survey of 2022 to 2025; colours are estimates.' : look.note) +
+      (now ? now.note + ' The drawing is an illustration. Signs follow the street survey of 2022 to 2025, and colors are estimates.' : look.note) +
       (now
         ? ''
         : carried
-        ? ` Drawn from the ${monthText(last)} view. It has not been checked against a later one.`
+        ? ` Drawn from the ${monthText(last)} view.`
         : '') +
-      (since.length ? ` ${since.length === 1 ? 'A change was' : since.length + ' changes were'} recorded after that view (${since.map((c) => c.date.slice(0, 7)).join(', ')}), so details may differ.` : ''),
+      (since.length ? ` ${since.length === 1 ? 'A change was' : since.length + ' changes were'} made after that view (${since.map((c) => c.date.slice(0, 7)).join(', ')}), so details may differ.` : ''),
     height: {
       value,
       level: f?.wall ? 'approximate' : survey ? 'measured' : 'approximate',
-      basis: f?.wall?.basis ?? (survey ? `Lidar survey, ${survey.asOf}.` : measured ? `Lidar survey of ${measured.asOf}, later than this view.` : 'No survey height.'),
+      basis: f?.wall?.basis.replace(/^Inferred\. /, '') ?? (survey ? `Its height is from the lidar survey of ${monthText(survey.asOf)}.` : measured ? `Its height is from the lidar survey of ${monthText(measured.asOf)}, later than this view.` : ''),
     },
     confidence: {
       position: outlined,
