@@ -130,7 +130,7 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
       shore: times(sea.shore, wash),
       deep: times(sea.deep, wash),
       // Looked down on, water mirrors the sky overhead and not the glow at its edge, which alone turns the whole bay maroon at dusk.
-      sky: blend(stage === 'today' ? scaled(blend(air.horizon, air.zenith, 0.7), 0.95) : scaled(air.horizon, 0.8), sea.sky, atlas),
+      sky: blend(stage === 'today' ? scaled(blend(air.horizon, air.zenith, 0.88), 0.95) : scaled(air.horizon, 0.8), sea.sky, atlas),
       glint: glow,
       foam: times(sea.foam, wash),
     },
