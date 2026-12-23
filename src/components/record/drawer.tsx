@@ -215,7 +215,7 @@ export function RecordDrawer({
       if (!expandable) return
       resume.current = {
         top: scroller()?.scrollTop ?? 0,
-        // Where the page itself scrolls (the Village on a phone), its place too.
+        // Where the page itself scrolls, its place too.
         page: window.scrollY,
         from: from ?? (document.activeElement as HTMLElement | null),
       }

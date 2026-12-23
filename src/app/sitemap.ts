@@ -1,5 +1,5 @@
 import { collection } from '@/content/photographs'
-import { places } from '@/content/records'
+import { directory } from '@/content/directory'
 import { stories } from '@/content/stories'
 import { houses } from '@/content/houses'
 import { chapterHref, chapters, series } from '@/content/creation'
@@ -16,9 +16,11 @@ export default async function sitemap() {
   const fixed = [
     '/',
     '/explore',
+    '/timeline',
     '/stories',
     '/stories/island',
     '/stories/residents',
+    '/stories/residents/guidelines',
     '/storms',
     '/houses',
     '/values',
@@ -27,10 +29,11 @@ export default async function sitemap() {
     '/about',
     '/about/branding',
     '/sources',
+    '/village',
     '/village/records',
     '/archive',
     ...collection.map((p) => '/archive/' + p.id),
-    ...places.map((p) => '/places/' + p.slug),
+    ...directory.map((p) => '/places/' + p.slug),
     ...stories.map((s) => '/stories/' + s.slug),
     series.href,
     ...chapters.map(chapterHref),

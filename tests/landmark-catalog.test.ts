@@ -17,6 +17,7 @@ import {
   viewOf,
 } from '../src/content/landmark-catalog'
 import type { LandmarkStory } from '../src/content/landmark-stories'
+import { unsettledStory } from '../src/components/landmarks/drawer'
 import { landmarks as waterfront } from '../src/content/landmarks'
 import { poseOf, preset, presets } from '../src/atlas/landmarks'
 import { tiltRange } from '../src/atlas/controls'
@@ -109,6 +110,28 @@ test('the five waterfront landmarks are the PR #29 records, with their own views
   assert.equal(landmarkBySlug(null), undefined)
   assert.equal(exploreHref('davis-islands-coliseum'), '/explore?landmark=davis-islands-coliseum')
   assert.equal(exploreHref('davis-islands-coliseum', 1926), '/explore?landmark=davis-islands-coliseum&year=1926')
+})
+
+test('the drawer does not credit the WPA, created in May 1935, with airport work begun in June 1934', () => {
+  const told = Object.entries(stories).map(([slug, story]) => [slug, unsettledStory(slug, story)] as const)
+  const airport = unsettledStory('peter-o-knight-airport', stories['peter-o-knight-airport'])
+  assert.deepEqual(airport.record?.milestones[0], {
+    date: 'June 1934',
+    year: 1934,
+    text: 'Airport construction begins. The opening year is still unsettled.',
+  })
+  // No landmark's timeline names the WPA at a date before it existed.
+  for (const [slug, story] of told)
+    for (const m of story.record?.milestones ?? [])
+      assert.ok(
+        m.year >= 1935 || !/\bWPA\b|Works Progress/.test(m.text),
+        `${slug}: ${m.date} · ${m.text}`,
+      )
+  // Research's story and key facts put the WPA at the June 1934 start. The drawer does not.
+  assert.doesNotMatch(
+    [...airport.paragraphs, ...airport.highlights].join('\n'),
+    /June 1934 as a New Deal Works Progress Administration project|WPA-built municipal airport begun June 1934/,
+  )
 })
 
 test('every other landmark has a computed view centred on it, that fits a desktop and a phone', () => {

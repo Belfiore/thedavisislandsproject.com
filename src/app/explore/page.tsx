@@ -10,7 +10,8 @@ export const metadata = {
   alternates: { canonical: '/explore' },
 }
 // Static. Which landmarks and Village buildings have resident stories comes from the shared story
-// cache, refreshed on every publish. The Village is a view of this page (`?view=village`, and /village).
+// cache, refreshed on every publish. The Village is a view of this page (`?view=village`) and keeps
+// its own address at /village, so search results can describe the Village rather than the island map.
 export const revalidate = 600
 
 export default async function Page() {

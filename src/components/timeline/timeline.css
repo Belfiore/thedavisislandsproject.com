@@ -1,0 +1,1186 @@
+/* The island timeline (/timeline). One column of main cards on a spine, six eras, and the legend's
+   compact rows between the cards. Only the site's tokens from globals.css: paper ground, ink text
+   and spine, accent for dates and main dots, gold and water for their legend marks only.
+
+   Wide window (1100 px and up): the era rail sticks at the left edge, the column sits in the middle
+   (760 px at most), and the legend is a panel at the top right that folds to a pill after the first
+   scroll. Phone and tablet (under 1100 px): one column at most 760 px wide, a sticky bar with the
+   year and era and a Show button, and the legend as a bottom sheet. Phone (740 px and under, the
+   site's own breakpoint): photographs edge to edge, the spine in the left gutter, 10 px dots.
+
+   The narrow block is written as the exact complement of the wide one, "not all and (min-width:
+   1100px)", and the phone block overrides it, so every width, a fractional one included, gets one
+   layout: a window 1099.5 px wide is narrow, one 740.5 px wide is a tablet. */
+
+.timeline {
+  --tmCol: 760px;
+  --tmSide: 232px;
+  /* The spine's centre, measured from the column's left edge. */
+  --tmSpineX: -48px;
+  --tmDot: 14px;
+  --tmSpineInk: color-mix(in srgb, var(--ink) 35%, transparent);
+  --tmGap: 10vh;
+  --tmStick: 24px;
+  position: relative;
+  padding-bottom: 12vh;
+  overflow-wrap: break-word;
+  /* The legend holds the reader's place itself (behaviour.ts keepPlace), so the browser does not
+     also shift the page when rows appear or go. */
+  overflow-anchor: none;
+}
+
+/* Headings take focus only so a reader who follows a link starts reading there; they are not
+   controls, so they draw no focus ring. */
+.timeline h2[tabindex='-1']:focus,
+.timeline h3[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Targets land below anything sticky. */
+.timeline [data-era],
+.timeline [data-card],
+.timeline [data-row],
+.timeline #eras {
+  scroll-margin-top: var(--tmStick);
+}
+
+/* -- The top of the page ------------------------------------------------------------------------ */
+/* The skip link and the header line up with the column: its left edge is the gutter, or the centred
+   column's edge when the window is wider. */
+.tmSkip {
+  display: block;
+  width: fit-content;
+  margin: clamp(26px, 3.4vw, 54px) 0 0 max(var(--gutter), calc((100% - var(--tmCol)) / 2));
+  font: 600 14px/1.4 var(--sans);
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #7e9990;
+}
+.tmHead {
+  max-width: calc(var(--tmCol) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 14px var(--gutter) 6vh;
+}
+.tmHead h1 {
+  font-size: clamp(44px, 5.2vw, 84px);
+}
+.tmLede {
+  margin-top: 20px;
+  max-width: 34em;
+  font: 400 clamp(19px, 1.55vw, 23px) / 1.45 var(--serif);
+  color: var(--muted);
+  /* No one-word last line. */
+  text-wrap: pretty;
+}
+/* The site header's rules style every <nav> (globals.css: a flex row with auto margins, hidden
+   under 1181 px, links that do not wrap and an accent bar under the current one). The page's two
+   lists of eras start again from plain blocks. */
+.tmJump,
+.tmRail {
+  display: block;
+  flex: none;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+.tmJump a,
+.tmRail a {
+  position: static;
+  font: inherit;
+  white-space: normal;
+}
+.tmJump a[href]::after,
+.tmRail a[href]::after {
+  display: none;
+}
+.tmJump ol {
+  list-style: none;
+  margin: 34px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.tmJump a,
+.tmRail a,
+.tmSheetEras a {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.tmJump a {
+  height: 100%;
+  padding: 12px 0 14px;
+  border-top: 1px solid var(--line);
+}
+.tmJumpTitle,
+.tmRailTitle {
+  font: 600 15px/1.3 var(--sans);
+}
+.tmJumpSpan,
+.tmRailSpan {
+  font: 400 13px/1.35 var(--sans);
+  color: var(--muted);
+}
+.tmJump a:hover .tmJumpTitle {
+  color: var(--accent);
+}
+
+/* -- The body: rail, column, legend --------------------------------------------------------------- */
+.tmEras {
+  min-width: 0;
+}
+.tmEra {
+  position: relative;
+  /* Holds its last row's margin inside, so the spine runs on from one era to the next. */
+  display: flow-root;
+  padding-top: 12vh;
+}
+.tmEra:first-of-type {
+  padding-top: 2vh;
+}
+/* The spine: a 2 px line through every era. */
+.tmEra::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--tmSpineX) - 1px);
+  width: 2px;
+  background: var(--tmSpineInk);
+}
+.tmEra:first-of-type::before {
+  top: 2vh;
+}
+.tmEraHead {
+  max-width: 680px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.tmEraHead h2 {
+  font: 600 18px/1.3 var(--sans);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.07em;
+  color: var(--ink);
+  scroll-margin-top: var(--tmStick);
+}
+.tmEraSpan {
+  margin-top: 4px;
+  font: 450 clamp(36px, 3.45vw, 65px) / 1.08 var(--serif);
+  letter-spacing: -0.036em;
+}
+.tmEraSentence {
+  margin-top: 14px;
+  font: 400 20px/1.45 var(--serif);
+  color: var(--muted);
+}
+.tmList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* -- Main cards ----------------------------------------------------------------------------------- */
+.tmCardItem {
+  padding-block: var(--tmGap);
+}
+/* An era's first card sits close under its era's heading: the full stop comes between cards. Rows
+   dated earlier are hidden until their kind is switched on, so this counts cards, not list items. */
+.tmList > .tmCardItem:nth-child(1 of .tmCardItem) {
+  padding-top: min(var(--tmGap), 36px);
+}
+.tmMedia {
+  margin-bottom: 22px;
+}
+.tmMat {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  background: var(--light);
+}
+.tmPhotoLink {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.tmMat img {
+  width: 100%;
+  height: auto;
+  max-height: 78vh;
+  object-fit: contain;
+}
+.tmPhoto figcaption {
+  margin-top: 10px;
+  max-width: 680px;
+}
+.tmCaption {
+  font: 400 15px/1.5 var(--sans);
+  color: var(--ink);
+}
+.tmCredit {
+  margin-top: 3px;
+  font: 400 13px/1.5 var(--sans);
+  color: var(--muted);
+}
+.tmCredit a,
+.tmRecord a,
+.tmMissing a {
+  /* Not the 11 px that globals.css gives links in a figcaption. */
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #7e9990;
+}
+/* A photograph that did not load: the panel takes its place on the same mat, so nothing moves. */
+.tmMissing {
+  display: none;
+}
+[data-failed] .tmMissing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  font: 500 15px/1.5 var(--sans);
+  color: var(--ink);
+}
+/* The link goes with the picture: hidden, it keeps the mat's size but leaves the Tab order and the
+   accessibility tree, so nobody lands on an empty, unnamed link. The panel's own link stays. */
+[data-failed] .tmPhotoLink {
+  visibility: hidden;
+}
+/* The one entrance: a 300 ms fade and an 8 px rise, set by viewer.tsx only for photographs that
+   start below the window. The global reduced-motion rule removes the transition. */
+[data-enter='wait'] .tmMat img {
+  opacity: 0;
+  transform: translateY(8px);
+}
+[data-enter='in'] .tmMat img {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+@media print {
+  [data-enter] .tmMat img {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* The panels that stand in for a photograph. Positioned, so that where they span the page on a phone
+   they paint over the spine as a photograph does. */
+.tmWanted,
+.tmLinkOut,
+.tmFigure {
+  position: relative;
+}
+.tmPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(24px, 4vw, 48px);
+}
+.tmWanted {
+  min-height: clamp(220px, 26vw, 340px);
+  background: var(--light);
+}
+.tmWantedDate {
+  font: 450 clamp(40px, 5vw, 76px) / 1.04 var(--serif);
+  letter-spacing: -0.036em;
+  color: var(--ink);
+  max-width: 12em;
+}
+.tmWanted a,
+.tmLinkOut a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 16px/1.4 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #7e9990;
+}
+/* The same line, unlinked, while story sharing is switched off. */
+.tmWantedNote {
+  font: 600 16px/1.4 var(--sans);
+}
+.tmLinkOut {
+  min-height: clamp(150px, 16vw, 210px);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font: 400 19px/1.45 var(--serif);
+}
+.tmFigure {
+  padding: clamp(18px, 2.6vw, 30px);
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.tmFigureLabel {
+  margin-bottom: 14px;
+  font: 700 12px/1.4 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tmFigure figcaption {
+  margin-top: 12px;
+  max-width: 680px;
+}
+
+/* The date line: the date in accent with the main dot on the spine beside it, then the evidence. */
+.tmDateLine {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.tmDateLine::before {
+  content: '';
+  position: absolute;
+  top: calc(0.68em - var(--tmDot) / 2);
+  left: calc(var(--tmSpineX) - var(--tmDot) / 2);
+  width: var(--tmDot);
+  height: var(--tmDot);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--paper);
+}
+.tmDateLine time {
+  font: 600 16px/1.35 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.tmDateLine [data-evidence],
+.tmDateLine [data-accounts-differ] {
+  font: 500 13px/1.35 var(--sans);
+  color: var(--muted);
+}
+.tmDateLine [data-accounts-differ] {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.tmCard h3 {
+  margin-top: 10px;
+  max-width: 680px;
+  font-size: clamp(34px, 4.2vw, 60px);
+  scroll-margin-top: var(--tmStick);
+}
+.tmText {
+  margin-top: 16px;
+  max-width: 680px;
+  font: 400 21px/1.45 var(--serif);
+}
+.tmLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 22px;
+  margin-top: 16px;
+  max-width: 680px;
+}
+.tmLinks a,
+.tmLinks .secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font: 600 15px/1.25 var(--sans);
+}
+.tmLinks a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #7e9990;
+}
+
+/* How we know: closed by default. */
+.tmKnow {
+  margin-top: 8px;
+  max-width: 680px;
+  border-top: 1px solid var(--line);
+}
+.tmKnow summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+  font: 600 15px/1.3 var(--sans);
+}
+.tmKnow summary::-webkit-details-marker {
+  display: none;
+}
+.tmKnow summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg);
+}
+.tmKnow[open] summary::after {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+.tmKnowBody {
+  padding-bottom: 10px;
+  /* Record text can carry a long address; break it rather than widen a phone's page. */
+  overflow-wrap: anywhere;
+}
+.tmKnowBody h4 {
+  margin: 16px 0 8px;
+  font: 700 12px/1.4 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tmKnowBody h4:first-child {
+  margin-top: 4px;
+}
+.tmClaims {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.tmClaimValue,
+.tmRecord > p:first-child {
+  font: 400 17px/1.5 var(--serif);
+}
+.tmClaimMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 3px;
+  font: 400 13px/1.5 var(--sans);
+  color: var(--muted);
+}
+.tmClaimEvidence {
+  font-weight: 600;
+}
+.tmClaimMeta a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #7e9990;
+}
+.tmConflict {
+  display: grid;
+  gap: 6px;
+  padding-left: 14px;
+  border-left: 2px solid var(--line);
+  font: 400 15px/1.5 var(--sans);
+}
+.tmConflict + .tmConflict {
+  margin-top: 16px;
+}
+.tmConflictTitle {
+  font-weight: 600;
+}
+.tmConflictStatus {
+  color: var(--muted);
+}
+.tmConflict .tmClaims {
+  margin-top: 6px;
+}
+.tmRecord {
+  display: grid;
+  gap: 6px;
+}
+.tmRecordNote {
+  font: 400 14px/1.5 var(--sans);
+  color: var(--muted);
+}
+.tmRecordLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font: 600 14px/1.5 var(--sans);
+}
+
+/* -- Compact rows ---------------------------------------------------------------------------------- */
+.timeline [data-row] {
+  display: none;
+}
+.timeline:has(#show-storms:checked) [data-row][data-category='storms'],
+.timeline:has(#show-landmarks:checked) [data-row][data-category='landmarks'],
+.timeline:has(#show-village:checked) [data-row][data-category='village'],
+.timeline:has(#show-davis:checked) [data-row][data-category='davis'],
+.timeline:has(#show-sky:checked) [data-row][data-category='sky'],
+.timeline:has(#show-law:checked) [data-row][data-category='law'],
+.timeline:has(#show-maps:checked) [data-row][data-category='maps'],
+.timeline:has(#show-memories:checked) [data-row][data-category='memories'],
+.timeline:not([data-js]) [data-row]:target,
+.timeline [data-row][data-shown] {
+  display: grid;
+}
+/* :target stays on a row after the page replaces its address, so once the scripts run (data-js on
+   the root) only data-shown holds a row open (behaviour.ts reveal). */
+.tmRow {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 680px;
+  margin-block: 7px;
+  padding-block: 3px;
+}
+.tmRow > .tmMark {
+  position: absolute;
+  top: 8px;
+  left: calc(var(--tmSpineX) - 4px);
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.tmRow > .tmMark[data-mark='line'] {
+  top: 11px;
+  left: calc(var(--tmSpineX) - 6px);
+  width: 12px;
+  height: 3px;
+}
+.tmRowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  font: 500 13px/1.45 var(--sans);
+  color: var(--muted);
+}
+.tmRowMeta time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.tmRowTitle {
+  margin-top: 1px;
+  font: 400 18px/1.35 var(--serif);
+}
+.tmRowTitle a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: #9fb3ac;
+}
+.tmRowBy,
+.tmRowCredit {
+  margin-top: 2px;
+  font: 400 13px/1.45 var(--sans);
+  color: var(--muted);
+}
+/* A row's photograph sits under its title with the credit directly under it. Its box has the
+   photograph's own shape (rows.tsx), so nothing moves when it loads, or when it fails: the
+   photograph and its link leave, the box says so, and the credit stays. */
+.tmRowFig {
+  margin: 8px 0 2px;
+}
+.tmRowFig .tmRowCredit {
+  margin-top: 4px;
+}
+.tmThumb {
+  position: relative;
+  display: block;
+  width: 96px;
+  overflow: hidden;
+  background: var(--light);
+}
+.tmThumb > a,
+.tmThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The link fills the box, which clips whatever spills out of it, the site's focus ring included, so
+   the ring is drawn on the box. */
+.tmThumb:has(> a:focus-visible) {
+  outline: 3px solid #cb6239;
+  outline-offset: 4px;
+}
+.tmThumb > a:focus-visible {
+  outline: none;
+}
+.tmThumb img {
+  object-fit: contain;
+}
+.tmThumbMissing {
+  display: none;
+}
+[data-thumb][data-failed] > :not(.tmThumbMissing) {
+  visibility: hidden;
+}
+[data-thumb][data-failed] .tmThumbMissing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  font: 500 11px/1.3 var(--sans);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* -- Marks: a shape beside every kind's word ------------------------------------------------------- */
+.tmMark {
+  display: inline-block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+}
+.tmMark[data-mark='dot'] {
+  border-radius: 50%;
+  background: var(--accent);
+}
+.tmMark[data-mark='ring'] {
+  border-radius: 50%;
+  border: 2px solid var(--water);
+  background: var(--paper);
+}
+.tmMark[data-mark='square-ink'] {
+  background: var(--ink);
+}
+.tmMark[data-mark='square-gold'] {
+  background: var(--gold);
+}
+.tmMark[data-mark='diamond'] {
+  border: 1.6px solid var(--ink);
+  background: var(--paper);
+  transform: rotate(45deg) scale(0.86);
+}
+.tmMark[data-mark='triangle'] {
+  background: var(--ink);
+  clip-path: polygon(50% 4%, 100% 96%, 0 96%);
+}
+.tmMark[data-mark='line'] {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+.tmMark[data-mark='circle'] {
+  border-radius: 50%;
+  background: var(--muted);
+}
+.tmMark[data-mark='dot-hollow'] {
+  border-radius: 50%;
+  border: 1.6px solid var(--accent);
+  background: var(--paper);
+}
+
+/* -- The legend ------------------------------------------------------------------------------------ */
+.tmLegend {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tmLegend legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font: 700 12px/1.4 var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.tmKinds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tmKind {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+}
+.tmKind input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.tmKindLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  font: 500 14px/1.3 var(--sans);
+  cursor: pointer;
+}
+.tmKindMain .tmKindLabel,
+.tmKindOff .tmKindLabel {
+  cursor: default;
+}
+.tmKindName {
+  flex: 1;
+}
+.tmKindCount {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.tmKindNote {
+  grid-column: 2;
+  margin: -6px 0 6px;
+  font: 400 13px/1.45 var(--sans);
+  color: var(--muted);
+}
+.tmReset {
+  display: inline-block;
+  margin-top: 8px;
+  font: 600 14px/1.4 var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #7e9990;
+}
+.tmPill,
+.tmDone,
+.tmBarEra,
+.tmBarShow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 14px/1.25 var(--sans);
+}
+.tmPill {
+  display: none;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 4px 16px #11493317;
+  text-align: left;
+}
+.tmDone {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+}
+.tmDone:hover {
+  color: #fff;
+  background: #226553;
+}
+
+/* -- Closing --------------------------------------------------------------------------------------- */
+.tmClosing {
+  margin-top: 10vh;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+  max-width: 680px;
+}
+.tmClosing h2 {
+  font-size: clamp(30px, 2.6vw, 44px);
+}
+.tmClosing ul {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+.tmClosing a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  font: 400 clamp(21px, 1.7vw, 26px) / 1.3 var(--serif);
+}
+
+/* -- SVG figures ------------------------------------------------------------------------------------ */
+.tmChart {
+  display: block;
+  overflow: visible;
+}
+.tmChartValue {
+  font: 600 15px var(--sans);
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+.tmChartLabel {
+  font: 400 13px var(--sans);
+  fill: var(--muted);
+}
+.tmChartTick,
+.tmChartRefLabel,
+.tmChartNote {
+  font: 500 12px var(--sans);
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.tmChartNote {
+  font: 600 13px var(--sans);
+  fill: var(--ink);
+}
+.tmChartGrid {
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+.tmChartRef {
+  stroke: var(--muted);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+}
+.tmChartLine {
+  fill: none;
+  stroke: var(--water);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.tmChartPeak {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 2px;
+}
+.tmBar-built {
+  fill: var(--ink);
+}
+.tmBar-empty {
+  fill: var(--paper);
+}
+.tmHatchGround {
+  fill: var(--paper);
+}
+.tmHatchLine {
+  stroke: var(--muted);
+  stroke-width: 2px;
+}
+.tmBarOutline {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 5px;
+}
+.tmBarGap {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2px;
+}
+
+/* -- Wide windows ---------------------------------------------------------------------------------- */
+@media (min-width: 1100px) {
+  /* The top of the page stays short, so the first photograph shows in the first window: the title on
+     one line at the size of a card title, the lede, and the six eras in one row. */
+  .tmSkip {
+    margin-top: 16px;
+    margin-left: max(var(--tmSide), calc((100% - var(--tmCol)) / 2));
+  }
+  /* The header follows the body's grid: the title and lede in the column, the row of eras across
+     the column and the legend's side, so that it fits on one line. */
+  .tmHead {
+    max-width: none;
+    margin-inline: 0;
+    padding: 6px 0 18px;
+    display: grid;
+    grid-template-columns: minmax(var(--tmSide), 1fr) minmax(0, var(--tmCol)) minmax(var(--tmSide), 1fr);
+  }
+  .tmHead > * {
+    grid-column: 2;
+  }
+  .tmHead > .tmJump {
+    grid-column: 2 / 4;
+    margin-right: 16px;
+  }
+  .tmHead h1 {
+    font-size: clamp(40px, 4vw, 56px);
+  }
+  .tmLede {
+    margin-top: 12px;
+  }
+  .tmJump ol {
+    margin-top: 20px;
+    grid-template-columns: repeat(6, minmax(0, max-content));
+    column-gap: clamp(20px, 2.2vw, 36px);
+    border-top: 1px solid var(--line);
+  }
+  .tmJump a {
+    padding: 10px 0 0;
+    border-top: 0;
+  }
+  .tmBody {
+    display: grid;
+    grid-template-columns: minmax(var(--tmSide), 1fr) minmax(0, var(--tmCol)) minmax(
+        var(--tmSide),
+        1fr
+      );
+    align-items: start;
+  }
+  .tmRail {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: var(--tmStick);
+    padding: 2vh 72px 0 clamp(20px, 2vw, 36px);
+  }
+  .tmEras {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .tmDock {
+    grid-column: 3;
+    grid-row: 1;
+    position: sticky;
+    top: var(--tmStick);
+    z-index: 4;
+    margin: 2vh 16px 0 24px;
+    max-width: 290px;
+  }
+  .tmLegendBox {
+    padding: 14px 16px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .tmDock[data-state='pill'] .tmLegendBox {
+    display: none;
+  }
+  .tmDock[data-state='pill'] .tmPill,
+  .tmDock[data-state='open'] .tmPill {
+    display: inline-flex;
+  }
+  /* Opened again from the pill, the panel fits below it in the window and scrolls inside. */
+  .tmDock[data-state='open'] .tmLegendBox {
+    max-height: calc(100vh - var(--tmStick) - 72px);
+    overflow-y: auto;
+    margin-top: 8px;
+    box-shadow: 0 12px 32px #1149331f;
+  }
+  .tmDock .tmDone {
+    display: none;
+  }
+  .tmDock[data-state='open'] .tmDone {
+    display: inline-flex;
+  }
+  .tmPhoneBar {
+    display: none;
+  }
+  .tmRail ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tmRail a {
+    padding: 8px 0 8px 14px;
+    border-top: 0;
+    border-left: 2px solid var(--line);
+  }
+  /* The current era by more than its colour: a wider bar and an underlined title, which forced
+     colours keep. */
+  .tmRail a[aria-current='true'] {
+    padding-left: 12px;
+    border-left-width: 4px;
+    border-left-color: var(--accent);
+  }
+  .tmRail a[aria-current='true'] .tmRailTitle,
+  .tmRail a:hover .tmRailTitle {
+    color: var(--accent);
+  }
+  .tmRail a[aria-current='true'] .tmRailTitle {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .tmRailTitle {
+    font-size: 14px;
+  }
+}
+
+/* -- Phones and tablets ------------------------------------------------------------------------------ */
+@media not all and (min-width: 1100px) {
+  .timeline {
+    --tmStick: 64px;
+    /* The spine in the space left of the column: 48 px out when there is room, else mid-gutter. */
+    --tmSpineX: calc(-1 * min(48px, max(var(--gutter), (100vw - var(--tmCol)) / 2) / 2));
+  }
+  .tmBody {
+    max-width: calc(var(--tmCol) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .tmRail {
+    display: none;
+  }
+  /* Focus that moves up the page (Shift+Tab) stops below the sticky bar, not under it. */
+  .timeline .tmEras :is(a, button, summary, [tabindex]) {
+    scroll-margin-top: var(--tmStick);
+  }
+  .tmPhoneBar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 4px var(--gutter);
+    border-block: 1px solid var(--line);
+    background: #f7f3e8f2;
+    backdrop-filter: blur(10px);
+  }
+  .tmBarEra {
+    min-width: 0;
+    min-height: 44px;
+    text-align: left;
+  }
+  .tmBarEra span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .tmBarShow {
+    flex: none;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+  }
+  /* The legend and the era list as bottom sheets. */
+  /* On a tablet the sheets keep to a readable width at the foot of the window (the phone block below
+     lets them run edge to edge). */
+  .tmDock,
+  .tmSheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    max-width: 600px;
+    margin-inline: auto;
+    max-height: min(82dvh, 680px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px var(--gutter) calc(18px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    background: var(--paper);
+    box-shadow: 0 -10px 40px #0c1a1833;
+  }
+  .tmDock {
+    visibility: hidden;
+    transform: translateY(104%);
+    transition:
+      transform 0.25s ease,
+      visibility 0s linear 0.25s;
+  }
+  .tmDock[data-sheet='open'] {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.25s ease;
+  }
+  .tmSheet {
+    animation: tmRise 0.22s ease;
+  }
+  .tmScrim {
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: #0c1a1866;
+  }
+  html:has(.tmDock[data-sheet='open']),
+  html:has(.tmSheet) {
+    overflow: hidden;
+  }
+  .tmSheetTitle {
+    margin-bottom: 8px;
+    font: 700 12px/1.4 var(--sans);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .tmSheetEras {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tmSheetEras a {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  /* The current era by more than its colour, as on the rail. */
+  .tmSheetEras a[aria-current='true'] {
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  .tmSheetEras a[aria-current='true'] .tmRailTitle {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .tmKindLabel {
+    min-height: 44px;
+  }
+}
+@keyframes tmRise {
+  from {
+    transform: translateY(30%);
+    opacity: 0;
+  }
+}
+
+/* -- Phones ------------------------------------------------------------------------------------------ */
+@media (max-width: 740px) {
+  .timeline {
+    --tmDot: 10px;
+    --tmGap: 6vh;
+  }
+  .tmHead h1 {
+    font-size: clamp(38px, 10.5vw, 54px);
+  }
+  .tmJump ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+  .tmEra {
+    padding-top: 9vh;
+  }
+  /* Photographs and figures go edge to edge; their captions keep the gutter. */
+  .tmMedia {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .tmPhoto figcaption,
+  .tmWanted,
+  .tmLinkOut {
+    padding-inline: var(--gutter);
+  }
+  .tmFigure {
+    padding-inline: var(--gutter);
+    border-inline: 0;
+  }
+  .tmText {
+    font-size: 20px;
+  }
+  .tmLinks {
+    gap: 0 18px;
+  }
+  .tmDock,
+  .tmSheet {
+    max-width: none;
+    margin-inline: 0;
+  }
+  /* The era and year wrap to a second line rather than lose their end; the bar keeps its height. */
+  .tmBarEra span {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .tmThumb {
+    width: 72px;
+  }
+  .tmRowTitle {
+    font-size: 17px;
+  }
+}

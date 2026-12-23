@@ -9,7 +9,8 @@ import { IntroSplashPlayer } from './intro-splash-player'
 // Keep this in step with shouldSkip() in intro-splash-player.tsx.
 const decide = `try{var s=0;try{s=sessionStorage.getItem('di_intro_seen')==='1'}catch(e){}
 var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(s||r||navigator.webdriver)document.documentElement.setAttribute('data-intro-skip','')}catch(e){}`
+var p=window.matchMedia&&matchMedia('(max-width: 740px)').matches;
+if(s||r||p||navigator.webdriver)document.documentElement.setAttribute('data-intro-skip','')}catch(e){}`
 
 export function IntroSplash() {
   return (

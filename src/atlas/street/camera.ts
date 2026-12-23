@@ -174,6 +174,10 @@ export function streetCamera(canvas: HTMLCanvasElement, request: () => void, str
         78,
       )
       camera.zoom = now.zoom
+      // The walk's own bar has the lower part of a low, narrow map. What is looked at stands higher there,
+      // between that bar and the map's buttons.
+      if (width < 650 && height < 560) camera.setViewOffset(width, height, 0, 40, width, height)
+      else camera.clearViewOffset()
       camera.updateProjectionMatrix()
       camera.lookAt(...world(now.station + Math.cos(now.yaw), d + Math.sin(now.yaw), 1.83 + Math.tan(now.pitch)))
       return new T.Vector3(...world(now.station + 13 * Math.cos(now.yaw), d + 13 * Math.sin(now.yaw), 2))

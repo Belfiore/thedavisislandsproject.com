@@ -57,8 +57,8 @@ const c17: VideoGroup = {
 }
 
 const storms: VideoGroup = {
-  heading: 'Helene’s surge, and two other flood clips',
-  lead: 'Helene’s surge on Davis Islands, then two other flood clips from the island. The videos stay with their publishers; this site does not copy them.',
+  heading: 'Helene, Milton, and earlier flood clips',
+  lead: 'Helene’s surge and aftermath, the empty streets before Milton, residents a year later, and drone video of the 2023 flooding. The videos stay with their publishers; this site does not copy them.',
   videos: [
     {
       id: 'helene-surge',
@@ -78,6 +78,33 @@ const storms: VideoGroup = {
       note: 'Catalogued as a news video. Linked only.',
     },
     {
+      id: 'helene-aftermath',
+      title: 'Hurricane Helene aftermath on Davis Islands',
+      href: youtube('BKk9L506uC4'),
+      host: '10 Tampa Bay, on YouTube',
+      date: 'September 28, 2024',
+      youtubeId: 'BKk9L506uC4',
+      note: 'News report from the island the morning after Helene.',
+    },
+    {
+      id: 'milton-ghost-town',
+      title: 'Davis Islands near downtown Tampa a ghost town ahead of Hurricane Milton',
+      href: youtube('POxV27_f1rk'),
+      host: 'WESH 2 News, on YouTube',
+      date: 'October 8, 2024',
+      youtubeId: 'POxV27_f1rk',
+      note: 'Empty streets and boarded shops after the evacuation order.',
+    },
+    {
+      id: 'helene-one-year',
+      title: 'Davis Islands Residents Reflect on ‘Scariest Night’ One Year After Hurricane Helene',
+      href: youtube('P5MrZAt1TYU'),
+      host: 'WFLA News Channel 8, on YouTube',
+      date: 'September 27, 2025',
+      youtubeId: 'P5MrZAt1TYU',
+      note: 'Residents and a Village business look back a year later.',
+    },
+    {
       id: 'flood-2023-drone',
       title: 'Davis Islands flooding drone video',
       href: youtube('x3FVAEMUIQs'),
@@ -85,6 +112,15 @@ const storms: VideoGroup = {
       date: 'August 30, 2023',
       youtubeId: 'x3FVAEMUIQs',
       note: 'Drone video of flooding in 2023, before Helene.',
+    },
+    {
+      id: 'flood-2023-drone-viewer',
+      title: 'Drone video shows flooding on Tampa’s Davis Islands',
+      href: youtube('a2OtfbjWlNM'),
+      host: '10 Tampa Bay, on YouTube',
+      date: 'August 31, 2023',
+      youtubeId: 'a2OtfbjWlNM',
+      note: 'Viewer drone video of flooded streets in 2023, before Helene.',
     },
   ],
 }
@@ -111,6 +147,29 @@ const airport: VideoGroup = {
   ],
 }
 
+const airportCrash2016: VideoGroup = {
+  heading: 'News video from March 18, 2016',
+  lead: 'Two news clips from the day a Cessna crashed at Peter O. Knight. Two people died. The videos stay on YouTube; this site does not copy them.',
+  videos: [
+    {
+      id: 'pok-crash-2016-aerial',
+      title: 'Action Air 1: Remains of crashed plane near the runway at Peter O. Knight Airport',
+      href: youtube('1184ZHL8LNM'),
+      host: 'Tampa Bay 28, on YouTube',
+      date: 'March 18, 2016',
+      note: 'Aerial news video of the crash site. Linked only.',
+    },
+    {
+      id: 'pok-crash-2016-iteam',
+      title: 'I-Team: Peter O. Knight Airport has history of fatal crashes',
+      href: youtube('_WWA46_wKxs'),
+      host: 'Tampa Bay 28, on YouTube',
+      date: 'March 18, 2016',
+      note: 'News report on earlier fatal crashes at the airport, including the 2006 crash into a house. Linked only.',
+    },
+  ],
+}
+
 const mirasol: VideoGroup = {
   heading: 'Video of the Mirasol',
   lead: 'A 2009 promotional tour of the Mirasol. The video stays on YouTube; this site does not copy it.',
@@ -126,25 +185,94 @@ const mirasol: VideoGroup = {
   ],
 }
 
-/** Groups keyed by the slug a visitor already opens: an event, a landmark, a place or a story. */
-const bySlug: Record<string, VideoGroup> = {
+const villageTour: VideoGroup = {
+  heading: 'A 2024 tour of the island',
+  lead: 'A local television tour of Davis Islands in its centennial year, including the business district. The video stays on YouTube; this site does not copy it.',
+  videos: [
+    {
+      id: 'history-tour-2024',
+      title: 'Touring through the history of Davis Islands',
+      href: youtube('6jgbKJsxcig'),
+      host: '10 Tampa Bay, on YouTube',
+      date: 'July 17, 2024',
+      youtubeId: '6jgbKJsxcig',
+      note: 'Golf-cart tour with historian Rodney Kite-Powell, including East Davis.',
+    },
+  ],
+}
+
+const thenAndNow: VideoGroup = {
+  heading: 'Then and now, from the air',
+  lead: 'A 1927 aerial photograph of Davis Islands paired with 2026 drone footage. The film stays on YouTube; this site does not copy it.',
+  videos: [
+    {
+      id: 'then-and-now-2026',
+      title: 'Tampa Built These Islands From the Bay, Davis Islands Then & Now (4K)',
+      href: youtube('QnYfsDXZsrs'),
+      host: 'SkyRotors, on YouTube',
+      date: 'October 18, 2026',
+      youtubeId: 'QnYfsDXZsrs',
+      note: 'The 1927 photograph and the 2026 aerials show change over time. They are not an exact matched camera angle.',
+    },
+  ],
+}
+
+const laTorreta: VideoGroup = {
+  heading: 'The house on camera in 2024',
+  lead: 'A news visit to 36 Columbia Drive when the 1926 house was offered for sale. The video stays on YouTube; this site does not copy it.',
+  videos: [
+    {
+      id: 'la-torreta-for-sale-2024',
+      title: 'Historic home on Davis Islands now for sale',
+      href: youtube('bJNE1IAj_Jk'),
+      host: 'FOX 13 Tampa Bay, on YouTube',
+      date: 'April 18, 2024',
+      youtubeId: 'bJNE1IAj_Jk',
+      note: 'FOX 13 tour of La Torreta, one of the first houses built on the island.',
+    },
+  ],
+}
+
+const asGroups = (value: VideoGroup | VideoGroup[] | undefined) =>
+  !value ? [] : Array.isArray(value) ? value : [value]
+
+/** Groups keyed by the slug a visitor already opens: an event, a landmark, a place, a story or a house. */
+const bySlug: Record<string, VideoGroup | VideoGroup[]> = {
   'c-17-wrong-airport-landing-2012': c17,
   'an-airport-on-the-bay': c17,
   storms,
-  'peter-o-knight-airport': airport,
+  'peter-o-knight-airport': [airport, airportCrash2016],
   'hotel-mirasol': mirasol,
+  'the-village-east-davis-blvd': villageTour,
+  'east-davis-boulevard': villageTour,
+  'making-the-islands': thenAndNow,
+  'creation-1924-1926': thenAndNow,
+  '36-columbia-dr': laTorreta,
+  '1926-real-estate-bust': laTorreta,
 }
 
-export const videosFor = (slug: string | undefined) => (slug ? bySlug[slug] : undefined)
+export const videoGroupsFor = (slug: string | undefined) => asGroups(slug ? bySlug[slug] : undefined)
+
+export const videosFor = (slug: string | undefined) => videoGroupsFor(slug)[0]
+
+/** Every matching group for a directory row: its own slug, then its landmark. */
+export function videoGroupsForPlace(slug: string, landmark?: string) {
+  const own = videoGroupsFor(slug)
+  return own.length ? own : videoGroupsFor(landmark)
+}
 
 /** The first matching group for a directory row: its own slug, then its landmark. */
 export function videosForPlace(slug: string, landmark?: string) {
-  return videosFor(slug) ?? videosFor(landmark)
+  return videoGroupsForPlace(slug, landmark)[0]
 }
 
 export const stormVideos = storms
 export const c17Videos = c17
 export const airportVideos = airport
+export const airportCrashVideos = airportCrash2016
+export const villageTourVideos = villageTour
+export const thenAndNowVideos = thenAndNow
+export const houseSaleVideos = laTorreta
 
 /** Every linked video, for tests that check hosts and that Flower of Tampa is absent. */
-export const allLinkedVideos = Object.values(bySlug).flatMap((group) => group.videos)
+export const allLinkedVideos = Object.values(bySlug).flatMap((group) => asGroups(group).flatMap((g) => g.videos))

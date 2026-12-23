@@ -1,36 +1,28 @@
 import { ArrowUpRight } from 'lucide-react'
-import { videosFor, videosForPlace, type VideoGroup } from '@/content/linked-videos'
+import { videoGroupsFor, videoGroupsForPlace, type VideoGroup } from '@/content/linked-videos'
 import { LinkedVideoPlayer } from './linked-video-player'
 import './linked-videos.css'
 
-/**
- * Linked footage for one place, event, story or the storm page. YouTube clips can play in
- * the page after a click; every clip also has a watch link. Nothing is copied into the repo.
- */
-export function LinkedVideos({
+function VideoSection({
+  record,
   slug,
-  landmark,
-  group,
-  embed = false,
-  compact = false,
+  embed,
+  compact,
 }: {
+  record: VideoGroup
   slug?: string
-  landmark?: string
-  group?: VideoGroup
-  /** Offer the first YouTube player. Other clips stay as watch links. */
-  embed?: boolean
-  compact?: boolean
+  embed: boolean
+  compact: boolean
 }) {
-  const record = group ?? (slug ? videosForPlace(slug, landmark) : videosFor(landmark))
-  if (!record) return null
   const featured = embed ? record.videos.find((v) => v.youtubeId) : undefined
+  const headingId = 'videos-' + (slug ?? record.videos[0]?.id ?? 'group') + '-' + record.videos[0]?.id
   return (
     <section
       className={'linkedVideos' + (compact ? ' compact' : '')}
-      aria-labelledby={'videos-' + (slug ?? record.videos[0]?.id ?? 'group')}
-      data-linked-videos={slug ?? 'group'}
+      aria-labelledby={headingId}
+      data-video-group={record.videos[0]?.id}
     >
-      <h3 id={'videos-' + (slug ?? record.videos[0]?.id ?? 'group')}>{record.heading}</h3>
+      <h3 id={headingId}>{record.heading}</h3>
       <p className="linkedVideosLead">{record.lead}</p>
       {featured?.youtubeId && <LinkedVideoPlayer youtubeId={featured.youtubeId} title={featured.title} />}
       <ul>
@@ -52,5 +44,40 @@ export function LinkedVideos({
         </a>
       ))}
     </section>
+  )
+}
+
+/**
+ * Linked footage for one place, event, story or the storm page. YouTube clips can play in
+ * the page after a click; every clip also has a watch link. Nothing is copied into the repo.
+ */
+export function LinkedVideos({
+  slug,
+  landmark,
+  group,
+  embed = false,
+  compact = false,
+}: {
+  slug?: string
+  landmark?: string
+  group?: VideoGroup
+  /** Offer the first YouTube player. Other clips stay as watch links. */
+  embed?: boolean
+  compact?: boolean
+}) {
+  const groups = group ? [group] : slug ? videoGroupsForPlace(slug, landmark) : videoGroupsFor(landmark)
+  if (!groups.length) return null
+  return (
+    <div className="linkedVideosGroup" data-linked-videos={slug ?? 'group'}>
+      {groups.map((record) => (
+        <VideoSection
+          key={record.heading}
+          record={record}
+          slug={slug}
+          embed={embed}
+          compact={compact}
+        />
+      ))}
+    </div>
   )
 }

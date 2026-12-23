@@ -411,8 +411,15 @@ export default function StoryDrawer({
   )
 }
 
-/** Keep disputed opening figures from reading as settled on the landmark drawer. */
-function unsettledStory(slug: string, story: LandmarkStory): LandmarkStory {
+/**
+ * Keep disputed opening figures from reading as settled on the landmark drawer, and keep the
+ * airport works begun in June 1934 from reading as WPA work: the Works Progress Administration was
+ * created on May 6, 1935 (Executive Order 7034), and research dates its share of the airport to
+ * 1935 to 1939 (clm-12025). Research's landmark lists repeat clm-0088, "begun June 1934 with WPA
+ * labor", which is research's to correct. No source dates the seaplane basin's start to June 1934,
+ * so the airport's first milestone names the airport alone.
+ */
+export function unsettledStory(slug: string, story: LandmarkStory): LandmarkStory {
   if (slug === 'tampa-general-hospital' && story.record) {
     return {
       ...story,
@@ -434,9 +441,14 @@ function unsettledStory(slug: string, story: LandmarkStory): LandmarkStory {
     return {
       ...story,
       paragraphs: story.paragraphs.map((p) =>
-        p.replace(
-          'operating by 1936–1937',
-          'with an opening year that is still unsettled',
+        p
+          .replace(' as a New Deal Works Progress Administration project and', ',')
+          .replace('operating by 1936–1937', 'with an opening year that is still unsettled'),
+      ),
+      highlights: story.highlights.map((h) =>
+        h.replace(
+          'WPA-built municipal airport begun June 1934',
+          'Municipal airport begun June 1934',
         ),
       ),
       record: {
@@ -445,10 +457,24 @@ function unsettledStory(slug: string, story: LandmarkStory): LandmarkStory {
           'A WPA airfield of the 1930s, once Tampa’s airline terminal and now a general aviation field of 110 acres. Its 1938 limestone administration building served Eastern and National Airlines. The year those airlines left is still unsettled.',
         milestones: story.record.milestones.map((m) =>
           m.date === 'June 1934 to 1935'
-            ? { ...m, date: 'June 1934', text: 'WPA airport and seaplane basin construction begins. The opening year is still unsettled.' }
+            ? { ...m, date: 'June 1934', text: 'Airport construction begins. The opening year is still unsettled.' }
             : m.text.includes('until 1946')
               ? { ...m, text: 'Limestone administration building completed. The year the airlines left is still unsettled.' }
               : m,
+        ),
+      },
+    }
+  }
+  // The basin's record carries the same research line, dated June 1934 to 1935.
+  if (slug === 'seaplane-basin-dog-beach' && story.record) {
+    return {
+      ...story,
+      record: {
+        ...story.record,
+        milestones: story.record.milestones.map((m) =>
+          m.text === 'WPA airport and seaplane basin construction begins'
+            ? { ...m, text: 'Airport and seaplane basin construction begins' }
+            : m,
         ),
       },
     }
