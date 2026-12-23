@@ -260,6 +260,9 @@ for (const [size, viewport] of [
   ['a tablet', { width: 768, height: 1024 }],
 ] as const)
   test(`On ${size} every part of the bar can be pressed, and it covers none of the map’s buttons`, async ({ page }) => {
+    // Nine atlas views, each waiting until Map help is on the page, take about half a minute here
+    // and longer on GitHub's software WebGL, so the default 45 s ends while a later view is still loading.
+    test.setTimeout(120000)
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize(viewport)
     for (const [query, timed] of [

@@ -1,3 +1,11 @@
+# Day-clock bar checks: nine atlas views inside CI timing · December 23, 2026
+
+Branch `fix/day-clock-bar-pressable-timeout`, from main at `a8de69f`. Not merged and not deployed. `/timeline` is untouched.
+
+GitHub runs 51210433125 on main and 51243554964 on pull request #79 failed `e2e 1/6` on `tests/browser/day-clock.spec.ts:262`. Each of those tests opens nine `/explore` addresses and, for each, waits until Map help is on the page and then checks that every control can be pressed. Locally under software WebGL the five viewports take 23 to 30 seconds. The default 45 s ends on GitHub while a later view is still loading, so the failure is either Map help not yet found or `page.evaluate` cut off. The small phone, the fastest of the five, sometimes finished in time. The assertions are unchanged. Each of those tests now has 120 s, as the slow-clock test in the same file already does.
+
+**Checks (2026-12-23), on the branch.** `npm run typecheck` clean. `npm test` 568 of 568. `npm run build` passes, 259 pages. `SOFTWARE_GL=1 npx playwright test tests/browser/day-clock.spec.ts --repeat-each=3`: 81 of 81. The five bar-pressable viewports took 21.7 to 27.0 seconds.
+
 # Peter O. Knight Airport: the June 1934 start is no longer credited to the WPA · December 22, 2026
 
 Branch `claude/zen-cerf-9cfeoa`, from main at `b50fe4d`. Not merged and not deployed. Nothing under `research/` changed.
