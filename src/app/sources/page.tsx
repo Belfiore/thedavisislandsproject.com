@@ -23,6 +23,11 @@ const holder = (name?: string | null) => (name && !/^research\/|\brepo$/.test(na
 const fileTitles: Record<string, string> = {
   'research/datasets/timeline/geometry/roads-2026-wgs84.geojson': 'Roads on Davis Islands, 2026',
 }
+/** Rights lines that research wrote for its own files, in a reader's words. */
+const rightsLine = (text: string) =>
+  text
+    .replace(/^Public domain \(NoC-US\) for verified .*$/, 'The Burgert Brothers photographs from before 1963 that we use from here are in the public domain.')
+    .replace(/^Secondary compilation; corroborated .*$/, 'A later account, checked against Burgert Brothers photographs and Tampa Bay History Center essays.')
 export default function Sources() {
   return (
     <article className="wrap reading">
@@ -62,7 +67,7 @@ export default function Sources() {
             {(s.note || s.rights) && (
               <Reveal label="Map details and rights">
                 {s.note && <p>{s.note}</p>}
-                {s.rights && <p>{s.rights}</p>}
+                {s.rights && <p>{rightsLine(s.rights)}</p>}
               </Reveal>
             )}
           </section>
