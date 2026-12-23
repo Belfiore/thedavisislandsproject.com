@@ -1240,9 +1240,16 @@ def own_hue(a, dim):
 
 
 def true(a):
-    """A reflectance no paint or membrane passes: aged white roofs return about four fifths."""
+    """A reflectance no paint or membrane passes, aged white roofs return about four fifths, and a
+    white that is white. In the photograph red and green reach the top before blue does, so a roof
+    that is plain white is read as yellow. Bright and barely tinted, it is taken for plain white;
+    a pale roof that is plainly tan or cream in the picture keeps its colour."""
     a = np.array(a, float)
-    return a * min(1, 0.80 / a.max())
+    a = a * min(1, 0.80 / a.max())
+    if a[2] < a[0]:
+        part = 0.9 * min(1, max(0, (a.max() - 0.5) / 0.2)) * min(1, max(0, (a[2] / a[0] - 0.5) / 0.15))
+        a = (1 - part) * a + part * float(a @ WEIGH) * PLAIN
+    return a
 
 
 def green(r, g, b):

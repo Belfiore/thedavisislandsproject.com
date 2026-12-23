@@ -30,6 +30,7 @@ const roofs = read('roofs-2026.json')
 const looks = read('looks-2026.json')
 const byHand = read('looks-by-hand-2026.json')
 const grown = read('trees-2026.json')
+const landing = read('helipads-2026.json')
 
 /** Whole centimetres east and south of a corner, in the scene's metres (src/atlas/geo.ts). */
 const from = (corner) => {
@@ -47,7 +48,9 @@ function shapeOf(id, ring) {
     assert.equal(corners.length, heights.length, `${id}: a roof corner has no height`)
     return corners.flatMap((p, i) => [...place(lonLat(p, id)), cm(heights[i])])
   }
-  const f = roof.faces.map((face) => [flat(face.ring, face.h), ...(face.holes ?? []).map((h) => flat(h.ring, h.h))])
+  // A screen over a pool is no roof, and is left to the drawing of the grounds.
+  const f = roof.faces.filter((face) => face.kind !== 'screen').map((face) => [flat(face.ring, face.h), ...(face.holes ?? []).map((h) => flat(h.ring, h.h))])
+  if (!f.length) return
   const u = (roof.units ?? []).map((one) => {
     assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
     return [...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)]
@@ -64,7 +67,8 @@ const pitchedKinds = ['barrel-tile', 'flat-tile', 'shingle', 'metal-seam', 'slat
 function partsOf(id, all, out, guess) {
   const second = all.roof2Material?.value
   // Which part comes second was measured for the measured colours; a reading by hand names its coverings instead.
-  const flatFirst = all.roof2On?.value && !byHand?.buildings?.[id]?.roof && !byHand?.buildings?.[id]?.roof2 ? all.roof2On.value === 'pitched' : out.cover && !pitchedKinds.includes(out.cover)
+  const hand = byHand?.buildings?.[id]
+  const flatFirst = all.roof2On?.value && (hand?.roof2On || (!hand?.roof && !hand?.roof2)) ? all.roof2On.value === 'pitched' : out.cover && !pitchedKinds.includes(out.cover)
   const swap = (a, b) => {
     const at = [guess.indexOf(a), guess.indexOf(b)]
     if (at[0] >= 0) guess[at[0]] = b
@@ -120,6 +124,7 @@ const compiled = (sources) => (b) => {
   assert.ok(levels.includes(b.confidence) && levels.includes(b.height.confidence) && levels.includes(b.footprint.confidence), `${b.id}: unknown confidence`)
   assert.ok(forms.includes(b.roof.type), `${b.id}: unknown roof form ${b.roof.type}`)
   assert.ok(b.storeys.value >= 1, `${b.id}: no storey count`)
+  const pads = (landing?.helipads ?? []).filter((p) => p.building === b.id).map((p) => ({ at: lonLat(p.at, p.id), height: p.height, wide: p.wide }))
   const shape = b.lod === 0 ? undefined : shapeOf(b.id, b.footprint.ring),
     look = lookOf(b.id)
   return {
@@ -155,6 +160,7 @@ const compiled = (sources) => (b) => {
     ...(b.check?.off != null ? { off: b.check.off } : {}),
     ...(b.walls ? { walls: b.walls } : {}),
     ...(shape ? { shape } : {}),
+    ...(pads.length ? { pads } : {}),
     ...(look ? { look } : {}),
     flags: b.flags ?? [],
   }

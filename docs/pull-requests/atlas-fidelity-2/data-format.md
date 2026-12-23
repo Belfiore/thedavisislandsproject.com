@@ -27,6 +27,7 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 | File | Script | What it holds |
 | --- | --- | --- |
 | `roofs-2026.json` | `roofs.py` | The real shape of every roof: its planes, levels, towers, dormers, plant and chimneys |
+| `helipads-2026.json` | by eye from `cloud.py` | The two rooftop helipads of the hospital: place, height, size and bearing |
 | `trees-2026.json` | `trees.py` | Every tree and large shrub on the island: place, height, crown, kind |
 | `looks-2026.json` | `looks.py` | Colour, material, windows' era, storeys, balconies, porches, garages of every building |
 | `features-2026.json` | `features.py` | What OpenStreetMap maps: roads with bridge and layer, courts, barriers, parking, beaches, piers |
@@ -48,7 +49,8 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 `ground` (NAVD88) at each corner. Neighbouring faces share corners. Where two faces that touch differ
 in height the wall between them is implied. A face reaches the roof's own edge, eaves included. `facing` is the
 compass bearing downhill. `turn` is the compass bearing of the unit's long side. `kind` is `plant`, `chimney`, `vent`,
-`skylight`, `solar`, `hatch` or `other`. `fit` is the median distance of the returns from the faces, `cover` the
+`skylight`, `solar`, `hatch` or `other`. A face can have a `kind` too: `parapet` for the raised rim of a
+flat roof, `screen` for the screen over a pool or the bars of a pergola, which is no roof. `fit` is the median distance of the returns from the faces, `cover` the
 share of the roof's returns that lie within 0.15 m of one.
 
 ### trees-2026.json
@@ -85,8 +87,9 @@ and shadow taken out, so the renderer adds its own light. White stops at `#e7e7e
   `screened` and `enclosed` pieces, the largest first. `balconies` and `awnings` have `parts`, a list
   of areas. The record says how large these are, not where.
 - `solar` has `panels`: the corners of the dark oblongs that could be told apart, `[longitude, latitude]`.
-  They place the panels; an array can be larger than its oblong.
-- `newer`: true where the lidar or the photographs show what stood there before. Its roof colour is a default.
+  They place the panels; an array can be larger than its oblong. 27 of the 71 roofs with panels have no
+  `panels`: the eye found them but the oblongs could not be told apart, so they need a likely place.
+- `newer`: true where the lidar or the photographs show what stood there before, or a roof with no covering yet. Its roof colour is a default.
 - A `source` of `default` on `roof`, `wall` or `trim` is a believable colour for the age and the material,
   the same at every build, and different from the neighbours'.
 

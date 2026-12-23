@@ -1145,6 +1145,18 @@ def record(t):
     return r
 
 
+def through_roofs(rows):
+    """The ids of the few plants whose foot comes out well inside a measured roof: a mast, a cooling tower, a sail."""
+    import shapely
+    from shapely.geometry import Polygon
+
+    faces = [f for b in json.loads((K.DATA / 'roofs-2026.json').read_text())['buildings'].values() for f in b.get('faces', []) if f.get('kind') != 'parapet']
+    roofs = [Polygon(np.column_stack(L.scene(*np.array(f['ring']).T))).buffer(0).buffer(-1.2) for f in faces]
+    tree = shapely.STRtree(roofs)
+    feet = shapely.points(np.column_stack(L.scene(*np.array([r.get('trunk') or r['at'] for r in rows]).T)))
+    return {rows[i]['id'] for i in tree.query(feet, predicate='within')[0]}
+
+
 def write():
     from collections import Counter
 
@@ -1153,6 +1165,8 @@ def write():
     trees = parted(sorted_out(trees))
     ashore(trees)
     records = {r['id']: r for r in map(record, placed(trees))}
+    for key in through_roofs(list(records.values())):
+        del records[key]
     rows = sorted(records.values(), key=lambda r: (-r['at'][1], r['at'][0]))
     counts = {'trees': len(rows), 'kind': dict(Counter(r['kind'] for r in rows).most_common()), 'named': dict(Counter(r['named'] for r in rows).most_common()), 'trunk seen': sum('trunk' in r and 'moved' not in r for r in rows), 'trunk moved': sum('moved' in r for r in rows)}
     K.write('trees-2026.json', {'period': 'present', 'built': time.strftime('%Y-%m-%d'), 'note': NOTE, 'sources': SOURCES, 'counts': counts, 'trees': rows})
