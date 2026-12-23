@@ -22,7 +22,8 @@ function shouldSkip() {
   } catch {}
   const reduced =
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
-  return seen || reduced || navigator.webdriver === true || root.hasAttribute('data-intro-skip')
+  const phone = typeof matchMedia === 'function' && matchMedia('(max-width: 740px)').matches
+  return seen || reduced || phone || navigator.webdriver === true || root.hasAttribute('data-intro-skip')
 }
 
 type Phase = 'playing' | 'leaving' | 'gone'

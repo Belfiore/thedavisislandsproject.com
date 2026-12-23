@@ -11,6 +11,7 @@ import { Header } from '@/components/header'
 import type { Metadata, Viewport } from 'next'
 import { Brand } from '@/components/brand'
 import { FooterInvite } from '@/community/invite'
+import { FragmentHistory } from '@/components/fragment-history'
 import Link from 'next/link'
 const title = 'The Davis Islands Project'
 export const metadata: Metadata = {
@@ -66,8 +67,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a className="skip" href="#main">
           Skip to content
         </a>
+        <FragmentHistory />
         <Header />
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
         <footer className="siteFooter">
           <div className="footTop">
             <div className="footBrand">

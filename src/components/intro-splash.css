@@ -83,3 +83,9 @@ html:not([data-intro-skip]):has(.introSplash:not([data-state='leaving'])) {
     display: none;
   }
 }
+/* A first visit on a phone goes straight to the homepage: the clip is 1.8 MB and holds the page. */
+@media (max-width: 740px) {
+  .introSplash {
+    display: none !important;
+  }
+}

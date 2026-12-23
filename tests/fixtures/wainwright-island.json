@@ -1,0 +1,12 @@
+{
+  "note": "A square island in scene metres, for the 1926 swim circuit tests. Not a survey of Davis Islands.",
+  "rings": [
+    [
+      [-200, -200],
+      [200, -200],
+      [200, 200],
+      [-200, 200],
+      [-200, -200]
+    ]
+  ]
+}

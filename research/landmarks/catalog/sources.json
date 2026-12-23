@@ -383,5 +383,22 @@
     "rights": "Copyright Junior League of Tampa; facts only.",
     "retrieved_on": "2026-12-17",
     "examined_scope": "Read via search-result summaries of the League's own publications: land that was part of Marjorie Park deeded by Mayor Nick Nuccio on 8 June 1959; headquarters dedicated 8 March 1964; Martha Ferman Meeting Hall. Architect attribution to Harry MacEwen appears only in a search summary and is not used as a verified fact."
+  },
+  {
+    "id": "src-9525",
+    "title": "Burnham v. Davis Islands, Incorporated, 87 So. 2d 97 (Fla. 1956)",
+    "creator": "Supreme Court of Florida, opinion by Justice O'Connell",
+    "publisher": "Supreme Court of Florida",
+    "date_published": "1956-03-16",
+    "source_type": "court_opinion",
+    "kind": "primary",
+    "tier": "A",
+    "url": "https://www.courtlistener.com/opinion/1934163/burnham-v-davis-islands-incorporated/",
+    "repository": "CourtListener",
+    "identifier": "87 So. 2d 97",
+    "access_status": "examined",
+    "rights": "Public domain judicial opinion.",
+    "retrieved_on": "2026-12-22",
+    "examined_scope": "Full opinion. Davis Islands, Inc. operated the golf course until December 31, 1954. Plat recorded April 29, 1955. Trial court, quoted in the opinion: City of Tampa never took possession; land treated as private property."
   }
 ]

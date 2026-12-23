@@ -91,20 +91,25 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
     night = nightlight[stage]
   const air = clearSky(e)
   // How much of the sun's own light arrives, and how much of the day's sky light.
-  const direct = smooth(-1.5, 12, e)
-  const day = smooth(-6, 8, e)
+  // Direct light holds through the computed sunset (the sun 0.833° below the horizon) and is
+  // gone by four degrees down, so dusk still has a warm sun and a shadow, and civil night does not.
+  const direct = smooth(-3.6, 11, e)
+  // Day colours stay through sunset, so land and water keep the atlas teal and ivory rather than
+  // falling toward night while the sun is still on the horizon.
+  const day = smooth(-6.5, 3.2, e)
   // The sun's colour: the stage's own once it is well up, the storm replay's orange at the horizon.
   const high = smooth(0, 24, e)
   const sunColour = blend(lowSun, linear(noon.sun), high)
-  // The sky's light warms a little while the sun is low, on either side of the horizon.
-  const warm = air.low * 0.35
+  // The sky's light warms a little while the sun is low. The storm horizon is mauve; over a whole
+  // map that mauve reads as brown, so only a little of it is mixed in.
+  const warm = air.low * 0.16
   const skyColour = blend(blend(linear(night.sky), linear(noon.sky), day), air.horizon, warm)
-  // Far things fade to the storm replay's horizon until the sun is up, then to the atlas's own pale haze.
-  const clear = smooth(1, 14, e)
-  const haze = blend(air.horizon, linear(noon.haze), clear)
-  const backdrop = blend(stage === 'walk' ? blend(air.zenith, air.horizon, 0.55) : air.horizon, linear(noon.backdrop), clear)
-  // The water takes the day's light as a whole, warmed by a low sun; the sky in it is the haze's.
-  const wash = blend(blend(linear(nightlight.water), white, day), scaled(sunColour, 1.15), warm * 0.5)
+  // Far things keep the atlas's own pale haze through sunset, then fade to the night horizon.
+  const atlas = smooth(-4.8, 1.2, e)
+  const haze = blend(air.horizon, linear(noon.haze), atlas)
+  const backdrop = blend(stage === 'walk' ? blend(air.zenith, air.horizon, 0.55) : air.horizon, linear(noon.backdrop), atlas)
+  // The water takes the day's light as a whole, warmed a little by a low sun; the sky in it is the haze's.
+  const wash = blend(blend(linear(nightlight.water), white, day), scaled(sunColour, 1.08), warm * 0.35)
   const glow = direct > 0 ? scaled(times(sea.glint, [1, mix(sunColour[1] / linear(noon.sun)[1], 1, high), mix(sunColour[2] / linear(noon.sun)[2], 1, high)]), direct) : ([0, 0, 0] as RGB)
   return {
     toward: sunVector({ azimuth: sun.azimuth, elevation: Math.max(e, lowestLight) }),
@@ -117,7 +122,7 @@ export function rig(sun: Sun, stage: Stage = 'map'): Rig {
       shallow: times(sea.shallow, wash),
       shore: times(sea.shore, wash),
       deep: times(sea.deep, wash),
-      sky: blend(scaled(air.horizon, 0.8), sea.sky, clear),
+      sky: blend(scaled(air.horizon, 0.8), sea.sky, atlas),
       glint: glow,
       foam: times(sea.foam, wash),
     },

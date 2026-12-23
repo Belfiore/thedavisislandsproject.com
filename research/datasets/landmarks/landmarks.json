@@ -345,13 +345,13 @@
       "address": "501 Bosphorous Ave (former site & southern fairways), Tampa, FL 33606",
       "location_precision": "block_approximate",
       "hero_featured": true,
-      "pin_summary": "Martin L. Hampton's 1926 clubhouse with a retractable dance-floor roof and A.W. Tillinghast's 1928 nine-hole golf course across the southern island; closed in the 1950s and demolished in 1966.",
-      "story_markdown": "The largest single amenity planned for Davis Islands was its Country Club and nine-hole golf course sprawling across the southern half of the island. Designed by Martin L. Hampton, the two-story Mediterranean Revival clubhouse at 501 Bosphorous Avenue opened in December 1926 with dining rooms, lounges, and a celebrated retractable roof that slid open for dancing under the stars.\n\nAlthough D.P. Davis died at sea in October 1926 before the links were built, successor developer Stone & Webster broke ground in late January 1927 on a 9-hole, 3,060-yard course designed by legendary golf architect A.W. Tillinghast. The 100-foot-wide Grand Canal cut directly across the second hole and guarded the first green and third fairway. Opening festivities ran on New Year's Eve, December 31, 1928, followed by a members-only tournament on January 1, 1929.\n\nAfter the City of Tampa acquired the course, maintenance declined. Post-World War II housing demand led the city to close the golf course in the mid-1950s and subdivide the fairways into residential lots (the Byars-Thompson addition). The clubhouse served as Florida Defense Force quarters in 1942, Club Copacabana in 1947, Islands Terrace Restaurant in 1948, Kerenoff School of Ballet in 1952, and the Davis Memorial Building before its demolition in 1966.",
+      "pin_summary": "Martin L. Hampton's 1926 clubhouse with a retractable dance-floor roof and A.W. Tillinghast's 1928 nine-hole golf course across the southern island. The course ran through December 31, 1954. The clubhouse was demolished in 1966.",
+      "story_markdown": "The largest single amenity planned for Davis Islands was its Country Club and nine-hole golf course sprawling across the southern half of the island. Designed by Martin L. Hampton, the two-story Mediterranean Revival clubhouse at 501 Bosphorous Avenue opened in December 1926 with dining rooms, lounges, and a celebrated retractable roof that slid open for dancing under the stars.\n\nAlthough D.P. Davis died at sea in October 1926 before the links were built, successor developer Stone & Webster broke ground in late January 1927 on a 9-hole, 3,060-yard course designed by legendary golf architect A.W. Tillinghast. The 100-foot-wide Grand Canal cut directly across the second hole and guarded the first green and third fairway. Opening festivities ran on New Year's Eve, December 31, 1928, followed by a members-only tournament on January 1, 1929.\n\nThe Florida Supreme Court, in Burnham v. Davis Islands, Inc. (1956), said Davis Islands, Inc. operated the golf course until December 31, 1954. On April 29, 1955, the owners recorded a plat dividing that area for houses, the Byars-Thompson addition. The trial court, quoted in the opinion, found that the City of Tampa never took possession and treated the land as private property. Rodney Kite-Powell writes that the city owned the course by the early 1950s. Both accounts are kept. The clubhouse served as Florida Defense Force quarters in 1942, Club Copacabana in 1947, Islands Terrace Restaurant in 1948, Kerenoff School of Ballet in 1952, and the Davis Memorial Building before its demolition in 1966.",
       "highlights": [
         "Clubhouse opened December 1926 at 501 Bosphorous Ave (Martin L. Hampton) with a retractable roof over the dance floor",
         "9-hole, 3,060-yard golf course designed by A.W. Tillinghast; begun Jan 1927, opened December 31, 1928",
         "100-foot-wide Grand Canal served as the primary water hazard on holes 1, 2, and 3",
-        "Course closed mid-1950s and subdivided into residential lots; clubhouse demolished in 1966"
+        "Course ran through December 31, 1954; plat recorded April 29, 1955; clubhouse demolished in 1966"
       ],
       "primary_photo_id": "ast-9520",
       "media_ids": [
@@ -361,7 +361,8 @@
       "source_ids": [
         "src-9505",
         "src-9511",
-        "src-9514"
+        "src-9514",
+        "src-9525"
       ],
       "claim_ids": [
         "clm-9511",
@@ -715,7 +716,7 @@
       "address": "1 Tampa General Cir, Tampa, FL 33606",
       "location_precision": "parcel_centroid",
       "hero_featured": true,
-      "pin_summary": "Opened in 1927 as Tampa Municipal Hospital on the northern tip of Davis Islands; now a 1,000+ bed Level I Trauma Center protected by an AquaFence floodwall and expanding with the 13-story Taneja Tower.",
+      "pin_summary": "Opened in 1927 as Tampa Municipal Hospital on the northern tip of Davis Islands; now a Level I Trauma Center. The Davis Islands campus is licensed for 982 beds. An AquaFence floodwall protects the campus, which is expanding with the 13-story Taneja Tower.",
       "story_markdown": "Planned alongside D.P. Davis's island development, Tampa Municipal Hospital rose on the northern waterfront tip of Davis Islands in 1926–1927 as Tampa's modern public hospital. Over the ensuing century it grew into Tampa General Hospital, the Tampa Bay region's primary Level I Trauma Center and academic medical campus.\n\nToday the campus spans more than 1.75 million square feet of inpatient towers, rooftop helipads, and parking garages, famously protected during Hurricanes Helene and Milton by its deployable AquaFence barrier and expanding with the 13-story Taneja Surgical, Neuroscience & Transplant Tower (topped out April 2026).",
       "highlights": [
         "Opened 1927 as Tampa Municipal Hospital at the northern tip of Davis Islands",
@@ -732,6 +733,7 @@
       "source_ids": [
         "src-9301",
         "src-9302",
+        "src-9317",
         "src-9514",
         "src-9515"
       ],
@@ -801,12 +803,12 @@
       "address": "1315 Severn Ave, Tampa, FL 33606",
       "location_precision": "parcel_centroid",
       "hero_featured": true,
-      "pin_summary": "Founded in 1933 as the Tampa Sailing Squadron and renamed Davis Island Yacht Club in 1941—anchoring the southern tip of the island with ~150 wet slips, hoists, and year-round sailboat racing.",
-      "story_markdown": "At the windswept southern tip of Davis Islands sits Tampa's premier sailing club. Founded in 1933 as the Tampa Sailing Squadron and renamed Davis Island Yacht Club in 1941, DIYC has hosted generations of regattas, youth sailing programs, and Gulf Coast offshore races on Hillsborough Bay.\n\nIts 2004 hip-roofed waterfront clubhouse at 1315 Severn Avenue overlooks four piers holding roughly 150 wet slips, dry-sail storage, marine hoists, and a forest of sailboat masts.",
+      "pin_summary": "Founded in 1933 as the Tampa Sailing Squadron and renamed Davis Island Yacht Club in 1941, anchoring the southern tip of the island with wet slips, hoists, and year-round sailboat racing.",
+      "story_markdown": "At the windswept southern tip of Davis Islands sits Tampa's premier sailing club. Founded in 1933 as the Tampa Sailing Squadron and renamed Davis Island Yacht Club in 1941, DIYC has hosted generations of regattas, youth sailing programs, and Gulf Coast offshore races on Hillsborough Bay.\n\nIts 2004 hip-roofed waterfront clubhouse at 1315 Severn Avenue overlooks four piers, dry-sail storage, marine hoists, and a forest of sailboat masts. Old Tampa Photos reports roughly 150 wet slips and 50 dry-storage spaces. The club's public pages do not publish a slip count.",
       "highlights": [
         "Founded 1933 as Tampa Sailing Squadron; renamed Davis Island Yacht Club in 1941",
         "Southern tip of Davis Islands at 1315 Severn Ave overlooking open Hillsborough Bay",
-        "Roughly 150 wet slips, 50 dry-storage spaces, and 1-ton, 2-ton, and 5-ton boat hoists",
+        "Old Tampa Photos reports roughly 150 wet slips and 50 dry-storage spaces; the club does not publish a count",
         "Current hip-roof clubhouse completed in 2004 (6,470 sq ft)"
       ],
       "primary_photo_id": "ast-9316",
@@ -835,7 +837,7 @@
       "status": "standing",
       "year_built": 1935,
       "year_demolished": null,
-      "era_label": "1935–Present",
+      "era_label": "1930s–Present",
       "lat": 27.9102,
       "lon": -82.4488,
       "address": "846–1002 Severn Ave, Tampa, FL 33606",
@@ -872,9 +874,9 @@
       "short_label": "Peter O. Knight Airport",
       "category": "aviation",
       "status": "standing",
-      "year_built": 1935,
+      "year_built": 1934,
       "year_demolished": null,
-      "era_label": "1935–Present",
+      "era_label": "1930s–Present",
       "lat": 27.9154444,
       "lon": -82.4493889,
       "address": "825 Severn Ave, Tampa, FL 33606",
@@ -921,16 +923,16 @@
       "status": "standing",
       "year_built": 1958,
       "year_demolished": null,
-      "era_label": "1958–Present",
+      "era_label": "1958 built / 1958 or April 1959 opened",
       "lat": 27.921617,
       "lon": -82.450059,
       "address": "601 E Davis Blvd, Tampa, FL 33606",
       "location_precision": "parcel_centroid",
       "hero_featured": false,
-      "pin_summary": "Davis Islands' first fire station, opened April 1959 at 601 E Davis Blvd and home to Tampa's marine rescue unit; flooded by Hurricane Helene in 2024, with crews working from trailers while the city plans an elevated rebuild.",
-      "story_markdown": "For decades after Davis Islands was built, the island had no fire station of its own. The station at Platt and Magnolia on the mainland was considered close enough to cover fires on the islands. In 1957 Mayor Nick Nuccio agreed to build a station on the island. Some wanted it at Peter O. Knight Airport, but in 1958 the city settled on 601 E Davis Blvd. Fire Station No. 17 was dedicated and opened in April 1959.\n\nThe 3,250-square-foot station sits on a one-acre city parcel on the east side of East Davis Boulevard, and it also houses Tampa's marine rescue unit. When Hurricane Helene passed on September 26, 2024, storm surge pushed about three feet of water into the station, damaging drywall, furniture, HVAC, electrical systems and bay doors. Since December 2024 the firefighters have lived and worked from modular trailers on the site.\n\nAs of September 2025 the city was seeking about $23 million in state and federal funding to demolish the station and rebuild it elevated against future storms.",
+      "pin_summary": "Davis Islands' first fire station at 601 E Davis Blvd, home to Tampa's marine rescue unit. Old Tampa Photos dates the opening to April 1959. Kite-Powell dates it to 1958. Flooded by Hurricane Helene in 2024, with crews working from trailers while the city plans an elevated rebuild.",
+      "story_markdown": "For decades after Davis Islands was built, the island had no fire station of its own. The station at Platt and Magnolia on the mainland was considered close enough to cover fires on the islands. In 1957 Mayor Nick Nuccio agreed to build a station on the island. Some wanted it at Peter O. Knight Airport, but in 1958 the city settled on 601 E Davis Blvd. Old Tampa Photos says Fire Station No. 17 was dedicated and opened in April 1959. Rodney Kite-Powell writes that it opened in 1958. Both dates stay on the record.\n\nThe 3,250-square-foot station sits on a one-acre city parcel on the east side of East Davis Boulevard, and it also houses Tampa's marine rescue unit. When Hurricane Helene passed on September 26, 2024, storm surge pushed about three feet of water into the station, damaging drywall, furniture, HVAC, electrical systems and bay doors. Since December 2024 the firefighters have lived and worked from modular trailers on the site.\n\nAs of September 2025 the city was seeking about $23 million in state and federal funding to demolish the station and rebuild it elevated against future storms.",
       "highlights": [
-        "Built 1958 at 601 E Davis Blvd; dedicated and opened April 1959",
+        "Built 1958 at 601 E Davis Blvd. Opening year: 1958 in Kite-Powell, April 1959 in Old Tampa Photos",
         "Before 1959 the Platt and Magnolia station on the mainland covered the islands",
         "Also houses Tampa's marine rescue unit",
         "Hurricane Helene (Sept 26, 2024) flooded the station with about 3 feet of water; crews have worked from modular trailers since December 2024",
