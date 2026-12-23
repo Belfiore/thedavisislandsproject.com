@@ -86,7 +86,7 @@ export const brochurePages: BrochurePage[] = [
     caption: 'A full-page rendering of a Mediterranean Revival courtyard with fountain, striped awnings and figures.',
     places: [],
     landmarks: [],
-    stories: ['making-the-islands'],
+    stories: ['making-the-islands', 'davis-mediterranean-revival-houses'],
   },
   {
     n: 7,
@@ -144,7 +144,7 @@ export const brochurePages: BrochurePage[] = [
     caption: 'Renderings of Mediterranean Revival houses under "Distinguished Homes — where pleasureful living abounds."',
     places: [],
     landmarks: [],
-    stories: ['making-the-islands'],
+    stories: ['making-the-islands', 'davis-mediterranean-revival-houses'],
   },
   {
     n: 13,
@@ -154,7 +154,7 @@ export const brochurePages: BrochurePage[] = [
       'Rendering of a shopping street with arcaded storefronts, parked cars and a fountain, headed "Business Center — to make shopping a delight."',
     places: ['bay-isle-building'],
     landmarks: ['the-village-east-davis-blvd'],
-    stories: ['east-davis-boulevard'],
+    stories: ['east-davis-boulevard', 'postwar-village-and-golf-course'],
   },
   {
     n: 14,
@@ -182,7 +182,7 @@ export const brochurePages: BrochurePage[] = [
     caption: 'Street rendering headed "Wide Boulevards winding through the Islands," with hotels, palms and motor cars.',
     places: [],
     landmarks: ['the-village-east-davis-blvd'],
-    stories: ['making-the-islands'],
+    stories: ['making-the-islands', 'postwar-village-and-golf-course'],
   },
   {
     n: 17,

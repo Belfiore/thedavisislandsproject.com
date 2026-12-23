@@ -65,7 +65,7 @@ test('a phone reader can search the archive and save and remove a photograph, st
     .getByRole('link', { name: /Bay Isle Building/ })
     .click()
   for (const link of [
-    'The storefronts of East Davis',
+    'The storefronts of East Davis Boulevard',
     'Visit the place record for Bay Isle Commercial Building',
     'Saved items',
   ]) {

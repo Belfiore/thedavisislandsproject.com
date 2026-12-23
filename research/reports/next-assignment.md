@@ -30,3 +30,9 @@ Updated 2026-12-18 after Creation and Land Boom Story Pack 1924-1926 (Batch 99xx
 1. Merge PR #66 before the 131xx pull request, because 131xx builds on the 130xx branch.
 2. Resolve cfl-1311 before using 1966 for the country club demolition on the timeline.
 3. Browser checks A13101 to A13103, and library pulls A13001, remain the way to get Tampa Tribune primaries for B8, B9, B10 and B12.
+
+## Update 2026-12-23 after archival photo sweep 132xx
+
+1. Screen the USF gandy_commercial, Dunn, Robertson and Fresh and postcard sets for Davis Islands photographs, and match the unidentified Old Tampa Photos images (68) to open originals.
+2. Map bridge photographs to the bridge building records and seaplane basin views to plc-10006 where the image supports it.
+3. Browser checks A13201 for Florida Memory and LOC.

@@ -5,6 +5,7 @@ import { source } from '@/content/evidence'
 import { essays } from '@/content/essays'
 import { siteOf } from '@/content/story-places'
 import { Photo, StoryCover, StoryFigure } from '@/components/archive'
+import { StorySeriesPhoto } from '@/components/story-series-photo'
 import { CrashPhotos } from '@/components/crash-photos'
 import { Evidence } from '@/components/evidence'
 import { Share } from '@/components/share'
@@ -62,12 +63,13 @@ export default async function Read(props: Props) {
       <div className="storyEvidence">
         {passages.map(
           (
-            { heading, photo, figure, paragraphs, references, furtherReading, relatedStory },
+            { heading, photo, figure, seriesPhoto, paragraphs, references, furtherReading, relatedStory },
             index,
           ) => (
             <div className="passage" key={index}>
               {figure && <StoryFigure id={figure} />}
               {photo && <Photo id={photo} />}
+              {seriesPhoto && <StorySeriesPhoto id={seriesPhoto} />}
               {heading && <h2>{heading}</h2>}
               {paragraphs.map((text) => (
                 <p key={text}>{text}</p>
@@ -113,7 +115,7 @@ export default async function Read(props: Props) {
               ? 'davis-islands-coliseum'
               : s.id === 'S002'
                 ? 'roy-jenkins-pool'
-                : s.id === 'S003'
+                : s.id === 'S003' || s.id === 'S016'
                   ? 'the-village-east-davis-blvd'
                   : s.id === 'S005'
                     ? 'hotel-mirasol'
@@ -124,11 +126,22 @@ export default async function Read(props: Props) {
                         : undefined
           }
         />
+        {s.id === 'S016' && <PlaceArchivePhotos landmark="davis-islands-country-club" />}
         <LinkedVideos slug={s.slug} embed={['S001', 'S003', 'S004', 'S012'].includes(s.id)} />
         {s.id === 'S013' && <CrashPhotos />}
         {['S003', 'S005'].includes(s.id) && (
           <Link className="textlink" href="/village/records">
             Browse dated business records
+          </Link>
+        )}
+        {s.id === 'S014' && (
+          <Link className="textlink" href="/houses">
+            Browse the D. P. Davis and Davis-era house records
+          </Link>
+        )}
+        {s.id === 'S015' && (
+          <Link className="textlink" href="/storms">
+            Open the storms record for Helene and Milton
           </Link>
         )}
         <div className="actions">

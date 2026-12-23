@@ -137,7 +137,7 @@ export const chapters: Chapter[] = [
     era: '1927',
     related: [
       { href: '/stories/creation-1924-1926', label: 'Creation and Land Boom, 1924 to 1926' },
-      { href: '/stories/making-the-islands', label: 'How the islands took shape' },
+      { href: '/stories/making-the-islands', label: 'How Davis Islands was built from the bay' },
     ],
     blocks: [
       {
@@ -223,7 +223,7 @@ export const chapters: Chapter[] = [
     deck: 'Tampa built a municipal hospital on land in Marjorie Park. The opening week was announced in November 1927. The bed count and the cost still disagree.',
     lead: ['ast-12002', 'ast-9302'],
     era: '1927',
-    related: [{ href: '/stories/tampa-general-in-a-hurricane', label: 'How do you evacuate a hospital on an island?' }],
+    related: [{ href: '/stories/tampa-general-in-a-hurricane', label: 'Tampa General Hospital in hurricanes' }],
     blocks: [
       {
         kind: 'text',
@@ -387,7 +387,7 @@ export const chapters: Chapter[] = [
     lead: ['ast-9525', 'ast-12007'],
     era: '1928',
     related: [
-      { href: '/stories/upstairs-for-a-swim', label: 'Roy Jenkins Pool, nearly a century above street level' },
+      { href: '/stories/upstairs-for-a-swim', label: 'Roy Jenkins Pool on Davis Islands' },
       { href: '/places/roy-jenkins-pool', label: 'The pool on the map' },
     ],
     blocks: [
@@ -466,7 +466,7 @@ export const chapters: Chapter[] = [
     lead: ['ast-9318', 'ast-9319'],
     era: '1930s',
     related: [
-      { href: '/stories/an-airport-on-the-bay', label: 'The day a giant jet landed at Peter O. Knight by mistake' },
+      { href: '/stories/an-airport-on-the-bay', label: 'An Air Force C-17 lands at Peter O. Knight Airport by mistake' },
       { href: '/places/peter-o-knight-airport', label: 'The airport on the map' },
     ],
     blocks: [
@@ -576,8 +576,8 @@ export const chapters: Chapter[] = [
     lead: ['ast-9320'],
     era: 'war',
     related: [
-      { href: '/stories/1954-city-auction', label: 'The park Tampa sold by the lot' },
-      { href: '/stories/two-hotel-sites', label: 'The hotel that vanished from the picture' },
+      { href: '/stories/1954-city-auction', label: 'Tampa auctions lots from an unbuilt park' },
+      { href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol Hotel' },
     ],
     blocks: [
       {
