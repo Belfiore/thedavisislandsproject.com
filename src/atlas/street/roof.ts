@@ -29,6 +29,10 @@ export type Plane = {
   /** The heights of its lowest and highest corners. */
   low: number
   high: number
+  /** Whether it is laid in the covering of the slopes: every slope is, and so is a sliver of flat between them. */
+  sloped: boolean
+  /** Whether slopes run level into a flat all round, so that it is their ridge or their crown. */
+  ringed?: boolean
 }
 /** A thing standing on the roof. */
 export type Unit = { ring: XY[]; base: number; top: number; kind: string }
@@ -72,8 +76,9 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
       c = Math.abs(det) > 1e-6 ? (yz * xx - xz * xy) / det : 0
     const xs = outer.map((p) => p[0]),
       ys = outer.map((p) => p[1])
-    faces.push({ rings, west: Math.min(...xs), east: Math.max(...xs), south: Math.min(...ys), north: Math.max(...ys), a: mid[2] - b * mid[0] - c * mid[1], b, c, pitch: Math.hypot(b, c), low: Math.min(...outer.map((p) => p[2])), high: Math.max(...outer.map((p) => p[2])) })
+    faces.push({ rings, west: Math.min(...xs), east: Math.max(...xs), south: Math.min(...ys), north: Math.max(...ys), a: mid[2] - b * mid[0] - c * mid[1], b, c, pitch: Math.hypot(b, c), low: Math.min(...outer.map((p) => p[2])), high: Math.max(...outer.map((p) => p[2])), sloped: Math.hypot(b, c) >= pitchedFrom })
   }
+  for (const f of faces) if (!f.sloped) laps(f, faces)
   const units = (shape.u ?? []).map(([x, z, long, wide, turn, base, top, kind]): Unit => {
     const [ux, uz] = [Math.sin((turn * Math.PI) / 180), -Math.cos((turn * Math.PI) / 180)]
     const at = (u: number, v: number) => place(x + ux * u - uz * v, z + uz * u + ux * v)
@@ -83,6 +88,30 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
     return { ring: twice < 0 ? ring.reverse() : ring, base: base / 100, top: top / 100, kind: unitKinds[kind] ?? 'other' }
   })
   return { faces, units }
+}
+
+/**
+ * A flat ridge, a cricket behind a chimney or a gusset between two hips: a narrow piece of near
+ * flat roof that runs level into the slopes round it. It is laid in their covering, not in the
+ * membrane of a real deck.
+ */
+function laps(f: Plane, faces: Plane[]) {
+  const ring = f.rings[0]
+  let round = 0,
+    flush = 0
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length]
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]],
+      long = Math.hypot(dx, dy)
+    round += long
+    if (long < 0.05) return
+    const [x, y] = [(a[0] + b[0]) / 2 + (dy / long) * 0.1, (a[1] + b[1]) / 2 - (dx / long) * 0.1]
+    const beside = above(faces, x, y, f)
+    if (beside && beside.pitch >= pitchedFrom && Math.abs(heightAt(beside, x, y) - (a[2] + b[2]) / 2) < 0.3) flush += long
+  })
+  const wide = (2 * Math.abs(signed(ring))) / round
+  f.sloped = flush > round * 0.5 && wide < 1.3
+  f.ringed = flush > round * 0.7 && wide < 3
 }
 
 /** Whether a point lies in a plane's outline and in none of its holes. */
@@ -156,7 +185,8 @@ export function profile(faces: Plane[], a: XY, b: XY, least: number): Run[] {
   }
   cuts.sort((p, q) => p - q)
   const out: Run[] = []
-  let from = 0
+  let from = 0,
+    strayed = false
   for (let i = 1; i < cuts.length; i++) {
     // Slivers go with the piece after them.
     if ((cuts[i] - from) * long < 0.04 && i < cuts.length - 1) continue
@@ -173,9 +203,11 @@ export function profile(faces: Plane[], a: XY, b: XY, least: number): Run[] {
     const under = (at: XY) => (face ? Math.max(face.low, Math.min(face.high, heightAt(face, ...at))) : least)
     const run: Run = { a: p, b: q, za: under(p), zb: under(q), face }
     const last = out[out.length - 1]
-    // Two pieces under one plane are one piece of wall.
-    if (last && last.face === face) [last.b, last.zb] = [run.b, run.zb]
+    // Two pieces under one plane are one piece of wall, unless one of them stands out past its edge.
+    const beyond = !!face && !over(face, ...mid) && nearest([face], ...mid).far > astray
+    if (last && last.face === face && !beyond && !strayed) [last.b, last.zb] = [run.b, run.zb]
     else out.push(run)
+    strayed = beyond
     from = cuts[i]
   }
   return out
@@ -231,23 +263,78 @@ export const pitchedFrom = 0.12
 /** A step between two planes lower than this, in metres, is a lap of the roof and no wall. */
 export const lowStep = 0.45
 
-export type Paint = { wall: string; slope: string; deck: string; trim: string }
+/** How far outside the roof a wall of the outline may stand before the roof is believed and not the outline. */
+const astray = 0.6
+const alongside = (rings: XY[][], x: number, y: number) => {
+  let far = Infinity,
+    hit = false
+  for (const ring of rings)
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, ay] = ring[j],
+        [bx, by] = ring[i],
+        dx = bx - ax,
+        dy = by - ay
+      const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
+      far = Math.min(far, Math.hypot(x - ax - dx * k, y - ay - dy * k))
+      if (by > y !== ay > y && x < bx + ((y - by) / (ay - by)) * (ax - bx)) hit = !hit
+    }
+  return { hit, far }
+}
+/**
+ * The outer walls of a building, in pieces, each with the height of the roof over its ends.
+ *
+ * They stand on the outline wherever the roof reaches it. An outline can also take in ground the
+ * lidar found no roof on: a court, a terrace, a wing pulled down since it was drawn. A wall round
+ * that would be a pen with the grass showing in it, so there the wall comes in to the roof's own edge.
+ */
+export function enclosure(faces: Plane[], outlines: XY[][], least: number): Run[] {
+  const out: Run[] = [],
+    left: XY[][] = []
+  for (const ring of outlines)
+    for (let i = 0; i < ring.length; i++)
+      for (const run of profile(faces, ring[i], ring[(i + 1) % ring.length], least)) {
+        const [x, y] = [(run.a[0] + run.b[0]) / 2, (run.a[1] + run.b[1]) / 2]
+        if (!faces.length || above(faces, x, y) || nearest(faces, x, y).far <= astray) out.push(run)
+        else left.push([run.a, run.b])
+      }
+  for (const { a, b, low, face } of edges(faces)) {
+    if (low) continue
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    // An edge can start under the eaves and end well inside: it is looked at a metre or so at a time.
+    const n = Math.max(1, Math.round(long / 1.2))
+    const at = (k: number): P => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n, a[2] + ((b[2] - a[2]) * k) / n]
+    let from = -1
+    for (let k = 0; k <= n; k++) {
+      const [x, y] = at(k + 0.5)
+      const { hit, far } = k < n ? alongside(outlines, x, y) : { hit: false, far: 0 }
+      // Close to the outline it still closes the corner beside a wall that was left out.
+      const within = hit && (far > astray || (far > 0.05 && left.length > 0 && alongside(left, x, y).far < 1.5))
+      if (within && from < 0) from = k
+      if (within || from < 0) continue
+      const [p, q] = [at(from), at(k)]
+      out.push({ a: [p[0], p[1]], b: [q[0], q[1]], za: p[2], zb: q[2], face })
+      from = -1
+    }
+  }
+  return out
+}
+
+/** `crown` is the colour of a flat the slopes run up to, where its own covering was not read. */
+export type Paint = { wall: string; slope: string; deck: string; trim: string; crown?: string }
 /**
  * Draws a building under its real roof: planes, the walls under them and between them, and the
  * edges of the eaves. `foot` is where the walls start, `floor` the line heights are counted from.
  */
 export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][], paint: Paint, foot: number, floor: number, least: number) {
-  for (const ring of outlines)
-    for (let i = 0; i < ring.length; i++)
-      for (const run of profile(faces, ring[i], ring[(i + 1) % ring.length], least)) {
-        // The wall is a rectangle up to the lower end of the roof over it, and the gable above that is its own face.
-        const [za, zb] = [floor + Math.max(run.za, 0.4), floor + Math.max(run.zb, 0.4)],
-          low = Math.min(za, zb)
-        t.quad(paint.wall, [...run.a, foot], [...run.b, foot], [...run.b, low], [...run.a, low])
-        if (Math.abs(za - zb) > 0.02) t.quad(paint.wall, [...run.a, low], [...run.b, low], za > zb ? [...run.a, za] : [...run.b, zb])
-      }
+  for (const run of enclosure(faces, outlines, least)) {
+    // The wall is a rectangle up to the lower end of the roof over it, and the gable above that is its own face.
+    const [za, zb] = [floor + Math.max(run.za, 0.4), floor + Math.max(run.zb, 0.4)],
+      low = Math.min(za, zb)
+    t.quad(paint.wall, [...run.a, foot], [...run.b, foot], [...run.b, low], [...run.a, low])
+    if (Math.abs(za - zb) > 0.02) t.quad(paint.wall, [...run.a, low], [...run.b, low], za > zb ? [...run.a, za] : [...run.b, zb])
+  }
   for (const f of faces) {
-    const color = f.pitch >= pitchedFrom ? paint.slope : paint.deck
+    const color = f.sloped ? paint.slope : ((f.ringed && paint.crown) || paint.deck)
     const all = f.rings.flat()
     for (const [a, b, c] of ShapeUtils.triangulateShape(
       f.rings[0].map(([x, y]) => new Vector2(x, y)),
@@ -258,7 +345,7 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
   for (const { a, b, low, face } of edges(faces)) {
     const [la, lb] = low ?? [a[2] - eaveDepth, b[2] - eaveDepth]
     // A low step is flashing in the colour of its roof; only a taller one shows wall.
-    const step = low && Math.max(a[2] - la, b[2] - lb) < lowStep ? (face.pitch >= pitchedFrom ? paint.slope : paint.deck) : paint.wall
+    const step = low && Math.max(a[2] - la, b[2] - lb) < lowStep ? (face.sloped ? paint.slope : paint.deck) : paint.wall
     t.quad(low ? step : paint.trim, [a[0], a[1], floor + la], [b[0], b[1], floor + lb], [b[0], b[1], floor + b[2]], [a[0], a[1], floor + a[2]])
   }
 }

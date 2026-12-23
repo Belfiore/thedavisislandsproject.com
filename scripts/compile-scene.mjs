@@ -30,6 +30,14 @@ const roofs = read('roofs-2026.json')
 const looks = read('looks-2026.json')
 const byHand = read('looks-by-hand-2026.json')
 const grown = read('trees-2026.json')
+const landing = read('helipads-2026.json')
+// The roofs that no outline has: each brings its own planes and its own look, read as the others' are.
+const extra = read('outbuildings-2026.json')
+for (const b of extra?.buildings ?? []) {
+  assert.match(b.id, /^out--?\d+--?\d+$/, `${b.id}: not the name of a roof of its own`)
+  if (roofs) roofs.buildings[b.id] = b.shape
+  if (looks) looks.buildings[b.id] = b.look
+}
 
 /** Whole centimetres east and south of a corner, in the scene's metres (src/atlas/geo.ts). */
 const from = (corner) => {
@@ -47,7 +55,9 @@ function shapeOf(id, ring) {
     assert.equal(corners.length, heights.length, `${id}: a roof corner has no height`)
     return corners.flatMap((p, i) => [...place(lonLat(p, id)), cm(heights[i])])
   }
-  const f = roof.faces.map((face) => [flat(face.ring, face.h), ...(face.holes ?? []).map((h) => flat(h.ring, h.h))])
+  // A screen over a pool is no roof, and is left to the drawing of the grounds.
+  const f = roof.faces.filter((face) => face.kind !== 'screen').map((face) => [flat(face.ring, face.h), ...(face.holes ?? []).map((h) => flat(h.ring, h.h))])
+  if (!f.length) return
   const u = (roof.units ?? []).map((one) => {
     assert.ok(kinds.includes(one.kind), `${id}: unknown thing on the roof ${one.kind}`)
     return [...place(lonLat(one.at, id)), cm(one.long), cm(one.wide), Math.round(one.turn), cm(one.base), cm(one.top), kinds.indexOf(one.kind)]
@@ -64,7 +74,8 @@ const pitchedKinds = ['barrel-tile', 'flat-tile', 'shingle', 'metal-seam', 'slat
 function partsOf(id, all, out, guess) {
   const second = all.roof2Material?.value
   // Which part comes second was measured for the measured colours; a reading by hand names its coverings instead.
-  const flatFirst = all.roof2On?.value && !byHand?.buildings?.[id]?.roof && !byHand?.buildings?.[id]?.roof2 ? all.roof2On.value === 'pitched' : out.cover && !pitchedKinds.includes(out.cover)
+  const hand = byHand?.buildings?.[id]
+  const flatFirst = all.roof2On?.value && (hand?.roof2On || (!hand?.roof && !hand?.roof2)) ? all.roof2On.value === 'pitched' : out.cover && !pitchedKinds.includes(out.cover)
   const swap = (a, b) => {
     const at = [guess.indexOf(a), guess.indexOf(b)]
     if (at[0] >= 0) guess[at[0]] = b
@@ -105,6 +116,8 @@ function lookOf(id) {
     if (field.confidence === 'estimated') guess.push(short)
   }
   if (!Object.keys(out).length) return
+  // Read off a photograph, and so what the wall reflects, as a roof's colour is (surround.ts, `sunlit`).
+  if (out.wall && /^photo:|aerial|naip/.test(all.wall.source)) out.shot = true
   partsOf(id, all, out, guess)
   return { ...out, ...(guess.length ? { guess } : {}) }
 }
@@ -120,6 +133,7 @@ const compiled = (sources) => (b) => {
   assert.ok(levels.includes(b.confidence) && levels.includes(b.height.confidence) && levels.includes(b.footprint.confidence), `${b.id}: unknown confidence`)
   assert.ok(forms.includes(b.roof.type), `${b.id}: unknown roof form ${b.roof.type}`)
   assert.ok(b.storeys.value >= 1, `${b.id}: no storey count`)
+  const pads = (landing?.helipads ?? []).filter((p) => p.building === b.id).map((p) => ({ at: lonLat(p.at, p.id), height: p.height, wide: p.wide }))
   const shape = b.lod === 0 ? undefined : shapeOf(b.id, b.footprint.ring),
     look = lookOf(b.id)
   return {
@@ -129,6 +143,8 @@ const compiled = (sources) => (b) => {
     ...(b.research ? { research: b.research } : {}),
     ...(b.landmark ? { landmark: b.landmark } : {}),
     ...(b.mapped ? { mapped: b.mapped } : {}),
+    ...(b.open?.value ? { open: true } : {}),
+    ...(b.over === 'water' ? { over: 'water' } : {}),
     ring: b.footprint.ring,
     ...(b.footprint.holes ? { holes: b.footprint.holes } : {}),
     area: b.footprint.area,
@@ -155,6 +171,7 @@ const compiled = (sources) => (b) => {
     ...(b.check?.off != null ? { off: b.check.off } : {}),
     ...(b.walls ? { walls: b.walls } : {}),
     ...(shape ? { shape } : {}),
+    ...(pads.length ? { pads } : {}),
     ...(look ? { look } : {}),
     flags: b.flags ?? [],
   }
@@ -255,7 +272,8 @@ writeFileSync(
 console.log(`Scene 2026 · ${buildings.length} buildings · ${parking.length} parking spaces · ${paint?.lines.length ?? 0} paint lines · ${canopy?.trees.length ?? 0} tree crowns`)
 
 // The island outside the Village blocks. A building held by both files would be drawn twice.
-const island = (isle?.buildings ?? []).map(compiled(isle?.sources ?? {}))
+const isleSources = { ...(extra?.sources ?? {}), ...(isle?.sources ?? {}) }
+const island = [...(isle?.buildings ?? []), ...(extra?.buildings ?? [])].map(compiled(isleSources))
 assert.equal(new Set(island.map((b) => b.id)).size, island.length, 'Island building ids repeat')
 const held = new Set(buildings.map((b) => b.id))
 for (const b of island) {
@@ -270,8 +288,8 @@ writeFileSync(
     period: 'present',
     built: isle?.built ?? null,
     scope: isle?.scope ?? null,
-    sources: isle?.sources ?? {},
-    counts: isle?.counts ?? {},
+    sources: isleSources,
+    counts: { ...(isle?.counts ?? {}), ...(extra ? { 'usgs-lidar-2025 / lidar-median': extra.buildings.length } : {}) },
     // Level and Village membership are the same for every row, so the loader supplies them.
     buildings: island.map(({ village, lod, ...b }) => b),
     removed: isle?.removed ?? [],
@@ -279,7 +297,7 @@ writeFileSync(
     waiting: isle?.waiting ?? [],
   }),
 )
-console.log(`Island 2026 · ${island.length} buildings outside the Village blocks · ${isle?.gaps?.length ?? 0} roofs with no outline`)
+console.log(`Island 2026 · ${island.length} buildings, ${extra?.buildings.length ?? 0} of them roofs that no outline has · ${isle?.gaps?.length ?? 0} roofs with no outline`)
 // How much of what is drawn was read somewhere, and how much is a default.
 {
   const every = [...buildings, ...island]

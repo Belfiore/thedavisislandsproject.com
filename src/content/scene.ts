@@ -34,6 +34,8 @@ export type WallMaterial = 'stucco' | 'block' | 'brick' | 'siding' | 'stone' | '
  */
 export type Look = {
   wall?: string
+  /** The wall's colour was measured on a photograph: it is what the wall reflects, as a roof's is. */
+  shot?: boolean
   trim?: string
   made?: WallMaterial
   /** The colour and covering of the pitched part of the roof. */
@@ -57,7 +59,7 @@ export type Look = {
 }
 
 export interface SceneBuilding {
-  /** A research building (bld-), a City outline (city-), an OpenStreetMap way (osm-) or a roof traced from lidar (lid-). */
+  /** A research building (bld-), a City outline (city-), an OpenStreetMap way (osm-), a roof traced from lidar (lid-) or a small roof no outline has (out-). */
   id: string
   village: boolean
   /** 0: a Village building, drawn in full from the street record. 1: the blocks next to it. 2: a block away. 3: the rest of the island (src/content/island.ts). */
@@ -80,7 +82,13 @@ export interface SceneBuilding {
   off?: number
   walls?: SceneWall[]
   shape?: RoofShape
+  /** Helipads on its roof, as measured: the middle of each, its height above the ground and its width. */
+  pads?: { at: [number, number]; height: number; wide: number }[]
   look?: Look
+  /** A roof on posts, with no walls: a boathouse, a shade roof, a pavilion (data/scene/outbuildings-2026.json). */
+  open?: boolean
+  /** It stands over the water, not on the land. */
+  over?: 'water'
   /** Plain statements of what is weak about this building's data. Empty when nothing is. */
   flags: string[]
 }

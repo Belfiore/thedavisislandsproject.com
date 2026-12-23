@@ -2110,6 +2110,41 @@ def tally(values):
     return {k: values.count(k) for k in sorted(set(values))}
 
 
+# Planes that are the screen over a pool or the bars of a pergola, and no roof. The lidar gives them
+# away: a sixth to a half of the pulses pass through to the ground in the middle of them. Each was then
+# looked at on the aerial. A point inside each, in scene metres.
+SCREENS_SEEN = {
+    'city-187937': [(173.7, 875.1)],
+    'city-193675': [(-315.0, 1023.6)],
+    'city-21072': [(33.5, -586.3)],
+    'city-230329': [(-59.0, 1249.1), (-57.4, 1251.2)],
+    'city-278243': [(639.3, -227.9)],
+    'city-294156': [(-323.1, 256.4)],
+    'city-340671': [(-168.9, -623.7)],
+    'city-57526': [(110.9, -243.7)],
+    'city-57565': [(162.9, 1280.6)],
+    'city-66331': [(42.3, 144.5)],
+    'city-695304': [(-205.0, 1392.2)],
+    'city-695362': [(-264.6, 629.5)],
+    'city-695367': [(-329.0, 577.8)],
+    'city-695470': [(66.9, -41.8)],
+    'city-695565': [(95.2, -1330.9)],
+    'city-742447': [(247.7, 507.9)],
+    'city-771857': [(10.8, 1389.4)],
+    'city-772031': [(-150.1, -546.0)],
+    'city-95869': [(167.8, -1165.0)],
+    'osm-522955752': [(416.6, 739.1)],
+}
+
+
+def screened(rows):
+    """Marks those planes, so that they are not drawn as solid."""
+    for i, spots in SCREENS_SEEN.items():
+        for f in rows.get(i, {}).get('faces') or []:
+            if any(shapely.contains_xy(Polygon(C.metres(f['ring'])), *q) for q in spots) and f.get('kind') != 'parapet':
+                f['kind'] = 'screen'
+
+
 def write():
     """The agreed file, the cages for grounds.py, and what changed between aerial and lidar."""
     records, cages = finished()
@@ -2118,6 +2153,7 @@ def write():
     if lost:
         print('not modelled:', len(lost), lost[:10])
     rows = {b['id']: {k: v for k, v in records[b['id']].items() if k not in ('roofed', 'stray')} for b in found if b['id'] in records}
+    screened(rows)
     has = [r for r in rows.values() if r.get('faces')]
     C.write(
         'roofs-2026.json',
@@ -2128,7 +2164,7 @@ def write():
                 'The shape of every roof as it stood in January 2025. Present day only: never shown for an earlier year (research ADR-3202). '
                 'Positions are GeoJSON WGS84 [longitude, latitude], lengths are metres. `h` is the height of each corner above `ground`, which is NAVD88. '
                 '`eave` is the usual height of the roof\'s edge and `top` its highest corner. `fit` is the median distance of the returns from the faces, `cover` the share within 0.15 m of one. '
-                'A face marked `estimated` is mostly hidden by trees and drawn on from the faces beside it. `kind: parapet` marks the raised rim of a flat roof. '
+                'A face marked `estimated` is mostly hidden by trees and drawn on from the faces beside it. `kind: parapet` marks the raised rim of a flat roof, `kind: screen` the screen over a pool or the bars of a pergola. '
                 '`missing` says why a mapped building has no faces: `bare`, the lidar shows open ground there; `hidden`, trees cover it; `none`, no returns.'
             ),
             'sources': {

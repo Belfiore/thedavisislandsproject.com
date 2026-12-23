@@ -6,7 +6,6 @@
   python scripts/scene/looks.py read 2022        the same from the year before
   python scripts/scene/looks.py read fed         the same from the federal photograph of January 2023
   python scripts/scene/looks.py tones            read colours and texture off the cut roofs
-  python scripts/scene/looks.py walls            read the walls the federal photograph shows
   python scripts/scene/looks.py sheet NAME ids   a contact sheet of roofs, to check by eye
   python scripts/scene/looks.py                  join to the County's records, write looks-2026.json
 
@@ -368,10 +367,18 @@ def screen(a):
     return 255 * np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - 0.055)
 
 
+# From here up, in the picture's own values, the camera pulls every bright thing to white. Measured on
+# the pale roofs: red stands 16 above blue in those that read 230, 7 above it at 240 and level at 250.
+SHOULDER = (225, 245)
+
+
 def reflectance(values, which):
-    # At the top of the scale the three channels run out one after the other, which would make a
-    # white roof blue. No roof returns more than this, so there they all stop at the same white.
-    a = np.minimum(-np.log(np.maximum(1 - linear(values), 0.004)) / np.float32(GAIN[which]), 0.85)
+    # Up there one gain serves all three channels, or a white roof would come out blue.
+    gain = np.float32(GAIN[which])
+    high = np.clip((np.max(values, axis=-1, keepdims=True).astype(np.float32) - SHOULDER[0]) / (SHOULDER[1] - SHOULDER[0]), 0, 1)
+    a = -np.log(np.maximum(1 - linear(values), 0.004)) / (gain + high * (gain.mean() - gain))
+    # No roof returns more than this.
+    a = np.minimum(a, 0.85)
     # The federal photograph holds its highlights back further: matched to the County's by roofs in both.
     return a * (1 + 1.1 * np.maximum(a - 0.12, 0)) if which == 'fed' else a
 
@@ -501,16 +508,21 @@ SHADOW = np.float32([0.18, 0.205, 0.245])
 BLACKEST = 0.035
 
 
-def in_shadow(a, least):
+def in_shadow(a, least, pitched):
     """Which of these samples lie in a shadow the lidar did not foresee: a branch that has grown or
     been cut, a crown the returns missed. The samples are parted in two by brightness. The darker
     ones are in shadow if they are half as bright or less and bluer by as much as a shadow is, or
-    darker than any covering. `least` is how many samples the bright side needs to be believed."""
-    dark = np.zeros(len(a), bool)
+    darker than any covering. White in full shadow looks like a surface that returns 0.16, so on a
+    pitched roof what is paler than 0.22 is not in shadow: it is metal beside a slope that throws the
+    sun back. Where nearly all is dark, yet no darker than a covering can be, it is the few bright
+    samples that are something else: a patio roof or a skylight at the edge of a dark roof. `least`
+    is how many samples the bright side needs to be believed."""
+    palest = math.log(0.22 if pitched else 0.5)
+    dark, patch = np.zeros(len(a), bool), np.zeros(len(a), bool)
     light = np.log(np.maximum(a @ WEIGH, 0.002))
     blue = np.log(np.maximum(a[:, 2], 0.002) / np.maximum(a[:, 0], 0.002))
     for _ in range(3):
-        left = np.flatnonzero(~dark)
+        left = np.flatnonzero(~dark & ~patch)
         if len(left) < 2 * least:
             break
         y = light[left]
@@ -522,18 +534,24 @@ def in_shadow(a, least):
             break
         drop = float(np.median(y[~low]) - np.median(y[low]))
         shift = float(np.median(blue[left][low]) - np.median(blue[left][~low]))
-        if not (drop > 0.65 and shift > 0.07 or drop > 0.45 and np.median(y[low]) < math.log(BLACKEST)):
+        below = float(np.median(y[low]))
+        if below > palest or not (drop > 0.65 and shift > 0.07 or drop > 0.45 and below < math.log(BLACKEST)):
             break
+        if below > math.log(1.3 * BLACKEST) and (low.mean() > 0.9 or low.mean() > 0.8 and shift < 0.18 * drop):
+            patch[left[~low]] = True
+            continue
         # What is left in the half-light at a shadow's edge goes with it.
         dark[left[y < np.median(y[~low]) - 0.45]] = True
     return dark
 
 
 def stray(a):
-    """Which samples are leaves or water and not roof, by their colour, unless most of them are."""
+    """Which samples are leaves or water and not roof, by their colour. Where half are green, or
+    one in seven blue, that is the roof: only the edge of a pool can come inside its outline."""
     red, green, blue = a[:, 0], a[:, 1], a[:, 2]
-    out = (green > 1.06 * red) & (green > 1.25 * blue) | (blue > 1.7 * red) & (green > 1.35 * red)
-    return out if out.mean() < 0.5 else np.zeros(len(a), bool)
+    leaves = (green > 1.06 * red) & (green > 1.25 * blue)
+    water = (blue > 1.7 * red) & (green > 1.35 * red)
+    return leaves & (leaves.mean() < 0.5) | water & (water.mean() < 0.15)
 
 
 def tone(job):
@@ -546,20 +564,21 @@ def tone(job):
     values = cv2.resize(d['image'], roof.shape[::-1], interpolation=cv2.INTER_AREA)
     clear = ndimage.binary_erosion(roof, cross, iterations=2) & ~ndimage.binary_dilation(d['over'], cross, iterations=2) & np.isfinite(d['gx'])
     usable = clear & (np.nan_to_num(d['rough'], nan=9) < 0.25)
-    lit = usable & ~ndimage.binary_dilation(d['dark'], cross)
+    # Where the roof was not found in the picture, the lidar's shade is not believed either.
+    lit = usable & ~ndimage.binary_dilation(d['dark'], cross) if d['score'][0] > 0.12 else usable
     light = daylight(np.nan_to_num(d['gx']), np.nan_to_num(d['gz']), *d['sun'])
     colour = reflectance(values, which) / np.maximum(light, 0.2)[..., None]
     steep = np.hypot(d['gx'], d['gz'])
     out = {'score': float(d['score'][0]), 'area': round(float(roof.sum()) * CELL * CELL, 1), 'clear': round(float(clear.sum()) * CELL * CELL, 1), 'parts': {}}
     for name, part in (('pitched', (steep > PITCHED) & (steep < 1.4)), ('flat', steep < FLAT)):
         whole = float((roof & part).sum()) * CELL * CELL
-        row = {'area': round(whole, 1)}
+        row = {'area': round(whole, 1), 'smooth': round(float((usable & part).sum()) * CELL * CELL, 1)}
         sunny = lit & part & (light > 0.5)
         row['lit'] = round(float(sunny.sum()) * CELL * CELL, 1)
         some = sunny
         if sunny.any():
             left = ~stray(colour[sunny])
-            left[left] = ~in_shadow(colour[sunny][left], 3 / CELL**2)
+            left[left] = ~in_shadow(colour[sunny][left], 3 / CELL**2, name == 'pitched')
             some = sunny.copy()
             some[sunny] = left
         few = some.sum() * CELL * CELL < 3 or some.sum() < 0.08 * sunny.sum() and np.median(colour[some] @ WEIGH) < 2 * BLACKEST
@@ -705,6 +724,8 @@ SEEN = {
         '316591 318549 319369 320472 323335 329365 331889 336093 338930 339346 339989 348384 356349 356724 359230 360945 361451 361574 365871 371668 377189 '
         '389856 420756 440449 440508 440516 440545 440553 440568 440571 440580 695303 695313 695388 695426 695429 695439 726619 742444 742446 742447 755121 '
         '755130 764252 764259 771861 771863 771872 771877 771884 771932 771950 771954 771958 771966 771969 '
+        '44753 65365 110350 119420 261513 285203 296780 353500 380766 653262 653263 653264 653265 653266 695304 771922 771980 772044 '
+        '197209 osm-522962284 osm-522962786 osm-522963349 '
     ),
     'flat-tile': (
         '47205 55115 58458 79777 82147 85788 90084 108157 141029 172439 175925 178856 190219 198881 230329 237115 246168 276393 294156 295801 300871 309089 '
@@ -716,13 +737,15 @@ SEEN = {
         '113652 116762 120704 123119 124880 126452 126961 137698 138985 146870 150852 159257 168746 178087 179084 190575 198902 199654 204061 205148 205850 '
         '217002 218990 227639 232113 232483 237212 257180 259766 266280 270886 275939 276504 278529 281356 282850 285908 294380 303663 319502 322689 338646 '
         '353749 358467 362917 371657 388982 401146 408941 440459 695323 695325 695352 695357 695358 695366 695383 695386 695409 695437 695440 695450 695454 '
-        '695457 742448 771892 771896 771909 771914 771924 771927 771937 771938 771941 771965 osm-522955701 '
+        '695457 742448 771892 771896 771909 771914 771924 771927 771937 771938 771941 771965 46835 osm-522955701 '
     ),
     'metal-seam': (
         '168 31566 33060 66008 111633 113799 133553 223856 227735 253794 315134 347441 374535 385892 396802 402007 440447 440474 440478 440519 440550 682280 '
         '695306 695318 695348 695369 695379 695382 695385 695401 695404 695406 695410 726620 737728 755127 764253 771853 771855 771856 771866 771868 771876 '
         '771879 771897 771901 771910 771912 771918 771920 771923 771925 771944 771947 771962 771963 771964 osm-477368821 '
+        '9724 39859 65101 177609 409077 695392 695476 771972 osm-522962862 osm-1099452181 '
     ),
+    'membrane': '772036',
 }
 
 TILES = ('barrel-tile', 'flat-tile')
@@ -775,113 +798,11 @@ def learnt(readings, joined):
     return out
 
 
-# ---------------------------------------------------------------- walls the camera saw
-
-
-def rim(roof, x0, z0):
-    """The straight runs of a roof's edge, in scene metres, each with the way it faces."""
-    lines, _ = cv2.findContours(roof.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    for line in lines:
-        ring = cv2.approxPolyDP(line, 1.6, True)[:, 0].astype(float)
-        if len(ring) < 3:
-            continue
-        ring = np.column_stack([x0 + (ring[:, 0] + 0.5) * CELL, z0 + (ring[:, 1] + 0.5) * CELL])
-        if shapely.LinearRing(ring).is_ccw is False:
-            ring = ring[::-1]
-        for a, b in zip(ring, np.roll(ring, -1, axis=0)):
-            n = float(np.hypot(*(b - a)))
-            if n > 2.4:
-                d = (b - a) / n
-                yield a, d, n, np.array([d[1], -d[0]])
-
-
-def wall(job, spots=None):
-    """The colour of any wall a photograph shows in the sun.
-
-    A roof leans away from the camera by its height, which uncovers the wall below it on the side
-    the camera was. The roof's edge there is found again in the photograph itself, to a few tenths
-    of a metre. Where the strip past the eaves is wide enough, is lit, and stands clear above the
-    shrubs and cars in front of it, its brighter part is read: windows and doors are darker."""
-    i, which, eaves = job
-    d = cut_roof(i, which)
-    if d is None or d['score'][0] < 0.22 or np.nanpercentile(d['h'], 70) < (4.6 if which == 'fed' else 11):
-        return i, None
-    roof, lean, shift = d['roof'], d['lean'], d['shift']
-    x0, z0, _ = d['at']
-    nz, nx = roof.shape
-    image = photo(which, x0, z0, nx, nz)
-    tones_ = lab(linear(cv2.GaussianBlur(image, (0, 0), 1.5))).reshape(*image.shape)
-    tall = float(np.nanmedian(np.where(roof, d['h'], np.nan)))
-    toward, height = (math.radians(v) for v in d['sun'])
-    ray = np.array([math.sin(toward), -math.cos(toward)]) * math.cos(height)
-    beam = (1 - SKY) / math.sin(height)
-
-    def at(field, points, scale):
-        c = np.clip(((points[:, 0] - x0) * scale).astype(int), 0, field.shape[1] - 1)
-        return field[np.clip(((points[:, 1] - z0) * scale).astype(int), 0, field.shape[0] - 1), c]
-
-    found = []
-    for a, along, n, out in rim(roof, x0, z0):
-        lit, side = float(out @ ray), -float(out @ lean)
-        if lit < 0.15 or side < 0.02:
-            continue
-        edge = a + along * np.arange(0.5, n - 0.4, 0.24)[:, None]
-        eave = at(d['h'], edge - out * 0.5, 1 / CELL)
-        front = np.max([at(d['top'], edge + out * m, 1 / CELL) for m in (0.6, 1.0, 1.5, 2.1)], axis=0)
-        clear = np.isfinite(eave) & (side * (eave - front - 0.4) - eaves > 0.4) & ~at(d['dark'], edge + out * 1.0, 1 / CELL)
-        if clear.sum() < 6:
-            continue
-        edge, eave, front = edge[clear], eave[clear], front[clear]
-        seen = edge + shift + lean * (eave - tall)[:, None]
-        steps = np.arange(-1.0, 1.21, 0.1)
-        jump = [np.linalg.norm(np.median(at(tones_, seen + out * (e + 0.2), PX) - at(tones_, seen + out * (e - 0.2), PX), axis=0)) - 3 * abs(e) for e in steps]
-        if max(jump) < 5:
-            continue
-        off = steps[int(np.argmax(jump))]
-        last = off + side * (eave - np.maximum(front, 0) - 0.4) - eaves
-        for m in np.arange(off + 0.35, float(last.max()), 0.12):
-            here = seen[last > m] + out * m
-            values = at(image, here, PX)
-            found += [(*v, beam * lit + SKY / 2 + 0.12, k) for k, v in enumerate(values)]
-            if spots is not None:
-                spots += [tuple(((q - (x0, z0)) * PX).astype(int)) for q in here]
-    if len(found) < 60:
-        return i, None
-    v = np.array(found, np.float32)
-    light = grey(v[:, :3])
-    green = (v[:, 1] > v[:, 0] * 1.03) & (v[:, 1] > v[:, 2] * 1.12)
-    if green.mean() > 0.4:
-        return i, None
-    v, light = v[~green], light[~green]
-    lo, hi = np.percentile(light, 55), np.percentile(light, 94)
-    some = (light >= lo) & (light <= hi)
-    a = reflectance(v[some, :3], which) / v[some, 3:4]
-    return i, {'colour': [round(float(q), 4) for q in np.median(a, axis=0)], 'area': round(len(found) * 0.24 * 0.12, 1), 'spread': round(float(np.std(light[some])), 1), 'raw': [int(q) for q in np.median(v[some, :3], axis=0)]}
-
-
-def eaves_of(b):
-    """How far the roof stands out past the outline of the walls, as the island file measured it."""
-    return min(max(float((b['record'].get('check') or {}).get('eaves') or 0.5), 0.15), 1.0)
-
-
-def walls(which):
-    from multiprocessing import Pool
-
-    every = sorted(C.buildings(), key=lambda b: (b['box'][0] // 200, b['box'][1]))
-    with Pool(WORKERS) as pool:
-        found = dict(pool.imap(wall, [(b['id'], which, eaves_of(b)) for b in every], chunksize=16))
-    found = {i: r for i, r in found.items() if r}
-    (WORK / f'walls-{which}.json').write_text(json.dumps(found))
-    print(which, len(found), 'walls read', flush=True)
-
-
 # ---------------------------------------------------------------- the County's records
 
 SQFT = 0.09290304
 # How much of the ground each kind of sub-area covers. TWO is a floor counted twice.
 ON_GROUND = {'BAS': 1, 'SFB': 1, 'APT': 1, 'AOF': 1, 'GOF': 1, 'BOF': 1, 'PGO': 1, 'FGR': 1, 'UGR': 1, 'FCP': 1, 'UCP': 1, 'FOP': 1, 'UOP': 1, 'FSP': 1, 'USP': 1, 'FEP': 1, 'UEP': 1, 'FST': 1, 'UST': 1, 'CAN': 1, 'TWO': 0.5}
-APART = {'FDG': 'garage', 'UDG': 'garage', 'FDC': 'carport', 'UDC': 'carport', 'FDU': 'outbuilding', 'UDU': 'outbuilding', 'FDS': 'outbuilding', 'UDS': 'outbuilding', 'CNB': 'outbuilding'}
-STANDS = {'GARAGE CB': 'garage', 'GARAGE BRICK': 'garage', 'GARAGE WOOD': 'garage', 'CARPORT': 'carport', 'ACCESSORY BUILDING': 'outbuilding', 'UTILITY CB': 'outbuilding', 'UTILITY WOOD': 'outbuilding', 'OPEN CABANA': 'outbuilding', 'GAZEBO': 'outbuilding', 'OPEN SHED': 'outbuilding', 'BOATPORT': 'outbuilding'}
 
 
 def polygon(rings):
@@ -1084,6 +1005,15 @@ def front(shape, lot, name, ways, tree):
         aim = math.degrees(math.atan2(x, y)) % 360
     return round(aim), how, len(names) > 1
 
+
+# Seen on the aerial of January 2023: lots still bare, and houses whose roof had no covering yet.
+NOT_YET_SEEN = {
+    'newer than the photographs of 2023': 'osm-522962920 osm-522962921 osm-522963119 osm-522963302',
+    'the covering was not yet laid in the photographs of 2023': '343504 771999 772060 osm-522963091 lid-+033-147',
+}
+
+# Two houses on a private lane that no street file has, their drives found on the aerial.
+FRONTS_SEEN = {'city-374819': 88, 'city-419982': 97}
 
 GAP = 2.6
 
@@ -1298,19 +1228,33 @@ PLAIN = np.array([1.02, 1.0, 0.95]) / float(np.array([1.02, 1.0, 0.95]) @ WEIGH)
 def own_hue(a, dim):
     """A reading without the blue that is the sky's and not the roof's. A pale metal or membrane
     throws the sky back, and what was read in shade, or off a last scrap of sun (`dim`), is lit by
-    little else. There a blue reading is taken for a plain grey of the same brightness."""
+    little else. There a blue reading is taken for a plain grey of the same brightness. A pale roof
+    that is plainly blue or green in the picture itself stays so."""
     a = np.array(a, float)
     bright = float(a @ WEIGH)
     if a[2] <= a[0]:
         return a
-    part = 1 if dim else 0.7 * min(1, max(0, (bright - 0.3) / 0.25))
+    tinted = max((a[2] / a[0] - 1.25) / 0.25, (a[1] / a[0] - 1.1) / 0.06)
+    part = 1 if dim else 0.8 * min(1, max(0, (bright - 0.25) / 0.2)) * min(1, max(0, 1 - tinted))
     return (1 - part) * a + part * bright * PLAIN
 
 
 def true(a):
-    """A reflectance no paint or membrane passes: aged white roofs return about four fifths."""
+    """A reflectance no paint or membrane passes, aged white roofs return about four fifths, and a
+    white that is white. In the photograph red and green reach the top before blue does, so a roof
+    that is plain white is read as yellow. Bright and barely tinted, it is taken for plain white;
+    a pale roof that is plainly tan or cream in the picture keeps its colour."""
     a = np.array(a, float)
-    return a * min(1, 0.80 / a.max())
+    a = a * min(1, 0.80 / a.max())
+    if a[2] < a[0]:
+        part = 0.9 * min(1, max(0, (a.max() - 0.5) / 0.2)) * min(1, max(0, (a[2] / a[0] - 0.5) / 0.15))
+        a = (1 - part) * a + part * float(a @ WEIGH) * PLAIN
+    return a
+
+
+def green(r, g, b):
+    """The green or yellow-green of lawn and leaves, which is on no covering here."""
+    return g > 1.05 * r and g > 1.5 * b or g > 0.8 * r and g > 1.9 * b
 
 
 def roof_colours(readings):
@@ -1323,7 +1267,8 @@ def roof_colours(readings):
         for which, weight in (('2023', 1.0), ('2022', 0.7), ('fed', 0.3)):
             r = (readings.get(which) or {}).get('parts', {}).get(part) or {}
             # A photograph the roof fits far worse than another shows the roof before it, or is badly placed.
-            if r.get('colour') and (readings[which]['score'] > 0.2 or readings[which]['score'] > 0.45 * best_fit):
+            # What comes out blacker than any covering was in deep shade and says nothing.
+            if r.get('colour') and np.dot(r['colour'], WEIGH) > BLACKEST and not green(*r['colour']) and (readings[which]['score'] > 0.2 or readings[which]['score'] > 0.45 * best_fit):
                 # A few square metres that are dark and blue are most likely the last of a shadow.
                 last = r['read'] < 15 and r['colour'][2] > 1.2 * r['colour'][0] and r['colour'][1] < 0.2
                 doubt = 0.15 if r.get('shade') else 0.3 if last else 1
@@ -1423,7 +1368,7 @@ def storeys_field(b, j):
         return field(low, LIDAR, 'e')
     said = storeys_of(card)
     if said == 1 and high >= 2 and b['record']['height'].get('eave', 0) > 4.7:
-        return field(low if low > 1 else 2, LIDAR, 'e', note='the County has 1; the walls stand two storeys high')
+        return field(low if low > 1 else 2, LIDAR, 'e', note='the County has 1; the walls stand two stories high')
     if said >= 2 and top < 5.2:
         return field(1, LIDAR, 'e', note=f'the County has {said}; the roof is too low for it')
     if said >= 3 and high < said - 1:
@@ -1492,10 +1437,14 @@ def flat_cover(j, colour, area, use):
     return ('membrane', AIR, 'e', None) if bright > 74 or area < 40 else ('gravel', AIR, 'e', None)
 
 
-def mottles(tone, own):
+def mottles(tone, own, kind):
     """Whether a second tone is worth showing on a roof, and is the covering's own: near its hue, and
-    not the darker, bluer look of a roof in half shade."""
+    not the darker, bluer look of a roof in half shade. Tiles are fired in tones that differ by half;
+    a dark patch on any other covering is the edge of a shadow."""
     apart = tone - own
+    light, whole = ((max(v[0], 1) + 16) ** 3 for v in (tone, own))
+    if light < (0.5 if kind in TILES else 0.7) * whole:
+        return False
     return 5 < np.linalg.norm(apart) < 24 and np.hypot(*apart[1:]) < 7 + 0.35 * np.hypot(*own[1:]) and not (apart[0] < 0 and apart[2] < -3)
 
 
@@ -1555,7 +1504,7 @@ def roof_fields(b, j, colours, decided, use, tiles):
             out.pop('roof2Material')
     c = colours.get(first_part)
     if c and not c['shade'] and not tiles['replaced'] and out['roof']['source'] != NONE:
-        tones_ = [hexed(screen(t)) for t, n in zip(c['tones'], c['shares']) if n >= 0.12 and mottles(lab(np.array([t]))[0], to_lab(out['roof']['value']))]
+        tones_ = [hexed(screen(t)) for t, n in zip(c['tones'], c['shares']) if n >= 0.12 and mottles(lab(np.array([t]))[0], to_lab(out['roof']['value']), main[0])]
         if tones_:
             out['roofSpread'] = field(tones_[:3], out['roof']['source'], 'e')
     return out
@@ -1621,11 +1570,11 @@ def sheet(name, ids, which='2023', labels=None, across=6):
 # photograph where the sample was seen to lie on the wall.
 # Roofs on which the eye found solar panels, among the 260 where dark oblongs were found.
 PANELS_SEEN = (
-    '9125 16069 17283 26202 27665 31566 40869 42805 65101 95885 120704 128793 159257 163257 186421 225419 234590 '
-    '235497 253794 358466 377189 398372 440510 440713 695319 695371 695374 695386 695406 695433 695474 695480 '
-    '695493 695544 695556 726619 771859 771892 771893 771912 771937 771939 771941 772046 '
+    '2048 8753 9125 16069 17283 26202 27665 31566 32508 40869 42805 52197 65101 82153 95885 113799 120704 128793 '
+    '141505 159257 162051 163257 173883 186421 217002 225419 234590 235497 237470 253794 267571 309895 315134 358466 377189 398372 '
+    '408791 420756 421407 440510 440704 440713 440746 695319 695330 695371 695374 695386 695406 695433 695457 695474 695480 695493 '
+    '695540 695544 695556 726617 726619 764254 771859 771861 771892 771893 771912 771937 771939 771941 771982 772046 '
 )
-WALLS_SEEN = ''''''
 
 
 def named(listed):
@@ -1633,15 +1582,18 @@ def named(listed):
 
 
 def roof_areas(readings, record):
-    """How many square metres of the roof are pitched and how many flat, from the lidar."""
+    """How many square metres of the roof are pitched and how many flat, from the lidar. Only the
+    smooth cells are counted where there are enough of them: the rims, plant and vents of a flat
+    roof slope every way and are no pitched part."""
     r = readings['2023'] or readings['2022'] or readings['fed']
     if r:
-        return {k: r['parts'][k]['area'] for k in ('pitched', 'flat')}
+        smooth, whole = ({k: r['parts'][k].get(what, 0) for k in ('pitched', 'flat')} for what in ('smooth', 'area'))
+        return smooth if sum(smooth.values()) > max(12, 0.15 * sum(whole.values())) else whole
     pitched = (record['roof'].get('pitched') or 0) if record['roof']['type'] not in ('flat', 'parapet') else 0
     return {'pitched': 100 * pitched, 'flat': 100 * (1 - pitched)}
 
 
-def about(b, j, front_found, colours, decided, readings, sources_of_wall):
+def about(b, j, front_found, colours, decided, readings):
     """Every field of one building except the wall's default colour, which waits for its neighbours."""
     i, out = b['id'], {}
     card = (j or {}).get('card') if (j or {}).get('role') in ('main', 'block') else None
@@ -1663,7 +1615,7 @@ def about(b, j, front_found, colours, decided, readings, sources_of_wall):
         out['roofForm'] = field(form, LIDAR, {'high': 'm', 'medium': 'e'}.get(b['record']['roof']['confidence'], 'i'))
     elif listed:
         out['roofForm'] = field(listed, COUNTY, 'e')
-    changed = replaced(readings, (out.get('built') or {}).get('value'))
+    changed = next((why for why, listed in NOT_YET_SEEN.items() if i in named(listed)), None) or replaced(readings, (out.get('built') or {}).get('value'))
     tiles = {'areas': roof_areas(readings, b['record']), 'replaced': changed, 'score': max(r['score'] for r in readings.values() if r) if any(readings.values()) else 0, 'guess': 'barrel-tile' if (card or {}).get('built', 0) and card['built'] < 2005 else 'flat-tile'}
     if changed and decided:
         decided = {**decided, 'seen': False, 'by_eye': None}
@@ -1676,7 +1628,9 @@ def about(b, j, front_found, colours, decided, readings, sources_of_wall):
             if other:
                 out['wallMaterial2'] = field(other, COUNTY, 'm')
         out.update(additions(j, b))
-    if front_found and use != 'outbuilding':
+    if i in FRONTS_SEEN:
+        out['front'] = field(FRONTS_SEEN[i], AIR, 'm', note='the side its drive comes to')
+    elif front_found and use != 'outbuilding':
         out['front'] = field(front_found[0], COUNTY if front_found[1] == 'address' else 'osm', 'e' if front_found[2] or front_found[1] != 'address' else 'm', note='on a corner: the side of the street it is addressed to' if front_found[2] and front_found[1] == 'address' else 'the nearest street' if front_found[1] != 'address' else None)
     if changed:
         out['newer'] = field(True, COUNTY if 'built' in out and out['built']['value'] >= 2023 else LIDAR, 'e', note=changed)
@@ -1686,14 +1640,14 @@ def about(b, j, front_found, colours, decided, readings, sources_of_wall):
 def replaced(readings, built):
     """Why no photograph can show today's roof, or None. A building of 2025 or later stands where the
     lidar and the photographs have the one before it. One of 2023 or 2024 is judged by whether the
-    roof fits the later photograph, and an older one only where it fits neither in plain view."""
-    fits = [r['score'] for r in (readings['2023'], readings['2022']) if r]
+    roof fits the later photograph, and one of no known year only where it fits none in plain view."""
+    seen = [r for r in (readings['2023'], readings['2022']) if r]
     if built and built >= 2025:
         return 'built since the lidar and the photographs'
     if built and built >= 2023:
         return 'newer than the photographs of 2023' if not readings['2023'] or readings['2023']['score'] < 0.24 else None
-    clear = all(r and r['clear'] > 0.6 * r['area'] and r['clear'] > 30 for r in (readings['2023'], readings['2022']))
-    return 'newer than the photographs of 2023' if clear and max(fits) < 0.085 else None
+    empty = seen and all(r['clear'] > 0.6 * r['area'] and r['clear'] > 30 and r['score'] < 0.05 for r in seen)
+    return 'newer than the photographs of 2023' if empty and not built else None
 
 
 def build():
@@ -1718,7 +1672,7 @@ def build():
     ways = roads()
     tree = shapely.STRtree([w['line'] for w in ways])
     fronts = {i: front(C.shape(b), outlines.get((joined.get(i) or {}).get('pin')), names.get((joined.get(i) or {}).get('pin'), ''), ways, tree) for i, b in by_id.items()}
-    out = {i: about(b, joined.get(i), fronts[i], colours[i], decided.get(i), each[i], None) for i, b in by_id.items()}
+    out = {i: about(b, joined.get(i), fronts[i], colours[i], decided.get(i), each[i]) for i, b in by_id.items()}
     eras(every, out, joined)
     print('fields joined', flush=True)
     groups, attached, beside, listed = rows(every, joined, hand)
@@ -1731,6 +1685,7 @@ def build():
             out[i]['group'] = field(f'row-{row[0]}', source, 'm' if owner else 'i')
     for i in named(PANELS_SEEN):
         found_ = [f for f in panels(i) if f[0] > 3]
+        without_panels(out[i])
         out[i]['solar'] = field(True, AIR, 'm', panels=[[[round(float(v), 7) for v in q] for q in C.lonlat(ring)] for _, ring in found_] or None)
     paint(every, out, joined, attached)
     for i, fields_ in hand.items():
@@ -1741,13 +1696,22 @@ def build():
     pairs_note(groups, attached, listed, joined, out)
 
 
+def without_panels(row):
+    """Take out a second colour that is only the dark gray of the solar panels."""
+    if 'roof2' in row:
+        main, two = to_lab(row['roof']['value']), to_lab(row['roof2']['value'])
+        if two[0] < min(45, main[0] - 12) and np.hypot(two[1], two[2]) < 8:
+            for k in ('roof2', 'roof2Material', 'roof2On'):
+                row.pop(k, None)
+
+
 def agree(row, hand):
     """Take out what was measured and does not go with a roof colour given by hand."""
     if 'roof' not in hand:
         return
     own = to_lab(row['roof']['value'])
     if 'roofSpread' in row:
-        kept = [t for t in row['roofSpread']['value'] if mottles(to_lab(t), own)]
+        kept = [t for t in row['roofSpread']['value'] if mottles(to_lab(t), own, row['roofMaterial']['value'])]
         row['roofSpread'] = {**row['roofSpread'], 'value': kept}
         if not kept:
             row.pop('roofSpread')
@@ -1787,8 +1751,7 @@ def eras(every, out, joined):
 def paint(every, out, joined, attached):
     """Wall and trim colours: what a source has first, then a default that suits the era, the
     material and the roof, never the same as a neighbour's, one colour for one attached row."""
-    village, seen = survey(), named(WALLS_SEEN)
-    read_off = json.loads((WORK / 'walls-fed.json').read_text())
+    village = survey()
     order = sorted(every, key=lambda b: stable(b['id']))
     centre = {b['id']: b['ring'].mean(axis=0) for b in every}
     ids = [b['id'] for b in order]
@@ -1799,8 +1762,6 @@ def paint(every, out, joined, attached):
     def known(i):
         if village.get(i, {}).get('facade'):
             return field(village[i]['facade'], 'village-survey', 'e', note=re.sub(r' ?\(#[0-9A-Fa-f]{6}\)', '', village[i]['says']))
-        if i in seen:
-            return field(hexed(screen(true(read_off[i]['colour']))), FED, 'e', note='a sunlit wall the photograph shows below the roof edge')
         return None
 
     done = {i: found for i in ids if (found := known(i))}
@@ -1857,14 +1818,14 @@ FIELDS = ('built', 'era', 'use', 'storeys', 'wall', 'trim', 'wallMaterial', 'wal
 
 def sources(hand):
     listed = {
-        COUNTY: {'title': 'Hillsborough County Property Appraiser, building records', 'url': 'https://www.hcpafl.org/', 'fetched': '2026-12-23', 'date': '2026-12', 'rights': 'Public record', 'method': 'Joined to each building through the parcel that holds most of its outline, and to the record on that parcel whose ground area and storeys fit it best. Year, kind, storeys, walls, roof cover, garages, porches, balconies, canopies and fireplaces only.'},
+        COUNTY: {'title': 'Hillsborough County Property Appraiser, building records', 'url': 'https://www.hcpafl.org/', 'fetched': '2026-12-23', 'date': '2026-12', 'rights': 'Public record', 'method': 'Joined to each building through the parcel that holds most of its outline, and to the record on that parcel whose ground area and stories fit it best. Year, kind, stories, walls, roof cover, garages, porches, balconies, canopies and fireplaces only.'},
         LIDAR: {'title': 'USGS 3DEP lidar, FL_HillsboroughPinellas_B24 (2025)', 'url': 'https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_HillsboroughPinellas_B24/FL_HillsboroughPinellas_1_B24/LAZ/', 'fetched': '2026-12-23', 'date': '2025-01', 'rights': 'Public domain (U.S. Geological Survey)', 'method': 'Which parts of a roof are pitched or flat, how high the walls stand, what shades or covers the roof, and whether a roof runs across the gap between two buildings.'},
-        AIR: {'title': 'Hillsborough County aerial photographs of 2022 and 2023, 7.5 cm a pixel', 'url': 'https://maps.hillsboroughcounty.org/', 'fetched': '2026-12-23', 'date': '2023-01', 'rights': 'For looking and measuring only. No picture of it is kept or shown.', 'method': 'Each roof laid on its lidar shape to correct for lean. Shade, tree crowns, plant and blown highlights left out. The light a slope got divided out, and the colours set so that old asphalt and sidewalk concrete come out as they are. Colours are what the roof reflects in plain daylight, in sRGB.'},
-        FED: {'title': 'USDA NAIP aerial photograph of Florida, January 11, 2023', 'url': 'https://imagery.nationalmap.gov/', 'fetched': '2026-12-23', 'date': '2023-01-11', 'rights': 'Public domain (U.S. Department of Agriculture)', 'method': 'A third reading of roof colour, and of a sunlit wall where a tall roof leans away from it.'},
+        AIR: {'title': 'Hillsborough County aerial photographs of 2022 and 2023, 7.5 cm a pixel', 'url': 'https://maps.hillsboroughcounty.org/', 'fetched': '2026-12-23', 'date': '2023-01', 'rights': 'For looking and measuring only. No picture of it is kept or shown.', 'method': 'Each roof laid on its lidar shape to correct for lean. Shade, tree crowns, plant and blown highlights left out. The light a slope got divided out, and the colors set so that old asphalt and sidewalk concrete come out as they are. Colors are what the roof reflects in plain daylight, in sRGB.'},
+        FED: {'title': 'USDA NAIP aerial photograph of Florida, January 11, 2023', 'url': 'https://imagery.nationalmap.gov/', 'fetched': '2026-12-23', 'date': '2023-01-11', 'rights': 'Public domain (U.S. Department of Agriculture)', 'method': 'A third reading of roof color.'},
         'osm': {'title': 'OpenStreetMap', 'url': 'https://www.openstreetmap.org/copyright', 'fetched': '2026-12-23', 'date': '2026-12', 'rights': 'ODbL, OpenStreetMap contributors', 'method': 'The line of each street, for the side a building fronts.'},
-        'village-survey': {'title': 'Street survey of the Village (research)', 'fetched': '2026-12-23', 'date': '2022-04 to 2025-12', 'rights': 'Research of this project', 'method': 'Wall and trim colours of the 18 Village fronts and which of them share a wall, as the research recorded them by eye from street-level pictures. Estimates.'},
+        'village-survey': {'title': 'Street survey of the Village (research)', 'fetched': '2026-12-23', 'date': '2022-04 to 2025-12', 'rights': 'Research of this project', 'method': 'Wall and trim colors of the 18 Village fronts and which of them share a wall, as the research of July 2026 recorded them by eye from Google Street View. Estimates, and not checked against another source.'},
         'owner-2026-12': {'title': 'What the owner of this project said about the island, December 2026', 'fetched': '2026-12-23', 'date': '2026-12', 'rights': 'Said for use in this project', 'method': 'The eight townhomes east of the Village are one attached row of 1997.'},
-        NONE: {'title': 'A believable default', 'fetched': '2026-12-23', 'date': '2026-12', 'rights': 'None', 'method': 'Nothing shows the real one. Chosen for the era, the material and the roof, in an order fixed by the id, and never the same as a neighbour.'},
+        NONE: {'title': 'A believable default', 'fetched': '2026-12-23', 'date': '2026-12', 'rights': 'None', 'method': 'Nothing shows the real one. Chosen for the era, the material and the roof, in an order fixed by the id, and never the same as a neighbor.'},
     }
     return {**listed, **{k: v for k, v in hand.items() if k not in listed}}
 
@@ -1877,7 +1838,7 @@ def save(out, hand):
     counts = {'buildings': len(rows_), 'confidence': dict(Counter(f['confidence'] for o in rows_.values() for f in o.values())), 'fields': {k: dict(Counter(f"{o[k]['source'].split(':')[0]} {o[k]['confidence']}" for o in rows_.values() if k in o)) for k in FIELDS}, 'roofMaterial': dict(Counter(o['roofMaterial']['value'] for o in rows_.values() if 'roofMaterial' in o)), 'byHand': len(hand)}
     C.write('looks-2026.json', {
         'period': 'present', 'built': time.strftime('%Y-%m-%d'),
-        'note': 'What every building looks like today. Keyed by building id; every field has its value, source, date and confidence. `roof` is the colour of the larger part of the roof and `roof2` of the other part; `roof2On` says whether that is the flat or the pitched part; `roofSpread` lists other tones found on the main part. Colours are what a surface reflects in plain daylight, in sRGB. `newer` marks a roof that no photograph shows. Areas are square metres. Fields read by hand from looks-by-hand-2026.json replace the measured ones.',
+        'note': 'What every building looks like today. Keyed by building id; every field has its value, source, date and confidence. `roof` is the color of the larger part of the roof and `roof2` of the other part; `roof2On` says whether that is the flat or the pitched part; `roofSpread` lists other tones found on the main part. Colors are what a surface reflects in plain daylight, in sRGB. `newer` marks a roof that no photograph shows. `solar` marks a roof with panels, and `panels` gives the corners of those that could be told apart. Areas are square meters. Fields read by hand from looks-by-hand-2026.json replace the measured ones.',
         'sources': {k: v for k, v in sources(listed).items() if k in used}, 'counts': counts, 'buildings': rows_})
 
 
@@ -1902,8 +1863,6 @@ def main():
     elif asked and asked[0] == 'tones':
         for which in asked[1:] or GAIN:
             tones(which)
-    elif asked and asked[0] == 'walls':
-        walls(asked[1] if len(asked) > 1 else 'fed')
     elif asked and asked[0] == 'streets':
         streets()
     elif asked and asked[0] == 'sheet':

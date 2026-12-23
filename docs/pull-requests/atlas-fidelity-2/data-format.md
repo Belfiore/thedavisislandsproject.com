@@ -32,6 +32,7 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 | `features-2026.json` | `features.py` | What OpenStreetMap maps: roads with bridge and layer, courts, barriers, parking, beaches, piers |
 | `grounds-2026.json` | `grounds.py` | Pools, cages, driveways, walks, patios, parking and its lines, docks and boat lifts |
 | `barriers-2026.json` | `barriers.py` | Fences, walls, hedges, windscreens and gates, with their height |
+| `outbuildings-2026.json` | `outbuildings.py` | Roofs no outline has: boathouses, sheds, pavilions, canopies, new houses |
 | `bridges-2026.json` | `bridges.py` | Deck profiles, widths, rails, piers, and the Bayshore landing |
 
 ### roofs-2026.json
@@ -72,6 +73,39 @@ share of the roof's returns that lie within 0.15 m of one.
 (compass bearing of the side that faces its street), `attached` (ids of neighbours it shares a wall with), `group`
 (id of the row it belongs to), `use` (`house`, `duplex`, `townhouse`, `apartments`, `condo`, `shop`, `office`, `civic`, `hospital`, `hangar`, `garage`, `outbuilding`, `other`).
 
+Colours are those of the surface itself in plain daylight, with exposure, haze, the slope of the roof
+and shadow taken out, so the renderer adds its own light. White stops at `#e7e7e7` in a measured roof.
+
+- `roof` and `roofMaterial` are the larger part of the roof, or the pitched part where it is more than
+  a third. `roof2` and `roof2Material` are the other part and `roof2On` says which that is, `flat` or
+  `pitched`. A part is left out where its colour cannot be told from the first.
+- `roofSpread`: up to three more tones of the main covering, for a mottled tile or a worn shingle.
+  They are never shadow, leaves or water.
+- `wallMaterial2`: the second wall material in the County's record.
+- `garage` has `area` in square metres beside its value. `porch` has `parts`: the areas of its `open`,
+  `screened` and `enclosed` pieces, the largest first. `balconies` and `awnings` have `parts`, a list
+  of areas. The record says how large these are, not where.
+- `solar` has `panels`: the corners of the dark oblongs that could be told apart, `[longitude, latitude]`.
+  They place the panels; an array can be larger than its oblong. 27 of the 71 roofs with panels have no
+  `panels`: the eye found them but the oblongs could not be told apart, so they need a likely place.
+- `newer`: true where the lidar or the photographs show what stood there before, or a roof with no covering yet. Its roof colour is a default.
+- A `source` of `default` on `roof`, `wall` or `trim` is a believable colour for the age and the material,
+  the same at every build, and different from the neighbours'.
+
+### looks-by-hand-2026.json
+
+The same fields read by eye for the landmarks and one residential block. `looks.py` lays them over
+its own, field by field, so nothing needs to read both files for a colour. Only this file has:
+
+- `description`: statements to model from, each with `part`, `face`, `says`, `how` (`seen`, `measured`,
+  `inferred`) and `by`; `gaps` says what is not known.
+- `masses`: the main volumes, each a `ring` with `base`, `eave` and `top` in metres above the ground and
+  the kind of `roof` (`flat`, `parapet`, `skirt`, `hip`, `gable`, `shed`, and once each `cone`,
+  `pyramid`, `folded`, `butterfly` and `open`), with `ridge`, `overhang` or
+  `open` (a roof on posts) where they apply.
+- `openings`: doors, windows and arches wall by wall: `line` is the foot of the wall from left to right
+  as seen from outside, `at` the metres from its left end, `w`, `sill` and `head`.
+
 ### features-2026.json
 
 `features`: `{"id": "way/123", "kind": "road", "shape": "line", "at": [[lon, lat], ...], "tags": {...}}`, `shape` one of `point`,
@@ -91,6 +125,22 @@ share of the roof's returns that lie within 0.15 m of one.
 ### barriers-2026.json
 
 `barriers`: `{"id", "line": [[lon, lat], ...], "kind": "fence|wall|hedge|rail|gate|net|backstop|seawall", "material": "chain-link|windscreen|picket|stucco|iron|wood|vinyl|block|hedge|balustrade", "height": 1.8, "width": 0.1, "color", ...}`.
+
+### outbuildings-2026.json
+
+Roofs that stand in the lidar of January 2025 and that no outline of the City or of OpenStreetMap has. One record holds
+what the other files keep apart for a mapped building, and `compile-scene.mjs` appends them to the island's buildings.
+
+`buildings`: `{"id": "out-<x>-<z>", "use": {"value": "boathouse|canopy|house|shed|pavilion|garage|other", ...}, "over": "land|water", "open": {"value": true, "share": 0.62, ...}, "footprint": {"ring", "area", ...}, "height": {...}, "storeys": {...}, "roof": {...}, "shape": {...}, "look": {...}, "confidence", "flags"}`.
+The id is made from the roof's place in scene meters, x east and z south, as whole numbers, and does not change when the
+outline is drawn again. `footprint` is the edge of the roof: the lidar shows no wall. `height`, `storeys` and `roof` are as in
+`island-2026.json`, `shape` is a record of `roofs-2026.json` and `look` one of `looks-2026.json`. Heights are above the land
+beside the roof, or over the water above the nearest shore. No picture shows the walls, so `look` says nothing of them.
+`open` marks a roof on posts with no walls, windows or doors. It is `measured` where the lidar reached the ground or the
+water under the roof (`share` of the strip inside its edge), and otherwise what such a roof usually is, with the `basis`.
+
+This file owns every roof over a boat slip. A `boathouse` under `docks` in `grounds-2026.json` that overlaps an `out-`
+building is the same roof and must not be drawn again; one that overlaps none is a boat on a lift, not a roof.
 
 ### bridges-2026.json
 

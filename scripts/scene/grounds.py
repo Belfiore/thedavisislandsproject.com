@@ -18,11 +18,17 @@ asphalt, pool, open water, planking) from the color and texture of the County's 
 November 2022 to January 2023) and from the lidar (January 2025): the strength of single returns within
 15 cm of the ground, which is dark for asphalt, middling for concrete and bright for grass and carries on
 under the trees, and the lack of any return from still water. The classifier is a small neural net trained
-on a few hundred patches picked by eye (`PATCHES`) and on the blocks traced by hand (`BY_HAND`). The cells
-of a lot are then turned into shapes: a pool is fitted with a rectangle, a rectangle with round ends, an
+on a few hundred patches picked by eye (`PATCHES`) and on the blocks traced by hand (`BY_HAND`). Under a
+crown the strength alone decides (`sharpened`). A curb is where the hard ground of a street ends, and the sidewalk
+is the steadiest paved band beyond it. An apron must cross the whole verge from the curb to the
+sidewalk. The County's record says how many pools a lot has, and no more are believed unless they cannot
+be mistaken. A pool under a screen is a hole in the returns from below the screen.
+
+The cells of a lot are then turned into shapes: a pool is fitted with a rectangle, a rectangle with round ends, an
 angular or a free form, whichever covers it best, and paving becomes a polygon with few corners whose
 sides are straight and square to each other where they nearly are. Where the photograph and the lidar
-disagree the lidar is the newer by two years and two hurricanes, and it is followed.
+disagree the lidar is the newer by two years and two hurricanes, and it is followed: a lot that was
+cleared since has no drive here, though the photograph shows one.
 """
 import json
 import math
@@ -37,6 +43,7 @@ import cv2
 import numpy as np
 from scipy import ndimage as nd
 from scipy.interpolate import splev, splprep
+from scipy.spatial import cKDTree
 from shapely import STRtree, affinity, clip_by_rect, contains_xy, distance, points
 from shapely.geometry import LineString, Point, Polygon, box, shape as shape_of
 from shapely.ops import linemerge, nearest_points, unary_union
@@ -55,6 +62,8 @@ N, RIM, SPAN = int((SIDE + 2 * PAD) / CELL), int(PAD / CELL), int(SIDE / CELL)
 WEST, NORTH, EAST, SOUTH = -900, -2400, 1600, 2000  # the mosaic's reach
 WIDE, TALL = int((EAST - WEST) / CELL), int((SOUTH - NORTH) / CELL)
 CLASSES = ('asphalt', 'bare', 'grass', 'paved', 'pool', 'sea', 'turf', 'wood')
+LAWN, STONE, TAR = 223, 180, 160                    # how strongly grass and concrete usually send the pulse back; asphalt is weaker
+BANDS = (*CLASSES, 'roof', 'cage', 'top', 'strength', 'echo', 'rgb')
 
 
 # ---------------------------------------------------------------- the rasters of a square
@@ -118,6 +127,14 @@ def strength(a, sigma):
     """How strongly the ground sends the pulse back, 0 to 255. Shared pulses count for little."""
     one, shared = a['s1'].astype(np.float32), np.minimum(a['s2'].astype(np.float32) * 1.6, 240 * a['n2'].astype(np.float32))
     return ratio(one + 0.04 * shared, a['n1'].astype(np.float32) + 0.04 * a['n2'].astype(np.float32), sigma, 2e-3)
+
+
+def ground_strength(a):
+    """The strength of the ground itself, from pulses that hit nothing else on the way. Under a crown few
+    get through, so there it is read from a wider circle, and stays 0 where none does."""
+    one, n = a['s1'].astype(np.float32), a['n1'].astype(np.float32)
+    fine, wide = ratio(one, n, 0.9, 0.03), ratio(one, n, 2.0, 0.025)
+    return np.nan_to_num(np.where(np.isnan(fine) & (a['top'] > 2.5), wide, fine))
 
 
 def features(a):
@@ -209,6 +226,10 @@ PATCHES = {
 # photograph is empty here but for its two aprons, and the drives and artificial turf laid after it
 # are drawn from the lidar alone.
 BY_HAND = [
+    # The round drive at the avenue, east of the residential block.
+    ('poly', 'driveway', 'concrete', '-122.2,262.8 -121.2,260.1 -125.9,257.8 -128.7,258.4 -130.6,257.3 -135,259.7 -139,258.8 -145.3,259.7 -147.5,263.4 -149,266 -147.5,271.1 -146,270.6 -139.4,280 -137.2,281 -136.2,283 -130.7,284.5 -130.1,281.2 -135,279.9 -136.5,278.8 -137.2,276.6 -140.6,272.2 -141.9,268.8 -141.9,265.3 -140.1,263.1 -135,261.6 -129,261.4 -127.5,260.5', {}),
+    # The way into the garage across the avenue from Villa de Leon.
+    ('poly', 'driveway', 'concrete', '-135.6,-1527.6 -131.6,-1529 -123.4,-1521.4 -126.2,-1517.2', {}),
     # The residential block, x -330 to -190, z 262 to 402.
     ('poly', 'driveway', 'concrete', '-270.3,286.1 -256.4,284.9 -251.3,283.7 -250.8,289.2 -254.6,288.7 -256.2,288.8 -260,289.6 -258.3,305.5 -254.3,306.1 -249.3,304.4 -248.4,310.6 -252.8,310 -255.6,311.5 -263.1,312.1 -263.6,305 -265,297 -265.7,290.2 -270,290.5', {'joints': ('#5d5c55', 0.25, '-268.6,286.5 -268.25,289.75|-264.15,286 -263.75,289.4|-260.25,285.65 -260,288.9|-265,291.25 -260.1,290.9|-264.75,294.6 -260.2,294.25|-264.25,298.1 -259.75,297.6|-263.75,301.5 -259.25,301.1|-263.4,304.85 -258.6,304.5|-261.6,306.65 -261.25,309.75|-258,306.25 -257.4,311'), 'learn': True}),
     ('poly', 'walk', 'concrete', '-268,297.5 -264.9,297.3 -264.8,299.8 -267.8,299.9', {'learn': True}),
@@ -343,7 +364,7 @@ POOLS_BY_HAND = [
 ]
 
 # What the reading got wrong, by a point inside it: seen on the photograph and the lidar, and left out.
-WRONG = {'pool': '', 'paving': '', 'dock': ''}
+WRONG = {'pool': '', 'sidewalk': '178,1158 183,1130 178,1142', 'paving': '-133,-1538 -120,-1526 -128.5,-1531 -112.5,-1519 -145.5,-1548.5 -143,-1546 -137.5,-1537', 'dock': ''}
 
 
 def pairs(text):
@@ -506,7 +527,7 @@ def squares():
 def classify(wanted):
     """Fill the mosaic for these squares. Water more than 40 m out is not looked at."""
     net, inner, near = Net(), slice(RIM, -RIM), island().buffer(40)
-    out = {name: mosaic(name, True) for name in (*CLASSES, 'roof', 'cage', 'top', 'strength', 'rgb')}
+    out = {name: mosaic(name, True) for name in BANDS}
     for bx, bz in wanted:
         a = layers(bx, bz)
         f = features(a)[0]
@@ -520,7 +541,7 @@ def classify(wanted):
             out[name][at] = (chance[:, :, k] * 255).astype(np.uint8)
         share = {
             'roof': smooth(a['roof'], 1) / (smooth(a['all'], 1) + 1e-3) * 255, 'cage': smooth(a['mid'], 2) / (smooth(a['all'], 2) + 1e-3) * 255,
-            'top': cv2.medianBlur(a['top'].astype(np.float32), 3) * 10, 'strength': np.nan_to_num(strength(a, 0.9))}
+            'top': cv2.medianBlur(a['top'].astype(np.float32), 3) * 10, 'strength': ground_strength(a), 'echo': np.nan_to_num(strength(a, 0.9))}
         for name, v in share.items():
             out[name][at] = np.clip(v, 0, 255).astype(np.uint8)[inner, inner]
         out['rgb'][at] = a['rgb'][inner, inner]
@@ -537,10 +558,10 @@ class Window:
         self.size = self.at[0].stop - j0, self.at[1].stop - i0
 
     def __getattr__(self, name):
-        if name not in (*CLASSES, 'roof', 'cage', 'top', 'strength', 'rgb'):
+        if name not in (*BANDS, 'hard'):
             raise AttributeError(name)
         a = np.array(mosaic(name)[self.at], np.float32) if name != 'rgb' else np.array(mosaic(name)[self.at])
-        a = a if name == 'rgb' else a / 10 if name == 'top' else a if name == 'strength' else a / 255
+        a = a if name == 'rgb' else a / 10 if name == 'top' else a if name in ('strength', 'echo') else a / 255
         setattr(self, name, a)
         return a
 
@@ -771,11 +792,11 @@ def shapes(m, x0, z0, grid=(), least=4.0, hole=1.6, cost=0.34):
     return found
 
 
-def strips(m, x0, z0, least=2.6):
-    """A thin mask as straight strips: centre line and width."""
+def strips(m, x0, z0, least=1.2):
+    """A thin mask as straight strips: centre line, width and the number of the network it belongs to."""
     if not m.any():
         return []
-    middle = skeletonize(m)
+    middle, nets = skeletonize(m), label(m, connectivity=2)
     half = cv2.distanceTransform(np.pad(m.astype(np.uint8), 1), cv2.DIST_L2, 5)[1:-1, 1:-1] * CELL
     beside = cv2.filter2D(middle.astype(np.uint8), -1, np.ones((3, 3), np.uint8), borderType=cv2.BORDER_CONSTANT) * middle - middle
     joints = middle & (beside >= 3)
@@ -803,9 +824,22 @@ def strips(m, x0, z0, least=2.6):
                 if d.min() <= 1:
                     path.insert(0 if end == 0 else len(path), tuple(ends[d.argmin()]))
         line = LineString([((i + 0.5) * CELL + x0, (j + 0.5) * CELL + z0) for j, i in path])
-        if line.length >= least or line.length > 2.5 * width:
-            found.append((line.simplify(0.22), max(0.6, min(width, 2.4))))
+        if line.length >= least:
+            found.append((line.simplify(0.22), max(0.6, min(width, 2.4)), int(nets[path[len(path) // 2]])))
     return found
+
+
+def drawn_out(line, body, roof, reach=1.8):
+    """A walk carried on at both ends to the paving or the wall it leads to."""
+    at = [np.array(p) for p in line.coords]
+    for end, before in ((0, 1), (-1, -2)):
+        u = (at[end] - at[before]) / (np.linalg.norm(at[end] - at[before]) + 1e-9)
+        for d in np.arange(0, reach, 0.2):
+            p = at[end] + d * u
+            if body.distance(Point(p)) < 0.05 or roof([p])[0]:
+                at[end] = p + 0.2 * u
+                break
+    return LineString(at)
 
 
 def overlap(a, b):
@@ -906,8 +940,6 @@ def across(p):
 
 def read_at(name, q):
     """A layer of the mosaic at points, 0 to 1, bilinear. Only the cells asked for are read from disk."""
-    if name == 'hard':
-        return np.minimum(read_at('paved', q) + read_at('asphalt', q), 1)
     i, j = (np.clip((q[..., k] - at) / CELL - 0.5, 0, most - 1.001) for k, at, most in ((0, WEST, WIDE), (1, NORTH, TALL)))
     a, i0, j0 = mosaic(name), i.astype(int), j.astype(int)
     u, v = i - i0, j - j0
@@ -936,10 +968,13 @@ def middling(a, k):
 
 
 def curbs_of(p):
-    """Where the asphalt ends on either side of a street: offsets a station, and where they were read."""
+    """Where a street ends on either side: offsets a station, and where they were read. First the asphalt,
+    then what hard ground lies between it and the grass: a gutter, or the shoulder beyond a painted line."""
     n, reach = across(p), np.arange(-15, 15.01, 0.1)
-    a = nd.uniform_filter1d(read_at('asphalt', p[:, None] + reach[None, :, None] * n[:, None]), 5, axis=0, mode='nearest') > 0.5
-    middle, edges = len(reach) // 2, np.full((2, len(p)), np.nan)
+    q = p[:, None] + reach[None, :, None] * n[:, None]
+    a = nd.uniform_filter1d(read_at('asphalt', q) * (read_at('strength', q) < (TAR + 12) / 255), 5, axis=0, mode='nearest') > 0.5
+    hard = nd.uniform_filter1d(read_at('hard', q), 3, axis=0, mode='nearest') > 0.5
+    middle, edges, beyond = len(reach) // 2, np.full((2, len(p)), np.nan), np.full((2, len(p)), np.nan)
     for s, row in enumerate(a):
         near = np.arange(middle - 25, middle + 26)
         near = near[row[near]]
@@ -952,6 +987,9 @@ def curbs_of(p):
             hi += 1
         edges[0, s] = reach[lo] if lo > 8 else np.nan
         edges[1, s] = reach[hi] if hi < len(reach) - 9 else np.nan
+        for side, at, way in ((0, lo, -1), (1, hi, 1)):
+            soft = [k for k in range(34) if not hard[s, np.clip(at + way * np.arange(k, k + 6), 0, len(reach) - 1)].any()]
+            beyond[side, s] = 0.1 * soft[0] if soft else np.nan
     out = []
     for side, usual in ((0, -3.5), (1, 3.5)):
         half = np.nanmedian(edges[side]) if (~np.isnan(edges[side])).any() else usual
@@ -960,6 +998,8 @@ def curbs_of(p):
         m, read = middling(e, 13), bridged(~np.isnan(e), 14)
         m = np.where(np.isnan(m), middling(e, 41), m)
         read &= ~np.isnan(m)
+        more = middling(beyond[side], 41)
+        m = m + (-1 if side == 0 else 1) * np.where(np.isnan(more), 0, more)
         out.append((nd.gaussian_filter1d(np.where(np.isnan(m), half, m), 3, mode='nearest'), read, e))
     return out
 
@@ -969,11 +1009,11 @@ def sidewalk_of(p, n, curb, way):
     d = np.arange(0.3, 10.5, 0.1)
     q = p[:, None] + (curb[:, None] + way * d[None])[:, :, None] * n[:, None]
     b = np.where(read_at('roof', q) > 0.4, 0, read_at('hard', q))
-    band, half = 13, 6
-    inside = nd.uniform_filter1d(b, band, axis=1, mode='constant')
-    outside = sum(np.roll(b, s * (half + k), 1) for s in (-1, 1) for k in (3, 5)) / 4
-    c = inside - outside
-    c[:, :half] = c[:, -(half + 6):] = 0
+    c = np.zeros(b.shape)
+    for half in (6, 9):                             # a walk of 1.3 m, and one of 1.9 m
+        inside = nd.uniform_filter1d(b, 2 * half + 1, axis=1, mode='constant')
+        c = np.maximum(c, inside - sum(np.roll(b, s * (half + k), 1) for s in (-1, 1) for k in (3, 5)) / 4)
+    c[:, d < 1.7] = c[:, -15:] = 0                  # what is nearer the curb is its gutter
     score = nd.uniform_filter1d(c, 9, axis=0, mode='nearest')
     best, back = -score, np.zeros(score.shape, np.int8)
     for s in range(1, len(p)):
@@ -1011,11 +1051,9 @@ def ribbon(p, n, left, right):
 
 def streets():
     """Curb lines, sidewalks and the ground the public carriageways cover, for the whole island."""
-    curbs, walks, ground = [], [], []
-    for line in centre_lines(PUBLIC):
+    curbs, walks, ground, near = [], [], [], island().buffer(40)
+    for line in (part for whole_ in centre_lines(PUBLIC) for part in pieces(whole_.intersection(near), 12)):
         p = stations(line)
-        if len(p) < 12:
-            continue
         n, sides = across(p), curbs_of(p)
         ground.append(ribbon(p, n, sides[0][0], sides[1][0]))
         for (offset, read, seen), way in zip(sides, (-1, 1)):
@@ -1025,8 +1063,10 @@ def streets():
             walks += [{'line': LineString(q).simplify(0.06), 'width': round(width, 1), 'read': round(good, 2)} for q, width, good in sidewalk_of(p, n, offset, way)]
     road = unary_union(ground).buffer(0.6, join_style=2).buffer(-0.6, join_style=2)
     # A curb read on one street ends where the next street's asphalt begins, and a sidewalk is not on any.
-    curbs = [{**c, 'line': g} for c in curbs for g in pieces(c['line'].difference(road.buffer(-0.35)), 6)]
-    walks = [{**s, 'line': g} for s in walks for g in pieces(s['line'].difference(road.buffer(0.4)), 6)]
+    road = road.simplify(0.05)
+    inner, outer = road.buffer(-0.35), road.buffer(0.4)
+    curbs = [{**c, 'line': g} for c in curbs for g in pieces(c['line'].difference(clip_by_rect(inner, *c['line'].buffer(1).bounds)), 6)]
+    walks = [{**s, 'line': g} for s in walks for g in pieces(s['line'].difference(clip_by_rect(outer, *s['line'].buffer(1).bounds)), 6)]
     READ.mkdir(parents=True, exist_ok=True)
     (READ / 'streets.pkl').write_bytes(pickle.dumps({'curbs': curbs, 'walks': walks, 'road': road}))
     print(len(curbs), 'curb lines,', round(sum(c['line'].length for c in curbs) / 1000, 1), 'km;', len(walks), 'sidewalks,', round(sum(s['line'].length for s in walks) / 1000, 1), 'km')
@@ -1083,33 +1123,59 @@ def hexed(c):
     return '#%02x%02x%02x' % tuple(int(round(max(0, min(255, v)))) for v in c)
 
 
+def leafy(w):
+    """Green in the sun, by its color alone: no stone or tar is."""
+    red, green, blue = np.moveaxis(w.rgb.astype(np.float32), 2, 0)
+    return (red + green + blue > 230) & (green >= red) & (blue < 0.72 * green) & (w.top < 1.2)
+
+
 def sharpened(w, hard):
-    """The chance of paving, its edges drawn by the lidar. The classifier looks at a neighborhood and
+    """The chance of paving or planking, its edges drawn by the lidar. The classifier looks at a neighborhood and
     blurs a narrow walk, but the strength of the ground return changes from grass to concrete within a
-    cell, and by how much is read lot by lot. A pale stone deck sends back as much as grass does, so
-    where the photograph shows pale ground in the sun the classifier keeps its say."""
-    s, clear = w.strength, (w.strength > 12) & (w.top < 6)
-    grass, paved = s[clear & (w.grass > 0.93)], s[clear & (w.paved > 0.93) & (w.roof < 0.1)]
-    if len(grass) < 150 or len(paved) < 80:
-        return hard
-    a, b = np.median(grass), np.median(paved[paved < np.median(grass)]) if (paved < np.median(grass)).any() else 999
-    if a - b < 14:
-        return hard
-    says = np.clip(((a + b) / 2 - s) / (a - b) * 9, -4.5, 4.5) * clear
+    cell, and by how much is read lot by lot where both lie in the open. Under a crown the photograph
+    says nothing and the strength alone decides: leaves and soil send back as much as grass does. A pale
+    stone deck does so too, and worn grass beside a street as little as concrete, so where the photograph shows
+    pale ground or green grass in the sun the classifier keeps its say."""
+    s, known, open_ = w.strength, w.strength > 12, w.top < 1.2
+    grass, paved = s[known & open_ & (w.grass > 0.93)], s[known & open_ & (w.paved > 0.93) & (w.roof < 0.1)]
+    a = np.clip(np.median(grass), LAWN - 14, LAWN + 14) if len(grass) > 150 else LAWN
+    paved = paved[paved < a - 8]
+    b = np.clip(np.median(paved), STONE - 20, STONE + 14) if len(paved) > 80 else STONE
+    says = np.clip(((a + b) / 2 - s) / (a - b) * 9, -4.5, 4.5) * known
     rgb = w.rgb.astype(np.float32)
-    pale = (rgb.sum(2) > 330) & (rgb[:, :, 1] - rgb[:, :, 0] < 6) & (w.top < 1)
+    light = rgb.sum(2)
+    pale = (light > 430) & (rgb[:, :, 0] - rgb[:, :, 2] < 0.085 * light) & (rgb[:, :, 1] <= rgb[:, :, 0] + 2) & open_
     says = np.where(pale & (hard > 0.5), np.maximum(says, 0), says)
+    green = leafy(w)
+    hard, says = np.where(green, np.minimum(hard, 0.05), hard), np.where(green, np.minimum(says, 0), says)
     prior = np.clip(np.log((hard + 0.01) / (1.01 - hard)), -4, 4)
-    return 1 / (1 + np.exp(-(0.55 * prior + says)))
+    crown = np.clip((w.top - 1.2) / 1.3, 0, 1)
+    prior = np.where(known, 0.55 - 0.45 * crown, 1 - 0.6 * crown) * prior - np.where(known, 0, 2.4 * crown)
+    return 1 / (1 + np.exp(-(prior + says - 2.0 * w.bare * open_)))
 
 
-def split(m):
+def synthetic(w):
+    """Artificial grass: as green as a lawn in the photograph and as dark as asphalt to the lidar."""
+    green = np.clip(w.turf + np.maximum(w.grass, leafy(w)) * ((w.strength > 12) & (w.strength < 172)), 0, 1)
+    return opened(closed((smooth(green, 1) > 0.45) & (w.top < 1.2), 0.4), 0.8)
+
+
+def harden(square):
+    """The chance of hard ground over one square, for the reading of the sidewalks."""
+    x0, z0 = square[0] * SIDE, square[1] * SIDE
+    w = Window(x0 - PAD, z0 - PAD, x0 + SIDE + PAD, z0 + SIDE + PAD)
+    j, i = int((z0 - NORTH) / CELL), int((x0 - WEST) / CELL)
+    hard = sharpened(w, np.clip(w.paved + w.asphalt, 0, 1))
+    mosaic('hard', True)[j:j + SPAN, i:i + SPAN] = (hard[j - w.at[0].start:, i - w.at[1].start:][:SPAN, :SPAN] * 255).astype(np.uint8)
+
+
+def split(m, r=1.5):
     """A mask cut at its necks: each cell goes with the nearest broad part, a long passage stays by itself."""
-    cores = label(opened(m, 1.5), connectivity=1)
+    cores = label(opened(m, r), connectivity=1)
     if cores.max() < 2:
         return [m]
     far, at = nd.distance_transform_edt(cores == 0, return_indices=True)
-    own = np.where(far * CELL < 2.0, cores[tuple(at)], 0) * m
+    own = np.where(far * CELL < r + 0.5, cores[tuple(at)], 0) * m
     rest = label(m & (own == 0), connectivity=1)
     out = [own == k for k in range(1, cores.max() + 1)]
     for k in range(1, rest.max() + 1):
@@ -1123,11 +1189,12 @@ def split(m):
     return out
 
 
-def screened(w, mine, said):
-    """The ground under pool screens, and the height of what is over each cell. A screen is a thin sheet
-    2 to 9 m up that lets the beam through to the deck. The lidar's own classes call half of them
-    buildings, so water seen in the photograph through a sheet counts as well."""
-    none = np.zeros(w.size, bool), np.zeros(w.size, np.float32)
+def screened(w, mine, said, grid, built):
+    """The pool screens over a lot, and the cells beneath them that send nothing back. A screen is a thin
+    sheet 2 to 9 m up that lets a part of the beam through to the deck, but the water returns none of it.
+    The lidar's own classes call half of the screens buildings, so what tells one is the returns from
+    below it, together with water seen in the photograph or a screen in the County's record."""
+    none = [], np.zeros(w.size, bool)
     seen = opened((w.pool > 0.5) & mine, 0.6)
     if seen.sum() * CELL**2 < 5 and not said.get('screen'):
         return none
@@ -1145,84 +1212,274 @@ def screened(w, mine, said):
     n = smooth(tally(high), 2.5) + 1e-6
     mean = smooth(tally(high, up), 2.5) / n
     rough = np.sqrt(np.maximum(smooth(tally(high, up * up), 2.5) / n - mean**2, 0))
-    sheet = (n > 0.02) & (rough < 0.45)
-    thin = opened(closed(sheet & (w.strength > 12), 0.7), 1.2)
+    sheet, below = (n > 0.02) & (rough < 0.45), smooth(tally(up < 1.2), 1.3)
+    share = smooth(tally(up < 1.2), 1.5) / (smooth(tally(up < 99), 1.5) + 1e-6)
+    thin = opened(closed(sheet & (share > 0.06), 0.7), 1.2) & mine
+    solid = opened((w.roof > 0.5) & (share < 0.02), 1.0)
     water = label(opened(closed((smooth(w.pool, 1) > 0.5) & mine & closed(sheet, 0.6), 0.5), 0.6), connectivity=1)
     out = np.zeros(w.size, bool)
     for part in range(1, water.max() + 1):
         q = water == part
         if q.sum() * CELL**2 > 5 and thin[grown(q, 1.4) & ~q].mean() > (0.12 if said.get('screen') else 0.35):
             out |= q
-    if not out.any():
-        return none
-    parts = label(closed(thin & mine | out, 0.8), connectivity=1)
-    return np.isin(parts, np.unique(parts[out & (parts > 0)])), mean * (n > 0.02)
+    # Water under a screen is a clean hole in the returns from below, with deck all round it.
+    holes, basin = label(opened(mine & (share < 0.04), 0.7), connectivity=1), np.zeros(w.size, bool)
+    for part in range(1, holes.max() + 1):
+        q = holes == part
+        ring = grown(q, 1.2) & ~q
+        if built[q].mean() > 0.4 and w.pool[q].mean() < 0.4:
+            continue                                # the roof of the house, whose eaves let some of the beam by
+        if 7 < q.sum() * CELL**2 < 160 and (share > 0.06)[ring].mean() > 0.75 and (sheet & (share > 0.06))[ring].mean() > 0.4:
+            basin |= q
+    out |= basin
+    solid &= ~basin
+    parts = label(closed(thin | out, 0.8), connectivity=1)
+    if not out.any() and said.get('screen') and parts.max():        # dark water that the photograph does not show
+        largest = np.bincount(parts.ravel())[1:].argmax() + 1
+        out |= (parts == largest) & ((parts == largest).sum() * CELL**2 > 25)
+    cages, dry = [], np.zeros(w.size, bool)
+    for part in np.unique(parts[out & (parts > 0)]):
+        q = opened(parts == part, 0.8)
+        edges = contours(q, w.x0, w.z0)
+        raw = whole(Polygon(edges[0])) if edges else Polygon()
+        if not 12 < raw.area < 500:
+            continue
+        # A screen is a frame of straight beams that ends at the house: the rectangle round what was
+        # seen, less the house itself, unless that is far more than was seen.
+        side = np.array(raw.simplify(0.45).exterior.coords)
+        own = grid_of([(bearing(b - a), np.linalg.norm(b - a)) for a, b in zip(side, side[1:]) if np.linalg.norm(b - a) > 2])
+        framed = [(affinity.rotate(box(*affinity.rotate(raw, -g, origin=(0, 0)).bounds), g, origin=(0, 0)), extra) for g, extra in [(g, 1.0) for g in grid] + [(g, 1.07) for g in own[:1]]]
+        frame = min(framed, key=lambda f: f[0].area * f[1])[0]
+        clear = label(opened(w.draw(frame) & ~(solid & ~q), 0.8), connectivity=1)
+        ids = clear[q & (clear > 0)]
+        body = tidy(contours(clear == np.bincount(ids).argmax(), w.x0, w.z0)[0], grid, 2.2) if len(ids) else None
+        if body is None or not 0.8 * raw.area < body.area < 1.7 * raw.area:
+            body = tidy(edges[0], grid, 2.2) or raw
+        body = despurred(body, 0.8)
+        cells = w.draw(body)
+        tops = mean[cells & (mean > 2.1) & (n > 0.02)]
+        if len(tops) < 50 or body.is_empty:
+            continue
+        cages.append({'ground': body, 'height': round(float(np.percentile(tops, 85)), 1)})
+        dry |= opened(cells & (below < 0.3 * np.percentile(below[cells], 75)), 0.7)
+    return cages, dry | basin & w.draw(unary_union([c['ground'] for c in cages])) if cages else dry
 
 
-def cage_over(w, screen, over, pool, grid):
-    """The outline and height of the screen cage a pool lies under."""
-    parts, under = label(opened(screen, 0.8), connectivity=1), w.draw(pool)
-    ids = parts[under & (parts > 0)]
-    if len(ids) < 0.5 * under.sum() or not len(ids):
-        return None
-    edges = contours((parts == np.bincount(ids).argmax()) | under, w.x0, w.z0)
-    raw = whole(Polygon(edges[0])) if edges else Polygon()
-    if not pool.area < raw.area < 500:
-        return None
-    body, frame = tidy(edges[0], grid, 2.2), scaled(raw.minimum_rotated_rectangle, raw.area)
-    body = frame if body is None or overlap(frame, raw) > min(0.86, overlap(body, raw) - 0.04) else body
-    tops = over[w.draw(body) & (over > 2.1)]
-    return {'ground': body, 'height': round(float(np.percentile(tops, 85)), 1)}
+def aprons(w, m, lane, band, verge):
+    """Paving between the curb and the sidewalk, read in columns square to the street: a drive crosses the
+    whole width, but a gutter, a worn edge or a root does not."""
+    far, at = nd.distance_transform_edt(~lane, return_indices=True)
+    strip = (verge | band) & (far * CELL < 9)
+    if not strip.any() or not lane.any():
+        return m
+    _, column = np.unique((at[0][strip] // 2) * w.size[1] + at[1][strip] // 2, return_inverse=True)
+    stop = np.full(column.max() + 1, 1e9)
+    walk, away = band[strip], far[strip]
+    np.minimum.at(stop, column[walk], away[walk])
+    inside = away < stop[column]
+    share = np.bincount(column[inside], m[strip][inside], len(stop)) / np.maximum(np.bincount(column[inside], minlength=len(stop)), 1)
+    between, crossed = np.zeros(w.size, bool), np.zeros(w.size, bool)
+    between[strip] = inside
+    crossed[strip] = inside & (share[column] > 0.62)
+    crossed = opened(closed(crossed, 0.6) & between | lane | band, 0.9) & between
+    return np.where(between, crossed | m & grown(crossed, 1.6), m)      # with the flare at its sides
 
 
-def read_lot(lot, around, road, walks, said):
+def slender(g):
+    """How many times longer than wide a shape is."""
+    c = np.array(g.minimum_rotated_rectangle.exterior.coords)[:3]
+    sides = np.linalg.norm(np.diff(c, axis=0), axis=1)
+    return sides.max() / max(sides.min(), 0.1)
+
+
+def believed(pools, said):
+    """As many pools and spas as the County counts on the lot, the best seen first. Beyond that count
+    only what cannot be mistaken: shade and dark cars look like water too."""
+    def worth(p):
+        return p['seen'] + 0.5 * p['silent'] + p['fit'] + min(p['ground'].area, 40) / 25 - 0.4 * (slender(p['ground']) > 3.5)
+
+    def plain(p):
+        return not p['cage'] and p['ground'].area > 14 and p['seen'] > 0.8 and p['silent'] > 0.4 and p['fit'] > 0.86
+
+    big = sorted((p for p in pools if p['ground'].area > 9), key=worth, reverse=True)
+    kept_ = big[:said.get('pool', 0)] + [p for p in big[said.get('pool', 0):] if plain(p)]
+    small = sorted((p for p in pools if p['ground'].area <= 9), key=worth, reverse=True)
+    if not kept_ and said.get('pool'):
+        kept_, small = small[:1], small[1:]
+    return kept_ + [p for p in small if slender(p['ground']) < 1.9 and any(p['ground'].distance(o['ground']) < 5 for o in kept_)][:max(said.get('spa', 0), 0)]
+
+
+def drives_joined(paving):
+    """A drive and its apron as one piece, where the sidewalk, a gate or a dark joint parted them. Pieces
+    that meet at a corner only stay apart."""
+    paving, again = list(paving), True
+    while again:
+        again = False
+        for p, foot in ((p, f) for p in paving for f in paving if f['to_road'] < 2.8 <= p['to_road']):
+            apart = p['ground'].distance(foot['ground'])
+            if 'strip' in p or 'strip' in foot or p['by_pool'] or p['ground'].area < (6 if apart < 0.3 else 14) or apart > 3.4:
+                continue
+            pair = p['ground'], foot['ground']
+            far = pair[0].distance(pair[1])
+            ends = [a.intersection(b.buffer(far + 1.6)) for a, b in (pair, pair[::-1])]
+            if min(e.area for e in ends) < 2.6 or (far > 0.3 and foot['ground'].area > 70):
+                continue
+            one = whole(unary_union([*pair, unary_union(ends).convex_hull]).buffer(-0.3, join_style=2).buffer(0.3, join_style=2))
+            if one.geom_type == 'Polygon' and len(parts_of(one.buffer(-0.85))) < sum(len(parts_of(g.buffer(-0.85))) for g in pair):
+                larger = max(p, foot, key=lambda q: q['ground'].area)
+                paving = [q for q in paving if q is not p and q is not foot] + [{**larger, 'ground': one, 'to_road': foot['to_road'], 'by_pool': foot['by_pool']}]
+                again = True
+                break
+    return paving
+
+
+def drive_sought(w, paving, hard, roof, zone, road, own, again=False):
+    """The drive of a house that has none yet, or only its foot at the curb: the straight way from the curb to the
+    house, or to the paving in front of it, on which the lidar finds the most hard ground between the
+    crowns. Nothing is added where no way stands out, or where most of it cannot be seen. A second look
+    is for the other mouth of a drive with two."""
+    house, wide = w.draw(own) & roof, [p for p in paving if 'strip' not in p and p['ground'].area > 9]
+    feet = [p for p in wide if p['to_road'] < 2.8]
+    if house.sum() * CELL**2 < 50 or road.is_empty:
+        return paving
+    near = grown(house, 1.6)
+    if not again and any((w.draw(p['ground']) & near).any() for p in feet):
+        return paving
+    bodies = [p for p in wide if p['ground'].area > 30 and not p['by_pool'] and (p['to_road'] < 2.8 if again else p['to_road'] >= 2.8)]
+    if again and not bodies:
+        return paving
+    goal = np.zeros(w.size, bool) if again else house.copy()
+    for p in bodies:
+        goal |= w.draw(p['ground'])
+    known, ways = (w.echo > 12) | (w.top < 1.2), []
+    far, over = np.arange(0.1, 14 if again else 26, 0.3), np.arange(-1.35, 1.4, 0.3)
+    top = np.array([w.x0 + (w.size[1] - 1) * CELL, w.z0 + (w.size[0] - 1) * CELL])
+    for edge in [r for p in parts_of(road) for r in (p.exterior, *p.interiors)]:
+        q = stations(LineString(edge.coords), 0.5)
+        if len(q) < 4:
+            continue
+        n = across(q)
+        n = n * np.where(contains_xy(road, *(q + 0.4 * n).T), -1, 1)[:, None]
+        for (p, square), turn in ((s, a) for s in zip(q, n) for a in (0, -15, 15, -30, 30)):
+            c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            u = np.array([c * square[0] - s * square[1], s * square[0] + c * square[1]])
+            t = np.array([-u[1], u[0]])
+            foot = None if again else next((f for f in feet if f['ground'].distance(Point(p + 1.2 * u)) < 0.3), None)
+            if (feet and foot is None and not again) or (again and any(b['ground'].distance(Point(p + 1.2 * u)) < 3.5 for b in bodies)):
+                continue
+            at = p + far[:, None, None] * u + over[None, :, None] * t
+            inside = ((at > [w.x0, w.z0]) & (at < top)).all(2)
+            cells = w.cells(np.where(inside[..., None], at, p).reshape(-1, 2))
+            wall = ((goal[cells].reshape(inside.shape) & inside).mean(1) > 0.3)
+            if foot is not None:
+                wall &= far > foot['ground'].distance(Point(p)) + 1
+            wall = wall.argmax()
+            if not 8 < wall or not inside[:wall].all() or zone[cells].reshape(inside.shape)[1:wall].mean() < 0.93:
+                continue
+            seen, stone = known[cells].reshape(inside.shape)[:wall], hard[cells].reshape(inside.shape)[:wall]
+            if seen.mean() < 0.35:
+                continue
+            row = np.where(seen.sum(1) > 2, (stone * seen).sum(1) / np.maximum(seen.sum(1), 1), np.nan)
+            ways.append((float(np.nanmean(row)), float(np.nanmean(row < 0.3)), p, u, t, far[wall], foot, abs(turn)))
+    if not ways:
+        return paving
+    good, gaps, p, u, t, reach, foot, _ = max(ways, key=lambda v: v[0] - 0.5 * v[1] - 0.004 * v[5] - 0.004 * v[7])
+    if good < (0.68 if again else 0.5 if foot else 0.55) or gaps > (0.1 if again else 0.4 if foot else 0.2):
+        return paving
+    ends = [1.5, 1.5]                               # as broad as the hard ground beside it
+    for k, side in enumerate((-1, 1)):
+        for off_ in np.arange(1.65, 3.4, 0.3):
+            at = p + np.arange(0.6, reach, 0.4)[:, None] * u + side * off_ * t
+            cells = w.cells(np.clip(at, [w.x0, w.z0], top))
+            if (known[cells] & (hard[cells] > 0.5)).sum() < 0.7 * max(known[cells].sum(), 6) or zone[cells].mean() < 0.95:
+                break
+            ends[k] = off_ + 0.15
+    way = Polygon([p - ends[0] * t, p + ends[1] * t, p + ends[1] * t + (reach + 0.6) * u, p - ends[0] * t + (reach + 0.6) * u])
+    joined = [o for o in wide if o is foot or (not o['by_pool'] and o['ground'].intersection(way).area > min(1, 0.3 * o['ground'].area))]
+    rest = [o for o in paving if not any(o is j for j in joined)]
+    q = w.draw(way) & ~roof
+    c = sunlit(w, q)
+    lead = max(joined, key=lambda o: o['ground'].area) if joined else {'color': None if c is None else hexed(c), 'asphalt': round(float(((w.asphalt[q] > w.paved[q]) & (w.strength[q] < TAR + 5)).mean()), 2), 'wood': False}
+    ground = despurred(whole(unary_union([way] + [o['ground'] for o in joined]).buffer(0.2, join_style=2).buffer(-0.2, join_style=2)), 0.5)
+    return rest + [{**lead, 'ground': ground, 'certain': round(min(good, 0.8), 2), 'hidden': round(float((w.top[q] > 2.5).mean()), 2), 'to_road': 0.0, 'by_pool': False, 'sought': True}]
+
+
+def read_lot(lot, around, road, walks, houses, said):
     """The pools, cages, paving and lawn of one lot, with the public ground in front of it."""
     g, pad = lot['ground'], 10
     b = g.bounds
     w = Window(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)
     near = box(b[0] - pad - 2, b[1] - pad - 2, b[2] + pad + 2, b[3] + pad + 2)
-    road, walks = clip_by_rect(road, *near.bounds), clip_by_rect(walks, *near.bounds)
+    road, walks, houses = (clip_by_rect(g_, *near.bounds) for g_ in (road, walks, houses))
     mine, others = w.draw(g), np.zeros(w.size, bool)
     for o in around:
         others |= w.draw(o)
     others &= ~mine
     public = ~mine & ~others
-    lane = w.draw(road) | opened(public & (w.asphalt > 0.5), 1.6)
+    # A broad sheet of asphalt beside a street belongs to it. An apron of dark pavers is smaller.
+    lane = w.draw(road)
+    tar = (w.asphalt > 0.5) & (w.strength < TAR)
+    more = label(opened(lane | public & tar, 3.0) & public & ~lane, connectivity=1)
+    lane |= np.isin(more, np.flatnonzero(np.bincount(more.ravel()) * CELL**2 > 45)[1:])
     to_me = nd.distance_transform_edt(~mine) * CELL
     to_them = nd.distance_transform_edt(~others) * CELL if others.any() else np.full(w.size, 99.0)
     zone = (mine | (public & ~lane & (to_me <= to_them) & (to_me < pad - 1))) & w.draw(lot['land'])
 
     # Paving runs in under the eaves, and what the photograph shows of a leaning roof is not ground.
-    screen, over = screened(w, mine, said)
+    grid = [bearing(np.diff(np.array(g.minimum_rotated_rectangle.exterior.coords), axis=0)[0]) % 90]
+    built = w.draw(houses) & mine
+    cages, dry = screened(w, mine, said, grid, built)
+    screen = w.draw(unary_union([c['ground'] for c in cages])) if cages else np.zeros(w.size, bool)
     roof = opened(closed((w.roof > 0.42) & ~screen, 0.4), 0.5)
     eaves, water = grown(roof, 0.4), w.pool
-    hard = sharpened(w, np.clip(w.paved + w.asphalt + w.wood, 0, 1))
+    photo = np.clip(w.paved + w.asphalt + w.wood, 0, 1)
+    hard = sharpened(w, photo)
+    # The lidar is two years younger than the photograph. Where the house on the map has gone since, the
+    # photograph shows the ground that belongs to it; where a new one stands, both must agree.
+    if built.sum() * CELL**2 > 60 and (w.top[built] < 1.2).mean() > 0.6:
+        hard, roof = photo, built
+        eaves = grown(roof, 0.4)
+    elif not (roof & mine).any() or (roof & mine & ~built & (w.grass + w.bare > 0.5)).sum() * CELL**2 > 60:
+        hard = np.minimum(hard, photo)
     depth = np.zeros(w.size)
     if roof.any() and not eaves.all():
         depth, at = nd.distance_transform_edt(eaves, return_indices=True)
         depth, hard = depth * CELL, hard[tuple(at)]
-    hard += w.turf * (w.top > 2.5)                  # dark ground under a crown is not artificial turf
+    hard = np.where(screen, np.maximum(hard, 0.9), hard)    # under a screen lie a deck and water
+    fake = synthetic(w)
+    hard = np.where(fake, 0, hard)
     hard, water = smooth(np.minimum(hard, 1), 0.7), np.where(roof, 0, smooth(water, 1))
-    grid = [bearing(np.diff(np.array(g.minimum_rotated_rectangle.exterior.coords), axis=0)[k]) % 90 for k in (0,)]
 
     # Pools: water in the photograph, and still water beside it where the lidar has no return.
-    silent = opened(~closed(w.strength > 12, 0.25) & ~roof & ((w.top < 0.35) | screen), 0.5)
+    silent = opened(~closed(w.echo > 12, 0.25) & ~roof & ((w.top < 0.35) | screen), 0.5)
     wet = (water > 0.5) & mine
-    wet |= silent & mine & grown(wet, 1.6)
+    wet |= silent & mine & ~screen & grown(wet, 1.6)
+    basins = label(dry & mine, connectivity=1)
+    for k in range(1, basins.max() + 1):            # under a screen the lidar shows the water's edge
+        q = basins == k
+        red, green, _ = np.median(w.rgb[q], 0)
+        if w.pool[q].mean() < 0.15 and red > green + 4:
+            continue                                # a tiled floor under a screen
+        cage = next((w.draw(c['ground']) for c in cages if w.draw(c['ground'])[q].mean() > 0.9), None)
+        if cage is not None and 7 < q.sum() * CELL**2 < 0.8 * cage.sum() * CELL**2 and (said.get('pool') or (wet & q).sum() > 0.3 * q.sum()):
+            wet = np.where(cage, q | (wet & cage & ~grown(q, 1.0)), wet)
+            water = np.where(q, 1, water)
     parts, pools = label(opened(closed(wet, 0.4), 0.6)), []
     for k in range(1, parts.max() + 1):
         q = parts == k
         seen = float((water[q] > 0.5).mean())
-        if q.sum() * CELL**2 < (2.5 if said.get('pool') or said.get('spa') else 9) or seen < 0.35:
-            continue
+        red, green, blue = np.median(w.rgb[q], 0)
+        drained = said.get('pool') and seen > 0.9 and green > red + 12 and q.sum() * CELL**2 > 9
+        if q.sum() * CELL**2 < (2.5 if said.get('pool') or said.get('spa') else 9) or seen < 0.35 or (silent[q].mean() < 0.25 and blue < red + 12 and not drained):
+            continue                                # dark ground that sends the beam back is shade, not water
         p = fit_pool(q, w.x0, w.z0)
         if p:
-            p.update(seen=round(seen, 2), silent=round(float(silent[q].mean()), 2), cage=cage_over(w, screen, over, p['ground'], grid))
+            p.update(seen=round(seen, 2), silent=round(float(silent[q].mean()), 2), cage=next((c for c in cages if c['ground'].intersection(p['ground']).area > 0.6 * p['ground'].area), None))
             inner = w.draw(p['ground'].buffer(-0.5)) & (w.pool > 0.4)
             c = w.rgb[inner].astype(float)
             p['deep'] = hexed(np.median(c[c.sum(1) >= np.median(c.sum(1))], 0)) if len(c) > 10 else None
             pools.append(p)
-    basin = np.zeros(w.size, bool)
+    pools, basin = believed(pools, said), np.zeros(w.size, bool)
     for p in pools:
         basin |= w.draw(p['ground'])
 
@@ -1230,51 +1487,65 @@ def read_lot(lot, around, road, walks, said):
     m = ((hard > 0.5) & (depth < 1.1)) | grown(basin, 0.4)
     reach = zone | (grown(zone, 0.6) & ~others)
     m = closed(m & reach, 0.5) & (zone | roof) & (depth < 1.1)
-    # Under a crown only a few weak returns come back from the ground and grass looks as dark as paving
-    # there. Such cells count where they join up paving that is well seen on both sides.
-    known = (smooth(w.strength > 12, 2.5) > 0.72) | (w.top < 1.2) | roof | basin
-    m &= known | closed(opened(m & known, 0.7), 2.2)
+    # Where a crown lets no pulse through, paving that is well seen on both sides runs on.
+    unseen = (w.strength <= 12) & (w.top > 2.5) & ~roof & ~basin
+    m |= unseen & zone & closed(opened(m & ~unseen, 0.7), 2.0)
+    m &= ~(opened((w.echo <= 12) & (w.top < 0.35) & ~grown(basin, 0.8), 0.9) & w.draw(clip_by_rect(island().boundary.buffer(9), *near.bounds)))   # dark water beside a seawall
     band = np.zeros(w.size, bool)
     if not walks.is_empty:
         band = (w.draw(walks.buffer(0.95, cap_style=2)) & ~mine) | (w.draw(walks.buffer(0.75, cap_style=2)) & mine)
+    m = aprons(w, m, lane, band, public & zone)
+    if lot['code'][:2] in ('00', '01', '04') and not (built | roof & mine).any():
+        m &= ~mine                                  # a lot cleared since the photograph: bare sand, and no drive any more
     beside_walk = w.draw(walks.buffer(1.4, cap_style=2)) if not walks.is_empty else band
-    broad = opened(m & ~band, 0.85)
-    broad |= closed(broad, 1.05) & band & m
+    broad = opened(m | band | lane, 0.85) & m & ~band & ~lane
+    broad |= closed(broad, 1.4) & band & m          # a drive runs on across the sidewalk
     soft, gaps = smooth(w.grass + w.bare + w.turf + w.sea, 1), label(~broad, connectivity=1)
     for k, at in enumerate(nd.find_objects(gaps), 1):        # a parked car, which hides the ground, is not a flower bed
         q = gaps[at] == k
         inside = not (at[0].start == 0 or at[1].start == 0 or at[0].stop == w.size[0] or at[1].stop == w.size[1])
-        if inside and q.sum() * CELL**2 < 16 and (soft[at][q].mean() < 0.3 or (w.strength[at][q] < 12).mean() > 0.45):
+        if inside and q.sum() * CELL**2 < 16 and (soft[at][q].mean() < 0.3 or (w.echo[at][q] < 12).mean() > 0.45):
             broad[at] |= q
     sure = np.where((depth > 0) | grown(basin, 0.2), np.nan, hard)
     kerbside, poolside = grown(lane, 1.8), grown(basin, 0.6)
-    paving, everything = [], label(broad, connectivity=1)
+    shore = ~w.draw(clip_by_rect(island(), *near.bounds).buffer(-3)) & grown(w.sea > 0.5, 5)
+    paving, everything, small = [], label(broad, connectivity=1), np.zeros(w.size, bool)
     for k in range(1, everything.max() + 1):
         q = everything == k
-        for part in split(q) if (q & poolside).any() or q.sum() * CELL**2 > 60 else [q]:
+        both = (q & poolside).any() and (q & kerbside).any()    # a drive and a pool deck that a walk joins
+        for part in split(q, 2.3 if both else 1.5) if both or (q & poolside).any() or q.sum() * CELL**2 > 60 else [q]:
             open_air = part & ~roof
-            if open_air.sum() * CELL**2 < 6:
+            if open_air.sum() * CELL**2 < (6 if opened(part, 1.2).any() else 14):
+                small |= part                       # where two garden walks meet
                 continue
             certain = float(np.nanmean(sure[open_air])) if np.isfinite(sure[open_air]).any() else 0
             hidden = float((w.top[open_air] > 2.5).mean())
             size = open_air.sum() * CELL**2
+            if size < 30 and (part & shore).sum() > 0.6 * part.sum():
+                continue                            # the cap of the seawall
             if certain < (0.8 if hidden > 0.6 else 0.66) or (size < 9 and (certain < 0.85 or hidden > 0.4)) or (size < 16 and hidden > 0.6):
                 continue
             if size < 25 and (part & beside_walk).sum() > 0.5 * part.sum():
                 continue                            # a bit of the sidewalk itself
+            if (part & mine).sum() < 0.1 * part.sum() and (part & tar).sum() > 0.4 * part.sum():
+                continue                            # a bit of the street
             if not (part & kerbside).any() and not (part & poolside).any():
                 # A patio stands clear of the walls and is seen well: what is left round the foot of a
                 # house and between hedges is mostly bare shade.
                 clear = opened(part & ~grown(roof, 0.6), 1.0).sum() * CELL**2
-                if clear < 6 or certain < 0.78 or (hidden > 0.5 and (certain < 0.9 or clear < 16)):
+                if clear < 6 or certain < (0.84 if size < 16 else 0.78) or (hidden > 0.35 and (certain < 0.92 or clear < 20)):
                     continue
-            for s in shapes(part, w.x0, w.z0, grid, least=4.5):
-                s = despurred(s, 0.55)
+            if hidden > 0.3:                        # under leaves the outline is ragged for want of returns, not of paving
+                part = opened(closed(part, 1.2) & zone & ~grown(roof & ~part, 0.2), 1.1)
+            for s in shapes(part, w.x0, w.z0, grid, least=4.5, cost=0.34 * (1 + 2.5 * hidden)):
+                s = despurred(s, 0.55 + 0.4 * hidden)
                 if s.area > 5:
                     paving.append({'ground': s, 'certain': round(certain, 2), 'hidden': round(hidden, 2)})
     body = unary_union([p['ground'] for p in paving] + [road, walks.buffer(0.7)])
     to_wall = nd.distance_transform_edt(~roof) * CELL if roof.any() else np.full(w.size, 99.0)
-    for line, width in strips(m & ~band & ~grown(broad, 0.4) & (depth <= 0.3), w.x0, w.z0):
+    paving = [p for p in paving if p['ground'].area > 6]
+    nets = {}
+    for line, width, net in strips(m & ~band & (small | ~grown(broad & ~small, 0.4)) & (depth <= 0.3), w.x0, w.z0):
         q = stations(line, 0.2)
         n = across(q) if len(q) > 3 else np.zeros_like(q)
         middle = w.strength[w.cells(q)]
@@ -1283,16 +1554,32 @@ def read_lot(lot, around, road, walks, said):
         darker = float(np.median(beside[beside > 0]) - np.median(middle[middle > 0])) if (beside > 0).sum() > 5 and (middle > 0).sum() > 3 else 0
         joined = sum(Point(line.coords[e]).distance(body) < 1.3 or to_wall[w.cells([line.coords[e]])][0] < 1.6 for e in (0, -1))
         covered = float((w.top[w.cells(q)] > 2.5).mean())
-        if certain < 0.72 or line.length < (6 if covered > 0.4 else 3.5) or (covered > 0.4 and darker < 18) or joined < (2 if line.length < 5 else 1) or (darker < 12 and certain < 0.9) or (not road.is_empty and distance(points(q), road).max() < 2.6) or (not walks.is_empty and line.hausdorff_distance(walks.intersection(line.buffer(3))) < 2):
+        along = [np.ptp(distance(points(q), g_)) < 0.4 * line.length and distance(points(q), g_).min() < 3.2 for g_ in (road, walks) if not g_.is_empty]
+        if (any(along) and line.length > 2.6) or shore[w.cells(q)].mean() > 0.6 or distance(points(q), g.boundary).max() < 0.9:
+            continue                                # an edge of the street or of the sidewalk, or the foot of a fence
+        nets.setdefault(net, []).append((line, width, certain, darker, joined, covered))
+    for net in nets.values():                       # garden walks that meet are judged together
+        length, joined, covered = sum(s[0].length for s in net), sum(s[4] for s in net), max(s[5] for s in net)
+        if max(s[0].length for s in net) < 2.6 or length < (6 if covered > 0.4 else 4) or joined < (2 if length < 5 else 1):
             continue
-        paving.append({'ground': line.buffer(width / 2, cap_style=2, join_style=2), 'strip': line, 'width': round(width, 2), 'certain': round(certain, 2), 'hidden': round(covered, 2)})
+        good = [s for s in net if s[0].length > 1.5 and s[2] >= 0.72 and (s[3] >= 12 or s[2] >= 0.9) and not (covered > 0.4 and s[3] < 18) and not (joined < 2 and (s[3] < 22 or covered > 0.2))]
+        for ground in parts_of(unary_union([drawn_out(s[0], body, lambda at: roof[w.cells(at)]).buffer(s[1] / 2, cap_style=2, join_style=2) for s in good]).buffer(0.3, join_style=2).buffer(-0.3, join_style=2)):
+            if ground.area > 2.5:
+                paving.append({'ground': ground, 'strip': True, 'certain': round(min(s[2] for s in good), 2), 'hidden': round(covered, 2)})
+    to_lane = nd.distance_transform_edt(~lane) * CELL if lane.any() else np.full(w.size, 99.0)
     for p in paving:
         q = w.draw(p['ground'])
         c = sunlit(w, q & ~basin)
-        p.update(color=None if c is None else hexed(c), asphalt=round(float((w.asphalt[q] > w.paved[q]).mean()), 2), wood=bool((w.wood[q & (w.roof < 0.2)] > 0.5).mean() > 0.6) if (q & (w.roof < 0.2)).any() else False, to_road=round(p['ground'].distance(road), 2) if not road.is_empty else 99, by_pool=any(p['ground'].distance(s['ground']) < 0.5 for s in pools))
+        p.update(color=None if c is None else hexed(c), asphalt=round(float(((w.asphalt[q] > w.paved[q]) & (w.strength[q] < TAR + 5)).mean()), 2), wood=bool((w.wood[q & (w.roof < 0.2)] > 0.5).mean() > 0.6) if (q & (w.roof < 0.2)).any() else False, to_road=round(min(p['ground'].distance(road) if not road.is_empty else 99, to_lane[q].min() if q.any() else 99), 2), by_pool=any(p['ground'].distance(s['ground']) < 0.5 for s in pools))
+    paving = drives_joined(paving)
+    if lot['code'].startswith('01'):
+        for again in (False, True):
+            paving = drives_joined(drive_sought(w, paving, hard, roof, zone | roof, road, g, again))
+    # What lies wholly in the street's own ground is an apron only if it is concrete and leads to the sidewalk or the lot.
+    paving = [p for p in paving if p['ground'].intersection(g).area > 2.5 or (p['asphalt'] < 0.3 and p['certain'] > 0.85 and slender(p['ground']) < 3 and min(p['ground'].distance(g), 9 if walks.is_empty else p['ground'].distance(walks)) < 1.0)]
 
     # The lawn: grass in the sun, and grass that is not grass.
-    fake = opened(closed((w.turf > 0.5) & mine & ~roof & (w.top < 1.2), 0.6), 1.0) & ~basin
+    fake = opened(closed(fake & mine & ~roof, 0.6), 1.0) & ~basin
     turf = [{'ground': s, 'color': hexed(c)} for s in shapes(fake, w.x0, w.z0, grid, least=12, cost=0.6) for c in [sunlit(w, w.draw(s))] if c is not None]
     green = (w.grass > 0.7) & zone & ~fake & (w.top < 0.4)
     c = sunlit(w, green)
@@ -1351,11 +1638,13 @@ def parts_of(g):
 def read_lots(area=None):
     street = pickle.loads((READ / 'streets.pkl').read_bytes())
     road, walks = street['road'], unary_union([s['line'] for s in street['walks']])
+    houses = [p for p in map(C.shape, C.buildings()) if p.area > 12]
+    near = STRtree(houses)
     global ONE_LOT
 
     def ONE_LOT(job):
         lot, around, n = job
-        return read_lot(lot, around, road, walks, n)
+        return read_lot(lot, around, road, walks, unary_union([houses[j] for j in near.query(lot['ground'], 'intersects')]), n)
     return shared(one_lot, list(lots_in(area)), 'lots')
 
 
@@ -1724,6 +2013,10 @@ def docks():
 
 
 # Lots that lie in these outlines were traced by hand, and nothing automatic is drawn there.
+# Boulders laid against the waves, which the classifier takes for pale stone: the middle of the bank, and its width.
+ROCKS = (('620,1541 595,1540.5 580,1548 600,1567 620,1577 640,1586 700,1609 740,1620 800,1631 850,1625 905,1615 960,1592 1000,1559 1032,1545 '
+          '1047,1529 1080,1490 1105,1450 1116,1431 1140,1411 1165,1390', 13),
+         ('1036,262 1071,331 1131,449 1185,563 1200,598 1247,700 1256,745 1259,800 1251,850 1236,905', 11))
 TRACED = ('-310,262 -198,262 -198,396 -310,396',
           '-265,-1625 -190,-1625 -190,-1545 -140,-1500 -60,-1415 -60,-1384 -150,-1384 -150,-1366 -265,-1366')
 SOURCES = {
@@ -1751,6 +2044,22 @@ def outline(ring):
     p = C.lonlat(np.array(ring)[:-1] if tuple(ring[0]) == tuple(ring[-1]) else ring)
     turning = sum((a[0] - p[0][0]) * (b[1] - p[0][1]) - (b[0] - p[0][0]) * (a[1] - p[0][1]) for a, b in zip(p, p[1:] + p[:1]))
     return p if turning > 0 else p[::-1]
+
+
+def settled(g):
+    """The polygon with its corners where the file's seven places put them, mended until it is sound there:
+    no outline crosses or touches itself."""
+    for widen in (0.02, 0.05, 0.1, 0.2):
+        q = Polygon(C.metres(C.lonlat(g.exterior.coords)), [C.metres(C.lonlat(h.coords)) for h in g.interiors])
+        if q.is_valid:
+            return q
+        g = whole(whole(q).buffer(-widen, join_style=2).buffer(widen, join_style=2, mitre_limit=1.6)).simplify(0.03)
+    return whole(q)
+
+
+def kept_at(name):
+    path = READ / f'{name}.pkl'
+    return pickle.loads(path.read_bytes()) if path.exists() else []
 
 
 class Names:
@@ -1833,7 +2142,7 @@ def by_hand():
         b = g.bounds
         w = Window(b[0] - 9, b[1] - 9, b[2] + 9, b[3] + 9)
         c = w.rgb[w.draw(g.buffer(-0.4)) & (w.top < 1.2) | w.draw(g.buffer(-0.4)) & bool(more.get('caged'))].astype(float)
-        p = {'ground': g, 'fit': {'roman': 'round end', 'spline': 'free', 'disc': 'round'}.get(kind, 'rectangle' if len(points.split()) == 4 else 'angular'), 'hand': True, 'spa': bool(more.get('spa')),
+        p = {'ground': g, 'shape': {'roman': 'round end', 'spline': 'free', 'disc': 'round'}.get(kind, 'rectangle' if len(points.split()) == 4 else 'angular'), 'hand': True, 'spa': bool(more.get('spa')),
              'deep': hexed(np.median(c[c.sum(1) >= np.median(c.sum(1))], 0)) if len(c) > 10 else None, 'cage': None, 'caged': bool(more.get('caged'))}
         pools.append(p)
     return paving, pools
@@ -1891,7 +2200,8 @@ def court_shapes():
 
 
 def welded(paving):
-    """Pieces of one large lot, read a rectangle at a time, joined again where they touch."""
+    """Pieces of one large lot, read a rectangle at a time, and the open parking of shops and offices side by
+    side, joined again where they touch."""
     out = []
     for key in {p['whole'] for p in paving if p['whole']}:
         group = [p for p in paving if p['whole'] == key]
@@ -1902,6 +2212,35 @@ def welded(paving):
                 largest = max(mates or same, key=lambda p: p['ground'].area)
                 out.append({**largest, 'ground': g})
     return [p for p in paving if not p['whole']] + out
+
+
+def mended(pools):
+    """A pool that a parcel line runs through is read once from each side: made one again."""
+    out = []
+    for p in pools:
+        half = next((o for o in out if not p.get('hand') and not o.get('hand') and o['ground'].distance(p['ground']) < 0.5 and o['ground'].buffer(0.5).intersection(p['ground'].buffer(0.5)).area > 3), None)
+        if half is None:
+            out.append(p)
+        else:
+            one = whole(unary_union([o['ground'].buffer(0.45) for o in (half, p)]).buffer(-0.45))
+            half.update(ground=whole(one.buffer(-0.6).buffer(0.6).simplify(0.08)), shape='free', cage=half['cage'] or p['cage'], spa=False)
+    return out
+
+
+def bays(stalls):
+    """The parking places between two neighbouring lines of a row, as one ground."""
+    rows = [np.asarray(s['line']) for s in stalls if s['row']]
+    if not rows:
+        return Polygon()
+    middle, turn = np.array([r.mean(0) for r in rows]), np.array([bearing(r[1] - r[0]) for r in rows])
+    found = []
+    for i, j in cKDTree(middle).query_pairs(3.9):
+        if abs(off(turn[i], turn[j])) < 4:
+            a, b = rows[i], rows[j] if (rows[i][1] - rows[i][0]) @ (rows[j][1] - rows[j][0]) > 0 else rows[j][::-1]
+            t = (a[1] - a[0]) / np.linalg.norm(a[1] - a[0])
+            if 2.1 < abs((middle[j] - middle[i]) @ [-t[1], t[0]]) < 3.6:
+                found.append(Polygon([a[0], a[1], b[1], b[0]]).buffer(0.15, join_style=2))
+    return unary_union(found)
 
 
 def assemble():
@@ -1942,22 +2281,36 @@ def assemble():
             use, surface = use_and_surface(p, lot, said, parking)
             if use in ('driveway', 'parking', 'service') or (use == 'pool-deck' and p['to_road'] < 2.8):
                 p = {**p, 'ground': to_street(p['ground'], street['road'])}
-            paving.append({**p, 'use': use, 'surface': surface, 'whole': lot['key'].rsplit(' ', 2)[0] if lot['key'].count(' ') > 1 else None})
+            shared_ground = lot['code'][:2] not in ('00', '01', '04', '08') and use in ('parking', 'plaza', 'service', 'driveway')
+            paving.append({**p, 'use': 'parking' if shared_ground and use == 'driveway' and p['ground'].area > 120 else use, 'surface': surface, 'whole': lot['key'].rsplit(' ', 2)[0] if lot['key'].count(' ') > 1 else 'open' if shared_ground else None})
+    banks = unary_union([LineString(pairs(line)).buffer(width / 2) for line, width in ROCKS] + [Polygon(at).buffer(5) for f, at in mapped('beach') if f['shape'] == 'area'])
+    for p in [p for p in paving if not p.get('hand') and p['ground'].intersects(banks)]:
+        paving = [q for q in paving if q is not p] + [{**p, 'ground': g} for g in parts_of(p['ground'].difference(banks).buffer(-0.6).buffer(0.6)) if g.area > 25]
+    painted, open_ = kept_at('stalls'), [p for p in paving if p.get('whole') == 'open' and p['use'] in ('parking', 'plaza')]
+    places = bays(painted)
+    for b in parts_of(places):                      # a tree over a row of cars hides its ground, not its lines
+        under = max(open_, key=lambda p: p['ground'].intersection(b).area, default=None)
+        if under and under['ground'].intersection(b).area > 0.25 * b.area:
+            paving.append({**under, 'ground': b})
     courts = [{**c, 'use': 'court', 'surface': 'asphalt', 'whole': None, 'certain': 0.8, 'hidden': 0} for c in court_shapes()]
     lanes = [{**a, 'use': 'service', 'whole': None, 'certain': 0.8, 'hidden': 0} for a in alleys()]
     paving = courts + [p for p in paving if p.get('hand')] + lanes + sorted(welded([p for p in paving if not p.get('hand')]), key=lambda p: -p['ground'].area)
+    pools = mended(pools)
     pools = cut([p for p in pools if p['ground'].area > 9] + [p for p in pools if p['ground'].area <= 9])
+    paving += list(coped(pools, paving))
     paving = cut([{'ground': p['ground'], 'pool': True} for p in pools] + paving)
-    paving = [p for p in paving if not p.get('pool')]
+    paving = [{**p, 'ground': settled(p['ground'])} for p in paving if not p.get('pool')]
+    pools = [{**p, 'ground': settled(p['ground'])} for p in pools]
+    paving, pools = [p for p in paving if p['ground'].area > (1.5 if p.get('hand') else 4)], [p for p in pools if p['ground'].area > 1.5]
     name, out = Names(), {'pools': [], 'paving': [], 'stalls': [], 'docks': [], 'lawns': [], 'sidewalks': [], 'kerbs': []}
     decks = STRtree([p['ground'] for p in paving])
     for p in sorted(pools, key=lambda p: (p['ground'].centroid.x, p['ground'].centroid.y)):
         g = p['ground']
-        rec = {'id': name('poo', g), 'ring': outline(g.exterior.coords), 'deep': p['deep'] or '#5f9298', 'area': round(g.area, 1), 'shape': p['fit']}
+        rec = {'id': name('poo', g), 'ring': outline(g.exterior.coords), 'deep': p['deep'] or '#5f9298', 'area': round(g.area, 1), 'shape': p['shape']}
         if p['spa']:
             rec['spa'] = True
         if p.get('cage'):
-            rec.update(caged=True, cage={'ring': outline(p['cage']['ground'].exterior.coords), 'height': p['cage']['height']})
+            rec.update(caged=True, cage={'ring': outline(settled(p['cage']['ground']).exterior.coords), 'height': p['cage']['height']})
         elif p.get('caged'):
             rec['caged'] = True
         round_ = [paving[j] for j in decks.query(g.buffer(0.6), 'intersects') if paving[j].get('color')]
@@ -1984,16 +2337,23 @@ def assemble():
             rec['lift'] = more['lift']
             if more.get('climb'):
                 rec['climb'] = C.lonlat(pairs(more['climb']))
-        if p.get('ref'):
+        if p.get('default'):
+            rec.update(source='default', confidence='estimated')
+        elif p.get('ref'):
             rec.update(source='osm', ref=p['ref'], date='2026-12', confidence='estimated')
         else:
             rec.update(LIDAR, confidence='measured' if p.get('hand') or (p['certain'] >= 0.85 and p['hidden'] < 0.5) else 'estimated')
         out['paving'].append(rec)
-    for s in pickle.loads((READ / 'stalls.pkl').read_bytes()):
+    hard = unary_union([p['ground'] for p in paving if p['use'] in ('parking', 'plaza', 'service', 'driveway')]).buffer(0.3)
+    for s in painted:
+        line = LineString(s['line'])
+        if line.intersection(hard).length < 0.6 * line.length or (not s['row'] and line.length < 3.5 and line.intersection(places).length > 0.6 * line.length):
+            continue                                # paint on a roof or a street, and the trim of a parked car
         out['stalls'].append({'line': C.lonlat(s['line']), 'color': s['color'], **LIDAR, 'confidence': 'measured' if s['read'] else 'estimated'})
-    for d in pickle.loads((READ / 'docks.pkl').read_bytes()):
+    for d in kept_at('docks'):
         if any(k == 'dock' and d['ground'].buffer(0.3).contains(at) for at, k in wrong) or d['ground'].is_empty:
             continue
+        d = {**d, 'ground': settled(d['ground'])}
         rec = {'id': name('doc', d['ground']), 'ring': outline(d['ground'].exterior.coords)}
         if d['ground'].interiors:
             rec['holes'] = [outline(h.coords)[::-1] for h in d['ground'].interiors]
@@ -2008,11 +2368,13 @@ def assemble():
         out['docks'].append(rec)
     for grass, fake in ((lawns, False), (turf, True)):
         for p in sorted(grass, key=lambda p: (p['ground'].centroid.x, p['ground'].centroid.y)):
-            rec = {'id': name('tur' if fake else 'law', p['ground']), 'ring': outline(p['ground'].exterior.coords), 'color': p['color'] or '#5e6b45'}
+            rec = {'id': name('tur' if fake else 'law', p['ground']), 'ring': outline(settled(p['ground']).exterior.coords), 'color': p['color'] or '#5e6b45'}
             out['lawns'].append({**rec, **({'turf': True, **LIDAR} if fake else {'area': p['area'], **PHOTO}), 'confidence': 'measured'})
     for kind, prefix, found in (('sidewalks', 'sid', street['walks']), ('kerbs', 'ker', street['curbs'])):
         for s in found:
             line = s['line'].simplify(0.08)
+            if any(kind == 'sidewalks' and k == 'sidewalk' and line.distance(at) < 3 for at, k in wrong):
+                continue
             rec = {'id': name(prefix, line), 'line': C.lonlat(line.coords)}
             if kind == 'sidewalks':
                 rec.update(width=round(s['width'], 2), color=PLAIN['concrete'] if s.get('color') is None else s['color'])
@@ -2024,6 +2386,17 @@ def assemble():
     counts['caged'], counts['spa'] = sum('caged' in p for p in out['pools']), sum('spa' in p for p in out['pools'])
     C.write('grounds-2026.json', {'period': 'present', 'built': time.strftime('%Y-%m-%d'), 'note': NOTE, 'sources': SOURCES, 'counts': counts, **out})
     print(json.dumps(counts))
+
+
+def coped(pools, paving):
+    """A rim of one metre for each pool whose deck could not be read: every pool has a coping, and one
+    that lies bare in the grass looks wrong. It is the only paving here that was not seen."""
+    tree = STRtree([p['ground'] for p in paving])
+    for p in pools:
+        g, edge = p['ground'], p['ground'].buffer(0.5)
+        beside = unary_union([paving[j]['ground'] for j in tree.query(edge, 'intersects') if not paving[j].get('pool')])
+        if edge.boundary.intersection(beside).length < 0.5 * edge.length:
+            yield {'ground': g.buffer(1.0, join_style=2 if p['shape'] == 'rectangle' else 1), 'use': 'pool-deck', 'surface': 'concrete', 'color': None, 'whole': None, 'certain': 0, 'hidden': 1, 'default': True}
 
 
 def tally_of(records, field):
@@ -2084,9 +2457,10 @@ def main(words):
         shared(kept, squares(), 'layers')
     elif step == 'classes':
         every = squares()
-        for name in (*CLASSES, 'roof', 'cage', 'top', 'strength', 'rgb'):
+        for name in (*BANDS, 'hard'):
             mosaic(name, True)
         shared(classify, [[s] for s in every], 'classes')
+        shared(harden, every, 'hard ground')
     elif step == 'lots':
         READ.mkdir(parents=True, exist_ok=True)
         (READ / 'lots.pkl').write_bytes(pickle.dumps(read_lots()))

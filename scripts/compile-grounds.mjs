@@ -27,7 +27,9 @@ const ring = (line) => {
   return out
 }
 const vouched = (row, what) => {
-  assert.ok(row.source && row.date && levels.has(row.confidence), `${what} ${row.id ?? ''} says where it comes from, when, and how sure it is`)
+  // A default was read nowhere, so it has no date, and it may only be called estimated.
+  const known = row.source === 'default' ? row.confidence === 'estimated' : row.source && row.date && levels.has(row.confidence)
+  assert.ok(known, `${what} ${row.id ?? ''} says where it comes from, when, and how sure it is`)
   return row
 }
 const hex = (value, what) => (assert.match(value, /^#[0-9a-f]{6}$/i, what), value.toLowerCase())

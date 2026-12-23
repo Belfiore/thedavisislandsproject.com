@@ -8,7 +8,7 @@ import { atPool } from '../src/atlas/pool'
 import { isFront } from '../src/atlas/street/outline'
 import { street } from '../src/atlas/street/route'
 import type { Face, Model } from '../src/atlas/street/parts'
-import { chosen, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
+import { chosen, grade, inScope, island, levels as steps, outline, replaced, selection, type XY } from '../src/atlas/street/surround'
 import { islandMesh, selectedMesh, square } from '../src/atlas/street/mesh'
 import { surveyed } from '../src/content/streetscape'
 import { present } from '../src/content/village'
@@ -19,6 +19,8 @@ const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const raw = JSON.parse(readFileSync('data/scene/island-2026.json', 'utf8'))
 const levels = ['measured', 'estimated', 'interpreted']
 const earlier = [present - 1, 2022, 1985, 1952, 1926]
+// Roofs that no outline has (data/scene/outbuildings-2026.json): their edge is read from the lidar itself.
+const unmapped = (b: { id: string }) => b.id.startsWith('out-')
 const area = (ring: XY[]) => Math.abs(ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2)
 const inside = ([x, y]: XY, ring: XY[]) => {
   let hit = false
@@ -28,6 +30,11 @@ const inside = ([x, y]: XY, ring: XY[]) => {
     if (b > y !== e > y && x < ((c - a) * (y - b)) / (e - b) + a) hit = !hit
   }
   return hit
+}
+/** How far a point lies from the line between two others. */
+const away = ([x, y]: XY, [a, b]: XY, [c, d]: XY) => {
+  const t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (y - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2 || 1)))
+  return Math.hypot(a + t * (c - a) - x, b + t * (d - b) - y)
 }
 /** A closed ring's middle in street metres, as the pipeline takes it: the mean of its corners. */
 const middle = (ring: Point[]): XY => {
@@ -43,7 +50,7 @@ test('the island data loads: every building has an outline, a sourced height, a 
   assert.ok(islandBuildings.length > 1500, `${islandBuildings.length} buildings outside the Village blocks`)
   assert.equal(new Set(islandBuildings.map((b) => b.id)).size, islandBuildings.length)
   for (const b of islandBuildings) {
-    assert.match(b.id, /^(city|osm)-\d+(-\d+)?$/, b.id)
+    assert.match(b.id, /^((city|osm)-\d+(-\d+)?|out--?\d+--?\d+)$/, b.id)
     assert.equal(b.lod, 3, b.id)
     assert.equal(b.village, false, b.id)
     assert.ok(!b.landmark && !b.research && !b.walls, b.id + ' carries nothing that belongs to the Village')
@@ -96,8 +103,11 @@ test('island buildings stand on the island, outside the Village blocks, and none
   for (const b of islandBuildings) {
     const at = middle(b.ring)
     assert.equal(sceneBuilding(b.id), undefined, b.id + ' is in the Village file too')
-    assert.ok(!village(at, -0.01), `${b.id} at ${at.map((v) => v.toFixed(0))} belongs to the Village file`)
-    assert.ok(shores.some((shore) => inside(at, shore)), b.id + ' stands on the island')
+    // The Village file holds mapped outlines only, so a roof that no outline has is held here wherever it stands.
+    if (!unmapped(b)) assert.ok(!village(at, -0.01), `${b.id} at ${at.map((v) => v.toFixed(0))} belongs to the Village file`)
+    // A boathouse stands over the water, a slip's length from the shore at most.
+    if (b.over === 'water') assert.ok(unmapped(b) && shores.some((shore) => shore.some((p, i) => away(at, p, shore[(i + 1) % shore.length]) < 25)), b.id + ' stands beside the shore')
+    else assert.ok(shores.some((shore) => inside(at, shore)), b.id + ' stands on the island')
     for (const v of held) assert.ok(!inside(at, v.ring), `${b.id} stands inside ${v.id}`)
   }
   // And the other way: every building of the Village file is inside the Village blocks.
@@ -109,15 +119,16 @@ test('island buildings stand on the island, outside the Village blocks, and none
   }
 })
 
-test('outlines are the City’s; an OpenStreetMap outline only fills a gap, and says so', () => {
+test('outlines are the City’s; an OpenStreetMap outline only fills a gap, and says so; a roof neither has is read from the lidar', () => {
   const sources: Record<string, number> = {}
   for (const b of islandBuildings) sources[b.outline.source] = (sources[b.outline.source] ?? 0) + 1
-  assert.deepEqual(Object.keys(sources).sort(), ['city-footprints', 'osm'])
+  assert.deepEqual(Object.keys(sources).sort(), ['city-footprints', 'osm', 'usgs-lidar-2025'])
   assert.ok(sources['city-footprints'] > 12 * sources.osm, JSON.stringify(sources))
   const boxOf = (ring: XY[]) => [Math.min(...ring.map((p) => p[0])), Math.min(...ring.map((p) => p[1])), Math.max(...ring.map((p) => p[0])), Math.max(...ring.map((p) => p[1]))]
   const city = islandBuildings.filter((b) => b.outline.source === 'city-footprints').map((b) => ({ ring: outline(b.ring), box: boxOf(outline(b.ring)) }))
   for (const b of islandBuildings) {
     assert.equal(b.id.startsWith('osm-'), b.outline.source === 'osm', b.id)
+    assert.equal(unmapped(b), b.outline.source === 'usgs-lidar-2025', b.id)
     if (b.outline.source !== 'osm') continue
     assert.ok(b.flags.some((f) => f.startsWith('Outline from OpenStreetMap')), b.id + ' is flagged as a gap filler')
     // With no City outline, only a roof in the lidar shows that the mapped building still stands.
@@ -160,7 +171,7 @@ test('every island height is the lidar median, or a storey estimate that says so
     // Whatever is weak is said.
     if ((b.off ?? 0) > 1) assert.ok(b.flags.some((f) => f.includes('from the roof edges')) && b.confidence !== 'measured', b.id)
     if (b.roof.confidence === 'low') assert.ok(b.flags.some((f) => f.includes('Roof form unclear')) || b.height.method !== 'lidar-median', b.id)
-    if (b.confidence === 'measured') assert.ok(b.outline.source === 'city-footprints' && b.height.confidence === 'measured', b.id)
+    if (b.confidence === 'measured') assert.ok(b.outline.source !== 'osm' && b.height.confidence === 'measured', b.id)
   }
   // Once a tile is read, an estimate is the exception: a roof the lidar could not see.
   const waiting = new Set(islandWaiting)
@@ -169,7 +180,33 @@ test('every island height is the lidar median, or a storey estimate that says so
   assert.ok(estimates >= unseen.length)
   for (const b of unseen) assert.ok(b.flags.some((f) => f.startsWith('No roof returns')), b.id)
   assert.equal(Object.values(islandCounts).reduce((a, b) => a + b, 0), islandBuildings.length)
-  for (const key of Object.keys(islandCounts)) assert.match(key, /^(city-footprints|osm) \/ (lidar-median( \(last returns\))?|storeys-estimate|assumed)$/)
+  for (const key of Object.keys(islandCounts)) assert.match(key, /^(city-footprints|osm|usgs-lidar-2025) \/ (lidar-median( \(last returns\))?|storeys-estimate|assumed)$/)
+})
+
+test('a roof that no outline has is added once, clear of every mapped building, and an open one stands on posts', () => {
+  const added = islandBuildings.filter(unmapped)
+  assert.ok(added.length > 200, `${added.length} roofs added`)
+  const mapped = [...sceneBuildings, ...islandBuildings.filter((b) => !unmapped(b))].map((b) => ({ id: b.id, ring: outline(b.ring) }))
+  for (const b of added) {
+    const at = middle(b.ring)
+    for (const v of mapped) assert.ok(!inside(at, v.ring), `${b.id} stands inside ${v.id}`)
+    for (const v of added) assert.ok(v === b || !inside(at, outline(v.ring)), `${b.id} stands inside ${v.id}`)
+    assert.equal(b.mapped, undefined, b.id)
+    assert.equal(b.height.method, 'lidar-median', b.id)
+    assert.ok(b.shape?.f.length, b.id + ' has measured planes')
+    assert.ok(!b.look?.wall, b.id + ' has no wall color: no picture shows one')
+  }
+  // On posts there is roof, soffit and post, and no wall under the edge: far fewer faces than a closed shed has.
+  const open = added.filter((b) => b.open)
+  assert.ok(open.length > 100, `${open.length} open roofs`)
+  for (const b of open) {
+    const model: Model = []
+    island(model, [b], present, false)
+    const names = model.map((p) => p.name)
+    assert.ok(names.length === 1 && model[0].faces.length > 0, b.id)
+    const low = Math.min(...model[0].faces.flatMap(([, ...corners]) => (corners as number[][]).map((c) => c[1])))
+    assert.ok(low < b.height.eave - 1, b.id + ' has posts that reach down')
+  }
 })
 
 test('outlines left out and roofs without an outline are listed, not drawn', () => {
@@ -265,9 +302,18 @@ test('island buildings are plain masses at their measured heights, each with its
       assert.equal(part.signs.length, 0, b.id + ' carries no lettering')
       assert.equal(part.finish, undefined, b.id + ' carries no finish')
       // Nothing rises above the highest roof return, and the mass reaches at least the eave.
-      const top = tops(part.faces) - 0.76 - 0.16
-      assert.ok(top <= b.height.top + 0.05, `${b.id} drawn to ${top.toFixed(2)} of ${b.height.top}`)
-      assert.ok(top >= b.height.eave - 0.05, `${b.id} drawn to ${top.toFixed(2)}, eave ${b.height.eave}`)
+      if (massing === 'measured planes') {
+        // The real roof, counted from the lawn beside it: as high as its highest measured corner and never higher.
+        // One small roof has a sliver at the top that is too thin to draw, so the drawing may stop short of it.
+        const top = tops(part.faces) - 0.76 - grade(b)
+        const corner = Math.max(...b.shape!.f.flatMap((f) => f.flatMap((ring) => ring.filter((_, k) => k % 3 === 2)))) / 100
+        assert.ok(top <= corner + 0.05 && top >= corner - 0.6, `${b.id} drawn to ${top.toFixed(2)}, highest corner ${corner}`)
+        if (unmapped(b)) assert.ok(corner <= b.height.top + 0.05 && corner >= b.height.eave - 0.05, `${b.id} planes reach ${corner} of ${b.height.top}`)
+      } else {
+        const top = tops(part.faces) - 0.76 - 0.16
+        assert.ok(top <= b.height.top + 0.05, `${b.id} drawn to ${top.toFixed(2)} of ${b.height.top}`)
+        assert.ok(top >= b.height.eave - 0.05, `${b.id} drawn to ${top.toFixed(2)}, eave ${b.height.eave}`)
+      }
       if (massing === 'hip' || massing === 'gable') assert.equal(b.roof.type, massing)
       // From afar a top is level, but for a tall or large block whose roof the lidar shows rising in steps.
       // The hospital's main complex alone stands wing by wing, on the wings the map records inside it.

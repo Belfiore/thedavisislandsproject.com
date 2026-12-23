@@ -1,6 +1,6 @@
 # Reference photographs
 
-What was looked at to write `data/scene/looks-by-hand-2026.json`: 124 photographs of Davis Islands
+What was looked at to write `data/scene/looks-by-hand-2026.json`: 138 photographs of Davis Islands
 buildings, bridges and streets, each opened and read by eye in December 2026. No photograph is in
 this repository. Working copies were kept only in a folder that Git ignores.
 
@@ -11,10 +11,13 @@ this repository. Working copies were kept only in a folder that Git ignores.
   how the file is named at its source. The data file leaves those links out.
 - Commons means Wikimedia Commons. Library means the Burgert Brothers collection of the
   Tampa-Hillsborough County Public Library. Its dates are the library's.
-- Colors were read only from the color photographs: 2003 to 2023, most of them 2006 to 2009. The
-  black and white ones were read for shape: windows, arches, balconies, towers.
-- The two photographs of the fire station are from the Gandy collection of the University of South
-  Florida Libraries.
+- Colors were read only from the color photographs: 2003 to 2023, most of them 2006 to 2009. Two
+  color photographs of the 1960s, of the Mirasol and the Davis Medical Building, are used as history
+  and not as the color of today. The black and white ones were read for shape: windows, arches,
+  balconies, towers.
+- The photographs with an id that begins with gandy, and the two of the fire station, are from the
+  Gandy collection of the University of South Florida Libraries. Only the small previews could be
+  fetched, 400 pixels wide. Most of their dates are only a decade.
 
 The County's aerial photograph of 2023 and the federal lidar of January 2025 were used for measuring
 and are not in the table. No picture of the County's is kept or shown.
@@ -57,6 +60,11 @@ and are not in the table. No picture of the County's is kept or shown.
 | hcplc-6389 | The water front across the canals | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/6389) | Burgert Brothers | Public domain in the United States by its age | Yes | 1927-10-04 |
 | hcplc-9701 | The water front from the water | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/9701) | Burgert Brothers | Not stated: link and credit only | No: link only | 1936-03-20 |
 | hcplc-10535 | The seawall side in its planted grounds | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/10535) | Burgert Brothers | Not stated: link and credit only | No: link only | 1946-07-15 |
+| gandy-1984 | IN COLOR: the south wing, the tower and its street front from the southeast, across the boulevard | [Page](https://digitalcommons.usf.edu/gandy_street/1984/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1960s |
+| gandy-1982 | The same view in black and white | [Page](https://digitalcommons.usf.edu/gandy_street/1982/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1960s |
+| gandy-1987 | The pool side of the north wing with the outside elevator | [Page](https://digitalcommons.usf.edu/gandy_street/1987/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1960s |
+| gandy-1986 | The foot of the outside elevator, windows and railings close up | [Page](https://digitalcommons.usf.edu/gandy_street/1986/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1960s |
+| gandy-1985 | The pool deck and the dock from above | [Page](https://digitalcommons.usf.edu/gandy_street/1985/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1960s |
 | hcplc-4318 | The street entrance with its palms | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4318) | Burgert Brothers | Public domain in the United States by its age | Yes | 1926-06-18 |
 | hcplc-4621 | From the air, looking west | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4621) | Burgert Brothers | Not stated: link and credit only | No: link only | 1946-05-23 |
 | hcplc-4618 | From the air, looking east | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4618) | Burgert Brothers | Not stated: link and credit only | No: link only | 1946-05-23 |
@@ -99,6 +107,8 @@ and are not in the table. No picture of the County's is kept or shown.
 | hcplc-4340 | The entrance arcade and the fountain | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4340) | Burgert Brothers | Public domain in the United States by its age | Yes | 1926-07-22 |
 | hcplc-4600 | Side and front | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4600) | Burgert Brothers | Public domain in the United States by its age | Yes | 1928-10-06 |
 | hcplc-22137 | Under construction or new | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/22137) | Burgert Brothers | Public domain in the United States by its age | Yes | 1926-07-07 |
+| gandy-1956 | The corner with its arcade, both three-story ends and the tower, then the Davis Island Hotel | [Page](https://digitalcommons.usf.edu/gandy_street/1956/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1973 |
+| gandy-1960 | The south end and the back wing from across the boulevard | [Page](https://digitalcommons.usf.edu/gandy_street/1960/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1973 |
 | hcplc-19740 | The street between the Palmerin and the Mirasol | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/19740) | Burgert Brothers | Not stated: link and credit only | No: link only | 1938-11-18 |
 
 ### 1925 Administration Building
@@ -120,6 +130,18 @@ and are not in the table. No picture of the County's is kept or shown.
 | Bay_isle_comm_bldg_davis_island06.jpg | Shop awnings and the bank machine | [Commons](https://commons.wikimedia.org/wiki/File:Bay_isle_comm_bldg_davis_island06.jpg) | Ebyabe | CC BY 2.5 | Yes, with credit | 2007-10-07 |
 | hcplc-7768 | Street fronts | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7768) | Burgert Brothers | Not stated: link and credit only | No: link only | 1952-02-28 |
 | hcplc-7769 | The street corner | [Library](https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/7769) | Burgert Brothers | Not stated: link and credit only | No: link only | 1952-02-28 |
+| gandy-1940 | The boulevard front with its arcade, and the shops beside it (not used) | [Page](https://digitalcommons.usf.edu/gandy_street/1940/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1973 |
+
+### Davis Medical Building
+
+| Id | What it shows | Page | Author | License | May be kept in Git | Date |
+| --- | --- | --- | --- | --- | --- | --- |
+| gandy-6654 | IN COLOR: the south side and the west end from the southwest | [Page](https://digitalcommons.usf.edu/gandy_street/6654/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1960s |
+| gandy-6653 | The west end and the north side from the northwest | [Page](https://digitalcommons.usf.edu/gandy_street/6653/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1950s |
+| gandy-6648 | The north side and the west end from across the boulevard | [Page](https://digitalcommons.usf.edu/gandy_street/6648/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1950s |
+| gandy-6647 | The east end with its entrance canopy, from the northeast | [Page](https://digitalcommons.usf.edu/gandy_street/6647/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1950s |
+| gandy-6649 | The entrance canopy, close | [Page](https://digitalcommons.usf.edu/gandy_street/6649/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1950s |
+| gandy-6651 | The entrance canopy from the north, with the old building that stood east of it | [Page](https://digitalcommons.usf.edu/gandy_street/6651/) | George Skip Gandy IV, University of South Florida Libraries | CC BY 3.0 | Yes, with credit | 1950s |
 
 ### Fire Station 17
 
@@ -251,7 +273,7 @@ them, with something white in it to set the color by.
 
 | Building | Side | What it would settle |
 | --- | --- | --- |
-| The Mirasol | Any, in color, since 1946 | The wall color, the trim color, the window type, awnings, whether the seventh-floor loggia is open or glazed. The colors in the data file are a default |
+| The Mirasol | Any, in color, since the 1960s | The present wall and trim color close up, the window type, awnings, whether the seventh-floor loggia is open or glazed. The color in the data file is read off the federal aerial and is rough |
 | The Mirasol | West, from the canal | The three-arched portal today, the terrace, the pool fence, the docks |
 | Palace of Florence | Northeast and southeast | The back and the parking side: windows, stairs, doors |
 | The Palmerin | Northeast and northwest | The back wing and the low annex |

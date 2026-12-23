@@ -259,7 +259,18 @@ class Form {
     }
     return this
   }
+  /** Puts the cards in an order in which any number of the first ones lie evenly about the crown. */
+  private shuffle() {
+    const from = this.solid!,
+      n = (this.positions.length / 3 - from) / 6
+    const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => ((a * 0.618034) % 1) - ((b * 0.618034) % 1))
+    for (const [list, per] of [[this.positions, 3], [this.normals, 3], [this.colours, 3], [this.uvs, 2], [this.leaves, 4]] as [number[], number][]) {
+      const cards = list.splice(from * per)
+      for (const i of order) list.push(...cards.slice(i * 6 * per, (i + 1) * 6 * per))
+    }
+  }
   geometry() {
+    if (this.solid !== undefined) this.shuffle()
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
     g.setAttribute('normal', new T.Float32BufferAttribute(this.normals, 3))
@@ -944,6 +955,21 @@ export const forms: Record<Kind, { models: Make[]; dot?: () => Form }> = {
 }
 /** The width of view, in metres to either side, past which a tree is one mass (`dot`). */
 export const farOff = 700
+/** From the street: past this many metres a tree is one mass too, and past the second it stands behind too much to be seen. */
+export const [massOff, lostOff] = [380, 1500]
+/** The ground a view of the map shows: half its width and half its depth in metres, the bearing it is seen along, and its tilt, in degrees; and how many pixels a metre takes. */
+export type Frame = { across: number; deep: number; bearing: number; tilt: number; sharp?: number }
+/** The share of a crown's cards of leaves worth drawing at so many pixels to the metre: where a crown is forty pixels wide, half of them cover it. */
+export const leafShare = (sharp = Infinity) => Math.min(1, Math.max(0.4, sharp / 11))
+/** Whether the crown of a tree at a step (dx, dz) from the middle of a view can be seen in it, with `spare` metres to pan before that is asked again. */
+export function framed({ across, deep, bearing, tilt }: Frame, dx: number, dz: number, spare = 24) {
+  const turn = (bearing * Math.PI) / 180
+  const side = dx * Math.cos(turn) + dz * Math.sin(turn),
+    away = dx * Math.sin(turn) - dz * Math.cos(turn)
+  // The crown of a tall tree that stands below the frame is still in it, the more so the lower the view.
+  const lean = Math.min(120, 24 * Math.tan((Math.min(85, tilt) * Math.PI) / 180))
+  return Math.abs(side) < across * 1.05 + spare && away < deep * 1.05 + spare && away > -deep * 1.05 - spare - lean
+}
 /** The width of view past which a shrub is a pixel or two, and is left out. */
 const shrubsOff = 450
 
@@ -1533,6 +1559,14 @@ export function flora(plants: Plant[], ground = 0.5) {
   const shadow = foliageShadow()
   type Set = { kind: Kind; of: Plant[]; matrices: Float32Array; tints: Float32Array; stands: Float32Array; near?: T.InstancedMesh; far?: T.InstancedMesh; dot?: T.InstancedMesh }
   const sets: Set[] = []
+  /** Which of a kind's single masses are drawn: every one, none, or those a rule picks. */
+  type Which = 'all' | 'none' | ((p: Plant) => boolean)
+  const masses: ((which: Which) => void)[] = []
+  // True when every form is sent to the card whether or not it has a plant to draw (`steady`, below).
+  let steady = false
+  /** The share of a detailed crown's cards of leaves that is drawn (leafShare). */
+  let share = 1
+  const trims: (() => void)[] = []
   const counts: Partial<Record<Kind, number>> = {}
   const sorted = new Map<string, Plant[]>()
   for (const p of plants) {
@@ -1548,7 +1582,11 @@ export function flora(plants: Plant[], ground = 0.5) {
     if (solid !== undefined) {
       // The shadow is cast by the trunk, limbs and hearts alone: the cards would only fray its edge.
       m.onBeforeShadow = () => geometry.setDrawRange(0, solid)
-      m.onAfterShadow = () => geometry.setDrawRange(0, Infinity)
+      // A hedge is a thin row of them, and keeps them all; so does a plain crown, which has few.
+      const few = kind === 'hedge' || !name.endsWith('near')
+      const trim = () => geometry.setDrawRange(0, solid + Math.round(((geometry.attributes.position.count - solid) / 6) * (few ? 1 : share)) * 6)
+      m.onAfterShadow = trim
+      trims.push(trim)
     }
     if (material === leafy) {
       geometry.setAttribute('stand', new T.InstancedBufferAttribute(new Float32Array(count * 4), 4))
@@ -1584,36 +1622,50 @@ export function flora(plants: Plant[], ground = 0.5) {
       first ??= set
     }
     if (!dot || !first) continue
-    // The masses of a kind never change hands, so they are set down once.
     const all = sets.filter((s) => s.kind === kind)
-    first.dot = mesh(kind, `${kind} dot`, dot, all.reduce((n, s) => n + s.of.length, 0), plain)
-    let at = 0
-    for (const { of, matrices, tints } of all) {
-      ;(first.dot.instanceMatrix.array as Float32Array).set(matrices, at * 16)
-      const colours = first.dot.instanceColor!.array as Float32Array
-      colours.set(tints, at * 3)
-      if (kind === 'flowering') of.forEach((p, i) => inFlower(p, new T.Color().fromArray(tints, i * 3)).toArray(colours, (at + i) * 3))
-      at += of.length
-    }
+    const each = all.flatMap(({ of, matrices, tints }) =>
+      of.map((p, i) => ({ p, matrix: matrices.subarray(i * 16, i * 16 + 16), tint: kind === 'flowering' ? inFlower(p, new T.Color().fromArray(tints, i * 3)).toArray() : tints.subarray(i * 3, i * 3 + 3) })),
+    )
+    const m = (first.dot = mesh(kind, `${kind} dot`, dot, each.length, plain))
+    // The view of the whole island shows them all and nothing moves in it, so they are set down once for it.
+    let held: Which = 'none'
+    masses.push((which) => {
+      if (typeof which === 'function' || (which === 'all' && held !== 'all')) {
+        const shown = typeof which === 'function' ? each.filter(({ p }) => which(p)) : each
+        shown.forEach(({ matrix, tint }, n) => {
+          m.instanceMatrix.array.set(matrix, n * 16)
+          m.instanceColor!.array.set(tint, n * 3)
+        })
+        m.count = shown.length
+        m.instanceMatrix.needsUpdate = m.instanceColor!.needsUpdate = true
+      } else if (which === 'all') m.count = each.length
+      if (which !== 'none') held = which
+      else m.count = 0
+      m.visible = steady || m.count > 0
+    })
   }
   let state = ''
   const last = new T.Vector3(Infinity, 0, 0)
   /** How far round `last` the detailed plants reach, and how far any plant is drawn at all. */
   let reach = 0,
-    drawn = 0
-  // True when every form is sent to the card whether or not it has a plant to draw (`steady`, below).
-  let steady = false
+    drawn = 0,
+    held: Frame | undefined
   /** True once a frame has been asked for: the sheet is drawn for the one after it. */
   let asked = false
-  function fill(mesh: T.InstancedMesh | undefined, set: Set, keep: (i: number) => boolean) {
+  /** Hands a mesh the plants it is to draw. With `depth`, the nearest go first: a crown behind another is then hidden before it is shaded. */
+  function fill(mesh: T.InstancedMesh | undefined, set: Set, keep: (i: number) => boolean, depth?: (i: number) => number) {
     if (!mesh) return
     let n = 0
+    const kept = set.of.map((_, i) => i).filter(keep)
+    if (depth) {
+      const far = new Map(kept.map((i) => [i, depth(i)]))
+      kept.sort((a, b) => far.get(a)! - far.get(b)!)
+    }
     const stand = mesh.geometry.getAttribute('stand') as T.InstancedBufferAttribute
     const to = mesh.instanceMatrix.array as Float32Array,
       colours = mesh.instanceColor!.array as Float32Array,
       stands = stand.array as Float32Array
-    for (let i = 0; i < set.of.length; i++) {
-      if (!keep(i)) continue
+    for (const i of kept) {
       to.set(set.matrices.subarray(i * 16, i * 16 + 16), n * 16)
       colours.set(set.tints.subarray(i * 3, i * 3 + 3), n * 3)
       stands.set(set.stands.subarray(i * 4, i * 4 + 4), n * 4)
@@ -1637,35 +1689,41 @@ export function flora(plants: Plant[], ground = 0.5) {
     /**
      * Draws the plants within `radius` metres of `centre` in detail when `on`, and the rest
      * plainly. With `only`, plants well outside that view are not drawn at all, which is right for
-     * the map, whose camera sees no farther than its frame, and wrong for an eye at street level.
+     * the map, whose camera sees no farther than its frame, and wrong for an eye at street level:
+     * 'street' gives it the far ones as single masses. With `frame`, detail stops at the edges of the view.
      * Returns true when plants changed hands, so the caller can redraw its shadows.
      */
-    detail(on: boolean, centre: T.Vector3, radius: number, only = false) {
+    detail(on: boolean, centre: T.Vector3, radius: number, only: boolean | 'street' = false, frame?: Frame) {
       // The first picture is not kept waiting for the leaves, and the next has them.
       const leaved = (on || asked) && leavesReady()
       asked = true
       // Detailed plants reach a little past the view, and no farther than a detailed plant can be told from a plain one.
       const wanted = on ? Math.min(900, radius * 1.15 + 40) : 0
       // What stands outside the view still throws its shade into it, so the drawn ground is wider than the view.
-      const needed = only ? radius * 1.1 + 50 : Infinity
-      const next = on ? 'near' : only && radius > farOff ? 'dot' : only && radius > shrubsOff ? 'trees' : 'far'
+      const needed = only === true ? radius * 1.1 + 50 : Infinity
+      const next = on ? 'near' : only === true && radius > farOff ? 'dot' : only === true && radius > shrubsOff ? 'trees' : 'far'
       const moved = last.distanceTo(centre)
       const fits = needed === Infinity ? drawn === Infinity : needed + moved <= drawn && drawn < needed * 2.4 + 200
-      if (next === state && fits && (!on || (moved < wanted * 0.12 && Math.abs(wanted - reach) < reach * 0.15))) return leaved
+      const turned = !!frame && !!held && Math.abs(((frame.bearing - held.bearing + 540) % 360) - 180) + Math.abs(frame.tilt - held.tilt) > 6
+      if (next === state && fits && (!on || (!turned && !frame === !held && moved < (frame ? 14 : wanted * 0.12) && Math.abs(wanted - reach) < reach * (frame ? 0.05 : 0.15)))) return leaved
+      held = on ? frame : undefined
+      share = leafShare(frame?.sharp)
+      for (const trim of trims) trim()
       state = next
       last.copy(centre)
       reach = wanted
-      drawn = only ? needed * 1.35 + 60 : Infinity
+      drawn = only === true ? needed * 1.35 + 60 : Infinity
+      // An eye on the street has the whole island before it, most of it behind the first houses.
+      const street = only === 'street'
       for (const set of sets) {
         const away = (i: number) => Math.hypot(set.of[i].x - centre.x, set.of[i].z - centre.z)
         const seen = (i: number) => drawn === Infinity || away(i) < drawn
-        fill(set.near, set, (i) => on && away(i) < wanted)
-        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && seen(i) && !(on && away(i) < wanted))
-        if (set.dot) {
-          set.dot.count = next === 'dot' ? set.dot.instanceMatrix.count : 0
-          set.dot.visible = steady || next === 'dot'
-        }
+        const close = (i: number) => on && away(i) < wanted && (!frame || framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z))
+        const turn = ((frame?.bearing ?? 0) * Math.PI) / 180
+        fill(set.near, set, close, frame && ((i) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn)))
+        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && seen(i) && !close(i) && !(street && away(i) > massOff))
       }
+      for (const show of masses) show(next === 'dot' ? 'all' : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : 'none')
       return true
     },
     /**
