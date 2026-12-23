@@ -8,7 +8,7 @@ for (const width of [1440, 390, 320]) {
     await page.goto('/stories/island')
     const links = page.locator('.stories h2 a')
     await expect(links).toHaveCount(13)
-    await expect(links.first()).toContainText('disappearance of D. P. Davis')
+    await expect(links.first()).toContainText('disappearance of developer D. P. Davis')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     const paths = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')))
     expect(new Set(paths).size).toBe(13)

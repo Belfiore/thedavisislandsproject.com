@@ -11,6 +11,7 @@ import { Header } from '@/components/header'
 import type { Metadata, Viewport } from 'next'
 import { Brand } from '@/components/brand'
 import { FooterInvite } from '@/community/invite'
+import { FragmentHistory } from '@/components/fragment-history'
 import Link from 'next/link'
 const title = 'The Davis Islands Project'
 export const metadata: Metadata = {
@@ -26,6 +27,8 @@ export const metadata: Metadata = {
 }
 export const viewport: Viewport = { themeColor: '#114933' }
 // The footer's three groups. The share link (local edition only) and the map credit sit under them.
+// The links are not prefetched. Otherwise the footer coming into view would fetch each one's page
+// data and code, Explore's included, on any page read to the end; they load when followed instead.
 const footerGroups: [string, [string, string][]][] = [
   [
     'Explore',
@@ -64,8 +67,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a className="skip" href="#main">
           Skip to content
         </a>
+        <FragmentHistory />
         <Header />
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
         <footer className="siteFooter">
           <div className="footTop">
             <div className="footBrand">
@@ -79,7 +85,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   <ul>
                     {links.map(([label, href]) => (
                       <li key={href}>
-                        <Link href={href}>{label}</Link>
+                        <Link href={href} prefetch={false}>
+                          {label}
+                        </Link>
                       </li>
                     ))}
                   </ul>

@@ -6,6 +6,7 @@ import media from '@/content/storyMedia.generated.json'
 import { required, source } from '@/content/evidence'
 import { StoryArt } from './story-art'
 import { ArchiveImage } from './archive-image'
+import { LeadImage } from './lead-image'
 export function Photo({
   id,
   compact = false,
@@ -59,14 +60,12 @@ export function StoryFigure({
   lead?: boolean
 }) {
   const item = required(media, id)
-  const picture = (
-    <img
-      src={item.image}
-      alt={item.alt}
-      width={item.width}
-      height={item.height}
-      loading={lead ? 'eager' : 'lazy'}
-    />
+  const attrs = { src: item.image, alt: item.alt, width: item.width, height: item.height }
+  // A lead picture loads at once on its own page, and only there (LeadImage).
+  const picture = lead ? (
+    <LeadImage {...attrs} loading="eager" />
+  ) : (
+    <img {...attrs} loading="lazy" />
   )
   return (
     <figure

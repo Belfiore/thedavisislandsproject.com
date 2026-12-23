@@ -6,6 +6,7 @@
 // each number in a paragraph appears in a record it cites, and that the copy keeps the house voice.
 import data from './creation.generated.json'
 import { itemById } from './branding'
+import { dayText } from './dates'
 
 export type EvidenceClass =
   | 'verified_primary_fact'
@@ -49,60 +50,9 @@ export const evidenceText: Record<EvidenceClass, string> = {
 }
 
 // ---- Dates -----------------------------------------------------------------------------------------
-const months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
-/** "1924-10-04" → "October 4, 1924"; "1924-12" → "December 1924"; "1913" → "1913". */
-export function dayText(date: string) {
-  const [y, m, d] = date.split('-')
-  if (d) return `${months[+m - 1]} ${+d}, ${y}`
-  if (m) return `${months[+m - 1]} ${y}`
-  return y
-}
-/** The day before an exclusive ISO end, at the same precision. */
-function lastIncluded(end: string) {
-  const parts = end.split('-').map(Number)
-  if (parts.length === 3) {
-    const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] - 1))
-    return d.toISOString().slice(0, 10)
-  }
-  if (parts.length === 2) return parts[1] === 1 ? `${parts[0] - 1}-12` : `${parts[0]}-${String(parts[1] - 1).padStart(2, '0')}`
-  return String(parts[0] - 1)
-}
-/**
- * An event's date as a reader says it. Intervals are inclusive of the start and exclusive of the end,
- * so a "range" from 1924-10-13 to 1924-10-15 reads "October 13 to 14, 1924".
- */
-export function eventDate(start: string, end: string | null, precision: string) {
-  if (precision === 'approximate') return 'About ' + dayText(start)
-  if (precision !== 'range' || !end) return dayText(start)
-  const last = lastIncluded(end)
-  if (last === start) return dayText(start)
-  const [y1, m1, d1] = start.split('-')
-  const [y2, m2, d2] = last.split('-')
-  if (d1 && d2 && y1 === y2 && m1 === m2) return `${months[+m1 - 1]} ${+d1} to ${+d2}, ${y1}`
-  if (d1 && d2 && y1 === y2) return `${months[+m1 - 1]} ${+d1} to ${months[+m2 - 1]} ${+d2}, ${y1}`
-  return `${dayText(start)} to ${dayText(last)}`
-}
-export const precisionText: Record<string, string> = {
-  day: 'Exact day',
-  month: 'Month',
-  year: 'Year',
-  range: 'Range',
-  approximate: 'Approximate',
-  unknown: 'Unknown',
-}
+// The date helpers live in dates.ts, shared with the island timeline. Re-exported here so existing
+// imports keep working.
+export { months, dayText, lastIncluded, eventDate, precisionText } from './dates'
 
 // ---- Photographs -----------------------------------------------------------------------------------
 export type SeriesPhoto = import('@/components/creation/photos').SeriesPhoto & {
@@ -546,8 +496,8 @@ export const chapters: Chapter[] = [
     lead: ['ast-2204'],
     era: '1924',
     related: [
-      { href: '/stories/first-land-sale', label: 'Sold twice before the land was dry' },
-      { href: '/stories/1954-city-auction', label: 'The park Tampa sold by the lot' },
+      { href: '/stories/first-land-sale', label: 'The first Davis Islands land sale' },
+      { href: '/stories/1954-city-auction', label: 'Tampa auctions lots from an unbuilt park' },
     ],
     blocks: [
       {
@@ -618,8 +568,8 @@ export const chapters: Chapter[] = [
     lead: ['ast-9903', 'ast-9904', 'ast-9905', 'ast-9906', 'ast-9907'],
     era: '1925',
     related: [
-      { href: '/stories/two-hotel-sites', label: 'The hotel that vanished from the picture' },
-      { href: '/stories/davis-islands-coliseum', label: 'The last crowd at the Davis Islands Coliseum' },
+      { href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol Hotel' },
+      { href: '/stories/davis-islands-coliseum', label: 'The Davis Islands Coliseum, from opening to fire' },
     ],
     blocks: [
       {
@@ -751,8 +701,8 @@ export const chapters: Chapter[] = [
     lead: ['ast-9908'],
     era: '1926',
     related: [
-      { href: '/stories/disappearance-of-d-p-davis', label: 'The disappearance of D. P. Davis' },
-      { href: '/stories/1926-real-estate-bust', label: 'The year Davis Islands ran out of buyers' },
+      { href: '/stories/disappearance-of-d-p-davis', label: 'The disappearance of developer D. P. Davis' },
+      { href: '/stories/1926-real-estate-bust', label: 'When Davis Islands ran out of buyers' },
     ],
     blocks: [
       {

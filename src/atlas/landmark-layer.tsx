@@ -279,8 +279,8 @@ function PlaceRow({
 /**
  * The one list of places on the map: a search, the categories of /places, every landmark with its
  * status in the year shown, every event with its date, and every other place of the neighbourhood
- * directory, those on the map of the year first. On a phone it folds to a pill over the map, so the
- * map has the screen.
+ * directory, those on the map of the year first. On a phone it is in the Places sheet. The `floating`
+ * variant, the pill it folded to over the map, is shown at no width since then (phone.css).
  */
 export function LandmarkDirectory({
   variant,
@@ -316,7 +316,7 @@ export function LandmarkDirectory({
   memories?: Memories
 }) {
   const [open, setOpen] = useState(false)
-  // A point chosen on the map opens the list on a phone, where it is folded.
+  // A point chosen on the map opens the list where it is folded.
   useEffect(() => {
     if (filter.spot) setOpen(true)
   }, [filter.spot])

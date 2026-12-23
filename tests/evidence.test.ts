@@ -4,6 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import About from '../src/app/about/page'
+import { directory } from '../src/content/directory'
 import { Evidence } from '../src/components/evidence'
 import { BusinessRecord } from '../src/components/commercial'
 import { PeriodRecord } from '../src/atlas/period'
@@ -23,6 +24,7 @@ import { places, yearStops } from '../src/content/records'
 import media from '../src/content/storyMedia.generated.json'
 import { essays } from '../src/content/essays'
 import { stories } from '../src/content/stories'
+import { photo as seriesPhoto } from '../src/content/interwar'
 import spatial from '../src/content/spatial.generated.json'
 
 const labels: Record<string, string> = {
@@ -278,6 +280,11 @@ test('every story has its own URL, a complete essay and reviewed photographs', (
       if (passage.furtherReading)
         assert.ok(source(passage.furtherReading.id).href.startsWith('https://'))
       if (passage.photo) images.push(passage.photo)
+      if (passage.seriesPhoto) {
+        const item = seriesPhoto(passage.seriesPhoto)
+        assert.ok(item.src.startsWith('https://'), passage.seriesPhoto)
+        assert.ok(item.credit && item.page.startsWith('https://'), passage.seriesPhoto)
+      }
     }
     for (const id of figures) {
       const entry = media.find((a) => a.id === id)
@@ -301,6 +308,7 @@ test('every story has its own URL, a complete essay and reviewed photographs', (
 
 test('the illustrated About timeline keeps the formal names and cited history', () => {
   const html = renderToStaticMarkup(createElement(About))
+  assert.match(html, new RegExp(directory.length + ' places'))
   const timeline = html.split('class="abTime"')[1].split('</section>')[0]
   audit(timeline)
   // Six moments in the owner's wording (2026-12-21). The first two keep the catalog's records; the

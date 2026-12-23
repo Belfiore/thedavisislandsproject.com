@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, Compass } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { collection } from '@/content/photographs'
-import { places } from '@/content/records'
+import { directory } from '@/content/directory'
 import { Evidence, Observation } from '@/components/evidence'
 import { claim, source } from '@/content/evidence'
 import { seriesClaim, seriesSource } from '@/content/creation'
@@ -571,7 +571,7 @@ export default function About() {
           <h2>What’s here so far</h2>
           <p>
             There’s a lot more to come. Today you’ll find {collection.length} photographs,{' '}
-            {places.length} places and {stories.length} stories. We’re adding to them as we track
+            {directory.length} places and {stories.length} stories. We’re adding to them as we track
             down more pictures, addresses and dates.
           </p>
           <p>
@@ -610,8 +610,10 @@ export default function About() {
           <p>
             On today’s map the light follows the time of day in Tampa, or a time you choose. The
             sun’s height and direction, sunrise and sunset are computed for the date. {illustrative}{' '}
-            Nothing that moves is a real car, boat, aircraft or person, none is labelled, and none
-            is drawn for an earlier year. Aircraft and helicopters are drawn far more often than
+            Nothing that moves there is a real car, boat, aircraft or person, none is labelled, and
+            none is drawn for an earlier year. The one figure that moves in an earlier year is Helen
+            Wainwright, drawn swimming around the islands in 1926: an illustration, not her recorded
+            course. Aircraft and helicopters are drawn far more often than
             they fly: an aircraft is always in the circuit at Peter O. Knight Airport, a helicopter
             lands at Tampa General every few minutes, and helicopter tours circle the island toward
             sunset. None follows a schedule or stands for any operator. The two rooftop pads are
@@ -622,8 +624,10 @@ export default function About() {
             and go on the atlas’s own hours. None is a real ship or any line’s, and no sailing list
             was read. The shores beyond the island and the channel the ships keep to are drawn from
             NOAA’s nautical charts and are not for navigation. Seen from
-            far off, everything that moves is drawn larger than life so that it can be found. The
-            time panel has a switch that turns all of it off.{' '}
+            far off, everything that moves is drawn larger than life so that it can be found. On a
+            device set to reduce motion it all stands still, and{' '}
+            <Link href="/explore?life=0">the map can be opened without it</Link>: the swimmer of
+            1926 is then drawn but does not move.{' '}
             Only the street lamps the Village survey records as lanterns or cobra heads glow after
             dark. No other lamp on the island is mapped, so none is lit. A lit window on a house or
             a block of flats is drawn by rule on a wall with no recorded windows: it marks neither a

@@ -1,3 +1,8 @@
+## 2026-12-22 - Catalog schema fix for batch 131xx
+
+- CI `test_catalog_validates` failed because GitHub's Python has `jsonschema` installed, so schema checks ran. Local runs without that package had skipped those checks.
+- Corrected `research/timeline-gaps-131xx/catalog/`: `src-13108` and `src-13109` `date_published` null; `src-13112` `access_status` `partial` with the later HTTP 404 kept in `reliability_notes`; `clm-13101`..`clm-13113` `precision` `unknown` (no start/end bounds); photograph assets now cite item-page sources `src-13113`..`src-13139`.
+
 ## 2026-12-22 - Timeline gap research, second pass (Batch 131xx)
 
 - **Branch:** research/timeline-gaps-131xx, from the head of research/timeline-gaps-130xx (1d79957, PR #66, unmerged).
@@ -585,3 +590,10 @@ Topic package research/waterfront/ (16 sources, 3 orgs, 7 places, 10 buildings, 
 - **Records added:** src-10101 to src-10105, ast-10101 to ast-10103, clm-10101 to clm-10103 in research/village-photo-fill/catalog/.
 - **Index:** new credited-link exteriors for bld-0019 (Bank OZK, ast-10101), bld-0034 (Kiki's, ast-10102), bld-0021 (Thai Island 2010, ast-10103). Image addresses added to ast-9807 (bld-0023, bld-0025) and ast-9808 (bld-0020). No main photo changed.
 - **Limits:** no open photo found for the 12 name-plate buildings. gandy_commercial harvested only in part. KartaView images unreachable. Florida Memory 403.
+
+## 2026-12-23: Archival photo sweep (batch 132xx)
+
+- **Scope:** Overnight sweep for archival photographs of under-illustrated landmarks, with the Coliseum, the Country Club and the Village as priorities, plus the two Old Tampa Photos pages Seb named (1924 sales brochure, Davis Islands index).
+- **Records added:** research/archival-photo-sweep-132xx/: src-13201..src-13209, ast-13201..ast-13773 (573 link-only assets: 535 rights-cleared, 22 brochure page images link-only with underlying public domain, 16 unsettled), clm-13201..clm-13203. Brochure page catalog, OTP index image inventory, photo gap audit.
+- **Findings:** Cleared photographs for the Coliseum building bld-0006 went from 0 to 16, the Country Club plc-9502 from 2 to 60, the Village plc-9504 from 0 to 23. The brochure copyright page prints 1925, not 1924 (cfl-1321). The OTP Davis Islands index still has the same 31 entries already cataloged as ast-11001..ast-11031.
+- **Limits:** Florida Memory and LOC returned HTTP 403. USF search returned 403; OAI-PMH used. USF gandy_commercial and later sets not yet screened. Mapping is by title unless noted.

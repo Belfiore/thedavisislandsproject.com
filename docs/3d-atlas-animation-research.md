@@ -26,7 +26,7 @@ And map life (`src/atlas/life`) draws things that move, from the same schedule:
 
 Everything is a pure function of the time and a fixed seed: the same time gives the same island. Nothing is a count, a log, a schedule or a live position.
 
-The atlas says so on the page: "Movement, time-of-day activity and night lights are illustrative: the cars, boats, people and aircraft show plausible activity on today’s roads and waterways from described and assumed daily patterns, not counts, logs, a schedule or live tracking."
+The About page says so, and Map help on the map says it in fewer words: "Movement, time-of-day activity and night lights are illustrative: the cars, boats, people and aircraft show plausible activity on today’s roads and waterways from described and assumed daily patterns, not counts, logs, a schedule or live tracking."
 
 ## The daily patterns
 
@@ -86,7 +86,7 @@ The weekend's shape is an assumption: no commute, a later start, and a lower lat
 - Helicopter tours lift from the middle of a mapped apron at the airport, because the map shows no helipad there, and fly round the island over the water.
 - Past years show none of this: time of day applies only when the year control is on the record's present year.
 - With reduced motion, a change of time puts things where they are at that time and nothing moves continuously.
-- With map life switched off, in fixed mode (`?at=fixed`) and in the walk view, nothing that moves is drawn or worked out.
+- With map life left out (`?life=0`), in fixed mode (`?at=fixed`) and in the walk view, nothing that moves is drawn or worked out.
 
 ## The sun
 

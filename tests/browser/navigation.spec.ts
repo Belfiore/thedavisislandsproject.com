@@ -109,9 +109,11 @@ test('Explore gathers the 3D map, the Village and the list of every place, and m
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/about')
   const nav = page.getByRole('navigation', { name: 'Main' })
-  // The Village and the list of places are no longer links of their own in the row.
+  // The Village and the list of places are no longer links of their own in the row. The island
+  // timeline follows the Explore group.
   expect(await nav.evaluate((el) => [...el.children].filter((c) => c.matches('a')).map((a) => a.getAttribute('href')))).toEqual([
     '/',
+    '/timeline',
     '/houses',
     '/values',
     '/branding',
@@ -156,6 +158,16 @@ test('Explore gathers the 3D map, the Village and the list of every place, and m
   await button.click()
   await expect(panel.getByRole('link', { name: /The Village/ })).toHaveAttribute('aria-current', 'true')
   await expect(page.locator('[data-nav-group="stories"]')).not.toHaveAttribute('data-current', /.+/)
+})
+
+test('Skip to content moves focus to the main landmark', async ({ page }) => {
+  await offline(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/about')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main#main')).toBeFocused()
 })
 
 test('without scripts, Explore is a link to the 3D map', async ({ browser }) => {

@@ -5,6 +5,7 @@ import { source } from '@/content/evidence'
 import { essays } from '@/content/essays'
 import { siteOf } from '@/content/story-places'
 import { Photo, StoryCover, StoryFigure } from '@/components/archive'
+import { StorySeriesPhoto } from '@/components/story-series-photo'
 import { CrashPhotos } from '@/components/crash-photos'
 import { Evidence } from '@/components/evidence'
 import { Share } from '@/components/share'
@@ -16,6 +17,8 @@ import { directory } from '@/content/directory'
 import { refsForEntry } from '@/resident-stories/entity-refs'
 import type { LinkRef } from '@/resident-stories/types'
 import { LinkedVideos } from '@/components/linked-videos'
+import { cardsForStory } from '@/content/timeline'
+import { timelineHref } from '@/content/timeline-index'
 type Props = { params: Promise<{ slug: string }> }
 async function get({ params }: Props) {
   const { slug } = await params
@@ -34,6 +37,7 @@ export default async function Read(props: Props) {
   const next = stories[(stories.indexOf(s) + 1) % stories.length]
   // A story pinned on the map opens there, beside its place, in its card (story-places.ts).
   const pinned = siteOf(s)
+  const onTimeline = cardsForStory(s.slug)
   return (
     <article className="reading wrap essay">
       <Link href="/stories/island" className="back">
@@ -43,16 +47,28 @@ export default async function Read(props: Props) {
       <p className="eyebrow">{s.topic}</p>
       <h1>{s.title}</h1>
       <p className="deck">{s.deck}</p>
+      {onTimeline.length > 0 && (
+        <ul className="timelineLinks">
+          {onTimeline.map((m) => (
+            <li key={m.slug}>
+              <Link className="textlink" href={timelineHref(m.slug)} prefetch={false}>
+                On the island timeline: {m.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       <StoryCover story={s} />
       <div className="storyEvidence">
         {passages.map(
           (
-            { heading, photo, figure, paragraphs, references, furtherReading, relatedStory },
+            { heading, photo, figure, seriesPhoto, paragraphs, references, furtherReading, relatedStory },
             index,
           ) => (
             <div className="passage" key={index}>
               {figure && <StoryFigure id={figure} />}
               {photo && <Photo id={photo} />}
+              {seriesPhoto && <StorySeriesPhoto id={seriesPhoto} />}
               {heading && <h2>{heading}</h2>}
               {paragraphs.map((text) => (
                 <p key={text}>{text}</p>
@@ -91,7 +107,7 @@ export default async function Read(props: Props) {
             {s.id === 'S013' ? 'Visit the event record for this crash' : 'Visit the event record for this landing'}
           </Link>
         )}
-        {s.id === 'S004' && <LinkedVideos slug={s.slug} embed />}
+        <LinkedVideos slug={s.slug} embed={['S001', 'S003', 'S004', 'S012'].includes(s.id)} />
         {s.id === 'S013' && <CrashPhotos />}
         {['S003', 'S005'].includes(s.id) && (
           <Link className="textlink" href="/village/records">

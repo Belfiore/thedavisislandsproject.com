@@ -10,6 +10,7 @@ import { BookOpen } from 'lucide-react'
 import { landmarkBySlug, stateAt, viewOf, type LandmarkView } from '@/content/landmark-catalog'
 import { eventGroundAt, landAt, landmarksAt } from '@/content/island-state'
 import { siteOf, storiesIn, storySites, type StoryAnchor } from '@/content/story-places'
+import { swimCaption, swimSlug, swimYear } from './wainwright'
 import { stories, type Story } from '@/content/stories'
 import { RecordDrawer } from '@/components/record/drawer'
 import { RecordSection, Related } from '@/components/record/parts'
@@ -170,6 +171,13 @@ export function StoryCard({
       data={{ 'data-story-card': story.slug }}
     >
       <p className="storyDeck">{story.deck}</p>
+      {story.slug === swimSlug && (
+        <p className="drawerNote" data-wainwright-story>
+          {year === swimYear
+            ? swimCaption
+            : 'She is drawn on the 1926 map only, as a swimmer around the islands. The newspaper report gives no surveyed course, and its date is the paper\'s, not the swim\'s.'}
+        </p>
+      )}
       <p className="storyActions">
         <Link className="primary" href={'/stories/' + story.slug} data-story-read={story.slug}>
           <BookOpen size={18} aria-hidden="true" /> Read the story

@@ -19,7 +19,7 @@ test('the overview shows both collections and links to each in full', async ({ p
   // A selection, in the collection's own order, not the whole list.
   const picks = island.locator('.stories h3 a')
   await expect(picks).toHaveCount(3)
-  await expect(picks.first()).toContainText('disappearance of D. P. Davis')
+  await expect(picks.first()).toContainText('disappearance of developer D. P. Davis')
   await expect(island.getByRole('link', { name: 'All 13 Island Stories' })).toHaveAttribute('href', '/stories/island')
   await expect(island.getByRole('link', { name: /Creation & Land Boom/ })).toHaveAttribute(
     'href',
@@ -40,10 +40,8 @@ test('the overview shows both collections and links to each in full', async ({ p
 
 // The fixture is shared by the whole run, and resident-stories.spec.ts publishes into it, so in a
 // full run this sees the list; run alone it sees the invitation. Each state is checked.
-// Both test servers serve pages from one build, and Next keeps regenerated pages in
-// .next/server/route-cache, which they share. Once this test has regenerated the overview on the
-// fixture server, the hosted check above sees that copy until the next build, so rebuild before
-// running this file again.
+// The overview it regenerates stays on the fixture server: each server serves its own copy of the
+// build (playwright.config.ts), so the hosted check above passes on every run without a rebuild.
 test('with the service on, Resident Stories shows what is published or invites the first story', async ({ page }) => {
   test.skip(!!process.env.TEST_URL, 'Requires the disposable, test-only Resident Stories fixture.')
   await offline(page)
@@ -94,6 +92,14 @@ for (const width of [1440, 768, 390, 320]) {
 
 test('the sitemap lists the Stories overview, both collections and the visual identity page', async ({ request }) => {
   const xml = await (await request.get(hosted + '/sitemap.xml')).text()
-  for (const path of ['/stories', '/stories/island', '/stories/residents', '/branding', '/about/branding'])
+  for (const path of [
+    '/stories',
+    '/stories/island',
+    '/stories/residents',
+    '/stories/residents/guidelines',
+    '/branding',
+    '/about/branding',
+    '/places/220-east',
+  ])
     expect(xml, path).toContain(`${path}</loc>`)
 })

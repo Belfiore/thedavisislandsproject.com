@@ -134,7 +134,7 @@ function Statement({
     >
       {site && (
         <p className="eyebrow" data-building={site.id}>
-          {site.name.split(',')[0].split(' (')[0]} · {site.id}
+          {site.name.split(',')[0].split(' (')[0]}
         </p>
       )}
       {row.id === 'clm-0010' && <p className="eyebrow">Small island · Map label</p>}

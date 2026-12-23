@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { toRecord } from './timeline'
 
 // The photographs on the explorer's sheet and the full-viewport gallery they open. Archive images are
 // refused here, as the library refuses this browser, so every case also covers a failed load.
@@ -47,7 +48,7 @@ test('browsing photographs keeps the place, year, address and sidebar scroll, an
   await page.keyboard.press('ArrowRight')
   await expect(level).toHaveText('100%')
   // The change is announced.
-  await expect(gallery.locator('.pvCaption [aria-live]')).toContainText(/Photograph \d+ of \d+/)
+  await expect(gallery.locator('.pvCaption [aria-live="polite"]')).toContainText(/Photograph \d+ of \d+/)
   await page.keyboard.press('Escape')
   await expect(gallery).toHaveCount(0)
   await expect(drawer).toBeVisible()
@@ -131,7 +132,7 @@ test('a place keeps its photographs to its year, and the gallery never writes to
   ).toBeVisible()
   // Two prints were taken by 1926; the 1952 ones wait for 1952.
   await expect(sheet.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '2')
-  await page.getByRole('button', { name: '1952', exact: true }).click()
+  await toRecord(page, '1952')
   await expect(sheet.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '4')
   const address = page.url()
   await sheet.getByRole('button', { name: 'View all 4 photographs' }).click()

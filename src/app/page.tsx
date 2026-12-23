@@ -5,15 +5,18 @@ import { StoryList } from '@/components/archive'
 import { VillageStrip } from '@/components/building-card'
 import { HomeInvitation } from '@/community/invite'
 import { HomeStorms } from '@/components/storms/home'
+import { HomeTimeline } from '@/components/home-timeline'
 import { IntroSplash } from '@/components/intro-splash'
 import { HeroPins, IconicPlaces, LandmarkHost } from '@/components/landmarks/home'
 import { IslandVoices } from '@/components/resident-stories/home-voices'
 import { HomeAbout, HomeWays } from '@/components/home'
+import { LeadImage } from '@/components/lead-image'
 import './home.css'
 export const metadata = { alternates: { canonical: '/' } }
 // Static. Resident stories come from the shared story cache, refreshed on every publish.
-// Below the hero: what the project is, four ways in, Island Stories, Resident Stories, places,
-// the Village, storms, and (local edition only) the invitation to share a memory.
+// Below the hero: what the project is, four ways in, the island timeline's six eras, Island Stories,
+// Resident Stories, places, the Village, storms, and (local edition only) the invitation to share a
+// memory.
 export const revalidate = 600
 export default function Home() {
   return (
@@ -21,7 +24,8 @@ export default function Home() {
       <IntroSplash />
       <section className="cover">
         <div className="art">
-          <img
+          {/* Preloaded by this page's HTML only, not by the pages that prefetch it (LeadImage). */}
+          <LeadImage
             src="/island.webp"
             alt="Illustrated view across Davis Islands toward Tampa, based on geography © OpenStreetMap contributors"
             fetchPriority="high"
@@ -58,6 +62,7 @@ export default function Home() {
       </section>
       <HomeAbout />
       <HomeWays />
+      <HomeTimeline />
       <section className="wrap featured" aria-labelledby="home-island-stories">
         <div className="sectionHead">
           <h2 id="home-island-stories">Island Stories</h2>

@@ -4,6 +4,7 @@ import { chapterHref, chapters, photo, series } from '@/content/creation'
 import { ChapterRail } from '@/components/creation/series'
 import { SeriesFigure, SeriesViewer } from '@/components/creation/photos'
 import { MasterTimeline } from '@/components/creation/timeline'
+import { LinkedVideos } from '@/components/linked-videos'
 
 export const metadata = {
   title: `${series.title}, ${series.years}`,
@@ -45,6 +46,7 @@ export default function Series() {
           </li>
         ))}
       </ol>
+      <LinkedVideos slug="creation-1924-1926" embed />
       <section className="seriesAppendix" aria-labelledby="timeline-title">
         <p className="eyebrow">Appendix</p>
         <h2 id="timeline-title">Master timeline, 1860 to 1934</h2>

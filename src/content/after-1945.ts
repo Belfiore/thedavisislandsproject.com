@@ -107,7 +107,15 @@ export const seriesSources: SeriesSource[] = [
     href: 'https://dicivic.org/davis-islands-golf-course',
     repository: 'Davis Islands Civic Association',
     date: '2007',
-    note: 'Rodney Kite-Powell. Already catalogued as src-9505.',
+    note: 'Rodney Kite-Powell. Already catalogued as src-9505. This essay says the city owned the course. The 1956 Florida Supreme Court opinion says otherwise.',
+  },
+  {
+    id: 'src-burnham-1956',
+    title: 'Burnham v. Davis Islands, Inc., 87 So. 2d 97 (Fla. 1956)',
+    href: 'https://www.courtlistener.com/opinion/1934163/burnham-v-davis-islands-incorporated/',
+    repository: 'Supreme Court of Florida, via CourtListener',
+    date: '1956-03-16',
+    note: 'Opinion of Justice O\'Connell, decided March 16, 1956. Read December 22, 2026, on CourtListener, OpenJurist and HallApproved. The court says Davis Islands, Inc. operated the golf course until December 31, 1954, and that the plat was recorded April 29, 1955.',
   },
   {
     id: 'src-9511',
@@ -282,10 +290,18 @@ export const seriesClaims: SeriesClaim[] = [
   {
     id: 'clm-9512',
     value:
-      'Nine-hole, 3,060-yard Davis Islands Golf Course designed by A.W. Tillinghast; opened December 31, 1928; fell into disrepair under city ownership and closed in the mid-1950s when subdivided into the Byars-Thompson residential addition.',
-    citation: 'Kite-Powell via dicivic.org/davis-islands-golf-course. Catalogued as clm-9512.',
+      'Kite-Powell writes that the nine-hole, 3,060-yard Davis Islands Golf Course, designed by A. W. Tillinghast, opened December 31, 1928, fell into disrepair after the city owned it, and became the Byars-Thompson addition in the mid-1950s. He also writes that Leland Hawes played the course in the early 1950s.',
+    citation: 'Kite-Powell via dicivic.org/davis-islands-golf-course. Catalogued as clm-9512. City ownership is contradicted by Burnham v. Davis Islands, Inc. (1956).',
     evidence_class: 'corroborated_fact',
     source_refs: ['src-9505'],
+  },
+  {
+    id: 'clm-after-golf-court',
+    value:
+      'Burnham v. Davis Islands, Inc., decided March 16, 1956, says Davis Islands, Inc. operated the golf course until December 31, 1954. On April 29, 1955, Davis Islands, Inc., Byars-Thompson, Inc., and Alfred and Bernice Dana recorded a plat dividing that area. The trial court, quoted in the opinion, found that the City of Tampa never took possession and treated the land as private property. Burnham said he had heard rumors of subdivision as early as 1950.',
+    citation: 'Burnham v. Davis Islands, Inc., 87 So. 2d 97 (Fla. 1956).',
+    evidence_class: 'verified_primary_fact',
+    source_refs: ['src-burnham-1956'],
   },
   {
     id: 'clm-after-golf-theory',
@@ -472,12 +488,19 @@ export const seriesConflicts: SeriesConflict[] = [
     reason: 'News copy and the property record differ by one.',
     status: 'Open. The 2026 chapter does not pick a unit count.',
   },
+  {
+    id: 'cfl-after-golf-owner',
+    title: 'Who owned the golf course in the early 1950s',
+    sides: 'Kite-Powell writes that the course was public and owned by the city. Burnham v. Davis Islands, Inc. (1956) says Davis Islands, Inc. operated it until December 31, 1954, and quotes the trial court that the City of Tampa never took possession.',
+    reason: 'A later secondary essay and a 1956 court opinion do not agree.',
+    status: 'The series follows the court opinion for ownership and dates, and keeps Kite-Powell\'s account.',
+  },
 ]
 
 export const timeline: TimelineEvent[] = [
   { id: 'evt-0028', title: 'Frankland group buys Davis Islands, Inc.', start: '1945-10-22', end: '1945-10-23', precision: 'day', evidence_class: 'unverified_assertion', sources: ['src-0004'] },
   { id: 'evt-after-skelton', title: 'Betty Skelton Day air show at Peter O. Knight', start: '1948-07-11', end: '1948-07-12', precision: 'day', evidence_class: 'verified_primary_fact', sources: ['src-fm-1948'] },
-  { id: 'evt-9510', title: 'Golf course closed and subdivided into the Byars-Thompson addition', start: '1950', end: '1959', precision: 'decade', evidence_class: 'corroborated_fact', sources: ['src-9505'] },
+  { id: 'evt-9510', title: 'Golf course ran through December 31, 1954; Byars-Thompson plat recorded April 29, 1955', start: '1954-12-31', end: '1955-04-30', precision: 'range', evidence_class: 'verified_primary_fact', sources: ['src-burnham-1956'] },
   { id: 'evt-9519', title: 'Fire Station No. 17 opened', start: '1959-04', end: null, precision: 'month', evidence_class: 'corroborated_fact', sources: ['src-kite-1950s'] },
   { id: 'evt-9511', title: 'Mirasol Hotel converted to apartments', start: '1962', end: null, precision: 'year', evidence_class: 'corroborated_fact', sources: ['src-9509'] },
   { id: 'evt-after-berkeley', title: 'Berkeley Prep buys the Davis Islands Hotel and Islands Club', start: '1962', end: '1963', precision: 'year', evidence_class: 'corroborated_fact', sources: ['src-11003'] },
@@ -590,6 +613,22 @@ const photos: SeriesPhoto[] = [
     page: 'https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4242/',
     sources: ['src-9509'],
   },
+  {
+    id: 'ast-9515',
+    src: 'https://digitalcollections.hcplc.org/iiif/2/p15391coll1:8844/full/1200,/0/default.jpg',
+    alt: 'Palmerin Hotel at 115 East Davis Boulevard, November 16, 1926',
+    title: 'Palmerin Hotel at 115 East Davis Boulevard featuring its Moorish arched entrance (November 16, 1926)',
+    creator: 'Burgert Brothers',
+    date: 'November 16, 1926',
+    dateNote: 'The 1926 hotel, not the later Islands Club.',
+    repository: 'Tampa-Hillsborough County Public Library',
+    identifier: 'p15391coll1:8844',
+    rightsLabel: 'Public domain',
+    license: null,
+    credit: 'Burgert Brothers. Public domain. Tampa-Hillsborough County Public Library.',
+    page: 'https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8844/',
+    sources: ['src-otp-palmerin'],
+  },
 ]
 
 export const seriesLinks: SeriesLink[] = [
@@ -624,6 +663,17 @@ export const seriesLinks: SeriesLink[] = [
     rightsLabel: 'Link only. Video not copied into the site.',
     page: 'https://www.youtube.com/watch?v=-tHTEbdxzuE',
     note: 'News story with firefighters who were at the 2006 crash, around the television rebuild.',
+    assetType: 'video',
+  },
+  {
+    id: 'vid-2016-iteam',
+    title: 'I-Team: Peter O. Knight Airport has history of fatal crashes',
+    creator: 'Tampa Bay 28',
+    date: 'March 18, 2016',
+    repository: 'YouTube',
+    rightsLabel: 'Link only. Video not copied into the site.',
+    page: 'https://www.youtube.com/watch?v=_WWA46_wKxs',
+    note: 'News report on earlier fatal crashes at the airport, including the 2006 crash into this house. Linked, not downloaded.',
     assetType: 'video',
   },
   {
@@ -725,8 +775,8 @@ export const chapters: Chapter[] = [
     deck: 'A local company bought the unsold land in 1945. Within fifteen years most of the houses standing now were already up.',
     lead: ['ast-9527'],
     related: [
-      { href: '/stories/1954-city-auction', label: 'The park Tampa sold by the lot' },
-      { href: '/stories/east-davis-boulevard', label: 'The storefronts of East Davis' },
+      { href: '/stories/1954-city-auction', label: 'Tampa auctions lots from an unbuilt park' },
+      { href: '/stories/east-davis-boulevard', label: 'The storefronts of East Davis Boulevard' },
     ],
     blocks: [
       {
@@ -798,28 +848,38 @@ export const chapters: Chapter[] = [
     n: 2,
     slug: 'golf-course-to-houses',
     title: 'The golf course that became a neighborhood',
-    period: 'Early to mid 1950s',
-    deck: 'The nine-hole course on the south half of the island closed. Houses went up on the old fairways.',
+    period: '1954 to 1955',
+    deck: 'The nine-hole course on the south half of the island ran through December 31, 1954. A plat for houses followed on April 29, 1955.',
     lead: [],
     related: [{ href: '/stories/after-1945/the-island-fills-up', label: 'The island fills up after the war' }],
     blocks: [
       {
         kind: 'text',
-        heading: 'A public course in poor shape',
+        heading: 'A course in poor shape',
         paragraphs: [
-          'A. W. Tillinghast designed the nine-hole course. It covered 3,060 yards and opened on December 31, 1928. By the early 1950s the city owned it.',
-          'Leland Hawes, later a Tampa historian, played it then and recalled that it was not in good condition. Kite-Powell writes that the city did not keep it as a private club would have.',
+          'A. W. Tillinghast designed the nine-hole course. It covered 3,060 yards and opened on December 31, 1928.',
+          'Leland Hawes, later a Tampa historian, played it in the early 1950s and recalled that it was not in good condition. Kite-Powell writes that the city owned the course by then. The 1956 court opinion says Davis Islands, Inc. still operated it.',
         ],
-        refs: ['clm-9512', 'src-9505'],
+        refs: ['clm-9512', 'clm-after-golf-court', 'cfl-after-golf-owner', 'src-9505', 'src-burnham-1956'],
+      },
+      {
+        kind: 'text',
+        heading: 'Who ran the course',
+        paragraphs: [
+          'The Florida Supreme Court decided Burnham v. Davis Islands, Inc. on March 16, 1956. The opinion says Davis Islands, Inc. operated the golf course until December 31, 1954.',
+          'The trial court, quoted in that opinion, found that the City of Tampa never took possession. The city treated the land as private property. Players paid a green fee.',
+        ],
+        refs: ['clm-after-golf-court', 'cfl-after-golf-owner', 'src-burnham-1956'],
       },
       {
         kind: 'text',
         heading: 'Land that could be sold',
         paragraphs: [
           'Tampa was in another building boom, helped by the GI Bill and home air conditioning. Kite-Powell writes that a nine-hole course was expendable next to the profit in lots.',
-          'In the mid 1950s the course became the Byars-Thompson addition. Hundreds of houses went up on the old fairways, greens and tees. The catalog dates the closure and subdivision to the 1950s, without a single year.',
+          'On April 29, 1955, the owners recorded a plat dividing the golf course area. The owners named in the case were Davis Islands, Inc., Byars-Thompson, Inc., and Alfred and Bernice Dana. Kite-Powell writes that hundreds of houses went up on the old fairways, greens and tees.',
+          'Burnham told the court he had heard rumors of subdivision as early as 1950. Those rumors are not the closing date.',
         ],
-        refs: ['clm-9512', 'evt-9510', 'src-9505'],
+        refs: ['clm-9512', 'clm-after-golf-court', 'evt-9510', 'src-9505', 'src-burnham-1956'],
       },
       {
         kind: 'myth',
@@ -923,19 +983,20 @@ export const chapters: Chapter[] = [
     slug: 'islands-club-at-the-palmerin',
     title: 'The Islands Club at the Palmerin',
     period: '1964 to 1990',
-    deck: 'Bernie Little bought a 1925 hotel on East Davis and turned the lounge into the island’s night spot.',
-    lead: [],
-    related: [{ href: '/stories/two-hotel-sites', label: 'The hotel that vanished from the picture' }],
+    deck: 'Bernie Little bought a hotel on East Davis and turned the lounge into the island’s night spot.',
+    lead: ['ast-9515'],
+    related: [{ href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol Hotel' }],
     blocks: [
       {
         kind: 'text',
-        heading: 'A 1925 hotel with a new owner',
+        heading: 'A 1926 hotel with a new owner',
         paragraphs: [
-          'The Palmerin opened in 1926 at 115 East Davis Boulevard. It changed hands many times. Old Tampa Photos says that by mid-century it was known as the Hudson Manor Hotel.',
+          'The Palmerin opened in 1926 at 115 East Davis Boulevard on Davis Islands, a Tampa neighborhood in Hillsborough Bay. Burgert Brothers photographed the arched entrance that November. It changed hands many times. Old Tampa Photos says that by mid-century it was known as the Hudson Manor Hotel.',
           'In 1964 Tampa businessman Bernie Little bought it and renamed it the Davis Island Motor Hotel. He had owned the Davis Island Hotel on Biscayne and sold that building to Berkeley Prep.',
         ],
         refs: ['clm-after-palmerin', 'src-otp-palmerin'],
       },
+      { kind: 'figure', photos: ['ast-9515'] },
       {
         kind: 'text',
         heading: 'The Rose Room becomes the Islands Club',
@@ -1074,7 +1135,7 @@ export const chapters: Chapter[] = [
     period: 'June 12, 2006, and January 2007',
     deck: 'A King Air missed the runway, crossed the airport edge, and hit 629 E. Davis Blvd. A television show rebuilt the house.',
     lead: [],
-    related: [{ href: '/stories/f-4c-phantom-crash', label: 'The morning a Phantom came down on Geneva Place' }],
+    related: [{ href: '/stories/f-4c-phantom-crash', label: 'The 1966 F-4C fighter jet crash on Geneva Place' }],
     blocks: [
       {
         kind: 'text',
@@ -1103,6 +1164,7 @@ export const chapters: Chapter[] = [
         ],
         refs: ['clm-after-makeover', 'src-tribune-2015'],
       },
+      { kind: 'links', ids: ['vid-2016-iteam'] },
     ],
   },
   {
@@ -1112,7 +1174,7 @@ export const chapters: Chapter[] = [
     period: 'January 2026',
     deck: 'After storm damage, the owners asked to turn the apartments back into a hotel. Council voted no.',
     lead: ['ast-9511'],
-    related: [{ href: '/stories/two-hotel-sites', label: 'The hotel that vanished from the picture' }],
+    related: [{ href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol Hotel' }],
     blocks: [
       {
         kind: 'text',
