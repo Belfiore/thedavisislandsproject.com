@@ -54,3 +54,24 @@ Made at the best picture level, with the time held and movement off. "Before" is
 | The Village today | ![](village-desktop.jpg) | ![](village-phone.jpg) |
 | The island in 1926 | ![](1926-desktop.jpg) | ![](1926-phone.jpg) |
 | A landmark opened | | ![](coliseum-phone.jpg) |
+
+## Phase 2: references, data and the first audit (sections 2, 3 and 6)
+
+| | Item | Where | Held by |
+|---|---|---|---|
+| [x] | Which sources can be reached, tried one by one | [references.md](references.md), `DATA_SOURCES.md` G10 to G16 | |
+| [x] | The five replaced rules written down with the date, and the tests that held them changed to hold the new ones | `DECISIONS.md`, `tests/dressing.test.ts` | the test itself |
+| [x] | The County aerials of 2022 and 2023 read at 8 cm to the pixel over the whole island | `scripts/scene/aerial.py` | |
+| [x] | The federal aerial of January 2023 for a third reading, and for pictures that may be shown | `scripts/scene/aerial.py` | |
+| [x] | All seven lidar tiles of 2025 that hold the island, cut to the island one at a time, the raw tile deleted before the next | `scripts/scene/cloud.py` | |
+| [x] | County building records for every building's parcel: year, use, storeys, walls, roof cover, garage, porch. No owner, folio or address kept | `scripts/scene/looks.py` | `tests/looks.test.ts` "nothing private" |
+| [x] | A new OpenStreetMap extract | `data/scene/features-2026.json`, `scripts/base.overpass`, `scripts/detail.overpass` | |
+| [x] | 124 reference photographs looked at, listed with author, license and date | [references.md](references.md) | |
+| [x] | `looks-2026.json`: what each of 2,132 buildings looks like, a source, a date and a confidence to every field | `scripts/scene/looks.py` | `tests/looks.test.ts` "every reading", "a default is marked" |
+| [x] | Tier 1 and 2 places read by hand from photographs | `data/scene/looks-by-hand-2026.json` | `tests/looks.test.ts` |
+| [x] | Roof colors set by asphalt and concrete of known tone, shade and lean taken out | `scripts/scene/looks.py` | `tests/looks.test.ts` "no roof is darker" |
+| [x] | Every roof as the planes the lidar shows, with chimneys and plant | `scripts/scene/roofs.py`, `data/scene/roofs-2026.json`, `src/atlas/street/roof.ts` | `tests/looks.test.ts`, four tests of roofs |
+| [x] | Every tree and larger shrub where it stands, with its height, crown and kind | `scripts/scene/trees.py`, `data/scene/trees-2026.json` | `tests/looks.test.ts` "the trees stand" |
+| [x] | The renderer reads all of it, today only | `scripts/compile-scene.mjs`, `src/atlas/street/surround.ts` | `tests/dressing.test.ts`, `tests/island.test.ts` |
+| [ ] | The first audit: 37 squares, three pictures each, every mismatch logged | [audit.md](audit.md) | |
+| [ ] | A street-level source for wall colors, doors and awnings | none could be used: see `DATA_SOURCES.md` G16 | |

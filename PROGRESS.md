@@ -1,3 +1,37 @@
+# The map reads the real island: references, looks, roofs and trees · December 23, 2026
+
+Branch `claude/peaceful-mendel-49h9l3`, from main with main at `776bd8f` merged in. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited. Phase 2 of [docs/atlas-fidelity-2-prompt.md](docs/atlas-fidelity-2-prompt.md): the references, the data and the first audit. Item by item in [the checklist](docs/pull-requests/atlas-fidelity-2/checklist.md).
+
+**What was fetched.** All seven lidar tiles of January 2025 that hold the island, one at a time, each cut to the island and the raw tile deleted. The County's aerials of 2022 and 2023 at 8 cm to the pixel, and the federal aerial of January 2023. The County's building records for every parcel with a building, without owner, folio or address. The City's open data. A new OpenStreetMap extract. 124 photographs, listed with author, license and date in [references.md](docs/pull-requests/atlas-fidelity-2/references.md). None of the photographs or tiles is in Git.
+
+**What it became,** in `data/scene/`, each record with a source, a date and a confidence:
+
+- `roofs-2026.json`: 2,109 roofs as the planes the lidar shows, 25,275 of them, half of each roof's returns within 2.2 cm of its planes at the median, and 1,481 chimneys and pieces of plant where they stand.
+- `trees-2026.json`: 26,647 trees and larger shrubs with height, crown, kind and tone.
+- `looks-2026.json`: what each of 2,132 buildings looks like. `looks-by-hand-2026.json`: 90 of them read by eye from photographs.
+- `features-2026.json`: what OpenStreetMap maps, for the phases to come.
+
+**What the map draws from it, today only.** Every roof with measured planes is drawn as those planes, in its own color and covering. Every tree stands where the lidar found it, and no tree is planted by rule. Years before today are drawn as before.
+
+**What is known and what is a default,** of 2,132 buildings:
+
+| | Read or on record | Believable default, marked |
+|---|---|---|
+| Roof shape | 2,091 | 41 |
+| Roof color | ROOFREAD | ROOFGUESS |
+| Wall material | 1,831 | 301 |
+| Year built | 1,840 | 292 |
+| Wall color | 18 | 2,114 |
+| Where the windows are | the Village's fronts | the rest |
+
+**The gap that matters most is wall color.** An aerial does not show a wall, and no street-level source could be used: Mapillary needs an account token and its picture host allowed, KartaView failed its security check, and Google's terms do not allow it. So 2,114 walls carry a default chosen from the building's material and age, and none of them is presented as fact.
+
+**What the first audit found** is in [audit.md](docs/pull-requests/atlas-fidelity-2/audit.md), square by square.
+
+**A fault found and fixed.** The hospital's garage showed open decks on its lowest 6 m only, once its roof was drawn from the lidar. Its decks now go up as high as the roof over each wall.
+
+**Checks (2026-12-23).** CHECKS
+
 # Merge main into the archival photographs branch · December 23, 2026
 
 Branch `cursor/expand-archival-photos-coliseum-club-village-53e9`, with main at `c01ef31` merged in. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
