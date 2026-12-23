@@ -19,6 +19,7 @@ import { planted } from '../src/atlas/street/props'
 import { promenade } from '../src/atlas/street/promenade'
 import { present } from '../src/content/village'
 import { islandBuildings } from '../src/content/island'
+import { crest, datum, footing } from './support/crest'
 
 const atlas = JSON.parse(readFileSync('public/atlas.json', 'utf8')) as AtlasData
 const land = atlas.land.map((ring) => ring.map((p) => local(p) as XY))
@@ -51,13 +52,15 @@ test('the dressing never moves a measured height, and says that it is illustrati
     assert.ok(mass.from && mass.from.confidence !== 'interpreted' ? true : mass.from, b.id)
     for (const part of [mass, extra]) {
       if (!part?.faces.length) continue
-      const top = tops(part.faces) - 0.76 - 0.16
-      assert.ok(top <= b.height.top + 0.05, `${part.name} drawn to ${top.toFixed(2)} of ${b.height.top}`)
+      const top = tops(part.faces) - datum(b)
+      assert.ok(top <= crest(b) + 0.05, `${part.name} drawn to ${top.toFixed(2)} of ${crest(b)}`)
     }
-    assert.ok(tops(mass.faces) - 0.76 - 0.16 >= b.height.eave - 0.05, b.id + ' stands lower than its eave')
-    // Walls and roofs take only the dressing's own tones.
-    for (const [paint] of mass.faces) assert.ok(all.has(paint), `${b.id} ${paint}`)
-    assert.equal(mass.finish, undefined)
+    assert.ok(tops(mass.faces) - datum(b) >= footing(b), b.id + ' stands lower than it was measured')
+    // Walls and roofs take the colours read for this building, and the dressing's own tones where none was read.
+    const own = new Set(Object.values(dress(b)))
+    for (const [paint] of mass.faces) assert.ok(own.has(paint) || all.has(paint), `${b.id} ${paint}`)
+    // A material is named only for a building whose record names one.
+    if (mass.finish) assert.ok(b.look, `${b.id} is finished with nothing on record`)
     if (!extra) continue
     assert.equal(extra.from?.confidence, 'interpreted')
     assert.equal(extra.from?.source, 'Scene dressing')
@@ -89,10 +92,17 @@ test('the dressing is the same on every visit, and varied across the island', ()
   assert.ok(walls.size >= 12 && roofs.size >= 8, `${walls.size} wall tones, ${roofs.size} roof tones`)
   // No one tone takes over: the island is not one colour.
   assert.ok(Math.max(...walls.values()) < islandBuildings.length * 0.25)
-  // Warm and pale: every wall tone is light, and none is a saturated colour.
-  for (const tone of walls.keys()) {
-    const c = new T.Color(tone).getHSL({ h: 0, s: 0, l: 0 })
-    assert.ok(c.l > 0.55 && c.s < 0.62, `${tone} is not a stucco tone`)
+  // A colour that was read is the colour drawn. One that is only a default is quiet: brick, or a wall light and pale.
+  for (const b of islandBuildings) {
+    const { wall } = dress(b)
+    if (b.look?.wall && !b.look.guess?.includes('wall')) {
+      assert.equal(wall, b.look.wall, b.id)
+      continue
+    }
+    const c = new T.Color(wall).getHSL({ h: 0, s: 0, l: 0 }, T.SRGBColorSpace)
+    if (c.l > 0.55 && c.s < 0.65) continue
+    // The County names the brick, and a garage takes the walls of the house it belongs to.
+    assert.ok(b.look?.made === 'brick' || b.look?.use === 'outbuilding', `${b.id}: ${wall} is too strong for a default`)
   }
 })
 
@@ -212,17 +222,18 @@ test('garages show open decks and hangars show doors: neither is dressed as a st
       extra = model.find((p) => p.name === 'Dressing • ' + b.id)!
     // The measured height stands as it was measured.
     const flat = b.roof.type !== 'hip' && b.roof.type !== 'gable'
-    if (flat) assert.ok(Math.abs(Math.min(...mass.faces.filter(([paint]) => paint === tones.deck).flatMap(([, ...c]) => (c as number[][]).map((v) => v[1]))) - 0.76 - 0.16 - (b.roof.deck ?? b.height.value)) < 0.01, b.id)
-    assert.ok(tops(mass.faces) - 0.76 - 0.16 <= b.height.top + 0.05)
+    if (flat && !b.shape) assert.ok(Math.abs(Math.min(...mass.faces.filter(([paint]) => paint === tones.deck).flatMap(([, ...c]) => (c as number[][]).map((v) => v[1]))) - 0.76 - 0.16 - (b.roof.deck ?? b.height.value)) < 0.01, b.id)
+    assert.ok(tops(mass.faces) - datum(b) <= crest(b) + 0.05)
     if (garages.has(b.id)) {
-      assert.ok(tints.concrete.includes(tones.wall), b.id)
+      assert.ok(b.look?.wall === tones.wall || tints.concrete.includes(tones.wall), b.id)
       // Open decks: dark bands in rows, a row a level, and no window glass.
       assert.ok(extra.faces.length > 60, `${b.id} has ${extra.faces.length} openings`)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal')
       const rows = new Set(extra.faces.map(([, a]) => (a as number[])[1].toFixed(1)))
       assert.ok(rows.size >= 5 && rows.size <= 7, `${b.id} shows ${rows.size} decks`)
     } else {
-      assert.ok(tints.cladding.includes(tones.wall) && tints.seam.includes(tones.deck), b.id)
+      assert.ok(b.look?.wall === tones.wall || tints.cladding.includes(tones.wall), b.id)
+      assert.ok(b.look?.roof2 === tones.deck || b.look?.roof === tones.deck || tints.seam.includes(tones.deck), b.id)
       for (const [paint] of extra.faces) assert.equal(finishOf(extra, paint), 'metal', b.id + ' has windows')
       if (flat) assert.ok(extra.faces.length >= 6, b.id + ' has no doors')
     }

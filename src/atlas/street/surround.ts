@@ -480,12 +480,12 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
   const real = far ? undefined : crownOf(b)
   // What the walls and the roof are made of, where that is known, for the way each takes the light.
   if (b.look && tones !== plain) {
-    const { made, cover } = b.look
+    const { made, cover, cover2 } = b.look
     const flat = real ? !real.faces.some((f) => f.pitch >= pitchedFrom) : !pitched
     t.part.finish = {
       ...(made ? { [wall]: made } : {}),
-      ...(cover ? { [flat ? deck : slope]: cover } : {}),
-      ...(!flat ? { [deck]: 'membrane' as const } : {}),
+      ...(!flat ? { [slope]: cover ?? cover2 ?? 'shingle' } : {}),
+      [deck]: cover2 ?? 'membrane',
     }
   }
   if (real) {
@@ -599,11 +599,11 @@ export function dress(b: SceneBuilding): Tones {
   const own = b.look,
     rest = likely(b)
   if (!own) return rest
-  // A roof that is one thing has one colour. A flat part beside a pitched roof has its own.
+  // A roof read as pitched that turns out to have no slope is one thing, and has that one colour.
   const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
   return {
     wall: own.wall ?? rest.wall,
-    slope: own.roof ?? rest.slope,
+    slope: own.roof ?? own.roof2 ?? rest.slope,
     deck: own.roof2 ?? (pitched ? rest.deck : (own.roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,
   }
@@ -767,7 +767,7 @@ function adornCampus(model: Model, b: SceneBuilding, id: number) {
 }
 const circleAt = (i: number, n: number) => (i * 2 * Math.PI) / n
 /** A parking structure: an open band a level along every wall, between concrete spandrels and piers. */
-function decks(t: Tools, ring: XY[], level: number) {
+function decks(t: Tools, ring: XY[], level: number, top: (a: XY, b: XY) => number = () => level) {
   const storey = 3.2
   const count = Math.max(1, Math.round((level - floor) / storey))
   const rise = (level - floor) / count
@@ -776,10 +776,13 @@ function decks(t: Tools, ring: XY[], level: number) {
     const bays = Math.floor((long - 1.2) / 8.4)
     if (bays < 1) return
     const bay = (long - 1.2) / bays
+    const stop = top(a, b)
     const along = (m: number): XY => [a[0] + ((b[0] - a[0]) * m) / long + out[0] * 0.06, a[1] + ((b[1] - a[1]) * m) / long + out[1] * 0.06]
     for (let f = 0; f < count; f++) {
       const sill = floor + f * rise + (f ? 1.15 : 0.2),
         head = floor + (f + 1) * rise - 0.55
+      // A wing lower than the rest has fewer decks.
+      if (head > stop) break
       for (let i = 0; i < bays; i++) {
         const p = along(0.6 + i * bay + 0.35),
           q = along(0.6 + (i + 1) * bay - 0.35)
@@ -828,7 +831,10 @@ function fitOut(model: Model, b: SceneBuilding, id: number) {
   t.part.from = dressing
   const rings = [outline(b.ring), ...(b.holes ?? []).map((h) => outline(h).reverse())]
   if (garages.has(b.id) || hangars.has(b.id)) {
-    for (const edge of rings) (garages.has(b.id) ? decks : doors)(t, edge, base + b.height.eave)
+    const level = base + (b.roof.deck ?? b.height.value)
+    // Each wall goes as high as the roof over it.
+    const top = (a: XY, q: XY) => base + Math.min(...profile(real.faces, a, q, b.height.eave).flatMap((run) => [run.za, run.zb]))
+    for (const edge of rings) garages.has(b.id) ? decks(t, edge, level, top) : doors(t, edge, base + b.height.eave)
     return
   }
   if (!glazed(b)) return

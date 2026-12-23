@@ -223,9 +223,11 @@ The 3D map was an accurate set of plain boxes on flat teal water. It now carries
 - **The record** is what a source supports: outlines, measured heights, the roof form the lidar summary supports, the surveyed street. It is what the Blender exchange receives, and it is unchanged apart from the two rules below.
 - **The dressing** is drawn only on the web map (`island(..., dressed = true)`, `surroundings(..., dressed = true)`). Wall and roof tones, parapet rims, rooftop equipment, window bands on the larger blocks, lawns and asphalt, trees and hedges outside the surveyed street, the water's colour, finger docks, pilings and boats. Every dressed part is named "Scene dressing" and marked interpreted with no source. A tone or a tree is picked by a fixed hash of the building's id or the plant's position, so the same island is drawn on every visit, and no choice is made from anything known about a particular house.
 
+**Replaced on 2026-12-23 for the present day,** see “The owner lifts five rules for today’s map (2026-12-23)” at the end of this file. Where something is known about a house, it is now drawn from that.
+
 Tests hold the dressing to that: no dressed part stands above its building's measured top, every dressed part says what it is, and a year before the survey draws none of it. `/about` and the map's help say the same in one line each, and a measured building's panel now says its tones and windows are dressing where it used to say its walls are left plain.
 
-Considered and rejected: colouring buildings from the County roll's land use or year built. A tone would then look like a statement about that house, and the roll does not describe finishes.
+Considered and rejected: colouring buildings from the County roll's land use or year built. A tone would then look like a statement about that house, and the roll does not describe finishes. **Replaced on 2026-12-23:** the County's building records, which are not the roll, do name each building's exterior wall and roof cover, and they are now used for the whole island.
 
 ## A tall roof steps up where the lidar summary says it does (2026-12-17)
 
@@ -449,7 +451,7 @@ Walls, roofs and paving were one flat colour a face. One shader patch, shared by
 
 None of it is a record, and it is the same for a surveyed front and a dressed block. It is a screen effect in the sense of "Screen effects are not records": it says nothing of what a wall is made of. What kind of surface a face is, the shader reads from the face's own slope, so no building carries a label that could be mistaken for one.
 
-- **No tile.** No source in the repository says what any roof on the island is covered with: the lidar gives a roof's shape and the City gives its outline. A barrel-tile pattern on the terracotta roofs would be an invented material, however likely. Pitched roofs take the same plain courses whatever their colour.
+- **No tile.** *Replaced on 2026-12-23: the County's records name the covering and the aerial shows it.* No source in the repository says what any roof on the island is covered with: the lidar gives a roof's shape and the City gives its outline. A barrel-tile pattern on the terracotta roofs would be an invented material, however likely. Pitched roofs take the same plain courses whatever their colour.
 - **A colour stays its own.** The grain is centred, so a wall's colour averaged over the wall is the colour that was read. At its strongest it moves a wall by less than the eye tells apart side by side (`tests/surface.test.ts` checks this on every colour of the survey and of today's fronts).
 - **Past years are untouched.** The land of an earlier year and its lots are drawn by the plain material they always had. The 1952 view compares with the base build with no pixel changed.
 - **Brick, metal and small props go without.** Brick has a pattern of its own. Each surface a material takes is one more shader to compile before the first picture, so they are given only where they show.
@@ -522,8 +524,8 @@ All three are a screen effect and record nothing. The walk keeps its measured co
 
 No source in the repository says what a roof on the island is covered with or what colour it is. The lidar summary gives a roof's shape, its deck and its highest return. The tones a roof is drawn in come from `dress` (`src/atlas/street/surround.ts`), chosen from the building's id, and that file says of them that no tone is a claim about the building. That stays as it is.
 
-- **No colour from the air.** The plan allowed colour from a public-domain photograph from the air. None is in the repository, and bringing one in is a new import for the owner to review.
-- **No named covering.** Membrane seams, ballast, tile ridges, shingle tabs and metal seams each say what a roof is made of. The shader draws plain courses down a pitched roof and broad faint patches on a flat one, the same on every building.
+- **No colour from the air.** *Replaced on 2026-12-23.* The plan allowed colour from a public-domain photograph from the air. None is in the repository, and bringing one in is a new import for the owner to review.
+- **No named covering.** *Replaced on 2026-12-23.* Membrane seams, ballast, tile ridges, shingle tabs and metal seams each say what a roof is made of. The shader draws plain courses down a pitched roof and broad faint patches on a flat one, the same on every building.
 - **The boxes on flat roofs are placed by rule, and say so.** `adorn` puts one to four housings on a flat roof of 120 square metres or more where the lidar found something at least 0.6 m above the deck, no taller than what it found, at places chosen from the building's id. That the roof carries something is from the survey. How many, where and how big is not, and the part is labelled "Illustrative. Windows and rooftop plant are placed by rule and record nothing about the building." Finding each unit as a bump in the survey needs the survey's points, and the repository holds only a summary of each building. The boxes stay, labelled as they were.
 - **A flat roof already has its rim.** The dressing gives it a low parapet no higher than the roof's highest return, and the sun's shadow draws the line inside it.
 
@@ -550,6 +552,8 @@ The plan listed four ways of making the existing scene cheaper. Measured at the 
 - **Geometry built ahead in the catalog step.** What a new part of the map costs was moved out of the frame instead, into idle time (see "What a new part of the map costs is paid outside the frame"). Shipping it built would add to the download what is now worked out while the page is idle.
 
 ## 220 East's patio cover is the plainest awning the record allows
+
+*Replaced on 2026-12-23: the owner asks for the real one, on the left-hand side too. It is read from the references in `docs/pull-requests/atlas-fidelity-2/references.md` and drawn in a later phase.*
 
 It was drawn as a flat dark roof on thin posts. No source records posts or a solid roof. The April 2022 view gives a dark canopy over a front patio and its colour (unt-3215, clr-6208, fur-6220), and the City's permit of 24 May 2011 an awning for the restaurant (evt-3215). So it is one sloped plane off the wall in the recorded colour, with no posts, no valance and no seams, ending short of the umbrellas the same view saw standing in the open. Its pitch and its reach are ours, and the building's note says so. Whether it is cloth or a solid roof, what carries it, and whether it stood through the 2024 storms and the 2025 repair permit are not recorded. A photograph settles it, and the shots are listed in `docs/pull-requests/atlas-fidelity/fronts-audit.md`.
 
@@ -1479,3 +1483,45 @@ In `src/app/globals.css` the narrower layout at a breakpoint keeps `(max-width: 
 Max-width is the bound kept because the site is written desktop-first: the other stylesheets test 740 and 900 px with max-width 40 times and with min-width 7 times, so a fractional window gets the wider layout from globals.css and from nearly all of them. The island timeline negates min-width for its own 1100 px bound, `not all and (min-width: 1100px)`, where its wide layout is the one written first. The rule is the same: keep the bound the rules already use, and negate it for the other side. `tests/browser/breakpoints.spec.ts` checks every query in globals.css half a pixel inside each bound.
 
 Considered and rejected: keeping min-width and writing the narrower layout as `not all and (min-width: 741px)`, which needs no nesting but puts a fractional window in two layouts at once wherever a page's own stylesheet has max-width rules (measured on eight pages by display, position, flex direction and wrap, grid columns, visibility, order and float: at 740.5 px, of the homepage's ten elements whose layout changes between 740 and 741 px, five took the 740 px layout and five the 741 px one; at 900.5 px the footer took the 900 px layout on every page while elements of the homepage, `/about` and `/values` took the 901 px one. With max-width kept, all of them take the wider layout except the category chips on `/places`, which follow `places.css`'s own `(min-width: 741px)`); range syntax, `(width <= 740px)` and `(width > 740px)`, which Next's build rewrites, through postcss-preset-env for Next's default browsers, as `(max-width: 740px)` and `(min-width: 741px)`, the pair this replaces; `(max-width: 740.98px)`, which narrows the gap to a fiftieth of a pixel without closing it.
+
+## The owner lifts five rules for today's map (2026-12-23)
+
+The rules above that kept colour and material off the roofs were written when no source for either was in the repository. The owner replaced them in December 2026, for the present-day scene only (`docs/atlas-fidelity-2-prompt.md`, section 2):
+
+- **Coverings are named and drawn.** "No tile" and "No named covering" no longer hold. A roof is barrel tile, flat tile, shingle, metal, slate or membrane where the County's building record says so or the aerial photograph shows it.
+- **Colour is taken from the air.** A roof's tone is read off the aerial inside its own outline, corrected for the light it was photographed in.
+- **The County's building records are used for the whole island:** exterior wall, roof cover, storeys and year built, as the Village already had them.
+- **What is known of a house decides how it is drawn.** The random tone is now only what is left where nothing is known.
+- **220 East's awning** is to be the real one.
+
+Bringing in the aerial, a new OpenStreetMap extract and new lidar readings was approved with them.
+
+What does not change:
+
+- **A detail carries its source, its date and how sure it is,** in the files under `data/scene/`. A field nobody has read holds an ordinary default marked `estimated`. The map's own interface says nothing of either.
+- **What the owner says is a source,** recorded as "owner, December 2026". Places and sizes still come from the aerial and the lidar.
+- **Earlier years draw none of it.** They keep the forms and tones they had.
+- **`research/` is not edited.** New readings go in `data/scene/`.
+- **No owner's name, folio or street address is published,** and no aerial, point cloud or downloaded photograph is kept in Git.
+
+The tests that held the old rules now hold the new ones: `tests/dressing.test.ts` asks that a building with a recorded look is drawn in it, that only a building without one falls back to the default tones, and that no year before the survey shows either.
+
+## The aerial's colours are corrected before they are recorded (2026-12-23)
+
+The County's aerial of winter 2022 to 2023 is the sharpest picture of the island from the air, 7.5 cm a pixel, and it is overexposed: a gray street reads almost white. A colour copied straight off it would make every roof pale. So a reading is turned back into what the surface reflects, along a curve fitted to two things whose reflectance is known, asphalt and concrete, and written down as that. A roof is then lit by the map's own sun like everything else.
+
+- **Shade is left out.** Only the part of a roof the sun fell on is read, and a cluster of dark blue pixels beside a lighter one of the same covering is a tree's shadow and not a second colour.
+- **The photograph is looked at and not kept.** The County states no terms of reuse for it, so Git holds the readings alone. The pictures in pull requests use the public-domain aerial of the National Map.
+- **The lidar is newer than the photograph,** January 2025 against winter 2022 to 2023. Where a building was replaced between them its form is the lidar's and its colour is marked `estimated`.
+
+## A roof is a set of planes (2026-12-23)
+
+The lidar summary held three heights a building, and a tower was put where a formula guessed. The returns themselves are now read (`scripts/scene/cloud.py`, `roofs.py`): planes are grown through them, the lines where two meet or one steps down to another are straightened, and the pieces are written to `data/scene/roofs-2026.json` as polygons in the roof's own height. `src/atlas/street/roof.ts` draws them, with the walls between levels, for the map, the walk and the storm replay alike.
+
+- **What stands on a roof is a box where the lidar found one.** The rule that put one to four housings on a flat roof is used only where the roof has not been read.
+- **Under a tree** a plane is carried on from what can be seen beside it to the building's outline, and says `estimated`.
+- **An earlier year keeps the old massing.** A roof measured in 2025 is not shown on a building's form in 1952.
+
+## Trees stand where the lidar found them (2026-12-23)
+
+The planting rule is off wherever the lidar covers the ground, which is the whole island. Every crown is cut out of the returns with its height, its width, the height of its lowest leaves and, where it can be seen, its trunk (`scripts/scene/trees.py`). Its kind is read from the City's inventory where the tree is in it, and otherwise judged from its form and colour by a classifier taught on trees that were recognised by eye, with the share of its votes kept beside it. A crown over a court, a pool or a street is cut or moved only where the lidar shows no leaves there.
