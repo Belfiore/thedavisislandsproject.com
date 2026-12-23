@@ -8,7 +8,7 @@ import { depthAt, present } from '../../content/village'
 import { surveyed } from '../../content/streetscape'
 import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
-import { island, outline, selection, surroundings, type Detail } from './surround'
+import { grade, island, selection, standing, surroundings, type Detail } from './surround'
 import { chance, flora, grove, type Plant } from '../flora'
 import { scaleFigures } from './ground'
 import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
@@ -408,9 +408,11 @@ export function skirts(buildings: SceneBuilding[]) {
   const positions: number[] = [],
     shades: number[] = []
   for (const b of buildings) {
-    const ring = outline(b.ring)
+    const [ring] = standing(b)
     const n = ring.length
     if (n < 3) continue
+    // Over the lawn and the paving on it, which lie lower than the walks of the street.
+    const level = grade(b) < 0 ? -0.1 : 0.012
     const rings = skirtFall.map(([reach]) => (reach ? pushed(ring, reach) : ring))
     for (let band = 1; band < skirtFall.length; band++) {
       const inner = rings[band - 1],
@@ -424,7 +426,7 @@ export function skirts(buildings: SceneBuilding[]) {
           [outer[j], skirtFall[band][1]],
         ]
         for (const k of [0, 1, 2, 2, 1, 3]) {
-          positions.push(...world(quad[k][0][0], quad[k][0][1], 0.012))
+          positions.push(...world(quad[k][0][0], quad[k][0][1], level))
           shades.push(0.1, 0.13, 0.12, quad[k][1])
         }
       }
