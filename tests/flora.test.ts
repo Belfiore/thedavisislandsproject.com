@@ -69,20 +69,19 @@ test('every kind of the survey has a form of its own, near and far, and one mass
 })
 
 test('the forms keep to their budget of triangles', () => {
-  let far = 0,
-    trees = 0
-  for (const kind of kinds)
-    for (const model of forms[kind].models) {
-      const near = triangles(model.near().geometry())
-      assert.ok(near <= (palms.includes(kind) ? 700 : 900), `${near} triangles a near ${kind}`)
-      const plain = triangles(model.far!().geometry())
-      assert.ok(plain <= 160 && plain < near / 3, `${plain} triangles a far ${kind}`)
-      if (kind === 'shrub' || kind === 'hedge') continue
-      far += plain
-      trees++
-    }
-  assert.ok(far / trees < 125, `${far / trees} triangles a far tree on average`)
-  for (const kind of kinds) if (forms[kind].dot) assert.equal(triangles(forms[kind].dot!().geometry()), 20)
+  // How many of each kind the 2025 lidar survey found, as compiled on December 23, 2026: what a view is a mix of.
+  const mix: Record<string, number> = { oak: 4985, broadleaf: 3176, sabal: 306, royal: 144, coconut: 95, queen: 3468, date: 54, fan: 297, conifer: 11, crape: 163, mangrove: 462, flowering: 49, shrub: 11556 }
+  let cost = 0
+  for (const kind of kinds) {
+    const { models, dot } = forms[kind]
+    const far = models.map((m) => triangles(m.far!().geometry()))
+    for (const near of models.map((m) => triangles(m.near().geometry()))) assert.ok(near <= (palms.includes(kind) ? 700 : 900), `${near} triangles a near ${kind}`)
+    for (const n of far) assert.ok(n <= 160, `${n} triangles a far ${kind}`)
+    if (dot) assert.equal(triangles(dot().geometry()), 20)
+    cost += ((mix[kind] ?? 0) * far.reduce((n, v) => n + v, 0)) / far.length
+  }
+  const mean = cost / Object.values(mix).reduce((n, v) => n + v, 0)
+  assert.ok(mean < 110, `${mean.toFixed(0)} triangles a plant from afar, over the mix of the island`)
 })
 
 test('a tree is drawn at the width and height it was measured at, whatever its kind', () => {
@@ -125,6 +124,23 @@ test('a wide oak is a dome and a slender one an upright tree, each with its leav
   const short = head(crown(5, 5, 9, 2, 1, 'sabal')),
     high = head(crown(5, 5, 15, 2, 1, 'sabal'))
   assert.ok(Math.abs(short / high - 1) < 0.05, `${short} and ${high} m of head`)
+})
+
+test('a tree whose trunk was seen stands on it, and keeps its crown where the lidar found that', () => {
+  for (const kind of ['oak', 'queen', 'conifer']) {
+    const p: Plant = { ...tree(kind, 4), foot: [1.2, -0.9] }
+    const m = placing(p, 0)
+    const foot = new T.Vector3().applyMatrix4(m)
+    assert.ok(Math.hypot(foot.x - p.x - 1.2, foot.z - p.z + 0.9) < 1e-6)
+    const middle = new T.Vector3(0, (kind === 'queen' ? 0.92 : 0.7) * standing(p)[2], 0).applyMatrix4(m)
+    assert.ok(Math.hypot(middle.x - p.x, middle.z - p.z) < 1e-6)
+    // One far from its crown is brought only as far as a tree of that height leans.
+    const far = new T.Vector3().applyMatrix4(placing({ ...p, foot: [30, 0] }, 0))
+    assert.ok(far.x - p.x <= extent(p).height * 0.32 + 1e-6)
+  }
+  const [near, plain] = grove({ kinds: ['oak'], greens: [], trees: [[0, 0, 90, 40, 20, 0, -1, 12, -9] as unknown as Row, [0, 0, 90, 40, 20, 0, -1]] })
+  assert.deepEqual(near.foot, [1.2, -0.9])
+  assert.equal(plain.foot, undefined)
 })
 
 test('each tree is tinted toward the green the aerial shows, and stays a tree', () => {

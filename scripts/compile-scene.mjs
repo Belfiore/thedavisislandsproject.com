@@ -56,6 +56,41 @@ function shapeOf(id, ring) {
 }
 // The name of each look in the app, by its name in the data.
 const named = { wall: 'wall', trim: 'trim', wallMaterial: 'made', roof: 'roof', roofMaterial: 'cover', roof2: 'roof2', era: 'era', built: 'built', use: 'use', storeys: 'storeys', front: 'front', garage: 'garage', porch: 'porch', balconies: 'balconies', group: 'group' }
+const pitchedKinds = ['barrel-tile', 'flat-tile', 'shingle', 'metal-seam', 'slate']
+/**
+ * The data gives the larger part of a roof first, whichever part that is. The app wants the pitched
+ * part in `roof` and `cover` and the flat part in `roof2` and `cover2`, each only where it is known.
+ */
+function partsOf(id, all, out, guess) {
+  const second = all.roof2Material?.value
+  // Which part comes second was measured for the measured colours; a reading by hand names its coverings instead.
+  const flatFirst = all.roof2On?.value && !byHand?.buildings?.[id]?.roof && !byHand?.buildings?.[id]?.roof2 ? all.roof2On.value === 'pitched' : out.cover && !pitchedKinds.includes(out.cover)
+  const swap = (a, b) => {
+    const at = [guess.indexOf(a), guess.indexOf(b)]
+    if (at[0] >= 0) guess[at[0]] = b
+    if (at[1] >= 0) guess[at[1]] = a
+  }
+  const [first, other] = [{ roof: out.roof, cover: out.cover }, { roof: out.roof2, cover: second }]
+  for (const k of ['roof', 'cover', 'roof2', 'cover2']) delete out[k]
+  if (!flatFirst && other.cover && guess.length >= 0 && all.roof2Material.confidence === 'estimated') guess.push('cover2')
+  if (flatFirst) {
+    swap('roof', 'roof2')
+    swap('cover', 'cover2')
+    if (all.roof2Material?.confidence === 'estimated') guess.push('cover')
+  }
+  const [slope, deck] = flatFirst ? [other, first] : [first, other]
+  if (slope.roof) out.roof = slope.roof
+  if (pitchedKinds.includes(slope.cover)) out.cover = slope.cover
+  else if (slope.roof && flatFirst) {
+    // A tiled edge round a flat roof, named by its colour alone.
+    const [r, , b] = [1, 3, 5].map((i) => parseInt(slope.roof.slice(i, i + 2), 16))
+    out.cover = r - b > 34 ? 'barrel-tile' : 'shingle'
+    if (!guess.includes('cover')) guess.push('cover')
+  }
+  if (deck.roof) out.roof2 = deck.roof
+  if (deck.cover && !pitchedKinds.includes(deck.cover)) out.cover2 = deck.cover
+  for (const k of ['roof', 'cover', 'roof2', 'cover2']) if (!out[k] && guess.includes(k)) guess.splice(guess.indexOf(k), 1)
+}
 /** What a building looks like, a reading made by hand from a photograph before one worked out for the whole island. */
 function lookOf(id) {
   const all = { ...(looks?.buildings[id] ?? {}), ...(byHand?.buildings?.[id] ?? {}) }
@@ -70,6 +105,7 @@ function lookOf(id) {
     if (field.confidence === 'estimated') guess.push(short)
   }
   if (!Object.keys(out).length) return
+  partsOf(id, all, out, guess)
   return { ...out, ...(guess.length ? { guess } : {}) }
 }
 
@@ -242,6 +278,12 @@ writeFileSync(
   }),
 )
 console.log(`Island 2026 · ${island.length} buildings outside the Village blocks · ${isle?.gaps?.length ?? 0} roofs with no outline`)
+// How much of what is drawn was read somewhere, and how much is a default.
+{
+  const every = [...buildings, ...island]
+  const real = (...fields) => every.filter((b) => fields.some((f) => b.look?.[f] != null && !b.look.guess?.includes(f))).length
+  console.log(`Looks 2026 · of ${every.length} buildings: roof planes measured ${every.filter((b) => b.shape).length}, roof colour read ${real('roof', 'roof2')}, wall colour read ${real('wall')}, wall material on record ${real('made')}, year built on record ${real('built')}`)
+}
 
 writeFileSync(treesOut, JSON.stringify({ period: 'present', source: 'usgs-lidar-2025', date: grown?.built ?? null, sources: grown?.sources ?? {}, counts: grown?.counts ?? {}, kinds: species, greens, trees: plants.filter((row) => !near(row)) }))
 console.log(`Trees 2026 · ${plants.length} trees on the island, ${canopy?.trees.length ?? 0} of them around the Village`)

@@ -46,6 +46,8 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
     })
     const outer = rings[0]
     if (!outer || outer.length < 3 || Math.abs(signed(outer)) < 0.05) continue
+    // Lower than a person's chest it is a terrace or a stack of something, and no roof.
+    if (outer.every((p) => p[2] < 1.5)) continue
     // The plane through the corners, by least squares about their middle.
     const n = outer.length
     const mid = [0, 1, 2].map((k) => outer.reduce((sum, p) => sum + p[k], 0) / n)
@@ -212,7 +214,7 @@ export function edges(faces: Plane[]): Edge[] {
             continue
           }
           const low: [number, number] = [heightAt(beside, p[0], p[1]), heightAt(beside, q[0], q[1])]
-          if (p[2] - low[0] < 0.06 && q[2] - low[1] < 0.06) continue
+          if (p[2] - low[0] < 0.09 && q[2] - low[1] < 0.09) continue
           out.push({ a: p, b: q, low: [Math.min(low[0], p[2]), Math.min(low[1], q[2])], face: f })
         }
       }
@@ -220,6 +222,9 @@ export function edges(faces: Plane[]): Edge[] {
 }
 /** The flattest a plane may be and still be drawn as a pitched roof: about 7 degrees. */
 export const pitchedFrom = 0.12
+
+/** A step between two planes lower than this, in metres, is a lap of the roof and no wall. */
+export const lowStep = 0.45
 
 export type Paint = { wall: string; slope: string; deck: string; trim: string }
 /**
@@ -245,8 +250,10 @@ export function raise(t: Tools, { faces }: { faces: Plane[] }, outlines: XY[][],
     ))
       t.quad(color, [all[a][0], all[a][1], floor + all[a][2]], [all[b][0], all[b][1], floor + all[b][2]], [all[c][0], all[c][1], floor + all[c][2]])
   }
-  for (const { a, b, low } of edges(faces)) {
+  for (const { a, b, low, face } of edges(faces)) {
     const [la, lb] = low ?? [a[2] - eaveDepth, b[2] - eaveDepth]
-    t.quad(low ? paint.wall : paint.trim, [a[0], a[1], floor + la], [b[0], b[1], floor + lb], [b[0], b[1], floor + b[2]], [a[0], a[1], floor + a[2]])
+    // A low step is flashing in the colour of its roof; only a taller one shows wall.
+    const step = low && Math.max(a[2] - la, b[2] - lb) < lowStep ? (face.pitch >= pitchedFrom ? paint.slope : paint.deck) : paint.wall
+    t.quad(low ? step : paint.trim, [a[0], a[1], floor + la], [b[0], b[1], floor + lb], [b[0], b[1], floor + b[2]], [a[0], a[1], floor + a[2]])
   }
 }

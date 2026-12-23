@@ -36,11 +36,12 @@ export type Look = {
   wall?: string
   trim?: string
   made?: WallMaterial
-  /** The colour and covering of the pitched roof, or of the whole roof where it is one thing. */
+  /** The colour and covering of the pitched part of the roof. */
   roof?: string
   cover?: RoofCover
-  /** The same for a flat part beside a pitched one. */
+  /** The same for the flat part, or for the whole of a flat roof. */
   roof2?: string
+  cover2?: RoofCover
   era?: string
   built?: number
   use?: string

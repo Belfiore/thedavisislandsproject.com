@@ -369,7 +369,9 @@ def screen(a):
 
 
 def reflectance(values, which):
-    a = -np.log(np.maximum(1 - linear(values), 0.004)) / np.float32(GAIN[which])
+    # At the top of the scale the three channels run out one after the other, which would make a
+    # white roof blue. No roof returns more than this, so there they all stop at the same white.
+    a = np.minimum(-np.log(np.maximum(1 - linear(values), 0.004)) / np.float32(GAIN[which]), 0.85)
     # The federal photograph holds its highlights back further: matched to the County's by roofs in both.
     return a * (1 + 1.1 * np.maximum(a - 0.12, 0)) if which == 'fed' else a
 
@@ -665,18 +667,18 @@ def traits(row):
 # ---------------------------------------------------------------- solar panels
 
 
-def panels(job):
-    """Dark, bluish, sharp-edged oblongs in the sun on a lighter roof: their area in square metres,
-    how well each fills its box, and where the largest is."""
-    i, which = job
+def panels(i, which='2023'):
+    """Dark, bluish, sharp-edged oblongs in the sun on a lighter roof, the largest first: the four
+    corners of each in scene metres and its area. Half of what this finds is shade or a dark flat
+    roof, so it is only kept for the roofs in PANELS_SEEN, where the eye found panels."""
     d = cut_roof(i, which)
     if d is None:
-        return i, None
+        return []
     values = cv2.resize(d['image'], d['roof'].shape[::-1], interpolation=cv2.INTER_AREA)
     c = lab(linear(values)).reshape(*d['roof'].shape, 3)
     lit = d['roof'] & ~d['over'] & ~ndimage.binary_dilation(d['dark'], np.ones((3, 3)))
     if lit.sum() < 100:
-        return i, None
+        return []
     dark = lit & (c[..., 0] < np.median(c[lit][:, 0]) - 14) & (c[..., 0] < 46) & (c[..., 2] < 4) & (np.abs(c[..., 1]) < 6)
     dark = ndimage.binary_opening(ndimage.binary_closing(dark, np.ones((3, 3))), np.ones((4, 4)))
     labels, _ = ndimage.label(dark)
@@ -684,9 +686,11 @@ def panels(job):
     for k, count in enumerate(np.bincount(labels.ravel())):
         if k and count * CELL * CELL > 2.5:
             zz, xx = np.nonzero(labels == k)
-            (_, _), (w, h), _ = cv2.minAreaRect(np.column_stack([xx, zz]).astype(np.float32))
-            found.append((round(float(count) * CELL * CELL, 1), round(float(count / ((w + 1) * (h + 1))), 2), round(float(d['rough'][labels == k].mean()), 3)))
-    return i, sorted((f for f in found if f[1] > 0.62), reverse=True)
+            middle_, (w, h), turned = cv2.minAreaRect(np.column_stack([xx, zz]).astype(np.float32))
+            if count / ((w + 1) * (h + 1)) > 0.62:
+                corners = cv2.boxPoints((middle_, (w + 1, h + 1), turned)) + 0.5
+                found.append((float(count) * CELL * CELL, corners * CELL + np.array(d['at'][:2])))
+    return sorted(found, key=lambda f: -f[0])
 
 
 # ---------------------------------------------------------------- the covering, decided
@@ -1287,6 +1291,22 @@ def blend(readings):
     return np.clip(back, 0.004, 0.95) if len(kept) > 1 else np.array(main[0])
 
 
+# The grey of weathered roofing, the three channels weighing one in brightness.
+PLAIN = np.array([1.02, 1.0, 0.95]) / float(np.array([1.02, 1.0, 0.95]) @ WEIGH)
+
+
+def own_hue(a, dim):
+    """A reading without the blue that is the sky's and not the roof's. A pale metal or membrane
+    throws the sky back, and what was read in shade, or off a last scrap of sun (`dim`), is lit by
+    little else. There a blue reading is taken for a plain grey of the same brightness."""
+    a = np.array(a, float)
+    bright = float(a @ WEIGH)
+    if a[2] <= a[0]:
+        return a
+    part = 1 if dim else 0.7 * min(1, max(0, (bright - 0.3) / 0.25))
+    return (1 - part) * a + part * bright * PLAIN
+
+
 def true(a):
     """A reflectance no paint or membrane passes: aged white roofs return about four fifths."""
     a = np.array(a, float)
@@ -1304,13 +1324,14 @@ def roof_colours(readings):
             r = (readings.get(which) or {}).get('parts', {}).get(part) or {}
             # A photograph the roof fits far worse than another shows the roof before it, or is badly placed.
             if r.get('colour') and (readings[which]['score'] > 0.2 or readings[which]['score'] > 0.45 * best_fit):
-                # A few square metres that are blue are most likely the last of a shadow.
-                doubt = 0.15 if r.get('shade') else 0.3 if r['read'] < 15 and r['colour'][2] > 1.2 * r['colour'][0] else 1
-                rows.append((r['colour'], weight * min(1, (r['read'] + 0.5) / 14) * doubt * (1 - 0.7 * r.get('blown', 0)), r, which))
+                # A few square metres that are dark and blue are most likely the last of a shadow.
+                last = r['read'] < 15 and r['colour'][2] > 1.2 * r['colour'][0] and r['colour'][1] < 0.2
+                doubt = 0.15 if r.get('shade') else 0.3 if last else 1
+                rows.append((own_hue(r['colour'], r.get('shade') or last), weight * min(1, (r['read'] + 0.5) / 14) * doubt * (1 - 0.7 * r.get('blown', 0)), r, which))
         if rows:
             rows.sort(key=lambda q: -q[1])
             best = rows[0]
-            out[part] = {'colour': true(blend([(q[0], q[1]) for q in rows])), 'read': best[2]['read'], 'shade': bool(best[2].get('shade')), 'which': best[3], 'tones': [true(t[1]) for t in best[2].get('tones') or []], 'shares': [t[0] for t in best[2].get('tones') or []], 'area': best[2]['area'], 'photos': len(rows)}
+            out[part] = {'colour': true(blend([(q[0], q[1]) for q in rows])), 'read': best[2]['read'], 'shade': bool(best[2].get('shade')), 'which': best[3], 'tones': [true(own_hue(t[1], best[2].get('shade'))) for t in best[2].get('tones') or []], 'shares': [t[0] for t in best[2].get('tones') or []], 'area': best[2]['area'], 'photos': len(rows)}
     return out
 
 
@@ -1598,7 +1619,12 @@ def sheet(name, ids, which='2023', labels=None, across=6):
 
 # Buildings whose panels were seen by eye on enlarged views, and walls read off the federal
 # photograph where the sample was seen to lie on the wall.
-PANELS_SEEN = ''''''
+# Roofs on which the eye found solar panels, among the 260 where dark oblongs were found.
+PANELS_SEEN = (
+    '9125 16069 17283 26202 27665 31566 40869 42805 65101 95885 120704 128793 159257 163257 186421 225419 234590 '
+    '235497 253794 358466 377189 398372 440510 440713 695319 695371 695374 695386 695406 695433 695474 695480 '
+    '695493 695544 695556 726619 771859 771892 771893 771912 771937 771939 771941 772046 '
+)
 WALLS_SEEN = ''''''
 
 
@@ -1704,13 +1730,30 @@ def build():
             out[i]['attached'] = field(beside[i], source, 'm' if owner else 'i')
             out[i]['group'] = field(f'row-{row[0]}', source, 'm' if owner else 'i')
     for i in named(PANELS_SEEN):
-        out[i]['solar'] = field(True, AIR, 'm')
+        found_ = [f for f in panels(i) if f[0] > 3]
+        out[i]['solar'] = field(True, AIR, 'm', panels=[[[round(float(v), 7) for v in q] for q in C.lonlat(ring)] for _, ring in found_] or None)
     paint(every, out, joined, attached)
     for i, fields_ in hand.items():
         if i in out:
             out[i].update({k: v for k, v in fields_.items() if k in FIELDS})
+            agree(out[i], fields_)
     save(out, hand)
     pairs_note(groups, attached, listed, joined, out)
+
+
+def agree(row, hand):
+    """Take out what was measured and does not go with a roof colour given by hand."""
+    if 'roof' not in hand:
+        return
+    own = to_lab(row['roof']['value'])
+    if 'roofSpread' in row:
+        kept = [t for t in row['roofSpread']['value'] if mottles(to_lab(t), own)]
+        row['roofSpread'] = {**row['roofSpread'], 'value': kept}
+        if not kept:
+            row.pop('roofSpread')
+    if 'roof2' in row and 'roof2' not in hand and np.linalg.norm(to_lab(row['roof2']['value']) - own) < 8:
+        for k in ('roof2', 'roof2Material', 'roof2On'):
+            row.pop(k, None)
 
 
 def eras(every, out, joined):

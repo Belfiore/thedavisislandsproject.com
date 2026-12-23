@@ -225,9 +225,10 @@ class Form {
   /**
    * Brings the drawing to size: its leaves reach 1 from the middle, taken as the mean of the farthest
    * leaf in each of sixteen directions, its lowest leaves hang where its shape says, and its top
-   * stands at `tall`. A card counts to where its leaves end, which is short of its corner.
+   * stands at `tall`. A card counts to where its leaves end, which is short of its corner. A frond is
+   * laid out by the corners of its strip, and `seen` is how far its leaflets reach of that.
    */
-  fit({ low, natural }: Shape, tall = 1) {
+  fit({ low, natural }: Shape, tall = 1, seen = 1) {
     const reach = new Array(16).fill(0) as number[]
     let top = low * 1.01
     const { positions: p, normals: m, leaves: l } = this
@@ -239,7 +240,7 @@ class Form {
       top = Math.max(top, p[i * 3 + 1] + own)
     }
     const found = reach.filter((v) => v > 0)
-    const across = found.reduce((n, v) => n + v, 0) / found.length || 1
+    const across = (found.reduce((n, v) => n + v, 0) / found.length || 1) * seen
     // The trunk and the crown are each brought to their own share of the height.
     this.low = (low / natural) * tall
     const under = tall / natural,
@@ -290,12 +291,12 @@ const greens = {
   norfolk: ['#1f3428', '#2b4934', '#3a5f40', '#4d754c', '#648a5b', '#7d9f6e'],
   shrub: ['#354b2e', '#445e36', '#58743f', '#6d8a4b', '#839f5a', '#9cb46f'],
   hedge: ['#30472e', '#3d5733', '#4e6b3b', '#618046', '#759352', '#8ca763'],
-  sabal: ['#284428', '#3e6135', '#5c8246', '#83a35e'],
-  royal: ['#274629', '#396537', '#528145', '#78a159'],
+  sabal: ['#24391f', '#435c30', '#688645', '#97ae62'],
+  royal: ['#254023', '#3d6234', '#578142', '#84a65f'],
   coconut: ['#3a5628', '#547233', '#769245', '#9dad5a'],
-  queen: ['#2c4829', '#406134', '#597c41', '#7b9a58'],
+  queen: ['#2a4024', '#456030', '#637f42', '#8ca35b'],
   date: ['#33493a', '#4b6349', '#69805c', '#92a578'],
-  fan: ['#36502f', '#4e6f3d', '#6d8d4e', '#93aa66'],
+  fan: ['#2c4022', '#4f6832', '#78934a', '#a9bb68'],
 }
 const bark = { oak: '#67645a', smooth: '#85827a', crape: '#9c917f', root: '#625a4d', sabal: '#7f7867', royal: '#c8c6b9', palm: '#8c887c', date: '#75685a', conifer: '#5c564a', thatch: '#8c7a5c' }
 /** The flowers a flowering tree may carry, one form each: royal poinciana, golden tabebuia, and the pinks of tabebuia and bougainvillea. */
@@ -691,6 +692,8 @@ type Palm = {
   cell: Cell
   fold: [near: number, far: number]
   tones: string[]
+  /** How far one frond is lighter or darker than the next, as a share of the tones. */
+  uneven: number
   seed: number
 }
 /** The head of a palm: fronds wound evenly round the bud from the upright spear to the ones that hang. */
@@ -705,7 +708,7 @@ function head(form: Form, at: V, palm: Palm, near: boolean) {
     const rise = lerp(palm.rise[0], palm.rise[1], Math.pow(t, 0.85)) + 0.16 * (h(2) - 0.5)
     const line = rib(at, around, rise, palm.long * (0.88 + 0.2 * h(3)), palm.droop * (0.85 + 0.3 * h(4)), palm.steps[n])
     // The young fronds in the middle are the lightest, and the old ones underneath are in shade.
-    const light = 1 - 0.6 * t + 0.16 * (h(5) - 0.5)
+    const light = 1 - 0.6 * t + palm.uneven * (h(5) - 0.5)
     form.frond(line, palm.half[n], palm.cell, ramp(tones, light - 0.55), ramp(tones, light), at, palm.fold[n])
   }
 }
@@ -729,9 +732,9 @@ function sabal(near: boolean, which = 0) {
     const a = i * 2.399963 + 1
     form.frond(rib(at, a, -0.95, 0.62 + 0.14 * chance(i, 251), 0.5, near ? 2 : 1), 0.26, cells.fan, dead.clone().multiplyScalar(0.6), dead, at, 0, 0)
   }
-  form.blob([at[0], at[1] + 0.12, at[2]], [0.3, 0.3, 0.3], hex(greens.sabal[0]).multiplyScalar(0.7), hex(greens.sabal[0]), 5)
-  head(form, [at[0], at[1] + 0.12, at[2]], { fronds: [38, 20], steps: [2, 2], rise: [1.5, -0.95], long: 1, droop: 0.5, half: [0.33, 0.36], cell: cells.fan, fold: [0.3, 0], tones: greens.sabal, seed: 261 + which * 40 }, near)
-  return form.fit(shapes.sabal[which % 2])
+  form.blob([at[0], at[1] + 0.12, at[2]], [0.28, 0.24, 0.28], hex(greens.sabal[0]).multiplyScalar(0.7), hex(greens.sabal[2]), 5)
+  head(form, [at[0], at[1] + 0.12, at[2]], { fronds: [30, 18], steps: [2, 2], rise: [1.4, -0.95], long: 1, droop: 0.5, half: [0.37, 0.4], cell: cells.fan, fold: [0.3, 0], tones: greens.sabal, uneven: 0.42, seed: 261 + which * 40 }, near)
+  return form.fit(shapes.sabal[which % 2], 1, 0.89)
 }
 
 /** A Washington fan palm: a very tall thin trunk, a small tight head of fans, and a brown skirt of dead ones under it. */
@@ -743,11 +746,11 @@ function fan(near: boolean) {
   form.stem([[-0.12, 0, 0], [-0.08, 0.5, 0], [0.03, top * 0.55, 0], [0, top, 0]], [0.24, 0.15, 0.115, 0.1], near ? 7 : 3, [wood.clone().multiplyScalar(0.8), wood, wood])
   const at: V = [0, top, 0]
   form.stem([[0, top - 1.5, 0], [0, top - 1.1, 0], [0, top - 0.3, 0]], [0.12, 0.3, 0.32], near ? 7 : 4, [dead.clone().multiplyScalar(0.6), dead.clone().multiplyScalar(0.78), dead.clone().multiplyScalar(0.9)])
-  form.blob([0, top - 0.02, 0], [0.36, 0.34, 0.36], hex(greens.fan[0]).multiplyScalar(0.7), hex(greens.fan[0]), 13)
+  form.blob([0, top - 0.12, 0], [0.34, 0.3, 0.34], hex(greens.fan[0]).multiplyScalar(0.7), hex(greens.fan[2]), 13)
   if (near)
     for (let i = 0; i < 14; i++) form.frond(rib([0, top - 0.3 - (i % 3) * 0.3, 0], i * 2.399963, -0.75, 0.86, 0.75, 2), 0.24, cells.fan, dead.clone().multiplyScalar(0.55), dead, at, 0, 0)
-  head(form, at, { fronds: [34, 18], steps: [2, 2], rise: [1.5, -0.7], long: 1, droop: 0.45, half: [0.33, 0.36], cell: cells.fan, fold: [0.3, 0], tones: greens.fan, seed: 331 }, near)
-  return form.fit(shapes.fan[0])
+  head(form, at, { fronds: [26, 16], steps: [2, 2], rise: [1.4, -0.7], long: 1, droop: 0.45, half: [0.38, 0.41], cell: cells.fan, fold: [0.3, 0], tones: greens.fan, uneven: 0.46, seed: 331 }, near)
+  return form.fit(shapes.fan[0], 1, 0.89)
 }
 
 /** A royal palm: a smooth pale column a little swollen in the middle, a green crownshaft, and long feathered fronds that arch out from its tip. */
@@ -759,8 +762,8 @@ function royal(near: boolean) {
   form.stem(near ? [[0, 0, 0], [0, 0.18, 0], [0, 1.9, 0], [0, 3.76, 0]] : [[0, 0, 0], [0, 3.76, 0]], near ? [0.13, 0.095, 0.105, 0.075] : [0.11, 0.08], near ? 8 : 4, [wood.clone().multiplyScalar(0.82), wood])
   // The crownshaft starts a little wider than the column under it.
   form.stem(near ? [[0, 3.74, 0], [0, 4.3, 0], [0, top, 0]] : [[0, 3.74, 0], [0, top, 0]], near ? [0.094, 0.066, 0.03] : [0.094, 0.045], near ? 8 : 4, [shaft, shaft.clone().multiplyScalar(1.1)])
-  head(form, [0, top - 0.06, 0], { fronds: [15, 14], steps: [5, 3], rise: [1.35, -0.1], long: 1.2, droop: 1.7, half: [0.19, 0.2], cell: cells.feather, fold: [0.5, 0], tones: greens.royal, seed: 401 }, near)
-  return form.fit(shapes.royal[0])
+  head(form, [0, top - 0.06, 0], { fronds: [15, 14], steps: [5, 3], rise: [1.35, -0.1], long: 1.2, droop: 1.7, half: [0.19, 0.2], cell: cells.feather, fold: [0.5, 0], tones: greens.royal, uneven: 0.26, seed: 401 }, near)
+  return form.fit(shapes.royal[0], 1, 0.92)
 }
 
 /** A coconut palm: a slender trunk that leans and curves up to its head, and long yellow-green fronds whose leaflets hang. */
@@ -776,8 +779,8 @@ function coconut(near: boolean, which = 0) {
     return [-lean * Math.pow(1 - t, 1.7), top * t, lean * 0.14 * Math.sin(t * Math.PI)]
   })
   form.stem(line, line.map((_, i) => (i ? 0.062 - 0.014 * (i / steps) : 0.1)), near ? 6 : 3, line.map((_, i) => wood.clone().multiplyScalar(i ? (i % 2 ? 1.05 : 0.92) : 0.75)))
-  head(form, line[steps], { fronds: [22, 19], steps: [4, 2], rise: [1.3, -0.75], long: 1.24, droop: 1.35, half: [0.24, 0.22], cell: cells.plume, fold: [0.75, 0], tones: greens.coconut, seed: 451 + which * 30 }, near)
-  return form.fit(shapes.coconut[which % 2])
+  head(form, line[steps], { fronds: [22, 19], steps: [4, 2], rise: [1.3, -0.75], long: 1.24, droop: 1.35, half: [0.24, 0.22], cell: cells.plume, fold: [0.75, 0], tones: greens.coconut, uneven: 0.26, seed: 451 + which * 30 }, near)
+  return form.fit(shapes.coconut[which % 2], 1, 0.94)
 }
 
 /** A queen palm: a slim ringed grey trunk and soft plumes that hang in a shaggy mop. */
@@ -788,8 +791,8 @@ function queen(near: boolean) {
   const steps = near ? 6 : 2
   const line = Array.from({ length: steps + 1 }, (_, i): V => [0, (top * i) / steps, 0])
   form.stem(line, line.map((_, i) => 0.075 - 0.02 * (i / steps)), near ? 6 : 3, near ? line.map((_, i) => wood.clone().multiplyScalar(i % 2 ? 1.05 : 0.86)) : [wood])
-  head(form, [0, top, 0], { fronds: [19, 15], steps: [5, 3], rise: [1.45, 0.05], long: 1.3, droop: 2.1, half: [0.25, 0.23], cell: cells.plume, fold: [0.65, 0], tones: greens.queen, seed: 521 }, near)
-  return form.fit(shapes.queen[0])
+  head(form, [0, top, 0], { fronds: [19, 15], steps: [5, 3], rise: [1.45, 0.05], long: 1.3, droop: 2.1, half: [0.25, 0.23], cell: cells.plume, fold: [0.65, 0], tones: greens.queen, uneven: 0.26, seed: 521 }, near)
+  return form.fit(shapes.queen[0], 1, 0.96)
 }
 
 /** A Canary Island date palm: a trunk like a pillar, swollen under the head, and a full sphere of many stiff arching fronds. */
@@ -802,8 +805,8 @@ function date(near: boolean) {
   const swell = (t: number) => 0.125 + (t > 0.8 ? 0.06 : 0)
   form.stem(line, line.map((_, i) => swell(i / rings) + (near ? (i % 2 ? 0.014 : -0.008) : 0)), near ? 8 : 4, line.map((_, i) => wood.clone().multiplyScalar((i % 2 ? 1.12 : 0.8) * (i / rings > 0.8 ? 1.2 : 1))))
   form.blob([0, top + 0.04, 0], [0.26, 0.26, 0.26], hex('#38452f'), hex('#4c5c40'), 9)
-  head(form, [0, top + 0.05, 0], { fronds: [46, 25], steps: [3, 2], rise: [1.5, -0.85], long: 1.1, droop: 0.95, half: [0.11, 0.15], cell: cells.feather, fold: [-0.35, 0], tones: greens.date, seed: 571 }, near)
-  return form.fit(shapes.date[0])
+  head(form, [0, top + 0.05, 0], { fronds: [46, 25], steps: [3, 2], rise: [1.5, -0.85], long: 1.1, droop: 0.95, half: [0.11, 0.15], cell: cells.feather, fold: [-0.35, 0], tones: greens.date, uneven: 0.24, seed: 571 }, near)
+  return form.fit(shapes.date[0], 1, 0.95)
 }
 
 /** A shrub: a low loose mound of leaves down to the ground. */
@@ -1259,7 +1262,7 @@ export function frondBytes() {
       const half = [lerp(cx, tip[0], 0.45), lerp(cy, tip[1], 0.45)]
       const light = i % 2 ? 1 : 0.66 + 0.12 * h(2)
       stroke(cx, cy, half[0], half[1], 1.5, 8, light, box)
-      stroke(half[0], half[1], tip[0], tip[1], 7.6, 0.4, light, box)
+      stroke(half[0], half[1], tip[0], tip[1], 7.6, 2.2, light, box)
     }
     stroke(128, 260, cx, cy + 40, 4, 2.5, 1, box)
   }
@@ -1463,6 +1466,11 @@ function foliage(map: T.Texture) {
           '#include <map_fragment>',
           `#include <map_fragment>
 #ifdef USE_MAP
+  // The points of a frond are thinner than a pixel from any way off, and the smaller copies of the sheet average them
+  // away: a palm would lose a third of its head. They are given back what each halving takes. Leaves are broad enough.
+  vec2 leafTexel = vMapUv * vec2(textureSize(map, 0));
+  vec2 leafStep = vec2(dot(dFdx(leafTexel), dFdx(leafTexel)), dot(dFdy(leafTexel), dFdy(leafTexel)));
+  diffuseColor.a *= 1.0 + step(0.5, vMapUv.x) * 0.45 * clamp(0.5 * log2(max(leafStep.x, leafStep.y)), 0.0, 5.0);
   // Through dusk the cut-out rim of a leaf catches the sky and speckles. Tighten the cut and settle
   // the crown toward its darker heart. Daylight is untouched: leafNight is 0 until dusk.
   diffuseColor.a = mix(diffuseColor.a, smoothstep(0.5, 0.82, diffuseColor.a), leafNight);

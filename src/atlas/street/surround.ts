@@ -18,7 +18,7 @@ import { garages, hangars, mainComplex, wings as mappedWings } from '../../conte
 import { local, type Building } from '../geo'
 import { atPool } from '../pool'
 import { Tools, type Face, type Model, type Provenance } from './parts'
-import { edges, pitchedFrom, planes, profile, raise, type Plane, type Unit } from './roof'
+import { edges, pitchedFrom, planes, profile, raise, type Plane, type Unit, above, heightAt } from './roof'
 import { unit } from './rooftop'
 import { caps, furnish, shaded, styleOf, type Stretch } from './house'
 import { street, world, type V } from './route'
@@ -88,6 +88,39 @@ export function standing(b: SceneBuilding): XY[][] {
   const back = by ? (inset(rings[0], by) ?? inset(smooth(rings[0], 0.7), by) ?? inset(rings[0], by / 2)) : undefined
   footprints.set(b, (made = back ? [back, ...rings.slice(1)] : rings))
   return made
+}
+/** How far a point lies outside a closed outline: nothing where it is within. */
+function outside(ring: XY[], [x, y]: XY) {
+  let least = Infinity,
+    hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[j],
+      [bx, by] = ring[i]
+    if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) hit = !hit
+    const [dx, dy] = [bx - ax, by - ay]
+    const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
+    least = Math.min(least, Math.hypot(x - ax - dx * k, y - ay - dy * k))
+  }
+  return hit ? 0 : least
+}
+/** The posts under a roof that reaches well past the walls: a porch, a carport, a covered terrace. */
+function posts(t: Tools, faces: Plane[], rings: XY[][], floor: number, color: string) {
+  const stood: XY[] = []
+  for (const f of faces) {
+    const ring = f.rings[0]
+    const mid: XY = [ring.reduce((n, p) => n + p[0], 0) / ring.length, ring.reduce((n, p) => n + p[1], 0) / ring.length]
+    for (const [x, y, z] of ring) {
+      if (z < 1.9 || z > 7 || outside(rings[0], [x, y]) < 1.6) continue
+      // A little in from the corner, under the roof it carries.
+      const off = Math.hypot(mid[0] - x, mid[1] - y) || 1
+      const at: XY = [x + ((mid[0] - x) / off) * Math.min(0.3, off), y + ((mid[1] - y) / off) * Math.min(0.3, off)]
+      if (stood.some((p) => Math.hypot(p[0] - at[0], p[1] - at[1]) < 1.7)) continue
+      const under = above(faces, at[0], at[1])
+      if (!under) continue
+      stood.push(at)
+      t.box(color, at[0], at[1], 0, 0.2, 0.2, floor + Math.min(z, heightAt(under, at[0], at[1])) - 0.12)
+    }
+  }
 }
 /** The outline moved inward by `by` metres, or nothing when it would fold over itself. */
 export function inset(ring: XY[], by: number): XY[] | undefined {
@@ -501,16 +534,17 @@ export function mass(t: Tools, b: SceneBuilding, far = false, slack = 0.6, tones
   const real = far ? undefined : crownOf(b)
   // What the walls and the roof are made of, where that is known, for the way each takes the light.
   if (b.look && tones !== plain) {
-    const { made, cover } = b.look
+    const { made, cover, cover2 } = b.look
     const flat = real ? !real.faces.some((f) => f.pitch >= pitchedFrom) : !pitched
     t.part.finish = {
       ...(made ? { [wall]: made } : {}),
-      ...(cover ? { [flat ? deck : slope]: cover } : {}),
-      ...(!flat ? { [deck]: 'membrane' as const } : {}),
+      ...(!flat ? { [slope]: cover ?? cover2 ?? 'shingle' } : {}),
+      [deck]: cover2 ?? 'membrane',
     }
   }
   if (real) {
     raise(t, real, tones === plain ? [ring, ...holes] : standing(b), { wall, slope, deck, trim: rim }, foot, grade(b), eave)
+    if (tones !== plain) posts(t, real.faces, standing(b), grade(b), rim)
     if (tones !== plain && b.look?.cover !== 'metal-seam') caps(t, real.faces.filter((f) => f.pitch >= pitchedFrom), grade(b), shaded(slope, b.look?.cover === 'barrel-tile' ? -0.1 : -0.06), b.look?.cover === 'barrel-tile' ? 0.17 : 0.13, b.look?.cover === 'barrel-tile' ? 0.08 : 0.03)
     return 'measured planes'
   }
@@ -621,11 +655,11 @@ export function dress(b: SceneBuilding): Tones {
   const own = b.look,
     rest = likely(b)
   if (!own) return rest
-  // A roof that is one thing has one colour. A flat part beside a pitched roof has its own.
+  // A roof read as pitched that turns out to have no slope is one thing, and has that one colour.
   const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
   return {
     wall: own.wall ?? rest.wall,
-    slope: own.roof ?? rest.slope,
+    slope: own.roof ?? own.roof2 ?? rest.slope,
     deck: own.roof2 ?? (pitched ? rest.deck : (own.roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,
   }
