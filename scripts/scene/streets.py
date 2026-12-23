@@ -135,6 +135,22 @@ def lidar_at(name, q):
     return out.reshape(q.shape[:-1])
 
 
+def lidar_window(name, x0, z0, m):
+    """A lidar raster cut straight from the squares: m by m cells from a corner in whole metres."""
+    out = np.zeros((m, m), np.float32)
+    side = int(SIDE / CELL)
+    c0, r0, rim = int(round(x0 / CELL)), int(round(z0 / CELL)), int(PAD / CELL)
+    for bx in range(c0 // side, (c0 + m - 1) // side + 1):
+        for bz in range(r0 // side, (r0 + m - 1) // side + 1):
+            a = kept(bx, bz)
+            if a is None:
+                continue
+            c, r = bx * side - c0, bz * side - r0
+            a0, a1, b0, b1 = max(r, 0), min(r + side, m), max(c, 0), min(c + side, m)
+            out[a0:a1, b0:b1] = a[name][a0 - r + rim:a1 - r + rim, b0 - c + rim:b1 - c + rim]
+    return out
+
+
 def photo_at(q, year='2023'):
     """The photograph at points (.., 2) of the scene, as red, green, blue."""
     q = np.asarray(q, float)
@@ -356,28 +372,25 @@ def shrunk(v, k):
     return nd.median_filter(v, k, mode='nearest')
 
 
-def mouths(k, p, n, offsets, streets, ribbons):
+def mouths(k, p, n, offsets, shapes):
     """Where the edge of street k would lie in another street, or in the flare of its corner."""
     out = []
-    t = np.column_stack([n[:, 1], -n[:, 0]])
     for way, v in zip((-1, 1), offsets):
         e = p + way * v[:, None] * n
-        mask = np.zeros(len(p), bool)
-        for j, (s, wide, near) in enumerate(ribbons):
-            if j == k or not near.intersects(box(*e.min(0), *e.max(0))):
+        mask, reach = np.zeros(len(p), bool), box(*e.min(0), *e.max(0))
+        for j, (line, own, near) in enumerate(shapes):
+            if j == k or not near.intersects(reach):
                 continue
             hit = contains_xy(near, e[:, 0], e[:, 1])
             if not hit.any():
                 continue
             # A street that runs alongside has no mouth here: only its own asphalt counts.
-            where = shapely.line_locate_point(s['line'], shapely.points(e[hit]))
-            a, b = (shapely.get_coordinates(shapely.line_interpolate_point(s['line'], np.clip(where + o, 0, s['line'].length))) for o in (-2, 2))
+            where = shapely.line_locate_point(line, shapely.points(e[hit]))
+            a, b = (shapely.get_coordinates(shapely.line_interpolate_point(line, np.clip(where + o, 0, line.length))) for o in (-2, 2))
             u = (b - a) / (np.linalg.norm(b - a, axis=1, keepdims=True) + 1e-9)
             cross = np.abs((u * n[hit]).sum(1)) > 0.45
-            own = contains_xy(wide, e[hit, 0], e[hit, 1])
-            mask[np.flatnonzero(hit)[cross | own]] = True
+            mask[np.flatnonzero(hit)[cross | contains_xy(own, e[hit, 0], e[hit, 1])]] = True
         out.append(mask)
-    del t
     return out
 
 
@@ -389,52 +402,69 @@ def manner(s):
     return (0.16, 3.0, 2.5) if s['kind'] == 'residential' and s['name'] not in WIDE else (0.13, 1.7, 0.8)
 
 
-def edges(area=None):
-    """Both edges of every street. Three looks: the whole range, then again round the middle of what
-    was found with the mouths of the side streets left out."""
-    streets = centre_lines()
-    if area:
-        streets = [{**s, 'line': g} for s in streets for g in pieces(s['line'].intersection(box(*area)), 8)]
-    found = []
-    for s in streets:
-        p, _ = stations(s['line'], STEP)
-        p = eased(p, 5)
-        zero = [np.zeros(len(p), bool)] * 2
-        wide = 14 if s['kind'] != 'residential' or s['name'] in WIDE else 9
-        n, u, sides = read_edges(p, STEP, zero, (wide, wide), *manner(s)[:2])
-        found.append({**s, 'p': p, 'n': n, 'off': [np.array(a[0]) for a in sides], 'wide': wide})
-    for look in (1, 2):
-        ribbons = []
-        for s in found:
-            half = [float(np.median(v)) for v in s['off']]
-            line = LineString(s['p'])
-            s['line'] = line
-            ribbons.append((s, unary_union([line.buffer(-half[0], single_sided=True, join_style=2), line.buffer(half[1], single_sided=True, join_style=2)]).buffer(0.05),
-                            line.buffer(max(half) + FLARE, cap_style=2)))
-        fresh = []
-        for k, s in enumerate(found):
-            off = [shrunk(v, 21) for v in s['off']]
-            masks = mouths(k, s['p'], s['n'], off, found, ribbons)
-            _, u, sides = read_edges(s['p'], STEP, masks, (s['wide'], s['wide']), *manner(s)[:2])
-            clean = []
-            for (v, sure, rise, jump), mask in zip(sides, masks):
-                w = np.where(mask, 0, np.clip(sure, 0.02, 1.5))
-                typical = shrunk(np.where(mask, np.nan_to_num(np.nanmedian(np.where(mask, np.nan, v)) if (~mask).any() else np.median(v)), v), 41)
-                w = np.where(np.abs(v - typical) > 5, w * 0.2, w)
-                clean.append(straightened(v, w, manner(s)[2]))
-            fresh.append((clean, [{'read': a[0], 'sure': a[1], 'rise': a[2], 'jump': a[3], 'mask': m} for a, m in zip(sides, masks)]))
-        for s, (clean, seen) in zip(found, fresh):
+def edges(area=None, patience=1e9):
+    """Both edges of every street. Three looks: the whole range, then twice round the middle of what
+    was found with the mouths of the side streets left out. The whole island takes some minutes, so
+    what is done is kept and the next call goes on from there; it is ready when this returns."""
+    path, started = WORK / 'edges-part.pkl', time.time()
+    if not area and path.exists():
+        look, found, fresh = pickle.loads(path.read_bytes())
+    else:
+        streets = centre_lines()
+        if area:
+            streets = [{**s, 'line': g} for s in streets for g in pieces(s['line'].intersection(box(*area)), 8)]
+        look, found, fresh = 0, streets, []
+    while look < 3:
+        shapes = ribbons_of(found) if look else None
+        for k in range(len(fresh), len(found)):
+            if time.time() - started > patience:
+                path.write_bytes(pickle.dumps((look, found, fresh)))
+                print('look', look, 'street', k, 'of', len(found), flush=True)
+                return None
+            fresh.append(first_look(found[k]) if look == 0 else next_look(k, found, shapes))
+        for s, new in zip(found, fresh):
+            s.update(new)
             if look == 1:  # the middle of the asphalt, not of the map's line, is followed next
-                move = nd.gaussian_filter1d((clean[1] - clean[0]) / 2, 12, mode='nearest')
-                p = eased(s['p'] + move[:, None] * s['n'], 4)
-                q, _ = stations(LineString(p), STEP)
-                s['p'], s['n'] = q, across(q, STEP)
-                half = (clean[1] + clean[0]) / 2
+                move = nd.gaussian_filter1d((s['off'][1] - s['off'][0]) / 2, 12, mode='nearest')
+                q, _ = stations(LineString(eased(s['p'] + move[:, None] * s['n'], 4)), STEP)
+                half = (s['off'][0] + s['off'][1]) / 2
                 half = np.interp(np.linspace(0, 1, len(q)), np.linspace(0, 1, len(half)), half)
-                s['off'] = [half, half.copy()]
-            else:
-                s['off'], s['seen'] = clean, seen
+                s['p'], s['n'], s['off'] = q, across(q, STEP), [half, half.copy()]
+        look, fresh = look + 1, []
+    if not area:
+        path.unlink(missing_ok=True)
     return found
+
+
+def first_look(s):
+    p, _ = stations(s['line'], STEP)
+    p = eased(p, 5)
+    wide = 14 if s['kind'] != 'residential' or s['name'] in WIDE else 9
+    n, _, sides = read_edges(p, STEP, [np.zeros(len(p), bool)] * 2, (wide, wide), *manner(s)[:2])
+    return {'p': p, 'n': n, 'off': [np.array(a[0]) for a in sides], 'wide': wide}
+
+
+def ribbons_of(found):
+    """Each street's own ground, and the same with the flare of its corners, cut square at its ends."""
+    out = []
+    for s in found:
+        calm = {**s, 'off': [shrunk(v, 41) for v in s['off']]}
+        own = ribbon(calm)
+        out.append((LineString(s['p']), own, own.buffer(FLARE).intersection(LineString(s['p']).buffer(40, cap_style=2))))
+    return out
+
+
+def next_look(k, found, shapes):
+    s = found[k]
+    masks = mouths(k, s['p'], s['n'], [shrunk(v, 21) for v in s['off']], shapes)
+    _, _, sides = read_edges(s['p'], STEP, masks, (s['wide'], s['wide']), *manner(s)[:2])
+    clean = []
+    for (v, sure, _, _), mask in zip(sides, masks):
+        w = np.where(mask, 0, np.clip(sure, 0.02, 1.5))
+        middle = np.median(v[~mask]) if (~mask).any() else np.median(v)
+        w = np.where(np.abs(v - shrunk(np.where(mask, middle, v), 41)) > 5, w * 0.2, w)
+        clean.append(straightened(v, w, manner(s)[2]))
+    return {'off': clean, 'seen': [{'read': a[0], 'sure': a[1], 'rise': a[2], 'jump': a[3], 'mask': m} for a, m in zip(sides, masks)]}
 
 
 # Streets marked residential on the map that are as broad as a boulevard in places.
@@ -554,6 +584,19 @@ def together(found):
     return unary_union([g for g in polygons(ground.buffer(0.06, join_style=2).buffer(-0.06, join_style=2), 5)])
 
 
+def drawn(g, x0, z0, c, size):
+    """A shape as a mask on a raster whose north-west corner is x0, z0 and whose cells are c wide."""
+    m = np.zeros(size, np.uint8)
+    for p in polygons(g):
+        for ring, value in ((p.exterior, 1), *((h, 0) for h in p.interiors)):
+            cv2.fillPoly(m, [np.round(((np.array(ring.coords) - [x0, z0]) / c - 0.5) * 16).astype(np.int32)], value, shift=4)
+    return m > 0
+
+
+def ring_centre(g):
+    return (g.representative_point().x, g.representative_point().y) if not g.is_empty else (0, 0)
+
+
 def islands(ground, least=1.2):
     """What stands in the road with a curb of its own: medians and the islands of the junctions. The
     narrow gaps between two carriageways are looked at as well, and are road where nothing stands."""
@@ -564,21 +607,18 @@ def islands(ground, least=1.2):
     found = []
     for bx in range(int(x0 // 80), int(x1 // 80) + 1):
         for bz in range(int(z0 // 80), int(z1 // 80) + 1):
-            wx, wz, c, m = bx * 80 - 25, bz * 80 - 25, 0.1, 1300
+            wx, wz, c, m = bx * 80 - 20, bz * 80 - 20, CELL, 1200
             part = whole.intersection(box(wx, wz, wx + m * c, wz + m * c))
             if part.is_empty or not part.intersects(box(bx * 80, bz * 80, bx * 80 + 80, bz * 80 + 80)):
                 continue
-            u, v = np.meshgrid(wx + (np.arange(m) + 0.5) * c, wz + (np.arange(m) + 0.5) * c)
-            q = np.dstack([u, v])
-            i, h, w = np.nan_to_num(lidar_at('i', q)), np.nan_to_num(lidar_at('h', q)) / 1000, np.nan_to_num(lidar_at('w', q))
-            prepare(part)
-            on = contains_xy(part, u, v)
-            low = cv2.morphologyEx(np.where(w > 8, i, 0).astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+            i, w = lidar_window('i', wx, wz, m), lidar_window('w', wx, wz, m)
+            on = drawn(part, wx, wz, c, (m, m))
+            low = cv2.morphologyEx(np.where(w > 8, i, 0).astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
             dark = np.where(on & (low > 20) & (low < 175), low, np.nan)
             road = cv2.resize(np.nan_to_num(dark), None, fx=0.1, fy=0.1, interpolation=cv2.INTER_NEAREST)
-            road = np.where(road > 0, road, np.nan)
-            base = nd.generic_filter(road, lambda a: np.nanpercentile(a, 30) if (~np.isnan(a)).any() else np.nan, 15)
-            base = cv2.resize(np.nan_to_num(base, nan=120).astype(np.float32), (m, m), interpolation=cv2.INTER_LINEAR)
+            # The asphalt's own strength round about, whatever stands on it.
+            base = nd.percentile_filter(np.where(road > 0, road, 140), 25, 17)
+            base = cv2.resize(base.astype(np.float32), (m, m), interpolation=cv2.INTER_LINEAR)
             bright = on & (low > base + 38)
             labels, n = nd.label(bright)
             for k, at in enumerate(nd.find_objects(labels), 1):
@@ -603,9 +643,11 @@ def islands(ground, least=1.2):
                     n_ = outward_of(q_)
                     if contains_xy(g, *(q_[3] + 0.1 * n_[3])):
                         n_ = -n_
-                    rise, _ = step_along(q_, -n_)
-                    if np.mean(rise) > 0.3:
-                        found.append((Polygon(ring), float(np.mean(rise)), g.area))
+                    # A planted median lies hollow behind its curb: the height just inside the rim counts.
+                    near = lidar_at('h', q_[:, None] + np.array([-0.4, -0.3, 0.1, 0.2, 0.3])[None, :, None] * -n_[:, None]) / 1000
+                    rise = float(np.mean(np.clip(np.nanmax(near[:, 2:], 1) - np.nanmin(near[:, :2], 1), -0.05, 0.16))) / 0.12
+                    _, jump = step_along(q_, -n_)
+                    found.append((Polygon(ring).buffer(-0.45).buffer(0.45), rise, float(np.mean(jump)), g.area))
     return whole, found
 
 
@@ -614,17 +656,19 @@ if __name__ == '__main__':
     if what == 'edges':
         area = tuple(map(float, sys.argv[2:6])) if len(sys.argv) > 5 else None
         t = time.time()
-        found = edges(area)
-        (WORK / ('edges-try.pkl' if area else 'edges.pkl')).write_bytes(pickle.dumps(found))
-        print(len(found), 'streets', round(time.time() - t), 's')
+        found = edges(area, 1e9 if area else 85)
+        if found:
+            (WORK / ('edges-try.pkl' if area else 'edges.pkl')).write_bytes(pickle.dumps(found))
+            print(len(found), 'streets', round(time.time() - t), 's')
     if what == 'roads':
         t = time.time()
         found = pickle.loads((WORK / f'{sys.argv[2] if len(sys.argv) > 2 else "edges"}.pkl').read_bytes())
         ground = together(found)
         full, told = junctions(ground)
         whole, stand = islands(full)
-        for g, rise, size in stand:
-            print([round(v) for v in (g.centroid.x, g.centroid.y)], round(size, 1), round(rise, 2))
+        for g, rise, jump, size in stand:
+            print([round(v) for v in (ring_centre(g))], round(size, 1), round(rise, 2), round(jump, 2))
+        stand = [v for v in stand if v[1] > 0.5 and v[2] > 0.3 and not v[0].is_empty]
         full = whole.difference(unary_union([g for g, *_ in stand])) if stand else whole
         (WORK / 'roads-try.pkl').write_bytes(pickle.dumps({'ground': ground, 'full': full, 'told': told, 'stand': stand}))
         print(len(told), 'corners', round(time.time() - t), 's')

@@ -1,0 +1,1547 @@
+"""Fences, walls, hedges, gates and nets as they stand today, and the island's edge.
+
+  python scripts/scene/barriers.py read          find the runs in the lidar, a 100 m square at a time
+  python scripts/scene/barriers.py               join and name them, write data/scene/barriers-2026.json
+"""
+import json
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from scipy import ndimage as nd
+from scipy.spatial import cKDTree
+from shapely import STRtree
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+
+sys.path.insert(0, str(Path(__file__).parent))
+import aerial  # noqa: E402
+import cloud as K  # noqa: E402
+import common as C  # noqa: E402
+
+WORK = Path('.local/barriers')
+READ = WORK / 'read'
+SIDE, MARGIN = 100, 12
+LOW, HIGH = 0.45, 4.6      # a barrier's top lies between these heights above the ground
+REACH = 2.5                # how far round a return its line is looked for
+SLAB = 0.15                # how near in height the returns of one top are
+BEAM = 0.14                # half the width a thin top is smeared to by the beam and the two passes
+TURNS = 60                 # directions tried, 3 degrees apart
+
+
+# ---------------------------------------------------------------- the returns
+
+
+def ground(a, x0, z0, x1, z1, cell=0.5):
+    """The height of the ground on a half-metre raster, filled under what stands on it."""
+    nx, nz = int(np.ceil((x1 - x0) / cell)), int(np.ceil((z1 - z0) / cell))
+    k = np.isin(a['c'], (2, 20))
+    at = ((a['z'][k] - z0) / cell).astype(int).clip(0, nz - 1) * nx + ((a['x'][k] - x0) / cell).astype(int).clip(0, nx - 1)
+    n = np.bincount(at, minlength=nx * nz)
+    s = np.bincount(at, a['y'][k], minlength=nx * nz)
+    if not n.any():
+        return np.zeros((nz, nx)), np.zeros((nz, nx), bool)
+    seen = (n > 0).reshape(nz, nx)
+    level = np.where(n > 0, s / np.maximum(n, 1), 0).reshape(nz, nx)
+    near = nd.distance_transform_edt(~seen, return_distances=False, return_indices=True)
+    return nd.gaussian_filter(level[tuple(near)], 1.0, mode='nearest'), seen
+
+
+class Square:
+    """The returns of a rectangle with their height above the ground, and what is building."""
+
+    def __init__(self, x0, z0, x1, z1):
+        a = K.load(x0, z0, x1, z1)
+        self.box = (x0, z0, x1, z1)
+        k = a['c'] != 7
+        a = {n: v[k] for n, v in a.items()}
+        level, self.land = ground(a, x0, z0, x1, z1)
+        self.level = level
+        self.x, self.z, self.c, self.of, self.n, self.i, self.y = a['x'], a['z'], a['c'], a['of'], a['n'], a['i'], a['y']
+        self.h = self.y - nd.map_coordinates(level, [(self.z - z0) / 0.5 - 0.5, (self.x - x0) / 0.5 - 0.5], order=1, mode='nearest')
+        shape = (int(np.ceil((z1 - z0) * 4)), int(np.ceil((x1 - x0) * 4)))
+        roof = np.zeros(shape, bool)
+        on = (self.c == 6) & (self.h > 1.8)
+        roof[self.cell(self.x[on], self.z[on], shape)] = True
+        self.roof = nd.binary_opening(nd.binary_closing(roof, iterations=2), iterations=2)
+        self.eaves = nd.binary_dilation(self.roof, iterations=2)
+
+    def cell(self, x, z, shape=None):
+        shape = shape or self.roof.shape
+        return ((z - self.box[1]) * 4).astype(int).clip(0, shape[0] - 1), ((x - self.box[0]) * 4).astype(int).clip(0, shape[1] - 1)
+
+    def reach(self, points):
+        """What share of the pulses gets down to a barrier's height round each point, 0 to 1."""
+        if not hasattr(self, 'low'):
+            k = self.h < 1.6
+            self.low = nd.uniform_filter(np.bincount(np.ravel_multi_index(self.cell(self.x[k], self.z[k]), self.roof.shape), minlength=self.roof.size).reshape(self.roof.shape).astype(float), 3) * 16
+        return np.minimum(1, self.low[self.cell(points[:, 0], points[:, 1])] / 25)
+
+    def end(self, p, d):
+        """What lies past the end of a run: a building, the open, or leaves that hide what follows."""
+        ahead = np.asarray(p) + np.asarray(d) * np.arange(0.2, 0.9, 0.2)[:, None]
+        if self.eaves[self.cell(ahead[:, 0], ahead[:, 1])].any():
+            return 'roof'
+        return 'open' if self.reach(np.asarray(p) + np.asarray(d) * np.arange(0.4, 1.7, 0.4)[:, None]).mean() > 0.35 else 'hidden'
+
+    def standing(self):
+        """The returns that could be the top of a barrier: low, and not on or against a roof."""
+        near = nd.binary_dilation(self.roof, iterations=1)
+        k = (self.h > LOW) & (self.h < HIGH) & (self.c != 6) & (self.c != 9) & ~near[self.cell(self.x, self.z)]
+        return np.column_stack([self.x[k], self.z[k]]).astype(float), self.h[k].astype(float), self.of[k], self.i[k]
+
+
+@lru_cache(24)
+def _picture(bx, bz):
+    return aerial.load(bx * SIDE, bz * SIDE, (bx + 1) * SIDE, (bz + 1) * SIDE).astype(np.float32)
+
+
+def photo(x, z):
+    """The colour of the County's aerial at any points, read between its pixels."""
+    out = np.zeros(x.shape + (3,), np.float32)
+    bx, bz = np.floor(x / SIDE).astype(int), np.floor(z / SIDE).astype(int)
+    for a, b in sorted(set(zip(bx.ravel().tolist(), bz.ravel().tolist()))):
+        k = (bx == a) & (bz == b)
+        at = [(z[k] - b * SIDE) * aerial.PX - 0.5, (x[k] - a * SIDE) * aerial.PX - 0.5]
+        for n in range(3):
+            out[k, n] = nd.map_coordinates(_picture(a, b)[..., n], at, order=1, mode='nearest')
+    return out
+
+
+# ---------------------------------------------------------------- thin runs
+
+
+def leaning(P, h, asked):
+    """For every return asked about, the direction in which most of its neighbours at the same height
+    lie in a line with it, how many do, and how many neighbours there are."""
+    X = np.column_stack([P, h * (REACH / SLAB)])
+    tree = cKDTree(X)
+    best, most, all_ = np.zeros(len(P)), np.zeros(len(P)), np.zeros(len(P))
+    asked = np.flatnonzero(asked)
+    for s in range(0, len(asked), 1500):
+        some = asked[s : s + 1500]
+        found = tree.query_ball_point(X[some], REACH)
+        m = len(found)
+        size = np.array([len(f) for f in found])
+        i, j = np.repeat(np.arange(m), size), np.concatenate(found).astype(int)
+        r = P[j] - P[some][i]
+        far = np.hypot(r[:, 0], r[:, 1])
+        k = far > 0.35
+        i, far, r = i[k], far[k], r[k]
+        toward = np.arctan2(r[:, 1], r[:, 0]) % np.pi * TURNS / np.pi
+        half = np.arcsin(np.minimum(1, BEAM / far)) * TURNS / np.pi
+        first, last = np.ceil(toward - half).astype(int), np.floor(toward + half).astype(int) + 1
+        step = np.zeros(m * (TURNS + 1))
+        for turn in (0, TURNS, -TURNS):
+            a, b = (first + turn).clip(0, TURNS), (last + turn).clip(0, TURNS)
+            ok = b > a
+            step += np.bincount(i[ok] * (TURNS + 1) + a[ok], minlength=len(step)) - np.bincount(i[ok] * (TURNS + 1) + b[ok], minlength=len(step))
+        votes = np.cumsum(step.reshape(m, TURNS + 1)[:, :-1], axis=1)
+        best[some], most[some] = votes.argmax(1) * np.pi / TURNS, votes.max(1)
+        all_[some] = np.bincount(i, minlength=m)
+    return best, most, all_
+
+
+def across(P, c, d):
+    r = P - c
+    return r @ d, r[:, 1] * d[0] - r[:, 0] * d[1]
+
+
+def grow(P, h, tree, at, turn, top, used, gap=4, step=0.25):
+    """Follow a line both ways from a return, straightening it as it lengthens, until `gap` steps
+    of 0.25 m go by with nothing on it."""
+    d, c, reach = np.array([np.cos(turn), np.sin(turn)]), np.array(at, float), 2.5
+    for pass_ in range(12):
+        near = np.array(tree.query_ball_point(c, reach + 1.5), int)
+        near = near[~used[near]]
+        p, high = P[near], h[near]
+        for narrow in (0.22, 0.15):
+            u, v = across(p, c, d)
+            k = (abs(v) < 0.22) & (abs(high - top) < 0.22)
+            if k.sum() < 5:
+                return None
+            w = np.maximum(0, 1 - (v[k] / narrow) ** 2)
+            A = np.column_stack([np.ones(k.sum()), u[k]])
+            a, b = np.linalg.solve((A * w[:, None]).T @ A + 1e-6 * np.eye(2), (A * w[:, None]).T @ v[k])
+            c = c + np.array([-d[1], d[0]]) * a
+            d = np.array([d[0] - d[1] * b, d[1] + d[0] * b]) / np.hypot(1, b)
+        u, v = across(p, c, d)
+        k = (abs(v) < 0.17) & (abs(high - top) < 0.22)
+        if k.sum() < 5:
+            return None
+        filled = np.unique(np.floor(u[k] / step).astype(int))
+        lo = hi = int(np.argmin(abs(filled)))
+        if abs(filled[lo]) > 4:
+            return None
+        while lo > 0 and filled[lo] - filled[lo - 1] <= gap:
+            lo -= 1
+        while hi < len(filled) - 1 and filled[hi + 1] - filled[hi] <= gap:
+            hi += 1
+        u0, u1 = filled[lo] * step, (filled[hi] + 1) * step
+        k &= (u >= u0) & (u <= u1)
+        if k.sum() < 5:
+            return None
+        top, half, settled = np.median(high[k]), (u1 - u0) / 2, (u1 - u0) / 2 + 1.0 <= reach
+        c = c + d * (u0 + u1) / 2
+        reach = half + 1.5
+        if settled and pass_ > 3:
+            break
+    return {'c': c, 'd': d, 'half': half, 'top': top, 'on': near[k]}
+
+
+def measure(P, h, of, light, tree, g):
+    """What sets a barrier's top apart from the edge of a bush or a car: how many returns it has a
+    metre, how full the strips either side are at its height, how level it is."""
+    near = np.array(tree.query_ball_point(g['c'], g['half'] + 0.8), int)
+    u, v = across(P[near], g['c'], g['d'])
+    k = abs(u) <= g['half']
+    near, u, v, high = near[k], u[k], v[k], h[near[k]]
+    slab, on = abs(high - g['top']) < 0.22, abs(v) < 0.17
+    n = max(1, int((slab & on).sum()))
+    beside = [((slab & (v * s > 0.25) & (v * s < 0.6)).sum() * 0.97) / n for s in (1, -1)]
+    parts = max(1, round(g['half'] * 4))
+    part = ((u + g['half']) / (2 * g['half']) * parts).astype(int).clip(0, parts - 1)
+    tops = np.full(parts, np.nan)
+    np.fmax.at(tops, part[slab & on], high[slab & on])
+    middle = nd.median_filter(np.where(np.isnan(tops), np.nanmedian(tops), tops), 5, mode='nearest')
+    mine = near[slab & on]
+    return {
+        'height': float(np.percentile(high[slab & on], 90)), 'dense': n / (2 * g['half']), 'full': max(beside), 'spare': min(beside),
+        'seen': float(np.isfinite(tops).mean()), 'rough': float(np.nanmean(abs(tops - middle))),
+        'below': float((on & (high < g['top'] - 0.3)).sum() / n), 'above': float((on & (high > g['top'] + 0.3)).sum() / n),
+        'thick': float(np.diff(np.percentile(v[slab & (abs(v) < 0.4)], [10, 90]))[0]), 'whole': float((of[mine] == 1).mean()), 'light': float(np.median(light[mine])),
+    }
+
+
+def follow(P, h, tree, reach, c, d, top, limit=24):
+    """How far a known top goes on past its end, under leaves or behind a hedge, in metres. A metre
+    counts for it when it holds more returns at that height on the line than beside it, against it
+    when pulses pass the line and find nothing, and hardly at all where leaves hide the line."""
+    near = np.array(tree.query_ball_point(c + d * limit / 2, limit / 2 + 1), int)
+    if not len(near):
+        return 0.0, 0.0
+    u, v = across(P[near], c, d)
+    k = (u > 0) & (u < limit) & (abs(v) < 0.7) & (abs(h[near] - top) < 0.2)
+    u, v = u[k], v[k]
+
+    def count(mask):
+        return np.bincount(u[mask].astype(int), minlength=limit)[:limit].astype(float)
+
+    on = count(abs(v) < 0.17)
+    beside = np.maximum(count((v > 0.25) & (v < 0.6)), count((v < -0.25) & (v > -0.6))) * 0.97
+    dull = nd.uniform_filter1d(beside, 3, mode='nearest') + 0.3
+    bright = 4.0 * reach(c + d * (np.arange(limit)[:, None] + 0.5))
+    gain = np.cumsum(on * np.log((dull + bright) / dull) - bright)
+    stop = np.flatnonzero(np.maximum.accumulate(np.maximum(gain, 0)) - gain > 5)
+    gain = gain[: stop[0]] if len(stop) else gain
+    if not len(gain) or gain.max() < 4:
+        return 0.0, 0.0
+    last = abs(v) < 0.17
+    end = u[last & (u < gain.argmax() + 1)].max()
+    return float(end), float(np.median(v[last & (u > end - 2) & (u <= end)]))
+
+
+def parcel_seeds(P, h, tree, lines):
+    """Where returns gather at one height along a parcel line, near enough to it to be its fence.
+    A long weak run under trees is found this way and not from its returns alone."""
+    seeds = []
+    for a, b in lines:
+        long = np.hypot(*(b - a))
+        if long < 3:
+            continue
+        d = (b - a) / long
+        for s in np.arange(0, max(long - 3, 0.1), 3.0):
+            c = a + d * min(s + 3, long / 2 if long < 6 else long - 3)
+            near = np.array(tree.query_ball_point(c, 3.6), int)
+            if len(near) < 8:
+                continue
+            u, v = across(P[near], c, d)
+            k = (abs(u) < 3) & (abs(v) < 1.6)
+            if k.sum() < 8:
+                continue
+            H = np.histogram2d(v[k], h[near[k]], [np.arange(-1.6, 1.61, 0.1), np.arange(LOW, HIGH, 0.1)])[0]
+            S = nd.uniform_filter(H, 3, mode='constant') * 9
+            side = np.maximum(np.roll(S, 5, axis=0), np.roll(S, -5, axis=0))
+            score = np.where((S >= 9) & (S > 1.7 * side), S - side, 0)
+            i, j = np.unravel_index(score.argmax(), score.shape)
+            if score[i, j] > 0:
+                seeds.append((score[i, j], c + np.array([-d[1], d[0]]) * (-1.55 + 0.1 * i), np.arctan2(d[1], d[0]), LOW + 0.05 + 0.1 * j))
+    return sorted(seeds, key=lambda s: -s[0])
+
+
+def runs(P, h, of, light, lines, reach):
+    """Every thin level run among the returns, strongest first, each return used once."""
+    if len(P) < 10:
+        return []
+    tree, used, found = cKDTree(P), np.zeros(len(P), bool), []
+    # Above head height only what stops a whole pulse can be a wall's top: the rest is leaves.
+    turn, most, all_ = leaning(P, h, (h < 2.7) | (of == 1))
+    good = (most >= 7) & (most >= np.where(h > 2.7, 0.45, 0.3) * all_)
+
+    def keep(g, least):
+        if g is None or g['half'] * 2 < least:
+            return
+        m = measure(P, h, of, light, tree, g)
+        if m['full'] < 0.75 and m['seen'] > 0.6 and m['rough'] < 0.1:
+            used[g['on']] = True
+            found.append({'a': g['c'] - g['d'] * g['half'], 'b': g['c'] + g['d'] * g['half'], **m})
+
+    for i in np.argsort(-most * most / np.maximum(all_, 1), kind='stable'):
+        if good[i] and not used[i]:
+            keep(grow(P, h, tree, P[i], turn[i], h[i], used), 1.2)
+            used[i] = True
+    for _, at, way, top in parcel_seeds(P, h, tree, lines):
+        keep(grow(P, h, tree, at, way, top, used, gap=7), 4.0)
+    for r in found:
+        r['added'] = 0.0
+        if alone(r):
+            for end, other in (('b', 'a'), ('a', 'b')):
+                for _ in range(3):
+                    d = (r[end] - r[other]) / np.hypot(*(r[end] - r[other]))
+                    if reach(r[end] + d * np.arange(0.4, 2.1, 0.4)[:, None]).mean() > 0.6:
+                        break
+                    far, off = follow(P, h, tree, reach, r[end], d, r['height'] - 0.05)
+                    if far < 0.3:
+                        break
+                    r[end] = r[end] + d * far + np.array([-d[1], d[0]]) * off
+                    r['added'] += far
+    return found
+
+
+@lru_cache(None)
+def parcel_lines():
+    """The sides of every parcel, each once, in scene metres."""
+    seen, out = set(), []
+    for parcel in json.loads((C.CACHE / 'county-parcels.json').read_text())['parcels']:
+        for ring in parcel['rings']:
+            p = C.metres(ring)
+            if (abs(p) > 4000).any():
+                continue
+            for a, b in zip(p, np.roll(p, -1, axis=0)):
+                key = tuple(sorted((tuple(np.round(a, 1)), tuple(np.round(b, 1)))))
+                if key not in seen:
+                    seen.add(key)
+                    out.append((a, b))
+    return np.array(out)
+
+
+def lines_in(x0, z0, x1, z1):
+    s = parcel_lines()
+    lo, hi = s.min(axis=1), s.max(axis=1)
+    return s[(hi[:, 0] > x0) & (lo[:, 0] < x1) & (hi[:, 1] > z0) & (lo[:, 1] < z1)]
+
+
+def read(bx, bz):
+    """One square: its thin runs, kept in .local for the joining."""
+    x0, z0 = bx * SIDE - MARGIN, bz * SIDE - MARGIN
+    box = (x0, z0, x0 + SIDE + 2 * MARGIN, z0 + SIDE + 2 * MARGIN)
+    s = Square(*box)
+    found = runs(*s.standing(), lines_in(*box), s.reach)
+    rows = []
+    for r in found:
+        d = (r['b'] - r['a']) / np.hypot(*(r['b'] - r['a']))
+        row = {k: [round(float(c), 3) for c in v] if k in 'ab' else round(v, 3) for k, v in r.items()}
+        rows.append({**row, 'ends': [s.end(r['a'], -d), s.end(r['b'], d)]})
+    READ.mkdir(parents=True, exist_ok=True)
+    (READ / f'{bx:+05d}{bz:+05d}.json').write_text(json.dumps(rows))
+    return rows
+
+
+def read_hedges(bx, bz):
+    """The same square's hedges."""
+    x0, z0 = bx * SIDE - MARGIN, bz * SIDE - MARGIN
+    rows = [{k: [round(float(c), 3) for c in v] if k in 'ab' else round(v, 3) for k, v in r.items()} for r in hedges(Square(x0, z0, x0 + SIDE + 2 * MARGIN, z0 + SIDE + 2 * MARGIN))]
+    (READ / f'{bx:+05d}{bz:+05d}.hedges').write_text(json.dumps(rows))
+    return rows
+
+
+# ---------------------------------------------------------------- the island's edge
+
+
+WATER = -0.05     # NAVD88 metres: the water when the lidar was flown, read from its water returns
+INLAND, OUT = 9.0, 11.0   # how far each side of the drawn shore the real edge is looked for
+CELL = 0.25
+
+
+def stations(ring, step=1.0):
+    """Points along a shore, the direction along it and the direction out to the water at each."""
+    line, land = LineString(np.vstack([ring, ring[:1]])), Polygon(ring)
+    at = np.arange(0, line.length, step)
+    p = np.array([line.interpolate(u).coords[0] for u in at])
+    a, b = (np.array([line.interpolate((u + e) % line.length).coords[0] for u in at]) for e in (-3, 3))
+    d = (b - a) / np.maximum(np.hypot(*(b - a).T), 1e-6)[:, None]
+    out = np.column_stack([-d[:, 1], d[:, 0]])
+    inside = np.mean([land.buffer(0).contains(Point(q)) for q in (p + out * 1.5)[::25]])
+    return p, d, -out if inside > 0.5 else out
+
+
+def slices(ring):
+    """A shore cut across at every metre, in quarter-metre cells from inland to the water: the height
+    of the ground returns in each cell, NaN where there are none."""
+    p, d, out = stations(ring)
+    n, m = len(p), int((INLAND + OUT) / CELL)
+    total, count = np.zeros((n, m)), np.zeros((n, m))
+    for s in range(0, n, 60):
+        some = range(s, min(s + 60, n))
+        near = p[s : s + 60]
+        a = K.load(*(near.min(axis=0) - OUT - 2), *(near.max(axis=0) + OUT + 2))
+        k = np.isin(a['c'], (2, 20)) & (a['y'] < 3.6) & (a['y'] > WATER + 0.2)
+        P, y = np.column_stack([a['x'][k], a['z'][k]]).astype(float), a['y'][k]
+        for i in some if len(P) else ():
+            r = P - p[i]
+            u, v = r @ d[i], r @ out[i]
+            k = (abs(u) < 1.0) & (v > -INLAND) & (v < OUT - 0.01)
+            j = ((v[k] + INLAND) / CELL).astype(int)
+            total[i] += np.bincount(j, y[k], minlength=m)
+            count[i] += np.bincount(j, minlength=m)
+    return p, d, out, np.where(count > 1, total / np.maximum(count, 1), np.nan)
+
+
+def edge(level):
+    """Where the land's top edge runs through the slices: the cell at each metre where high ground
+    stops, chosen together so that the line does not jump about. Returns the cell and whether the
+    lidar saw the edge there or it is carried across under trees."""
+    n, m = level.shape
+    high = np.nan_to_num(level, nan=-1) > 0.85
+    cost = np.full((n, m), 4.0)
+    drawn = int(INLAND / CELL)
+    for c in range(3, m - 8):
+        here = level[:, c]
+        after = np.nan_to_num(level[:, c + 1 : c + 5], nan=-1).max(axis=1)
+        edge_ = high[:, c] & (after < here - 0.35)
+        behind = high[:, c - 3 : c].sum(axis=1)
+        beyond = high[:, c + 1 : c + 21].sum(axis=1)
+        cost[edge_, c] = (0.6 * (3 - behind) + 0.25 * beyond)[edge_]
+    cost += 0.02 * abs(np.arange(m) - drawn)
+    pull = 0.5 * CELL * 4 * abs(np.arange(m)[:, None] - np.arange(m)[None])
+    best, back = cost[0].copy(), np.zeros((n, m), int)
+    for i in range(1, n):
+        way = best[:, None] + pull
+        back[i] = way.argmin(axis=0)
+        best = way.min(axis=0) + cost[i]
+    path = np.zeros(n, int)
+    path[-1] = best.argmin()
+    for i in range(n - 1, 0, -1):
+        path[i - 1] = back[i][path[i]]
+    return path, cost[np.arange(n), path] < 3.0
+
+
+def foot(row, c):
+    """What lies below the edge of a slice: how far rock or sand runs out from it, and whether the
+    edge falls at once, as a wall does, or in a slope. None where nothing was seen."""
+    beyond = row[c + 1 : c + 45]
+    known = np.flatnonzero(np.isfinite(beyond))
+    here = np.nanmedian(row[max(0, c - 2) : c + 1]) if np.isfinite(row[max(0, c - 2) : c + 1]).any() else np.nan
+    if not np.isfinite(here):
+        return 0.0, None
+    if not len(known) or known[0] > 5:
+        return 0.0, True
+    out = known[: 1 + np.argmax(np.append(np.diff(known) > 5, True))]
+    fall = beyond[1:4]
+    return (out[-1] + 1) * CELL, bool(not np.isfinite(fall).any() or np.nanmax(fall) < here - 0.55)
+
+
+def slope(row):
+    """A shore without a wall: the cell where the ground meets the water, the cell where it stops
+    rising inland, and its height there. None where the lidar did not see it."""
+    known = np.flatnonzero(np.isfinite(row))
+    if len(known) < 5:
+        return None
+    breaks = np.flatnonzero(np.diff(known) > 6)
+    low = [k for k in known if row[k] < 0.75 and k > INLAND / CELL - 32]
+    if not low:
+        return None
+    first = low[0] if not len(breaks) else min(low, key=lambda k: abs(k - INLAND / CELL))
+    foot_ = first
+    while foot_ + 1 < len(row) and np.isfinite(row[foot_ + 1 : foot_ + 5]).any() and np.nanmin(row[foot_ + 1 : foot_ + 5]) < 0.75:
+        foot_ += 1
+    crest = first
+    while crest > 5:
+        inland = row[crest - 5 : crest]
+        if not np.isfinite(inland).any() or np.nanmax(inland) < row[crest] + 0.12 and row[crest] > 0.6:
+            break
+        crest = crest - 5 + int(np.nanargmax(inland))
+    return foot_, crest, float(row[crest])
+
+
+def settle(labels, size=11):
+    """The commonest label round each station, so that a stretch of shore is one thing."""
+    names = sorted(set(labels))
+    votes = np.array([nd.uniform_filter1d(np.array([l == n for l in labels], float), size, mode='wrap') for n in names])
+    return [names[i] for i in votes.argmax(axis=0)]
+
+
+def shoreline(ring):
+    """The top edge of a shore at every metre, what it is there, how high and how far it runs out."""
+    p, d, out, level = slices(ring)
+    path, seen = edge(level)
+    n = len(p)
+    v, tall, wide = (path + 1) * CELL - INLAND, np.full(n, np.nan), np.zeros(n)
+    labels = []
+    for i in range(n):
+        wide[i], wall = foot(level[i], path[i])
+        near = level[i][max(0, path[i] - 3) : path[i] + 1]
+        tall[i] = np.nanmedian(near) if seen[i] and np.isfinite(near).any() else np.nan
+        labels.append('wall' if seen[i] and wall else 'slope' if slope(level[i]) else 'hidden')
+    kind = settle(labels)
+    for i in range(n):
+        if kind[i] == 'slope':
+            s = slope(level[i])
+            v[i], tall[i], wide[i] = ((s[1] + 1) * CELL - INLAND, s[2], (s[0] - s[1]) * CELL) if s else (np.nan,) * 3
+        elif kind[i] == 'wall' and labels[i] != 'wall':
+            v[i] = tall[i] = np.nan
+    return p, out, v, tall, wide, np.array(kind)
+
+
+def merged(kind, wide, least=12):
+    """Stretches of shore as (start, stop, kind), none shorter than `least` metres, and a wall that
+    stands in a long run of rock counted as the rock it was read from."""
+    cuts = [0, *(np.flatnonzero(kind[1:] != kind[:-1]) + 1).tolist(), len(kind)]
+    parts = [[a, b, str(kind[a])] for a, b in zip(cuts, cuts[1:])]
+    for part in parts:
+        a, b, k = part
+        spread = wide[a:b][np.isfinite(wide[a:b])]
+        if k == 'wall' and b - a < 62 and len(spread) and np.median(spread) >= 1.4:
+            part[2] = 'slope'
+    while True:
+        for n in range(len(parts) - 1, 0, -1):
+            if parts[n][2] == parts[n - 1][2]:
+                parts[n - 1][1] = parts.pop(n)[1]
+        short = [n for n, (a, b, _) in enumerate(parts) if b - a < least]
+        if not short or len(parts) < 2:
+            return parts
+        n = min(short, key=lambda n: parts[n][1] - parts[n][0])
+        beside = [m for m in (n - 1, n + 1) if 0 <= m < len(parts)]
+        parts[n][2] = parts[max(beside, key=lambda m: parts[m][1] - parts[m][0])][2]
+
+
+def bank(p, out, v, wide):
+    """What a shore without a wall is made of, from the aerial: sand is bright and even, rock is pale
+    and broken, and the rest is a planted or muddy bank."""
+    u = np.arange(0, max(np.nanmedian(wide), 1.0), 0.1)
+    strip = p[:, None] + out[:, None] * (v[:, None] + u[None])[..., None]
+    rgb = photo(strip[..., 0], strip[..., 1])
+    tone = rgb.mean(axis=2)
+    bright, broken = np.median(tone), np.median(abs(np.diff(tone, axis=1)))
+    return 'sand' if bright > 195 and broken < 4 else 'riprap' if bright > 140 and broken >= 7 else 'bank'
+
+
+def smoothed(v, size):
+    """A line of offsets with single wild readings taken out and gaps carried across."""
+    known = np.flatnonzero(np.isfinite(v))
+    if not len(known):
+        return np.zeros(len(v))
+    return nd.median_filter(np.interp(np.arange(len(v)), known, v[known]), size, mode='nearest')
+
+
+def shore_records(ring):
+    """The island's edge as records: a wall's line runs along the top of its water face, and a
+    slope's along the top of the slope."""
+    p, out, v, tall, wide, kind = shoreline(ring)
+    seen = np.isfinite(v)
+    records = []
+    for a, b, k in merged(kind, wide):
+        edge_ = smoothed(v[a:b], 5 if k == 'wall' else 15)
+        high = smoothed(tall[a:b], 15) if np.isfinite(tall[a:b]).any() else np.full(b - a, np.nan)
+        run_ = smoothed(wide[a:b], 15)
+        # Cut where the height of the edge steps by a quarter of a metre, or after 80 m.
+        cuts, last = [0], 0
+        for i in range(1, b - a):
+            if i - last >= 8 and (i - last >= 80 or abs(high[i] - np.nanmedian(high[last:i])) > 0.25) and b - a - i >= 8:
+                cuts.append(i)
+                last = i
+        for s, e in zip(cuts, cuts[1:] + [b - a]):
+            r = slice(a + s, min(a + e + 1, len(p)))
+            off = np.append(edge_[s:e], edge_[min(e, b - a - 1)])[: r.stop - r.start]
+            line = LineString(p[r] + out[r] * off[:, None]).simplify(0.2 if k == 'wall' else 0.4)
+            share, far = float(seen[a + s : a + e].mean()), float(np.median(run_[s:e]))
+            if k == 'slope':
+                shore = bank(p[r], out[r], off, np.maximum(run_[s:e], 1.0))
+            elif k == 'hidden':
+                shore = 'hidden'
+            else:
+                shore = 'seawall with riprap' if far >= 1.2 else 'seawall'
+            records.append({'line': np.array(line.coords), 'shore': shore, 'top': float(np.nanmedian(high[s:e])), 'out': far, 'share': share})
+    return records
+
+
+# ---------------------------------------------------------------- joining
+
+
+def long_of(r):
+    return float(np.hypot(*np.subtract(r['b'], r['a'])))
+
+
+def way_of(r):
+    return np.subtract(r['b'], r['a']) / max(long_of(r), 1e-9)
+
+
+def turn_between(d, e):
+    """The angle between two directions in degrees, 0 to 90."""
+    return float(np.degrees(np.arccos(min(1.0, abs(float(np.dot(d, e)))))))
+
+
+def litter(r):
+    """How many returns a run has over and under its top for each one on it. Under a top with nothing
+    beside it they are only the fence's own face; beside others they are leaves."""
+    return r['above'] + r['below'] * (1.0 if r['full'] > 0.12 else 0.2)
+
+
+def alone(r):
+    """Whether a run is good enough to be kept with nothing beside it."""
+    long, leaves = long_of(r), litter(r)
+    if r['height'] > 2.75:
+        return long >= 7 and r['full'] < 0.22 and leaves < 0.35 and r['rough'] < 0.04
+    if r.get('lot') and long >= 2.5 and r['full'] < 0.3 and leaves < 0.5 and r['rough'] < 0.045:
+        return True
+    if long < 5.5 and r['height'] > 0.75:  # the side of a parked car or a boat is this long and this level
+        return long >= 3 and r['full'] < 0.08 and leaves < 0.2 and r['rough'] < 0.03
+    return (long >= 4 and r['full'] < 0.25 and leaves < 0.35 and r['rough'] < 0.045) or (long >= 8 and r['full'] < 0.42 and leaves < 0.9 and r['rough'] < 0.05)
+
+
+def fair(r):
+    """Whether a run is good enough to be kept when it meets one that is."""
+    long, leaves = long_of(r), litter(r)
+    if long < 2.5:
+        return long >= 0.9 and r['full'] < 0.2 and leaves < 0.3 and r['rough'] < 0.03 and r['height'] < 2.75
+    return r['full'] < 0.36 and leaves < 0.6 and r['rough'] < 0.05 and r['height'] < 3.2
+
+
+def on_a_lot_line(r, lines, tree):
+    """Whether a run lies along the side of a parcel, within a metre of it."""
+    middle = Point((np.array(r['a']) + r['b']) / 2)
+    for j in tree.query(middle.buffer(1.0)):
+        a, b = lines[j]
+        side = {'a': a, 'b': b}
+        if long_of(side) > 3 and turn_between(way_of(r), way_of(side)) < 8 and LineString([a, b]).distance(middle) < 1.0:
+            return True
+    return False
+
+
+def found_runs():
+    """The runs of every square read, each from the square its middle lies in or near."""
+    out, lines = [], parcel_lines()
+    tree = STRtree([LineString(s) for s in lines])
+    for path in sorted(READ.glob('*.json')):
+        x0, z0 = int(path.stem[:5]) * SIDE, int(path.stem[5:]) * SIDE
+        for r in json.loads(path.read_text()):
+            x, z = np.add(r['a'], r['b']) / 2
+            if x0 - 6 <= x < x0 + SIDE + 6 and z0 - 6 <= z < z0 + SIDE + 6:
+                r['a'], r['b'] = np.array(r['a']), np.array(r['b'])
+                r['lot'] = on_a_lot_line(r, lines, tree)
+                r['weight'] = r['dense'] * long_of(r)
+                if alone(r) or fair(r):
+                    out.append(r)
+    return sorted(out, key=lambda r: (-r['weight'], r['a'][0], r['a'][1]))
+
+
+def tree_of(found):
+    return STRtree([LineString([r['a'], r['b']]) for r in found])
+
+
+def fuse(found, gap=0.6):
+    """Runs that lie on one line at one height become one. Where two heights lie on one line the
+    stronger is kept: the other is a rail, or the leaves over it."""
+    gone = [False] * len(found)
+    tree = tree_of(found)
+    for i, r in enumerate(found):
+        if gone[i]:
+            continue
+        for _ in range(6):
+            grew = False
+            for j in tree.query(LineString([r['a'], r['b']]).buffer(gap + 0.4)):
+                q = found[j]
+                if j == i or gone[j]:
+                    continue
+                d, e = way_of(r), way_of(q)
+                long = long_of(r)
+                ua, va = across(np.array([q['a'], q['b']]), r['a'], d)
+                lo, hi = ua.min(), ua.max()
+                over = min(hi, long) - max(lo, 0)
+                if turn_between(d, e) > (6 if long_of(q) > 2 else 12) or abs(va).max() > 0.35 or over < -gap:
+                    continue
+                if abs(q['height'] - r['height']) > 0.25:
+                    if over > 0.5 * long_of(q):
+                        gone[j] = True
+                    continue
+                gone[j] = True
+                if lo < -0.05:
+                    r['a'], r['ends'][0] = (q['a'], q['ends'][0]) if ua[0] < ua[1] else (q['b'], q['ends'][1])
+                    grew = True
+                if hi > long + 0.05:
+                    r['b'], r['ends'][1] = (q['b'], q['ends'][1]) if ua[1] > ua[0] else (q['a'], q['ends'][0])
+                    grew = True
+                share = q['weight'] / (r['weight'] + q['weight'])
+                for k in ('dense', 'thick', 'whole', 'light', 'full', 'above', 'below'):
+                    r[k] = r[k] * (1 - share) + q[k] * share
+                r['weight'] += q['weight']
+            if not grew:
+                break
+    return [r for i, r in enumerate(found) if not gone[i]]
+
+
+def distance(p, r):
+    """From a point to a run."""
+    d, long = way_of(r), long_of(r)
+    u = float(np.clip(np.dot(p - r['a'], d), 0, long))
+    return float(np.hypot(*(p - r['a'] - d * u)))
+
+
+def choose(found, barred):
+    """The runs that stand up alone, and those that hang on them or run from them to a building."""
+    tree = tree_of(found)
+    kept = {i for i, r in enumerate(found) if alone(r) and not barred(r)}
+    waiting = {i for i, r in enumerate(found) if i not in kept and fair(r) and not barred(r)}
+    for _ in range(5):
+        more = set()
+        for i in waiting:
+            r, met = found[i], [False, False]
+            for n, p in enumerate((r['a'], r['b'])):
+                for j in tree.query(Point(p).buffer(0.8)):
+                    q = found[j]
+                    if j in kept and distance(p, q) < 0.7 and abs(q['height'] - r['height']) < 0.8:
+                        turn = turn_between(way_of(r), way_of(q))
+                        if turn > 25 or min(np.hypot(*(p - q['a'])), np.hypot(*(p - q['b']))) < 0.8:
+                            met[n] = True
+            held = [m or e == 'roof' for m, e in zip(met, r['ends'])]
+            if any(met) and (all(held) or long_of(r) >= 1.8):
+                more.add(i)
+        if not more:
+            break
+        kept |= more
+        waiting -= more
+    return [found[i] for i in sorted(kept)]
+
+
+def meet(kept):
+    """Ends that fall just short of another run, or just past it, are brought to where they cross."""
+    tree = tree_of(kept)
+    for i, r in enumerate(kept):
+        for name, other in (('a', 'b'), ('b', 'a')):
+            p, d = r[name], (r[name] - r[other]) / max(long_of(r), 1e-9)
+            best = None
+            for j in tree.query(Point(p).buffer(1.6)):
+                q = kept[j]
+                if j == i:
+                    continue
+                e = way_of(q)
+                cross = d[0] * e[1] - d[1] * e[0]
+                if abs(cross) < np.sin(np.radians(12)):
+                    near = min((q['a'], q['b']), key=lambda t: np.hypot(*(t - p)))
+                    gap = np.hypot(*(near - p))
+                    if 0.001 < gap < 0.8 and (best is None or gap < best[0]):
+                        best = (gap, (near + p) / 2)
+                    continue
+                w = q['a'] - p
+                ahead, along = (w[0] * e[1] - w[1] * e[0]) / cross, (w[0] * d[1] - w[1] * d[0]) / cross
+                if -1.0 < ahead < 1.5 and -1.2 < along < long_of(q) + 1.2 and (best is None or abs(ahead) < best[0]):
+                    best = (abs(ahead), p + d * ahead)
+            if best and np.hypot(*(best[1] - r[other])) > 0.5:
+                r[name], r['met'] = best[1], {**r.get('met', {}), name: True}
+    return kept
+
+
+# ---------------------------------------------------------------- what is not a barrier
+
+
+@lru_cache(None)
+def outlines():
+    """Every building's outline, and a tree to find them by."""
+    shapes = [C.shape(b) for b in C.buildings()]
+    return shapes, STRtree(shapes)
+
+
+@lru_cache(None)
+def plots():
+    """Every parcel as one shape: outside it is street, park road or water."""
+    rings = [C.metres(r) for p in json.loads((C.CACHE / 'county-parcels.json').read_text())['parcels'] for r in p['rings']]
+    return unary_union([Polygon(r).buffer(0.05) for r in rings if len(r) > 3 and (abs(r) < 4000).all()])
+
+
+def cleared(r, land):
+    """A run with what lies on a building cut off it, or None where it is a wall of a house, an
+    eave, a screen cage, a dock, or the side of a car or a boat."""
+    long, H = long_of(r), r['height']
+    if H > 2.65 and not (long >= 8 and r['whole'] >= 0.5 and r['light'] > 150 and r['thick'] < 0.4):
+        return None  # the beams of a pool cage and the hems of trees; a masonry wall this tall stops every pulse
+    if H > 2.15 and r['light'] < 110 and r['whole'] < 0.4 and long < 12:
+        return None
+    line = LineString([r['a'], r['b']])
+    shapes, tree = outlines()
+    for j in tree.query(line.buffer(1.2)):
+        house = shapes[j]
+        near = line.intersection(house.buffer(0.85)).length
+        if near > 0.7 * line.length:
+            u = np.linspace(0.1, 0.9, 5)
+            gap = [house.exterior.distance(line.interpolate(t, normalized=True)) if not house.contains(line.interpolate(t, normalized=True)) else 0 for t in u]
+            if max(gap) - min(gap) < 0.45 or line.length < 2:
+                return None
+        rest = line.difference(house.buffer(0.15))
+        if rest.is_empty:
+            return None
+        if rest.length < line.length - 0.05:
+            line = max(rest.geoms, key=lambda g: g.length) if rest.geom_type == 'MultiLineString' else rest
+            a, b = (np.array(p) for p in (line.coords[0], line.coords[-1]))
+            r = {**r, 'ends': [e if np.hypot(*(p - q)) < 0.05 else 'roof' for e, p, q in zip(r['ends'], (a, b), (r['a'], r['b']))], 'a': a, 'b': b}
+    long = line.length
+    middle = line.interpolate(0.5, normalized=True)
+    if long < 0.9 or not land.contains(middle):
+        return None
+    if land.exterior.distance(middle) < 1.0 and (H < 0.9 or long < 4):
+        return None  # the lip of a seawall, a piling, a lift
+    solid = r['thick'] > 0.27 and r['whole'] > 0.4 or r['thick'] > 0.36
+    if long < 7.5 and 0.8 < H < 2.6 and solid and not plots().contains(middle):
+        return None  # a car in the street
+    return r
+
+
+def paired(runs_):
+    """Runs that are one side of a car or a boat: another as long and as high lies 1.4 to 2.8 m off
+    beside it, or it is as thick and as short as a car's roof."""
+    tree, out = tree_of(runs_), set()
+    for i, r in enumerate(runs_):
+        long = long_of(r)
+        if not 1.5 < long < 8 or not 0.7 < r['height'] < 2.7:
+            continue
+        for j in tree.query(LineString([r['a'], r['b']]).buffer(2.9)):
+            q = runs_[j]
+            if j == i or not 0.5 < long_of(q) / long < 2 or abs(q['height'] - r['height']) > 0.4 or turn_between(way_of(r), way_of(q)) > 14:
+                continue
+            u, v = across(np.array([q['a'], q['b']]), r['a'], way_of(r))
+            if 1.2 < abs(v).mean() < 2.9 and min(u.max(), long) - max(u.min(), 0) > 0.6 * min(long, long_of(q)):
+                out |= {i, int(j)}
+    return out
+
+
+# ---------------------------------------------------------------- what each one is
+
+
+def tint(a, b):
+    """The colour of a barrier's top in the aerial, and how far it stands out from what lies either
+    side: the line is looked for within 0.4 m of where the lidar has it."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    long = np.hypot(*(b - a))
+    d = (b - a) / long
+    u, v = np.arange(0.15, max(long - 0.1, 0.2), 0.12), np.arange(-0.96, 0.97, 0.08)
+    at = a + d * u[:, None, None] + np.array([-d[1], d[0]]) * v[None, :, None]
+    rgb = np.median(photo(at[..., 0], at[..., 1]), axis=0)
+    tone = rgb.mean(axis=1)
+    mid = np.flatnonzero(abs(v) <= 0.41)
+    stand = np.array([min(abs(tone[i] - tone[i - 5]), abs(tone[i] - tone[i + 5])) * (np.sign(tone[i] - tone[i - 5]) == np.sign(tone[i] - tone[i + 5])) for i in mid])
+    i = mid[stand.argmax()]
+    return rgb[i], float(stand.max() * np.sign(tone[i] - tone[i - 5]))
+
+
+def body(r):
+    """How wide what stands along a run is at two thirds of its height and above, in metres, and how
+    far its middle lies from the run. A wall or a fence is a hand wide, a hedge an arm or two."""
+    a = K.load(*(np.minimum(r['a'], r['b']) - 2), *(np.maximum(r['a'], r['b']) + 2))
+    low = np.isin(a['c'], (2, 20))
+    if low.sum() < 5:
+        return 0.25, 0.0
+    P = np.column_stack([a['x'], a['z']]).astype(float)
+    level = np.median(a['y'][low])
+    h, long = a['y'] - level, long_of(r)
+    u, v = across(P, r['a'], way_of(r))
+    k = (u > 0) & (u < long) & (abs(v) < 1.5) & (h > 0.62 * r['height']) & (h < r['height'] + 0.35)
+    rows, lanes = max(1, int(round(long / 0.5))), 12
+    filled = np.zeros((rows, lanes), bool)
+    filled[(u[k] / long * rows).astype(int).clip(0, rows - 1), ((v[k] + 1.5) / 0.25).astype(int).clip(0, lanes - 1)] = True
+    share = filled.mean(axis=0)
+    first = last = lanes // 2 - 1 if share[lanes // 2 - 1] > share[lanes // 2] else lanes // 2
+    while first > 0 and share[first - 1] > 0.5:
+        first -= 1
+    while last < lanes - 1 and share[last + 1] > 0.5:
+        last += 1
+    return (last - first + 1) * 0.25, (first + last + 1) / 2 * 0.25 - 1.5
+
+
+def named(r):
+    """A run's kind and material, from how it answers the lidar and what the aerial shows. None for
+    what is as wide as a hedge and has no growth on it: a trailer, a planter, a stack."""
+    rgb, stand = tint(r['a'], r['b'])
+    r['rgb'], r['stand'] = [round(float(c)) for c in rgb], round(stand, 1)
+    tone, green = rgb.mean(), float(rgb[1] - (rgb[0] + rgb[2]) / 2)
+    H, thick, whole, light = r['height'], r['thick'], r['whole'], r['light']
+    wide, middle = body(r)
+    if wide >= 1.0 or wide >= 0.75 and whole >= 0.35 and green > 6:
+        if green > 3 or tone < 150:
+            d = way_of(r)
+            r['wide'], shift = wide, np.array([-d[1], d[0]]) * middle
+            r['a'], r['b'] = r['a'] + shift, r['b'] + shift
+            return 'hedge', 'hedge'
+        if long_of(r) < 8:
+            return None, None
+    if thick >= 0.4 and whole >= 0.35 and H > 0.5 and green > 6:
+        r['wide'] = 0.6
+        return 'hedge', 'hedge'
+    if whole >= 0.5:
+        return 'wall', 'stucco'
+    if light < 62 and whole < 0.2:
+        return ('fence', 'iron') if H < 1.62 or H > 2.0 else ('fence', 'chain-link')
+    if H < 1.3 and long_of(r) < 9 and light < 115 and H > 0.75:
+        return 'rail', 'iron' if tone < 170 else 'vinyl'
+    if whole >= 0.33 and H < 1.35:
+        return 'wall', 'stucco'
+    if tone > 195 or light > 150 and tone > 165:
+        return 'fence', 'vinyl'
+    return 'fence', 'wood'
+
+
+# ---------------------------------------------------------------- hedges
+
+
+GRAIN = 0.2                                               # the raster hedges are looked for on
+WIDTHS = (0.6, 0.8, 1.0, 1.2, 1.4, 1.8, 2.2, 2.6, 3.0, 3.4)
+TALL = 5.2                                                # taller than this is a tree, whatever its shape
+ANGLES = 20
+
+
+def growth(s):
+    """The height of the highest return in each cell, buildings and water left bare."""
+    x0, z0, x1, z1 = s.box
+    shape = (int(round((z1 - z0) / GRAIN)), int(round((x1 - x0) / GRAIN)))
+    k = (s.h > 0.35) & (s.c != 9) & ~s.roof[s.cell(s.x, s.z)]
+    j, i = ((s.z[k] - z0) / GRAIN).astype(int).clip(0, shape[0] - 1), ((s.x[k] - x0) / GRAIN).astype(int).clip(0, shape[1] - 1)
+    top = np.zeros(shape)
+    np.maximum.at(top, (j, i), np.minimum(s.h[k], TALL))
+    return np.where(top > 0, top, nd.grey_closing(top, 3))
+
+
+def turned(top, angle):
+    """A raster turned so that a direction runs along its rows, and where its middle row is."""
+    h, w = top.shape
+    n = int(np.ceil(np.hypot(h, w))) // 2
+    u, v = np.meshgrid(np.arange(-n, n + 1), np.arange(-n, n + 1))
+    c, s = np.cos(angle), np.sin(angle)
+    i, j = np.round(w / 2 - 0.5 + u * c - v * s).astype(int), np.round(h / 2 - 0.5 + u * s + v * c).astype(int)
+    ok = (i >= 0) & (j >= 0) & (i < w) & (j < h)
+    out = np.full(u.shape, TALL, np.float32)
+    out[ok] = top[j[ok], i[ok]]
+    return out, n
+
+
+def strips(top, window=25):
+    """Where a strip five metres long is full, even and higher than what lies either side of it, in
+    every direction and width: how well it answers, its direction, its place and its width. A strip
+    is tried every 0.6 m along itself and every 0.2 m across."""
+    found, skip = [], 3
+    for angle in np.arange(ANGLES) * np.pi / ANGLES:
+        T, n = turned(top, angle)
+        sums = []
+        for layer in ((T > 0.4).astype(np.float32), T, T * T):
+            layer = nd.uniform_filter1d(layer, window, axis=1)[:, ::skip]
+            sums.append(np.vstack([np.zeros((1, layer.shape[1]), np.float32), np.cumsum(layer, axis=0)]))
+        full, mean, square = sums
+        best = np.zeros(full[1:].shape, np.float32)
+        wide = best.copy()
+        for w in WIDTHS:
+            m = int(round(w / GRAIN))
+            rows = np.arange(4 + m // 2, T.shape[0] - 5 - m // 2)
+            L, H = rows - m // 2, rows - m // 2 + m
+            inside = np.maximum((mean[H] - mean[L]) / m, 0.1)
+            even = np.sqrt(np.maximum((square[H] - square[L]) / m - inside**2, 0)) / inside
+            sides = (mean[H + 3] - mean[H + 1]) / 2, (mean[L - 1] - mean[L - 3]) / 2
+            high, low = np.maximum(*sides) / inside, np.minimum(*sides) / inside
+            fill = (full[H] - full[L]) / m
+            score = np.where((fill > 0.8) & (inside > 0.45) & (inside < 4.6) & (high < 0.62) & (low < 0.45), fill * (1 - high) * (1 - np.minimum(1, 1.2 * even)) * (1 + 0.12 * w**0.5), 0)
+            better = score > best[rows]
+            best[rows] = np.where(better, score, best[rows])
+            wide[rows] = np.where(better, w, wide[rows])
+        for v, u in zip(*np.nonzero((best > 0.3) & (best == nd.maximum_filter(best, (5, 3))))):
+            found.append((float(best[v, u]), float(angle), int(u * skip - n), int(v - n), float(wide[v, u])))
+    return sorted(found, reverse=True)
+
+
+def hedges(s):
+    """Rows of clipped or close-planted growth, each followed both ways for as long as it stays as
+    high, as wide and as clear of what is beside it."""
+    top = growth(s)
+    h, w = top.shape
+    used, out = np.zeros(top.shape, bool), []
+    for score, angle, u, v, wide in strips(top):
+        d = np.array([np.cos(angle), np.sin(angle)])
+        c = np.array([w / 2 - 0.5 + u * d[0] - v * d[1], h / 2 - 0.5 + u * d[1] + v * d[0]])
+        half = wide / GRAIN / 2
+
+        def cells(along, off):
+            a, b = np.meshgrid(along, off)
+            j, i = np.round(c[1] + d[1] * a + d[0] * b).astype(int), np.round(c[0] + d[0] * a - d[1] * b).astype(int)
+            return (j, i) if (j >= 0).all() and (i >= 0).all() and (j < h).all() and (i < w).all() else None
+
+        def metre(k):
+            along = np.arange(k * 5 - 2, k * 5 + 3)
+            own = cells(along, np.arange(-half + 0.5, half, 1))
+            beside = cells(along, np.array([-half - 2.5, -half - 1.5, half + 1.5, half + 2.5]))
+            if own is None or beside is None or used[own].mean() > 0.3:
+                return None
+            sides = top[beside]
+            return top[own].mean(), (top[own] > 0.4).mean(), max(sides[:2].mean(), sides[2:].mean()), min(sides[:2].mean(), sides[2:].mean())
+
+        first = metre(0)
+        if first is None:
+            continue
+        ends = []
+        for sign in (1, -1):
+            k = last = missed = 0
+            while missed < 2 and abs(k) < 80:
+                k += sign
+                m = metre(k)
+                if m and m[1] > 0.7 and abs(m[0] - first[0]) < 0.3 * first[0] and m[2] < 0.7 * first[0] and m[3] < 0.5 * first[0]:
+                    last, missed = k, 0
+                else:
+                    missed += 1
+            ends.append(last)
+        long = (ends[0] - ends[1] + 1) * 5 * GRAIN
+        if long < 4 or long < 2.2 * wide:
+            continue
+        a, b = np.meshgrid(np.arange(ends[1] * 5 - 2, ends[0] * 5 + 3), np.arange(-half - 0.5, half + 0.6))
+        own = np.round(c[1] + d[1] * a + d[0] * b).astype(int).clip(0, h - 1), np.round(c[0] + d[0] * a - d[1] * b).astype(int).clip(0, w - 1)
+        used[own] = True
+        tops = top[own][top[own] > 0.4]
+        line = [(c + d * (k * 5 + e) + 0.5) * GRAIN + s.box[:2] for k, e in ((ends[1], -2.5), (ends[0], 2.5))]
+        out.append({'a': line[0], 'b': line[1], 'wide': wide, 'height': float(np.percentile(tops, 75)), 'uneven': float(tops.std()), 'score': score})
+    return out
+
+
+# ---------------------------------------------------------------- from runs to barriers
+
+
+def planted(r, land):
+    """Whether a strip of growth is a hedge: on land, off the buildings, green, and no parked car."""
+    middle, line = Point((np.array(r['a']) + r['b']) / 2), LineString([r['a'], r['b']])
+    if r['height'] > 4.7 or not land.contains(middle) or land.exterior.distance(middle) < 0.8:
+        return False
+    shapes, tree = outlines()
+    if any(line.intersection(shapes[j]).length > 0.4 * line.length for j in tree.query(line)):
+        return False
+    d, long = way_of(r), long_of(r)
+    u, v = np.meshgrid(np.arange(0.2, long, 0.25), np.arange(-r['wide'] * 0.35, r['wide'] * 0.36, 0.15))
+    rgb = photo(r['a'][0] + d[0] * u - d[1] * v, r['a'][1] + d[1] * u + d[0] * v).reshape(-1, 3)
+    red, green, blue = np.median(rgb, axis=0)
+    r['rgb'], r['stand'] = [round(float(c)) for c in np.percentile(rgb, 60, axis=0)], 99.0
+    lush, tone = green - (red + blue) / 2, (red + green + blue) / 3
+    if long < 7.5 and 1.3 < r['wide'] < 2.7 and 1.1 < r['height'] < 2.3 and lush < 10:
+        return False
+    return lush > 5 and tone < 170 or lush > 2 and tone < 75
+
+
+def beside(r, others, tree, wide):
+    """Whether most of a strip lies along one of the other runs."""
+    for j in tree.query(LineString([r['a'], r['b']]).buffer(wide)):
+        q = others[j]
+        if turn_between(way_of(r), way_of(q)) < 12:
+            u, v = across(np.array([q['a'], q['b']]), np.array(r['a']), way_of(r))
+            if min(u.max(), long_of(r)) - max(u.min(), 0) > 0.55 * long_of(r) and abs(v).mean() < wide:
+                return True
+    return False
+
+
+def hedged(r, hedges_, tree):
+    """Whether a thin run is only the dense edge of a hedge found as wide as it is."""
+    own = LineString([r['a'], r['b']])
+    for j in tree.query(own.buffer(0.5)):
+        q = hedges_[j]
+        if q['wide'] >= 0.9 and r['height'] < q['height'] + 0.3 and turn_between(way_of(r), way_of(q)) < 12:
+            if own.intersection(LineString([q['a'], q['b']]).buffer(q['wide'] / 2 + 0.25)).length > 0.6 * own.length:
+                return True
+    return False
+
+
+def agree(found):
+    """Runs that carry straight on from one another at one height are one fence: the shorter takes
+    the name of the longer."""
+    tree = tree_of(found)
+    for i in sorted(range(len(found)), key=lambda i: -long_of(found[i])):
+        r = found[i]
+        for p in (r['a'], r['b']):
+            for j in tree.query(Point(p).buffer(0.6)):
+                q = found[j]
+                if j != i and long_of(q) < long_of(r) and r['kind'] != 'hedge' != q['kind'] and turn_between(way_of(r), way_of(q)) < 10 and abs(r['height'] - q['height']) < 0.2:
+                    if min(np.hypot(*(p - q['a'])), np.hypot(*(p - q['b']))) < 0.6:
+                        q['kind'], q['material'] = r['kind'], r['material']
+    return found
+
+
+def openings(found):
+    """What lies between two runs on one line: a gate where a gap is a gate's width in a fence too
+    high to step over, and more of the same fence where leaves hid it."""
+    ends = [(i, np.array(r[e]), (np.array(r[e]) - r[o]) / long_of(r), r['ends'][n]) for i, r in enumerate(found) for n, (e, o) in enumerate((('a', 'b'), ('b', 'a')))]
+    made = []
+    for m, n in sorted(cKDTree(np.array([e[1] for e in ends])).query_pairs(6.5)):
+        (i, p, d, s), (j, q, e, t) = ends[m], ends[n]
+        r, o, w = found[i], found[j], q - p
+        gap = float(np.hypot(*w))
+        if i == j or gap < 0.5 or np.dot(d, e) > -0.97 or np.dot(w, d) < 0 or abs(w[0] * d[1] - w[1] * d[0]) > 0.35 or abs(r['height'] - o['height']) > 0.3:
+            continue
+        if 'hedge' in (r['kind'], o['kind']) or min(long_of(r), long_of(o)) < 1.5:
+            continue
+        both = {'a': p, 'b': q, 'height': min(r['height'], o['height']), 'material': r['material'] if long_of(r) > long_of(o) else o['material'], 'thick': r['thick'], 'rgb': r['rgb'], 'stand': r['stand'], 'ends': ['open', 'open'], 'guess': True}
+        if s == 'open' and t == 'open':
+            if min(r['height'], o['height']) >= 1.1 and (0.75 <= gap <= 1.7 or gap >= 2.4 and min(r['height'], o['height']) >= 1.5):
+                made.append({**both, 'kind': 'gate'})
+        elif gap < 5 and 'hidden' in (s, t):
+            made.append({**both, 'kind': r['kind']})
+    return made
+
+
+def chained(found, reach):
+    """Runs of one kind whose ends meet, and meet nothing else, as one line of corners."""
+    ends = np.array([p for r in found for p in (r['a'], r['b'])])
+    near = cKDTree(ends).query_ball_point(ends, reach)
+    link = {}
+    for n, close in enumerate(near):
+        others = [m for m in close if m != n]
+        if len(others) != 1 or others[0] // 2 == n // 2 or len(near[others[0]]) != 2:
+            continue
+        r, q = found[n // 2], found[others[0] // 2]
+        if (r['kind'], r['material'], bool(r.get('guess'))) == (q['kind'], q['material'], bool(q.get('guess'))) and r['kind'] != 'gate' and abs(r['height'] - q['height']) < (0.6 if r['kind'] == 'hedge' else 0.3) and abs(r.get('wide', 0) - q.get('wide', 0)) < 0.9:
+            link[n] = others[0]
+    done, out = set(), []
+    for start in sorted(range(len(ends)), key=lambda n: (n in link, n)):
+        if start // 2 in done:
+            continue
+        n, parts, line = start, [], [ends[start]]
+        while n // 2 not in done:
+            done.add(n // 2)
+            parts.append(found[n // 2])
+            n ^= 1
+            line.append(ends[n])
+            if n not in link or link[n] // 2 in done:
+                break
+            n = link[n]
+            line[-1] = (line[-1] + ends[n]) / 2
+        long = np.array([long_of(r) for r in parts])
+        whole = {**parts[int(long.argmax())], 'line': np.array(LineString(line).simplify(0.08).coords)}
+        for name in ('height', 'thick', 'wide'):
+            if name in whole:
+                whole[name] = float(np.average([r[name] for r in parts], weights=long))
+        seen = [r for r in parts if abs(r.get('stand', 0)) >= 12]
+        whole['stand'] = max((abs(r['stand']) for r in seen), default=0)
+        if seen:
+            whole['rgb'] = np.average([r['rgb'] for r in seen], axis=0, weights=[long_of(r) for r in seen])
+        out.append(whole)
+    return out
+
+
+def ready(bx, bz):
+    """Whether every lidar tile that touches a square and its margin has been filed."""
+    filed = json.loads((K.CLOUD / 'tiles.json').read_text())
+    x0, z0, x1, z1 = bx * SIDE - MARGIN, bz * SIDE - MARGIN, (bx + 1) * SIDE + MARGIN, (bz + 1) * SIDE + MARGIN
+    rows = [n for n, (top, foot) in {'4712': (-3200, -1641), '4715': (-1641, -117), '4718': (-117, 1407), '4721': (1407, 3000)}.items() if z1 > top and z0 < foot]
+    need = [r + side for r in rows for side, (west, east) in {'02': (-3000, 527.4), '03': (527.4, 3000)}.items() if x1 > west and x0 < east]
+    return all(n in filed or n in ('471503', '471203') and x1 < 560 for n in need)
+
+
+def read_all():
+    """Every square of the island whose tiles have come and which has not been read. Two at a time."""
+    from multiprocessing import Pool
+
+    READ.mkdir(parents=True, exist_ok=True)
+    squares = [(bx, bz) for bx in range(-6, 14) for bz in range(-21, 18)]
+    K.BAND = 20
+    land = K.Near()
+    todo = []
+    for bx, bz in squares:
+        gx, gz = np.meshgrid(np.arange(2, SIDE, 4.0) + bx * SIDE, np.arange(2, SIDE, 4.0) + bz * SIDE)
+        name = READ / f'{bx:+05d}{bz:+05d}'
+        if land(gx.ravel(), gz.ravel()).any() and ready(bx, bz) and not (name.with_suffix('.json').exists() and name.with_suffix('.hedges').exists()):
+            todo.append((bx, bz))
+    print(len(todo), 'squares', flush=True)
+    with Pool(2) as pool:
+        for n, rows in enumerate(pool.imap_unordered(_read, todo)):
+            print(n + 1, 'of', len(todo), rows, flush=True)
+
+
+def _read(square):
+    name = READ / f'{square[0]:+05d}{square[1]:+05d}'
+    if not name.with_suffix('.json').exists():
+        read(*square)
+    if not name.with_suffix('.hedges').exists():
+        read_hedges(*square)
+    return square
+
+
+# ---------------------------------------------------------------- places read by hand
+
+
+# Black mesh and black iron hardly answer the lidar, so these were traced on the 2023 aerial at
+# 27 to 40 pixels a metre from the foot of the fence, its posts and the shadow of its rail, and
+# moved on to the lidar's returns wherever there are any. Scene metres, x east and z south.
+
+BLACK, SCREEN, YELLOW = '#2b2d2d', '#25382e', '#d9b53a'
+
+# The tennis complex: the corners of the eight courts' shared enclosure, fitted to the lidar's
+# returns from the fence within 5 cm. Letters run round a court from its west end, north side.
+COURTS = {
+    'A1': (210.07, -1375.77), 'B1': (220.68, -1380.94), 'C1': (224.85, -1379.48), 'D1': (238.01, -1352.04), 'E1': (237.03, -1348.07), 'I1': (225.92, -1342.62), 'J1': (221.81, -1344.14), 'G1': (208.62, -1371.56),
+    'A2': (209.3, -1334.65), 'B2': (220.42, -1339.97), 'E2': (236.04, -1307.22), 'I2': (225.05, -1301.92), 'J2': (221.16, -1303.19), 'G2': (207.8, -1331.01),
+    'K': (224.51, -1338.37), 'L': (237.67, -1311.07), 'F3': (240.64, -1346.59), 'M3': (253.96, -1318.86), 'N3': (252.46, -1315.04), 'O3': (241.41, -1309.76),
+    'A4': (241.18, -1268.72), 'B4': (252.43, -1274.1), 'G4': (239.64, -1264.87), 'I4': (256.71, -1236.24), 'J4': (252.82, -1237.4),
+    'A5': (257.3, -1276.45), 'B5': (268.33, -1281.77), 'C5': (272.27, -1280.47), 'D5': (285.36, -1253.38), 'E5': (284.02, -1249.2), 'G5': (256.46, -1271.99), 'X': (270.48, -1242.68),
+    'A6': (240.33, -1228.22), 'B6': (251.31, -1233.46), 'C6': (255.4, -1232.04), 'D6': (268.34, -1204.96), 'E6': (266.88, -1200.47), 'I6': (256.06, -1195.19), 'J6': (252.27, -1196.65), 'G6': (238.95, -1224.37),
+    'D7': (285.11, -1212.71), 'E7': (283.47, -1208.46), 'I7': (272.58, -1203.25), 'C8': (287.8, -1247.79), 'D8': (300.8, -1220.5), 'E8': (299.78, -1216.33), 'I8': (288.91, -1211.12),
+}
+# Sides whose windscreen the lidar saw, with the metres it covers where it is not the whole side.
+SCREENED = {
+    'E1-F3': None, 'E1-I1': None, 'I1-K': None, 'J1-G1': None, 'G1-A1': None, 'F3-M3': None, 'M3-N3': None, 'N3-O3': None, 'K-B2': None, 'B2-A2': None, 'G2-J2': None, 'J2-I2': None, 'I2-E2': None,
+    'A5-B5': None, 'B5-C5': None, 'D5-E5': None, 'E5-X': None, 'X-I4': None, 'A4-B4': None, 'E5-C8': None, 'E8-I8': None, 'E7-I7': None, 'E6-I6': None, 'I6-J6': None, 'J6-G6': None, 'G6-A6': None, 'A6-B6': None,
+    'C1-D1': [(0, 6.1)], 'K-L': [(1, 7), (21.5, 29.3)], 'G5-X': [(28, 32.4)], 'C5-D5': [(0, 6.1), (24, 30)], 'J4-G4': [(0, 15)], 'C8-D8': [(0, 6)],
+}
+OPEN = ('A1-B1', 'B1-C1', 'D1-E1', 'I1-J1', 'O3-L', 'A2-G2', 'E2-L', 'I4-J4', 'G4-A4', 'B4-G5', 'G5-A5', 'D8-E8', 'I8-D7', 'D7-E7', 'I7-D6', 'D6-E6', 'B6-C6', 'C6-I4', 'C6-D6', 'X-D7')
+# A gate stands in the cut corner a path comes to. The lidar shows no windscreen there; the frames of
+# the two at the south end show in their shadows, the rest are placed in the middle of the panel.
+GATES = {'D1-E1': 0.5, 'O3-L': 0.5, 'J2-I2': 0.5, 'B4-G5': 0.5, 'G5-A5': 0.5, 'I8-D7': 0.5, 'D7-E7': 0.7, 'D6-E6': 0.7}
+NETS = [
+    ((217.58, -1358.91), (229.23, -1364.58)), ((217.04, -1318.07), (228.78, -1323.79)), ((233.37, -1326.03), (245.02, -1331.67)), ((248.75, -1252.41), (260.32, -1257.93)),
+    ((264.77, -1260.11), (276.44, -1265.69)), ((248.04, -1211.68), (259.61, -1217.24)), ((264.1, -1219.4), (275.8, -1225.05)), ((280.57, -1227.3), (292.21, -1232.92)),
+]
+# Light poles of the courts, each 7.25 m tall: four lamps on the shared lines, two at the sides.
+POLES = [
+    (227.45, -1331.9, 4), (234.3, -1318.25, 4), (259.1, -1265.9, 4), (265.85, -1252.3, 4), (258.5, -1225.1, 4), (265.2, -1211.1, 4), (275.0, -1233.0, 4), (281.6, -1219.0, 4),
+    (228.15, -1372.75, 2), (234.7, -1358.9, 2), (244.0, -1339.9, 2), (250.7, -1326.4, 2), (275.55, -1274.0, 2), (282.2, -1260.1, 2), (291.4, -1240.9, 2), (298.0, -1227.0, 2),
+    (218.3, -1351.6, 2), (211.9, -1365.4, 2), (217.7, -1310.1, 2), (211.0, -1323.9, 2), (249.4, -1244.2, 2), (242.7, -1258.1, 2), (249.1, -1203.5, 2), (242.6, -1217.4, 2),
+]
+
+LIDAR, AERIAL = 'usgs-lidar-2025', 'county-aerial-2023'
+
+# kind, material, height, confidence, source, line, what shows it, and anything more to draw.
+BY_HAND = [
+    ('wall', 'stucco', 3.65, 'measured', LIDAR, [(288.75, -1205.0), (293.0, -1195.5)], 'tennis practice wall between two hitting courts', {'width': 0.3, 'use': 'practice wall'}),
+    ('fence', 'chain-link', 2.0, 'interpreted', AERIAL, [(286.5, -1185.6), (303.75, -1194.4)], 'fence south of the practice court; 13 returns at 1.6 to 2.0 m'),
+    ('fence', 'chain-link', 2.2, 'interpreted', AERIAL, [(224.85, -1379.48), (226.3, -1385.4), (228.3, -1388.1)], 'fence from the north court toward the water, goes under a tree'),
+    ('gate', 'iron', 1.0, 'interpreted', AERIAL, [(325.4, -1170.4), (331.5, -1172.5)], 'pipe gate at the end of the row of posts across the park'),
+    # The ball fields
+    ('fence', 'windscreen', 3.65, 'measured', LIDAR, [(421.46, -854.42), (425.12, -849.5), (427.26, -846.07), (430.26, -840.75), (432.81, -835.2), (435.55, -827.6), (435.98, -825.6), (436.53, -821.57), (436.64, -817.48), (436.08, -811.39), (434.84, -805.4), (433.51, -801.53), (431.14, -795.97), (428.11, -790.83), (426.85, -789.22), (424.19, -786.2), (419.86, -781.6)], 'northwest field, outfield fence', {'cap': YELLOW}),
+    ('fence', 'chain-link', 2.45, 'measured', LIDAR, [(419.86, -781.6), (413.39, -786.72), (411.9, -788.17), (405.57, -793.54), (395.92, -801.4), (392.3, -806.3), (388.6, -809.8), (384.4, -815.4)], 'northwest field, fence along the street and the dugouts', {'cap': YELLOW}),
+    ('fence', 'chain-link', 2.45, 'measured', LIDAR, [(421.46, -854.42), (403.41, -841.1), (401.1, -837.9), (394.6, -832.5), (390.5, -829.0), (384.0, -823.5)], 'northwest field, fence on the water side', {'cap': YELLOW}),
+    ('backstop', 'chain-link', 3.7, 'estimated', LIDAR, [(384.0, -823.5), (382.1, -821.3), (381.9, -816.5), (384.4, -815.4)], 'northwest field, behind the plate under trees; its top is lost in the leaves'),
+    ('fence', 'chain-link', 1.8, 'measured', LIDAR, [(437.48, -815.71), (439.69, -815.0), (442.9, -811.7)], 'round the plant beside the northwest field'),
+    ('fence', 'chain-link', 3.0, 'measured', LIDAR, [(443.9, -819.5), (454.5, -825.1)], 'north of the ball fields, south side of the building yard'),
+    ('gate', 'chain-link', 3.0, 'interpreted', AERIAL, [(454.5, -825.1), (460.5, -828.3)], 'north of the ball fields, across the drive to the building yard'),
+    ('fence', 'chain-link', 3.0, 'measured', LIDAR, [(460.5, -828.3), (479.5, -837.6), (496.8, -845.9), (499.0, -847.0)], 'north of the ball fields, south side of the building yard, under trees at its west end'),
+    ('fence', 'windscreen', 1.8, 'measured', LIDAR, [(492.01, -811.21), (494.62, -805.76), (496.17, -802.05), (497.34, -798.22), (498.03, -794.26), (498.42, -788.24), (498.08, -782.18), (497.31, -778.21), (496.15, -774.34), (494.67, -770.57), (492.89, -766.95), (489.58, -761.93), (486.95, -758.88), (485.56, -757.45), (482.54, -754.86), (477.76, -751.47), (472.35, -748.74), (470.45, -748.1)], 'middle field, outfield fence', {'cap': YELLOW}),
+    ('fence', 'chain-link', 3.45, 'measured', LIDAR, [(470.45, -748.1), (451.52, -786.61)], 'middle field, first base side'),
+    ('fence', 'chain-link', 2.95, 'measured', LIDAR, [(453.32, -792.06), (463.3, -797.1)], 'middle field, third base side by the stand'),
+    ('fence', 'chain-link', 2.65, 'measured', LIDAR, [(463.3, -797.1), (472.17, -801.76)], 'middle field, front of the bench'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(472.17, -801.76), (478.7, -801.5), (491.0, -807.5), (492.01, -811.21)], 'middle field, third base line past the bench'),
+    ('fence', 'chain-link', 2.4, 'interpreted', AERIAL, [(473.5, -802.2), (471.2, -807.3), (492.8, -817.8), (494.8, -812.7), (492.01, -811.21)], 'fenced plot between the middle field and the basketball court'),
+    ('fence', 'chain-link', 1.27, 'measured', LIDAR, [(505.8, -796.34), (511.76, -795.56), (513.68, -794.95), (517.37, -793.25), (520.24, -790.48), (522.61, -787.36), (525.73, -782.12), (527.89, -776.45), (529.79, -770.7)], 'small field, outfield fence', {'cap': YELLOW}),
+    ('fence', 'chain-link', 1.17, 'measured', LIDAR, [(504.8, -792.49), (501.62, -780.82)], 'small field, first base line'),
+    ('fence', 'chain-link', 2.4, 'interpreted', AERIAL, [(501.3, -779.4), (499.63, -772.49)], 'small field, front of the west dugout'),
+    ('backstop', 'chain-link', 2.95, 'measured', LIDAR, [(499.63, -772.49), (498.76, -768.75), (502.9, -765.2)], 'small field, behind the plate'),
+    ('fence', 'chain-link', 2.4, 'interpreted', AERIAL, [(502.9, -765.2), (510.0, -767.0)], 'small field, front of the south dugout'),
+    ('fence', 'chain-link', 1.17, 'measured', LIDAR, [(511.6, -766.95), (526.69, -769.7)], 'small field, third base line'),
+    ('fence', 'windscreen', 3.1, 'measured', LIDAR, [(479.13, -750.65), (484.19, -753.96), (487.64, -756.04), (489.4, -756.99), (494.94, -759.41), (496.83, -760.09), (502.66, -761.53), (508.64, -762.23), (516.59, -762.83), (522.6, -763.01), (524.55, -762.97)], 'large field, north end of the outfield fence', {'cap': YELLOW}),
+    ('fence', 'chain-link', 1.85, 'measured', LIDAR, [(524.55, -762.97), (526.44, -762.16), (528.05, -761.11), (530.99, -758.2), (532.39, -756.68), (534.72, -753.24), (537.66, -750.32), (542.83, -743.91), (544.99, -740.41), (546.89, -736.75), (554.27, -721.99), (559.8, -709.6)], 'large field, outfield fence along the water', {'cap': YELLOW}),
+    ('fence', 'windscreen', 3.03, 'measured', LIDAR, [(479.13, -750.65), (480.46, -743.31)], 'large field, west side north of the batting cages', {'cap': YELLOW}),
+    ('fence', 'chain-link', 1.78, 'measured', LIDAR, [(559.8, -709.6), (555.66, -707.22), (553.38, -706.47), (551.22, -705.48)], 'large field, foul line', {'cap': YELLOW}),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(551.22, -705.48), (539.4, -700.6), (525.5, -695.6)], 'large field, foul line beside the bullpen', {'cap': YELLOW}),
+    ('fence', 'chain-link', 2.4, 'interpreted', AERIAL, [(525.5, -695.6), (513.4, -691.7), (500.5, -688.3)], 'large field, front of the east dugouts'),
+    ('backstop', 'chain-link', 6.0, 'estimated', 'default', [(500.5, -688.3), (493.2, -691.4)], 'large field, behind the plate; the net is too fine for the lidar'),
+    ('fence', 'chain-link', 2.4, 'interpreted', AERIAL, [(493.2, -691.4), (491.1, -697.1), (489.6, -703.3), (487.2, -713.5)], 'large field, front of the west dugouts'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(526.7, -688.3), (553.2, -700.8), (551.3, -705.4)], 'bullpen along the street'),
+    # The batting cages: black netting on poles
+    ('net', 'chain-link', 3.6, 'interpreted', AERIAL, [(480.46, -743.0), (486.2, -715.2), (473.3, -711.7), (467.7, -739.4), (480.46, -743.0)], 'batting cages, outside', {'roofed': True}),
+    ('net', 'chain-link', 3.6, 'interpreted', AERIAL, [(476.0, -741.8), (481.3, -713.9)], 'batting cages, between lanes'),
+    ('net', 'chain-link', 3.6, 'interpreted', AERIAL, [(471.7, -740.6), (477.5, -712.9)], 'batting cages, between lanes'),
+    ('net', 'chain-link', 3.6, 'interpreted', AERIAL, [(467.7, -739.4), (462.9, -738.3), (466.7, -719.8), (471.7, -720.9)], 'batting cages, west lane', {'roofed': True}),
+    # The hospital's playground: iron pickets with a rail at 1.2 m
+    ('fence', 'iron', 1.75, 'measured', LIDAR, [(14.3, -1529.5), (14.0, -1527.0), (13.5, -1520.0), (13.4, -1519.0), (21.3, -1511.0)], 'hospital playground, west and south sides'),
+    ('fence', 'iron', 1.75, 'estimated', LIDAR, [(21.3, -1511.0), (28.0, -1515.8)], 'hospital playground, southeast side under trees'),
+    ('fence', 'iron', 1.75, 'measured', LIDAR, [(28.0, -1515.8), (24.5, -1519.6), (28.3, -1523.3), (40.3, -1534.0)], 'hospital playground, east side'),
+    # Roy Jenkins Pool: the deck stands 3.4 m above the street behind these walls
+    ('wall', 'stucco', 4.45, 'measured', LIDAR, [(300.5, -816.0), (297.1, -813.0), (334.5, -782.1)], 'pool, wall to the alley with piers', {'width': 0.35, 'inside': 3.4}),
+    ('wall', 'stucco', 4.2, 'measured', LIDAR, [(309.6, -828.3), (312.4, -831.5), (319.8, -825.4), (348.7, -801.5)], 'pool, wall to the street', {'width': 0.35, 'inside': 3.3}),
+    ('wall', 'stucco', 3.3, 'measured', LIDAR, [(337.8, -784.8), (343.3, -791.4), (347.6, -796.4)], 'pool, front of the terrace between the pavilions', {'width': 0.35, 'inside': 3.2}),
+    # The marina: tall steel portals with wings over the water, one at the head of each pier
+    ('gate', 'iron', 3.2, 'measured', LIDAR, [(397.4, -944.2), (399.9, -944.0)], 'marina, south pier'),
+    ('gate', 'iron', 3.2, 'measured', LIDAR, [(355.3, -977.2), (357.4, -978.3)], 'marina, west pier'),
+    ('gate', 'iron', 3.2, 'measured', LIDAR, [(430.0, -990.9), (431.4, -987.7)], 'marina, north channel pier'),
+    ('gate', 'iron', 3.2, 'measured', LIDAR, [(435.6, -965.0), (436.8, -962.3)], 'marina, south channel pier'),
+    ('gate', 'iron', 1.0, 'interpreted', AERIAL, [(314.6, -1080.0), (317.1, -1080.4)], 'pipe gate in the row of posts beside the marina drive'),
+    # The airport's perimeter, black chain-link; the post shadows give 1.8 to 1.95 m
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(950.9, 83.4), (949.9, 84.5), (950.0, 87.9), (949.0, 91.6), (948.5, 99.9), (945.5, 121.0), (943.3, 136.3), (934.8, 166.0), (921.4, 198.9), (897.4, 237.3), (895.0, 247.5), (892.5, 254.3), (885.1, 280.8), (882.4, 291.1), (882.8, 292.9), (879.2, 304.6), (869.1, 321.7), (853.9, 345.5), (845.7, 355.5), (834.2, 371.9), (791.4, 414.2), (789.6, 414.8)], 'airport, from the seawall to the north drive'),
+    ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(789.6, 414.8), (784.0, 419.6)], 'airport, gate across the north drive'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(784.0, 419.6), (759.9, 437.9), (712.0, 469.9), (662.4, 509.1), (650.7, 519.0), (637.6, 532.4), (624.6, 549.0), (606.1, 575.3), (554.2, 644.7), (541.6, 666.5), (529.7, 681.0), (522.2, 688.5), (514.9, 698.4), (503.8, 712.5)], 'airport, northwest side'),
+    ('gate', 'chain-link', 1.8, 'estimated', AERIAL, [(503.8, 712.5), (500.5, 719.0)], 'airport, gate read from a worn path, a sign and a stub of paving'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(500.5, 719.0), (482.1, 746.9), (474.8, 758.3), (469.6, 769.1), (461.9, 789.8), (455.7, 816.2), (453.8, 832.7), (453.5, 858.1), (455.4, 878.1), (458.0, 909.5), (459.7, 950.6), (455.9, 966.5), (452.3, 991.0), (446.1, 1010.3), (436.4, 1034.2), (422.4, 1059.8), (413.0, 1071.9), (400.7, 1084.7), (384.1, 1098.8), (371.2, 1108.0), (342.7, 1122.1), (327.0, 1127.0), (235.4, 1162.1), (221.8, 1170.7), (214.3, 1178.5), (214.0, 1186.5), (205.1, 1209.1), (198.5, 1221.0), (199.3, 1232.8), (204.2, 1255.9), (212.8, 1284.0), (224.1, 1309.5), (241.8, 1339.7), (253.3, 1353.2), (264.4, 1362.0), (277.3, 1368.3), (292.2, 1372.0), (305.8, 1372.6), (319.3, 1370.8), (357.0, 1357.5), (369.9, 1351.7), (386.5, 1340.6), (394.9, 1332.3), (413.4, 1308.6), (554.3, 1121.9), (590.0, 1074.7), (595.5, 1068.2), (601.8, 1058.2), (602.7, 1057.0), (627.8, 1050.9)], 'airport, west and south sides'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(220.9, 1303.8), (216.3, 1291.4), (227.2, 1287.6), (234.4, 1303.3), (225.3, 1308.4), (222.6, 1307.0)], 'airport, round the beacon'),
+    ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(220.9, 1303.8), (222.6, 1307.0)], 'airport, gate at the beacon'),
+    ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(627.8, 1050.9), (634.9, 1049.2)], 'airport, gate to the west ramp'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(695.9, 1033.8), (719.2, 1054.6)], 'airport, between the hangars'),
+    ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(719.2, 1054.6), (722.4, 1056.5)], 'airport, between the hangars'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(728.2, 1041.1), (736.6, 1041.3)], 'airport, between the hangars'),
+    ('fence', 'iron', 1.2, 'interpreted', AERIAL, [(814.9, 1044.0), (822.2, 1050.5)], 'terminal, patio'),
+    ('gate', 'iron', 1.2, 'interpreted', AERIAL, [(822.2, 1050.5), (823.8, 1055.0)], 'terminal, patio'),
+    ('fence', 'iron', 1.2, 'interpreted', AERIAL, [(820.8, 1054.1), (823.8, 1055.0), (823.2, 1062.1), (822.8, 1065.8)], 'terminal, patio'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(822.8, 1065.8), (834.5, 1073.6), (856.8, 1082.7), (865.9, 1081.5)], 'terminal, east of the building'),
+    ('wall', 'stucco', 0.4, 'measured', LIDAR, [(779.4, 1052.7), (789.5, 1060.6), (796.8, 1060.4)], 'terminal, planter west of the entrance', {'width': 0.2, 'color': '#f1efe9'}),
+    ('wall', 'stucco', 0.45, 'measured', LIDAR, [(800.4, 1061.4), (806.3, 1065.0), (819.1, 1063.4), (820.2, 1058.4)], 'terminal, planter east of the entrance', {'width': 0.2, 'color': '#f1efe9'}),
+    ('wall', 'stucco', 0.35, 'measured', LIDAR, [(782.3, 1042.9), (782.9, 1040.2), (787.0, 1039.6), (790.8, 1039.2)], 'terminal, planter on the ramp side', {'width': 0.2, 'color': '#f1efe9'}),
+    ('wall', 'stucco', 0.75, 'measured', LIDAR, [(790.8, 1039.2), (797.9, 1038.3)], 'terminal, planter on the ramp side', {'width': 0.2, 'color': '#f1efe9'}),
+    ('wall', 'stucco', 0.35, 'estimated', LIDAR, [(797.9, 1038.3), (804.8, 1037.3), (807.3, 1039.2), (806.0, 1041.6), (802.0, 1040.8), (798.6, 1038.7)], 'terminal, planter by the path to the ramp', {'width': 0.2, 'color': '#f1efe9'}),
+    ('rail', 'iron', 1.1, 'measured', LIDAR, [(799.6, 1039.4), (802.0, 1040.8), (806.0, 1041.6)], 'terminal, handrail of the path to the ramp'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(900.0, 1076.9), (901.7, 1076.9), (917.2, 1075.0), (916.5, 1067.4), (918.0, 1067.3)], 'airport, between the east buildings'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(899.8, 1092.8), (902.8, 1113.5), (909.5, 1113.4)], 'airport, south lot'),
+    ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(909.5, 1113.4), (916.6, 1112.7)], 'airport, south lot; its leaf stood open in 2023', {'open': True}),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(916.6, 1112.7), (977.8, 1100.7), (975.4, 1090.5), (971.8, 1091.8)], 'airport, south lot'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(981.5, 1099.7), (997.1, 1095.9), (995.8, 1089.9), (1002.0, 1089.1), (1001.4, 1083.8), (1002.8, 1083.8)], 'airport, west of the drive gate'),
+    ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(1002.8, 1083.8), (1010.0, 1083.2)], 'airport, sliding gate across the drive'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(1010.0, 1083.2), (1016.0, 1082.8), (1017.4, 1090.7), (1031.0, 1087.2), (1036.9, 1132.0), (1039.85, 1152.5), (1047.7, 1151.5), (1048.5, 1154.4)], 'airport, along the road to the ramp'),
+    ('gate', 'iron', 1.1, 'interpreted', AERIAL, [(1048.5, 1154.4), (1050.1, 1166.2)], 'white swing gates across the road to the ramp', {'color': '#e8e8e4'}),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(1050.1, 1166.2), (1052.2, 1179.0), (1069.9, 1177.1), (1085.0, 1174.3), (1096.0, 1173.65), (1101.2, 1172.6)], 'airport, south side by the dog beach'),
+    ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(1101.2, 1172.6), (1105.1, 1172.2)], 'airport, south side by the dog beach'),
+    ('fence', 'chain-link', 1.8, 'interpreted', AERIAL, [(1105.1, 1172.2), (1123.0, 1169.9)], 'airport, south side by the dog beach'),
+    ('gate', 'chain-link', 1.8, 'interpreted', AERIAL, [(1123.0, 1169.9), (1125.5, 1169.6)], 'airport, south side by the dog beach'),
+    ('fence', 'chain-link', 1.7, 'interpreted', AERIAL, [(1125.5, 1169.6), (1128.7, 1169.2)], 'airport, south side by the dog beach'),
+    # The dog beach
+    ('fence', 'chain-link', 1.65, 'interpreted', AERIAL, [(1135.4, 1198.1), (1133.8, 1191.7), (1133.1, 1190.5), (1130.7, 1177.5), (1128.7, 1169.2), (1126.7, 1150.7), (1125.3, 1139.3), (1124.5, 1130.0), (1124.1, 1122.7), (1124.5, 1116.7), (1125.5, 1108.7), (1126.7, 1100.0), (1128.7, 1090.0), (1130.3, 1080.3), (1131.7, 1073.0), (1132.7, 1064.0), (1134.3, 1058.0), (1138.3, 1047.0), (1144.8, 1032.0), (1149.7, 1021.3), (1152.3, 1013.4), (1160.0, 1001.1), (1166.1, 990.7), (1177.3, 977.3), (1184.6, 965.7), (1194.6, 953.1), (1203.8, 938.1), (1211.9, 923.5), (1219.4, 906.9), (1220.7, 904.2)], 'between the airport and the dog beach; the lidar gives 1.65 m where it answers'),
+    ('fence', 'chain-link', 1.2, 'interpreted', AERIAL, [(1220.7, 904.2), (1221.9, 904.2), (1226.7, 906.8), (1231.1, 912.1), (1238.2, 914.6)], 'dog beach, north end, over the seawall and into the water', {'wet': True}),
+    ('fence', 'chain-link', 1.3, 'measured', LIDAR, [(1135.4, 1198.1), (1137.7, 1197.6)], 'dog beach, double gate pen'),
+    ('gate', 'chain-link', 1.3, 'estimated', AERIAL, [(1137.7, 1197.6), (1140.1, 1197.0)], 'dog beach, outer gate of the pen'),
+    ('fence', 'chain-link', 1.3, 'measured', LIDAR, [(1140.1, 1197.0), (1142.8, 1196.5), (1141.4, 1190.5), (1138.6, 1180.6), (1140.1, 1180.2)], 'dog beach, double gate pen'),
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1134.2, 1193.4), (1136.6, 1192.9)], 'dog beach, double gate pen'),
+    ('gate', 'chain-link', 1.3, 'estimated', AERIAL, [(1136.6, 1192.9), (1139.0, 1192.4)], 'dog beach, inner gate of the pen'),
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1139.0, 1192.4), (1140.1, 1197.0)], 'dog beach, double gate pen'),
+    ('fence', 'chain-link', 1.0, 'interpreted', AERIAL, [(1141.7, 1191.6), (1145.9, 1190.9), (1157.5, 1184.1), (1169.2, 1176.4)], 'dog beach, south end, down the beach and into the water; under a tree in the middle', {'wet': True}),
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1130.3, 1080.6), (1131.0, 1081.0), (1133.3, 1081.9)], 'dog beach, cross fence'),
+    ('gate', 'chain-link', 1.3, 'interpreted', AERIAL, [(1133.3, 1081.9), (1138.0, 1083.0)], 'dog beach, cross fence'),
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1138.0, 1083.0), (1140.0, 1083.2), (1147.5, 1085.8)], 'dog beach, cross fence'),
+    ('fence', 'picket', 1.45, 'measured', LIDAR, [(1147.5, 1085.8), (1162.1, 1090.1), (1164.1, 1082.7), (1149.2, 1078.4), (1147.5, 1085.8)], 'dog beach, round the outfall', {'color': '#b9a88c'}),
+    # The dog park
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1112.7, 1340.1), (1119.4, 1339.7), (1132.0, 1338.9), (1136.4, 1338.7), (1160.6, 1332.7), (1162.4, 1332.0)], 'dog park, north side, partly under trees'),
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1112.7, 1340.1), (1112.85, 1346.4)], 'dog park, west side'),
+    ('gate', 'chain-link', 1.3, 'estimated', AERIAL, [(1112.85, 1346.4), (1112.9, 1347.8)], 'dog park, outer gate'),
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1112.9, 1347.8), (1113.7, 1361.8), (1114.3, 1377.9), (1115.3, 1396.2), (1115.6, 1402.1), (1128.0, 1406.0), (1130.0, 1408.3)], 'dog park, west and south sides, the south under shrubs'),
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1117.7, 1339.6), (1117.8, 1341.0)], 'dog park, inner fence'),
+    ('gate', 'chain-link', 1.3, 'estimated', AERIAL, [(1117.8, 1341.0), (1117.9, 1342.5)], 'dog park, inner gate'),
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1117.9, 1342.5), (1118.1, 1347.9), (1118.9, 1361.2)], 'dog park, inner fence'),
+    ('gate', 'chain-link', 1.3, 'interpreted', AERIAL, [(1118.9, 1361.2), (1119.2, 1364.1)], 'dog park, wide gate; its leaf stood open in 2023', {'open': True}),
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1112.85, 1346.3), (1114.9, 1346.2)], 'dog park, across the entry'),
+    ('gate', 'chain-link', 1.3, 'interpreted', AERIAL, [(1114.9, 1346.2), (1116.0, 1346.1)], 'dog park, across the entry'),
+    ('fence', 'chain-link', 1.3, 'interpreted', AERIAL, [(1116.0, 1346.1), (1118.1, 1345.8)], 'dog park, across the entry'),
+    # The yacht club
+    ('fence', 'chain-link', 2.5, 'measured', LIDAR, [(982.7, 1543.3), (986.2, 1548.8)], 'yacht club, across the end of the road', {'ref': 'way/1463801807'}),
+    ('gate', 'iron', 2.5, 'measured', LIDAR, [(986.2, 1548.8), (988.8, 1553.3)], 'yacht club, sliding gate across the end of the road, shut in January 2025', {'ref': 'node/318132817'}),
+    ('fence', 'chain-link', 2.5, 'measured', LIDAR, [(988.8, 1553.3), (992.6, 1560.5)], 'yacht club, across the end of the road', {'ref': 'way/1463801807'}),
+]
+
+# Rows of short wooden posts that keep cars off the grass: the line, and the metres between posts.
+POSTS = [
+    ([(1024, 1152), (1030, 1185)], 2.0), ([(1061, 1179), (1064, 1206), (1062, 1208), (1076, 1225), (1085, 1228), (1103, 1219)], 2.0), ([(1112, 1212), (1119, 1197), (1132, 1192)], 2.0),
+    ([(1049, 1207), (1064, 1228), (1079, 1250)], 2.0), ([(1078, 1256), (1088, 1310), (1091, 1346), (1093, 1370)], 2.0), ([(1019, 1117), (1029, 1165)], 2.0), ([(617, 1087), (708, 1066)], 2.0),
+    ([(305.4, -1163.75), (325.0, -1170.4)], 1.5), ([(328.75, -1096.3), (331.3, -1087.9), (317.1, -1080.4)], 1.5), ([(314.6, -1080.0), (309.2, -1075.0), (307.1, -1068.3), (306.7, -1063.75)], 1.5),
+    ([(474.2, -811.2), (470.2, -820.2)], 1.9),
+]
+
+# Where boats, trailers, cages or plant stand so close that only the list above is drawn.
+CLUTTER = {
+    'tennis': (200, -1388, 304, -1184), 'cages and benches': (450, -770, 503, -684), 'yacht club south yard': (560, 1606, 1010, 1660), 'yacht club boats': (830, 1555, 965, 1606), 'marina': (252, -1012, 520, -850),
+}
+
+def courts():
+    """The tennis complex as rows like those above, from its corners."""
+    rows = []
+
+    def part(side, a, b):
+        p, q = (np.array(COURTS[c]) for c in side.split('-'))
+        d = (q - p) / np.hypot(*(q - p))
+        return [tuple(p + d * a), tuple(p + d * min(b, np.hypot(*(q - p))))]
+
+    for side in (*SCREENED, *OPEN):
+        long = float(np.hypot(*np.subtract(*(COURTS[c] for c in side.split('-')))))
+        gate = (GATES[side] * long - 0.55, GATES[side] * long + 0.55) if side in GATES else None
+        cuts = {0.0: 'chain-link', long: None}
+        for a, b in (SCREENED[side] or [(0.0, long)]) if side in SCREENED else ():
+            cuts |= {float(a): 'windscreen', float(min(b, long)): None if b >= long else 'chain-link'}
+        if gate:
+            before = cuts[max(c for c in cuts if c <= gate[0])]
+            cuts |= {gate[0]: 'gate', gate[1]: before}
+        at = sorted(cuts)
+        for a, b in zip(at, at[1:]):
+            if b - a < 0.1:
+                continue
+            made = cuts[a]
+            if made == 'gate':
+                rows.append(('gate', 'chain-link', 3.05, 'interpreted', AERIAL, part(side, a, b), 'tennis courts, gate in the cut corner a path comes to', {'leaf': 2.1}))
+            else:
+                more = {'screen': [0.6, 2.35]} if made == 'windscreen' else {}
+                rows.append(('fence', made, 3.05, 'measured', LIDAR, part(side, a, b), 'tennis courts', more))
+    rows += [('net', 'chain-link', 1.07, 'measured', LIDAR, list(n), 'tennis net', {'middle': 0.914, 'color': '#1f2322', 'cap': '#f1efe8'}) for n in NETS]
+    return rows
+
+
+# ---------------------------------------------------------------- writing
+
+
+PLAIN = {
+    'wood': (0.05, '#9b8a74'), 'vinyl': (0.08, '#eeeeea'), 'iron': (0.04, '#26292b'), 'chain-link': (0.05, BLACK), 'windscreen': (0.05, SCREEN), 'picket': (0.05, '#e9e7e0'),
+    'stucco': (0.2, '#d9d2c4'), 'block': (0.2, '#c9c5bb'), 'hedge': (1.0, '#5f7a43'),
+}
+SOURCES = {
+    LIDAR: {'title': 'USGS lidar, Hillsborough and Pinellas counties, 2024-25', 'url': 'https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_HillsboroughPinellas_B24/', 'fetched': '2026-12-23', 'date': '2025-01', 'rights': 'Public domain, U.S. Geological Survey',
+            'method': 'Thin level tops between 0.45 and 4.6 m above the ground, followed along parcel lines and then wherever they lie in a line; hedges as long narrow strips of growth; the shore as the edge where the ground stops.'},
+    AERIAL: {'title': 'Hillsborough County orthophotography, 2023', 'url': 'https://maps.hillsboroughcounty.org/', 'fetched': '2026-12-23', 'date': '2023', 'rights': 'Hillsborough County, used for measuring only',
+             'method': 'Colors read along each line. Fences the lidar cannot see traced from their foot, posts and shadows.'},
+    'osm': {'title': 'OpenStreetMap', 'url': 'https://www.openstreetmap.org/', 'fetched': '2026-12-23', 'rights': 'OpenStreetMap contributors, ODbL', 'method': 'Barrier ways and gate nodes, named in ref where one confirms a line.'},
+    'default': {'title': 'Believable default where nothing is known', 'rights': 'None', 'method': 'A height or a gate usual for its kind.'},
+}
+
+
+def hexed(rgb):
+    return '#' + ''.join(f'{int(np.clip(round(c), 0, 255)):02x}' for c in rgb)
+
+
+def middle_of(line):
+    p = LineString(line).interpolate(0.5, normalized=True)
+    return p.x, p.y
+
+
+def land_of(rings):
+    """The island inside the shore the lidar shows."""
+    shapes = []
+    for ring in rings:
+        p, _, out, level = slices(ring)
+        path, seen = edge(level)
+        off = np.where(seen, (path + 1) * CELL - INLAND, 0.0)
+        shapes.append(Polygon(p + out * off[:, None]).buffer(0))
+    whole = unary_union(shapes)
+    return whole if whole.geom_type == 'Polygon' else max(whole.geoms, key=lambda g: g.area)
+
+
+def cluttered(line):
+    x, z = middle_of(line)
+    return any(x0 < x < x1 and z0 < z < z1 for x0, z0, x1, z1 in CLUTTER.values())
+
+
+def found_hedges(land, thin):
+    """The hedges of every square, each once, where no thin fence already stands for them."""
+    found = []
+    for path in sorted(READ.glob('*.hedges')):
+        x0, z0 = int(path.stem[:5]) * SIDE, int(path.stem[5:]) * SIDE
+        for r in json.loads(path.read_text()):
+            x, z = np.add(r['a'], r['b']) / 2
+            if x0 <= x < x0 + SIDE and z0 <= z < z0 + SIDE:
+                r['a'], r['b'] = np.array(r['a']), np.array(r['b'])
+                found.append(r)
+    tree = tree_of(thin)
+    found = [r for r in found if not (r['wide'] <= 0.8 and beside(r, thin, tree, 0.6)) and planted(r, land)]
+    return [{**r, 'kind': 'hedge', 'material': 'hedge', 'thick': r['wide'], 'ends': ['open', 'open']} for r in found]
+
+
+def near_enough(r, lines, tree, wide=1.1):
+    """Whether most of a run lies along a line read by hand."""
+    own = LineString([r['a'], r['b']])
+    return any(own.intersection(lines[j].buffer(wide)).length > 0.6 * own.length for j in tree.query(own.buffer(wide)))
+
+
+def by_lidar(land, hand):
+    """Everything the lidar shows that the list does not already hold, as rows ready to write."""
+    found = [r for r in (cleared(r, land) for r in fuse(found_runs())) if r]
+    sides = paired(found)
+    found = fuse(meet(choose([r for i, r in enumerate(found) if i not in sides], lambda r: False)))
+    for r in sorted(found, key=lambda r: tuple(np.floor((r['a'] + r['b']) / 2 / SIDE))):
+        r['kind'], r['material'] = named(r)
+    lines = [LineString(row[5]) for row in hand]
+    tree = STRtree(lines)
+    found = [r for r in agree([r for r in found if r['kind']]) if not near_enough(r, lines, tree) and not cluttered([r['a'], r['b']])]
+    thin = [r for r in found if r['kind'] != 'hedge']
+    hedge = [r for r in found_hedges(land, thin) if not near_enough(r, lines, tree) and not cluttered([r['a'], r['b']])]
+    tree = tree_of(hedge)
+    thin = [r for r in thin if not hedged(r, hedge, tree)]
+    hedge += [r for r in found if r['kind'] == 'hedge' and long_of(r) >= 2 and not hedged(r, hedge, tree) and not beside(r, hedge, tree, 1.2)]
+    return chained(thin + openings(thin), 0.12) + chained(hedge, 0.9)
+
+
+def record(line, kind, material, height, width, color, source, confidence, **more):
+    x, z = middle_of(line)
+    row = {'id': f'{"sea" if kind == "seawall" else "bar"}-{round(x * 10)}-{round(z * 10)}', 'line': C.lonlat(line), 'kind': kind, 'material': material, 'height': round(float(height), 2), 'width': round(float(width), 2), 'color': color}
+    return {**row, **more, 'source': source, 'date': SOURCES[source].get('date', '2026'), 'confidence': confidence}
+
+
+def seen_records(rows):
+    """Records from the lidar's rows."""
+    out = []
+    for r in rows:
+        line = r['line'] if 'line' in r else np.array([r['a'], r['b']])
+        plain, color = PLAIN[r['material']]
+        solid = r['kind'] == 'wall'
+        width = r['wide'] if 'wide' in r else np.clip(r['thick'] - 0.12, 0.12, 0.6) if solid else plain
+        more = {}
+        if r['kind'] == 'hedge' or abs(r.get('stand', 0)) >= 12 and r['material'] not in ('iron', 'chain-link'):
+            color = hexed(r['rgb'])
+        else:
+            more['colorFrom'] = 'default'
+        level = 'measured'
+        if r.get('guess'):
+            level = 'interpreted' if r['kind'] == 'gate' else 'estimated'
+        out.append(record(line, r['kind'], r['material'], r['height'], width, color, LIDAR, level, **more))
+    return out
+
+
+def hand_records(rows):
+    out = []
+    for kind, material, height, level, source, line, note, *more in rows:
+        more = dict(more[0]) if more else {}
+        width, color = PLAIN[material]
+        out.append(record(np.array(line, float), kind, material, height, more.pop('width', width), more.pop('color', color), source, level, note=note, **more))
+    return out
+
+
+def shore_rows(ring):
+    """The island's edge as records. `height` is from the water when the lidar was flown (-0.05 m
+    NAVD88) to the top of the wall or slope, `out` how far rock or sand runs from the line."""
+    out = []
+    for r in shore_records(ring):
+        hidden = r['shore'] == 'hidden' or not np.isfinite(r['top'])
+        top = r['top'] if np.isfinite(r['top']) else 1.55
+        shore = 'seawall' if r['shore'] == 'hidden' else r['shore']
+        color = {'sand': '#d8cbb0', 'bank': '#7d7a5a', 'riprap': '#a8a194'}.get(shore, '#bdb8ac')
+        more = {'shore': shore, 'top': round(top, 2)}
+        if 'seawall' != shore and r['out'] >= 0.5:
+            more['out'] = round(r['out'], 1)
+        out.append(record(r['line'], 'seawall', 'block', top - WATER, 0.4, color, LIDAR, 'estimated' if hidden else 'measured', **more))
+    return out
+
+
+def build():
+    rings = [r[:-1] if (r[0] == r[-1]).all() else r for r in K.shore()]
+    land = land_of(rings)
+    hand = [*BY_HAND, *courts()]
+    rows = seen_records(by_lidar(land, hand)) + hand_records(hand)
+    for ring in rings:
+        rows += shore_rows(ring)
+    seen, barriers = set(), []
+    for r in rows:
+        base, n = r['id'], 1
+        while r['id'] in seen:  # two things over one point, such as a gate and the rail above it
+            n += 1
+            r['id'] = f'{base}-{n}'
+        seen.add(r['id'])
+        barriers.append(r)
+    barriers.sort(key=lambda r: r['id'])
+    counts = {}
+    for r in barriers:
+        name = r['shore'] if r['kind'] == 'seawall' else f'{r["kind"]}, {r["material"]}' if r['kind'] in ('fence', 'gate') else r['kind']
+        c = counts.setdefault(name, {'records': 0, 'metres': 0, 'measured': 0, 'interpreted': 0, 'estimated': 0})
+        c['records'] += 1
+        c['metres'] += LineString(np.column_stack(C.L.scene(*np.array(r['line']).T))).length
+        c[r['confidence']] += 1
+    for c in counts.values():
+        c['metres'] = round(c['metres'])
+    lamps = [{'at': C.lonlat([(x, z)])[0], 'height': 7.25, 'lamps': n, 'source': LIDAR, 'date': '2025-01', 'confidence': 'measured'} for x, z, n in POLES]
+    posts = [{'line': C.lonlat(line), 'every': gap, 'height': 0.75, 'width': 0.2, 'material': 'wood', 'color': '#8a7a66', 'source': AERIAL, 'date': '2023', 'confidence': 'interpreted'} for line, gap in POSTS]
+    C.write('barriers-2026.json', {
+        'period': 'present', 'built': '2026-12-23',
+        'note': 'Heights are metres above the ground beside each thing; a seawall is measured up from the water, with its top in NAVD88 under `top`. A color marked colorFrom default was not readable in the aerial.',
+        'sources': SOURCES, 'counts': counts, 'barriers': barriers, 'lamps': lamps, 'posts': posts,
+    })
+
+
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['read']:
+        read_all()
+    else:
+        build()

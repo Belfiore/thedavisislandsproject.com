@@ -19,6 +19,7 @@ import { local, type Building } from '../geo'
 import { atPool } from '../pool'
 import { Tools, type Face, type Model, type Provenance } from './parts'
 import { edges, pitchedFrom, planes, profile, raise, type Plane, type Unit } from './roof'
+import { unit } from './rooftop'
 import { caps, furnish, shaded, styleOf, type Stretch } from './house'
 import { street, world, type V } from './route'
 
@@ -831,7 +832,6 @@ function doors(t: Tools, ring: XY[], level: number) {
     }
   })
 }
-const unitTones: Record<string, string> = { plant, chimney: '', vent: '#c9cac4', skylight: pane, solar: '#2b3547', hatch: '#c4c2b8', other: plant }
 /**
  * What stands on and in a building whose roof was read off the lidar: each unit where the lidar
  * found it, and rows of windows, still by rule, on the walls that have room for them.
@@ -843,7 +843,7 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (real.units.length) {
     const t = new Tools(model, 'Roof units • ' + b.id, id)
     t.part.from = { source: sourceTitle('usgs-lidar-2025'), date: '2025', confidence: 'measured', basis: 'Place, size and height read off the lidar. What each one is was judged from its size, its shape and the aerial photograph.' }
-    for (const u of real.units) t.slab(u.kind === 'chimney' ? tones.wall : unitTones[u.kind], u.ring, base + u.base, base + u.top)
+    for (const u of real.units) unit(t, u, base, tones.wall, real.faces)
   }
   const t = new Tools(model, 'Dressing • ' + b.id, id)
   t.part.from = dressing

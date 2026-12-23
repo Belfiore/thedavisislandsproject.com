@@ -312,7 +312,10 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   const plants: Plant[] = [...planting(grounds), crown(60, 150, 12, 6, 1), crown(70, 160, 15, 1.9, 2)]
   const green = flora(plants)
   const meshes = green.group.children as T.InstancedMesh[]
-  assert.ok(meshes.length <= 11 && meshes.every((m) => m instanceof T.InstancedMesh && m.castShadow && !m.receiveShadow))
+  // An oak is one of three models, a sabal or a shrub one of two, so that neighbours are not one tree at two sizes. Each
+  // model has a mesh near and far (a planted shrub or hedge only near) and a kind of tree one more for the whole island:
+  // eighteen here at most, of which a view draws ten or fewer from afar and four over the whole island.
+  assert.ok(meshes.length <= 18 && meshes.every((m) => m instanceof T.InstancedMesh && m.castShadow && !m.receiveShadow), `${meshes.length} meshes`)
   assert.equal(Object.values(green.counts).reduce((n, v) => n + v, 0), plants.length)
   const triangles = (m: T.InstancedMesh) => ((m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3) * m.count
   const drawn = (kind: string) => meshes.filter((m) => m.name === kind).reduce((n, m) => n + m.count, 0)
@@ -337,9 +340,13 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   assert.ok(green.detail(false, new T.Vector3(), 2000, true))
   assert.equal(drawn('oak'), green.counts.oak)
   assert.ok(meshes.reduce((n, m) => n + triangles(m), 0) < far / 2, 'the view of the whole island is the cheapest')
-  // A detailed oak is a few hundred triangles, a plain one under a hundred, one mass twenty: thousands of them stay cheap.
-  const [near, plainOak, massOak] = meshes.filter((m) => m.name === 'oak').map((m) => (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3)
-  assert.ok(near > 300 && near < 1200 && plainOak < 100 && massOak === 20, `${near}, ${plainOak} and ${massOak} triangles an oak`)
+  // Measured, a detailed oak is 836 to 900 triangles, a plain one 126 to 130, and one mass twenty. The oak costs more than it
+  // did (72 plain) on purpose: from afar it was a smooth lump, and now it is cards of leaves over a dark body, which is what
+  // most visitors see. The view keeps the cost down: 3,000 plain trees are under 400,000 triangles.
+  const oaks = meshes.filter((m) => m.name === 'oak').map((m) => ({ near: m.geometry.getAttribute('position').count / 3 > 300, cost: (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3 }))
+  const massOak = oaks.pop()!.cost
+  const [near, plainOak] = [true, false].map((close) => Math.max(...oaks.filter((o) => o.near === close).map((o) => o.cost)))
+  assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 130 && massOak === 20, `${near}, ${plainOak} and ${massOak} triangles an oak`)
   let gone = 0
   for (const m of meshes) m.geometry.addEventListener('dispose', () => gone++)
   green.dispose()
