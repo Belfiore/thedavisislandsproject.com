@@ -40,7 +40,7 @@ import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
 import { bedding, hedgerows, lawned, yards } from './yards'
 import { headsOf, poles } from './poles'
 import { castInto, inView, patched } from './patches'
-import { courtPlants, kerbside } from './street/villa-de-leon'
+import { atGate, courtPlants, kerbside } from './street/villa-de-leon'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
 import { swimAt, swimCircuit, swimLandIds, swimShown, figureLong, lap } from './wainwright'
@@ -1425,7 +1425,7 @@ export function start(
     town.add(greenery.group)
     if (grown) {
       // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
-      trees = flora(grove(grown), 0.5, 0.0032)
+      trees = flora(grove(grown).filter((p) => !atGate(p)), 0.5, 0.0032)
       trees.group.name = 'Trees'
       town.add(trees.group)
     }

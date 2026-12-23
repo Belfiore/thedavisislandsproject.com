@@ -388,9 +388,11 @@ const fragmentBody = /* glsl */ `
         float mirror = atlasMirror(normal, isOrthographic ? vec3(0.0, 0.0, 1.0) : normalize(vViewPosition), sheen, sheen * 3.0);
         vec3 seen = atlasSky * mirror;
         if (atlasPane > 0.002) {
-          // Looked down on, a window mirrors the lit yard before it and not the sky.
+          // Looked down on, a window mirrors the lit yard before it and not the sky. A pane painted darker
+          // than any ordinary glass (villa-de-leon.ts) stands deep in its wall and shows less of it.
+          float yard = min(1.0, diffuseColor.g * 32.0);
           diffuseColor.rgb *= 0.86 + 0.28 * atlasPane;
-          seen += atlasSky * vec3(0.52, 0.56, 0.5) * max(0.0, 0.2 + 0.07 * atlasPane - mirror);
+          seen += atlasSky * vec3(0.52, 0.56, 0.5) * max(0.0, 0.2 + 0.07 * atlasPane - mirror) * yard;
         }
         diffuseColor.rgb *= 1.0 - mirror;
         totalEmissiveRadiance += seen * (1.0 - atlasGlow * 0.85);
