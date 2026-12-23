@@ -99,7 +99,7 @@ export type SectionStation = { s: number; west: Kerb; east: Kerb }
  * radius of the crown and height of its lowest leaves, then its kind and its colour as places in the lists it
  * comes with. A kind or a colour of -1 is not known.
  */
-export type Crown = [east: number, south: number, height: number, radius: number, base: number, kind: number, green: number]
+export type Crown = [east: number, south: number, height: number, radius: number, base: number, kind: number, green: number, footEast?: number, footSouth?: number]
 /** A list of trees, with what their kinds and colours stand for. */
 export type Grove = { kinds: string[]; greens: string[]; trees: Crown[] }
 

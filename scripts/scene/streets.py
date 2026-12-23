@@ -180,6 +180,8 @@ def lidar_window(name, x0, z0, m):
 def photo_at(q, year='2023'):
     """The photograph at points (.., 2) of the scene, as red, green, blue."""
     q = np.asarray(q, float)
+    if len(q) > 200:  # a long street in lengths, or the picture that holds it all would be too large
+        return np.concatenate([photo_at(q[a:a + 200], year) for a in range(0, len(q), 200)])
     x0, z0 = np.floor(q.reshape(-1, 2).min(0)) - 1
     x1, z1 = np.ceil(q.reshape(-1, 2).max(0)) + 1
     image = aerial.load(x0, z0, x1, z1, year)
@@ -197,12 +199,17 @@ def mapped(*kinds):
             yield f
 
 
+# The hospital's street and the ramps down from the bridge are mapped as service roads, but they are the
+# way onto the island.
+ALSO = {'way/28923858', 'way/27608212', 'way/563729630', 'way/28923862'}
+
+
 def centre_lines():
     """The mapped public streets, their pieces joined end to end: [{name, kind, oneway, line}]."""
     named = defaultdict(list)
     for f in mapped('road'):
         t = f['tags']
-        if t.get('highway') in PUBLIC and not t.get('bridge'):
+        if (t.get('highway') in PUBLIC or t.get('name') == 'Tampa General Circle' or f['id'] in ALSO) and not t.get('bridge') and f['shape'] == 'line':
             named[(t.get('name') or f['id'], t.get('oneway') == 'yes')].append((LineString(C.metres(f['at'])), t))
     # Of the mainland only the shore road and the mouths of the streets that open on it.
     shore = unary_union([g for (name, _), some in named.items() if name in ('Bayshore Boulevard', 'West Platt Street') for g, _ in some]).buffer(45)
@@ -324,7 +331,27 @@ def unrolled(p, n):
     road = np.where(many > 5, middle[np.arange(len(p)), (many * 0.35).astype(int).clip(0, middle.shape[1] - 1)], np.nan)
     road = smooth_nan(road, 12)
     road = np.where(np.isnan(road), np.nanmedian(road) if (~np.isnan(road)).any() else 120, road)
-    return {'q': q, 'i': i, 'flat': flat, 'seen': seen, 'h': h, 'road': road}
+    return {'q': q, 'i': i, 'flat': flat, 'seen': seen, 'h': h, 'road': road, 'tone': toned(q, noise)}
+
+
+SHIFT = np.array([-0.04, 0.08])  # the photograph shows what the lidar has at 0, 0 at this place
+
+
+def toned(q, noise):
+    """What the photograph says of every cell in the sun: below zero the tone of the street's own
+    asphalt, above it a lawn or something brighter, and nothing in the shade or under leaves."""
+    rgb = photo_at(q + SHIFT)
+    rgb = np.dstack([cv2.GaussianBlur(rgb[..., k], (0, 0), 0.8) for k in range(3)])
+    light = rgb.mean(2)
+    middle = light[:, MID - 35:MID + 36]
+    own = np.percentile(middle, 70, 1)
+    own = nd.gaussian_filter1d(nd.percentile_filter(own, 70, 81, mode='nearest'), 10, mode='nearest')[:, None]
+    far = light / np.maximum(own, 40) - 1
+    green = grassiness(rgb)
+    clear = np.clip((far + 0.36) / 0.12, 0, 1) * np.clip(1 - (cv2.blur(noise, (9, 9)) - 7) / 8, 0, 1)
+    says = np.where(far > 0, np.clip((far - 0.2) / 0.08, -1, 1), np.clip((-far - 0.16) / 0.1, -1, 0))
+    says = np.maximum(says, np.clip(green * 2.5 - 1, -1, 1))
+    return cv2.blur((says * clear).astype(np.float32), (3, 5))
 
 
 def edge_costs(u, lot):
@@ -332,6 +359,10 @@ def edge_costs(u, lot):
     # Fresh lanes send back less than the older asphalt of the bays beside them, and yet both are road:
     # below about 130 there is nothing but asphalt.
     e = np.clip((u['flat'] - np.maximum(u['road'][:, None] + 24, 132)) / 20, -1, 1) * u['seen']
+    # Between fresh asphalt and grass lie the oldest asphalt and concrete, alike to the lidar: there the
+    # photograph has most of the say.
+    alike = 0.75 * np.clip((u['flat'] - 125) / 15, 0, 1) * np.clip((200 - u['flat']) / 10, 0, 1) * np.minimum(np.abs(u['tone']) * 2, 1)
+    e = e * (1 - alike) + u['tone'] * alike
     e = nd.uniform_filter1d(e, 3, axis=0, mode='nearest')
     h = nd.gaussian_filter1d(u['h'], 1.2, axis=0, mode='nearest')
     out = []
@@ -482,16 +513,46 @@ def edges(area=None, patience=1e9):
             fresh.append(first_look(found[k]) if look == 0 else next_look(k, found, shapes))
         for s, new in zip(found, fresh):
             s.update(new)
-            if look == 1:  # the middle of the asphalt, not of the map's line, is followed next
-                move = nd.gaussian_filter1d((s['off'][1] - s['off'][0]) / 2, 12, mode='nearest')
-                q, _ = stations(LineString(eased(s['p'] + move[:, None] * s['n'], 4)), STEP)
-                half = (s['off'][0] + s['off'][1]) / 2
-                half = np.interp(np.linspace(0, 1, len(q)), np.linspace(0, 1, len(half)), half)
-                s['p'], s['n'], s['off'] = q, across(q, STEP), [half, half.copy()]
+            if look == 1:
+                recentred(s)
         look, fresh = look + 1, []
     if not area:
         path.unlink(missing_ok=True)
     return found
+
+
+def more(found):
+    """Streets added to the network since the last reading, and their neighbours read again."""
+    def key(s):
+        return s['name'], s['oneway'], tuple(np.round(s['line'].bounds)), round(s['line'].length)
+
+    known = {key(s) for s in found}
+    fresh = [s for s in centre_lines() if key(s) not in known]
+    for s in fresh:
+        s.update(first_look(s))
+    every = found + fresh
+    for look in (1, 2):
+        shapes = ribbons_of(every)
+        for k in range(len(found), len(every)):
+            every[k].update(next_look(k, every, shapes))
+            if look == 1:
+                recentred(every[k])
+    shapes = ribbons_of(every)
+    for k in range(len(found)):
+        if any(LineString(every[k]['p']).distance(LineString(s['p'])) < 25 for s in fresh):
+            print('again', every[k]['name'], flush=True)
+            every[k].update(next_look(k, every, shapes))
+    print(len(fresh), 'more', flush=True)
+    return every
+
+
+def recentred(s):
+    """The middle of the asphalt, not of the map's line, is followed next."""
+    move = nd.gaussian_filter1d((s['off'][1] - s['off'][0]) / 2, 12, mode='nearest')
+    q, _ = stations(LineString(eased(s['p'] + move[:, None] * s['n'], 4)), STEP)
+    half = (s['off'][0] + s['off'][1]) / 2
+    half = np.interp(np.linspace(0, 1, len(q)), np.linspace(0, 1, len(half)), half)
+    s['p'], s['n'], s['off'] = q, across(q, STEP), [half, half.copy()]
 
 
 def first_look(s):
@@ -532,7 +593,14 @@ WIDE = {'Barbados Avenue', 'Biscayne Avenue', 'Chesapeake Avenue', 'Columbia Dri
 # Curbs that jump in and out, traced by eye on the lidar's heights and strength laid out flat along the
 # street (scene metres): planters at the ends of a block, bays cut in behind them. The reading then
 # only looks about the traced line for the step itself.
-TRACED = []
+TRACED = [
+    ('East Davis Boulevard',
+        [(411.0, -612.0), (416.5, -601.6), (421.1, -603.5), (428.3, -588.6), (430.3, -584.5), (432.1, -580.6), (434.1, -576.4), (435.9, -572.5), (440.1, -564.0), (457.7, -528.1), (462.3, -518.5), (466.0, -508.7), (469.8, -501.8), (472.5, -498.0), (473.7, -495.0), (474.9, -491.8), (480.2, -481.2), (475.9, -478.6), (489.6, -450.8),
+         (494.2, -452.4), (498.8, -443.0), (503.7, -434.3), (505.6, -429.3), (510.0, -420.6), (523.0, -393.3), (527.7, -384.1), (532.2, -374.6), (536.2, -366.1), (556.0, -324.6), (552.0, -322.4), (554.6, -316.1), (563.3, -299.2), (566.4, -291.8), (571.4, -293.5), (582.6, -270.4)]),
+    ('East Davis Boulevard',
+        [(404.0, -608.2), (409.1, -598.3), (404.4, -595.2), (410.4, -583.4), (412.1, -579.8), (413.9, -575.6), (416.3, -570.7), (418.9, -565.5), (446.7, -507.3), (448.9, -502.8), (452.3, -496.7), (454.3, -492.4), (456.6, -487.6), (458.7, -483.4), (463.8, -473.4), (468.4, -475.0), (481.9, -447.4), (477.6, -444.8), (482.5, -434.4),
+         (486.0, -427.3), (489.6, -420.0), (491.4, -416.1), (502.0, -394.5), (508.7, -381.1), (512.6, -372.9), (514.6, -368.5), (516.3, -365.8), (517.6, -362.8), (539.2, -317.0), (544.4, -318.6), (546.6, -313.1), (555.6, -296.2), (558.9, -288.4), (554.5, -285.9), (566.0, -262.1)]),
+]
 
 
 def with_traces(found, room=0.6):
@@ -626,17 +694,19 @@ def rounded_corner(ground, at, turn):
     """The piece that rounds one corner of a junction, with the radius whose arc best follows the curb."""
     tries = []
     half = math.radians(abs(turn)) / 2
+    ground = ground.intersection(box(at[0] - 95, at[1] - 95, at[0] + 95, at[1] + 95))
+    wider, lap = ground.buffer(1e-4), ground.buffer(0.03)
     for r in RADII:
         reach = r * math.tan(half) + 3
         if reach > 45:
             break
         near = ground.intersection(Point(at).buffer(reach + 1.5 * r))
         full = near.buffer(r, quad_segs=24).buffer(-r, quad_segs=24)
-        extra = [g for g in polygons(full.difference(ground.buffer(1e-4)), 0.02) if g.distance(Point(at)) < 0.4]
+        extra = [g for g in polygons(full.difference(wider), 0.02) if g.distance(Point(at)) < 0.4]
         if not extra:
             continue
         piece = unary_union(extra)
-        arc = piece.boundary.difference(ground.buffer(0.03))
+        arc = piece.boundary.difference(lap)
         arcs = [g for g in getattr(arc, 'geoms', [arc]) if g.geom_type == 'LineString']
         arc = linemerge(arcs) if len(arcs) > 1 else (arcs[0] if arcs else None)
         arc = max(getattr(arc, 'geoms', [arc]), key=lambda g: g.length) if arc is not None else None
@@ -654,7 +724,7 @@ def rounded_corner(ground, at, turn):
 def junctions(ground, least=0.22):
     """Every corner rounded as the lidar shows it."""
     added, told = [], []
-    for at, turn in bends(ground):
+    for at, turn in sorted(bends(ground), key=lambda b: (b[0][0] // SIDE, b[0][1] // SIDE)):
         tries = rounded_corner(ground, at, turn)
         if not tries:
             continue
@@ -678,7 +748,8 @@ def together(found):
             if g.intersection(middle).length < 2.5 and g.area < 150:
                 extra.append(g)
     ground = unary_union(each).difference(unary_union(extra).buffer(0.01)) if extra else unary_union(each)
-    return unary_union([g for g in polygons(ground.buffer(0.06, join_style=2).buffer(-0.06, join_style=2), 5)])
+    ground = shapely.simplify(ground.buffer(0.06, join_style=2).buffer(-0.06, join_style=2), 0.015)
+    return unary_union(polygons(ground, 5))
 
 
 def drawn(g, x0, z0, c, size):
@@ -865,7 +936,7 @@ def sidewalks(road):
 
 # ---------------------------------------------------------------- the road in pieces, each with its tone
 
-RANK = {'secondary': 0, 'tertiary': 1, 'secondary_link': 2, 'tertiary_link': 3, 'unclassified': 4, 'residential': 5}
+RANK = {'secondary': 0, 'tertiary': 1, 'secondary_link': 2, 'tertiary_link': 3, 'unclassified': 4, 'residential': 5, 'service': 6}
 
 
 def usual(rgb):
@@ -1387,6 +1458,74 @@ def _by_street(road):
     return found
 
 
+# ---------------------------------------------------------------- to look at
+
+
+def look(x0, z0, x1, z1, out, edge=1100):
+    """The file drawn as it will be seen, beside the photograph, and its outlines on the photograph."""
+    d = json.loads((C.DATA / 'streets-2026.json').read_text())
+    s = edge / max(x1 - x0, z1 - z0)
+    u, v = np.meshgrid(x0 + (np.arange(int((x1 - x0) * s)) + 0.5) / s, z0 + (np.arange(int((z1 - z0) * s)) + 0.5) / s)
+    photo = photo_at(np.dstack([u, v])).clip(0, 255).astype(np.uint8)[..., ::-1].copy()
+    plan = np.full_like(photo, 0)
+    plan[:] = (96, 128, 112)
+
+    def cells(line):
+        return np.round((C.metres(line) - [x0, z0]) * s * 16).astype(np.int32)
+
+    def bgr(h):
+        return tuple(int(h[k:k + 2], 16) for k in (5, 3, 1))
+
+    near = box(x0, z0, x1, z1)
+
+    def shown(line):
+        q = C.metres(line)
+        return near.intersects(box(*q.min(0), *q.max(0)))
+
+    def broad(im, line, width, color):
+        g = LineString(C.metres(line)).buffer(width / 2, cap_style=2)
+        for p in polygons(g):
+            cv2.fillPoly(im, [np.round((np.array(p.exterior.coords) - [x0, z0]) * s * 16).astype(np.int32)], color, cv2.LINE_AA, 4)
+
+    for r in d['paths']['rows']:
+        if shown(r['line']):
+            broad(plan, r['line'], r['width'], bgr(r['color']))
+            cv2.polylines(photo, [cells(r['line'])], False, (255, 120, 0), 1, cv2.LINE_AA, 4)
+    for r in d['sidewalks']['rows']:
+        if shown(r['line']):
+            broad(plan, r['line'], r['width'], (176, 196, 204) if 'confidence' not in r else (150, 176, 214))
+            for p in polygons(LineString(C.metres(r['line'])).buffer(r['width'] / 2, cap_style=2)):
+                cv2.polylines(photo, [np.round((np.array(p.exterior.coords) - [x0, z0]) * s * 16).astype(np.int32)], True, (255, 160, 0) if 'confidence' not in r else (0, 140, 255), 1, cv2.LINE_AA, 4)
+    for r in d['roads']['rows']:
+        if shown(r['ring']):
+            cv2.fillPoly(plan, [cells(r['ring']), *[cells(h) for h in r['holes']]], bgr(r['color']), cv2.LINE_AA, 4)
+            for h in (r['ring'], *r['holes']):
+                cv2.polylines(photo, [cells(h)], True, (0, 255, 255), 1, cv2.LINE_AA, 4)
+    for r in d['kerbs']['rows']:
+        if shown(r['line']):
+            cv2.polylines(plan, [cells(r['line'])], False, (214, 226, 230), max(1, round(0.15 * s)), cv2.LINE_AA, 4)
+            cv2.polylines(photo, [cells(r['line'])], False, (0, 0, 255), 1, cv2.LINE_AA, 4)
+    for r in d.get('paint', {'rows': []})['rows']:
+        if shown(r['line']):
+            broad(plan, r['line'], r['width'], (245, 248, 248) if r['color'] == 'white' else (60, 176, 232))
+            cv2.polylines(photo, [cells(r['line'])], False, (255, 0, 255) if 'confidence' not in r else (0, 255, 0), 1, cv2.LINE_AA, 4)
+    for r in d['stops']['rows']:
+        if shown([r['at'], r['at']]):
+            a = cells([r['at']])[0]
+            t = math.radians(r['faces'])
+            b = a + np.round(np.array([math.sin(t), -math.cos(t)]) * 2.5 * s * 16).astype(int)
+            for im in (plan, photo):
+                cv2.circle(im, tuple(int(k) for k in a), int(0.6 * s * 16), (40, 40, 220), -1, cv2.LINE_AA, 4)
+                cv2.line(im, tuple(int(k) for k in a), tuple(int(k) for k in b), (40, 40, 220), 2, cv2.LINE_AA, 4)
+    step = 10 if x1 - x0 <= 130 else 20 if x1 - x0 <= 300 else 50
+    for im in (photo, plan):
+        for k in range(math.ceil(x0 / step) * step, int(x1) + 1, step):
+            cv2.putText(im, str(k), (int((k - x0) * s), 10), 0, 0.35, (0, 0, 255), 1)
+        for k in range(math.ceil(z0 / step) * step, int(z1) + 1, step):
+            cv2.putText(im, str(k), (0, int((k - z0) * s)), 0, 0.35, (0, 0, 255), 1)
+    cv2.imwrite(out, np.hstack([photo, plan]) if x1 - x0 < 1.6 * (z1 - z0) else np.vstack([photo, plan]), [cv2.IMWRITE_JPEG_QUALITY, 88])
+
+
 if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else ''
     if what == 'layers':
@@ -1398,6 +1537,27 @@ if __name__ == '__main__':
         if found:
             (WORK / ('edges-try.pkl' if area else 'edges.pkl')).write_bytes(pickle.dumps(found))
             print(len(found), 'streets', round(time.time() - t), 's')
+    if what == 'again':  # the last look once more, for the streets named by number or for all
+        path = WORK / 'edges.pkl'
+        found, t = pickle.loads(path.read_bytes()), time.time()
+        part = WORK / 'again.pkl'
+        done = pickle.loads(part.read_bytes()) if part.exists() else {}
+        shapes = ribbons_of(found)
+        for k in map(int, sys.argv[2:]) if len(sys.argv) > 2 else range(len(found)):
+            if k not in done and time.time() - t < 80:
+                done[k] = next_look(k, found, shapes)
+        if len(sys.argv) > 2 or len(done) == len(found):
+            for k, v in done.items():
+                found[k].update(v)
+            path.write_bytes(pickle.dumps(found))
+            part.unlink(missing_ok=True)
+        else:
+            part.write_bytes(pickle.dumps(done))
+            print(len(done), 'of', len(found))
+            sys.exit(3)
+    if what == 'more':
+        path = WORK / 'edges.pkl'
+        path.write_bytes(pickle.dumps(more(pickle.loads(path.read_bytes()))))
     if what == 'roads':
         t = time.time()
         found = pickle.loads((WORK / f'{sys.argv[2] if len(sys.argv) > 2 else "edges"}.pkl').read_bytes())
@@ -1434,5 +1594,7 @@ if __name__ == '__main__':
         rows = make_paint(tuple(map(float, sys.argv[2:6])) if len(sys.argv) > 5 else None)
         (WORK / ('paint-try.pkl' if len(sys.argv) > 5 else 'paint.pkl')).write_bytes(pickle.dumps(rows))
         print(len(rows), 'strokes', round(sum(np.hypot(*(m['p'][1] - m['p'][0])) for m in rows)), 'm', round(time.time() - t), 's')
+    if what == 'look':
+        look(*map(float, sys.argv[2:6]), sys.argv[6])
     if what == '':
         build()

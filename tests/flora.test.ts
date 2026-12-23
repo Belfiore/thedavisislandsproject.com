@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { chance, crown, extent, flora, formFor, forms, frondBytes, grove, ownGreen, placing, standing, tint, type Kind, type Plant } from '../src/atlas/flora'
+import { chance, crown, extent, flora, formFor, forms, frondBytes, grove, leafBytes, ownGreen, placing, standing, tint, type Kind, type Plant } from '../src/atlas/flora'
 
 /** The kinds the survey names, and which of them are palms. */
 const surveyed: Kind[] = ['oak', 'broadleaf', 'sabal', 'royal', 'coconut', 'queen', 'date', 'fan', 'conifer', 'crape', 'mangrove', 'flowering', 'shrub']
@@ -98,6 +98,8 @@ test('a tree is drawn at the width and height it was measured at, whatever its k
         const top = Math.max(...leaves.map((v) => v.at.y + v.rise))
         // A crown a third taller for its width than most of its kind has its leaves stretched only so far, so its top is let off a little more.
         assert.ok(Math.abs(top / height - 1) < (i % 3 === 1 ? 0.08 : 0.06), `${name} stands ${top.toFixed(2)} m of ${height.toFixed(2)}`)
+        // A frond's corners are clear air, so what grows fronds is measured by what shows of it, in the next test.
+        if (palms.includes(kind) || kind === 'conifer' || kind === 'shrub') continue
         // The mean of the farthest leaf each way round is the crown's radius, measured from the trunk's line, which leans with the tree, and with its turn taken off.
         const reach = new Array<number>(16).fill(0)
         for (const v of leaves) {
@@ -109,6 +111,36 @@ test('a tree is drawn at the width and height it was measured at, whatever its k
         }
         const across = reach.reduce((n, v) => n + v, 0) / reach.filter((v) => v > 0).length
         assert.ok(Math.abs(across / radius - 1) < 0.03, `${name} is ${across.toFixed(2)} m to its edge, of ${radius.toFixed(2)}`)
+      }
+})
+
+test('what shows of a plant from above is as wide as it was measured', () => {
+  // The two halves of the sheet: a leaf shows where the shader keeps it.
+  const [leaves, fronds] = [leafBytes(), frondBytes()]
+  const shows = (u: number, v: number) => {
+    const { data, size } = u < 0.5 ? leaves : fronds
+    const x = Math.min(size - 1, Math.floor((u % 0.5) * 2 * size)),
+      y = Math.min(size - 1, Math.floor(v * size))
+    return data[(y * size + x) * 4 + 3] >= 0.42 * 255
+  }
+  for (const kind of surveyed)
+    for (const [i, { near, far }] of forms[kind].models.entries())
+      for (const [level, form] of [['near', near()], ['far', far!()]] as const) {
+        const reach = new Array<number>(16).fill(0)
+        const { positions: p, leaves: l, uvs } = form
+        for (let at = 0; at < p.length / 3; at += 3) {
+          if (!(l[at * 4 + 3] > 0)) continue
+          const corners = [at, at + 1, at + 2].map((k) => [p[k * 3] + l[k * 4], p[k * 3 + 2] - l[k * 4 + 1], uvs[k * 2], uvs[k * 2 + 1]])
+          for (let a = 0; a <= 24; a++)
+            for (let b = 0; a + b <= 24; b++) {
+              const [x, z, u, v] = [0, 1, 2, 3].map((k) => (corners[0][k] * a + corners[1][k] * b + corners[2][k] * (24 - a - b)) / 24)
+              const away = Math.hypot(x, z),
+                sector = Math.floor(((Math.atan2(z, x) + Math.PI) / (Math.PI * 2)) * 15.999)
+              if (away > reach[sector] && shows(u, v)) reach[sector] = away
+            }
+        }
+        const across = reach.reduce((n, v) => n + v, 0) / 16
+        assert.ok(across > 0.93 && across < 1.13, `${kind} ${i} ${level} shows ${across.toFixed(2)} of its radius`)
       }
 })
 

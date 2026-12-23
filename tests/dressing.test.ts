@@ -343,7 +343,7 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   // Measured, a detailed oak is 836 to 900 triangles, a plain one 138 to 154, and one mass twenty. A plain oak costs twice
   // what it did (72) on purpose: from afar it was a smooth lump, and now it is boughs of leaves over a dark body, which is
   // what most visitors see. Over the 24,766 surveyed plants the costliest view that draws trees plainly is 1.39 million
-  // triangles (0.62 million with the old forms), the costliest with near trees 1.10 million, and the whole island 0.26.
+  // triangles (0.62 million with the old forms), the costliest with near trees 1.09 million, and the whole island 0.26.
   const oaks = meshes.filter((m) => m.name === 'oak').map((m) => ({ near: m.geometry.getAttribute('position').count / 3 > 300, cost: (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3 }))
   const massOak = oaks.pop()!.cost
   const [near, plainOak] = [true, false].map((close) => Math.max(...oaks.filter((o) => o.near === close).map((o) => o.cost)))

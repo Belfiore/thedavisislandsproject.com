@@ -26,6 +26,9 @@ export type Plane = {
   c: number
   /** Metres of rise to a metre of run. */
   pitch: number
+  /** The heights of its lowest and highest corners. */
+  low: number
+  high: number
 }
 /** A thing standing on the roof. */
 export type Unit = { ring: XY[]; base: number; top: number; kind: string }
@@ -69,7 +72,7 @@ export function planes(shape: RoofShape, corner: Point): { faces: Plane[]; units
       c = Math.abs(det) > 1e-6 ? (yz * xx - xz * xy) / det : 0
     const xs = outer.map((p) => p[0]),
       ys = outer.map((p) => p[1])
-    faces.push({ rings, west: Math.min(...xs), east: Math.max(...xs), south: Math.min(...ys), north: Math.max(...ys), a: mid[2] - b * mid[0] - c * mid[1], b, c, pitch: Math.hypot(b, c) })
+    faces.push({ rings, west: Math.min(...xs), east: Math.max(...xs), south: Math.min(...ys), north: Math.max(...ys), a: mid[2] - b * mid[0] - c * mid[1], b, c, pitch: Math.hypot(b, c), low: Math.min(...outer.map((p) => p[2])), high: Math.max(...outer.map((p) => p[2])) })
   }
   const units = (shape.u ?? []).map(([x, z, long, wide, turn, base, top, kind]): Unit => {
     const [ux, uz] = [Math.sin((turn * Math.PI) / 180), -Math.cos((turn * Math.PI) / 180)]
@@ -166,7 +169,9 @@ export function profile(faces: Plane[], a: XY, b: XY, least: number): Run[] {
     }
     const p = at(from),
       q = at(cuts[i])
-    const run: Run = { a: p, b: q, za: face ? heightAt(face, ...p) : least, zb: face ? heightAt(face, ...q) : least, face }
+    // A steep plane carried on past its edge would soon stand over its own ridge: it goes no higher or lower than its corners.
+    const under = (at: XY) => (face ? Math.max(face.low, Math.min(face.high, heightAt(face, ...at))) : least)
+    const run: Run = { a: p, b: q, za: under(p), zb: under(q), face }
     const last = out[out.length - 1]
     // Two pieces under one plane are one piece of wall.
     if (last && last.face === face) [last.b, last.zb] = [run.b, run.zb]

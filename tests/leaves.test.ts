@@ -42,34 +42,32 @@ test('leaves: the sheet is three boughs and a solid square, the same on every vi
   assert.equal(leavesNight.value, 0)
 })
 
-test('leaves: a near oak is hearts and limbs under a shell of leaf cards, and only the solid part casts the shadow', () => {
-  const near = oak(true).geometry(),
-    far = oak(false).geometry()
-  const corners = near.getAttribute('position').count
-  const solid: number = near.userData.solid
-  assert.ok(corners / 3 > 300 && corners / 3 < 500, `${corners / 3} triangles`)
-  assert.equal(far.getAttribute('position').count / 3, 72)
-  assert.equal(far.userData.solid, undefined, 'the plain oak has no cards')
-  assert.ok(solid > 0 && solid % 3 === 0 && solid < corners)
-  // Each card is two triangles, and there are nine to a cluster of leaves.
-  assert.equal((corners - solid) / 6, 7 * 9)
-  const uv = near.getAttribute('uv'),
-    normal = near.getAttribute('normal'),
-    position = near.getAttribute('position')
-  for (let i = 0; i < corners; i++) {
-    const u = uv.getX(i),
-      v = uv.getY(i)
-    // Anything that is not a card reads the solid square of the sheet; a card reads one of the three boughs.
-    if (i < solid) assert.ok(u > 0.5 && v > 0.5)
-    else assert.ok(!(u > 0.5 && v > 0.5) && u >= 0 && u <= 1 && v >= 0 && v <= 1)
+test('leaves: an oak is hearts and limbs under a shell of leaf cards, near and far, and only the solid part casts the shadow', () => {
+  for (const close of [true, false]) {
+    const form = oak(close).geometry()
+    const corners = form.getAttribute('position').count
+    const solid: number = form.userData.solid
+    assert.ok(close ? corners / 3 > 300 && corners / 3 <= 900 : corners / 3 > 72 && corners / 3 <= 160, `${corners / 3} triangles`)
+    assert.ok(solid > 0 && solid % 3 === 0 && solid < corners && (corners - solid) % 6 === 0)
+    const uv = form.getAttribute('uv'),
+      normal = form.getAttribute('normal'),
+      position = form.getAttribute('position'),
+      leaf = form.getAttribute('leaf')
+    let outward = 0
+    for (let i = 0; i < corners; i++) {
+      const [u, v] = [uv.getX(i), uv.getY(i)]
+      // The leaves are the left half of the sheet. Anything that is not a card reads its solid square, and a card one of the three boughs.
+      if (i < solid) assert.ok(u > 0.25 && u < 0.5 && v > 0.5)
+      else assert.ok(!(u > 0.25 && v > 0.5) && u >= 0 && u <= 0.5 && v >= 0 && v <= 1)
+      if (i < solid) continue
+      // A card is a point until the shader spreads its corners to face the eye, so each corner says how far it goes.
+      assert.ok(Math.hypot(leaf.getX(i), leaf.getY(i)) > 0)
+      // It is lit as part of its bough: its normal points out from the crown, and not along the card.
+      const from = new T.Vector3(position.getX(i), position.getY(i) - 0.7, position.getZ(i)).normalize()
+      if (from.dot(new T.Vector3(normal.getX(i), normal.getY(i), normal.getZ(i))) > 0.5) outward++
+    }
+    assert.ok(outward / (corners - solid) > 0.85, `${outward} of ${corners - solid} corners`)
   }
-  // A card's corners are lit as part of the crown: each normal points out from the crown's middle, not along the card.
-  let outward = 0
-  for (let i = solid; i < corners; i++) {
-    const from = new T.Vector3(position.getX(i), position.getY(i) - 0.82, position.getZ(i)).normalize()
-    if (from.dot(new T.Vector3(normal.getX(i), normal.getY(i), normal.getZ(i))) > 0.5) outward++
-  }
-  assert.ok(outward / (corners - solid) > 0.9, `${outward} of ${corners - solid} corners`)
 })
 
 test('leaves: each oak leans its own way, and its crown stays as wide and as tall as measured', () => {

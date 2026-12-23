@@ -662,7 +662,7 @@ function conifer(near: boolean, which = 0) {
       form.frond(line, long * (near ? 0.36 : 0.44), cells.needles, ramp(tones, 0.1 + 0.3 * t), ramp(tones, 0.55 + 0.4 * t + 0.15 * (chance(i, k, 233) - 0.5)), [0, y - 0.6, 0], near ? 0.32 : 0)
     }
   }
-  return form.fit(shapes.conifer[0])
+  return form.fit(shapes.conifer[0], 1, 0.9)
 }
 
 /** The rib of a frond leaving `from` at an angle above the level and arching over as it goes. */
@@ -815,7 +815,7 @@ function shrub(near: boolean, which = 0) {
   const seed = 601 + which * 13
   const lobes = [{ at: [0.02, 0.62, 0] as V, r: [0.6, 0.5, 0.6] as V }, ...ring(4, 0.5, 0.4, 0.46, 0.4, seed, 1.3)]
   dress(form, { lobes: near ? lobes : lobes.slice(0, 5), body: [8, 1], low: 0.02, tones: greens.shrub, cards: [34, 14], size: [0.34, 0.44], seed }, near)
-  return form.fit(shapes.shrub[which % 2])
+  return form.fit(shapes.shrub[which % 2], 1, 1.09)
 }
 
 /**

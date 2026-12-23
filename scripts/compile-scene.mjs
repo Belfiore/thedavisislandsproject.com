@@ -212,7 +212,9 @@ if (grown) {
     assert.ok(t.source && levels.includes(t.confidence), `${t.id}: no provenance`)
     const at = metres(lonLat(t.at, t.id))
     if (!land.some((ring) => inside(at, ring) || beside(at, ring, 6))) continue
-    plants.push([...at, t.height, t.radius, t.base ?? 0].map((n) => Math.round(n * 10)).concat(place(species, t.kind), t.tone ? place(greens, green(t.tone)) : -1))
+    // How far the foot of a leaning tree stands from the middle of its crown, where the lidar shows the trunk.
+    const foot = t.trunk ? metres(lonLat(t.trunk, t.id)).map((n, k) => Math.round((n - at[k]) * 10)) : []
+    plants.push([...at, t.height, t.radius, t.base ?? 0].map((n) => Math.round(n * 10)).concat(place(species, t.kind), t.tone ? place(greens, green(t.tone)) : -1, foot.some(Boolean) ? foot : []))
   }
 }
 // The street survey rules between the shopfronts of East Davis (src/atlas/street/route.ts): its own trees stand there.
