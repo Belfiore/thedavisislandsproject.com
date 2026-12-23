@@ -693,10 +693,13 @@ export function sunlit(color: string) {
     const film = 1 - Math.exp(-gain[i] * back)
     return film <= 0.0031308 ? film * 12.92 : 1.055 * film ** (1 / 2.4) - 0.055
   })
-  // White stays white: the light it is drawn under is warm already, and would turn it to cream.
+  // Gray stays gray and white stays white: the light they are drawn under is warm already, and would turn them to khaki and cream.
+  const gray = Math.max(0, 1 - (Math.max(...shown) - Math.min(...shown)) / 0.12)
+  shown[0] *= 1 - 0.02 * gray
+  shown[2] *= 1 + 0.045 * gray
   const white = Math.max(0, Math.min(1, (Math.min(...shown) - 0.76) / 0.12))
-  shown[0] *= 1 - 0.012 * white
-  shown[2] = Math.min(1, shown[2] * (1 + 0.07 * white))
+  shown[0] *= 1 - 0.006 * white
+  shown[2] = Math.min(1, shown[2] * (1 - 0.006 * white))
   out = '#' + shown.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
   lit.set(color, out)
   return out

@@ -274,7 +274,10 @@ if (grown) {
   }
   // Near enough the same green is the same green: the file holds a few dozen.
   const green = (tone) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(tone.slice(i, i + 2), 16) / 12) * 12).toString(16).padStart(2, '0')).join('')
+  // Read as plants by the lidar, and seen on the aerial to be the small roofs of outbuildings-2026.json they stand in.
+  const roofed = new Set(['tre-1798--10950', 'tre--705--5096', 'tre-1836--3698', 'tre-3526--946', 'tre-3617--84', 'tre--2122-762', 'tre-1623-1982', 'tre-7200-2694'])
   for (const t of grown.trees) {
+    if (roofed.has(t.id)) continue
     assert.ok(t.source && levels.includes(t.confidence), `${t.id}: no provenance`)
     const at = metres(lonLat(t.at, t.id))
     if (!land.some((ring) => inside(at, ring) || beside(at, ring, 6))) continue

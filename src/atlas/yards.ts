@@ -371,7 +371,7 @@ export function laidAs(s: Paved, hex: string) {
   const light = clamp(grey * dim, low, high)
   // The sun here is a little warm already, so a little of the photograph's yellow is taken out.
   const pale = clamp((light - 196) / 24, 0, 1)
-  const lean = [1.004 - 0.008 * pale, 1, 1 + 0.045 * pale]
+  const lean = [1.004 - 0.016 * pale, 1, 1 + 0.022 * pale]
   return '#' + rgb.map((v, i) => Math.round(clamp((light + (v - grey) * own * (light / Math.max(grey, 40))) * lean[i], 0, 255)).toString(16).padStart(2, '0')).join('')
 }
 /** The water of a pool: a reading washed out by the glare on it is brought back toward blue-green. */
@@ -393,7 +393,11 @@ export function yards(data: Grounds) {
   const lie = (key: string) => lying.get(key) ?? (lying.set(key, new Sheet()), lying.get(key)!)
   const up = (key: string) => standing.get(key) ?? (standing.set(key, { frame: new Sheet(), panels: new Panels(), screens: new Sheet() }), standing.get(key)!)
   // The streets: asphalt from curb to curb, a gutter and a curb along it, and the walk behind.
-  for (const { c, s, r, h } of data.roads) for (const [key, part] of cut(open(r), (h ?? []).map(open))) for (const [a, b, d] of part) lie(key).tri([a[0], levels.road, a[1]], [b[0], levels.road, b[1]], [d[0], levels.road, d[1]], laidAs(s, c), number(made[s] ?? 'asphalt'))
+  // The aerial was taken a strip at a time, so one street reads a shade off the next where they meet. Each asphalt street keeps a third of what sets it apart.
+  const tar = data.roads.filter((r) => r.s === 'asphalt')
+  const usual = [0, 1, 2].map((i) => tar.reduce((n, r) => n + part(r.c, i), 0) / Math.max(1, tar.length))
+  const evened = (s: Paved, c: string) => (s === 'asphalt' ? '#' + usual.map((u, i) => Math.round(u + (part(c, i) - u) * 0.34).toString(16).padStart(2, '0')).join('') : c)
+  for (const { c, s, r, h } of data.roads) for (const [key, part] of cut(open(r), (h ?? []).map(open))) for (const [a, b, d] of part) lie(key).tri([a[0], levels.road, a[1]], [b[0], levels.road, b[1]], [d[0], levels.road, d[1]], laidAs(s, evened(s, c)), number(made[s] ?? 'asphalt'))
   for (const line of data.kerbs) {
     const points = open(line)
     const s = lie(seat(line))

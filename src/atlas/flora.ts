@@ -1033,8 +1033,11 @@ export function formFor(p: Plant) {
   const slender = height / radius
   if (p.kind === 'oak') {
     if (slender > 2.3 || (slender > 1.9 && by < 0.4)) return 2
-    const pick = placed(p, 43)
-    return pick < (slender < 1.5 ? 0.32 : 0.2) ? 0 : pick < (slender < 1.5 ? 0.54 : 0.58) ? 1 : 3
+    // The older and wider the oak, the farther its boughs stand apart.
+    const pick = placed(p, 43),
+      old = clamp((radius - 4) / 3, 0, 1)
+    const [dome, shoulder] = [(slender < 1.5 ? 0.32 : 0.2) * (1 - 0.6 * old), (slender < 1.5 ? 0.54 : 0.58) * (1 - 0.45 * old)]
+    return pick < dome ? 0 : pick < shoulder ? 1 : 3
   }
   if (p.kind === 'conifer') return slender > 6 || (slender > 4.6 && by < 0.3) ? 1 : 0
   // One broadleaf is round, one half as tall again, and one loose.
