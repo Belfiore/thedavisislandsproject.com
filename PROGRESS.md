@@ -1,3 +1,24 @@
+# Plain wording across the site, sources behind a click · December 23, 2026
+
+Branch `claude/compassionate-volta-g1fygo`, from main at `4122c0d`. Not merged and not deployed. Nothing under `research/` changed, and the stories are left as they were at the owner's request.
+
+The owner found the pages written like a research report: "unconfirmed" in running text, rows of counts, method notes in the open, headings that did not say what they were about. The rules now in force are in `DECISIONS.md` (2026-12-23).
+
+- **Shared pieces.** `src/components/reveal.tsx`: `Reveal`, `ViewSources` and `BoldFacts`.
+- **`/houses` and each house.** Counts became two bold sentences. "What this rests on" is now "View sources". The notes on unconfirmed attributions, dates and statuses are inside it.
+- **`/values`.** Shorter, with "Prices on Davis Islands over 100 years", "How much a house gains", "Prices since Hurricane Helene" and "Value by street". "How these numbers are made" is closed until clicked.
+- **`/storms`.** "Water levels during Helene and Milton" replaces "Helene and Milton at the gauges". Heights read as feet above a normal high tide. Flood insurance claims have their own section. Every "Sources" row is a "View sources" toggle.
+- **`/timeline`.** Evidence words, "Accounts differ" and the empty photograph panels are off the cards. Eras, 14 cards and 63 row titles are reworded. The accounts and disputes are in plain words under "View sources", and the compile step stops if a number in that wording is not in the research.
+- **`/about`.** Rewritten in short, plain sentences. The six-moment history keeps the owner's own wording.
+- **Home, footer, `/branding`, `/about/branding`, `/archive`, `/sources`.** Plain introductions. A photograph's page gives title, date, photographer and library number, with the rest under "View sources". The one print whose library date conflicts with its title reads "Library date: July 10, 1928".
+- **The map, the Village and the places.** Building, landmark, house and place panels say what is known and leave out the rest. The "Gaps in the record" sections, evidence labels and "possibly here" tags are gone, and a building with nobody known in a year says nothing. Each panel ends in "View sources". `/village/records` is "Early businesses". `/places` lost its coverage numbers. The layer, legend and year texts on `/explore` are shorter, with methods folded. The wording is in `village-copy.ts`, `island-copy.ts`, `place-copy.ts`, `landmark-copy.ts` and `house-copy.ts` (all in `src/content/`), over research's own files. `tests/village-copy.test.ts` checks its years and numbers against research.
+- **Inside "View sources".** Outside the stories, no claim, conflict or building number is printed, and "Unverified" and "Interpretation" read "As reported" and "Our reading of the sources" (`src/content/standing.ts`). Conflicting accounts are still both given there. The ids stay in the markup for the tests.
+- **Hedges kept on purpose.** "The county estimates that" for most Village buildings, because the year is only the county's. "A resident remembers" for a memory. "By 1994" for a first sighting. Tampa General's first bed count is off the page, because the sources give 180, 186 and 250; all three are under "View sources".
+- **Not touched: the stories.** Their pages still print claim numbers and evidence labels in their notes. All 40 `/stories` pages have the same text as before.
+- **Search.** Shorter names on the page do not narrow a search. The Places page, the map's place list and the story editor still match research's own names and addresses, and the Places page lists a place first when its shown name matches.
+- **Unknown opening years.** The map no longer says "Not yet built" of a landmark whose opening year nobody has found, such as the Davis Islands playground.
+- **Checks.** `npm run typecheck` and `npm run build` are clean, and `npm test` passes 584 of 584. All 391 browser tests passed, run in parts in this session's container. The last change, the order of search results on `/places`, was followed by a new build, the full unit suite and the identity, navigation and Old Tampa Photos specs (23 of 23), not by all 391 again. Outside photograph and video hosts are blocked in the container, so their pictures were not seen loading.
+
 # Day-clock bar checks: nine atlas views inside CI timing · December 23, 2026
 
 Branch `fix/day-clock-bar-pressable-timeout`, from main at `a8de69f`. Not merged and not deployed. `/timeline` is untouched.
