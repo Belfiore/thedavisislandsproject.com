@@ -53,7 +53,9 @@ function chimney(t: Tools, ring: XY[], base: number, top: number, wall: string) 
     gap = top - base > 1 ? 0.2 : 0
   t.slab(wall, ring, base, top - lid - gap)
   if (gap) t.slab(shade, grown(ring, -0.12), top - lid - gap, top - lid)
-  t.slab(shaded(wall, 0.12), grown(ring, 0.09), top - lid, top)
+  // The cap has weathered to concrete, and the flue is a dark hole in it.
+  t.slab('#a9a59a', grown(ring, 0.07), top - lid, top)
+  t.slab(shade, grown(ring, -0.2), top - 0.01, top + 0.012)
 }
 /** Panels lying along the slope they stand on, or on a low rack where the roof is flat. */
 function solar(t: Tools, ring: XY[], base: number, top: number, floor: number, faces: Plane[]) {

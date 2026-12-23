@@ -711,6 +711,12 @@ export function aired(color: string) {
   const shown = back.map((v) => (v * k <= 0.0031308 ? v * k * 12.92 : 1.055 * (v * k) ** (1 / 2.4) - 0.055))
   return '#' + shown.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
 }
+/** Brick in the sun: the film's curve, held back in color, since the joints between the bricks are gray. */
+const brick = (color: string) => {
+  const c = [1, 3, 5].map((at) => parseInt(sunlit(color).slice(at, at + 2), 16))
+  const gray = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
+  return '#' + c.map((v) => Math.round((v + (gray - v) * 0.34) * 0.94).toString(16).padStart(2, '0')).join('')
+}
 /**
  * The colours a building is drawn in: its own, where they are known (data/scene/looks-2026.json),
  * and a believable default for whichever is not.
@@ -724,7 +730,7 @@ export function dress(b: SceneBuilding): Tones {
   const pitched = crownOf(b)?.faces.some((f) => f.pitch >= pitchedFrom) ?? (b.roof.type === 'hip' || b.roof.type === 'gable')
   return {
     // Brick is laid in a darker pattern of courses, which takes back what the curve gives it.
-    wall: (own.wall && own.made === 'brick' ? sunlit(own.wall) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
+    wall: (own.wall && own.made === 'brick' ? brick(own.wall) : own.wall && own.shot ? aired(own.wall) : own.wall) ?? rest.wall,
     slope: roof ?? roof2 ?? rest.slope,
     deck: roof2 ?? (pitched ? rest.deck : (roof ?? rest.deck)),
     rim: own.trim ?? rest.rim,
@@ -959,6 +965,23 @@ function doors(t: Tools, ring: XY[], level: number) {
     }
   })
 }
+/** The walls that stand between two levels of a roof, each stretch joined with the next in its line. */
+function upper(faces: Plane[], base: number): Stretch[] {
+  const out: Stretch[] = []
+  for (const { a, b, low } of edges(faces)) {
+    if (!low) continue
+    const one: Stretch = { a: [a[0], a[1]], b: [b[0], b[1]], low: base + Math.max(...low), high: base + Math.min(a[2], b[2]) }
+    if (one.high - one.low < 1.7) continue
+    const last = out.at(-1)
+    const turn = last && (last.b[0] - last.a[0]) * (one.b[1] - one.a[1]) - (last.b[1] - last.a[1]) * (one.b[0] - one.a[0])
+    if (last && Math.hypot(last.b[0] - one.a[0], last.b[1] - one.a[1]) < 0.1 && Math.abs(turn!) < 0.3) {
+      last.b = one.b
+      last.low = Math.max(last.low, one.low)
+      last.high = Math.min(last.high, one.high)
+    } else out.push(one)
+  }
+  return out.filter((w) => w.high - w.low > 1.7 && Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 1.8)
+}
 /**
  * What stands on and in a building whose roof was read off the lidar: each unit where the lidar
  * found it, and rows of windows, still by rule, on the walls that have room for them.
@@ -986,7 +1009,7 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (b.look) {
     // Every wall under the real roof, and every wall between two of its levels, gets the openings of its age.
     const walls_: Stretch[] = enclosure(real.faces, standing(b), b.height.eave).map((run) => ({ a: run.a, b: run.b, low: base, high: base + Math.min(run.za, run.zb) }))
-    furnish(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against })
+    furnish(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), upper: upper(real.faces, base) })
     return
   }
   if (!glazed(b)) return

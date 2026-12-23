@@ -244,6 +244,8 @@ export type Fitting = {
   drive?: XY
   /** True where another building stands against a wall at a point just outside it. */
   against?: (p: XY) => boolean
+  /** The walls between two levels of its roof, which stand over the lower one. */
+  upper?: Stretch[]
   /** The height of the ground, and of the building's floor line, in the street model. */
   ground: number
 }
@@ -402,6 +404,21 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
         })
         counts.windows++
       }
+    }
+  }
+  // Over a lower roof: one row of the same windows, as large as the wall leaves room for.
+  for (const [i, w] of (f.upper ?? []).entries()) {
+    const s = new Side(t, w.a, w.b)
+    const room = w.high - w.low
+    const n = Math.floor((s.long - 0.5) / (style.pace * 1.15)) || (s.long > 2 ? 1 : 0)
+    for (let k = 0; k < n; k++) {
+      if (n > 1 && roll(140 + i, k) > 0.8) continue
+      const wide = Math.min(style.size[0] * 0.9, s.long / n - 0.6),
+        high = Math.min(style.size[1], room - 0.85)
+      if (wide < 0.5 || high < 0.55) continue
+      const m = (s.long * (k + 0.5)) / n
+      window_(s, m, w.high - high - Math.min(0.42, (room - high) * 0.45), wide, high, { frame, panes: high < 0.8 ? [style.panes[0], 1] : style.panes, border: style.border, blind: roll(150 + i, k) < 0.2 ? 0.4 : 0 })
+      counts.windows++
     }
   }
   return counts

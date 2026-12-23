@@ -51,6 +51,8 @@ export type Look = {
   /** Compass bearing of the side that faces its street. */
   front?: number
   garage?: { cars: number; attached: boolean }
+  /** Where its drive meets its wall, east and south in decimetres of the scene, read off the ground's record. */
+  drive?: [number, number]
   porch?: boolean
   balconies?: boolean
   /** The attached row it belongs to. */
