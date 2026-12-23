@@ -30,7 +30,8 @@ export default defineConfig({
     channel: process.env.CHROME_CHANNEL,
     // SOFTWARE_GL=1 draws WebGL on the processor, as a machine with no graphics card does (GitHub's
     // included), so its timing can be reproduced here.
-    launchOptions: { args: ['--enable-unsafe-swiftshader', ...(process.env.SOFTWARE_GL ? ['--use-angle=swiftshader'] : [])] },
+    // CHROME_PATH names a browser already on the machine, where Playwright's own build is not.
+    launchOptions: { executablePath: process.env.CHROME_PATH || undefined, args: ['--enable-unsafe-swiftshader', ...(process.env.SOFTWARE_GL ? ['--use-angle=swiftshader'] : [])] },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

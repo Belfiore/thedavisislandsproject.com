@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { dispose, earth, geometry } from '../src/atlas/geometry'
-import { chance, crown, flora, placing, planting, type Grounds, type Plant, type XY } from '../src/atlas/flora'
+import { chance, crown, flora, placing, planting, type Grounds, type Plant, type XY, framed } from '../src/atlas/flora'
 import { afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
@@ -98,7 +98,7 @@ test('the dressing is the same on every visit, and varied across the island', ()
   for (const b of islandBuildings) {
     const { wall } = dress(b)
     if (b.look?.wall && !b.look.guess?.includes('wall')) {
-      assert.equal(wall, b.look.made === 'brick' ? sunlit(b.look.wall) : b.look.wall, b.id)
+      assert.equal(wall, b.look.made === 'brick' || b.look.shot ? sunlit(b.look.wall) : b.look.wall, b.id)
       continue
     }
     const c = new T.Color(wall).getHSL({ h: 0, s: 0, l: 0 }, T.SRGBColorSpace)
@@ -336,6 +336,48 @@ test('a lidar crown is drawn as tall and as wide as it was found, its kind read 
   placing(palm).decompose(new T.Vector3(), new T.Quaternion(), s)
   assert.ok(Math.abs(s.y - 14) < 1e-6)
   assert.deepEqual(crown(10, 20, 11, 6, 3), oak)
+})
+
+test('in a close view only the trees in the frame are detailed, and from the street the far ones are single masses', () => {
+  // A grid of oaks every 20 m over a square of 1.2 km, and one 2 km away.
+  const plants: Plant[] = []
+  for (let x = -600; x <= 600; x += 20) for (let z = -600; z <= 600; z += 20) plants.push(crown(x, z, 10, 5, x * 7 + z))
+  plants.push(crown(2000, 0, 10, 5, 1))
+  const count = (green: ReturnType<typeof flora>) => (green.group.children as T.InstancedMesh[]).map((m) => (m.visible ? m.count : 0))
+  const frame = { across: 60, deep: 170, bearing: 0, tilt: 50 }
+  const [round, fitted] = [flora(plants), flora(plants)]
+  round.detail(true, new T.Vector3(), 180, true)
+  fitted.detail(true, new T.Vector3(), 180, true, frame)
+  assert.ok(count(fitted)[0] < count(round)[0] * 0.75, `${count(fitted)[0]} of ${count(round)[0]} detailed`)
+  // The frame turns with the view, leaves room for the shade of what stands beside it, and reaches farther down than up.
+  assert.ok(framed(frame, 0, -200) && framed(frame, 0, 225) && !framed(frame, 0, -225) && !framed(frame, 120, 0) && framed(frame, 80, 0))
+  assert.ok(framed({ ...frame, bearing: 90 }, 200, 0) && !framed({ ...frame, bearing: 90 }, 0, 150))
+  // Nothing is asked again for a small step, and it is for a turn.
+  assert.equal(fitted.detail(true, new T.Vector3(6, 0, 6), 180, true, frame), false)
+  assert.ok(fitted.detail(true, new T.Vector3(6, 0, 6), 180, true, { ...frame, bearing: 20 }))
+  // Where a crown is few pixels across, only some of its cards of leaves are drawn, and all of them close to.
+  const drawn = (sharp: number) => {
+    const green = flora(plants)
+    green.detail(true, new T.Vector3(), 180, true, { ...frame, sharp })
+    return (green.group.children[0] as T.InstancedMesh).geometry.drawRange.count
+  }
+  const whole = (fitted.group.children[0] as T.InstancedMesh).geometry.attributes.position.count
+  assert.ok(drawn(20) === whole && drawn(4) < whole * 0.85 && drawn(4) > whole * 0.5)
+  // From the street every tree is one of three: detailed, plain, or a mass; and one far beyond the houses is none.
+  const street = flora(plants)
+  street.detail(true, new T.Vector3(), 240, 'street')
+  const [near, far, mass] = count(street)
+  assert.ok(near > 0 && far > 0 && mass > 0)
+  assert.equal(near + far + mass, plants.length - 1)
+  // From over the whole island a surveyed crown little over a pixel across is left out, and the rest are masses.
+  const small = [crown(5, 5, 3, 1.2, 1), crown(9, 9, 4, 1.6, 2)]
+  const over = (least?: number) => {
+    const green = flora([...plants, ...small], 0.5, least)
+    green.detail(false, new T.Vector3(), 1200, true)
+    return count(green).reduce((a, b) => a + b, 0)
+  }
+  assert.equal(over(), plants.length + 2)
+  assert.equal(over(0.0028), plants.length)
 })
 
 test('greenery is instanced: one mesh a kind and level of detail, detailed only near the view', () => {

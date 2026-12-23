@@ -40,6 +40,10 @@ It holds 780 findings over 37 squares. Six causes behind them were fixed here:
 
 What stays open is listed there with the phase that takes it: mostly streets, driveways and sidewalks, docks, the water and the shore.
 
+**Speed.** With real trees the detailed oaks tripled in the residential view, and that view and the street walk came out 40 to 57% slower. Three changes took it back: detailed trees fill the frame and not a circle round it, a crown is given as many leaf cards as it has pixels for, and from the street a tree past 380 m is a single mass. The land is now drawn after what stands on it. Figures are in the pull request; all of them come from software rendering.
+
+**Side by side.** Fifteen places, each as it was, as it is and in the public-domain aerial, are in [docs/pull-requests/atlas-fidelity-2/phase-2](docs/pull-requests/atlas-fidelity-2/phase-2), made with `scripts/atlas-audit.mjs --places` and `scripts/scene/places.py`.
+
 **A fault found and fixed.** The hospital's garage showed open decks on its lowest 6 m only, once its roof was drawn from the lidar. Its decks now go up as high as the roof over each wall.
 
 **Checks (2026-12-23).** CHECKS

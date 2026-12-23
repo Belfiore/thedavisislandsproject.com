@@ -73,5 +73,10 @@ Made at the best picture level, with the time held and movement off. "Before" is
 | [x] | Every roof as the planes the lidar shows, with chimneys and plant | `scripts/scene/roofs.py`, `data/scene/roofs-2026.json`, `src/atlas/street/roof.ts` | `tests/looks.test.ts`, four tests of roofs |
 | [x] | Every tree and larger shrub where it stands, with its height, crown and kind | `scripts/scene/trees.py`, `data/scene/trees-2026.json` | `tests/looks.test.ts` "the trees stand" |
 | [x] | The renderer reads all of it, today only | `scripts/compile-scene.mjs`, `src/atlas/street/surround.ts` | `tests/dressing.test.ts`, `tests/island.test.ts` |
-| [ ] | The first audit: 37 squares, three pictures each, every mismatch logged | [audit.md](audit.md) | |
+| [x] | The first audit: 37 squares, three pictures each, every mismatch logged with its outcome | [audit.md](audit.md) | |
+| [x] | Roofs shown as bright as the ground beside them, bright whites kept white | `sunlit`, `src/atlas/street/surround.ts` | `tests/looks.test.ts` "as bright as the ground" |
+| [x] | Walls that follow the measured roof where an outline takes in open ground | `enclosure`, `src/atlas/street/roof.ts` | `tests/looks.test.ts` "no wall" |
+| [x] | The hospital's helipads where the lidar shows them; pool screens not drawn as roofs | `data/scene/helipads-2026.json`, `scripts/scene/roofs.py` | `tests/dressing.test.ts`, `tests/looks.test.ts` |
+| [x] | No view more than 15% slower | `framed`, `leafShare`, `src/atlas/flora.ts` | `tests/dressing.test.ts` "in a close view" |
+| [x] | Before, after and the aerial side by side for fifteen places | [phase-2](phase-2), `scripts/atlas-places.json` | |
 | [ ] | A street-level source for wall colors, doors and awnings | none could be used: see `DATA_SOURCES.md` G16 | |

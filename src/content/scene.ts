@@ -34,6 +34,8 @@ export type WallMaterial = 'stucco' | 'block' | 'brick' | 'siding' | 'stone' | '
  */
 export type Look = {
   wall?: string
+  /** The wall's colour was measured on a photograph: it is what the wall reflects, as a roof's is. */
+  shot?: boolean
   trim?: string
   made?: WallMaterial
   /** The colour and covering of the pitched part of the roof. */

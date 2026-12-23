@@ -9,7 +9,7 @@ import { surveyed } from '../../content/streetscape'
 import { canopy, surroundings as around, type SceneBuilding } from '../../content/scene'
 import { promenade } from './promenade'
 import { island, outline, selection, surroundings, type Detail } from './surround'
-import { chance, flora, grove, type Plant } from '../flora'
+import { chance, flora, grove, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
 import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world } from './route'
@@ -464,12 +464,12 @@ export function surroundMesh() {
     group,
     /** How many buildings stand around the Village. */
     count: around.length,
-    detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity, only = false) {
+    detail(close: boolean, fine = close, centre = new T.Vector3(), reach = Infinity, only: boolean | 'street' = false, frame?: Frame) {
       if (close) full ??= tier('far, full')
       else plain ??= tier('far, plain')
       if (full) full.visible = close
       if (plain) plain.visible = !close
-      return trees.detail(fine, centre, reach, only)
+      return trees.detail(fine, centre, reach, only, frame)
     },
     /** Every form of tree is sent to the card from the first frame (flora.ts, `steady`). */
     steady: () => trees.steady(),

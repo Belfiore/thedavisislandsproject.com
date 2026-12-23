@@ -109,6 +109,8 @@ function lookOf(id) {
     if (field.confidence === 'estimated') guess.push(short)
   }
   if (!Object.keys(out).length) return
+  // Read off a photograph, and so what the wall reflects, as a roof's colour is (surround.ts, `sunlit`).
+  if (out.wall && /^photo:|aerial|naip/.test(all.wall.source)) out.shot = true
   partsOf(id, all, out, guess)
   return { ...out, ...(guess.length ? { guess } : {}) }
 }
