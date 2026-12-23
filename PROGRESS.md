@@ -1,3 +1,12 @@
+# Atlas controls: two browser tests on a slow CI runner · December 22, 2026
+
+Branch `claude/gallant-planck-fs6y2b`, with main at `ae76cc0` merged in. Not merged and not deployed. `/timeline` is untouched.
+
+GitHub run 51190716563 failed two tests that this branch already owns. Neither failure was a lost press or a mover drawn in the inland view.
+
+- **The slow-machine clock.** `day-clock.spec.ts` throttles the CPU tenfold and presses the time slider twenty-four times. On that runner each press took about a second, so the default 45 s ended while the last assertion was still looking for the bar. The page snapshot at that moment already showed 7:00 PM and the slider at 1140. The test now has 120 s, and still requires every five-minute step, 7:00 PM, and `at=2026-12-21T19:00`.
+- **Nothing in sight.** `map-life.spec.ts` meant to watch four seconds. Sixteen waits of 230 ms, each census read taking up to a second on GitHub, stretched that watch to about 28 s, so a passer-by was counted and the 60 s retry never found a quiet window. The samples now follow the same four seconds the look count measures, and still require `near` to stay 0 and the looks to stay between 3 and 21.
+
 # Browser tests in six shards · December 22, 2026
 
 Branch `claude/vigilant-darwin-lmvjkr`, from main at `11a5953`. Not merged. It changes `.github/workflows/checks.yml`, `playwright.config.ts` and `.gitignore`. No test was skipped, disabled, quarantined or given more time.

@@ -275,17 +275,23 @@ test('With nothing that moves in sight the view is only looked at again, a few t
   expect((await life(page)).total).toBeGreaterThan(0)
   // Four seconds with nothing in sight from their first to their last. In the first quarter minute one of
   // them comes by just outside a map as low and wide as this one, and the view is then drawn at full pace.
+  // Sixteen waits of 230 ms stretch past those four seconds on GitHub, where each census read can take a
+  // second, and then a passer-by is counted in a window that was meant to hold none.
   let looks = 0
   await expect(async () => {
-    const seen: (number | undefined)[] = []
+    await expect.poll(async () => (await life(page)).near ?? NaN, { timeout: 15000 }).toBe(0)
+    const seen: number[] = []
     const counted = drawnInFour(page)
-    for (let i = 0; i < 16; i++) {
-      seen.push((await life(page)).near)
-      await page.waitForTimeout(230)
+    const until = Date.now() + 4000
+    while (Date.now() < until) {
+      seen.push((await life(page)).near ?? NaN)
+      const left = until - Date.now()
+      if (left > 0) await page.waitForTimeout(Math.min(230, left))
     }
     looks = await counted
-    seen.push((await life(page)).near)
-    expect(Math.max(...seen.map((n) => n ?? NaN))).toBe(0)
+    seen.push((await life(page)).near ?? NaN)
+    expect(seen.length).toBeGreaterThan(0)
+    expect(Math.max(...seen)).toBe(0)
   }).toPass({ timeout: 60000, intervals: [500] })
   // The view is still looked at, so that what comes into it is met: but no more than five times a second.
   expect(looks).toBeGreaterThanOrEqual(3)

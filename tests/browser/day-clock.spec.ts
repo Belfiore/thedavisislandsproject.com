@@ -163,9 +163,13 @@ test('The time and a still map go with the reader into the Village and back', as
 })
 
 test('On a slow machine a press is never lost and the time never goes back', async ({ page, context }) => {
+  // Twenty-four presses under a tenfold CPU throttle take about a second each on GitHub, so the
+  // default 45 s ends while the last assertion is still waiting for the bar.
+  test.setTimeout(120000)
   await page.setViewportSize({ width: 900, height: 600 })
   await page.goto('/explore?at=2026-12-21T17:00&atlaslevel=3')
   await expect(page.getByRole('button', { name: 'Map help' })).toBeVisible()
+  await expect(clock(page)).toBeVisible()
   await page.evaluate(() => {
     const read = document.querySelector('.dayTime')!
     const seen: string[] = ((window as unknown as { seen: string[] }).seen = [])
