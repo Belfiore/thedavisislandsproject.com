@@ -515,7 +515,7 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
       const shade = skirts(list)
       if (pieces) {
         // The whole stays for a click to land on and is not drawn: its patches are.
-        mesh.add(patched(mesh, ids), patched(shade))
+        mesh.add((mesh.userData.patches = patched(mesh, ids)), patched(shade))
         mesh.material = new T.MeshBasicMaterial({ visible: false, side: matt.side })
       } else mesh.add(shade)
     }
@@ -534,6 +534,10 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], p
     show(year: number) {
       group.visible = surveyed(year)
       return group.visible
+    },
+    /** The patches in use, whose shadows the scene may limit to its view (patches.ts). */
+    get patches(): T.Object3D[] {
+      return squares.flatMap((s) => (s.full?.visible && s.full.userData.patches ? [s.full.userData.patches as T.Object3D] : []))
     },
     get pick() {
       return group.visible ? squares.map((s) => (s.full?.visible ? s.full : s.plain)) : []

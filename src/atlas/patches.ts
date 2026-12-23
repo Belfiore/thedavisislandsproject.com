@@ -8,8 +8,8 @@
 import * as T from 'three'
 import { framed, type Frame } from './flora'
 
-/** The side of a patch in metres: about the ground of a close view. Half of it sends a tenth less to the card in half as many pieces again. */
-export const patchSize = 200
+/** The side of a patch in metres: small beside a close view, and large beside a house. */
+export const patchSize = 100
 
 /** A triangle no wider than this, in metres, throws no shadow that the map's shadow could show: its cells are as wide. */
 export const slight = 0.2
@@ -90,6 +90,7 @@ export function patched(mesh: T.Mesh, ids?: ArrayLike<number>, size = patchSize)
     m.name = mesh.name
     m.castShadow = mesh.castShadow && broad[n] > 0
     if (m.castShadow) {
+      m.userData.casts = true
       const [first, casts] = [from * 3, broad[n] * 3]
       m.onBeforeShadow = () => part.setDrawRange(first, casts)
       m.onAfterShadow = () => part.setDrawRange(first, run * 3)
@@ -165,4 +166,17 @@ export function inView(meshes: T.InstancedMesh[]) {
     for (const one of all) one.keep((x, z) => framed(frame, x - centre.x, z - centre.z, beyond))
     return true
   }
+}
+
+/**
+ * Before the shadow map is drawn for a view, leaves out the patches whose shadows cannot reach it: the map covers a
+ * square round the view, and twice the ground the view does. Without a view every patch casts.
+ */
+export function castInto(frame: Frame | undefined, centre: T.Vector3, patches: T.Object3D[]) {
+  for (const group of patches)
+    for (const m of group.children as T.Mesh[]) {
+      if (!m.userData.casts) continue
+      const { center, radius } = m.geometry.boundingSphere!
+      m.castShadow = !frame || framed(frame, center.x - centre.x, center.z - centre.z, radius + beyond)
+    }
 }

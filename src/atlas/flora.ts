@@ -1497,6 +1497,30 @@ if (leaf.x != 0.0) {
 #endif
 gl_Position = projectionMatrix * mvPosition;
 `
+/**
+ * The light on a plant, worked out at its corners and not at every pixel. Leaves take no shadow, and a card is a
+ * few pixels wide in most views, so nothing is lost by it, and a crown is a quarter cheaper to draw. Each card is lit
+ * as a rounded clump, turned a little toward its own edge.
+ */
+const lit = /* glsl */ `
+if (leaf.x != 0.0) vNormal = (vNormal + vec3(normalize(leaf.xy) * 0.5, 0.0)) * 0.95;
+leafLight = ambientLightColor;
+#if NUM_DIR_LIGHTS > 0
+  #pragma unroll_loop_start
+  for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
+    leafLight += max(dot(vNormal, directionalLights[i].direction), 0.0) * directionalLights[i].color;
+  }
+  #pragma unroll_loop_end
+#endif
+#if NUM_HEMI_LIGHTS > 0
+  #pragma unroll_loop_start
+  for (int i = 0; i < NUM_HEMI_LIGHTS; i++) {
+    leafLight += getHemisphereLightIrradiance(hemisphereLights[i], vNormal);
+  }
+  #pragma unroll_loop_end
+#endif
+leafLight *= RECIPROCAL_PI;
+`
 type Shader = T.WebGLProgramParametersWithUniforms
 const pars = '#include <common>\nattribute vec4 leaf;\nattribute vec4 stand;\n'
 /**
@@ -1541,33 +1565,41 @@ function foliage(map: T.Texture) {
       shader.uniforms.leafWind = breeze.leafWind
       shader.uniforms.leafNight = leavesNight
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#define LEAF_AIR\n' + pars + 'uniform float leafTime;\nuniform float leafWind;')
+        .replace('#include <common>', '#define LEAF_AIR\n' + pars + '#include <lights_pars_begin>\nuniform float leafTime;\nuniform float leafWind;\nvarying vec3 leafLight;')
         // The plant's tint is for its leaves, not its wood.
         .replace('#include <color_vertex>', '#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR) && defined(USE_COLOR)\nvColor.rgb = color * mix(vec3(1.0), instanceColor.rgb, leaf.w);\n#endif')
-        // Each card is lit as a rounded clump, turned a little toward its own edge.
-        .replace('#include <normal_vertex>', '#include <normal_vertex>\nif (leaf.x != 0.0) vNormal = normalize(vNormal + vec3(normalize(leaf.xy) * 0.5, 0.0));')
+        .replace('#include <normal_vertex>', '#include <normal_vertex>' + lit)
         .replace('#include <begin_vertex>', '#include <begin_vertex>' + rise + slide)
         .replace('#include <project_vertex>', spread)
       // Leaves are seen from both sides and lit as part of the crown from either: a normal is not turned to face the eye.
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float leafNight;')
+        .replace('#include <common>', '#include <common>\nuniform float leafNight;\nvarying vec3 leafLight;')
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
 #ifdef USE_MAP
   // The points of a frond are thinner than a pixel from any way off, and the smaller copies of the sheet average them
   // away: a palm would lose a third of its head. They are given back what each halving takes. Leaves are broad enough.
-  vec2 leafTexel = vMapUv * vec2(textureSize(map, 0));
-  vec2 leafStep = vec2(dot(dFdx(leafTexel), dFdx(leafTexel)), dot(dFdy(leafTexel), dFdy(leafTexel)));
-  diffuseColor.a *= 1.0 + step(0.5, vMapUv.x) * 0.45 * clamp(0.5 * log2(max(leafStep.x, leafStep.y)), 0.0, 5.0);
+  vec2 leafAlong = dFdx(vMapUv), leafDown = dFdy(vMapUv);
+  if (vMapUv.x > 0.5) {
+    vec2 leafTexels = vec2(textureSize(map, 0));
+    vec2 leafStep = vec2(dot(leafAlong * leafTexels, leafAlong * leafTexels), dot(leafDown * leafTexels, leafDown * leafTexels));
+    diffuseColor.a *= 1.0 + 0.45 * clamp(0.5 * log2(max(leafStep.x, leafStep.y)), 0.0, 5.0);
+  }
   // Through dusk the cut-out rim of a leaf catches the sky and speckles. Tighten the cut and settle
   // the crown toward its darker heart. Daylight is untouched: leafNight is 0 until dusk.
-  diffuseColor.a = mix(diffuseColor.a, smoothstep(0.5, 0.82, diffuseColor.a), leafNight);
-  diffuseColor.rgb *= mix(1.0, 0.8, leafNight);
+  if (leafNight > 0.0) {
+    diffuseColor.a = mix(diffuseColor.a, smoothstep(0.5, 0.82, diffuseColor.a), leafNight);
+    diffuseColor.rgb *= mix(1.0, 0.8, leafNight);
+  }
 #endif
 `,
         )
         .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;')
+        .replace('#include <lights_lambert_fragment>', '')
+        .replace('#include <lights_fragment_begin>', 'reflectedLight.directDiffuse = diffuseColor.rgb * leafLight;')
+        .replace('#include <lights_fragment_maps>', '')
+        .replace('#include <lights_fragment_end>', '')
     },
     'atlas-foliage',
   )
@@ -1703,7 +1735,7 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       // they are what makes the shade under a tree leafy and not a blot.
       // A hedge is a thin row of them, and keeps them all; so does a plain crown, which has few.
       const few = kind === 'hedge' || !name.endsWith('near')
-m.onBeforeShadow = () => {
+      m.onBeforeShadow = () => {
         const cards = (geometry.index!.count - solid) / 6
         // On a map a crown is a few dozen cells of the shadow map wide: a third of its cards, and nothing inside them, throw a shadow with the light coming through.
         const [from, part] = kind === 'hedge' ? [0, 0] : few || !headed.has(kind) ? [0, few ? 1 : 0.6] : share < 1 ? [solid, 0.34] : [0, 0.6]

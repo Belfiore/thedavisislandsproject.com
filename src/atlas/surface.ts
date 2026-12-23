@@ -299,6 +299,8 @@ float atlasLaid(vec2 at, vec2 foot, vec2 piece, float stagger, float round, floa
     - line.x * seen.y - line.y * seen.x;
 }
 float atlasCovering(int made, vec2 at, vec2 foot) {
+  // Nothing of a covering is left once its largest pieces are finer than a pixel.
+  if (min(foot.x, foot.y) > 2.2) return 0.0;
   ${laidGLSL}
   return 0.0;
 }
@@ -326,7 +328,8 @@ const fragmentBody = /* glsl */ `
       float along = dot(atlasWorld.xz, vec2(-atlasN.z, atlasN.x));
       vec2 fineAt = upright ? vec2(along, atlasWorld.y) : atlasWorld.xz;
       vec2 broadAt = upright ? vec2(along * 0.55, atlasWorld.y * 0.045) : atlasWorld.xz * 0.019;
-      vec3 fine = texture2D(atlasGrain, fineAt * 0.43).rgb;
+      vec3 fine = vec3(0.5);
+      if (fwidth(fineAt.x) + fwidth(fineAt.y) < 0.3) fine = texture2D(atlasGrain, fineAt * 0.43).rgb;
       vec3 broad = texture2D(atlasGrain, broadAt).rgb;
       int made = int(atlasStuff + 0.5);
       // Today's stucco is trowelled: a soft mottle with no up or down to it, where an older wall is streaked by rain.

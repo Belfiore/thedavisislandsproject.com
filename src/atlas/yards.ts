@@ -8,7 +8,7 @@ import type { Barrier, Bed, Flat, Grounds, Paved, Pool } from '../content/ground
 import { chance, type Plant } from './flora'
 import { paintOf, standCar } from './cars'
 import { patched } from './patches'
-import { surfaced } from './surface'
+import { shared, surfaced } from './surface'
 import { stuffs, type Finish } from './street/parts'
 
 type XY = [number, number]
@@ -475,7 +475,8 @@ export function yards(data: Grounds) {
   woven.customProgramCacheKey = () => 'atlas-fences'
   const mesh = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false })
   const flats: { whole: T.Mesh; near: T.Group }[] = [],
-    uprights: T.Group[] = []
+    uprights: T.Group[] = [],
+    casting: T.Group[] = []
   for (const sheet of lying.values()) {
     if (sheet.empty) continue
     const m = new T.Mesh(sheet.geometry(), matt)
@@ -493,7 +494,9 @@ export function yards(data: Grounds) {
     if (!frame.empty) {
       const m = new T.Mesh(frame.geometry(), matt)
       m.castShadow = m.receiveShadow = true
-      g.add(patched(m))
+      const pieces = patched(m)
+      casting.push(pieces)
+      g.add(pieces)
     }
     if (panels.positions.length) {
       const m = new T.Mesh(panels.geometry(), woven)
@@ -512,6 +515,8 @@ export function yards(data: Grounds) {
   let near = false
   return {
     group,
+    /** What stands up, in patches, whose shadows the scene may limit to its view (patches.ts). */
+    casting,
     /** The outlines of all of it, in scene metres: nothing is planted on them by rule, nor in the places whose beds were traced. */
     covered: [...(data.traced ?? []).map(open), ...data.paving.filter((p) => p.s !== 'turf').map((p) => open(p.r)), ...data.pools.map((p) => inward(open(p.r), -0.4))],
     /** Fences, walls and cages are thinner than a pixel over a wide view, and are drawn only in a close one. True when that changed. */
@@ -647,20 +652,20 @@ vec3 turf(vec2 at) {
  * Lays the surveyed greens over the land: the grass takes the tone of its own part of the island,
  * and keeps the mottle it is drawn with. Close to, it has the grain of turf: blades, tufts and worn patches, each let go of
  * as it grows finer than a pixel, so that nothing shimmers. The seawall and its cap are left as they are. Earlier
- * years draw their own land, so this is today's grass only.
+ * years draw their own land, and the Village, which keeps today's ground under its earlier streets, the plain green it had.
  */
 export function lawned(terrain: T.Mesh, lawns: NonNullable<Grounds['lawns']>) {
   const tones = { value: lawnTones(lawns, '#8e9b60') }
   const frame = { value: new T.Vector4(lawns.west, lawns.north, 1 / (lawns.size * lawns.across), 1 / (lawns.size * lawns.down)) }
   const material = terrain.material as T.MeshLambertMaterial
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { lawnTones: tones, lawnFrame: frame })
+    Object.assign(shader.uniforms, { lawnTones: tones, lawnFrame: frame, lawnToday: shared.atlasToday })
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLawn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLawn = position;')
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vLawn;\nuniform sampler2D lawnTones;\nuniform vec4 lawnFrame;\n' + turf)
+      .replace('#include <common>', '#include <common>\nvarying vec3 vLawn;\nuniform sampler2D lawnTones;\nuniform vec4 lawnFrame;\nuniform float lawnToday;\n' + turf)
       .replace(
         '#include <color_fragment>',
-        `float lawnGrass = step(abs(vLawn.y - 0.5), 0.004);
+        `float lawnGrass = step(abs(vLawn.y - 0.5), 0.004) * lawnToday;
 vec3 lawnTone = texture2D(lawnTones, (vLawn.xz - lawnFrame.xy) * lawnFrame.zw).rgb;
 diffuseColor.rgb *= mix(vColor.rgb, lawnTone * turf(vLawn.xz), lawnGrass);`,
       )

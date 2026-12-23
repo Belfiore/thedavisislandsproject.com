@@ -39,7 +39,7 @@ import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
 import { bedding, hedgerows, lawned, yards } from './yards'
 import { headsOf, poles } from './poles'
-import { inView } from './patches'
+import { castInto, inView } from './patches'
 import { courtPlants, kerbside } from './street/villa-de-leon'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
@@ -759,6 +759,7 @@ export function start(
     water.around(walk ? walker.camera.position : undefined)
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
+    if (fresh) castInto(frame, target, [...(isle?.patches ?? []), ...(yard?.casting ?? [])])
     fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.
