@@ -30,9 +30,9 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 | `trees-2026.json` | `trees.py` | Every tree and large shrub on the island: place, height, crown, kind |
 | `looks-2026.json` | `looks.py` | Colour, material, windows' era, storeys, balconies, porches, garages of every building |
 | `features-2026.json` | `features.py` | What OpenStreetMap maps: roads with bridge and layer, courts, barriers, parking, beaches, piers |
-| `grounds-2026.json` | `grounds.py` | Pools, cages, driveways, walks, patios, parking and its lines, docks and boat lifts |
-| `barriers-2026.json` | `barriers.py` | Fences, walls, hedges, windscreens and gates, with their height |
-| `bridges-2026.json` | `bridges.py` | Deck profiles, widths, rails, piers, and the Bayshore landing |
+| `grounds-2026.json` | `grounds.py` | (phase 3) Pools, cages, driveways, walks, patios, parking and its lines, docks and boat lifts |
+| `barriers-2026.json` | `barriers.py` | (phase 3) Fences, walls, hedges, windscreens and gates, with their height |
+| `bridges-2026.json` | `bridges.py` | (phase 3) Deck profiles, widths, rails, piers, and the Bayshore landing |
 
 ### roofs-2026.json
 
@@ -71,6 +71,38 @@ share of the roof's returns that lie within 0.15 m of one.
 `garage` (`{"cars": 2, "attached": true}`), `porch`, `balconies`, `awnings`, `chimneys`, `carport`, `solar`, `front`
 (compass bearing of the side that faces its street), `attached` (ids of neighbours it shares a wall with), `group`
 (id of the row it belongs to), `use` (`house`, `duplex`, `townhouse`, `apartments`, `condo`, `shop`, `office`, `civic`, `hospital`, `hangar`, `garage`, `outbuilding`, `other`).
+
+Colours are those of the surface itself in plain daylight, with exposure, haze, the slope of the roof
+and shadow taken out, so the renderer adds its own light. White stops at `#e7e7e7` in a measured roof.
+
+- `roof` and `roofMaterial` are the larger part of the roof, or the pitched part where it is more than
+  a third. `roof2` and `roof2Material` are the other part and `roof2On` says which that is, `flat` or
+  `pitched`. A part is left out where its colour cannot be told from the first.
+- `roofSpread`: up to three more tones of the main covering, for a mottled tile or a worn shingle.
+  They are never shadow, leaves or water.
+- `wallMaterial2`: the second wall material in the County's record.
+- `garage` has `area` in square metres beside its value. `porch` has `parts`: the areas of its `open`,
+  `screened` and `enclosed` pieces, the largest first. `balconies` and `awnings` have `parts`, a list
+  of areas. The record says how large these are, not where.
+- `solar` has `panels`: the corners of the dark oblongs that could be told apart, `[longitude, latitude]`.
+  They place the panels; an array can be larger than its oblong.
+- `newer`: true where the lidar or the photographs show what stood there before. Its roof colour is a default.
+- A `source` of `default` on `roof`, `wall` or `trim` is a believable colour for the age and the material,
+  the same at every build, and different from the neighbours'.
+
+### looks-by-hand-2026.json
+
+The same fields read by eye for the landmarks and one residential block. `looks.py` lays them over
+its own, field by field, so nothing needs to read both files for a colour. Only this file has:
+
+- `description`: statements to model from, each with `part`, `face`, `says`, `how` (`seen`, `measured`,
+  `inferred`) and `by`; `gaps` says what is not known.
+- `masses`: the main volumes, each a `ring` with `base`, `eave` and `top` in metres above the ground and
+  the kind of `roof` (`flat`, `parapet`, `skirt`, `hip`, `gable`, `shed`, and once each `cone`,
+  `pyramid`, `folded`, `butterfly` and `open`), with `ridge`, `overhang` or
+  `open` (a roof on posts) where they apply.
+- `openings`: doors, windows and arches wall by wall: `line` is the foot of the wall from left to right
+  as seen from outside, `at` the metres from its left end, `w`, `sill` and `head`.
 
 ### features-2026.json
 

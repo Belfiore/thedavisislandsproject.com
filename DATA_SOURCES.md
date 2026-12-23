@@ -73,6 +73,30 @@ Pool site way [1053697726](https://www.openstreetmap.org/way/1053697726) locates
 - **The atlas's own.** The line a ship keeps to (between the chart's inner quarters of each channel), where she is turned in the basin, and six berths placed against the charted walls. They name places, not terminals or operators.
 - **Gaps.** OpenStreetMap's coastline beyond the island could not be fetched on 2026-12-21 (every Overpass connection was reset), so the far shores are the chart's land, and NOAA notes its shoreline here may be more than twenty years old. Soundings and depth contours were not read.
 
+**G10 · The 2025 lidar, point by point**, [USGS 3DEP](https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/FL_HillsboroughPinellas_B24/) project FL_HillsboroughPinellas_B24, flown January 2025. Read by [scripts/scene/cloud.py](scripts/scene/cloud.py); the downloads (LAZ tiles) stay out of Git.
+
+- **Rights.** Work of the United States Government, public domain. Named in the research as src-3205.
+- **What it gives.** The planes of every roof with a height at each corner, chimneys and plant on them ([scripts/scene/roofs.py](scripts/scene/roofs.py), `data/scene/roofs-2026.json`), and every tree and larger shrub with its place, height, crown and lowest leaves ([scripts/scene/trees.py](scripts/scene/trees.py), `data/scene/trees-2026.json`).
+- **Gaps.** Walls are seen only at a slant, so no window, door or wall color comes from it. Pool cages, screens and wires return few points. What was built after January 2025 is missing and is listed by id.
+
+**G11 · Hillsborough County aerial photographs**, services of [2022](https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2022_WGS/ImageServer) and [2023](https://maps.hillsboroughcounty.org/arcgis/rest/services/Aerials/HC_Aerials_2023_WGS/ImageServer), 7.5 cm to the pixel, the later one flown between November 2022 and January 2023. Named in the research as src-3207. Read by [scripts/scene/aerial.py](scripts/scene/aerial.py) and [scripts/scene/looks.py](scripts/scene/looks.py).
+
+- **Rights.** The County states no terms of reuse. So the photographs are looked at and measured, and only places, sizes and colors read from them are kept. No picture of the County's, whole or cut, is in Git, in the site or in a pull request.
+- **How a color is read.** A roof is laid on its lidar shape to undo the lean of the picture. Shade, crowns, plant and blown highlights are left out, the light on a slope is divided out, and exposure and haze are set by asphalt and sidewalk concrete of known tone. What is kept is what the surface reflects in plain daylight.
+- **Gaps.** A roof renewed since January 2023 has its older color, and `newer` marks a building the photograph does not show. It says nothing about walls, except where a tall building leans away.
+
+**G12 · County building records**, [Hillsborough County Property Appraiser](https://www.hcpafl.org/), December 2026, public record. The year a building went up, its use, storeys, wall material, kind of roof cover, garages, porches and balconies, joined to an outline through the parcel under it. Owners, folios, addresses, values and sales are not kept, and `tests/looks.test.ts` holds the files to that. A record speaks of the main building on a parcel; where a parcel has several, the join by ground area can be wrong, and those fields are `interpreted`.
+
+**G13 · City of Tampa open data**, [City GIS](https://city-tampa.opendata.arcgis.com/), December 2026: the tree inventory with species, street lights and light poles, impervious surfaces, parks and bridges. Public data of the City. The inventory teaches the classifier that names a crown in the lidar, and names a tree outright where the two match one to one.
+
+**G14 · National aerial photograph**, [USDA NAIP through the National Map](https://imagery.nationalmap.gov/), January 11, 2023, 60 cm to the pixel, public domain. A third reading of roof color, and the picture shown as the reference wherever a pull request sets one beside the map.
+
+**G15 · OpenStreetMap, second extract**, December 22, 2026, [ODbL 1.0](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors. `data/scene/features-2026.json` holds 1,683 streets, paths, crossings, courts, piers, parking areas, benches and other things as an adapted database under the same license, written by [scripts/scene/features.py](scripts/scene/features.py). The queries in [scripts/base.overpass](scripts/base.overpass) and [scripts/detail.overpass](scripts/detail.overpass) ask for the same. Building heights mapped at the airport are 1.2 to 2.8 times those of the lidar and are not used.
+
+**G16 · Reference photographs of buildings**, 124 of them, listed one by one with author, license and date in [references.md](docs/pull-requests/atlas-fidelity-2/references.md). They were looked at to write `data/scene/looks-by-hand-2026.json`; none is a texture and none is in Git. Wall colors come only from the color ones, 2003 to 2023, and each says which photograph and when.
+
+- **The largest gap on the island.** No street-level source could be used for wall colors. Google Street View does not allow it, Mapillary needs a token this project does not have, and KartaView could not be reached over a verified connection. So the wall color of all but a few dozen buildings is a default chosen for the era and the material, and says `estimated`.
+
 ### Rebuild and review
 
 From the repository root, use Python 3.9+ with no extra packages. Reuse cached responses when possible. To request a fresh snapshot, run one small query at a time with an identifying agent. Check Overpass availability before retrying. A refresh will have new timestamps and may change way IDs.
