@@ -9,6 +9,10 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { buildDirectory, directory, mapHref, searchText, slugify, type GazetteerRecord } from '../src/content/directory'
 import { categories, chipCounts, inCategory, inStatus, matches } from '../src/content/directory-filter'
+import { gazetteerLoaded } from '../src/content/directory'
+import { editedPlaces, placeHistory, placeInYear, villageBuilding } from '../src/content/place-copy'
+import { claims } from '../src/content/evidence'
+import { village } from '../src/content/village'
 
 function compile(path: string) {
   const dir = mkdtempSync(join(tmpdir(), 'gazetteer-'))
@@ -86,4 +90,36 @@ test('search covers names and addresses, and the map link needs a landmark, a si
   assert.equal(mapHref(directory.find((e) => e.slug === 'davis-islands-coliseum')!), '/explore?landmark=davis-islands-coliseum&year=1954')
   assert.equal(mapHref(directory.find((e) => e.slug === 'berkeley-preparatory-school-davis-islands-campus')!), '/explore?place=berkeley-preparatory-school-davis-islands-campus&year=1969')
   assert.equal(slugify('Café & Bar (former)'), 'cafe-and-bar')
+})
+
+test('the plain wording of a place names a real place and rests on records the site holds', () => {
+  if (gazetteerLoaded) for (const slug of editedPlaces) assert.ok(directory.some((e) => e.slug === slug), slug)
+  const lines = [...Object.values(placeHistory).flat(), ...Object.values(placeInYear).flatMap((y) => Object.values(y).flat())]
+  for (const l of lines) {
+    assert.ok(l.records.length, l.text)
+    for (const id of l.records) assert.ok([...claims, ...village.occupancies, ...village.buildings].some((r) => r.id === id), id)
+  }
+  for (const [slug, building] of Object.entries(villageBuilding)) {
+    const number = /\d+/.exec(directory.find((e) => e.slug === slug)!.address!)![0]
+    assert.match(village.buildings.find((b) => b.id === building)!.address, new RegExp(`\\b${number}\\b`), slug)
+  }
+})
+
+test('no place is described in research’s own words', () => {
+  const shown = directory.map((e) => [e.name, e.years, e.address, e.description, e.lostNote].filter(Boolean).join(' | '))
+  for (const text of [...shown, ...Object.values(placeHistory).flat().map((l) => l.text)])
+    assert.doesNotMatch(text, /unverified|unconfirmed|not (?:yet )?(?:verified|found|established)|on record|gazetteer|—/i, text)
+})
+
+test('a search still finds what research’s own name and address say, whatever the page prints', () => {
+  const { records } = JSON.parse(readFileSync('src/content/gazetteer.generated.json', 'utf8')) as { records: GazetteerRecord[] }
+  const original = buildDirectory(records)
+  for (const e of original) {
+    const shown = directory.find((d) => d.slug === e.slug)
+    assert.ok(shown, e.slug)
+    const text = searchText(shown)
+    for (const word of searchText(e).split(' ').filter(Boolean)) assert.ok(text.includes(word), `${e.slug}: ${word}`)
+  }
+  const pool = directory.filter((e) => !e.place && searchText(e).includes('pool')).map((e) => e.slug)
+  assert.ok(pool.includes('fast-swim-academy'))
 })

@@ -25,7 +25,7 @@ test('the list on the map gives every place, with the categories and search of /
   await expect(list.getByRole('heading', { name: 'Not on the map today · 21' })).toBeVisible()
   // The places research gives no point are listed apart, each a link to its own page.
   const unplaced = list.locator('.lmUnplaced')
-  await expect(unplaced.locator('summary')).toContainText('No sourced position · 17')
+  await expect(unplaced.locator('summary')).toContainText('Without a map pin · 17')
   await unplaced.locator('summary').click()
   await expect(unplaced.locator('a[data-more-row]')).toHaveCount(17)
   expect(await unplaced.locator('a[data-more-row]').first().getAttribute('href')).toMatch(/^\/places\/[a-z0-9-]+$/)

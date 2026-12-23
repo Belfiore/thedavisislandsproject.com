@@ -4,14 +4,15 @@
 // - A gazetteer entry that describes one of the site's places (the same research record) is merged
 //   into it: the site's id, slug and map record are kept, the gazetteer adds years, status, its
 //   description and sources. Nothing else is deduplicated, so two businesses in one building stay two.
-// - Names, years, addresses, descriptions and sources are research's words. Only the slugs (from
-//   the name) and the category labels are the site's.
+// - Slugs come from research's names. The names, years, addresses and descriptions shown are
+//   research's, put in plain words by place-copy.ts. Sources are research's.
 // - A place without a sourced coordinate is listed with no map link.
 import gazetteer from './gazetteer.generated.json'
 import { extraPlaces, islandEvents } from './old-tampa-photos'
 import { catalog, exploreHref, isLost } from './landmark-catalog'
 import { standingYear } from './island-state'
 import { mapUrl, places, present, type Place } from './records'
+import { inPlainWords } from './place-copy'
 import type { Point } from '@/atlas/geo'
 import { categoryLabel, fold, type CategoryKey, type Status } from './directory-filter'
 export {
@@ -63,6 +64,10 @@ export type DirectoryEntry = {
   status: Status
   lostNote?: string
   years?: string
+  /** Research's own words for the years, when `years` is reworded for the page (place-copy.ts). */
+  recorded?: string
+  /** Research's own name and address, so a search still finds what the page no longer prints. */
+  found?: string
   /** The first year and the year it ended (exclusive), when research gives them as plain years. */
   from?: number
   to?: number
@@ -221,14 +226,14 @@ function extraPlaceEntries(): DirectoryEntry[] {
   }))
 }
 
-/** Every place, A to Z. */
-export const directory: DirectoryEntry[] = [...buildDirectory(raw), ...eventEntries(), ...extraPlaceEntries()].sort((a, b) =>
-  sortName(a.name).localeCompare(sortName(b.name)),
-)
+/** Every place, A to Z, in the site's own words (place-copy.ts). */
+export const directory: DirectoryEntry[] = [...buildDirectory(raw), ...eventEntries(), ...extraPlaceEntries()]
+  .map(inPlainWords)
+  .sort((a, b) => sortName(a.name).localeCompare(sortName(b.name)))
 export const entryBySlug = (slug: string) => directory.find((e) => e.slug === slug)
 
 /** The text a search looks in: the name, other names and the address. */
-export const searchText = (e: DirectoryEntry) => fold([e.name, ...e.aliases, e.address ?? ''].join(' '))
+export const searchText = (e: DirectoryEntry) => fold([e.name, ...e.aliases, e.address ?? '', e.found ?? ''].join(' '))
 
 /**
  * The year an entry is best seen in on the map: an event in its own year, and a lost place, whose
@@ -240,7 +245,7 @@ export function seenIn(e: DirectoryEntry): number | undefined {
     const l = catalog.find((x) => x.slug === e.landmark)
     return l && isLost(l) ? (standingYear(l) ?? undefined) : undefined
   }
-  const years = (e.years ?? '').match(/\b(?:1[89]\d\d|20\d\d)\b/g)?.map(Number) ?? []
+  const years = (e.recorded ?? e.years ?? '').match(/\b(?:1[89]\d\d|20\d\d)\b/g)?.map(Number) ?? []
   if (e.category === 'events') return years[0]
   // Only plain spans: a note with more dates (moves, renamings) is read by a person, not guessed at.
   if (e.status !== 'lost' || years.length !== 2 || years[1] <= years[0]) return undefined
@@ -273,7 +278,7 @@ export function spotPlace(slug: string): Place | undefined {
     point: e.point,
     aliases: e.aliases,
     researchId: e.researchId,
-    gap: e.description ?? 'No description is on record yet.',
+    gap: e.description ?? '',
     sections: [],
     // An event's record holds from the year it happened, so it opens on the map of that year or later.
     // Another place's holds from the first year research gives for it, so a lost place opens in the
@@ -282,40 +287,28 @@ export function spotPlace(slug: string): Place | undefined {
   }
 }
 
-/** Research's evidence classes, strongest first, in words. */
-const evidenceOrder = ['verified_primary_fact', 'corroborated_fact', 'interpretation', 'unverified_assertion', 'unknown'] as const
-const evidenceWords: Record<string, { label: string; tone: 'strong' | 'medium' | 'weak'; note: string }> = {
-  verified_primary_fact: { label: 'Primary source', tone: 'strong', note: 'At least one claim is verified in a primary source.' },
-  corroborated_fact: { label: 'Corroborated', tone: 'strong', note: 'At least one claim is corroborated by independent sources.' },
-  interpretation: { label: 'Interpretation', tone: 'medium', note: 'The strongest claim is the researchers’ interpretation of the sources.' },
-  unverified_assertion: { label: 'Unverified', tone: 'weak', note: 'The claims behind it are asserted by a source but not yet verified.' },
-  unknown: { label: 'Unknown', tone: 'weak', note: 'The evidence for it has not been classed.' },
+/**
+ * How the sources behind an entry were checked, in one plain sentence for its View sources list.
+ * Nothing on the page itself grades a place.
+ */
+export function checkedNote(e: Pick<DirectoryEntry, 'evidence'>) {
+  if (e.evidence.includes('verified_primary_fact')) return 'Checked against an original record.'
+  if (e.evidence.includes('corroborated_fact')) return 'More than one independent source agrees.'
+  if (e.evidence.length) return 'These sources have not been checked against an original record.'
+  return undefined
 }
-/** The strongest evidence class behind an entry, for its badge; a catalog record when it has none of its own. */
-export function evidenceOf(e: Pick<DirectoryEntry, 'evidence' | 'place'>) {
-  const best = evidenceOrder.find((c) => e.evidence.includes(c))
-  if (best) return { key: best as string, ...evidenceWords[best] }
-  return {
-    key: 'catalog',
-    label: 'Catalog record',
-    tone: 'medium' as const,
-    note: e.place ? 'The site’s own place record, with its cited claims.' : 'It restates an existing record in the project catalog.',
-  }
-}
-export const evidenceLabel = (key: string) => evidenceWords[key]?.label ?? key
-export const statusWords: Record<Status, string> = {
-  present: 'Present',
+/** Said only of a place that is gone or was never built. */
+export const statusWords: Partial<Record<Status, string>> = {
   lost: 'Lost',
   never_built: 'Never built',
-  unknown: 'Status unknown',
 }
 export const precisionWords: Record<string, string> = {
-  parcel_centroid: 'the centre of the county parcel, not a surveyed point',
-  basin_centroid: 'the centre of the basin',
-  block_approximate: 'the block, approximately',
+  parcel_centroid: 'the middle of the lot',
+  basin_centroid: 'the middle of the basin',
+  block_approximate: 'the block it stood on',
   bridge_midpoint: 'the middle of the bridge',
-  faa_arp: 'the FAA airport reference point',
-  osm_node: 'an OpenStreetMap point',
-  osm_feature_centroid: 'the centre of the mapped OpenStreetMap area',
-  gnis_point: 'the USGS place-name point, a representative point',
+  faa_arp: 'the airport’s official reference point',
+  osm_node: 'the point given by OpenStreetMap',
+  osm_feature_centroid: 'the middle of the area OpenStreetMap shows',
+  gnis_point: 'the point given by the U.S. Geological Survey',
 }

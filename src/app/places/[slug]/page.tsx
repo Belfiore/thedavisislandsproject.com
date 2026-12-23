@@ -1,26 +1,29 @@
 import { Save } from '@/components/bookmark'
-import { atPlace } from '@/content/photographs'
+import { atPlace, photoDate } from '@/content/photographs'
 import { PlaceHistory } from '@/community/place'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { photos, mapUrl, pool, bay } from '@/content/records'
+import { photos, mapUrl, pool } from '@/content/records'
 import {
   categoryLabel,
+  checkedNote,
   directory,
   entryBySlug,
-  evidenceLabel,
-  evidenceOf,
   isLost,
   mapHref,
   precisionWords,
-  statusWords,
   type DirectoryEntry,
 } from '@/content/directory'
+import { placeHistory, villageBuilding } from '@/content/place-copy'
+import { sourcesOf } from '@/content/village'
 import '../places.css'
 import { storiesFor } from '@/content/story-places'
 import { notFound } from 'next/navigation'
 import { Compass, ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { Photo } from '@/components/archive'
 import { Share } from '@/components/share'
+import { EvidenceList } from '@/components/evidence'
+import { ViewSources, type SourceLink } from '@/components/reveal'
 import { OldTampaPhotos } from '@/components/old-tampa-photos'
 import { LinkedVideos } from '@/components/linked-videos'
 import { ResidentMemoriesSection, aboutHref } from '@/components/resident-stories/memories'
@@ -29,7 +32,7 @@ type Props = { params: Promise<{ slug: string }> }
 async function get({ params }: Props) {
   return entryBySlug((await params).slug) ?? notFound()
 }
-/** A public description. Research gaps that start "Unknown" stay on the page, not in search results. */
+/** What a search result says of a place that has no description of its own. */
 function placeDescription(e: DirectoryEntry) {
   if (e.address) return e.name + ', ' + e.address + ', on Davis Islands in Tampa.'
   return e.name + ' on Davis Islands in Tampa.'
@@ -48,65 +51,22 @@ export async function generateMetadata(props: Props) {
   }
 }
 
-/** What the neighborhood directory records: years, status, description, evidence and sources. */
-function DirectoryRecord({ e, heading = 'In the neighborhood directory' }: { e: DirectoryEntry; heading?: string }) {
-  const evidence = evidenceOf(e)
-  if (!e.gazetteerId) return null
+/** Where the page's facts come from, and where its map pin stands. Closed until a reader opens it. */
+function PlaceSources({ e, children }: { e: DirectoryEntry; children?: ReactNode }) {
+  const checked = checkedNote(e)
+  const pin = e.gazetteerId && e.point && e.precision ? precisionWords[e.precision] : undefined
+  const village = e.place && villageBuilding[e.slug] ? sourcesOf(villageBuilding[e.slug]) : []
+  const items: SourceLink[] = [
+    ...e.sources.map((s) => ({ id: s.id, title: s.title, href: s.url })),
+    ...village.map((s) => ({ id: s.id, title: s.title, href: s.href, detail: s.repository || s.creator })),
+  ]
+  if (!items.length && !children) return null
   return (
-    <section className="placeRecordDir" aria-labelledby="dir-record">
-      <h2 id="dir-record">{heading}</h2>
-      <dl className="placeFacts">
-        {(e.slug === 'peter-o-knight-airport' ? '1930s to present' : e.years) && (
-          <div>
-            <dt>Years</dt>
-            <dd>{e.slug === 'peter-o-knight-airport' ? '1930s to present' : e.years}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Status</dt>
-          <dd>
-            {statusWords[e.status]}
-            {e.lostNote && ` · ${e.lostNote}`}
-          </dd>
-        </div>
-        <div>
-          <dt>Evidence</dt>
-          <dd>
-            <span className={'pdEvidence ' + evidence.tone}>{evidence.label}</span> {evidence.note}
-            {e.evidence.length > 1 && (
-              <small> Classes on record: {e.evidence.map(evidenceLabel).join(', ')}.</small>
-            )}
-          </dd>
-        </div>
-        <div>
-          <dt>Position</dt>
-          <dd>
-            {e.point && e.precision && precisionWords[e.precision]
-              ? `Shown at ${precisionWords[e.precision]}.`
-              : 'No sourced coordinate yet, so it has no pin on the map.'}
-          </dd>
-        </div>
-      </dl>
-      {e.notes && <p className="caution">{e.notes}</p>}
-      {e.sources.length > 0 && (
-        <>
-          <h3>Sources ({e.sources.length})</h3>
-          <ol className="placeSources">
-            {e.sources.map((s) => (
-              <li key={s.id} data-source-id={s.id}>
-                {s.url ? (
-                  <a href={s.url} target="_blank" rel="noreferrer">
-                    {s.title} <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                ) : (
-                  s.title
-                )}
-              </li>
-            ))}
-          </ol>
-        </>
-      )}
-    </section>
+    <ViewSources items={items} className="placeSources">
+      {checked && <p>{checked}</p>}
+      {pin && <p>The map pin marks {pin}.</p>}
+      {children}
+    </ViewSources>
   )
 }
 
@@ -125,6 +85,11 @@ function Memories({ e }: { e: DirectoryEntry }) {
     />
   )
 }
+
+/** Whether the kind says anything the category does not: "business" under Businesses, or "structure", does not. */
+const tellsMore = (kind: string, category: string) =>
+  !['business', 'structure', 'civic', 'infrastructure', 'lodging'].includes(kind) &&
+  !category.toLowerCase().startsWith(kind.toLowerCase().slice(0, 5))
 
 /** A place from the research gazetteer that is not one of the site's own records. */
 function GazetteerPlace({ e }: { e: DirectoryEntry }) {
@@ -145,7 +110,7 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
       </Link>
       <p className="eyebrow">
         {categoryLabel(e.category)}
-        {e.kind && ` · ${e.kind}`}
+        {e.kind && tellsMore(e.kind, categoryLabel(e.category)) && ` · ${e.kind}`}
       </p>
       <h1>
         {e.name}
@@ -153,11 +118,10 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
       </h1>
       {e.aliases.length > 0 && <p className="pdAlias">Also known as {e.aliases.join('; ')}</p>}
       {e.address && <p className="address">{e.address}</p>}
-      {e.description && (
-        <p className="deck">
-          {e.slug === 'tampa-general-hospital'
-            ? 'Tampa General Hospital opened in 1927 as Tampa Municipal Hospital, alongside the Gordon Keller School of Nursing. The opening bed count is still unsettled.'
-            : e.description}
+      {e.description && <p className="deck">{e.description}</p>}
+      {(e.years || (isLost(e) && e.lostNote)) && (
+        <p className="placeYears">
+          {[e.years, isLost(e) ? e.lostNote : undefined].filter(Boolean).join('. ')}
         </p>
       )}
       <div className="actions">
@@ -179,7 +143,7 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
       {e.slug === 'tampa-general-hospital' && (
         <p>
           <Link className="textlink" href="/stories/interwar-1927-1945/a-hospital-on-the-park">
-            Read how Tampa Municipal Hospital opened on the park. The opening bed count is still unsettled.
+            Read how Tampa Municipal Hospital opened on the park
           </Link>
         </p>
       )}
@@ -187,14 +151,13 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
         e.slug === 'davis-islands-country-club-clubhouse-and-golf-course') && (
         <p>
           <Link className="textlink" href="/stories/interwar-1927-1945/bridge-golf-and-the-pool">
-            Read the bridge, golf, and pool chapter
+            Read about the first bridge, the golf course and the pool
           </Link>
         </p>
       )}
       <LinkedVideos slug={e.slug} landmark={e.landmark} embed={e.slug === 'c-17-wrong-airport-landing-2012'} />
-      <DirectoryRecord e={e} heading="The record" />
       <OldTampaPhotos
-        heading={e.category === 'events' ? 'Photographs and sources' : 'Old Tampa Photos'}
+        heading={e.category === 'events' ? 'Photographs' : 'Old Tampa Photos'}
         gazetteerId={e.gazetteerId}
         placeSlug={e.slug}
         landmark={e.landmark}
@@ -202,6 +165,7 @@ function GazetteerPlace({ e }: { e: DirectoryEntry }) {
         eventId={e.category === 'events' ? e.id : undefined}
         extraPlaceId={e.id}
       />
+      <PlaceSources e={e} />
       <Memories e={e} />
     </article>
   )
@@ -211,7 +175,8 @@ export default async function PlacePage(props: Props) {
   const e = await get(props)
   if (!e.place) return <GazetteerPlace e={e} />
   const p = e.place,
-    told = storiesFor({ place: p.slug, landmark: e.landmark })
+    told = storiesFor({ place: p.slug, landmark: e.landmark }),
+    building = villageBuilding[p.slug]
   const json = {
     '@context': 'https://schema.org',
     '@type': 'Place',
@@ -233,12 +198,7 @@ export default async function PlacePage(props: Props) {
           <p className="eyebrow">{p.kind}</p>
           <h1>{p.name}</h1>
           <p className="address">{p.address} · Tampa, FL</p>
-          <p className="deck">
-            {p === bay
-              ? 'What do photographs and architectural records tell us about the arcade?'
-              : 'Explore this location on the modern map.'}
-          </p>
-          {p.researchId && <small className="researchId">{p.researchId}</small>}
+          {e.description && <p className="deck">{e.description}</p>}
           <div className="actions">
             <Link className="primary" href={mapUrl(p)}>
               <Compass size={20} />
@@ -249,23 +209,36 @@ export default async function PlacePage(props: Props) {
           </div>
         </div>
         {p.photo ? (
-          <Photo id={p.photo} />
+          <Photo id={p.photo} plain />
+        ) : building ? (
+          <aside>
+            <h2>Businesses here over the years</h2>
+            <p>See who has been in this building, with the dates and photographs we have.</p>
+            <Link className="textlink" href={'/village?building=' + building}>
+              Open this building in the Village
+            </Link>
+          </aside>
         ) : (
           <aside>
-            <h2>{p === pool ? 'Illustrative model' : 'Research status'}</h2>
-            <p>
-              {p === pool
-                ? 'The modern pool outlines come from OpenStreetMap. The deck, towers and landscaping are illustrative.'
-                : p.gap}
-            </p>
-            <Link className="textlink" href={p.district ? '/village/records' : '/sources'}>
-              {p.district ? 'Business records' : 'Source register'}
+            <h2>Can you help?</h2>
+            <p>{p.gap}</p>
+            <Link className="textlink" href="/sources">
+              Sources
             </Link>
           </aside>
         )}
       </div>
       <div className="split lower">
-        <PlaceHistory key={p.id} placeId={p.id} />
+        <PlaceHistory key={p.id} placeId={p.id} history={(placeHistory[p.slug] ?? []).map((line) => line.text)}>
+          <PlaceSources e={e}>
+            {p.sections.length > 0 && <EvidenceList ids={p.sections} plain />}
+            {p === pool && (
+              <p>
+                On the 3D map, the pool’s outlines come from OpenStreetMap. The deck, towers and landscaping are illustrative.
+              </p>
+            )}
+          </PlaceSources>
+        </PlaceHistory>
         <section>
           {told.length > 0 && (
             <>
@@ -289,18 +262,15 @@ export default async function PlacePage(props: Props) {
           {p.slug === 'peter-o-knight-airport' && (
             <p>
               <Link className="textlink" href="/stories/interwar-1927-1945/the-downtown-airport">
-                Read the downtown airport story. The opening year is still unsettled.
+                Read the downtown airport story
               </Link>
             </p>
           )}
-          <h3>Open questions</h3>
-          <p>{p.gap}</p>
-          <DirectoryRecord e={e} />
           <LinkedVideos slug={p.slug} landmark={e.landmark} />
           <OldTampaPhotos gazetteerId={e.gazetteerId} placeSlug={p.slug} landmark={e.landmark} researchId={p.researchId} />
           {p.district && (
             <Link className="textlink" href="/village/records">
-              Business &amp; unit records
+              Early businesses
             </Link>
           )}
         </section>
@@ -308,7 +278,7 @@ export default async function PlacePage(props: Props) {
       {atPlace(p.id).length > 1 && (
         <section className="placePrints">
           <div className="sectionHead">
-            <h2>Photo archive</h2>
+            <h2>Photographs</h2>
             <Link href="/archive">
               All photos <ArrowUpRight size={19} />
             </Link>
@@ -317,8 +287,8 @@ export default async function PlacePage(props: Props) {
             {atPlace(p.id).map(({ id }) => (
               <article key={id}>
                 <Photo compact id={id} />
-                <Link href={'/archive/' + id} aria-label={photos[id][0] + ' · ' + photos[id][1]}>
-                  {photos[id][1]} <ArrowUpRight size={16} />
+                <Link href={'/archive/' + id} aria-label={photos[id][0] + ' · ' + photoDate(id)}>
+                  {photoDate(id)} <ArrowUpRight size={16} />
                 </Link>
               </article>
             ))}

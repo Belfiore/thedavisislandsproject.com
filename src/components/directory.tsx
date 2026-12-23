@@ -29,7 +29,6 @@ export type Row = {
   category: Exclude<CategoryKey, 'lost'>
   status: Status
   lostNote?: string
-  evidence: { key: string; label: string; tone: string; note: string }
   map?: string
   /** Folded name, other names and address, for the search. */
   text: string
@@ -191,7 +190,6 @@ function PlaceRow({ row: r }: { row: Row }) {
         <span className="pdName">
           {r.name}
           {isLost(r) && <span className="pdLost">{r.status === 'never_built' ? 'Never built' : 'Lost'}</span>}
-          {r.status === 'unknown' && <span className="pdUnknown">Status unknown</span>}
         </span>
         {r.aliases.length > 0 && <span className="pdAlias">Also known as {r.aliases.slice(0, 2).join('; ')}</span>}
         <span className="pdMeta">
@@ -199,9 +197,6 @@ function PlaceRow({ row: r }: { row: Row }) {
           {r.years && <span>{r.years}</span>}
         </span>
       </Link>
-      <span className={'pdEvidence ' + r.evidence.tone} title={r.evidence.note}>
-        {r.evidence.label}
-      </span>
       {r.map ? (
         <Link className="pdMap" href={r.map} aria-label={`${r.name} on the 3D map`}>
           <Compass size={16} aria-hidden="true" /> Map

@@ -40,7 +40,7 @@ export const landmarkSearchText = (slug: string) => landmarkRows(slug).map(searc
 
 export type Seen = { on: boolean; why?: string }
 const on: Seen = { on: true }
-const undated = 'Its years are not on the timeline yet'
+const undated = 'No date for it yet'
 
 const lands = new Map<number, LandView | null>()
 const landOf = (year: number) => {
@@ -50,8 +50,8 @@ const landOf = (year: number) => {
 
 /** Whether a place is drawn on the map of a year, and if not, why, in a few words. */
 export function seenAt(e: DirectoryEntry, year: number): Seen {
-  if (!e.point) return { on: false, why: 'No sourced position' }
-  if (e.place) return recordAt(e.place, year) ? on : { on: false, why: `No record of it in ${year}` }
+  if (!e.point) return { on: false, why: 'No map pin' }
+  if (e.place) return recordAt(e.place, year) ? on : { on: false, why: `Nothing on it from ${year}` }
   if (e.status === 'never_built') return { on: false, why: 'Never built' }
   const { from, to } = e
   if (from !== undefined && year < from) return { on: false, why: `From ${from}` }
@@ -59,7 +59,7 @@ export function seenAt(e: DirectoryEntry, year: number): Seen {
   const dated = e.status === 'present' ? year >= present || from !== undefined : from !== undefined && to !== undefined
   if (!dated) {
     if (e.status === 'present' || year < present) return { on: false, why: undated }
-    return { on: false, why: e.status === 'lost' ? 'Lost' : 'Not known to stand today' }
+    return { on: false, why: e.status === 'lost' ? 'Lost' : 'Not on today’s map' }
   }
   if (year < present && placeGroundAt(e.gazetteerId ?? e.id, year, landOf(year)) === 'water') return { on: false, why: `Water on the ${year} map` }
   return on
