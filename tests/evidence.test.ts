@@ -24,6 +24,7 @@ import { places, yearStops } from '../src/content/records'
 import media from '../src/content/storyMedia.generated.json'
 import { essays } from '../src/content/essays'
 import { stories } from '../src/content/stories'
+import { photo as seriesPhoto } from '../src/content/interwar'
 import spatial from '../src/content/spatial.generated.json'
 
 const labels: Record<string, string> = {
@@ -279,6 +280,11 @@ test('every story has its own URL, a complete essay and reviewed photographs', (
       if (passage.furtherReading)
         assert.ok(source(passage.furtherReading.id).href.startsWith('https://'))
       if (passage.photo) images.push(passage.photo)
+      if (passage.seriesPhoto) {
+        const item = seriesPhoto(passage.seriesPhoto)
+        assert.ok(item.src.startsWith('https://'), passage.seriesPhoto)
+        assert.ok(item.credit && item.page.startsWith('https://'), passage.seriesPhoto)
+      }
     }
     for (const id of figures) {
       const entry = media.find((a) => a.id === id)

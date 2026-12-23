@@ -42,7 +42,7 @@ test('Events is a Places category and the crash pages open on the map', async ({
   ])
     await expect(page.locator(`[data-event-pin="${slug}"]`)).toBeVisible()
   await page.goto('/stories/f-4c-phantom-crash')
-  await expect(page.getByRole('heading', { name: 'The morning a Phantom came down on Geneva Place' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The F-4C crash on Geneva Place' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'See the crash site on the map' })).toHaveAttribute(
     'href',
     '/explore?place=f-4c-phantom-crash-1966',

@@ -613,6 +613,22 @@ const photos: SeriesPhoto[] = [
     page: 'https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/4242/',
     sources: ['src-9509'],
   },
+  {
+    id: 'ast-9515',
+    src: 'https://digitalcollections.hcplc.org/iiif/2/p15391coll1:8844/full/1200,/0/default.jpg',
+    alt: 'Palmerin Hotel at 115 East Davis Boulevard, November 16, 1926',
+    title: 'Palmerin Hotel at 115 East Davis Boulevard featuring its Moorish arched entrance (November 16, 1926)',
+    creator: 'Burgert Brothers',
+    date: 'November 16, 1926',
+    dateNote: 'The 1926 hotel, not the later Islands Club.',
+    repository: 'Tampa-Hillsborough County Public Library',
+    identifier: 'p15391coll1:8844',
+    rightsLabel: 'Public domain',
+    license: null,
+    credit: 'Burgert Brothers. Public domain. Tampa-Hillsborough County Public Library.',
+    page: 'https://digitalcollections.hcplc.org/digital/collection/p15391coll1/id/8844/',
+    sources: ['src-otp-palmerin'],
+  },
 ]
 
 export const seriesLinks: SeriesLink[] = [
@@ -759,7 +775,7 @@ export const chapters: Chapter[] = [
     deck: 'A local company bought the unsold land in 1945. Within fifteen years most of the houses standing now were already up.',
     lead: ['ast-9527'],
     related: [
-      { href: '/stories/1954-city-auction', label: 'The park Tampa sold by the lot' },
+      { href: '/stories/1954-city-auction', label: 'Tampa auctions lots from an unbuilt park' },
       { href: '/stories/east-davis-boulevard', label: 'The storefronts of East Davis' },
     ],
     blocks: [
@@ -967,19 +983,20 @@ export const chapters: Chapter[] = [
     slug: 'islands-club-at-the-palmerin',
     title: 'The Islands Club at the Palmerin',
     period: '1964 to 1990',
-    deck: 'Bernie Little bought a 1925 hotel on East Davis and turned the lounge into the island’s night spot.',
-    lead: [],
-    related: [{ href: '/stories/two-hotel-sites', label: 'The hotel that vanished from the picture' }],
+    deck: 'Bernie Little bought a hotel on East Davis and turned the lounge into the island’s night spot.',
+    lead: ['ast-9515'],
+    related: [{ href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol' }],
     blocks: [
       {
         kind: 'text',
-        heading: 'A 1925 hotel with a new owner',
+        heading: 'A 1926 hotel with a new owner',
         paragraphs: [
-          'The Palmerin opened in 1926 at 115 East Davis Boulevard. It changed hands many times. Old Tampa Photos says that by mid-century it was known as the Hudson Manor Hotel.',
+          'The Palmerin opened in 1926 at 115 East Davis Boulevard on Davis Islands, a Tampa neighborhood in Hillsborough Bay. Burgert Brothers photographed the arched entrance that November. It changed hands many times. Old Tampa Photos says that by mid-century it was known as the Hudson Manor Hotel.',
           'In 1964 Tampa businessman Bernie Little bought it and renamed it the Davis Island Motor Hotel. He had owned the Davis Island Hotel on Biscayne and sold that building to Berkeley Prep.',
         ],
         refs: ['clm-after-palmerin', 'src-otp-palmerin'],
       },
+      { kind: 'figure', photos: ['ast-9515'] },
       {
         kind: 'text',
         heading: 'The Rose Room becomes the Islands Club',
@@ -1118,7 +1135,7 @@ export const chapters: Chapter[] = [
     period: 'June 12, 2006, and January 2007',
     deck: 'A King Air missed the runway, crossed the airport edge, and hit 629 E. Davis Blvd. A television show rebuilt the house.',
     lead: [],
-    related: [{ href: '/stories/f-4c-phantom-crash', label: 'The morning a Phantom came down on Geneva Place' }],
+    related: [{ href: '/stories/f-4c-phantom-crash', label: 'The F-4C crash on Geneva Place' }],
     blocks: [
       {
         kind: 'text',
@@ -1157,7 +1174,7 @@ export const chapters: Chapter[] = [
     period: 'January 2026',
     deck: 'After storm damage, the owners asked to turn the apartments back into a hotel. Council voted no.',
     lead: ['ast-9511'],
-    related: [{ href: '/stories/two-hotel-sites', label: 'The hotel that vanished from the picture' }],
+    related: [{ href: '/stories/two-hotel-sites', label: 'The Davis Arms Hotel and the Mirasol' }],
     blocks: [
       {
         kind: 'text',

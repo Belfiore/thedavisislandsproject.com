@@ -1024,7 +1024,7 @@ export default function Atlas({ memories }: { memories?: AtlasMemories }) {
               type="button"
               className={'wainwrightPin' + (essay?.slug === swimSlug ? ' active' : '')}
               data-wainwright-pin={swimSlug}
-              aria-label="Island Story: The Olympian who swam around Davis Islands. Helen Wainwright, drawn swimming around the islands"
+              aria-label="Island Story: Helen Wainwright swims around Davis Islands. Helen Wainwright, drawn swimming around the islands"
               aria-pressed={essay?.slug === swimSlug}
               onClick={() => openStory(swimSlug)}
               style={{ visibility: 'hidden' }}
