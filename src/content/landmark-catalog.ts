@@ -4,6 +4,7 @@
 // (src/content/landmark-stories.ts). The five waterfront landmarks are the same records as
 // src/content/landmarks.ts, joined by `waterfront`, and fly to the views of src/atlas/landmarks.ts.
 import data from './landmark-index.generated.json'
+import { eraLabel, pinSummary } from './landmark-copy'
 import { places, present, type Place } from './records'
 import { preset, type LandmarkId, type Preset } from '@/atlas/landmarks'
 
@@ -46,7 +47,12 @@ const record = data as unknown as {
   counts: { total: number; hero_featured: number; standing: number; transformed: number; demolished: number }
   landmarks: CatalogLandmark[]
 }
-export const catalog = record.landmarks
+/** The landmarks, with their era and short summary in the site's own words (landmark-copy.ts). */
+export const catalog = record.landmarks.map((l) => ({
+  ...l,
+  era_label: eraLabel(l),
+  pin_summary: pinSummary(l),
+}))
 export const catalogCounts = record.counts
 export const catalogAsOf = record.asOf
 

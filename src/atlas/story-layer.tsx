@@ -175,7 +175,7 @@ export function StoryCard({
         <p className="drawerNote" data-wainwright-story>
           {year === swimYear
             ? swimCaption
-            : 'She is drawn on the 1926 map only, as a swimmer around the islands. The newspaper report gives no surveyed course, and its date is the paper\'s, not the swim\'s.'}
+            : 'The 1926 map shows an illustration of the swim around the islands.'}
         </p>
       )}
       <p className="storyActions">

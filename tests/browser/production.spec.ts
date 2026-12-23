@@ -85,15 +85,16 @@ test('no page of a hosted site links into the preview', async ({ page, request }
   ).toBeVisible()
   // The logo, fourteen links in three groups and the map credit: no share link on a host.
   await expect(page.locator('footer.siteFooter a')).toHaveCount(16)
-  await expect(page.getByRole('heading', { name: 'Research record' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'History', exact: true })).toBeVisible()
   await expect(page.getByText('Memories of this place')).toHaveCount(0)
   await expect(page.getByText('Suggest a correction')).toHaveCount(0)
   // The map panel and the Village panel draw their links in the browser, so look once they are up.
   await open('/explore?place=roy-jenkins-pool')
-  await expect(page.getByRole('link', { name: /Full place record/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /More about this place/ })).toBeVisible()
   await expect(page.locator(into)).toHaveCount(0)
   // The Village still says where a photograph is wanted, in plain words that lead nowhere.
   await open('/village?year=2018&building=522963672')
+  await page.locator('summary', { hasText: 'How the map draws it in 2018' }).click()
   await expect(page.locator('span.photoWanted', { hasText: 'Photo wanted for 2018' })).toBeVisible()
   await expect(page.locator(into)).toHaveCount(0)
   // Nor do the business timeline and the list of buildings.

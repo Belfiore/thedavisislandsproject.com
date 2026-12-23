@@ -53,9 +53,9 @@ test('the C-17 story keeps its Aviationist link and adds the YouTube clips', asy
 
 test('the storm page shows the Helene surge video and the related flood links', async ({ page }) => {
   await page.goto('/storms')
-  await page.getByRole('link', { name: 'The water on camera' }).click()
+  await page.getByRole('link', { name: 'Video of the flooding' }).click()
   const footage = page.locator('#footage')
-  await expect(footage.locator('#footageTitle')).toHaveText('The water on camera')
+  await expect(footage.locator('#footageTitle')).toHaveText('Video of the flooding')
   await footage.getByRole('button', { name: /Play Home destroyed by fire as storm surge/ }).click()
   await expect(footage.locator('iframe')).toHaveAttribute(
     'src',

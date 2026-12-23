@@ -127,6 +127,8 @@ export const plainCaption = (text: string) =>
     .replace(' Sign not legible at review size.', '')
     .replace(' Upload folder 2022-11.', '')
     .replace(' (person not identified here)', '')
+    // The date line beside it already says so.
+    .replace(/ Undated\.$/, '')
     .replace(dayFirst, '$2 $1, $3')
 const dayFirst =
   /\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})\b/g

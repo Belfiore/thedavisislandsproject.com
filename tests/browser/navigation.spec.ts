@@ -132,7 +132,7 @@ test('Explore gathers the 3D map, the Village and the list of every place, and m
   // Each address says how it differs from the others.
   await expect(panel.getByRole('link', { name: /The 3D map/ })).toContainText('1879')
   await expect(panel.getByRole('link', { name: /The Village/ })).toContainText('The shops on East Davis Boulevard, from 1925 to today')
-  await expect(panel.getByRole('link', { name: /Every place, as a list/ })).toContainText('without the map')
+  await expect(panel.getByRole('link', { name: /Every place, as a list/ })).toContainText('All the places in one list')
 
   // One group open at a time: opening Stories closes Explore.
   await nav.getByRole('button', { name: 'Stories' }).click()

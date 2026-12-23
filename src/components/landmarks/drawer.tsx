@@ -11,6 +11,7 @@ import {
   type CatalogLandmark,
 } from '@/content/landmark-catalog'
 import { loadStory, type LandmarkStory } from '@/content/landmark-stories'
+import { landmarkNotes, landmarkStory } from '@/content/landmark-copy'
 import { present } from '@/content/records'
 import { standingYear } from '@/content/island-state'
 import { entriesFor, eventsForLandmark } from '@/content/old-tampa-photos'
@@ -48,7 +49,7 @@ export const shareHref = (slug: string, full: boolean) => exploreHref(slug) + (f
 const precisionWords: Record<string, string> = {
   parcel_centroid: 'the centre of today’s parcel',
   block_approximate:
-    'the block, approximately: the building is gone and its parcel lines have changed',
+    'the block where the building stood, since the lot lines have changed',
   basin_centroid: 'the middle of the basin',
   bridge_midpoint: 'the middle of the bridge',
   osm_feature_centroid: 'the middle of the mapped park',
@@ -152,7 +153,7 @@ export default function StoryDrawer({
   const thenYear = lost ? standingYear(l) : null
   const then = where === 'explore' && seeYear && thenYear !== null
   const shownIn = year ?? 0
-  const told = story ? unsettledStory(l.slug, story) : undefined
+  const told = story ? landmarkStory(l.slug, story) : undefined
   const [intro, ...rest] = told
     ? told.record
       ? [told.record.summary, ...told.paragraphs]
@@ -173,9 +174,9 @@ export default function StoryDrawer({
       : l.year_built !== null && shownIn < l.year_built
         ? `Not yet built in ${shownIn}. It dates from ${l.year_built}.`
         : l.year_built === null && shownIn < present
-          ? 'Its opening date is not yet known, so the map shows it today only.'
+          ? `The map shows it today only, not in ${shownIn}.`
           : lost && l.year_demolished !== null && shownIn >= l.year_demolished
-            ? `Gone by ${shownIn}: demolished ${l.year_demolished}. Its site is marked with a ghost ring.`
+            ? `Gone by ${shownIn}. It was demolished in ${l.year_demolished}, and a faint ring marks where it stood.`
             : lost
               ? `Standing in ${shownIn}. Demolished ${l.year_demolished}.`
               : shownIn < present
@@ -286,21 +287,21 @@ export default function StoryDrawer({
             {l.slug === 'tampa-general-hospital' && (
               <p>
                 <Link className="textlink" href="/stories/interwar-1927-1945/a-hospital-on-the-park">
-                  Read how Tampa Municipal Hospital opened on the park. The opening bed count is still unsettled.
+                  Read how Tampa Municipal Hospital opened on the park.
                 </Link>
               </p>
             )}
             {l.slug === 'peter-o-knight-airport' && (
               <p>
                 <Link className="textlink" href="/stories/interwar-1927-1945/the-downtown-airport">
-                  Read the downtown airport story. The opening year is still unsettled.
+                  Read the downtown airport story.
                 </Link>
               </p>
             )}
             <LinkedVideos slug={l.slug} compact />
             {story && (
               <FullRecordButton
-                rest={rest.length ? `The whole story, in ${rest.length + 1} paragraphs, with larger photographs` : undefined}
+                rest={rest.length ? 'The whole story, with larger photographs' : undefined}
               />
             )}
             {/* The Island Stories set here come first after the overview: on a phone the pin's mark leads here. */}
@@ -348,8 +349,8 @@ export default function StoryDrawer({
               <h3 id="lm-more">{local && !memories ? 'Know this place?' : 'More about this place'}</h3>
               {local && !memories && (
                 <p>
-                  Memories, family photographs and corrections help the record. Contributions are
-                  reviewed before anything is published.
+                  Send us a memory, a family photograph or a correction. We read everything before it
+                  goes on the site.
                 </p>
               )}
               <RecordLinks>
@@ -361,10 +362,10 @@ export default function StoryDrawer({
                 {place &&
                   (openPlace ? (
                     <button className="secondary" onClick={() => openPlace(place.slug)}>
-                      Open the place record on the map
+                      Open this place on the map
                     </button>
                   ) : (
-                    <ActionLink href={'/places/' + place.slug}>Read the place record</ActionLink>
+                    <ActionLink href={'/places/' + place.slug}>More about this place</ActionLink>
                   ))}
                 {l.slug === 'the-village-east-davis-blvd' && (
                   <ActionLink href={villageHref()}>Every Village building and business</ActionLink>
@@ -377,8 +378,7 @@ export default function StoryDrawer({
                 <Disclosure summary={told.record ? 'Measurements and map notes' : 'How the map shows it'} technical>
                   {told.record && (
                     <>
-                      <p className="lmDetailsLead">{told.record.kind}: measured and published figures.</p>
-                      <dl className="landmarkFacts">
+                                            <dl className="landmarkFacts">
                         {told.record.facts.map(([label, value]) => (
                           <div key={label}>
                             <dt>{label}</dt>
@@ -386,7 +386,7 @@ export default function StoryDrawer({
                           </div>
                         ))}
                       </dl>
-                      <h4>What on the map is measured, and what is dressing</h4>
+                      <h4>What is measured and what is drawn for looks</h4>
                       {told.record.cautions.map((c) => (
                         <p className="caution" key={c}>
                           {c}
@@ -395,13 +395,14 @@ export default function StoryDrawer({
                     </>
                   )}
                   <p className="caution">
-                    The pin stands at {precisionWords[l.precision] ?? 'an approximate position'}.
-                    Photographs are shown from their archives’ own addresses and are not copied here.
+                    The pin marks {precisionWords[l.precision] ?? 'roughly where it is'}.
                   </p>
                 </Disclosure>
               )}
               <SourceNotes>
-                <p>The landmark’s story draws on all of these sources together.</p>
+                {landmarkNotes(l.slug).map((note) => (
+                  <p key={note}>{note}</p>
+                ))}
               </SourceNotes>
             </RecordFoot>
           </>
@@ -409,77 +410,6 @@ export default function StoryDrawer({
       </RecordDrawer>
     </CitationScope>
   )
-}
-
-/**
- * Keep disputed opening figures from reading as settled on the landmark drawer, and keep the
- * airport works begun in June 1934 from reading as WPA work: the Works Progress Administration was
- * created on May 6, 1935 (Executive Order 7034), and research dates its share of the airport to
- * 1935 to 1939 (clm-12025). Research's landmark lists repeat clm-0088, "begun June 1934 with WPA
- * labor", which is research's to correct. No source dates the seaplane basin's start to June 1934,
- * so the airport's first milestone names the airport alone.
- */
-export function unsettledStory(slug: string, story: LandmarkStory): LandmarkStory {
-  if (slug === 'tampa-general-hospital' && story.record) {
-    return {
-      ...story,
-      record: {
-        ...story.record,
-        summary:
-          'The island’s north point has been a hospital since 1927, when Tampa Municipal Hospital opened on land D. P. Davis deeded to the City. The opening bed count is still unsettled. It was renamed Tampa General in 1956 and has been rebuilt in stages ever since.',
-        milestones: story.record.milestones.map((m) =>
-          m.text === 'Opens as 186-bed Tampa Municipal Hospital'
-            ? { ...m, text: 'Opens as Tampa Municipal Hospital. The opening bed count is still unsettled.' }
-            : m.text === 'D. P. Davis site deed and $1M bond'
-              ? { ...m, text: 'D. P. Davis site deed and a hospital bond. The bond amount is still unsettled.' }
-              : m,
-        ),
-      },
-    }
-  }
-  if (slug === 'peter-o-knight-airport' && story.record) {
-    return {
-      ...story,
-      paragraphs: story.paragraphs.map((p) =>
-        p
-          .replace(' as a New Deal Works Progress Administration project and', ',')
-          .replace('operating by 1936–1937', 'with an opening year that is still unsettled'),
-      ),
-      highlights: story.highlights.map((h) =>
-        h.replace(
-          'WPA-built municipal airport begun June 1934',
-          'Municipal airport begun June 1934',
-        ),
-      ),
-      record: {
-        ...story.record,
-        summary:
-          'A WPA airfield of the 1930s, once Tampa’s airline terminal and now a general aviation field of 110 acres. Its 1938 limestone administration building served Eastern and National Airlines. The year those airlines left is still unsettled.',
-        milestones: story.record.milestones.map((m) =>
-          m.date === 'June 1934 to 1935'
-            ? { ...m, date: 'June 1934', text: 'Airport construction begins. The opening year is still unsettled.' }
-            : m.text.includes('until 1946')
-              ? { ...m, text: 'Limestone administration building completed. The year the airlines left is still unsettled.' }
-              : m,
-        ),
-      },
-    }
-  }
-  // The basin's record carries the same research line, dated June 1934 to 1935.
-  if (slug === 'seaplane-basin-dog-beach' && story.record) {
-    return {
-      ...story,
-      record: {
-        ...story.record,
-        milestones: story.record.milestones.map((m) =>
-          m.text === 'WPA airport and seaplane basin construction begins'
-            ? { ...m, text: 'Airport and seaplane basin construction begins' }
-            : m,
-        ),
-      },
-    }
-  }
-  return story
 }
 
 export type { CatalogLandmark }

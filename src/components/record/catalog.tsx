@@ -1,11 +1,12 @@
 'use client'
 // The published catalog (src/content/evidence.ts) in the drawer's terms: a source as a numbered
-// note, a claim as a cited paragraph with its evidence label, a dispute as both accounts together.
+// note, a claim as a cited paragraph, a question the sources answer differently with every answer.
 import { Cite } from './citations'
-import { Qualifier, type Passage } from './parts'
+import type { Passage } from './parts'
 import type { RecordSource } from './sources'
 import type { ExternalPhoto } from './media'
 import { sources as catalogSources, type Claim } from '@/content/evidence'
+import { otpNote } from '@/content/place-copy'
 import type { OtpEntry } from '@/content/old-tampa-photos'
 
 type CatalogSource = {
@@ -35,17 +36,16 @@ export const catalogNote = (id: string) => {
   return s ? asSource(s) : undefined
 }
 
-/** A claim in its own words, cited, with its label when it is not verified. */
+/** A claim in its own words, cited. Its evidence class is kept, and said once in View sources. */
 export const claimPassage = (c: Claim): Passage => ({
   key: c.id,
   text: c.value,
   cite: c.source_refs,
-  qualifier: c.label || undefined,
+  unchecked: c.label === 'Unverified' || undefined,
 })
 
 /**
- * Accounts that disagree, under the question they answer. Every account is shown, with its sources
- * and label; the record keeps all of them until research settles one.
+ * A question the sources answer differently, with every answer and where each one comes from.
  */
 export function DisputeBlock({
   id,
@@ -58,22 +58,15 @@ export function DisputeBlock({
 }) {
   return (
     <aside className="rdDispute" data-conflict-id={id}>
-      <h4>Sources disagree: {question}</h4>
+      <h4>{question}</h4>
       <ul>
         {accounts.map((a, i) => (
           <li key={a.key ?? i} data-claim-id={a.key}>
             {a.text}
             <Cite ids={a.cite} />
-            {a.qualifier && (
-              <>
-                {' '}
-                <Qualifier>{a.qualifier}</Qualifier>
-              </>
-            )}
           </li>
         ))}
       </ul>
-      <p>Each account is kept until research can settle which is right.</p>
     </aside>
   )
 }
@@ -85,7 +78,7 @@ export const otpCard = (e: OtpEntry): ExternalPhoto => ({
   date: e.date_label,
   holder: 'Old Tampa Photos',
   url: e.page_url,
-  note: e.note || undefined,
+  note: otpNote(e) || undefined,
   rights: 'All rights reserved by Chip Weiner Photographic Arts. Link only.',
   also: e.open_archive.map((p) => ({ title: p.caption, url: p.source_url, credit: p.credit_line })),
 })

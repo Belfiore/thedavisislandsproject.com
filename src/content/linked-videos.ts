@@ -24,7 +24,7 @@ const youtube = (id: string) => 'https://www.youtube.com/watch?v=' + id
 
 const c17: VideoGroup = {
   heading: 'Video of the landing',
-  lead: 'News footage and clips of the C-17 on the ground and leaving. The videos stay on YouTube; this site does not copy them.',
+  lead: 'News footage of the C-17 on the ground and taking off again.',
   videos: [
     {
       id: 'c17-news',
@@ -57,8 +57,8 @@ const c17: VideoGroup = {
 }
 
 const storms: VideoGroup = {
-  heading: 'Helene, Milton, and earlier flood clips',
-  lead: 'Helene’s surge and aftermath, the empty streets before Milton, residents a year later, and drone video of the 2023 flooding. The videos stay with their publishers; this site does not copy them.',
+  heading: 'News reports and drone video',
+  lead: 'Helene’s surge and aftermath, the empty streets before Milton, residents a year later, and drone video of the 2023 flooding.',
   videos: [
     {
       id: 'helene-surge',
@@ -75,7 +75,7 @@ const storms: VideoGroup = {
       href: 'https://www.fox13news.com/video/1523430',
       host: 'FOX 13 Tampa Bay',
       date: 'September 27, 2024',
-      note: 'Catalogued as a news video. Linked only.',
+      note: 'News report on the house fire.',
     },
     {
       id: 'helene-aftermath',
@@ -127,7 +127,7 @@ const storms: VideoGroup = {
 
 const airport: VideoGroup = {
   heading: 'Film of the 1948 air show',
-  lead: 'A 1:29 excerpt of Betty Skelton Day at Peter O. Knight Airport on July 11, 1948. The film stays on YouTube and Florida Memory; this site does not copy it.',
+  lead: 'A 1:29 excerpt of Betty Skelton Day at Peter O. Knight Airport on July 11, 1948.',
   videos: [
     {
       id: 'betty-skelton-1948',
@@ -149,7 +149,7 @@ const airport: VideoGroup = {
 
 const airportCrash2016: VideoGroup = {
   heading: 'News video from March 18, 2016',
-  lead: 'Two news clips from the day a Cessna crashed at Peter O. Knight. Two people died. The videos stay on YouTube; this site does not copy them.',
+  lead: 'Two news clips from the day a Cessna crashed at Peter O. Knight. Two people died.',
   videos: [
     {
       id: 'pok-crash-2016-aerial',
@@ -157,7 +157,7 @@ const airportCrash2016: VideoGroup = {
       href: youtube('1184ZHL8LNM'),
       host: 'Tampa Bay 28, on YouTube',
       date: 'March 18, 2016',
-      note: 'Aerial news video of the crash site. Linked only.',
+      note: 'Aerial news video of the crash site.',
     },
     {
       id: 'pok-crash-2016-iteam',
@@ -165,14 +165,14 @@ const airportCrash2016: VideoGroup = {
       href: youtube('_WWA46_wKxs'),
       host: 'Tampa Bay 28, on YouTube',
       date: 'March 18, 2016',
-      note: 'News report on earlier fatal crashes at the airport, including the 2006 crash into a house. Linked only.',
+      note: 'News report on earlier fatal crashes at the airport, including the 2006 crash into a house.',
     },
   ],
 }
 
 const mirasol: VideoGroup = {
   heading: 'Video of the Mirasol',
-  lead: 'A 2009 promotional tour of the Mirasol. The video stays on YouTube; this site does not copy it.',
+  lead: 'A 2009 promotional tour of the Mirasol.',
   videos: [
     {
       id: 'mirasol-2009',
@@ -187,7 +187,7 @@ const mirasol: VideoGroup = {
 
 const villageTour: VideoGroup = {
   heading: 'A 2024 tour of the island',
-  lead: 'A local television tour of Davis Islands in its centennial year, including the business district. The video stays on YouTube; this site does not copy it.',
+  lead: 'A local television tour of Davis Islands in its centennial year, including the business district.',
   videos: [
     {
       id: 'history-tour-2024',
@@ -219,7 +219,7 @@ const thenAndNow: VideoGroup = {
 
 const laTorreta: VideoGroup = {
   heading: 'The house on camera in 2024',
-  lead: 'A news visit to 36 Columbia Drive when the 1926 house was offered for sale. The video stays on YouTube; this site does not copy it.',
+  lead: 'A news visit to 36 Columbia Drive when the 1926 house was offered for sale.',
   videos: [
     {
       id: 'la-torreta-for-sale-2024',
@@ -232,6 +232,17 @@ const laTorreta: VideoGroup = {
     },
   ],
 }
+
+/** The Island Stories keep the introductions they were written with. */
+const storyLeads: Record<string, string> = {
+  'east-davis-boulevard':
+    'A local television tour of Davis Islands in its centennial year, including the business district. The video stays on YouTube; this site does not copy it.',
+  'an-airport-on-the-bay':
+    'News footage and clips of the C-17 on the ground and leaving. The videos stay on YouTube; this site does not copy them.',
+  '1926-real-estate-bust':
+    'A news visit to 36 Columbia Drive when the 1926 house was offered for sale. The video stays on YouTube; this site does not copy it.',
+}
+export const leadOf = (group: VideoGroup, slug?: string) => (slug && storyLeads[slug]) || group.lead
 
 const asGroups = (value: VideoGroup | VideoGroup[] | undefined) =>
   !value ? [] : Array.isArray(value) ? value : [value]

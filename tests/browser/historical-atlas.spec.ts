@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
 import { openTime, record, toRecord } from './timeline'
 
-// The island atlas through time: each year draws the land of its own record, says how it was
-// drawn and how accurate it is, and works by keyboard, on a phone and without WebGL.
+// The island atlas through time: each year draws the land of its own record, says in its panel how it
+// was drawn and how closely, and works by keyboard, on a phone and without WebGL.
 const archives = /digitalcollections\.hcplc\.org|wikimedia\.org|digitalcommons\.usf\.edu/
 const offline = (page: Page) => page.route(archives, (route) => route.abort())
 const note = (page: Page) => page.locator('.landNote')
@@ -48,7 +48,7 @@ test('each dated record draws the land of its own time and says what it is', asy
     await toRecord(page, label)
     await expect(record(page, label)).toHaveAttribute('aria-pressed', 'true')
     await expect(panel(page)).toHaveAttribute('data-status', status)
-    await expect(panel(page)).toContainText(/±\d+ m/)
+    await expect(panel(page)).toContainText(/within about \d+ m/)
     if (label === 'Today') {
       // Today's map has no note over it: its accuracy is in the sidebar.
       await expect(note(page)).toHaveCount(0)
@@ -56,7 +56,6 @@ test('each dated record draws the land of its own time and says what it is', asy
     }
     await expect(note(page)).toHaveAttribute('data-land', id)
     await expect(note(page)).toHaveAttribute('data-status', status)
-    await expect(note(page)).toContainText(/±\d+ m/)
     await expect(panel(page)).toContainText(`Davis Islands at the end of ${label}`)
   }
   expect(errors).toEqual([])
@@ -72,10 +71,9 @@ test('the dredging years show the natural islands, the land being made and the p
   await expect(key).toContainText('Natural islands')
   await expect(key).toContainText('Being made')
   await expect(key).toContainText('1927 plan')
-  await expect(panel(page)).toContainText('No outline of the fill in progress is known')
-  await expect(panel(page)).toContainText('How much stood at this date is not known')
-  // The counts are of the project's catalog, and say so.
-  await expect(panel(page)).toContainText('not a census of buildings')
+  await expect(panel(page)).toContainText('We have no outline of how far the work had come in 1926')
+  // The count is of the landmarks on the map, and says so.
+  await expect(panel(page)).toContainText('14 of the 24 landmarks on our map were standing')
 })
 
 test('a year with no map of its own carries the last one forward and says so', async ({ page }) => {
@@ -84,7 +82,7 @@ test('a year with no map of its own carries the last one forward and says so', a
   await expect(note(page)).toHaveAttribute('data-status', 'carried')
   await about(page)
   await expect(panel(page).getByRole('heading', { name: 'Last mapped 1942' })).toBeVisible()
-  await expect(panel(page)).toContainText('No map of the land in 1950 is known')
+  await expect(panel(page)).toContainText('We have no map from 1950')
   await expect(note(page).locator('.landKey')).toContainText('Water by the next map')
 })
 
@@ -134,9 +132,9 @@ test('every layer is one switch in the sidebar, and each stays in the address', 
   await expect(page.locator('[data-event-pin]')).toHaveCount(0)
   // Today the coastline is the map itself: its row says so and offers no switch.
   await toRecord(page, 'Today')
-  await expect(layers(page).locator('[data-layer="compare"]')).toContainText('choose one on the timeline')
+  await expect(layers(page).locator('[data-layer="compare"]')).toContainText('choose an earlier year on the timeline')
   await expect(coast).toHaveCount(0)
-  await expect(layers(page).locator('[data-layer="buildings"]')).toContainText('2025 lidar')
+  await expect(layers(page).locator('[data-layer="buildings"]')).toContainText('heights measured in 2025')
 })
 
 test('no landmark stands on water in any year, and later events wait for their year', async ({ page }) => {
@@ -192,11 +190,11 @@ test('without WebGL the year, its land and its sources stay readable', async ({ 
   await page.goto('/explore?year=1938')
   await expect(panel(page)).toContainText('Davis Islands at the end of 1938')
   await about(page)
-  await expect(panel(page).getByRole('heading', { level: 2 }).first()).toContainText('Inferred')
+  await expect(panel(page).getByRole('heading', { level: 2 }).first()).toContainText('Drawn from the 1942 map and the 1927 plan')
   await toRecord(page, '1954')
   await expect(panel(page)).toContainText('Davis Islands at the end of 1954')
   await panel(page).getByText('How this year is drawn').click()
-  await expect(panel(page).locator('[data-source-id="geo-usgs-1956-24000"]').first()).toHaveAttribute('href', /^https:\/\/prd-tnm/)
+  await expect(panel(page).locator('[data-source-id="geo-usgs-1956-24000"] a').first()).toHaveAttribute('href', /^https:\/\/prd-tnm/)
 })
 
 test('a year with an aerial reading shows its lots as a range; a year between two shows the earlier and what the next adds', async ({
@@ -209,16 +207,20 @@ test('a year with an aerial reading shows its lots as a range; a year between tw
   const lots = panel(page).locator('.yearLots')
   await expect(lots).toHaveAttribute('data-lots', 'snap-1957')
   await expect(lots).toHaveAttribute('data-span', 'reading')
-  await expect(lots.getByRole('heading', { name: 'Lots in 23 March 1957' })).toBeVisible()
+  await expect(lots.getByRole('heading', { name: 'Built lots in 1957' })).toBeVisible()
   await expect(lots).toContainText('1,311 to 1,704')
   await expect(lots).toContainText('today’s lot lines')
-  await expect(lots.locator('[data-conflict-id="cfl-5202"]')).toBeVisible()
+  // Another count of the same years is with the method, a click away.
+  const other = lots.locator('[data-conflict-id="cfl-5202"]')
+  await expect(other).toBeHidden()
+  await lots.getByText('How the lots were counted').click()
+  await expect(other).toBeVisible()
   const row = layers(page).locator('[data-layer="lots"]')
-  await expect(row).toContainText('Could not be told')
+  await expect(row).toContainText('Hard to read')
   const lotSwitch = row.getByRole('switch', { name: 'Built lots', exact: true })
   await lotSwitch.uncheck()
   await expect(page).toHaveURL(/lots=0/)
-  await expect(row).not.toContainText('Could not be told')
+  await expect(row).not.toContainText('Hard to read')
   await lotSwitch.check()
   await expect(page).not.toHaveURL(/lots=0/)
   // Between two readings: the earlier is drawn, and the lots the next first shows built are marked.
@@ -226,27 +228,27 @@ test('a year with an aerial reading shows its lots as a range; a year between tw
   await expect(lots).toHaveAttribute('data-lots', 'snap-1938-39')
   await expect(lots).toHaveAttribute('data-next', 'snap-1957')
   await expect(lots).toHaveAttribute('data-span', 'between')
-  await expect(lots).toContainText('No aerial photograph of 1952 has been read')
-  await expect(lots).toContainText('1,090 more were built by 23 March 1957')
-  await expect(row).toContainText('Built by 1957, year not known')
-  // The city directories' counts are shown beside them, as secondary.
+  await expect(lots).toContainText('We have no aerial photograph of 1952')
+  await expect(lots).toContainText('1,090 more had one by March 23, 1957')
+  await expect(row).toContainText('Built by 1957')
+  // The city directories' counts are shown beside them, and say what they count.
   const counts = panel(page).locator('.yearDirectories')
   await expect(counts).toContainText('1951')
-  await expect(counts).toContainText('Unverified')
+  await expect(counts).toContainText('They count listed addresses')
   // After the last reading it is carried until today, and says so.
   await page.goto('/explore?year=2005')
   await about(page)
   await expect(lots).toHaveAttribute('data-span', 'after')
-  await expect(lots).toContainText('No aerial photograph after')
+  await expect(lots).toContainText('This is the last aerial photograph we have read')
   await expect(panel(page).locator('.yearDirectories')).toHaveCount(0)
   // Before the first photograph no lot is drawn and the switch says why.
   await toRecord(page, '1934')
-  await expect(lots).toHaveAttribute('data-lots', 'none')
-  await expect(row).toContainText('Not drawn before the first aerial photograph')
+  await expect(lots).toHaveCount(0)
+  await expect(row).toContainText('The first aerial photograph that shows the lots is from November 1938')
   await expect(row.getByRole('switch')).toHaveCount(0)
   // The photographs read from FDOT flights stay off the site.
   await toRecord(page, '1976')
-  await expect(lots).toContainText('not shown until FDOT’s terms for reuse are known')
+  await expect(lots).toContainText('The photograph itself is not shown here')
 })
 
 test('in an early year, unbuilt landmarks stay readable and each pin is named by its visible label', async ({ page }) => {

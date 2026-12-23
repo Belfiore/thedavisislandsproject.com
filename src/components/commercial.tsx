@@ -90,12 +90,8 @@ export function UnitRegister() {
       <p>The ground floor was built with six shops, with offices on the floor above.</p>
       <ViewSources items={[]}>
         {units.map((unit) => (
-          <div className="unitRow" key={unit.id} data-building={unit.building_ref}>
-            <span>
-              Floor {unit.floor}
-              <br />
-              {unit.id} · {unit.building_ref}
-            </span>
+          <div className="unitRow" key={unit.id} data-unit={unit.id} data-building={unit.building_ref}>
+            <span>Floor {unit.floor}</span>
             <SourceLinks ids={unit.source_refs} />
           </div>
         ))}

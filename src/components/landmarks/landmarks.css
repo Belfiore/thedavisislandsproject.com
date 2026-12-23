@@ -471,11 +471,6 @@
 .lmDetails[open] {
   padding-bottom: 20px;
 }
-.lmDetailsLead {
-  margin: 0 0 10px;
-  font: 400 15px/1.5 var(--sans);
-  color: var(--muted);
-}
 .lmDetails h4 {
   margin: 20px 0 6px;
   font: 600 15px/1.4 var(--sans);

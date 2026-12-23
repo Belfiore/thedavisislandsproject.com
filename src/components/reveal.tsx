@@ -52,6 +52,8 @@ export function ViewSources({
 }) {
   const unique = items.filter((s, i) => items.findIndex((t) => t.id === s.id) === i)
   if (!unique.length && !children) return null
+  // Library and court titles sometimes carry a dash.
+  const title = (text: string) => text.replace(/\s*\u2014\s*/g, ', ')
   return (
     <Reveal label="View sources" id={id} className={'viewSources ' + (className ?? '')}>
       {children}
@@ -61,10 +63,10 @@ export function ViewSources({
             <li key={s.id} data-source-id={s.id}>
               {s.href ? (
                 <a href={s.href} rel="noreferrer">
-                  {s.title} <ArrowUpRight size={14} aria-hidden="true" />
+                  {title(s.title)} <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               ) : (
-                <span>{s.title}</span>
+                <span>{title(s.title)}</span>
               )}
               {s.detail && <small>{s.detail}</small>}
             </li>

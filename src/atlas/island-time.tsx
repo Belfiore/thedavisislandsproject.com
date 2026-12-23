@@ -26,6 +26,8 @@ import {
 } from '@/content/island-state'
 import { sources as catalogSources } from '@/content/evidence'
 import spatial from '@/content/spatial.generated.json'
+import { Reveal, ViewSources, type SourceLink } from '@/components/reveal'
+import { directoryCount, lotConflictText, outlineMethod, plainTitle, statementText, usDate } from '@/content/island-copy'
 import {
   buildoutSources,
   builtRange,
@@ -48,26 +50,18 @@ const recordMarks = documentedYears.map((y, i) => ({
   kinds: [outlineYears.has(y) ? 'map' : 'event'],
   text: y === lastYear ? 'Today' : written[i],
   name: yearText(y),
-  title: outlineYears.has(y) ? 'Dated map of the land' : 'Dated record',
+  title: outlineYears.has(y) ? 'A map of the land from this year' : 'A record from this year',
 }))
 const acres = (n: number) => Math.round(n).toLocaleString('en-US')
 
-/** The one word for the land of a year. */
+/** The word or two for the land of a year. */
 export const statusWord: Record<LandStatus, string> = {
   observed: 'Mapped',
-  carried: 'Carried from the last map',
+  carried: 'From the last map',
   dredging: 'Being made',
-  inferred: 'Inferred',
+  inferred: 'Pieced together',
   today: 'Today',
 }
-const evidenceLabel: Record<string, string> = {
-  verified_primary_fact: 'Primary record',
-  corroborated_fact: 'Corroborated',
-  interpretation: 'Interpretation',
-  estimate: 'Approximate',
-  unverified_assertion: 'Unverified',
-}
-
 /**
  * The island's control for time, along the bottom of the map: every year from the 1879 chart to
  * today on one long ruler (components/year-ruler.tsx) that slides under a marker, with the years
@@ -91,7 +85,7 @@ export function IslandDock({
   const [spoken, setSpoken] = useState('')
   const standing = state.landmarks.filter((l) => l.shown === 'standing').length
   const summary = state.land
-    ? `${yearText(year)}. ${statusWord[state.land.status]}: ${landLabel(state.land)}. ${standing} of the catalogued landmarks standing.`
+    ? `${yearText(year)}. ${statusWord[state.land.status]}: ${landLabel(state.land)}. ${standing} landmarks standing.`
     : yearText(year)
   useEffect(() => {
     const timer = setTimeout(() => setSpoken(summary), 350)
@@ -131,7 +125,7 @@ export function IslandDock({
       <button
         className="dockRecord"
         aria-label={state.previous ? `Previous dated record, ${yearText(state.previous)}` : 'No earlier record'}
-        title="Previous dated record (Page Up)"
+        title="Back to the last marked year (Page Up)"
         disabled={!state.previous}
         onClick={() => state.previous && choose(state.previous)}
       >
@@ -154,10 +148,10 @@ export function IslandDock({
         <div className="dockLegend" aria-hidden="true">
           <span className="dockKey">
             <span>
-              <i className="map" /> Dated map of the land
+              <i className="map" /> Map of the land
             </span>
             <span>
-              <i className="event" /> Dated record
+              <i className="event" /> Other records
             </span>
           </span>
         </div>
@@ -165,7 +159,7 @@ export function IslandDock({
       <button
         className="dockRecord"
         aria-label={state.next ? `Next dated record, ${yearText(state.next)}` : 'No later record'}
-        title="Next dated record (Page Down)"
+        title="On to the next marked year (Page Down)"
         disabled={!state.next}
         onClick={() => state.next && choose(state.next)}
       >
@@ -183,12 +177,12 @@ function Key({ state, compare }: { state: IslandState; compare: boolean }) {
   const land = state.land!
   const items: [string, string][] = []
   if (land.status === 'dredging') items.push(['muted', 'Natural islands'])
-  else items.push([land.status === 'inferred' ? 'inferred' : 'land', land.status === 'inferred' ? 'Inferred land' : 'Land'])
+  else items.push([land.status === 'inferred' ? 'inferred' : 'land', 'Land'])
   if (land.making.length) items.push(['making', 'Being made'])
   if (land.changes.some((c) => c.kind === 'gained')) items.push(['gained', 'Made by the next map'])
   if (land.changes.some((c) => c.kind === 'lost')) items.push(['lost', 'Water by the next map'])
   if (land.plan) items.push(['plan', '1927 plan'])
-  if (state.bridges.length) items.push(['bridge', state.bridges.some((b) => b.bridge.geometry_class === 'location_marker') ? 'Bridge (line approximate)' : 'Bridge'])
+  if (state.bridges.length) items.push(['bridge', state.bridges.some((b) => b.bridge.geometry_class === 'location_marker') ? 'Bridge, roughly placed' : 'Bridge'])
   if (compare) items.push(['today', 'Today’s coast'])
   return (
     <ul className="landKey">
@@ -203,8 +197,8 @@ function Key({ state, compare }: { state: IslandState; compare: boolean }) {
 }
 
 /**
- * The note over the map in an earlier year: the year, the kind of land drawn, its accuracy and the key
- * to its hatching. Today's island needs none: its accuracy is in the sidebar's year panel. The switches
+ * The note over the map in an earlier year: the year, the kind of land drawn and the key to its
+ * hatching. Today's island needs none. How closely the shore is known is in the year panel. The switches
  * for what is drawn on it are in the sidebar (map-layers.tsx). On a phone
  * it is not over the map: the Time sheet has the year panel, which holds the same and the key.
  */
@@ -216,7 +210,6 @@ export function LandNote({ year, compare }: { year: number; compare: boolean }) 
     <div className="mapNote landNote" data-status={land.status} data-land={land.solid.id}>
       <b>
         {yearText(year)} · {statusWord[land.status]}
-        <small> · ±{land.uncertainty} m</small>
       </b>
       <span>{landLabel(land)}</span>
       <Key state={state} compare={compare} />
@@ -224,42 +217,34 @@ export function LandNote({ year, compare }: { year: number; compare: boolean }) 
   )
 }
 
-/** Links to the sources behind an outline or a statement: the catalog's, or the map scans'. */
-export function GeoSources({ ids }: { ids: string[] }) {
-  const known = new Map([...buildoutSources, ...catalogSources].map((s) => [s.id, s]))
-  return (
-    <span className="sourceLinks">
-      {ids.map((id) => {
-        const s = known.get(id) ?? geoSource(id)
-        if (!s) return null
-        const external = s.href.startsWith('https:')
-        return (
-          <a key={id} data-source-id={id} href={external ? s.href : '/sources#' + id} title={s.title} target={external ? '_blank' : undefined} rel="noreferrer">
-            {s.title}
-            {s.date && !s.title.includes(s.date.slice(0, 4)) ? ' · ' + s.date.slice(0, 4) : ''} <ArrowUpRight size={12} />
-          </a>
-        )
-      })}
-    </span>
-  )
-}
+const known = new Map([...buildoutSources, ...catalogSources].map((s) => [s.id, s]))
+/** The sources behind an outline, a count or a statement: the catalog's, or the map scans'. */
+const sourceLinks = (ids: string[]): SourceLink[] =>
+  [...new Set(ids)].flatMap((id) => {
+    const s = known.get(id) ?? geoSource(id)
+    if (!s) return []
+    return {
+      id,
+      title: plainTitle(s.title),
+      href: s.href.startsWith('https:') ? s.href : '/sources#' + id,
+      detail: s.date && !s.title.includes(s.date.slice(0, 4)) ? s.date.slice(0, 4) : undefined,
+    }
+  })
 
 const dateOf = (c: GeoClaim) => {
-  if (!c.start) return 'Undated'
+  if (!c.start) return ''
   const [y, m, d] = c.start.split('-')
   if (c.precision === 'range' && c.end) return `${y} to ${c.end.slice(0, 4)}`
   if (!m) return y
   const month = new Date(Date.UTC(+y, +m - 1, 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' })
-  return d ? `${+d} ${month} ${y}` : `${month} ${y}`
+  return d ? `${month} ${+d}, ${y}` : `${month} ${y}`
 }
 function Statement({ claim }: { claim: GeoClaim }) {
+  const date = dateOf(claim)
   return (
     <li className="statement" data-claim-id={claim.id} data-evidence={claim.evidence_class}>
-      <small>
-        {dateOf(claim)} · {evidenceLabel[claim.evidence_class]}
-      </small>
-      <span>{claim.value}</span>
-      <GeoSources ids={claim.source_refs} />
+      {date && <small>{date}</small>}
+      <span>{statementText[claim.id] ?? claim.value}</span>
     </li>
   )
 }
@@ -272,113 +257,80 @@ function lead(state: IslandState): ReactNode {
   const nextYear = next ? (next.role === 'land' ? outlineYear(next) : +next.start!.slice(0, 4)) : null
   switch (land.status) {
     case 'today':
-      return 'Today’s shoreline from OpenStreetMap (December 2026), with the City of Tampa’s building outlines at their measured heights.'
+      return 'Today’s shoreline is from OpenStreetMap, and the buildings are the City of Tampa’s outlines at their measured heights.'
     case 'observed':
       return f.map_date
-        ? `The land as the ${f.short_source} draws it. Its shore is taken as it stood in ${outlineYear(f)}, and is within about ${f.positional_uncertainty_m} m by the map’s accuracy standard.`
-        : `${f.title}, traced by the project’s research from the ${f.short_source}. No dredging had begun: these are the natural islands.`
+        ? `The land as it stood in ${outlineYear(f)}, from a map of ${f.map_date}.`
+        : 'The natural islands, before any dredging.'
     case 'carried':
-      return `No map of the land in ${state.year} is known. The outline shown is the ${outlineYear(f)} one, carried forward${nextYear ? ` until the next record in ${nextYear}` : ''}.${
-        land.changes.length ? ' Hatching marks what the next map shows changed; when it changed between the two maps is not known.' : ''
+      return `We have no map from ${state.year}, so this is the land as it stood in ${outlineYear(f)}.${
+        land.changes.length ? ` Hatching marks what had changed by the next map${nextYear ? `, of ${nextYear}` : ''}.` : ''
       }`
     case 'dredging':
-      return 'The islands were being dredged and filled. No outline of the fill in progress is known, so the natural islands are drawn muted, the land the dredging reached by 1928 is hatched, and the 1927 plan is dashed. The statements below say how far it had come.'
+      return 'The islands were being dredged and filled. The map shows the natural islands in a muted color, the land made by 1928 hatched, and the 1927 plan as a dashed line.'
     case 'inferred':
-      return `No map of the land between 1928 and 1941 is known. The land shown is the 1942 map’s outline, less the pieces the 1927 plan does not have${
-        land.making.length ? ', which are hatched as made for the airport from June 1934' : ''
-      }.`
+      return `We have no map of the land between 1928 and 1941. This is the island on the 1942 map, without the pieces missing from the 1927 plan.${
+        land.making.length ? ' Those pieces are hatched from June 1934, when land was being made for the airport.' : ''
+      }`
   }
 }
 
 const n = (x: number) => x.toLocaleString('en-US')
 /**
- * The lots of a year: in a year with an aerial reading, how many of today's lots held a building, how
- * sure the reading is and what disagrees with it. Between two readings, the earlier one as drawn and
- * how many more the next shows built; after the last, the last, carried. Before the first, none.
+ * The lots of a year: in a year with an aerial photograph, how many of today's lots held a building.
+ * Between two photographs, the earlier one as drawn and how many more the next shows; after the
+ * last, the last. Before the first, nothing. How the lots were read is folded beneath.
  */
 function Lots({ year, span }: { year: number; span: LotSpan | null }) {
-  const years = lotSnapshots.map((r) => r.years.join('-')).join(', ')
-  if (!span) {
-    return (
-      <div className="yearLots" data-lots="none">
-        <h3>Lots</h3>
-        <p>
-          No aerial reading of the lots is known for {year}. The first is of {lotSnapshots[0].when}. Lots were read for {years}.
-        </p>
-      </div>
-    )
-  }
+  if (!span) return null
   const reading = lotSnapshots[span.at]
   const { built, vacant, unclear, notRead } = reading.counts
-  const fdot = reading.image.startsWith('FDOT')
-  const method = (
-    <p className="yearLotsMethod">
-      <span className="evidence">{evidenceLabel.interpretation}</span> A model trained on lots read by eye agreed with those
-      readings {reading.agreement}% of the time. The photograph was fitted to today’s street corners within about{' '}
-      {reading.registration_m} m. The lines are today’s lot lines, drawn for every reading: they are not the lots of the time,
-      and no building’s shape is drawn. {fdot ? 'The photograph is not shown until FDOT’s terms for reuse are known.' : 'The photograph itself is not shown here.'}
-    </p>
-  )
-  const conflicts = reading.conflicts.map((c) => (
-    <p key={c.id} className="yearLotsConflict" data-conflict-id={c.id}>
-      Disagreement: {c.title}. {c.status}
-    </p>
-  ))
-  if (span.kind === 'between') {
-    const next = lotSnapshots[span.next]
-    const step = lotStep(span.at)!
-    return (
-      <div className="yearLots" data-lots={reading.id} data-next={next.id} data-span="between">
-        <h3>Lots in {year}</h3>
-        <p>
-          No aerial photograph of {year} has been read. The map shows the lots as the {reading.image} read them, {reading.when}:{' '}
-          <b>{n(step.kept)}</b> built, {n(vacant)} empty and {n(unclear)} that could not be told.
-        </p>
-        <p className="yearLotsCount">
-          <b>{n(step.gained)}</b> more were built by {next.when}, the next reading, drawn in gold. When each was built between the two
-          is not known, so none is counted for {year}.
-        </p>
-        {method}
-        {conflicts}
-        <GeoSources ids={[...new Set([...reading.claim.source_refs, ...next.claim.source_refs])]} />
-      </div>
-    )
-  }
-  if (span.kind === 'after') {
-    return (
-      <div className="yearLots" data-lots={reading.id} data-span="after">
-        <h3>Lots in {year}</h3>
-        <p>
-          No aerial photograph after {reading.when} has been read. The map shows the lots as that one read them: <b>{n(built)}</b>{' '}
-          built, {n(vacant)} empty and {n(unclear)} that could not be told. Today’s measured buildings are drawn for {lastYear} only.
-        </p>
-        {method}
-        <GeoSources ids={reading.claim.source_refs} />
-      </div>
-    )
-  }
+  const next = span.kind === 'between' ? lotSnapshots[span.next] : undefined
   const [low, high] = builtRange(reading.counts)
+  const taken = usDate(reading.when)
   return (
-    <div className="yearLots" data-lots={reading.id} data-span="reading">
-      <h3>Lots in {reading.when}</h3>
-      <p className="yearLotsCount" data-claim-id={reading.claim.id}>
-        <b>
-          {n(low)} to {n(high)}
-        </b>{' '}
-        of today’s {n(lotTotal(reading.counts))} lots held a building
-      </p>
-      <p>
-        Read from the {reading.image}, {reading.when}: {n(built)} lots built, {n(vacant)} empty and {n(unclear)} that could not be
-        told{notRead ? `, among them ${notRead} large parcels the reading left out` : ''}.
-      </p>
-      {method}
-      {conflicts}
-      <GeoSources ids={reading.claim.source_refs} />
+    <div className="yearLots" data-lots={reading.id} data-next={next?.id} data-span={span.kind}>
+      <h3>Built lots in {span.kind === 'reading' ? year : reading.years[0]}</h3>
+      {span.kind === 'reading' ? (
+        <p className="yearLotsCount" data-claim-id={reading.claim.id}>
+          <b>
+            {n(low)} to {n(high)}
+          </b>{' '}
+          of today’s {n(lotTotal(reading.counts))} lots held a building
+        </p>
+      ) : (
+        <p>
+          {next ? `We have no aerial photograph of ${year}` : 'This is the last aerial photograph we have read'}, so the map
+          shows the lots as they were in {reading.years[0]}. <b>{n(next ? lotStep(span.at)!.kept : built)}</b> had a building.
+        </p>
+      )}
+      {next && (
+        <p className="yearLotsCount">
+          <b>{n(lotStep(span.at)!.gained)}</b> more had one by {usDate(next.when)}, drawn in gold.
+        </p>
+      )}
+      <Reveal label="How the lots were counted">
+        <p>
+          The lots were read from an aerial photograph ({reading.image}, {taken}): {n(built)} built, {n(vacant)} empty and{' '}
+          {n(unclear)} too hard to read{notRead ? `, including ${notRead} large parcels that were left out` : ''}.
+        </p>
+        <p>
+          A computer model did the reading. It agreed with lots read by eye {reading.agreement}% of the time. The photograph
+          was lined up with today’s street corners to within about {Math.round(reading.registration_m)} m. The map uses today’s lot lines
+          and does not show the shape of any building. The photograph itself is not shown here.
+        </p>
+        {reading.conflicts.map((c) => (
+          <p key={c.id} className="yearLotsConflict" data-conflict-id={c.id}>
+            {lotConflictText[c.id] ?? c.title}
+          </p>
+        ))}
+      </Reveal>
+      <ViewSources items={sourceLinks([...reading.claim.source_refs, ...(next?.claim.source_refs ?? [])])} />
     </div>
   )
 }
 
-/** The city directories' island-wide counts, 1931 to 1961, to the year shown: secondary, and labelled so. */
+/** The city directories' island-wide counts, 1931 to 1961, to the year shown. */
 const lastCount = directoryCounts.at(-1)?.year ?? 0
 const countsUntil = lotSnapshots.find((r) => r.years[0] > lastCount)?.years[0] ?? lastYear
 function Directories({ year }: { year: number }) {
@@ -386,31 +338,30 @@ function Directories({ year }: { year: number }) {
   if (!rows.length || year >= countsUntil) return null
   return (
     <div className="yearDirectories" data-directories={rows.length}>
-      <h3>Counted in city directories</h3>
+      <h3>Counted in the city directories</h3>
       <ul>
         {rows.map((r, i) => (
           <li key={r.year} className={i === rows.length - 1 ? 'latest' : undefined} data-claim-id={r.claims[0]}>
-            <b>{r.year}</b> <span>{r.count}</span>
+            <b>{r.year}</b> <span>{directoryCount(r.count)}</span>
           </li>
         ))}
       </ul>
-      <p className="yearLotsMethod">
-        <span className="evidence">{evidenceLabel.unverified_assertion}</span> Secondary counts from the Tampa city directories,
-        tabulated by Rodney Kite-Powell. They count listed addresses, not buildings standing, and are not the lot readings.
-      </p>
-      <GeoSources ids={[...new Set(rows.flatMap((r) => r.sources))]} />
+      <ViewSources items={sourceLinks(rows.flatMap((r) => r.sources))}>
+        <p>
+          Rodney Kite-Powell made these counts from the Tampa city directories. They count listed addresses, so they do not
+          match the lots on the map.
+        </p>
+      </ViewSources>
     </div>
   )
 }
 
-/** The year panel: what Davis Islands was in the year shown, and what that rests on. */
+/** The year panel: what Davis Islands was in the year shown. How it is drawn, and from what, is folded. */
 export function YearPanel({ year, compare, children }: { year: number; compare: boolean; children?: ReactNode }) {
   const state = islandState(year)
   const land = state.land
   if (!land) return null
   const standing = state.landmarks.filter((l) => l.shown === 'standing')
-  const lost = state.landmarks.filter((l) => l.shown === 'lost')
-  const unbuilt = state.landmarks.filter((l) => l.shown === 'unbuilt')
   const unsure = standing.filter((l) => l.ground === 'water')
   const changed = state.landmarks.filter((l) => l.changed)
   // Statements: the dredging, the inferred land and the airport works while they last, a bridge in
@@ -437,45 +388,30 @@ export function YearPanel({ year, compare, children }: { year: number; compare: 
           <Key state={state} compare={compare} />
         </div>
       )}
-      <dl className="yearFacts">
-        <div>
-          <dt>{land.status === 'dredging' ? 'Natural islands' : 'Land drawn'}</dt>
-          <dd>
-            {acres(land.acres)} acres
-            {land.madeAcres !== null && !today && <small>{acres(land.madeAcres)} of them made since 1921</small>}
-            {land.status === 'dredging' && (
-              <small>
-                About {acres(land.making[0]?.area_acres ?? 0)} acres by 1928, inferred. How much stood at this date is not known.
-              </small>
-            )}
-          </dd>
-        </div>
-        <div>
-          <dt>Shoreline accuracy</dt>
-          <dd>±{land.uncertainty} m</dd>
-        </div>
-        <div>
-          <dt>Catalogued landmarks</dt>
-          <dd>
-            {standing.length} standing
-            <small>
-              {lost.length} gone · {unbuilt.length} not yet built, of {state.landmarks.length} in the catalog
-            </small>
-          </dd>
-        </div>
-      </dl>
-      <p className="yearCaveat">
-        Areas are of the outline drawn, measured in Florida Albers. Landmark counts are the project’s catalog, not a census of
-        buildings.
+      <p className="yearFact">
+        {land.status === 'dredging' ? (
+          <>
+            The two natural islands came to about <b>{acres(land.acres)} acres</b>.
+          </>
+        ) : (
+          <>
+            Davis Islands {today ? 'is' : 'was'} about <b>{acres(land.acres)} acres</b>
+            {land.madeAcres !== null && !today && `, with ${acres(land.madeAcres)} of them made since 1921`}.
+          </>
+        )}
       </p>
-      {(state.bridges.some((b) => b.opened) || state.bridgesEnded.length > 0 || changed.length > 0 || land.changes.length > 0 || unsure.length > 0) && (
+      {standing.length > 0 && !today && (
+        <p className="yearFact">
+          <b>{standing.length}</b> of the {state.landmarks.length} landmarks on our map {standing.length === 1 ? 'was' : 'were'} standing.
+        </p>
+      )}
+      {(state.bridges.some((b) => b.opened) || state.bridgesEnded.length > 0 || changed.length > 0 || land.changes.length > 0) && (
         <ul className="yearChanges">
           {state.bridges
             .filter((b) => b.opened)
             .map((b) => (
               <li key={b.bridge.id} data-bridge={b.bridge.id}>
                 Opened: {b.bridge.title}
-                {b.bridge.geometry_class === 'location_marker' && ' (its line is approximate)'}
               </li>
             ))}
           {state.bridgesEnded.map((b) => (
@@ -490,13 +426,8 @@ export function YearPanel({ year, compare, children }: { year: number; compare: 
           ))}
           {land.changes.map((c) => (
             <li key={c.id} data-change={c.id}>
-              {c.kind === 'gained' ? 'Made' : 'Lost to water'} by the {outlineYear(geoFeature(c.to!))} map: {acres(c.area_acres ?? 0)} acres in{' '}
-              {c.pieces.length} {c.pieces.length === 1 ? 'place' : 'places'}, date unknown
-            </li>
-          ))}
-          {unsure.map((l) => (
-            <li key={l.landmark.slug} className="unsure" data-landmark={l.landmark.slug}>
-              Uncertain: {l.landmark.name} is dated to this year, but the land drawn here has water at its point.
+              {c.kind === 'gained' ? 'Made' : 'Lost to water'} by {outlineYear(geoFeature(c.to!))}: {acres(c.area_acres ?? 0)} acres in {c.pieces.length}{' '}
+              {c.pieces.length === 1 ? 'place' : 'places'}
             </li>
           ))}
         </ul>
@@ -505,7 +436,7 @@ export function YearPanel({ year, compare, children }: { year: number; compare: 
       {!today && <Directories year={year} />}
       {statements.length > 0 && (
         <>
-          <h3>Dated statements</h3>
+          <h3>What the records say</h3>
           <ul className="yearStatements">
             {statements.map((c) => (
               <Statement key={c.id} claim={c} />
@@ -514,31 +445,41 @@ export function YearPanel({ year, compare, children }: { year: number; compare: 
         </>
       )}
       {children}
-      <details className="yearMethod">
-        <summary>How this year is drawn</summary>
-        <p>{land.solid.method}</p>
-        {land.solid.depicted_basis && <p>Date of the land shown: {land.solid.depicted_basis}</p>}
-        {land.solid.shoreline_definition && <p>Shoreline: {land.solid.shoreline_definition}</p>}
-        {land.solid.positional_uncertainty_note && <p>{land.solid.positional_uncertainty_note}</p>}
-        {land.making.map((m) => (
-          <p key={m.id}>
-            {m.title}: {m.method}
-          </p>
-        ))}
-        {land.plan && (
+      <Reveal label={today ? 'How the map is drawn' : 'How this year is drawn'} className="yearMethod">
+        <p>The shoreline is drawn to within about {land.uncertainty} m. Acres are measured from the outline drawn.</p>
+        {land.status === 'dredging' && (
           <p>
-            {land.plan.title}: {land.plan.note} {land.plan.method} About ±{land.plan.positional_uncertainty_m} m where it
-            fits: {spatial.rms} m RMS on the closest 70% of the modern coast, {spatial.allRms} m across all points.
+            The hatched land is about {acres(land.making[0]?.area_acres ?? 0)} acres, all that had been made by 1928. We have no
+            outline of how far the work had come in {year}.
           </p>
         )}
-        <p>
-          A year is drawn as it stood on 31 December. An outline is used for the years its source depicts and carried forward,
-          labelled, until the next record; a later outline is never drawn for an earlier year. Buildings before 2026 are not
-          drawn island-wide, because no outline or height of them is known: from November 1938 the lots read on aerial
-          photographs are drawn instead, and dated landmarks and records stand as pins.
-        </p>
-        {sourceIds.length > 0 && <GeoSources ids={sourceIds} />}
-      </details>
+        {unsure.map((l) => (
+          <p key={l.landmark.slug} data-landmark={l.landmark.slug}>
+            {l.landmark.name} was here by {year}, though the outline drawn here shows water at its spot.
+          </p>
+        ))}
+        {!today && (
+          <p>
+            Each year is drawn as it stood on December 31, from the last map made by then. We know the shapes and heights of
+            the buildings only for today, so earlier years show landmarks as pins and, from November 1938, the lots that had a
+            building.
+          </p>
+        )}
+        {[land.solid, ...(land.plan ? [land.plan] : [])].map(
+          (f) => outlineMethod[f.id] && <p key={f.id}>{outlineMethod[f.id]}</p>,
+        )}
+        {land.plan && (
+          <p>
+            Where it fits, the dashed line is within about {land.plan.positional_uncertainty_m} m ({spatial.rms} m RMS on the
+            closest 70% of the shore, {spatial.allRms} m across all points).
+          </p>
+        )}
+      </Reveal>
+      <ViewSources items={sourceLinks([...sourceIds, ...statements.flatMap((c) => c.source_refs)])}>
+        {statements.some((c) => c.evidence_class === 'unverified_assertion') ? (
+          <p>Some of the statements above have not been checked against an original record.</p>
+        ) : undefined}
+      </ViewSources>
     </section>
   )
 }

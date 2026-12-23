@@ -18,8 +18,8 @@ test('find a known address, restore a historical link and inspect the place reco
   await expect(page).toHaveURL(/year=1952/)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Bay Isle Commercial Building' })).toBeVisible()
-  await page.getByRole('link', { name: 'Full place record' }).click()
-  await expect(page.getByText(/Martin L. Hampton/)).toBeVisible()
+  await page.getByRole('link', { name: 'More about this place' }).click()
+  await expect(page.getByText(/Martin L. Hampton/).first()).toBeVisible()
   await page.getByRole('link', { name: /The storefronts of East Davis/ }).click()
   await page.getByRole('link', { name: /Open 1952/ }).click()
   await expect(page.getByRole('button', { name: '1952', exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -45,7 +45,7 @@ test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
   await page.goto('/village')
   await expect(page.getByRole('button', { name: 'Zoom in' })).toBeVisible()
   const box = (await stage.boundingBox())!
-  const chosen = page.getByText(/Mapped footprint|Measured building|Surveyed outline|Village building/)
+  const chosen = page.getByText(/On today’s map|Village building/)
   // Sample a short transect across the mapped Village blocks.
   for (const [x, y] of [
     [0.61, 0.62],
@@ -72,14 +72,13 @@ test('orbit, zoom and select from the live WebGL scene', async ({ page }) => {
 test('Village distinguishes historical addresses and dated sightings', async ({ page }) => {
   await page.goto('/village')
   const legend = page.locator('.legend')
-  await expect(legend.getByText(/A sighting does not establish continuous operation/)).toBeVisible()
   const dock = page.locator('.timeDock')
   await dock.getByRole('button', { name: 'Past' }).click()
   await expect(legend.getByText('Davis Island Super Market').first()).toBeVisible()
   await expect(legend.getByText(/February 28, 1952/).first()).toBeVisible()
-  await legend.getByLabel('Observation year').selectOption('1927')
+  await legend.getByLabel('Early photographs, by year').selectOption('1927')
   await expect(legend.getByRole('heading', { name: 'Davis Islands Garage' })).toBeVisible()
-  // The businesses on record in 1927. A building's own title, such as Davis Islands Pharmacy, stays on its row.
+  // The businesses of 1927. A building's own title, such as Davis Islands Pharmacy, stays on its row.
   const snapshot = legend.locator('.villageSnapshot')
   await expect(snapshot.getByText('Davis Island Super Market')).toHaveCount(0)
   await expect(snapshot.getByText('Davis Islands Pharmacy')).toHaveCount(0)
@@ -94,7 +93,7 @@ test('failed dataset leaves an accessible directory', async ({ page }) => {
   await page.getByRole('link', { name: 'Browse the directory' }).click()
   await page.getByRole('searchbox').fill('pool')
   await page.locator('[data-place-row="roy-jenkins-pool"]').getByRole('link', { name: /^Roy Jenkins Pool(?! on the 3D map)/ }).click()
-  await expect(page.getByRole('heading', { name: 'Research record' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'History', exact: true })).toBeVisible()
 })
 test('mobile navigation and reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -119,10 +118,10 @@ test('changing periods replaces modern details with the historical evidence and 
   page,
 }) => {
   await page.goto('/explore?place=roy-jenkins-pool&year=2026')
-  await expect(page.getByText(/Architecture and deck details are illustrative/)).toBeVisible()
+  await expect(page.getByText(/deck, towers and landscaping are illustrative/)).toBeVisible()
   await toRecord(page, '1927')
   await expect(page.locator('.panel')).toHaveCount(0)
-  // The map note says what the land is and how accurate it is; the year panel says how it is drawn.
+  // The map note says what the land is; the year panel says how it is drawn and how closely.
   const key = page.locator('.landNote')
   await expect(key).toContainText('1927')
   await expect(key).toContainText('Being dredged and filled')
@@ -132,13 +131,14 @@ test('changing periods replaces modern details with the historical evidence and 
   await year.getByText('How this year is drawn').click()
   await expect(year).toContainText('11.5 m RMS')
   await expect(year).toContainText('A plan is not proof')
-  await expect(year.locator('[data-source-id="src-0023"]').first()).toHaveAttribute('href', /^https:/)
+  await expect(year.locator('[data-source-id="src-0023"] a').first()).toHaveAttribute('href', /^https:/)
   await toRecord(page, '1879')
-  await expect(key).toContainText('±40 m')
-  await expect(page.getByRole('heading', { name: 'Depot Key' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Grassy Island' })).toBeVisible()
+  await expect(year).toContainText('within about 40 m')
+  await expect(page.getByRole('heading', { name: 'The two natural islands' })).toBeVisible()
+  await expect(page.locator('.periodRecord')).toContainText('Depot Key')
+  await expect(page.locator('.periodRecord')).toContainText('Grassy Island')
   await toRecord(page, '1921')
-  await expect(key).toContainText('±50 m')
+  await expect(year).toContainText('within about 50 m')
   await expect(page.locator('.periodRecord')).toContainText('unnamed on the map')
 })
 test('hotel accounts, the conflicting caption and dates stay readable without a map', async ({
@@ -161,7 +161,7 @@ test('hotel accounts, the conflicting caption and dates stay readable without a 
   await page.getByRole('link', { name: 'Browse dated business records' }).click()
   await expect(page.locator('article.businessRecord')).toHaveCount(5)
   await expect(page.locator('.unitRow')).toHaveCount(2)
-  await expect(page.locator('#occ-0002')).toContainText('Date unknown')
+  await expect(page.locator('#occ-0002')).toContainText('August 2, 1926')
   await expect(page.locator('#occ-0004')).toContainText('115 Davis Boulevard')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
 })
@@ -173,10 +173,10 @@ test('business search goes to the matching occupancy, including businesses witho
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('searchbox').fill('Stone & Webster')
-  // The island timeline's Stone & Webster card is found too: the business is the Village records link.
+  // The island timeline's Stone & Webster card is found too: the business is the Early businesses link.
   await expect(
     dialog.getByRole('link', { name: /Stone & Webster/ }).and(dialog.locator('a[href^="/village/records"]')),
-  ).toContainText('Unverified')
+  ).toContainText('Bay Isle Commercial Building')
   await dialog.getByRole('searchbox').fill('Palmerin')
   await dialog.getByRole('link', { name: /Palmerin Hotel/ }).click()
   await expect(page).toHaveURL(/village\/records#occ-0003$/)

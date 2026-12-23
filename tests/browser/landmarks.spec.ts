@@ -49,7 +49,7 @@ test('a hero pin opens the landmark story on the homepage, with its photograph c
   await expect(drawer.locator('.pcLead .pcMissing')).toContainText('Photograph unavailable here')
   await expect(drawer.locator('.pcLead .pcCaption')).not.toBeEmpty()
   await expect(drawer.getByRole('link', { name: 'Fly to on 3D map' })).toHaveAttribute('href', '/explore?landmark=roy-jenkins-pool')
-  await expect(drawer.getByRole('link', { name: 'Read the place record' })).toHaveAttribute('href', /^\/places\//)
+  await expect(drawer.getByRole('link', { name: 'More about this place' })).toHaveAttribute('href', /^\/places\//)
   // Escape closes it and returns to the pin.
   await page.keyboard.press('Escape')
   await expect(drawer).toHaveCount(0)
@@ -212,7 +212,7 @@ test('pins follow the year: unbuilt landmarks stand aside and lost ones stand un
 test('a lost landmark can be seen in the last mapped year it stood, and again today', async ({ page }) => {
   await page.goto('/explore?landmark=davis-islands-coliseum')
   const drawer = page.locator('[data-landmark-drawer="davis-islands-coliseum"]')
-  await expect(drawer.locator('[data-year-note]')).toContainText('Gone by 2026: demolished 1967')
+  await expect(drawer.locator('[data-year-note]')).toContainText('Gone by 2026. It was demolished in 1967')
   await expect(page.locator('[data-lm-pin="davis-islands-coliseum"]')).toHaveAttribute('data-state', 'lost')
   // 1954 is the last year it stood whose land is drawn from a map of the time.
   await drawer.getByRole('button', { name: 'See it in 1954' }).click()

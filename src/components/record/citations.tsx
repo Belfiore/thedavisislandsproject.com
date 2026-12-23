@@ -126,7 +126,7 @@ export function Cite({ ids }: { ids?: readonly string[] | null }) {
     b - a >= 2
       ? [link(a, `${a}–${b}`, citeLabel(numbers.filter((n) => n >= a && n <= b)))]
       : (a === b ? [a] : [a, b]).map((n) =>
-          link(n, String(n), `Source ${n}`, scope.sources[n - 1]?.title),
+          link(n, String(n), `Source ${n}`, plainTitle(scope.sources[n - 1]?.title ?? '')),
         ),
   )
   return (
@@ -145,10 +145,14 @@ export function Cite({ ids }: { ids?: readonly string[] | null }) {
   )
 }
 
+/** A source's title as printed, with a middle dot where the catalog joins two parts with a dash. */
+const plainTitle = (title: string) => title.replace(/\s*\u2014\s*/g, ' · ')
+
 /** One source in the numbered list. */
 function Note({ s, n }: { s: RecordSource; n: number }) {
   const scope = useContext(CitationContext)!
   const byline = sourceByline(s)
+  const title = plainTitle(s.title)
   const here = scope.active === n
   return (
     <li
@@ -165,11 +169,11 @@ function Note({ s, n }: { s: RecordSource; n: number }) {
         <span className="rdNoteTitle">
           {s.url ? (
             <a href={s.url} target="_blank" rel="noreferrer">
-              {s.title} <ArrowUpRight size={13} aria-hidden="true" />
+              {title} <ArrowUpRight size={13} aria-hidden="true" />
               <span className="visuallyHidden"> (opens in a new tab)</span>
             </a>
           ) : (
-            s.title
+            title
           )}
         </span>
         {byline && <small>{byline}</small>}
@@ -187,15 +191,18 @@ function Note({ s, n }: { s: RecordSource; n: number }) {
 }
 
 /**
- * "Sources & references (8)", folded at the foot of the record. Opening a citation opens it. A
- * record with no source draws nothing.
+ * "View sources (8)", folded at the foot of the record. Opening a citation opens it. A record with
+ * no source draws nothing. `unchecked`: parts of the record rest on a source research has not
+ * checked, which is said here and nowhere on the reading surface.
  */
 export function SourceNotes({
   children,
-  title = 'Sources & references',
+  title = 'View sources',
+  unchecked = false,
 }: {
   children?: ReactNode
   title?: string
+  unchecked?: boolean
 }) {
   const scope = useContext(CitationContext)
   if (!scope || !scope.sources.length) return null
@@ -210,6 +217,7 @@ export function SourceNotes({
         {title} ({scope.sources.length})
       </summary>
       {children}
+      {unchecked && <p>Parts of this account have not been checked against an original record.</p>}
       <ol className="rdNotes">
         {scope.sources.map((s, i) => (
           <Note key={s.id} s={s} n={i + 1} />

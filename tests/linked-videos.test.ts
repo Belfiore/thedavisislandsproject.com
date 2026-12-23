@@ -7,6 +7,7 @@ import {
   airportVideos,
   c17Videos,
   houseSaleVideos,
+  leadOf,
   stormVideos,
   thenAndNowVideos,
   videoGroupsFor,
@@ -87,6 +88,14 @@ test('linked videos stay on their hosts, and Flower of Tampa is not treated as D
   })
   assert.doesNotMatch(blob, /hF1APfoNbgo|Flower of Tampa|floridamemory.com\/items\/show\/232433/)
   assert.equal(videosForPlace('peter-o-knight-airport', 'peter-o-knight-airport'), airportVideos)
+})
+
+test('an Island Story keeps its own introduction to a video other pages share', () => {
+  assert.match(leadOf(c17Videos, 'an-airport-on-the-bay'), /this site does not copy them/)
+  assert.match(leadOf(houseSaleVideos, '1926-real-estate-bust'), /this site does not copy it/)
+  assert.match(leadOf(villageTourVideos, 'east-davis-boulevard'), /this site does not copy it/)
+  for (const group of [c17Videos, houseSaleVideos, villageTourVideos, airportVideos, stormVideos])
+    assert.doesNotMatch(leadOf(group), /this site does not copy/)
 })
 
 test('the C-17 story stays the existing essay and now points at the map event', () => {

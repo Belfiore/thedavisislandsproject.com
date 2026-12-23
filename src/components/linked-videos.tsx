@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
-import { videoGroupsFor, videoGroupsForPlace, type VideoGroup } from '@/content/linked-videos'
+import { leadOf, videoGroupsFor, videoGroupsForPlace, type VideoGroup } from '@/content/linked-videos'
 import { LinkedVideoPlayer } from './linked-video-player'
 import './linked-videos.css'
 
@@ -23,7 +23,7 @@ function VideoSection({
       data-video-group={record.videos[0]?.id}
     >
       <h3 id={headingId}>{record.heading}</h3>
-      <p className="linkedVideosLead">{record.lead}</p>
+      <p className="linkedVideosLead">{leadOf(record, slug)}</p>
       {featured?.youtubeId && <LinkedVideoPlayer youtubeId={featured.youtubeId} title={featured.title} />}
       <ul>
         {record.videos.map((video) => (

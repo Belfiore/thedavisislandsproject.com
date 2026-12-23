@@ -59,8 +59,9 @@ test('link-only items stay links, and the unconfirmed films are not embedded', a
   await expect(page.getByRole('link', { name: /downtown airport story/ })).toBeVisible()
   await page.goto('/places/tampa-general-hospital')
   await expect(page.getByRole('link', { name: /Tampa Municipal Hospital opened/ })).toBeVisible()
-  await expect(page.locator('.deck')).toContainText('opening bed count is still unsettled')
-  await expect(page.locator('.deck')).not.toContainText('186 beds')
+  // Sources differ on how many beds it opened with, so the page gives no number.
+  await expect(page.locator('.deck')).toContainText('Tampa Municipal Hospital')
+  await expect(page.locator('.deck')).not.toContainText(/\d+ beds/)
 })
 
 test('a failed library photograph keeps its credit and a plain fallback', async ({ page }) => {

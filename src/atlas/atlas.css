@@ -693,11 +693,6 @@ canvas:focus-visible {
 .moments,
 .stays,
 .tenantRows,
-.levels {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .moment,
 .stay {
   display: grid;
@@ -738,10 +733,6 @@ canvas:focus-visible {
   vertical-align: 1px;
   white-space: nowrap;
 }
-.classTag.estimate,
-.classTag.interpretation {
-  border-style: dashed;
-}
 .tenantRows button {
   display: flex;
   justify-content: space-between;
@@ -781,33 +772,6 @@ canvas:focus-visible {
   color: var(--ink);
   background: none;
   border: 1px dashed var(--muted);
-}
-.levels {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 14px;
-  margin: 4px 0 10px;
-}
-.levels li {
-  display: flex;
-  flex-direction: column;
-  font-size: 13px;
-  color: var(--ink);
-  padding-left: 9px;
-  border-left: 2px solid var(--ink);
-}
-.levels em {
-  font-style: normal;
-  font-size: 12px;
-  color: var(--muted);
-}
-.levels .approximate {
-  border-left-style: dashed;
-  border-color: var(--accent);
-}
-.levels .unknown {
-  border-left-style: dotted;
-  border-color: var(--muted);
 }
 .sourceLinks.matched {
   display: flex;
@@ -905,11 +869,6 @@ canvas:focus-visible {
 .surge strong {
   color: var(--ink);
 }
-.classTag.measured {
-  color: #fff;
-  background: var(--ink);
-  border-color: var(--ink);
-}
 .surgeButtons {
   display: flex;
   gap: 8px;
@@ -936,9 +895,6 @@ canvas:focus-visible {
   font-size: 0.8rem;
   line-height: 1.4;
   color: var(--muted);
-}
-.sharedWalls .classTag {
-  margin-right: 0.3rem;
 }
 
 /* The Village list: every building, in the order they stand along the street. */
@@ -1489,20 +1445,6 @@ canvas:focus-visible {
   gap: 0 12px;
   padding: 5px 0;
   border-top: 1px solid var(--line);
-  font-size: 13px;
-}
-.gaps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 0;
-}
-.gaps li {
-  padding: 4px 11px;
-  border: 1px dashed var(--muted);
-  border-radius: 14px;
   font-size: 13px;
 }
 .otherRecords,
@@ -2118,40 +2060,8 @@ canvas:focus-visible {
   margin: 18px 0 6px;
 }
 .yearLead,
-.yearCaveat,
 .yearMethod p {
   font-size: 15px;
-  color: var(--muted);
-}
-.yearCaveat {
-  font-size: 13px;
-  margin-top: 6px;
-}
-.yearFacts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 14px 0 0;
-}
-.yearFacts div {
-  padding: 9px 10px;
-  border-radius: 8px;
-  background: #fffdf7;
-  border: 1px solid var(--line);
-}
-.yearFacts dt {
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.yearFacts dd {
-  margin: 2px 0 0;
-  font: 500 18px/1.25 var(--serif);
-}
-.yearFacts small {
-  display: block;
-  font: 400 12px/1.35 var(--sans);
   color: var(--muted);
 }
 .yearLots {
@@ -2168,22 +2078,16 @@ canvas:focus-visible {
   font: 500 21px/1.2 var(--serif);
   color: var(--ink);
 }
-.yearLots .yearLotsMethod,
-.yearLots .yearLotsConflict {
-  font-size: 13px;
-  color: var(--muted);
-}
-.yearLots .yearLotsMethod .evidence {
-  font-weight: 600;
-  color: var(--ink);
-  margin-right: 4px;
-}
 .yearLots .yearLotsConflict {
   padding-left: 10px;
   border-left: 3px solid var(--gold);
 }
 .yearLots .sourceLinks a {
   font-size: 12px;
+}
+.yearFact {
+  margin: 12px 0 0;
+  font-size: 15px;
 }
 .yearChanges,
 .yearStatements {
@@ -2197,9 +2101,6 @@ canvas:focus-visible {
   margin-bottom: 6px;
   font-size: 14px;
 }
-.yearChanges li.unsure {
-  border-left-color: var(--gold);
-}
 .yearStatements li {
   display: grid;
   gap: 2px;
@@ -2210,9 +2111,6 @@ canvas:focus-visible {
 .yearStatements small {
   font-size: 12px;
   color: var(--muted);
-}
-.yearStatements li[data-evidence='unverified_assertion'] small {
-  color: var(--accent);
 }
 .yearStatements .sourceLinks a,
 .yearMethod .sourceLinks a {
@@ -2229,11 +2127,6 @@ canvas:focus-visible {
 .yearMethod .sourceLinks {
   display: grid;
   gap: 4px;
-}
-@media (max-width: 1100px) {
-  .yearFacts {
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 740px) {
   .landNote {

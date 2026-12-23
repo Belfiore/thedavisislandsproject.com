@@ -11,15 +11,9 @@ import { useRecordView } from './drawer'
 export type Passage = {
   text: ReactNode
   cite?: readonly string[]
-  /** "Unverified", "Recollection": shown after the text when the evidence is not verified. */
-  qualifier?: string
+  /** Research has not checked this against an original record. Said once, inside View sources. */
+  unchecked?: boolean
   key?: string
-}
-
-/** A short word on the strength of a statement. Verified statements carry none. */
-export function Qualifier({ children, tone }: { children?: ReactNode; tone?: string }) {
-  if (!children) return null
-  return <span className={'rdQualifier' + (tone ? ' ' + tone : '')}>{children}</span>
 }
 
 /** The record's opening paragraphs, directly under its photographs. */
@@ -33,12 +27,6 @@ export function Overview({ passages, more }: { passages: Passage[]; more?: Passa
         <p key={p.key ?? i} className={i === 0 ? 'lmIntro' : undefined}>
           {p.text}
           <Cite ids={p.cite} />
-          {p.qualifier && (
-            <>
-              {' '}
-              <Qualifier>{p.qualifier}</Qualifier>
-            </>
-          )}
         </p>
       ))}
     </div>
@@ -100,7 +88,6 @@ export type Fact = {
   label: string
   value: ReactNode
   cite?: readonly string[]
-  qualifier?: string
   note?: ReactNode
 }
 /** Labelled facts, two columns where there is room. */
@@ -115,12 +102,6 @@ export function Facts({ facts, className = '' }: { facts: Fact[]; className?: st
           <dd>
             {f.value}
             <Cite ids={f.cite} />
-            {f.qualifier && (
-              <>
-                {' '}
-                <Qualifier>{f.qualifier}</Qualifier>
-              </>
-            )}
             {f.note && <small>{f.note}</small>}
           </dd>
         </div>
@@ -133,7 +114,6 @@ export type Moment = {
   date: string
   text: ReactNode
   cite?: readonly string[]
-  qualifier?: string
   /** Up to the map's year: drawn filled. */
   past?: boolean
   key?: string
@@ -149,12 +129,6 @@ export function Timeline({ moments, label }: { moments: Moment[]; label?: string
           <span>
             {m.text}
             <Cite ids={m.cite} />
-            {m.qualifier && (
-              <>
-                {' '}
-                <Qualifier>{m.qualifier}</Qualifier>
-              </>
-            )}
           </span>
         </li>
       ))}
@@ -262,7 +236,7 @@ export function Disclosure({
   )
 }
 
-/** The foot of a record: its research notes, then its sources, each folded. */
+/** The foot of a record: its technical notes, then its sources, each folded. */
 export function RecordFoot({ children }: { children: ReactNode }) {
   return <div className="lmDisclosures rdFoot">{children}</div>
 }
