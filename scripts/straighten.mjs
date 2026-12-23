@@ -185,5 +185,8 @@ function within(faces, outline, band) {
     const [was, is] = [area(rings[n]), area(ring)]
     return ring.length >= 9 && Math.sign(was) === Math.sign(is) && !crosses(ring) && Math.abs(is - was) < Math.max(60000, Math.abs(was) * 0.4)
   })
-  return sound ? done : undefined
+  if (!sound) return
+  // A face that was no more than the step itself is squeezed to a sliver, and goes with the step.
+  const left = done.filter(([ring], n) => Math.abs(area(ring)) >= Math.min(2500, Math.abs(area(rings[n])) * 0.5))
+  return left.length ? left : undefined
 }
