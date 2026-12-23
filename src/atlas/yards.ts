@@ -21,6 +21,10 @@ const levels = { patio: 0.56, 'pool-deck': 0.565, court: 0.57, plaza: 0.575, ser
 const made: Record<Paved, Finish> = { concrete: 'concrete', paver: 'paver', asphalt: 'asphalt', gravel: 'gravel', shell: 'gravel', brick: 'paver', tile: 'paver', wood: 'wood', sand: 'sand', turf: 'grass', clay: 'sand' }
 /** The side of the squares the ground is cut into, in metres: a square out of the view costs nothing. */
 const square = 400
+/** How far the outlines drawn for the whole island may lie from the true ones, and the least area worth drawing there, in metres. */
+const [coarse, small] = [1.2, 20]
+/** Below so many pixels to the metre the ground is drawn for the whole island. */
+const afar = 0.65
 
 const open = (flat: Flat): XY[] => {
   const out: XY[] = []
@@ -42,6 +46,36 @@ export function inward(ring: XY[], by: number): XY[] {
     const k = Math.max(0.6, (mx * mx + my * my) / 2)
     return [p[0] + ((mx * by) / k) * way, p[1] + ((my * by) / k) * way]
   })
+}
+
+/** A line with the points left out that lie within `by` metres of it without them. A closed one keeps its two farthest corners. */
+export function eased(line: XY[], by: number, closed = false): XY[] {
+  if (line.length < (closed ? 5 : 3)) return line
+  if (closed) {
+    const far = line.reduce((m, p, i) => (Math.hypot(p[0] - line[0][0], p[1] - line[0][1]) > Math.hypot(line[m][0] - line[0][0], line[m][1] - line[0][1]) ? i : m), 0)
+    const there = eased(line.slice(0, far + 1), by),
+      back = eased([...line.slice(far), line[0]], by)
+    const out = [...there, ...back.slice(1, -1)]
+    return out.length > 2 ? out : line
+  }
+  const keep = new Uint8Array(line.length)
+  keep[0] = keep[line.length - 1] = 1
+  const spans = [[0, line.length - 1]]
+  for (let span = spans.pop(); span; span = spans.pop()) {
+    const [from, to] = span
+    const [[ax, ay], [bx, by_]] = [line[from], line[to]]
+    const long = Math.hypot(bx - ax, by_ - ay)
+    let worst = by,
+      at = 0
+    for (let i = from + 1; i < to; i++) {
+      const off = long ? Math.abs((line[i][0] - ax) * (by_ - ay) - (line[i][1] - ay) * (bx - ax)) / long : Math.hypot(line[i][0] - ax, line[i][1] - ay)
+      if (off > worst) [worst, at] = [off, i]
+    }
+    if (!at) continue
+    keep[at] = 1
+    spans.push([from, at], [at, to])
+  }
+  return line.filter((_, i) => keep[i])
 }
 
 /** Gathers the triangles of one square: place, normal, colour, and what each is made of. */
@@ -466,8 +500,16 @@ export function yards(data: Grounds) {
     standCar((a, b, c, hex) => frame.tri(a, b, c, hex), cars[i] / 10, cars[i + 1] / 10, levels.driveway, cars[i + 2], cars[i + 3], paintOf(cars[i + 4]))
   }
 
+  // For the view of the whole island, one sheet of what is broad enough to be seen from there, its curves as fine as its pixels.
+  const far = new Sheet()
+  for (const { c, s, r, h } of data.roads) far.flat(eased(open(r), coarse, true), (h ?? []).map((hole) => eased(open(hole), coarse, true)), levels.road, laidAs(s, evened(s, c)))
+  for (const { w, c, p } of data.walks) far.ribbon(eased(open(p), coarse), w / 10, levels.walk, laidAs('concrete', c ?? '#cdc9be'))
+  for (const { u, s, c, r, h } of data.paving) if (Math.abs(area(open(r))) > small) far.flat(eased(open(r), coarse, true), (h ?? []).map((hole) => eased(open(hole), coarse, true)), levels[u] ?? 0.58, laidAs(s, c))
+  for (const { k, c, r } of data.beds ?? []) if (Math.abs(area(open(r))) > small) far.flat(eased(open(r), coarse, true), [], 0.54, bedTone(k, c))
+  for (const p of data.pools) if (p.r.length >= 6) far.flat(eased(open(p.r), coarse, true), [], 0.645, poolTone(p.c))
+
   const matt = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
-  // From as far off as the whole island, a covering is finer than a pixel and only its tone is left.
+  // From as far off as the whole island a covering is finer than a pixel, and only its tone is left.
   const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const woven = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false })
   woven.onBeforeCompile = (shader) => {
@@ -514,6 +556,12 @@ export function yards(data: Grounds) {
     group.add(g)
     uprights.push(g)
   }
+  const distant = new T.Mesh(far.geometry(), plain)
+  distant.receiveShadow = true
+  distant.renderOrder = 0.25
+  distant.visible = false
+  distant.raycast = () => {}
+  group.add(distant)
   let near = false
   return {
     group,
@@ -527,13 +575,14 @@ export function yards(data: Grounds) {
      */
     detail(close: boolean, sharp = Infinity) {
       for (const f of flats) {
-        if (!close) f.whole.material = sharp < 1 ? plain : matt
         ;(close ? f.near : f.whole).userData.thin(sharp)
+        f.whole.visible = !close && sharp >= afar
       }
+      distant.visible = !close && sharp < afar
       if (close === near) return false
       near = close
       for (const g of uprights) g.visible = close
-      for (const f of flats) (f.whole.visible = !close), (f.near.visible = close)
+      for (const f of flats) f.near.visible = close
       return true
     },
     dispose() {

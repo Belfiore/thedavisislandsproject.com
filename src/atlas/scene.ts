@@ -685,11 +685,14 @@ export function start(
     }
     // Fences and pool cages are drawn once they are wider than a hair.
     if (yard?.detail(!!walk || camera.zoom >= 5, frame?.sharp)) fresh = true
-    if (lines?.detail(!!walk || camera.zoom >= 5, frame, target)) fresh = true
+    // From the street, what is farther than the haze lets through is not drawn either.
+    const about = walk ? { across: walker.reach + 20, deep: walker.reach + 20, bearing: 0, tilt: 0 } : camera.zoom >= 5 ? frame : undefined
+    const eye = walk ? walker.camera.position : target
+    if (lines?.detail(!!walk || camera.zoom >= 5, about, eye)) fresh = true
     // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.
     if (piles) piles.visible = !!walk || camera.zoom >= 2.5
     if (deck) deck.whole.visible = !(deck.near.visible = !!walk || camera.zoom >= 5)
-    if (moored?.(camera.zoom >= 5 ? frame : undefined, target)) fresh = true
+    if (moored?.(about, eye)) fresh = true
     for (const green of [greenery, trees]) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
@@ -1422,7 +1425,7 @@ export function start(
     town.add(greenery.group)
     if (grown) {
       // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.
-      trees = flora(grove(grown), 0.5, 0.0028)
+      trees = flora(grove(grown), 0.5, 0.0032)
       trees.group.name = 'Trees'
       town.add(trees.group)
     }

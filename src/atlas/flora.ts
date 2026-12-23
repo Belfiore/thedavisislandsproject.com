@@ -996,6 +996,8 @@ export const forms: Record<Kind, { models: Make[]; dot?: () => Form }> = {
 export const farOff = 700
 /** From the street: past this many metres a tree is one mass too, and past the second it stands behind too much to be seen. */
 export const [massOff, lostOff] = [380, 1500]
+/** On the street, how far off a tree can stand and still throw its shade into the ground the shadow map holds, with the sun low. */
+const shadeOff = 150
 /** The ground a view of the map shows: half its width and half its depth in metres, the bearing it is seen along, and its tilt, in degrees; and how many pixels a metre takes. */
 export type Frame = {
   across: number
@@ -1006,14 +1008,14 @@ export type Frame = {
   /** How far a shadow runs, in metres east and south for every metre of height. */
   fall?: [east: number, south: number]
 }
-/** The share of a crown's cards of leaves worth drawing at so many pixels to the metre: where a crown is forty pixels wide, half of them cover it. */
-export const leafShare = (sharp = Infinity) => Math.min(1, Math.max(0.4, sharp / 11))
+/** The share of a crown's cards of leaves worth drawing at so many pixels to the metre: where a crown is forty pixels wide, a third of them cover it. */
+export const leafShare = (sharp = Infinity) => Math.min(1, Math.max(0.27, sharp / 18))
 /**
  * How many pixels wide a plant has to stand on the screen to be drawn in detail; below it the plain form is the same
  * picture for a third of the cost. A hedge is judged by its height, for it is long and low. A palm's head is
  * all outline, and its plain form shows the same fronds.
  */
-const fineFrom = (p: Plant) => (p.kind === 'hedge' ? 13 : p.kind === 'shrub' ? 22 : palms.has(p.kind) ? 40 : 38)
+const fineFrom = (p: Plant) => (p.kind === 'hedge' ? 13 : p.kind === 'shrub' ? 22 : 46)
 /** The width of a plant that `fineFrom` judges, in metres. */
 const breadth = (p: Plant) => (p.kind === 'hedge' ? (p.tall ?? 1.1) : extent(p).radius * 2)
 /** On the street, the pixels to the metre of a thing a metre away. */
@@ -1674,7 +1676,7 @@ function inFlower(p: Plant, tint: T.Color) {
  * with leaves missing from it, so that a crown seen from high up is a tree's and not a polished stone.
  */
 function clumped() {
-  const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+  const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.FrontSide })
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\n' + lightPars + 'varying vec3 vBough;\nvarying float vEdge;')
@@ -1859,13 +1861,18 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
   /** True once a frame has been asked for: the sheet is drawn for the one after it. */
   let asked = false
   /** Hands a mesh the plants it is to draw. With `depth`, the nearest go first: a crown behind another is then hidden before it is shaded. */
-  /** Gives a mesh the plants to `keep`, nearest first where their `depth` is told. Those that are not `seen` come last, and only cast. */
-  function fill(mesh: T.InstancedMesh | undefined, set: Set, keep: (i: number) => boolean, depth?: (i: number) => number, seen?: (i: number) => boolean) {
+  /**
+   * Gives a mesh the plants to `keep`, nearest first where their `depth` is told. Those that are not `seen` come last, and
+   * only cast. Where told which `cast`, those come first, and the rest are only seen.
+   */
+  function fill(mesh: T.InstancedMesh | undefined, set: Set, keep: (i: number) => boolean, { depth, seen, cast }: { depth?: (i: number) => number; seen?: (i: number) => boolean; cast?: (i: number) => boolean } = {}) {
     if (!mesh) return
     let n = 0
     let kept = set.of.map((_, i) => i).filter(keep)
     const shown = seen ? kept.filter(seen) : kept
     if (shown.length < kept.length) kept = [...shown, ...kept.filter((i) => !seen!(i))]
+    const casting = cast && kept.filter(cast)
+    if (casting) kept = [...casting, ...kept.filter((i) => !cast(i))]
     if (depth) {
       const far = new Map(kept.map((i) => [i, depth(i)]))
       kept.sort((a, b) => far.get(a)! - far.get(b)!)
@@ -1881,7 +1888,7 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       n++
     }
     mesh.count = shown.length
-    mesh.userData.casts = n
+    mesh.userData.casts = casting?.length ?? n
     // An empty mesh is not sent at all: its shader is then not compiled until there is something to draw with it.
     mesh.visible = steady || n > 0
     if (!n) return
@@ -1930,7 +1937,7 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
         const away = (i: number) => Math.hypot(set.of[i].x - centre.x, set.of[i].z - centre.z)
         // In a close view a plain plant is drawn where the frame reaches, and one whose shade falls into it from outside is there for its shadow alone.
         const seen = (i: number) => (on && frame ? framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z) : drawn === Infinity || away(i) < drawn)
-        const cast = (i: number) => seen(i) || (!!frame && on && away(i) < wanted + 90 && shades(frame, set.of[i].x - centre.x, set.of[i].z - centre.z, extent(set.of[i]).height))
+        const kept = (i: number) => seen(i) || (!!frame && on && away(i) < wanted + 90 && shades(frame, set.of[i].x - centre.x, set.of[i].z - centre.z, extent(set.of[i]).height))
         const worth = (i: number) => {
           const sharp = street ? eyeful / Math.max(4, away(i)) : (frame?.sharp ?? Infinity)
           return !measured(set.of[i]) || !set.far || breadth(set.of[i]) * sharp >= fineFrom(set.of[i])
@@ -1938,8 +1945,11 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
         const close = (i: number) => on && away(i) < wanted && worth(i) && (!frame || framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z))
         const turn = ((frame?.bearing ?? 0) * Math.PI) / 180
         if (set.kind === 'shrub') for (const m of [set.near, set.far]) if (m) m.castShadow = street || (frame?.sharp ?? Infinity) >= shrubShade
-        fill(set.near, set, close, frame && ((i) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn)))
-        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && cast(i) && !close(i) && !(street && away(i) > massOff), undefined, seen)
+        // On the street the shadow map lies close about the eye.
+        const about = street ? (i: number) => away(i) < shadeOff : undefined
+        if (set.dot) set.dot.castShadow = !street
+        fill(set.near, set, close, { depth: frame && ((i) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn)), cast: about })
+        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && kept(i) && !close(i) && !(street && away(i) > massOff), { seen, cast: about })
       }
       for (const show of masses) show(next === 'dot' ? (least ? (p) => extent(p).radius * 2 >= least * radius : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : 'none')
       return true
