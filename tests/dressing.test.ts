@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
 import { dispose, earth, geometry, undergrowth } from '../src/atlas/geometry'
-import { chance, crown, flora, framed, placing, planting, type Grounds, type Plant, type XY } from '../src/atlas/flora'
+import { chance, crown, flora, framed, placing, planting, shades, type Grounds, type Plant, type XY } from '../src/atlas/flora'
 import { afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { shoreField, waterLevel } from '../src/atlas/water'
 import type { Face, Model } from '../src/atlas/street/parts'
@@ -369,8 +369,25 @@ test('in a close view only the trees in the frame are detailed, and from the str
     green.detail(true, new T.Vector3(), 180, true, { ...frame, sharp })
     return (green.group.children[0] as T.InstancedMesh).geometry.drawRange.count
   }
-  const whole = (fitted.group.children[0] as T.InstancedMesh).geometry.attributes.position.count
+  const whole = (fitted.group.children[0] as T.InstancedMesh).geometry.index!.count
   assert.ok(drawn(20) === whole && drawn(4) < whole * 0.85 && drawn(4) > whole * 0.5)
+  // A tree beside the view whose shade falls into it is there for the shadow pass and not for the picture.
+  const shady = flora(plants)
+  shady.detail(true, new T.Vector3(), 180, true, { ...frame, sharp: 1.5, fall: [6, 0] })
+  const plainOnes = (shady.group.children as T.InstancedMesh[]).filter((m) => m.userData.form === 'far' && m.userData.casts > m.count)
+  assert.ok(plainOnes.length)
+  for (const m of plainOnes) {
+    const [pictured, at] = [m.count, new T.Matrix4()]
+    m.onBeforeShadow(...([] as unknown as Parameters<typeof m.onBeforeShadow>))
+    assert.equal(m.count, m.userData.casts)
+    for (let i = pictured; i < m.count; i++) {
+      m.getMatrixAt(i, at)
+      const [x, z] = [at.elements[12], at.elements[14]]
+      assert.ok(!framed(frame, x, z) && shades({ ...frame, fall: [6, 0] }, x, z, 30), `${x}, ${z}`)
+    }
+    m.onAfterShadow(...([] as unknown as Parameters<typeof m.onAfterShadow>))
+    assert.equal(m.count, pictured)
+  }
   // From the street every tree is one of three: detailed, plain, or a mass; and one far beyond the houses is none.
   const street = flora(plants)
   street.detail(true, new T.Vector3(), 240, 'street')

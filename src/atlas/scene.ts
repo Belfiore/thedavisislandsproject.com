@@ -24,7 +24,7 @@ import { boatExits, portScene, type Port, type PortData } from './port'
 import { farShore, farTop, type FarShore } from './far-shore'
 import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
-import { covers, extentFor, type Cast } from './shadow-frame'
+import { covers, extentFor, margin, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces, nowadays } from './surface'
 import { breeze, flora, grove, leavesNight, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
@@ -39,7 +39,7 @@ import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
 import { bedding, hedgerows, lawned, yards } from './yards'
 import { headsOf, poles } from './poles'
-import { castInto, inView } from './patches'
+import { castInto, inView, patched } from './patches'
 import { courtPlants, kerbside } from './street/villa-de-leon'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
@@ -174,6 +174,10 @@ export function start(
   /** The piles of every dock on the island, of which a close view draws only its own. */
   const piles = docks?.group.getObjectByName('piles')
   const moored = piles instanceof T.InstancedMesh ? inView([piles]) : undefined
+  /** The decks of all the docks, whole for a wide view and in patches for a close one. */
+  const decks = docks?.group.getObjectByName('decks')
+  const deck = decks instanceof T.Mesh ? { whole: decks, near: patched(decks) } : undefined
+  if (deck) docks!.group.add(deck.near)
   // What the marina may offer the clock: which docked boats are out, and the share that show a light after dark.
   type Harbour = { away?: (isAway: (index: number) => boolean) => boolean; lights?: (share: number) => void }
   const harbour = docks as (typeof docks & Harbour) | undefined
@@ -662,8 +666,9 @@ export function start(
     if (neighborhood) neighborhood.visible = camera.zoom >= 6
     // The ground in view: the frame's half-width, and its half-height stretched by the tilt.
     const span = Math.hypot(half * (width / height), half / Math.max(0.2, Math.cos(pose.tilt))) / camera.zoom
-    // The same as a frame on the ground, for what is drawn in detail inside it only.
-    const frame = walk ? undefined : { across: (half * (width / height)) / camera.zoom, deep: half / Math.max(0.2, Math.cos(pose.tilt)) / camera.zoom, bearing: bearing(pose), tilt: (pose.tilt * 180) / Math.PI, sharp: ((height * camera.zoom) / half / 2) * renderer.getPixelRatio() }
+    // The same as a frame on the ground, for what is drawn in detail inside it only, and the way its shadows run.
+    const long = 1 / Math.max(0.16, sunway.y)
+    const frame = walk ? undefined : { across: (half * (width / height)) / camera.zoom, deep: half / Math.max(0.2, Math.cos(pose.tilt)) / camera.zoom, bearing: bearing(pose), tilt: (pose.tilt * 180) / Math.PI, sharp: ((height * camera.zoom) / half / 2) * renderer.getPixelRatio(), fall: [-sunway.x * long, -sunway.z * long] as [number, number] }
     const aim = walk ? walker.pose(width, height, time, reduced.matches) : target
     if (walk && walker.moving) request()
     // A block from the boulevard, roofs are drawn only when the map is close enough to show them.
@@ -679,8 +684,11 @@ export function start(
       request()
     }
     // Fences and pool cages are drawn once they are wider than a hair.
-    if (yard?.detail(!!walk || camera.zoom >= 5)) fresh = true
+    if (yard?.detail(!!walk || camera.zoom >= 5, frame?.sharp)) fresh = true
     if (lines?.detail(!!walk || camera.zoom >= 5, frame, target)) fresh = true
+    // The piles of a dock are hairs until the map is near enough for a dock to be more than a line.
+    if (piles) piles.visible = !!walk || camera.zoom >= 2.5
+    if (deck) deck.whole.visible = !(deck.near.visible = !!walk || camera.zoom >= 5)
     if (moored?.(camera.zoom >= 5 ? frame : undefined, target)) fresh = true
     for (const green of [greenery, trees]) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
     // The water is not drawn at all where none can be seen.
@@ -759,7 +767,8 @@ export function start(
     water.around(walk ? walker.camera.position : undefined)
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
-    if (fresh) castInto(frame, target, [...(isle?.patches ?? []), ...(yard?.casting ?? [])])
+    // A map drawn wide for a move holds the shadows of the ground beside the view as well.
+    if (fresh) castInto(frame && gliding ? { ...frame, across: frame.across * margin, deep: frame.deep * margin } : frame, target, [...(isle?.patches ?? []), ...(yard?.casting ?? []), ...(deck ? [deck.near] : [])])
     fresh = false
     // On the street, on a screen wide enough to carry it, corners and recesses are shaded,
     // at the level that draws them.

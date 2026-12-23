@@ -7,7 +7,7 @@ import * as T from 'three'
 import type { Barrier, Bed, Flat, Grounds, Paved, Pool } from '../content/grounds'
 import { chance, type Plant } from './flora'
 import { paintOf, standCar } from './cars'
-import { patched } from './patches'
+import { patched, thinned } from './patches'
 import { shared, surfaced } from './surface'
 import { stuffs, type Finish } from './street/parts'
 
@@ -467,6 +467,8 @@ export function yards(data: Grounds) {
   }
 
   const matt = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
+  // From as far off as the whole island, a covering is finer than a pixel and only its tone is left.
+  const plain = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   const woven = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false })
   woven.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 weave;\nvarying vec3 vWeave;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWeave = weave;')
@@ -486,7 +488,7 @@ export function yards(data: Grounds) {
     // Whole for the view of the island, and in patches for a close one, where only those in sight are drawn.
     const near = patched(m)
     near.visible = false
-    group.add(m, near)
+    group.add(thinned(m), near)
     flats.push({ whole: m, near })
   }
   for (const { frame, panels, screens } of standing.values()) {
@@ -519,8 +521,15 @@ export function yards(data: Grounds) {
     casting,
     /** The outlines of all of it, in scene metres: nothing is planted on them by rule, nor in the places whose beds were traced. */
     covered: [...(data.traced ?? []).map(open), ...data.paving.filter((p) => p.s !== 'turf').map((p) => open(p.r)), ...data.pools.map((p) => inward(open(p.r), -0.4))],
-    /** Fences, walls and cages are thinner than a pixel over a wide view, and are drawn only in a close one. True when that changed. */
-    detail(close: boolean) {
+    /**
+     * Fences, walls and cages are thinner than a pixel over a wide view, and are drawn only in a close one. Of what lies
+     * flat, only what is wide enough to show at `sharp` pixels to the metre is drawn. True when what throws a shadow changed.
+     */
+    detail(close: boolean, sharp = Infinity) {
+      for (const f of flats) {
+        if (!close) f.whole.material = sharp < 1 ? plain : matt
+        ;(close ? f.near : f.whole).userData.thin(sharp)
+      }
       if (close === near) return false
       near = close
       for (const g of uprights) g.visible = close
@@ -530,6 +539,7 @@ export function yards(data: Grounds) {
     dispose() {
       group.traverse((o) => o instanceof T.Mesh && o.geometry.dispose())
       matt.dispose()
+      plain.dispose()
       woven.dispose()
       mesh.dispose()
     },

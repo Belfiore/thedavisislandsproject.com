@@ -256,9 +256,9 @@ const numberOf = (made: string) => stuffs.indexOf(made as Finish)
 const laidGLSL = Object.entries(laid)
   .map(([made, l]) => {
     const { piece, stagger, round = 0, lap = 0, row = [0, 0.01], side = [0, 0.01], vary } = l
-    return `if (made == ${numberOf(made)}) return atlasLaid(at, foot, vec2(${piece.map(fixed).join(', ')}), ${fixed(stagger)}, ${fixed(round)}, ${fixed(lap)}, vec4(${[...row, ...side].map(fixed).join(', ')}), ${fixed(vary)}, vec2(${linesOf(l).map(fixed).join(', ')}));`
+    return `if (made == ${numberOf(made)}) { pieces = vec4(${[...piece, stagger, round].map(fixed).join(', ')}); lines = vec4(${[...row, ...side].map(fixed).join(', ')}); moves = vec4(${[lap, vary, ...linesOf(l)].map(fixed).join(', ')}); }`
   })
-  .join('\n  ')
+  .join('\n  else ')
 const looseGLSL = Object.entries(loose)
   .map(([made, l]) => `if (made == ${numberOf(made)}) loose = vec3(${fixed(l.grain)}, ${fixed(l.patches)}, ${fixed(l.dry ?? 0)});`)
   .join('\n        ')
@@ -301,8 +301,10 @@ float atlasLaid(vec2 at, vec2 foot, vec2 piece, float stagger, float round, floa
 float atlasCovering(int made, vec2 at, vec2 foot) {
   // Nothing of a covering is left once its largest pieces are finer than a pixel.
   if (min(foot.x, foot.y) > 2.2) return 0.0;
+  vec4 pieces = vec4(0.0), lines = vec4(0.0), moves = vec4(0.0);
   ${laidGLSL}
-  return 0.0;
+  if (pieces.x == 0.0) return 0.0;
+  return atlasLaid(at, foot, pieces.xy, pieces.z, pieces.w, moves.x, lines, moves.y, moves.zw);
 }
 #endif
 #ifdef ATLAS_LIT
@@ -335,27 +337,28 @@ const fragmentBody = /* glsl */ `
       // Today's stucco is trowelled: a soft mottle with no up or down to it, where an older wall is streaked by rain.
       if (upright && made > 0 && atlasToday > 0.5) broad.b = mix(0.5, texture2D(atlasGrain, fineAt * 0.061).g, 0.8);
       float tone = 1.0 + (fine.r - 0.5) * ${strength.grain.toFixed(3)};
+      // Where a covering lies: along a wall and up it, down the fall of a roof, or north on the ground.
+      vec2 lies = fineAt;
+      bool pieced = made > 1;
       if (upright) {
         tone += (broad.b - 0.5) * ${strength.streaks.toFixed(3)};
         float low = 1.0 - smoothstep(0.0, ${strength.footHeight.toFixed(2)}, atlasWorld.y - atlasGround);
         tone *= 1.0 - ${strength.foot.toFixed(3)} * low * low;
-        if (made > 1) tone += atlasCovering(made, fineAt, fwidth(fineAt));
       } else {
         tone += (broad.g - 0.5) * ${strength.patches.toFixed(3)};
         if (atlasLevel < 0.985) {
           // Down the fall of a pitched roof, in metres of its slope.
           vec2 fall = normalize(atlasN.xz);
           float run = dot(atlasWorld.xz, fall) / max(atlasLevel, 0.3);
-          if (made > 1) {
-            vec2 at = vec2(dot(atlasWorld.xz, vec2(-fall.y, fall.x)), -run);
-            tone += atlasCovering(made, at, fwidth(at));
-          } else {
+          if (made > 1) lies = vec2(dot(atlasWorld.xz, vec2(-fall.y, fall.x)), -run);
+          else {
             // Nothing is known of its covering: courses, each a little lighter at its head than its foot.
             run /= ${courseRun.toFixed(2)};
             float fade = 1.0 - smoothstep(0.3, 0.8, fwidth(run));
             tone += (0.5 - fract(run)) * ${strength.course.toFixed(3)} * fade;
           }
         } else if (made == ${stuffs.indexOf('pool')}) {
+          pieced = false;
           // The light on the floor of a pool.
           float a = texture2D(atlasGrain, atlasWorld.xz * 0.21).g, b = texture2D(atlasGrain, atlasWorld.zx * 0.17 + 0.37).g;
           float web = 1.0 - min(abs(a - b) * 4.0, 1.0);
@@ -364,13 +367,15 @@ const fragmentBody = /* glsl */ `
           vec3 loose = vec3(0.0);
           ${looseGLSL}
           if (loose.y > 0.0) {
+            pieced = false;
             float near = texture2D(atlasGrain, atlasWorld.zx * 0.083).g - 0.5;
             float patches = (broad.g - 0.5) * 0.6 + near * 0.4;
             tone += (fine.r - 0.5) * loose.x + patches * loose.y;
             diffuseColor.rgb *= 1.0 + vec3(0.5, 0.0, -1.0) * (patches * loose.z);
-          } else tone += atlasCovering(made, atlasWorld.xz, fwidth(atlasWorld.xz));
+          }
         }
       }
+      if (pieced) tone += atlasCovering(made, lies, fwidth(lies));
       diffuseColor.rgb *= tone * (1.0 + vec3(0.18, 0.0, -0.22) * atlasWarm);
     }
     #endif

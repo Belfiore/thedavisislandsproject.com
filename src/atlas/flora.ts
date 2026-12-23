@@ -864,7 +864,7 @@ function shrub(near: boolean, which = 0) {
   const form = new Form()
   const seed = 601 + which * 13
   const lobes = [{ at: [0.02, 0.62, 0] as V, r: [0.6, 0.5, 0.6] as V }, ...ring(4, 0.5, 0.4, 0.46, 0.4, seed, 1.3)]
-  dress(form, { lobes: near ? lobes : lobes.slice(0, 5), body: [8, 1], low: 0.02, tones: greens.shrub, cards: [34, 14], size: [0.34, 0.44], seed }, near)
+  dress(form, { lobes: near ? lobes : lobes.slice(0, 5), body: [6, 1], low: 0.02, tones: greens.shrub, cards: [34, 14], size: [0.34, 0.44], seed }, near)
   return form.fit(shapes.shrub[which % 2], 1, 1.09)
 }
 
@@ -997,7 +997,15 @@ export const farOff = 700
 /** From the street: past this many metres a tree is one mass too, and past the second it stands behind too much to be seen. */
 export const [massOff, lostOff] = [380, 1500]
 /** The ground a view of the map shows: half its width and half its depth in metres, the bearing it is seen along, and its tilt, in degrees; and how many pixels a metre takes. */
-export type Frame = { across: number; deep: number; bearing: number; tilt: number; sharp?: number }
+export type Frame = {
+  across: number
+  deep: number
+  bearing: number
+  tilt: number
+  sharp?: number
+  /** How far a shadow runs, in metres east and south for every metre of height. */
+  fall?: [east: number, south: number]
+}
 /** The share of a crown's cards of leaves worth drawing at so many pixels to the metre: where a crown is forty pixels wide, half of them cover it. */
 export const leafShare = (sharp = Infinity) => Math.min(1, Math.max(0.4, sharp / 11))
 /**
@@ -1021,6 +1029,14 @@ export function framed({ across, deep, bearing, tilt }: Frame, dx: number, dz: n
   const lean = Math.min(120, 24 * Math.tan((Math.min(85, tilt) * Math.PI) / 180))
   return Math.abs(side) < across * 1.05 + spare && away < deep * 1.05 + spare && away > -deep * 1.05 - spare - lean
 }
+/** Whether the shadow of a thing `tall` metres high, standing at a step from the middle of a view, can fall in it. */
+export function shades(frame: Frame, dx: number, dz: number, tall: number, spare = 24) {
+  const [east, south] = frame.fall ?? [0, 0]
+  return [0, 0.5, 1].some((k) => framed(frame, dx + east * tall * k, dz + south * tall * k, spare))
+}
+/** Whether the sun has moved, or the view turned, so far that what is drawn for the one no longer does for the other. */
+export const turnedFrom = (a: Frame, b: Frame) =>
+  Math.abs(((a.bearing - b.bearing + 540) % 360) - 180) + Math.abs(a.tilt - b.tilt) > 6 || Math.hypot((a.fall?.[0] ?? 0) - (b.fall?.[0] ?? 0), (a.fall?.[1] ?? 0) - (b.fall?.[1] ?? 0)) > 0.12
 /** The width of view past which a shrub is a pixel or two, and is left out. */
 const shrubsOff = 450
 
@@ -1503,7 +1519,9 @@ gl_Position = projectionMatrix * mvPosition;
  * as a rounded clump, turned a little toward its own edge.
  */
 const lit = /* glsl */ `
+#ifdef LEAF_AIR
 if (leaf.x != 0.0) vNormal = (vNormal + vec3(normalize(leaf.xy) * 0.5, 0.0)) * 0.95;
+#endif
 leafLight = ambientLightColor;
 #if NUM_DIR_LIGHTS > 0
   #pragma unroll_loop_start
@@ -1521,6 +1539,15 @@ leafLight = ambientLightColor;
 #endif
 leafLight *= RECIPROCAL_PI;
 `
+const lightPars = '#include <lights_pars_begin>\nvarying vec3 leafLight;\n'
+/** Has a fragment shader take the light worked out at the corners. */
+const lighted = (fragment: string) =>
+  fragment
+    .replace('#include <common>', '#include <common>\nvarying vec3 leafLight;')
+    .replace('#include <lights_lambert_fragment>', '')
+    .replace('#include <lights_fragment_begin>', 'reflectedLight.directDiffuse = diffuseColor.rgb * leafLight;')
+    .replace('#include <lights_fragment_maps>', '')
+    .replace('#include <lights_fragment_end>', '')
 type Shader = T.WebGLProgramParametersWithUniforms
 const pars = '#include <common>\nattribute vec4 leaf;\nattribute vec4 stand;\n'
 /**
@@ -1565,15 +1592,15 @@ function foliage(map: T.Texture) {
       shader.uniforms.leafWind = breeze.leafWind
       shader.uniforms.leafNight = leavesNight
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#define LEAF_AIR\n' + pars + '#include <lights_pars_begin>\nuniform float leafTime;\nuniform float leafWind;\nvarying vec3 leafLight;')
+        .replace('#include <common>', '#define LEAF_AIR\n' + pars + lightPars + 'uniform float leafTime;\nuniform float leafWind;')
         // The plant's tint is for its leaves, not its wood.
         .replace('#include <color_vertex>', '#include <color_vertex>\n#if defined(USE_INSTANCING_COLOR) && defined(USE_COLOR)\nvColor.rgb = color * mix(vec3(1.0), instanceColor.rgb, leaf.w);\n#endif')
         .replace('#include <normal_vertex>', '#include <normal_vertex>' + lit)
         .replace('#include <begin_vertex>', '#include <begin_vertex>' + rise + slide)
         .replace('#include <project_vertex>', spread)
       // Leaves are seen from both sides and lit as part of the crown from either: a normal is not turned to face the eye.
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float leafNight;\nvarying vec3 leafLight;')
+      shader.fragmentShader = lighted(shader.fragmentShader)
+        .replace('#include <common>', '#include <common>\nuniform float leafNight;')
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
@@ -1596,10 +1623,6 @@ function foliage(map: T.Texture) {
 `,
         )
         .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0;\nvec3 normal = normalize( vNormal );\nvec3 nonPerturbedNormal = normal;')
-        .replace('#include <lights_lambert_fragment>', '')
-        .replace('#include <lights_fragment_begin>', 'reflectedLight.directDiffuse = diffuseColor.rgb * leafLight;')
-        .replace('#include <lights_fragment_maps>', '')
-        .replace('#include <lights_fragment_end>', '')
     },
     'atlas-foliage',
   )
@@ -1654,10 +1677,11 @@ function clumped() {
   const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBough;\nvarying float vEdge;')
+      .replace('#include <common>', '#include <common>\n' + lightPars + 'varying vec3 vBough;\nvarying float vEdge;')
+      .replace('#include <normal_vertex>', '#include <normal_vertex>' + lit)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBough = (instanceMatrix * vec4(position, 1.0)).xyz;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvEdge = abs(normalize(transformedNormal).z);')
-    shader.fragmentShader = shader.fragmentShader
+    shader.fragmentShader = lighted(shader.fragmentShader)
       .replace(
         '#include <common>',
         `#include <common>
@@ -1682,7 +1706,11 @@ float bough(vec3 p) {
         `#include <color_fragment>
 vec3 boughAt = vBough + vec3(4000.0, 40.0, 4000.0);
 float boughFine = 1.0 - smoothstep(0.7, 2.2, max(length(dFdx(vBough.xz)), length(dFdy(vBough.xz))));
-float boughBig = bough(boughAt / 2.6), boughSmall = mix(0.5, bough(boughAt / 0.9), boughFine);
+float boughBig, boughSmall = 0.5;
+if (boughFine > 0.0) {
+  boughBig = bough(boughAt / 2.6);
+  boughSmall = mix(0.5, bough(boughAt / 0.9), boughFine);
+} else boughBig = 0.5 + 0.7 * (boughHash(floor(boughAt / 2.6)) - 0.5); // Boughs finer than a pixel: one tone to each, as even as theirs.
 if (vEdge < 0.42 * boughSmall) discard;
 diffuseColor.rgb *= 0.42 + 0.72 * boughBig + 0.5 * boughSmall;
 diffuseColor.g *= 1.0 + 0.06 * (boughBig - 0.5);`,
@@ -1730,21 +1758,38 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
     const geometry = modelled(name, make)
     const solid: number | undefined = geometry.userData.solid
     const m = new T.InstancedMesh(geometry, material, count)
+    let ranged: (() => void) | undefined, untrimmed: (() => void) | undefined
     if (solid !== undefined) {
       // The shadow is cast by the trunk, the limbs, the hearts and the highest of the cards:
       // they are what makes the shade under a tree leafy and not a blot.
       // A hedge is a thin row of them, and keeps them all; so does a plain crown, which has few.
       const few = kind === 'hedge' || !name.endsWith('near')
-      m.onBeforeShadow = () => {
+      const small = kind === 'shrub' && few
+      ranged = () => {
         const cards = (geometry.index!.count - solid) / 6
         // On a map a crown is a few dozen cells of the shadow map wide: a third of its cards, and nothing inside them, throw a shadow with the light coming through.
-        const [from, part] = kind === 'hedge' ? [0, 0] : few || !headed.has(kind) ? [0, few ? 1 : 0.6] : share < 1 ? [solid, 0.34] : [0, 0.6]
+        const [from, part] = kind === 'hedge' ? [0, 0] : few || !headed.has(kind) ? [0, few ? (small || share === 1 ? 1 : 0.5) : 0.6] : share < 1 ? [solid, 0.34] : [0, 0.6]
         geometry.setDrawRange(from, solid - from + Math.round(cards * part) * 6)
       }
-      const small = kind === 'shrub' && few
-      const trim = () => geometry.setDrawRange(0, solid + Math.round(((geometry.index!.count - solid) / 6) * (small ? shrubShare : few ? 1 : share)) * 6)
-      m.onAfterShadow = trim
+      const trim = () => {
+        const cards = (geometry.index!.count - solid) / 6
+        // A shrub four or five pixels wide is its leaves: a handful of them hide all there is behind.
+        const from = small && shrubShare < 0.5 ? solid : 0
+        geometry.setDrawRange(from, solid - from + Math.round(cards * (small ? shrubShare : few ? (kind === 'hedge' ? Math.max(0.5, shrubShare) : 1) : share)) * 6)
+      }
+      untrimmed = trim
       trims.push(trim)
+    }
+    // Some plants are only there for the shadow they throw into the view.
+    let shown = 0
+    m.onBeforeShadow = () => {
+      shown = m.count
+      m.count = m.userData.casts ?? m.count
+      ranged?.()
+    }
+    m.onAfterShadow = () => {
+      m.count = shown
+      untrimmed?.()
     }
     if (material === leafy) {
       geometry.setAttribute('stand', new T.InstancedBufferAttribute(new Float32Array(count * 4), 4))
@@ -1814,10 +1859,13 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
   /** True once a frame has been asked for: the sheet is drawn for the one after it. */
   let asked = false
   /** Hands a mesh the plants it is to draw. With `depth`, the nearest go first: a crown behind another is then hidden before it is shaded. */
-  function fill(mesh: T.InstancedMesh | undefined, set: Set, keep: (i: number) => boolean, depth?: (i: number) => number) {
+  /** Gives a mesh the plants to `keep`, nearest first where their `depth` is told. Those that are not `seen` come last, and only cast. */
+  function fill(mesh: T.InstancedMesh | undefined, set: Set, keep: (i: number) => boolean, depth?: (i: number) => number, seen?: (i: number) => boolean) {
     if (!mesh) return
     let n = 0
-    const kept = set.of.map((_, i) => i).filter(keep)
+    let kept = set.of.map((_, i) => i).filter(keep)
+    const shown = seen ? kept.filter(seen) : kept
+    if (shown.length < kept.length) kept = [...shown, ...kept.filter((i) => !seen!(i))]
     if (depth) {
       const far = new Map(kept.map((i) => [i, depth(i)]))
       kept.sort((a, b) => far.get(a)! - far.get(b)!)
@@ -1832,7 +1880,8 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       stands.set(set.stands.subarray(i * 4, i * 4 + 4), n * 4)
       n++
     }
-    mesh.count = n
+    mesh.count = shown.length
+    mesh.userData.casts = n
     // An empty mesh is not sent at all: its shader is then not compiled until there is something to draw with it.
     mesh.visible = steady || n > 0
     if (!n) return
@@ -1865,11 +1914,11 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       const next = on ? 'near' : only === true && radius > farOff ? 'dot' : only === true && radius > shrubsOff ? 'trees' : 'far'
       const moved = last.distanceTo(centre)
       const fits = needed === Infinity ? drawn === Infinity : needed + moved <= drawn && drawn < needed * 2.4 + 200
-      const turned = !!frame && !!held && Math.abs(((frame.bearing - held.bearing + 540) % 360) - 180) + Math.abs(frame.tilt - held.tilt) > 6
+      const turned = !!frame && !!held && turnedFrom(frame, held)
       if (next === state && fits && (!on || (!turned && !frame === !held && moved < (frame || only === 'street' ? 14 : wanted * 0.12) && Math.abs(wanted - reach) < reach * (frame ? 0.05 : 0.15)))) return leaved
       held = on ? frame : undefined
       share = leafShare(frame?.sharp)
-      shrubShare = Math.min(1, Math.max(0.2, (frame?.sharp ?? Infinity) / 14))
+      shrubShare = Math.min(1, Math.max(0.32, (frame?.sharp ?? Infinity) / 14))
       for (const trim of trims) trim()
       state = next
       last.copy(centre)
@@ -1879,9 +1928,9 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       const street = only === 'street'
       for (const set of sets) {
         const away = (i: number) => Math.hypot(set.of[i].x - centre.x, set.of[i].z - centre.z)
-        // In a close view a plain plant is drawn where the frame reaches, and a tree a shadow's length past that.
-        const spare = set.kind === 'shrub' || set.kind === 'hedge' ? 24 : 60
-        const seen = (i: number) => (on && frame ? framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z, spare) : drawn === Infinity || away(i) < drawn)
+        // In a close view a plain plant is drawn where the frame reaches, and one whose shade falls into it from outside is there for its shadow alone.
+        const seen = (i: number) => (on && frame ? framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z) : drawn === Infinity || away(i) < drawn)
+        const cast = (i: number) => seen(i) || (!!frame && on && away(i) < wanted + 90 && shades(frame, set.of[i].x - centre.x, set.of[i].z - centre.z, extent(set.of[i]).height))
         const worth = (i: number) => {
           const sharp = street ? eyeful / Math.max(4, away(i)) : (frame?.sharp ?? Infinity)
           return !measured(set.of[i]) || !set.far || breadth(set.of[i]) * sharp >= fineFrom(set.of[i])
@@ -1890,7 +1939,7 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
         const turn = ((frame?.bearing ?? 0) * Math.PI) / 180
         if (set.kind === 'shrub') for (const m of [set.near, set.far]) if (m) m.castShadow = street || (frame?.sharp ?? Infinity) >= shrubShade
         fill(set.near, set, close, frame && ((i) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn)))
-        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && seen(i) && !close(i) && !(street && away(i) > massOff))
+        fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && cast(i) && !close(i) && !(street && away(i) > massOff), undefined, seen)
       }
       for (const show of masses) show(next === 'dot' ? (least ? (p) => extent(p).radius * 2 >= least * radius : 'all') : street ? (p) => Math.hypot(p.x - centre.x, p.z - centre.z) > Math.max(massOff, wanted) && Math.hypot(p.x - centre.x, p.z - centre.z) < lostOff : 'none')
       return true
