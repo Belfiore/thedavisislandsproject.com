@@ -102,6 +102,11 @@ const roads = rows('roads').flatMap((row) => {
 })
 const kerbs = rows('kerbs').map((row) => flat(row.line)).filter((p) => p.length >= 4)
 const walks = [...rows('sidewalks'), ...rows('paths')].map((row) => ({ w: Math.round((row.width ?? 1.5) * 10), ...(row.color ? { c: hex(row.color, 'path') } : {}), p: flat(row.line) })).filter(({ p }) => p.length >= 4)
+// The arrows on the lanes, as outlines to fill: tenths of a decimetre, for their heads are a hand wide.
+const arrows = rows('arrows').map((row) => {
+  assert.ok(['left', 'right', 'ahead', 'bicycle'].includes(row.turn), `unknown arrow ${row.turn}`)
+  return { c: row.color === 'yellow' ? '#d9ab3c' : '#ece9df', r: ring(row.ring, 10) }
+}).filter(({ r }) => r.length >= 6)
 // The paint is finer than a decimetre: whole centimetres, as steps from each line's first end.
 const marks = Object.entries(Object.groupBy(rows('paint'), (row) => row.color)).map(([color, strokes]) => ({
   c: color === 'yellow' ? '#d9ab3c' : '#ece9df',
@@ -195,6 +200,7 @@ const out = {
   kerbs,
   walks,
   marks,
+  arrows,
   paving: kept(paving, 'pieces of paving'),
   pools: kept(pools, 'pools'),
   stalls: [...lines].map(([c, p]) => ({ c, p })),
@@ -210,7 +216,7 @@ const out = {
   wires,
 }
 writeFileSync('src/content/grounds.generated.json', JSON.stringify(out) + '\n')
-console.log(`Grounds · ${out.roads.length} carriageways · ${kerbs.length} curbs · ${walks.length} sidewalks · ${marks.reduce((n, m) => n + m.p.length / 5, 0)} painted strokes · ${out.paving.length} pieces of paving · ${out.pools.length} pools, ${out.pools.filter((p) => p.g).length} caged · ${barriers.length} fences, walls and hedges · ${docks.length} docks · ${cars.length / 5} cars in the drives`)
+console.log(`Grounds · ${out.roads.length} carriageways · ${kerbs.length} curbs · ${walks.length} sidewalks · ${marks.reduce((n, m) => n + m.p.length / 5, 0)} painted strokes · ${arrows.length} arrows · ${out.paving.length} pieces of paving · ${out.pools.length} pools, ${out.pools.filter((p) => p.g).length} caged · ${barriers.length} fences, walls and hedges · ${docks.length} docks · ${cars.length / 5} cars in the drives`)
 console.log(`Beds · ${planting.strips.length} strips along the fronts of houses, ${planting.shrubs.length} shrubs in them`)
 if (areas.length) console.log(`By hand · ${areas.length} places · ${byHand.paving.length} pieces of paving, ${byHand.pools.length} pools, ${byHand.stalls.length} painted lines · ${beds.length} beds with ${bushes.length} shrubs`)
 console.log(`Lines · ${lamps.reduce((n, l) => n + l.p.length / 4, 0)} street lamps · ${poles.length / 5} utility poles · ${wires.length / 7} spans`)

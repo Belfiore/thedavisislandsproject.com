@@ -10,17 +10,24 @@ street's own coordinates, finds out whether they are whole, dashed or dotted, an
 straight or gently bent, evenly spaced, and carried on where a tree or a car hides a part. `tidied`
 makes the rest regular: the bars of a crosswalk, the slanted lines of a buffer, the lines between
 parking bays. `cleared` drops what is no paint of its own, and `proved` what only one survey shows.
+
+Last come the steps that look at the whole street again. `gilded` draws the yellow lines along the
+middle as one line or two, whole and of one width. `framed` gives a stroke the color of the lines it
+stands between, which the shade of a tree can hide. `arrows` lays the outline of every kind of arrow
+over the street and keeps what fits, and `without_scraps` drops the pieces of those arrows, of letters
+and of manhole covers. Letters and the bicycle signs are left out: they do not read cleanly.
 """
 import math
 import sys
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import cv2
 import numpy as np
 import shapely
 from scipy import ndimage as nd
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 
 sys.path.insert(0, str(Path(__file__).parent))
 import aerial  # noqa: E402
@@ -751,8 +758,9 @@ def golden(course, off_left, off_right, oneway, sheets, photo, lidar):
     return found
 
 
-def relined(course, s, d, sheets, photo):
-    """A yellow line found by `golden` drawn as it is painted: single or double, whole or in dashes."""
+def relined(course, s, d, sheets, photo, oneway=False):
+    """A yellow line found by `golden` drawn as it is painted: single or double, whole or in dashes. Beside
+    a median it is single, and what looks like a second one there is the curb."""
     t = np.arange(s[0], s[-1], 0.1)
     d = np.interp(t, s, d)
     side = np.arange(-0.6, 0.601, 0.03)
@@ -781,7 +789,9 @@ def relined(course, s, d, sheets, photo):
         tops = [j for j in range(8, len(side) - 8) if prof[j] == prof[j - 2:j + 3].max() and prof[j] > max(0.2 * prof.max(), 0.01)]
         first = max(tops, key=lambda j: prof[j], default=None)
         other = [j for j in tops if first is not None and 0.17 < abs(side[j] - side[first]) < 0.42 and prof[min(j, first):max(j, first)].min() < 0.85 * prof[j]]
-        if other:
+        if oneway and first is not None:
+            pairs = [float(side[first])]
+        elif other:
             j = max(other, key=lambda j: prof[j])
             middle, half = float(side[first] + side[j]) / 2, 0.14
             pairs = [middle - half, middle + half]
@@ -839,7 +849,7 @@ def gilded(rows, courses, offs, sheets, photo, lidar, plain_at):
             for a, b in parts:
                 if len(a) > 30:
                     seen.append(LineString(course.at(a, b)))
-                    fresh += relined(course, a, b, sheets, photo)
+                    fresh += relined(course, a, b, sheets, photo, oneway)
     if not seen:
         return rows
     tree = shapely.STRtree(seen)
@@ -1099,4 +1109,191 @@ def agreed(rows):
         other = 'white' if m['color'] == 'yellow' else 'yellow'
         if by.count(other) >= 2 and by.count(other) > 2 * by.count(m['color']):
             out[i] = {**m, 'color': other}
+    return out
+
+
+# ---------------------------------------------------------------- arrows
+
+
+def straight(high, head, half, shaft):
+    """An arrow that points ahead: its height, the length and half the breadth of its head, half that of its shaft."""
+    top, neck = high / 2, high / 2 - head
+    return np.array([(0, top), (half, neck), (shaft, neck + 0.06), (shaft, -top), (-shaft, -top), (-shaft, neck + 0.06), (-half, neck)])
+
+
+# Drawn off six of them in the photograph, in metres, to the right and ahead as the driver sees them.
+LEFT = np.array([(-1.01, 0.37), (-0.24, 1.24), (-0.14, 1.26), (-0.32, 0.47), (-0.11, 0.52), (0.12, 0.53), (0.36, 0.47), (0.58, 0.35), (0.78, 0.16), (0.92, -0.13), (0.99, -0.48), (1.01, -0.87),
+                 (1.02, -1.27), (0.62, -1.24), (0.62, -0.84), (0.58, -0.51), (0.48, -0.28), (0.33, -0.15), (0.15, -0.1), (-0.05, -0.07), (-0.24, -0.04), (-0.14, -0.7), (-0.22, -0.7)])
+ARROWS = {'left': LEFT, 'right': LEFT[::-1] * [-1, 1], 'ahead': straight(3.0, 1.6, 0.5, 0.16), 'bicycle': straight(1.87, 0.87, 0.31, 0.125)}
+FINE = 0.08
+
+
+def shape_of(name, degrees=0.0, scale=1.0, back=False):
+    a = math.radians(degrees)
+    return ARROWS[name] * scale @ np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]]) * (-1 if back else 1)
+
+
+@lru_cache(maxsize=None)
+def stencil(name, degrees, scale, back):
+    """An arrow as a small picture, its rows ahead along the street and its columns to the right."""
+    p = shape_of(name, degrees, scale, back)
+    reach, k = np.abs(p).max(0) + 0.3, 8
+    w, h = (2 * reach / FINE).astype(int)
+    im = np.zeros((h * k, w * k), np.float32)
+    cv2.fillPoly(im, [np.round((p + [w * FINE / 2, h * FINE / 2]) / FINE * k).astype(np.int32)], 1.0)
+    return cv2.GaussianBlur(cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA), (0, 0), 0.7)
+
+
+def whiteness(q, photo, lidar):
+    """How plainly white paint lies at points (rows, columns, 2), by the photograph and the lidar together. Both
+    are read as steps above the ground around, so that paint on pale worn asphalt counts as much as on dark."""
+    v = photo(q).min(-1).clip(0, 255).astype(np.uint8)
+    i = np.nan_to_num(lidar('i', q - np.array(SHIFT))).clip(0, 255).astype(np.uint8)
+    base, calm = cv2.medianBlur(v, 25).astype(np.float32), cv2.medianBlur(i, 25).astype(np.float32)
+    seen = np.clip((v - base * 1.04 - 3) / (0.14 * base + 6), 0, 1)
+    return (0.6 * seen + 0.4 * np.clip((i - calm - 8) / 34, 0, 1)).astype(np.float32)
+
+
+def barbed(p, w):
+    """Whether an arrow that points ahead has a head, or is only a dash of a lane line: both barbs are painted,
+    the asphalt right behind them is not, and no line runs on from either end. The arrow comes in cells of the
+    picture, column and row."""
+    tip, one, near, last, end, far, two = p
+    neck, tail = (near + far) / 2, (last + end) / 2
+    back = (tail - neck) / np.hypot(*(tail - neck)) * 0.28 / FINE
+    at = [e * 0.62 + tip * 0.18 + neck * 0.2 for e in (one, two)] + [e * 0.75 + neck * 0.25 + back for e in (one, two)] + [neck * 0.5 + tail * 0.5]
+    u = -back / np.hypot(*back) / FINE
+    at += [tip + u * k for k in (0.35, 0.5, 0.65)] + [tail - u * k for k in (0.3, 0.45, 0.6)]
+    v = nd.map_coordinates(w, np.array(at)[:, ::-1].T, order=1, mode='nearest')
+    return min(v[:2]) - max(v[2:4]) > 0.15 and v[4] > 0.25 and v[5:8].mean() < 0.3 and v[8:].mean() < 0.3
+
+
+def arrows(course, photo, lidar, half=11.0, least=0.6):
+    """The arrows on the lanes of a street: [{ring, turn, like}]. The street is laid out flat a hundred metres at
+    a time and every kind of arrow is laid over it, both ways, a little turned and a little larger or smaller."""
+    long, found = course.line.length, []
+    d = np.arange(-half, half, FINE)
+    for a in np.arange(0, max(long - 3, 1), 100):
+        s = np.arange(a, min(a + 106, long), FINE)
+        q = course.at(np.repeat(s, len(d)), np.tile(d, len(s))).reshape(len(s), len(d), 2)
+        w = whiteness(q, photo, lidar)
+        soft = cv2.blur(w, (3, 3))
+        for name in ARROWS:
+            for back in (False, True):
+                for degrees in (-12, -6, 0, 6, 12):
+                    for scale in (0.88, 1.0, 1.12):
+                        t = stencil(name, degrees, scale, back)
+                        if min(w.shape[0] - t.shape[0], w.shape[1] - t.shape[1]) < 2:
+                            continue
+                        r = cv2.matchTemplate(w, t, cv2.TM_CCOEFF_NORMED)
+                        h, b = t.shape
+                        mean = cv2.boxFilter(w, -1, (b, h), anchor=(0, 0))[:r.shape[0], :r.shape[1]]
+                        square = cv2.boxFilter(w * w, -1, (b, h), anchor=(0, 0))[:r.shape[0], :r.shape[1]]
+                        r[square - mean * mean < 0.01] = 0  # where nothing is painted anything looks like anything
+                        for _ in range(12):
+                            i, j = np.unravel_index(np.argmax(r), r.shape)
+                            if r[i, j] < least:
+                                break
+                            m, n = i + t.shape[0] / 2, j + t.shape[1] / 2
+                            if name in ('left', 'right') or barbed(shape_of(name, degrees, scale, back) / FINE + [n, m], soft):
+                                found.append((float(r[i, j]), name, back, degrees, scale, a + m * FINE, -half + n * FINE))
+                            r[max(0, i - 20):i + 20, max(0, j - 14):j + 14] = -1
+    out = []
+    for like, name, back, degrees, scale, s, d in sorted(found, reverse=True):
+        k = int(np.clip(round(s * course.scale), 0, len(course.p) - 1))
+        at, p = course.at(s, d).reshape(2), shape_of(name, degrees, scale, back)
+        ring = at + p[:, :1] * course.n[k] + p[:, 1:] * course.t[k]
+        kind = name in ('left', 'right')
+        if all(np.hypot(*(o['at'] - at)) > 1.6 or (o['turn'] in ('left', 'right')) != kind for o in out):
+            out.append({'ring': ring, 'turn': name, 'like': like, 'at': at})
+    return out
+
+
+def arrow_at(at, ahead, turn, photo, lidar):
+    """One arrow fitted near a point where it was seen by eye, ahead being the way its lane runs."""
+    t = np.array(ahead) / np.hypot(*ahead)
+    n, d, best = np.array([-t[1], t[0]]), np.arange(-3.2, 3.2, FINE), (-1,)
+    q = np.array(at) + d[None, :, None] * n + d[:, None, None] * t
+    w = whiteness(q, photo, lidar)
+    for degrees in range(-20, 21, 5):
+        for scale in (0.8, 0.88, 1.0, 1.12):
+            r = cv2.matchTemplate(w, stencil(turn, degrees, scale, False), cv2.TM_CCOEFF_NORMED)
+            i, j = np.unravel_index(np.argmax(r), r.shape)
+            if r[i, j] > best[0]:
+                h, b = stencil(turn, degrees, scale, False).shape
+                best = float(r[i, j]), degrees, scale, d[0] + (i + h / 2) * FINE, d[0] + (j + b / 2) * FINE
+    p, c = shape_of(turn, best[1], best[2]), np.array(at) + best[3] * t + best[4] * n
+    return {'ring': c + p[:, :1] * n + p[:, 1:] * t, 'turn': turn, 'like': best[0], 'at': c}
+
+
+def without_scraps(rows, signs, sheets):
+    """The strokes without those that are no line of their own: the pieces of the arrows, which are drawn whole
+    now, the strokes of letters, and short marks that stand alone, as the bits of a symbol, the rim of a
+    manhole's cover and the side of a car do."""
+    heads = [Polygon(a['ring']).buffer(0.3) for a in signs]
+    boxes = shapely.STRtree(heads) if heads else None
+    lines = [LineString(m['p']) for m in rows]
+    tree, bearing, out = shapely.STRtree(lines), [heading(m['p']) for m in rows], []
+    small = [m['kind'] != 'hand' and g.length < 2.9 and m['w'] < 0.36 for m, g in zip(rows, lines)]
+
+    def lies_by(i, j):  # like the uprights of two letters
+        a, b = rows[i]['p'], rows[j]['p']
+        u = (a[1] - a[0]) / (length(a) + 1e-9)
+        across = abs((b.mean(0) - a.mean(0)) @ [-u[1], u[0]])
+        along = abs((b.mean(0) - a.mean(0)) @ u)
+        return off(bearing[i], bearing[j]) < 20 and 0.12 < across < 0.85 and along < 0.45 * min(length(a), length(b)) + 0.2
+
+    for i, (m, g) in enumerate(zip(rows, lines)):
+        if m['kind'] == 'hand':
+            out.append(m)
+            continue
+        size = g.length
+        if boxes is not None and size < 3.4 and any(g.intersection(heads[j]).length > 0.6 * size for j in boxes.query(g, predicate='intersects')):
+            continue
+        near = [int(j) for j in tree.query(g.buffer(3.2), predicate='intersects') if j != i]
+        if small[i] and m['kind'] == 'mark':
+            beside = [j for j in near if small[j] and rows[j]['kind'] == 'mark' and lies_by(i, j)]
+            if len(beside) >= 2 or any(sum(small[k] and k != j and lies_by(j, k) for k in near) >= 2 for j in beside):
+                continue
+        # A short thick piece along a line is that line, blurred by the shade of a tree.
+        middle = g.interpolate(0.5, normalized=True)
+        if m['kind'] == 'mark' and size < 3.5 and any(rows[j]['kind'] != 'mark' and off(bearing[i], bearing[j]) < 20 and (
+                lines[j].distance(g) < 0.3 and off(bearing[i], bearing[j]) < 16 if rows[j]['w'] < 0.6 * m['w'] else lines[j].length > size and lines[j].distance(middle) < 0.35) for j in near):
+            continue
+        if m['kind'] == 'mark' and size < 4.2:
+            kin = [j for j in near if rows[j]['kind'] == 'mark' and off(bearing[i], bearing[j]) < 14 and 0.55 < lines[j].length / size < 1.8 and abs(rows[j]['w'] - m['w']) < 0.25]
+            if len(kin) < 2 and not any(lines[j].length > 2.2 and lines[j].distance(g) < 0.35 for j in near):
+                # Alone and short it is nothing; alone and longer it has to be seen, not only guessed under a tree.
+                if size < 2.0 or sheets(('clear',), m['p'][0] + np.linspace(0, 1, 9)[:, None] * (m['p'][1] - m['p'][0]))[0].mean() < 0.6:
+                    continue
+        out.append(m)
+    return out
+
+
+def framed(rows, reach=1.7):
+    """The marks with the color of the lines that hold them: a slanted bar between two yellow lines is yellow
+    however pale it has worn, and a yellow piece in the course of a white line is white."""
+    long = [m for m in rows if m['kind'] in ('line', 'hand') and length(m['p']) > 1.2 and m['w'] < 0.3]
+    lines = [LineString(m['p']) for m in long]
+    tree = shapely.STRtree(lines)
+
+    def met(at, go):
+        """The color of the first line on the way from the end of a mark outward."""
+        ray = LineString([at - 0.35 * go, at + reach * go])
+        some = [(lines[j].intersection(ray).distance(Point(*(at - 0.35 * go))), long[j]['color']) for j in tree.query(ray, predicate='intersects')]
+        return min(some)[1] if some else None
+
+    out = []
+    for m in rows:
+        if m['kind'] == 'mark' and 0.6 < length(m['p']) < 9:
+            u = (m['p'][1] - m['p'][0]) / length(m['p'])
+            a, b = met(m['p'][0], -u), met(m['p'][1], u)
+            if a == b and a is not None and a != m['color']:
+                m = {**m, 'color': a}
+            elif m['color'] == 'yellow':
+                near = [j for j in tree.query(LineString(m['p']).buffer(0.8), predicate='intersects') if off(heading(lines[j].coords), heading(m['p'])) < 9]
+                near = [j for j in near if shapely.distance(shapely.points(m['p']), lines[j]).min() < 0.5]
+                if near and all(long[j]['color'] == 'white' for j in near):
+                    m = {**m, 'color': 'white', 'w': min(m['w'], 0.3)}
+        out.append(m)
     return out

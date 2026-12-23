@@ -4,6 +4,8 @@
 import * as T from 'three'
 import type { Lamps } from '../content/grounds'
 import type { Lamp } from './lamps'
+import type { Frame } from './flora'
+import { inView } from './patches'
 import { surfaced } from './surface'
 
 type P = [number, number, number]
@@ -134,6 +136,7 @@ export function poles({ lamps = [], poles: stems = [], wires = [] }: { lamps?: L
   const turn = new T.Quaternion(),
     up = new T.Vector3(0, 1, 0),
     one = new T.Vector3(1, 1, 1)
+  const stood: T.InstancedMesh[] = []
   const stand = (geometry: T.BufferGeometry, rows: number[][], name: string) => {
     const mesh = new T.InstancedMesh(geometry, material, rows.length)
     // A form faces +x, which is east: a bearing of 90 degrees.
@@ -143,6 +146,7 @@ export function poles({ lamps = [], poles: stems = [], wires = [] }: { lamps?: L
     mesh.raycast = () => {}
     mesh.computeBoundingSphere()
     group.add(mesh)
+    stood.push(mesh)
   }
   // One form to a kind and a height, to the half metre.
   const sorted = <R extends { key: string }>(rows: R[]) => Object.values(Object.groupBy(rows, (r) => r.key)) as R[][]
@@ -167,13 +171,14 @@ export function poles({ lamps = [], poles: stems = [], wires = [] }: { lamps?: L
   strands.name = 'Overhead lines'
   strands.raycast = () => {}
   if (at.length) group.add(strands)
+  const sift = inView(stood)
   return {
     group,
-    /** Says whether this changed what is drawn. */
-    detail(near: boolean) {
+    /** Shows them in a close view, and of a view of the map only those it holds. Says whether this changed what is drawn. */
+    detail(near: boolean, frame?: Frame, centre = new T.Vector3()) {
       const was = group.visible
       group.visible = near
-      return was !== near
+      return (near && sift(frame, centre)) || was !== near
     },
     dispose() {
       group.traverse((o) => (o as T.Mesh).geometry?.dispose())

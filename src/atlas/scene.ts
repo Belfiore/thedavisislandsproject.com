@@ -39,6 +39,7 @@ import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
 import { bedding, hedgerows, lawned, yards } from './yards'
 import { headsOf, poles } from './poles'
+import { inView } from './patches'
 import { courtPlants, kerbside } from './street/villa-de-leon'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
@@ -170,6 +171,9 @@ export function start(
   // The waterfront, today only: the mapped piers, and docks and boats for atmosphere.
   const docks = water.shore ? marina(data, water.shore) : undefined
   if (docks) town.add(docks.group)
+  /** The piles of every dock on the island, of which a close view draws only its own. */
+  const piles = docks?.group.getObjectByName('piles')
+  const moored = piles instanceof T.InstancedMesh ? inView([piles]) : undefined
   // What the marina may offer the clock: which docked boats are out, and the share that show a light after dark.
   type Harbour = { away?: (isAway: (index: number) => boolean) => boolean; lights?: (share: number) => void }
   const harbour = docks as (typeof docks & Harbour) | undefined
@@ -676,7 +680,8 @@ export function start(
     }
     // Fences and pool cages are drawn once they are wider than a hair.
     if (yard?.detail(!!walk || camera.zoom >= 5)) fresh = true
-    if (lines?.detail(!!walk || camera.zoom >= 5)) fresh = true
+    if (lines?.detail(!!walk || camera.zoom >= 5, frame, target)) fresh = true
+    if (moored?.(camera.zoom >= 5 ? frame : undefined, target)) fresh = true
     for (const green of [greenery, trees]) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, walk ? 'street' : true, frame)) fresh = true
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
@@ -1393,7 +1398,7 @@ export function start(
   /** The island's measured buildings and trees, once fetched. */
   function island(buildings: IslandBuilding[], find: (way: number) => IslandBuilding[], grown?: Grove, grounds?: Grounds) {
     if (isle) return
-    isle = islandMesh(buildings)
+    isle = islandMesh(buildings, true)
     if (grounds) {
       yard = yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] })
       town.add(yard.group)

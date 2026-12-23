@@ -31,6 +31,8 @@ export type Grounds = {
   walks: { w: number; c?: string; p: Flat }[]
   /** The paint on them, five figures a stroke, in centimetres: where it starts, east and south; how far it goes, east and south; how wide it is. */
   marks: { c: string; p: number[] }[]
+  /** The arrows painted on the lanes, as outlines. */
+  arrows?: { c: string; r: Flat }[]
   paving: Paving[]
   pools: Pool[]
   /** The beds round the houses, in the places that were traced by hand. */

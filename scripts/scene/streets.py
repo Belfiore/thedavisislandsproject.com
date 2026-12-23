@@ -9,6 +9,8 @@
   python scripts/scene/streets.py walks [share of]   sidewalks and the paths of the parks
   python scripts/scene/streets.py paint [area] [share of]    every painted stroke, a square at a time
   python scripts/scene/streets.py strokes [area]     the strokes made into whole lines
+  python scripts/scene/streets.py gild               the last step of that alone: the yellow lines
+  python scripts/scene/streets.py arrows             the arrows on the lanes
   python scripts/scene/streets.py                    put it together, write data/scene/streets-2026.json
   python scripts/scene/streets.py look x0 z0 x1 z1 out.jpg    draw the result over the photograph
 
@@ -25,7 +27,8 @@ colors and the fine paint the lidar is too coarse for. Every street is unrolled 
 line, the best edge on either side is found over its whole length at once, and the corners of the
 junctions take the radius that fits the step best. A few places no rule reads well, the shops of East
 Davis Boulevard, the bulbs at its crossings and the street through the hospital, were traced by eye
-off both surveys: those lines stand in this file as lists of scene metres.
+off both surveys: those lines stand in this file as lists of scene metres. So does the paint at the
+junction beside Villa de Leon (REPAINTED).
 """
 import hashlib
 import json
@@ -43,6 +46,7 @@ import numpy as np
 import shapely
 import shapely.affinity
 from scipy import ndimage as nd
+from scipy.interpolate import PchipInterpolator
 from scipy.sparse import diags
 from scipy.sparse.linalg import spsolve
 from shapely import STRtree, contains_xy, prepare
@@ -805,8 +809,8 @@ ISLANDS = [
     # Davis Boulevard by Villa de Leon: the triangle, and the long planted median.
     [(-180.5, -1563.8), (-179.7, -1564.4), (-178.9, -1563.8), (-176.0, -1558.0), (-173.0, -1553.0), (-170.5, -1549.0), (-169.4, -1546.8), (-169.7, -1545.7), (-171.0, -1545.0), (-174.0, -1543.4),
      (-176.5, -1542.7), (-179.0, -1542.9), (-180.5, -1543.8), (-180.7, -1545.0), (-180.7, -1551.0), (-180.8, -1557.0)],
-    [(-136.9, -1515.2), (-136.4, -1515.8), (-133.6, -1515.9), (-132.7, -1515.3), (-126.5, -1508.7), (-120.7, -1502.8), (-116.5, -1498.3), (-113.1, -1494.7), (-112.7, -1493.6), (-113.1, -1492.5),
-     (-114.0, -1491.9), (-115.0, -1492.1), (-119.0, -1496.3), (-124.0, -1501.6), (-130.0, -1508.0), (-136.6, -1514.7)],
+    [(-136.45, -1514.95), (-136.4, -1515.3), (-136.15, -1515.6), (-135.7, -1515.77), (-135.0, -1515.82), (-134.2, -1515.83), (-133.6, -1515.75), (-133.1, -1515.5), (-132.5, -1515.0), (-126.5, -1508.8), (-120.7, -1502.8), (-116.5, -1498.3), (-113.1, -1494.7), (-112.7, -1493.6), (-113.1, -1492.5),
+     (-114.0, -1491.9), (-115.0, -1492.1), (-119.0, -1496.3), (-124.0, -1501.6), (-130.0, -1508.05), (-136.2, -1514.5)],
     # Between the road to the bridge and the road that comes off it, and the paved triangle beside it.
     [(-222.2, -1684.3), (-221.5, -1684.9), (-220.2, -1684.6), (-216.0, -1682.4), (-211.0, -1679.5), (-206.0, -1676.0), (-201.0, -1671.5), (-196.5, -1667.4), (-191.5, -1662.4), (-186.0, -1657.4),
      (-180.0, -1653.2), (-175.0, -1650.8), (-172.8, -1649.9), (-172.9, -1649.3), (-174.0, -1649.1), (-178.0, -1648.6), (-181.5, -1647.2), (-184.5, -1645.4), (-186.3, -1644.5), (-187.4, -1644.7),
@@ -867,6 +871,23 @@ def ways_through():
         v = np.array([-u[1], u[0]])
         out.append(Polygon([np.array(at) + i * wide / 2 * u + j * 2.6 * v for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]))
     return out
+
+
+# Concrete pads that stand a curb's height above the asphalt with a gutter left open behind them: before
+# the signal at the corner by Villa de Leon.
+PADS = [
+    [(-169.3, -1534.1), (-168.6, -1534.65), (-167.7, -1535.15), (-166.4, -1535.6), (-164.8, -1535.75), (-163.6, -1535.45), (-162.4, -1534.6), (-161.4, -1533.4), (-163.2, -1531.6),
+     (-164.4, -1532.4), (-166.0, -1533.15), (-167.7, -1533.65)],
+    [(-161.3, -1529.9), (-159.9, -1531.35), (-157.6, -1529.0), (-159.1, -1527.6)],
+]
+
+# Curbs that leave the road's edge: round the two lawns on either side of the forecourt of Villa de Leon,
+# which is open to the side street between them. The ground lies on their left, as along every curb.
+KERBED = [
+    ([(-171.6, -1533.2), (-172.2, -1533.05), (-172.6, -1532.7), (-172.65, -1532.2), (-172.4, -1531.6), (-171.9, -1531.0), (-171.2, -1530.5), (-170.3, -1530.1), (-169.3, -1529.9),
+      (-168.2, -1529.75), (-167.2, -1529.45), (-166.3, -1529.0), (-165.6, -1528.4), (-164.8, -1527.6)], 0.1),
+    ([(-176.85, -1524.6), (-177.0, -1525.4), (-177.6, -1525.9), (-178.4, -1526.1), (-179.2, -1525.95), (-179.8, -1525.4), (-180.3, -1524.4), (-180.8, -1522.7), (-181.15, -1520.5), (-181.6, -1517.0)], 0.1),
+]
 
 
 def stand():
@@ -1434,6 +1455,46 @@ def in_pieces(road, found, special=()):
     return out
 
 
+def seamless(pieces, step=3.0):
+    """The pieces with their asphalt evened: where two of them meet, no part of the color differs by
+    more than the step, or the straight seam between them would show where the street has none. Every
+    piece moves as little as it can, a small one before a large one."""
+    some = [k for k, p in enumerate(pieces) if p['surface'] == 'asphalt']
+    ground = [pieces[k]['ground'] for k in some]
+    read = np.array([pieces[k]['color'] if pieces[k]['color'] is not None else [np.nan] * 3 for k in some], float)
+    size = np.array([g.area for g in ground])
+    a, b = STRtree(ground).query(ground, predicate='intersects')
+    pairs = [(i, j) for i, j in zip(a, b) if i < j and ground[i].intersection(ground[j]).length > 0.5]
+    beside_ = defaultdict(list)
+    for i, j in pairs:
+        beside_[i].append(j)
+        beside_[j].append(i)
+    for _ in range(9):  # a piece whose color could not be read takes that of its neighbours
+        for i in np.flatnonzero(np.isnan(read[:, 0])):
+            near = [read[j] for j in beside_[i] if not np.isnan(read[j, 0])]
+            if near:
+                read[i] = np.mean(near, 0)
+    read[np.isnan(read[:, 0])] = np.nanmedian(read, 0)
+    now, push = read.copy(), {pair: np.zeros(3) for pair in pairs}
+    for _ in range(3000):  # one pair after the other, each time from where it stood before its last push
+        most = 0
+        for (i, j), last in push.items():
+            now[i] -= last / size[i]
+            now[j] += last / size[j]
+            d = now[i] - now[j]
+            force = -(d - np.clip(d, -step, step)) / (1 / size[i] + 1 / size[j])
+            now[i] += force / size[i]
+            now[j] -= force / size[j]
+            most = max(most, np.abs(force - last).max() / min(size[i], size[j]))
+            push[i, j] = force
+        if most < 0.02:
+            break
+    out = list(pieces)
+    for k, color in zip(some, now):
+        out[k] = {**pieces[k], 'color': color, 'read': pieces[k]['color']}
+    return out
+
+
 # ---------------------------------------------------------------- the curbs
 
 
@@ -1462,7 +1523,9 @@ def severed(p, out):
 
 def curbs(road):
     """The road's edge wherever it steps up: [(line, height)], open at every driveway that drops it."""
-    found = []
+    lone = unary_union([curved(q).boundary.buffer(0.3) for q in ISLANDS] + [LineString(q).buffer(r).boundary.buffer(0.3) for q, r in MEDIANS])
+    gates = unary_union(ways_through()).buffer(0.2)
+    found = [(stations(LineString(q), STEP)[0], high) for q, high in KERBED] + [(np.array(shapely.normalize(curved(q)).exterior.coords), 0.12) for q in PADS]
     for line in outlines(road):
         p, out, _, closed = beside(line)
         d = np.array([-0.45, -0.3, -0.18, 0.15, 0.25, 0.35, 0.5])
@@ -1476,6 +1539,10 @@ def curbs(road):
         for a, b in runs(~up):  # a dip shorter than any driveway is a gap in the reading
             if b - a < 4:
                 up[a:b] = True
+        # The medians of the boulevards were traced by eye: some of their curbs stand only six centimetres up.
+        by_eye = shapely.contains_xy(lone, p[:, 0], p[:, 1]) & ~shapely.contains_xy(gates, p[:, 0], p[:, 1])
+        up |= by_eye
+        calm = np.where(by_eye, np.maximum(calm, 0.06), calm)
         up &= ~severed(p, out)
         for a, b in runs(up):
             if b - a >= 4:
@@ -1586,6 +1653,9 @@ WALKED = [
     ([(558.6, -318.0), (561.9, -319.7), (565.2, -321.0), (575.0, -325.9), (586.5, -331.6)], 1.5),
     ([(565.6, -302.6), (571.2, -303.9), (574.3, -296.6), (578.3, -288.1), (582.2, -279.5), (585.0, -273.5)], 2.3),
     ([(571.2, -304.2), (580.3, -308.3), (590.8, -313.6)], 1.5),
+    # The west side of Villa de Leon, in the shade of the house and its trees.
+    ([(-183.7, -1479.8), (-181.9, -1490.0), (-181.1, -1495.0), (-180.3, -1500.0), (-179.5, -1505.0), (-178.6, -1510.0), (-177.65, -1515.0), (-176.4, -1520.0), (-175.8, -1523.5), (-175.6, -1525.8)], 1.8),
+    ([(-216.3, -1680.6), (-210.5, -1674.7), (-205.0, -1669.3), (-200.0, -1664.6), (-195.5, -1659.8), (-192.3, -1654.8), (-189.5, -1650.2), (-187.3, -1647.0)], 1.6),
     # Both sides of the street through the hospital, where the slab runs from the curb to the wall.
     ([(-80.5, -1696.4), (-70.0, -1694.8), (-60.0, -1693.2), (-50.0, -1691.4), (-44.5, -1690.8)], 2.8),
     ([(-80.5, -1696.4), (-84.5, -1697.9), (-87.2, -1700.3), (-87.9, -1702.6), (-87.0, -1705.2)], 2.4),
@@ -1757,7 +1827,14 @@ BRICK = [
 
 # The foot of the airport's fence, pale and straight like a slab but none, and the head of the trail,
 # which is among the paths.
-UNWALKED = [[(872.0, 285.0), (878.0, 262.0), (886.0, 243.0), (907.0, 212.0), (931.0, 150.0), (945.0, 150.0), (945.0, 285.0)]]
+UNWALKED = [[(872.0, 285.0), (878.0, 262.0), (886.0, 243.0), (907.0, 212.0), (931.0, 150.0), (945.0, 150.0), (945.0, 285.0)],
+            # The forecourt of Villa de Leon: the walk from the east ends at its paving.
+            [(-160.9, -1524.1), (-162.8, -1522.1), (-167.0, -1524.0), (-173.5, -1528.0), (-173.5, -1532.5), (-162.0, -1532.0)],
+            [(-174.5, -1527.0), (-181.0, -1527.0), (-185.9, -1480.0), (-181.0, -1480.0)],
+            # The point of the lawn between the two roads that meet north of it.
+            [(-190.5, -1602.5), (-186.5, -1605.5), (-172.0, -1580.0), (-166.0, -1562.0), (-171.0, -1560.5), (-180.0, -1576.0)],
+            # The strip between the road to the bridge and the road off it, whose one walk is traced above.
+            [(-223.0, -1685.5), (-219.0, -1685.0), (-206.0, -1676.5), (-191.0, -1662.6), (-172.0, -1650.5), (-172.0, -1648.5), (-187.0, -1644.0), (-192.0, -1650.0), (-198.0, -1660.3), (-211.0, -1674.5)]]
 
 # Where the cars before the shops stand with their front wheels on concrete: a strip at the level of the
 # road, between its asphalt and the curb.
@@ -1793,7 +1870,7 @@ def brick():
 
 def aprons():
     out = []
-    for g in map(Polygon, APRONS):
+    for g in map(Polygon, APRONS + PADS):
         x0, z0, x1, z1 = g.bounds
         u, v = np.meshgrid(np.arange(x0, x1, 0.2), np.arange(z0, z1, 0.2))
         q = np.dstack([u, v])
@@ -1895,6 +1972,27 @@ def read_paint(area=None, share=(0, 1), patience=85):
 PAINTED = {'West Davis Boulevard', 'Columbia Drive'}  # streets of houses by the map, but with lines on them
 
 
+def single(s, near=16):
+    """A street as [(its middle line, the distances to its edges, whether it runs one way)]: two lanes on
+    either side of a median that were joined into one line, there and back, are taken apart again."""
+    p, off = s['p'], np.array(s['off'])
+    if len(p) > 4 * near:
+        t = np.gradient(p, axis=0)
+        t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9
+        turn = (t[:-2 * near] * t[2 * near:]).sum(1)
+        k = int(np.argmin(turn)) + near
+        if turn.min() < -0.75 and near < k < len(p) - near:
+            return [(p[:k - 12], off[:, :k - 12], True), (p[k + 12:], off[:, k + 12:], True)]
+    return [(p, off, bool(s['oneway']))]
+
+
+def off_paint(streets):
+    """Whether a point lies on a street of houses, where no lines are expected."""
+    painted = unary_union([ribbon(s) for s in streets if RANK[s['kind']] < 5 or s['name'] in PAINTED]).buffer(1)
+    prepare(painted)
+    return lambda q: not contains_xy(painted, *q)
+
+
 def make_paint(area=None):
     """From the strokes of all the squares to the lines as they are painted."""
     import paint
@@ -1909,16 +2007,130 @@ def make_paint(area=None):
     streets = d['streets']
     courses = [paint.Course(s['p'], STEP) for s in streets]
     lines, rest = paint.along_streets(marks, courses, [ribbon(s).buffer(0.5) for s in streets], sheets, [RANK[s['kind']] >= 5 and s['name'] not in PAINTED for s in streets])
-    painted = unary_union([ribbon(s) for s in streets if RANK[s['kind']] < 5 or s['name'] in PAINTED]).buffer(1)
-    prepare(painted)
-    plain = lambda q: not contains_xy(painted, *q)  # noqa: E731
+    plain = off_paint(streets)
     rest = paint.tidied(rest, lines, plain, sheets)
     rows = paint.cleared(lines + rest, d['full'].boundary)
     rows = paint.agreed(paint.proved(rows, plain, lidar_at, photo_at, d['full'].boundary))
-    return paint.gilded(rows, courses, [(*s['off'], bool(s['oneway'])) for s in streets], sheets, photo_at, lidar_at, plain)
+    if area is None:
+        (WORK / 'paint-plain.pkl').write_bytes(pickle.dumps(rows))
+    return gild(rows, streets, plain, sheets)
+
+
+def gild(rows, streets, plain, sheets):
+    """The strokes with the yellow lines along the streets read again."""
+    import paint
+
+    ways = [w for s in streets for w in single(s)]
+    return paint.gilded(rows, [paint.Course(p, STEP) for p, _, _ in ways], [(*o, one) for _, o, one in ways], sheets, photo_at, lidar_at, plain)
+
+
+# Paint drawn by eye off the photograph and the lidar where the strokes of the script stay in pieces, the
+# junction before Villa de Leon first of all: [(the ground, the color that is redrawn there or None for
+# both, [(points, width, color)])]. A line in the middle of the boulevard is whole on the outside, and on
+# the side of the lane for turning it has dashes of three metres right beside it.
+REPAINTED = [
+    ([(-186.0, -1588.0), (-178.0, -1588.0), (-176.5, -1583.3), (-173.0, -1583.3), (-156.0, -1565.0), (-140.0, -1538.0), (-121.0, -1510.0), (-122.8, -1505.2), (-125.3, -1502.7),
+      (-134.0, -1505.0), (-160.0, -1536.0), (-172.0, -1557.0), (-190.0, -1585.0)], 'yellow', [
+        ([(-184.0, -1587.85), (-182.15, -1584.8), (-180.2, -1581.55), (-178.35, -1578.5), (-176.6, -1575.5), (-174.85, -1572.1), (-173.4, -1569.3), (-171.7, -1566.2), (-169.6, -1562.3),
+          (-168.2, -1559.65), (-166.35, -1556.3), (-164.35, -1552.75), (-162.6, -1549.55), (-161.3, -1547.2), (-159.95, -1544.9), (-158.5, -1542.4), (-157.05, -1540.0), (-155.75, -1538.1),
+          (-154.4, -1536.2), (-153.0, -1534.15), (-151.35, -1531.75), (-149.85, -1529.7), (-148.25, -1527.6), (-146.65, -1525.7), (-143.3, -1521.85), (-138.9, -1517.2), (-136.85, -1515.05)], 0.12, 'yellow'),
+        ([(-136.85, -1515.05), (-133.95, -1512.1), (-130.2, -1508.45), (-125.8, -1503.5)], 0.12, 'yellow'),
+        ([(-167.55, -1558.75), (-165.8, -1555.55)], 0.12, 'yellow'),
+        ([(-161.3, -1547.75), (-159.75, -1545.1)], 0.12, 'yellow'),
+        ([(-154.55, -1536.9), (-152.9, -1534.45)], 0.12, 'yellow'),
+        ([(-148.35, -1528.2), (-146.5, -1526.0)], 0.12, 'yellow'),
+        ([(-145.05, -1524.35), (-142.2, -1521.1)], 0.12, 'yellow'),
+        ([(-140.0, -1518.8), (-136.75, -1515.45)], 0.12, 'yellow'),
+        ([(-174.8, -1583.25), (-173.25, -1580.05), (-171.1, -1575.6), (-169.3, -1571.2), (-167.6, -1567.15), (-166.05, -1563.65), (-164.4, -1560.4), (-162.85, -1557.3), (-161.5, -1554.5),
+          (-160.0, -1551.7), (-158.7, -1549.35), (-157.3, -1546.7), (-155.75, -1544.15), (-154.25, -1541.85), (-152.75, -1539.55), (-150.75, -1536.5), (-148.85, -1534.0), (-146.9, -1531.6),
+          (-145.3, -1529.6), (-143.9, -1527.85), (-141.35, -1524.95), (-138.55, -1521.95), (-136.35, -1519.65), (-133.15, -1516.2), (-132.4, -1515.4)], 0.12, 'yellow'),
+        ([(-132.4, -1515.4), (-129.55, -1512.4), (-126.1, -1508.95), (-122.95, -1505.65)], 0.12, 'yellow'),
+        ([(-164.6, -1560.35), (-163.15, -1557.45)], 0.12, 'yellow'),
+        ([(-159.0, -1549.3), (-157.5, -1546.55)], 0.12, 'yellow'),
+        ([(-152.55, -1538.85), (-150.9, -1536.35)], 0.12, 'yellow'),
+        ([(-146.15, -1530.3), (-144.1, -1527.75)], 0.12, 'yellow'),
+        ([(-141.5, -1524.75), (-138.75, -1521.8), (-136.55, -1519.5), (-133.35, -1516.05)], 0.12, 'yellow'),
+        ([(-138.95, -1522.2), (-138.95, -1517.4)], 0.45, 'yellow'), ([(-136.8, -1519.8), (-136.8, -1515.4)], 0.45, 'yellow'),
+        ([(-172.65, -1576.8), (-171.85, -1578.4)], 0.45, 'yellow'), ([(-171.7, -1573.9), (-170.85, -1575.6)], 0.45, 'yellow'), ([(-170.65, -1571.1), (-169.75, -1572.9)], 0.45, 'yellow'),
+        ([(-169.5, -1567.95), (-168.5, -1569.95)], 0.45, 'yellow'), ([(-168.45, -1565.1), (-167.35, -1567.2)], 0.45, 'yellow'), ([(-168.05, -1559.7), (-166.15, -1563.5)], 0.45, 'yellow'),
+        ([(-169.65, -1561.95), (-169.3, -1562.7)], 0.3, 'yellow')]),
+    # The tip of the triangle, yellow on the side of the oncoming cars.
+    ([(-181.6, -1567.0), (-180.55, -1567.0), (-180.4, -1544.0), (-174.0, -1544.0), (-174.0, -1541.5), (-180.9, -1539.4), (-181.6, -1539.6)], None, [
+        ([(-180.9, -1565.8), (-180.88, -1555.0), (-180.85, -1545.0), (-181.02, -1540.2)], 0.12, 'yellow'), ([(-180.8, -1542.55), (-179.75, -1542.55)], 0.4, 'yellow'),
+        ([(-180.9, -1541.0), (-180.6, -1541.0)], 0.35, 'yellow'), ([(-179.6, -1542.7), (-178.95, -1541.1)], 0.4, 'white'), ([(-180.42, -1541.4), (-180.22, -1540.45)], 0.35, 'white'),
+        ([(-178.05, -1542.8), (-177.55, -1541.7)], 0.4, 'white'), ([(-181.0, -1540.15), (-174.5, -1543.1)], 0.13, 'white')]),
+    # The side street's stop bar and the line between its two lanes.
+    ([(-174.0, -1536.5), (-171.9, -1541.05), (-170.8, -1542.0), (-166.6, -1535.2), (-168.3, -1534.5), (-172.5, -1535.4)], 'white', [
+        ([(-171.06, -1541.4), (-167.5, -1535.5)], 0.5, 'white'), ([(-173.28, -1536.6), (-169.65, -1538.5)], 0.13, 'white')]),
+    ([(-170.0, -1534.0), (-168.0, -1536.4), (-163.0, -1536.6), (-160.5, -1533.0), (-157.7, -1529.5), (-158.8, -1527.4), (-162.0, -1529.0), (-164.0, -1531.5)], None, []),
+    # The hatching along the curb of Villa de Leon.
+    ([(-160.0, -1527.4), (-157.3, -1529.9), (-129.9, -1499.2), (-131.9, -1497.0)], None, [
+        ([(-157.4, -1529.1), (-155.05, -1526.25), (-152.8, -1523.55), (-150.4, -1520.8), (-148.0, -1518.0), (-145.6, -1515.5), (-143.3, -1513.15), (-141.2, -1510.95), (-138.8, -1508.3), (-136.7, -1506.0),
+          (-134.2, -1503.4), (-131.8, -1500.7), (-130.0, -1498.8)], 0.15, 'white'),
+        *[([a, b], 0.45, 'white') for a, b in (((-158.15, -1526.85), (-155.35, -1526.5)), ((-156.5, -1524.7), (-153.6, -1524.35)), ((-154.3, -1522.5), (-151.75, -1522.15)),
+                                              ((-152.15, -1520.4), (-149.8, -1520.05)), ((-150.0, -1518.2), (-147.95, -1517.9)), ((-147.95, -1516.1), (-145.9, -1515.75)),
+                                              ((-145.95, -1513.7), (-143.75, -1513.4)), ((-143.8, -1511.6), (-141.75, -1511.3)), ((-141.65, -1509.25), (-139.55, -1508.95)),
+                                              ((-139.55, -1507.0), (-137.45, -1506.7)), ((-137.5, -1504.8), (-135.35, -1504.5)), ((-135.35, -1502.5), (-133.25, -1502.2)),
+                                              ((-133.3, -1500.35), (-131.4, -1500.1)))]]),
+    # The crosswalk through the median.
+    ([(-131.8, -1497.2), (-118.0, -1509.8), (-115.1, -1507.1), (-128.6, -1494.6)], None, [
+        ([(-131.1, -1497.6), (-125.2, -1502.75)], 0.2, 'white'), ([(-128.5, -1495.25), (-122.9, -1500.15)], 0.2, 'white'),
+        ([(-122.9, -1505.15), (-118.05, -1509.3)], 0.2, 'white'), ([(-120.7, -1502.7), (-115.75, -1507.0)], 0.2, 'white'),
+        *[([a, b], 0.5, 'white') for a, b in (((-129.8, -1498.55), (-127.4, -1496.2)), ((-128.5, -1499.7), (-126.15, -1497.4)), ((-127.2, -1500.85), (-124.95, -1498.6)), ((-126.0, -1501.85), (-123.85, -1499.6)),
+                                              ((-121.5, -1506.2), (-119.4, -1503.95)), ((-120.3, -1507.2), (-118.2, -1504.95)), ((-119.1, -1508.25), (-116.95, -1505.95)))]]),
+    # The edge line across from it.
+    ([(-159.1, -1562.2), (-157.7, -1562.6), (-144.1, -1539.6), (-145.5, -1538.8)], None, [
+        ([(-158.4, -1562.0), (-156.5, -1558.45), (-154.65, -1554.9), (-152.35, -1550.8), (-150.4, -1547.6), (-148.5, -1544.4), (-146.65, -1541.5), (-145.2, -1539.4)], 0.15, 'white')]),
+]
+
+
+# Strokes that are none, seen over the photograph: a car's side, a bollard's shadow, the rim of a deck, and on
+# Bayshore the rails of the bridge above. Each is a place and how far round it a stroke's middle may lie.
+UNPAINTED = [((-342.0, -2185.0), 1.5), ((-172.0, -2181.0), 1.0), ((21.0, -1493.0), 1.0), ((589.5, -435.0), 3.0), ((612.0, -204.0), 1.0), ((242.0, 1143.0), 0.6), ((-441.5, -1825.5), 2.6),
+             ((-434.3, -1819.3), 2.0)]
+# Paint whose color the script read wrongly, in the shade or where it is worn: the ground it lies on, its color.
+TINTED = [([(-204.0, -1684.0), (-198.0, -1693.0), (-186.5, -1700.0), (-184.0, -1694.0), (-190.5, -1688.5), (-194.0, -1681.0), (-201.0, -1680.5)], 'yellow'),
+          ([(688.0, 465.0), (692.0, 465.0), (692.0, 469.0), (688.0, 469.0)], 'white'), ([(198.2, -867.0), (200.2, -867.0), (200.2, -864.8), (198.2, -864.8)], 'white')]
+
+
+def repainted(rows):
+    """The strokes with those places redrawn: a line of the script's stops at the edge of such a place."""
+    rows = [m for m in rows if not any(np.hypot(*(m['p'].mean(0) - at)) < r for at, r in UNPAINTED)]
+    for ground, tint in TINTED:
+        g = Polygon(ground)
+        rows = [{**m, 'color': tint} if g.contains(Point(m['p'].mean(0))) else m for m in rows]
+    for ground, tint, drawn in REPAINTED:
+        g, out = Polygon(ground), []
+        for m in rows:
+            line = LineString(m['p'])
+            if tint in (None, m['color']) and line.intersects(g):
+                left = line.difference(g)
+                out += [{**m, 'p': np.array(q.coords)[[0, -1]]} for q in getattr(left, 'geoms', [left]) if q.length > 0.5]
+            else:
+                out.append(m)
+        for points, wide, color in drawn:
+            p = np.array(points)
+            if len(p) > 2:  # a curve through the points, cut into chords that leave it by a centimetre at most
+                along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+                t = np.linspace(0, along[-1], max(int(along[-1] / 0.25), 4))
+                fine = np.column_stack([PchipInterpolator(along, nd.gaussian_filter1d(p[:, k], 0.6, mode='nearest') * 0.5 + p[:, k] * 0.5)(t) for k in (0, 1)])
+                fine[[0, -1]] = p[[0, -1]]
+                p = np.array(LineString(fine).simplify(0.012).coords)
+            out += [{'p': np.array(q), 'w': wide, 'color': color, 'sure': 'measured', 'kind': 'hand'} for q in zip(p[:-1], p[1:])]
+        rows = out
+    return rows
 
 
 # ---------------------------------------------------------------- the file
+
+SURE = {'left': 0.795, 'right': 0.795, 'ahead': 0.88, 'bicycle': 0.88}  # how like its shape an arrow has to be
+# All the arrows found were looked at over the photograph. These are arrows though they are worn or in shade,
+ARROWS_TOO = [(-333.8, -2176.2), (-67.5, -1593.5), (-148.7, -2143.5), (-151.7, -2145.8), (-148.5, -2200.2)]
+# these are not, though they score well (letters, a shadow, a lawn's edge),
+NO_ARROWS = [(-64.4, -1596.4), (448.1, 863.3), (181.4, 1164.7), (-82.9, -1649.3)]
+# and these were missed: where, the way their lane runs, what they say.
+ARROWS_SEEN = [((-171.9, -1539.2), (0.88, -0.47), 'left'), ((-170.9, -1536.6), (0.88, -0.47), 'right'), ((524.6, -381.4), (-0.91, 0.41), 'ahead')]
+
 
 
 def hexed(c):
@@ -1958,6 +2170,33 @@ def simple(q, tolerance=0.04):
     return shapely.get_coordinates(LineString(q).simplify(tolerance))
 
 
+def finished():
+    """The strokes and the arrows as they are written: (strokes, arrows)."""
+    import paint
+
+    def listed(a, places):
+        return any(np.hypot(*(a['at'] - p)) < 0.8 for p in places)
+
+    found = [paint.arrow_at(*a, photo_at, lidar_at) for a in ARROWS_SEEN]
+    found += [a for a in pickle.loads((WORK / 'arrows.pkl').read_bytes()) if (a['like'] > SURE[a['turn']] or listed(a, ARROWS_TOO)) and not listed(a, NO_ARROWS)]
+    heads = []
+    for a in found:  # where two streets meet an arrow may be found from both
+        if all(np.hypot(*(a['at'] - b['at'])) > 1.6 for b in heads):
+            heads.append(a)
+    rows = paint.framed(pickle.loads((WORK / 'paint.pkl').read_bytes()))
+    return paint.without_scraps(repainted(rows), heads, paint.Sheets(photo_at)), heads
+
+
+def sound(ring):
+    """A ring in degrees that does not cross itself. Rounding can fold a corner back on its own edge by a
+    millimetre; the one corner that does so is left out."""
+    whole = Polygon(ring)
+    if whole.is_valid:
+        return ring
+    tries = [ring[:k] + ring[k + 1:] for k in range(len(ring))]
+    return min((r for r in tries if Polygon(r).is_valid), key=lambda r: abs(Polygon(r).area - whole.area), default=ring)
+
+
 def build():
     lidar, photo = 'usgs-lidar-2025', 'county-aerial-2023'
     d = pickle.loads((WORK / 'roads.pkl').read_bytes())
@@ -1966,8 +2205,8 @@ def build():
     road = [{**p, 'ground': g} for p, g in zip(d['pieces'], shapely.coverage_simplify(np.array([p['ground'] for p in d['pieces']], object), 0.05))]
     usual_tone = np.median([p['color'] for p in road if p['color'] is not None], 0)
     tone = {k: np.median(v, 0) for k, v in _by_street(road).items()}
-    parts = {'roads': {'source': lidar, 'date': '2025-01', 'confidence': 'measured', 'note': 'Curb to curb, medians and islands cut out. Pieces meet corner to corner. The color is the asphalt in the sun, from the photograph of 2022-11 to 2023-01.', 'rows': [
-        {'ring': C.lonlat(np.array(p['ground'].exterior.coords)[:-1]), 'holes': [C.lonlat(np.array(h.coords)[:-1]) for h in p['ground'].interiors],
+    parts = {'roads': {'source': lidar, 'date': '2025-01', 'confidence': 'measured', 'note': 'Curb to curb, medians and islands cut out. Pieces meet corner to corner. The color is the asphalt in the sun, from the photograph of 2022-11 to 2023-01. It is evened: two pieces of asphalt that meet differ by three steps of 255 at most in any part of it.', 'rows': [
+        {'ring': sound(C.lonlat(np.array(p['ground'].exterior.coords)[:-1])), 'holes': [C.lonlat(np.array(h.coords)[:-1]) for h in p['ground'].interiors],
          'surface': p['surface'], 'color': hexed(p['color'] if p['color'] is not None else tone.get(p['street'], usual_tone))} for p in road]}}
     parts['kerbs'] = {'source': lidar, 'date': '2025-01', 'confidence': 'measured', 'note': 'Where the edge of the road steps up. Open where a driveway drops the curb.', 'rows': [
         {'line': C.lonlat(simple(q)), 'height': round(min(h, 0.2), 2)} for q, h in d['curbs']]}
@@ -1976,12 +2215,12 @@ def build():
         'note': 'Middle lines of the slabs. Interpreted where trees or paving on both sides hide the slab and it is carried on between the ends that are seen, along the line OpenStreetMap has.'}
     parts['paths'] = {'source': lidar, 'date': '2025-01', 'confidence': 'measured', 'note': 'Paths that do not run beside a street, found from OpenStreetMap and moved onto what the lidar shows.', 'rows': [
         {'line': C.lonlat(simple(s['q'], 0.05)), 'width': round(s['width'], 1), 'surface': s['surface'], 'color': hexed(s['color']), **({} if s['read'] else {'confidence': 'interpreted', 'source': 'osm'})} for s in w['paths']]}
-    marks = WORK / 'paint.pkl'
-    if marks.exists():
-        rows = pickle.loads(marks.read_bytes())
-        parts['paint'] = {'source': f'{lidar}+{photo}', 'date': '2025-01', 'confidence': 'measured', 'note': 'Strokes. Interpreted where a tree or a parked car hides a part of a line that plainly runs on.', 'rows': [
-            {'line': C.lonlat(m['p']), 'width': round(m['w'], 2), 'color': m['color'], **({} if m['sure'] == 'measured' else {'confidence': m['sure']})} for m in rows]}
-    bars = [m for m in pickle.loads(marks.read_bytes()) if m.get('kind') == 'mark' and m['w'] >= 0.3 and np.hypot(*(m['p'][1] - m['p'][0])) > 2] if marks.exists() else []
+    rows, heads = finished()
+    parts['paint'] = {'source': f'{lidar}+{photo}', 'date': '2025-01', 'confidence': 'measured', 'note': 'Strokes. Interpreted where a tree or a parked car hides a part of a line that plainly runs on.', 'rows': [
+        {'line': C.lonlat(m['p']), 'width': round(m['w'], 2), 'color': m['color'], **({} if m['sure'] == 'measured' else {'confidence': m['sure']})} for m in rows]}
+    parts['arrows'] = {'source': f'{lidar}+{photo}', 'date': '2025-01', 'confidence': 'measured', 'note': 'The arrows on the lanes as outlines to be filled: the usual shape, laid where the photograph and the lidar show one. turn is what the driver may do.', 'rows': [
+        {'ring': C.lonlat(a['ring']), 'color': 'white', 'turn': a['turn']} for a in heads]}
+    bars = [m for m in rows if m['kind'] in ('mark', 'hand') and m['w'] >= 0.3 and np.hypot(*(m['p'][1] - m['p'][0])) > 2]
     parts['stops'] = {'source': 'osm', 'date': '2026-12', 'confidence': 'interpreted', 'note': 'Stop and yield signs of OpenStreetMap, set at the right-hand curb. faces is the compass bearing the sign looks to.', 'rows': [
         {'at': C.lonlat([s['at']])[0], 'faces': s['faces'], 'kind': s['kind'], 'ref': s['ref']} for s in signs(d['streets'], d['full'], bars)]}
     write_out(parts)
@@ -2046,6 +2285,10 @@ def look(x0, z0, x1, z1, out, edge=1100):
         if shown(r['line']):
             broad(plan, r['line'], r['width'], (245, 248, 248) if r['color'] == 'white' else (60, 176, 232))
             cv2.polylines(photo, [cells(r['line'])], False, (255, 0, 255) if 'confidence' not in r else (0, 255, 0), 1, cv2.LINE_AA, 4)
+    for r in d['arrows']['rows']:
+        if shown(r['ring']):
+            cv2.fillPoly(plan, [cells(r['ring'])], (245, 248, 248), cv2.LINE_AA, 4)
+            cv2.polylines(photo, [cells(r['ring'])], True, (255, 0, 255), 1, cv2.LINE_AA, 4)
     for r in d['stops']['rows']:
         if shown([r['at'], r['at']]):
             a = cells([r['at']])[0]
@@ -2118,7 +2361,7 @@ if __name__ == '__main__':
         d = pickle.loads((WORK / 'outline.pkl').read_bytes())
         d['curbs'] = curbs(d['full'])
         print(len(d['curbs']), 'curbs', round(sum(LineString(q).length for q, _ in d['curbs'])), 'm', round(time.time() - t), 's', flush=True)
-        d['pieces'] = in_pieces(d['full'], d['streets'], [*brick(), *aprons()])
+        d['pieces'] = seamless(in_pieces(d['full'], d['streets'], [*brick(), *aprons()]))
         (WORK / 'roads.pkl').write_bytes(pickle.dumps(d))
         print(len(d['pieces']), 'pieces, the most corners', max(len(p['ground'].exterior.coords) for p in d['pieces']), round(time.time() - t), 's')
     if what == 'walks':
@@ -2142,6 +2385,24 @@ if __name__ == '__main__':
         rows = make_paint(tuple(map(float, sys.argv[2:6])) if len(sys.argv) > 5 else None)
         (WORK / ('paint-try.pkl' if len(sys.argv) > 5 else 'paint.pkl')).write_bytes(pickle.dumps(rows))
         print(len(rows), 'strokes', round(sum(np.hypot(*(m['p'][1] - m['p'][0])) for m in rows)), 'm', round(time.time() - t), 's')
+    if what == 'arrows':
+        import paint
+
+        t = time.time()
+        found = []
+        for s in pickle.loads((WORK / 'outline.pkl').read_bytes())['streets']:
+            # On the streets of houses an earlier run found only cars and leaves, so they are left out.
+            if RANK[s['kind']] < 5 or s['name'] in PAINTED or (s['p'][:, 1] < -1590).any():
+                found += [a for p, _, _ in single(s) for a in paint.arrows(paint.Course(p, STEP), photo_at, lidar_at)]
+        (WORK / 'arrows.pkl').write_bytes(pickle.dumps(found))
+        print(len(found), 'places like an arrow', round(time.time() - t), 's')
+    if what == 'gild':
+        import paint
+
+        streets = pickle.loads((WORK / 'outline.pkl').read_bytes())['streets']
+        rows = gild(pickle.loads((WORK / 'paint-plain.pkl').read_bytes()), streets, off_paint(streets), paint.Sheets(photo_at))
+        (WORK / 'paint.pkl').write_bytes(pickle.dumps(rows))
+        print(len(rows), 'strokes')
     if what == 'look':
         look(*map(float, sys.argv[2:6]), sys.argv[6])
     if what == '':

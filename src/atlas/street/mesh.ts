@@ -13,6 +13,7 @@ import { chance, flora, grove, type Frame, type Plant } from '../flora'
 import { scaleFigures } from './ground'
 import { Tools, finishOf, stuffs, type Finish, type Model, type Letters, type Part } from './parts'
 import { length, street, world } from './route'
+import { patched } from '../patches'
 import { bayBytes, baysOf, bay as bayRule, paneOf, surfaced } from '../surface'
 import { cell, cellWidth, field, fit, inkGLSL, sheetWidth, shelves } from './letters'
 
@@ -486,9 +487,10 @@ export const square = 400
  * height. The island is cut into squares, one mesh a square, so a square out of view costs
  * nothing. `detail` draws the squares in a close view again with their roofs, each built when
  * first wanted; the rest keep level tops on loosened outlines. `pick` is what a click may land
- * on: a triangle's id is the mapped way its building takes the place of.
+ * on: a triangle's id is the mapped way its building takes the place of. With `pieces`, a square in
+ * a close view is drawn in patches of 100 m, and only those in sight (patches.ts).
  */
-export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
+export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[], pieces = false) {
   const group = new T.Group()
   // Nothing is known of these buildings' finishes, so one matt material serves every square.
   const matt = solid()
@@ -505,11 +507,18 @@ export function islandMesh(buildings: (SceneBuilding & { mapped?: number })[]) {
     const { geo, ids } = triangles(parts)
     geo.clearGroups()
     geo.deleteAttribute('uv')
-    const mesh = new T.Mesh(geo, matt)
+    const mesh: T.Mesh = new T.Mesh(geo, matt)
     mesh.userData.ids = ids
     mesh.castShadow = mesh.receiveShadow = true
     // From across the island a contact shadow is less than a pixel wide, so only the close view has one.
-    if (!far) mesh.add(skirts(list))
+    if (!far) {
+      const shade = skirts(list)
+      if (pieces) {
+        // The whole stays for a click to land on and is not drawn: its patches are.
+        mesh.add(patched(mesh, ids), patched(shade))
+        mesh.material = new T.MeshBasicMaterial({ visible: false, side: matt.side })
+      } else mesh.add(shade)
+    }
     group.add(mesh)
     return mesh
   }

@@ -7,6 +7,7 @@ import * as T from 'three'
 import type { Barrier, Bed, Flat, Grounds, Paved, Pool } from '../content/grounds'
 import { chance, type Plant } from './flora'
 import { paintOf, standCar } from './cars'
+import { patched } from './patches'
 import { surfaced } from './surface'
 import { stuffs, type Finish } from './street/parts'
 
@@ -126,7 +127,9 @@ class Sheet {
     const long = Math.hypot(dx, dy, dz) || 1
     const v: P = flat > 1e-6 ? [((-dx * dy) / flat / long) * thick, (flat / long) * thick, ((-dz * dy) / flat / long) * thick] : [0, 0, thick]
     const at = (p: P, i: number, j: number): P => [p[0] + (u[0] * i + v[0] * j) / 2, p[1] + (u[1] * i + v[1] * j) / 2, p[2] + (u[2] * i + v[2] * j) / 2]
-    for (const [[i0, j0], [i1, j1]] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) this.quad(at(a, i0, j0), at(b, i0, j0), at(b, i1, j1), at(a, i1, j1), hex, made)
+    // A wire, a rail or a slim post is under a pixel in most views: two sheets that cross show the same line in half the triangles.
+    if (thick < 0.08) for (const [i, j] of [[1, 0], [0, 1]]) this.quad(at(a, -i, -j), at(b, -i, -j), at(b, i, j), at(a, i, j), hex, made)
+    else for (const [[i0, j0], [i1, j1]] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) this.quad(at(a, i0, j0), at(b, i0, j0), at(b, i1, j1), at(a, i1, j1), hex, made)
   }
   /** A wall of some thickness along a line, with its cap. */
   wall(points: XY[], wide: number, low: number, high: number, hex: string, made = 0, cap = hex) {
@@ -435,6 +438,7 @@ export function yards(data: Grounds) {
       const [x, z, dx, dz, w] = p.slice(i, i + 5).map((v) => v / 100)
       lie(Math.floor(x / square) + ':' + Math.floor(z / square)).ribbon([[x, z], [x + dx, z + dz]], w, levels.road + 0.016, c)
     }
+  for (const { c, r } of data.arrows ?? []) lie(seat(r)).flat(open(r), [], levels.road + 0.016, c)
   for (const { u, s, c, r, h, j } of data.paving) {
     const sheet = lie(seat(r)),
       level = levels[u] ?? 0.58
@@ -470,26 +474,31 @@ export function yards(data: Grounds) {
   }
   woven.customProgramCacheKey = () => 'atlas-fences'
   const mesh = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false })
-  const flats: T.Mesh[] = [],
+  const flats: { whole: T.Mesh; near: T.Group }[] = [],
     uprights: T.Group[] = []
   for (const sheet of lying.values()) {
     if (sheet.empty) continue
     const m = new T.Mesh(sheet.geometry(), matt)
     m.receiveShadow = true
-    group.add(m)
-    flats.push(m)
+    // Drawn after what stands on it and before the land under it: what a crown or a roof hides of it is then not shaded.
+    m.renderOrder = 0.25
+    // Whole for the view of the island, and in patches for a close one, where only those in sight are drawn.
+    const near = patched(m)
+    near.visible = false
+    group.add(m, near)
+    flats.push({ whole: m, near })
   }
   for (const { frame, panels, screens } of standing.values()) {
     const g = new T.Group()
     if (!frame.empty) {
       const m = new T.Mesh(frame.geometry(), matt)
       m.castShadow = m.receiveShadow = true
-      g.add(m)
+      g.add(patched(m))
     }
     if (panels.positions.length) {
       const m = new T.Mesh(panels.geometry(), woven)
       m.renderOrder = 2
-      g.add(m)
+      g.add(patched(m))
     }
     if (!screens.empty) {
       const m = new T.Mesh(screens.geometry(), mesh)
@@ -510,6 +519,7 @@ export function yards(data: Grounds) {
       if (close === near) return false
       near = close
       for (const g of uprights) g.visible = close
+      for (const f of flats) (f.whole.visible = !close), (f.near.visible = close)
       return true
     },
     dispose() {
@@ -624,8 +634,10 @@ vec3 turf(vec2 at) {
   float pixel = max(length(dFdx(at)), length(dFdy(at)));
   vec2 p = at + 4000.0;
   float patches = lawnSpot(p / 7.3) * (1.0 - smoothstep(1.5, 5.0, pixel));
-  float tufts = lawnSpot(p.yx / 1.1 + p * 0.21) * (1.0 - smoothstep(0.25, 0.8, pixel));
-  float blades = lawnSpot(p * mat2(0.8, 0.6, -0.6, 0.8) / 0.22) * (1.0 - smoothstep(0.05, 0.18, pixel));
+  // What is finer than a pixel is not worked out at all.
+  float tufts = 0.0, blades = 0.0;
+  if (pixel < 0.8) tufts = lawnSpot(p.yx / 1.1 + p * 0.21) * (1.0 - smoothstep(0.25, 0.8, pixel));
+  if (pixel < 0.18) blades = lawnSpot(p * mat2(0.8, 0.6, -0.6, 0.8) / 0.22) * (1.0 - smoothstep(0.05, 0.18, pixel));
   float light = 1.0 + 0.16 * patches + 0.2 * tufts + 0.26 * blades;
   return vec3(1.0 + 0.16 * patches, 1.0, 1.0 - 0.1 * patches) * light;
 }

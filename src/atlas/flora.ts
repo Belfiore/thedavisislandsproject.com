@@ -16,6 +16,7 @@
 // of the sky and dark in the valleys between the boughs.
 import * as T from 'three'
 import type { Grove } from '../content/scene'
+import { welded } from './weld'
 
 export type Kind = 'oak' | 'broadleaf' | 'sabal' | 'royal' | 'coconut' | 'queen' | 'date' | 'fan' | 'conifer' | 'crape' | 'mangrove' | 'flowering' | 'shrub' | 'hedge'
 export type Plant = {
@@ -999,6 +1000,18 @@ export const [massOff, lostOff] = [380, 1500]
 export type Frame = { across: number; deep: number; bearing: number; tilt: number; sharp?: number }
 /** The share of a crown's cards of leaves worth drawing at so many pixels to the metre: where a crown is forty pixels wide, half of them cover it. */
 export const leafShare = (sharp = Infinity) => Math.min(1, Math.max(0.4, sharp / 11))
+/**
+ * How many pixels wide a plant has to stand on the screen to be drawn in detail; below it the plain form is the same
+ * picture for a third of the cost. A hedge is judged by its height, for it is long and low. A palm's head is
+ * all outline, and its plain form shows the same fronds.
+ */
+const fineFrom = (p: Plant) => (p.kind === 'hedge' ? 13 : p.kind === 'shrub' ? 22 : palms.has(p.kind) ? 40 : 38)
+/** The width of a plant that `fineFrom` judges, in metres. */
+const breadth = (p: Plant) => (p.kind === 'hedge' ? (p.tall ?? 1.1) : extent(p).radius * 2)
+/** On the street, the pixels to the metre of a thing a metre away. */
+const eyeful = 900
+/** Below so many pixels to the metre a shrub's shadow is a pixel or two beside it, and is not drawn. */
+const shrubShade = 9
 /** Whether the crown of a tree at a step (dx, dz) from the middle of a view can be seen in it, with `spare` metres to pan before that is asked again. */
 export function framed({ across, deep, bearing, tilt }: Frame, dx: number, dz: number, spare = 24) {
   const turn = (bearing * Math.PI) / 180
@@ -1013,6 +1026,8 @@ const shrubsOff = 450
 
 /** A number from 0 to 1 that depends only on where a plant stands. */
 const placed = (p: Plant, k: number) => chance(Math.round(p.x * 10), Math.round(p.z * 10), k)
+/** The kinds whose crowns are cards of leaves over a few solid masses. */
+const headed = new Set<Kind>(['oak', 'broadleaf', 'crape', 'flowering', 'mangrove'])
 const palms = new Set<Kind>(['sabal', 'royal', 'coconut', 'queen', 'date', 'fan'])
 /** The radius of a palm's head where only its height is known: it grows far less than the trunk does. */
 const headOf: Partial<Record<Kind, number>> = { sabal: 2.1, royal: 3.1, coconut: 3, queen: 2.4, date: 3.6, fan: 1.6 }
@@ -1386,7 +1401,8 @@ function leafSheet() {
     for (let j = sheet / 2; j < sheet; j++) data.fill(255, (j * 2 + 0.5) * sheet * 4, (j * 2 + 1) * sheet * 4)
     sheetMap = new T.DataTexture(data, sheet * 2, sheet, T.RGBAFormat, T.UnsignedByteType)
     sheetMap.magFilter = T.LinearFilter
-    sheetMap.minFilter = T.LinearMipmapLinearFilter
+    // The nearest of its smaller copies, and not a blend of two: half the reading, and at one distance from the eye the same leaves.
+    sheetMap.minFilter = T.LinearMipmapNearestFilter
     sheetMap.generateMipmaps = true
     sheetMap.needsUpdate = true
   }
@@ -1565,15 +1581,16 @@ const foliageShadow = (map: T.Texture) =>
   )
 
 /** The forms already drawn, by name. Drawing one takes a millisecond or so, and every set of greenery on the page uses the same ones. */
-const drawnForms = new Map<string, { attributes: Record<string, T.BufferAttribute>; solid?: number }>()
+const drawnForms = new Map<string, { attributes: Record<string, T.BufferAttribute>; index: T.BufferAttribute; solid?: number }>()
 function modelled(name: string, make: () => Form) {
   let form = drawnForms.get(name)
   if (!form) {
-    const g = make().geometry()
-    drawnForms.set(name, (form = { attributes: g.attributes as Record<string, T.BufferAttribute>, solid: g.userData.solid }))
+    const g = welded(make().geometry())
+    drawnForms.set(name, (form = { attributes: g.attributes as Record<string, T.BufferAttribute>, index: g.index!, solid: g.userData.solid }))
   }
   const geometry = new T.BufferGeometry()
   for (const [key, from] of Object.entries(form.attributes)) geometry.setAttribute(key, new T.BufferAttribute(from.array, from.itemSize))
+  geometry.setIndex(new T.BufferAttribute(form.index.array, 1))
   if (form.solid !== undefined) geometry.userData.solid = form.solid
   return geometry
 }
@@ -1666,6 +1683,8 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
   let steady = false
   /** The share of a detailed crown's cards of leaves that is drawn (leafShare). */
   let share = 1
+  /** The same for a plain shrub, which on most maps is a few pixels wide. */
+  let shrubShare = 1
   const trims: (() => void)[] = []
   const counts: Partial<Record<Kind, number>> = {}
   const sorted = new Map<string, Plant[]>()
@@ -1684,8 +1703,14 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       // they are what makes the shade under a tree leafy and not a blot.
       // A hedge is a thin row of them, and keeps them all; so does a plain crown, which has few.
       const few = kind === 'hedge' || !name.endsWith('near')
-      m.onBeforeShadow = () => geometry.setDrawRange(0, solid + (kind === 'hedge' ? 0 : Math.round(((geometry.attributes.position.count - solid) / 6) * (few ? 1 : 0.6)) * 6))
-      const trim = () => geometry.setDrawRange(0, solid + Math.round(((geometry.attributes.position.count - solid) / 6) * (few ? 1 : share)) * 6)
+m.onBeforeShadow = () => {
+        const cards = (geometry.index!.count - solid) / 6
+        // On a map a crown is a few dozen cells of the shadow map wide: a third of its cards, and nothing inside them, throw a shadow with the light coming through.
+        const [from, part] = kind === 'hedge' ? [0, 0] : few || !headed.has(kind) ? [0, few ? 1 : 0.6] : share < 1 ? [solid, 0.34] : [0, 0.6]
+        geometry.setDrawRange(from, solid - from + Math.round(cards * part) * 6)
+      }
+      const small = kind === 'shrub' && few
+      const trim = () => geometry.setDrawRange(0, solid + Math.round(((geometry.index!.count - solid) / 6) * (small ? shrubShare : few ? 1 : share)) * 6)
       m.onAfterShadow = trim
       trims.push(trim)
     }
@@ -1701,6 +1726,8 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
     m.receiveShadow = false
     // The plants of a kind are spread over the whole island, so the mesh is always in view.
     m.frustumCulled = false
+    // Crowns hide more than anything else in a view, so they go first, and what they hide is not shaded.
+    m.renderOrder = -0.5
     m.name = kind
     m.userData.form = name.split(' ').at(-1)
     group.add(m)
@@ -1807,9 +1834,10 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       const moved = last.distanceTo(centre)
       const fits = needed === Infinity ? drawn === Infinity : needed + moved <= drawn && drawn < needed * 2.4 + 200
       const turned = !!frame && !!held && Math.abs(((frame.bearing - held.bearing + 540) % 360) - 180) + Math.abs(frame.tilt - held.tilt) > 6
-      if (next === state && fits && (!on || (!turned && !frame === !held && moved < (frame ? 14 : wanted * 0.12) && Math.abs(wanted - reach) < reach * (frame ? 0.05 : 0.15)))) return leaved
+      if (next === state && fits && (!on || (!turned && !frame === !held && moved < (frame || only === 'street' ? 14 : wanted * 0.12) && Math.abs(wanted - reach) < reach * (frame ? 0.05 : 0.15)))) return leaved
       held = on ? frame : undefined
       share = leafShare(frame?.sharp)
+      shrubShare = Math.min(1, Math.max(0.2, (frame?.sharp ?? Infinity) / 14))
       for (const trim of trims) trim()
       state = next
       last.copy(centre)
@@ -1819,9 +1847,16 @@ export function flora(plants: Plant[], ground = 0.5, least = 0) {
       const street = only === 'street'
       for (const set of sets) {
         const away = (i: number) => Math.hypot(set.of[i].x - centre.x, set.of[i].z - centre.z)
-        const seen = (i: number) => drawn === Infinity || away(i) < drawn
-        const close = (i: number) => on && away(i) < wanted && (!frame || framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z))
+        // In a close view a plain plant is drawn where the frame reaches, and a tree a shadow's length past that.
+        const spare = set.kind === 'shrub' || set.kind === 'hedge' ? 24 : 60
+        const seen = (i: number) => (on && frame ? framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z, spare) : drawn === Infinity || away(i) < drawn)
+        const worth = (i: number) => {
+          const sharp = street ? eyeful / Math.max(4, away(i)) : (frame?.sharp ?? Infinity)
+          return !measured(set.of[i]) || !set.far || breadth(set.of[i]) * sharp >= fineFrom(set.of[i])
+        }
+        const close = (i: number) => on && away(i) < wanted && worth(i) && (!frame || framed(frame, set.of[i].x - centre.x, set.of[i].z - centre.z))
         const turn = ((frame?.bearing ?? 0) * Math.PI) / 180
+        if (set.kind === 'shrub') for (const m of [set.near, set.far]) if (m) m.castShadow = street || (frame?.sharp ?? Infinity) >= shrubShade
         fill(set.near, set, close, frame && ((i) => set.of[i].x * Math.sin(turn) - set.of[i].z * Math.cos(turn)))
         fill(set.far, set, (i) => next !== 'dot' && !(next === 'trees' && set.kind === 'shrub') && measured(set.of[i]) && seen(i) && !close(i) && !(street && away(i) > massOff))
       }
