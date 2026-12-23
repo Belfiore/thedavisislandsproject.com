@@ -5,6 +5,7 @@ import { source } from '@/content/evidence'
 import { essays } from '@/content/essays'
 import { siteOf } from '@/content/story-places'
 import { Photo, StoryCover, StoryFigure } from '@/components/archive'
+import { StorySeriesPhoto } from '@/components/story-series-photo'
 import { CrashPhotos } from '@/components/crash-photos'
 import { Evidence } from '@/components/evidence'
 import { Share } from '@/components/share'
@@ -61,12 +62,13 @@ export default async function Read(props: Props) {
       <div className="storyEvidence">
         {passages.map(
           (
-            { heading, photo, figure, paragraphs, references, furtherReading, relatedStory },
+            { heading, photo, figure, seriesPhoto, paragraphs, references, furtherReading, relatedStory },
             index,
           ) => (
             <div className="passage" key={index}>
               {figure && <StoryFigure id={figure} />}
               {photo && <Photo id={photo} />}
+              {seriesPhoto && <StorySeriesPhoto id={seriesPhoto} />}
               {heading && <h2>{heading}</h2>}
               {paragraphs.map((text) => (
                 <p key={text}>{text}</p>

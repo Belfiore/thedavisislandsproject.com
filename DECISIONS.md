@@ -1458,3 +1458,14 @@ The hospital card said Tampa Municipal Hospital opened with 186 beds. The regist
 ## Phone layout below 740 px
 
 The timeline uses the site's own phone breakpoint, 740 px, not the 700 px the brief suggested, so the header and the page change together. Its narrow layout is written as the exact complement of the wide one (`not all and (min-width: 1100px)`), and the phone rules add to it at 740 px and below, so a window whose width falls between two whole CSS pixels, as at 125 percent scaling, still gets exactly one layout. The scripts test the same `(min-width: 1100px)`.
+
+# Decisions · 2026-12-22
+
+## A prefetch fetches a page's data and code, not its pictures
+
+Next prefetches the route behind each link in view, and React writes a preload hint into a route's payload for every `<img>` its Server Components draw without `loading="lazy"`. The prefetch applies those hints to the page that is open. Every page with the header's logo in view was downloading the homepage illustration (590,322 bytes, at high priority) and two story pictures, and a footer in view added the story covers, the identity page's icons and the footer pages' data and code.
+
+- **Pictures.** A picture its own page loads at once, such as the homepage illustration or a story's lead picture, is drawn by `LeadImage` (`src/components/lead-image.tsx`), a Client Component. Its page's HTML still preloads it, and the payload carries only its props. A picture further down a page is `loading="lazy"`, which keeps it out of both. A prerendered payload carries image hints only for the two site logos, which every page already shows. `tests/browser/prefetch.spec.ts` holds `/about` to this.
+- **The footer's fourteen links are not prefetched.** The footer comes into view at the end of any page read through. On a phone, where the header's links sit in the closed menu, its links made `/about` fetch 26 payloads and 14 scripts (255,279 bytes, Explore's and Storms' page chunks among them). A footer link now loads its page when followed. The footer's logo still links home, a route the header's logo has already prefetched, and the header still prefetches the links it shows, so going home stays immediate.
+
+Considered and rejected: `prefetch={false}` on the home links alone (the homepage's payload would still carry its pictures for any other link to `/`, such as the 404 page's, and Home would lose its immediate navigation to save about 15 KB a page once the pictures are out); switching off only the footer's 3D Map link (The Village link redirects to the map and fetches the same chunk, and Storms' page chunk is about as large); making the story covers in lists lazy (it would also change how `/stories` and `/stories/island` load their first covers, a separate decision).
