@@ -32,7 +32,7 @@ Source ids: `usgs-lidar-2025`, `county-aerial-2023`, `county-record-2026` (Prope
 | `looks-2026.json` | `looks.py` | Colour, material, windows' era, storeys, balconies, porches, garages of every building |
 | `features-2026.json` | `features.py` | What OpenStreetMap maps: roads with bridge and layer, courts, barriers, parking, beaches, piers |
 | `grounds-2026.json` | `grounds.py` | Pools, cages, driveways, walks, patios, parking and its lines, docks and boat lifts |
-| `grounds-by-hand-2026.json` | traced by hand | Two places in full: paving, pools, planting beds and painted lines, in place of what `grounds.py` read there |
+| `grounds-by-hand-2026.json` | traced by hand | Two places in full: paving, pools, planting beds and painted lines, in place of what `grounds.py` read there, and corrections of streets, fences, poles and trees |
 | `barriers-2026.json` | `barriers.py` | Fences, walls, hedges, windscreens and gates, with their height |
 | `outbuildings-2026.json` | `outbuildings.py` | Roofs no outline has: boathouses, sheds, pavilions, canopies, new houses |
 | `bridges-2026.json` | `bridges.py` | Deck profiles, widths, rails, piers, and the Bayshore landing |
@@ -172,15 +172,42 @@ the planted and mulched places round the houses. They lie on no paving, pool, st
 - `color` is the middle of the sunlit part of a surface. Where all of it lay in shade the color was judged beside a like
   surface in the sun, and mulch and ground cover are judged throughout.
 - `estimated` marks what lies under crowns or in deep shade, and paving that shows only in gaps.
-- `plants` is about how high a bed is grown. The single shrubs are not in the file: `scripts/bedded.mjs` sets one every metre or
-  so, 0.4 to 1.1 m high, as dressing.
+- `plants` is about how high a bed is grown. The single shrubs are not in the file: `scripts/bedded.mjs` sets them as dressing,
+  0.9 to 1.7 m wide and 0.4 to 1.7 m high, a few of one kind and then a few of the next, so that they touch and the mulch shows
+  as a rim. In the compiled file a shrub has five figures: east, south, height, radius and kind (0 to 5).
 - The court of Villa de Leon and the medallion before its gate are not here. They are drawn with the building.
 
 - `decks`: the bays painted on the roof of a parking deck, `{"id", "building", "color", "bays": [{"row", "line", "up"}]}`. `up` is the
   height of a line's two ends above the ground beside the building, read off the roof the lidar has there. The cars on the
   deck are dressing, as in the drives.
 - `misread`: rows of the other files that are left out, each with `why`: what the building's own model already draws, and what the
-  photographs show to be something else. `plants` corrects the kind of a single tree.
+  photographs show to be something else. `plants` corrects the kind (`kind`) or the color (`tone`) of a single tree.
+
+Some rows set right what the scripts read of the streets and what stands beside them. They hold wherever they lie, inside the
+areas or not, and each has `source`, `date` and `confidence`:
+
+- `cleared`: `{"id", "ring", "of": ["paint|kerbs|sidewalks"], "why"}`. The rows of `streets-2026.json` have no names, so those of the lists
+  in `of` are left out where the middle of the line lies in the ring. A ring that leaves nothing out stops the compiler.
+- `paint`, `kerbs`, `sidewalks`: rows as in `streets-2026.json`, with an `id`, that are drawn as well. They are kept to the centimetre.
+- `gutters`: `{"id", "line", "width": 0.5, "color"}`, the flat band of concrete along the edge of a street. Unlike a curb it runs on
+  across the mouth of a drive.
+- `tones`: `{"id", "at", "color", "why"}`, the color of the piece of street that `at` lies on, read again by eye. It is not evened with
+  the other streets.
+- `paving` with `"over": true` lies on a carriageway: the refuge of a crossing, the paved tip of an island. It is drawn above the
+  street, so it must not reach under the medallion before the Villa.
+- `islands`: `{"id", "in", "ring"}`, a planted place cut out of the piece of the script's paving that `in` names.
+- `barriers`: rows as in `barriers-2026.json`. The material `brick` is a low plain wall without piers.
+- `pillars`: `{"id", "at", "height", "width", "turn", "color"}`, a square pillar that stands by itself. `turn` is the bearing of a side.
+- `gateways`: `{"id", "ring", "height", "color"}`, a small flat roof on four posts over a gate. `height` is that of its top.
+- `cars`: `{"id", "at", "bearing", "body": "saloon|tall|pickup", "paint"}`, the cars that stood in two lots when the photograph was taken.
+  `paint` is a place from 0 to 99 in the list of paints in `src/atlas/cars.ts`.
+- `grown`: trees as in `trees-2026.json`, with `why`: what stands in the lidar and was not told apart there. `compile-scene.mjs` adds them.
+- `moved`: `{"id", "from", "to", "why"}`, a pole or lamp that stands elsewhere than its row says, with the ends of its lines.
+
+Some things are done by rule over the whole island. A pole or a lamp whose place lies in a carriageway is stood at the nearest
+place behind the curb, and its arm still points over the street. A drive, a walk or a terrace that ends at a house is drawn out
+1.1 m under the edge of its roof, for the wall stands up to 0.8 m inside that. A pool cage stands on paving of the kind that most of
+it covers.
 
 Two things are left out by rule and not by name, because the lidar saw one thing twice. What it read as a boathouse, a lift or a
 pile under a roof of `outbuildings-2026.json` is that roof. A hedge, a wall or a wooden fence as tall as an eave that runs
