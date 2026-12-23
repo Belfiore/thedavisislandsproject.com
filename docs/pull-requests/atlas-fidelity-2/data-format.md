@@ -186,6 +186,16 @@ Two things are left out by rule and not by name, because the lidar saw one thing
 pile under a roof of `outbuildings-2026.json` is that roof. A hedge, a wall or a wooden fence as tall as an eave that runs
 along the edge of such a roof is that edge. A chain-link fence there stays, as it may be a dugout's.
 
+Three things `compile-scene.mjs` and `compile-grounds.mjs` work out and no file here holds:
+
+- **Straightened eaves** (`scripts/straighten.mjs`). The lidar has an eave only to within a point's spacing, so roof planes come out with
+  edges that wander by a few decimetres. An edge that lies close to the City's outline, or to one of the roof's own two directions, is drawn
+  along it. `roofs-2026.json` keeps what was read.
+- **The front door's drive and path.** A drive that reaches a garage and a walk that reaches a front wall are handed to the building, which
+  puts its garage door and its front door where they end.
+- **Whole arrows.** `streets-2026.json` has the strokes of a painted arrow as they were read. Those that make one arrow are drawn as one
+  arrow of the standard form, at its place and heading.
+
 Outside the areas no bed was traced. The beds the map shows there along the fronts of houses are made by a rule
 (`scripts/planted.mjs`), are in no data file and record nothing.
 
@@ -234,6 +244,8 @@ This file owns every roof over a boat slip. A `boathouse` under `docks` in `grou
 building is the same roof and must not be drawn again; one that overlaps none is a boat on a lift, not a roof.
 
 ### bridges-2026.json
+
+The format agreed for phase 4. `scripts/scene/bridges.py` writes it. The file is not in Git yet and nothing reads it.
 
 `bridges`: `{"id": "bridge-north", "name", "ways": [osm ids], "oneway": "to-island|to-mainland", "stations": [{"at", "height_navd88", "left", "right"}], "kerb", "walks": [...], "rail": {...}, "lanes", "piers": [...], "clearance"}`.
 `bayshore`: carriageways, median, balustrade, walk and kerb lines with heights; `massing`: simple blocks behind it.

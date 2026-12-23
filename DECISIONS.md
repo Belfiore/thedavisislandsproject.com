@@ -1531,3 +1531,36 @@ The lidar summary held three heights a building, and a tower was put where a for
 ## Trees stand where the lidar found them (2026-12-23)
 
 The planting rule is off wherever the lidar covers the ground, which is the whole island. Every crown is cut out of the returns with its height, its width, the height of its lowest leaves and, where it can be seen, its trunk (`scripts/scene/trees.py`). Its kind is read from the City's inventory where the tree is in it, and otherwise judged from its form and colour by a classifier taught on trees that were recognised by eye, with the share of its votes kept beside it. A crown over a court, a pool or a street is cut or moved only where the lidar shows no leaves there.
+
+## The ground is drawn from the record, and only today's (2026-12-23)
+
+Lawns, drives, walks, patios, pools, screens, docks, curbs, sidewalks, painted lines, fences, walls, hedges, street lamps, power poles and
+their lines are read from the aerial and the lidar and drawn where they are (`scripts/compile-grounds.mjs`, `src/atlas/yards.ts`,
+`src/atlas/poles.ts`). An earlier year draws none of it.
+
+- **One mesh a kind and patch, not one a thing.** The ground is cut into squares and only those in view are drawn (`src/atlas/patches.ts`).
+- **Two measures of detail, both by size on the screen.** From high up one simplified sheet stands for the whole ground, and a leaf, a post
+  or a shrub that would be finer than a pixel or so is not drawn. Nothing is chosen by distance alone, so a phone and a desktop each get what they can show.
+- **Two places are traced by hand** and replace the script's reading there (`data/scene/grounds-by-hand-2026.json`): Villa de Leon with its
+  corner, and the lots along Lucerne and Formosa Avenues. They set the standard the rest of the island is judged by.
+- **Dressing is not a record.** Parked cars, single shrubs in a bed and the beds along house fronts outside those two places are set by a
+  fixed rule from the thing's own place. The scripts say so and no data file holds them.
+
+## Villa de Leon has its own model (2026-12-23)
+
+`src/atlas/street/villa-de-leon.ts` draws the building by hand from the owner's description, one licensed photograph of the court, the
+lidar and the aerial. The rest of the island follows the rules for a building of its kind. A second building gets a model of its own only
+where its form cannot be said in those rules.
+
+- **Where the sources differ the measured one gives the size and the photograph the form.** The tower's height is the lidar's, its three arches the photograph's.
+- **Earlier years keep the plain mass**, as nothing here says how the building looked then.
+
+## Today has its own light (2026-12-23)
+
+The map's light was even, with shade at seven tenths of the sun. Drawn in it, true colors looked like paper. Today's island now has a
+stronger sun and less sky (`daylight.today`, `src/atlas/light.ts`), so shade is a little over half of what is lit; the aerial has it at 0.45.
+The tones of 213 shingle roofs, 23 streets, 88 drives, 310 trees and 88 palms were then measured on the picture and on the photograph and
+the sun's color set between them. Earlier years and the storm replay keep the old light.
+
+- **At dusk the bay mirrors the sky overhead.** It mirrored the horizon alone and turned maroon.
+- **As the sun gets low the sky's share comes back**, or the land goes gray an hour before sunset.
