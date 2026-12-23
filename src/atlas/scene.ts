@@ -38,7 +38,8 @@ import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
 import { hedgerows, lawned, yards } from './yards'
-import { courtPlants } from './street/villa-de-leon'
+import { headsOf, poles } from './poles'
+import { courtPlants, kerbside } from './street/villa-de-leon'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
 import { swimAt, swimCircuit, swimLandIds, swimShown, figureLong, lap } from './wainwright'
@@ -51,7 +52,7 @@ import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/co
 import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
 import type { IslandBuilding } from '@/content/island'
-import type { Grounds } from '@/content/grounds'
+import type { Grounds, Lamps } from '@/content/grounds'
 import type { Grove } from '@/content/scene'
 import { bridgesAt, landAt } from '@/content/island-state'
 
@@ -186,6 +187,9 @@ export function start(
   let trees: ReturnType<typeof flora> | undefined
   let greenery: ReturnType<typeof flora> | undefined
   let yard: ReturnType<typeof yards> | undefined
+  let lines: ReturnType<typeof poles> | undefined
+  let shownLamps: Lamps[] = []
+  let lanterns: ReturnType<typeof lampGlow> | undefined
   let measured: ((way: number) => IslandBuilding[]) | undefined
   let figures: ReturnType<typeof figureMesh> | undefined
   let shade: ReturnType<typeof occlusion> | undefined
@@ -668,6 +672,7 @@ export function start(
     }
     // Fences and pool cages are drawn once they are wider than a hair.
     if (yard?.detail(!!walk || camera.zoom >= 5)) fresh = true
+    if (lines?.detail(!!walk || camera.zoom >= 5)) fresh = true
     for (const green of [greenery, trees]) if (green?.detail(fine, walk ? walker.camera.position : target, walk ? 240 : span, !walk)) fresh = true
     // The water is not drawn at all where none can be seen.
     water.mesh.visible = wet()
@@ -681,6 +686,13 @@ export function start(
     // After dark the surveyed lamps of the street glow, where the street itself is drawn: one mesh, made the first night it is needed.
     const glowing = close && surveyed(view.year) && light.map.lamps > 0.01
     if (glowing && !lamps) scene.add((lamps = lampGlow()).mesh)
+    // And the City's lamps along every other street, once those are known.
+    const beyond = !!lines && surveyed(view.year) && light.map.lamps > 0.01
+    if (beyond && !lanterns) scene.add((lanterns = lampGlow(headsOf(shownLamps))).mesh)
+    if (lanterns) {
+      lanterns.mesh.visible = beyond
+      if (beyond) lanterns.glow(light.map.lamps)
+    }
     if (lamps) {
       lamps.mesh.visible = glowing
       if (glowing) lamps.glow(light.map.lamps)
@@ -1377,8 +1389,10 @@ export function start(
     if (isle) return
     isle = islandMesh(buildings)
     if (grounds) {
-      yard = yards(grounds)
+      yard = yards({ ...grounds, cars: [...(grounds.cars ?? []), ...kerbside] })
       town.add(yard.group)
+      shownLamps = grounds.lamps ?? []
+      town.add((lines = poles(grounds)).group)
       // The surveyed streets take the place of the mapped ones.
       ways.visible = !grounds.roads.length
       if (grounds.lawns) lawned(terrain, grounds.lawns)
@@ -1570,6 +1584,8 @@ export function start(
       water.dispose()
       greenery?.dispose()
       yard?.dispose()
+      lines?.dispose()
+      lanterns?.dispose()
       trees?.dispose()
       around.dispose()
       docks?.dispose()

@@ -1,10 +1,12 @@
 """What every building looks like today: roof colour and covering, walls, storeys, garages, porches, front.
 
   python scripts/scene/looks.py streets          the name of the street each lot is on (no number)
-  python scripts/scene/looks.py read 2023        every roof cut from a photograph, laid on the lidar
+  python scripts/scene/looks.py read 2023        every roof cut from a photograph, laid on the lidar;
+                                                 those cut already are kept, unless named after the year
   python scripts/scene/looks.py read 2022        the same from the year before
   python scripts/scene/looks.py read fed         the same from the federal photograph of January 2023
-  python scripts/scene/looks.py tones            read colours, texture and walls off the cut roofs
+  python scripts/scene/looks.py tones            read colours and texture off the cut roofs
+  python scripts/scene/looks.py walls            read the walls the federal photograph shows
   python scripts/scene/looks.py sheet NAME ids   a contact sheet of roofs, to check by eye
   python scripts/scene/looks.py                  join to the County's records, write looks-2026.json
 
@@ -34,7 +36,10 @@ import common as C  # noqa: E402
 WORK = Path('.local/looks')
 # One lidar cell is exactly three pixels of the photograph.
 CELL, UP, PX = 0.24, 3, 12.5
+# How much of brightness the eye takes from red, green and blue.
+WEIGH = np.float32([0.3, 0.59, 0.11])
 MARGIN = 12.0
+WORKERS = 1
 cv2.setNumThreads(1)
 FEDERAL_SIDE, FEDERAL_PX = 200, 4
 
@@ -146,7 +151,7 @@ def photo(which, x0, z0, nx, nz):
 
 
 def grey(image):
-    return image.astype(np.float32) @ np.float32([0.3, 0.59, 0.11])
+    return image.astype(np.float32) @ WEIGH
 
 
 # ---------------------------------------------------------------- laying one on the other
@@ -308,28 +313,33 @@ def second(job):
     out = WORK / 'cut' / which
     out.mkdir(parents=True, exist_ok=True)
     half = np.float16
-    np.savez_compressed(out / f"{b['id']}.npz", image=seen, roof=s['roof'], over=s['over'], dark=dark, h=(s['h'] - s['ground']).astype(half), top=(s['top'] - s['ground']).astype(half), gx=s['gx'].astype(half), gz=s['gz'].astype(half), rough=s['rough'].astype(half), power=s['power'].astype(half), at=[s['x0'], s['z0'], s['ground']], sun=hint['sun'], shift=[dx, dz], lean=hint['lean'], score=[score, lead])
+    part = out / f"{b['id']}.part.npz"
+    np.savez_compressed(part, image=seen, roof=s['roof'], over=s['over'], dark=dark, h=(s['h'] - s['ground']).astype(half), top=(s['top'] - s['ground']).astype(half), gx=s['gx'].astype(half), gz=s['gz'].astype(half), rough=s['rough'].astype(half), power=s['power'].astype(half), at=[s['x0'], s['z0'], s['ground']], sun=hint['sun'], shift=[dx, dz], lean=hint['lean'], score=[score, lead])
+    part.rename(out / f"{b['id']}.npz")
     return b['id'], [round(v, 3) for v in (dx, dz, score, lead, *expect)]
 
 
-def read(which, only=None):
-    """Both passes over every building, or over some with what is on file for the others."""
+def read(which, again=()):
+    """Both passes over every building that has not been cut yet, and over the ones named again. What
+    is done is on file, so a run that was stopped goes on where it was."""
     from multiprocessing import Pool
 
     WORK.mkdir(parents=True, exist_ok=True)
     first_file, placed_file = WORK / f'first-{which}.json', WORK / f'placed-{which}.json'
-    begun, placed = (json.loads(f.read_text()) if only and f.exists() else {} for f in (first_file, placed_file))
-    every = [b for b in C.buildings() if not only or b['id'] in only]
+    begun, placed = (json.loads(f.read_text()) if f.exists() else {} for f in (first_file, placed_file))
+    every = C.buildings()
     started = time.time()
-    with Pool(2) as pool:
-        begun.update(pool.imap(first, [(b, which, k % 4 == 0) for k, b in enumerate(every)], chunksize=8))
-        print('placed once', sum(1 for r in begun.values() if r), 'of', len(every), round(time.time() - started), 's', flush=True)
+    with Pool(WORKERS) as pool:
+        fresh = [b for b in every if begun.get(b['id']) is None or b['id'] in again]
+        begun.update(pool.imap(first, [(b, which, k % 4 == 0) for k, b in enumerate(fresh)], chunksize=4))
+        print('placed once', len(fresh), 'of', len(every), round(time.time() - started), 's', flush=True)
         first_file.write_text(json.dumps(begun))
         hints = neighbours(begun, which)
-        for n, (i, row) in enumerate(pool.imap(second, [(b, which, hints[b['id']]) for b in every if b['id'] in hints], chunksize=8)):
+        uncut = [b for b in every if b['id'] in hints and (b['id'] in again or not (WORK / 'cut' / which / f"{b['id']}.npz").exists())]
+        for n, (i, row) in enumerate(pool.imap(second, [(b, which, hints[b['id']]) for b in uncut], chunksize=4)):
             placed[i] = {'dx': row[0], 'dz': row[1], 'score': row[2], 'lead': row[3], 'expected': row[4:], **{k: [round(v, 4) for v in hints[i][k]] for k in ('lean', 'sun')}}
-            if n % 200 == 0:
-                print(n, 'cut', round(time.time() - started), 's', flush=True)
+            if n % 100 == 0:
+                print(n, 'of', len(uncut), 'cut', round(time.time() - started), 's', flush=True)
     placed_file.write_text(json.dumps(placed, indent=0))
     print('done', len(placed), flush=True)
 
@@ -399,11 +409,18 @@ def middle(a):
     keep = np.ones(len(a), bool)
     for _ in range(3):
         centre = np.median(a[keep], axis=0)
-        light = a @ np.float32([0.3, 0.59, 0.11]) / max(float(centre @ np.float32([0.3, 0.59, 0.11])), 1e-4)
+        light = a @ WEIGH / max(float(centre @ WEIGH), 1e-4)
         keep = (light > 0.72) & (light < 1.38)
         if keep.sum() < 20:
             return np.median(a, axis=0)
     return a[keep].mean(axis=0)
+
+
+def same(a, centre):
+    """Which samples can be the same covering as the central one, weathered: not a skylight, a
+    streak of shadow, a tarpaulin or the ground beside."""
+    light = a @ WEIGH / max(float(centre @ WEIGH), 1e-4)
+    return (light > 0.55) & (light < 1.75) & (np.linalg.norm((lab(a) - lab(centre))[:, 1:], axis=1) < 16)
 
 
 def shares(a, count=3):
@@ -475,6 +492,48 @@ def texture(d, usable):
     return {name: {'squares': n, 'power': [float(f'{v:.4g}') for v in (total / n).ravel()]} for name, (total, n) in found.items() if n}
 
 
+# What a surface in full shadow sends back, as a share of what it sends back in the sun, measured on
+# the roofs that are half in shadow: a fifth of the light, and that from a blue sky.
+SHADOW = np.float32([0.18, 0.205, 0.245])
+# No covering on a roof here returns less than this: the blackest shingle.
+BLACKEST = 0.035
+
+
+def in_shadow(a, least):
+    """Which of these samples lie in a shadow the lidar did not foresee: a branch that has grown or
+    been cut, a crown the returns missed. The samples are parted in two by brightness. The darker
+    ones are in shadow if they are half as bright or less and bluer by as much as a shadow is, or
+    darker than any covering. `least` is how many samples the bright side needs to be believed."""
+    dark = np.zeros(len(a), bool)
+    light = np.log(np.maximum(a @ WEIGH, 0.002))
+    blue = np.log(np.maximum(a[:, 2], 0.002) / np.maximum(a[:, 0], 0.002))
+    for _ in range(3):
+        left = np.flatnonzero(~dark)
+        if len(left) < 2 * least:
+            break
+        y = light[left]
+        cuts = np.quantile(y, np.linspace(0.02, 0.98, 49))
+        # Otsu's cut: the one that leaves the two sides most alike within themselves.
+        gain = [(y <= c).mean() * (y > c).mean() * (y[y > c].mean() - y[y <= c].mean()) ** 2 if (y <= c).any() and (y > c).any() else 0 for c in cuts]
+        low = y <= cuts[int(np.argmax(gain))]
+        if (~low).sum() < least or not low.any():
+            break
+        drop = float(np.median(y[~low]) - np.median(y[low]))
+        shift = float(np.median(blue[left][low]) - np.median(blue[left][~low]))
+        if not (drop > 0.65 and shift > 0.07 or drop > 0.45 and np.median(y[low]) < math.log(BLACKEST)):
+            break
+        # What is left in the half-light at a shadow's edge goes with it.
+        dark[left[y < np.median(y[~low]) - 0.45]] = True
+    return dark
+
+
+def stray(a):
+    """Which samples are leaves or water and not roof, by their colour, unless most of them are."""
+    red, green, blue = a[:, 0], a[:, 1], a[:, 2]
+    out = (green > 1.06 * red) & (green > 1.25 * blue) | (blue > 1.7 * red) & (green > 1.35 * red)
+    return out if out.mean() < 0.5 else np.zeros(len(a), bool)
+
+
 def tone(job):
     """Everything read off one roof in one photograph."""
     i, which = job
@@ -496,14 +555,27 @@ def tone(job):
         sunny = lit & part & (light > 0.5)
         row['lit'] = round(float(sunny.sum()) * CELL * CELL, 1)
         some = sunny
-        if sunny.sum() * CELL * CELL < 3:
+        if sunny.any():
+            left = ~stray(colour[sunny])
+            left[left] = ~in_shadow(colour[sunny][left], 3 / CELL**2)
+            some = sunny.copy()
+            some[sunny] = left
+        few = some.sum() * CELL * CELL < 3 or some.sum() < 0.08 * sunny.sum() and np.median(colour[some] @ WEIGH) < 2 * BLACKEST
+        if few or np.median(colour[some] @ WEIGH) < BLACKEST:
             some = usable & part & d['dark']
+            some = some if some.sum() * CELL * CELL >= 3 else usable & part
             row['shade'] = True
+        row['read'] = round(float(some.sum()) * CELL * CELL, 1)
         if some.sum() * CELL * CELL >= 2:
-            a = colour[some] if some is sunny else reflectance(values[some], which) / (SKY * 0.75)
-            row['colour'] = [round(float(v), 4) for v in middle(a)]
+            a = reflectance(values[some], which) / SHADOW if row.get('shade') else colour[some]
+            centre = middle(a)
+            if row.get('shade') and float(centre @ WEIGH) < 1.3 * BLACKEST:
+                # The shade of a dense crown is darker than open shade, by nobody knows how much.
+                out['parts'][name] = row
+                continue
+            row['colour'] = [round(float(v), 4) for v in centre]
             row['blown'] = round(float((values[some].max(axis=1) >= 250).mean()), 2)
-            row['tones'] = shares(a)
+            row['tones'] = shares(a[same(a, centre)])
             row['power'] = round(float(np.median(d['power'][some])), 1)
             row['rough'] = round(float(np.median(d['rough'][some])), 4)
             row['slope'] = round(float(np.degrees(np.arctan(np.median(steep[some])))), 1)
@@ -519,8 +591,8 @@ def tone(job):
 def tones(which):
     from multiprocessing import Pool
 
-    ids = sorted(p.stem for p in (WORK / 'cut' / which).glob('*.npz'))
-    with Pool(2) as pool:
+    ids = sorted(p.stem for p in (WORK / 'cut' / which).glob('*.npz') if '.' not in p.stem)
+    with Pool(WORKERS) as pool:
         found = dict(pool.imap(tone, [(i, which) for i in ids], chunksize=16))
     (WORK / f'tones-{which}.json').write_text(json.dumps(found))
     print(which, len(found), 'read', flush=True)
@@ -792,7 +864,7 @@ def walls(which):
     from multiprocessing import Pool
 
     every = sorted(C.buildings(), key=lambda b: (b['box'][0] // 200, b['box'][1]))
-    with Pool(2) as pool:
+    with Pool(WORKERS) as pool:
         found = dict(pool.imap(wall, [(b['id'], which, eaves_of(b)) for b in every], chunksize=16))
     found = {i: r for i, r in found.items() if r}
     (WORK / f'walls-{which}.json').write_text(json.dumps(found))
@@ -1232,11 +1304,13 @@ def roof_colours(readings):
             r = (readings.get(which) or {}).get('parts', {}).get(part) or {}
             # A photograph the roof fits far worse than another shows the roof before it, or is badly placed.
             if r.get('colour') and (readings[which]['score'] > 0.2 or readings[which]['score'] > 0.45 * best_fit):
-                rows.append((r['colour'], weight * min(1, (r['lit'] + 0.5) / 14) * (0.15 if r.get('shade') else 1) * (1 - 0.7 * r.get('blown', 0)), r, which))
+                # A few square metres that are blue are most likely the last of a shadow.
+                doubt = 0.15 if r.get('shade') else 0.3 if r['read'] < 15 and r['colour'][2] > 1.2 * r['colour'][0] else 1
+                rows.append((r['colour'], weight * min(1, (r['read'] + 0.5) / 14) * doubt * (1 - 0.7 * r.get('blown', 0)), r, which))
         if rows:
             rows.sort(key=lambda q: -q[1])
             best = rows[0]
-            out[part] = {'colour': true(blend([(q[0], q[1]) for q in rows])), 'lit': best[2]['lit'], 'shade': bool(best[2].get('shade')), 'which': best[3], 'tones': [true(t[1]) for t in best[2].get('tones') or []], 'shares': [t[0] for t in best[2].get('tones') or []], 'area': best[2]['area'], 'photos': len(rows)}
+            out[part] = {'colour': true(blend([(q[0], q[1]) for q in rows])), 'read': best[2]['read'], 'shade': bool(best[2].get('shade')), 'which': best[3], 'tones': [true(t[1]) for t in best[2].get('tones') or []], 'shares': [t[0] for t in best[2].get('tones') or []], 'area': best[2]['area'], 'photos': len(rows)}
     return out
 
 
@@ -1397,6 +1471,13 @@ def flat_cover(j, colour, area, use):
     return ('membrane', AIR, 'e', None) if bright > 74 or area < 40 else ('gravel', AIR, 'e', None)
 
 
+def mottles(tone, own):
+    """Whether a second tone is worth showing on a roof, and is the covering's own: near its hue, and
+    not the darker, bluer look of a roof in half shade."""
+    apart = tone - own
+    return 5 < np.linalg.norm(apart) < 24 and np.hypot(*apart[1:]) < 7 + 0.35 * np.hypot(*own[1:]) and not (apart[0] < 0 and apart[2] < -3)
+
+
 def roof_fields(b, j, colours, decided, use, tiles):
     """Colour and covering of the roof, the larger part first, a flat part apart from a pitched one."""
     i, out = b['id'], {}
@@ -1439,7 +1520,7 @@ def roof_fields(b, j, colours, decided, use, tiles):
         if c is None or tiles['replaced']:
             why = tiles['replaced'] or 'no photograph shows this roof'
             return field(ROOFS[kind][stable(i, part) % len(ROOFS[kind])], NONE, 'e', note=why)
-        sure = 'm' if not c['shade'] and c['lit'] >= 6 and tiles['score'] > 0.22 else 'e'
+        sure = 'm' if not c['shade'] and c['read'] >= 6 and tiles['score'] > 0.22 else 'e'
         return field(hexed(screen(c['colour'])), FED if c['which'] == 'fed' else AIR, sure, note='read in the shade' if c['shade'] else None)
 
     if main:
@@ -1453,8 +1534,7 @@ def roof_fields(b, j, colours, decided, use, tiles):
             out.pop('roof2Material')
     c = colours.get(first_part)
     if c and not c['shade'] and not tiles['replaced'] and out['roof']['source'] != NONE:
-        own = to_lab(out['roof']['value'])
-        tones_ = [hexed(screen(t)) for t, n in zip(c['tones'], c['shares']) if n >= 0.12 and 6 < np.linalg.norm(lab(np.array([t]))[0] - own) < 30]
+        tones_ = [hexed(screen(t)) for t, n in zip(c['tones'], c['shares']) if n >= 0.12 and mottles(lab(np.array([t]))[0], to_lab(out['roof']['value']))]
         if tones_:
             out['roofSpread'] = field(tones_[:3], out['roof']['source'], 'e')
     return out
@@ -1775,11 +1855,12 @@ def pairs_note(groups, attached, listed, joined, out):
 def main():
     asked = sys.argv[1:]
     if asked and asked[0] == 'read':
-        read(asked[1], set(asked[2:]) or None)
+        read(asked[1], set(asked[2:]))
     elif asked and asked[0] == 'tones':
         for which in asked[1:] or GAIN:
             tones(which)
-            walls(which)
+    elif asked and asked[0] == 'walls':
+        walls(asked[1] if len(asked) > 1 else 'fed')
     elif asked and asked[0] == 'streets':
         streets()
     elif asked and asked[0] == 'sheet':

@@ -17,6 +17,8 @@ export type Pool = {
 export type BarrierKind = 'fence' | 'wall' | 'hedge' | 'rail' | 'gate' | 'net' | 'backstop' | 'seawall'
 export type BarrierMaterial = 'chain-link' | 'windscreen' | 'picket' | 'stucco' | 'iron' | 'wood' | 'vinyl' | 'block' | 'hedge' | 'balustrade'
 export type Barrier = { k: BarrierKind; m: BarrierMaterial; /** Height and width in decimetres. */ t: number; w?: number; c?: string; p: Flat }
+/** Street lamps of one make, four figures each: east and south and height in decimetres, and the bearing its arm points. */
+export type Lamps = { k: 'al' | 'concrete' | 'wood' | 'globe'; p: number[] }
 export type Grounds = {
   /** The carriageways, curb to curb. */
   roads: { c: string; s: Paved; r: Flat; h?: Flat[] }[]
@@ -29,9 +31,18 @@ export type Grounds = {
   pools: Pool[]
   /** Painted lines: [east, south, east, south] in decimetres, by colour. */
   stalls: { c: string; p: Flat[] }[]
-  /** The colour of the grass, read off the aerial a cell at a time. Cells run east and then south; `tones` is six hex figures each, or six dots where no grass was read. */
+  /** The colour of the grass, read off the aerial a cell at a time. Cells run east and then south; `tones` is three characters each, one a channel in 64 steps from "0", or three dots where no grass was read. */
   lawns?: { west: number; north: number; size: number; across: number; down: number; tones: string }
   barriers: Barrier[]
+  /** What stands in the water: its outline, its height over the water and that of its roof, in decimetres. */
+  docks?: { k: string; r: Flat; h: number; t?: number }[]
+  /** Cars standing in the drives, five figures each: east and south in decimetres, the bearing of the nose, the body (0 saloon, 1 tall, 2 pickup) and the paint. Dressing: no source says who is at home. */
+  cars?: number[]
+  lamps?: Lamps[]
+  /** Utility poles, five figures each: east, south and height in decimetres, the bearing of its lines, and what it carries (1 a crossarm, 2 a transformer). */
+  poles?: number[]
+  /** The lines between them, seven figures each: east, south and height of either end, and how far the middle hangs, in decimetres. */
+  wires?: number[]
 }
 
 /** What lies on and stands about the island's ground today. Present day only. */

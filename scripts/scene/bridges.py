@@ -24,7 +24,7 @@ import warnings
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import gaussian_filter1d, map_coordinates, median_filter, percentile_filter
+from scipy.ndimage import gaussian_filter1d, grey_opening, map_coordinates, median_filter, percentile_filter
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -154,7 +154,7 @@ def returns(track, far):
 class Surface:
     """The road surface at every metre of a track. The beam does not pass a deck, so the lowest
     return in each half-metre cell of the lanes is the deck, and the median of the cells leaves out
-    the odd car."""
+    the odd car. Where another deck passes over the road its height is carried across from both sides."""
 
     def __init__(self, track, points, half=1.6, cell=0.5, window=1.5):
         self.s = np.arange(math.ceil(track.start), math.floor(track.stop) + 1, 1.0)
@@ -170,6 +170,11 @@ class Surface:
             o = np.lexsort((y[i:j], key))
             h[k] = np.median(y[i:j][o][np.r_[True, np.diff(key[o]) > 0]])
         self.seen = np.isfinite(h)
+        h = np.interp(self.s, self.s[self.seen], h[self.seen])
+        # A stretch of under 45 m that stands 2 m over the road at both its ends is a bridge above it.
+        self.under = h - grey_opening(h, 45, mode='nearest') > 2.0
+        self.under = np.convolve(self.under, np.ones(5), 'same') > 0
+        self.seen &= ~self.under
         h = np.interp(self.s, self.s[self.seen], h[self.seen])
         self.h = gaussian_filter1d(median_filter(h, 5, mode='nearest'), 1.0, mode='nearest')
 
@@ -1010,7 +1015,7 @@ BEACONS = [(-830.5, -1611.1), (-822.1, -1603.3), (-816.6, -1593.0)]
 BRIDGES = [
     {
         'id': 'bridge-south', 'name': 'Davis Islands Bridge from South Hyde Park Avenue', 'kind': 'bridge', 'oneway': 'to-island', 'city': 105605, 'crosses': 'Bayshore Boulevard and the bay',
-        'track': [1029096353, 1029096352, 10980393, 29024668, 147293746, 106945323, 83743889], 'ways': [10980393, 29024668, 147293746, 106945323], 'whole': 573.70, 'reach': (20, 573), 'deck': (85.8, 490.9), 'slabs': (78.6, 498.5), 'lanes': 2,
+        'track': [1029096353, 1029096352, 10980393, 29024668, 147293746, 106945323, 83743889], 'ways': [10980393, 29024668, 147293746, 106945323], 'whole': 573.70, 'reach': (20, 573), 'deck': (85.8, 490.9), 'water': [(155, 488)], 'slabs': (78.6, 498.5), 'lanes': 2,
         'left': {'kerb': [(20, -8.0), (33, -6.5), (38, -4.3), (45, -4.0), (66, -5.0), (80, -5.0), (92, -4.5), (105, -3.7), (117, -3.4), (145, -3.4), (190, -3.6), (228, -3.8), (250, -4.0), (265, -4.8), (275, -5.2), (380, -5.3), (390, -5.9), (400, -7.0), (412, -8.5), (413.6, -3.2), (440, -3.4), (470, -3.5), (490, -3.6), (506, -3.8), (527, -3.6), (550, -4.0), (573, -4.2)],
                  'walls': [[(66, -5.5), (80, -5.6), (92, -5.0), (105, -4.2), (117, -3.9), (145, -4.0), (165, -4.1), (190, -4.2), (228, -4.4), (250, -4.5), (265, -5.3), (275, -5.8), (290, -5.9), (380, -5.9), (390, -6.6), (400, -7.7), (412, -9.4)], [(413.6, -3.8), (440, -4.1), (470, -4.1), (490, -4.2), (498, -4.1)]]},
         'right': {'kerb': [(45, 9.0), (50, 7.8), (60, 7.2), (75, 6.8), (84, 6.7), (95, 5.3), (108, 4.6), (120, 4.5), (145, 4.5), (186, 4.2), (228.6, 4.0), (231, 9.6), (240, 8.8), (250, 7.6), (260, 6.6), (275, 6.2), (340, 6.2), (380, 6.1), (391, 5.8), (415, 4.9), (440, 4.2), (455, 4.0), (490, 4.1), (505, 4.0), (520, 3.8), (540, 3.8), (573, 4.0)],
@@ -1026,7 +1031,7 @@ BRIDGES = [
     },
     {
         'id': 'bridge-south-ramp-bayshore', 'name': 'On ramp from Bayshore Boulevard', 'kind': 'ramp', 'oneway': 'to-island', 'city': 105625, 'joins': 'bridge-south', 'crosses': 'the bay',
-        'track': [23982372, 10980390], 'ways': [23982372, 10980390], 'whole': 303.15, 'reach': (0, 262), 'deck': (117.6, 261.6), 'slabs': (110, 261.6), 'lanes': 1,
+        'track': [23982372, 10980390], 'ways': [23982372, 10980390], 'whole': 303.15, 'reach': (0, 262), 'deck': (117.6, 261.6), 'water': [(134, 261)], 'slabs': (110, 261.6), 'lanes': 1,
         'left': {'kerb': [(20, -2.6), (45, -2.6), (75, -2.4), (100, -2.4), (112, -2.6), (140, -2.7), (200, -2.5), (262, -2.4)], 'walls': [[(112, -3.1), (140, -3.3), (180, -3.2), (225, -3.0), (261.5, -2.8)]]},
         'right': {'kerb': [(0, 2.7), (45, 2.6), (75, 2.5), (100, 2.5), (106, 2.5), (140, 2.5), (180, 2.6), (225, 2.8), (262, 2.9)], 'walls': [[(106, 3.1), (120, 3.4), (140, 3.2), (180, 3.3), (225, 3.5), (262, 3.7)]]},
         'joints': [(119.7, 115.5), (143.3, 139.0), (163.3, 163.3), (183.2, 183.2), (202.8, 202.8), (222.3, 222.3), (242.0, 242.0), (261.7, 261.5)], 'caps': [163.3, 183.2, 202.8, 222.3, 242.0, 261.6],
@@ -1034,7 +1039,7 @@ BRIDGES = [
     },
     {
         'id': 'bridge-south-ramp-hospital', 'name': 'Off ramp to the hospital', 'kind': 'ramp', 'oneway': 'to-island', 'city': 105626, 'joins': 'bridge-south', 'crosses': 'the bay and Davis Boulevard',
-        'track': [83747956, 29048542, 27608223], 'ways': [83747956, 29048542, 27608223], 'whole': 236.24, 'reach': (34, 236), 'deck': (34.4, 172.7), 'slabs': (34.4, 181.8), 'lanes': 1,
+        'track': [83747956, 29048542, 27608223], 'ways': [83747956, 29048542, 27608223], 'whole': 236.24, 'reach': (34, 236), 'deck': (34.4, 172.7), 'water': [(35, 107)], 'slabs': (34.4, 181.8), 'lanes': 1,
         'left': {'kerb': [(34, -3.3), (50, -2.9), (60, -2.6), (75, -2.2), (100, -1.8), (125, -1.8), (150, -1.9), (170, -2.0), (195, -2.0), (215, -1.8), (225, -2.3), (236, -3.0)], 'walls': [[(34, -3.8), (50, -3.5), (60, -3.2), (75, -2.8), (100, -2.4), (125, -2.4), (150, -2.4), (170, -2.6), (195, -2.6), (215, -2.3), (225, -2.8), (235, -3.6)]]},
         'right': {'kerb': [(34, 2.2), (50, 2.3), (60, 2.5), (80, 3.1), (100, 3.4), (150, 3.4), (180, 3.4), (200, 3.3), (212, 2.9), (225, 3.0), (236, 5.6)], 'walls': [[(34, 2.8), (50, 2.9), (60, 3.1), (80, 3.7), (100, 4.0), (150, 4.0), (180, 3.8), (200, 3.8), (212, 3.4), (225, 3.4), (235, 5.7)]]},
         'joints': [(34.8, 34.0), (57.8, 56.8), (80.9, 80.0), (104.2, 103.8), (123.7, 126.4), (147.0, 150.3), (171.0, 174.3)], 'caps': [80.4, 104.0],
@@ -1042,7 +1047,7 @@ BRIDGES = [
     },
     {
         'id': 'bridge-north', 'name': 'Davis Islands Bridge to South Plant Avenue', 'kind': 'bridge', 'oneway': 'to-mainland', 'city': 105606, 'crosses': 'the bay and Bayshore Boulevard',
-        'track': [545294721, 23981484, 27495536, 545294713, 112979281], 'ways': [23981484, 27495536, 545294713], 'whole': 423.09, 'reach': (0, 420), 'deck': (186.1, 379.9), 'slabs': (180.5, 387.5), 'lanes': 2,
+        'track': [545294721, 23981484, 27495536, 545294713, 112979281], 'ways': [23981484, 27495536, 545294713], 'whole': 423.09, 'reach': (0, 420), 'deck': (186.1, 379.9), 'water': [(188, 239)], 'slabs': (180.5, 387.5), 'lanes': 2,
         'left': {'kerb': [(0, -5.2), (10, -4.3), (28, -4.1), (45, -4.7), (60, -5.5), (66, -6.3), (75, -7.5), (85, -8.1), (120, -8.0), (165, -7.8), (178, -7.2), (183, -6.6), (190, -5.4), (194.5, -4.0), (215, -3.8), (257, -3.8), (290, -4.0), (310, -4.3), (340, -4.4), (385, -4.3), (400, -4.2), (420, -4.2)],
                  'walls': [[(194.5, -4.7), (215, -4.6), (240, -4.3), (257, -4.4), (290, -4.6), (310, -4.9), (340, -5.1), (360, -5.0), (387, -4.8)]], 'rails': [[(68, -10.6), (85, -10.6), (120, -10.5), (150, -10.4), (165, -10.1), (178, -9.6), (183, -9.1), (188, -8.1), (194, -7.1), (200, -6.7), (215, -6.4), (240, -6.2), (250, -5.5), (257, -5.0)]], 'walks': [(68, 257)]},
         'right': {'kerb': [(0, 5.0), (15, 5.2), (45, 4.8), (60, 4.1), (64.5, 4.2), (66, 8.3), (70, 7.3), (78, 6.3), (90, 5.8), (130, 6.0), (165, 6.4), (178, 7.0), (184, 7.8), (193, 9.6), (194.5, 3.2), (240, 3.5), (260, 3.7), (280, 3.7), (300, 3.6), (320, 3.1), (340, 2.9), (360, 2.8), (385, 3.0), (420, 3.4)],
@@ -1055,7 +1060,7 @@ BRIDGES = [
     },
     {
         'id': 'bridge-north-ramp-bayshore', 'name': 'Off ramp to Bayshore Boulevard', 'kind': 'ramp', 'oneway': 'to-mainland', 'joins': 'bridge-north', 'crosses': 'the bay',
-        'track': [27495536, 27495523, 27495518], 'ways': [27495536, 27495523, 27495518], 'whole': 133.63, 'reach': (17, 133), 'deck': (17, 97), 'slabs': (17, 104), 'lanes': 1,
+        'track': [27495536, 27495523, 27495518], 'ways': [27495536, 27495523, 27495518], 'whole': 133.63, 'reach': (17, 133), 'deck': (17, 97), 'water': [(17, 82)], 'slabs': (17, 104), 'lanes': 1,
         'left': {'kerb': [(17, -2.6), (40, -2.4), (58, -1.9), (70, -2.4), (95, -2.9), (110, -3.2), (118, -3.1), (123, -5.0)], 'walls': [[(58, -2.2), (70, -2.9), (95, -3.2)]]},
         'right': {'kerb': [(17, 2.2), (40, 2.2), (60, 1.9), (80, 1.7), (100, 1.7), (113, 1.7), (125, 1.3), (131, 3.5)], 'walls': [[(20, 5.0), (40, 4.8), (60, 4.7), (80, 4.5), (97, 4.3)]], 'rails': [[(100, 4.3), (113, 4.0), (120, 4.6), (127, 6.0), (131, 7.6)]], 'walks': [(17, 131)]},
         'joints': [(24.8, 24.8), (37.0, 37.0), (45.0, 45.0), (53.0, 53.0), (72.0, 72.0), (88.0, 88.0)], 'caps': [], 'lines': [], 'signs': [], 'cushions': [], 'crossings': [(112.8, -3.1, 1.6, 3.3, 'ladder')],
@@ -1080,6 +1085,118 @@ BRIDGES = [
         'joints': [(238.0, 232.0), (245.5, 239.6), (253.5, 247.6), (260.9, 254.9)], 'caps': [242.5, 250.5], 'lines': [], 'signs': [], 'cushions': [],
     },
 ]
+
+
+# ---------------------------------------------------------------- ways on foot over, under and between
+#
+# Beside the flyover to South Plant Avenue a footway of its own crosses the boulevard, with a stair of
+# two flights at each end, and the bay walk leaves the bridge and passes under the flyover. Corners are
+# in scene metres, read from the photograph. A flight is its top edge, then its bottom edge.
+
+FOOTBRIDGE = {
+    'id': 'footbridge-bayshore', 'name': 'Footway over Bayshore Boulevard beside the flyover', 'beside': 'bridge-north', 'ways': [112979328, 112979314, 112979315],
+    'span': (301.4, 341.3), 'outer': [(301.4, 6.2), (341.3, 6.1)],
+    'stairs': [
+        {'end': 'south-east', 'flights': [[(-423.2, -1813.6), (-422.4, -1815.0), (-418.2, -1811.1), (-417.3, -1812.6)], [(-416.4, -1814.3), (-417.2, -1812.9), (-421.2, -1817.0), (-422.0, -1815.7)]], 'landing': [(-418.2, -1811.1), (-416.0, -1810.0), (-414.3, -1813.4), (-416.4, -1814.3), (-417.3, -1812.6)]},
+        {'end': 'north-west', 'flights': [[(-451.2, -1836.0), (-449.6, -1836.8), (-453.4, -1840.3), (-451.9, -1841.1)], [(-451.6, -1841.4), (-450.2, -1842.2), (-448.9, -1836.8), (-447.4, -1837.9)]], 'landing': [(-453.4, -1840.3), (-454.5, -1842.0), (-451.1, -1843.8), (-450.1, -1842.2), (-451.9, -1841.1)]},
+    ],
+}
+UNDERPASS = {'id': 'walk-under-flyover', 'name': 'The bay walk under the flyover', 'ways': [545294720], 'whole': 66.4}
+# Covered ways one storey up between hospital buildings, along their middle.
+SKYWALKS = [{'id': 'skywalk-hospital-north', 'name': 'Covered walk to the building at the north point', 'crosses': 'the service road', 'line': [(-113.4, -1899.5), (-115.4, -1879.5), (-119.8, -1834.5)], 'width': 4.0}]
+
+
+def level_at(x, z, reach=0.35):
+    """The height of the open surface at a place, or None."""
+    a = load(x - 1, z - 1, x + 1, z + 1)
+    near = (np.hypot(a['x'] - x, a['z'] - z) < reach) & (a['c'] != 7)
+    return float(np.median(a['y'][near])) if near.sum() >= 5 else None
+
+
+def edge_level(p, q, inward):
+    """The height along an edge of a flight, read a hand's breadth inside it."""
+    found = [level_at(*(np.asarray(p) + (np.asarray(q) - p) * share + inward)) for share in (0.35, 0.5, 0.65)]
+    found = [v for v in found if v is not None]
+    return float(np.median(found)) if found else None
+
+
+def footbridge(b):
+    """The footway beside the flyover, from the wall of the bridge to its own outer wall, and its stairs."""
+    read, track, surface, points = FOOTBRIDGE, b['track'], b['surface'], b['points']
+    s = np.unique(np.r_[np.arange(*read['span'], EVERY), read['span'][1]])
+    inner = np.interp(s, surface.s, b['right'].edge)
+    outer = along(read['outer'], s)
+    level = []
+    for at, a, z in zip(s, inner, outer):
+        near = (np.abs(points['s'] - at) < 1.2) & (points['d'] > a + 0.35) & (points['d'] < z - 0.45)
+        level.append(float(np.percentile(points['y'][near], 30)) if near.sum() > 8 else np.nan)
+    level = np.array(level)
+    ok = np.isfinite(level)
+    level = np.interp(s, s[ok], median_filter(level[ok], 3, mode='nearest'))
+    band = (points['d'] > np.interp(points['s'], s, outer) - 0.3) & (points['d'] < np.interp(points['s'], s, outer) + 0.3) & (points['s'] > s[0]) & (points['s'] < s[-1])
+    over = points['y'][band] - np.interp(points['s'][band], s, level)
+    over = over[(over > 0.3) & (over < 2.5)]
+    stairs = []
+    for stair in read['stairs']:
+        corners = [np.array(f, float) for f in stair['flights']]
+        landing = np.array(stair['landing'], float)
+        middle = level_at(*landing.mean(axis=0), 0.6)
+        flights = []
+        for f, (top, bottom) in zip(corners, ((float(np.interp(track.of(*corners[0][:2].mean(axis=0)[:, None], 20)[0][0], s, level)), middle), (middle, None))):
+            down = f[2:].mean(axis=0) - f[:2].mean(axis=0)
+            length = float(np.hypot(*down))
+            if bottom is None:
+                bottom = edge_level(f[2], f[3], down / length * 0.6)
+            flight = {'ring': C.lonlat(f[[0, 1, 3, 2]]), 'length': r2(length), 'width': r2(np.hypot(*(f[1] - f[0]))), 'top_navd88': r2(top) if top else None, 'bottom_navd88': r2(bottom) if bottom else None}
+            if top and bottom:
+                flight['steps'] = max(1, round((top - bottom) / 0.17))
+            flights.append({k: v for k, v in flight.items() if v is not None})
+        stairs.append(told({'id': f'stair-{round(landing[0][0] * 10)}-{round(landing[0][1] * 10)}', 'end': stair['end'], 'flights': flights, 'landing': {'ring': C.lonlat(landing), 'navd88': r2(middle) if middle else None}}, LIDAR, 'measured' if middle else 'estimated'))
+    return told({
+        'id': read['id'], 'name': read['name'], 'kind': 'footbridge', 'ways': read['ways'], 'beside': read['beside'], 'crosses': 'Bayshore Boulevard',
+        'line': run(track, s, (inner + outer) / 2), 'navd88': [r2(v) for v in level], 'width': r2(np.median(outer - inner)),
+        'left': run(track, s, inner), 'right': run(track, s, outer), 'wall': {'side': 'right', 'height': r2(np.percentile(over, 90)) if len(over) > 50 else 1.0}, 'stairs': stairs,
+    }, LIDAR, 'measured')
+
+
+def underpass():
+    """The bay walk where it leaves the bridge and dives under the flyover. The lidar cannot see it
+    there, so its height is carried across from where it can."""
+    read = UNDERPASS
+    track = Track(chain(read['ways']), smooth=2.0)
+    if abs(track.whole - read['whole']) > 0.5:
+        raise SystemExit(f"{read['id']}: the map's line is {track.whole:.1f} m long, not {read['whole']}. Read the tables again.")
+    points = returns(track, 2.5)
+    s = np.unique(np.r_[np.arange(0, track.stop, EVERY), track.stop])
+    level = np.full(len(s), np.nan)
+    for k, at in enumerate(s):
+        near = (np.abs(points['s'] - at) < 1.2) & (np.abs(points['d']) < 0.8)
+        y = points['y'][near]
+        if near.sum() > 20 and np.percentile(y, 80) - np.percentile(y, 20) < 0.3:
+            level[k] = np.median(y)
+    ends = np.interp(s, [s[0], s[-1]], [level[np.isfinite(level)][0], level[np.isfinite(level)][-1]])
+    level[level > ends + 1.5] = np.nan
+    seen = np.isfinite(level)
+    return told({
+        'id': read['id'], 'name': read['name'], 'kind': 'walk under a bridge', 'ways': read['ways'], 'under': 'bridge-north', 'line': run(track, s), 'width': 3.0,
+        'navd88': [r2(v) for v in np.interp(s, s[seen], level[seen])], 'seen': [bool(v) for v in seen],
+    }, LIDAR, 'measured')
+
+
+def skywalk(read):
+    """A covered walk between two buildings: the top of its roof, its underside where the beam came in from beside it, and the road under it."""
+    track = Track(read['line'], smooth=1.0)
+    points = returns(track, 7)
+    s = np.unique(np.r_[np.arange(0, track.stop, EVERY), track.stop])
+    top, road = [], []
+    for at in s:
+        near = np.abs(points['s'] - at) < 1.3
+        over = near & (np.abs(points['d']) < read['width'] / 2 - 0.6)
+        beside = near & np.isin(points['c'], (2, 20)) & (np.abs(points['d']) < 7)
+        top.append(float(np.median(points['y'][over])) if over.sum() > 10 else np.nan)
+        road.append(float(np.median(points['y'][beside])) if beside.sum() > 10 else np.nan)
+    top, road = (np.interp(s, s[np.isfinite(v)], np.array(v)[np.isfinite(v)]) for v in (top, road))
+    return told({'id': read['id'], 'name': read['name'], 'kind': 'covered walk', 'crosses': read['crosses'], 'line': run(track, s), 'width': read['width'], 'roof_navd88': [r2(v) for v in top], 'ground_navd88': [r2(v) for v in road]}, LIDAR, 'measured')
 
 
 # ---------------------------------------------------------------- a bridge as a record
@@ -1151,6 +1268,24 @@ def clearance(b, record):
         out['city_layer_ft'] = city['NAVVERTCLR']
         out['over_city_layer_ft'] = round(out['clear_ft'] - city['NAVVERTCLR'], 1)
     return told(out, LIDAR, 'estimated')
+
+
+def over_roads(b, record, roads):
+    """How much room the deck leaves over each road that passes under it."""
+    s = np.arange(b['read']['deck'][0], b['read']['deck'][1], 0.5)
+    p = b['track'].at(s)
+    low = np.minimum(np.interp(s, b['surface'].s, b['left'].gutter), np.interp(s, b['surface'].s, b['right'].gutter))
+    under = b['surface'](s) + low - record['deck']['depth']
+    out = []
+    for name, track, surface in roads:
+        along_, across = track.of(p[:, 0], p[:, 1], 4.0)
+        gap = under - surface(np.nan_to_num(along_, nan=surface.s[0]))
+        ok = np.isfinite(across) & (gap > 2.5)
+        if ok.sum() < 3:
+            continue
+        k = np.flatnonzero(ok)[gap[ok].argmin()]
+        out.append(told({'road': name, 'at': C.lonlat(p[[k]])[0], 'road_navd88': r2(under[k] - gap[k]), 'underside_navd88': r2(under[k]), 'clear_m': r2(gap[k]), 'clear_ft': round(gap[k] / FOOT, 1)}, LIDAR, 'estimated'))
+    return out
 
 
 def spans(b):
@@ -1453,6 +1588,14 @@ def drawn(data):
             yield 'lamp', '#00ff40', xy([m.get('at', m['head']), m['head']]), False
         for m in (b.get('signs') or []) + (b.get('cushions') or []) + (b.get('crossings') or []):
             yield 'sign', '#ffffff', xy(m['line']), False
+    for f in data.get('footways', []):
+        yield 'footway', '#00ffff', xy(f['line']), False
+        for side in ('left', 'right'):
+            if side in f:
+                yield 'footway', '#ff00ff', xy(f[side]), False
+        for stair in f.get('stairs', []):
+            for part in stair['flights'] + [stair['landing']]:
+                yield 'footway', '#ff80ff', xy(part['ring']), True
     bay = data.get('bayshore') or {}
     colors = {'kerbs': '#ffe600', 'lines': '#ff2020', 'crossings': '#ffffff', 'planting': '#40ff40', 'balustrade': '#ff00ff', 'walk': '#00ffff', 'signals': '#ffffff', 'narrow': '#ffa000'}
     for name, color in colors.items():
@@ -1616,11 +1759,10 @@ def peaks(track, far, roofs, contains_xy, cell=0.5):
     return p[ok].tolist()
 
 
-def landing(heads, poles, taken):
+def landing(north, south, heads, poles, taken):
     """Bayshore Boulevard for 250 m and more beyond each junction."""
     from shapely.geometry import Polygon
 
-    north, south = Carriageway('north'), Carriageway('south')
     tracks = {'north': north.track, 'south': south.track}
     pieces, narrow = median(north, south)
     walks, platforms, rails, furniture = bay_walk()
@@ -1716,7 +1858,7 @@ def count(data):
             for w in v:
                 visit(w, name)
 
-    visit({k: data[k] for k in ('bridges', 'bayshore', 'crossings') if k in data}, 'all')
+    visit({k: data[k] for k in ('bridges', 'footways', 'bayshore') if k in data}, 'all')
     return {**dict(sorted(sure.items())), **dict(sorted(kinds.items()))}
 
 
@@ -1758,8 +1900,15 @@ def build():
         print(f"{read['id']:30s} {len(record['stations'])} stations, deck {record['deck']['highest_navd88']} m at most, faces {np.percentile(faces, [2, 10, 50]).round(2) if len(faces) > 20 else None}, clear {record['clearance']['clear_ft']} ft")
         records.append(record)
     taken = {m['id'] for r in records for m in r['lamps']}
-    bay, missed = landing(heads, poles, taken)
-    data = {'period': 'present', 'built': time.strftime('%Y-%m-%d'), 'note': NOTE, 'sources': sources(), 'counts': {}, 'bridges': records, 'bayshore': bay}
+    north, south = Carriageway('north'), Carriageway('south')
+    davis = measured['bridge-north']
+    roads = [('Bayshore Boulevard toward downtown', north.track, north.surface), ('Bayshore Boulevard toward the south-west', south.track, south.surface), ('Davis Boulevard', davis['track'], davis['surface'])]
+    for record in records:
+        over = over_roads(measured[record['id']], record, roads)
+        if over:
+            record['clearance']['over_roads'] = over
+    bay, missed = landing(north, south, heads, poles, taken)
+    data = {'period': 'present', 'built': time.strftime('%Y-%m-%d'), 'note': NOTE, 'sources': sources(), 'counts': {}, 'bridges': records, 'footways': [footbridge(davis), underpass()] + [skywalk(r) for r in SKYWALKS], 'bayshore': bay}
     data['counts'] = count(data)
     write(data)
     print(data['counts'])

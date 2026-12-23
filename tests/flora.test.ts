@@ -43,7 +43,7 @@ function drawn(p: Plant, near: boolean) {
     const up = y < from ? (y * to) / Math.max(1e-6, from) : tall - ((tall - y) * (tall - to)) / (tall - from)
     const [across, above, beside, leafy] = form.leaves.slice(i * 4, i * 4 + 4)
     const own = Math.hypot(across, above) * 0.56
-    return { at: new T.Vector3(x, up, z).applyMatrix4(m), own, rise: above ? Math.abs(beside / above) * own * Math.min((m.elements[5] * (tall - to)) / (tall - from), 2 * extent(p).radius) : 0, leafy: leafy === 1 }
+    return { at: new T.Vector3(x, up, z).applyMatrix4(m), own, rise: above ? Math.abs(beside / above) * own * Math.min((m.elements[5] * (tall - to)) / (tall - from), 2 * extent(p).radius) : 0, leafy: leafy > 0 }
   })
 }
 
@@ -97,19 +97,19 @@ test('a tree is drawn at the width and height it was measured at, whatever its k
         const leaves = drawn(p, near).filter((v) => v.leafy)
         const m = placing(p, 0).elements
         const top = Math.max(...leaves.map((v) => v.at.y + v.rise))
-        // A crown much taller for its width than its form has its leaves stretched only so far, so its top is let off a little more.
-        assert.ok(Math.abs(top / height - 1) < 0.07, `${name} stands ${top.toFixed(2)} m of ${height.toFixed(2)}`)
-        // The mean of the farthest leaf each way round is the crown's radius, measured from the trunk's line, which leans with the tree.
+        // A crown a third taller for its width than most of its kind has its leaves stretched only so far, so its top is let off a little more.
+        assert.ok(Math.abs(top / height - 1) < (i % 3 === 1 ? 0.08 : 0.06), `${name} stands ${top.toFixed(2)} m of ${height.toFixed(2)}`)
+        // The mean of the farthest leaf each way round is the crown's radius, measured from the trunk's line, which leans with the tree, and with its turn taken off.
         const reach = new Array<number>(16).fill(0)
         for (const v of leaves) {
           const up = v.at.y / m[5]
           const x = v.at.x - m[12] - m[4] * up,
             z = v.at.z - m[14] - m[6] * up
-          const sector = Math.floor(((Math.atan2(z, x) + Math.PI) / (Math.PI * 2)) * 15.999)
+          const sector = Math.floor((((Math.atan2(z, x) + p.turn + Math.PI * 5) % (Math.PI * 2)) / (Math.PI * 2)) * 15.999)
           reach[sector] = Math.max(reach[sector], Math.hypot(x, z) + v.own * radius)
         }
         const across = reach.reduce((n, v) => n + v, 0) / reach.filter((v) => v > 0).length
-        assert.ok(Math.abs(across / radius - 1) < 0.05, `${name} is ${across.toFixed(2)} m to its edge, of ${radius.toFixed(2)}`)
+        assert.ok(Math.abs(across / radius - 1) < 0.03, `${name} is ${across.toFixed(2)} m to its edge, of ${radius.toFixed(2)}`)
       }
 })
 
@@ -138,7 +138,7 @@ test('each tree is tinted toward the green the aerial shows, and stays a tree', 
       if (kind !== 'flowering') assert.ok(g > b && g > r * 0.8, `${kind} toward ${green} is still green`)
       if (i > 2) continue
       // Nearer to the wanted lightness than the form's own green is, unless that was there already.
-      const want = new T.Color(green).g * 1.18
+      const want = new T.Color(green).g * 1.35
       const before = Math.abs(Math.log(own.g / want)),
         after = Math.abs(Math.log(g / want))
       assert.ok(after < before || after < 0.12, `${kind} toward ${green}: ${before.toFixed(2)} then ${after.toFixed(2)}`)

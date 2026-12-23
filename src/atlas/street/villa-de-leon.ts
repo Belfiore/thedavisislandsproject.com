@@ -196,6 +196,13 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     const inner: XY = [-154, 1506.2]
     slopes.quad(tile, [...lo, 8.95], [...hi, 8.95], [...peak, 11.05], [...inner, 11.05])
     t.quad(pink, [...P.a1, 8.9], [...inner, 8.9], [...inner, coping], [...P.a1, coping])
+    // A blue-gray skylight let into it, lying with the tiles.
+    const run = [inner[0] - lo[0], inner[1] - lo[1]],
+      along = [hi[0] - lo[0], hi[1] - lo[1]]
+    const on = (u: number, v: number, up: number): V => [lo[0] + along[0] * u + run[0] * v, lo[1] + along[1] * u + run[1] * v, 8.95 + 2.1 * v + up]
+    const lights = (u0: number, u1: number, v0: number, v1: number, up: number, color: string) => slopes.quad(color, on(u0, v0, up), on(u1, v0, up), on(u1, v1, up), on(u0, v1, up))
+    lights(0.36, 0.86, 0.38, 0.72, 0.07, '#7b8488')
+    lights(0.41, 0.81, 0.42, 0.68, 0.1, '#8fa9b0')
   }
 
   // ---- The tiled slopes along the court, and the white roofs behind them.
@@ -482,7 +489,6 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
   const pen: XY[] = [[-179.35, 1498.2], [-179.75, 1491], [-177.1, 1490.8], [-176.8, 1498]]
   pen.forEach((a, i) => bars(new Side(upper, a, pen[(i + 1) % 4]), 0, long(a, pen[(i + 1) % 4]), roof + 0.05, roof + 1.15, 0, '#8d8f8a', 0.2))
   for (const [x, y] of [[-178.4, 1496.4], [-178.6, 1494.2], [-178.8, 1492]]) upper.box('#b6b9b4', x, y, roof + 0.1, 1, 0.9, 0.85)
-  upper.box('#8fa3a8', -153.6, 1508, 9.7, 0.9, 0.8, 0.5)
   for (const [x, y] of [[-151, 1504.4], [-150, 1500], [-153.4, 1492.6], [-169, 1485.6]]) upper.rod('#d8d8d2', [x, y, roof], [x, y, roof + 0.55], 0.09, 0.09, 8)
   const annex: XY[] = [[-180.7, 1487.6], [-181.35, 1484.75], [-178.2, 1483.3], [-177.1, 1486.15]]
   annex.forEach((a, i) => wall(upper, pink, a, annex[(i + 1) % 4], foot, 2.95))
@@ -500,8 +506,8 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
 function court(t: Tools, { wall: pink, trim, tile }: Tint) {
   const stone = '#b7a99a',
     cement = '#a9a69d',
-    turf = '#66763d'
-  t.part.finish = { ...t.part.finish, [stone]: 'stone', [cement]: 'concrete', [turf]: 'grass', '#7a5a4c': 'paver' }
+    turf = '#7f8d50'
+  t.part.finish = { ...t.part.finish, [stone]: 'stone', [cement]: 'concrete', [turf]: 'grass', '#cbbfae': 'stone' }
   level(t, turf, [[-162.9, 1509.4], P.g1, P.e2, P.e1, east, west, P.c3, P.c2, P.c1, P.w2, [-171.2, 1509.6], [-176.9, 1510.8], [-176.6, 1513.6], [-170.6, 1518.4], [-167.5, 1519], [-164.5, 1517.2], [-162.75, 1515.3], [-160, 1512.45]], 0.03)
   // Paving a hand above the grass, each piece a little over the one before it.
   const strip = (color: string, line: XY[], wide: number, z: number) => {
@@ -518,7 +524,7 @@ function court(t: Tools, { wall: pink, trim, tile }: Tint) {
   level(t, stone, [...field].reverse(), 0.09)
   hoop(t, shaded(stone, -0.18), field, 0, field, 0.09)
   const round = (x: number, y: number, r: number, n: number, turn = 0): XY[] => Array.from({ length: n }, (_, i) => [x + r * Math.cos(turn + (i * 2 * Math.PI) / n), y + r * Math.sin(turn + (i * 2 * Math.PI) / n)])
-  level(t, '#b98f7c', round(-166.85, 1493.35, 1.65, 24), 0.085)
+  level(t, '#cbbfae', round(-166.85, 1493.35, 1.65, 24), 0.085)
 
   // The fountain: eight sides of patterned tile, blue on white, under a brown rim.
   const [fx, fy] = [-164.15, 1498.95]
@@ -562,6 +568,16 @@ function court(t: Tools, { wall: pink, trim, tile }: Tint) {
   ;['#a83227', '#a83227', '#c98d84', '#2f3233'].forEach((c, i) => chair(-166.85 + 0.95 * Math.cos(i * 1.57 + 0.5), 1493.35 + 0.95 * Math.sin(i * 1.57 + 0.5), i * 1.57 + 0.5 - Math.PI / 2, c))
   chair(-164.6, 1500.7, 0.2, '#f1efe8')
 
+  // Outside the gate, the dark red round let into the gray paving, and the six bins at the head of the shell lot behind.
+  t.part.finish = { ...t.part.finish, '#7d3a33': 'paver', '#a8a499': 'paver' }
+  level(t, '#a8a499', round(-171.4, 1523.6, 1.32, 28), 0.125)
+  level(t, '#7d3a33', round(-171.4, 1523.6, 1.12, 28), 0.13)
+  for (let i = 0; i < 6; i++) {
+    const [x, y, c] = [-176.7 + i * 1.12, 1481 + i * -0.06, i < 3 ? '#2f4a86' : '#3c7a4a']
+    t.box(c, x, y, 0.12, 0.62, 0.7, 0.92)
+    t.box(shaded(c, -0.22), x, y, 1.04, 0.68, 0.78, 0.08)
+  }
+
   // The garden wall under its row of tiles, from the corner pavilion round to the gate, and on to the west block.
   const pier: XY[] = [[-167.55, 1519.1], [-170.1, 1518.75]]
   const garden = (line: XY[], high: number) => {
@@ -593,3 +609,12 @@ export const courtPlants: Plant[] = (
     [-164.6, -1509.4, 1.1, 1.8], [-165.7, -1511.2, 1.2, 2.1], [-164.9, -1513.4, 1, 1.6], [-170.4, -1513.2, 0.9, 1.1], [-171.6, -1515.2, 1, 1.3], [-161.2, -1505.8, 0.7, 0.9], [-159.6, -1504.6, 0.6, 0.8],
   ] as const
 ).map(([x, z, size, tall], i) => ({ kind: 'shrub', x, z, size, tall, turn: i * 1.9, tone: (i * 0.37) % 1 }))
+
+/**
+ * The cars at the curb of the side street and one on the forecourt, as the aerial of winter
+ * 2022 to 2023 saw them, in the figures of the cars in the drives (content/grounds.ts).
+ */
+export const kerbside = [
+  [-1829, -15142, 11, 0, 76], [-1844, -15067, 11, 2, 4], [-1857, -14999, 11, 1, 9], [-1866, -14944, 11, 1, 12], [-1876, -14897, 11, 0, 50], [-1889, -14839, 12, 0, 2],
+  [-1745, -15181, 4, 0, 62],
+].flat()

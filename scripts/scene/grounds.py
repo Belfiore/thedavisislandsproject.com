@@ -39,7 +39,7 @@ from scipy import ndimage as nd
 from scipy.interpolate import splev, splprep
 from shapely import STRtree, affinity, clip_by_rect, contains_xy, distance, points
 from shapely.geometry import LineString, Point, Polygon, box, shape as shape_of
-from shapely.ops import linemerge, unary_union
+from shapely.ops import linemerge, nearest_points, unary_union
 from skimage.measure import find_contours, label
 from skimage.morphology import skeletonize
 
@@ -61,7 +61,8 @@ CLASSES = ('asphalt', 'bare', 'grass', 'paved', 'pool', 'sea', 'turf', 'wood')
 
 
 def smooth(a, sigma):
-    return nd.gaussian_filter(np.asarray(a, np.float32), sigma)
+    k = 2 * int(4 * sigma + 0.5) + 1
+    return cv2.GaussianBlur(np.ascontiguousarray(a, np.float32), (k, k), sigma, borderType=cv2.BORDER_REFLECT)
 
 
 def filled(a):
@@ -148,14 +149,14 @@ def features(a):
             add(f'{name}{s}', smooth(a[key], s) / b)
         add(f'all{s}', b)
     top = a['top'].astype(np.float32)
-    add('top', nd.median_filter(top, 3))
+    add('top', cv2.medianBlur(top, 3))
     add('topmax', nd.maximum_filter(top, 7))
     d = a['dtm']
     for s in (5, 15, 40):
         add(f'rel{s}', d - smooth(d, s))
     dz, dx = np.gradient(smooth(d, 1.5))
     add('slope', np.hypot(dx, dz) / CELL)
-    return np.dstack(found), names
+    return found, names
 
 
 # ---------------------------------------------------------------- the classifier
@@ -412,7 +413,7 @@ def samples():
             if len(j) > 250:
                 some = np.random.default_rng(len(j)).choice(len(j), 250, False)
                 j, i = j[some], i[some]
-            known[key] = f[j, i]
+            known[key] = np.column_stack([v[j, i] for v in f])
     path.write_bytes(pickle.dumps(known))
     return [(kind, known[key]) for kind, g, key in rows if len(known[key])], known['names']
 
@@ -503,19 +504,23 @@ def squares():
 
 
 def classify(wanted):
-    """Fill the mosaic for these squares."""
-    net, inner = Net(), slice(RIM, -RIM)
+    """Fill the mosaic for these squares. Water more than 40 m out is not looked at."""
+    net, inner, near = Net(), slice(RIM, -RIM), island().buffer(40)
     out = {name: mosaic(name, True) for name in (*CLASSES, 'roof', 'cage', 'top', 'strength', 'rgb')}
     for bx, bz in wanted:
         a = layers(bx, bz)
-        chance = net(features(a)[0].reshape(N * N, -1)).reshape(N, N, len(CLASSES))
+        f = features(a)[0]
+        j, i = np.mgrid[:SPAN, :SPAN] * CELL + CELL / 2
+        here = contains_xy(near, bx * SIDE + i, bz * SIDE + j)
+        chance = np.zeros((SPAN, SPAN, len(CLASSES)), np.float32)
+        chance[here] = net(np.column_stack([v[inner, inner][here] for v in f]))
         j, i = int((bz * SIDE - NORTH) / CELL), int((bx * SIDE - WEST) / CELL)
         at = slice(j, j + SPAN), slice(i, i + SPAN)
         for k, name in enumerate(CLASSES):
-            out[name][at] = (chance[inner, inner, k] * 255).astype(np.uint8)
+            out[name][at] = (chance[:, :, k] * 255).astype(np.uint8)
         share = {
             'roof': smooth(a['roof'], 1) / (smooth(a['all'], 1) + 1e-3) * 255, 'cage': smooth(a['mid'], 2) / (smooth(a['all'], 2) + 1e-3) * 255,
-            'top': nd.median_filter(a['top'].astype(np.float32), 3) * 10, 'strength': np.nan_to_num(strength(a, 0.9))}
+            'top': cv2.medianBlur(a['top'].astype(np.float32), 3) * 10, 'strength': np.nan_to_num(strength(a, 0.9))}
         for name, v in share.items():
             out[name][at] = np.clip(v, 0, 255).astype(np.uint8)[inner, inner]
         out['rgb'][at] = a['rgb'][inner, inner]
@@ -610,7 +615,17 @@ def grid_of(sides):
 def meet(a, u, b, v):
     """Where two lines cross, or nothing if they are nearly parallel."""
     d = u[0] * v[1] - u[1] * v[0]
-    return a + ((b[0] - a[0]) * v[1] - (b[1] - a[1]) * v[0]) / d * u if abs(d) > 0.25 else None
+    if abs(d) <= 0.25:
+        return None
+    k = ((b[0] - a[0]) * v[1] - (b[1] - a[1]) * v[0]) / d
+    return a[0] + k * u[0], a[1] + k * u[1]
+
+
+def along(a, b):
+    """The unit step from one point to another."""
+    x, z = b[0] - a[0], b[1] - a[1]
+    d = math.hypot(x, z) + 1e-9
+    return x / d, z / d
 
 
 def miss(corners, raw):
@@ -625,31 +640,35 @@ def signed(p):
 
 def pruned(corners, raw, cost):
     """Take corners or whole sides away while each one gone costs less than `cost` square metres."""
-    v = [np.array(p) for p in corners]
+    v = [(float(x), float(z)) for x, z in corners]
     v = v if signed(v) > 0 else v[::-1]
-    kept, known = list(v), {}
+    known = {}
 
     def price(a, b, c, sign):
         """What it costs to take the triangle a, b, c out (or in, by its turn) of the shape."""
-        area = sign * signed([a, b, c])
-        inside = Polygon([a, b, c]).intersection(raw).area if abs(area) > 1e-6 else 0
+        area = sign * ((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2
+        if abs(area) < 1e-6:
+            return 0
+        if abs(area) > 40:                          # far too large to go, whatever it covers
+            return 1e6
+        inside = Polygon((a, b, c)).intersection(raw).area
         return abs(area) - 2 * inside if area > 0 else 2 * inside - abs(area)
 
     while len(v) > 3:
         n, best = len(v), (1e9, None)
         for k in range(n):
             a, b, c, d = v[k - 1], v[k], v[(k + 1) % n], v[(k + 2) % n]
-            key = id(a), id(b), id(c)
+            key = a, b, c
             if key not in known:
                 known[key] = price(a, b, c, -1)
             if known[key] < best[0]:
                 best = known[key], key, k, None
-            key = (*key, id(d))
-            if n > 3 and key not in known:
-                m = meet(b, (b - a) / (np.linalg.norm(b - a) + 1e-9), c, (c - d) / (np.linalg.norm(c - d) + 1e-9))
-                near = m is not None and np.linalg.norm(m - (b + c) / 2) < 3
+            key = a, b, c, d
+            if key not in known:
+                m = meet(b, along(a, b), c, along(d, c))
+                near = m is not None and math.hypot(m[0] - (b[0] + c[0]) / 2, m[1] - (b[1] + c[1]) / 2) < 3
                 known[key] = (price(b, m, c, 1), m) if near else (1e9, None)
-            if n > 3 and known[key][0] < best[0]:
+            if known[key][0] < best[0]:
                 best = known[key][0], key, k, known[key][1]
         if best[0] >= cost * (1 if n <= 32 else 4):
             break
@@ -657,10 +676,9 @@ def pruned(corners, raw, cost):
         less = [p for j, p in enumerate(v) if j != k] if m is None else [m if j == k else p for j, p in enumerate(v) if j != (k + 1) % n]
         if Polygon(less).is_valid:
             v = less
-            kept += [m] if m is not None else []
         else:
             known[key] = 1e9 if m is None else (1e9, None)
-    return v
+    return [np.array(p) for p in v]
 
 
 def refit(corners, edge, grid):
@@ -691,8 +709,8 @@ def refit(corners, edge, grid):
     for k in range(n):
         (p, u0), (q, u1) = sides[k - 1], sides[k]
         m = meet(p, u0, q, u1)
-        if m is not None and np.linalg.norm(m - a[k]) < 0.9:
-            out.append(m)
+        if m is not None and math.hypot(m[0] - a[k][0], m[1] - a[k][1]) < 0.9:
+            out.append(np.array(m))
             continue
         p, q = p + ((a[k] - p) @ u0) * u0, q + ((a[k] - q) @ u1) * u1
         out += [(p + q) / 2] if np.linalg.norm(p - q) < 0.35 else [p, q]
@@ -724,6 +742,13 @@ def tidy(edge, grid=(), cost=0.35, tolerance=0.22):
             break
         v = w
     return whole(Polygon(v))
+
+
+def despurred(g, r):
+    """A polygon without its thin spurs, slivers and nicks, its corners kept."""
+    q = whole(g.buffer(r * 0.6, join_style=2, mitre_limit=1.6).buffer(-r * 0.6, join_style=2))
+    q = whole(q.buffer(-r, join_style=2).buffer(r, join_style=2, mitre_limit=1.6))
+    return whole(q.simplify(0.1)) if not q.is_empty else q
 
 
 def shapes(m, x0, z0, grid=(), least=4.0, hole=1.6, cost=0.34):
@@ -879,10 +904,14 @@ def across(p):
     return np.column_stack([-t[:, 1], t[:, 0]])
 
 
-def read_at(w, name, q):
-    """A layer of a window at points, bilinear."""
-    a = np.clip(w.paved + w.asphalt, 0, 1) if name == 'hard' else getattr(w, name)
-    return nd.map_coordinates(a, [(q[..., 1] - w.z0) / CELL - 0.5, (q[..., 0] - w.x0) / CELL - 0.5], order=1, mode='nearest')
+def read_at(name, q):
+    """A layer of the mosaic at points, 0 to 1, bilinear. Only the cells asked for are read from disk."""
+    if name == 'hard':
+        return np.minimum(read_at('paved', q) + read_at('asphalt', q), 1)
+    i, j = (np.clip((q[..., k] - at) / CELL - 0.5, 0, most - 1.001) for k, at, most in ((0, WEST, WIDE), (1, NORTH, TALL)))
+    a, i0, j0 = mosaic(name), i.astype(int), j.astype(int)
+    u, v = i - i0, j - j0
+    return ((a[j0, i0] * (1 - u) + a[j0, i0 + 1] * u) * (1 - v) + (a[j0 + 1, i0] * (1 - u) + a[j0 + 1, i0 + 1] * u) * v) / 255
 
 
 def runs(ok):
@@ -906,10 +935,10 @@ def middling(a, k):
         return np.nanmedian(v, 1)
 
 
-def curbs_of(w, p):
+def curbs_of(p):
     """Where the asphalt ends on either side of a street: offsets a station, and where they were read."""
     n, reach = across(p), np.arange(-15, 15.01, 0.1)
-    a = nd.uniform_filter1d(read_at(w, 'asphalt', p[:, None] + reach[None, :, None] * n[:, None]), 5, axis=0, mode='nearest') > 0.5
+    a = nd.uniform_filter1d(read_at('asphalt', p[:, None] + reach[None, :, None] * n[:, None]), 5, axis=0, mode='nearest') > 0.5
     middle, edges = len(reach) // 2, np.full((2, len(p)), np.nan)
     for s, row in enumerate(a):
         near = np.arange(middle - 25, middle + 26)
@@ -935,11 +964,11 @@ def curbs_of(w, p):
     return out
 
 
-def sidewalk_of(w, p, n, curb, way):
+def sidewalk_of(p, n, curb, way):
     """The sidewalk beyond one curb: the steadiest paved band 1 to 2 m wide, found by dynamic programming."""
     d = np.arange(0.3, 10.5, 0.1)
     q = p[:, None] + (curb[:, None] + way * d[None])[:, :, None] * n[:, None]
-    b = np.where(read_at(w, 'roof', q) > 0.4, 0, read_at(w, 'hard', q))
+    b = np.where(read_at('roof', q) > 0.4, 0, read_at('hard', q))
     band, half = 13, 6
     inside = nd.uniform_filter1d(b, band, axis=1, mode='constant')
     outside = sum(np.roll(b, s * (half + k), 1) for s in (-1, 1) for k in (3, 5)) / 4
@@ -959,10 +988,15 @@ def sidewalk_of(w, p, n, curb, way):
         i = int(np.clip(i + back[s][i], 0, len(d) - 1))
     sure = bridged(nd.uniform_filter1d(score[np.arange(len(p)), path], 15, mode='nearest') > 0.3, 26)
     offset = nd.gaussian_filter1d(nd.median_filter(d[path], 15, mode='nearest'), 4, mode='nearest')
-    for lo, hi in runs(sure):
+    read = [(lo, hi) for lo, hi in runs(sure) if hi - lo >= 11 and (c[np.arange(lo, hi), path[lo:hi]] > 0.3).any()]
+    # Between two stretches at one distance from the curb the sidewalk runs on, under trees or across a drive.
+    for (a, b_), (e, f) in zip(read, read[1:]):
+        if e - b_ < 60 and abs(offset[b_ - 1] - offset[e]) < 0.7:
+            o = np.linspace(offset[b_ - 1], offset[e], e - b_ + 2)
+            k = np.arange(b_ - 1, e + 1)
+            yield p[k] + (curb[k] + way * o)[:, None] * n[k], 1.5, 0.0
+    for lo, hi in read:
         good = c[np.arange(lo, hi), path[lo:hi]] > 0.3
-        if hi - lo < 11 or not good.any():
-            continue
         profile = np.mean([np.interp(offset[s] + np.arange(-1.6, 1.61, 0.1), d, b[s], left=0) for s in np.arange(lo, hi)[good]], 0)
         width = float(np.clip((profile > 0.5 * profile.max()).sum() * 0.1, 1.0, 2.2))
         yield p[lo:hi] + (curb[lo:hi] + way * offset[lo:hi])[:, None] * n[lo:hi], width, float(good.mean())
@@ -982,14 +1016,13 @@ def streets():
         p = stations(line)
         if len(p) < 12:
             continue
-        w, n = Window(p[:, 0].min() - 27, p[:, 1].min() - 27, p[:, 0].max() + 27, p[:, 1].max() + 27), across(p)
-        sides = curbs_of(w, p)
+        n, sides = across(p), curbs_of(p)
         ground.append(ribbon(p, n, sides[0][0], sides[1][0]))
         for (offset, read, seen), way in zip(sides, (-1, 1)):
             for lo, hi in runs(read):
                 if hi - lo >= 12:
                     curbs.append({'line': LineString(p[lo:hi] + offset[lo:hi, None] * n[lo:hi]).simplify(0.06), 'read': round(float(np.mean(~np.isnan(seen[lo:hi]))), 2)})
-            walks += [{'line': LineString(q).simplify(0.06), 'width': round(width, 1), 'read': round(good, 2)} for q, width, good in sidewalk_of(w, p, n, offset, way)]
+            walks += [{'line': LineString(q).simplify(0.06), 'width': round(width, 1), 'read': round(good, 2)} for q, width, good in sidewalk_of(p, n, offset, way)]
     road = unary_union(ground).buffer(0.6, join_style=2).buffer(-0.6, join_style=2)
     # A curb read on one street ends where the next street's asphalt begins, and a sidewalk is not on any.
     curbs = [{**c, 'line': g} for c in curbs for g in pieces(c['line'].difference(road.buffer(-0.35)), 6)]
@@ -1214,10 +1247,11 @@ def read_lot(lot, around, road, walks, said):
         if inside and q.sum() * CELL**2 < 16 and (soft[at][q].mean() < 0.3 or (w.strength[at][q] < 12).mean() > 0.45):
             broad[at] |= q
     sure = np.where((depth > 0) | grown(basin, 0.2), np.nan, hard)
+    kerbside, poolside = grown(lane, 1.8), grown(basin, 0.6)
     paving, everything = [], label(broad, connectivity=1)
     for k in range(1, everything.max() + 1):
         q = everything == k
-        for part in split(q) if (q & grown(basin, 0.6)).any() or q.sum() * CELL**2 > 60 else [q]:
+        for part in split(q) if (q & poolside).any() or q.sum() * CELL**2 > 60 else [q]:
             open_air = part & ~roof
             if open_air.sum() * CELL**2 < 6:
                 continue
@@ -1228,10 +1262,18 @@ def read_lot(lot, around, road, walks, said):
                 continue
             if size < 25 and (part & beside_walk).sum() > 0.5 * part.sum():
                 continue                            # a bit of the sidewalk itself
+            if not (part & kerbside).any() and not (part & poolside).any():
+                # A patio stands clear of the walls and is seen well: what is left round the foot of a
+                # house and between hedges is mostly bare shade.
+                clear = opened(part & ~grown(roof, 0.6), 1.0).sum() * CELL**2
+                if clear < 6 or certain < 0.78 or (hidden > 0.5 and (certain < 0.9 or clear < 16)):
+                    continue
             for s in shapes(part, w.x0, w.z0, grid, least=4.5):
-                paving.append({'ground': s, 'certain': round(certain, 2), 'hidden': round(hidden, 2)})
+                s = despurred(s, 0.55)
+                if s.area > 5:
+                    paving.append({'ground': s, 'certain': round(certain, 2), 'hidden': round(hidden, 2)})
     body = unary_union([p['ground'] for p in paving] + [road, walks.buffer(0.7)])
-    walls = unary_union(shapes(roof, w.x0, w.z0, least=6, cost=1.0))
+    to_wall = nd.distance_transform_edt(~roof) * CELL if roof.any() else np.full(w.size, 99.0)
     for line, width in strips(m & ~band & ~grown(broad, 0.4) & (depth <= 0.3), w.x0, w.z0):
         q = stations(line, 0.2)
         n = across(q) if len(q) > 3 else np.zeros_like(q)
@@ -1239,7 +1281,7 @@ def read_lot(lot, around, road, walks, said):
         beside = np.concatenate([w.strength[w.cells(q + s * (width / 2 + 0.5) * n)] for s in (-1, 1)])
         certain = float(np.nanmean(np.append(sure[w.cells(q)], 0.5)))
         darker = float(np.median(beside[beside > 0]) - np.median(middle[middle > 0])) if (beside > 0).sum() > 5 and (middle > 0).sum() > 3 else 0
-        joined = sum(Point(line.coords[e]).distance(body) < 1.3 or Point(line.coords[e]).distance(walls) < 1.6 for e in (0, -1))
+        joined = sum(Point(line.coords[e]).distance(body) < 1.3 or to_wall[w.cells([line.coords[e]])][0] < 1.6 for e in (0, -1))
         covered = float((w.top[w.cells(q)] > 2.5).mean())
         if certain < 0.72 or line.length < (6 if covered > 0.4 else 3.5) or (covered > 0.4 and darker < 18) or joined < (2 if line.length < 5 else 1) or (darker < 12 and certain < 0.9) or (not road.is_empty and distance(points(q), road).max() < 2.6) or (not walks.is_empty and line.hausdorff_distance(walks.intersection(line.buffer(3))) < 2):
             continue
@@ -1728,6 +1770,28 @@ class Names:
         return name
 
 
+def to_street(g, road, reach=2.8):
+    """A drive carried on to the curb. The lidar's asphalt and the concrete of the apron blur into each
+    other in the gutter, so a drive as read stops up to two metres short. Its end is swept over the gap,
+    square to the street, and runs a hand's breadth under the carriageway, which is drawn over it."""
+    near = clip_by_rect(road, *g.buffer(reach + 4).bounds)
+    if near.is_empty or g.distance(near) > reach:
+        return g
+    out = [g]
+    for foot in parts_of(g.intersection(near.buffer(g.distance(near) + 1.6))):
+        c = foot.centroid
+        a = nearest_points(near, c)[0]
+        far = c.distance(a)
+        if far < 0.05 or foot.area < 1.5:
+            continue
+        u = (a.x - c.x) / far, (a.y - c.y) / far
+        side = [-p[0] * u[1] + p[1] * u[0] for p in foot.exterior.coords]
+        if max(side) - min(side) > 1.7:
+            on = far + 0.9
+            out.append(unary_union([foot, affinity.translate(foot, u[0] * on, u[1] * on)]).convex_hull)
+    return whole(unary_union(out).difference(near.buffer(-0.25))) if len(out) > 1 else g
+
+
 def alleys():
     """The ways behind the lots that lie in public ground: a ribbon along the mapped middle, as wide as
     the paving is, eight metres at a time."""
@@ -1778,7 +1842,7 @@ def by_hand():
 def use_and_surface(p, lot, said, parking):
     """What a piece of paving is for and what it is made of, from its place, size and color."""
     g, house = p['ground'], lot['code'][:2] in ('01', '00', '04', '08')
-    reaches, dark = p['to_road'] < 1.5, p['asphalt'] > 0.5
+    reaches, dark = p['to_road'] < 2.8, p['asphalt'] > 0.5
     if p['by_pool'] and not (reaches and g.area > 110):
         use = 'pool-deck'
     elif 'strip' in p:
@@ -1876,6 +1940,8 @@ def assemble():
             if sum(p['ground'].intersection(g).area for g in beneath) > 0.25 * p['ground'].area or any(k == 'paving' and p['ground'].contains(at) for at, k in wrong):
                 continue
             use, surface = use_and_surface(p, lot, said, parking)
+            if use in ('driveway', 'parking', 'service') or (use == 'pool-deck' and p['to_road'] < 2.8):
+                p = {**p, 'ground': to_street(p['ground'], street['road'])}
             paving.append({**p, 'use': use, 'surface': surface, 'whole': lot['key'].rsplit(' ', 2)[0] if lot['key'].count(' ') > 1 else None})
     courts = [{**c, 'use': 'court', 'surface': 'asphalt', 'whole': None, 'certain': 0.8, 'hidden': 0} for c in court_shapes()]
     lanes = [{**a, 'use': 'service', 'whole': None, 'certain': 0.8, 'hidden': 0} for a in alleys()]

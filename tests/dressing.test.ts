@@ -340,13 +340,14 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
   assert.ok(green.detail(false, new T.Vector3(), 2000, true))
   assert.equal(drawn('oak'), green.counts.oak)
   assert.ok(meshes.reduce((n, m) => n + triangles(m), 0) < far / 2, 'the view of the whole island is the cheapest')
-  // Measured, a detailed oak is 836 to 900 triangles, a plain one 126 to 130, and one mass twenty. The oak costs more than it
+  // Measured, a detailed oak is 836 to 900 triangles, a plain one 138 to 154, and one mass twenty. The oak costs more than it
   // did (72 plain) on purpose: from afar it was a smooth lump, and now it is cards of leaves over a dark body, which is what
-  // most visitors see. The view keeps the cost down: 3,000 plain trees are under 400,000 triangles.
+  // most visitors see. The view keeps the cost
+  // down: every one of the 9,980 surveyed plants drawn plainly is 937,000 triangles, and the widest view that draws them so, 615,000.
   const oaks = meshes.filter((m) => m.name === 'oak').map((m) => ({ near: m.geometry.getAttribute('position').count / 3 > 300, cost: (m.geometry.index ? m.geometry.index.count : m.geometry.getAttribute('position').count) / 3 }))
   const massOak = oaks.pop()!.cost
   const [near, plainOak] = [true, false].map((close) => Math.max(...oaks.filter((o) => o.near === close).map((o) => o.cost)))
-  assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 130 && massOak === 20, `${near}, ${plainOak} and ${massOak} triangles an oak`)
+  assert.ok(near > 300 && near <= 900 && plainOak > 20 && plainOak <= 160 && massOak === 20, `${near}, ${plainOak} and ${massOak} triangles an oak`)
   let gone = 0
   for (const m of meshes) m.geometry.addEventListener('dispose', () => gone++)
   green.dispose()

@@ -6,6 +6,7 @@
 import * as T from 'three'
 import type { Barrier, Flat, Grounds, Paved, Pool } from '../content/grounds'
 import { chance, type Plant } from './flora'
+import { paintOf, standCar } from './cars'
 import { surfaced } from './surface'
 import { stuffs, type Finish } from './street/parts'
 
@@ -387,6 +388,11 @@ export function yards(data: Grounds) {
     }
   for (const b of data.barriers) if (b.k !== 'hedge' && b.k !== 'seawall' && b.p.length >= 4) stand(up(seat(b.p)).frame, up(seat(b.p)).panels, b)
 
+  for (let i = 0, cars = data.cars ?? []; i + 4 < cars.length; i += 5) {
+    const { frame } = up(seat([cars[i], cars[i + 1]]))
+    standCar((a, b, c, hex) => frame.tri(a, b, c, hex), cars[i] / 10, cars[i + 1] / 10, levels.driveway, cars[i + 2], cars[i + 3], paintOf(cars[i + 4]))
+  }
+
   const matt = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
   const woven = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false })
   woven.onBeforeCompile = (shader) => {
@@ -478,10 +484,9 @@ export function lawnTones(lawns: NonNullable<Grounds['lawns']>, base: string) {
   const values = new Float32Array(n * 3),
     known = new Uint8Array(n)
   for (let i = 0; i < n; i++) {
-    const hex = tones.slice(i * 6, i * 6 + 6)
-    if (hex.startsWith('.')) continue
+    if (tones[i * 3] === '.') continue
     known[i] = 1
-    for (let k = 0; k < 3; k++) values[i * 3 + k] = parseInt(hex.slice(k * 2, k * 2 + 2), 16)
+    for (let k = 0; k < 3; k++) values[i * 3 + k] = (tones.charCodeAt(i * 3 + k) - 48) * 4
   }
   const usualTone = [0, 1, 2].map((k) => part(base, k))
   // Spread the read tones into the cells beside them, a ring at a time.

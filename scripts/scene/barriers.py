@@ -8,6 +8,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
+import cv2
 import numpy as np
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
@@ -356,6 +357,46 @@ def read_hedges(bx, bz):
     return rows
 
 
+FINE, STEP_UP, LAYERS = 0.2, 0.3, 12  # the raster of what stands: its cell, and the height and number of its layers
+
+
+@lru_cache(60)
+def cells(bx, bz):
+    """A square as fine cells: how many returns each layer from 0.45 m up holds, how many pulses get
+    down past it, and where the buildings are. Kept in .local once made."""
+    path = READ / f'{bx:+05d}{bz:+05d}.npz'
+    if not path.exists():
+        x0, z0 = bx * SIDE, bz * SIDE
+        s, n = Square(x0 - 2, z0 - 2, x0 + SIDE + 2, z0 + SIDE + 2), int(SIDE / FINE)
+        i, j = np.floor((s.x - x0) / FINE).astype(int), np.floor((s.z - z0) / FINE).astype(int)
+        k = (i >= 0) & (j >= 0) & (i < n) & (j < n) & (s.c != 9)
+        layer = np.floor((s.h - LOW) / STEP_UP).astype(int)
+        up = k & (layer >= 0) & (layer < LAYERS) & (s.c != 6)
+        stand = np.bincount(layer[up] * n * n + j[up] * n + i[up], minlength=LAYERS * n * n).reshape(LAYERS, n, n)
+        down = np.bincount(j[k & (layer < 0)] * n + i[k & (layer < 0)], minlength=n * n).reshape(n, n)
+        u = np.arange(n) * FINE + x0 + FINE / 2
+        roof = s.roof[s.cell(*np.meshgrid(u, u - x0 + z0))]
+        np.savez_compressed(path, stand=stand.clip(0, 255).astype(np.uint8), down=nd.uniform_filter(down.astype(np.float32), 5) * 25, roof=roof)
+    with np.load(path) as kept:
+        return kept['stand'], kept['down'], kept['roof']
+
+
+def standing_at(x, z, low, high):
+    """At any points: how many returns stand between two heights, how many pulses reach the ground
+    within half a metre, and whether the point is on a building."""
+    shape = x.shape
+    x, z = x.ravel(), z.ravel()
+    count, down, roof = np.zeros(len(x)), np.zeros(len(x)), np.zeros(len(x), bool)
+    first, last = max(0, int(np.floor((low - LOW) / STEP_UP))), min(LAYERS, int(np.ceil((high - LOW) / STEP_UP)))
+    bx, bz = np.floor(x / SIDE).astype(int), np.floor(z / SIDE).astype(int)
+    for a, b in sorted(set(zip(bx.tolist(), bz.tolist()))):
+        k = (bx == a) & (bz == b)
+        i, j = ((x[k] - a * SIDE) / FINE).astype(int).clip(0, 499), ((z[k] - b * SIDE) / FINE).astype(int).clip(0, 499)
+        stand, down_, roof_ = cells(a, b)
+        count[k], down[k], roof[k] = stand[first:last, j, i].sum(axis=0), down_[j, i], roof_[j, i]
+    return count.reshape(shape), down.reshape(shape), roof.reshape(shape)
+
+
 # ---------------------------------------------------------------- the island's edge
 
 
@@ -593,6 +634,10 @@ def alone(r):
     long, leaves = long_of(r), litter(r)
     if r['height'] > 2.75:
         return long >= 7 and r['full'] < 0.22 and leaves < 0.35 and r['rough'] < 0.04
+    if r.get('lot') and long >= 6 and r['whole'] < 0.4 and r['spare'] < 0.35 and leaves < 0.8 and r['rough'] < 0.08:
+        return True  # a fence on a lot line with a hedge along one side of it
+    if long >= 8 and r['full'] < 0.15 and leaves < 0.4 and r['rough'] < 0.09:
+        return True  # pickets with taller posts
     if r.get('lot') and long >= 2.5 and r['full'] < 0.3 and leaves < 0.5 and r['rough'] < 0.045:
         return True
     if long < 5.5 and r['height'] > 0.75:  # the side of a parked car or a boat is this long and this level
@@ -688,11 +733,11 @@ def distance(p, r):
     return float(np.hypot(*(p - r['a'] - d * u)))
 
 
-def choose(found, barred):
+def choose(found):
     """The runs that stand up alone, and those that hang on them or run from them to a building."""
     tree = tree_of(found)
-    kept = {i for i, r in enumerate(found) if alone(r) and not barred(r)}
-    waiting = {i for i, r in enumerate(found) if i not in kept and fair(r) and not barred(r)}
+    kept = {i for i, r in enumerate(found) if alone(r)}
+    waiting = {i for i, r in enumerate(found) if i not in kept and fair(r)}
     for _ in range(5):
         more = set()
         for i in waiting:
@@ -712,6 +757,50 @@ def choose(found, barred):
         kept |= more
         waiting -= more
     return [found[i] for i in sorted(kept)]
+
+
+@lru_cache(None)
+def corners():
+    """The corners of every parcel."""
+    return cKDTree(np.unique(np.round(parcel_lines().reshape(-1, 2), 1), axis=0))
+
+
+def ahead(p, d, height, limit=45.0, step=0.25):
+    """What a line meets beyond its end, a quarter of a metre at a time: `fence` where something thin
+    stands at its height, `leaves` where something wide does, `hidden` where leaves let nothing
+    through, `open` where pulses reach the ground, and `roof`."""
+    u = np.arange(step / 2, limit, step)
+    v = np.array([-1.05, -0.85, -0.3, -0.1, 0.1, 0.3, 0.85, 1.05])
+    x, z = p[0] + d[0] * u[:, None] - d[1] * v, p[1] + d[1] * u[:, None] + d[0] * v
+    count, down, roof = standing_at(x, z, height - 0.4, height + 0.3)
+    there = nd.maximum_filter1d(count[:, 2:6].sum(axis=1), 3) > 0
+    wide = (count[:, :2].sum(axis=1) > 0) & (count[:, 6:].sum(axis=1) > 0)
+    seen = down[:, 2:6].mean(axis=1) > 8
+    return np.where(roof[:, 3:5].any(axis=1), 'roof', np.where(there & ~wide, 'fence', np.where(there, 'leaves', np.where(seen, 'open', 'hidden'))))
+
+
+def carried(r, step=0.25):
+    """A run followed past its ends for as long as the lidar shows it, through hedges and under trees,
+    to the last place it is seen or the lot corner beyond that."""
+    for end, other, n in (('b', 'a', 1), ('a', 'b', 0)):
+        p, d = r[end], (r[end] - r[other]) / long_of(r)
+        last = missed = hidden = 0
+        for k, state in enumerate(ahead(p, d, r['height'])):
+            if state == 'roof':
+                if k - last < 6:
+                    last, r['ends'][n] = k, 'roof'
+                break
+            r['ends'][n] = 'open' if state == 'open' else 'hidden'
+            missed = missed + 1 if state == 'open' else 0
+            hidden = hidden + 1 if state in ('hidden', 'leaves') else 0
+            if state == 'fence' and missed == 0:
+                last = k + 1
+            elif state in ('hidden', 'leaves') and r.get('lot') and corners().query(p + d * (k + 1) * step)[0] < 0.5:
+                last, r['ends'][n] = k + 1, 'corner'
+            if missed >= 4 or hidden >= (40 if r.get('lot') else 16):
+                break
+        r[end] = p + d * last * step
+    return r
 
 
 def meet(kept):
@@ -836,25 +925,16 @@ def tint(a, b):
 def body(r):
     """How wide what stands along a run is at two thirds of its height and above, in metres, and how
     far its middle lies from the run. A wall or a fence is a hand wide, a hedge an arm or two."""
-    a = K.load(*(np.minimum(r['a'], r['b']) - 2), *(np.maximum(r['a'], r['b']) + 2))
-    low = np.isin(a['c'], (2, 20))
-    if low.sum() < 5:
-        return 0.25, 0.0
-    P = np.column_stack([a['x'], a['z']]).astype(float)
-    level = np.median(a['y'][low])
-    h, long = a['y'] - level, long_of(r)
-    u, v = across(P, r['a'], way_of(r))
-    k = (u > 0) & (u < long) & (abs(v) < 1.5) & (h > 0.62 * r['height']) & (h < r['height'] + 0.35)
-    rows, lanes = max(1, int(round(long / 0.5))), 12
-    filled = np.zeros((rows, lanes), bool)
-    filled[(u[k] / long * rows).astype(int).clip(0, rows - 1), ((v[k] + 1.5) / 0.25).astype(int).clip(0, lanes - 1)] = True
-    share = filled.mean(axis=0)
-    first = last = lanes // 2 - 1 if share[lanes // 2 - 1] > share[lanes // 2] else lanes // 2
-    while first > 0 and share[first - 1] > 0.5:
+    d, long = way_of(r), long_of(r)
+    u, v = np.meshgrid(np.arange(0.1, long, 0.2), np.arange(-1.4, 1.41, 0.2), indexing='ij')
+    count, _, _ = standing_at(r['a'][0] + d[0] * u - d[1] * v, r['a'][1] + d[1] * u + d[0] * v, 0.62 * r['height'], r['height'] + 0.35)
+    share = nd.maximum_filter1d((count > 0).astype(float), 3, axis=0).mean(axis=0)
+    first = last = 6 + int(share[6:9].argmax())
+    while first > 0 and share[first - 1] > 0.6:
         first -= 1
-    while last < lanes - 1 and share[last + 1] > 0.5:
+    while last < len(share) - 1 and share[last + 1] > 0.6:
         last += 1
-    return (last - first + 1) * 0.25, (first + last + 1) / 2 * 0.25 - 1.5
+    return (last - first + 1) * 0.2, (first + last) / 2 * 0.2 - 1.4
 
 
 def named(r):
@@ -865,7 +945,9 @@ def named(r):
     tone, green = rgb.mean(), float(rgb[1] - (rgb[0] + rgb[2]) / 2)
     H, thick, whole, light = r['height'], r['thick'], r['whole'], r['light']
     wide, middle = body(r)
-    if wide >= 1.0 or wide >= 0.75 and whole >= 0.35 and green > 6:
+    if whole < 0.4 and r['spare'] < 0.3 and thick < 0.5:
+        wide = 0.0  # one side is clear and pulses pass its top: a fence, whatever grows along the other side
+    if wide >= 0.95 or wide >= 0.75 and whole >= 0.35 and green > 6:
         if green > 3 or tone < 150:
             d = way_of(r)
             r['wide'], shift = wide, np.array([-d[1], d[0]]) * middle
@@ -913,13 +995,10 @@ def turned(top, angle):
     """A raster turned so that a direction runs along its rows, and where its middle row is."""
     h, w = top.shape
     n = int(np.ceil(np.hypot(h, w))) // 2
-    u, v = np.meshgrid(np.arange(-n, n + 1), np.arange(-n, n + 1))
     c, s = np.cos(angle), np.sin(angle)
-    i, j = np.round(w / 2 - 0.5 + u * c - v * s).astype(int), np.round(h / 2 - 0.5 + u * s + v * c).astype(int)
-    ok = (i >= 0) & (j >= 0) & (i < w) & (j < h)
-    out = np.full(u.shape, TALL, np.float32)
-    out[ok] = top[j[ok], i[ok]]
-    return out, n
+    back = np.array([[c, -s, w / 2 - 0.5 - n * c + n * s], [s, c, h / 2 - 0.5 - n * s - n * c]])
+    size = (2 * n + 1, 2 * n + 1)
+    return cv2.warpAffine(top.astype(np.float32), back, size, flags=cv2.INTER_NEAREST | cv2.WARP_INVERSE_MAP, borderValue=TALL), n
 
 
 def strips(top, window=25):
@@ -938,17 +1017,20 @@ def strips(top, window=25):
         wide = best.copy()
         for w in WIDTHS:
             m = int(round(w / GRAIN))
-            rows = np.arange(4 + m // 2, T.shape[0] - 5 - m // 2)
-            L, H = rows - m // 2, rows - m // 2 + m
-            inside = np.maximum((mean[H] - mean[L]) / m, 0.1)
-            even = np.sqrt(np.maximum((square[H] - square[L]) / m - inside**2, 0)) / inside
-            sides = (mean[H + 3] - mean[H + 1]) / 2, (mean[L - 1] - mean[L - 3]) / 2
+            first, n_ = 4, T.shape[0] - 9 - m  # the strip's first row, and how many places it is tried at
+
+            def part(sums, lo, hi):
+                return sums[first + hi : first + hi + n_] - sums[first + lo : first + lo + n_]
+
+            inside = np.maximum(part(mean, 0, m) / m, 0.1)
+            even = np.sqrt(np.maximum(part(square, 0, m) / m - inside**2, 0)) / inside
+            sides = part(mean, m + 1, m + 3) / 2, part(mean, -3, -1) / 2
             high, low = np.maximum(*sides) / inside, np.minimum(*sides) / inside
-            fill = (full[H] - full[L]) / m
+            fill = part(full, 0, m) / m
             score = np.where((fill > 0.8) & (inside > 0.45) & (inside < 4.6) & (high < 0.62) & (low < 0.45), fill * (1 - high) * (1 - np.minimum(1, 1.2 * even)) * (1 + 0.12 * w**0.5), 0)
+            rows = slice(first + m // 2, first + m // 2 + n_)
             better = score > best[rows]
-            best[rows] = np.where(better, score, best[rows])
-            wide[rows] = np.where(better, w, wide[rows])
+            best[rows][better], wide[rows][better] = score[better], w
         for v, u in zip(*np.nonzero((best > 0.3) & (best == nd.maximum_filter(best, (5, 3))))):
             found.append((float(best[v, u]), float(angle), int(u * skip - n), int(v - n), float(wide[v, u])))
     return sorted(found, reverse=True)
@@ -1024,7 +1106,71 @@ def planted(r, land):
     lush, tone = green - (red + blue) / 2, (red + green + blue) / 3
     if long < 7.5 and 1.3 < r['wide'] < 2.7 and 1.1 < r['height'] < 2.3 and lush < 10:
         return False
+    if blue > green - 6 and tone > 75:
+        return False  # the water of a pool, a screen, a car
     return lush > 5 and tone < 170 or lush > 2 and tone < 75
+
+
+def squared(r):
+    """A hedge turned to lie along its own sides, with the width it has there: the lidar's strips are
+    only tried nine degrees apart."""
+    middle, long, d = (r['a'] + r['b']) / 2, long_of(r), way_of(r)
+    u, v = np.meshgrid(np.arange(-long / 2 + 0.2, long / 2, 0.4), np.arange(-2.4, 2.41, 0.2), indexing='ij')
+    best = None
+    for lean in np.radians(np.arange(-7, 7.1, 1.0)):
+        e = np.array([d[0] * np.cos(lean) - d[1] * np.sin(lean), d[1] * np.cos(lean) + d[0] * np.sin(lean)])
+        count, _, _ = standing_at(middle[0] + e[0] * u - e[1] * v, middle[1] + e[1] * u + e[0] * v, 0.5 * r['height'], r['height'] + 0.6)
+        share = nd.maximum_filter1d((count > 0).astype(float), 3, axis=0).mean(axis=0)
+        inner = share * (abs(v[0]) < r['wide'] / 2 + 0.7)
+        if best is None or (inner**2).sum() > best[0]:
+            best = ((inner**2).sum(), e, share)
+    _, e, share = best
+    first = last = 9 + int(share[9:16].argmax())
+    while first > 0 and share[first - 1] > 0.55 and last - first < 17:
+        first -= 1
+    while last < len(share) - 1 and share[last + 1] > 0.55 and last - first < 17:
+        last += 1
+    wide, off = (last - first + 1) * 0.2, (first + last) / 2 * 0.2 - 2.4
+    if abs(wide - r['wide']) > 1.0:
+        wide, off = r['wide'], 0.0
+    middle = middle + np.array([-e[1], e[0]]) * off
+    return {**r, 'a': middle - e * long / 2, 'b': middle + e * long / 2, 'wide': float(max(wide, 0.5))}
+
+
+def rows_of(hedges_, reach=8.0):
+    """Hedges that lie in one row, over one another or with growth between them, as one hedge."""
+    left = sorted(hedges_, key=lambda r: (-long_of(r), r['a'][0], r['a'][1]))
+    out = []
+    while left:
+        r = left.pop(0)
+        grew = True
+        while grew:
+            grew, d = False, way_of(r)
+            for q in left:
+                u, v = across(np.array([q['a'], q['b']]), r['a'], d)
+                gap = max(u.min() - long_of(r), -u.max())
+                near = (r['wide'] + q['wide']) / 4 + 0.35
+                if gap > reach or abs(v.mean()) > near or abs(v).max() > near + 0.7 or turn_between(d, way_of(q)) > (10 if long_of(q) > 6 else 16):
+                    continue
+                if gap > 0.4:
+                    lo, hi = (long_of(r), u.min()) if u.min() > 0 else (u.max(), 0)
+                    way = np.arange(lo, hi, 0.2)[:, None]
+                    count, down, _ = standing_at(*(r['a'] + d * way).T, LOW, HIGH)
+                    if ((count > 0) | (down < 6)).mean() < 0.65 or abs(q['height'] - r['height']) > 0.45 * max(q['height'], r['height']):
+                        continue
+                a, b = min(u.min(), 0), max(u.max(), long_of(r))
+                w = long_of(q) / (long_of(q) + long_of(r))
+                off = np.array([-d[1], d[0]])
+                lean = np.polyfit([0, long_of(r), *u], [0, 0, *v], 1, w=[long_of(r)] * 2 + [long_of(q)] * 2) if gap > 0 else (0.0, v.mean() * w * 0.5)
+                ends = [r['a'] + d * t + off * (lean[0] * t + lean[1]) for t in (a, b)]
+                for name in ('wide', 'height'):
+                    r[name] = r[name] * (1 - w) + q[name] * w
+                r = {**r, 'a': ends[0], 'b': ends[1], 'score': max(r['score'], q['score'])}
+                left = [o for o in left if o is not q]
+                grew = True
+                break
+        out.append(r)
+    return out
 
 
 def beside(r, others, tree, wide):
@@ -1084,6 +1230,103 @@ def openings(found):
         elif gap < 5 and 'hidden' in (s, t):
             made.append({**both, 'kind': r['kind']})
     return made
+
+
+@lru_cache(None)
+def carriageways():
+    """The middle of every street, as wide as the narrowest of them, and of every alley and drive."""
+    shapes = []
+    for f in json.loads(Path('data/scene/features-2026.json').read_text())['features']:
+        kind = f['tags'].get('highway') if f['kind'] in ('road', 'parking-aisle') else None
+        if kind and len(f['at']) > 1:
+            shapes.append(LineString(C.metres(f['at'])).buffer(1.0 if kind == 'service' else 2.6))
+    return shapes, STRtree(shapes)
+
+
+def doubled(i, found, tree):
+    """Whether a thin run lies along a longer one, a hand's width to half a metre from it."""
+    r, own = found[i], LineString([found[i]['a'], found[i]['b']])
+    for j in tree.query(own.buffer(0.6)):
+        q = found[j]
+        if j < i and q['kind'] != 'hedge' and turn_between(way_of(r), way_of(q)) < 10:
+            if own.intersection(LineString([q['a'], q['b']]).buffer(0.6, cap_style='flat')).length > 0.7 * own.length:
+                return True
+    return False
+
+
+def loose(i, found, tree):
+    """Whether a short run hangs from a longer one with nothing at its other end, or leaves it at a
+    slant too narrow for a yard: a branch or a rail, not a fence."""
+    r = found[i]
+    long, own, held, slant = long_of(r), LineString([r['a'], r['b']]), [e == 'roof' for e in r['ends']], False
+    if long > 10 or r.get('lot'):
+        return False
+    for j in tree.query(own.buffer(0.8)):
+        q = found[j]
+        if j == i or q['kind'] == 'hedge':
+            continue
+        turn, longer = turn_between(way_of(r), way_of(q)), long_of(q) > long
+        for n, p in enumerate((r['a'], r['b'])):
+            if distance(p, q) < 0.8:
+                held[n], slant = True, slant or longer and 8 < turn < 40
+    return slant and not all(held) or long < 4.5 and sum(held) == 1
+
+
+def crosses(hedge, other):
+    """Whether a hedge runs through a longer line instead of stopping at it, as none does."""
+    if long_of(other) < long_of(hedge) or turn_between(way_of(hedge), way_of(other)) < 8:
+        return False
+    met = LineString([hedge['a'], hedge['b']]).intersection(LineString([other['a'], other['b']]))
+    return not met.is_empty and min(np.hypot(*(np.array(met.coords[0]) - hedge[e])) for e in 'ab') > min(1.2, 0.25 * long_of(hedge))
+
+
+def settled(found, land):
+    """What is left when lines over a street, and short bits that touch nothing, are taken out."""
+    streets, tree = carriageways()
+    kept = []
+    for r in found:
+        line = LineString([r['a'], r['b']])
+        if not any(line.intersection(streets[j]).length > 0.8 for j in tree.query(line)):
+            kept.append(r)
+    kept.sort(key=lambda r: (-long_of(r), r['a'][0], r['a'][1]))
+    tree = tree_of(kept)
+    kept = [r for i, r in enumerate(kept) if r['kind'] == 'hedge' or not doubled(i, kept, tree)]
+    tree = tree_of(kept)
+    kept = [r for i, r in enumerate(kept) if r['kind'] == 'hedge' or not loose(i, kept, tree)]
+    shapes, houses = outlines()
+    tree = tree_of(kept)
+    lines = [LineString([r['a'], r['b']]) for r in kept]
+    group = list(range(len(kept)))
+
+    def root(i):
+        while group[i] != i:
+            group[i] = group[group[i]]
+            i = group[i]
+        return i
+
+    for i, line in enumerate(lines):
+        for j in tree.query(line.buffer(1.0)):
+            if j != i and line.distance(lines[j]) < 1.0:
+                group[root(i)] = root(int(j))
+    total, held = {}, {}
+    for i, (r, line) in enumerate(zip(kept, lines)):
+        g = root(i)
+        total[g] = total.get(g, 0) + line.length
+        ends = [Point(r['a']), Point(r['b'])]
+        house = any(shapes[j].distance(e) < 1.0 for e in ends for j in houses.query(e.buffer(1.0)))
+        held[g] = held.get(g, False) or house or bool(r.get('lot'))
+    out = []
+    for i, r in enumerate(kept):
+        g = root(i)
+        if r['kind'] == 'hedge' and any(crosses(r, kept[j]) for j in tree.query(lines[i]) if j != i):
+            continue
+        if r['kind'] == 'hedge':
+            enough = total[g] >= 6 or r.get('score', 0) > 0.6 and total[g] >= 4
+        else:
+            enough = total[g] >= (3.5 if held[g] else 8)
+        if enough:
+            out.append(r)
+    return out
 
 
 def chained(found, reach):
@@ -1441,17 +1684,22 @@ def by_lidar(land, hand):
     """Everything the lidar shows that the list does not already hold, as rows ready to write."""
     found = [r for r in (cleared(r, land) for r in fuse(found_runs())) if r]
     sides = paired(found)
-    found = fuse(meet(choose([r for i, r in enumerate(found) if i not in sides], lambda r: False)))
+    found = fuse(meet(fuse([carried(r) for r in choose([r for i, r in enumerate(found) if i not in sides])])))
     for r in sorted(found, key=lambda r: tuple(np.floor((r['a'] + r['b']) / 2 / SIDE))):
         r['kind'], r['material'] = named(r)
     lines = [LineString(row[5]) for row in hand]
     tree = STRtree(lines)
     found = [r for r in agree([r for r in found if r['kind']]) if not near_enough(r, lines, tree) and not cluttered([r['a'], r['b']])]
     thin = [r for r in found if r['kind'] != 'hedge']
-    hedge = [r for r in found_hedges(land, thin) if not near_enough(r, lines, tree) and not cluttered([r['a'], r['b']])]
+    grown = found_hedges(land, thin) + [{**r, 'score': 0.5} for r in found if r['kind'] == 'hedge' and long_of(r) >= 2]
+    hedge = rows_of([squared(r) for r in rows_of(grown)])
+    hedge = [r for r in hedge if not near_enough(r, lines, tree) and not cluttered([r['a'], r['b']])]
     tree = tree_of(hedge)
-    thin = [r for r in thin if not hedged(r, hedge, tree)]
-    hedge += [r for r in found if r['kind'] == 'hedge' and long_of(r) >= 2 and not hedged(r, hedge, tree) and not beside(r, hedge, tree, 1.2)]
+    thin = [r for r in thin if r['whole'] < 0.4 and r['spare'] < 0.3 or not hedged(r, hedge, tree)]
+    tree = tree_of(thin)
+    hedge = [r for r in hedge if not (r['wide'] <= 1.0 and beside(r, thin, tree, 0.4))]
+    both = settled(thin + hedge, land)
+    thin, hedge = [r for r in both if r['kind'] != 'hedge'], [r for r in both if r['kind'] == 'hedge']
     return chained(thin + openings(thin), 0.12) + chained(hedge, 0.9)
 
 

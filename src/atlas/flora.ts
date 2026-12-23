@@ -41,6 +41,8 @@ export type Plant = {
   tone: number
   /** A tree surveyed by its trunk and not by its crown: the trunk stands at `x`, `z`, and the crown leans off it. */
   exact?: boolean
+  /** Where the trunk stands, in metres east and south of the crown's middle, where the survey saw it apart. The tree leans from the one to the other. */
+  foot?: [east: number, south: number]
 }
 
 /** A number from 0 to 1 that depends only on its arguments. */
@@ -342,6 +344,8 @@ function body(form: Form, { lobes, low, body: [sides, storeys] }: Crown, dark: T
   const top = Math.min(crest, Math.max(...lobes.map(({ at, r }) => at[1] + r[1] * 0.72)))
   const floor = low + 0.1 * (top - low)
   const middle = lerp(floor, top, 0.4)
+  // A tall body shows more of its side between the leaves, so it stands farther in.
+  const snug = storeys > 1 ? 0.75 : 0.84
   type Point = { p: V; n: V; c: T.Color }
   const point = (p: V, up: number): Point => ({ p, n: normal(p[0], p[1] - middle + up, p[2]), c: dark.clone().lerp(light, clamp((p[1] - floor) / (top - floor), 0, 1)) })
   const rows = Array.from({ length: storeys }, (_, row) => {
@@ -358,7 +362,7 @@ function body(form: Form, { lobes, low, body: [sides, storeys] }: Crown, dark: T
           off = at[0] * sin - at[2] * cos
         return Math.abs(off) < wide ? Math.max(most, along + Math.sqrt(wide * wide - off * off)) : most
       }, 0.24)
-      return point([cos * far * 0.84, y, sin * far * 0.84], 0.12)
+      return point([cos * far * snug, y, sin * far * snug], 0.12)
     })
   })
   const put = (...points: Point[]) => points.forEach(({ p, n, c }) => form.put(p, n, c))
@@ -386,8 +390,8 @@ function dress(form: Form, crown: Crown, near: boolean) {
   const tones = crown.tones.map(hex)
   const top = Math.max(...lobes.map((l) => l.at[1] + l.r[1]))
   const middle: V = [0, lerp(crown.low, top, 0.35), 0]
-  if (near) for (const [i, { at, r }] of lobes.entries()) form.blob(at, [r[0] * 0.8, r[1] * 0.8, r[2] * 0.8], tones[0], tones[1], seed + i)
-  else body(form, crown, tones[0], tones[1])
+  if (near) for (const [i, { at, r }] of lobes.entries()) form.blob(at, [r[0] * 0.8, r[1] * 0.8, r[2] * 0.8], tones[0].clone().lerp(tones[1], 0.5), tones[1].clone().lerp(tones[2], 0.5), seed + i)
+  else body(form, crown, tones[0].clone().lerp(tones[1], 0.4), tones[1].clone().lerp(tones[2], 0.4))
   const count = crown.cards[near ? 0 : 1],
     size = crown.size[near ? 0 : 1]
   type Seat = { c: V; n: V; lobe: number; ny: number; key: number }
@@ -422,7 +426,7 @@ function dress(form: Form, crown: Crown, near: boolean) {
     const height = clamp((c[1] - crown.low) / (top - crown.low), 0, 1)
     // One card in eight is a hollow where the shade inside the crown shows through.
     const grain = chance(seed + lobe, Math.round(key * 9973), 8)
-    const light = 0.1 + 0.4 * height + 0.3 * Math.max(0, ny) - 0.55 * Math.min(0.8, crowded) + 0.3 * (grain - 0.35) - (grain < 0.12 ? 0.22 : 0) + 0.14 * (chance(seed, lobe, 9) - 0.5)
+    const light = (near ? 0.14 : 0.2) + 0.42 * height + 0.32 * Math.max(0, ny) - 0.55 * Math.min(0.8, crowded) + 0.3 * (grain - 0.35) - (grain < 0.12 ? 0.22 : 0) + 0.14 * (chance(seed, lobe, 9) - 0.5)
     const spin = key * 71,
       bough = Math.floor(chance(seed + lobe, Math.round(key * 9973), 5) * 3)
     const wide = size * (0.82 + 0.36 * chance(seed + lobe, Math.round(key * 9973), 6))
@@ -431,7 +435,7 @@ function dress(form: Form, crown: Crown, near: boolean) {
     // Flowers come in drifts: most of one bough, little of the next.
     const drift = chance(seed, lobe, 11) * 0.5 + chance(seed + lobe, Math.round(key * 9973), 7) * 0.5
     const flower = petals && ny > 0.1 && height > 0.35 && drift < crown.bloom!.share
-    form.card(c, face, flower ? wide * 0.74 : wide, spin, bough, flower ? ramp(petals, light + 0.1) : ramp(tones, Math.min(0.9, light)), flower ? 0.2 : 1)
+    form.card(c, face, flower ? wide * 0.74 : wide, spin, bough, flower ? ramp(petals, light + 0.1) : ramp(tones, Math.min(0.95, light)), flower ? 0.2 : 1)
   }
 }
 /** Limbs from the head of the trunk out into the lobes, each bending up as it goes. */
@@ -535,7 +539,7 @@ export function oak(near: boolean, which = 0) {
   if (near) form.stem([foot, [0.012, fork * 0.3, 0.004], head], [thick * 1.5, thick, thick * 0.86], 6, [dark, wood, wood])
   else form.stem([foot, head], [thick * 1.1, thick * 0.86], 3, [dark, wood])
   limbs(form, [0.02, fork * 0.92, 0.01], o.lobes.slice(0, near ? o.reach : 0), thick * 0.62, wood, near)
-  dress(form, { ...o, tones: greens.oak, cards: [276, 46], size: [0.178, 0.28] }, near)
+  dress(form, { ...o, tones: greens.oak, cards: [276, which % 3 === 2 ? 58 : 52], size: [0.178, 0.28] }, near)
   return form.fit(shapes.oak[which % 3], tallOf('oak'))
 }
 
@@ -568,7 +572,7 @@ function broadleaf(near: boolean, which = 0) {
     [wood.clone().multiplyScalar(0.8), wood, wood],
   )
   if (near) limbs(form, [0, 0.6, 0], o.lobes.slice(1, 6), 0.04, wood, near)
-  dress(form, { ...o, tones: greens.broadleaf, cards: [230, 42], size: [0.185, 0.31] }, near)
+  dress(form, { ...o, tones: greens.broadleaf, cards: [230, 50], size: [0.185, 0.31] }, near)
   return form.fit(shapes.broadleaf[which % 2])
 }
 
@@ -624,7 +628,7 @@ function flowering(near: boolean, which = 0) {
     [wood.clone().multiplyScalar(0.8), wood],
   )
   limbs(form, [0.02, 0.48, 0.01], lobes.slice(0, near ? 7 : 3), 0.042, wood, near)
-  dress(form, { lobes, body: [12, 1], low: 0.78, tones: greens.flowering, cards: [220, 40], size: [0.18, 0.29], bloom: { tones: flowers[which % 3], share: [0.56, 0.62, 0.52][which % 3] }, seed }, near)
+  dress(form, { lobes, body: [12, 1], low: 0.78, tones: greens.flowering, cards: [220, 48], size: [0.18, 0.29], bloom: { tones: flowers[which % 3], share: [0.56, 0.62, 0.52][which % 3] }, seed }, near)
   return form.fit(shapes.flowering[which % 3])
 }
 
@@ -861,11 +865,42 @@ function hedge(near: boolean) {
  * A tree in the view of the whole island, where a crown is a few pixels across: twenty triangles,
  * with no trunk. A crown is one uneven mass of its kind's greens and a palm is a star of fronds.
  */
-function mass(at: V, radii: V, tones: string[], seed: number, tall: number, shade = 0.42) {
+function mass(at: V, radii: V, tones: string[], seed: number, tall: number, shade = 0.56, shoulder = 0.5) {
   const form = new Form()
+  const range = tones.map(hex)
+  const h = (i: number, k: number) => chance(seed, i, 690 + k)
+  type Point = { p: V; n: V; c: T.Color }
   // A smooth mass has none of the shade between leaves, so it is toned down to the mean of the crown it stands for.
-  form.blob(at, radii, ramp(tones.map(hex), 0.12).multiplyScalar(shade), ramp(tones.map(hex), 0.78).multiplyScalar(shade), seed, 0.2)
-  return form.fit({ low: 0, natural: 1 }, tall)
+  const point = (x: number, y: number, z: number, light: number): Point => ({
+    p: [at[0] + x * radii[0], at[1] + y * radii[1], at[2] + z * radii[2]],
+    n: normal(x, 0.35 + 0.9 * Math.max(0, y), z),
+    c: ramp(range, light).multiplyScalar(shade),
+  })
+  // An open dome, for nothing looks up at it: a crown, five shoulders and ten boughs at the rim, each
+  // with a reach and a light of its own, so that the outline is a tree's and not a cut stone's.
+  const crown = point(0.16 * (h(0, 1) - 0.5), 1, 0.16 * (h(0, 2) - 0.5), 0.7)
+  const shoulders = Array.from({ length: 5 }, (_, i) => {
+    const a = ((i + 0.3 * h(i, 3)) / 5) * Math.PI * 2,
+      r = shoulder * (1 + 0.32 * h(i, 4))
+    return point(Math.cos(a) * r, 0.62 + 0.3 * h(i, 5), Math.sin(a) * r, 0.34 + 0.6 * h(i, 6))
+  })
+  const rim = Array.from({ length: 10 }, (_, i) => {
+    const a = ((i + 0.36 * (h(i, 7) - 0.5)) / 10) * Math.PI * 2,
+      r = (i % 2 ? 0.76 : 0.88) + 0.32 * h(i, 8)
+    return point(Math.cos(a) * r, -0.55 - 0.3 * h(i, 9), Math.sin(a) * r, 0.02 + 0.4 * h(i, 10))
+  })
+  const put = (...points: Point[]) => points.forEach(({ p, n, c }) => form.put(p, n, c))
+  for (let i = 0; i < 5; i++) {
+    const next = (i + 1) % 5
+    put(crown, shoulders[next], shoulders[i])
+    put(shoulders[i], rim[i * 2 + 1], rim[i * 2])
+    put(shoulders[i], shoulders[next], rim[i * 2 + 1])
+    put(shoulders[next], rim[(i * 2 + 2) % 10], rim[i * 2 + 1])
+  }
+  form.fit({ low: 0, natural: 1 }, tall)
+  // It fills the whole of its outline, where a crown of leaves has gaps at the edge: drawn in to cover as much ground.
+  for (let i = 0; i < form.positions.length; i++) if (i % 3 !== 1) form.positions[i] *= 0.87
+  return form
 }
 function star(natural: number, tones: string[], lift: number, wide: number) {
   const form = new Form()
@@ -897,7 +932,7 @@ export const forms: Record<Kind, { models: Make[]; dot?: () => Form }> = {
   queen: { models: makes(queen), dot: () => star(4.4, greens.queen, 0.7, 0.24) },
   date: { models: makes(date), dot: () => star(3.4, greens.date, 0.9, 0.36) },
   fan: { models: makes(fan), dot: () => star(10, greens.fan, 0.9, 0.36) },
-  conifer: { models: makes(conifer, 2), dot: () => mass([0, 2.2, 0], [1, 2.4, 1], greens.norfolk, 3, 1, 0.8) },
+  conifer: { models: makes(conifer, 2), dot: () => mass([0, 2.2, 0], [1, 2.4, 1], greens.norfolk, 3, 1, 0.85, 0.26) },
   crape: { models: makes(crape), dot: () => mass([0, 1.8, 0], [1, 0.5, 1], greens.crape, 4, 1) },
   mangrove: { models: makes(mangrove, 2), dot: () => mass([0, 0.45, 0], [1, 0.7, 1], greens.mangrove, 5, 1) },
   flowering: { models: makes(flowering, 3), dot: () => mass([0, 1.1, 0], [1, 0.3, 1], greens.flowering, 6, 1) },
@@ -944,7 +979,19 @@ export function placing(p: Plant, ground = 0.5) {
   const { radius, height } = extent(p)
   const high = height / tallOf(p.kind)
   m.compose(at, turn, new T.Vector3(radius, high, radius))
-  if (palms.has(p.kind) || p.kind === 'shrub' || p.kind === 'mangrove' || p.kind === 'conifer') return m
+  if (p.kind === 'shrub' || p.kind === 'mangrove') return m
+  if (p.foot) {
+    // The trunk was seen: the tree leans from there to its crown, as far over as a tree of its height stands.
+    const [east, south] = p.foot
+    const share = Math.min(1, (0.32 * height) / Math.max(0.01, Math.hypot(east, south))),
+      middle = (palms.has(p.kind) ? 0.92 : 0.7) * tallOf(p.kind)
+    m.elements[4] -= (east * share) / middle
+    m.elements[6] -= (south * share) / middle
+    m.elements[12] += east * share
+    m.elements[14] += south * share
+    return m
+  }
+  if (palms.has(p.kind) || p.kind === 'conifer') return m
   // Each tree leans its own way, by two to seven degrees, and its width and height stay as measured.
   // Worked into the matrix, so it costs nothing to draw. The lidar places a tree by its crown, so it is
   // the foot that moves; one surveyed by its trunk keeps the trunk where it is.
@@ -1026,7 +1073,7 @@ export function tint(p: Plant) {
     if (!want) seen.set(p.green, (want = hex(p.green)))
     const own = ownGreen(p)
     const share = (c: T.Color, k: 'r' | 'b') => Math.max(0.004, c[k]) / Math.max(0.004, c.g)
-    const g = clamp(Math.pow((want.g * 1.18) / own.g, toward.light), 0.6, 1.6)
+    const g = clamp(Math.pow((want.g * 1.35) / own.g, toward.light), 0.6, 1.6)
     const r = g * clamp(Math.pow(share(want, 'r') / share(own, 'r'), toward.hue), 0.8, 1.3),
       b = g * clamp(Math.pow((share(want, 'b') * 1.1) / share(own, 'b'), toward.hue), 0.75, 1.45)
     const bright = 0.95 + 0.1 * t
@@ -1880,7 +1927,16 @@ export function crown(x: number, z: number, height: number, radius: number, i: n
   if (green) plant.green = green
   return plant
 }
-/** A list of surveyed trees as plants, keyed by where each stands so that none changes when another is added. */
+/**
+ * A list of surveyed trees as plants, keyed by where each stands so that none changes when another
+ * is added. A row may end with two numbers more: where the trunk stands from the crown's middle,
+ * east and south, in tenths of a metre as the rest are.
+ */
 export function grove({ kinds, greens, trees }: Grove): Plant[] {
-  return trees.map(([x, z, height, radius, base, kind, green]) => crown(x / 10, z / 10, height / 10, radius / 10, Math.imul(x, 73856093) ^ Math.imul(z, 19349663), kinds[kind], base / 10, greens[green]))
+  return trees.map((row) => {
+    const [x, z, height, radius, base, kind, green, east = 0, south = 0] = row as readonly number[]
+    const plant = crown(x / 10, z / 10, height / 10, radius / 10, Math.imul(x, 73856093) ^ Math.imul(z, 19349663), kinds[kind], base / 10, greens[green])
+    if (east || south) plant.foot = [east / 10, south / 10]
+    return plant
+  })
 }

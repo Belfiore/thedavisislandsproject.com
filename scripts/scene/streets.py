@@ -73,11 +73,17 @@ def returns(bx, bz):
     return dict(zip(('x', 'z', 'y', 'c', 'of', 'i'), (np.concatenate(v) for v in zip(*found))))
 
 
+@lru_cache(maxsize=None)
+def filed(bx, bz):
+    """When the last returns of a square came in: a raster older than that is made again."""
+    return max((p.stat().st_mtime for p in (K.CLOUD / f'{bx:+05d}{bz:+05d}').glob('*.bin')), default=0)
+
+
 def layer(bx, bz):
     """Ground height in millimetres, strength of the returns, how many there are, and what stands on
     the ground, on a raster of 0.1 m. Kept on disk."""
     path = LAY / f'{bx:+05d}{bz:+05d}.npz'
-    if path.exists():
+    if path.exists() and path.stat().st_mtime > max(filed(bx + ax, bz + az) for ax in (-1, 0, 1) for az in (-1, 0, 1)):
         return 0
     p = returns(bx, bz)
     if len(p['x']) < 2000:
@@ -112,6 +118,25 @@ def layer(bx, bz):
         path, h=np.clip(h * 1000, -32000, 32000).astype(np.int16), i=i.clip(0, 255).astype(np.uint8),
         w=np.clip(blur(count(low), 2) * 255, 0, 255).astype(np.uint8), o=np.clip(blur(count(over), 2) * 255, 0, 255).astype(np.uint8))
     return 1
+
+
+def layers(patience=85):
+    """The rasters of every square within 25 m of a mapped street or path."""
+    wanted, started = set(), time.time()
+    for f in mapped('road', 'path', 'crossing'):
+        if f['shape'] == 'line':
+            line = LineString(C.metres(f['at']))
+            p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.arange(0, line.length + 5, 5)))
+            for ox in (-25, 0, 25):
+                for oz in (-25, 0, 25):
+                    wanted |= {(int(a), int(b)) for a, b in np.floor((p + [ox, oz]) / SIDE)}
+    wanted = sorted(w for w in wanted if filed(*w))
+    for k, w in enumerate(wanted):
+        if layer(*w) and time.time() - started > patience:
+            print('layers', k, 'of', len(wanted), flush=True)
+            return False
+    print('layers ready', len(wanted), flush=True)
+    return True
 
 
 @lru_cache(maxsize=60)
@@ -181,10 +206,17 @@ def centre_lines():
     found = []
     for (name, oneway), some in named.items():
         joined = linemerge([g for g, _ in some]) if len(some) > 1 else some[0][0]
-        lanes = max(int(t.get('lanes') or 0) for _, t in some)
         for line in getattr(joined, 'geoms', [joined]):
-            found.append({'name': name, 'kind': some[0][1]['highway'], 'oneway': oneway, 'lanes': lanes, 'line': line})
+            for part in pieces(line.intersection(covered()), 10):
+                found.append({'name': name, 'kind': some[0][1]['highway'], 'oneway': oneway, 'line': part})
     return found
+
+
+@lru_cache(maxsize=1)
+def covered():
+    """The squares that both the photograph and the lidar show."""
+    names = {p.stem for p in LAY.glob('*.npz')} & {p.stem for p in (aerial.AERIAL / '2023').glob('*.jpg')}
+    return unary_union([box(int(n[:5]) * SIDE, int(n[5:]) * SIDE, int(n[:5]) * SIDE + SIDE, int(n[5:]) * SIDE + SIDE) for n in names]).buffer(0.01, join_style=2)
 
 
 def stations(line, step):
@@ -232,22 +264,28 @@ def lots():
     return [s for s in shapes if not s.is_empty]
 
 
+LOT_CELL, LOT_AT = 0.25, (-1000, -2500)
+
+
 @lru_cache(maxsize=1)
-def lot_tree():
-    return STRtree(lots())
+def lot_map(inset=0.6):
+    """Every lot drawn once on a raster of the island, a little smaller than it is."""
+    size = (18200, 10800)
+    path = WORK / 'lots.npy'
+    if not path.exists():
+        m = np.zeros(size, np.uint8)
+        for g in lots():
+            for p in polygons(g.buffer(-inset)):
+                cv2.fillPoly(m, [np.round(((np.array(p.exterior.coords) - LOT_AT) / LOT_CELL - 0.5) * 16).astype(np.int32)], 1, shift=4)
+        np.save(path, m)
+    return np.load(path, mmap_mode='r')
 
 
-def on_lots(q, inset=0.6):
+def on_lots(q):
     """Which of the points (.., 2) lie well inside a lot."""
-    flat = q.reshape(-1, 2)
-    out = np.zeros(len(flat), bool)
-    area = box(*flat.min(0), *flat.max(0))
-    for k in lot_tree().query(area):
-        g = lots()[k].buffer(-inset)
-        if not g.is_empty:
-            prepare(g)
-            out |= contains_xy(g, flat[:, 0], flat[:, 1])
-    return out.reshape(q.shape[:-1])
+    m = lot_map()
+    r, c = ((q[..., 1] - LOT_AT[1]) / LOT_CELL).astype(int), ((q[..., 0] - LOT_AT[0]) / LOT_CELL).astype(int)
+    return m[r.clip(0, m.shape[0] - 1), c.clip(0, m.shape[1] - 1)] > 0
 
 
 def smooth_nan(a, sigma, axis=0):
@@ -269,9 +307,11 @@ def unrolled(p, n):
     calm = np.where(np.isnan(calm), np.nan_to_num(smooth_nan(calm, 6, 1), nan=130), calm).astype(np.float32)
     flat = cv2.morphologyEx(calm, cv2.MORPH_OPEN, np.ones((1, 8), np.uint8))
     flat = cv2.GaussianBlur(flat, (0, 0), 0.8)
-    middle = np.where(seen[:, MID - 20:MID + 21] > 0.2, flat[:, MID - 20:MID + 21], np.nan)
-    with np.errstate(all='ignore'):
-        road = np.nanmedian(middle, 1) if len(p) else middle
+    # The asphalt is the darker part of what lies about the middle: a median may stand there.
+    middle = np.where(seen[:, MID - 35:MID + 36] > 0.2, flat[:, MID - 35:MID + 36], np.nan)
+    many = (~np.isnan(middle)).sum(1)
+    middle = np.sort(np.where(np.isnan(middle), 999, middle), 1)
+    road = np.where(many > 5, middle[np.arange(len(p)), (many * 0.35).astype(int).clip(0, middle.shape[1] - 1)], np.nan)
     road = smooth_nan(road, 12)
     road = np.where(np.isnan(road), np.nanmedian(road) if (~np.isnan(road)).any() else 120, road)
     return {'q': q, 'i': i, 'flat': flat, 'seen': seen, 'h': h, 'road': road}
@@ -651,8 +691,313 @@ def islands(ground, least=1.2):
     return whole, found
 
 
+# ---------------------------------------------------------------- the sidewalks
+
+BAND = np.arange(0.0, 9.01, FINE)
+
+
+def outlines(road, least=25):
+    """The edge of the road as lines with the ground beyond on their left: [(line, whether closed)].
+    Going along, the road is on the right hand as the map is drawn."""
+    found = []
+    for p in polygons(road):
+        for nth, ring in enumerate((p.exterior, *p.interiors)):
+            if ring.length < least:
+                continue
+            c = np.array(ring.coords)
+            if shapely.is_ccw(ring) == (nth == 0):
+                c = c[::-1]
+            found.append(LineString(c))
+    return found
+
+
+def grassiness(rgb):
+    """How green the photograph is, from 0 for pavement to 1 for a lawn."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    return np.clip(((2 * g - r - b) / (r + g + b + 20) - 0.02) / 0.07, 0, 1)
+
+
+def beside(line):
+    """The ground beyond a curb laid out flat: rows are half metres along it, columns are offsets."""
+    p, _ = stations(line, STEP)
+    closed = np.hypot(*(p[0] - p[-1])) < 0.3
+    t = np.roll(p, -2, 0) - np.roll(p, 2, 0) if closed else np.gradient(p, axis=0)
+    t = nd.gaussian_filter1d(t, 3, axis=0, mode='wrap' if closed else 'nearest')
+    t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9
+    out = np.column_stack([t[:, 1], -t[:, 0]])
+    return p, out, p[:, None] + BAND[None, :, None] * out[:, None], closed
+
+
+@lru_cache(maxsize=1)
+def mapped_walks():
+    """OpenStreetMap's sidewalks as lines, and a tree over them."""
+    lines = [LineString(C.metres(f['at'])) for f in mapped('path') if f['shape'] == 'line' and f['tags'].get('footway') == 'sidewalk' and f['tags'].get('bridge') != 'yes']
+    return lines, STRtree(lines)
+
+
+def far_from(lines, q, limit=6.0):
+    """How far points (.., 2) lie from any of the lines, up to a limit."""
+    flat = shapely.points(q.reshape(-1, 2))
+    some = [g for g in lines if g.intersects(box(*q.reshape(-1, 2).min(0), *q.reshape(-1, 2).max(0)).buffer(limit))]
+    if not some:
+        return np.full(q.shape[:-1], limit)
+    return np.minimum(shapely.distance(flat, MultiLineString(some)), limit).reshape(q.shape[:-1])
+
+
+def window_mean(v, k):
+    """The mean over k columns centred on each, the ends repeated."""
+    return nd.uniform_filter1d(v, k, axis=1, mode='nearest')
+
+
+def moved(v, k):
+    """A table shifted k columns so that column j holds what was at j + k."""
+    out = np.empty_like(v)
+    if k > 0:
+        out[:, :-k], out[:, -k:] = v[:, k:], v[:, -1:]
+    else:
+        out[:, -k:], out[:, :k] = v[:, :k], v[:, :1]
+    return out
+
+
+def walk_evidence(q):
+    """For every place and offset, how much a slab 1.5 m wide lies there between grass on both sides."""
+    i, w = np.nan_to_num(lidar_at('i', q)), np.nan_to_num(lidar_at('w', q))
+    noise = cv2.blur(np.abs(i - cv2.GaussianBlur(i, (0, 0), 3)), (9, 9))
+    trust = np.clip((w - 6) / 30, 0, 1) * np.clip(1 - (noise - 8) / 12, 0.08, 1)
+    lawn = np.clip((i - 178) / 26, 0, 1)  # a lawn sends back above 205, concrete about 155
+    rgb = photo_at(q)
+    light = rgb.mean(-1)
+    green = grassiness(cv2.GaussianBlur(rgb, (0, 0), 1.0))
+    clear = np.clip((light - 45) / 60, 0, 1) * np.clip(1 - (nd.generic_gradient_magnitude(light, nd.sobel) - 90) / 150, 0.2, 1)
+    # Leaves overhead are green as well: there the photograph says nothing.
+    leaf = np.clip(cv2.blur((noise > 12).astype(np.float32), (11, 11)) * 2, 0, 1)
+    clear *= 1 - leaf
+    soft = (lawn * trust * 1.5 + green * clear) / (trust * 1.5 + clear + 1e-3)
+    sure = np.clip(trust + clear, 0, 1)
+    return soft, sure, rgb, light, leaf
+
+
+def sidewalks(road):
+    """The slabs that run beside the streets, followed all along each block's curb and round its corners."""
+    known, _ = mapped_walks()
+    found = []
+    for line in outlines(road):
+        p, out, q, closed = beside(line)
+        if len(p) < 30:
+            continue
+        soft, sure, rgb, light, leaf = walk_evidence(q)
+        gap = far_from(known, q)
+        inner = window_mean(soft, 13)
+        rim = 0.5 * (window_mean(moved(soft, 11), 5) + window_mean(moved(soft, -11), 5))
+        far = window_mean(moved(soft, 11), 5)
+        c = np.where(BAND[None] < 1.8, 0.75 * far, rim) - inner
+        c = c * window_mean(sure, 13)
+        near = np.exp(-(gap / 0.9) ** 2)
+        inside = on_lots(q)
+        cost = -(nd.uniform_filter1d(c, 7, axis=0, mode='nearest') + 0.3 * near) + 0.8 * inside
+        if closed:  # once round and a little more, so that the ends meet
+            k = min(60, len(p) // 3)
+            cost = np.vstack([cost[-k:], cost, cost[:k]])
+        path = best_path(cost, 9, len(BAND) - 8, 0.10, 2.0, 5)
+        path = path[k:-k] if closed else path
+        at = np.arange(len(p)), path
+        found.append({'p': p, 'out': out, 'closed': closed, 'path': path * FINE, 'score': c[at], 'gap': gap[at], 'sure': sure[at], 'lot': inside[at],
+                      'soft': inner[at], 'rim': rim[at], 'q': q, 'table': soft, 'sure_all': sure, 'rgb': rgb, 'leaf': leaf})
+    return found
+
+
+# ---------------------------------------------------------------- the road in pieces, each with its tone
+
+RANK = {'secondary': 0, 'tertiary': 1, 'secondary_link': 2, 'tertiary_link': 3, 'unclassified': 4, 'residential': 5}
+
+
+def usual(rgb):
+    """The most common brightness of the asphalt in the sun, and the color that goes with it."""
+    light = rgb.mean(1)
+    if len(light) < 40:
+        return None
+    top = np.percentile(light, 92)
+    some = light > 0.62 * top
+    if some.sum() < 30:
+        return None
+    count, edge = np.histogram(light[some], bins=np.arange(0.6 * top, 1.15 * top + 3, 3))
+    k = int(np.argmax(np.convolve(count, [1, 2, 3, 2, 1], 'same')))
+    near = np.abs(light - (edge[k] + 1.5)) < 5
+    return np.median(rgb[near], 0) if near.sum() > 15 else None
+
+
+def tones(s):
+    """The color of a street in the sun every ten metres, and what share of it could be seen."""
+    offs = np.arange(-REACH, REACH, 0.4)
+    q = s['p'][:, None] + offs[None, :, None] * s['n'][:, None]
+    on = (offs[None] > -s['off'][0][:, None] + 0.5) & (offs[None] < s['off'][1][:, None] - 0.5)
+    rgb = photo_at(q)
+    green = grassiness(rgb) > 0.35
+    out = []
+    for a in range(0, len(q), 20):
+        lo, hi = max(0, a - 10), min(len(q), a + 30)
+        cells = rgb[lo:hi][on[lo:hi] & ~green[lo:hi]]
+        out.append(usual(cells))
+    return out
+
+
+def breaks(tone, least=5, step=11.0):
+    """Where the asphalt changes: the indices at which the color differs before and after."""
+    v = np.array([t if t is not None else [np.nan] * 3 for t in tone], float)
+    ok = ~np.isnan(v[:, 0])
+    if ok.sum() < 2 * least:
+        return []
+    v = np.column_stack([np.interp(np.arange(len(v)), np.flatnonzero(ok), v[ok, k]) for k in range(3)])
+    found = []
+
+    def split(a, b):
+        best, at = 0, None
+        for k in range(a + least, b - least + 1):
+            d = np.abs(np.median(v[a:k], 0) - np.median(v[k:b], 0)).mean() * math.sqrt(min(k - a, b - k, 12) / 12)
+            if d > best:
+                best, at = d, k
+        if at is not None and best > step * 0.8:
+            found.append(at)
+            split(a, at)
+            split(at, b)
+
+    split(0, len(v))
+    return sorted(found)
+
+
+def cuts_of(s, tone, others, longest=190):
+    """The stations at which a street is cut: where its tone changes, and often enough that no piece
+    is very long, never in a junction."""
+    n = len(s['p'])
+    free = np.ones(n, bool)
+    if others is not None and not others.is_empty:
+        prepare(others)
+        free = ~contains_xy(others, s['p'][:, 0], s['p'][:, 1])
+    want = [k * 20 for k in breaks(tone)]
+    ends = [0, *want, n - 1]
+    for a, b in zip(ends[:-1], ends[1:]):
+        k = int((b - a) * STEP // longest)
+        want += [a + (b - a) * j // (k + 1) for j in range(1, k + 1)]
+    spots = np.flatnonzero(free)
+    spots = spots[(spots > 16) & (spots < n - 17)]
+    out = []
+    for w in sorted(want):
+        if len(spots):
+            at = int(spots[np.argmin(np.abs(spots - w))])
+            if abs(at - w) < 60 and all(abs(at - o) > 40 for o in out):
+                out.append(at)
+    return sorted(out)
+
+
+def surface_at(point, ways=[]):
+    """What the mapped street nearest to a point is made of."""
+    if not ways:
+        ways += [(LineString(C.metres(f['at'])), f['tags'].get('surface')) for f in mapped('road') if f['shape'] == 'line' and f['tags'].get('surface') and f['tags'].get('highway') in PUBLIC]
+    line, kind = min(ways, key=lambda w: w[0].distance(point))
+    return {'brick': 'brick', 'bricks': 'brick', 'paving_stones': 'paver', 'concrete': 'concrete'}.get(kind, 'asphalt') if line.distance(point) < 8 else 'asphalt'
+
+
+def dissolved(faces, owner):
+    out = defaultdict(list)
+    for f, o in zip(faces, owner):
+        out[o].append(f)
+    return {o: unary_union(g) for o, g in out.items()}
+
+
+def in_pieces(road, found, special=()):
+    """The road cut into pieces that meet corner to corner: [{street, ground, color, surface}]. The
+    greater street runs through a junction and the lesser one stops at its edge, as the paving does."""
+    order = sorted(range(len(found)), key=lambda k: (RANK[found[k]['kind']], -found[k]['line'].length))
+    own = [ribbon(s) for s in found]
+    tree = STRtree(own)
+    left, regions, info = road, [], []
+    for g, surface, color in special:
+        regions.append(road.intersection(g))
+        info.append({'street': None, 'color': color, 'surface': surface})
+        left = left.difference(g)
+    for k in order:
+        s = found[k]
+        mine = left.intersection(own[k].buffer(0.3, join_style=2))
+        left = left.difference(own[k].buffer(0.3, join_style=2))
+        tone = tones(s)
+        others = unary_union([own[j].buffer(4) for j in tree.query(own[k]) if j != k])
+        cuts = cuts_of(s, tone, others)
+        ends = [0, *cuts, len(s['p'])]
+        for a, b in zip(ends[:-1], ends[1:]):
+            some = [t for t in tone[a // 20:max(a // 20 + 1, b // 20)] if t is not None] or [t for t in tone if t is not None]
+            info.append({'street': k, 'color': np.median(some, 0) if some else None, 'surface': surface_at(Point(s['p'][(a + min(b, len(s['p']) - 1)) // 2]))})
+        lines = [LineString([s['p'][a] - (s['off'][0][a] + 1.5) * s['n'][a], s['p'][a] + (s['off'][1][a] + 1.5) * s['n'][a]]) for a in cuts]
+        faces = polygons(mine)
+        if lines:
+            faces = [f for g in faces for f in (polygonize(unary_union([g.boundary, *lines])) if any(g.intersects(l) for l in lines) else [g]) if g.buffer(1e-6).contains(f.representative_point())]
+        middle = LineString(s['p'])
+        parts = defaultdict(list)
+        for f in faces:
+            at = middle.project(f.representative_point()) / STEP
+            parts[int(np.searchsorted(cuts, at)) if cuts else 0].append(f)
+        for j in range(len(ends) - 1):
+            regions.append(unary_union(parts[j]) if j in parts else Polygon())
+    # What is left are the rounded corners: each goes with the lesser street it touches.
+    loose = polygons(left)
+    touch = STRtree(regions)
+    for g in loose:
+        near = [j for j in touch.query(g.buffer(0.05)) if regions[j].distance(g) < 0.02 and info[j]['street'] is not None]
+        if near:
+            j = max(near, key=lambda j: (order.index(info[j]['street']), regions[j].boundary.intersection(g.buffer(0.03)).length))
+            regions[j] = unary_union([regions[j], g])
+        elif g.area > 1:
+            regions.append(g)
+            info.append({'street': None, 'color': None, 'surface': 'asphalt'})
+    # One net of lines under them all, so that neighbours share every corner.
+    regions = [shapely.set_precision(g, 0.005) for g in regions]
+    faces = list(polygonize(unary_union([g.boundary for g in regions if not g.is_empty])))
+    touch, owner = STRtree(regions), []
+    for f in faces:
+        at = f.representative_point()
+        inside = [j for j in touch.query(at) if regions[j].contains(at)]
+        owner.append(inside[0] if inside else -1)
+    beside_ = STRtree(faces)
+    for n, f in enumerate(faces):
+        if owner[n] == -1 and f.area < 0.6 and f.buffer(-0.05).is_empty:  # a hair between two pieces
+            near = [(f.boundary.intersection(faces[m].boundary).length, owner[m]) for m in beside_.query(f) if m != n and owner[m] >= 0]
+            owner[n] = max(near)[1] if near else -1
+    whole = dissolved(faces, owner)
+    out = []
+    for j, g in whole.items():
+        if j >= 0:
+            out += [{**info[j], 'ground': p} for p in polygons(g, 0.2)]
+    return out
+
+
+# ---------------------------------------------------------------- the curbs
+
+
+def curbs(road):
+    """The road's edge wherever it steps up: [(line, height)], open at every driveway that drops it."""
+    found = []
+    for line in outlines(road):
+        p, out, _, closed = beside(line)
+        d = np.array([-0.45, -0.3, -0.18, 0.15, 0.25, 0.35, 0.5])
+        q = p[:, None] + d[None, :, None] * out[:, None]
+        h, w = lidar_at('h', q) / 1000, np.nan_to_num(lidar_at('w', q))
+        rise = np.nanmax(np.nan_to_num(h[:, 3:], nan=-99), 1) - np.nanmin(np.nan_to_num(h[:, :3], nan=99), 1)
+        seen = (w.min(1) > 4) & (np.abs(rise) < 0.6)
+        calm = nd.median_filter(np.where(seen, rise, np.nan_to_num(np.median(rise[seen]) if seen.any() else 0)), 5, mode='wrap' if closed else 'nearest')
+        calm = nd.gaussian_filter1d(calm, 1.0, mode='wrap' if closed else 'nearest')
+        up = calm > 0.085
+        for a, b in runs(~up):  # a dip shorter than any driveway is a gap in the reading
+            if b - a < 4:
+                up[a:b] = True
+        for a, b in runs(up):
+            if b - a >= 4:
+                found.append((p[a:b], float(np.median(calm[a:b]))))
+    return found
+
+
 if __name__ == '__main__':
     what = sys.argv[1] if len(sys.argv) > 1 else ''
+    if what == 'layers':
+        sys.exit(0 if layers() else 3)
     if what == 'edges':
         area = tuple(map(float, sys.argv[2:6])) if len(sys.argv) > 5 else None
         t = time.time()
@@ -672,3 +1017,9 @@ if __name__ == '__main__':
         full = whole.difference(unary_union([g for g, *_ in stand])) if stand else whole
         (WORK / 'roads-try.pkl').write_bytes(pickle.dumps({'ground': ground, 'full': full, 'told': told, 'stand': stand}))
         print(len(told), 'corners', round(time.time() - t), 's')
+    if what == 'walks':
+        t = time.time()
+        d = pickle.loads((WORK / 'roads-try.pkl').read_bytes())
+        found = sidewalks(d['full'])
+        (WORK / 'walks-try.pkl').write_bytes(pickle.dumps(found))
+        print(len(found), 'curb sides', round(time.time() - t), 's')

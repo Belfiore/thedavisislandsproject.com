@@ -73,15 +73,20 @@ SEEN = {
         w624249300 w624250525 w624250526 w624250527 w624250528 w624250529 w624250530 w624250531
         w624250532 w624251565 w624251566
         w231271157 w432119100 w432119101 w477368738 w477368739 w477368740
-        w948831499 w948831500 w948831501 w948831502 w948831503 w28922626 w522962139""",
+        w948831499 w948831500 w948831501 w948831502 w948831503 w28922626 w522962139
+        w156339619 w156339625 w156076668 w156076681 w154193954 w154193961 w175883987 w175883994
+        w402211405 w402713199""",
     'moved': 'w1463801811 w1463801812 n2692797946',
-    'redraw': 'w541414679 w541414684 w624248556 w1463801807 w1463801813',
+    'redraw': 'w541414679 w541414684 w624248556 w1463801807 w1463801813 w156365888',
     'gone': 'w624251703 w624251704',
-    'unseen': 'n8229666034 n7926832343 w1122149410',
+    'unseen': 'n8229666034 n7926832343 w1122149410 w174331333 w175883996',
 }
 NOTES = {
     'way/28938096': 'One paved loop round two grass islands. No painted stalls can be seen.',
     'way/28938150': 'The 2025 lidar shows the fences and many trees gone after the storms of 2024; the map was edited since.',
+    'way/156365888': 'Bare pale ground with no painted stalls. It runs on over the notch in the south-east of this outline. The north-west part lay outside the photograph looked at.',
+    'way/174331333': 'Under trees.',
+    'way/175883996': 'Pale paving, mostly under trees.',
     'way/541414674': 'Bare concrete with faint white lines. The tops of the two boards are 3.8 m high.',
     'way/541414676': 'The outfield fence is 3.7 m high, with a net to 6.1 m on the north-east.',
     'way/541414679': 'A small bare training infield about (510, -777) in scene meters; the outline laps over the next field.',
