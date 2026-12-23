@@ -2,12 +2,12 @@
 // this records nothing: it is dressing, like the boats at the docks. What it keeps true is the
 // size of things. A car stands whole on its own paving, clear of the house, the sidewalk and the
 // street, and lies along the drive.
-const inside = (ring, x, z) => {
+export const inside = (ring, x, z) => {
   let odd = false
   for (let a = 0, b = ring.length - 2; a < ring.length; b = a, a += 2) if (ring[a + 1] > z !== ring[b + 1] > z && x < ((ring[b] - ring[a]) * (z - ring[a + 1])) / (ring[b + 1] - ring[a + 1]) + ring[a]) odd = !odd
   return odd
 }
-const box = (ring) => ring.reduce(([a, b, c, d], v, i) => (i % 2 ? [a, Math.min(b, v), c, Math.max(d, v)] : [Math.min(a, v), b, Math.max(c, v), d]), [Infinity, Infinity, -Infinity, -Infinity])
+export const box = (ring) => ring.reduce(([a, b, c, d], v, i) => (i % 2 ? [a, Math.min(b, v), c, Math.max(d, v)] : [Math.min(a, v), b, Math.max(c, v), d]), [Infinity, Infinity, -Infinity, -Infinity])
 /** How far a place is from a line of [x, z] pairs run together. */
 const away = (line, x, z, closed = false) => {
   let least = Infinity
@@ -20,13 +20,13 @@ const away = (line, x, z, closed = false) => {
   return least
 }
 /** A figure from 0 to 1 fixed by a place, so that every build stands the same cars. */
-const chance = (x, z, n) => {
+export const chance = (x, z, n) => {
   let h = (Math.imul(Math.round(x), 374761393) ^ Math.imul(Math.round(z), 668265263) ^ Math.imul(n + 1, 2246822519)) >>> 0
   h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 /** Shapes filed by the 20 m squares they reach into. */
-const filed = (shapes, of) => {
+export const filed = (shapes, of) => {
   const cells = new Map()
   for (const shape of shapes) {
     const [x0, z0, x1, z1] = box(of(shape))

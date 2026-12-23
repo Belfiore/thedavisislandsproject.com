@@ -53,7 +53,7 @@ const [west, east] = [front(-3.6), front(4.2)]
 /** The width of the tower. It stands on the west third of the center and half a metre over the bay beside it. */
 const share = 3.45
 /** The belvedere over the west wing, from its northwest corner by way of the street and the court. */
-const room: XY[] = [[-176.1, 1501.9], [-176.95, 1496.6], [-172.35, 1495.75], [-171.8, 1501.5]]
+const room: XY[] = [[-176.1, 1501.9], [-176.95, 1496.6], P.c2, P.c1]
 const storey = [1.1, 4.15, 7.2, 10.35]
 const eave = 10.05,
   roof = 10.65,
@@ -71,6 +71,7 @@ export const courtEaves: { name: string; line: XY[]; z: number }[] = [
   { name: 'center', line: [east, front(-4.2 + share)], z: high },
   { name: 'belvedere', line: [room[2], room[3]], z: 12.85 },
   { name: 'north block', line: [P.c1, P.w2, P.w1], z: 7 },
+  { name: 'low wing', line: [[-162.9, 1509.4], P.g1], z: 4.07 },
 ]
 
 const long = (a: XY, b: XY) => Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -275,8 +276,9 @@ function plinth(t: Tools, wallTone: string, a: XY, b: XY, ground: number, gaps: 
     m = r
   }
 }
-/** Brick steps down from a door: `rises` of them from the floor to the ground. */
+/** Brick steps down from a door a little under a metre wide: `rises` of them from its threshold to the ground. */
 function steps(s: Side, m: number, wide: number, floor: number, ground: number, rises = 2, tread = 0.32) {
+  s.block(paints.step, m - 0.5, m + 0.5, floor - 0.04, floor + 0.015, 0.05, -0.36)
   for (let k = 0; k < rises; k++) s.block(k % 2 ? shaded(paints.step, -0.08) : paints.step, m - wide / 2, m + wide / 2, ground - 0.2, floor - ((floor - ground) * k) / rises, 0.62 + tread * k)
 }
 
@@ -381,7 +383,7 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     // The side door under its white hood, on brick steps.
     dark(s, door, '#4a3b31')
     s.pane(glass, door.m - 0.28, door.m + 0.28, door.z + 1.05, door.z + 2.05, -0.28)
-    s.block(trim, door.m - 0.62, door.m + 0.62, 3.62, 3.74, 0.1)
+    s.block(trim, door.m - 0.62, door.m + 0.62, 3.58, 3.8, 0.1)
     ledge(s, door.m - 0.78, door.m + 0.78, 3.98, trim, 0.46, 0.24)
     steps(s, door.m, 1.3, storey[0], terrace)
     at.cool.forEach((m, i) => cooler(s, m, [2, 4.95, 8.2][i]))
@@ -560,6 +562,7 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     for (const k of [-0.38, 0.38]) {
       // White colonnettes between them, on the face of the piers.
       s.pane(shaded(trim, -0.12), m + k - 0.095, m + k + 0.095, 13.95, 15.1, 0.006)
+      for (const q of [-0.095, 0.095]) s.t.quad(shaded(trim, -0.2), s.at(m + k + q * 1.02, 13.95), s.at(m + k + q * 1.02, 13.95, -0.44), s.at(m + k + q * 1.02, 15.1, -0.44), s.at(m + k + q * 1.02, 15.1))
       turned(s, trim, m + k, 0.02, [[13.95, 0.1], [14.05, 0.1], [14.09, 0.072], [14.92, 0.064], [14.95, 0.08], [15.08, 0.115]], 8)
       s.block(trim, m + k - 0.14, m + k + 0.14, 15.06, 15.18, 0.12, -0.2)
     }
@@ -623,7 +626,10 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
       s.block(stone, m - 0.3, m + 0.3, terrace - 0.1, 3.72, 0.12)
       s.block(shaded(stone, -0.03), m - 0.33, m + 0.33, terrace - 0.1, 0.98, 0.16)
       s.pane(shaded(stone, -0.16), m - 0.2, m + 0.2, 3.04, 3.6, 0.125)
-      for (const q of [0, 1, 2]) plate(s, stone, m, 3.17 + q * 0.15, 0.24 - q * 0.05, 0.13, 0.15, 0.12, 6)
+      // A leafy stem: three pairs of leaves under a bud.
+      s.pane(stone, m - 0.015, m + 0.015, 3.08, 3.52, 0.14)
+      for (const q of [0, 1, 2]) for (const e of [-1, 1]) plate(s, stone, m + e * (0.1 - q * 0.02), 3.16 + q * 0.13, 0.13 - q * 0.02, 0.09, 0.15, 0.12, 6)
+      plate(s, stone, m, 3.54, 0.07, 0.1, 0.15, 0.12, 6)
       turned(s, stone, at + k * 0.62, 0.16, [[2.62, 0.02], [2.72, 0.07], [2.86, 0.09], [2.95, 0.05], [3.1, 0.12], [3.16, 0.13]])
       // The lanterns: a white glass under a green cap.
       turned(s, '#e9ebe4', at + k * 1.4, 0.2, [[2.5, 0.075], [2.78, 0.085]])
@@ -676,7 +682,7 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     plinth(low, pink, P.g2, n, 0)
     plinth(low, pink, c, P.g1, terrace, [[1.05, 2.35]])
     wall(low, pink, k, c, foot, [spine - 0.03, eaves])
-    const past = (a: XY, b: XY) => grown([a, b], 0.36, true)
+    const past = (a: XY, b: XY) => grown([a, b], over, true)
     const [b0, b1] = past(P.g2, n),
       [c0, c1] = past(c, P.g1)
     tiles.quad(tile, [...b0, eaves - 0.08], [...b1, eaves - 0.08], [...k, spine], [...peak, spine])
@@ -685,6 +691,7 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     ridge(tiles, tile, [...c0, eaves - 0.06], [...k, spine], 0.12)
     edge(tiles, tile, [b0, b1], eaves - 0.08, 0.3)
     edge(tiles, tile, [c0, c1], eaves - 0.08, 0.3)
+    crown(low, [c, P.g1], eaves - 0.08)
     // The pavilion: three square openings on the two street sides over one long sill.
     const square: XY[] = [[-160.15, 1518.1], [-162.75, 1515.3], [-160, 1512.45], [-157.25, 1515.3]]
     square.forEach((a, i) => {
@@ -703,7 +710,7 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
           casement(w, h, sash, 2, 3)
           sill(w, h.m - 0.55, h.m + 0.55, h.z, trim, 0.13, 0.14)
         })
-      plinth(low, pink, a, b, street ? 0 : terrace)
+      if (i !== 2) plinth(low, pink, a, b, street ? 0 : terrace)
     })
     bracketed(low, trim, square, 6.85, 0.5)
     hipped(roofing, tile, square, 6.85, 7.55)
@@ -976,7 +983,7 @@ function court(t: Tools) {
     curved([
       [-168.7, 1518.95], [-171.15, 1518.02], [-172.55, 1516.7, 0.6], [-173.45, 1514.3, 1], [-174, 1511.6, 0.8], [-174.1, 1508.95],
       // The bed round the oak, then the west edge of the walk, opening out at the fountain.
-      [-172.2, 1508.62], [-172.15, 1511, 0.8], [-171.1, 1513.9, 1.2], [-169.3, 1514, 0.9], [-168.5, 1510.4, 2], [-166.9, 1505, 1.6], [-167.9, 1500, 1.2],
+      [-172.25, 1508.63], [-171.95, 1511.3, 1.6], [-171, 1513.9, 1.1], [-169.3, 1514, 0.9], [-168.5, 1510.4, 2], [-166.9, 1505, 1.6], [-167.9, 1500, 1.2],
       [-168.3, 1498.1, 0.8], [-172, 1496.1], [-171.25, 1494.85], [-167.5, 1496.75, 0.9], [-163.75, 1495.15, 0.9], [-162.55, 1490.05], [-160.75, 1490.5],
       [-161.7, 1495.6, 0.9], [-160.2, 1498.95, 0.9], [-155.3, 1499.4], [-155.3, 1501.1], [-160.3, 1500.75, 0.9], [-163.1, 1503.4, 1.6], [-165.2, 1509.4, 2], [-166.8, 1514.6, 1.5],
     ]),
@@ -1083,8 +1090,8 @@ function wallAndGate(t: Tools, g: Tools, { wall: pink, trim, tile }: Tint) {
       pace = (w.long - 0.06) / gaps
     for (let i = 0; i < gaps; i++) {
       const m = 0.03 + pace * i
-      if (i) w.block(iron, m - 0.012, m + 0.012, z0, z1, 0.012, -0.012)
-      for (const row of [0, 1, 2]) scroll(w, iron, m + pace / 2, z0 + 0.235 + row * 0.355, pace - 0.03, 0.33, 0, 0.02)
+      if (i) w.block(iron, m - 0.016, m + 0.016, z0, z1, 0.012, -0.012)
+      for (const row of [0, 1, 2]) scroll(w, iron, m + pace / 2, z0 + 0.235 + row * 0.355, pace - 0.03, 0.33, 0, 0.028)
     }
   }
   const half = mix(right, left, 0.5)

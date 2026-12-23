@@ -4,7 +4,7 @@
 // the lidar (data/scene/grounds-2026.json, barriers-2026.json). What is drawn on it here, a
 // pool's coping, the posts of a fence, the frame of a cage, is the ordinary make of such a thing.
 import * as T from 'three'
-import type { Barrier, Flat, Grounds, Paved, Pool } from '../content/grounds'
+import type { Barrier, Bed, Flat, Grounds, Paved, Pool } from '../content/grounds'
 import { chance, type Plant } from './flora'
 import { paintOf, standCar } from './cars'
 import { surfaced } from './surface'
@@ -383,6 +383,29 @@ export function poolTone(hex: string) {
   const k = 0.35 + 0.4 * pale
   return '#' + [r, g, b].map((v, i) => Math.round(v * (1 - k) + [74, 158, 166][i] * k).toString(16).padStart(2, '0')).join('')
 }
+/** A strip in paving, as much darker or paler than the slabs beside it as it is in the photograph. */
+export function jointTone(s: Paved, slab: string, strip: string) {
+  const laid = laidAs(s, slab)
+  return '#' + [0, 1, 2].map((i) => Math.round(clamp((part(laid, i) * part(strip, i)) / Math.max(24, part(slab, i)), 24, 250)).toString(16).padStart(2, '0')).join('')
+}
+/** A bed, its reading brought to the light of the lawns beside it: the photograph sees much of its own shade in one. */
+const bedTone = (k: Bed['k'], hex: string) => (k === 'groundcover' ? lighter(hex, 0.1) : k === 'mulch' ? lighter(hex, 0.08) : hex)
+/** An outline with its long sides broken up and every point moved in by up to a hand, as a bed's edge runs. */
+function ragged(ring: XY[]): XY[] {
+  const way = area(ring) > 0 ? 1 : -1
+  const out: XY[] = []
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length]
+    const long = Math.hypot(q[0] - p[0], q[1] - p[1])
+    out.push(p)
+    const n = Math.min(24, Math.round(long / 0.9))
+    for (let k = 1; k < n; k++) {
+      const by = 0.13 * chance(Math.round(p[0] * 10), Math.round(p[1] * 10), k) * way
+      out.push([p[0] + ((q[0] - p[0]) * k) / n - ((q[1] - p[1]) / long) * by, p[1] + ((q[1] - p[1]) * k) / n + ((q[0] - p[0]) / long) * by])
+    }
+  })
+  return out
+}
 /**
  * The ground's meshes, a set to each square of the island: `lie` what lies flat, `stand` what
  * stands up from it (fences, walls, cages), drawn only in a close view.
@@ -412,11 +435,19 @@ export function yards(data: Grounds) {
       const [x, z, dx, dz, w] = p.slice(i, i + 5).map((v) => v / 100)
       lie(Math.floor(x / square) + ':' + Math.floor(z / square)).ribbon([[x, z], [x + dx, z + dz]], w, levels.road + 0.016, c)
     }
-  for (const { u, s, c, r, h } of data.paving) lie(seat(r)).flat(open(r), (h ?? []).map(open), levels[u] ?? 0.58, laidAs(s, c), number(made[s] ?? 'concrete'))
+  for (const { u, s, c, r, h, j } of data.paving) {
+    const sheet = lie(seat(r)),
+      level = levels[u] ?? 0.58
+    sheet.flat(open(r), (h ?? []).map(open), level, laidAs(s, c), number(made[s] ?? 'concrete'))
+    // The strips between its slabs, a hair above it. One finer than a pixel in the nearest view is not worth its triangles.
+    for (const strip of j ?? []) for (const line of strip.l) sheet.ribbon(open(line), Math.max(0.09, strip.w / 100), level + 0.006, jointTone(s, c, strip.c), number(strip.w > 25 ? made[s] ?? 'concrete' : 'gravel'))
+  }
+  // The beds that were traced: bare mulch or stone, or what grows over the ground, its edge a little ragged.
+  for (const { k, c, r, h } of data.beds ?? []) lie(seat(r)).flat(ragged(open(r)), (h ?? []).map(open), 0.54, bedTone(k, c), number(k === 'groundcover' ? 'grass' : k === 'sand' ? 'sand' : 'gravel'))
   // Mulch, brown and a little uneven from one house to the next, under whatever paving crosses it.
   for (let i = 0, at = data.planting?.strips ?? []; i + 7 < at.length; i += 8) {
     const ring = [0, 2, 4, 6].map((k): XY => [at[i + k] / 10, at[i + k + 1] / 10])
-    lie(seat([at[i], at[i + 1]])).flat(ring, [], 0.545, mulch[Math.floor(chance(at[i], at[i + 1], 6) * mulch.length)], number('soil'))
+    lie(seat([at[i], at[i + 1]])).flat(ring, [], 0.545, mulch[Math.floor(chance(at[i], at[i + 1], 6) * mulch.length)], number('gravel'))
   }
   for (const p of data.pools) {
     pool(lie(seat(p.r)), p)

@@ -1,28 +1,31 @@
 // Turns the survey of the ground (data/scene/grounds-2026.json, barriers-2026.json, streets-2026.json, wires-2026.json) into the
-// small file the map draws from: places in whole decimetres of the scene, no provenance.
+// small file the map draws from: places in whole decimetres of the scene, no provenance. The two places traced by hand
+// (grounds-by-hand-2026.json) replace what the script read there, and keep whole centimetres.
 // The provenance is checked here and stays in the source files.
 //
 //   node scripts/compile-grounds.mjs
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { ShapeUtils, Vector2 } from 'three'
-import { parked } from './parked.mjs'
+import { inside, parked } from './parked.mjs'
+import { planted } from './planted.mjs'
+import { bedded } from './bedded.mjs'
 
 const read = (name) => (existsSync('data/scene/' + name) ? JSON.parse(readFileSync('data/scene/' + name, 'utf8')) : undefined)
-const [ground, fences, streets, lines26] = [read('grounds-2026.json'), read('barriers-2026.json'), read('streets-2026.json'), read('wires-2026.json')]
+const [ground, fences, streets, lines26, byHand] = [read('grounds-2026.json'), read('barriers-2026.json'), read('streets-2026.json'), read('wires-2026.json'), read('grounds-by-hand-2026.json')]
 const levels = new Set(['measured', 'estimated', 'interpreted'])
-/** Whole decimetres east and south of the scene's origin [-82.458, 27.922]. */
-const flat = (line) => {
+/** Decimetres east and south of the scene's origin [-82.458, 27.922]: whole ones, or tenths of one (`fine` 10) where a curve was traced by hand. */
+const flat = (line, fine = 1) => {
   const out = []
   for (const [lon, lat] of line) {
-    const [x, z] = [Math.round((lon + 82.458) * 984325.7), Math.round((27.922 - lat) * 1108181.8)]
+    const [x, z] = [Math.round((lon + 82.458) * 984325.7 * fine) / fine, Math.round((27.922 - lat) * 1108181.8 * fine) / fine]
     if (out.length < 2 || out.at(-2) !== x || out.at(-1) !== z) out.push(x, z)
   }
   return out
 }
 /** A ring without the repeated corner some sources close it with. */
-const ring = (line) => {
-  const out = flat(line)
+const ring = (line, fine = 1) => {
+  const out = flat(line, fine)
   while (out.length > 6 && out[0] === out.at(-2) && out[1] === out.at(-1)) out.splice(-2)
   return out
 }
@@ -33,26 +36,50 @@ const vouched = (row, what) => {
   return row
 }
 const hex = (value, what) => (assert.match(value, /^#[0-9a-f]{6}$/i, what), value.toLowerCase())
-const paving = (ground?.paving ?? []).flatMap((row) => {
+// Where the ground was traced by hand, what the script read is left out: every row whose middle lies in an area.
+const areas = (byHand?.areas ?? []).map((a) => ring(a.ring))
+const middle = (r) => {
+  let [n, x, z] = [0, 0, 0]
+  for (let i = 0; i < r.length; i += 2) {
+    const [a, b, c, d] = [r[i], r[i + 1], r[(i + 2) % r.length], r[(i + 3) % r.length]]
+    n += a * d - c * b
+    x += (a + c) * (a * d - c * b)
+    z += (b + d) * (a * d - c * b)
+  }
+  return n ? [x / 3 / n, z / 3 / n] : [r[0], r[1]]
+}
+const traced = (r) => areas.some((a) => inside(a, ...(r.length > 4 ? middle(r) : [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2])))
+/** The rows of one kind, each with how fine its places are: the script's outside the areas, and those traced by hand. */
+const both = (kind, place = 'ring') => [...(ground?.[kind] ?? []).filter((row) => !traced(ring(row[place]))).map((row) => [row, 1]), ...(byHand?.[kind] ?? []).map((row) => [row, 10])]
+const paving = both('paving').flatMap(([row, fine]) => {
   vouched(row, 'paving')
-  const r = ring(row.ring)
+  const r = ring(row.ring, fine)
   if (r.length < 6) return []
-  const holes = (row.holes ?? []).map(ring).filter((h) => h.length >= 6)
-  return [{ u: row.use, s: row.surface, c: hex(row.color, row.id), r, ...(holes.length ? { h: holes } : {}) }]
+  const holes = (row.holes ?? []).map((h) => ring(h, fine)).filter((h) => h.length >= 6)
+  // The strips between its slabs, and the bands laid across it: the width in whole centimetres.
+  const joints = [row.joints ?? []].flat().map((j) => ({ c: hex(j.color, row.id), w: Math.round(j.width * 100), l: j.lines.map((l) => flat(l, 10)).filter((l) => l.length >= 4) })).filter(({ w, l }) => w > 0 && l.length)
+  return [{ u: row.use, s: row.surface, c: hex(row.color, row.id), r, ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }]
 })
-const pools = (ground?.pools ?? []).flatMap((row) => {
+const pools = both('pools').flatMap(([row, fine]) => {
   vouched(row, 'pool')
-  const r = ring(row.ring)
+  const r = ring(row.ring, fine)
   if (r.length < 6) return []
   const over = row.cage?.ring ? ring(row.cage.ring) : undefined
   return [{ r, c: hex(row.deep, row.id), ...(row.deck ? { d: hex(row.deck, row.id) } : {}), ...(over && over.length >= 6 ? { g: { r: over, h: Math.round((row.cage.height ?? 3) * 10) } } : {}) }]
 })
 const lines = new Map()
-for (const row of ground?.stalls ?? []) {
+for (const [row, fine] of both('stalls', 'line')) {
   const c = hex(row.color ?? '#f1efe6', 'stall')
-  const p = flat(row.line)
+  const p = flat(row.line, fine)
   if (p.length === 4) lines.set(c, [...(lines.get(c) ?? []), p])
 }
+/** The planted and mulched places round the houses, where they were traced. */
+const beds = (byHand?.beds ?? []).flatMap((row) => {
+  vouched(row, 'bed')
+  const r = ring(row.ring, 10)
+  const holes = (row.holes ?? []).map((h) => ring(h, 10)).filter((h) => h.length >= 6)
+  return r.length < 6 ? [] : [{ k: row.cover, c: hex(row.color, row.id), r, ...(holes.length ? { h: holes } : {}), plants: row.plants }]
+})
 const barriers = (fences?.barriers ?? []).flatMap((row) => {
   vouched(row, 'barrier')
   const p = flat(row.line)
@@ -132,7 +159,7 @@ const lawnsOf = (list) => {
   return { west, north, size, across, down, tones }
 }
 const lawns = lawnsOf(ground?.lawns ?? [])
-for (const row of (ground?.lawns ?? []).filter((r) => r.turf)) paving.push({ u: 'patio', s: 'turf', c: hex(row.color, 'turf'), r: ring(row.ring) })
+for (const row of (ground?.lawns ?? []).filter((r) => r.turf && !traced(ring(r.ring)))) paving.push({ u: 'patio', s: 'turf', c: hex(row.color, 'turf'), r: ring(row.ring) })
 /** Docks, boathouses, lifts and gangways: what each is, how high it stands over the water and its roof, in decimetres. */
 const docks = (ground?.docks ?? []).filter((row) => !row.lost).flatMap((row) => {
   vouched(row, 'dock')
@@ -146,8 +173,19 @@ const poles = (lines26?.poles ?? []).flatMap((row) => (vouched(row, 'pole'), [..
 const wires = (lines26?.spans ?? []).flatMap((row) => (vouched(row, 'line'), [...flat([row.line[0]]), dm(row.heights[0]), ...flat([row.line[1]]), dm(row.heights[1]), dm(row.sag)]))
 
 // Cars in the drives: dressing, stood only where one fits.
-const houses = ['scene', 'island'].flatMap((name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings.map((b) => ring(b.ring)))
+const built = ['scene', 'island'].flatMap((name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings.map((b) => ({ ...b.look, id: b.id, ring: ring(b.ring) })))
+const houses = built.map((b) => b.ring)
 const cars = parked({ drives: paving.filter((p) => p.u === 'driveway').map((p) => p.r), houses, walks, kerbs })
+
+// The beds along the fronts of the houses: dressing too, laid only where nothing else is known to be. The two places
+// finished by hand have theirs as they were traced.
+const trees26 = ['trees', 'scene'].flatMap((name) => {
+  const file = JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8'))
+  return file.trees ?? file.canopy?.trees ?? []
+})
+const planting = planted({ houses: built.filter((b) => !b.group && !traced(b.ring)), paved: [...paving.map((p) => p.r), ...roads.map((r) => r.r)], others: houses, trees: trees26, kept: [...pools, ...beds].map((p) => p.r) })
+
+const bushes = bedded({ beds, houses, trees: trees26 })
 
 const out = {
   roads: kept(roads, 'carriageways'),
@@ -161,10 +199,15 @@ const out = {
   barriers,
   docks,
   cars,
+  beds: kept(beds, 'beds').map(({ plants, ...bed }) => bed),
+  planting: { strips: planting.strips.flat(), shrubs: [...planting.shrubs, ...bushes].flat() },
+  traced: areas,
   lamps,
   poles,
   wires,
 }
 writeFileSync('src/content/grounds.generated.json', JSON.stringify(out) + '\n')
 console.log(`Grounds · ${out.roads.length} carriageways · ${kerbs.length} curbs · ${walks.length} sidewalks · ${marks.reduce((n, m) => n + m.p.length / 5, 0)} painted strokes · ${out.paving.length} pieces of paving · ${out.pools.length} pools, ${out.pools.filter((p) => p.g).length} caged · ${barriers.length} fences, walls and hedges · ${docks.length} docks · ${cars.length / 5} cars in the drives`)
+console.log(`Beds · ${planting.strips.length} strips along the fronts of houses, ${planting.shrubs.length} shrubs in them`)
+if (areas.length) console.log(`By hand · ${areas.length} places · ${byHand.paving.length} pieces of paving, ${byHand.pools.length} pools, ${byHand.stalls.length} painted lines · ${beds.length} beds with ${bushes.length} shrubs`)
 console.log(`Lines · ${lamps.reduce((n, l) => n + l.p.length / 4, 0)} street lamps · ${poles.length / 5} utility poles · ${wires.length / 7} spans`)

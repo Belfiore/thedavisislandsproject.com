@@ -1,11 +1,15 @@
 import data from './grounds.generated.json'
 
-/** What a paved piece of ground is for, and what it is paved with (data/scene/grounds-2026.json). */
+/** What a paved piece of ground is for, and what it is paved with (data/scene/grounds-2026.json, and grounds-by-hand-2026.json where it was traced by hand). */
 export type Use = 'driveway' | 'walk' | 'patio' | 'pool-deck' | 'parking' | 'court' | 'service' | 'plaza' | 'road'
 export type Paved = 'concrete' | 'paver' | 'asphalt' | 'gravel' | 'shell' | 'brick' | 'tile' | 'wood' | 'sand' | 'turf' | 'clay'
-/** A flat run of [east, south] for every corner, in whole decimetres of the scene, open. */
+/** A flat run of [east, south] for every corner, in decimetres of the scene, open: whole ones, or to the centimetre where it was traced by hand. */
 export type Flat = number[]
-export type Paving = { u: Use; s: Paved; c: string; r: Flat; h?: Flat[] }
+/** The strips that part the slabs of a piece of paving, or the bands laid across it: a colour, a width in centimetres, and the lines. */
+export type Joints = { c: string; w: number; l: Flat[] }
+export type Paving = { u: Use; s: Paved; c: string; r: Flat; h?: Flat[]; j?: Joints[] }
+/** A planted or mulched place beside a house, and what covers the ground in it. */
+export type Bed = { k: 'mulch' | 'groundcover' | 'rock' | 'sand'; c: string; r: Flat; h?: Flat[] }
 export type Pool = {
   r: Flat
   /** The colour of the water, and of the deck round it where that was read. */
@@ -29,6 +33,10 @@ export type Grounds = {
   marks: { c: string; p: number[] }[]
   paving: Paving[]
   pools: Pool[]
+  /** The beds round the houses, in the places that were traced by hand. */
+  beds?: Bed[]
+  /** The outlines of those places. */
+  traced?: Flat[]
   /** Painted lines: [east, south, east, south] in decimetres, by colour. */
   stalls: { c: string; p: Flat[] }[]
   /** The colour of the grass, read off the aerial a cell at a time. Cells run east and then south; `tones` is three characters each, one a channel in 64 steps from "0", or three dots where no grass was read. */
@@ -38,7 +46,7 @@ export type Grounds = {
   docks?: { k: string; r: Flat; h: number; t?: number }[]
   /** Cars standing in the drives, five figures each: east and south in decimetres, the bearing of the nose, the body (0 saloon, 1 tall, 2 pickup) and the paint. Dressing: no source says who is at home. */
   cars?: number[]
-  /** Beds of mulch along the fronts of houses, eight figures a strip (four corners, east and south, in decimetres), and the shrubs in them, four figures each: east, south, height and radius. Dressing: no survey shows them. */
+  /** Beds of mulch along the fronts of houses, eight figures a strip (four corners, east and south, in decimetres), and the shrubs in them, four figures each: east, south, height and radius. Dressing: no survey shows them. The shrubs of the beds traced by hand are here too: the beds were seen, the single shrubs were not. */
   planting?: { strips: number[]; shrubs: number[] }
   lamps?: Lamps[]
   /** Utility poles, five figures each: east, south and height in decimetres, the bearing of its lines, and what it carries (1 a crossarm, 2 a transformer). */
