@@ -203,20 +203,20 @@ test('open a waterfront landmark from the directory, read its record, and follow
   await expect(drawer).toContainText('Two on the Bayshore Pavilion roof, added 2024')
   await expect(drawer).toContainText('topped out April 2026, opening planned for 2028')
   // Credited photographs, oldest first, each from its repository's own address and none copied here.
-  await expect(drawer.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '28')
+  await expect(drawer.locator('[data-photo-count]')).toHaveAttribute('data-photo-count', '35')
   await expect(drawer.locator('.pcCredit')).toContainText('Wikimedia Commons (CC BY-SA 4.0)')
   for (const href of await drawer.locator('.pcCredit a').evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href)))
     expect(href).toMatch(/^https:\/\/(digitalcollections\.hcplc\.org|commons\.wikimedia\.org|digitalcommons\.usf\.edu)\//)
-  await drawer.getByRole('button', { name: 'View all 28 photographs' }).click()
+  await drawer.getByRole('button', { name: 'View all 35 photographs' }).click()
   const gallery = page.locator('dialog.photoViewer')
   // It opens on the featured photograph; the arrows wrap round to the oldest.
   const at = gallery.locator('.lightboxCount')
-  await expect(at).toHaveText(/ of 28$/)
-  for (let n = parseInt((await at.textContent())!); n !== 1; n = (n % 28) + 1) {
+  await expect(at).toHaveText(/ of 35$/)
+  for (let n = parseInt((await at.textContent())!); n !== 1; n = (n % 35) + 1) {
     await page.keyboard.press('ArrowRight')
-    await expect(at).toHaveText(`${(n % 28) + 1} of 28`)
+    await expect(at).toHaveText(`${(n % 35) + 1} of 35`)
   }
-  await expect(at).toHaveText('1 of 28')
+  await expect(at).toHaveText('1 of 35')
   await expect(gallery.locator('.pvDate')).toContainText('1926')
   await expect(gallery).toContainText('Burgert Brothers')
   await expect(gallery.getByRole('link', { name: /See the original/ })).toHaveAttribute(

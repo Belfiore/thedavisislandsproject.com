@@ -5,7 +5,7 @@ import { archivePhotos, photosForLandmark } from '../src/content/photo-archive'
 import { brochurePages, brochureSource } from '../src/content/brochure'
 
 test('the expanded archive holds rights-cleared photographs with credits and repository addresses', () => {
-  assert.ok(archivePhotos.length > 80)
+  assert.ok(archivePhotos.length > 295)
   for (const p of archivePhotos) {
     assert.ok(p.credit_line.length > 8, p.asset_id)
     assert.match(p.image_url, /^https:\/\//, p.asset_id)

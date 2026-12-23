@@ -2,7 +2,9 @@
 
 Branch `cursor/expand-archival-photos-coliseum-club-village-53e9`, with main at `c01ef31` merged in. Not merged and not deployed. `/timeline` is untouched. Nothing under `research/` was edited.
 
-Pull requests #86, #89, #83 and #87 are on main. This merge keeps the polished Island Story titles, openings and photographs of S001–S013, the three new stories S014–S016, and the 132xx archival photo sweep. The rights-cleared photographs, gallery wiring, and 1925 booklet and Old Tampa Photos mappings from this branch stay in place. The photo archive compiler now also reads the 132xx catalog that landed with pull request #89.
+Pull requests #86, #89, #83 and #87 are on main. This merge keeps the polished Island Story titles, openings and photographs of S001–S013, the three new stories S014–S016, and the 132xx archival photo sweep. The rights-cleared photographs, gallery wiring, and 1925 booklet and Old Tampa Photos mappings from this branch stay in place. The photo archive compiler now also reads the 132xx catalog that landed with pull request #89, so `/archive` holds 830 rights-cleared photographs. Landmark drawers grew again where that catalog held more pictures: the Coliseum to 28, the Country Club to 68, the Village to 16, Tampa General to 35, the airport to 48. The booklet pages for Distinguished Homes and the courtyard rendering now also appear on S014; the Business Center and Wide Boulevards pages appear on S016.
+
+**Checks (2026-12-23), after the merge.** `npm run typecheck` clean. `npm test` 572 of 572. `python3 -m unittest discover -s tests -p 'test_*.py'` 11 of 11. `npm run build` passes, 1,088 pages. `tests/browser/archive.spec.ts` 3 of 3. The full e2e suite is left to GitHub Actions.
 
 # Archival photographs: Coliseum, Country Club, Village, landmarks and the 1925 booklet · December 23, 2026
 
