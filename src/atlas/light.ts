@@ -13,8 +13,8 @@
 // the island is: it is drawn light enough to read the map by.
 import { blend, clearSky, linear, mix, scaled, smooth, sunOf, sunVector, toLinear, type RGB, type Sun } from './sky'
 
-/** The island map from above, or the walk along East Davis. Each has its own daylight. */
-export type Stage = 'map' | 'walk'
+/** The island map from above, that map as it is today, or the walk along East Davis. Each has its own daylight. */
+export type Stage = 'map' | 'today' | 'walk'
 
 /**
  * The sun the atlas is drawn under when it is given no time of day: mid-morning, in the
@@ -26,6 +26,10 @@ export const fixedSun: Sun = sunOf(0.649, 0.743, -0.162)
 /** The light of a clear day on each stage, as written: the atlas's own, from before it had a clock. */
 export const daylight = {
   map: { sun: '#ffeed3', direct: 2.45, sky: '#f3f7fb', ground: '#e8dcc3', ambient: 1.5, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.5 },
+  // Today's island is looked at beside its photographs, where the shade on a street is half as light as the street, and the
+  // map's own is seven tenths. More of the same light comes from the sun here and less from the sky, so a surface in the open
+  // keeps its colour and its shade is deeper and a little cooler. What the sunlit ground throws back keeps shaded walls light.
+  today: { sun: '#ffeed3', direct: 3.2, sky: '#e9f1fb', ground: '#fff0d6', ambient: 1.02, haze: '#cfe2e6', backdrop: '#cfe2e6', blur: 1.3 },
   walk: { sun: '#ffe6bf', direct: 2.3, sky: '#eef4ff', ground: '#f6ead4', ambient: 2.2, haze: '#d5e7e6', backdrop: '#adcfe4', blur: 2.6 },
 }
 /** The water's colours by day, as written (water.ts). */
@@ -36,6 +40,7 @@ export const waterTones = { shallow: '#63c4b4', coast: '#2f9aa3', deep: '#1c6288
  *  strengths (0.74 and 0.98) the roofs and streets could not be told apart from above. */
 export const nightlight = {
   map: { sky: '#6d83ad', ground: '#343d52', ambient: 1.2 },
+  today: { sky: '#6d83ad', ground: '#343d52', ambient: 1.2 },
   walk: { sky: '#7187b3', ground: '#3a4359', ambient: 1.55 },
   /** What multiplies the water, and the surfaces that take no light, after dark. */
   water: '#2b3a5a',

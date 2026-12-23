@@ -711,13 +711,13 @@ float lawnSpot(vec2 p) {
 vec3 turf(vec2 at) {
   float pixel = max(length(dFdx(at)), length(dFdy(at)));
   vec2 p = at + 4000.0;
-  float patches = lawnSpot(p / 7.3) * (1.0 - smoothstep(1.5, 5.0, pixel));
+  float patches = (lawnSpot(p / 9.7) * 0.45 + lawnSpot(p.yx / 2.9 + p * 0.13) * 0.55) * (1.0 - smoothstep(1.0, 3.0, pixel));
   // What is finer than a pixel is not worked out at all.
   float tufts = 0.0, blades = 0.0;
   if (pixel < 0.8) tufts = lawnSpot(p.yx / 1.1 + p * 0.21) * (1.0 - smoothstep(0.25, 0.8, pixel));
   if (pixel < 0.18) blades = lawnSpot(p * mat2(0.8, 0.6, -0.6, 0.8) / 0.22) * (1.0 - smoothstep(0.05, 0.18, pixel));
-  float light = 1.0 + 0.16 * patches + 0.2 * tufts + 0.26 * blades;
-  return vec3(1.0 + 0.16 * patches, 1.0, 1.0 - 0.1 * patches) * light;
+  float light = 1.0 + 0.13 * patches + 0.24 * tufts + 0.26 * blades;
+  return vec3(1.0 + 0.2 * patches, 1.0, 1.0 - 0.06 * patches) * light;
 }
 `
 
@@ -728,7 +728,7 @@ vec3 turf(vec2 at) {
  * years draw their own land, and the Village, which keeps today's ground under its earlier streets, the plain green it had.
  */
 export function lawned(terrain: T.Mesh, lawns: NonNullable<Grounds['lawns']>) {
-  const tones = { value: lawnTones(lawns, '#8e9b60') }
+  const tones = { value: lawnTones(lawns, '#929b68') }
   const frame = { value: new T.Vector4(lawns.west, lawns.north, 1 / (lawns.size * lawns.across), 1 / (lawns.size * lawns.down)) }
   const material = terrain.material as T.MeshLambertMaterial
   material.onBeforeCompile = (shader) => {

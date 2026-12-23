@@ -439,7 +439,7 @@ function dress(form: Form, crown: Crown, near: boolean) {
     const height = clamp((c[1] - crown.low) / (top - crown.low), 0, 1)
     // One card in eight is a hollow where the shade inside the crown shows through.
     const grain = chance(seed + lobe, Math.round(key * 9973), 8)
-    const light = (near ? 0.3 : 0.32) + 0.25 * Math.pow(height, 0.7) + 0.27 * Math.max(0, ny) - 0.55 * Math.min(0.8, crowded) + 0.3 * (grain - 0.35) - (grain < 0.12 ? 0.22 : 0) + 0.14 * (chance(seed, lobe, 9) - 0.5)
+    const light = (near ? 0.3 : 0.32) + 0.25 * Math.pow(height, 0.7) + 0.27 * Math.max(0, ny) - 0.55 * Math.min(0.8, crowded) + (near ? 0.26 : 0.2) * (grain - 0.35) - (grain < 0.12 ? 0.24 : 0) + 0.14 * (chance(seed, lobe, 9) - 0.5)
     const spin = key * 71,
       bough = Math.floor(chance(seed + lobe, Math.round(key * 9973), 5) * 3)
     const wide = size * (0.82 + 0.36 * chance(seed + lobe, Math.round(key * 9973), 6))
@@ -448,7 +448,7 @@ function dress(form: Form, crown: Crown, near: boolean) {
     // Flowers come in drifts: most of one bough, little of the next.
     const drift = chance(seed, lobe, 11) * 0.5 + chance(seed + lobe, Math.round(key * 9973), 7) * 0.5
     const flower = petals && ny > 0.1 && height > 0.35 && drift < crown.bloom!.share
-    form.card(c, face, flower ? wide * 0.74 : wide, spin, bough, flower ? ramp(petals, light + 0.1) : ramp(tones, Math.min(0.95, light)), flower ? 0.2 : 1)
+    form.card(c, face, flower ? wide * 0.74 : wide, spin, bough, flower ? ramp(petals, light + 0.1) : ramp(tones, Math.min(0.84, light)), flower ? 0.2 : 1)
   }
 }
 /** Limbs from the head of the trunk out into the lobes, each bending up as it goes. */
@@ -783,7 +783,7 @@ function sabal(near: boolean, which = 0) {
     form.frond(rib(at, a, -0.95, 0.62 + 0.14 * chance(i, 251), 0.5, near ? 2 : 1), 0.26, cells.fan, dead.clone().multiplyScalar(0.6), dead, at, 0, 0)
   }
   form.blob([at[0], at[1] + 0.12, at[2]], [0.28, 0.24, 0.28], hex(greens.sabal[0]).multiplyScalar(0.7), hex(greens.sabal[2]), 5)
-  head(form, [at[0], at[1] + 0.12, at[2]], { fronds: [30, 18], steps: [2, 2], rise: [1.4, -0.95], long: 1, droop: 0.5, half: [0.37, 0.4], cell: cells.fan, fold: [0.3, 0], tones: greens.sabal, uneven: 0.42, seed: 261 + which * 40 }, near)
+  head(form, [at[0], at[1] + 0.12, at[2]], { fronds: [28, 18], steps: [2, 2], rise: [1.4, -0.95], long: 1, droop: 0.5, half: [0.31, 0.34], cell: cells.fan, fold: [0.3, 0], tones: greens.sabal, uneven: 0.42, seed: 261 + which * 40 }, near)
   return form.fit(shapes.sabal[which % 2], 1, 0.89)
 }
 
@@ -799,7 +799,7 @@ function fan(near: boolean) {
   form.blob([0, top - 0.12, 0], [0.34, 0.3, 0.34], hex(greens.fan[0]).multiplyScalar(0.7), hex(greens.fan[2]), 13)
   if (near)
     for (let i = 0; i < 14; i++) form.frond(rib([0, top - 0.3 - (i % 3) * 0.3, 0], i * 2.399963, -0.75, 0.86, 0.75, 2), 0.24, cells.fan, dead.clone().multiplyScalar(0.55), dead, at, 0, 0)
-  head(form, at, { fronds: [26, 16], steps: [2, 2], rise: [1.4, -0.7], long: 1, droop: 0.45, half: [0.38, 0.41], cell: cells.fan, fold: [0.3, 0], tones: greens.fan, uneven: 0.46, seed: 331 }, near)
+  head(form, at, { fronds: [26, 16], steps: [2, 2], rise: [1.4, -0.7], long: 1, droop: 0.45, half: [0.31, 0.35], cell: cells.fan, fold: [0.3, 0], tones: greens.fan, uneven: 0.46, seed: 331 }, near)
   return form.fit(shapes.fan[0], 1, 0.89)
 }
 
@@ -812,7 +812,7 @@ function royal(near: boolean) {
   form.stem(near ? [[0, 0, 0], [0, 0.18, 0], [0, 1.9, 0], [0, 3.76, 0]] : [[0, 0, 0], [0, 3.76, 0]], near ? [0.13, 0.095, 0.105, 0.075] : [0.11, 0.08], near ? 8 : 4, [wood.clone().multiplyScalar(0.82), wood])
   // The crownshaft starts a little wider than the column under it.
   form.stem(near ? [[0, 3.74, 0], [0, 4.3, 0], [0, top, 0]] : [[0, 3.74, 0], [0, top, 0]], near ? [0.094, 0.066, 0.03] : [0.094, 0.045], near ? 8 : 4, [shaft, shaft.clone().multiplyScalar(1.1)])
-  head(form, [0, top - 0.06, 0], { fronds: [15, 14], steps: [5, 3], rise: [1.35, -0.1], long: 1.2, droop: 1.7, half: [0.19, 0.2], cell: cells.feather, fold: [0.5, 0], tones: greens.royal, uneven: 0.26, seed: 401 }, near)
+  head(form, [0, top - 0.06, 0], { fronds: [19, 19], steps: [4, 2], rise: [1.35, -0.2], long: 1.2, droop: 1.6, half: [0.14, 0.14], cell: cells.feather, fold: [0.5, 0], tones: greens.royal, uneven: 0.26, seed: 401 }, near)
   return form.fit(shapes.royal[0], 1, 0.92)
 }
 
@@ -829,7 +829,7 @@ function coconut(near: boolean, which = 0) {
     return [-lean * Math.pow(1 - t, 1.7), top * t, lean * 0.14 * Math.sin(t * Math.PI)]
   })
   form.stem(line, line.map((_, i) => (i ? 0.062 - 0.014 * (i / steps) : 0.1)), near ? 6 : 3, line.map((_, i) => wood.clone().multiplyScalar(i ? (i % 2 ? 1.05 : 0.92) : 0.75)))
-  head(form, line[steps], { fronds: [22, 19], steps: [4, 2], rise: [1.3, -0.75], long: 1.24, droop: 1.35, half: [0.24, 0.22], cell: cells.plume, fold: [0.75, 0], tones: greens.coconut, uneven: 0.26, seed: 451 + which * 30 }, near)
+  head(form, line[steps], { fronds: [27, 22], steps: [4, 2], rise: [1.35, -0.75], long: 1.24, droop: 1.35, half: [0.155, 0.15], cell: cells.plume, fold: [0.75, 0], tones: greens.coconut, uneven: 0.26, seed: 451 + which * 30 }, near)
   return form.fit(shapes.coconut[which % 2], 1, 0.94)
 }
 
@@ -841,7 +841,7 @@ function queen(near: boolean) {
   const steps = near ? 6 : 2
   const line = Array.from({ length: steps + 1 }, (_, i): V => [0, (top * i) / steps, 0])
   form.stem(line, line.map((_, i) => 0.075 - 0.02 * (i / steps)), near ? 6 : 3, near ? line.map((_, i) => wood.clone().multiplyScalar(i % 2 ? 1.05 : 0.86)) : [wood])
-  head(form, [0, top, 0], { fronds: [19, 15], steps: [5, 3], rise: [1.45, 0.05], long: 1.3, droop: 2.1, half: [0.25, 0.23], cell: cells.plume, fold: [0.65, 0], tones: greens.queen, uneven: 0.26, seed: 521 }, near)
+  head(form, [0, top, 0], { fronds: [27, 22], steps: [4, 2], rise: [1.45, -0.1], long: 1.3, droop: 2, half: [0.155, 0.145], cell: cells.plume, fold: [0.65, 0], tones: greens.queen, uneven: 0.26, seed: 521 }, near)
   return form.fit(shapes.queen[0], 1, 0.96)
 }
 
@@ -1167,7 +1167,7 @@ export function ownGreen(p: Plant) {
 }
 const seen = new Map<string, T.Color>()
 /** How far a crown goes toward the green the aerial shows, in lightness and in hue: most of the way, for that picture has its own light. */
-const toward = { light: 0.72, hue: 0.62 }
+const toward = { light: 0.98, hue: 0.62 }
 /**
  * The tint laid over a plant's own leaves: a little yellower or bluer, lighter or darker. Where the
  * aerial gives the crown's colour the tint carries the form's mean tone toward it. The aerial's
@@ -1182,7 +1182,7 @@ export function tint(p: Plant) {
     if (!want) seen.set(p.green, (want = hex(p.green)))
     const own = ownGreen(p)
     const share = (c: T.Color, k: 'r' | 'b') => Math.max(0.004, c[k]) / Math.max(0.004, c.g)
-    const g = clamp(Math.pow((want.g * 1.35) / own.g, toward.light), 0.6, 1.6)
+    const g = clamp(Math.pow((want.g * 1.35) / own.g, toward.light), 0.5, 1.7)
     const r = g * clamp(Math.pow(share(want, 'r') / share(own, 'r'), toward.hue), 0.8, 1.3),
       b = g * clamp(Math.pow((share(want, 'b') * 1.1) / share(own, 'b'), toward.hue), 0.75, 1.45)
     const bright = 0.95 + 0.1 * t

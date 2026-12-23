@@ -293,15 +293,15 @@ export function start(
     across = new T.Vector3(),
     upward = new T.Vector3(),
     sunTo = new T.Vector3()
-  // The light for the sun as it stands, on the map and on the walk (light.ts).
-  let light: { map: Rig; walk: Rig }
+  // The light for the sun as it stands, on the map, on the map of today and on the walk (light.ts).
+  let light: { map: Rig; today: Rig; walk: Rig }
   /**
    * Lights the scene for a sun. Colours and strengths follow it at once. The direction of the
    * light, and with it the shadows, moves only when the sun has moved `sunStep` degrees, so a
    * clock that ticks does not redraw the shadow map every time.
    */
   function illuminate(by: Sun) {
-    light = { map: rig(by, 'map'), walk: rig(by, 'walk') }
+    light = { map: rig(by, 'map'), today: rig(by, 'today'), walk: rig(by, 'walk') }
     sunTo.set(...light.map.toward)
     if (sunway.lengthSq() && sunway.angleTo(sunTo) < (sunStep * Math.PI) / 180) return
     sunway.copy(sunTo)
@@ -743,7 +743,7 @@ export function start(
     }
     const texel = (2 * shadow.right) / sun.shadow.mapSize.x
     // The light, from the rig: on the street a warmer sun, a cooler sky and light bounced up from pale paving.
-    const by = walk ? light.walk : light.map
+    const by = walk ? light.walk : town.visible ? light.today : light.map
     daylight.intensity = by.sky.strength
     daylight.color.setRGB(...by.sky.colour)
     daylight.groundColor.setRGB(...by.sky.ground)
