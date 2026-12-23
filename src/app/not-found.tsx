@@ -1,4 +1,8 @@
 import Link from 'next/link'
+export const metadata = {
+  title: 'Page not found',
+  description: 'There is no page at this address. It may have moved.',
+}
 export default function Missing() {
   return (
     <section className="wrap collection">

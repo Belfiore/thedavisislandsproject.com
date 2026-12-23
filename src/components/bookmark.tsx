@@ -22,10 +22,15 @@ export function useSaved() {
   const saved = useSyncExternalStore(subscribe, read, () => null)
   return saved === null ? null : saved.split(',').filter(Boolean)
 }
-export function Save({ id }: { id: string }) {
+/**
+ * Saves `id` to the reader's shelf. `label` names what is saved for assistive tech when a page has
+ * many buttons ("Save: The Coliseum burns"); the visible word stays Save or Saved.
+ */
+export function Save({ id, label }: { id: string; label?: string }) {
   const items = useSaved() ?? []
   const saved = items.includes(id)
   const [error, setError] = useState(false)
+  const text = error ? 'Storage unavailable' : saved ? 'Saved' : 'Save'
   function toggle() {
     try {
       localStorage.setItem(key, (saved ? items.filter((k) => k !== id) : [id, ...items]).join(','))
@@ -36,9 +41,15 @@ export function Save({ id }: { id: string }) {
     }
   }
   return (
-    <button type="button" aria-pressed={saved} onClick={toggle} className="secondary">
+    <button
+      type="button"
+      aria-pressed={saved}
+      onClick={toggle}
+      className="secondary"
+      aria-label={label ? text + ': ' + label : undefined}
+    >
       {saved ? <BookmarkCheck size={19} /> : <Bookmark size={19} />}
-      {error ? 'Storage unavailable' : saved ? 'Saved' : 'Save'}
+      {text}
     </button>
   )
 }

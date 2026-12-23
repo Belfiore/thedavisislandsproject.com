@@ -106,29 +106,5 @@ export function phaseAt(ms: number, at: Place = island): Phase {
   return phaseOf(sun.elevation, sun.azimuth >= 180)
 }
 
-export type PickKey = 'dawn' | 'morning' | 'lunch' | 'afternoon' | 'sunset' | 'night'
-const minute = (ms: number) => Math.round(ms / 60000) * 60000
-
-/**
- * The six quick picks for a date, as instants. Dawn and Sunset are computed for that date: dawn
- * is halfway between the start of civil twilight and sunrise, and sunset is sunset, each to the
- * nearest minute. The other four are clock times chosen for the atlas, not found in any record:
- * 9:00 AM, 12:30 PM, 3:30 PM and 9:00 PM.
- */
-export function quickPicks(wall: Pick<Wall, 'year' | 'month' | 'day'>, at: Place = island): { key: PickKey; label: string; at: number }[] {
-  const day = sunDay(wall, at)
-  const on = (hour: number, minutes: number) => instantOf({ year: wall.year, month: wall.month, day: wall.day, hour, minute: minutes })
-  // Where the sun never reaches a height (not on the island), the pick falls back to solar noon, still computed.
-  const dawn = day.dawn !== undefined && day.sunrise !== undefined ? minute((day.dawn + day.sunrise) / 2) : minute(day.noon)
-  return [
-    { key: 'dawn', label: 'Dawn', at: dawn },
-    { key: 'morning', label: 'Morning', at: on(9, 0) },
-    { key: 'lunch', label: 'Lunch', at: on(12, 30) },
-    { key: 'afternoon', label: 'Afternoon', at: on(15, 30) },
-    { key: 'sunset', label: 'Sunset', at: minute(day.sunset ?? day.noon) },
-    { key: 'night', label: 'Night', at: on(21, 0) },
-  ]
-}
-
 /** The sun's day for the Tampa date an instant falls on. */
 export const sunDayAt = (ms: number, at: Place = island) => sunDay(wallOf(ms), at)

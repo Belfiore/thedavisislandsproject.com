@@ -584,8 +584,8 @@
   margin-left: 2px;
 }
 
-/* On a phone the Village page scrolls as a whole, the building under the map (atlas.css), so its
-   record has no sheet to raise: the bar keeps the back button instead of the handle. */
+/* On a phone a Village building's record keeps to half the screen (phone.css): its bar has the back
+   button instead of the handle that draws a sheet up. */
 @media (max-width: 740px) {
   .atlas.story .recordDrawer .lmHandle {
     display: none;
@@ -595,5 +595,13 @@
   }
   .atlas.story .recordDrawer .rdTools {
     margin-left: auto;
+  }
+}
+/* On the narrowest phones the way back gives the tools their room. */
+@media (max-width: 350px) {
+  .rdBar .lmBack {
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 14px;
   }
 }

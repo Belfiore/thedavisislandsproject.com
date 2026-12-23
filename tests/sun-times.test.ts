@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { afterNoon, civil, golden, horizon, phaseAt, phaseOf, quickPicks, sunDay, sunDayAt, type Phase } from '../src/atlas/sun-times'
+import { afterNoon, civil, golden, horizon, phaseAt, phaseOf, sunDay, sunDayAt, type Phase } from '../src/atlas/sun-times'
 import { instantOf, timeText, wallOf, type Wall } from '../src/atlas/clock'
 import { island, sunAt } from '../src/atlas/sky'
 
@@ -197,41 +197,9 @@ test('sun times: a day runs Night, Dawn, Golden hour, Day, Golden hour, Dusk, Ni
   assert.equal(phaseAt(instantOf(at(2026, 12, 19, 10))), 'Day')
 })
 
-test('sun times: the quick picks are computed for the date, and each lands in its part of the day', () => {
-  for (const date of [day(2026, 12, 19), day(2026, 6, 21), day(2026, 3, 8), day(2026, 11, 1)]) {
-    const picks = quickPicks(date)
-    assert.deepEqual(
-      picks.map((p) => p.key),
-      ['dawn', 'morning', 'lunch', 'afternoon', 'sunset', 'night'],
-    )
-    assert.deepEqual(
-      picks.map((p) => p.label),
-      ['Dawn', 'Morning', 'Lunch', 'Afternoon', 'Sunset', 'Night'],
-    )
-    const of = Object.fromEntries(picks.map((p) => [p.key, p.at]))
-    const d = sunDay(date)
-    // Sunset is the computed sunset, to the minute.
-    assert.ok(Math.abs(of.sunset - d.sunset!) <= 30000)
-    assert.equal(of.sunset % MINUTE, 0)
-    assert.equal(of.dawn % MINUTE, 0)
-    assert.ok(of.dawn > d.dawn! && of.dawn < d.sunrise!)
-    assert.equal(phaseAt(of.dawn), 'Dawn')
-    assert.equal(phaseAt(of.morning), 'Day')
-    assert.equal(phaseAt(of.lunch), 'Day')
-    assert.equal(phaseAt(of.afternoon), 'Day')
-    assert.equal(phaseAt(of.sunset), 'Dusk')
-    assert.equal(phaseAt(of.night), 'Night')
-    assert.equal(clockOf(of.morning), '9:00 AM')
-    assert.equal(clockOf(of.lunch), '12:30 PM')
-    assert.equal(clockOf(of.afternoon), '3:30 PM')
-    assert.equal(clockOf(of.night), '9:00 PM')
-    // In order through the day, and all on the date asked for.
-    for (let i = 1; i < picks.length; i++) assert.ok(picks[i].at > picks[i - 1].at)
-    for (const p of picks) assert.equal(wallOf(p.at).day, date.day)
-  }
-  // Sunset moves with the season: about 5:38 PM in December and 8:29 PM in June.
-  const winter = quickPicks(day(2026, 12, 19)).find((p) => p.key === 'sunset')!,
-    summer = quickPicks(day(2026, 6, 21)).find((p) => p.key === 'sunset')!
-  assert.equal(wallOf(winter.at).hour, 17)
-  assert.equal(wallOf(summer.at).hour, 20)
+test('sun times: sunset moves with the season, about three hours from December to June on the island’s clock', () => {
+  const winter = wallOf(sunDay(day(2026, 12, 19)).sunset!),
+    summer = wallOf(sunDay(day(2026, 6, 21)).sunset!)
+  assert.equal(winter.hour, 17)
+  assert.equal(summer.hour, 20)
 })

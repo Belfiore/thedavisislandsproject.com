@@ -5,6 +5,8 @@ import { chapterBySlug, chapterRefs, chapters, photo, series } from '@/content/i
 import { ChapterBody, ChapterNav, ChapterRail, SourcesDrawer } from '@/components/interwar/series'
 import { SeriesViewer } from '@/components/creation/photos'
 import { MasterTimeline } from '@/components/interwar/timeline'
+import { cardsForChapter } from '@/content/timeline'
+import { timelineHref } from '@/content/timeline-index'
 import { ResidentMemoriesSection, aboutHref } from '@/components/resident-stories/memories'
 
 type Props = { params: Promise<{ chapter: string }> }
@@ -27,6 +29,7 @@ export async function generateMetadata(props: Props) {
 export default async function ChapterPage(props: Props) {
   const chapter = await get(props)
   const photos = chapterRefs(chapter).photos.map(photo)
+  const onTimeline = cardsForChapter('interwar-1927-1945', chapter.slug)
   return (
     <article className="wrap seriesPage" data-chapter={chapter.n}>
       <ChapterRail current={chapter} />
@@ -39,6 +42,17 @@ export default async function ChapterPage(props: Props) {
       </p>
       <h1>{chapter.title}</h1>
       <p className="deck">{chapter.deck}</p>
+      {onTimeline.length > 0 && (
+        <ul className="timelineLinks">
+          {onTimeline.map((m) => (
+            <li key={m.slug}>
+              <Link className="textlink" href={timelineHref(m.slug)} prefetch={false}>
+                On the island timeline: {m.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       <SeriesViewer photos={photos} title={chapter.title}>
         <ChapterBody chapter={chapter} />
       </SeriesViewer>

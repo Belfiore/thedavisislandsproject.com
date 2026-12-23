@@ -26,7 +26,7 @@ import { helipads } from './street/surround'
 import { governor, levels, paceFor, startLevel } from './quality'
 import { covers, extentFor, type Cast } from './shadow-frame'
 import { bared, disposeSurfaces, grained, shared as surfaces } from './surface'
-import { breeze, leavesReady } from './flora'
+import { breeze, leavesNight, leavesReady } from './flora'
 import { shoulderGLSL } from './tone'
 import { figureMesh, islandMesh, selectedMesh, signLight, streetMesh, surroundMesh } from './street/mesh'
 import { streetCamera } from './street/camera'
@@ -39,9 +39,12 @@ import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel } from './geometry'
 import { eras, type Geography } from './eras'
 import { lotLayer, type LotData } from './lots'
+import { swimAt, swimCircuit, swimLandIds, swimShown, figureLong, lap } from './wainwright'
+import { disposeSwim, swimFigure } from './wainwright-mesh'
 import { atPool } from './pool'
 import { houseMarks, disposeMarks, type HouseMark } from './house-marks'
 import { centre, local, type AtlasData, type Building, type Point } from './geo'
+import { phoneQuery } from './phone'
 import { places, pool, bay, inPeriod, release, recordAt, type Place } from '@/content/records'
 import { first } from '@/content/village'
 import { surveyed } from '@/content/streetscape'
@@ -77,6 +80,8 @@ export interface View {
    * readings `next`, whose newly built lots are hatched (src/content/buildout.ts, lotSpanAt).
    */
   lots?: { at: number; next: number }
+  /** Island Stories are on (`?stories=0` hides them), including the 1926 swimmer. */
+  stories?: boolean
 }
 /**
  * The way to the sun when the atlas is given no time of day, as a unit vector: a mid-morning sun
@@ -220,6 +225,28 @@ export function start(
   // The land of an earlier year, from dated maps, in place of today's ground.
   const past = geography ? eras(geography) : undefined
   if (past) scene.add(past.group)
+  // Helen Wainwright, drawn only in 1926. The circuit is made once from the land that year draws.
+  const swimPath = (() => {
+    const land = landAt(1926)
+    if (!geography || !land) return undefined
+    const ids = new Set(swimLandIds(land))
+    const rings = geography.outlines
+      .filter((o) => ids.has(o.id))
+      .flatMap((o) => (o.polygons ?? []).flatMap((polygon) => polygon.map((ring) => ring.map(local) as XY[])))
+    return swimCircuit(rings)
+  })()
+  const swimmer = swimPath ? swimFigure() : undefined
+  if (swimmer) {
+    swimmer.visible = false
+    scene.add(swimmer)
+  }
+  const swimPose = poseOfSwim()
+  let swimRun = 0,
+    swimThen = NaN,
+    swimTold = ''
+  function poseOfSwim() {
+    return { x: 0, y: 0, z: 0, turn: 0, slope: 0 }
+  }
   // The lot readings, fetched only when a year with one is first shown.
   let lotView: ReturnType<typeof lotLayer> | undefined
   const showLots = () => {
@@ -427,6 +454,11 @@ export function start(
   }
   /** True when something on the map is moving and may be seen to: map life is on and about, the page is in sight, and motion is not reduced. */
   const astir = () => stirring && level.flow && !!view && !view.walk && !reduced.matches && !document.hidden && seen
+  /** True when the 1926 swimmer is on the map. */
+  const swimWanted = () =>
+    !!swimmer && !!swimPath && !!view && swimShown(view.year, view.stories !== false) && !view.village && !view.walk
+  /** True when she may be seen to swim: on the map, in sight, without reduced motion or `life=0`, and the machine keeping up. */
+  const swimming = () => swimWanted() && lively && level.flow && !reduced.matches && !document.hidden && seen && !labouring()
   /** True when the last two frames each took too long for the water to be worth moving. */
   const labouring = () => {
     if (options.flow) return false
@@ -453,6 +485,7 @@ export function start(
     if (second === litFor) return
     litFor = second
     illuminate(timed ? sunAt(at) : fixedSun)
+    leavesNight.value = timed ? light.map.lamps : 0
     const night = nightOf(timed ? at : undefined, light.map.lamps)
     surfaces.atlasLit.value = night.lit
     surfaces.atlasGlow.value = night.glow
@@ -505,6 +538,52 @@ export function start(
     nearby = c.near > 0
     tell(JSON.stringify({ state: moving ? 'moving' : 'still', second: Math.floor(sim / 1000), run: Math.floor(motion.run / 1000), ...c }))
   }
+  /**
+   * Stands the 1926 swimmer for a frame. Her place is a function of `swimRun` alone. The run
+   * advances only while she may move, on the frames the one loop already draws, and stays put
+   * under reduced motion. No timer of her own.
+   */
+  function swim(time: number) {
+    if (!swimmer || !swimPath) return
+    const wanted = swimWanted()
+    swimmer.visible = wanted
+    if (!wanted) {
+      swimThen = NaN
+      tellSwim('off')
+      return
+    }
+    const moving = swimming()
+    if (moving && Number.isFinite(swimThen)) swimRun = (swimRun + Math.min(250, Math.max(0, time - swimThen))) % lap
+    swimThen = time
+    if (!moving) swimThen = NaN
+    swimAt(swimPath, swimRun, swimPose)
+    const scalePx = (height * camera.zoom) / (2 * half)
+    const drawn = Math.max(1, Math.min(18, 32 / Math.max(0.001, figureLong * scalePx)))
+    swimmer.position.set(swimPose.x, swimPose.y, swimPose.z)
+    swimmer.rotation.set(0, swimPose.turn, 0)
+    swimmer.scale.setScalar(drawn)
+    tellSwim(moving ? 'moving' : 'still')
+  }
+  function tellSwim(what: string) {
+    if (what === swimTold) return
+    swimTold = what
+    canvas.dataset.wainwright = what
+  }
+  /** Stands the swimmer's button over her, so a click or a key can open her story. */
+  function placeSwim() {
+    const el = host.querySelector<HTMLElement>('[data-wainwright-pin]')
+    if (!el) return
+    if (!swimWanted() || !swimmer?.visible) {
+      el.style.visibility = 'hidden'
+      return
+    }
+    const projected = new T.Vector3(swimPose.x, swimPose.y + 1, swimPose.z).project(camera)
+    const left = ((projected.x + 1) * width) / 2,
+      top = ((1 - projected.y) * height) / 2
+    const out = left < 8 || left > width - 8 || top < 8 || top > height - 8
+    el.style.visibility = out ? 'hidden' : 'visible'
+    el.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
+  }
   /** What map life is doing, on the canvas for the page's tests. Written only when it changes: at most once a second. */
   function tell(what: string) {
     if (what === told) return
@@ -530,6 +609,7 @@ export function start(
     stand(pose)
     shine(at)
     stir(time, at, pose)
+    swim(time)
     if (flowing()) tide += Math.min(0.1, Math.max(0, time - painted) / 1000)
     painted = time
     water.tick(tide)
@@ -569,7 +649,8 @@ export function start(
     // Trees are drawn in full where they can be told apart: on a close map, and near the eye on the street.
     // A level for a slow machine keeps the plain trees (quality.ts).
     // Leaves wait for the first picture to be finished: it is drawn with plain crowns, and the leaves and their shader come in the frame after.
-    const fine = level.leaves && landed && (!!walk || camera.zoom >= leafy)
+    // After dark the leaf cards' cut-out edges catch the sky and speckle, so night keeps the plain crowns.
+    const fine = level.leaves && landed && light.map.lamps < 0.45 && (!!walk || camera.zoom >= leafy)
     if (around.group.visible && around.detail(!walk && camera.zoom >= 3, fine, walk ? walker.camera.position : target, walk ? 240 : span)) fresh = true
     // The island's roofs are built a square a frame: while some wait, another frame is asked for.
     if (isle?.group.visible && isle.detail(!walk && camera.zoom >= 3, target, span)) {
@@ -584,7 +665,7 @@ export function start(
       : town.visible && camera.zoom >= 4 && aim.distanceTo(mid) < 800
     if (close) lay(view.year)
     if (street) street.group.visible = close
-    if (street && close && street.leaves(level.leaves && landed, walk ? walker.camera.position : target, walk ? 320 : span * 1.15 + 60)) fresh = true
+    if (street && close && street.leaves(level.leaves && landed && light.map.lamps < 0.45, walk ? walker.camera.position : target, walk ? 320 : span * 1.15 + 60)) fresh = true
     streetOverview.visible = !close
     // After dark the surveyed lamps of the street glow, where the street itself is drawn: one mesh, made the first night it is needed.
     const glowing = close && surveyed(view.year) && light.map.lamps > 0.01
@@ -643,6 +724,7 @@ export function start(
     signLight.setRGB(...by.unlit)
     renderer.toneMappingExposure = by.exposure
     if (walk) water.eye(walker.camera.position)
+    water.around(walk ? walker.camera.position : undefined)
     // The shadow map is drawn again when the view or the sun has moved, and not at all once the sun is down.
     renderer.shadowMap.needsUpdate = fresh && by.casts
     fresh = false
@@ -662,14 +744,14 @@ export function start(
       gliding = false
       if (shadowed && shadowed.extent > extentFor(span, false)) request()
     }
-    if (!flow && (afloat() || astir())) {
+    if (!flow && (afloat() || astir() || swimming())) {
       // Two slow frames in a row still the water, and with it everything else that moves. They may have been a hitch and not the machine,
       // so one frame is tried again after a pause, and the pause doubles each time up to a minute.
       if (labouring()) flow = window.setTimeout(drift, (lull = Math.min(60000, lull * 2)))
       else {
         lull = 2000
         // Moving water or a mover in the view is drawn at once; with everything that moves out of sight the view is only looked at again.
-        flow = window.setTimeout(drift, paceFor(afloat() || nearby))
+        flow = window.setTimeout(drift, paceFor(afloat() || nearby || swimming()))
       }
     }
     if (walk) {
@@ -677,6 +759,7 @@ export function start(
       for (const el of host.querySelectorAll<HTMLElement>('[data-tag]')) el.hidden = true
       placeLandmarks()
       placeDots()
+      placeSwim()
       return
     }
     const shown: DOMRect[] = []
@@ -730,6 +813,7 @@ export function start(
     placeTags()
     placeLandmarks()
     placeDots()
+    placeSwim()
   }
   /**
    * The pin of a directory place that is not one of the site's own (`?place=<slug>` from /places):
@@ -761,6 +845,14 @@ export function start(
   const villageAt = local(villagePoint)
   /** Where the landmark and event pins stand on the screen, as placeLandmarks last placed them. */
   let pinsAt: [number, number][] = []
+  /** Where the page's own controls and notes lie over the map: a label that would be half under one goes to its dot's other side, or is left off. */
+  function covered(what: string) {
+    const frame = host.getBoundingClientRect()
+    return [...(host.parentElement?.querySelectorAll(what) ?? [])].flatMap((el): [number, number, number, number][] => {
+      const box = el.getBoundingClientRect()
+      return box.width ? [[box.left - frame.left, box.top - frame.top, box.right - frame.left, box.bottom - frame.top]] : []
+    })
+  }
   /**
    * Stands each landmark pin over its point and decides which carry a label. The island-wide view
    * labels only the few anchors; closer in, the featured landmarks; close up, all of them. The open,
@@ -770,11 +862,13 @@ export function start(
   function placeLandmarks() {
     const pins = [...host.querySelectorAll<HTMLElement>('[data-lm-pin], [data-event-pin], [data-story-pin]')]
     const p = controls.pose
-    const key = [p.x, p.z, p.zoom, p.turn, p.tilt, width, height, !!view?.walk, !!view?.village, !!view?.houses, pins.map((el) => el.className + el.dataset.match).join()].join('|')
+    const over = covered('.dockYear, .controls, .dayBar')
+    const notes = covered('.dayEvent, .villageChip, .lmDirectory.floating, .landNote, .swimCaption')
+    const key = [over.join(), notes.join(), p.x, p.z, p.zoom, p.turn, p.tilt, width, height, !!view?.walk, !!view?.village, !!view?.houses, pins.map((el) => el.className + el.dataset.match).join()].join('|')
     if (key === pinned) return
     pinned = key
     const level = camera.zoom < 1.7 ? 1 : camera.zoom < placeZoom ? 2 : 3
-    const taken: [number, number, number, number][] = []
+    const taken = [...over, ...notes]
     const order = (el: HTMLElement) => (el.dataset.active === '1' ? 0 : el.dataset.hovered === '1' ? 1 : Number(el.dataset.rank) + 1)
     const placed: { el: HTMLElement; left: number; top: number }[] = []
     const hidden = (el: HTMLElement) =>
@@ -836,8 +930,11 @@ export function start(
         // The label stands to the right of its dot, or to the left where the right is taken or near the edge.
         const right: [number, number, number, number] = [left + 8, top - 16, left + 14 + w, top + 16]
         const leftSide: [number, number, number, number] = [left - 14 - w, top - 16, left - 8, top + 16]
-        const free = (box: number[]) => box[0] > 4 && box[2] < width - 64 && box[1] > 14 && box[3] < height - 8 && !taken.some((r) => r[0] < box[2] && r[2] > box[0] && r[1] < box[3] && r[3] > box[1])
-        const box = free(right) ? right : free(leftSide) ? leftSide : forced ? right : undefined
+        const under = (box: number[], these: number[][]) => these.some((r) => r[0] < box[2] && r[2] > box[0] && r[1] < box[3] && r[3] > box[1])
+        const free = (box: number[]) => box[0] > 4 && box[2] < width - 64 && box[1] > 14 && box[3] < height - 8 && !under(box, taken)
+        // The one the reader opened or points at is written all the same: over another dot if it must be, not under a control.
+        const least = under(right, over) && leftSide[0] > 4 && !under(leftSide, over) ? leftSide : right
+        const box = free(right) ? right : free(leftSide) ? leftSide : forced ? least : undefined
         if (box) {
           taken.push(box)
           el.dataset.flip = box === leftSide ? '1' : '0'
@@ -942,6 +1039,24 @@ export function start(
   }
   /** The view being flown to, or the one the camera is settling on. */
   const heading = () => flight?.to ?? controls.goal
+  /**
+   * A pose with what is opened in the part of the map that stays in sight: what the pose looks at, or the
+   * point given. On a phone a record is a sheet of half the atlas, standing on the bar at the foot
+   * (landmarks.css, phone.css), and the middle of the map lies behind it. The sheet itself is not measured:
+   * it is lower while a record is still loading, and it may be drawn up over the whole screen.
+   */
+  function inSight(to: Pose, point?: Point): Pose {
+    const atlas = host.closest<HTMLElement>('.atlas.selected')
+    if (!atlas || !window.matchMedia(phoneQuery).matches) return to
+    const strip = height - atlas.clientHeight / 2
+    // The name of a place or a building stands some 120 px over the middle of what is shown.
+    const named = view.place || view.building
+    const [x, z] = point ? local(point) : [to.x, to.z]
+    const below = (((x - to.x) * Math.sin(to.turn) + (z - to.z) * Math.cos(to.turn)) * Math.cos(to.tilt) * to.zoom * height) / 2400
+    const up = Math.max(0, height / 2 + below - (named ? Math.min(strip - 20, Math.max(0.55 * strip, 215)) : 0.55 * strip))
+    const back = (up * 2400) / height / to.zoom / Math.cos(to.tilt)
+    return { ...to, x: to.x + back * Math.sin(to.turn), z: to.z + back * Math.cos(to.turn) }
+  }
   function focus(instant = false) {
     const { place, building, village } = view
     if (view.camera?.length === 5 && view.camera.every(Number.isFinite)) {
@@ -954,13 +1069,13 @@ export function start(
       const [x, z] = local(view.house ?? housesCentre)
       const span = view.house ? 170 : 1500
       const direction = view.house ? new T.Vector3(0.76, 0.95, 0.77) : width < 650 ? new T.Vector3(0.26, 1.45, 1) : new T.Vector3(1.1, 1.5, 0.9)
-      fly({ x, y: 0, z, zoom: Math.min(2400 / span, (2400 * width) / height / span), ...toward(direction) }, instant)
+      fly(inSight({ x, y: 0, z, zoom: Math.min(2400 / span, (2400 * width) / height / span), ...toward(direction) }), instant)
       return
     }
     // A landmark is shown from its own chosen view, in any year, and the camera takes its time getting there.
     const mark = !village && !place && !building ? view.landmark : undefined
     // In an earlier year there are no buildings to frame, so the view widens to show the island round it.
-    if (mark) return fly(poseOf(inPeriod(release.geometry, view.year) ? mark : { ...mark, span: Math.max(mark.span * 4, 1200), tilt: 45 }, width, height), instant, flightTime)
+    if (mark) return fly(inSight(poseOf(inPeriod(release.geometry, view.year) ? mark : { ...mark, span: Math.max(mark.span * 4, 1200), tilt: 45 }, width, height)), instant, flightTime)
     let point: Point = village ? villagePoint : [-82.4551, 27.9226]
     if (place) point = place.point
     if (building) point = centre(building)
@@ -975,7 +1090,7 @@ export function start(
       const { station: s, side, d, height: h } = facade
       const at = new T.Vector3(...world(s, side * d, h * 0.35))
       const offset = new T.Vector3(...world(s + 7, side * (d - 20), 12)).sub(at)
-      fly({ x: at.x, y: at.y, z: at.z, zoom: Math.min(45, (2400 * width) / height / 48), ...toward(offset) }, instant)
+      fly(inSight({ x: at.x, y: at.y, z: at.z, zoom: Math.min(45, (2400 * width) / height / 48), ...toward(offset) }), instant)
       return
     }
     const direction = poolView
@@ -996,10 +1111,19 @@ export function start(
             : village
               ? 250
               : 0
+    // A narrow map with the time and the years over it, as beside the panel on a phone held sideways, shows the
+    // whole island between the two. Its pins reach 0.29 of the map's height below the middle, and its labels
+    // 16 px more. A map too low for both keeps the island at a fair size.
+    const between = width < 650 && !span && covered('.dockYear').length > 0
+    const room = between ? Math.min(1, Math.max(0.75, (height - 180) / (0.63 * height))) : 1
+    const lift = between ? Math.min(0.12 * height, Math.max(0, 118 - (0.5 - 0.29 * room) * height)) : 0
     // Leave room above the plan for the always-visible accuracy note on narrow screens.
-    const overview = width < 650 && view.year === 1927 ? zoom * 0.83 : zoom
-    const fit = span ? Math.min(2400 / span, (2400 * width) / height / span) : overview
-    fly({ x, y: poolView ? 3.1 : 0, z, zoom: fit, ...toward(direction) }, instant)
+    const overview = zoom * room * (width < 650 && view.year === 1927 ? 0.83 : 1)
+    const fit = span ? Math.min(2400 / span, (2400 * width) / height / span) : Math.max(limits.zoom[0], overview)
+    const tilted = direction.y / direction.length()
+    // An earlier year shows the island, not the place, and a record may lie over where the place is.
+    const opened = historical ? place?.point : undefined
+    fly(inSight({ x, y: poolView ? 3.1 : 0, z: z + (lift * 2400) / height / fit / tilted, zoom: fit, ...toward(direction) }, opened), instant)
   }
   function resize() {
     width = host.clientWidth
@@ -1423,6 +1547,7 @@ export function start(
       around.dispose()
       docks?.dispose()
       life?.dispose()
+      if (swimmer) disposeSwim(swimmer)
       far?.dispose()
       if (making) settle(making)
       lamps?.dispose()

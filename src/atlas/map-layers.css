@@ -340,7 +340,7 @@
   font-size: 12px;
 }
 @media (max-width: 740px) {
-  /* On a phone the places are in the pill over the map, so the sidebar keeps the layers and the year. */
+  /* On a phone the Places, Time and Layers sheets say what is shown of this (phone.css). */
   .sideTabs,
   .sidePanel.placesPanel {
     display: none;
