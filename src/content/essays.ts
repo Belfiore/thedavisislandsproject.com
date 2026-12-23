@@ -701,4 +701,241 @@ export const essays: Record<StoryId, Passage[]> = {
       },
     },
   ],
+  S014: [
+    {
+      paragraphs: [
+        'When D. P. Davis opened a sales office in downtown Tampa, Davis Islands were still a dredging job in the bay. People lined up anyway. The first lots sold while a fish could still have swum across them.',
+        'Lots on paper were only half the work. If the sand was going to hold its price, buyers had to see a neighborhood on it: tile roofs, stucco walls, and people already living there. Davis set out to put those houses up quickly, in one Mediterranean Revival look.',
+      ],
+      references: ['clm-9401', 'clm-9403', 'clm-9405'],
+      relatedStory: 'S006',
+    },
+    {
+      heading: 'Architects, and a style before a town',
+      paragraphs: [
+        'In November 1924 Davis hired the Miami architect Martin L. Hampton, who had worked with Addison Mizner in Palm Beach and George Merrick in Coral Gables, to design the first Mediterranean Revival buildings. Hampton’s office prepared designs for 20 Davis Islands structures. Seventeen of those were still standing when they were counted in 1989.',
+        'From December, Tampa architect Franklin O. Adams, Jr. represented Hampton locally. Adams personally designed 29 structures from 1925 to 1935 that survived to that same count. In all, Davis employed 19 architects.',
+        'Most houses of 1925 to 1932 were hollow clay tile under smooth or textured stucco, on poured concrete or brick, with barrel clay-tile roofs. The style was the sales argument you could walk past.',
+      ],
+      references: ['clm-9401', 'clm-9402', 'clm-9405'],
+      furtherReading: {
+        id: 'src-0011',
+        label: 'Read the National Register survey of the Mediterranean Revival buildings',
+      },
+    },
+    {
+      heading: 'Officers on the island',
+      paragraphs: [
+        'Davis Properties promoted early houses along Adalia and Aegean avenues as model homes. Company officers were expected to live in the new development, as a visible endorsement.',
+        'Lauriston G. Moore, an officer of D. P. Davis Properties, lived in Martin L. Hampton’s $15,000 house at 36 Aegean Avenue from 1925. Vice president Arthur Y. Milam commissioned Franklin O. Adams, Jr. for a $40,000 house at 301 Caspian Street. Both houses were still standing in December 2026.',
+      ],
+      references: ['clm-9403', 'clm-9413', 'clm-9414', 'clm-9415', 'clm-9416'],
+      furtherReading: {
+        id: 'src-9402',
+        label: 'Read the National Register form for 36 Aegean Avenue',
+      },
+    },
+    {
+      heading: 'Davis’s own two addresses',
+      paragraphs: [
+        'By August 1925 Davis and his two sons were living at 32 Aegean Avenue. The National Register form records him there until May 1926. The architect of that first house is not documented; Hampton is only a possibility.',
+        'That same August, Davis took a permit for his own $40,000 villa at 116 West Davis Boulevard, designed by Franklin O. Adams, Jr. He lived there from May to August 1926. After the boom broke, Howard G. Philbrook, president of Davis Islands, Inc., occupied the house. Augustus Van Eepoel, Jr. bought it in 1930.',
+      ],
+      references: ['clm-9409', 'clm-9411'],
+      relatedStory: 'S008',
+      furtherReading: {
+        id: 'src-9401',
+        label: 'Read the National Register form for 116 West Davis Boulevard',
+      },
+    },
+    {
+      heading: 'Two cheap houses, one buyer',
+      paragraphs: [
+        'The boom did not last. In August 1926 Stone & Webster’s associates took control and formed Davis Islands, Inc. Unsold speculative houses sat on the company’s books.',
+        'At 98 and 100 West Davis Boulevard, Adams and Ballinger Engineering had permitted two $8,000 houses in 1925. In 1927 Davis Islands, Inc. hired Adams to combine them into one residence. The National Register form says the Tampa Tribune voted the revised house “House of the Year” in 1935. The combined house was still standing in December 2026.',
+        'At 129 and 131 West Davis Boulevard, Adams and Wishart Construction had permitted another pair of $8,000 houses. Stone & Webster held them unsold until 1928, when executive Thomas J. Hanlon bought both. Adams and Frost Construction combined them by 1929. That house still stands, altered.',
+      ],
+      references: ['clm-0077', 'clm-9406', 'clm-9417', 'clm-9418', 'clm-9419', 'clm-9420'],
+      relatedStory: 'S012',
+      furtherReading: {
+        id: 'src-9404',
+        label: 'Read the National Register form for 100 West Davis Boulevard',
+      },
+    },
+    {
+      heading: 'A listing is not a lock',
+      paragraphs: [
+        'In 1985 and 1986 a preservation survey counted 129 surviving properties from 1926 to 1932. The National Register multiple-property form for the Mediterranean Revival buildings was certified in June 1989.',
+        'National Register listing does not, by itself, stop an owner from demolishing a house. Davis Islands has no local historic district. The City of Tampa’s 2024 designations book lists three local landmarks on the islands: Roy Jenkins Pool, the Palace of Florence, and the Palmerin Hotel. It lists no single-family house.',
+        'By December 2026 the county parcel records showed 86 parcels with a year built from 1920 to 1931, including 37 standing single-family houses from 1924 to 1926.',
+      ],
+      references: ['clm-9407', 'clm-9408', 'clm-13003'],
+      furtherReading: {
+        id: 'src-9424',
+        label: 'Open the City of Tampa historic designations book',
+      },
+    },
+    {
+      heading: 'Both of Davis’s houses, gone',
+      paragraphs: [
+        'After Hurricane Helene, 32 Aegean Avenue was permitted for full demolition on November 21, 2024. County and city records in 2026 show a vacant residential lot.',
+        'At 116 West Davis Boulevard, the Historic Preservation Commission voted 4-0 on July 15, 2025 to allow demolition on economic hardship after the 2024 storm damage. The full demolition permit issued on August 15, 2025. The 2026 parcel record shows a vacant lot there too.',
+        'The two houses Davis himself lived in on the islands are gone. The model homes at 36 Aegean and 301 Caspian, and the combined house at 100 West Davis, were still standing when those records were checked.',
+      ],
+      references: ['clm-9410', 'clm-9412', 'clm-9414', 'clm-9416', 'clm-9418'],
+      relatedStory: 'S015',
+    },
+  ],
+  S015: [
+    {
+      paragraphs: [
+        'Davis Islands sits in Hillsborough Bay, a short bridge from downtown Tampa. Most of the island is fill, a few feet above the water. When a hurricane pushes the Gulf into the bay, that fill is what the water meets.',
+        'Hurricane Helene did that in September 2024. Two weeks later Hurricane Milton took a different track, and the bay behaved in the opposite way. This is the island-wide story. Tampa General Hospital’s own hurricane story is told separately.',
+      ],
+      references: ['clm-1246', 'clm-1252'],
+      relatedStory: 'S007',
+    },
+    {
+      heading: 'A storm that stayed offshore',
+      paragraphs: [
+        'Helene’s center passed about 107 nautical miles west of the island. That distance is an estimate from the official Atlantic hurricane track, not a surveyed line on the seawall. South winds on the storm’s east side drove Gulf water into Tampa Bay.',
+        'The flooding on Davis Islands was storm surge: wind-driven water piled above the predicted tide. Gauge residuals reached about 7.3 to 7.8 feet above the predicted tide at the two Hillsborough Bay gauges.',
+        'Hillsborough County ordered a mandatory evacuation of Zone A, which includes Davis Islands, from 9 a.m. on September 25. Residents were to be in a safe place by 5 a.m. the next morning.',
+      ],
+      references: ['clm-1221', 'clm-1246', 'clm-1263'],
+    },
+    {
+      heading: 'What the gauges actually measured',
+      paragraphs: [
+        'The East Bay tide gauge, about 3.4 kilometres from the island, peaked at 7.20 feet above mean higher high water. That is 8.05 feet NAVD88, at 12:42 a.m. Eastern time on September 27. Old Port Tampa peaked at 6.83 feet above mean higher high water, or 7.62 feet NAVD88.',
+        'Those are gauge readings. They are not high-water marks surveyed on Davis Islands streets. The City of Tampa’s 2025 vulnerability assessment says Davis Islands flooded when waters rose to elevation 8 feet NAVD88 according to that nearby East Bay gauge, and that the event overtopped seawalls. The city’s 8 feet and the gauge’s 7.20 feet use different datums. They should not be treated as the same measurement.',
+        'As of December 22, 2026, the U.S. Geological Survey short-term network had no Helene high-water marks in Hillsborough County or on Davis Islands.',
+      ],
+      references: ['clm-1242', 'clm-1243', 'clm-13106', 'clm-13107', 'clm-13012'],
+    },
+    {
+      heading: 'How much of the island the model covered',
+      paragraphs: [
+        'The island was built up. Interior grades run between 5 and 7 feet NAVD88. Roadways run 4 to 7 feet. Seawalls at Peter O. Knight Airport and along Channel Drive sit lower than 5 feet. Helene overtopped Davis Islands seawalls.',
+        'A bathtub model, using the East Bay peak of 8.05 feet NAVD88 over 2025 lidar, put 831.5 of 858.3 land acres under water: about 97 percent. The modeled median depth was 1.94 feet. That 97 percent and that depth are estimates. They are not a house-by-house survey.',
+        'Other figures describe different things. A television report spoke of five to eight feet of storm surge on the island. The National Hurricane Center gave 5 to 7 feet above ground as the maximum inundation within Tampa Bay. Surge is water above the predicted tide. Depth is water above the ground. The notes keep those accounts together.',
+      ],
+      references: ['clm-1252', 'clm-1253', 'cfl-1201'],
+    },
+    {
+      heading: 'Rescue, fire, and the airport',
+      paragraphs: [
+        'Davis Islands stayed closed on Friday, September 27. Officials said 47 people and eight dogs were rescued on the island during the storm.',
+        'Two Davis Islands homes caught fire that morning. One off Blanca Avenue burned while first responders could not reach it through the water. No injuries were reported. The cause was under investigation.',
+        'At Peter O. Knight Airport, up to 4 feet of salt water covered the field. The airport authority put it at three to four feet. The whole airfield was covered. More than 350 light fixtures and 45 taxiway signs were affected. Night operations resumed in early December, after lighting repairs.',
+      ],
+      references: ['clm-1259', 'clm-1260', 'clm-1256', 'clm-1257', 'clm-1258'],
+      relatedStory: 'S004',
+    },
+    {
+      heading: 'The flood insurance count',
+      paragraphs: [
+        'For Helene, the National Flood Insurance Program recorded 936 claims in census tract 54.01, the tract used here for Davis Islands. Of those, 889 had a payment. Total paid was $130,663,446: building $108,416,388, contents $22,137,482, and increased cost of compliance $109,577.',
+        'That is the flood-insurance tally for the tract. It is not a full bill for the island. Private flood and wind policies, uninsured contents, cars, hospital costs, airport repairs, and city streets are not in that number.',
+      ],
+      references: ['clm-1266'],
+    },
+    {
+      heading: 'Permits, not a body count of houses',
+      paragraphs: [
+        'From September 26, 2024 to December 16, 2026, 185 Davis Islands parcels received full-demolition permits: 188 permits in all. Of those, 178 used explicit whole-structure wording and 7 were probable. Twenty-two parcels had permits citing storm, flood, or surge damage.',
+        'A permit is not a completed demolition. Of the 185 parcels, 122 showed no building on the county layer of December 15, 2026, and 100 had a new-construction permit issued after the demolition permit. That last pair of counts is an interpretation of the permit and parcel records.',
+        'In 2015 to 2023, an average of 27.1 parcels a year received full-demolition permits. Over 2.22 years that rate would have produced about 60 such parcels. The excess, about 125, is an estimate. The citywide count of 65 homes completely destroyed is a damage-inspection category for Helene and Milton together. Use “demolished after the storm” for the island permit count, not “destroyed by the storm.”',
+      ],
+      references: ['cfl-1204', 'clm-1275', 'clm-1277'],
+      relatedStory: 'S014',
+    },
+    {
+      heading: 'The hospital kept its own wall',
+      paragraphs: [
+        'Tampa General Hospital, on the island, deployed its AquaFence flood barrier for Helene and again for Milton. The hospital reports that the barrier kept floodwater out and that operations continued. Its central energy plant, finished in 2022, sits 33 feet above sea level.',
+        'That is a campus story. Around the hospital, the streets, yards, and the airport took the water the gauges and the model describe.',
+      ],
+      references: ['clm-1261', 'clm-1262'],
+      relatedStory: 'S007',
+    },
+    {
+      heading: 'Milton pulled the water out',
+      paragraphs: [
+        'Hurricane Milton made landfall near Siesta Key at 8:30 p.m. Eastern time on October 9, as a Category 3 hurricane. At its closest, the center was about 22 nautical miles east of the island. That closest-approach figure is an estimate from the official track.',
+        'This was not a surge flood on Davis Islands. Offshore winds drained the bay. East Bay fell to 5.64 feet below mean higher high water, or 4.78 feet below NAVD88, at 10:12 p.m. Eastern time on October 9. The highest level in the storm window was 1.05 feet above mean higher high water, before the storm arrived.',
+        'The damage that night was wind and rain. Old Port Tampa recorded 64 knots sustained and an 80-knot gust. Tampa International recorded 53 knots sustained, an 83-knot gust, and 11.73 inches of rain. Hillsborough County ordered Zones A and B evacuated from 2:30 p.m. on October 7. On Davis Islands the flood program recorded 19 Milton claims, 8 with payment, totaling $152,011. Peter O. Knight took Milton wind damage on top of the Helene flooding.',
+      ],
+      references: ['clm-1278', 'clm-1222', 'clm-1279', 'clm-1280', 'clm-1281', 'clm-1284', 'clm-1285'],
+    },
+  ],
+  S016: [
+    {
+      paragraphs: [
+        'By the late 1930s the land boom was long over, and Davis Islands were still only partly a neighborhood. Stone & Webster’s company had finished the fill and held unsold property. Houses stood on some streets. Other blocks were still open ground.',
+        'The Village that people know now, the shops along East Davis Boulevard, was not there yet. Neither were the residential streets that later covered the golf course at the south end of the island.',
+      ],
+      references: ['clm-2267', 'clm-3201', 'clm-9512'],
+      relatedStory: 'S012',
+    },
+    {
+      heading: 'One building, seventeen open lots',
+      figure: 'ast-3240',
+      paragraphs: [
+        'The 1938-39 USDA aerial mosaic, flown from November 1938 to January 1939, shows the Village blocks from above. A large dark-roofed building occupies the Bay Isle parcel. It is the only building in those Village blocks.',
+        'On the other 17 Village parcels the same mosaic shows open ground: no building. The present Village is a postwar build. The mosaic is a photograph, not a survey, and the outlines of today’s buildings were compared with it afterward.',
+      ],
+      references: ['clm-3201', 'clm-3202', 'clm-3203', 'clm-3204', 'clm-3205', 'clm-3206', 'clm-3207', 'clm-3208', 'clm-3209', 'clm-3210', 'clm-3211', 'clm-3212', 'clm-3213', 'clm-3214', 'clm-3215', 'clm-3216', 'clm-3217', 'clm-3218'],
+      relatedStory: 'S003',
+    },
+    {
+      heading: 'Stone & Webster’s long hold',
+      paragraphs: [
+        'Stone & Webster’s associates had taken over the unsold islands in 1926. The court account of that reorganization is the strongest record of the terms. The company that finished the improvements spent about $9 million on the job.',
+        'Rodney Kite-Powell, citing the Tampa Morning Tribune of October 23, 1945, writes that W. Howard Frankland and three partners acquired Davis Islands, Inc. on October 22, 1945. The catalog still marks that sale as an unverified assertion. The date and the buyers come from that secondary account, not from a deed this project has opened.',
+      ],
+      references: ['clm-0077', 'clm-2267', 'clm-0089'],
+    },
+    {
+      heading: 'East Davis fills in',
+      paragraphs: [
+        'Kite-Powell writes that Bay Isle, at 238 East Davis Boulevard, stood alone in the early 1950s. Buildings at 230 and 232 East Davis followed in 1950 and 1951. By 1956 there were 26 business addresses on East Davis Boulevard, including two service stations.',
+        'Those counts come from city directories as Kite-Powell tabulated them. A directory address is not the same thing as a standing building, and the catalog marks the 1956 count as unverified. What the 1938 aerial already showed is simpler: the commercial street people now call the Village was still mostly empty lots around one building.',
+        'A later photograph of the Bay Isle Building shows the Davis Island Super Market sign on it. The supermarket story of East Davis is told on its own.',
+      ],
+      references: ['clm-4249', 'clm-0101', 'clm-3201'],
+      relatedStory: 'S003',
+    },
+    {
+      heading: 'The golf course becomes streets',
+      paragraphs: [
+        'The nine-hole Davis Islands Golf Course, 3,060 yards, was designed by A. W. Tillinghast. Work began in late January 1927 under Stone & Webster. The course opened on December 31, 1928.',
+        'Burnham v. Davis Islands, Inc., decided by the Florida Supreme Court in 1956, says Davis Islands, Inc. operated the course until December 31, 1954. On April 29, 1955, Davis Islands, Inc., Byars-Thompson, Inc., and co-owners recorded a plat dividing the former course. Older secondary accounts that close the course in 1950 are not the court record. Burnham said he had heard rumors of subdivision as early as 1950. Rumors are not the closing date.',
+        'Kite-Powell writes that the city owned the course. The court opinion says the city never took possession. Both statements stay on the record.',
+      ],
+      references: ['clm-9512'],
+      furtherReading: {
+        id: 'src-9525',
+        label: 'Read Burnham v. Davis Islands, Inc.',
+      },
+    },
+    {
+      heading: 'The clubhouse date is still open',
+      paragraphs: [
+        'The golf course and the country club building are not the same thing. Old Tampa Photos, a secondary compilation, says the clubhouse was put up for sale in 1964 and demolished in 1966.',
+        'A University of South Florida catalog record dated 1973 shows “The Islands Restaurant at Davis Island Country Club,” with a sale sign on the lawn. The preview resembles the June 1932 Burgert photograph of the country club entrance: square tower, arched openings, arcade. That resemblance is an interpretation, not a confirmed identification. If the 1973 building is the clubhouse, the 1966 demolition date is wrong or refers to something else.',
+        'Until the building is identified, the demolition year stays open.',
+      ],
+      references: ['cfl-1311'],
+    },
+    {
+      heading: 'The neighborhood people recognize',
+      paragraphs: [
+        'The 1954 city auction sold lots on the former Spanish War memorial park tract, a different piece of land from the golf course. That sale has its own story.',
+        'What changed after the war was the empty ground. The Village lots around Bay Isle filled with shops. The fairways became house lots. The half-empty boom island of the 1930s became the residential island and the commercial Village that later maps take for granted.',
+      ],
+      references: ['clm-2273', 'clm-3201', 'clm-9512', 'clm-4249'],
+      relatedStory: 'S011',
+    },
+  ],
 }

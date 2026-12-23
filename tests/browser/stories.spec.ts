@@ -7,11 +7,11 @@ for (const width of [1440, 390, 320]) {
     await page.route('https://digitalcollections.hcplc.org/iiif/**', (route) => route.abort())
     await page.goto('/stories/island')
     const links = page.locator('.stories h2 a')
-    await expect(links).toHaveCount(13)
+    await expect(links).toHaveCount(16)
     await expect(links.first()).toContainText('disappearance of developer D. P. Davis')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     const paths = await links.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')))
-    expect(new Set(paths).size).toBe(13)
+    expect(new Set(paths).size).toBe(16)
     await links.first().click()
     for (const path of paths) {
       await expect(page).toHaveURL(new URL(path!, page.url()).href)

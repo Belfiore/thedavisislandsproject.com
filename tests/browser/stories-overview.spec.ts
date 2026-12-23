@@ -20,7 +20,7 @@ test('the overview shows both collections and links to each in full', async ({ p
   const picks = island.locator('.stories h3 a')
   await expect(picks).toHaveCount(3)
   await expect(picks.first()).toContainText('disappearance of developer D. P. Davis')
-  await expect(island.getByRole('link', { name: 'All 13 Island Stories' })).toHaveAttribute('href', '/stories/island')
+  await expect(island.getByRole('link', { name: 'All 16 Island Stories' })).toHaveAttribute('href', '/stories/island')
   await expect(island.getByRole('link', { name: /Creation & Land Boom/ })).toHaveAttribute(
     'href',
     '/stories/creation-1924-1926',
@@ -86,7 +86,7 @@ for (const width of [1440, 768, 390, 320]) {
     await expect(tabs.getByRole('link', { name: 'Island Stories' })).toHaveAttribute('aria-current', 'page')
     await expect(tabs.getByRole('link', { name: 'Island Stories' }).locator('svg')).toHaveCount(1)
     await expect(tabs.getByRole('link', { name: 'Resident Stories' }).locator('svg')).toHaveCount(0)
-    await expect(page.locator('.stories h2 a')).toHaveCount(13)
+    await expect(page.locator('.stories h2 a')).toHaveCount(16)
   })
 }
 
