@@ -270,8 +270,10 @@ function plinth(t: Tools, wallTone: string, a: XY, b: XY, ground: number, gaps: 
   let m = 0
   for (const [l, r] of [...gaps, [s.long, s.long]]) {
     if (l - m > 0.05) {
-      s.block(shaded(wallTone, -0.13), m, l, ground - 0.2, ground + 0.26, 0.045)
-      s.pane(shaded(wallTone, -0.3), m, l, ground - 0.2, ground + 0.06, 0.05)
+      // It turns the corners of the wall.
+      const [p, q] = [m ? m : -0.045, l < s.long ? l : l + 0.045]
+      s.block(shaded(wallTone, -0.13), p, q, ground - 0.2, ground + 0.26, 0.045)
+      s.pane(shaded(wallTone, -0.3), p, q, ground - 0.2, ground + 0.06, 0.05)
     }
     m = r
   }
@@ -280,6 +282,13 @@ function plinth(t: Tools, wallTone: string, a: XY, b: XY, ground: number, gaps: 
 function steps(s: Side, m: number, wide: number, floor: number, ground: number, rises = 2, tread = 0.32) {
   s.block(paints.step, m - 0.5, m + 0.5, floor - 0.04, floor + 0.015, 0.05, -0.36)
   for (let k = 0; k < rises; k++) s.block(k % 2 ? shaded(paints.step, -0.08) : paints.step, m - wide / 2, m + wide / 2, ground - 0.2, floor - ((floor - ground) * k) / rises, 0.62 + tread * k)
+}
+
+/** Cast stone lining the sides and head of a doorway. */
+function lining(s: Side, h: Hole, color: string, foot: number) {
+  const [l, r, top, back] = [h.m - h.wide / 2 + 0.006, h.m + h.wide / 2 - 0.006, h.z + h.high - 0.006, -(h.deep ?? 0.16)]
+  for (const m of [l, r]) s.t.quad(color, s.at(m, foot), s.at(m, foot, back), s.at(m, top, back), s.at(m, top))
+  s.t.quad(color, s.at(l, top), s.at(r, top), s.at(r, top, back), s.at(l, top, back))
 }
 
 export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
@@ -616,6 +625,7 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
       above: Hole = { m: at, z: 4.2, wide: 1.05, high: 2.15, deep: 0.22 }
     const s = wall(block, pink, P.w2, P.w1, foot, 6.95, [entry, above])
     dark(s, entry, '#4a3527')
+    lining(s, entry, shaded(stone, -0.12), storey[0])
     for (const k of [-0.21, 0.21]) {
       s.pane('#5d4433', at + k - 0.15, at + k + 0.15, 1.25, 2.0, -0.335)
       s.pane(glass, at + k - 0.15, at + k + 0.15, 2.12, 3.12, -0.335)
@@ -636,7 +646,8 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
       turned(s, '#7fa294', at + k * 1.4, 0.2, [[2.78, 0.12], [2.93, 0.02]])
       s.block('#7fa294', at + k * 1.4 - 0.015, at + k * 1.4 + 0.015, 2.9, 2.95, 0.2)
     }
-    s.block(stone, at - 0.56, at + 0.56, 3.3, 3.72, 0.1)
+    s.block(stone, at - 0.57, at + 0.57, 3.28, 3.72, 0.1)
+    for (const k of [-1, 1]) s.pane(shaded(stone, -0.12), at + k * 0.53 - 0.045, at + k * 0.53 + 0.045, terrace, 3.3, 0.006)
     s.block(shaded(stone, -0.04), at - 1.18, at + 1.18, 3.16, 3.24, 0.15)
     ledge(s, at - 1.42, at + 1.42, 4, stone, 0.42, 0.3)
     steps(s, at, 1.9, storey[0], terrace)
@@ -658,14 +669,14 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     side(P.c1, P.w2, terrace, [[1.7, 0.95], [4.9, 0.95]])
     crown(block, [P.c1, P.w2, P.w1, P.s1], 7)
     // Hipped at the street, and running into the belvedere at the south.
-    hipped(roofing, tile, [P.w1, P.s1, P.c1, P.w2], 7, 8.2, [1, 0])
+    hipped(roofing, tile, [P.w1, mix(P.s1, P.w1, over / long(P.s1, P.w1)), mix(P.c1, P.w2, over / long(P.c1, P.w2)), P.w2], 7, 8.2, [1, 0])
   }
 
   // ---- The low wing and the corner pavilion at the boulevard end.
   const low = tools('corner pavilion')
   {
     const n: XY = [-157.25, 1515.3],
-      k: XY = [-159.9, 1511.9],
+      k: XY = [-160, 1512.45],
       c: XY = [-162.9, 1509.4]
     const eaves = 4.15,
       spine = 5.55
@@ -743,9 +754,9 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
   panels([-178.8, 1487.6], [-171.8, 1485.9], 1.9, 8)
   panels([-176.5, 1490.1], [-174, 1489.5], 2.2, 3)
   // The screened plant west of them: a lattice round the machines.
-  const pen: XY[] = [[-179.35, 1498.2], [-179.75, 1491], [-177.1, 1490.8], [-176.8, 1498]]
+  const pen: XY[] = [[-178.6, 1498.2], [-179.6, 1491], [-176.95, 1490.8], [-176.55, 1497.9]]
   pen.forEach((a, i) => bars(new Side(upper, a, pen[(i + 1) % 4]), 0, long(a, pen[(i + 1) % 4]), roof + 0.05, roof + 1.15, 0, '#8d8f8a', 0.2))
-  for (const [x, y] of [[-178.4, 1496.4], [-178.6, 1494.2], [-178.8, 1492]]) upper.box('#b6b9b4', x, y, roof + 0.1, 1, 0.9, 0.85)
+  for (const [x, y] of [[-178.1, 1496.4], [-178.4, 1494.2], [-178.7, 1492.1]]) upper.box('#b6b9b4', x, y, roof + 0.1, 1, 0.9, 0.85)
   for (const [x, y] of [[-151, 1504.4], [-150, 1500], [-153.4, 1492.6], [-169, 1485.6]]) upper.rod('#d8d8d2', [x, y, roof], [x, y, roof + 0.55], 0.09, 0.09, 8)
   const annex: XY[] = [[-180.7, 1487.6], [-181.35, 1484.75], [-178.2, 1483.3], [-177.1, 1486.15]]
   annex.forEach((a, i) => wall(upper, pink, a, annex[(i + 1) % 4], foot, 2.95))
@@ -774,8 +785,7 @@ function portal(s: Side, door: Hole, above: Hole) {
     s.pane('#54382d', m + k - 0.16, m + k + 0.16, door.z + 0.15, door.z + 0.8, -0.385)
     for (const z of [1.38, 1.82]) s.pane('#54382d', m + k - 0.16, m + k + 0.16, door.z + z, door.z + z + 0.03, -0.375)
   }
-  for (const k of [-1, 1]) s.t.quad(shade, s.at(m + k * 0.485, terrace), s.at(m + k * 0.485, terrace, -0.4), s.at(m + k * 0.485, 3.25, -0.4), s.at(m + k * 0.485, 3.25))
-  s.t.quad(shade, s.at(m - 0.49, 3.245), s.at(m + 0.49, 3.245), s.at(m + 0.49, 3.245, -0.4), s.at(m - 0.49, 3.245, -0.4))
+  lining(s, door, shade, terrace)
   s.block(soft, m - 0.5, m + 0.5, terrace - 0.1, 0.77, 0.14, -0.4)
   // The panel, stepped at its foot where it meets the frame of the door.
   s.block(stone, m - 1.5, m - 0.62, 2.98, 4.5, 0.08)
@@ -947,10 +957,19 @@ function flags(t: Tools, ring: XY[], z: number, size = 0.78) {
       return [...(u <= 0 ? [p] : []), ...(u * v < 0 ? [mix(p, q, u / (u - v))] : [])]
     })
   }
+  /** Cutting a bent outline leaves threads of no width along the cuts, which would tear the stone: they are dropped. */
+  const tidy = (shape: XY[]): XY[] => {
+    const i = shape.findIndex((q, i) => {
+      const [p, r] = [shape[(i + shape.length - 1) % shape.length], shape[(i + 1) % shape.length]]
+      return Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])) < 1e-5
+    })
+    return i < 0 || shape.length < 3 ? shape : tidy(shape.filter((_, k) => k !== i))
+  }
   for (let i = Math.floor(Math.min(...xs) / size); i * size < Math.max(...xs); i++)
     for (let j = Math.floor(Math.min(...ys) / size); j * size < Math.max(...ys); j++) {
       let stone = ring
       for (let a = -2; a <= 2 && stone.length; a++) for (let b = -2; b <= 2 && stone.length; b++) if (a || b) stone = cut(stone, site(i, j), site(i + a, j + b))
+      stone = tidy(stone)
       if (stone.length < 3 || Math.abs(ShapeUtils.area(stone.map(([x, y]) => new Vector2(x, y)))) < 0.02) continue
       level(t, shaded(paints.flag, [0, -0.035, 0.05, -0.06, 0.025][Math.floor(chance(i, j, 5) * 5)]), stone, z + 0.012)
     }
