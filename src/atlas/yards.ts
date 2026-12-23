@@ -1,0 +1,543 @@
+// The ground between the buildings, today: driveways, walks, patios and parking in their real
+// outlines and colours, swimming pools with their coping and their screened cages, painted
+// stalls, and the fences and walls round them. All of it was read off the aerial photograph and
+// the lidar (data/scene/grounds-2026.json, barriers-2026.json). What is drawn on it here, a
+// pool's coping, the posts of a fence, the frame of a cage, is the ordinary make of such a thing.
+import * as T from 'three'
+import type { Barrier, Flat, Grounds, Paved, Pool } from '../content/grounds'
+import { chance, type Plant } from './flora'
+import { surfaced } from './surface'
+import { stuffs, type Finish } from './street/parts'
+
+type XY = [number, number]
+type P = [number, number, number]
+/** The level of the lawns, and of what lies on them: each a finger over the last, so none fights another for one depth. */
+const lawn = 0.5
+const levels = { patio: 0.56, 'pool-deck': 0.565, court: 0.57, plaza: 0.575, service: 0.58, parking: 0.585, driveway: 0.6, walk: 0.615, road: 0.63 }
+const made: Record<Paved, Finish> = { concrete: 'concrete', paver: 'paver', asphalt: 'asphalt', gravel: 'gravel', shell: 'gravel', brick: 'paver', tile: 'paver', wood: 'wood', sand: 'sand', turf: 'grass', clay: 'sand' }
+/** The side of the squares the ground is cut into, in metres: a square out of the view costs nothing. */
+const square = 400
+
+const open = (flat: Flat): XY[] => {
+  const out: XY[] = []
+  for (let i = 0; i + 1 < flat.length; i += 2) out.push([flat[i] / 10, flat[i + 1] / 10])
+  return out
+}
+const area = (ring: XY[]) => ring.reduce((n, [x, y], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * y, 0) / 2
+/** The outline moved inward by `by` metres (outward where that is negative), corner by corner. */
+export function inward(ring: XY[], by: number): XY[] {
+  const way = area(ring) > 0 ? 1 : -1
+  return ring.map((p, i): XY => {
+    const a = ring[(i + ring.length - 1) % ring.length],
+      b = ring[(i + 1) % ring.length]
+    const [l1, l2] = [Math.hypot(p[0] - a[0], p[1] - a[1]) || 1, Math.hypot(b[0] - p[0], b[1] - p[1]) || 1]
+    const n1 = [-(p[1] - a[1]) / l1, (p[0] - a[0]) / l1],
+      n2 = [-(b[1] - p[1]) / l2, (b[0] - p[0]) / l2]
+    const [mx, my] = [n1[0] + n2[0], n1[1] + n2[1]]
+    const k = Math.max(0.6, (mx * mx + my * my) / 2)
+    return [p[0] + ((mx * by) / k) * way, p[1] + ((my * by) / k) * way]
+  })
+}
+
+/** Gathers the triangles of one square: place, normal, colour, and what each is made of. */
+class Sheet {
+  positions: number[] = []
+  normals: number[] = []
+  shades: number[] = []
+  stuff: number[] = []
+  private paints = new Map<string, T.Color>()
+  private put(p: P, n: P, c: T.Color, made: number) {
+    this.positions.push(...p)
+    this.normals.push(...n)
+    this.shades.push(c.r, c.g, c.b)
+    this.stuff.push(made)
+  }
+  paint(hex: string) {
+    let c = this.paints.get(hex)
+    if (!c) this.paints.set(hex, (c = new T.Color(hex)))
+    return c
+  }
+  tri(a: P, b: P, c: P, hex: string, made = 0) {
+    const [ux, uy, uz, vx, vy, vz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+    const n: P = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]
+    const l = Math.hypot(...n) || 1
+    const out: P = [n[0] / l, n[1] / l, n[2] / l]
+    const paint = this.paint(hex)
+    for (const p of [a, b, c]) this.put(p, out, paint, made)
+  }
+  quad(a: P, b: P, c: P, d: P, hex: string, made = 0) {
+    this.tri(a, b, c, hex, made)
+    this.tri(a, c, d, hex, made)
+  }
+  /** A level sheet over an outline and round its holes, facing up. */
+  flat(ring: XY[], holes: XY[][], y: number, hex: string, made = 0) {
+    const all = [ring, ...holes].flat()
+    const paint = this.paint(hex)
+    // Wound so that its upper side is its front: a sheet seen from its back is lit as if from below.
+    for (const [i, j, k] of T.ShapeUtils.triangulateShape(
+      ring.map(([x, z]) => new T.Vector2(x, z)),
+      holes.map((h) => h.map(([x, z]) => new T.Vector2(x, z))),
+    )) {
+      const up = (all[j][0] - all[i][0]) * (all[k][1] - all[i][1]) - (all[k][0] - all[i][0]) * (all[j][1] - all[i][1]) < 0
+      for (const at of up ? [i, j, k] : [i, k, j]) this.put([all[at][0], y, all[at][1]], [0, 1, 0], paint, made)
+    }
+  }
+  /** A level band along an open line, its bends mitred. */
+  ribbon(points: XY[], wide: number, y: number, hex: string, made = 0) {
+    const line = points.filter((p, i) => !i || Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) > 0.02)
+    if (line.length < 2) return
+    const sides = line.map((p, i): [XY, XY] => {
+      const a = line[Math.max(0, i - 1)],
+        b = line[Math.min(line.length - 1, i + 1)]
+      const [l1, l2] = [Math.hypot(p[0] - a[0], p[1] - a[1]), Math.hypot(b[0] - p[0], b[1] - p[1])]
+      const n1 = l1 ? [-(p[1] - a[1]) / l1, (p[0] - a[0]) / l1] : [-(b[1] - p[1]) / l2, (b[0] - p[0]) / l2],
+        n2 = l2 ? [-(b[1] - p[1]) / l2, (b[0] - p[0]) / l2] : n1
+      const [mx, my] = [n1[0] + n2[0], n1[1] + n2[1]]
+      const k = wide / 2 / Math.max(0.35, (mx * mx + my * my) / 2)
+      return [[p[0] - mx * k, p[1] - my * k], [p[0] + mx * k, p[1] + my * k]]
+    })
+    for (let i = 0; i + 1 < sides.length; i++) {
+      const [[a, b], [c, d]] = [sides[i], sides[i + 1]]
+      this.quad([a[0], y, a[1]], [b[0], y, b[1]], [d[0], y, d[1]], [c[0], y, c[1]], hex, made)
+    }
+  }
+  /** An upright band along a line, from one height to another. */
+  band(points: XY[], low: number, high: number, hex: string, made = 0, closed = true) {
+    for (let i = 0; i < points.length - (closed ? 0 : 1); i++) {
+      const [a, b] = [points[i], points[(i + 1) % points.length]]
+      this.quad([a[0], low, a[1]], [b[0], low, b[1]], [b[0], high, b[1]], [a[0], high, a[1]], hex, made)
+    }
+  }
+  /** A square bar between two points. */
+  bar(a: P, b: P, thick: number, hex: string, made = 0) {
+    const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
+    const flat = Math.hypot(dx, dz)
+    // Across the bar, level, and then square to both.
+    const u: P = flat > 1e-6 ? [(-dz / flat) * thick, 0, (dx / flat) * thick] : [thick, 0, 0]
+    const long = Math.hypot(dx, dy, dz) || 1
+    const v: P = flat > 1e-6 ? [((-dx * dy) / flat / long) * thick, (flat / long) * thick, ((-dz * dy) / flat / long) * thick] : [0, 0, thick]
+    const at = (p: P, i: number, j: number): P => [p[0] + (u[0] * i + v[0] * j) / 2, p[1] + (u[1] * i + v[1] * j) / 2, p[2] + (u[2] * i + v[2] * j) / 2]
+    for (const [[i0, j0], [i1, j1]] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) this.quad(at(a, i0, j0), at(b, i0, j0), at(b, i1, j1), at(a, i1, j1), hex, made)
+  }
+  /** A wall of some thickness along a line, with its cap. */
+  wall(points: XY[], wide: number, low: number, high: number, hex: string, made = 0, cap = hex) {
+    for (let i = 0; i + 1 < points.length; i++) {
+      const [a, b] = [points[i], points[i + 1]]
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+      if (long < 0.05) continue
+      const [ux, uz] = [((b[0] - a[0]) / long) * (wide / 2), ((b[1] - a[1]) / long) * (wide / 2)]
+      const c = (p: XY, along: number, side: number, y: number): P => [p[0] + ux * along - uz * side, y, p[1] + uz * along + ux * side]
+      for (const side of [-1, 1]) this.quad(c(a, -1, side, low), c(b, 1, side, low), c(b, 1, side, high), c(a, -1, side, high), hex, made)
+      for (const [p, along] of [[a, -1], [b, 1]] as [XY, number][]) this.quad(c(p, along, -1, low), c(p, along, 1, low), c(p, along, 1, high), c(p, along, -1, high), hex, made)
+      this.quad(c(a, -1, -1, high), c(b, 1, -1, high), c(b, 1, 1, high), c(a, -1, 1, high), cap, made)
+    }
+  }
+  get empty() {
+    return !this.stuff.length
+  }
+  geometry() {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
+    g.setAttribute('normal', new T.BufferAttribute(Int8Array.from(this.normals, (n) => Math.round(n * 127)), 3, true))
+    g.setAttribute('color', new T.Float32BufferAttribute(this.shades, 3))
+    g.setAttribute('stuff', new T.BufferAttribute(Uint8Array.from(this.stuff), 1))
+    return g
+  }
+}
+const number = (f: Finish) => stuffs.indexOf(f)
+
+/** A pool: the deck's coping round it, the tile line, and the water lying a hand below. */
+function pool(s: Sheet, p: Pool) {
+  const ring = open(p.r)
+  if (ring.length < 3) return
+  const lip = 0.7,
+    level = 0.645
+  const rim = inward(ring, -0.32)
+  const coping = '#e6ddcb'
+  s.flat(rim, [ring], lip, p.d ? lighter(p.d, 0.3) : coping, number('concrete'))
+  s.band(rim, lawn, lip, '#cfc5b2')
+  // The water shows its floor: pale over the steps at the edge, its own colour in the middle.
+  s.band(ring, level, lip, '#8fb9bd')
+  const shelf = inward(ring, Math.min(0.55, Math.sqrt(Math.abs(area(ring))) * 0.12))
+  const good = Math.abs(area(shelf)) > Math.abs(area(ring)) * 0.35 && Math.sign(area(shelf)) === Math.sign(area(ring))
+  if (good) {
+    s.flat(ring, [shelf], level, lighter(p.c, 0.22), number('pool'))
+    s.flat(shelf, [], level, p.c, number('pool'))
+  } else s.flat(ring, [], level, p.c, number('pool'))
+}
+const alloy = '#565149'
+/** The screened cage over a pool: its posts and beams, and the screen between them on a sheet of its own. */
+function cage(frame: Sheet, screen: Sheet, { r, h }: NonNullable<Pool['g']>) {
+  const ring = open(r)
+  if (ring.length < 3) return
+  const top = lawn + h / 10,
+    eave = Math.min(top, lawn + Math.max(2.4, h / 10 - 0.9))
+  const inner = inward(ring, Math.min(1.1, (top - eave) * 1.2 + 0.05))
+  const flat = inner.length === ring.length && Math.abs(area(inner)) > Math.abs(area(ring)) * 0.3 ? inner : ring
+  for (let i = 0; i < ring.length; i++) {
+    const j = (i + 1) % ring.length
+    const [a, b, c, d] = [ring[i], ring[j], flat[j], flat[i]]
+    const bays = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.2))
+    const on = (p: XY, q: XY, k: number): XY => [p[0] + ((q[0] - p[0]) * k) / bays, p[1] + ((q[1] - p[1]) * k) / bays]
+    for (let k = 0; k < bays; k++) {
+      const [p, q] = [on(a, b, k), on(d, c, k)]
+      frame.bar([p[0], lawn, p[1]], [p[0], eave, p[1]], 0.07, alloy)
+      frame.bar([p[0], eave, p[1]], [q[0], top, q[1]], 0.07, alloy)
+    }
+    for (const y of [lawn + 0.9, eave]) frame.bar([a[0], y, a[1]], [b[0], y, b[1]], 0.06, alloy)
+    frame.bar([d[0], top, d[1]], [c[0], top, c[1]], 0.07, alloy)
+    screen.quad([a[0], lawn, a[1]], [b[0], lawn, b[1]], [b[0], eave, b[1]], [a[0], eave, a[1]], '#2f3331')
+    screen.quad([a[0], eave, a[1]], [b[0], eave, b[1]], [c[0], top, c[1]], [d[0], top, d[1]], '#2f3331')
+  }
+  screen.flat(flat, [], top, '#2f3331')
+  // The beams of its roof run across its short way.
+  const long = flat.reduce((best, p, i) => (Math.hypot(flat[(i + 1) % flat.length][0] - p[0], flat[(i + 1) % flat.length][1] - p[1]) > Math.hypot(flat[(best + 1) % flat.length][0] - flat[best][0], flat[(best + 1) % flat.length][1] - flat[best][1]) ? i : best), 0)
+  const [a, b] = [flat[long], flat[(long + 1) % flat.length]]
+  const size = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+  const u: XY = [(b[0] - a[0]) / size, (b[1] - a[1]) / size]
+  const along = flat.map((p) => (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1])
+  for (let m = Math.min(...along) + 2.2; m < Math.max(...along) - 0.8; m += 2.2) {
+    const hits: XY[] = []
+    for (let i = 0; i < flat.length; i++) {
+      const [p, q] = [along[i] - m, along[(i + 1) % flat.length] - m]
+      if (p * q >= 0) continue
+      const k = p / (p - q)
+      hits.push([flat[i][0] + (flat[(i + 1) % flat.length][0] - flat[i][0]) * k, flat[i][1] + (flat[(i + 1) % flat.length][1] - flat[i][1]) * k])
+    }
+    if (hits.length === 2) frame.bar([hits[0][0], top, hits[0][1]], [hits[1][0], top, hits[1][1]], 0.07, alloy)
+  }
+}
+const part = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
+const lighter = (hex: string, k: number) => '#' + [0, 1, 2].map((i) => Math.round(part(hex, i) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('')
+const darker = (hex: string, k: number) => '#' + [0, 1, 2].map((i) => Math.round(part(hex, i) * (1 - k)).toString(16).padStart(2, '0')).join('')
+
+// Which openings a fence's panel has. Written in the panel's own metres by its shader: a bar, a
+// picket or a mesh is far thinner than a pixel from most of the views, and there it becomes the
+// share of the panel it covers, so a fence thins out with distance and never flickers.
+const weave = { solid: 0, picket: 1, iron: 2, link: 3, screen: 4, net: 5, boards: 6 } as const
+type Weave = keyof typeof weave
+const see = /* glsl */ `
+  float along = vWeave.x, up = vWeave.y;
+  int kind = int(vWeave.z + 0.5);
+  vec2 soft = max(fwidth(vWeave.xy), vec2(1e-4));
+  float cover = 1.0;
+  if (kind == 1 || kind == 2) {
+    float pitch = kind == 1 ? 0.14 : 0.115, wide = kind == 1 ? 0.09 : 0.02;
+    float at = abs(fract(along / pitch) - 0.5) * pitch;
+    float s = soft.x * 0.7;
+    float bar = clamp((wide * 0.5 - at) / s + 0.5, 0.0, 1.0);
+    cover = mix(bar, wide / pitch, smoothstep(pitch * 0.35, pitch * 0.9, soft.x));
+  } else if (kind == 3 || kind == 5) {
+    float pitch = kind == 3 ? 0.06 : 0.05, wide = 0.005;
+    vec2 d = vec2(along + up, along - up) / pitch;
+    vec2 cell = abs(fract(d) - 0.5) * pitch;
+    float s = max(soft.x, soft.y);
+    float wire = clamp((wide - min(cell.x, cell.y)) / s + 0.5, 0.0, 1.0);
+    cover = mix(wire, kind == 3 ? 0.2 : 0.3, smoothstep(0.004, 0.02, s));
+  } else if (kind == 4) cover = 0.86;
+  if (kind == 6) {
+    float board = along / 0.14;
+    float gap = abs(fract(board) - 0.5);
+    float seen = 1.0 - smoothstep(0.04, 0.1, soft.x);
+    diffuseColor.rgb *= 1.0 - seen * (smoothstep(0.42, 0.5, gap) * 0.45 - (fract(sin(floor(board) * 12.9898) * 43758.5453) - 0.5) * 0.16);
+  }
+  diffuseColor.a *= cover;
+`
+/** The panels of fences: upright sheets, each with its own weave. */
+class Panels {
+  positions: number[] = []
+  normals: number[] = []
+  shades: number[] = []
+  weaves: number[] = []
+  add(a: XY, b: XY, low: number, high: number, kind: Weave, color: T.Color, from: number) {
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (long < 0.05) return
+    const n: P = [-(b[1] - a[1]) / long, 0, (b[0] - a[0]) / long]
+    const corners: [P, number, number][] = [
+      [[a[0], low, a[1]], from, 0],
+      [[b[0], low, b[1]], from + long, 0],
+      [[b[0], high, b[1]], from + long, high - low],
+      [[a[0], high, a[1]], from, high - low],
+    ]
+    for (const k of [0, 1, 2, 0, 2, 3]) {
+      const [p, u, v] = corners[k]
+      this.positions.push(...p)
+      this.normals.push(...n)
+      this.shades.push(color.r, color.g, color.b)
+      this.weaves.push(u, v, weave[kind])
+    }
+  }
+  geometry() {
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
+    g.setAttribute('normal', new T.Float32BufferAttribute(this.normals, 3))
+    g.setAttribute('color', new T.Float32BufferAttribute(this.shades, 3))
+    g.setAttribute('weave', new T.Float32BufferAttribute(this.weaves, 3))
+    return g
+  }
+}
+/** The tone each kind of fence has where none was read. */
+const usual: Record<string, string> = { 'chain-link': '#8f9592', windscreen: '#24493b', picket: '#f2efe6', stucco: '#e8dfcd', iron: '#23272a', wood: '#8f7355', vinyl: '#f1efe9', block: '#cdc8bd', balustrade: '#e9e2d2', hedge: '#4c6a35' }
+
+/** Stands one fence or wall. Hedges are planted with the rest of the greenery instead (flora.ts). */
+function stand(s: Sheet, panels: Panels, b: Barrier) {
+  const line = open(b.p)
+  const hex = b.c ?? usual[b.m] ?? '#d9d3c5'
+  const high = lawn + b.t / 10
+  if (b.m === 'stucco' || b.m === 'block' || b.k === 'wall') {
+    const wide = Math.max(0.15, (b.w ?? 2) / 10)
+    s.wall(line, wide, lawn - 0.1, high - 0.08, hex, number(b.m === 'block' ? 'block' : 'stucco'))
+    s.wall(line, wide + 0.09, high - 0.08, high, lighter(hex, 0.3))
+    // Piers where the wall turns and along its length.
+    for (const [p] of posts(line, 4.5)) s.bar([p[0], lawn, p[1]], [p[0], high + 0.06, p[1]], wide + 0.14, lighter(hex, 0.12), number('stucco'))
+    return
+  }
+  if (b.m === 'balustrade') {
+    s.wall(line, 0.3, lawn, lawn + 0.2, hex)
+    s.wall(line, 0.28, high - 0.14, high, hex)
+    for (const [p] of posts(line, 0.32)) s.bar([p[0], lawn + 0.2, p[1]], [p[0], high - 0.14, p[1]], 0.13, hex)
+    for (const [p] of posts(line, 3.6)) s.bar([p[0], lawn, p[1]], [p[0], high + 0.04, p[1]], 0.4, hex)
+    return
+  }
+  const kind: Weave = b.k === 'net' ? 'net' : ({ 'chain-link': 'link', windscreen: 'screen', picket: 'picket', iron: 'iron', wood: 'boards', vinyl: 'boards' } as Record<string, Weave>)[b.m] ?? 'link'
+  const color = s.paint(hex)
+  const slim = kind === 'iron' || kind === 'link' || kind === 'screen' || kind === 'net'
+  const post = kind === 'screen' ? '#2b2f2d' : slim ? (kind === 'link' ? '#a7adaa' : hex) : darker(hex, 0.08)
+  for (const [p] of posts(line, kind === 'link' || kind === 'screen' || kind === 'net' ? 3 : 2.4)) s.bar([p[0], lawn - 0.05, p[1]], [p[0], high + (slim ? 0.03 : 0.07), p[1]], slim ? 0.065 : 0.11, post)
+  let from = 0
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [p, q] = [line[i], line[i + 1]]
+    panels.add(p, q, lawn + (kind === 'boards' ? 0.03 : 0.06), high - (kind === 'picket' ? 0 : 0.02), kind, color, from)
+    // The mesh of a windscreened fence shows over its screen.
+    from += Math.hypot(q[0] - p[0], q[1] - p[1])
+    const rails = kind === 'picket' ? [0.3, 0.75] : kind === 'iron' ? [0.12, 0.96] : kind === 'boards' ? [1] : [0.99]
+    for (const k of rails) {
+      const y = lawn + (high - lawn) * k
+      s.bar([p[0], y, p[1]], [q[0], y, q[1]], slim ? 0.045 : 0.07, post)
+    }
+  }
+}
+/** Places along a line for its posts: at every corner, and between them no farther apart than `gap`. */
+export function posts(line: XY[], gap: number): [XY, number][] {
+  const out: [XY, number][] = []
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [a, b] = [line[i], line[i + 1]]
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (long < 0.05) continue
+    const n = Math.max(1, Math.round(long / gap))
+    for (let k = i && out.length ? 1 : 0; k <= n; k++) out.push([[a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n], long / n])
+  }
+  return out
+}
+
+/** The triangles of an outline that runs over many squares, each given to the square its middle is in. */
+function cut(ring: XY[], holes: XY[][]) {
+  const all = [ring, ...holes].flat()
+  const out = new Map<string, XY[][]>()
+  for (const [i, j, k] of T.ShapeUtils.triangulateShape(
+    ring.map(([x, z]) => new T.Vector2(x, z)),
+    holes.map((h) => h.map(([x, z]) => new T.Vector2(x, z))),
+  )) {
+    const three = [all[i], all[j], all[k]]
+    const [x, z] = [0, 1].map((n) => Math.floor((three[0][n] + three[1][n] + three[2][n]) / 3 / square))
+    // Wound so that the upper side is the front.
+    if (area(three) > 0) three.reverse()
+    out.set(x + ':' + z, [...(out.get(x + ':' + z) ?? []), three])
+  }
+  return out
+}
+/** The square a thing belongs to, by its first corner. */
+const seat = (flat: Flat) => Math.floor(flat[0] / 10 / square) + ':' + Math.floor(flat[1] / 10 / square)
+/**
+ * The ground's meshes, a set to each square of the island: `lie` what lies flat, `stand` what
+ * stands up from it (fences, walls, cages), drawn only in a close view.
+ */
+export function yards(data: Grounds) {
+  const group = new T.Group()
+  group.name = 'Yards'
+  const lying = new Map<string, Sheet>(),
+    standing = new Map<string, { frame: Sheet; panels: Panels; screens: Sheet }>()
+  const lie = (key: string) => lying.get(key) ?? (lying.set(key, new Sheet()), lying.get(key)!)
+  const up = (key: string) => standing.get(key) ?? (standing.set(key, { frame: new Sheet(), panels: new Panels(), screens: new Sheet() }), standing.get(key)!)
+  // The streets: asphalt from curb to curb, a gutter and a curb along it, and the walk behind.
+  for (const { c, s, r, h } of data.roads) for (const [key, part] of cut(open(r), (h ?? []).map(open))) for (const [a, b, d] of part) lie(key).tri([a[0], levels.road, a[1]], [b[0], levels.road, b[1]], [d[0], levels.road, d[1]], c, number(made[s] ?? 'asphalt'))
+  for (const line of data.kerbs) {
+    const points = open(line)
+    const s = lie(seat(line))
+    s.ribbon(points, 0.62, levels.road + 0.008, '#c3beb1', number('concrete'))
+    s.ribbon(points, 0.17, levels.road + 0.09, '#d8d3c6', number('concrete'))
+  }
+  for (const { w, c, p } of data.walks) lie(seat(p)).ribbon(open(p), w / 10, levels.walk, c ?? '#cfcabd', number('concrete'))
+  for (const { c, p } of data.marks)
+    for (let i = 0; i + 4 < p.length; i += 5) {
+      const [x, z, dx, dz, w] = p.slice(i, i + 5).map((v) => v / 100)
+      lie(Math.floor(x / square) + ':' + Math.floor(z / square)).ribbon([[x, z], [x + dx, z + dz]], w, levels.road + 0.016, c)
+    }
+  for (const { u, s, c, r, h } of data.paving) lie(seat(r)).flat(open(r), (h ?? []).map(open), levels[u] ?? 0.58, c, number(made[s] ?? 'concrete'))
+  for (const p of data.pools) {
+    pool(lie(seat(p.r)), p)
+    if (p.g) cage(up(seat(p.r)).frame, up(seat(p.r)).screens, p.g)
+  }
+  for (const { c, p } of data.stalls)
+    for (const [x0, z0, x1, z1] of p) {
+      const long = Math.hypot(x1 - x0, z1 - z0) || 1
+      const [ox, oz] = [((z1 - z0) / long) * 0.055, ((x0 - x1) / long) * 0.055]
+      const [a, b]: XY[] = [[x0 / 10, z0 / 10], [x1 / 10, z1 / 10]]
+      lie(seat([x0, z0])).quad([a[0] - ox, 0.6, a[1] - oz], [a[0] + ox, 0.6, a[1] + oz], [b[0] + ox, 0.6, b[1] + oz], [b[0] - ox, 0.6, b[1] - oz], c)
+    }
+  for (const b of data.barriers) if (b.k !== 'hedge' && b.k !== 'seawall' && b.p.length >= 4) stand(up(seat(b.p)).frame, up(seat(b.p)).panels, b)
+
+  const matt = surfaced(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }))
+  const woven = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, depthWrite: false })
+  woven.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 weave;\nvarying vec3 vWeave;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWeave = weave;')
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWeave;').replace('#include <color_fragment>', '#include <color_fragment>' + see)
+  }
+  woven.customProgramCacheKey = () => 'atlas-fences'
+  const mesh = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false })
+  const flats: T.Mesh[] = [],
+    uprights: T.Group[] = []
+  for (const sheet of lying.values()) {
+    if (sheet.empty) continue
+    const m = new T.Mesh(sheet.geometry(), matt)
+    m.receiveShadow = true
+    group.add(m)
+    flats.push(m)
+  }
+  for (const { frame, panels, screens } of standing.values()) {
+    const g = new T.Group()
+    if (!frame.empty) {
+      const m = new T.Mesh(frame.geometry(), matt)
+      m.castShadow = m.receiveShadow = true
+      g.add(m)
+    }
+    if (panels.positions.length) {
+      const m = new T.Mesh(panels.geometry(), woven)
+      m.renderOrder = 2
+      g.add(m)
+    }
+    if (!screens.empty) {
+      const m = new T.Mesh(screens.geometry(), mesh)
+      m.renderOrder = 2
+      g.add(m)
+    }
+    g.visible = false
+    group.add(g)
+    uprights.push(g)
+  }
+  let near = false
+  return {
+    group,
+    /** The outlines of all of it, in scene metres: nothing is planted on them. */
+    covered: [...data.paving.filter((p) => p.s !== 'turf').map((p) => open(p.r)), ...data.pools.map((p) => inward(open(p.r), -0.4))],
+    /** Fences, walls and cages are thinner than a pixel over a wide view, and are drawn only in a close one. True when that changed. */
+    detail(close: boolean) {
+      if (close === near) return false
+      near = close
+      for (const g of uprights) g.visible = close
+      return true
+    },
+    dispose() {
+      group.traverse((o) => o instanceof T.Mesh && o.geometry.dispose())
+      matt.dispose()
+      woven.dispose()
+      mesh.dispose()
+    },
+  }
+}
+
+/** The hedges of the survey, cut into lengths for the greenery to plant (flora.ts). */
+export function hedgerows(list: Barrier[], longest = 4): Plant[] {
+  const out: Plant[] = []
+  for (const b of list) {
+    if (b.k !== 'hedge') continue
+    const line = open(b.p)
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [a, c] = [line[i], line[i + 1]]
+      const long = Math.hypot(c[0] - a[0], c[1] - a[1])
+      if (long < 0.3) continue
+      const n = Math.max(1, Math.ceil(long / longest))
+      for (let k = 0; k < n; k++) {
+        const t = (k + 0.5) / n
+        const [x, z] = [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]
+        out.push({ kind: 'hedge', x, z, size: long / n + 0.12, tall: b.t / 10, wide: (b.w ?? 9) / 10, turn: -Math.atan2(c[1] - a[1], c[0] - a[0]), tone: chance(Math.round(x * 10), Math.round(z * 10), 3) })
+      }
+    }
+  }
+  return out
+}
+
+/**
+ * The colour of the grass over the whole island as one small picture, a texel to a cell of the
+ * survey, for the land to be drawn with: no lawn is quite its neighbour's green. Cells where no
+ * grass was read take the tone of those round them.
+ */
+export function lawnTones(lawns: NonNullable<Grounds['lawns']>, base: string) {
+  const { across, down, tones } = lawns
+  const n = across * down
+  const values = new Float32Array(n * 3),
+    known = new Uint8Array(n)
+  for (let i = 0; i < n; i++) {
+    const hex = tones.slice(i * 6, i * 6 + 6)
+    if (hex.startsWith('.')) continue
+    known[i] = 1
+    for (let k = 0; k < 3; k++) values[i * 3 + k] = parseInt(hex.slice(k * 2, k * 2 + 2), 16)
+  }
+  const usualTone = [0, 1, 2].map((k) => part(base, k))
+  // Spread the read tones into the cells beside them, a ring at a time.
+  for (let round = 0; round < 6; round++) {
+    const next: [number, number, number, number][] = []
+    for (let i = 0; i < n; i++) {
+      if (known[i]) continue
+      let count = 0
+      const sum = [0, 0, 0]
+      for (const j of [i - 1, i + 1, i - across, i + across]) {
+        if (j < 0 || j >= n || !known[j]) continue
+        count++
+        for (let k = 0; k < 3; k++) sum[k] += values[j * 3 + k]
+      }
+      if (count) next.push([i, sum[0] / count, sum[1] / count, sum[2] / count])
+    }
+    for (const [i, r, g, b] of next) {
+      known[i] = 1
+      values.set([r, g, b], i * 3)
+    }
+  }
+  const data = new Uint8Array(n * 4)
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 3; k++) data[i * 4 + k] = known[i] ? values[i * 3 + k] : usualTone[k]
+    data[i * 4 + 3] = 255
+  }
+  const map = new T.DataTexture(data, across, down, T.RGBAFormat, T.UnsignedByteType)
+  map.magFilter = map.minFilter = T.LinearFilter
+  map.colorSpace = T.SRGBColorSpace
+  map.needsUpdate = true
+  return map
+}
+
+/**
+ * Lays the surveyed greens over the land: the grass takes the tone of its own part of the island,
+ * and keeps the mottle it is drawn with. The seawall and its cap are left as they are. Earlier
+ * years draw their own land, so this is today's grass only.
+ */
+export function lawned(terrain: T.Mesh, lawns: NonNullable<Grounds['lawns']>) {
+  const tones = { value: lawnTones(lawns, '#a9b67c') }
+  const frame = { value: new T.Vector4(lawns.west, lawns.north, 1 / (lawns.size * lawns.across), 1 / (lawns.size * lawns.down)) }
+  const material = terrain.material as T.MeshLambertMaterial
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { lawnTones: tones, lawnFrame: frame })
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLawn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLawn = position;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vLawn;\nuniform sampler2D lawnTones;\nuniform vec4 lawnFrame;')
+      .replace(
+        '#include <color_fragment>',
+        `float lawnGrass = step(abs(vLawn.y - 0.5), 0.004);
+vec3 lawnTone = texture2D(lawnTones, (vLawn.xz - lawnFrame.xy) * lawnFrame.zw).rgb;
+diffuseColor.rgb *= mix(vColor.rgb, lawnTone, lawnGrass);`,
+      )
+  }
+  material.customProgramCacheKey = () => 'atlas-lawns'
+  material.needsUpdate = true
+  // Let go of with the land it is laid on.
+  terrain.geometry.addEventListener('dispose', () => tones.value.dispose())
+}

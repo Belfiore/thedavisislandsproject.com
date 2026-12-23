@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from 'three'
 import { local, type AtlasData } from '../src/atlas/geo'
-import { dispose, earth, geometry } from '../src/atlas/geometry'
+import { dispose, earth, geometry, undergrowth } from '../src/atlas/geometry'
 import { chance, crown, flora, placing, planting, type Grounds, type Plant, type XY } from '../src/atlas/flora'
 import { afloat, craft, fixed, fuelDock, harbour, hoistQuay, lengths, marina, moorings, rampPiers, spines, trailerPark } from '../src/atlas/marina'
 import { shoreField, waterLevel } from '../src/atlas/water'
@@ -347,7 +347,8 @@ test('greenery is instanced: one mesh a kind and level of detail, detailed only 
 })
 
 test('the island is planted within a budget, with lawns and asphalt under it, and no tree is planted by rule', () => {
-  const { greenery, town, terrain } = geometry(atlas, shore)
+  const { town, terrain } = geometry(atlas)
+  const greenery = undergrowth(atlas, shore)
   const { oak = 0, sabal = 0, royal = 0, shrub = 0, hedge = 0 } = greenery.counts
   // Every tree comes from the lidar (tests/looks.test.ts). The rule is left the shrubs and hedges it cannot tell.
   assert.equal(oak + sabal + royal, 0)
