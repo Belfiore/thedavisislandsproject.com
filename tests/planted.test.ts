@@ -44,9 +44,21 @@ test('no shrub by rule stands where the survey found one', () => {
   assert.ok(shrubs.every(([x, z]: number[]) => Math.hypot(x - 60, z + 6) > 40))
 })
 
+test('shrubs along a wall stand in runs of one kind and touch', () => {
+  const long = { ...house, ring: [0, 0, 400, 0, 400, 100, 0, 100], drive: undefined, path: undefined }
+  const { shrubs } = planted({ houses: [long], paved: [], others: [long.ring], trees: [] })
+  const front = (shrubs as number[][]).filter(([, z]) => z < 0).sort((a, b) => a[0] - b[0])
+  const pairs = front.slice(1).map((b, i) => [front[i], b])
+  assert.ok(front.length > 20, `${front.length} shrubs on 40 m`)
+  assert.ok(pairs.filter(([a, b]) => b[0] - a[0] <= a[3] + b[3] + 1).length > pairs.length * 0.8, 'most of them touch')
+  assert.ok(pairs.filter(([a, b]) => a[4] === b[4]).length > pairs.length * 0.6, 'the next is mostly of the same kind')
+  assert.ok(new Set(front.map((s) => s[4])).size > 1, 'and there is more than one kind')
+})
+
 test('the island has beds along its fronts, whole figures each', () => {
   const { strips, shrubs } = grounds.planting!
   assert.ok(strips.length % 8 === 0 && strips.length / 8 > 3000, `${strips.length / 8} strips`)
-  assert.ok(shrubs.length % 4 === 0 && shrubs.length / 4 > 8000 && shrubs.length / 4 < 24000, `${shrubs.length / 4} shrubs`)
+  // Five figures a shrub since each says its kind. Every one costs time to draw: there were 18314 when they stood apart.
+  assert.ok(shrubs.length % 5 === 0 && shrubs.length / 5 > 8000 && shrubs.length / 5 < 16000, `${shrubs.length / 5} shrubs`)
   assert.ok([...strips, ...shrubs].every(Number.isFinite))
 })

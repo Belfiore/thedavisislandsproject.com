@@ -280,18 +280,20 @@ if (grown) {
   const green = (tone) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(tone.slice(i, i + 2), 16) / 12) * 12).toString(16).padStart(2, '0')).join('')
   // Read as plants by the lidar, and seen on the aerial to be the small roofs of outbuildings-2026.json they stand in.
   const roofed = new Set(['tre-1798--10950', 'tre--705--5096', 'tre-1836--3698', 'tre-3526--946', 'tre-3617--84', 'tre--2122-762', 'tre-1623-1982', 'tre-7200-2694'])
+  // The kinds and the colors of a few trees, corrected by eye, and what stands in the lidar and was not told apart there.
+  const hand = read('grounds-by-hand-2026.json')
   // Those a photograph shows to be something else, each with its reason. The file has rows of other kinds too.
-  const misread = new Set((read('grounds-by-hand-2026.json')?.misread ?? []).map((row) => row.id))
-  // The kinds of a few trees, corrected by eye.
-  const kindOf = new Map((read('grounds-by-hand-2026.json')?.plants ?? []).map((row) => (assert.ok(row.why && row.source && levels.includes(row.confidence), `${row.id}: no provenance`), [row.id, row.kind])))
-  for (const t of grown.trees) {
+  const misread = new Set((hand?.misread ?? []).map((row) => row.id))
+  const seen = new Map((hand?.plants ?? []).map((row) => (assert.ok(row.why && row.source && levels.includes(row.confidence), `${row.id}: no provenance`), [row.id, { ...(row.kind ? { kind: row.kind } : {}), ...(row.tone ? { tone: row.tone } : {}) }])))
+  for (const found of [...grown.trees, ...(hand?.grown ?? [])]) {
+    const t = { ...found, ...seen.get(found.id) }
     if (roofed.has(t.id) || misread.has(t.id)) continue
     assert.ok(t.source && levels.includes(t.confidence), `${t.id}: no provenance`)
     const at = metres(lonLat(t.at, t.id))
     if (!land.some((ring) => inside(at, ring) || beside(at, ring, 6))) continue
     // How far the foot of a leaning tree stands from the middle of its crown, where the lidar shows the trunk.
     const foot = t.trunk ? metres(lonLat(t.trunk, t.id)).map((n, k) => Math.round((n - at[k]) * 10)) : []
-    plants.push([...at, t.height, t.radius, t.base ?? 0].map((n) => Math.round(n * 10)).concat(place(species, kindOf.get(t.id) ?? t.kind), t.tone ? place(greens, green(t.tone)) : -1, foot.some(Boolean) ? foot : []))
+    plants.push([...at, t.height, t.radius, t.base ?? 0].map((n) => Math.round(n * 10)).concat(place(species, t.kind), t.tone ? place(greens, green(t.tone)) : -1, foot.some(Boolean) ? foot : []))
   }
 }
 // The street survey rules between the shopfronts of East Davis (src/atlas/street/route.ts): its own trees stand there.

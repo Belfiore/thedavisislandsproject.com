@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { ShapeUtils, Vector2 } from 'three'
-import { chance, inside, parked } from './parked.mjs'
+import { box, chance, filed, inside, parked } from './parked.mjs'
 import { planted } from './planted.mjs'
 import { bedded } from './bedded.mjs'
 
@@ -38,6 +38,7 @@ const vouched = (row, what) => {
 const hex = (value, what) => (assert.match(value, /^#[0-9a-f]{6}$/i, what), value.toLowerCase())
 // Rows that a look at the photographs has shown to be something else, or that a building's own model draws.
 const misread = new Set((byHand?.misread ?? []).map((row) => (assert.ok(row.why, `${row.id} says why it is left out`), vouched(row, 'left out').id)))
+const own = (kind) => (byHand?.[kind] ?? []).map((row) => vouched(row, kind))
 for (const file of [ground, fences]) for (const [kind, list] of Object.entries(file ?? {})) if (Array.isArray(list)) file[kind] = list.filter((row) => !misread.has(row.id))
 // The small roofs of outbuildings-2026.json: what stands on their outlines or fills them is the same thing read a second time.
 const roofs = (read('outbuildings-2026.json')?.buildings ?? []).map((b) => ({ over: b.over, r: ring(b.footprint.ring) }))
@@ -73,16 +74,36 @@ const middle = (r) => {
   return n ? [x / 3 / n, z / 3 / n] : [r[0], r[1]]
 }
 const traced = (r) => areas.some((a) => inside(a, ...(r.length > 4 ? middle(r) : [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2])))
+// The rows of the streets have no names: what a place shows to be wrong there is left out by the outline of the place and
+// the lists it is `of`, a line where its middle lies in it.
+const struck = own('cleared').map((row) => (assert.ok(row.why && row.of.length, `${row.id} says what is left out there, and why`), { id: row.id, of: new Set(row.of), r: ring(row.ring, 10), hits: 0 }))
+const stands = (name, line) => !struck.some((place) => place.of.has(name) && inside(place.r, ...along(line)) && ++place.hits)
+/** The place half way along a line of [x, z] pairs run together. */
+const along = (p) => {
+  const steps = []
+  for (let i = 0; i + 3 < p.length; i += 2) steps.push(Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]))
+  let left = steps.reduce((n, v) => n + v, 0) / 2
+  for (const [k, long] of steps.entries()) {
+    if (left <= long && long) return [0, 1].map((n) => p[k * 2 + n] + ((p[k * 2 + 2 + n] - p[k * 2 + n]) * left) / long)
+    left -= long
+  }
+  return [p[0], p[1]]
+}
 /** The rows of one kind, each with how fine its places are: the script's outside the areas, and those traced by hand. */
 const both = (kind, place = 'ring') => [...(ground?.[kind] ?? []).filter((row) => !traced(ring(row[place]))).map((row) => [row, 1]), ...(byHand?.[kind] ?? []).map((row) => [row, 10])]
+// What is planted in the middle of a piece of the script's paving, by the name of the piece.
+const isles = Object.groupBy(own('islands'), (row) => row.in)
+for (const name of Object.keys(isles)) assert.ok(ground.paving.some((row) => row.id === name), `${name} is in no file`)
 const paving = both('paving').flatMap(([row, fine]) => {
   vouched(row, 'paving')
   const r = ring(row.ring, fine)
   if (r.length < 6) return []
-  const holes = (row.holes ?? []).map((h) => ring(h, fine)).filter((h) => h.length >= 6)
+  // A bed that was traced takes the place of the gaps the script left where it lies.
+  const isle = (isles[row.id] ?? []).map((one) => ring(one.ring, 10))
+  const holes = [...(row.holes ?? []).map((h) => ring(h, fine)).filter((h) => h.length >= 6 && !isle.some((one) => inside(one, ...middle(h)))), ...isle]
   // The strips between its slabs, and the bands laid across it: the width in whole centimetres.
   const joints = [row.joints ?? []].flat().map((j) => ({ c: hex(j.color, row.id), w: Math.round(j.width * 100), l: j.lines.map((l) => flat(l, 10)).filter((l) => l.length >= 4) })).filter(({ w, l }) => w > 0 && l.length)
-  return [{ u: row.use, s: row.surface, c: hex(row.color, row.id), r, ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }]
+  return [{ u: row.use, s: row.surface, c: hex(row.color, row.id), r, ...(row.over ? { o: 1 } : {}), ...(holes.length ? { h: holes } : {}), ...(joints.length ? { j: joints } : {}) }]
 })
 const pools = both('pools').flatMap(([row, fine]) => {
   vouched(row, 'pool')
@@ -121,28 +142,38 @@ const beds = (byHand?.beds ?? []).flatMap((row) => {
   const holes = (row.holes ?? []).map((h) => ring(h, 10)).filter((h) => h.length >= 6)
   return r.length < 6 ? [] : [{ k: row.cover, c: hex(row.color, row.id), r, ...(holes.length ? { h: holes } : {}), plants: row.plants }]
 })
-const barriers = (fences?.barriers ?? []).flatMap((row) => {
+const barriers = [...(fences?.barriers ?? []).map((row) => [row, 1]), ...own('barriers').map((row) => [row, 10])].flatMap(([row, fine]) => {
   vouched(row, 'barrier')
-  const p = flat(row.line)
-  if (p.length < 4 || eave(row)) return []
+  const p = flat(row.line, fine)
+  if (p.length < 4 || (fine === 1 && eave(row))) return []
   return [{ k: row.kind, m: row.material, t: Math.max(3, Math.round(row.height * 10)), ...(row.width >= 0.12 ? { w: Math.round(row.width * 10) } : {}), ...(row.color ? { c: hex(row.color, row.id) } : {}), p }]
 })
+/** The single white posts of a gateway, five figures each: east and south, height and width in decimetres, and the bearing of a side. The tones stand apart. */
+const pillars = Object.entries(Object.groupBy(own('pillars'), (row) => hex(row.color, row.id))).map(([c, list]) => ({ c, p: list.flatMap((row) => [...flat([row.at], 10), Math.round(row.height * 10), Math.round(row.width * 10), Math.round(row.turn ?? 0)]) }))
+/** Small roofs on posts over a gate: the outline, the height of the top and the color. */
+const lychgates = own('gateways').map((row) => ({ c: hex(row.color, row.id), r: ring(row.ring, 10), h: Math.round(row.height * 10) }))
 /** The rows of a list of the streets, whose provenance stands once at its head or in every row. */
 const rows = (name) => {
   const list = streets?.[name]
   if (!list) return []
   const all = Array.isArray(list) ? list : list.rows
   for (const row of all) vouched({ source: list.source, date: list.date, confidence: list.confidence, ...row }, name)
-  return all
+  return [...all.filter((row) => !row.line || stands(name, flat(row.line, 10))), ...own(name)]
 }
+// The tone of a street where it was read again by eye, by a place on the piece it is the tone of.
+const tones = own('tones').map((row) => ({ id: row.id, at: flat([row.at]), c: hex(row.color, row.id) }))
 // The streets: the carriageway as outlines, and the curbs and sidewalks along it as lines.
 const roads = rows('roads').flatMap((row) => {
   const r = ring(row.ring)
   const holes = (row.holes ?? []).map((r) => ring(r)).filter((h) => h.length >= 6)
-  return r.length < 6 ? [] : [{ c: hex(row.color ?? '#8f8a80', 'road'), s: row.surface ?? 'asphalt', r, ...(holes.length ? { h: holes } : {}) }]
+  const read = tones.find(({ at }) => inside(r, ...at) && !holes.some((h) => inside(h, ...at)))
+  return r.length < 6 ? [] : [{ c: read?.c ?? hex(row.color ?? '#8f8a80', 'road'), ...(read ? { o: 1 } : {}), s: row.surface ?? 'asphalt', r, ...(holes.length ? { h: holes } : {}) }]
 })
-const kerbs = rows('kerbs').map((row) => flat(row.line)).filter((p) => p.length >= 4)
-const walks = [...rows('sidewalks'), ...rows('paths')].map((row) => ({ w: Math.round((row.width ?? 1.5) * 10), ...(row.color ? { c: hex(row.color, 'path') } : {}), p: flat(row.line) })).filter(({ p }) => p.length >= 4)
+for (const { id, at } of tones) assert.ok(roads.some(({ o, r }) => o && inside(r, ...at)), `${id} lies on a street`)
+const kerbs = rows('kerbs').map((row) => flat(row.line, row.id ? 10 : 1)).filter((p) => p.length >= 4)
+/** The flat bands of concrete along a street, where they were traced: they run on past a driveway, where a curb is dropped. */
+const gutters = own('gutters').map((row) => ({ c: hex(row.color, row.id), w: Math.round(row.width * 100), p: flat(row.line, 10) }))
+const walks = [...rows('sidewalks'), ...rows('paths')].map((row) => ({ w: Math.round((row.width ?? 1.5) * 10), ...(row.color ? { c: hex(row.color, 'path') } : {}), p: flat(row.line, row.id ? 10 : 1) })).filter(({ p }) => p.length >= 4)
 // The arrows on the lanes, as outlines to fill: tenths of a decimetre, for their heads are a hand wide.
 const arrows = rows('arrows').map((row) => {
   assert.ok(['left', 'right', 'ahead', 'bicycle'].includes(row.turn), `unknown arrow ${row.turn}`)
@@ -157,6 +188,8 @@ const marks = Object.entries(Object.groupBy(rows('paint'), (row) => row.color)).
     return [x, z, Math.round((c + 82.458) * 9843257) - x, Math.round((27.922 - d) * 11081818) - z, Math.round(row.width * 100)]
   }),
 }))
+
+for (const { id, hits } of struck) assert.ok(hits, `${id} leaves something out`)
 
 /** Twice the area of a flat ring, positive where it runs clockwise as the map is seen from above. */
 const twice = (r) => {
@@ -216,13 +249,137 @@ const docks = (ground?.docks ?? []).filter((row) => !row.lost).flatMap((row) => 
 })
 // The street lamps, the utility poles and the lines between them.
 const dm = (v) => Math.round(v * 10)
-const lamps = Object.entries(Object.groupBy(lines26?.lamps ?? [], (row) => vouched(row, 'lamp').kind)).map(([k, list]) => ({ k, p: list.flatMap((row) => [...flat([row.at]), dm(row.height), Math.round(row.arm)]) }))
-const poles = (lines26?.poles ?? []).flatMap((row) => (vouched(row, 'pole'), [...flat([row.at]), dm(row.height), Math.round(row.turn), (row.crossarm ? 1 : 0) + (row.transformer ? 2 : 0)]))
-const wires = (lines26?.spans ?? []).flatMap((row) => (vouched(row, 'line'), [...flat([row.line[0]]), dm(row.heights[0]), ...flat([row.line[1]]), dm(row.heights[1]), dm(row.sag)]))
+// Many a pole was read by its top or by the lamp on its arm, which lean out over the street, so that it stood in the
+// carriageway. Its foot is behind the curb: at the nearest place that is on no street, and half a metre farther on.
+const streetsNear = filed(roads, (r) => r.r)
+const inStreet = (x, z) => streetsNear(x, z).some(({ r, h = [] }) => inside(r, x, z) && !h.some((hole) => inside(hole, x, z)))
+const shifts = own('moved').map((row) => ({ at: flat([row.from], 10), to: flat([row.to], 10) }))
+const footOf = ([x, z]) => {
+  const known = shifts.find(({ at }) => Math.hypot(at[0] - x, at[1] - z) < 15)
+  if (known) return known.to
+  if (!inStreet(x, z)) return
+  for (let r = 1; r <= 75; r++)
+    for (let k = 0; k < 24; k++) {
+      const [c, s] = [Math.cos((k * Math.PI) / 12), Math.sin((k * Math.PI) / 12)]
+      if (!inStreet(x + c * r, z + s * r) && !inStreet(x + c * (r + 5), z + s * (r + 5))) return [x + c * (r + 5), z + s * (r + 5)].map(Math.round)
+    }
+}
+const moved = []
+for (const row of [...(lines26?.poles ?? []), ...(lines26?.lamps ?? [])]) {
+  const at = flat([row.at])
+  const to = !moved.some((m) => Math.hypot(m.at[0] - at[0], m.at[1] - at[1]) < 3) && footOf(at)
+  if (to) moved.push({ at, to })
+}
+/** Where a pole, a lamp or the end of a line is drawn. */
+const foot = (place) => {
+  const at = flat([place])
+  return moved.find((m) => Math.hypot(m.at[0] - at[0], m.at[1] - at[1]) < 15)?.to ?? at
+}
+/** The way the arm of a lamp points: over the street, so toward the place it was read at where its pole was moved from there. */
+const armOf = ({ at, arm }) => {
+  const [[x0, z0], [x1, z1]] = [flat([at]), foot(at)]
+  const [dx, dz] = [x0 - x1, z0 - z1]
+  const a = (arm * Math.PI) / 180
+  return Math.round(dx * Math.sin(a) - dz * Math.cos(a) >= 0 ? arm : (Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360
+}
+const lamps = Object.entries(Object.groupBy(lines26?.lamps ?? [], (row) => vouched(row, 'lamp').kind)).map(([k, list]) => ({ k, p: list.flatMap((row) => [...foot(row.at), dm(row.height), armOf(row)]) }))
+const poles = (lines26?.poles ?? []).flatMap((row) => (vouched(row, 'pole'), [...foot(row.at), dm(row.height), Math.round(row.turn), (row.crossarm ? 1 : 0) + (row.transformer ? 2 : 0)]))
+const wires = (lines26?.spans ?? []).flatMap((row) => (vouched(row, 'line'), [...foot(row.line[0]), dm(row.heights[0]), ...foot(row.line[1]), dm(row.heights[1]), dm(row.sag)]))
 
-// Cars in the drives: dressing, stood only where one fits.
 const built = ['scene', 'island'].flatMap((name) => JSON.parse(readFileSync(`src/content/${name}.generated.json`, 'utf8')).buildings.map((b) => ({ ...b.look, id: b.id, ring: ring(b.ring) })))
 const houses = built.map((b) => b.ring)
+// Where a drive, a walk or a terrace ends at a house it runs on under its wall. An outline is the edge of the roof, and the
+// wall stands up to 0.8 m inside it: a drive that ended at the outline, or a little short of it, left a strip of grass
+// before the garage door. The end is drawn out along the sides it has, so that neither its width nor its line changes.
+const housesNear = filed(houses, (r) => r)
+const under = 11
+/** How far a place is out from the nearest wall of a house (less than nothing within), and the way in, or nothing where none is near. */
+const wallAt = (x, z, reach) => {
+  let best
+  for (const r of housesNear(x, z)) {
+    const way = Math.sign(twice(r)) || 1
+    let near
+    for (let i = 0; i < r.length; i += 2) {
+      const [ax, az, dx, dz] = [r[i], r[i + 1], r[(i + 2) % r.length] - r[i], r[(i + 3) % r.length] - r[i + 1]]
+      const long = Math.hypot(dx, dz)
+      if (long < 4) continue
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / long / long))
+      const far = Math.hypot(x - ax - dx * t, z - az - dz * t)
+      if (!near || far < near.far) near = { far, n: [(-dz / long) * way, (dx / long) * way] }
+    }
+    if (!near) continue
+    const d = inside(r, x, z) ? -near.far : near.far
+    if (d <= reach && d > -under && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, n: near.n }
+  }
+  return best
+}
+let drawnOut = 0
+for (const one of paving) {
+  if (!['driveway', 'walk', 'patio', 'pool-deck', 'service'].includes(one.u) || one.o) continue
+  const { r } = one
+  const count = r.length / 2
+  const reach = one.u === 'driveway' ? 20 : 8
+  const found = Array.from({ length: count }, (_, i) => wallAt(r[i * 2], r[i * 2 + 1], reach))
+  if (!found.some(Boolean)) continue
+  const out = [...r],
+    done = new Set()
+  /** The way a side runs that comes to corner `i` from the one side or the other: from a corner far enough back to tell. */
+  const coming = (i, step) => {
+    for (let k = 1; k < count; k++) {
+      const j = (((i + step * k) % count) + count) % count
+      const [dx, dz] = [r[i * 2] - r[j * 2], r[i * 2 + 1] - r[j * 2 + 1]]
+      const long = Math.hypot(dx, dz)
+      if (long > 5) return [dx / long, dz / long]
+    }
+    return [0, 0]
+  }
+  found.forEach((wall, i) => {
+    if (!wall) return
+    const [c, s, square] = [coming(i, -1), coming(i, 1)].map(([c, s]) => [c, s, c * wall.n[0] + s * wall.n[1]]).sort((a, b) => b[2] - a[2])[0]
+    // A side that runs along the wall is left where it is, and so is one that comes from afar at a slant.
+    if (square < (wall.d > 8 ? 0.9 : 0.6)) return
+    const by = (under + wall.d) / square
+    out[i * 2] += c * by
+    out[i * 2 + 1] += s * by
+    done.add(i)
+  })
+  // What lies between two corners that were drawn out goes with them.
+  for (let round = 0; round < 4 && done.size; round++)
+    found.forEach((wall, i) => {
+      if (!wall || done.has(i) || wall.d > 8 || !done.has((i + 1) % count) && !done.has((i + count - 1) % count)) return
+      const [a, b] = [coming(i, -1), coming(i, 1)]
+      if (Math.max(Math.abs(a[0] * wall.n[0] + a[1] * wall.n[1]), Math.abs(b[0] * wall.n[0] + b[1] * wall.n[1])) > 0.5) return
+      out[i * 2] += wall.n[0] * (under + wall.d)
+      out[i * 2 + 1] += wall.n[1] * (under + wall.d)
+      done.add(i)
+    })
+  const drawn = out.map((v, i) => (done.has(i >> 1) ? Math.round(v * 10) / 10 : v))
+  const [was, now] = [Math.abs(twice(r)), Math.abs(twice(drawn))]
+  // Nor does it run over a bed that was traced there.
+  const over = () => beds.some((b) => {
+    const [x0, z0, x1, z1] = box(b.r)
+    for (let i = 0; i < r.length; i += 2)
+      if (done.has(i / 2) && drawn[i] > x0 - 30 && drawn[i] < x1 + 30 && drawn[i + 1] > z0 - 30 && drawn[i + 1] < z1 + 30)
+        for (let x = x0 + 1; x < x1; x += 2) for (let z = z0 + 1; z < z1; z += 2) if (inside(b.r, x, z) && inside(drawn, x, z) && !inside(r, x, z)) return true
+  })
+  if (!done.size || now < was || now > was * 1.6 || !sound({ ...one, r: drawn }) || over()) continue
+  one.r = drawn
+  drawnOut += done.size
+}
+// A cage stands on its deck, and the deck reaches its foot on every side: what lies under the most of it lies under all of it.
+for (const { g } of pools) {
+  if (!g) continue
+  const [x0, z0, x1, z1] = g.r.reduce(([a, b, c, d], v, i) => (i % 2 ? [a, Math.min(b, v), c, Math.max(d, v)] : [Math.min(a, v), b, Math.max(c, v), d]), [Infinity, Infinity, -Infinity, -Infinity])
+  const decks = paving.filter((p) => ['pool-deck', 'patio'].includes(p.u) && p.r.some((v, i) => !(i % 2) && v > x0 - 100 && v < x1 + 100 && p.r[i + 1] > z0 - 100 && p.r[i + 1] < z1 + 100))
+  const hits = new Map()
+  for (let x = x0; x < x1; x += 5) for (let z = z0; z < z1; z += 5) if (inside(g.r, x, z)) for (const p of decks) if (inside(p.r, x, z)) hits.set(p, (hits.get(p) ?? 0) + 1)
+  const deck = [...hits].sort((a, b) => b[1] - a[1])[0]?.[0]
+  if (deck) Object.assign(g, { c: deck.c, s: deck.s })
+}
+/** The cars that stood in the lots when the photograph was taken: where, how they lay, and about what they were. */
+const stood = own('cars').flatMap((row) => [...flat([row.at]), row.bearing, ['saloon', 'tall', 'pickup'].indexOf(row.body), row.paint])
+assert.ok(stood.every((v) => v !== -1), 'a car of an unknown body')
+// Cars in the drives: dressing, stood only where one fits.
 const cars = parked({ drives: paving.filter((p) => p.u === 'driveway').map((p) => p.r), houses, walks, kerbs, beds: paving.filter((p) => p.u === 'driveway').flatMap((p) => p.h ?? []) })
 
 // The beds along the fronts of the houses: dressing too, laid only where nothing else is known to be. The two places
@@ -241,6 +398,7 @@ const bushes = bedded({ beds, houses, trees: trees26 })
 const out = {
   roads: kept(roads, 'carriageways'),
   kerbs,
+  ...(gutters.length ? { gutters } : {}),
   walks,
   marks,
   arrows,
@@ -250,9 +408,11 @@ const out = {
   ...(decks.length ? { decks } : {}),
   ...(lawns ? { lawns } : {}),
   barriers,
+  ...(pillars.length ? { pillars } : {}),
+  ...(lychgates.length ? { gateways: lychgates } : {}),
   docks,
-  cars,
-  beds: kept(beds, 'beds').map(({ plants, ...bed }) => bed),
+  cars: [...cars, ...stood],
+  beds: kept(beds, 'beds').map(({ plants, ...bed }) => ({ ...bed, ...(plants !== 'none' && bed.k !== 'rock' ? { p: 1 } : {}) })),
   planting: { strips: planting.strips.flat(), shrubs: [...planting.shrubs, ...bushes].flat() },
   traced: areas,
   lamps,
@@ -263,4 +423,5 @@ writeFileSync('src/content/grounds.generated.json', JSON.stringify(out) + '\n')
 console.log(`Grounds · ${out.roads.length} carriageways · ${kerbs.length} curbs · ${walks.length} sidewalks · ${marks.reduce((n, m) => n + m.p.length / 5, 0)} painted strokes · ${arrows.length} arrows · ${out.paving.length} pieces of paving · ${out.pools.length} pools, ${out.pools.filter((p) => p.g).length} caged · ${barriers.length} fences, walls and hedges · ${docks.length} docks · ${cars.length / 5} cars in the drives`)
 console.log(`Beds · ${planting.strips.length} strips along the fronts of houses, ${planting.shrubs.length} shrubs in them`)
 if (areas.length) console.log(`By hand · ${areas.length} places · ${byHand.paving.length} pieces of paving, ${byHand.pools.length} pools, ${byHand.stalls.length} painted lines, ${decks.reduce((n, d) => n + d.p.length / 6, 0)} more on the roof of a parking deck · ${beds.length} beds with ${bushes.length} shrubs`)
+console.log(`Set right · ${drawnOut} corners of paving drawn out under a wall · ${moved.length} poles moved behind the curb · ${struck.length} places cleared of misread paint and curbs · ${pillars.reduce((n, l) => n + l.p.length / 5, 0)} pillars · ${stood.length / 5} cars seen in the lots`)
 console.log(`Lines · ${lamps.reduce((n, l) => n + l.p.length / 4, 0)} street lamps · ${poles.length / 5} utility poles · ${wires.length / 7} spans`)

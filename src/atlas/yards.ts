@@ -15,10 +15,12 @@ type XY = [number, number]
 type P = [number, number, number]
 /** The level of the lawns, and of what lies on them: each a finger over the last, so none fights another for one depth. */
 const lawn = 0.5
+/** What lies under shrubs that have grown together. */
+const shade = '#4d5a37'
 /** Pine bark and shredded hardwood, a season old. */
 const mulch = ['#7a6450', '#83694f', '#6f5d4c', '#8a7258', '#76614f']
-const levels = { patio: 0.56, 'pool-deck': 0.565, court: 0.57, plaza: 0.575, service: 0.58, parking: 0.585, driveway: 0.6, walk: 0.615, road: 0.63 }
-const made: Record<Paved, Finish> = { concrete: 'concrete', paver: 'paver', asphalt: 'asphalt', gravel: 'gravel', shell: 'gravel', brick: 'paver', tile: 'paver', wood: 'wood', sand: 'sand', turf: 'grass', clay: 'sand' }
+const levels = { patio: 0.56, 'pool-deck': 0.565, court: 0.57, plaza: 0.575, service: 0.58, parking: 0.585, driveway: 0.6, walk: 0.615, sidewalk: 0.609, road: 0.63, over: 0.634, gutter: 0.642 }
+const made: Record<Paved, Finish> = { concrete: 'concrete', paver: 'paver', asphalt: 'asphalt', gravel: 'gravel', shell: 'concrete', brick: 'paver', tile: 'paver', wood: 'wood', sand: 'sand', turf: 'grass', clay: 'sand' }
 /** The side of the squares the ground is cut into, in metres: a square out of the view costs nothing. */
 const square = 400
 /** How far the outlines drawn for the whole island may lie from the true ones, and the least area worth drawing there, in metres. */
@@ -109,17 +111,23 @@ class Sheet {
     this.tri(a, c, d, hex, made)
   }
   /** A level sheet over an outline and round its holes, facing up. */
-  flat(ring: XY[], holes: XY[][], y: number, hex: string, made = 0) {
+  flat(ring: XY[], holes: XY[][], y: number, hex: string, made = 0, inner = hex) {
     const all = [ring, ...holes].flat()
-    const paint = this.paint(hex)
+    // Round a hole it may shade over into another color.
+    const paints = [this.paint(hex), this.paint(inner)]
     // Wound so that its upper side is its front: a sheet seen from its back is lit as if from below.
     for (const [i, j, k] of T.ShapeUtils.triangulateShape(
       ring.map(([x, z]) => new T.Vector2(x, z)),
       holes.map((h) => h.map(([x, z]) => new T.Vector2(x, z))),
     )) {
       const up = (all[j][0] - all[i][0]) * (all[k][1] - all[i][1]) - (all[k][0] - all[i][0]) * (all[j][1] - all[i][1]) < 0
-      for (const at of up ? [i, j, k] : [i, k, j]) this.put([all[at][0], y, all[at][1]], [0, 1, 0], paint, made)
+      for (const at of up ? [i, j, k] : [i, k, j]) this.put([all[at][0], y, all[at][1]], [0, 1, 0], paints[at < ring.length ? 0 : 1], made)
     }
+  }
+  /** A level sheet with four corners, one color along its first side and another along the side across from it. */
+  fade(a: XY, b: XY, c: XY, d: XY, y: number, near: string, far: string, made = 0) {
+    const [one, two] = [this.paint(near), this.paint(far)]
+    for (const three of area([a, b, c, d]) > 0 ? [[c, b, a], [d, c, a]] : [[a, b, c], [a, c, d]]) for (const p of three) this.put([p[0], y, p[1]], [0, 1, 0], p === a || p === b ? one : two, made)
   }
   /** A level band along an open line, its bends mitred. */
   ribbon(points: XY[], wide: number, y: number, hex: string, made = 0) {
@@ -178,6 +186,17 @@ class Sheet {
       this.quad(c(a, -1, -1, high), c(b, 1, -1, high), c(b, 1, 1, high), c(a, -1, 1, high), cap, made)
     }
   }
+  /** A square block standing on its end, its sides turned by a bearing: its top and four sides. */
+  block(x: number, z: number, wide: number, low: number, high: number, hex: string, bearing = 0, made = 0) {
+    const [c, s] = [Math.cos((bearing * Math.PI) / 180), Math.sin((bearing * Math.PI) / 180)]
+    const at = (i: number, j: number, y: number): P => [x + ((i * c - j * s) * wide) / 2, y, z + ((i * s + j * c) * wide) / 2]
+    const round = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+    round.forEach(([i, j], k) => {
+      const [m, n] = round[(k + 1) % 4]
+      this.quad(at(i, j, low), at(m, n, low), at(m, n, high), at(i, j, high), hex, made)
+    })
+    this.quad(at(-1, 1, high), at(1, 1, high), at(1, -1, high), at(-1, -1, high), hex, made)
+  }
   get empty() {
     return !this.stuff.length
   }
@@ -192,27 +211,33 @@ class Sheet {
 }
 const number = (f: Finish) => stuffs.indexOf(f)
 
-/** A pool: the deck's coping round it, the tile line, and the water lying a hand below. */
+/** A tone for water that lies under the sky the finish of a pool lays over it, so that with it the water has the color that was read. */
+const undersky = (hex: string) => '#' + [0, 1, 2].map((i) => Math.round(clamp(part(hex, i) * 1.38 - 67, 8, 235)).toString(16).padStart(2, '0')).join('')
+/** The stone round a pool, 0.3 m wide. */
+const coping = '#d8cfbe'
+/**
+ * A pool: the coping round it as one band, and the water. Both are whole sheets, the water a finger over the stone that shows
+ * round it: a thin upright rim between them would be less than a pixel wide in every view, and flicker as a ring of dots.
+ */
 function pool(s: Sheet, p: Pool) {
   const ring = open(p.r)
   if (ring.length < 3) return
-  const lip = 0.7,
-    level = 0.645
-  const rim = inward(ring, -0.32)
-  const coping = '#dcd7cb',
-    water = poolTone(p.c)
-  s.flat(rim, [ring], lip, p.d ? lighter(p.d, 0.3) : coping, number('concrete'))
-  s.band(rim, lawn, lip, '#cfc5b2')
-  // The water shows its floor: pale over the steps at the edge, its own colour in the middle.
-  s.band(ring, level, lip, '#8fb9bd')
-  const shelf = inward(ring, Math.min(0.55, Math.sqrt(Math.abs(area(ring))) * 0.12))
-  const good = Math.abs(area(shelf)) > Math.abs(area(ring)) * 0.35 && Math.sign(area(shelf)) === Math.sign(area(ring))
+  const water = undersky(poolTone(p.c))
+  s.flat(inward(ring, -0.3), [], levels.walk + 0.008, coping, number('concrete'))
+  // The water shows its floor: a little paler over the shelf at the edge, and by degrees its own color toward the middle.
+  const level = levels.walk + 0.024
+  const deep = inward(ring, Math.min(1.1, Math.sqrt(Math.abs(area(ring))) * 0.17))
+  const good = Math.abs(area(deep)) > Math.abs(area(ring)) * 0.2 && Math.sign(area(deep)) === Math.sign(area(ring))
   if (good) {
-    s.flat(ring, [shelf], level, lighter(water, 0.28), number('pool'))
-    s.flat(shelf, [], level, water, number('pool'))
+    s.flat(ring, [deep], level, lighter(water, 0.16), number('pool'), water)
+    s.flat(deep, [], level, water, number('pool'))
   } else s.flat(ring, [], level, water, number('pool'))
 }
-const alloy = '#565149'
+const alloy = '#4a4640'
+/** Its members are two fingers thick. */
+const slender = 0.06
+/** The mesh between them, faint and gray. */
+const mesh = '#62665f'
 /** The screened cage over a pool: its posts and beams, and the screen between them on a sheet of its own. */
 function cage(frame: Sheet, screen: Sheet, { r, h }: NonNullable<Pool['g']>) {
   const ring = open(r)
@@ -228,15 +253,15 @@ function cage(frame: Sheet, screen: Sheet, { r, h }: NonNullable<Pool['g']>) {
     const on = (p: XY, q: XY, k: number): XY => [p[0] + ((q[0] - p[0]) * k) / bays, p[1] + ((q[1] - p[1]) * k) / bays]
     for (let k = 0; k < bays; k++) {
       const [p, q] = [on(a, b, k), on(d, c, k)]
-      frame.bar([p[0], lawn, p[1]], [p[0], eave, p[1]], 0.07, alloy)
-      frame.bar([p[0], eave, p[1]], [q[0], top, q[1]], 0.07, alloy)
+      frame.bar([p[0], lawn, p[1]], [p[0], eave, p[1]], slender, alloy)
+      frame.bar([p[0], eave, p[1]], [q[0], top, q[1]], slender, alloy)
     }
-    for (const y of [lawn + 0.9, eave]) frame.bar([a[0], y, a[1]], [b[0], y, b[1]], 0.06, alloy)
-    frame.bar([d[0], top, d[1]], [c[0], top, c[1]], 0.07, alloy)
-    screen.quad([a[0], lawn, a[1]], [b[0], lawn, b[1]], [b[0], eave, b[1]], [a[0], eave, a[1]], '#2f3331')
-    screen.quad([a[0], eave, a[1]], [b[0], eave, b[1]], [c[0], top, c[1]], [d[0], top, d[1]], '#2f3331')
+    for (const y of [lawn + 0.9, eave]) frame.bar([a[0], y, a[1]], [b[0], y, b[1]], slender, alloy)
+    frame.bar([d[0], top, d[1]], [c[0], top, c[1]], slender, alloy)
+    screen.quad([a[0], lawn, a[1]], [b[0], lawn, b[1]], [b[0], eave, b[1]], [a[0], eave, a[1]], mesh)
+    screen.quad([a[0], eave, a[1]], [b[0], eave, b[1]], [c[0], top, c[1]], [d[0], top, d[1]], mesh)
   }
-  screen.flat(flat, [], top, '#2f3331')
+  screen.flat(flat, [], top, mesh)
   // The beams of its roof run across its short way.
   const long = flat.reduce((best, p, i) => (Math.hypot(flat[(i + 1) % flat.length][0] - p[0], flat[(i + 1) % flat.length][1] - p[1]) > Math.hypot(flat[(best + 1) % flat.length][0] - flat[best][0], flat[(best + 1) % flat.length][1] - flat[best][1]) ? i : best), 0)
   const [a, b] = [flat[long], flat[(long + 1) % flat.length]]
@@ -251,7 +276,7 @@ function cage(frame: Sheet, screen: Sheet, { r, h }: NonNullable<Pool['g']>) {
       const k = p / (p - q)
       hits.push([flat[i][0] + (flat[(i + 1) % flat.length][0] - flat[i][0]) * k, flat[i][1] + (flat[(i + 1) % flat.length][1] - flat[i][1]) * k])
     }
-    if (hits.length === 2) frame.bar([hits[0][0], top, hits[0][1]], [hits[1][0], top, hits[1][1]], 0.07, alloy)
+    if (hits.length === 2) frame.bar([hits[0][0], top, hits[0][1]], [hits[1][0], top, hits[1][1]], slender, alloy)
   }
 }
 const part = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16)
@@ -324,13 +349,18 @@ class Panels {
   }
 }
 /** The tone each kind of fence has where none was read. */
-const usual: Record<string, string> = { 'chain-link': '#8f9592', windscreen: '#24493b', picket: '#f2efe6', stucco: '#e8dfcd', iron: '#23272a', wood: '#8f7355', vinyl: '#f1efe9', block: '#cdc8bd', balustrade: '#e9e2d2', hedge: '#4c6a35' }
+const usual: Record<string, string> = { 'chain-link': '#8f9592', windscreen: '#24493b', picket: '#f2efe6', stucco: '#e8dfcd', brick: '#a47e6b', iron: '#23272a', wood: '#8f7355', vinyl: '#f1efe9', block: '#cdc8bd', balustrade: '#e9e2d2', hedge: '#4c6a35' }
 
 /** Stands one fence or wall. Hedges are planted with the rest of the greenery instead (flora.ts). */
 function stand(s: Sheet, panels: Panels, b: Barrier) {
   const line = open(b.p)
   const hex = b.c ?? usual[b.m] ?? '#d9d3c5'
   const high = lawn + b.t / 10
+  if (b.m === 'brick') {
+    // Low and plain, a course of brick on edge along its top.
+    s.wall(line, (b.w ?? 3) / 10, lawn - 0.1, high, hex, number('paver'), darker(hex, 0.06))
+    return
+  }
   if (b.m === 'stucco' || b.m === 'block' || b.k === 'wall') {
     const wide = Math.max(0.15, (b.w ?? 2) / 10)
     s.wall(line, wide, lawn - 0.1, high - 0.08, hex, number(b.m === 'block' ? 'block' : 'stucco'))
@@ -400,25 +430,30 @@ const seat = (flat: Flat) => Math.floor(flat[0] / 10 / square) + ':' + Math.floo
 /**
  * Paving as it is drawn. The aerial's warm light is taken out of the reading, for the sun here adds its
  * own, and what was read in the shade of a building or a tree is no darker than the same thing is in the
- * sun: asphalt a gray, concrete a paler one, and brick and pavers their own color, deeper.
+ * sun: asphalt a gray, concrete a paler one, crushed shell nearly white, and brick and pavers their own dusty color.
  */
 export function laidAs(s: Paved, hex: string) {
   const rgb = [0, 1, 2].map((i) => part(hex, i))
   const grey = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11
   const spread = Math.max(...rgb) - Math.min(...rgb)
-  const [dim, low, high, own] = s === 'asphalt' ? [0.98, 92, 178, 0.35] : (s === 'brick' || s === 'paver') && spread > 24 ? [0.8, 70, 170, 1.15] : s === 'wood' || s === 'clay' || s === 'turf' || s === 'sand' ? [0.95, 70, 215, 1] : [0.98, 146, 226, 0.7]
+  const [dim, low, high, own] = s === 'asphalt' ? [0.98, 92, 178, 0.35] : s === 'shell' ? [1.03, 150, 242, 0.6] : (s === 'brick' || s === 'paver') && spread > 24 ? [0.93, 70, 190, 0.86] : s === 'wood' || s === 'clay' || s === 'turf' || s === 'sand' ? [0.95, 70, 215, 1] : [0.98, 146, 226, 0.7]
   const light = clamp(grey * dim, low, high)
   // The sun here is a little warm already, so a little of the photograph's yellow is taken out.
   const pale = clamp((light - 196) / 24, 0, 1)
   const lean = [1.004 - 0.016 * pale, 1, 1 + 0.022 * pale]
   return '#' + rgb.map((v, i) => Math.round(clamp((light + (v - grey) * own * (light / Math.max(grey, 40))) * lean[i], 0, 255)).toString(16).padStart(2, '0')).join('')
 }
-/** The water of a pool: a reading washed out by the glare on it is brought back toward blue-green. */
+/**
+ * The water of a pool: its own reading, for no two are one blue. Only a reading washed out by the glare on it is brought
+ * back toward blue-green, and one that is browner than water can be, as leaves and mesh over it make it, as far as it must.
+ */
 export function poolTone(hex: string) {
-  const [r, g, b] = [0, 1, 2].map((i) => part(hex, i))
-  const pale = clamp((r * 0.3 + g * 0.59 + b * 0.11 - 90) / 110, 0, 1)
-  const k = 0.35 + 0.4 * pale
-  return '#' + [r, g, b].map((v, i) => Math.round(v * (1 - k) + [74, 158, 166][i] * k).toString(16).padStart(2, '0')).join('')
+  const own = [0, 1, 2].map((i) => part(hex, i))
+  const pale = clamp((own[0] * 0.3 + own[1] * 0.59 + own[2] * 0.11 - 165) / 70, 0, 1)
+  const toward = (k: number) => own.map((v, i) => v * (1 - k) + [74, 158, 166][i] * k)
+  let k = 0.08 + 0.32 * pale
+  while (k < 1 && (toward(k)[2] < toward(k)[0] + 14 || toward(k)[1] < toward(k)[0] + 14 || toward(k)[0] * 0.3 + toward(k)[1] * 0.59 + toward(k)[2] * 0.11 > 186)) k += 0.04
+  return '#' + toward(Math.min(1, k)).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
 }
 /** A strip in paving, as much darker or paler than the slabs beside it as it is in the photograph. */
 export function jointTone(s: Paved, slab: string, strip: string) {
@@ -458,38 +493,48 @@ export function yards(data: Grounds) {
   // The aerial was taken a strip at a time, so one street reads a shade off the next where they meet. Each asphalt street keeps a third of what sets it apart.
   const tar = data.roads.filter((r) => r.s === 'asphalt')
   const usual = [0, 1, 2].map((i) => tar.reduce((n, r) => n + part(r.c, i), 0) / Math.max(1, tar.length))
-  const evened = (s: Paved, c: string) => (s === 'asphalt' ? '#' + usual.map((u, i) => Math.round(u + (part(c, i) - u) * 0.34).toString(16).padStart(2, '0')).join('') : c)
-  for (const { c, s, r, h } of data.roads) for (const [key, part] of cut(open(r), (h ?? []).map(open))) for (const [a, b, d] of part) lie(key).tri([a[0], levels.road, a[1]], [b[0], levels.road, b[1]], [d[0], levels.road, d[1]], laidAs(s, evened(s, c)), number(made[s] ?? 'asphalt'))
+  const evened = (s: Paved, c: string, own?: 1) => (s === 'asphalt' && !own ? '#' + usual.map((u, i) => Math.round(u + (part(c, i) - u) * 0.34).toString(16).padStart(2, '0')).join('') : c)
+  for (const { c, s, r, h, o } of data.roads) for (const [key, part] of cut(open(r), (h ?? []).map(open))) for (const [a, b, d] of part) lie(key).tri([a[0], levels.road, a[1]], [b[0], levels.road, b[1]], [d[0], levels.road, d[1]], laidAs(s, evened(s, c, o)), number(made[s] ?? 'asphalt'))
   for (const line of data.kerbs) {
     const points = open(line)
     const s = lie(seat(line))
     s.ribbon(points, 0.62, levels.road + 0.008, '#b9b7ad', number('concrete'))
     s.ribbon(points, 0.17, levels.road + 0.09, '#c9c6bc', number('concrete'))
   }
-  for (const { w, c, p } of data.walks) lie(seat(p)).ribbon(open(p), w / 10, levels.walk, laidAs('concrete', c ?? '#cdc9be'), number('concrete'))
+  for (const { c, w, p } of data.gutters ?? []) lie(seat(p)).ribbon(open(p), w / 100, levels.gutter, c, number('concrete'))
+  for (const { w, c, p } of data.walks) lie(seat(p)).ribbon(open(p), w / 10, levels.sidewalk, laidAs('concrete', c ?? '#cdc9be'), number('concrete'))
   for (const { c, p } of data.marks)
     for (let i = 0; i + 4 < p.length; i += 5) {
       const [x, z, dx, dz, w] = p.slice(i, i + 5).map((v) => v / 100)
       lie(Math.floor(x / square) + ':' + Math.floor(z / square)).ribbon([[x, z], [x + dx, z + dz]], w, levels.road + 0.016, c)
     }
   for (const { c, r } of data.arrows ?? []) lie(seat(r)).flat(open(r), [], levels.road + 0.016, c)
-  for (const { u, s, c, r, h, j } of data.paving) {
+  for (const { u, s, c, r, h, j, o } of data.paving) {
     const sheet = lie(seat(r)),
-      level = levels[u] ?? 0.58
+      level = o ? levels.over : levels[u] ?? 0.58
     sheet.flat(open(r), (h ?? []).map(open), level, laidAs(s, c), number(made[s] ?? 'concrete'))
     // The strips between its slabs, a hair above it. One finer than a pixel in the nearest view is not worth its triangles.
     for (const strip of j ?? []) for (const line of strip.l) sheet.ribbon(open(line), Math.max(0.09, strip.w / 100), level + 0.006, jointTone(s, c, strip.c), number(strip.w > 25 ? made[s] ?? 'concrete' : 'gravel'))
   }
   // The beds that were traced: bare mulch or stone, or what grows over the ground, its edge a little ragged.
-  for (const { k, c, r, h } of data.beds ?? []) lie(seat(r)).flat(ragged(open(r)), (h ?? []).map(open), 0.54, bedTone(k, c), number(k === 'groundcover' ? 'grass' : k === 'sand' ? 'sand' : 'gravel'))
-  // Mulch, brown and a little uneven from one house to the next, under whatever paving crosses it.
+  for (const { k, c, r, h, p } of data.beds ?? []) {
+    const ring = open(r)
+    lie(seat(r)).flat(ragged(ring), (h ?? []).map(open), 0.54, bedTone(k, c), number(k === 'groundcover' ? 'grass' : k === 'sand' ? 'sand' : 'gravel'))
+    // Under shrubs that touch there is shade and fallen leaf, and the mulch shows as a rim two hands wide.
+    const under = p && !h ? inward(ring, 0.3) : []
+    if (under.length > 2 && Math.sign(area(under)) === Math.sign(area(ring)) && Math.abs(area(under)) > Math.abs(area(ring)) * 0.3 && Math.abs(area(under)) < Math.abs(area(ring))) lie(seat(r)).flat(under, [], 0.543, shade, number('grass'))
+  }
+  // Mulch, brown and a little uneven from one house to the next, under whatever paving crosses it, and by the wall in the shade of the shrubs.
   for (let i = 0, at = data.planting?.strips ?? []; i + 7 < at.length; i += 8) {
-    const ring = [0, 2, 4, 6].map((k): XY => [at[i + k] / 10, at[i + k + 1] / 10])
-    lie(seat([at[i], at[i + 1]])).flat(ring, [], 0.545, mulch[Math.floor(chance(at[i], at[i + 1], 6) * mulch.length)], number('gravel'))
+    const [a, b, c, d] = [0, 2, 4, 6].map((k): XY => [at[i + k] / 10, at[i + k + 1] / 10])
+    lie(seat([at[i], at[i + 1]])).fade(a, b, c, d, 0.545, shade, mulch[Math.floor(chance(at[i], at[i + 1], 6) * mulch.length)], number('gravel'))
   }
   for (const p of data.pools) {
     pool(lie(seat(p.r)), p)
-    if (p.g) cage(up(seat(p.r)).frame, up(seat(p.r)).screens, p.g)
+    if (!p.g) continue
+    cage(up(seat(p.r)).frame, up(seat(p.r)).screens, p.g)
+    // No grass grows in a cage: its deck runs to its foot, under whatever of it was seen.
+    lie(seat(p.r)).flat(open(p.g.r), [], levels.patio - 0.007, laidAs(p.g.s ?? 'concrete', p.g.c ?? p.d ?? coping), number(made[p.g.s ?? 'concrete'] ?? 'concrete'))
   }
   for (const { c, p } of data.stalls)
     for (const [x0, z0, x1, z1] of p) lie(seat([x0, z0])).ribbon([[x0 / 10, z0 / 10], [x1 / 10, z1 / 10]], 0.11, 0.6, c)
@@ -509,6 +554,22 @@ export function yards(data: Grounds) {
   }
   for (const b of data.barriers) if (b.k !== 'hedge' && b.k !== 'seawall' && b.p.length >= 4) stand(up(seat(b.p)).frame, up(seat(b.p)).panels, b)
 
+  // White pillars, each under a cap of its own, and the little roofs on four posts over a gate.
+  for (const { c, p } of data.pillars ?? [])
+    for (let i = 0; i + 4 < p.length; i += 5) {
+      const { frame } = up(seat([p[i], p[i + 1]]))
+      const [x, z, high, wide] = p.slice(i, i + 4).map((v) => v / 10)
+      frame.block(x, z, wide, lawn, lawn + high - 0.09, c, p[i + 4], number('stucco'))
+      frame.block(x, z, wide + 0.12, lawn + high - 0.09, lawn + high, lighter(c, 0.3), p[i + 4])
+    }
+  for (const { c, r, h } of data.gateways ?? []) {
+    const { frame } = up(seat(r))
+    const [ring, top] = [open(r), lawn + h / 10]
+    for (const [x, z] of inward(ring, 0.24)) frame.block(x, z, 0.24, lawn, top - 0.2, c, 0, number('stucco'))
+    frame.flat(ring, [], top, lighter(c, 0.3))
+    frame.band(ring, top - 0.24, top, c)
+  }
+
   for (let i = 0, cars = data.cars ?? []; i + 4 < cars.length; i += 5) {
     const { frame } = up(seat([cars[i], cars[i + 1]]))
     standCar((a, b, c, hex) => frame.tri(a, b, c, hex), cars[i] / 10, cars[i + 1] / 10, levels.driveway, cars[i + 2], cars[i + 3], paintOf(cars[i + 4]))
@@ -516,8 +577,8 @@ export function yards(data: Grounds) {
 
   // For the view of the whole island, one sheet of what is broad enough to be seen from there, its curves as fine as its pixels.
   const far = new Sheet()
-  for (const { c, s, r, h } of data.roads) far.flat(eased(open(r), coarse, true), (h ?? []).map((hole) => eased(open(hole), coarse, true)), levels.road, laidAs(s, evened(s, c)))
-  for (const { w, c, p } of data.walks) far.ribbon(eased(open(p), coarse), w / 10, levels.walk, laidAs('concrete', c ?? '#cdc9be'))
+  for (const { c, s, r, h, o } of data.roads) far.flat(eased(open(r), coarse, true), (h ?? []).map((hole) => eased(open(hole), coarse, true)), levels.road, laidAs(s, evened(s, c, o)))
+  for (const { w, c, p } of data.walks) far.ribbon(eased(open(p), coarse), w / 10, levels.sidewalk, laidAs('concrete', c ?? '#cdc9be'))
   for (const { u, s, c, r, h } of data.paving) if (Math.abs(area(open(r))) > small) far.flat(eased(open(r), coarse, true), (h ?? []).map((hole) => eased(open(hole), coarse, true)), levels[u] ?? 0.58, laidAs(s, c))
   for (const { k, c, r } of data.beds ?? []) if (Math.abs(area(open(r))) > small) far.flat(eased(open(r), coarse, true), [], 0.54, bedTone(k, c))
   for (const p of data.pools) if (p.r.length >= 6) far.flat(eased(open(p.r), coarse, true), [], 0.645, poolTone(p.c))
@@ -531,7 +592,7 @@ export function yards(data: Grounds) {
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWeave;').replace('#include <color_fragment>', '#include <color_fragment>' + see)
   }
   woven.customProgramCacheKey = () => 'atlas-fences'
-  const mesh = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false })
+  const netting = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false })
   const flats: { whole: T.Mesh; near: T.Group }[] = [],
     uprights: T.Group[] = [],
     casting: T.Group[] = []
@@ -562,7 +623,7 @@ export function yards(data: Grounds) {
       g.add(patched(m))
     }
     if (!screens.empty) {
-      const m = new T.Mesh(screens.geometry(), mesh)
+      const m = new T.Mesh(screens.geometry(), netting)
       m.renderOrder = 2
       g.add(m)
     }
@@ -604,17 +665,21 @@ export function yards(data: Grounds) {
       matt.dispose()
       plain.dispose()
       woven.dispose()
-      mesh.dispose()
+      netting.dispose()
     },
   }
 }
 
+/** The greens of the shrubs people here plant along a house, by the number each has in scripts/bedded.mjs: a plain hedge plant, a dark glossy one, a bright yellow green, a gray green, a coppery one, a deep one. */
+const leaves = ['#66763f', '#4d5f37', '#8a9850', '#83896a', '#7d6a45', '#3f5236']
+/** The leaves of the form a shrub is drawn with thin out toward its rim: so much larger it covers the ground its reach says. */
+const leafy = 1.32
 /** The shrubs of the beds along the houses, for the greenery to plant (flora.ts). */
 export function bedding({ shrubs }: NonNullable<Grounds['planting']>): Plant[] {
   const out: Plant[] = []
-  for (let i = 0; i + 3 < shrubs.length; i += 4) {
+  for (let i = 0; i + 4 < shrubs.length; i += 5) {
     const [x, z, tall, size] = shrubs.slice(i, i + 4).map((v) => v / 10)
-    out.push({ kind: 'shrub', x, z, size, tall, turn: chance(shrubs[i], shrubs[i + 1], 4) * Math.PI * 2, tone: chance(shrubs[i], shrubs[i + 1], 5) })
+    out.push({ kind: 'shrub', x, z, size: size * leafy, tall, green: leaves[shrubs[i + 4]] ?? leaves[0], turn: chance(shrubs[i], shrubs[i + 1], 4) * Math.PI * 2, tone: chance(shrubs[i], shrubs[i + 1], 5) })
   }
   return out
 }
