@@ -244,6 +244,8 @@ export type Fitting = {
   drive?: XY
   /** True where another building stands against a wall at a point just outside it. */
   against?: (p: XY) => boolean
+  /** Where the front walk meets the house: the front door stands there. */
+  path?: XY
   /** The walls between two levels of its roof, which stand over the lower one. */
   upper?: Stretch[]
   /** The height of the ground, and of the building's floor line, in the street model. */
@@ -318,15 +320,23 @@ export function furnish(t: Tools, b: SceneBuilding, stretches: Stretch[], f: Fit
     }
   }
   // The front door: on the street side, on a wall set back from the garage if there is one.
-  const fronts = (faced.length ? faced : walls.filter((w) => !w.shut)).filter((w) => w.s.long > 1.5 && w.high - floor > 2.45)
+  // Where a walk is seen to run up to the house, the door stands at the end of it.
+  const near = (w: (typeof walls)[number], p: XY) => {
+    const [dx, dy] = [w.b[0] - w.a[0], w.b[1] - w.a[1]]
+    const m = Math.max(0.9, Math.min(w.s.long - 0.9, ((p[0] - w.a[0]) * dx + (p[1] - w.a[1]) * dy) / w.s.long))
+    const at = w.s.at(m, 0)
+    return { m, far: Math.hypot(at[0] - p[0], at[1] - p[1]) }
+  }
+  const ended = f.path && walls.filter((w) => !w.shut && w !== bay && w.facing > -0.3 && w.s.long > 1.9 && w.high - floor > 2.45 && near(w, f.path!).far < 2.4).sort((p, q) => near(p, f.path!).far - near(q, f.path!).far)[0]
+  const fronts = (ended ? [ended] : faced.length ? faced : walls.filter((w) => !w.shut)).filter((w) => w.s.long > 1.5 && w.high - floor > 2.45)
   if (fronts.length && !(shed && counts.garages)) {
     const worth = (w: (typeof walls)[number]) => Math.min(w.s.long, 9) * 0.45 - (w === bay ? 6 : 0) - Math.max(0, most - w.ahead - 6) * 0.25 + roll(8, w.i)
     const w = fronts.sort((p, q) => worth(q) - worth(p))[0]
     const double = !shed && (shop || use === 'apartments' || use === 'condo' || (b.area > 330 && roll(9) < 0.5))
     const half = double ? 1.05 : 0.7
-    const spots = [0.5, 0.42, 0.6, 0.3, 0.72, 0.2, 0.82].map((k) => w.s.long * k).filter((m) => clear(w, m - half, m + half))
+    const spots = (ended ? [near(w, f.path!).m, w.s.long * 0.5] : [0.5, 0.42, 0.6, 0.3, 0.72, 0.2, 0.82].map((k) => w.s.long * k)).filter((m) => clear(w, m - half, m + half))
     if (spots.length) {
-      const m = spots[Math.floor(roll(10) * Math.min(3, spots.length))]
+      const m = ended ? spots[0] : spots[Math.floor(roll(10) * Math.min(3, spots.length))]
       const covered = look.porch && !shop && w.high - floor > 2.6 && clear(w, m - 1.7, m + 1.7)
       if (covered) portico(w.s, m, floor, f.ground, w.high, { wall: f.wall, trim: frame, roof: f.roof }, style)
       door(w.s, m, floor, f.ground, { leaf: pick(style.doors, 11), frame, arch: style.arch && !shed, double, glazed: shop || (!home && !shed) || style === styles['modern-2010s'], step: shed ? undefined : '#cfc8ba' })

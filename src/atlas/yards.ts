@@ -14,6 +14,8 @@ type XY = [number, number]
 type P = [number, number, number]
 /** The level of the lawns, and of what lies on them: each a finger over the last, so none fights another for one depth. */
 const lawn = 0.5
+/** Pine bark and shredded hardwood, a season old. */
+const mulch = ['#7a6450', '#83694f', '#6f5d4c', '#8a7258', '#76614f']
 const levels = { patio: 0.56, 'pool-deck': 0.565, court: 0.57, plaza: 0.575, service: 0.58, parking: 0.585, driveway: 0.6, walk: 0.615, road: 0.63 }
 const made: Record<Paved, Finish> = { concrete: 'concrete', paver: 'paver', asphalt: 'asphalt', gravel: 'gravel', shell: 'gravel', brick: 'paver', tile: 'paver', wood: 'wood', sand: 'sand', turf: 'grass', clay: 'sand' }
 /** The side of the squares the ground is cut into, in metres: a square out of the view costs nothing. */
@@ -411,6 +413,11 @@ export function yards(data: Grounds) {
       lie(Math.floor(x / square) + ':' + Math.floor(z / square)).ribbon([[x, z], [x + dx, z + dz]], w, levels.road + 0.016, c)
     }
   for (const { u, s, c, r, h } of data.paving) lie(seat(r)).flat(open(r), (h ?? []).map(open), levels[u] ?? 0.58, laidAs(s, c), number(made[s] ?? 'concrete'))
+  // Mulch, brown and a little uneven from one house to the next, under whatever paving crosses it.
+  for (let i = 0, at = data.planting?.strips ?? []; i + 7 < at.length; i += 8) {
+    const ring = [0, 2, 4, 6].map((k): XY => [at[i + k] / 10, at[i + k + 1] / 10])
+    lie(seat([at[i], at[i + 1]])).flat(ring, [], 0.545, mulch[Math.floor(chance(at[i], at[i + 1], 6) * mulch.length)], number('soil'))
+  }
   for (const p of data.pools) {
     pool(lie(seat(p.r)), p)
     if (p.g) cage(up(seat(p.r)).frame, up(seat(p.r)).screens, p.g)
@@ -483,6 +490,15 @@ export function yards(data: Grounds) {
   }
 }
 
+/** The shrubs of the beds along the houses, for the greenery to plant (flora.ts). */
+export function bedding({ shrubs }: NonNullable<Grounds['planting']>): Plant[] {
+  const out: Plant[] = []
+  for (let i = 0; i + 3 < shrubs.length; i += 4) {
+    const [x, z, tall, size] = shrubs.slice(i, i + 4).map((v) => v / 10)
+    out.push({ kind: 'shrub', x, z, size, tall, turn: chance(shrubs[i], shrubs[i + 1], 4) * Math.PI * 2, tone: chance(shrubs[i], shrubs[i + 1], 5) })
+  }
+  return out
+}
 /** The hedges of the survey, cut into lengths for the greenery to plant (flora.ts). */
 export function hedgerows(list: Barrier[], longest = 4): Plant[] {
   const out: Plant[] = []

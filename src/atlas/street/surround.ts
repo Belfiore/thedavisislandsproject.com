@@ -1016,7 +1016,7 @@ function fitOut(model: Model, b: SceneBuilding, id: number, against?: (p: XY) =>
   if (b.look) {
     // Every wall under the real roof, and every wall between two of its levels, gets the openings of its age.
     const walls_: Stretch[] = enclosure(real.faces, standing(b), b.height.eave).map((run) => ({ a: run.a, b: run.b, low: base, high: base + Math.min(run.za, run.zb) }))
-    furnish(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), upper: upper(real.faces, base) })
+    furnish(t, b, walls_, { wall: tones.wall, trim: tones.rim, roof: tones.slope, ground: base, against, drive: b.look.drive && (street(b.look.drive[0] / 10, b.look.drive[1] / 10) as XY), path: b.look.path && (street(b.look.path[0] / 10, b.look.path[1] / 10) as XY), upper: upper(real.faces, base) })
     return
   }
   if (!glazed(b)) return

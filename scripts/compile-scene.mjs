@@ -126,38 +126,40 @@ function lookOf(id) {
   return { ...out, ...(guess.length ? { guess } : {}) }
 }
 
-// The drives of the ground's record, in the scene's metres, by the 50 m squares they reach into.
-const squares = new Map()
+// The drives and the walks of the ground's record, in the scene's metres, by the 50 m squares they reach into.
+const squares = { driveway: new Map(), walk: new Map() }
 for (const one of read('grounds-2026.json')?.paving ?? []) {
-  if (one.use !== 'driveway') continue
+  const filed = squares[one.use]
+  if (!filed) continue
   const ring = one.ring.map((p) => [(lonLat(p, one.id)[0] + 82.458) * 98432.57, (27.922 - p[1]) * 110818.18])
   const [xs, zs] = [ring.map((p) => p[0]), ring.map((p) => p[1])]
   for (let i = Math.floor((Math.min(...xs) - 3) / 50); i <= Math.floor((Math.max(...xs) + 3) / 50); i++)
-    for (let j = Math.floor((Math.min(...zs) - 3) / 50); j <= Math.floor((Math.max(...zs) + 3) / 50); j++) squares.set(i + ',' + j, [...(squares.get(i + ',' + j) ?? []), ring])
+    for (let j = Math.floor((Math.min(...zs) - 3) / 50); j <= Math.floor((Math.max(...zs) + 3) / 50); j++) filed.set(i + ',' + j, [...(filed.get(i + ',' + j) ?? []), ring])
 }
-const paved = (x, z) =>
-  (squares.get(Math.floor(x / 50) + ',' + Math.floor(z / 50)) ?? []).some((ring) => {
+const paved = (use, x, z) =>
+  (squares[use].get(Math.floor(x / 50) + ',' + Math.floor(z / 50)) ?? []).some((ring) => {
     let hit = false
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if (ring[i][1] > z !== ring[j][1] > z && x < ((ring[j][0] - ring[i][0]) * (z - ring[i][1])) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
     return hit
   })
 /**
- * Where a drive runs up to a building: the middle of the longest stretch of its outline with a drive just outside,
- * in whole decimetres of the scene. A garage door is drawn there. Nothing where no drive comes near.
+ * Where a drive or a walk runs up to a building: the middle of the longest stretch of its outline with one just
+ * outside, in whole decimetres of the scene. A garage door is drawn at the one and the front door at the other.
+ * Nothing where none comes near.
  */
-function driveOf(outline) {
+function meets(use, outline, least) {
   const ring = outline.map(([lon, lat]) => [(lon + 82.458) * 98432.57, (27.922 - lat) * 110818.18])
   const way = Math.sign(ring.reduce((n, [x, z], i) => n + x * ring[(i + 1) % ring.length][1] - ring[(i + 1) % ring.length][0] * z, 0))
   for (const off of [0.7, 1.6, 2.8]) {
-    let best = { long: 1.9 }
+    let best = { long: least }
     for (let i = 0; i < ring.length - 1; i++) {
       const [a, b] = [ring[i], ring[i + 1]]
       const long = Math.hypot(b[0] - a[0], b[1] - a[1])
-      if (long < 2) continue
+      if (long < 1.4) continue
       const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long]
       let from
       for (let m = 0.25; m <= long; m += 0.25) {
-        const on = m < long && paved(a[0] + ux * m + uz * way * off, a[1] + uz * m - ux * way * off)
+        const on = m < long && paved(use, a[0] + ux * m + uz * way * off, a[1] + uz * m - ux * way * off)
         if (on) from ??= m
         else if (from !== undefined) {
           if (m - from > best.long) best = { long: m - from, at: [a[0] + (ux * (from + m)) / 2, a[1] + (uz * (from + m)) / 2] }
@@ -183,8 +185,10 @@ const compiled = (sources) => (b) => {
   const pads = (landing?.helipads ?? []).filter((p) => p.building === b.id).map((p) => ({ at: lonLat(p.at, p.id), height: p.height, wide: p.wide }))
   const shape = b.lod === 0 ? undefined : shapeOf(b.id, b.footprint.ring),
     look = lookOf(b.id)
-  const drive = look?.garage?.attached || look?.use === 'garage' ? driveOf(b.footprint.ring) : undefined
+  const drive = look?.garage?.attached || look?.use === 'garage' ? meets('driveway', b.footprint.ring, 1.9) : undefined
   if (drive) look.drive = drive
+  const path = look && look.use !== 'garage' && look.use !== 'outbuilding' ? meets('walk', b.footprint.ring, 0.6) : undefined
+  if (path) look.path = path
   return {
     id: b.id,
     village: b.village,

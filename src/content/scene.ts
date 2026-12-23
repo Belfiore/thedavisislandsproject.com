@@ -53,6 +53,8 @@ export type Look = {
   garage?: { cars: number; attached: boolean }
   /** Where its drive meets its wall, east and south in decimetres of the scene, read off the ground's record. */
   drive?: [number, number]
+  /** Where a walk meets its wall, likewise: the front door stands there. */
+  path?: [number, number]
   porch?: boolean
   balconies?: boolean
   /** The attached row it belongs to. */

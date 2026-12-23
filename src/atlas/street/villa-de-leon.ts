@@ -195,10 +195,18 @@ function ledge(s: Side, l: number, r: number, z: number, color: string, proud = 
   s.t.quad(shaded(color, -0.14), s.at(l, z - lip, proud), s.at(r, z - lip, proud), s.at(r - 0.05, z - tall, foot), s.at(l + 0.05, z - tall, foot))
   for (const [m, k] of [[l, 0.05], [r, -0.05]]) s.t.quad(shaded(color, -0.08), s.at(m, z - lip), s.at(m, z - lip, proud), s.at(m + k, z - tall, foot), s.at(m + k, z - tall))
 }
-/** A turned post standing against a wall: its middle, how far it stands out, and its radius at each height. */
+/**
+ * A turned post standing against a wall: its middle, how far it stands out, and its radius at each
+ * height. The court front lies in the shade, where light alone would not round it, so its sides and
+ * undersides are a shade darker. Its back is left out.
+ */
 function turned(s: Side, color: string, m: number, out: number, shape: [z: number, r: number][], n = 6) {
   const at = (i: number, k: number) => s.at(m + shape[k][1] * Math.cos((i * 2 * Math.PI) / n), shape[k][0], out + shape[k][1] * Math.sin((i * 2 * Math.PI) / n))
-  for (let k = 0; k + 1 < shape.length; k++) for (let i = 0; i < n; i++) s.t.quad(color, at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1))
+  for (let i = 0; i < n; i++) {
+    const face = Math.sin(((i + 0.5) * 2 * Math.PI) / n)
+    if (face < -0.6) continue
+    for (let k = 0; k + 1 < shape.length; k++) s.t.quad(shaded(color, -0.2 * (1 - Math.max(0, face)) - (shape[k + 1][1] - shape[k][1] > 0.02 ? 0.1 : 0)), at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1))
+  }
 }
 /** An oval plate standing off a wall. */
 function plate(s: Side, color: string, m: number, z: number, wide: number, tall: number, proud: number, back = 0, n = 12) {
@@ -516,7 +524,7 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     plinth(main, pink, east, west, terrace, [[3.24, 4.76]])
     portal(s, entry, upper)
     arcade(s, trim)
-    crown(main, [front(4.2, 5.1), east, front(-4.2 + share)], high)
+    crown(main, [front(4.2, 5.1), east, front(-4.2 + share - 0.4)], high)
   }
   const body: XY[] = [front(-4.2 + share), front(-4.2 + share, 5.1), front(4.2, 5.1), east]
   wall(main, pink, front(4.2, 5.1), east, roof - 0.2, high)
@@ -524,7 +532,8 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
   crown(main, [front(-4.2 + share, 5.1), front(4.2, 5.1)], high)
   const roofing = tools('tiles')
   // Hipped at the east, and running into the tower at the west.
-  hipped(roofing, tile, [body[1], body[2], body[3], body[0]], high, 13.95, [0, 1])
+  const beside = [front(-4.2 + share + over, 5.1), front(-4.2 + share + over)]
+  hipped(roofing, tile, [beside[0], body[2], body[3], beside[1]], high, 13.95, [0, 1])
   // The quarter curve where the bays' parapets sweep up to the center, as thick as they are.
   for (const [a, b, side, start] of [[west, P.c3, 1, 0.58], [east, P.e1, -1, 0]] as [XY, XY, number, number][]) {
     const s = new Side(main, a, b)
@@ -549,8 +558,10 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
     arches.forEach((h) => dark(s, h))
     ledge(s, m - 1.24, m + 1.24, 13.95, trim, 0.2, 0.2)
     for (const k of [-0.38, 0.38]) {
-      turned(s, trim, m + k, -0.09, [[13.95, 0.09], [14.05, 0.09], [14.08, 0.065], [14.95, 0.058], [14.98, 0.075], [15.08, 0.095]], 8)
-      s.block(trim, m + k - 0.12, m + k + 0.12, 15.08, 15.2, 0.03, -0.2)
+      // White colonnettes between them, on the face of the piers.
+      s.pane(shaded(trim, -0.12), m + k - 0.095, m + k + 0.095, 13.95, 15.1, 0.006)
+      turned(s, trim, m + k, 0.02, [[13.95, 0.1], [14.05, 0.1], [14.09, 0.072], [14.92, 0.064], [14.95, 0.08], [15.08, 0.115]], 8)
+      s.block(trim, m + k - 0.14, m + k + 0.14, 15.06, 15.18, 0.12, -0.2)
     }
     if (i === 3) {
       // The round cartouche under the sill, on the court side: a boss in a ring between two small ears.
@@ -661,7 +672,7 @@ export function drawVillaDeLeon(model: Model, id: number, tint: Tint) {
       sill(w, h.m - h.wide / 2 - 0.12, h.m + h.wide / 2 + 0.12, h.z, trim, 0.13, 0.14)
     }
     dark(q, court[0], '#4a3527')
-    steps(q, 1.7, 1.3, storey[0], terrace)
+    steps(q, 1.7, 1.2, storey[0], terrace, 2, 0.26)
     plinth(low, pink, P.g2, n, 0)
     plinth(low, pink, c, P.g1, terrace, [[1.05, 2.35]])
     wall(low, pink, k, c, foot, [spine - 0.03, eaves])
@@ -756,6 +767,9 @@ function portal(s: Side, door: Hole, above: Hole) {
     s.pane('#54382d', m + k - 0.16, m + k + 0.16, door.z + 0.15, door.z + 0.8, -0.385)
     for (const z of [1.38, 1.82]) s.pane('#54382d', m + k - 0.16, m + k + 0.16, door.z + z, door.z + z + 0.03, -0.375)
   }
+  for (const k of [-1, 1]) s.t.quad(shade, s.at(m + k * 0.485, terrace), s.at(m + k * 0.485, terrace, -0.4), s.at(m + k * 0.485, 3.25, -0.4), s.at(m + k * 0.485, 3.25))
+  s.t.quad(shade, s.at(m - 0.49, 3.245), s.at(m + 0.49, 3.245), s.at(m + 0.49, 3.245, -0.4), s.at(m - 0.49, 3.245, -0.4))
+  s.block(soft, m - 0.5, m + 0.5, terrace - 0.1, 0.77, 0.14, -0.4)
   // The panel, stepped at its foot where it meets the frame of the door.
   s.block(stone, m - 1.5, m - 0.62, 2.98, 4.5, 0.08)
   s.block(stone, m + 0.62, m + 1.5, 2.98, 4.5, 0.08)
@@ -777,7 +791,8 @@ function portal(s: Side, door: Hole, above: Hole) {
     turned(s, stone, c, 0.17, [[2.72, 0.01], [2.77, 0.055], [2.83, 0.03], [2.94, 0.11], [2.98, 0.15], [3.06, 0.15], [3.08, 0.12], [3.13, 0.135], [3.17, 0.1], [4.06, 0.085], [4.08, 0.11], [4.16, 0.1], [4.3, 0.17]], 8)
     for (const q of [-0.09, 0.09]) plate(s, soft, c + q, 4.24, 0.09, 0.12, 0.36, 0.2, 6)
     s.block(stone, c - 0.18, c + 0.18, 4.3, 4.38, 0.37)
-    s.block(stone, c - 0.15, c + 0.15, 4.38, 4.72, 0.24)
+    s.block(stone, c - 0.14, c + 0.14, 4.38, 4.86, 0.24)
+    s.pane(shade, c - 0.14, c + 0.14, 4.38, 4.4, 0.245)
     // The carved shield: a pointed plate with a rolled edge and ribbons to either side.
     const h = m + k * 0.92
     const shield = (w: number, z0: number, z1: number, out: number, tone: string) => {
@@ -796,7 +811,7 @@ function portal(s: Side, door: Hole, above: Hole) {
   // The frieze: carving in low relief between two moldings, under a hollow that flares to the top.
   s.block(stone, m - 1.5, m + 1.5, 4.38, 4.45, 0.17)
   s.block(stone, m - 1.5, m + 1.5, 4.45, 4.76, 0.1)
-  s.pane(shade, m - 1.1, m + 1.1, 4.48, 4.72, 0.105)
+  s.pane(shaded(stone, -0.09), m - 1.1, m + 1.1, 4.48, 4.72, 0.105)
   for (let i = 0; i < 12; i++) scroll(s, stone, m - 0.99 + i * 0.18, 4.6, i % 2 ? 0.155 : -0.155, 0.21, 0.125, 0.04)
   for (const i of [-1, 0, 1]) plate(s, stone, m + i * 0.72, 4.6, 0.15, 0.17, 0.15, 0.1, 8)
   const flare: [number, number][] = [[0.1, 4.74], [0.14, 4.8], [0.22, 4.85], [0.34, 4.88]]
@@ -834,10 +849,12 @@ function arcade(s: Side, trim: string) {
   const [l, r, foot, head, spring] = [0.48, 4.68, 10.36, 12.22, 11.88]
   const back = -0.72
   // Behind: a wall in the shade, and in each bay a pair of windows with their blinds.
+  s.t.quad('#666f70', s.at(l, head - 0.01, -0.02), s.at(r, head - 0.01, -0.02), s.at(r, head - 0.01, back), s.at(l, head - 0.01, back))
   s.pane('#7b8586', l, r, foot, head, back - 0.03)
   for (const k of [0, 1, 2]) {
     const m = 1.18 + 1.4 * k
     s.pane(sash, m - 0.64, m + 0.64, 10.98, 11.95, back)
+    s.pane('#98a3a4', m - 0.64, m + 0.64, 12, 12.18, back)
     for (const q of [-1, 1]) {
       const [a, b] = [m + q * 0.31 - 0.265, m + q * 0.31 + 0.265]
       s.pane(glass, a, b, 11.05, 11.88, back + 0.012)
@@ -851,7 +868,7 @@ function arcade(s: Side, trim: string) {
   const posts = [l, 1.88, 3.28, r]
   posts.slice(0, 3).forEach((p, i) => {
     // The round shoulders of each opening, as thick as the columns.
-    const [a, b] = [p + (i ? 0.09 : 0.1), posts[i + 1] - (i < 2 ? 0.09 : 0.1)]
+    const [a, b] = [p + (i ? 0.09 : 0), posts[i + 1] - (i < 2 ? 0.09 : 0)]
     const n = 5,
       reach = 0.34
     for (const [edge, way] of [[a, 1], [b, -1]]) {
@@ -863,14 +880,13 @@ function arcade(s: Side, trim: string) {
       }
     }
   })
-  posts.forEach((p, i) => {
-    const m = i === 0 ? p + 0.05 : i === 3 ? p - 0.05 : p
+  for (const m of posts.slice(1, 3)) {
     s.block(trim, m - 0.1, m + 0.1, foot, 11.02, 0.08, -0.16)
     turned(s, trim, m, -0.05, [[11.02, 0.1], [11.08, 0.1], [11.11, 0.072], [11.66, 0.062], [11.68, 0.085], [11.72, 0.07], [11.84, 0.13]], 8)
     for (const q of [-0.07, 0.07]) plate(s, shade, m + q, 11.78, 0.07, 0.1, 0.09, 0, 6)
     s.block(trim, m - 0.15, m + 0.15, 11.84, 11.92, 0.09, -0.2)
     s.block(trim, m - 0.1, m + 0.1, 11.92, 12.2, 0.04, -0.2)
-  })
+  }
   // The balustrade: eight turned balusters a bay.
   s.block(trim, l, r, 11, 11.09, 0.06, -0.14)
   s.block(trim, l, r, foot, foot + 0.08, 0.06, -0.14)
@@ -971,8 +987,8 @@ function court(t: Tools) {
   // The fountain: eight sides of patterned tile, blue on white, under a brown rim.
   const [fx, fy] = [-164.15, 1498.95]
   const basin = round(fx, fy, 1.38, 8, 0.13)
-  const navy = '#2c2a35',
-    ivory = '#c4bba6',
+  const navy = '#37313a',
+    ivory = '#aea491',
     rust = '#5d4036'
   hoop(t, navy, basin, 0, basin, 0.86)
   basin.forEach((a, i) => {
@@ -984,8 +1000,8 @@ function court(t: Tools) {
         const m = each * (k + 0.5)
         // A pale ring, dark inside it, and in that a star of eight points.
         const spoke = (r: number, turn: number, out: number) => s.at(m + r * Math.cos(turn), z + r * Math.sin(turn), out)
-        for (let q = 0; q < 12; q++) s.t.quad(i % 2 ? '#7d8494' : ivory, spoke(0.15, (q * Math.PI) / 6, 0.012), spoke(0.15, ((q + 1) * Math.PI) / 6, 0.012), spoke(0.122, ((q + 1) * Math.PI) / 6, 0.012), spoke(0.122, (q * Math.PI) / 6, 0.012))
-        for (let q = 0; q < 8; q++) s.t.quad(q % 2 ? ivory : '#6d7f9f', s.at(m, z, 0.014), spoke(0.045, ((q - 0.5) * Math.PI) / 4, 0.014), spoke(0.108, (q * Math.PI) / 4, 0.014), spoke(0.045, ((q + 0.5) * Math.PI) / 4, 0.014))
+        for (let q = 0; q < 12; q++) s.t.quad(i % 2 ? '#7c7d88' : ivory, spoke(0.15, (q * Math.PI) / 6, 0.012), spoke(0.15, ((q + 1) * Math.PI) / 6, 0.012), spoke(0.122, ((q + 1) * Math.PI) / 6, 0.012), spoke(0.122, (q * Math.PI) / 6, 0.012))
+        for (let q = 0; q < 8; q++) s.t.quad(q % 2 ? ivory : '#6f7a92', s.at(m, z, 0.014), spoke(0.045, ((q - 0.5) * Math.PI) / 4, 0.014), spoke(0.108, (q * Math.PI) / 4, 0.014), spoke(0.045, ((q + 0.5) * Math.PI) / 4, 0.014))
       }
     s.block(rust, 0, s.long, 0.02, 0.08, 0.02)
     s.block(rust, 0, s.long, 0.76, 0.86, 0.02)

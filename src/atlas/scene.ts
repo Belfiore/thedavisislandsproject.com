@@ -37,7 +37,7 @@ import { appearance } from './street/looks'
 import { earlierHeight, nominal } from './street/fronts'
 import type { Walk } from './street/stops'
 import { geometry, dispose, details, poolModel, undergrowth } from './geometry'
-import { hedgerows, lawned, yards } from './yards'
+import { bedding, hedgerows, lawned, yards } from './yards'
 import { headsOf, poles } from './poles'
 import { courtPlants, kerbside } from './street/villa-de-leon'
 import { eras, type Geography } from './eras'
@@ -1403,7 +1403,7 @@ export function start(
       ways.visible = !grounds.roads.length
       if (grounds.lawns) lawned(terrain, grounds.lawns)
     }
-    greenery = undergrowth(data, water.shore, yard?.covered, grounds && [...hedgerows(grounds.barriers), ...courtPlants])
+    greenery = undergrowth(data, water.shore, yard?.covered, grounds && [...hedgerows(grounds.barriers), ...bedding(grounds.planting ?? { strips: [], shrubs: [] }), ...courtPlants])
     town.add(greenery.group)
     if (grown) {
       // Of the thousands of surveyed trees, those little over a pixel across are not drawn over the whole island.

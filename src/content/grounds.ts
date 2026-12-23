@@ -38,6 +38,8 @@ export type Grounds = {
   docks?: { k: string; r: Flat; h: number; t?: number }[]
   /** Cars standing in the drives, five figures each: east and south in decimetres, the bearing of the nose, the body (0 saloon, 1 tall, 2 pickup) and the paint. Dressing: no source says who is at home. */
   cars?: number[]
+  /** Beds of mulch along the fronts of houses, eight figures a strip (four corners, east and south, in decimetres), and the shrubs in them, four figures each: east, south, height and radius. Dressing: no survey shows them. */
+  planting?: { strips: number[]; shrubs: number[] }
   lamps?: Lamps[]
   /** Utility poles, five figures each: east, south and height in decimetres, the bearing of its lines, and what it carries (1 a crossarm, 2 a transformer). */
   poles?: number[]
