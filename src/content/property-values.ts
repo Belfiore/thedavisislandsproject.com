@@ -177,7 +177,7 @@ export type Insights = {
 
 /** $4.53B, $1.20M, $850K, $5,502. Short forms keep three significant figures. */
 export function money(v: number | null | undefined, opts: { exact?: boolean } = {}): string {
-  if (v == null || Number.isNaN(v)) return '—'
+  if (v == null || Number.isNaN(v)) return ''
   const sign = v < 0 ? '−' : ''
   const a = Math.abs(v)
   if (opts.exact || a < 10_000) return sign + '$' + Math.round(a).toLocaleString('en-US')
@@ -188,7 +188,7 @@ export function money(v: number | null | undefined, opts: { exact?: boolean } = 
   return sign + '$' + fixed(a / 1e3, a >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K'
 }
 export const perSqft = (v: number | null | undefined) =>
-  v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US') + '/sq ft'
+  v == null ? '' : '$' + Math.round(v).toLocaleString('en-US') + '/sq ft'
 export const pct = (v: number, digits = 0) => v.toFixed(digits) + '%'
 export const count = (v: number) => v.toLocaleString('en-US')
 
@@ -211,7 +211,7 @@ const deeds: Record<string, string> = {
   CD: 'Corrective deed',
 }
 export const deedLabel = (code: string) =>
-  code ? (deeds[code] ?? 'Deed, county code ' + code) : 'Deed type not recorded'
+  code ? (deeds[code] ?? 'Deed (county code ' + code + ')') : 'Deed'
 
 // ── Lenses ───────────────────────────────────────────────────────────────────
 
@@ -240,10 +240,10 @@ export const eras = [
   '1924-1929 Davis Era',
 ] as const
 export const eraLabel = (era: string) =>
-  era === 'Unimproved / Unknown' ? 'No building or year unknown' : era.replace(/^(\d{4})-(\d{4}) /, '$1–$2 · ')
+  era === 'Unimproved / Unknown' ? 'No building' : era.replace(/^(\d{4})-(\d{4}) /, '$1–$2 · ')
 export const familyLabels: Record<Family, string> = {
   sf: 'Single-family homes',
-  mf: 'Condos and multi-family',
+  mf: 'Condos and apartments',
   vac: 'Vacant lots',
   other: 'Commercial, civic and other',
 }
@@ -260,8 +260,8 @@ export const lenses: Record<LensId, { label: string; short: string }> = {
   value: { label: 'Market value', short: 'Value' },
   ppsf: { label: '$/sq ft', short: '$/sq ft' },
   teardown: { label: 'Teardown potential', short: 'Teardowns' },
-  era: { label: 'Era built', short: 'Era' },
-  permits: { label: 'Post-Helene permits', short: 'Permits' },
+  era: { label: 'Year built', short: 'Era' },
+  permits: { label: 'Demolition permits since Helene', short: 'Permits' },
 }
 
 /** The fill of one parcel under a lens, or null where the lens has nothing to say. */
@@ -302,8 +302,8 @@ export function legendOf(lens: LensId, shown: { teardown: number; permits: numbe
         .concat({ color: CIVIC, label: 'Civic and commercial' })
     case 'teardown':
       return [
-        { color: HIGHLIGHT, label: `Teardown signal (${count(shown.teardown)})` },
-        { color: NEUTRAL, label: 'Other single-family homes' },
+        { color: HIGHLIGHT, label: `Older house, mostly land value (${count(shown.teardown)})` },
+        { color: NEUTRAL, label: 'Other houses' },
       ]
     case 'era':
       return [...eras]

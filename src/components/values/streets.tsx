@@ -88,7 +88,7 @@ export function StreetLeaderboard({ streets }: { streets: StreetRow[] }) {
 export function SpotlightChips({ items }: { items: Spotlight[] }) {
   const { open } = useValues()
   return (
-    <ul className="spotlights" aria-label="Price ladders">
+    <ul className="spotlights" aria-label="Four addresses, first and latest sale">
       {items.map((s) => (
         <li key={s.folio}>
           <button onClick={() => open(s.folio, { reveal: true })}>
@@ -98,7 +98,7 @@ export function SpotlightChips({ items }: { items: Spotlight[] }) {
               {' → '}
               {money(s.last.amount)} <small>{s.last.date.slice(0, 4)}</small>
             </span>
-            <em>{s.count} qualified sales</em>
+            <em>{s.count} sales</em>
           </button>
         </li>
       ))}

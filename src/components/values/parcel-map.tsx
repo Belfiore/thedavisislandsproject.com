@@ -413,7 +413,7 @@ export function ParcelMap() {
 
   return (
     <div className={'valuesMap' + (selected ? ' withDrawer' : '')} ref={section}>
-      <div className="mapToolbar" role="toolbar" aria-label="Map lens and scope">
+      <div className="mapToolbar" role="toolbar" aria-label="Map colours and filters">
         <div className="lensGroup" role="group" aria-label="Colour the map by">
           {(['value', 'ppsf', 'teardown'] as const).map((id) => (
             <button key={id} className="pill" aria-pressed={lens === id} onClick={() => setLens(id)}>
@@ -432,10 +432,10 @@ export function ParcelMap() {
             {menu === 'more' && (
               <div className="popover" role="group" aria-label="More views">
                 <button aria-pressed={lens === 'era'} onClick={() => (setLens('era'), setMenu(null))}>
-                  Era built
+                  Year built
                 </button>
                 <button aria-pressed={lens === 'permits'} onClick={() => (setLens('permits'), setMenu(null))}>
-                  Post-Helene permits ({shown.permits})
+                  Demolition permits since Helene ({shown.permits})
                 </button>
               </div>
             )}
@@ -445,7 +445,7 @@ export function ParcelMap() {
         <div className="lensGroup" role="group" aria-label="Show">
           {(['all', 'waterfront', 'interior'] as const).map((id) => (
             <button key={id} className="pill" aria-pressed={scope === id} onClick={() => setScope(id)}>
-              {id === 'all' ? 'All' : id === 'waterfront' ? 'Waterfront' : 'Interior'}
+              {id === 'all' ? 'All' : id === 'waterfront' ? 'Waterfront' : 'Inland'}
             </button>
           ))}
           <div className="popWrap">
@@ -455,7 +455,7 @@ export function ParcelMap() {
             {menu === 'filter' && (
               <div className="popover filter">
                 <fieldset>
-                  <legend>Land use</legend>
+                  <legend>Type of property</legend>
                   {(Object.keys(familyLabels) as Family[]).map((f) => (
                     <label key={f}>
                       <input
@@ -468,7 +468,7 @@ export function ParcelMap() {
                   ))}
                 </fieldset>
                 <fieldset>
-                  <legend>Era built</legend>
+                  <legend>Year built</legend>
                   {[...eras].reverse().map((era) => (
                     <label key={era}>
                       <input type="checkbox" checked={filters.eras.includes(era)} onChange={() => setFilters({ ...filters, eras: toggle(filters.eras, era) })} />
@@ -523,11 +523,11 @@ export function ParcelMap() {
           }}
           onPointerLeave={() => setHover(null)}
         />
-        {!geo && <p className="mapStatus">{failed ? 'The parcel map could not load. The address search and tables below still work.' : 'Drawing 2,126 parcels…'}</p>}
+        {!geo && <p className="mapStatus">{failed ? 'The parcel map could not load. The address search and tables below still work.' : 'Drawing the map…'}</p>}
         {hovered && hover && (
           <div className="vMapTip" style={{ left: Math.min(hover.x + 14, size.w - 220), top: Math.max(hover.y - 12, 6) }} aria-hidden="true">
             <strong>{hovered.address ?? 'No street number'}</strong>
-            <span>{money(hovered.value)} · 2026 market value</span>
+            <span>{money(hovered.value)}</span>
             <span>{hovered.built ? 'Built ' + hovered.built : hovered.use}</span>
           </div>
         )}
@@ -550,8 +550,7 @@ export function ParcelMap() {
         </p>
       </div>
       <p className="vMapNote">
-        Today’s parcel lines, for every view. Dashed outlines are the 25 parcels whose address the county withholds; they carry no figures here. Condominium
-        units have no outline of their own and are found by address.
+        Condos have no outline of their own. Search for them by address.
       </p>
     </div>
   )

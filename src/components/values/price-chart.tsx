@@ -1,6 +1,6 @@
 'use client'
-// Ninety years of island prices: the median qualified single-family sale each year, its median
-// price per square foot, or the number of qualified sales, in 2026 dollars (BLS CPI-U) or as
+// Ninety years of island prices: the median single-family market sale each year, its median
+// price per square foot, or the number of market sales, in 2026 dollars (BLS CPI-U) or as
 // recorded. Years with fewer than ten single-family sales are drawn as open dots, off the line.
 import { useEffect, useRef, useState } from 'react'
 import { type AnnualRow, money, count } from '@/content/property-values'
@@ -11,7 +11,7 @@ const FROM = 1924
 const TO = 2026
 const events = [
   { at: 1924.76, label: '1924 opening sale', kind: 'line' as const },
-  { at: 2007, to: 2011.9, label: '2008 crash', kind: 'band' as const },
+  { at: 2007, to: 2011.9, label: 'Housing crash', kind: 'band' as const },
   { at: 2020, to: 2024.6, label: '2020–24 boom', kind: 'band' as const },
   { at: 2024.74, label: 'Helene', kind: 'line' as const },
 ]
@@ -74,10 +74,10 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
   const bar = Math.max(1.5, (w - m.l - m.r) / (TO + 1 - FROM) - 1.5)
   const caption =
     metric === 'price'
-      ? 'Median qualified single-family sale price'
+      ? 'What the typical house sold for each year'
       : metric === 'ppsf'
-        ? 'Median single-family sale price per square foot of heated area'
-        : 'Qualified arm’s-length sales, all property types'
+        ? 'What the typical house sold for per square foot'
+        : 'Number of sales each year, all property types'
   const fair = rows.filter((r) => metric === 'volume' || n(r) >= MIN_N)
   const peak = fair.reduce((a, b) => (value(b)! > value(a)! ? b : a), fair[0])
   const summary = fair.length
@@ -92,7 +92,7 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
             [
               ['price', 'Price'],
               ['ppsf', '$/sq ft'],
-              ['volume', 'Sales volume'],
+              ['volume', 'Number of sales'],
             ] as const
           ).map(([id, label]) => (
             <button key={id} aria-pressed={metric === id} onClick={() => setMetric(id)}>
@@ -102,16 +102,16 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
         </div>
         <div className="segmented" role="group" aria-label="Dollars">
           <button aria-pressed={real} disabled={metric === 'volume'} onClick={() => setReal(true)}>
-            2026 $
+            2026 dollars
           </button>
           <button aria-pressed={!real} disabled={metric === 'volume'} onClick={() => setReal(false)}>
-            Nominal $
+            Price paid
           </button>
         </div>
       </div>
       <figcaption id="priceCaption">
         {caption}
-        {metric !== 'volume' && (real ? ', in 2026 dollars (BLS CPI-U)' : ', in dollars of the day')}
+        {metric !== 'volume' && (real ? ', in 2026 dollars' : ', as paid at the time')}
       </figcaption>
       <div className="vChartBox" ref={box}>
         {width > 0 && (
@@ -175,7 +175,7 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
             ))}
             {rows[0] && rows[0].year >= 1936 && (
               <text x={x(1937)} y={y(top * 0.5)} className="gapNote">
-                {narrow ? 'Few deeds on file' : 'Few deeds before 1950 are in the county’s digital file'}
+                {narrow ? 'Few sales on file' : 'Few sales on file before 1950'}
               </text>
             )}
             {metric === 'volume'
@@ -231,7 +231,7 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
             <small>
               {metric === 'volume'
                 ? `${count(f.sfSales)} single-family`
-                : `${count(n(f))} single-family sale${n(f) === 1 ? '' : 's'}${n(f) < MIN_N ? ' · thin sample' : ''}`}
+                : `${count(n(f))} single-family sale${n(f) === 1 ? '' : 's'}`}
             </small>
           </div>
         )}
@@ -240,10 +240,10 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
         {metric !== 'volume' && (
           <>
             <li>
-              <i className="keyLine" /> Median, years with {MIN_N}+ sales
+              <i className="keyLine" /> Years with {MIN_N} or more sales
             </li>
             <li>
-              <i className="keyDot" /> Fewer than {MIN_N} sales
+              <i className="keyDot" /> Years with fewer
             </li>
           </>
         )}
@@ -254,7 +254,7 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
         )}
         {metric === 'price' && (
           <li>
-            <i className="keyDiamond" /> 1924: opening-day average per lot, unbuilt ({money(anchor.nominal)} for {anchor.lots} lots)
+            <i className="keyDiamond" /> Average empty lot, opening day 1924
           </li>
         )}
       </ul>
@@ -269,11 +269,11 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
             <thead>
               <tr>
                 <th scope="col">Year</th>
-                <th scope="col">Qualified sales</th>
-                <th scope="col">Single-family</th>
-                <th scope="col">Median single-family</th>
-                <th scope="col">In 2026 $</th>
-                <th scope="col">Median $/sq ft</th>
+                <th scope="col">All sales</th>
+                <th scope="col">House sales</th>
+                <th scope="col">Typical house</th>
+                <th scope="col">In 2026 dollars</th>
+                <th scope="col">Per sq ft</th>
               </tr>
             </thead>
             <tbody>
@@ -287,7 +287,7 @@ export function PriceChart({ annual, anchor }: { annual: AnnualRow[]; anchor: { 
                     <td>{r.sfSales}</td>
                     <td>{money(r.median, { exact: true })}</td>
                     <td>{money(r.medianReal, { exact: true })}</td>
-                    <td>{r.ppsf != null && r.ppsfN >= MIN_N ? '$' + Math.round(r.ppsf) : '—'}</td>
+                    <td>{r.ppsf != null && r.ppsfN >= MIN_N ? '$' + Math.round(r.ppsf) : ''}</td>
                   </tr>
                 ))}
             </tbody>
